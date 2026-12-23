@@ -10,6 +10,7 @@ import { attachInteractions, zoomAt } from "./interaction.ts";
 import { parseDesign, serializeDesign } from "./format.ts";
 import { runAgent } from "./agent.ts";
 import { renderComments, renderInspector, renderLayers, renderOverview, renderTokens } from "./panels.ts";
+import { createDocsView } from "./docs.ts";
 import { welcomeDoc } from "./welcome.ts";
 
 const $ = <T extends HTMLElement>(selector: string): T => {
@@ -88,6 +89,11 @@ const tokensPanel = $<HTMLElement>("#tokens-panel");
 const overviewPanel = $<HTMLElement>("#overview-panel");
 const overviewBody = $<HTMLElement>("#overview-body");
 const overviewSummary = $<HTMLElement>("#overview-summary");
+const docsPanel = $<HTMLElement>("#docs-panel");
+const docsNav = $<HTMLElement>("#docs-nav");
+const docsArticle = $<HTMLElement>("#docs-article");
+const docsSummary = $<HTMLElement>("#docs-summary");
+const docsView = createDocsView(docsNav, docsArticle, docsSummary);
 const commentComposer = $<HTMLFormElement>("#comment-composer");
 const commentText = $<HTMLTextAreaElement>("#comment-text");
 const toastEl = $<HTMLElement>("#toast");
@@ -200,18 +206,22 @@ fileNameInput.addEventListener("change", () => {
   editor.emit();
 });
 
-const setTab = (tab: "canvas" | "code" | "tokens" | "overview"): void => {
+type Tab = "canvas" | "code" | "tokens" | "overview" | "docs";
+
+const setTab = (tab: Tab): void => {
   for (const button of document.querySelectorAll<HTMLElement>("#tabs .tab")) {
     button.classList.toggle("active", button.dataset.tab === tab);
   }
   codePanel.classList.toggle("hidden", tab !== "code");
   tokensPanel.classList.toggle("hidden", tab !== "tokens");
   overviewPanel.classList.toggle("hidden", tab !== "overview");
+  docsPanel.classList.toggle("hidden", tab !== "docs");
   if (tab === "code") {
     codeInput.value = serializeDesign(editor.doc);
     codeError.textContent = "";
   }
   if (tab === "overview") renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
+  if (tab === "docs") docsView.show();
 };
 
 /** Selects a layer and centers it on the canvas - used by the Overview paths. */
@@ -227,7 +237,7 @@ const jumpToNode = (id: string): void => {
 };
 
 for (const button of document.querySelectorAll<HTMLElement>("#tabs .tab")) {
-  button.addEventListener("click", () => setTab(button.dataset.tab as "canvas" | "code" | "tokens" | "overview"));
+  button.addEventListener("click", () => setTab(button.dataset.tab as Tab));
 }
 
 $<HTMLButtonElement>("#code-apply").addEventListener("click", () => {

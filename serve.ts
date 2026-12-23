@@ -2,6 +2,7 @@
 // Run: bun run design-editor/serve.ts   (PORT=xxxx to pin a port)
 
 import { join, resolve, sep } from "node:path";
+import { handleDocsRequest } from "./docs-server.ts";
 
 const root = import.meta.dir;
 let cached: { js: string; at: number } | null = null;
@@ -36,6 +37,9 @@ const server = Bun.serve({
         });
       }
     }
+
+    const docs = await handleDocsRequest(path);
+    if (docs) return docs;
 
     const wanted = path === "/" ? "/index.html" : path;
     const filePath = resolve(join(root, wanted.slice(1)));

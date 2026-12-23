@@ -35,6 +35,8 @@ Then open the printed URL (a random port unless `PORT` is set).
 - **Files**: Save downloads a `.slate` file, Open reads one, Share copies a link
   that carries the whole design in the URL hash. The current design is also
   auto-saved to localStorage.
+- **Docs**: the `Docs` tab lists the Markdown pages in the repository's `docs/`
+  directory (served by `serve.ts`) and renders the selected one.
 
 ## The .slate format
 

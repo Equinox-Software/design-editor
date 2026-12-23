@@ -1,0 +1,88 @@
+// The Docs tab: lists the Markdown pages served from /api/docs and renders the
+// selected one into the panel. Loading, empty and error states are handled
+// here so the panel never shows a blank box.
+
+import { renderMarkdown } from "./markdown.ts";
+
+interface DocEntry {
+  slug: string;
+  title: string;
+}
+
+export interface DocsView {
+  /** Called when the Docs tab becomes visible. */
+  show(): void;
+}
+
+export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: HTMLElement): DocsView {
+  let entries: DocEntry[] | null = null;
+  let active: string | null = null;
+  let pending: Promise<void> | null = null;
+
+  const note = (text: string, extra = ""): void => {
+    article.replaceChildren();
+    const paragraph = document.createElement("p");
+    paragraph.className = `docs-note${extra ? ` ${extra}` : ""}`;
+    paragraph.textContent = text;
+    article.appendChild(paragraph);
+  };
+
+  const renderNav = (): void => {
+    nav.replaceChildren();
+    for (const entry of entries ?? []) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = entry.title;
+      button.classList.toggle("active", entry.slug === active);
+      button.addEventListener("click", () => void open(entry.slug));
+      nav.appendChild(button);
+    }
+  };
+
+  const open = async (slug: string): Promise<void> => {
+    active = slug;
+    renderNav();
+    note("Loading…");
+    try {
+      const response = await fetch(`/api/docs/${encodeURIComponent(slug)}`);
+      if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+      article.innerHTML = renderMarkdown(await response.text());
+      article.scrollTop = 0;
+    } catch (error) {
+      note(`Could not load "${slug}": ${error instanceof Error ? error.message : String(error)}`, "docs-error");
+    }
+  };
+
+  const load = async (): Promise<void> => {
+    note("Loading…");
+    try {
+      const response = await fetch("/api/docs");
+      if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+      entries = (await response.json()) as DocEntry[];
+      if (entries.length === 0) {
+        summary.textContent = "";
+        note("No documentation yet.");
+        return;
+      }
+      summary.textContent = `${entries.length} ${entries.length === 1 ? "page" : "pages"}`;
+      renderNav();
+      await open(entries[0].slug);
+    } catch (error) {
+      entries = null;
+      note(
+        `Could not load the documentation index: ${error instanceof Error ? error.message : String(error)}. Start the editor with "bun run design" so serve.ts can provide /api/docs.`,
+        "docs-error"
+      );
+    }
+  };
+
+  return {
+    show(): void {
+      if (entries) {
+        renderNav();
+        return;
+      }
+      if (!pending) pending = load().finally(() => (pending = null));
+    }
+  };
+}

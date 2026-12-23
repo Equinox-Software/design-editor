@@ -24,6 +24,7 @@
             <button class="tab" data-tab="code" role="tab">Code</button>
             <button class="tab" data-tab="tokens" role="tab">Tokens</button>
             <button class="tab" data-tab="overview" role="tab">Overview</button>
+            <button class="tab" data-tab="docs" role="tab">Docs</button>
           </div>
           <div class="island" id="actions">
             <button id="undo" class="icon-btn" title="Undo (Cmd+Z)" aria-label="Undo"></button>
@@ -107,6 +108,17 @@
             <span id="overview-summary" class="overview-summary"></span>
           </header>
           <div id="overview-body"></div>
+        </section>
+
+        <section id="docs-panel" class="island hidden">
+          <header class="code-head">
+            <span>Docs</span>
+            <span id="docs-summary" class="overview-summary"></span>
+          </header>
+          <div class="docs-body">
+            <nav id="docs-nav" class="docs-nav" aria-label="Documentation pages"></nav>
+            <article id="docs-article" class="docs-article"></article>
+          </div>
         </section>
 
         <input type="file" id="file-input" accept=".slate,.txt" hidden />

@@ -1,0 +1,88 @@
+import { afterAll, describe, expect, test } from "bun:test";
+import { Window } from "happy-dom";
+import { createDocsView } from "../src/docs.ts";
+
+const window = new Window();
+(globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
+
+const originalFetch = globalThis.fetch;
+afterAll(() => {
+  globalThis.fetch = originalFetch;
+});
+
+const PAGES: Record<string, string> = {
+  "/api/docs": JSON.stringify([
+    { slug: "README", title: "Home" },
+    { slug: "factory", title: "Factory" }
+  ]),
+  "/api/docs/README": "# Home\n\nHello **world**",
+  "/api/docs/factory": "# Factory\n\nBody"
+};
+
+function stubFetch(pages: Record<string, string>): void {
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const page = pages[String(input)];
+    return page === undefined ? new Response("not found", { status: 404 }) : new Response(page);
+  }) as typeof fetch;
+}
+
+function elements(): { nav: HTMLElement; article: HTMLElement; summary: HTMLElement } {
+  return {
+    nav: document.createElement("nav"),
+    article: document.createElement("article"),
+    summary: document.createElement("span")
+  };
+}
+
+const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+describe("docs view", () => {
+  test("loads the index and the first page", async () => {
+    stubFetch(PAGES);
+    const { nav, article, summary } = elements();
+    createDocsView(nav, article, summary).show();
+    await flush();
+
+    expect([...nav.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["Home", "Factory"]);
+    expect(nav.querySelector("button.active")?.textContent).toBe("Home");
+    expect(article.querySelector("h1")?.textContent).toBe("Home");
+    expect(article.querySelector("strong")?.textContent).toBe("world");
+    expect(summary.textContent).toBe("2 pages");
+  });
+
+  test("opens another page on click", async () => {
+    stubFetch(PAGES);
+    const { nav, article, summary } = elements();
+    createDocsView(nav, article, summary).show();
+    await flush();
+
+    nav.querySelectorAll("button")[1].click();
+    await flush();
+
+    expect(article.querySelector("h1")?.textContent).toBe("Factory");
+    expect(nav.querySelector("button.active")?.textContent).toBe("Factory");
+  });
+
+  test("shows an error when the index cannot be loaded", async () => {
+    globalThis.fetch = (async () => {
+      throw new Error("offline");
+    }) as typeof fetch;
+    const { nav, article, summary } = elements();
+    createDocsView(nav, article, summary).show();
+    await flush();
+
+    expect(nav.querySelectorAll("button")).toHaveLength(0);
+    expect(article.querySelector(".docs-error")?.textContent).toContain("offline");
+  });
+
+  test("shows an empty state when no pages exist", async () => {
+    stubFetch({ "/api/docs": JSON.stringify([]) });
+    const { nav, article, summary } = elements();
+    createDocsView(nav, article, summary).show();
+    await flush();
+
+    expect(nav.querySelectorAll("button")).toHaveLength(0);
+    expect(article.textContent).toContain("No documentation yet");
+    expect(summary.textContent).toBe("");
+  });
+});
