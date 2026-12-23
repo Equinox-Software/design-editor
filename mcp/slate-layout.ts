@@ -1,0 +1,398 @@
+#!/usr/bin/env bun
+/**
+ * slate-layout MCP server: the design editor's layout engine as MCP tools,
+ * so a coding LLM (Claude Code, OpenCode, ...) can make layout decisions on a
+ * .slate design instead of guessing coordinates.
+ *
+ * Same minimal stdio protocol loop as the other local MCP servers
+ * (newline-delimited JSON-RPC 2.0).
+ *
+ * Tools take the design inline (`design`) or from a file (`path`), and edits
+ * return the updated design source.
+ */
+import { parseDesign, serializeDesign } from "../design-editor/src/format.ts";
+import { computeLayout, boundsOf, fitView, type LayoutEntry } from "../design-editor/src/layout.ts";
+import { findNode, walkNodes, type DesignDoc, type DesignNode } from "../design-editor/src/model.ts";
+import { expandHome } from "../src/util.ts";
+
+const DESIGN_INPUT = {
+  design: { type: "string", description: "The .slate design source to work on. Pass this or `path`. Node ids are index paths in the tree (0, 0.1, 0.1.2) and stay stable while the structure does." },
+  path: { type: "string", description: "Path to a .slate file instead of inline `design`." },
+};
+
+const TOOLS = [
+  {
+    name: "layout_compute",
+    description:
+      "Compute the resolved layout of a .slate design: every node's world-space rectangle (x, y, width, height), in tree order. Use this before writing markup or CSS to get exact positions instead of guessing, and after edits to see where things ended up. Stack layouts (row/column) are resolved for you.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        node: { type: "string", description: "Only this node id and its subtree." },
+      },
+    },
+  },
+  {
+    name: "layout_node",
+    description:
+      "Inspect one node by id: type, name, local position and size, resolved world rectangle, stack settings, text properties and its direct children. Use after layout_compute narrowed something down.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        id: { type: "string", description: "Node id (from layout_compute)." },
+      },
+      required: ["id"],
+    },
+  },
+  {
+    name: "layout_check",
+    description:
+      "Lint the layout: children that overflow their frame (frames clip, so they get cut off), unknown @token references, empty sizes, and sibling overlaps (reported as warnings - they are often intentional layering). Use after placing or stacking things.",
+    inputSchema: { type: "object", properties: { ...DESIGN_INPUT } },
+  },
+  {
+    name: "layout_place",
+    description:
+      "Move or resize one node and get the updated design back. Coordinates are in the parent's space (x/y) and go through the same clamping as the editor (width/height at least 1). Use it to fix what layout_check reported.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        id: { type: "string", description: "Node id to change." },
+        x: { type: "number" },
+        y: { type: "number" },
+        width: { type: "number" },
+        height: { type: "number" },
+      },
+      required: ["id"],
+    },
+  },
+  {
+    name: "layout_stack",
+    description:
+      "Turn a frame's children into a row or column stack (or back to free layout) and get the updated design back. Gap and padding default to the frame's current stack, else 12 and 16. Use it to make a frame lay out its content automatically.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        id: { type: "string", description: "Frame id." },
+        direction: { type: "string", enum: ["row", "column", "none"], description: "Stack direction, or none to unstack." },
+        gap: { type: "number", minimum: 0 },
+        pad: { type: "number", minimum: 0 },
+      },
+      required: ["id", "direction"],
+    },
+  },
+  {
+    name: "layout_fit",
+    description:
+      "Fit the whole design into a viewport of a given size (like a phone or a browser window) and report the zoom and pan a viewer would get, plus the world rectangle shown. Use it to judge whether a design reads at a target screen size.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        width: { type: "number", description: "Viewport width in px." },
+        height: { type: "number", description: "Viewport height in px." },
+      },
+      required: ["width", "height"],
+    },
+  },
+];
+
+/** LLM-facing ids: the index path in the tree, stable across parses of the same design. */
+export function assignPathIds(doc: DesignDoc): DesignDoc {
+  const visit = (nodes: DesignNode[], prefix: string): void => {
+    nodes.forEach((node, index) => {
+      node.id = prefix ? `${prefix}.${index}` : String(index);
+      visit(node.children, node.id);
+    });
+  };
+  visit(doc.root, "");
+  return doc;
+}
+
+export async function loadDesign(args: Record<string, unknown>): Promise<DesignDoc> {
+  if (typeof args.design === "string" && args.design.trim()) return assignPathIds(parseDesign(args.design));
+  if (typeof args.path === "string" && args.path.trim()) {
+    const file = Bun.file(expandHome(args.path.trim()));
+    if (!(await file.exists())) throw new Error(`no design file at ${args.path}`);
+    return assignPathIds(parseDesign(await file.text()));
+  }
+  throw new Error("pass the design in `design` (.slate source) or in `path` (a .slate file)");
+}
+
+const round = (value: number): number => Math.round(value * 10) / 10;
+
+function rectText(entry: LayoutEntry): string {
+  return `${round(entry.w)}×${round(entry.h)} @ (${round(entry.x)}, ${round(entry.y)})`;
+}
+
+function nodeLine(entry: LayoutEntry, indent: number): string {
+  const { node } = entry;
+  const bits = [`${"  ".repeat(indent)}${node.name} [${node.type}] #${node.id} ${rectText(entry)}`];
+  if (node.stack) bits.push(`stack ${node.stack.dir} gap=${node.stack.gap} pad=${node.stack.pad}`);
+  if (!node.visible) bits.push("hidden");
+  if (node.type === "text") bits.push(`"${node.text.split("\n")[0].slice(0, 40)}"`);
+  return bits.join("  ");
+}
+
+export function formatTree(doc: DesignDoc, only?: string): string {
+  const layout = computeLayout(doc);
+  const lines: string[] = [];
+  const visit = (nodes: DesignNode[], depth: number): void => {
+    for (const node of nodes) {
+      const entry = layout.get(node.id);
+      if (entry) lines.push(nodeLine(entry, depth));
+      visit(node.children, depth + 1);
+    }
+  };
+  if (only) {
+    const node = findNode(doc.root, only);
+    if (!node) throw new Error(`no node with id ${only}`);
+    visit([node], 0);
+  } else {
+    visit(doc.root, 0);
+  }
+  const box = boundsOf([...layout.values()]);
+  if (box) lines.push("", `Design "${doc.name}": ${layout.size} nodes, bounds ${round(box.w)}×${round(box.h)} at (${round(box.x)}, ${round(box.y)})`);
+  return lines.join("\n");
+}
+
+export function describeNode(doc: DesignDoc, id: string): string {
+  const node = findNode(doc.root, id);
+  if (!node) throw new Error(`no node with id ${id}`);
+  const layout = computeLayout(doc);
+  const entry = layout.get(id)!;
+  const lines = [
+    `${node.name} [${node.type}] #${node.id}`,
+    `local   ${round(node.x)}, ${round(node.y)}  ${round(node.w)}×${round(node.h)}`,
+    `world   ${rectText(entry)}  (depth ${entry.depth})`,
+    `style   fill=${node.fill} radius=${node.radius} opacity=${node.opacity}${node.border ? ` border=${node.border.width}px ${node.border.color}` : ""}`,
+    `state   ${node.visible ? "visible" : "hidden"}${node.stack ? `  stack ${node.stack.dir} gap=${node.stack.gap} pad=${node.stack.pad}` : ""}`,
+  ];
+  if (node.type === "text") {
+    lines.push(`text    "${node.text}"  ${node.fontSize}px / ${node.fontWeight}  ${node.textColor}  ${node.align}`);
+  }
+  if (node.children.length > 0) {
+    lines.push(`children (${node.children.length}):`);
+    for (const child of node.children) {
+      const childEntry = layout.get(child.id);
+      if (childEntry) lines.push("  " + nodeLine(childEntry, 1));
+    }
+  }
+  return lines.join("\n");
+}
+
+function pathOf(doc: DesignDoc, id: string): string {
+  const parts: string[] = [];
+  const visit = (nodes: DesignNode[], trail: string[]): boolean => {
+    for (const node of nodes) {
+      const next = [...trail, node.name];
+      if (node.id === id) {
+        parts.push(...next);
+        return true;
+      }
+      if (visit(node.children, next)) return true;
+    }
+    return false;
+  };
+  visit(doc.root, []);
+  return parts.join(" / ");
+}
+
+const intersects = (a: LayoutEntry, b: LayoutEntry): boolean =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+export function checkDesign(doc: DesignDoc): string {
+  const layout = computeLayout(doc);
+  const problems: string[] = [];
+  const warnings: string[] = [];
+
+  walkNodes(doc.root, (node, parent) => {
+    const entry = layout.get(node.id);
+    if (!entry) return;
+    const where = pathOf(doc, node.id);
+
+    if (entry.w <= 0 || entry.h <= 0) problems.push(`${where} (#${node.id}) has an empty size ${rectText(entry)}`);
+
+    if (parent && parent.type === "frame") {
+      const parentEntry = layout.get(parent.id)!;
+      const inside =
+        entry.x >= parentEntry.x &&
+        entry.y >= parentEntry.y &&
+        entry.x + entry.w <= parentEntry.x + parentEntry.w &&
+        entry.y + entry.h <= parentEntry.y + parentEntry.h;
+      if (!inside) {
+        problems.push(`${where} (#${node.id}) overflows its frame ${parent.name}: ${rectText(entry)} vs ${rectText(parentEntry)} - frames clip, so it gets cut off`);
+      }
+    }
+
+    for (const [property, value] of [["fill", node.fill], ["textColor", node.textColor], ["border", node.border?.color ?? ""]] as const) {
+      if (value.startsWith("@") && doc.tokens[value.slice(1)] === undefined) {
+        problems.push(`${where} (#${node.id}) uses unknown token ${value} in ${property} - it renders magenta`);
+      }
+    }
+
+    if (parent) {
+      for (const sibling of parent.children) {
+        if (sibling.id <= node.id) continue; // one warning per pair
+        const other = layout.get(sibling.id);
+        if (other && intersects(entry, other)) {
+          warnings.push(`${where} overlaps ${sibling.name} (#${sibling.id}) - fine for badges and covers, suspicious otherwise`);
+        }
+      }
+    }
+  });
+
+  const lines = [
+    `checked ${layout.size} nodes: ${problems.length} problem(s), ${warnings.length} warning(s)`,
+    ...problems.map((line) => `PROBLEM ${line}`),
+    ...warnings.map((line) => `warning ${line}`),
+  ];
+  if (problems.length === 0 && warnings.length === 0) lines.push("the layout is clean");
+  return lines.join("\n");
+}
+
+export function placeNode(doc: DesignDoc, args: { id: string; x?: number; y?: number; width?: number; height?: number }): string {
+  const node = findNode(doc.root, args.id);
+  if (!node) throw new Error(`no node with id ${args.id}`);
+  if (args.x !== undefined) node.x = args.x;
+  if (args.y !== undefined) node.y = args.y;
+  if (args.width !== undefined) node.w = Math.max(1, args.width);
+  if (args.height !== undefined) node.h = Math.max(1, args.height);
+  const entry = computeLayout(doc).get(node.id)!;
+  return [
+    `${node.name} is now ${rectText(entry)} (local ${round(node.x)}, ${round(node.y)} ${round(node.w)}×${round(node.h)})`,
+    "",
+    serializeDesign(doc),
+  ].join("\n");
+}
+
+export function stackFrame(doc: DesignDoc, args: { id: string; direction: string; gap?: number; pad?: number }): string {
+  const node = findNode(doc.root, args.id);
+  if (!node) throw new Error(`no node with id ${args.id}`);
+  if (node.type !== "frame") throw new Error(`${node.name} is a ${node.type}, not a frame - only frames stack their children`);
+  const direction = args.direction;
+  if (!["row", "column", "none"].includes(direction)) throw new Error(`direction must be row, column or none`);
+  if (direction === "none") {
+    node.stack = null;
+  } else {
+    node.stack = {
+      dir: direction as "row" | "column",
+      gap: Math.max(0, args.gap ?? node.stack?.gap ?? 12),
+      pad: Math.max(0, args.pad ?? node.stack?.pad ?? 16),
+    };
+  }
+  const entry = computeLayout(doc).get(node.id)!;
+  const first = node.children.map((child) => computeLayout(doc).get(child.id)).filter(Boolean)[0];
+  return [
+    direction === "none"
+      ? `${node.name} is back to free layout`
+      : `${node.name} stacks ${direction} (gap ${node.stack!.gap}, pad ${node.stack!.pad}) - ${rectText(entry)}`,
+    first ? `first child ${first.node.name} at ${rectText(first)}` : "",
+    "",
+    serializeDesign(doc),
+  ].join("\n");
+}
+
+export function fitDocument(doc: DesignDoc, width: number, height: number): string {
+  if (!(width > 0) || !(height > 0)) throw new Error("width and height must be positive");
+  const layout = computeLayout(doc);
+  const view = fitView(doc, layout, width, height);
+  const box = boundsOf([...layout.values()]);
+  return [
+    `viewport ${width}×${height}: zoom ${round(view.zoom)}, pan (${round(view.panX)}, ${round(view.panY)})`,
+    box ? `design bounds ${round(box.w)}×${round(box.h)} - at zoom ${round(view.zoom)} that is ${round(box.w * view.zoom)}×${round(box.h * view.zoom)} on screen` : "empty design",
+  ].join("\n");
+}
+
+export async function call(name: string, args: Record<string, unknown>): Promise<string> {
+  switch (name) {
+    case "layout_compute":
+      return formatTree(await loadDesign(args), args.node ? String(args.node) : undefined);
+    case "layout_node":
+      return describeNode(await loadDesign(args), String(args.id ?? ""));
+    case "layout_check":
+      return checkDesign(await loadDesign(args));
+    case "layout_place": {
+      const doc = await loadDesign(args);
+      return placeNode(doc, {
+        id: String(args.id ?? ""),
+        x: args.x === undefined ? undefined : Number(args.x),
+        y: args.y === undefined ? undefined : Number(args.y),
+        width: args.width === undefined ? undefined : Number(args.width),
+        height: args.height === undefined ? undefined : Number(args.height),
+      });
+    }
+    case "layout_stack":
+      return stackFrame(await loadDesign(args), {
+        id: String(args.id ?? ""),
+        direction: String(args.direction ?? ""),
+        gap: args.gap === undefined ? undefined : Number(args.gap),
+        pad: args.pad === undefined ? undefined : Number(args.pad),
+      });
+    case "layout_fit":
+      return fitDocument(await loadDesign(args), Number(args.width), Number(args.height));
+    default:
+      throw new Error(`unknown tool ${name}`);
+  }
+}
+
+function send(message: unknown): void {
+  process.stdout.write(JSON.stringify(message) + "\n");
+}
+
+function result(id: unknown, value: unknown): void {
+  send({ jsonrpc: "2.0", id, result: value });
+}
+
+function fail(id: unknown, code: number, message: string): void {
+  send({ jsonrpc: "2.0", id, error: { code, message } });
+}
+
+if (import.meta.main) {
+  let buffer = "";
+  for await (const piece of Bun.stdin.stream()) {
+    buffer += new TextDecoder().decode(piece);
+    let newline: number;
+    while ((newline = buffer.indexOf("\n")) >= 0) {
+      const line = buffer.slice(0, newline).trim();
+      buffer = buffer.slice(newline + 1);
+      if (!line) continue;
+      let message: { id?: unknown; method?: string; params?: Record<string, unknown> };
+      try {
+        message = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      const { id, method, params } = message;
+      try {
+        if (method === "initialize") {
+          result(id, {
+            protocolVersion: String(params?.protocolVersion ?? "2025-06-18"),
+            capabilities: { tools: {} },
+            serverInfo: { name: "slate-layout", version: "1.0.0" },
+          });
+        } else if (method === "tools/list") {
+          result(id, { tools: TOOLS });
+        } else if (method === "tools/call") {
+          const callParams = (params ?? {}) as { name?: string; arguments?: Record<string, unknown> };
+          try {
+            const text = await call(String(callParams.name ?? ""), callParams.arguments ?? {});
+            result(id, { content: [{ type: "text", text }] });
+          } catch (error) {
+            result(id, { content: [{ type: "text", text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true });
+          }
+        } else if (method === "ping") {
+          result(id, {});
+        } else if (id != null && method && !method.startsWith("notifications/")) {
+          fail(id, -32601, `Unknown method ${method}`);
+        }
+      } catch (error) {
+        if (id != null) fail(id, -32603, error instanceof Error ? error.message : String(error));
+      }
+    }
+  }
+}
