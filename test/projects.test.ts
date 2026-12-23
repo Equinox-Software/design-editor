@@ -39,7 +39,11 @@ interface Call {
 }
 
 function fakeFetch(calls: Call[], overrides: Record<string, () => Response> = {}): typeof fetch {
-  const payload = { root: "/workspace", templates: [{ id: "blank", label: "Blank design" }], projects: [PROJECT, LINKED] };
+  const templates = [
+    { id: "blank", label: "Blank design", description: "An empty Home screen." },
+    { id: "egui-app", label: "Rust egui app", description: "A desktop window with a sidebar." },
+  ];
+  const payload = { root: "/workspace", templates, projects: [PROJECT, LINKED] };
   return (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     const method = init?.method ?? "GET";
@@ -133,17 +137,39 @@ describe("projects view", () => {
     expect(h.wizard()).toBeNull();
   });
 
+  test("the template cards pick the starter, blank by default", async () => {
+    const h = await setup();
+    click(button(h.container, "New project"));
+    const dialog = h.wizard()?.querySelector(".wizard") as HTMLElement;
+    const cards = [...dialog.querySelectorAll<HTMLElement>(".template-card")];
+    expect(cards.map((card) => card.textContent)).toEqual(["Blank designAn empty Home screen.", "Rust egui appA desktop window with a sidebar."]);
+    expect(cards[0].getAttribute("aria-checked")).toBe("true");
+
+    click(cards[1]);
+    expect(cards[1].getAttribute("aria-checked")).toBe("true");
+    expect(cards[0].getAttribute("aria-checked")).toBe("false");
+
+    (dialog.querySelector("#wizard-new-name") as HTMLInputElement).value = "fresh";
+    dialog.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("submit"));
+    await flush();
+    expect(JSON.parse(h.calls.find((call) => call.method === "POST" && call.url === "api/projects")!.body)).toMatchObject({ template: "egui-app" });
+  });
+
   test("the git import wizard clones a repository", async () => {
     const h = await setup();
     h.view.openWizard("git");
     const dialog = h.wizard()?.querySelector(".wizard") as HTMLElement;
     (dialog.querySelector("#wizard-git-url") as HTMLInputElement).value = "https://github.com/owner/repo.git";
+    const starter = dialog.querySelector("#wizard-import-template") as HTMLSelectElement;
+    expect(starter.value).toBe("");
+    starter.value = "egui-app";
+    starter.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("change"));
     dialog.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("submit"));
     await flush();
 
     const importCall = h.calls.find((call) => call.url === "api/projects/import" && call.method === "POST");
     expect(importCall).toBeTruthy();
-    expect(JSON.parse(importCall!.body)).toMatchObject({ kind: "git", url: "https://github.com/owner/repo.git" });
+    expect(JSON.parse(importCall!.body)).toMatchObject({ kind: "git", url: "https://github.com/owner/repo.git", template: "egui-app" });
   });
 
   test("the folder wizard browses and imports the picked folder", async () => {

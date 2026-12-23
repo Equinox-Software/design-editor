@@ -28,6 +28,7 @@ export interface ProjectInfo {
 export interface ProjectTemplate {
   id: string;
   label: string;
+  description?: string;
 }
 
 export interface ProjectsPayload {
@@ -554,6 +555,8 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     let mode = initial;
     let busy = false;
     let browser: FolderBrowser | null = null;
+    let selectedTemplate = payload?.templates.find((template) => template.id === "blank")?.id ?? payload?.templates[0]?.id ?? "blank";
+    let importTemplate = "";
 
     const backdrop = el("div", "wizard-backdrop");
     const dialog = el("form", "wizard");
@@ -615,6 +618,27 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       return input;
     };
 
+    /** An imported workspace can start with a design from a template too. */
+    const appendImportTemplate = (): void => {
+      const templates = payload?.templates ?? [];
+      if (templates.length === 0) return;
+      const select = el("select", "wizard-input") as HTMLSelectElement;
+      select.id = "wizard-import-template";
+      const none = el("option", undefined, "No starter design") as HTMLOptionElement;
+      none.value = "";
+      select.appendChild(none);
+      for (const template of templates) {
+        const option = el("option", undefined, template.label) as HTMLOptionElement;
+        option.value = template.id;
+        select.appendChild(option);
+      }
+      select.value = importTemplate;
+      select.addEventListener("change", () => {
+        importTemplate = select.value;
+      });
+      body.appendChild(field("Starter design (optional)", select));
+    };
+
     const renderWizard = (): void => {
       for (const button of modes.querySelectorAll<HTMLButtonElement>("button")) {
         button.classList.toggle("active", button.dataset.mode === mode);
@@ -627,14 +651,33 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         const name = nameInput("");
         name.id = "wizard-new-name";
         body.appendChild(field("Project name", name));
-        const select = el("select", "wizard-input") as HTMLSelectElement;
-        select.id = "wizard-template";
-        for (const template of payload?.templates ?? [{ id: "blank", label: "Blank design" }]) {
-          const option = el("option", undefined, template.label) as HTMLOptionElement;
-          option.value = template.id;
-          select.appendChild(option);
+
+        const templates = payload?.templates ?? [{ id: "blank", label: "Blank design", description: "" }];
+        if (!templates.some((template) => template.id === selectedTemplate)) selectedTemplate = templates[0]?.id ?? "blank";
+        const wrap = el("div", "wizard-field");
+        wrap.appendChild(el("span", "wizard-label", "Starter template"));
+        const grid = el("div", "template-grid");
+        grid.id = "wizard-template";
+        grid.setAttribute("role", "radiogroup");
+        grid.setAttribute("aria-label", "Starter template");
+        for (const template of templates) {
+          const card = el("button", "template-card");
+          card.type = "button";
+          card.dataset.template = template.id;
+          card.setAttribute("role", "radio");
+          card.setAttribute("aria-checked", String(template.id === selectedTemplate));
+          card.append(el("span", "template-label", template.label));
+          if (template.description) card.append(el("span", "template-desc", template.description));
+          card.addEventListener("click", () => {
+            selectedTemplate = template.id;
+            for (const other of grid.querySelectorAll<HTMLElement>(".template-card")) {
+              other.setAttribute("aria-checked", String(other.dataset.template === selectedTemplate));
+            }
+          });
+          grid.appendChild(card);
         }
-        body.appendChild(field("Starter template", select));
+        wrap.appendChild(grid);
+        body.appendChild(wrap);
         window.setTimeout(() => name.focus(), 0);
       } else if (mode === "git") {
         const url = el("input", "wizard-input") as HTMLInputElement;
@@ -645,6 +688,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         const name = nameInput("");
         name.placeholder = "Optional - the repository's name";
         body.appendChild(field("Project name", name));
+        appendImportTemplate();
         window.setTimeout(() => url.focus(), 0);
       } else {
         if (!browser) {
@@ -657,6 +701,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         const name = nameInput(browser.path()?.split("/").pop() ?? "");
         name.id = "wizard-folder-name";
         body.appendChild(field("Project name", name));
+        appendImportTemplate();
         window.setTimeout(() => browser?.element.querySelector<HTMLButtonElement>(".folder-row")?.focus(), 0);
       }
     };
@@ -676,7 +721,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
             project = await apiRequest<ProjectInfo>(fetcher, "api/projects", {
               method: "POST",
               headers: { "content-type": "application/json" },
-              body: JSON.stringify({ name, template: dialog.querySelector<HTMLSelectElement>("#wizard-template")?.value ?? "blank" }),
+              body: JSON.stringify({ name, template: selectedTemplate }),
             });
           } else if (mode === "git") {
             const url = dialog.querySelector<HTMLInputElement>("#wizard-git-url")?.value.trim() ?? "";
@@ -685,7 +730,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
             project = await apiRequest<ProjectInfo>(fetcher, "api/projects/import", {
               method: "POST",
               headers: { "content-type": "application/json" },
-              body: JSON.stringify({ kind: "git", url, name: name || undefined }),
+              body: JSON.stringify({ kind: "git", url, name: name || undefined, template: importTemplate || undefined }),
             });
           } else {
             const path = browser?.path();
@@ -694,7 +739,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
             project = await apiRequest<ProjectInfo>(fetcher, "api/projects/import", {
               method: "POST",
               headers: { "content-type": "application/json" },
-              body: JSON.stringify({ kind: "folder", path, name: name || undefined }),
+              body: JSON.stringify({ kind: "folder", path, name: name || undefined, template: importTemplate || undefined }),
             });
           }
           hooks.toast(`Created ${project.name}`);

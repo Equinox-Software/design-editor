@@ -52,19 +52,21 @@ export interface CommitDetail {
 export interface ProjectTemplate {
   id: string;
   label: string;
-  /** Sample .slate copied into the new project, or null for the blank starter. */
-  sample: string | null;
+  description: string;
+  /** Absolute .slate file to start from, or null for the blank starter. */
+  source: string | null;
 }
 
 export const SAMPLES_DIR = resolve(import.meta.dir, "samples");
 
 export const PROJECT_TEMPLATES: ProjectTemplate[] = [
-  { id: "blank", label: "Blank design", sample: null },
-  { id: "moonbox", label: "Moonbox player", sample: "moonbox.slate" },
-  { id: "search-form", label: "MUI search form", sample: "search-form.slate" },
-  { id: "shop-flow", label: "Shop flow", sample: "shop-flow.slate" },
-  { id: "icon-sheet", label: "Icon sheet", sample: "icons.slate" },
-  { id: "reisetipps", label: "Reisetipps guide", sample: "reisetipps.slate" },
+  { id: "blank", label: "Blank design", description: "An empty Home screen to start from.", source: null },
+  { id: "moonbox", label: "Moonbox player", description: "A music player with cover art and a progress bar.", source: join(SAMPLES_DIR, "moonbox.slate") },
+  { id: "search-form", label: "MUI search form", description: "A JSONForms search form with MUI controls.", source: join(SAMPLES_DIR, "search-form.slate") },
+  { id: "shop-flow", label: "Shop flow", description: "Login, catalog and cart as linked screens.", source: join(SAMPLES_DIR, "shop-flow.slate") },
+  { id: "icon-sheet", label: "Icon sheet", description: "A sheet of icon layers to browse the catalogs.", source: join(SAMPLES_DIR, "icons.slate") },
+  { id: "reisetipps", label: "Reisetipps guide", description: "A travel guide layout with cards and images.", source: join(SAMPLES_DIR, "reisetipps.slate") },
+  { id: "egui-app", label: "Rust egui app", description: "A desktop app window: top bar, sidebar and a page - ready for the Rust tab.", source: join(SAMPLES_DIR, "egui-app.slate") },
 ];
 
 /** Directories never worth importing, listing or searching. */
@@ -232,23 +234,57 @@ frame "Home" 80 80 640 420 {
 `;
 }
 
+/** Built-in templates plus every .slate in <root>/.templates - your own. */
+export async function listTemplates(root: string): Promise<ProjectTemplate[]> {
+  const templates = [...PROJECT_TEMPLATES];
+  const dir = join(resolve(root), ".templates");
+  const glob = new Bun.Glob("**/*.slate");
+  try {
+    for await (const rel of glob.scan({ cwd: dir, onlyFiles: true })) {
+      const words = basename(rel, ".slate").replace(/[-_]+/g, " ").trim();
+      templates.push({
+        id: `custom:${rel.slice(0, -".slate".length)}`,
+        label: words ? words[0].toUpperCase() + words.slice(1) : rel,
+        description: "Your own template from .templates",
+        source: join(dir, rel),
+      });
+    }
+  } catch {
+    // no .templates folder - the built-ins are enough
+  }
+  return templates;
+}
+
+/** Writes a template's design (the blank starter when it has none) as `file`. */
+async function writeDesign(dir: string, file: string, template: ProjectTemplate | null, name: string): Promise<void> {
+  const sample = template?.source ? Bun.file(template.source) : null;
+  if (sample && (await sample.exists())) await Bun.write(join(dir, file), sample);
+  else await Bun.write(join(dir, file), starterDesign(name));
+}
+
+/** Adds a starter design from a template to an existing project; returns its path. */
+async function seedTemplate(root: string, dir: string, templateId: string | undefined): Promise<string | null> {
+  if (!templateId) return null;
+  const template = (await listTemplates(root)).find((entry) => entry.id === templateId);
+  if (!template) return null;
+  const base = template.source ? basename(template.source, ".slate") : "starter";
+  let file = `${base}.slate`;
+  for (let index = 2; await exists(join(dir, file)); index++) file = `${base}-${index}.slate`;
+  await writeDesign(dir, file, template, base);
+  return file;
+}
+
 export async function createProject(root: string, input: { name: string; template?: string }): Promise<ProjectInfo> {
   const name = sanitizeProjectName(input.name);
   const dir = projectDir(root, name);
   if (await exists(dir)) throw new Error(`"${name}" already exists`);
-  const template = PROJECT_TEMPLATES.find((entry) => entry.id === (input.template ?? "blank")) ?? PROJECT_TEMPLATES[0];
+  const templates = await listTemplates(root);
+  // An unknown or missing template falls back to the blank starter.
+  const template = templates.find((entry) => entry.id === (input.template ?? "blank")) ?? templates[0];
   await mkdir(dir, { recursive: true });
-
-  if (template.sample) {
-    const sample = Bun.file(join(SAMPLES_DIR, template.sample));
-    if (await sample.exists()) {
-      await Bun.write(join(dir, template.sample), sample);
-    } else {
-      await Bun.write(join(dir, `${name}.slate`), starterDesign(name));
-    }
-  } else {
-    await Bun.write(join(dir, `${name}.slate`), starterDesign(name));
-  }
+  const sample = template.source ? Bun.file(template.source) : null;
+  const file = sample && (await sample.exists()) ? basename(template.source ?? "") : `${name}.slate`;
+  await writeDesign(dir, file, template, name);
   await commitWorkspace(dir, "Create workspace");
   return readProject(root, name);
 }
@@ -257,6 +293,8 @@ export interface GitImport {
   url: string;
   /** Folder name; the repository's name by default. */
   name?: string;
+  /** Optional starter design added to the cloned workspace. */
+  template?: string;
 }
 
 /**
@@ -279,6 +317,8 @@ export async function importGitProject(root: string, input: GitImport): Promise<
     await rm(dir, { recursive: true, force: true });
     throw new Error(`git clone failed: ${stderr.trim().split("\n").slice(-3).join(" ") || `exit ${exitCode}`}`);
   }
+  const seeded = await seedTemplate(root, dir, input.template);
+  if (seeded) await commitWorkspace(dir, `Add starter design ${seeded}`);
   return readProject(root, name);
 }
 
@@ -286,6 +326,8 @@ export interface FolderImport {
   path: string;
   /** Folder name; the source folder's name by default. */
   name?: string;
+  /** Optional starter design added to the copied workspace. */
+  template?: string;
 }
 
 /** Copies a local folder into the workspace as a project (junk excluded). */
@@ -305,7 +347,8 @@ export async function importFolderProject(root: string, input: FolderImport): Pr
       return !SKIP_DIRS.has(base) && base !== ".DS_Store";
     },
   });
-  await commitWorkspace(dir, "Import folder");
+  const seeded = await seedTemplate(root, dir, input.template);
+  await commitWorkspace(dir, seeded ? `Import folder with ${seeded}` : "Import folder");
   return readProject(root, name);
 }
 
@@ -553,7 +596,7 @@ export async function handleProjectsRequest(request: Request, root: string = pro
     if (path === "/api/projects" && request.method === "GET") {
       return Response.json({
         root: resolve(root),
-        templates: PROJECT_TEMPLATES.map(({ id, label }) => ({ id, label })),
+        templates: (await listTemplates(root)).map(({ id, label, description }) => ({ id, label, description })),
         projects: await listProjects(root),
       });
     }
@@ -567,11 +610,12 @@ export async function handleProjectsRequest(request: Request, root: string = pro
     if (path === "/api/projects/import" && request.method === "POST") {
       const body = await jsonBody(request);
       const name = typeof body.name === "string" && body.name.trim() ? body.name : undefined;
+      const template = typeof body.template === "string" && body.template ? body.template : undefined;
       const project =
         body.kind === "git"
-          ? await importGitProject(root, { url: String(body.url ?? ""), name })
+          ? await importGitProject(root, { url: String(body.url ?? ""), name, template })
           : body.kind === "folder"
-            ? await importFolderProject(root, { path: String(body.path ?? ""), name })
+            ? await importFolderProject(root, { path: String(body.path ?? ""), name, template })
             : (() => {
                 throw new Error('import kind must be "git" or "folder"');
               })();

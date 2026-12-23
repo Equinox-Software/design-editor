@@ -27,8 +27,10 @@ Each card also carries the workspace's **codebase** link and its **History**.
 ## The wizard
 
 **New project** creates a folder from a starter template - a blank design, the
-Moonbox player, the MUI search form, the shop flow, the icon sheet or the
-Reisetipps guide - and opens its first design.
+Moonbox player, the MUI search form, the shop flow, the icon sheet, the
+Reisetipps guide or a Rust egui app window - shown as cards with a short
+description. Leaving the default (Blank) is fine: a workspace without a chosen
+template starts from one empty Home screen. The new design opens right away.
 
 **Import project** brings an existing project in:
 
@@ -40,8 +42,26 @@ Reisetipps guide - and opens its first design.
   path field move around), pick a folder and it is copied into the workspace -
   skipping junk like `.git`, `node_modules`, `dist` or `.venv`.
 
+Both import modes also take an optional **Starter design**: pick a template and
+its design is added to the imported workspace (as its own file), so a cloned
+code repository without `.slate` files still starts with something to design
+in. The default adds nothing.
+
 The project's folder name comes from the name field; it defaults to the
 repository or folder name and is sanitized to one safe path segment.
+
+## Templates
+
+The built-in templates ship with the editor. To add your own, put `.slate`
+files in a `.templates` folder inside the workspace root:
+
+```
+~/.local/share/slate/projects/.templates/brand-kit.slate
+```
+
+Every `.slate` there (subfolders allowed) appears in the wizard as a template
+named after the file, next to the built-ins. The folder is hidden from the
+projects list.
 
 ## Saving
 
@@ -84,9 +104,9 @@ stay usable either way.
 
 | Route | What it does |
 | --- | --- |
-| `GET /api/projects` | Workspace root, templates and every project with its files and codebase. |
+| `GET /api/projects` | Workspace root, templates (with descriptions) and every project with its files and codebase. |
 | `POST /api/projects` | Create a project: `{ name, template }`. |
-| `POST /api/projects/import` | `{ kind: "git", url, name? }` or `{ kind: "folder", path, name? }`. |
+| `POST /api/projects/import` | `{ kind: "git", url, name?, template? }` or `{ kind: "folder", path, name?, template? }`. |
 | `GET /api/projects/<name>/file?path=` | Read one file. |
 | `PUT /api/projects/<name>/file?path=` | Write one file; returns the new version. |
 | `POST /api/projects/<name>/codebase` | Connect a codebase: `{ path }`. |

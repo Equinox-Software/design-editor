@@ -12,6 +12,8 @@ import {
   importGitProject,
   listProjects,
   listSlateFiles,
+  listTemplates,
+  PROJECT_TEMPLATES,
   projectCommit,
   projectHistory,
   readProject,
@@ -21,6 +23,7 @@ import {
   sanitizeProjectName,
   writeProjectFile,
 } from "../project-server.ts";
+import { parseDesign } from "../src/format.ts";
 
 function tempRoot(): string {
   return mkdtempSync(join(tmpdir(), "slate-projects-"));
@@ -99,6 +102,37 @@ describe("creating and importing", () => {
     await expect(createProject(root, { name: "demo" })).rejects.toThrow(/already exists/);
   });
 
+  test("an unknown template falls back to the blank starter", async () => {
+    const root = tempRoot();
+    const project = await createProject(root, { name: "fallback", template: "does-not-exist" });
+    expect(project.files.map((file) => file.path)).toEqual(["fallback.slate"]);
+    expect(await readProjectFile(root, "fallback", "fallback.slate")).toContain('frame "Home"');
+  });
+
+  test("templates can be added in the workspace's .templates folder", async () => {
+    const root = tempRoot();
+    write(join(root, ".templates", "brand-kit.slate"), 'name "Brand kit"');
+    const templates = await listTemplates(root);
+    const custom = templates.find((template) => template.id === "custom:brand-kit");
+    expect(custom?.label).toBe("Brand kit");
+
+    const project = await createProject(root, { name: "branded", template: "custom:brand-kit" });
+    expect(project.files.map((file) => file.path)).toEqual(["brand-kit.slate"]);
+    expect(await readProjectFile(root, "branded", "brand-kit.slate")).toContain('name "Brand kit"');
+    // The template folder is not a project itself.
+    expect((await listProjects(root)).map((entry) => entry.name)).toEqual(["branded"]);
+  });
+
+  test("every built-in template file exists and parses", async () => {
+    for (const template of PROJECT_TEMPLATES) {
+      if (!template.source) continue;
+      expect(await Bun.file(template.source).exists()).toBe(true);
+      expect(() => parseDesign("x")).toThrow();
+      const text = await Bun.file(template.source).text();
+      expect(() => parseDesign(text)).not.toThrow();
+    }
+  });
+
   test("a local folder is copied without junk directories", async () => {
     const root = tempRoot();
     const source = tempRoot();
@@ -113,6 +147,10 @@ describe("creating and importing", () => {
 
     const named = await importFolderProject(root, { path: source, name: "named" });
     expect(named.name).toBe("named");
+
+    // An imported workspace can be seeded with a template design too.
+    const seeded = await importFolderProject(root, { path: source, name: "seeded", template: "moonbox" });
+    expect(seeded.files.map((file) => file.path)).toContain("moonbox.slate");
   });
 
   test("a git URL clones into a project", async () => {

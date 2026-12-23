@@ -1,0 +1,138 @@
+# A Rust egui desktop app window: top bar, sidebar and a page.
+# The Rust tab exports this as egui code - stacks become ui.horizontal /
+# ui.vertical, buttons become ui.button and so on.
+
+name "egui app"
+
+token bg #F5F5F3
+token panel #FFFFFF
+token ink #1B1B1A
+token muted #85827A
+token accent #4F6BF0
+token line #DCD9D0
+
+frame "Main window" 60 60 720 480 {
+  fill @bg
+  radius 12
+  stack column gap 0 pad 0
+
+  frame "Top bar" 0 0 720 48 {
+    fill @panel
+    radius 0
+    stack row gap 8 pad 12
+
+    text "local-llm" 0 0 96 24 {
+      size 16 600
+      color @ink
+    }
+    rect "Home" 0 0 64 26 {
+      fill @bg
+      radius 6
+      text "Home" 8 3 48 20 {
+        size 13
+        color @ink
+        align center
+      }
+    }
+    rect "Models" 0 0 70 26 {
+      fill @bg
+      radius 6
+      text "Models" 8 3 54 20 {
+        size 13
+        color @ink
+        align center
+      }
+    }
+    rect "Settings" 0 0 78 26 {
+      fill @bg
+      radius 6
+      text "Settings" 8 3 62 20 {
+        size 13
+        color @ink
+        align center
+      }
+    }
+  }
+
+  frame "Body" 0 0 720 432 {
+    stack row gap 0 pad 0
+
+    frame "Sidebar" 0 0 176 432 {
+      fill @panel
+      stack column gap 6 pad 12
+
+      text "Pages" 0 0 140 20 {
+        size 11 600
+        color @muted
+      }
+      text "Home" 0 0 140 22 {
+        size 14
+        color @ink
+      }
+      text "Models" 0 0 140 22 {
+        size 14 600
+        color @accent
+      }
+      text "Coding" 0 0 140 22 {
+        size 14
+        color @ink
+      }
+      text "Queue" 0 0 140 22 {
+        size 14
+        color @ink
+      }
+      text "Settings" 0 0 140 22 {
+        size 14
+        color @ink
+      }
+    }
+
+    frame "Page" 0 0 544 432 {
+      stack column gap 8 pad 16
+
+      text "Models" 0 0 240 34 {
+        size 26 600
+        color @ink
+      }
+      text "Everything the flows need, and what is on disk." 0 0 360 18 {
+        size 13
+        color @muted
+      }
+      frame "Actions" 0 0 360 30 {
+        stack row gap 8 pad 0
+
+        rect "Rescan" 0 0 76 28 {
+          fill @panel
+          radius 6
+          border @line 1
+          text "Rescan" 8 4 60 20 {
+            size 13
+            color @ink
+            align center
+          }
+        }
+        rect "Open folder" 0 0 104 28 {
+          fill @panel
+          radius 6
+          border @line 1
+          text "Open folder" 8 4 88 20 {
+            size 13
+            color @ink
+            align center
+          }
+        }
+      }
+      rect "Divider" 0 0 512 1 {
+        fill @line
+        radius 0
+      }
+      text "☐ Share model files with other tools" 0 0 260 20 {
+        size 13
+        color @ink
+      }
+      ellipse "Spinner" 0 0 20 20 {
+        border @accent 2
+      }
+    }
+  }
+}
