@@ -1,7 +1,8 @@
-// The Projects tab and its wizard. A project is a folder of .slate designs in
-// the server workspace (see project-server.ts): the tab lists projects, opens
-// their files and follows the active one, and the wizard creates a project
-// from a template or imports one from git or a local folder.
+// The Projects tab and its wizard. A project is a workspace folder of .slate
+// designs in the server workspace (see project-server.ts): the tab lists
+// projects, opens their files and follows the active one, shows each
+// workspace's git history and the codebase it is connected to, and the wizard
+// creates a project from a template or imports one from git or a local folder.
 
 export interface ProjectFile {
   path: string;
@@ -10,10 +11,18 @@ export interface ProjectFile {
   modified: number;
 }
 
+export interface CodebaseInfo {
+  path: string;
+  name: string;
+  connectedAt: string;
+  exists: boolean;
+}
+
 export interface ProjectInfo {
   name: string;
   path: string;
   files: ProjectFile[];
+  codebase?: CodebaseInfo | null;
 }
 
 export interface ProjectTemplate {
@@ -31,6 +40,27 @@ export interface BrowseResult {
   path: string;
   parent: string | null;
   dirs: Array<{ name: string; path: string }>;
+}
+
+export interface HistoryEntry {
+  hash: string;
+  short: string;
+  subject: string;
+  author: string;
+  date: string;
+}
+
+export interface CommitDetail {
+  entry: HistoryEntry;
+  files: Array<{ path: string; additions: number; deletions: number }>;
+  patch: string;
+}
+
+export interface SaveResult {
+  saved: boolean;
+  project: string;
+  path: string;
+  version?: HistoryEntry | null;
 }
 
 export type WizardMode = "new" | "git" | "folder";
@@ -61,9 +91,9 @@ export interface ProjectsOptions {
 const projectUrl = (project: string, suffix = ""): string => `api/projects/${encodeURIComponent(project)}${suffix}`;
 const fileUrl = (project: string, path: string): string => `${projectUrl(project)}/file?path=${encodeURIComponent(path)}`;
 
-/** Writes one design back to its project file. */
-export async function saveProjectFile(project: string, path: string, text: string, request: typeof fetch = fetch): Promise<void> {
-  await apiRequest(request, fileUrl(project, path), { method: "PUT", body: text });
+/** Writes one design back to its project; the server commits it as a version. */
+export async function saveProjectFile(project: string, path: string, text: string, request: typeof fetch = fetch): Promise<SaveResult> {
+  return apiRequest<SaveResult>(request, fileUrl(project, path), { method: "PUT", body: text });
 }
 
 async function apiRequest<T>(request: typeof fetch, path: string, init?: RequestInit): Promise<T> {
@@ -79,6 +109,8 @@ async function apiRequest<T>(request: typeof fetch, path: string, init?: Request
   }
   return (type.includes("application/json") ? await response.json() : await response.text()) as T;
 }
+
+const message = (cause: unknown): string => (cause instanceof Error ? cause.message : String(cause));
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -100,6 +132,92 @@ export function formatSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+/** "2 min ago" for history rows; `now` is injectable for tests. */
+export function formatRelativeDate(iso: string, now: number = Date.now()): string {
+  const time = Date.parse(iso);
+  if (Number.isNaN(time)) return "";
+  const seconds = Math.max(0, Math.round((now - time) / 1000));
+  if (seconds < 45) return "just now";
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.round(hours / 24);
+  if (days < 30) return `${days} d ago`;
+  return new Date(time).toLocaleDateString();
+}
+
+// ------------------------------------------------------------ folder browser
+
+interface FolderBrowser {
+  element: HTMLElement;
+  /** The folder currently shown, or null while loading or after an error. */
+  path: () => string | null;
+}
+
+/** The shared folder picker: a path bar, an up button and the folder list. */
+function createFolderBrowser(request: typeof fetch, initial: string, onNavigate?: (path: string) => void): FolderBrowser {
+  const element = el("div", "folder-browser");
+  let folder: BrowseResult | null = null;
+  let error: string | null = null;
+
+  const browse = async (path: string): Promise<void> => {
+    error = null;
+    try {
+      folder = await apiRequest<BrowseResult>(request, `api/fs/browse?path=${encodeURIComponent(path)}`);
+      onNavigate?.(folder.path);
+    } catch (cause) {
+      error = message(cause);
+    }
+    render();
+  };
+
+  const render = (): void => {
+    element.replaceChildren();
+    const bar = el("div", "folder-bar");
+    const up = el("button", "ghost-btn", "↑ Up");
+    up.type = "button";
+    up.disabled = !folder?.parent;
+    up.addEventListener("click", () => {
+      if (folder?.parent) void browse(folder.parent);
+    });
+    const path = el("input", "folder-path") as HTMLInputElement;
+    path.value = folder?.path ?? "";
+    path.spellcheck = false;
+    path.setAttribute("aria-label", "Folder path");
+    path.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      void browse(path.value);
+    });
+    bar.append(up, path);
+    element.appendChild(bar);
+
+    if (error) {
+      element.appendChild(el("div", "projects-note error", error));
+      return;
+    }
+    if (!folder) {
+      element.appendChild(el("div", "projects-note", "Loading folders…"));
+      return;
+    }
+    const dirs = el("div", "folder-list");
+    if (folder.dirs.length === 0) dirs.appendChild(el("div", "projects-note", "No subfolders - use this folder."));
+    for (const dir of folder.dirs) {
+      const row = el("button", "folder-row", dir.name);
+      row.type = "button";
+      row.addEventListener("click", () => void browse(dir.path));
+      dirs.appendChild(row);
+    }
+    element.appendChild(dirs);
+  };
+
+  void browse(initial);
+  return { element, path: () => folder?.path ?? null };
+}
+
+// ------------------------------------------------------------------ the view
+
 export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, options: ProjectsOptions = {}): ProjectsView {
   const fetcher = options.request ?? fetch;
   let payload: ProjectsPayload | null = null;
@@ -107,13 +225,189 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
   let loading = false;
   let pending: Promise<void> | null = null;
 
+  /** Workspaces whose history is unfolded, and the fetched histories. */
+  const historyOpen = new Set<string>();
+  const historyEntries = new Map<string, HistoryEntry[]>();
+
   const openProjectFile = async (project: string, path: string): Promise<void> => {
     try {
       const text = await apiRequest<string>(fetcher, fileUrl(project, path));
       hooks.openFile(project, path, text);
     } catch (cause) {
-      hooks.toast(`Could not open ${project}/${path}: ${cause instanceof Error ? cause.message : String(cause)}`);
+      hooks.toast(`Could not open ${project}/${path}: ${message(cause)}`);
     }
+  };
+
+  // -------------------------------------------------------------- history
+
+  const renderHistoryList = (name: string, entries: HistoryEntry[]): HTMLElement => {
+    if (entries.length === 0) return el("div", "projects-note", "No versions yet - saving a design commits it here.");
+    const list = el("ol", "history-list");
+    for (const entry of entries) {
+      const item = el("li", "history-entry");
+      const row = el("div", "history-row");
+      row.append(
+        el("span", "history-hash", entry.short),
+        el("span", "history-subject", entry.subject),
+        el("span", "history-date", formatRelativeDate(entry.date)),
+      );
+
+      const body = el("pre", "history-diff");
+      body.hidden = true;
+      let loaded = false;
+      const diff = el("button", "link-btn", "Diff");
+      diff.type = "button";
+      diff.setAttribute("aria-expanded", "false");
+      diff.addEventListener("click", () => {
+        const opening = body.hidden;
+        body.hidden = !opening;
+        diff.setAttribute("aria-expanded", String(opening));
+        if (!opening || loaded) return;
+        loaded = true;
+        body.textContent = "Loading diff…";
+        void apiRequest<CommitDetail>(fetcher, projectUrl(name, `/history/${entry.hash}`)).then(
+          (detail) => {
+            body.textContent = detail.patch || "No textual changes (binary or empty file).";
+          },
+          (cause) => {
+            body.textContent = message(cause);
+            body.classList.add("error");
+          },
+        );
+      });
+
+      const restore = el("button", "link-btn danger", "Restore");
+      restore.type = "button";
+      restore.setAttribute("aria-label", `Restore version ${entry.short}`);
+      restore.addEventListener("click", () => {
+        if (!restore.classList.contains("armed")) {
+          restore.classList.add("armed");
+          restore.textContent = "Confirm";
+          restore.setAttribute("aria-label", `Confirm restoring version ${entry.short}`);
+          return;
+        }
+        restore.disabled = true;
+        restore.textContent = "Restoring…";
+        void apiRequest(fetcher, projectUrl(name, `/history/${entry.hash}/restore`), { method: "POST" }).then(
+          async () => {
+            hooks.toast(`Restored ${entry.short} in ${name}`);
+            historyEntries.delete(name);
+            await reload();
+            const active = hooks.active();
+            if (active?.project === name) await openProjectFile(active.project, active.path);
+          },
+          (cause) => {
+            restore.disabled = false;
+            restore.textContent = "Restore";
+            hooks.toast(`Could not restore: ${message(cause)}`);
+          },
+        );
+      });
+
+      row.append(diff, restore);
+      item.append(row, body);
+      list.appendChild(item);
+    }
+    return list;
+  };
+
+  /** Fills a history holder from the cache, or fetches it first. */
+  const historyInto = (target: HTMLElement, name: string): void => {
+    const cached = historyEntries.get(name);
+    if (cached) {
+      target.replaceChildren(renderHistoryList(name, cached));
+      return;
+    }
+    target.replaceChildren(el("div", "projects-note", "Loading history…"));
+    void apiRequest<{ entries: HistoryEntry[] }>(fetcher, projectUrl(name, "/history")).then(
+      (result) => {
+        historyEntries.set(name, result.entries);
+        target.replaceChildren(renderHistoryList(name, result.entries));
+      },
+      (cause) => {
+        target.replaceChildren(el("div", "projects-note error", `Could not load history: ${message(cause)}`));
+      },
+    );
+  };
+
+  // -------------------------------------------------------------- codebase
+
+  const disconnectCodebase = async (name: string): Promise<void> => {
+    try {
+      await apiRequest(fetcher, projectUrl(name, "/codebase"), { method: "DELETE" });
+      hooks.toast(`Disconnected the codebase from ${name}`);
+      await reload();
+    } catch (cause) {
+      hooks.toast(`Could not disconnect: ${message(cause)}`);
+    }
+  };
+
+  const openCodebasePicker = (name: string, initial: string): void => {
+    const dialog = el("dialog", "wizard codebase-picker") as HTMLDialogElement;
+    dialog.setAttribute("aria-label", `Connect a codebase to ${name}`);
+
+    const head = el("header", "wizard-head");
+    head.appendChild(el("h2", "wizard-title", "Connect codebase"));
+    const close = el("button", "icon-btn", "×");
+    close.type = "button";
+    close.setAttribute("aria-label", "Close");
+    head.appendChild(close);
+    dialog.appendChild(head);
+
+    const body = el("div", "wizard-body");
+    const browser = createFolderBrowser(fetcher, initial);
+    body.appendChild(browser.element);
+    dialog.appendChild(body);
+
+    const foot = el("footer", "wizard-foot");
+    const status = el("span", "wizard-status");
+    const cancel = el("button", "ghost-btn", "Cancel");
+    cancel.type = "button";
+    const connect = el("button", "primary-btn", "Connect");
+    connect.type = "button";
+    foot.append(status, cancel, connect);
+    dialog.appendChild(foot);
+
+    const dismiss = (): void => {
+      if (dialog.open) dialog.close();
+      dialog.remove();
+    };
+    close.addEventListener("click", dismiss);
+    cancel.addEventListener("click", dismiss);
+    dialog.addEventListener("close", () => dialog.remove());
+
+    connect.addEventListener("click", () => {
+      const path = browser.path();
+      if (!path) {
+        status.textContent = "Pick a folder first.";
+        status.classList.add("error");
+        return;
+      }
+      connect.disabled = true;
+      status.textContent = "Connecting…";
+      status.classList.remove("error");
+      void apiRequest<ProjectInfo>(fetcher, projectUrl(name, "/codebase"), {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ path }),
+      }).then(
+        async () => {
+          dismiss();
+          hooks.toast(`Connected ${path}`);
+          await reload();
+        },
+        (cause) => {
+          connect.disabled = false;
+          status.textContent = message(cause);
+          status.classList.add("error");
+        },
+      );
+    });
+
+    document.body.appendChild(dialog);
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    window.setTimeout(() => dialog.querySelector<HTMLInputElement>(".folder-path")?.focus(), 0);
   };
 
   // -------------------------------------------------------------- the list
@@ -137,7 +431,8 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
 
     if (payload) {
       const root = el("div", "projects-root");
-      root.append("Workspace ", el("code", undefined, payload.root));
+      const count = payload.projects.length;
+      root.append("Workspace ", el("code", undefined, payload.root), ` · ${count} ${count === 1 ? "project" : "projects"}`);
       container.appendChild(root);
     }
 
@@ -175,6 +470,57 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         row.addEventListener("click", () => void openProjectFile(project.name, file.path));
         card.appendChild(row);
       }
+
+      const codebase = el("div", "project-codebase");
+      const connected = project.codebase;
+      if (connected) {
+        const label = el("span", "codebase-label", "Codebase");
+        const path = el("code", "codebase-path", connected.path);
+        path.title = connected.path;
+        codebase.append(label, path);
+        if (!connected.exists) codebase.appendChild(el("span", "codebase-missing", "missing"));
+        const change = el("button", "link-btn", "Change");
+        change.type = "button";
+        change.addEventListener("click", () => openCodebasePicker(project.name, connected.path));
+        const remove = el("button", "link-btn danger", "Disconnect");
+        remove.type = "button";
+        remove.addEventListener("click", () => void disconnectCodebase(project.name));
+        codebase.append(change, remove);
+      } else {
+        const connect = el("button", "ghost-btn small", "Connect codebase");
+        connect.type = "button";
+        connect.addEventListener("click", () => openCodebasePicker(project.name, ""));
+        codebase.appendChild(connect);
+      }
+      card.appendChild(codebase);
+
+      const versions = el("div", "project-history");
+      const historyButton = el("button", "ghost-btn small", "History");
+      historyButton.type = "button";
+      historyButton.setAttribute("aria-expanded", String(historyOpen.has(project.name)));
+      const holder = el("div", "history-holder");
+      historyButton.addEventListener("click", () => {
+        if (historyOpen.has(project.name)) {
+          historyOpen.delete(project.name);
+          holder.remove();
+          card.classList.remove("history-open");
+          historyButton.setAttribute("aria-expanded", "false");
+          return;
+        }
+        historyOpen.add(project.name);
+        card.classList.add("history-open");
+        historyButton.setAttribute("aria-expanded", "true");
+        versions.appendChild(holder);
+        historyInto(holder, project.name);
+      });
+      versions.appendChild(historyButton);
+      card.appendChild(versions);
+      if (historyOpen.has(project.name)) {
+        card.classList.add("history-open");
+        versions.appendChild(holder);
+        historyInto(holder, project.name);
+      }
+
       list.appendChild(card);
     }
     container.appendChild(list);
@@ -189,7 +535,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       try {
         payload = await apiRequest<ProjectsPayload>(fetcher, "api/projects");
       } catch (cause) {
-        error = cause instanceof Error ? cause.message : String(cause);
+        error = message(cause);
       } finally {
         loading = false;
         pending = null;
@@ -207,8 +553,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     closeWizard?.();
     let mode = initial;
     let busy = false;
-    let folder: BrowseResult | null = null;
-    let folderError: string | null = null;
+    let browser: FolderBrowser | null = null;
 
     const backdrop = el("div", "wizard-backdrop");
     const dialog = el("form", "wizard");
@@ -237,7 +582,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       button.addEventListener("click", () => {
         if (busy || mode === entry.id) return;
         mode = entry.id;
-        void renderWizard();
+        renderWizard();
       });
       modes.appendChild(button);
     }
@@ -256,8 +601,8 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     foot.append(status, cancel, go);
     dialog.appendChild(foot);
 
-    const setStatus = (message: string, isError = false): void => {
-      status.textContent = message;
+    const setStatus = (text: string, isError = false): void => {
+      status.textContent = text;
       status.classList.toggle("error", isError);
     };
 
@@ -270,17 +615,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       return input;
     };
 
-    const browse = async (path: string): Promise<void> => {
-      folderError = null;
-      try {
-        folder = await apiRequest<BrowseResult>(fetcher, `api/fs/browse?path=${encodeURIComponent(path)}`);
-      } catch (cause) {
-        folderError = cause instanceof Error ? cause.message : String(cause);
-      }
-      await renderWizard();
-    };
-
-    const renderWizard = async (): Promise<void> => {
+    const renderWizard = (): void => {
       for (const button of modes.querySelectorAll<HTMLButtonElement>("button")) {
         button.classList.toggle("active", button.dataset.mode === mode);
         button.disabled = busy;
@@ -312,46 +647,17 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         body.appendChild(field("Project name", name));
         window.setTimeout(() => url.focus(), 0);
       } else {
-        if (!folder && !folderError) {
-          body.appendChild(el("div", "projects-note", "Loading folders…"));
-          void browse("");
-          return;
+        if (!browser) {
+          browser = createFolderBrowser(fetcher, "", (path) => {
+            const input = dialog.querySelector<HTMLInputElement>("#wizard-folder-name");
+            if (input) input.value = path.split("/").pop() ?? "";
+          });
         }
-        const bar = el("div", "folder-bar");
-        const up = el("button", "ghost-btn", "↑ Up");
-        up.type = "button";
-        up.disabled = !folder?.parent;
-        up.addEventListener("click", () => folder?.parent && void browse(folder.parent));
-        const path = el("input", "folder-path") as HTMLInputElement;
-        path.value = folder?.path ?? "";
-        path.spellcheck = false;
-        path.setAttribute("aria-label", "Folder path");
-        path.addEventListener("keydown", (event) => {
-          if (event.key === "Enter") {
-            event.preventDefault();
-            void browse(path.value);
-          }
-        });
-        bar.append(up, path);
-        body.appendChild(bar);
-
-        if (folderError) {
-          body.appendChild(el("div", "projects-note error", folderError));
-        } else if (folder) {
-          const dirs = el("div", "folder-list");
-          if (folder.dirs.length === 0) dirs.appendChild(el("div", "projects-note", "No subfolders - import this folder."));
-          for (const dir of folder.dirs) {
-            const row = el("button", "folder-row", dir.name);
-            row.type = "button";
-            row.addEventListener("click", () => void browse(dir.path));
-            dirs.appendChild(row);
-          }
-          body.appendChild(dirs);
-          const name = nameInput(folder.path.split("/").pop() ?? "");
-          name.id = "wizard-folder-name";
-          body.appendChild(field("Project name", name));
-        }
-        window.setTimeout(() => body.querySelector<HTMLButtonElement>(".folder-row")?.focus(), 0);
+        body.appendChild(browser.element);
+        const name = nameInput(browser.path()?.split("/").pop() ?? "");
+        name.id = "wizard-folder-name";
+        body.appendChild(field("Project name", name));
+        window.setTimeout(() => browser?.element.querySelector<HTMLButtonElement>(".folder-row")?.focus(), 0);
       }
     };
 
@@ -382,12 +688,13 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
               body: JSON.stringify({ kind: "git", url, name: name || undefined }),
             });
           } else {
-            if (!folder) throw new Error("Pick a folder first.");
+            const path = browser?.path();
+            if (!path) throw new Error("Pick a folder first.");
             setStatus("Copying…");
             project = await apiRequest<ProjectInfo>(fetcher, "api/projects/import", {
               method: "POST",
               headers: { "content-type": "application/json" },
-              body: JSON.stringify({ kind: "folder", path: folder.path, name: name || undefined }),
+              body: JSON.stringify({ kind: "folder", path, name: name || undefined }),
             });
           }
           hooks.toast(`Created ${project.name}`);
@@ -397,7 +704,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
           if (first) await openProjectFile(project.name, first.path);
           else hooks.toast(`"${project.name}" has no .slate designs yet`);
         } catch (cause) {
-          setStatus(cause instanceof Error ? cause.message : String(cause), true);
+          setStatus(message(cause), true);
           busy = false;
           go.disabled = false;
         }
@@ -418,7 +725,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       closeWizard = null;
     };
     close.addEventListener("click", () => closeWizard?.());
-    void renderWizard();
+    renderWizard();
   };
 
   render();

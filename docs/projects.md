@@ -1,21 +1,28 @@
 # Projects
 
-A project is a folder of `.slate` designs - plus whatever else came with it
-(assets, docs, a `.git` when it was cloned). The editor works on one design at
-a time; a project is where those designs live together.
+A project is a workspace: a folder of `.slate` designs - plus whatever else
+came with it (assets, docs, a `.git` when it was cloned) - for one UI job.
+The editor works on one design at a time; a project is where those designs
+live together, where their versions are kept, and where the codebase the UI
+belongs to is connected.
 
-Projects sit in a workspace on the machine running `serve.ts`:
+Projects sit in a workspace root on the machine running `serve.ts`:
 
 ```
 ~/.local/share/slate/projects      # default
 $SLATE_PROJECTS                   # override
 ```
 
+There is no limit on the number of projects: every folder in the root is one
+workspace, and the `Projects` tab lists them all.
+
 ## The Projects tab
 
 The `Projects` tab lists every project in the workspace with its `.slate`
 files. Click a file to open it in the editor; the project chip next to the file
 name in the top bar shows which project file the document belongs to.
+
+Each card also carries the workspace's **codebase** link and its **History**.
 
 ## The wizard
 
@@ -39,8 +46,37 @@ repository or folder name and is sanitized to one safe path segment.
 ## Saving
 
 When the open document belongs to a project, **Save** (`Cmd+S`) writes it back
-to its file. Without a project it downloads a `.slate` file as before. The
-editor still autosaves to localStorage, so a reload never loses work.
+to its file and the workspace commits that as a version. Without a project it
+downloads a `.slate` file as before. The editor still autosaves to
+localStorage, so a reload never loses work.
+
+## Version history
+
+Every workspace is also a git repository. Creating a project, importing a
+folder and saving a design are each committed, so the workspace has a full
+history of its UI changes:
+
+- **History** on a project card lists the recent commits (hash, message,
+  relative date).
+- **Diff** shows a commit's patch inline.
+- **Restore** puts a commit's files back and records the restore as a new
+  commit - the history is append-only, nothing is ever rewritten.
+
+Versioning is local and best effort: the editor never pushes, and a save still
+succeeds when git is unavailable. An imported git repository keeps its own
+history and the workspace's versions are committed on top of it. A machine
+without a configured git identity gets commits as `Slate`.
+
+## Connecting a codebase
+
+**Connect codebase** on a project card links the workspace to the local folder
+of the codebase whose UI is being designed (picked with the same folder
+browser). The link is stored in `.slate-workspace.json` inside the workspace
+and shows on the card - with **Change** and **Disconnect** - so it is always
+clear which code a workspace's designs belong to. The file is machine-local
+configuration, excluded from the workspace's git, so restoring a version never
+drops the link. A path that has moved away is marked `missing`; the designs
+stay usable either way.
 
 ## The API
 
@@ -48,19 +84,27 @@ editor still autosaves to localStorage, so a reload never loses work.
 
 | Route | What it does |
 | --- | --- |
-| `GET /api/projects` | Workspace root, templates and every project with its files. |
+| `GET /api/projects` | Workspace root, templates and every project with its files and codebase. |
 | `POST /api/projects` | Create a project: `{ name, template }`. |
 | `POST /api/projects/import` | `{ kind: "git", url, name? }` or `{ kind: "folder", path, name? }`. |
 | `GET /api/projects/<name>/file?path=` | Read one file. |
-| `PUT /api/projects/<name>/file?path=` | Write one file. |
+| `PUT /api/projects/<name>/file?path=` | Write one file; returns the new version. |
+| `POST /api/projects/<name>/codebase` | Connect a codebase: `{ path }`. |
+| `DELETE /api/projects/<name>/codebase` | Disconnect it. |
+| `GET /api/projects/<name>/history` | Recent commits of the workspace. |
+| `GET /api/projects/<name>/history/<hash>` | One commit with its files and patch. |
+| `POST /api/projects/<name>/history/<hash>/restore` | Bring that version back as a new commit. |
 | `GET /api/fs/browse?path=` | List folders for the folder picker. |
 
 Every path resolves inside the project folder, so a request cannot read or
-write outside it, and writes from another origin are refused.
+write outside it; `.git` and the workspace settings are not design files; and
+writes from another origin are refused.
 
 ## Limits
 
 - Projects need `serve.ts` - a static deployment serves the editor but has no
   workspace.
-- Git imports are shallow clones; the editor does not commit or push.
+- Versioning needs `git` on the machine; without it saves still work but no
+  history is kept.
+- The editor commits but never pushes, and it does not run git hooks.
 - Files are handled as text (designs, JSON, Markdown).

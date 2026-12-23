@@ -58,10 +58,12 @@ Then open the printed URL (a random port unless `PORT` is set).
   that is open), Open reads one, Share copies a link that carries the whole
   design in the URL hash. The current design is also auto-saved to
   localStorage.
-- **Projects**: the `Projects` tab lists design projects from the workspace
-  (`~/.local/share/slate/projects`, or `SLATE_PROJECTS`). The wizard creates a
-  project from a template or imports one from a git URL or a local folder,
-  and opening a project file makes Save write back to it. See
+- **Projects**: the `Projects` tab lists design workspaces from the workspace
+  root (`~/.local/share/slate/projects`, or `SLATE_PROJECTS`). The wizard
+  creates a project from a template or imports one from a git URL or a local
+  folder, and opening a project file makes Save write back to it. Every
+  workspace is versioned with git (History shows, diffs and restores saved
+  versions) and can be connected to the codebase its UI belongs to. See
   [docs/projects.md](../docs/projects.md).
 - **Docs**: the `Docs` tab lists the Markdown pages in the repository's `docs/`
   directory (served by `serve.ts`) and renders the selected one.

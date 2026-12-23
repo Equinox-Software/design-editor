@@ -4,15 +4,20 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   browseFolder,
+  connectCodebase,
   createProject,
+  disconnectCodebase,
   handleProjectsRequest,
   importFolderProject,
   importGitProject,
   listProjects,
   listSlateFiles,
+  projectCommit,
+  projectHistory,
   readProject,
   readProjectFile,
   repoNameFromUrl,
+  restoreCommit,
   sanitizeProjectName,
   writeProjectFile,
 } from "../project-server.ts";
@@ -161,6 +166,84 @@ describe("folder browsing", () => {
   });
 });
 
+describe("workspace versioning", () => {
+  test("creating and saving a workspace leaves a git history", async () => {
+    const root = tempRoot();
+    await createProject(root, { name: "versioned" });
+    const created = await projectHistory(root, "versioned");
+    expect(created).toHaveLength(1);
+    expect(created[0].subject).toBe("Create workspace");
+
+    await writeProjectFile(root, "versioned", "versioned.slate", 'name "Second"');
+    const history = await projectHistory(root, "versioned");
+    expect(history).toHaveLength(2);
+    expect(history[0].subject).toBe("Save versioned.slate");
+    expect(history[0].short).toHaveLength(7);
+    expect(history[0].author).toBeTruthy();
+  });
+
+  test("a version shows its patch and can be restored", async () => {
+    const root = tempRoot();
+    await createProject(root, { name: "demo" });
+    await writeProjectFile(root, "demo", "demo.slate", 'name "Changed"');
+
+    const history = await projectHistory(root, "demo");
+    const detail = await projectCommit(root, "demo", history[0].hash);
+    expect(detail.entry.subject).toBe("Save demo.slate");
+    expect(detail.patch).toContain('name "Changed"');
+    expect(detail.files.map((file) => file.path)).toContain("demo.slate");
+
+    const first = history[history.length - 1];
+    await restoreCommit(root, "demo", first.hash);
+    expect(await readProjectFile(root, "demo", "demo.slate")).toContain('name "demo"');
+    const after = await projectHistory(root, "demo");
+    expect(after).toHaveLength(3);
+    expect(after[0].subject).toStartWith("Restore ");
+  });
+
+  test("unknown commits are refused", async () => {
+    const root = tempRoot();
+    await createProject(root, { name: "demo" });
+    await expect(projectCommit(root, "demo", "not-a-hash")).rejects.toThrow(/is not a commit/);
+    await expect(restoreCommit(root, "demo", "deadbeef")).rejects.toThrow(/no commit/);
+  });
+
+  test("the versioning data and workspace settings are not design files", async () => {
+    const root = tempRoot();
+    await createProject(root, { name: "demo" });
+    await expect(readProjectFile(root, "demo", ".git/config")).rejects.toThrow(/not a design file/);
+    await expect(writeProjectFile(root, "demo", ".slate-workspace.json", "{}")).rejects.toThrow(/managed/);
+  });
+});
+
+describe("codebase connection", () => {
+  test("connects, lists and disconnects a codebase", async () => {
+    const root = tempRoot();
+    const codebase = tempRoot();
+    await createProject(root, { name: "ui" });
+
+    const connected = await connectCodebase(root, "ui", codebase);
+    expect(connected.codebase).toMatchObject({ path: codebase, exists: true });
+    // The link is workspace settings, not a versioned UI change.
+    expect(await projectHistory(root, "ui")).toHaveLength(1);
+
+    const listed = await listProjects(root);
+    expect(listed[0].codebase?.path).toBe(codebase);
+
+    const disconnected = await disconnectCodebase(root, "ui");
+    expect(disconnected.codebase).toBeNull();
+    expect((await listProjects(root))[0].codebase).toBeNull();
+  });
+
+  test("a missing folder is refused", async () => {
+    const root = tempRoot();
+    await createProject(root, { name: "ui" });
+    await expect(connectCodebase(root, "ui", join(root, "nope"))).rejects.toThrow(/not a folder/);
+    await expect(connectCodebase(root, "ui", "  ")).rejects.toThrow(/required/);
+    await expect(disconnectCodebase(root, "ui")).rejects.toThrow(/no connected codebase/);
+  });
+});
+
 describe("the HTTP API", () => {
   const call = (root: string, path: string, init: RequestInit = {}): Promise<Response> =>
     handleProjectsRequest(new Request(`http://localhost:4477${path}`, init), root).then((response) => {
@@ -194,10 +277,39 @@ describe("the HTTP API", () => {
 
     const saved = await call(root, "/api/projects/demo/file?path=screen.slate", { method: "PUT", body: 'name "Screen"' });
     expect(saved.status).toBe(200);
+    const savedBody = (await saved.json()) as { version?: { short: string } | null };
+    expect(savedBody.version?.short).toHaveLength(7);
     expect(await readProjectFile(root, "demo", "screen.slate")).toBe('name "Screen"');
 
     const escaped = await call(root, "/api/projects/demo/file?path=..%2Foutside.slate", { method: "PUT", body: "nope" });
     expect(escaped.status).toBe(400);
+  });
+
+  test("serves the workspace history and codebase over the API", async () => {
+    const root = tempRoot();
+    await createProject(root, { name: "api" });
+    await writeProjectFile(root, "api", "api.slate", 'name "Api"');
+
+    const history = (await (await call(root, "/api/projects/api/history")).json()) as { entries: Array<{ hash: string; subject: string }> };
+    expect(history.entries[0].subject).toBe("Save api.slate");
+
+    const detail = (await (await call(root, `/api/projects/api/history/${history.entries[0].hash}`)).json()) as { patch: string };
+    expect(detail.patch).toContain('name "Api"');
+
+    const restored = await call(root, `/api/projects/api/history/${history.entries[1].hash}/restore`, { method: "POST" });
+    expect(restored.status).toBe(200);
+    expect(await readProjectFile(root, "api", "api.slate")).toContain('name "api"');
+
+    const codebase = tempRoot();
+    const connected = await call(root, "/api/projects/api/codebase", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ path: codebase }),
+    });
+    expect(((await connected.json()) as { codebase: { path: string } }).codebase.path).toBe(codebase);
+
+    const disconnected = await call(root, "/api/projects/api/codebase", { method: "DELETE" });
+    expect(((await disconnected.json()) as { codebase: null }).codebase).toBeNull();
   });
 
   test("imports a local folder over the API", async () => {

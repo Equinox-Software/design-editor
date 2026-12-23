@@ -18,10 +18,35 @@ export interface ProjectFile {
   modified: number;
 }
 
+export interface CodebaseInfo {
+  /** Absolute path of the connected codebase on this machine. */
+  path: string;
+  name: string;
+  connectedAt: string;
+  /** Whether the path still exists (computed on read, never stored). */
+  exists: boolean;
+}
+
 export interface ProjectInfo {
   name: string;
   path: string;
   files: ProjectFile[];
+  codebase: CodebaseInfo | null;
+}
+
+export interface HistoryEntry {
+  hash: string;
+  short: string;
+  subject: string;
+  author: string;
+  /** ISO date of the commit. */
+  date: string;
+}
+
+export interface CommitDetail {
+  entry: HistoryEntry;
+  files: Array<{ path: string; additions: number; deletions: number }>;
+  patch: string;
 }
 
 export interface ProjectTemplate {
@@ -101,6 +126,43 @@ async function exists(path: string): Promise<boolean> {
   }
 }
 
+// ------------------------------------------------------------ workspace meta
+
+/** Workspace settings live next to the designs, in one small JSON file. */
+const WORKSPACE_FILE = ".slate-workspace.json";
+
+interface WorkspaceMeta {
+  version: 1;
+  codebase?: { path: string; connectedAt: string };
+}
+
+async function readMeta(dir: string): Promise<WorkspaceMeta> {
+  try {
+    const value = (await Bun.file(join(dir, WORKSPACE_FILE)).json()) as WorkspaceMeta;
+    return value && typeof value === "object" ? { ...value, version: 1 } : { version: 1 };
+  } catch {
+    return { version: 1 };
+  }
+}
+
+async function writeMeta(dir: string, meta: WorkspaceMeta): Promise<void> {
+  await Bun.write(join(dir, WORKSPACE_FILE), `${JSON.stringify(meta, null, 2)}\n`);
+}
+
+async function codebaseInfo(dir: string): Promise<CodebaseInfo | null> {
+  const meta = await readMeta(dir);
+  if (!meta.codebase?.path) return null;
+  const path = meta.codebase.path;
+  return { path, name: basename(path), connectedAt: meta.codebase.connectedAt ?? "", exists: await exists(path) };
+}
+
+/** Paths the file API never touches: versioning data and workspace settings. */
+function guardWorkspacePath(relative: string): void {
+  const parts = relative.split(/[/\\]/);
+  if (parts.includes(".git")) throw new Error(`"${relative}" is not a design file`);
+  if (parts.includes(WORKSPACE_FILE)) throw new Error(`"${WORKSPACE_FILE}" is managed by the workspace`);
+}
+
 /** Every .slate file under a project, skipping hidden and junk directories. */
 export async function listSlateFiles(dir: string): Promise<ProjectFile[]> {
   const files: ProjectFile[] = [];
@@ -125,7 +187,7 @@ export async function listProjects(root: string = projectsRoot()): Promise<Proje
   for (const entry of entries) {
     if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
     const dir = join(root, entry.name);
-    projects.push({ name: entry.name, path: dir, files: await listSlateFiles(dir) });
+    projects.push({ name: entry.name, path: dir, files: await listSlateFiles(dir), codebase: await codebaseInfo(dir) });
   }
   return projects.sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -133,21 +195,25 @@ export async function listProjects(root: string = projectsRoot()): Promise<Proje
 export async function readProject(root: string, name: string): Promise<ProjectInfo> {
   const dir = projectDir(root, name);
   if (!(await exists(dir))) throw new Error(`no project named "${name}"`);
-  return { name, path: dir, files: await listSlateFiles(dir) };
+  return { name, path: dir, files: await listSlateFiles(dir), codebase: await codebaseInfo(dir) };
 }
 
 export async function readProjectFile(root: string, name: string, relative: string): Promise<string> {
+  guardWorkspacePath(relative);
   const file = insideProject(projectDir(root, name), relative);
   const handle = Bun.file(file);
   if (!(await handle.exists())) throw new Error(`no file "${relative}" in ${name}`);
   return await handle.text();
 }
 
-export async function writeProjectFile(root: string, name: string, relative: string, content: string): Promise<void> {
-  const file = insideProject(projectDir(root, name), relative);
-  if (file === projectDir(root, name)) throw new Error("a file path is required");
+export async function writeProjectFile(root: string, name: string, relative: string, content: string): Promise<HistoryEntry | null> {
+  guardWorkspacePath(relative);
+  const dir = projectDir(root, name);
+  const file = insideProject(dir, relative);
+  if (file === dir) throw new Error("a file path is required");
   await mkdir(dirname(file), { recursive: true });
   await Bun.write(file, content);
+  return commitWorkspace(dir, `Save ${relative}`);
 }
 
 /** The blank starter: one empty screen named after the project. */
@@ -183,6 +249,7 @@ export async function createProject(root: string, input: { name: string; templat
   } else {
     await Bun.write(join(dir, `${name}.slate`), starterDesign(name));
   }
+  await commitWorkspace(dir, "Create workspace");
   return readProject(root, name);
 }
 
@@ -238,6 +305,7 @@ export async function importFolderProject(root: string, input: FolderImport): Pr
       return !SKIP_DIRS.has(base) && base !== ".DS_Store";
     },
   });
+  await commitWorkspace(dir, "Import folder");
   return readProject(root, name);
 }
 
@@ -256,6 +324,180 @@ export async function browseFolder(rawPath: string): Promise<BrowseResult> {
     .map((entry) => ({ name: entry.name, path: join(target, entry.name) }))
     .sort((a, b) => a.name.localeCompare(b.name));
   return { path: target, parent: target === "/" ? null : dirname(target), dirs };
+}
+
+// ------------------------------------------------------------------ versions
+//
+// A workspace is also a git repository: every save through the editor becomes a
+// commit, so the Projects tab can show the history of a workspace's UI changes
+// and bring an old version back. Versioning is best effort - a save must never
+// fail because git did.
+
+interface GitResult {
+  code: number;
+  stdout: string;
+  stderr: string;
+}
+
+async function git(dir: string, args: string[]): Promise<GitResult> {
+  const proc = Bun.spawn(["git", "--no-optional-locks", ...args], {
+    cwd: dir,
+    stdout: "pipe",
+    stderr: "pipe",
+    env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+  });
+  const [stdout, stderr, code] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text(), proc.exited]);
+  return { code, stdout, stderr };
+}
+
+async function isRepo(dir: string): Promise<boolean> {
+  return exists(join(dir, ".git"));
+}
+
+async function ensureRepo(dir: string): Promise<void> {
+  if (await isRepo(dir)) return;
+  let init = await git(dir, ["init", "-q", "-b", "main"]);
+  if (init.code !== 0) init = await git(dir, ["init", "-q"]); // git before 2.28 has no -b
+  if (init.code !== 0) throw new Error(`git init failed: ${init.stderr.trim()}`);
+}
+
+/**
+ * Keeps the workspace settings out of the versions: the codebase link is
+ * machine-local configuration, and restoring an old design version should not
+ * silently drop it. `.git/info/exclude` is local, so imported repos stay clean.
+ */
+async function ignoreWorkspaceMeta(dir: string): Promise<void> {
+  const exclude = join(dir, ".git", "info", "exclude");
+  const current = await Bun.file(exclude).text().catch(() => "");
+  if (current.split("\n").some((line) => line.trim() === WORKSPACE_FILE)) return;
+  await mkdir(dirname(exclude), { recursive: true });
+  await Bun.write(exclude, `${current}${current && !current.endsWith("\n") ? "\n" : ""}${WORKSPACE_FILE}\n`);
+}
+
+const LOG_FORMAT = "%H%x1f%s%x1f%aI%x1f%an";
+
+function parseLogEntry(line: string): HistoryEntry {
+  const [hash, subject, date, author] = line.split("\x1f");
+  return { hash: hash ?? "", short: (hash ?? "").slice(0, 7), subject: subject ?? "", date: date ?? "", author: author ?? "" };
+}
+
+// Git operations on one workspace run one at a time; parallel saves would
+// otherwise fight over the index lock.
+const commitQueues = new Map<string, Promise<unknown>>();
+
+/** Commits every change in a workspace; resolves to the new commit or null. */
+export function commitWorkspace(dir: string, message: string): Promise<HistoryEntry | null> {
+  const previous = commitQueues.get(dir) ?? Promise.resolve();
+  const next = previous
+    .catch(() => {})
+    .then(() => commitNow(dir, message))
+    .catch(() => null);
+  commitQueues.set(dir, next);
+  void next.finally(() => {
+    if (commitQueues.get(dir) === next) commitQueues.delete(dir);
+  });
+  return next;
+}
+
+async function commitNow(dir: string, message: string): Promise<HistoryEntry | null> {
+  await ensureRepo(dir);
+  await ignoreWorkspaceMeta(dir);
+  if ((await git(dir, ["add", "-A"])).code !== 0) return null;
+  if (!(await git(dir, ["status", "--porcelain"])).stdout.trim()) return null;
+  let commit = await git(dir, ["commit", "-q", "--no-verify", "-m", message]);
+  // A machine without a git identity still gets versioning, under a tool name.
+  if (commit.code !== 0 && /(who you are|auto-detect email|empty ident)/i.test(commit.stderr)) {
+    commit = await git(dir, ["-c", "user.name=Slate", "-c", "user.email=slate@localhost", "commit", "-q", "--no-verify", "-m", message]);
+  }
+  if (commit.code !== 0) return null;
+  const head = await git(dir, ["log", "-1", `--format=${LOG_FORMAT}`]);
+  return head.code === 0 ? parseLogEntry(head.stdout.trim()) : null;
+}
+
+/** Recent commits of a workspace, newest first; empty when it has none. */
+export async function projectHistory(root: string, name: string, limit = 50): Promise<HistoryEntry[]> {
+  const dir = projectDir(root, name);
+  if (!(await exists(dir)) || !(await isRepo(dir))) return [];
+  const log = await git(dir, ["log", `-n${limit}`, `--format=${LOG_FORMAT}`]);
+  // An empty repository exits non-zero: there simply is no history yet.
+  if (log.code !== 0) return [];
+  return log.stdout.split("\n").filter(Boolean).map(parseLogEntry);
+}
+
+const COMMIT_HASH = /^[0-9a-f]{4,40}$/i;
+
+function commitHash(raw: string): string {
+  const hash = raw.trim();
+  if (!COMMIT_HASH.test(hash)) throw new Error(`"${raw}" is not a commit`);
+  return hash;
+}
+
+async function existingCommit(dir: string, name: string, raw: string): Promise<string> {
+  const commit = commitHash(raw);
+  const known = await git(dir, ["rev-parse", "--verify", "--quiet", `${commit}^{commit}`]);
+  if (known.code !== 0) throw new Error(`no commit ${raw} in "${name}"`);
+  return commit;
+}
+
+const MAX_PATCH = 200_000;
+
+/** One commit with its changed files and patch (capped for the browser). */
+export async function projectCommit(root: string, name: string, hash: string): Promise<CommitDetail> {
+  const dir = projectDir(root, name);
+  const commit = await existingCommit(dir, name, hash);
+  const shown = await git(dir, ["show", "--no-color", "--no-ext-diff", `--format=${LOG_FORMAT}`, "--patch", commit]);
+  if (shown.code !== 0) throw new Error(shown.stderr.trim() || `no commit ${hash} in "${name}"`);
+  const [header, ...body] = shown.stdout.split("\n");
+  const stats = await git(dir, ["show", "--no-color", "--format=", "--numstat", commit]);
+  const files = stats.stdout
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => {
+      const [additions, deletions, path] = line.split("\t");
+      return { path: path ?? "", additions: Number(additions) || 0, deletions: Number(deletions) || 0 };
+    });
+  let patch = body.join("\n");
+  if (patch.length > MAX_PATCH) patch = `${patch.slice(0, MAX_PATCH)}\n… diff truncated …`;
+  return { entry: parseLogEntry(header), files, patch };
+}
+
+/** Puts a commit's files back and records that as a new commit. */
+export async function restoreCommit(root: string, name: string, hash: string): Promise<HistoryEntry | null> {
+  const dir = projectDir(root, name);
+  const commit = await existingCommit(dir, name, hash);
+  const subject = await git(dir, ["log", "-1", "--format=%s", commit]);
+  if (subject.code !== 0) throw new Error(subject.stderr.trim() || `no commit ${hash} in "${name}"`);
+  // Exactly the index/worktree half of `git reset --hard <hash>`, without moving
+  // HEAD - the history stays append-only.
+  const restored = await git(dir, ["read-tree", "--reset", "-u", commit]);
+  if (restored.code !== 0) throw new Error(restored.stderr.trim() || "could not restore the commit");
+  return commitWorkspace(dir, `Restore ${commit.slice(0, 7)}${subject.stdout.trim() ? `: ${subject.stdout.trim()}` : ""}`);
+}
+
+// -------------------------------------------------------------- codebase link
+
+/** Points a workspace at the codebase whose UI is being designed. */
+export async function connectCodebase(root: string, name: string, rawPath: string): Promise<ProjectInfo> {
+  const dir = projectDir(root, name);
+  if (!(await exists(dir))) throw new Error(`no project named "${name}"`);
+  const raw = rawPath.trim();
+  if (!raw) throw new Error("a codebase path is required");
+  const path = resolve(expandHome(raw));
+  const info = await stat(path).catch(() => null);
+  if (!info?.isDirectory()) throw new Error(`"${rawPath}" is not a folder`);
+  const meta = await readMeta(dir);
+  meta.codebase = { path, connectedAt: new Date().toISOString() };
+  await writeMeta(dir, meta);
+  return readProject(root, name);
+}
+
+export async function disconnectCodebase(root: string, name: string): Promise<ProjectInfo> {
+  const dir = projectDir(root, name);
+  const meta = await readMeta(dir);
+  if (!meta.codebase) throw new Error(`"${name}" has no connected codebase`);
+  delete meta.codebase;
+  await writeMeta(dir, meta);
+  return readProject(root, name);
 }
 
 // ------------------------------------------------------------------ requests
@@ -280,16 +522,19 @@ async function jsonBody(request: Request): Promise<Record<string, unknown>> {
   }
 }
 
-const WORKSPACE = /^\/api\/projects(?:\/([^/]+)\/file)?$/;
-
 /**
  * Handles the project routes; returns null when the path is not ours:
- *   GET  /api/projects                 workspace, templates and projects
- *   POST /api/projects                create from a template
- *   POST /api/projects/import         clone a git repo or copy a local folder
- *   GET  /api/projects/<name>/file     read one file (?path=relative)
- *   PUT  /api/projects/<name>/file     write one file (?path=relative)
- *   GET  /api/fs/browse               list folders for the folder picker (?path=)
+ *   GET  /api/projects                     workspace, templates and projects
+ *   POST /api/projects                    create from a template
+ *   POST /api/projects/import             clone a git repo or copy a local folder
+ *   GET  /api/projects/<name>/file        read one file (?path=relative)
+ *   PUT  /api/projects/<name>/file        write one file (?path=relative)
+ *   POST /api/projects/<name>/codebase    connect a codebase { path }
+ *   DELETE /api/projects/<name>/codebase  disconnect it
+ *   GET  /api/projects/<name>/history     recent commits of the workspace
+ *   GET  /api/projects/<name>/history/<hash>          one commit with its patch
+ *   POST /api/projects/<name>/history/<hash>/restore  bring that version back
+ *   GET  /api/fs/browse                  list folders for the folder picker (?path=)
  */
 export async function handleProjectsRequest(request: Request, root: string = projectsRoot()): Promise<Response | null> {
   const url = new URL(request.url);
@@ -333,18 +578,40 @@ export async function handleProjectsRequest(request: Request, root: string = pro
       return Response.json(project, { status: 201 });
     }
 
-    const match = path.match(WORKSPACE);
-    if (match && match[1] && url.searchParams.get("path")) {
-      const name = decodeURIComponent(match[1]);
-      const relative = url.searchParams.get("path") ?? "";
-      if (request.method === "GET") {
-        return new Response(await readProjectFile(root, name, relative), {
-          headers: { "content-type": "text/plain; charset=utf-8" },
-        });
+    const parts = path.split("/").filter(Boolean).map((part) => decodeURIComponent(part));
+    if (parts[0] === "api" && parts[1] === "projects" && parts[2]) {
+      const name = parts[2];
+      const rest = parts.slice(3);
+
+      if (rest.length === 1 && rest[0] === "file" && url.searchParams.get("path")) {
+        const relative = url.searchParams.get("path") ?? "";
+        if (request.method === "GET") {
+          return new Response(await readProjectFile(root, name, relative), {
+            headers: { "content-type": "text/plain; charset=utf-8" },
+          });
+        }
+        if (request.method === "PUT") {
+          const version = await writeProjectFile(root, name, relative, await request.text());
+          return Response.json({ saved: true, project: name, path: relative, version });
+        }
       }
-      if (request.method === "PUT") {
-        await writeProjectFile(root, name, relative, await request.text());
-        return Response.json({ saved: true, project: name, path: relative });
+
+      if (rest.length === 1 && rest[0] === "codebase") {
+        if (request.method === "POST") {
+          const body = await jsonBody(request);
+          return Response.json(await connectCodebase(root, name, String(body.path ?? "")));
+        }
+        if (request.method === "DELETE") return Response.json(await disconnectCodebase(root, name));
+      }
+
+      if (rest.length === 1 && rest[0] === "history" && request.method === "GET") {
+        return Response.json({ entries: await projectHistory(root, name) });
+      }
+      if (rest.length === 2 && rest[0] === "history" && request.method === "GET") {
+        return Response.json(await projectCommit(root, name, rest[1]));
+      }
+      if (rest.length === 3 && rest[0] === "history" && rest[2] === "restore" && request.method === "POST") {
+        return Response.json({ restored: await restoreCommit(root, name, rest[1]) });
       }
     }
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import type { ProjectInfo } from "../src/projects.ts";
+import type { HistoryEntry, ProjectInfo } from "../src/projects.ts";
 
 function setupDom(): void {
   const window = new Window();
@@ -9,13 +9,28 @@ function setupDom(): void {
   (globalThis as unknown as { Event: unknown }).Event = window.Event;
 }
 setupDom();
-const { createProjectsView, formatSize, saveProjectFile } = await import("../src/projects.ts");
+const { createProjectsView, formatRelativeDate, formatSize, saveProjectFile } = await import("../src/projects.ts");
 
 const PROJECT: ProjectInfo = {
   name: "demo",
   path: "/workspace/demo",
   files: [{ path: "screens/home.slate", name: "home.slate", size: 2048, modified: 0 }],
+  codebase: null,
 };
+
+const LINKED: ProjectInfo = {
+  name: "linked",
+  path: "/workspace/linked",
+  files: [],
+  codebase: { path: "/code/app", name: "app", connectedAt: "2026-01-01T00:00:00.000Z", exists: true },
+};
+
+const HISTORY: HistoryEntry[] = [
+  { hash: "aaa1111222233334444555", short: "aaa1111", subject: "Save home.slate", author: "Test", date: new Date().toISOString() },
+  { hash: "bbb1111222233334444555", short: "bbb1111", subject: "Create workspace", author: "Test", date: new Date(Date.now() - 3_600_000).toISOString() },
+];
+
+const PATCH = 'diff --git a/screens/home.slate b/screens/home.slate\n+name "Home"';
 
 interface Call {
   url: string;
@@ -24,7 +39,7 @@ interface Call {
 }
 
 function fakeFetch(calls: Call[], overrides: Record<string, () => Response> = {}): typeof fetch {
-  const payload = { root: "/workspace", templates: [{ id: "blank", label: "Blank design" }], projects: [PROJECT] };
+  const payload = { root: "/workspace", templates: [{ id: "blank", label: "Blank design" }], projects: [PROJECT, LINKED] };
   return (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     const method = init?.method ?? "GET";
@@ -35,6 +50,12 @@ function fakeFetch(calls: Call[], overrides: Record<string, () => Response> = {}
     if (url === "api/projects" && method === "GET") return Response.json(payload);
     if (url === "api/projects" && method === "POST") return Response.json({ name: "fresh", path: "/workspace/fresh", files: [{ path: "fresh.slate", name: "fresh.slate", size: 10, modified: 0 }] }, { status: 201 });
     if (url.startsWith("api/projects/import")) return Response.json({ name: "imported", path: "/workspace/imported", files: [] }, { status: 201 });
+    if (url === "api/projects/demo/history" && method === "GET") return Response.json({ entries: HISTORY });
+    if (url.startsWith("api/projects/demo/history/") && method === "GET") return Response.json({ entry: HISTORY[0], files: [], patch: PATCH });
+    if (url.endsWith("/restore") && method === "POST") return Response.json({ restored: HISTORY[1] });
+    if (url === "api/projects/demo/codebase" && method === "POST") return Response.json({ ...PROJECT, codebase: { path: "/home/user", name: "user", connectedAt: "", exists: true } });
+    if (url === "api/projects/linked/codebase" && method === "DELETE") return Response.json({ ...LINKED, codebase: null });
+    if (url.startsWith("api/projects/demo/file") && method === "PUT") return Response.json({ saved: true, project: "demo", path: "screens/home.slate", version: HISTORY[0] });
     if (url.startsWith("api/projects/demo/file")) return new Response('name "Home"');
     if (url.startsWith("api/projects/fresh/file")) return new Response('name "Fresh"');
     if (url.startsWith("api/fs/browse")) return Response.json({ path: "/home/user", parent: "/home", dirs: [{ name: "designs", path: "/home/user/designs" }] });
@@ -78,6 +99,9 @@ const click = (element: Element | null | undefined): void => {
   (element as HTMLElement).click();
 };
 
+const button = (scope: ParentNode, label: string): HTMLButtonElement | undefined =>
+  [...scope.querySelectorAll("button")].find((candidate) => candidate.textContent === label) as HTMLButtonElement | undefined;
+
 describe("projects view", () => {
   beforeEach(() => {
     document.body.replaceChildren();
@@ -86,6 +110,7 @@ describe("projects view", () => {
   test("lists projects and opens a design file", async () => {
     const h = await setup();
     expect(h.container.textContent).toContain("demo");
+    expect(h.container.textContent).toContain("2 projects");
     expect(h.container.textContent).toContain("screens/home.slate");
 
     click([...h.container.querySelectorAll(".project-file")][0]);
@@ -95,7 +120,7 @@ describe("projects view", () => {
 
   test("the new project wizard creates and opens one", async () => {
     const h = await setup();
-    click([...h.container.querySelectorAll("button")].find((button) => button.textContent === "New project"));
+    click(button(h.container, "New project"));
     const dialog = h.wizard()?.querySelector(".wizard") as HTMLElement;
     expect(dialog).toBeTruthy();
 
@@ -149,6 +174,55 @@ describe("projects view", () => {
     expect(dialog.querySelector(".wizard-status")?.classList.contains("error")).toBe(true);
     expect(h.wizard()).not.toBeNull();
   });
+
+  test("a workspace's history unfolds, shows a diff and restores a version", async () => {
+    const h = await setup();
+    click(button(h.container, "History"));
+    await flush();
+
+    expect(h.calls.some((call) => call.url === "api/projects/demo/history")).toBe(true);
+    expect(h.container.textContent).toContain("Save home.slate");
+    expect(h.container.textContent).toContain("Create workspace");
+
+    click(button(h.container, "Diff"));
+    await flush();
+    expect(h.calls.some((call) => call.url === `api/projects/demo/history/${HISTORY[0].hash}`)).toBe(true);
+    expect(h.container.querySelector(".history-diff")?.textContent).toContain("diff --git");
+
+    const restore = button(h.container, "Restore");
+    click(restore);
+    expect(restore?.textContent).toBe("Confirm");
+    click(restore);
+    await flush();
+    expect(h.calls.some((call) => call.method === "POST" && call.url === `api/projects/demo/history/${HISTORY[0].hash}/restore`)).toBe(true);
+    expect(h.toasts.some((toast) => toast.includes("Restored aaa1111"))).toBe(true);
+  });
+
+  test("a codebase is connected through the folder picker", async () => {
+    const h = await setup();
+    click(button(h.container, "Connect codebase"));
+    await flush();
+
+    const picker = document.querySelector(".codebase-picker") as HTMLElement;
+    expect(picker).toBeTruthy();
+    expect(picker.querySelector(".folder-path")).toBeTruthy();
+    click(button(picker, "Connect"));
+    await flush();
+
+    const post = h.calls.find((call) => call.method === "POST" && call.url === "api/projects/demo/codebase");
+    expect(post && JSON.parse(post.body)).toEqual({ path: "/home/user" });
+    expect(document.querySelector(".codebase-picker")).toBeNull();
+  });
+
+  test("a connected codebase can be disconnected", async () => {
+    const h = await setup();
+    const linked = [...h.container.querySelectorAll(".project-card")].find((card) => card.textContent?.includes("linked")) as HTMLElement;
+    expect(linked.textContent).toContain("/code/app");
+    click(button(linked, "Disconnect"));
+    await flush();
+    expect(h.calls.some((call) => call.method === "DELETE" && call.url === "api/projects/linked/codebase")).toBe(true);
+    expect(h.toasts.some((toast) => toast.includes("Disconnected"))).toBe(true);
+  });
 });
 
 describe("project helpers", () => {
@@ -158,13 +232,22 @@ describe("project helpers", () => {
     expect(formatSize(5 * 1024 * 1024)).toBe("5.0 MB");
   });
 
+  test("dates are relative", () => {
+    const now = Date.parse("2026-06-01T12:00:00Z");
+    expect(formatRelativeDate("2026-06-01T11:59:30Z", now)).toBe("just now");
+    expect(formatRelativeDate("2026-06-01T11:55:00Z", now)).toBe("5 min ago");
+    expect(formatRelativeDate("2026-06-01T10:00:00Z", now)).toBe("2 h ago");
+    expect(formatRelativeDate("2026-05-29T12:00:00Z", now)).toBe("3 d ago");
+    expect(formatRelativeDate("not a date", now)).toBe("");
+  });
+
   test("saving writes the file back to its project", async () => {
     const calls: Call[] = [];
     const request = fakeFetch(calls);
-    // The fake answers reads; a save just needs the request to go out.
-    await saveProjectFile("demo", "screens/home.slate", 'name "Home"', request);
+    const result = await saveProjectFile("demo", "screens/home.slate", 'name "Home"', request);
     const put = calls.find((call) => call.method === "PUT");
     expect(put?.url).toBe("api/projects/demo/file?path=screens%2Fhome.slate");
     expect(put?.body).toBe('name "Home"');
+    expect(result.version?.short).toBe("aaa1111");
   });
 });

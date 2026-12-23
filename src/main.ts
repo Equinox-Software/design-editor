@@ -736,7 +736,7 @@ function saveFile(): void {
   if (projectFile) {
     const target = projectFile;
     void saveProjectFile(target.project, target.path, serializeDesign(editor.doc)).then(
-      () => toast(`Saved ${target.project}/${target.path}`),
+      (result) => toast(`Saved ${target.project}/${target.path}${result.version ? ` · ${result.version.short}` : ""}`),
       (error) => toast(`Could not save: ${error instanceof Error ? error.message : String(error)}`),
     );
     return;
