@@ -136,7 +136,7 @@ function layerRow(editor: Editor, node: DesignNode, depth: number): HTMLElement 
 
 function appendLayers(editor: Editor, container: HTMLElement, nodes: DesignNode[], depth: number): void {
   // Topmost layers first, like every design tool.
-  for (const node of [...nodes].reverse()) {
+  for (const node of nodes.toReversed()) {
     container.appendChild(layerRow(editor, node, depth));
     if (node.children.length > 0 && !collapsed.has(node.id)) {
       appendLayers(editor, container, node.children, depth + 1);

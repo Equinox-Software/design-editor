@@ -415,7 +415,7 @@ export function resizeAncestors(doc: DesignDoc, id: string): void {
     return false;
   };
   if (!find(doc.root, [])) return;
-  for (const node of chain.reverse()) stackSize(node);
+  for (const node of chain.toReversed()) stackSize(node);
 }
 
 /** Creates the layer for one ui schema element - what a palette button adds. */
