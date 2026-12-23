@@ -420,8 +420,11 @@ $<HTMLButtonElement>("#jf-download").addEventListener("click", () => {
 
 // ------------------------------------------------------------ theme
 
+const prefersDark = matchMedia("(prefers-color-scheme: dark)");
 const savedTheme = loadTheme(localStorage);
-let themeState: ThemeState = savedTheme ?? defaultTheme(matchMedia("(prefers-color-scheme: dark)").matches);
+let themeState: ThemeState = savedTheme ?? defaultTheme(prefersDark.matches);
+/** True while nothing explicit has been chosen, so the system can still flip it. */
+let followsSystem = !savedTheme;
 
 // A company default ships as company-theme.json next to index.html; a user's
 // own choice always wins over it.
@@ -430,12 +433,22 @@ if (!savedTheme) {
     const response = await fetch("./company-theme.json");
     if (response.ok) {
       const company = parseThemeJson(await response.text());
-      if (company) themeState = { ...company, mode: "custom" };
+      if (company) {
+        themeState = { ...company, mode: "custom" };
+        followsSystem = false;
+      }
     }
   } catch {
     // no company default - keep the light/dark default
   }
 }
+
+prefersDark.addEventListener("change", (event) => {
+  if (!followsSystem) return;
+  themeState = defaultTheme(event.matches);
+  applyTheme(document.documentElement, themeState);
+  syncThemePanel();
+});
 
 const themeColorInputs = new Map<string, HTMLInputElement>();
 for (const spec of THEME_COLORS) {
@@ -475,6 +488,7 @@ function syncThemePanel(): void {
 }
 
 function commitTheme(): void {
+  followsSystem = false;
   applyTheme(document.documentElement, themeState);
   saveTheme(localStorage, themeState);
   syncThemePanel();
