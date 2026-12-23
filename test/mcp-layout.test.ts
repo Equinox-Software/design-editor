@@ -8,6 +8,7 @@ import {
   checkDesign,
   describeNode,
   exportFlow,
+  exportMockImage,
   fitDocument,
   flowOverview,
   formatTree,
@@ -167,6 +168,7 @@ describe("slate-layout MCP", () => {
       "flow_link",
       "flow_screen",
       "flow_export",
+      "mock_export",
     ]);
     expect(tools.find((tool) => tool.name === "layout_place")?.inputSchema.required).toEqual(["id"]);
   });
@@ -378,6 +380,25 @@ describe("flow tools", () => {
     expect(await call("flow_overview", { design: FLOW })).toContain("2 screen(s)");
     const exported = await call("flow_export", { design: FLOW, format: "json" });
     expect(JSON.parse(exported).screens).toHaveLength(2);
+    expect(await call("mock_export", { design: FLOW, screen: "Login" })).toStartWith("<svg ");
+  });
+
+  test("mock_export draws the states side by side with titles", () => {
+    const doc = parseDesign(FLOW);
+    const svg = exportMockImage(doc, { screen: "Login" });
+    expect(svg).toStartWith("<svg ");
+    expect(svg).toContain(">Login · default</text>");
+    expect(svg).toContain(">Login · error</text>");
+    // Both state frames are 320 wide: padding + 320 + gap + 320 + padding.
+    expect(svg).toContain('width="720"');
+  });
+
+  test("mock_export can pick one state, drop titles and reports unknown ones", () => {
+    const doc = parseDesign(FLOW);
+    const svg = exportMockImage(doc, { screen: "Login", state: "error", titles: false });
+    expect(svg).not.toContain("<text");
+    expect(() => exportMockImage(doc, { screen: "Login", state: "nope" })).toThrow(/no state "nope"/);
+    expect(() => exportMockImage(doc, { screen: "Nope" })).toThrow(/no screen "Nope"/);
   });
 });
 

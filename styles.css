@@ -2106,6 +2106,33 @@ select {
   padding: 4px 0 10px;
 }
 
+.screen-export {
+  padding: 2px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.state-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.state-export {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 9.5px;
+  font-family: var(--mono);
+}
+
+.state-export:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .flow-graph-wrap {
   overflow: auto;
   border: 1px solid var(--border);

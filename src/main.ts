@@ -29,6 +29,7 @@ import { createProjectsView, saveProjectFile } from "./projects.ts";
 import { exportEgui, importEgui } from "./egui.ts";
 import { renderMarkdown } from "./markdown.ts";
 import { renderMermaid } from "./mermaid.ts";
+import { renderMockImage, type MockImage } from "./export-image.ts";
 import { createShortcutsSheet } from "./shortcuts.ts";
 import { welcomeDoc } from "./welcome.ts";
 import { icons } from "./icons.ts";
@@ -181,7 +182,7 @@ function render(): void {
     if (!containsFocus(tokensList)) renderTokens(editor, tokensList);
     renderComments(editor, commentsPanel);
     if (!overviewPanel.classList.contains("hidden")) renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
-    if (!screensPanel.classList.contains("hidden")) renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText);
+    if (!screensPanel.classList.contains("hidden")) renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText, exportScreenImage);
     if (!iconsPanel.classList.contains("hidden")) renderIconBrowser(editor, iconsBody, iconsSummary, { onPick: pickIcon });
   }
   if (!containsFocus(inspector)) renderInspector(editor, inspector);
@@ -367,7 +368,7 @@ const setTab = (tab: Tab): void => {
     codeError.textContent = "";
   }
   if (tab === "overview") renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
-  if (tab === "screens") renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText);
+  if (tab === "screens") renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText, exportScreenImage);
   if (tab === "icons") renderIconBrowser(editor, iconsBody, iconsSummary, { onPick: pickIcon });
   if (tab === "jsonforms") showJsonForms();
   if (tab === "rust") generateEgui();
@@ -392,6 +393,20 @@ const navigateToScreen = (screen: string, state?: string): void => {
   const frame = findScreenFrame(editor.doc, screen, state);
   if (frame) jumpToNode(frame.id);
   else toast(`No frame for screen ${screen}${state ? ` · ${state}` : ""}`);
+};
+
+/** Draws screen frames as one image and downloads it - the Screens panel's export. */
+const exportScreenImage = (frames: Array<{ frameId: string; title?: string }>, name: string): void => {
+  const image = renderMockImage(editor.doc, frames);
+  if (image.frameCount === 0) {
+    toast("Nothing to export");
+    return;
+  }
+  const file = `${editor.doc.name || "mock"} ${name}`;
+  void downloadMockPng(image, file).then(
+    () => toast(`Exported ${file}.png`),
+    (error) => toast(`Could not export: ${error instanceof Error ? error.message : String(error)}`),
+  );
 };
 
 window.addEventListener("editor:navigate", (event) => {
@@ -778,6 +793,37 @@ function downloadText(name: string, text: string, type = "application/json"): vo
   link.download = name;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+/** Rasterizes an exported mock SVG and downloads it as a PNG. */
+async function downloadMockPng(image: MockImage, name: string, scale = 2): Promise<void> {
+  const blob = new Blob([image.svg], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = new Image();
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("the exported SVG could not be rendered"));
+      img.src = url;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("no 2D canvas context");
+    context.scale(scale, scale);
+    context.drawImage(img, 0, 0, image.width, image.height);
+    const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!png) throw new Error("the PNG could not be encoded");
+    const pngUrl = URL.createObjectURL(png);
+    const link = document.createElement("a");
+    link.href = pngUrl;
+    link.download = `${name.replace(/[^\w.-]+/g, "-").replace(/^-+|-+$/g, "") || "mock"}.png`;
+    link.click();
+    URL.revokeObjectURL(pngUrl);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 // ------------------------------------------------------------ file actions

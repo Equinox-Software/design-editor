@@ -1229,6 +1229,7 @@ export function renderScreens(
   summary: HTMLElement,
   onJump: (id: string) => void,
   onCopy: (text: string, label: string) => void,
+  onExportImage: (frames: Array<{ frameId: string; title?: string }>, name: string) => void,
 ): void {
   if (!stale(container, String(editor.docRevision))) return;
   container.replaceChildren();
@@ -1325,17 +1326,52 @@ export function renderScreens(
     title.addEventListener("click", () => onJump(screen.frames[0]));
     const meta = el("span", "overview-meta");
     meta.textContent = `${screen.states.length} ${screen.states.length === 1 ? "state" : "states"} · ${screen.outgoing.length} out · ${screen.incoming.length} in`;
-    head.append(title, meta);
+    const exportAll = el("button", "ghost-btn screen-export") as HTMLButtonElement;
+    exportAll.type = "button";
+    exportAll.textContent = "Export image";
+    exportAll.title = "Export every state side by side as one PNG";
+    exportAll.addEventListener("click", () =>
+      onExportImage(
+        screen.states.flatMap((state) =>
+          state.frameIds.map((frameId, index) => ({
+            frameId,
+            title: screen.states.length > 1 || state.frameIds.length > 1
+              ? state.frameIds.length > 1 ? `${state.name} ${index + 1}` : state.name
+              : undefined,
+          })),
+        ),
+        screen.id,
+      ),
+    );
+    head.append(title, meta, exportAll);
     card.appendChild(head);
 
     const states = el("div", "screen-states");
     for (const state of screen.states) {
+      const row = el("span", "state-row");
       const chip = el("button", `state-chip${state.name === "default" ? " default" : ""}`) as HTMLButtonElement;
       chip.type = "button";
       chip.textContent = `${state.name}${state.frameIds.length > 1 ? ` ×${state.frameIds.length}` : ""}`;
       chip.title = `Show ${screen.id} · ${state.name}`;
       chip.addEventListener("click", () => onJump(state.frameIds[0]));
-      states.appendChild(chip);
+      const exportState = el("button", "state-export") as HTMLButtonElement;
+      exportState.type = "button";
+      exportState.textContent = "PNG";
+      exportState.title = `Export ${screen.id} · ${state.name} as an image`;
+      exportState.setAttribute("aria-label", `Export ${screen.id} ${state.name} as an image`);
+      exportState.addEventListener("click", () =>
+        onExportImage(
+          state.frameIds.map((frameId, index) => ({
+            frameId,
+            title: screen.states.length > 1 || state.frameIds.length > 1
+              ? state.frameIds.length > 1 ? `${state.name} ${index + 1}` : state.name
+              : undefined,
+          })),
+          `${screen.id} ${state.name}`,
+        ),
+      );
+      row.append(chip, exportState);
+      states.appendChild(row);
     }
     card.appendChild(states);
 

@@ -50,8 +50,10 @@ Then open the printed URL (a random port unless `PORT` is set).
   frames sharing a screen id are states, and a layer's `link` is navigation.
   It draws the flow graph, lists each screen's states and connections, flags
   dangling links, unknown states and unreachable screens, and exports Mermaid
-  or JSON. `L` links the selection by clicking a target screen; the inspector
-  edits screen id, state and start. See [docs/screens.md](../docs/screens.md).
+  or JSON. A screen (or one state) can also be exported as a PNG image, with
+  the states drawn side by side under their titles. `L` links the selection by
+  clicking a target screen; the inspector edits screen id, state and start.
+  See [docs/screens.md](../docs/screens.md).
 - **Agent**: `Cmd+J` opens the chat. It understands local commands like "add a
   card", "duplicate", "3 variants", "radius to 16", "stack selection column
   gap 12", "align center". Results are marked *To Review* until you resolve

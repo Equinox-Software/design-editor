@@ -54,7 +54,21 @@ The `Screens` tab is the overview:
   the target does not have, screens unreachable from the start, a missing start
   and several start screens.
 - **Exports** - `Copy Mermaid` for docs and PRs, `Copy JSON` for a router
-  skeleton, a backend or a diff.
+  skeleton, a backend or a diff, and `Export image` for a picture of the screen.
+
+## Mock images
+
+A screen can be exported as an image straight from the Screens tab - the frames
+drawn as on the canvas, without editor chrome:
+
+- **Export image** on a screen card draws every state of the screen side by
+  side in one image, each state under its own title.
+- **PNG** next to a state chip exports just that state; when several frames
+  carry the same state they are drawn side by side as well, numbered.
+
+The image is a 2x PNG with a light background, so it can go into a PR, a ticket
+or a slide. The same rendering is available to agents through the
+`slate-layout` MCP server as `mock_export`, which returns SVG text.
 
 ## Editing
 
@@ -69,8 +83,8 @@ The `Screens` tab is the overview:
 - **Agent** - `new screen Checkout`, `add state loading`, `link to Home state
   loading`, `state empty`, `start screen`.
 - **MCP** - the `slate-layout` server exposes `flow_overview`, `flow_link`,
-  `flow_screen` and `flow_export`, so a coding LLM can read the flow and wire
-  navigation without guessing.
+  `flow_screen`, `flow_export` and `mock_export`, so a coding LLM can read the
+  flow, wire navigation and export screen images without guessing.
 
 ## Exports
 

@@ -14,6 +14,7 @@ import { parseDesign, serializeDesign } from "../design-editor/src/format.ts";
 import { computeLayout, boundsOf, fitView, type LayoutEntry } from "../design-editor/src/layout.ts";
 import { exportJsonForms, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema } from "../design-editor/src/jsonforms.ts";
 import { DEFAULT_STATE, flowSummary, flowToJson, flowToMermaid, readFlow, screenIdOf, screenStateOf } from "../design-editor/src/flow.ts";
+import { renderMockImage } from "../design-editor/src/export-image.ts";
 import { findNode, walkNodes, type DesignDoc, type DesignNode, type JsonFormsElement } from "../design-editor/src/model.ts";
 import { iconLabel } from "../design-editor/src/icons.ts";
 import { expandHome } from "../src/util.ts";
@@ -184,6 +185,20 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: "mock_export",
+    description:
+      "Export screens as an SVG image: every state of a screen is drawn next to each other with a title per state, or pass `state` for one. Returns SVG text you can save as .svg or rasterize to PNG. Use it to show a mock in docs or a PR, or to check how the states look side by side.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        screen: { type: "string", description: "Screen id (from flow_overview); every screen when omitted." },
+        state: { type: "string", description: "Only this state of the screen." },
+        titles: { type: "boolean", description: "Caption each frame (default true)." },
+      },
+    },
+  },
 ];
 
 /** MCP arguments may arrive as parsed JSON or as a JSON string. */
@@ -321,6 +336,34 @@ export function exportFlow(doc: DesignDoc, format: string): string {
   if (format === "mermaid") return flowToMermaid(report);
   if (format === "json") return JSON.stringify(flowToJson(report), null, 2);
   throw new Error("format must be mermaid or json");
+}
+
+/**
+ * SVG of the screens: all states side by side with their titles, or one state.
+ */
+export function exportMockImage(doc: DesignDoc, options: { screen?: string; state?: string; titles?: boolean } = {}): string {
+  const report = readFlow(doc);
+  const screens = options.screen ? report.screens.filter((screen) => screen.id === options.screen) : report.screens;
+  if (screens.length === 0) {
+    throw new Error(`no screen "${options.screen}" (have: ${report.screens.map((screen) => screen.id).join(", ") || "none"})`);
+  }
+  const frames = screens.flatMap((screen) =>
+    screen.states
+      .filter((state) => !options.state || state.name === options.state)
+      .flatMap((state) =>
+        state.frameIds.map((frameId, index) => ({
+          frameId,
+          title:
+            options.titles === false
+              ? undefined
+              : `${screens.length > 1 || screen.states.length > 1 ? `${screen.id} · ` : ""}${state.name}${state.frameIds.length > 1 ? ` ${index + 1}` : ""}`,
+        })),
+      ),
+  );
+  if (frames.length === 0) {
+    throw new Error(`screen "${screens[0].id}" has no state "${options.state}" (have: ${screens[0].states.map((state) => state.name).join(", ")})`);
+  }
+  return renderMockImage(doc, frames).svg;
 }
 
 /** LLM-facing ids: the index path in the tree, stable across parses of the same design. */
@@ -591,6 +634,12 @@ export async function call(name: string, args: Record<string, unknown>): Promise
       });
     case "flow_export":
       return exportFlow(await loadDesign(args), String(args.format ?? "mermaid"));
+    case "mock_export":
+      return exportMockImage(await loadDesign(args), {
+        screen: args.screen === undefined ? undefined : String(args.screen),
+        state: args.state === undefined ? undefined : String(args.state),
+        titles: args.titles === undefined ? undefined : args.titles === true || args.titles === "true",
+      });
     default:
       throw new Error(`unknown tool ${name}`);
   }

@@ -8,6 +8,8 @@ tests, tooling, deployment) is left out.
 
 ### Added
 
+- **Mock images** - export a screen or all of its states as a PNG from the
+  Screens tab; states are drawn side by side with a title each.
 - **Comments on the layout** - pin a note anywhere on the canvas and write it
   in Markdown with a live preview. Notes render in the comments panel, save
   with the design, travel in share links and undo like any other edit.
