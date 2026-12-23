@@ -1,0 +1,397 @@
+name "reisetipps"
+
+token accent #ffc078
+token base #0b1f33
+token card #0e2740
+token error #ff9c9c
+token muted #9db6c9
+token neutral #14334f
+token on-accent #2c1806
+token on-primary #062330
+token primary #7fd3ea
+token raised #16395a
+token success #9ce6a8
+token text #f3f8fb
+
+frame "Home" 0 0 390 844 {
+  fill @base
+  radius 36
+  text "Bodensee Guide" 24 28 220 22 {
+    size 16 650
+    color @text
+  }
+  text "Servus!" 24 64 240 42 {
+    size 30 700
+    color @text
+  }
+  text "Ich reise viel mit der Bahn und sammle hier meine Lieblingsorte am See." 24 110 300 18 {
+    size 13
+    color @muted
+  }
+  frame "Greeting card" 24 164 342 108 {
+    fill @card
+    radius 20
+    text "Schön, dass du da bist." 16 16 280 21 {
+      size 15 600
+      color @text
+    }
+    text "Tipps, Wege und Lieblingsplätze rund um den Bodensee." 16 42 300 17 {
+      size 12
+      color @muted
+    }
+    frame "Start" 16 72 94 26 {
+      fill @primary
+      radius 13
+      text "Los geht's" 0 5 94 15 {
+        size 11 600
+        color @on-primary
+        align center
+      }
+    }
+  }
+  frame "Search" 24 290 342 44 {
+    fill @card
+    radius 14
+    border @raised 1
+    text "Suche nach Orten oder Kategorien" 16 12 280 18 {
+      size 13
+      color @muted
+    }
+    text "⌕" 312 11 20 22 {
+      color @primary
+    }
+  }
+  frame "Chip Natur" 24 350 64 28 {
+    fill @primary
+    radius 14
+    text "Natur" 0 6 64 13 {
+      size 9.5 650
+      color @on-primary
+      align center
+    }
+  }
+  frame "Chip Kultur" 92 350 64 28 {
+    fill @raised
+    radius 14
+    text "Kultur" 0 6 64 13 {
+      size 9.5 500
+      color @text
+      align center
+    }
+  }
+  frame "Chip Kulinarik" 160 350 64 28 {
+    fill @raised
+    radius 14
+    text "Kulinarik" 0 6 64 13 {
+      size 9.5 500
+      color @text
+      align center
+    }
+  }
+  frame "Chip Geschichte" 228 350 64 28 {
+    fill @raised
+    radius 14
+    text "Geschichte" 0 6 64 13 {
+      size 9.5 500
+      color @text
+      align center
+    }
+  }
+  frame "Chip Technik" 296 350 64 28 {
+    fill @raised
+    radius 14
+    text "Technik" 0 6 64 13 {
+      size 9.5 500
+      color @text
+      align center
+    }
+  }
+  text "Empfehlungen" 24 398 200 22 {
+    size 16 600
+    color @text
+  }
+  frame "Place card" 24 428 342 212 {
+    fill @card
+    radius 20
+    rect "Photo" 0 0 342 112 {
+      fill @raised
+      radius 20
+    }
+    ellipse "Sun" 260 20 40 40 {
+      fill @accent
+      opacity 0.9
+    }
+    ellipse "Lake" 30 56 140 36 {
+      fill @primary
+      opacity 0.5
+    }
+    text "Seebühne Bregenz" 16 126 240 24 {
+      size 17 600
+      color @text
+    }
+    text "Kultur in Bregenz" 16 152 220 17 {
+      size 12
+      color @muted
+    }
+    frame "Open" 262 126 64 24 {
+      fill @accent
+      text "Öffnen" 0 4 64 14 {
+        size 10 600
+        color @on-accent
+        align center
+      }
+    }
+    text "★ 4.8" 16 180 80 17 {
+      size 12 500
+      color @accent
+    }
+    text "Geöffnet bis 18:00" 120 180 160 15 {
+      size 11
+      color @muted
+    }
+  }
+  frame "Place card 2" 24 656 342 96 {
+    fill @card
+    radius 20
+    rect "Photo 2" 0 0 96 96 {
+      fill @raised
+      radius 20
+    }
+    text "Zeppelin Museum" 112 22 210 21 {
+      size 15 600
+      color @text
+    }
+    text "Technik in Friedrichshafen" 112 48 220 17 {
+      size 12
+      color @muted
+    }
+    text "★ 4.6" 112 68 60 15 {
+      size 11 500
+      color @accent
+    }
+  }
+  frame "Nav" 24 772 342 52 {
+    fill @card
+    radius 26
+    border @raised 1
+    text "Empfehlung" 0 18 171 17 {
+      size 12 600
+      color @primary
+      align center
+    }
+    text "Karte" 171 18 171 17 {
+      size 12
+      color @muted
+      align center
+    }
+  }
+}
+frame "Karte" 450 0 390 844 {
+  fill @base
+  radius 36
+  frame "Map" 0 0 390 844 {
+    fill @raised
+    radius 36
+    ellipse "See" 40 220 310 420 {
+      fill @primary
+      opacity 0.25
+    }
+    ellipse "See 2" 90 300 200 260 {
+      fill @primary
+      opacity 0.35
+    }
+    ellipse "Pin Bregenz" 120 320 18 18 {
+      fill @accent
+    }
+    ellipse "Pin Friedrichshafen" 250 300 18 18 {
+      fill @accent
+    }
+    ellipse "Pin Konstanz" 160 520 18 18 {
+      fill @accent
+    }
+    ellipse "Pin Lindau" 260 440 18 18 {
+      fill @accent
+    }
+  }
+  frame "Zoom controls" 318 80 48 96 {
+    fill @card
+    radius 24
+    text "+" 0 8 48 28 {
+      size 20 500
+      color @text
+      align center
+    }
+    text "−" 0 50 48 28 {
+      size 20 500
+      color @text
+      align center
+    }
+  }
+  frame "Sheet" 0 560 390 284 {
+    fill @card
+    radius 28
+    rect "Handle" 167 12 56 5 {
+      fill @raised
+      radius 3
+    }
+    text "In deiner Nähe" 24 32 240 24 {
+      size 17 600
+      color @text
+    }
+    frame "Nearby 1" 24 68 342 64 {
+      fill @raised
+      radius 16
+      text "Seebühne Bregenz" 16 12 220 20 {
+        size 14 600
+        color @text
+      }
+      text "Kultur in Bregenz" 16 36 220 16 {
+        size 11.5
+        color @muted
+      }
+      ellipse "Dot 1" 300 24 16 16 {
+        fill @primary
+      }
+    }
+    frame "Nearby 2" 24 144 342 64 {
+      fill @raised
+      radius 16
+      text "Zeppelin Museum" 16 12 220 20 {
+        size 14 600
+        color @text
+      }
+      text "Technik in Friedrichshafen" 16 36 220 16 {
+        size 11.5
+        color @muted
+      }
+      ellipse "Dot 2" 300 24 16 16 {
+        fill @primary
+      }
+    }
+    frame "Show all" 24 224 342 44 {
+      fill @primary
+      radius 14
+      text "Alle Orte anzeigen" 0 13 342 18 {
+        size 13 600
+        color @on-primary
+        align center
+      }
+    }
+  }
+}
+frame "Bodensee theme" 900 0 240 340 {
+  fill @card
+  radius 28
+  text "Bodensee theme" 20 18 200 21 {
+    size 15 600
+    color @text
+  }
+  rect "base" 20 54 56 32 {
+    fill @base
+    radius 10
+    border #ffffff22 1
+  }
+  text "base" 20 89 66 11 {
+    size 8
+    color @muted
+  }
+  rect "card" 90 54 56 32 {
+    fill @card
+    radius 10
+    border #ffffff22 1
+  }
+  text "card" 90 89 66 11 {
+    size 8
+    color @muted
+  }
+  rect "raised" 160 54 56 32 {
+    fill @raised
+    radius 10
+    border #ffffff22 1
+  }
+  text "raised" 160 89 66 11 {
+    size 8
+    color @muted
+  }
+  rect "text" 20 108 56 32 {
+    fill @text
+    radius 10
+    border #ffffff22 1
+  }
+  text "text" 20 143 66 11 {
+    size 8
+    color @muted
+  }
+  rect "muted" 90 108 56 32 {
+    fill @muted
+    radius 10
+    border #ffffff22 1
+  }
+  text "muted" 90 143 66 11 {
+    size 8
+    color @muted
+  }
+  rect "primary" 160 108 56 32 {
+    fill @primary
+    radius 10
+    border #ffffff22 1
+  }
+  text "primary" 160 143 66 11 {
+    size 8
+    color @muted
+  }
+  rect "on-primary" 20 162 56 32 {
+    fill @on-primary
+    radius 10
+    border #ffffff22 1
+  }
+  text "on-primary" 20 197 66 11 {
+    size 8
+    color @muted
+  }
+  rect "accent" 90 162 56 32 {
+    fill @accent
+    radius 10
+    border #ffffff22 1
+  }
+  text "accent" 90 197 66 11 {
+    size 8
+    color @muted
+  }
+  rect "on-accent" 160 162 56 32 {
+    fill @on-accent
+    radius 10
+    border #ffffff22 1
+  }
+  text "on-accent" 160 197 66 11 {
+    size 8
+    color @muted
+  }
+  rect "neutral" 20 216 56 32 {
+    fill @neutral
+    radius 10
+    border #ffffff22 1
+  }
+  text "neutral" 20 251 66 11 {
+    size 8
+    color @muted
+  }
+  rect "success" 90 216 56 32 {
+    fill @success
+    radius 10
+    border #ffffff22 1
+  }
+  text "success" 90 251 66 11 {
+    size 8
+    color @muted
+  }
+  rect "error" 160 216 56 32 {
+    fill @error
+    radius 10
+    border #ffffff22 1
+  }
+  text "error" 160 251 66 11 {
+    size 8
+    color @muted
+  }
+}

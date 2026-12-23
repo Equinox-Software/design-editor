@@ -38,7 +38,8 @@ Then open the printed URL (a random port unless `PORT` is set).
 
 ## The .slate format
 
-A line-based, human-readable design language (see `samples/moonbox.slate`):
+A line-based, human-readable design language (see `samples/` - `moonbox.slate`
+and `reisetipps.slate`, a Bodensee Guide built from the real reisetipps-sv theme):
 
 ```
 name "Moonbox"
@@ -97,6 +98,4 @@ errors with line numbers.
 - `src/interaction.ts` - pointer/keyboard handling, text editing
 - `src/panels.ts` - layers, tokens, inspector, comments
 - `src/main.ts` - wiring, toolbar, tabs, share/save/open
-- `serve.ts` - Bun static server with on-the-fly bundling
-
-Tests for the pure modules live in `test/` (`bun test design-editor/test`).
+- `serve.ts` - Bun static server with on-the-fly 
