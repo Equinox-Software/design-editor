@@ -424,3 +424,59 @@ frame "Filters" 0 0 480 120 {
     expect(() => parseDesign('name "X"\njf-data { oops }\n')).toThrow(/line 2: jf-data expects valid JSON/);
   });
 });
+
+describe("screen and link metadata", () => {
+  const SOURCE = `name "Flow"
+
+frame "Login" 0 0 320 480 {
+  screen "Login"
+  state "error"
+  start
+
+  frame "Button" 10 10 100 40 {
+    link "Home" state "loading"
+  }
+  text "Back" 0 0 80 20 {
+    link "Login"
+  }
+}
+
+frame "Home" 400 0 320 480 {
+  link "Login"
+}
+`;
+
+  test("parses screen, state, start and links", () => {
+    const doc = parseDesign(SOURCE);
+    const login = doc.root[0];
+    expect(login.screen).toEqual({ id: "Login", state: "error", start: true });
+    expect(login.children[0].link).toEqual({ screen: "Home", state: "loading" });
+    expect(login.children[1].link).toEqual({ screen: "Login" });
+    expect(doc.root[1].link).toEqual({ screen: "Login" });
+  });
+
+  test("serializes them in a fixed order", () => {
+    const source = serializeDesign(parseDesign(SOURCE));
+    expect(source).toContain('  screen "Login"\n  state "error"\n  start\n');
+    expect(source).toContain('    link "Home" state "loading"');
+    expect(source).toContain('    link "Login"');
+  });
+
+  test("round-trips through the format", () => {
+    const doc = parseDesign(SOURCE);
+    expect(normalize(parseDesign(serializeDesign(doc)))).toEqual(normalize(doc));
+  });
+
+  test("escapes quotes in screen names and states", () => {
+    const doc = parseDesign('frame "A" {\n  screen "say \\"hi\\""\n  link "B \\\\ c" state "x \\"y\\""\n}\n');
+    expect(doc.root[0].screen?.id).toBe('say "hi"');
+    expect(doc.root[0].link).toEqual({ screen: "B \\ c", state: 'x "y"' });
+    expect(normalize(parseDesign(serializeDesign(doc)))).toEqual(normalize(doc));
+  });
+
+  test("reports bad metadata with line numbers", () => {
+    expect(() => parseDesign('frame "A" {\n  link nope\n}\n')).toThrow(/line 2: expected a quoted string/);
+    expect(() => parseDesign('frame "A" {\n  link "B" somewhere\n}\n')).toThrow(/line 2: link expects/);
+    expect(() => parseDesign('frame "A" {\n  state\n}\n')).toThrow(/line 2: expected a quoted string/);
+  });
+});

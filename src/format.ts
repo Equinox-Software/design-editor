@@ -213,6 +213,28 @@ export function parseDesign(source: string): DesignDoc {
         node.jsonforms = parsed as JsonFormsElement;
         return;
       }
+      case "link": {
+        // link "Screen" or link "Screen" state "loading"
+        const target = readQuoted(rest, 0, lineNo);
+        const tail = rest.slice(target.end).trim();
+        if (tail === "") {
+          node.link = { screen: target.value };
+          return;
+        }
+        const stateRest = tail.startsWith("state ") ? tail.slice("state ".length).trim() : "";
+        if (stateRest === "") fail(lineNo, 'link expects link "Screen" or link "Screen" state "loading"');
+        node.link = { screen: target.value, state: readQuoted(stateRest, 0, lineNo).value };
+        return;
+      }
+      case "screen":
+        node.screen = { ...node.screen, id: readQuoted(rest, 0, lineNo).value };
+        return;
+      case "state":
+        node.screen = { ...node.screen, state: readQuoted(rest, 0, lineNo).value };
+        return;
+      case "start":
+        node.screen = { ...node.screen, start: true };
+        return;
       default:
         // Unknown properties are ignored for forward compatibility.
         return;
@@ -356,6 +378,15 @@ function serializeNode(node: DesignNode, depth: number, lines: string[]): void {
   const baselineText = node.type === "text" ? node.name : defaults.text;
   if (node.text !== baselineText) push(`text "${escapeQuoted(node.text)}"`);
   if (node.jsonforms) push(`jf ${stableJson(node.jsonforms)}`);
+  if (node.screen) {
+    if (node.screen.id !== undefined) push(`screen "${escapeQuoted(node.screen.id)}"`);
+    if (node.screen.state !== undefined) push(`state "${escapeQuoted(node.screen.state)}"`);
+    if (node.screen.start) push("start");
+  }
+  if (node.link) {
+    const state = node.link.state !== undefined ? ` state "${escapeQuoted(node.link.state)}"` : "";
+    push(`link "${escapeQuoted(node.link.screen)}"${state}`);
+  }
 
   for (const child of node.children) serializeNode(child, depth + 1, lines);
   lines.push(`${indent}}`);

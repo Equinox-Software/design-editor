@@ -38,6 +38,30 @@ export interface JsonFormsDocument {
   dataSchema?: unknown;
 }
 
+/**
+ * A navigation target: the layer goes to `screen`, optionally to one named
+ * state of it. Screens are root frames, so the target is the screen id (the
+ * frame name unless the frame sets one), not a node id - it survives renames
+ * of the frame and re-creation of its layers.
+ */
+export interface NodeLink {
+  screen: string;
+  state?: string;
+}
+
+/**
+ * Screen metadata of a root frame. Frames that share an id are states of the
+ * same screen, so a screen can be designed in several frames side by side.
+ */
+export interface ScreenMeta {
+  /** Screen id; defaults to the frame name. */
+  id?: string;
+  /** Which state of the screen this frame shows; defaults to "default". */
+  state?: string;
+  /** Marks the app's entry screen. */
+  start?: boolean;
+}
+
 /** One element on the canvas. Children of a frame are positioned relative to it. */
 export interface DesignNode {
   id: string;
@@ -62,6 +86,10 @@ export interface DesignNode {
   align: "left" | "center" | "right";
   /** JSONForms ui schema element this layer stands for, when the design is a form. */
   jsonforms?: JsonFormsElement;
+  /** Navigation this layer triggers (a button going to a screen). */
+  link?: NodeLink;
+  /** Screen metadata, meaningful on root frames. */
+  screen?: ScreenMeta;
   children: DesignNode[];
 }
 
