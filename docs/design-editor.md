@@ -12,6 +12,12 @@ bun run design-editor/serve.ts    # or: bun run design
 `/app.js` and serves the static files. Open the printed URL (a random port
 unless `PORT` is set).
 
+The editor can also be served behind a reverse proxy under a path prefix such
+as `https://host/factory/editor/`. All browser-facing URLs are relative to the
+page, so open the page with the trailing slash (`/factory/editor/`) and they
+resolve inside the prefix instead of one level above it; the Docs tab follows
+the page base the same way.
+
 ## What you can do
 
 - **Canvas** - pan (space+drag, middle mouse or the pan tool), zoom, marquee

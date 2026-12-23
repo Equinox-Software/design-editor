@@ -1,8 +1,8 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { createDocsView } from "../src/docs.ts";
+import { createDocsView, docsUrl } from "../src/docs.ts";
 
-const window = new Window();
+const window = new Window({ url: "http://localhost:3000/" });
 (globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
 
 const originalFetch = globalThis.fetch;
@@ -21,7 +21,7 @@ const PAGES: Record<string, string> = {
 
 function stubFetch(pages: Record<string, string>): void {
   globalThis.fetch = (async (input: string | URL | Request) => {
-    const page = pages[String(input)];
+    const page = pages[new URL(String(input), "http://localhost").pathname];
     return page === undefined ? new Response("not found", { status: 404 }) : new Response(page);
   }) as typeof fetch;
 }
@@ -35,6 +35,17 @@ function elements(): { nav: HTMLElement; article: HTMLElement; summary: HTMLElem
 }
 
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+describe("docs URL resolution", () => {
+  test("stays at the server root when the editor is served at /", () => {
+    expect(docsUrl("api/docs", "http://localhost:3000/").pathname).toBe("/api/docs");
+  });
+
+  test("follows a path prefix in front of the editor", () => {
+    expect(docsUrl("api/docs", "https://host/factory/editor/").pathname).toBe("/factory/editor/api/docs");
+    expect(docsUrl("api/docs/README", "https://host/factory/editor/").pathname).toBe("/factory/editor/api/docs/README");
+  });
+});
 
 describe("docs view", () => {
   test("loads the index and the first page", async () => {
