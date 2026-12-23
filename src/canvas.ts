@@ -3,13 +3,10 @@
 
 import type { DesignDoc, DesignNode } from "./model.ts";
 import { resolveColor } from "./model.ts";
-import type { LayoutEntry } from "./layout.ts";
+import type { LayoutEntry, View } from "./layout.ts";
 
-export interface View {
-  zoom: number;
-  panX: number;
-  panY: number;
-}
+export { fitView } from "./layout.ts";
+export type { View } from "./layout.ts";
 
 export interface Rect {
   x: number;
@@ -199,36 +196,4 @@ export function renderCanvas(refs: CanvasRefs, doc: DesignDoc, layout: Map<strin
       overlay.appendChild(dot);
     }
   }
-}
-
-/** Fit the whole document into the viewport with padding. */
-export function fitView(doc: DesignDoc, layout: Map<string, LayoutEntry>, viewportW: number, viewportH: number): View {
-  let minX = 0;
-  let minY = 0;
-  let maxX = 0;
-  let maxY = 0;
-  let first = true;
-  for (const entry of layout.values()) {
-    if (first) {
-      minX = entry.x;
-      minY = entry.y;
-      maxX = entry.x + entry.w;
-      maxY = entry.y + entry.h;
-      first = false;
-    } else {
-      minX = Math.min(minX, entry.x);
-      minY = Math.min(minY, entry.y);
-      maxX = Math.max(maxX, entry.x + entry.w);
-      maxY = Math.max(maxY, entry.y + entry.h);
-    }
-  }
-  if (first || doc.root.length === 0) return { zoom: 1, panX: 48, panY: 48 };
-  const pad = 80;
-  const zoom = Math.min((viewportW - pad * 2) / (maxX - minX), (viewportH - pad * 2) / (maxY - minY), 1.5);
-  const clamped = Math.max(0.05, zoom);
-  return {
-    zoom: clamped,
-    panX: (viewportW - (maxX - minX) * clamped) / 2 - minX * clamped,
-    panY: (viewportH - (maxY - minY) * clamped) / 2 - minY * clamped,
-  };
 }

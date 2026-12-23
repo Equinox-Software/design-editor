@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { boundsOf, childPositions, computeLayout, hitTest } from "../src/layout.ts";
+import { boundsOf, childPositions, computeLayout, fitView, hitTest } from "../src/layout.ts";
 import { createDoc, createNode, type DesignDoc, type DesignNode } from "../src/model.ts";
 
 function docWith(...nodes: DesignNode[]): DesignDoc {
@@ -93,5 +93,28 @@ describe("hitTest", () => {
 
     // The child's rect extends past the frame, but the frame clips it.
     expect(hitTest(layout, doc, 180, 20)).toBeNull();
+  });
+});
+
+describe("fitView", () => {
+  test("an empty document keeps the default camera", () => {
+    const empty = createDoc("empty");
+    expect(fitView(empty, computeLayout(empty), 1000, 800)).toEqual({ zoom: 1, panX: 48, panY: 48 });
+  });
+
+  test("a small document is clamped to at most 1.5x and centered", () => {
+    const design = createDoc("small");
+    design.root.push(createNode("rect", { name: "Box", x: 0, y: 0, w: 100, h: 100 }));
+    const fitted = fitView(design, computeLayout(design), 1000, 800);
+
+    expect(fitted.zoom).toBe(1.5);
+    expect(fitted.panX).toBe((1000 - 100 * 1.5) / 2);
+    expect(fitted.panY).toBe((800 - 100 * 1.5) / 2);
+  });
+
+  test("a huge document shrinks but never below 0.05", () => {
+    const design = createDoc("huge");
+    design.root.push(createNode("rect", { name: "Box", x: 0, y: 0, w: 1_000_000, h: 10 }));
+    expect(fitView(design, computeLayout(design), 800, 600).zoom).toBe(0.05);
   });
 });
