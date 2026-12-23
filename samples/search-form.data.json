@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["query"],
+  "properties": {
+    "query": {
+      "type": "string",
+      "title": "Search",
+      "description": "Free text: place, city or keyword"
+    },
+    "city": {
+      "type": "string",
+      "title": "City",
+      "enum": ["Konstanz", "Friedrichshafen", "Lindau", "Bregenz", "Überlingen"]
+    },
+    "category": {
+      "type": "string",
+      "title": "Category",
+      "enum": ["Café", "Hotel", "Hike", "Museum", "Swim spot"]
+    },
+    "tags": {
+      "type": "array",
+      "title": "Tags",
+      "items": {
+        "type": "string",
+        "enum": ["family", "vegan", "pet-friendly", "accessible"]
+      }
+    },
+    "from": {
+      "type": "string",
+      "format": "date",
+      "title": "From"
+    },
+    "openNow": {
+      "type": "boolean",
+      "title": "Open now"
+    },
+    "minRating": {
+      "type": "number",
+      "title": "Rating",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "sort": {
+      "type": "string",
+      "title": "Sort by",
+      "enum": ["relevance", "distance", "rating"]
+    }
+  }
+}

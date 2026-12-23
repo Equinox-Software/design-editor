@@ -1,0 +1,59 @@
+{
+  "type": "VerticalLayout",
+  "elements": [
+    {
+      "type": "Group",
+      "label": "Find a place",
+      "elements": [
+        {
+          "type": "HorizontalLayout",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/query",
+              "options": { "placeholder": "Search places, cities, …" }
+            },
+            { "type": "Control", "scope": "#/properties/city" },
+            {
+              "type": "Control",
+              "scope": "#/properties/category",
+              "options": { "autocomplete": true }
+            }
+          ]
+        },
+        {
+          "type": "HorizontalLayout",
+          "elements": [
+            { "type": "Control", "scope": "#/properties/from" },
+            {
+              "type": "Control",
+              "scope": "#/properties/tags",
+              "options": { "autocomplete": true }
+            },
+            { "type": "Control", "scope": "#/properties/openNow" },
+            {
+              "type": "Control",
+              "scope": "#/properties/minRating",
+              "options": { "slider": true }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Group",
+      "label": "More filters",
+      "rule": {
+        "effect": "SHOW",
+        "condition": { "scope": "#/properties/openNow", "schema": { "const": true } }
+      },
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/sort",
+          "options": { "format": "radio" }
+        }
+      ]
+    }
+  ]
+}

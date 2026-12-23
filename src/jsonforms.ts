@@ -1,0 +1,588 @@
+// JSONForms <-> Slate conversion. A JSONForms ui schema element is stored on
+// the layer that stands for it; this module turns one into a visual design
+// (with MUI-flavoured control previews) and back, and checks the result.
+//
+// Pure on purpose: no DOM access, so the editor, the tests and the layout MCP
+// can all use it.
+
+import { createDoc, createNode, type DesignDoc, type DesignNode, type JsonFormsElement } from "./model.ts";
+
+type JsonSchema = Record<string, unknown>;
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+// ------------------------------------------------------------ schema access
+
+function pointer(root: unknown, path: string): unknown {
+  let current: unknown = root;
+  for (const raw of path.split("/").slice(1)) {
+    const key = raw.replace(/~1/g, "/").replace(/~0/g, "~");
+    if (Array.isArray(current)) current = current[Number(key)];
+    else if (isObject(current)) current = current[key];
+    else return undefined;
+  }
+  return current;
+}
+
+/** Follows local `$ref`s (#/$defs/...), guarding against cycles. */
+function resolveRef(root: unknown, schema: unknown, seen = new Set<string>()): JsonSchema | undefined {
+  let current = schema;
+  while (isObject(current) && typeof current.$ref === "string" && current.$ref.startsWith("#")) {
+    const ref = current.$ref;
+    if (seen.has(ref)) return undefined;
+    seen.add(ref);
+    current = pointer(root, ref.slice(1));
+  }
+  return isObject(current) ? current : undefined;
+}
+
+export interface ScopeInfo {
+  schema?: JsonSchema;
+  /** Object schema that declares the scoped property (for `required`). */
+  parent?: JsonSchema;
+  /** Last pointer segment, e.g. "city" or "items". */
+  key?: string;
+}
+
+/** Resolves a JSONForms scope ("#/properties/city") against a data schema. */
+export function scopeInfo(dataSchema: unknown, scope: string | undefined): ScopeInfo {
+  if (!scope || !scope.startsWith("#")) return {};
+  const segments = scope
+    .slice(1)
+    .split("/")
+    .filter((segment) => segment !== "")
+    .map((segment) => segment.replace(/~1/g, "/").replace(/~0/g, "~"));
+  let current = resolveRef(dataSchema, dataSchema);
+  let parent: JsonSchema | undefined;
+  let key: string | undefined;
+
+  for (let index = 0; index < segments.length; index += 1) {
+    if (!current) return {};
+    const segment = segments[index];
+    if (segment === "properties") {
+      const name = segments[index + 1];
+      if (name === undefined) {
+        parent = current;
+        key = segment;
+        current = undefined;
+        break;
+      }
+      parent = current;
+      key = name;
+      const properties = isObject(current.properties) ? current.properties : undefined;
+      current = resolveRef(dataSchema, properties?.[name]);
+      index += 1;
+    } else if (segment === "items") {
+      parent = current;
+      key = "items";
+      current = resolveRef(dataSchema, current.items);
+    } else {
+      parent = current;
+      key = segment;
+      current = resolveRef(dataSchema, current[segment]);
+    }
+  }
+  return { schema: current, parent, key };
+}
+
+export function resolveScope(dataSchema: unknown, scope: string | undefined): JsonSchema | undefined {
+  return scopeInfo(dataSchema, scope).schema;
+}
+
+function choicesOf(schema: JsonSchema | undefined): string[] {
+  if (!schema) return [];
+  if (Array.isArray(schema.enum)) return schema.enum.map((value) => String(value));
+  const variants = Array.isArray(schema.oneOf) ? schema.oneOf : Array.isArray(schema.anyOf) ? schema.anyOf : [];
+  return variants
+    .map((variant) => {
+      if (!isObject(variant)) return String(variant);
+      if (variant.const !== undefined) return String(variant.const);
+      if (typeof variant.title === "string") return variant.title;
+      if (Array.isArray(variant.enum)) return String(variant.enum[0]);
+      return "";
+    })
+    .filter((choice) => choice !== "");
+}
+
+/** "onlyOpen" -> "Only open", for controls without a title or label. */
+export function humanize(key: string): string {
+  const words = key
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .trim()
+    .toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+function scopeTail(scope: string | undefined): string {
+  if (!scope) return "";
+  const segments = scope.split("/").filter(Boolean);
+  const last = segments[segments.length - 1] ?? "";
+  return humanize(last);
+}
+
+// ------------------------------------------------------------ control inference
+
+export type ControlKind =
+  | "text"
+  | "textarea"
+  | "number"
+  | "select"
+  | "autocomplete"
+  | "date"
+  | "checkbox"
+  | "switch"
+  | "slider"
+  | "radio"
+  | "array"
+  | "object"
+  | "unknown";
+
+export interface ControlInfo {
+  kind: ControlKind;
+  /** MUI component the JSONForms material renderers would use. */
+  mui: string;
+  label: string;
+  /** Placeholder / example text shown inside the control. */
+  hint: string;
+  description: string;
+  required: boolean;
+  choices: string[];
+}
+
+const MUI_COMPONENT: Record<ControlKind, string> = {
+  text: "MuiTextField",
+  textarea: "MuiTextField (multiline)",
+  number: "MuiTextField (number)",
+  select: "MuiSelect",
+  autocomplete: "MuiAutocomplete",
+  date: "MuiDatePicker",
+  checkbox: "MuiCheckbox",
+  switch: "MuiSwitch",
+  slider: "MuiSlider",
+  radio: "MuiRadioGroup",
+  array: "MuiListWithDetail",
+  object: "MuiGroup",
+  unknown: "MuiTextField",
+};
+
+/**
+ * What a Control will look like under JSONForms' MUI renderer set, based on
+ * its options and on the data schema it points at. The mapping follows the
+ * renderers' testers: enums become selects, booleans checkboxes, date formats
+ * date pickers, and `options.slider/toggle/multi/format` switch the rest.
+ */
+export function controlInfo(control: JsonFormsElement, dataSchema?: unknown): ControlInfo {
+  const scope = typeof control.scope === "string" ? control.scope : undefined;
+  const { schema, parent, key } = scopeInfo(dataSchema, scope);
+  const options = isObject(control.options) ? control.options : {};
+  const choices = choicesOf(schema);
+  const type = typeof schema?.type === "string" ? schema.type : undefined;
+  const format = typeof schema?.format === "string" ? schema.format : undefined;
+  const required = Boolean(parent && Array.isArray(parent.required) && key && parent.required.includes(key));
+
+  let kind: ControlKind = "text";
+  if (options.format === "radio") kind = "radio";
+  else if (options.slider === true) kind = "slider";
+  else if (options.toggle === true) kind = "switch";
+  else if (options.multi === true) kind = "textarea";
+  else if (type === "boolean") kind = "checkbox";
+  else if (choices.length > 0) kind = options.autocomplete === true ? "autocomplete" : "select";
+  else if (type === "number" || type === "integer") kind = "number";
+  else if (type === "string" && (format === "date" || format === "date-time" || format === "time")) kind = "date";
+  else if (type === "array") {
+    const items = isObject(schema?.items) ? schema.items : undefined;
+    kind = choicesOf(items).length > 0 ? "autocomplete" : "array";
+  } else if (type === "object") kind = "object";
+
+  const label =
+    control.label === false
+      ? ""
+      : typeof control.label === "string"
+        ? control.label
+        : typeof schema?.title === "string"
+          ? schema.title
+          : scopeTail(scope);
+
+  const hint =
+    typeof options.placeholder === "string"
+      ? options.placeholder
+      : schema?.default !== undefined
+        ? String(schema.default)
+        : kind === "select" || kind === "autocomplete"
+          ? choices.slice(0, 3).join(" · ")
+          : kind === "date"
+            ? format === "date-time"
+              ? "YYYY-MM-DD HH:mm"
+              : format === "time"
+                ? "HH:mm"
+                : "YYYY-MM-DD"
+            : kind === "slider"
+              ? `${schema?.minimum ?? 0} - ${schema?.maximum ?? 100}`
+              : "";
+
+  return {
+    kind,
+    mui: kind === "autocomplete" && type === "array" ? `${MUI_COMPONENT[kind]} (multiple)` : MUI_COMPONENT[kind],
+    label,
+    hint,
+    description: typeof schema?.description === "string" ? schema.description : "",
+    required,
+    choices,
+  };
+}
+
+// ------------------------------------------------------------ element helpers
+
+const LAYOUT_TYPES = new Set(["VerticalLayout", "HorizontalLayout", "Group", "Categorization", "Category"]);
+
+/** Layout-like elements carry their children in `elements`. */
+export function isLayoutElement(element: JsonFormsElement): boolean {
+  if (element.type === "Control" || element.type === "Label") return false;
+  return LAYOUT_TYPES.has(element.type) || element.type.endsWith("Layout");
+}
+
+export function readElements(element: JsonFormsElement): JsonFormsElement[] {
+  const elements = element.elements;
+  if (!Array.isArray(elements)) return [];
+  return elements.filter((child): child is JsonFormsElement => isObject(child) && typeof child.type === "string");
+}
+
+/** The element without its `elements`: the visual tree holds the children. */
+function stripElements(element: JsonFormsElement): JsonFormsElement {
+  const { elements: _elements, ...meta } = element as JsonFormsElement & { elements?: unknown };
+  return meta;
+}
+
+// ------------------------------------------------------------ import: ui schema -> design
+
+function textNode(name: string, text: string, x: number, y: number, w: number, h: number, style: Partial<DesignNode> = {}): DesignNode {
+  return createNode("text", { name, text, x, y, w, h, fill: "none", ...style });
+}
+
+function rectNode(name: string, x: number, y: number, w: number, h: number, style: Partial<DesignNode> = {}): DesignNode {
+  return createNode("rect", { name, x, y, w, h, ...style });
+}
+
+function controlWidth(kind: ControlKind): number {
+  if (kind === "textarea") return 280;
+  if (kind === "checkbox" || kind === "switch") return 210;
+  if (kind === "radio") return 240;
+  if (kind === "slider") return 260;
+  return 240;
+}
+
+/** Rebuilds a control's decorative children and size from its metadata. */
+export function refreshControlNode(node: DesignNode, dataSchema?: unknown): void {
+  if (node.jsonforms?.type !== "Control") return;
+  const info = controlInfo(node.jsonforms, dataSchema);
+  const children: DesignNode[] = [];
+  const width = controlWidth(info.kind);
+  let height: number;
+
+  const labelRow = (y: number): number => {
+    if (!info.label) return y;
+    children.push(textNode("Label", info.label, 0, y, width, 16, { fontSize: 12, fontWeight: 500, textColor: "#5B6472" }));
+    return y + 16 + 6;
+  };
+
+  if (info.kind === "checkbox" || info.kind === "switch") {
+    const y = 3;
+    if (info.kind === "checkbox") {
+      children.push(rectNode("Box", 0, y, 18, 18, { fill: "#FFFFFF", radius: 4, border: { color: "#9AA3B2", width: 1 } }));
+    } else {
+      const track = rectNode("Track", 0, y + 1, 36, 20, { fill: "#C6CBD4", radius: 10 });
+      track.children.push(createNode("ellipse", { name: "Knob", x: 18, y: 2, w: 16, h: 16, fill: "#FFFFFF", radius: 0 }));
+      children.push(track);
+    }
+    if (info.label) {
+      children.push(textNode("Label", info.label, info.kind === "switch" ? 44 : 26, y + 1, width - (info.kind === "switch" ? 44 : 26), 18, { fontSize: 13 }));
+    }
+    height = 24;
+  } else if (info.kind === "slider") {
+    let y = labelRow(0);
+    children.push(rectNode("Rail", 0, y + 18, width, 4, { fill: "#DDE1E8", radius: 2 }));
+    children.push(createNode("ellipse", { name: "Knob", x: Math.round(width * 0.45), y: y + 10, w: 20, h: 20, fill: "#4F6BF0", radius: 0 }));
+    children.push(textNode("Value", info.hint || "50", width - 40, y + 12, 40, 16, { fontSize: 12, textColor: "#5B6472", align: "right" }));
+    height = y + 36;
+  } else if (info.kind === "radio") {
+    let y = labelRow(0);
+    const shown = info.choices.slice(0, 4);
+    const choices = shown.length > 0 ? shown : ["Option A", "Option B"];
+    for (const choice of choices) {
+      children.push(createNode("ellipse", { name: "Radio", x: 1, y: y + 3, w: 14, h: 14, fill: "#FFFFFF", radius: 0, border: { color: "#9AA3B2", width: 1.5 } }));
+      children.push(textNode("Option", choice, 24, y + 1, width - 24, 18, { fontSize: 13 }));
+      y += 22;
+    }
+    height = y;
+  } else if (info.kind === "array" || info.kind === "object") {
+    let y = labelRow(0);
+    const input = rectNode("Input", 0, y, width, 44, { fill: "#FFFFFF", radius: 8, border: { color: "#C6CBD4", width: 1 } });
+    input.children.push(textNode("Hint", info.kind === "array" ? "list of items" : "nested object", 12, 12, width - 24, 18, { fontSize: 13, textColor: "#98A1AE" }));
+    children.push(input);
+    height = y + 44;
+  } else {
+    let y = labelRow(0);
+    const inputHeight = info.kind === "textarea" ? 76 : 40;
+    const glyph = info.kind === "select" || info.kind === "autocomplete" ? "▾" : info.kind === "date" ? "▦" : "";
+    const input = rectNode("Input", 0, y, width, inputHeight, { fill: "#FFFFFF", radius: 8, border: { color: "#C6CBD4", width: 1 } });
+    if (info.hint) {
+      input.children.push(textNode("Hint", info.hint, 12, 11, width - (glyph ? 48 : 24), 18, { fontSize: 13, textColor: "#98A1AE" }));
+    }
+    if (glyph) {
+      input.children.push(textNode("Glyph", glyph, width - 28, 11, 16, 18, { fontSize: 13, textColor: "#6B7280", align: "right" }));
+    }
+    children.push(input);
+    height = y + inputHeight;
+  }
+
+  if (info.description && info.kind !== "checkbox" && info.kind !== "switch") {
+    children.push(textNode("Help", info.description, 0, height + 3, width, 14, { fontSize: 11, textColor: "#8A93A0" }));
+    height += 17;
+  }
+
+  node.w = width;
+  node.h = Math.max(24, height);
+  node.children = children;
+}
+
+/** Sizes a stack frame from its children (bottom-up). */
+export function sizeStack(node: DesignNode): void {
+  for (const child of node.children) sizeStack(child);
+  if (!node.stack || node.children.length === 0) return;
+  const { dir, gap, pad } = node.stack;
+  if (dir === "column") {
+    node.w = Math.max(...node.children.map((child) => child.w)) + pad * 2;
+    node.h = node.children.reduce((sum, child) => sum + child.h, 0) + gap * (node.children.length - 1) + pad * 2;
+  } else {
+    node.w = node.children.reduce((sum, child) => sum + child.w, 0) + gap * (node.children.length - 1) + pad * 2;
+    node.h = Math.max(...node.children.map((child) => child.h)) + pad * 2;
+  }
+}
+
+function createControlNode(element: JsonFormsElement, dataSchema?: unknown): DesignNode {
+  const meta = stripElements(element);
+  const node = createNode("frame", {
+    name: controlInfo(meta, dataSchema).label || "Control",
+    x: 0,
+    y: 0,
+    fill: "none",
+    radius: 0,
+    jsonforms: meta,
+  });
+  refreshControlNode(node, dataSchema);
+  return node;
+}
+
+function createLabelNode(element: JsonFormsElement): DesignNode {
+  const text = typeof element.text === "string" ? element.text : "Label";
+  const node = textNode(text, text, 0, 0, 240, 20, { fontSize: 13, fontWeight: 500 });
+  node.jsonforms = stripElements(element);
+  return node;
+}
+
+function createLayoutNode(element: JsonFormsElement, dataSchema?: unknown): DesignNode {
+  const meta = stripElements(element);
+  const type = element.type;
+  const label = typeof element.label === "string" ? element.label : "";
+  const node = createNode("frame", {
+    name: label || type,
+    x: 0,
+    y: 0,
+    radius: type === "Group" || type === "Category" ? 12 : 0,
+    fill: type === "Group" || type === "Category" ? "#FFFFFF" : "none",
+    border: type === "Group" || type === "Category" ? { color: "#E1E5EA", width: 1 } : null,
+    stack: {
+      dir: type === "HorizontalLayout" ? "row" : "column",
+      gap: type === "HorizontalLayout" ? 12 : 12,
+      pad: type === "Group" || type === "Category" ? 16 : 8,
+    },
+    jsonforms: meta,
+  });
+
+  if (label && (type === "Group" || type === "Category")) {
+    node.children.push(textNode("Label", label, 0, 0, 240, 18, { fontSize: 13, fontWeight: 600 }));
+  }
+  for (const child of readElements(element)) node.children.push(buildNode(child, dataSchema));
+  sizeStack(node);
+  return node;
+}
+
+function buildNode(element: JsonFormsElement, dataSchema?: unknown): DesignNode {
+  if (element.type === "Control") return createControlNode(element, dataSchema);
+  if (element.type === "Label") return createLabelNode(element);
+  return createLayoutNode(element, dataSchema);
+}
+
+/**
+ * Builds a design from a JSONForms ui schema (an element or an array of them).
+ * The data schema is kept on the document so controls can be previewed and
+ * scopes checked later.
+ */
+export function importJsonForms(uiSchema: unknown, dataSchema?: unknown, name = "JSONForms"): DesignDoc {
+  const elements = (Array.isArray(uiSchema) ? uiSchema : [uiSchema]).filter(
+    (element): element is JsonFormsElement => isObject(element) && typeof element.type === "string",
+  );
+  if (elements.length === 0) throw new Error("the ui schema has no elements");
+
+  const doc = createDoc(name);
+  if (dataSchema !== undefined) doc.jsonforms = { dataSchema };
+  const nodes = elements.map((element) => buildNode(element, dataSchema));
+  const root = nodes.length === 1 ? nodes[0] : createLayoutNode({ type: "VerticalLayout", elements }, dataSchema);
+  root.x = 64;
+  root.y = 64;
+  doc.root = [root];
+  return doc;
+}
+
+// ------------------------------------------------------------ export: design -> ui schema
+
+function elementFor(node: DesignNode): JsonFormsElement {
+  const meta = node.jsonforms!;
+  if (!isLayoutElement(meta)) return { ...meta };
+  return { ...meta, elements: node.children.flatMap(boundElements) };
+}
+
+function boundElements(node: DesignNode): JsonFormsElement[] {
+  if (node.jsonforms) return [elementFor(node)];
+  return node.children.flatMap(boundElements);
+}
+
+/**
+ * The ui schema the design stands for. Unbound layers are decoration and are
+ * skipped; several bound roots are wrapped in a VerticalLayout.
+ * Returns null when no layer is bound.
+ */
+export function exportJsonForms(doc: DesignDoc): JsonFormsElement | null {
+  const elements = doc.root.flatMap(boundElements);
+  if (elements.length === 0) return null;
+  if (elements.length === 1) return elements[0];
+  return { type: "VerticalLayout", elements };
+}
+
+// ------------------------------------------------------------ validation
+
+export interface JsonFormsIssue {
+  severity: "error" | "warning";
+  message: string;
+  /** Where in the form, e.g. "Search places / City". */
+  path: string;
+}
+
+function requiredScopes(schema: unknown, prefix = "#", seen = new Set<unknown>()): string[] {
+  const resolved = resolveRef(schema, schema);
+  if (!resolved || seen.has(resolved)) return [];
+  seen.add(resolved);
+  const out: string[] = [];
+  const required = Array.isArray(resolved.required) ? resolved.required : [];
+  const properties = isObject(resolved.properties) ? resolved.properties : {};
+  for (const [name, child] of Object.entries(properties)) {
+    const scope = `${prefix}/properties/${name}`;
+    if (required.includes(name)) out.push(scope);
+    out.push(...requiredScopes(child, scope, seen));
+  }
+  if (resolved.items !== undefined) out.push(...requiredScopes(resolved.items, `${prefix}/items`, seen));
+  return out;
+}
+
+/**
+ * Checks a ui schema (and, when given, the data schema): unresolvable scopes,
+ * duplicate controls, required properties nobody renders, empty layouts,
+ * bad Categorization children and unlabelled groups.
+ */
+export function jsonformsIssues(uiSchema: JsonFormsElement | null, dataSchema?: unknown): JsonFormsIssue[] {
+  const issues: JsonFormsIssue[] = [];
+  if (!uiSchema) {
+    issues.push({ severity: "error", message: "Nothing is bound to JSONForms yet - bind a layer or import a ui schema.", path: "" });
+    return issues;
+  }
+
+  const places = new Map<string, string[]>();
+  const covered = new Set<string>();
+
+  const visit = (element: JsonFormsElement, path: string): void => {
+    const here = path ? `${path} / ${element.label || element.type}` : element.label || element.type;
+
+    if (element.type === "Control") {
+      if (!element.scope) {
+        issues.push({ severity: "error", message: "Control has no scope", path: here });
+      } else {
+        const list = places.get(element.scope) ?? [];
+        list.push(here);
+        places.set(element.scope, list);
+        covered.add(element.scope);
+        if (dataSchema !== undefined && !resolveScope(dataSchema, element.scope)) {
+          issues.push({ severity: "error", message: `Scope ${element.scope} does not exist in the data schema`, path: here });
+        }
+      }
+    }
+
+    if (element.rule) {
+      const scope = element.rule.condition?.scope;
+      if (!scope) issues.push({ severity: "warning", message: "Rule has no condition scope", path: here });
+      else if (dataSchema !== undefined && !resolveScope(dataSchema, scope)) {
+        issues.push({ severity: "warning", message: `Rule condition ${scope} does not exist in the data schema`, path: here });
+      }
+    }
+
+    const children = readElements(element);
+    if (isLayoutElement(element)) {
+      if (children.length === 0) issues.push({ severity: "warning", message: `${element.type} has no elements`, path: here });
+      if ((element.type === "Group" || element.type === "Category") && !element.label) {
+        issues.push({ severity: "warning", message: `${element.type} has no label`, path: here });
+      }
+      if (element.type === "Categorization") {
+        for (const child of children) {
+          if (child.type !== "Category") {
+            issues.push({ severity: "error", message: `Categorization children must be Category, found ${child.type}`, path: here });
+          }
+        }
+      }
+      for (const child of children) visit(child, here);
+    } else if (children.length > 0) {
+      issues.push({ severity: "warning", message: `${element.type} has nested elements - JSONForms does not render them`, path: here });
+    }
+  };
+
+  visit(uiSchema, "");
+
+  for (const [scope, list] of places) {
+    if (list.length > 1) issues.push({ severity: "warning", message: `Scope ${scope} is bound ${list.length} times`, path: list.join(", ") });
+  }
+
+  if (dataSchema !== undefined) {
+    for (const scope of requiredScopes(dataSchema)) {
+      if (!covered.has(scope)) issues.push({ severity: "warning", message: `Required property ${scope} has no control`, path: "" });
+    }
+  }
+
+  return issues;
+}
+
+// ------------------------------------------------------------ parsing
+
+/** Parses a pasted ui schema: one element or an array (wrapped in a VerticalLayout). */
+export function parseUiSchema(text: string): JsonFormsElement {
+  const value: unknown = JSON.parse(text);
+  if (Array.isArray(value)) {
+    if (value.length === 0) throw new Error("the ui schema array is empty");
+    return { type: "VerticalLayout", elements: value };
+  }
+  if (!isObject(value) || typeof value.type !== "string") {
+    throw new Error('the ui schema needs a string "type", e.g. {"type": "VerticalLayout", "elements": []}');
+  }
+  return value as JsonFormsElement;
+}
+
+/** Parses a data schema; empty text means "none". */
+export function parseDataSchema(text: string): unknown {
+  const trimmed = text.trim();
+  if (!trimmed) return undefined;
+  const value: unknown = JSON.parse(trimmed);
+  if (!isObject(value) && typeof value !== "boolean") {
+    throw new Error("the data schema must be a JSON object (or true/false)");
+  }
+  return value;
+}
