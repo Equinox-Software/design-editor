@@ -469,10 +469,28 @@ function createLayoutNode(element: JsonFormsElement, dataSchema?: unknown): Desi
   return node;
 }
 
+/** A custom renderer (button, stepper, ...): a small box naming its type. */
+function createCustomNode(element: JsonFormsElement): DesignNode {
+  const node = createNode("frame", {
+    name: element.type,
+    x: 0,
+    y: 0,
+    w: 240,
+    h: 44,
+    fill: "#FFFFFF",
+    radius: 8,
+    border: { color: "#C6CBD4", width: 1 },
+    jsonforms: stripElements(element),
+  });
+  node.children.push(textNode("Type", element.type, 12, 13, 216, 18, { fontSize: 12, textColor: "#5B6472" }));
+  return node;
+}
+
 function buildNode(element: JsonFormsElement, dataSchema?: unknown): DesignNode {
   if (element.type === "Control") return createControlNode(element, dataSchema);
   if (element.type === "Label") return createLabelNode(element);
-  return createLayoutNode(element, dataSchema);
+  if (isLayoutElement(element) || readElements(element).length > 0) return createLayoutNode(element, dataSchema);
+  return createCustomNode(element);
 }
 
 /**

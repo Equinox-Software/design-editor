@@ -201,6 +201,15 @@ describe("importJsonForms", () => {
     expect(byName(doc.root[0], "Hint")?.text).toBe("Search");
   });
 
+  test("custom renderer elements become a small placeholder", () => {
+    const doc = importJsonForms({ type: "SearchButton" });
+    const node = doc.root[0];
+    expect(node.jsonforms).toEqual({ type: "SearchButton" });
+    expect(node.h).toBe(44);
+    expect(node.children[0].text).toBe("SearchButton");
+    expect(exportJsonForms(doc)).toEqual({ type: "SearchButton" });
+  });
+
   test("wraps arrays in a VerticalLayout", () => {
     const doc = importJsonForms([control("#/properties/query"), control("#/properties/city")]);
     expect(doc.root[0].jsonforms?.type).toBe("VerticalLayout");
