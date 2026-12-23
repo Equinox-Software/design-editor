@@ -685,6 +685,17 @@ export function readJsonFormsBundle(value: unknown): JsonFormsBundle | null {
   };
 }
 
+/**
+ * The complete form for a file: the exported ui schema plus the data schema
+ * kept on the document. Null when nothing is bound, like exportJsonForms.
+ */
+export function exportJsonFormsBundle(doc: DesignDoc): JsonFormsBundle | null {
+  const uiSchema = exportJsonForms(doc);
+  if (!uiSchema) return null;
+  const dataSchema = doc.jsonforms?.dataSchema;
+  return dataSchema === undefined ? { uiSchema } : { uiSchema, dataSchema };
+}
+
 /** Parses a data schema; empty text means "none". */
 export function parseDataSchema(text: string): unknown {
   const trimmed = text.trim();

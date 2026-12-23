@@ -25,7 +25,9 @@ before it goes into a React app.
      `+ Group`, `+ Label`) that adds child elements and resizes the layout;
    - the canvas draws each control as the MUI control it will become, with a
      badge naming the renderer.
-5. **Export from canvas** (or **Download .ui.json**) writes the ui schema back.
+5. **Export from canvas** (or **Download .ui.json**) writes the ui schema back;
+   **Download layout + data** saves one bundle file with the ui schema *and*
+   the data schema, which **Open** reads back in a single step.
 
 The data schema is kept in the `.slate` file, so reopening a design restores
 the previews and scope suggestions.

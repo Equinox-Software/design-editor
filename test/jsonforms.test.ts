@@ -5,6 +5,7 @@ import {
   controlInfo,
   createElementNode,
   exportJsonForms,
+  exportJsonFormsBundle,
   humanize,
   importJsonForms,
   isLayoutElement,
@@ -292,6 +293,14 @@ describe("exportJsonForms", () => {
 
   test("returns null when nothing is bound", () => {
     expect(exportJsonForms({ name: "Plain", tokens: {}, root: [createNode("rect")] })).toBeNull();
+  });
+
+  test("the bundle carries the data schema too", () => {
+    const doc = importJsonForms(uiSchema, dataSchema);
+    expect(exportJsonFormsBundle(doc)).toEqual({ uiSchema, dataSchema });
+    // Without a data schema only the layout is written.
+    expect(exportJsonFormsBundle(importJsonForms(uiSchema))).toEqual({ uiSchema });
+    expect(exportJsonFormsBundle({ name: "Plain", tokens: {}, root: [createNode("rect")] })).toBeNull();
   });
 
   test("only layouts carry elements", () => {

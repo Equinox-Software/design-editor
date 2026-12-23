@@ -10,7 +10,7 @@ import { attachInteractions, zoomAt } from "./interaction.ts";
 import { parseDesign, serializeDesign } from "./format.ts";
 import { runAgent } from "./agent.ts";
 import { renderComments, renderInspector, renderLayers, renderOverview, renderScreens, renderTokens } from "./panels.ts";
-import { exportJsonForms, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "./jsonforms.ts";
+import { exportJsonForms, exportJsonFormsBundle, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "./jsonforms.ts";
 import { findScreenFrame } from "./flow.ts";
 import {
   applyTheme,
@@ -570,13 +570,16 @@ $<HTMLButtonElement>("#jf-download").addEventListener("click", () => {
     jfError.textContent = "Nothing is bound to JSONForms on the canvas yet";
     return;
   }
-  const blob = new Blob([`${JSON.stringify(ui, null, 2)}\n`], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${(editor.doc.name || "form").replace(/[^\w.-]+/g, "-")}.ui.json`;
-  link.click();
-  URL.revokeObjectURL(url);
+  downloadText(`${(editor.doc.name || "form").replace(/[^\w.-]+/g, "-")}.ui.json`, `${JSON.stringify(ui, null, 2)}\n`);
+});
+
+$<HTMLButtonElement>("#jf-download-bundle").addEventListener("click", () => {
+  const bundle = exportJsonFormsBundle(editor.doc);
+  if (!bundle) {
+    jfError.textContent = "Nothing is bound to JSONForms on the canvas yet";
+    return;
+  }
+  downloadText(`${(editor.doc.name || "form").replace(/[^\w.-]+/g, "-")}.jsonforms.json`, `${JSON.stringify(bundle, null, 2)}\n`);
 });
 
 // ------------------------------------------------------------ rust · egui
@@ -601,13 +604,7 @@ $<HTMLButtonElement>("#rust-import").addEventListener("click", () => {
 });
 $<HTMLButtonElement>("#rust-copy").addEventListener("click", () => copyText(rustCode.value, "egui code"));
 $<HTMLButtonElement>("#rust-download").addEventListener("click", () => {
-  const blob = new Blob([rustCode.value], { type: "text/rust" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${(editor.doc.name || "design").replace(/[^\w.-]+/g, "_")}_ui.rs`;
-  link.click();
-  URL.revokeObjectURL(url);
+  downloadText(`${(editor.doc.name || "design").replace(/[^\w.-]+/g, "_")}_ui.rs`, rustCode.value, "text/rust");
 });
 
 // ------------------------------------------------------------ theme
@@ -766,6 +763,17 @@ function copyText(text: string, label: string): void {
     () => toast(`${label} copied`),
     () => toast("Could not copy to the clipboard"),
   );
+}
+
+/** Saves text to a file through a temporary object URL. */
+function downloadText(name: string, text: string, type = "application/json"): void {
+  const blob = new Blob([text], { type });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 // ------------------------------------------------------------ file actions
