@@ -1,0 +1,15 @@
+{
+  "mode": "custom",
+  "base": "light",
+  "colors": {
+    "bg": "#f3efe6",
+    "surface": "#fffdf8",
+    "surface-2": "#eae4d8",
+    "text": "#22343a",
+    "muted": "#6d7c7f",
+    "border": "#d9d0c0",
+    "accent": "#0f6f7a",
+    "accent-soft": "#dceef0",
+    "danger": "#b3402f"
+  }
+}

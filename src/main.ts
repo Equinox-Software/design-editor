@@ -11,6 +11,18 @@ import { parseDesign, serializeDesign } from "./format.ts";
 import { runAgent } from "./agent.ts";
 import { renderComments, renderInspector, renderLayers, renderOverview, renderTokens } from "./panels.ts";
 import { exportJsonForms, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "./jsonforms.ts";
+import {
+  applyTheme,
+  defaultTheme,
+  isDark,
+  loadTheme,
+  parseThemeJson,
+  saveTheme,
+  themeJson,
+  THEME_COLORS,
+  type ThemeMode,
+  type ThemeState,
+} from "./theme.ts";
 import { createDocsView } from "./docs.ts";
 import { welcomeDoc } from "./welcome.ts";
 
@@ -101,6 +113,12 @@ const jfUiInput = $<HTMLTextAreaElement>("#jf-ui-input");
 const jfIssues = $<HTMLElement>("#jf-issues");
 const jfStatus = $<HTMLElement>("#jf-status");
 const jfError = $<HTMLElement>("#jf-error");
+const themeToggle = $<HTMLButtonElement>("#theme-toggle");
+const themePanel = $<HTMLElement>("#theme-panel");
+const themeModes = $<HTMLElement>("#theme-modes");
+const themeColors = $<HTMLElement>("#theme-colors");
+const themeJsonInput = $<HTMLTextAreaElement>("#theme-json");
+const themeStatus = $<HTMLElement>("#theme-status");
 const commentComposer = $<HTMLFormElement>("#comment-composer");
 const commentText = $<HTMLTextAreaElement>("#comment-text");
 const toastEl = $<HTMLElement>("#toast");
@@ -399,6 +417,137 @@ $<HTMLButtonElement>("#jf-download").addEventListener("click", () => {
   link.click();
   URL.revokeObjectURL(url);
 });
+
+// ------------------------------------------------------------ theme
+
+const savedTheme = loadTheme(localStorage);
+let themeState: ThemeState = savedTheme ?? defaultTheme(matchMedia("(prefers-color-scheme: dark)").matches);
+
+// A company default ships as company-theme.json next to index.html; a user's
+// own choice always wins over it.
+if (!savedTheme) {
+  try {
+    const response = await fetch("./company-theme.json");
+    if (response.ok) {
+      const company = parseThemeJson(await response.text());
+      if (company) themeState = { ...company, mode: "custom" };
+    }
+  } catch {
+    // no company default - keep the light/dark default
+  }
+}
+
+const themeColorInputs = new Map<string, HTMLInputElement>();
+for (const spec of THEME_COLORS) {
+  const label = document.createElement("label");
+  label.className = "theme-color";
+  const name = document.createElement("span");
+  name.textContent = spec.label;
+  const input = document.createElement("input");
+  input.type = "color";
+  input.dataset.key = spec.key;
+  input.setAttribute("aria-label", spec.label);
+  input.addEventListener("input", () => {
+    themeState = { ...themeState, mode: "custom", colors: { ...themeState.colors, [spec.key]: input.value } };
+    if (spec.key === "bg") themeState.base = isDark(input.value) ? "dark" : "light";
+    commitTheme();
+  });
+  label.append(name, input);
+  themeColors.appendChild(label);
+  themeColorInputs.set(spec.key, input);
+}
+
+function syncThemePanel(): void {
+  const names: Record<ThemeMode, string> = { light: "Light", dark: "Dark", custom: "Custom" };
+  themeToggle.textContent = themeState.mode === "dark" ? "☀" : themeState.mode === "custom" ? "◑" : "☾";
+  themeToggle.title = `Theme: ${names[themeState.mode]}`;
+  for (const button of themeModes.querySelectorAll<HTMLButtonElement>("button")) {
+    const active = button.dataset.mode === themeState.mode;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
+  const computed = getComputedStyle(document.documentElement);
+  for (const [key, input] of themeColorInputs) {
+    const value = themeState.colors[key] ?? computed.getPropertyValue(`--${key}`).trim();
+    if (/^#[0-9a-f]{6}$/i.test(value) && document.activeElement !== input) input.value = value;
+  }
+  if (document.activeElement !== themeJsonInput) themeJsonInput.value = themeJson(themeState);
+}
+
+function commitTheme(): void {
+  applyTheme(document.documentElement, themeState);
+  saveTheme(localStorage, themeState);
+  syncThemePanel();
+}
+
+for (const button of themeModes.querySelectorAll<HTMLButtonElement>("button")) {
+  button.addEventListener("click", () => {
+    const mode = button.dataset.mode as ThemeMode;
+    themeState = { ...themeState, mode };
+    if (mode === "custom" && Object.keys(themeState.colors).length === 0) {
+      // Start the custom theme from whatever is on screen right now.
+      const computed = getComputedStyle(document.documentElement);
+      const colors: Record<string, string> = {};
+      for (const spec of THEME_COLORS) {
+        const value = computed.getPropertyValue(`--${spec.key}`).trim();
+        if (/^#[0-9a-f]{6}$/i.test(value)) colors[spec.key] = value;
+      }
+      themeState = { ...themeState, colors };
+    }
+    commitTheme();
+  });
+}
+
+themeToggle.addEventListener("click", () => {
+  const hidden = themePanel.classList.toggle("hidden");
+  themeToggle.setAttribute("aria-expanded", String(!hidden));
+  if (!hidden) syncThemePanel();
+});
+
+$<HTMLButtonElement>("#theme-close").addEventListener("click", () => {
+  themePanel.classList.add("hidden");
+  themeToggle.setAttribute("aria-expanded", "false");
+});
+
+themePanel.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  themePanel.classList.add("hidden");
+  themeToggle.setAttribute("aria-expanded", "false");
+  themeToggle.focus();
+});
+
+$<HTMLButtonElement>("#theme-copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(themeJson(themeState));
+    toast("Theme JSON copied");
+  } catch {
+    toast("Could not copy the theme");
+  }
+});
+
+$<HTMLButtonElement>("#theme-reset").addEventListener("click", () => {
+  themeState = defaultTheme(false);
+  commitTheme();
+});
+
+themeJsonInput.addEventListener("input", () => {
+  themeStatus.textContent = "";
+});
+
+$<HTMLButtonElement>("#theme-apply").addEventListener("click", () => {
+  const parsed = parseThemeJson(themeJsonInput.value);
+  if (!parsed) {
+    themeStatus.textContent = 'Not a theme - expected {"colors":{"bg":"#…"}}';
+    return;
+  }
+  themeStatus.textContent = "";
+  themeState = parsed;
+  commitTheme();
+  toast("Theme applied");
+});
+
+applyTheme(document.documentElement, themeState);
+syncThemePanel();
 
 function toast(message: string): void {
   toastEl.textContent = message;

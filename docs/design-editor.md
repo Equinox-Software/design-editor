@@ -55,6 +55,38 @@ The docs page is intentionally small and has three pieces:
 Adding a page is just adding a Markdown file to `docs/` - it shows up in the
 sidebar on the next reload.
 
+## Theme
+
+The editor chrome is themed globally: **Light**, **Dark** or a **Custom** theme
+written by a company. The toggle sits at the right of the top bar.
+
+- Light and dark are CSS presets: `:root` holds the light palette,
+  `:root[data-theme="dark"]` the dark one, all as custom properties.
+- A custom theme is nine core colors (`bg`, `surface`, `surface-2`, `text`,
+  `muted`, `border`, `accent`, `accent-soft`, `danger`). `src/theme.ts` derives
+  every dependent variable from them - readable text on the accent, hover
+  shades, the grid dots, shadows, hairlines - and applies them inline on
+  `<html>`. The panel's color grid edits them live, and the same colors can be
+  pasted as JSON:
+
+  ```json
+  {
+    "colors": {
+      "bg": "#f3efe6",
+      "surface": "#fffdf8",
+      "text": "#22343a",
+      "accent": "#0f6f7a"
+    }
+  }
+  ```
+
+  Omitted colors fall back to the base preset, which is picked from the
+  background's luminance.
+- A company default ships as `company-theme.json` next to `index.html` (see
+  `design-editor/company-theme.example.json`). It applies only when the user
+  has not chosen a theme; the choice is saved in `localStorage` under
+  `slate.theme`, and an inline script applies it before the first paint.
+
 ## The .slate format
 
 A line-based, human-readable design language (see `samples/`):

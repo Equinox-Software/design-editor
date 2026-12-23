@@ -5,6 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Slate - visual design editor</title>
     <link rel="stylesheet" href="./styles.css" />
+    <script>
+      // Apply the saved theme before the first paint; main.ts wires the panel.
+      (() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem("slate.theme") || "null");
+          const mode = saved?.mode ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          const root = document.documentElement;
+          if (mode === "dark") {
+            root.dataset.theme = "dark";
+          } else if (mode === "custom" && saved?.colors) {
+            root.dataset.theme = saved.base === "dark" ? "dark" : "light";
+            for (const [key, value] of Object.entries(saved.colors)) {
+              if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) root.style.setProperty("--" + key, value);
+            }
+          }
+        } catch {
+          // A broken setting just means the light theme.
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="app">
@@ -45,6 +65,7 @@
             <button id="save" class="ghost-btn" title="Save .slate file (Cmd+S)">Save</button>
             <button id="open" class="ghost-btn">Open</button>
             <button id="share" class="primary-btn">Share</button>
+            <button id="theme-toggle" class="icon-btn" title="Theme: Light" aria-label="Theme" aria-expanded="false">☾</button>
           </div>
         </header>
 
@@ -150,6 +171,33 @@
           <div class="docs-body">
             <nav id="docs-nav" class="docs-nav" aria-label="Documentation pages"></nav>
             <article id="docs-article" class="docs-article"></article>
+          </div>
+        </section>
+
+        <section id="theme-panel" class="island hidden" aria-label="Theme">
+          <header class="code-head">
+            <span>Theme</span>
+            <button id="theme-close" class="icon-btn" aria-label="Close theme">&times;</button>
+          </header>
+          <div id="theme-body">
+            <div id="theme-modes" class="seg" role="group" aria-label="Theme mode">
+              <button type="button" data-mode="light">Light</button>
+              <button type="button" data-mode="dark">Dark</button>
+              <button type="button" data-mode="custom">Custom</button>
+            </div>
+            <div id="theme-colors" class="theme-colors"></div>
+            <div class="theme-actions">
+              <button id="theme-copy" class="ghost-btn" type="button">Copy JSON</button>
+              <button id="theme-reset" class="ghost-btn" type="button">Reset</button>
+            </div>
+            <div class="jf-field">
+              <label for="theme-json">Company theme JSON</label>
+              <textarea id="theme-json" spellcheck="false" rows="6"></textarea>
+            </div>
+            <div class="theme-footer">
+              <span id="theme-status" class="code-error"></span>
+              <button id="theme-apply" class="primary-btn" type="button">Apply JSON</button>
+            </div>
           </div>
         </section>
 

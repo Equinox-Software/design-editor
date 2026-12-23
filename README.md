@@ -27,6 +27,10 @@ Then open the printed URL (a random port unless `PORT` is set).
   JSONForms material renderers would use, and a layer's binding (type, scope,
   label, options, rule) is edited in the inspector. See
   [docs/jsonforms.md](../docs/jsonforms.md).
+- **Theme**: light, dark or a custom company theme from the toggle in the top
+  bar - nine brand colors, edited as a grid or pasted as JSON. A
+  `company-theme.json` next to `index.html` is the default until someone picks
+  their own (see `company-theme.example.json`).
 - **Tokens**: named colors (`Tokens` tab); layers reference them with `@name`,
   so changing a token updates every layer using it.
 - **Overview**: the `Overview` tab lists every color and element in use with the
@@ -102,6 +106,7 @@ JSON block. The parser (`src/format.ts`) reports errors with line numbers.
 - `src/model.ts` - document types and tree helpers (pure)
 - `src/layout.ts` - absolute layout of the tree incl. stack layouts (pure)
 - `src/format.ts` - `.slate` parser and serializer (pure)
+- `src/theme.ts` - light/dark/custom app themes and the color math
 - `src/agent.ts` - the local agent command interpreter (pure)
 - `src/state.ts` - editor state, selection, snapshot undo/redo
 - `src/canvas.ts` - DOM renderer of the canvas and selection chrome
