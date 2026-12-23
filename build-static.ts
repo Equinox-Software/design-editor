@@ -3,7 +3,7 @@
 // fetches from /api/docs; vercel.json rewrites keep those URLs unchanged.
 // Run: bun run build:editor
 
-import { mkdir, rm } from "node:fs/promises";
+import { cp, mkdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { listDocs, readDoc } from "./docs-server.ts";
 
@@ -25,6 +25,8 @@ await Bun.write(join(out, "app.js"), build.outputs[0]);
 
 await Bun.write(join(out, "index.html"), Bun.file(join(root, "index.html")));
 await Bun.write(join(out, "styles.css"), Bun.file(join(root, "styles.css")));
+// The icon catalogs are data, not code: the browser fetches them on demand.
+await cp(join(root, "data"), join(out, "data"), { recursive: true });
 
 const entries = await listDocs();
 await Bun.write(join(out, "docs", "index.json"), `${JSON.stringify(entries, null, 2)}\n`);
