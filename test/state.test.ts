@@ -107,3 +107,31 @@ describe("Editor selection and listeners", () => {
     expect(calls).toBe(1);
   });
 });
+
+describe("Editor render bookkeeping", () => {
+  test("docRevision tracks every document change", () => {
+    const state = editor();
+    const start = state.docRevision;
+    state.update((doc) => { doc.root[0].name = "A"; });
+    expect(state.docRevision).toBe(start + 1);
+    state.touchDoc();
+    expect(state.docRevision).toBe(start + 2);
+    state.undo();
+    expect(state.docRevision).toBe(start + 3);
+    state.redo();
+    expect(state.docRevision).toBe(start + 4);
+    state.replaceDoc(createDoc("fresh"));
+    expect(state.docRevision).toBe(start + 5);
+    state.replaceDoc(createDoc("fresh 2"), { history: false });
+    expect(state.docRevision).toBe(start + 6);
+  });
+
+  test("isPending is true between begin and commit", () => {
+    const state = editor();
+    expect(state.isPending()).toBe(false);
+    state.beginHistory();
+    expect(state.isPending()).toBe(true);
+    state.commitHistory();
+    expect(state.isPending()).toBe(false);
+  });
+});

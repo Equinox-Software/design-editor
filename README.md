@@ -109,5 +109,6 @@ JSON block. The parser (`src/format.ts`) reports errors with line numbers.
 - `src/panels.ts` - layers, tokens, inspector, comments
 - `src/main.ts` - wiring, toolbar, tabs, share/save/open
 - `serve.ts` - Bun static server with on-the-fly bundling
+- `bench/render.bench.ts` - render benchmark (`bun run bench:render`)
 
 Tests for the pure modules live in `test/` (`bun test design-editor/test`).

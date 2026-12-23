@@ -132,11 +132,15 @@ function render(): void {
   }
   viewport.classList.add(`tool-${editor.tool}`);
 
-  if (!containsFocus(layersList)) renderLayers(editor, layersList);
-  if (!containsFocus(tokensList)) renderTokens(editor, tokensList);
+  // While a drag is in progress only the canvas and the inspector follow it;
+  // panels that rebuild the whole document wait for the release.
+  if (!editor.isPending()) {
+    if (!containsFocus(layersList)) renderLayers(editor, layersList);
+    if (!containsFocus(tokensList)) renderTokens(editor, tokensList);
+    renderComments(editor, commentsPanel);
+    if (!overviewPanel.classList.contains("hidden")) renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
+  }
   if (!containsFocus(inspector)) renderInspector(editor, inspector);
-  renderComments(editor, commentsPanel);
-  if (!overviewPanel.classList.contains("hidden")) renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
 
   zoomLabel.textContent = `${Math.round(editor.view.zoom * 100)}%`;
   undoButton.disabled = !editor.canUndo();

@@ -19,6 +19,8 @@ export class Editor {
   marquee: Rect | null = null;
   comments: CommentPin[] = [];
   showComments = true;
+  /** Bumped whenever the document content changes - panels cache on it. */
+  docRevision = 0;
   /** Camera before the current space-pan, restored on release. */
   private pendingSnapshot: string | null = null;
   private undoStack: string[] = [];
@@ -59,7 +61,19 @@ export class Editor {
     this.beginHistory();
     mutator(this.doc);
     this.commitHistory();
+    this.docRevision += 1;
     this.emit();
+  }
+
+  /** A direct document mutation elsewhere (a drag) that must invalidate caches. */
+  touchDoc(): void {
+    this.docRevision += 1;
+    this.emit();
+  }
+
+  /** True while a drag is in progress (history captured, not committed yet). */
+  isPending(): boolean {
+    return this.pendingSnapshot !== null;
   }
 
   undo(): void {
@@ -68,6 +82,7 @@ export class Editor {
     this.redoStack.push(JSON.stringify(this.doc));
     this.doc = JSON.parse(previous) as DesignDoc;
     this.pruneSelection();
+    this.docRevision += 1;
     this.emit();
   }
 
@@ -77,6 +92,7 @@ export class Editor {
     this.undoStack.push(JSON.stringify(this.doc));
     this.doc = JSON.parse(next) as DesignDoc;
     this.pruneSelection();
+    this.docRevision += 1;
     this.emit();
   }
 
@@ -93,6 +109,7 @@ export class Editor {
     if (opts.history === false) {
       this.doc = doc;
       this.selection.clear();
+      this.docRevision += 1;
       this.emit();
       return;
     }
@@ -100,6 +117,7 @@ export class Editor {
     this.doc = doc;
     this.commitHistory();
     this.pruneSelection();
+    this.docRevision += 1;
     this.emit();
   }
 

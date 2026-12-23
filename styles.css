@@ -1534,7 +1534,10 @@ select {
   font-size: 10.5px;
 }
 
-.jf-badge {
+/* The JSONForms badge is generated content: it never enters the node's text
+   or children, so text editing and reconciliation stay clean. */
+.node[data-jf]::after {
+  content: attr(data-jf);
   position: absolute;
   top: 0;
   right: 0;

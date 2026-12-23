@@ -19,6 +19,22 @@ import {
 } from "./jsonforms.ts";
 
 const collapsed = new Set<string>();
+/** Bumped when a layer is collapsed or expanded. */
+let collapseRevision = 0;
+
+// Panels rebuild their DOM, which is expensive on big documents. Each one
+// remembers the state it last rendered for and skips identical work.
+const panelKeys = new WeakMap<HTMLElement, string>();
+
+function stale(container: HTMLElement, key: string): boolean {
+  if (panelKeys.get(container) === key) return false;
+  panelKeys.set(container, key);
+  return true;
+}
+
+function selectionKey(editor: Editor): string {
+  return editor.selectedIds().join(",");
+}
 
 function el(tag: string, className?: string): HTMLElement {
   const node = document.createElement(tag);
@@ -56,6 +72,7 @@ function layerRow(editor: Editor, node: DesignNode, depth: number): HTMLElement 
     event.stopPropagation();
     if (collapsed.has(node.id)) collapsed.delete(node.id);
     else collapsed.add(node.id);
+    collapseRevision += 1;
     editor.emit();
   });
   row.appendChild(caret);
@@ -128,6 +145,7 @@ function appendLayers(editor: Editor, container: HTMLElement, nodes: DesignNode[
 }
 
 export function renderLayers(editor: Editor, container: HTMLElement): void {
+  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${collapseRevision}`)) return;
   container.replaceChildren();
   if (editor.doc.root.length === 0) {
     const empty = el("div", "empty-note");
@@ -141,6 +159,7 @@ export function renderLayers(editor: Editor, container: HTMLElement): void {
 // ---------------------------------------------------------------- tokens
 
 export function renderTokens(editor: Editor, container: HTMLElement): void {
+  if (!stale(container, String(editor.docRevision))) return;
   container.replaceChildren();
   const names = Object.keys(editor.doc.tokens).sort();
   if (names.length === 0) {
@@ -525,6 +544,7 @@ function renderJsonFormsInspector(editor: Editor, container: HTMLElement, node: 
 }
 
 export function renderInspector(editor: Editor, container: HTMLElement): void {
+  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}`)) return;
   container.replaceChildren();
   const ids = editor.selectedIds();
 
@@ -725,6 +745,7 @@ function usageChip(label: string, title: string, onJump: () => void, property?: 
 
 /** Where every color and element is used, as screen/module paths. */
 export function renderOverview(editor: Editor, container: HTMLElement, summary: HTMLElement, onJump: (id: string) => void): void {
+  if (!stale(container, String(editor.docRevision))) return;
   container.replaceChildren();
   const counts = usageSummary(editor.doc);
   summary.textContent = `${counts.screens} screens, ${counts.colors} colors, ${counts.elements} elements`;

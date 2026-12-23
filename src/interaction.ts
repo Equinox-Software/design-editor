@@ -152,7 +152,7 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
         node.x = origin.x + dx;
         node.y = origin.y + dy;
       }
-      editor.emit();
+      editor.touchDoc();
     } else if (drag.kind === "resize") {
       const node = findNode(editor.doc.root, drag.id);
       if (!node) return;
@@ -174,7 +174,7 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       node.y = Math.round(y);
       node.w = Math.max(4, Math.round(w));
       node.h = Math.max(4, Math.round(h));
-      editor.emit();
+      editor.touchDoc();
     } else if (drag.kind === "marquee") {
       editor.marquee = {
         x: Math.min(drag.startScreen.x, p.x),

@@ -131,6 +131,88 @@ describe("renderCanvas", () => {
     expect(r.overlay.querySelectorAll(".hover-box")).toHaveLength(0);
   });
 
+  test("reuses the world and node elements across renders", () => {
+    const design = sample();
+    const r = refs();
+    renderCanvas(r, design, computeLayout(design), view, options());
+    const inner = r.world.querySelector(".world-inner");
+    const frame = r.world.querySelector(`[data-id="${design.root[0].id}"]`);
+
+    renderCanvas(r, design, computeLayout(design), view, options({ selection: [design.root[0].id] }));
+    expect(r.world.querySelector(".world-inner")).toBe(inner);
+    expect(r.world.querySelector(`[data-id="${design.root[0].id}"]`)).toBe(frame);
+  });
+
+  test("updates only the properties that changed", () => {
+    const design = sample();
+    const r = refs();
+    renderCanvas(r, design, computeLayout(design), view, options());
+    const dot = design.root[1];
+    const element = r.world.querySelector(`[data-id="${dot.id}"]`) as HTMLElement;
+    expect(element.style.left).toBe("400px");
+
+    dot.x = 123;
+    dot.fill = "#00ff00";
+    renderCanvas(r, design, computeLayout(design), view, options());
+    expect(r.world.querySelector(`[data-id="${dot.id}"]`)).toBe(element);
+    expect(element.style.left).toBe("123px");
+    expect(element.style.background).toBe("#00ff00");
+  });
+
+  test("reorders in place and drops removed nodes", () => {
+    const design = sample();
+    const r = refs();
+    renderCanvas(r, design, computeLayout(design), view, options());
+    const [frame, dot] = design.root;
+    const frameEl = r.world.querySelector(`[data-id="${frame.id}"]`);
+    const dotEl = r.world.querySelector(`[data-id="${dot.id}"]`);
+
+    design.root.reverse();
+    renderCanvas(r, design, computeLayout(design), view, options());
+    const children = [...(r.world.querySelector(".world-inner") as HTMLElement).children];
+    expect(children).toEqual([dotEl as HTMLElement, frameEl as HTMLElement]);
+
+    design.root.splice(0, 1); // remove the dot
+    renderCanvas(r, design, computeLayout(design), view, options());
+    expect(r.world.querySelector(`[data-id="${dot.id}"]`)).toBeNull();
+  });
+
+  test("hidden nodes are hidden, not dropped, and come back", () => {
+    const design = sample();
+    const r = refs();
+    renderCanvas(r, design, computeLayout(design), view, options());
+    const dot = design.root[1];
+    const element = r.world.querySelector(`[data-id="${dot.id}"]`) as HTMLElement;
+    dot.visible = false;
+    renderCanvas(r, design, computeLayout(design), view, options());
+    expect(element.style.display).toBe("none");
+    dot.visible = true;
+    renderCanvas(r, design, computeLayout(design), view, options());
+    expect(element.style.display).toBe("");
+  });
+
+  test("a token change repaints its users", () => {
+    const design = sample();
+    const r = refs();
+    renderCanvas(r, design, computeLayout(design), view, options());
+    const dot = r.world.querySelector(`[data-id="${design.root[1].id}"]`) as HTMLElement;
+    expect(dot.style.background).toBe("#ff0000");
+    design.tokens.accent = "#00ff00";
+    renderCanvas(r, design, computeLayout(design), view, options());
+    expect(dot.style.background).toBe("#00ff00");
+  });
+
+  test("JSONForms layers carry their renderer as generated content", () => {
+    const design = createDoc("jf");
+    const node = createNode("frame", { name: "City", jsonforms: { type: "Control", scope: "#/properties/city" } });
+    design.root.push(node);
+    const r = refs();
+    renderCanvas(r, design, computeLayout(design), view, options());
+    const element = r.world.querySelector(`[data-id="${node.id}"]`) as HTMLElement;
+    expect(element.dataset.jf).toBe("MuiTextField");
+    expect(element.textContent).not.toContain("MuiTextField");
+  });
+
   test("the node being text-edited is left in the DOM untouched", () => {
     const design = sample();
     const r = refs();

@@ -1,5 +1,9 @@
 // DOM renderer for the infinite canvas: draws the document tree in world
 // space and the selection/hover/marquee chrome in screen space.
+//
+// The world tree is reconciled, not rebuilt: every layer keeps its element
+// across renders, and only the properties that actually changed are written.
+// That makes a render cheap enough to run on every pointer move.
 
 import type { DesignDoc, DesignNode } from "./model.ts";
 import { resolveColor } from "./model.ts";
@@ -71,81 +75,210 @@ function applyBoxStyle(style: CSSStyleDeclaration, node: DesignNode, doc: Design
   }
 }
 
-function renderNode(node: DesignNode, doc: DesignDoc, layout: Map<string, LayoutEntry>, parent: HTMLElement, parentX: number, parentY: number, options: RenderOptions): void {
-  if (!node.visible) return;
-  const entry = layout.get(node.id);
-  if (!entry) return;
+// ------------------------------------------------------------ view state
 
+interface NodeView {
+  wrapper: HTMLElement;
+  /** Where child layers live: frame content or a plain children layer. */
+  content: HTMLElement;
+  title: HTMLElement | null;
+  text: Text | null;
+  /** Last applied box/style signature. */
+  box: string;
+  textValue: string;
+  titleValue: string;
+  jfKey: string;
+}
+
+interface WorldState {
+  inner: HTMLElement;
+  views: Map<string, NodeView>;
+  seen: Set<string>;
+}
+
+const WORLDS = new WeakMap<HTMLElement, WorldState>();
+
+function worldState(world: HTMLElement): WorldState {
+  let state = WORLDS.get(world);
+  if (!state) {
+    world.replaceChildren();
+    const inner = el("div", "world-inner");
+    world.appendChild(inner);
+    state = { inner, views: new Map(), seen: new Set() };
+    WORLDS.set(world, state);
+  }
+  return state;
+}
+
+function createView(node: DesignNode): NodeView {
   const wrapper = el("div", `node node-${node.type}`);
   wrapper.dataset.id = node.id;
-  applyBoxStyle(wrapper.style, node, doc, entry.x - parentX, entry.y - parentY, entry.w, entry.h);
+  let content: HTMLElement;
+  let title: HTMLElement | null = null;
+  let text: Text | null = null;
 
+  if (node.type === "frame") {
+    title = el("span", "frame-title");
+    wrapper.appendChild(title);
+    content = el("div", "frame-content");
+    content.style.position = "absolute";
+    content.style.overflow = "hidden";
+    wrapper.appendChild(content);
+  } else {
+    if (node.type === "text") {
+      text = document.createTextNode("");
+      wrapper.appendChild(text);
+    }
+    content = el("div", "node-children");
+    content.style.position = "absolute";
+    content.style.inset = "0";
+    wrapper.appendChild(content);
+  }
+
+  return { wrapper, content, title, text, box: "", textValue: "", titleValue: "", jfKey: "" };
+}
+
+/** Everything that decides the wrapper's (and frame content's) box styles. */
+function boxSignature(node: DesignNode, doc: DesignDoc, entry: LayoutEntry, parentX: number, parentY: number): string {
+  const fill = node.type === "text" ? "" : resolveColor(doc, node.fill);
+  const border = node.border ? `${resolveColor(doc, node.border.color)}:${node.border.width}` : "";
+  const textColor = node.type === "text" ? resolveColor(doc, node.textColor) : "";
+  return [
+    entry.x - parentX,
+    entry.y - parentY,
+    entry.w,
+    entry.h,
+    node.radius,
+    node.opacity,
+    fill,
+    border,
+    node.visible ? 1 : 0,
+    node.fontSize,
+    node.fontWeight,
+    textColor,
+    node.align,
+  ].join("|");
+}
+
+function applyView(view: NodeView, node: DesignNode, doc: DesignDoc, entry: LayoutEntry, parentX: number, parentY: number): void {
+  const signature = boxSignature(node, doc, entry, parentX, parentY);
+  if (signature === view.box) return;
+  view.box = signature;
+
+  const { wrapper, content } = view;
+  if (!node.visible) {
+    wrapper.style.display = "none";
+    return;
+  }
+  wrapper.style.display = "";
+  applyBoxStyle(wrapper.style, node, doc, entry.x - parentX, entry.y - parentY, entry.w, entry.h);
+  if (node.type === "frame") {
+    applyBoxStyle(content.style, node, doc, 0, 0, entry.w, entry.h);
+    content.style.position = "absolute";
+    content.style.overflow = "hidden";
+  }
   if (node.type === "text") {
-    wrapper.textContent = node.text;
     wrapper.style.fontSize = `${node.fontSize}px`;
     wrapper.style.fontWeight = String(node.fontWeight);
     wrapper.style.color = resolveColor(doc, node.textColor);
     wrapper.style.textAlign = node.align;
-    if (options.editingId === node.id) {
-      wrapper.contentEditable = "true";
-      wrapper.classList.add("editing");
-    }
-  } else if (node.type === "frame") {
-    wrapper.classList.add("node-frame");
-    // JSONForms layers get a renderer badge instead of the generic frame title.
-    if (!node.jsonforms) {
-      const title = el("span", "frame-title");
-      title.textContent = node.name;
-      wrapper.appendChild(title);
-    }
-    const content = el("div", "frame-content");
-    applyBoxStyle(content.style, node, doc, 0, 0, entry.w, entry.h);
-    content.style.position = "absolute";
-    content.style.overflow = "hidden";
-    wrapper.appendChild(content);
-    for (const child of node.children) {
-      renderNode(child, doc, layout, content, entry.x, entry.y, options);
-    }
   }
-
-  if (node.children.length > 0 && node.type !== "frame") {
-    for (const child of node.children) {
-      renderNode(child, doc, layout, wrapper, entry.x, entry.y, options);
-    }
-  }
-
-  if (node.jsonforms) {
-    const badge = el("span", "jf-badge");
-    badge.textContent =
-      node.jsonforms.type === "Control" ? controlInfo(node.jsonforms, doc.jsonforms?.dataSchema).mui : node.jsonforms.type;
-    wrapper.appendChild(badge);
-  }
-
-  parent.appendChild(wrapper);
 }
+
+function updateText(view: NodeView, node: DesignNode, editing: boolean): void {
+  if (!view.text || editing || view.textValue === node.text) return;
+  view.text.nodeValue = node.text;
+  view.textValue = node.text;
+}
+
+function updateTitle(view: NodeView, node: DesignNode): void {
+  if (!view.title) return;
+  const wanted = node.jsonforms ? "" : node.name;
+  if (view.titleValue !== wanted) {
+    view.title.textContent = wanted;
+    view.titleValue = wanted;
+  }
+  view.title.style.display = node.jsonforms ? "none" : "";
+}
+
+function updateBadge(view: NodeView, node: DesignNode, doc: DesignDoc): void {
+  const meta = node.jsonforms;
+  const key = meta ? `${meta.type}|${typeof meta.scope === "string" ? meta.scope : ""}|${JSON.stringify(meta.options ?? {})}` : "";
+  if (key === view.jfKey) return;
+  view.jfKey = key;
+  if (!meta) {
+    delete view.wrapper.dataset.jf;
+    return;
+  }
+  view.wrapper.dataset.jf = meta.type === "Control" ? controlInfo(meta, doc.jsonforms?.dataSchema).mui : meta.type;
+}
+
+/** Puts `desired` in order, moving only what is out of place. */
+function reconcileChildren(container: HTMLElement, desired: HTMLElement[]): void {
+  for (let index = 0; index < desired.length; index += 1) {
+    const element = desired[index];
+    const current = container.children[index];
+    if (current !== element) container.insertBefore(element, current ?? null);
+  }
+  while (container.children.length > desired.length) container.lastElementChild?.remove();
+}
+
+function markSubtree(node: DesignNode, state: WorldState): void {
+  state.seen.add(node.id);
+  for (const child of node.children) markSubtree(child, state);
+}
+
+function renderNode(
+  node: DesignNode,
+  doc: DesignDoc,
+  layout: Map<string, LayoutEntry>,
+  state: WorldState,
+  parentX: number,
+  parentY: number,
+  options: RenderOptions,
+): HTMLElement {
+  let view = state.views.get(node.id);
+  if (!view) {
+    view = createView(node);
+    state.views.set(node.id, view);
+  }
+  state.seen.add(node.id);
+
+  const entry = layout.get(node.id);
+  if (!entry) return view.wrapper;
+
+  // The text being edited keeps its DOM (focus, selection, caret) untouched.
+  if (options.editingId === node.id) {
+    markSubtree(node, state);
+    return view.wrapper;
+  }
+
+  applyView(view, node, doc, entry, parentX, parentY);
+  updateText(view, node, false);
+  updateTitle(view, node);
+  updateBadge(view, node, doc);
+
+  const children = node.children.map((child) => renderNode(child, doc, layout, state, entry.x, entry.y, options));
+  reconcileChildren(view.content, children);
+  return view.wrapper;
+}
+
+function sweep(state: WorldState): void {
+  for (const [id, view] of state.views) {
+    if (!state.seen.has(id)) {
+      view.wrapper.remove();
+      state.views.delete(id);
+    }
+  }
+  state.seen.clear();
+}
+
+// ------------------------------------------------------------ overlay chrome
 
 const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
 
-export function renderCanvas(refs: CanvasRefs, doc: DesignDoc, layout: Map<string, LayoutEntry>, view: View, options: RenderOptions): void {
-  const { world, overlay, viewport } = refs;
-
-  // Dot grid follows pan and zoom.
-  const step = 24 * view.zoom;
-  viewport.style.backgroundSize = `${step}px ${step}px`;
-  viewport.style.backgroundPosition = `${view.panX}px ${view.panY}px`;
-
-  // While a text layer is being edited the world DOM is left alone, so the
-  // contenteditable element keeps focus; only chrome and transform update.
-  // A brand-new editing target is not in the DOM yet, so it still gets built.
-  const editingElement = options.editingId ? world.querySelector(`[data-id="${options.editingId}"]`) : null;
-  if (!editingElement) {
-    world.replaceChildren();
-    const worldInner = el("div", "world-inner");
-    for (const node of doc.root) renderNode(node, doc, layout, worldInner, 0, 0, options);
-    world.appendChild(worldInner);
-  }
-  world.style.transform = `translate(${view.panX}px, ${view.panY}px) scale(${view.zoom})`;
-
+function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view: View, options: RenderOptions): void {
+  const { overlay } = refs;
   overlay.replaceChildren();
 
   // Hover outline.
@@ -207,4 +340,23 @@ export function renderCanvas(refs: CanvasRefs, doc: DesignDoc, layout: Map<strin
       overlay.appendChild(dot);
     }
   }
+}
+
+// ------------------------------------------------------------ entry point
+
+export function renderCanvas(refs: CanvasRefs, doc: DesignDoc, layout: Map<string, LayoutEntry>, view: View, options: RenderOptions): void {
+  const { world, viewport } = refs;
+
+  // Dot grid follows pan and zoom.
+  const step = 24 * view.zoom;
+  viewport.style.backgroundSize = `${step}px ${step}px`;
+  viewport.style.backgroundPosition = `${view.panX}px ${view.panY}px`;
+
+  const state = worldState(world);
+  const roots = doc.root.map((node) => renderNode(node, doc, layout, state, 0, 0, options));
+  reconcileChildren(state.inner, roots);
+  sweep(state);
+
+  world.style.transform = `translate(${view.panX}px, ${view.panY}px) scale(${view.zoom})`;
+  renderOverlay(refs, layout, view, options);
 }
