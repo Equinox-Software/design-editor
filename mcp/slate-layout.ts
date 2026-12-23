@@ -15,6 +15,7 @@ import { computeLayout, boundsOf, fitView, type LayoutEntry } from "../design-ed
 import { exportJsonForms, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema } from "../design-editor/src/jsonforms.ts";
 import { DEFAULT_STATE, flowSummary, flowToJson, flowToMermaid, readFlow, screenIdOf, screenStateOf } from "../design-editor/src/flow.ts";
 import { findNode, walkNodes, type DesignDoc, type DesignNode, type JsonFormsElement } from "../design-editor/src/model.ts";
+import { iconLabel } from "../design-editor/src/icons.ts";
 import { expandHome } from "../src/util.ts";
 
 const DESIGN_INPUT = {
@@ -360,6 +361,7 @@ function nodeLine(entry: LayoutEntry, indent: number): string {
     bits.push(`jf ${node.jsonforms.type}${scope}`);
   }
   if (node.type === "text") bits.push(`"${node.text.split("\n")[0].slice(0, 40)}"`);
+  if (node.icon) bits.push(`icon ${iconLabel(node.icon)}`);
   return bits.join("  ");
 }
 
@@ -400,6 +402,7 @@ export function describeNode(doc: DesignDoc, id: string): string {
   if (node.type === "text") {
     lines.push(`text    "${node.text}"  ${node.fontSize}px / ${node.fontWeight}  ${node.textColor}  ${node.align}`);
   }
+  if (node.icon) lines.push(`icon    ${iconLabel(node.icon)}  ${node.textColor}`);
   if (node.jsonforms) lines.push(`jf      ${JSON.stringify(node.jsonforms)}`);
   if (node.children.length > 0) {
     lines.push(`children (${node.children.length}):`);
@@ -442,6 +445,10 @@ export function checkDesign(doc: DesignDoc): string {
     const where = pathOf(doc, node.id);
 
     if (entry.w <= 0 || entry.h <= 0) problems.push(`${where} (#${node.id}) has an empty size ${rectText(entry)}`);
+
+    if (node.type === "icon" && !node.icon) {
+      warnings.push(`${where} (#${node.id}) is an icon layer without an icon - it renders empty`);
+    }
 
     if (parent && parent.type === "frame") {
       const parentEntry = layout.get(parent.id)!;

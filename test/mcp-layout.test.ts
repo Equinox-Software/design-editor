@@ -380,3 +380,31 @@ describe("flow tools", () => {
     expect(JSON.parse(exported).screens).toHaveLength(2);
   });
 });
+
+describe("icon nodes", () => {
+  const ICONS = `name "icons"
+
+icon "Home" 10 10 24 24 {
+  icon mui Home filled
+  color #112233
+}
+
+icon "Cart" 40 10 24 24 {
+  icon iconify mdi cart
+}
+`;
+
+  test("describeNode reports the icon and its color", () => {
+    const design = assignPathIds(parseDesign(ICONS));
+    const text = describeNode(design, "0");
+    expect(text).toContain("Home [icon]");
+    expect(text).toContain("icon    Home · MUI filled  #112233");
+  });
+
+  test("formatTree marks icon layers", () => {
+    const design = assignPathIds(parseDesign(ICONS));
+    const text = formatTree(design);
+    expect(text).toContain("icon Home · MUI filled");
+    expect(text).toContain("icon mdi:cart");
+  });
+});
