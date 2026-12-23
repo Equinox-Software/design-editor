@@ -113,6 +113,13 @@ describe("renderMarkdown extended", () => {
     expect(renderMarkdown("\\*not italic\\*")).toBe("<p>*not italic*</p>");
   });
 
+  test("emphasis and links may span a soft line break", () => {
+    expect(renderMarkdown("a **bold\nacross** lines")).toBe("<p>a <strong>bold across</strong> lines</p>");
+    expect(renderMarkdown("[two\nlines](https://example.com)")).toBe(
+      '<p><a href="https://example.com" target="_blank" rel="noreferrer">two lines</a></p>'
+    );
+  });
+
   test("plain relative links are kept, other schemes are dropped", () => {
     expect(renderMarkdown("[page](jsonforms.md)")).toBe('<p><a href="jsonforms.md" target="_blank" rel="noreferrer">page</a></p>');
     expect(renderMarkdown("[x](data:text/html,hi)")).toBe("<p>x</p>");

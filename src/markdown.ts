@@ -100,14 +100,16 @@ function renderInline(text: string): string {
 
 /** Inline-renders a run of lines, keeping hard breaks (two spaces or a trailing backslash). */
 function renderLines(lines: string[]): string {
-  return lines
-    .map((line, index) => {
-      const hard = /(?: {2,}|\\)$/.test(line);
-      const clean = hard ? line.replace(/(?: {2,}|\\)$/, "") : line;
-      const breakTag = index < lines.length - 1 ? (hard ? "<br />\n" : " ") : "";
-      return renderInline(clean) + breakTag;
-    })
-    .join("");
+  // One inline pass over the joined text, so emphasis and links may span a
+  // soft line break; hard breaks become a marker first and HTML afterwards.
+  const HARD_BREAK = "\u0001";
+  const parts: string[] = [];
+  lines.forEach((line, index) => {
+    const hard = /(?: {2,}|\\)$/.test(line);
+    parts.push(hard ? line.replace(/(?: {2,}|\\)$/, "") : line);
+    if (index < lines.length - 1) parts.push(hard ? HARD_BREAK : " ");
+  });
+  return renderInline(parts.join("")).replaceAll(HARD_BREAK, "<br />\n");
 }
 
 // ------------------------------------------------------------ blocks
