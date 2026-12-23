@@ -82,7 +82,8 @@ The docs page is intentionally small and has three pieces:
    into the panel; `main.ts` wires the tab to the existing panel switching.
 
 Adding a page is just adding a Markdown file to `docs/` - it shows up in the
-sidebar on the next reload.
+sidebar on the next reload. The design editor's own changelog is one of these
+pages ([`docs/changelog.md`](changelog.md)).
 
 ## Theme
 

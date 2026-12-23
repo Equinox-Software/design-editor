@@ -74,7 +74,8 @@ Then open the printed URL (a random port unless `PORT` is set).
   versions) and can be connected to the codebase its UI belongs to. See
   [docs/projects.md](../docs/projects.md).
 - **Docs**: the `Docs` tab lists the Markdown pages in the repository's `docs/`
-  directory (served by `serve.ts`) and renders the selected one.
+  directory (served by `serve.ts`) and renders the selected one - including the
+  [changelog](../docs/changelog.md).
 
 ## Desktop, tablet and phone
 
