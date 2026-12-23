@@ -1,7 +1,7 @@
 // Boots the editor: builds the toolbar, wires panels, the agent chat, the
 // code/tokens drawers and the render loop.
 
-import type { DesignDoc } from "./model.ts";
+import type { DesignDoc, JsonFormsElement } from "./model.ts";
 import { createNode, findNode } from "./model.ts";
 import { Editor, type Tool } from "./state.ts";
 import { computeLayout, hitTest } from "./layout.ts";
@@ -10,6 +10,7 @@ import { attachInteractions, zoomAt } from "./interaction.ts";
 import { parseDesign, serializeDesign } from "./format.ts";
 import { runAgent } from "./agent.ts";
 import { renderComments, renderInspector, renderLayers, renderOverview, renderTokens } from "./panels.ts";
+import { exportJsonForms, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "./jsonforms.ts";
 import { createDocsView } from "./docs.ts";
 import { welcomeDoc } from "./welcome.ts";
 
@@ -94,6 +95,12 @@ const docsNav = $<HTMLElement>("#docs-nav");
 const docsArticle = $<HTMLElement>("#docs-article");
 const docsSummary = $<HTMLElement>("#docs-summary");
 const docsView = createDocsView(docsNav, docsArticle, docsSummary);
+const jsonformsPanel = $<HTMLElement>("#jsonforms-panel");
+const jfDataInput = $<HTMLTextAreaElement>("#jf-data-input");
+const jfUiInput = $<HTMLTextAreaElement>("#jf-ui-input");
+const jfIssues = $<HTMLElement>("#jf-issues");
+const jfStatus = $<HTMLElement>("#jf-status");
+const jfError = $<HTMLElement>("#jf-error");
 const commentComposer = $<HTMLFormElement>("#comment-composer");
 const commentText = $<HTMLTextAreaElement>("#comment-text");
 const toastEl = $<HTMLElement>("#toast");
@@ -206,21 +213,27 @@ fileNameInput.addEventListener("change", () => {
   editor.emit();
 });
 
-type Tab = "canvas" | "code" | "tokens" | "overview" | "docs";
+type Tab = "canvas" | "code" | "tokens" | "overview" | "jsonforms" | "docs";
+
+const tabButtons = [...document.querySelectorAll<HTMLButtonElement>("#tabs .tab")];
 
 const setTab = (tab: Tab): void => {
-  for (const button of document.querySelectorAll<HTMLElement>("#tabs .tab")) {
-    button.classList.toggle("active", button.dataset.tab === tab);
+  for (const button of tabButtons) {
+    const active = button.dataset.tab === tab;
+    button.setAttribute("aria-selected", String(active));
+    button.tabIndex = active ? 0 : -1;
   }
   codePanel.classList.toggle("hidden", tab !== "code");
   tokensPanel.classList.toggle("hidden", tab !== "tokens");
   overviewPanel.classList.toggle("hidden", tab !== "overview");
+  jsonformsPanel.classList.toggle("hidden", tab !== "jsonforms");
   docsPanel.classList.toggle("hidden", tab !== "docs");
   if (tab === "code") {
     codeInput.value = serializeDesign(editor.doc);
     codeError.textContent = "";
   }
   if (tab === "overview") renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
+  if (tab === "jsonforms") showJsonForms();
   if (tab === "docs") docsView.show();
 };
 
@@ -236,8 +249,22 @@ const jumpToNode = (id: string): void => {
   editor.emit();
 };
 
-for (const button of document.querySelectorAll<HTMLElement>("#tabs .tab")) {
+for (const button of tabButtons) {
   button.addEventListener("click", () => setTab(button.dataset.tab as Tab));
+  // Selection follows focus: arrows move between tabs, Home/End jump to the edges.
+  button.addEventListener("keydown", (event) => {
+    const index = tabButtons.indexOf(button);
+    let next: number | null = null;
+    if (event.key === "ArrowRight") next = (index + 1) % tabButtons.length;
+    else if (event.key === "ArrowLeft") next = (index - 1 + tabButtons.length) % tabButtons.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = tabButtons.length - 1;
+    if (next === null) return;
+    event.preventDefault();
+    const target = tabButtons[next];
+    setTab(target.dataset.tab as Tab);
+    target.focus();
+  });
 }
 
 $<HTMLButtonElement>("#code-apply").addEventListener("click", () => {
@@ -252,6 +279,122 @@ $<HTMLButtonElement>("#code-apply").addEventListener("click", () => {
   }
 });
 $<HTMLButtonElement>("#code-revert").addEventListener("click", () => setTab("code"));
+
+// ------------------------------------------------------------ jsonforms
+
+function showIssues(issues: ReturnType<typeof jsonformsIssues>): void {
+  jfIssues.replaceChildren();
+  if (issues.length === 0) {
+    const ok = document.createElement("div");
+    ok.className = "jf-ok";
+    ok.textContent = "No issues - this form is ready for JSONForms.";
+    jfIssues.appendChild(ok);
+    return;
+  }
+  for (const issue of issues) {
+    const row = document.createElement("div");
+    row.className = `jf-issue ${issue.severity}`;
+    const badge = document.createElement("span");
+    badge.className = "jf-severity";
+    badge.textContent = issue.severity;
+    const message = document.createElement("span");
+    message.textContent = issue.message;
+    row.append(badge, message);
+    if (issue.path) {
+      const path = document.createElement("span");
+      path.className = "jf-path";
+      path.textContent = issue.path;
+      row.appendChild(path);
+    }
+    jfIssues.appendChild(row);
+  }
+}
+
+function readSchemas(): { ui: JsonFormsElement | null; data: unknown } {
+  let data: unknown;
+  try {
+    data = parseDataSchema(jfDataInput.value);
+  } catch (error) {
+    throw new Error(`Data schema: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  let ui: JsonFormsElement | null = null;
+  if (jfUiInput.value.trim()) {
+    try {
+      ui = parseUiSchema(jfUiInput.value);
+    } catch (error) {
+      throw new Error(`UI schema: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  return { ui, data };
+}
+
+function updateJsonFormsStatus(): void {
+  jfError.textContent = "";
+  try {
+    const { ui, data } = readSchemas();
+    const issues = jsonformsIssues(ui, data);
+    showIssues(issues);
+    const errors = issues.filter((issue) => issue.severity === "error").length;
+    const warnings = issues.length - errors;
+    jfStatus.textContent = `${errors} error${errors === 1 ? "" : "s"}, ${warnings} warning${warnings === 1 ? "" : "s"}`;
+  } catch (error) {
+    jfError.textContent = error instanceof Error ? error.message : String(error);
+    jfIssues.replaceChildren();
+    jfStatus.textContent = "";
+  }
+}
+
+/** Fills the panel from the canvas: its data schema and the exported ui schema. */
+function showJsonForms(): void {
+  const data = editor.doc.jsonforms?.dataSchema;
+  jfDataInput.value = data === undefined ? "" : JSON.stringify(data, null, 2);
+  const ui = exportJsonForms(editor.doc);
+  jfUiInput.value = ui ? JSON.stringify(ui, null, 2) : "";
+  updateJsonFormsStatus();
+}
+
+jfDataInput.addEventListener("input", updateJsonFormsStatus);
+jfUiInput.addEventListener("input", updateJsonFormsStatus);
+
+$<HTMLButtonElement>("#jf-import").addEventListener("click", () => {
+  try {
+    const { ui, data } = readSchemas();
+    if (!ui) throw new Error("Paste a UI schema first");
+    editor.replaceDoc(importJsonForms(ui, data, editor.doc.name || "JSONForms"));
+    setTab("canvas");
+    toast("Imported the JSONForms layout");
+  } catch (error) {
+    jfError.textContent = error instanceof Error ? error.message : String(error);
+  }
+});
+
+$<HTMLButtonElement>("#jf-export").addEventListener("click", () => {
+  const ui = exportJsonForms(editor.doc);
+  if (!ui) {
+    jfError.textContent = "Nothing is bound to JSONForms on the canvas yet";
+    return;
+  }
+  jfUiInput.value = JSON.stringify(ui, null, 2);
+  const data = editor.doc.jsonforms?.dataSchema;
+  jfDataInput.value = data === undefined ? "" : JSON.stringify(data, null, 2);
+  updateJsonFormsStatus();
+  toast("Exported the canvas to the UI schema");
+});
+
+$<HTMLButtonElement>("#jf-download").addEventListener("click", () => {
+  const ui = exportJsonForms(editor.doc);
+  if (!ui) {
+    jfError.textContent = "Nothing is bound to JSONForms on the canvas yet";
+    return;
+  }
+  const blob = new Blob([`${JSON.stringify(ui, null, 2)}\n`], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${(editor.doc.name || "form").replace(/[^\w.-]+/g, "-")}.ui.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+});
 
 function toast(message: string): void {
   toastEl.textContent = message;
@@ -278,8 +421,14 @@ fileInput.addEventListener("change", async () => {
   const file = fileInput.files?.[0];
   if (!file) return;
   try {
-    const doc = parseDesign(await file.text());
-    editor.replaceDoc(doc);
+    const text = await file.text();
+    if (/\.json$/i.test(file.name)) {
+      const bundle = readJsonFormsBundle(JSON.parse(text) as unknown);
+      if (!bundle) throw new Error("no ui schema in that JSON - expected one, or a { uiSchema, dataSchema } bundle");
+      editor.replaceDoc(importJsonForms(bundle.uiSchema, bundle.dataSchema, editor.doc.name || "JSONForms"));
+    } else {
+      editor.replaceDoc(parseDesign(text));
+    }
     toast(`Opened ${file.name}`);
   } catch (error) {
     toast(`Could not open: ${error instanceof Error ? error.message : String(error)}`);

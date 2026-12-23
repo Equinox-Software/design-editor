@@ -4,6 +4,7 @@
 import type { DesignDoc, DesignNode } from "./model.ts";
 import { resolveColor } from "./model.ts";
 import type { LayoutEntry, View } from "./layout.ts";
+import { controlInfo } from "./jsonforms.ts";
 
 export { fitView } from "./layout.ts";
 export type { View } from "./layout.ts";
@@ -91,9 +92,12 @@ function renderNode(node: DesignNode, doc: DesignDoc, layout: Map<string, Layout
     }
   } else if (node.type === "frame") {
     wrapper.classList.add("node-frame");
-    const title = el("span", "frame-title");
-    title.textContent = node.name;
-    wrapper.appendChild(title);
+    // JSONForms layers get a renderer badge instead of the generic frame title.
+    if (!node.jsonforms) {
+      const title = el("span", "frame-title");
+      title.textContent = node.name;
+      wrapper.appendChild(title);
+    }
     const content = el("div", "frame-content");
     applyBoxStyle(content.style, node, doc, 0, 0, entry.w, entry.h);
     content.style.position = "absolute";
@@ -108,6 +112,13 @@ function renderNode(node: DesignNode, doc: DesignDoc, layout: Map<string, Layout
     for (const child of node.children) {
       renderNode(child, doc, layout, wrapper, entry.x, entry.y, options);
     }
+  }
+
+  if (node.jsonforms) {
+    const badge = el("span", "jf-badge");
+    badge.textContent =
+      node.jsonforms.type === "Control" ? controlInfo(node.jsonforms, doc.jsonforms?.dataSchema).mui : node.jsonforms.type;
+    wrapper.appendChild(badge);
   }
 
   parent.appendChild(wrapper);

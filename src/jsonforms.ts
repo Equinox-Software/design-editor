@@ -91,6 +91,24 @@ export function resolveScope(dataSchema: unknown, scope: string | undefined): Js
   return scopeInfo(dataSchema, scope).schema;
 }
 
+/** Every property scope in a data schema, for scope pickers. */
+export function propertyScopes(schema: unknown, prefix = "#", seen = new Set<unknown>(), root: unknown = schema): string[] {
+  const resolved = resolveRef(root, schema);
+  if (!resolved || seen.has(resolved)) return [];
+  // A copy per branch: the same $ref may appear in several places and must
+  // still list its scopes under each of them (only a cycle stops the walk).
+  const nextSeen = new Set(seen).add(resolved);
+  const out: string[] = [];
+  if (isObject(resolved.properties)) {
+    for (const [name, child] of Object.entries(resolved.properties)) {
+      const scope = `${prefix}/properties/${name}`;
+      out.push(scope, ...propertyScopes(child, scope, nextSeen, root));
+    }
+  }
+  if (resolved.items !== undefined) out.push(`${prefix}/items`, ...propertyScopes(resolved.items, `${prefix}/items`, nextSeen, root));
+  return out;
+}
+
 function choicesOf(schema: JsonSchema | undefined): string[] {
   if (!schema) return [];
   if (Array.isArray(schema.enum)) return schema.enum.map((value) => String(value));
@@ -274,6 +292,22 @@ function controlWidth(kind: ControlKind): number {
   return 240;
 }
 
+/** Keeps a Group/Category's decorative label in sync with its metadata. */
+export function refreshLabelNode(node: DesignNode): void {
+  if (!node.jsonforms || (node.jsonforms.type !== "Group" && node.jsonforms.type !== "Category")) return;
+  const label = typeof node.jsonforms.label === "string" ? node.jsonforms.label : "";
+  const index = node.children.findIndex((child) => child.type === "text" && child.name === "Label" && !child.jsonforms);
+  if (!label) {
+    if (index >= 0) node.children.splice(index, 1);
+    return;
+  }
+  if (index >= 0) {
+    node.children[index].text = label;
+  } else {
+    node.children.unshift(textNode("Label", label, 0, 0, 240, 18, { fontSize: 13, fontWeight: 600 }));
+  }
+}
+
 /** Rebuilds a control's decorative children and size from its metadata. */
 export function refreshControlNode(node: DesignNode, dataSchema?: unknown): void {
   if (node.jsonforms?.type !== "Control") return;
@@ -348,9 +382,7 @@ export function refreshControlNode(node: DesignNode, dataSchema?: unknown): void
   node.children = children;
 }
 
-/** Sizes a stack frame from its children (bottom-up). */
-export function sizeStack(node: DesignNode): void {
-  for (const child of node.children) sizeStack(child);
+function stackSize(node: DesignNode): void {
   if (!node.stack || node.children.length === 0) return;
   const { dir, gap, pad } = node.stack;
   if (dir === "column") {
@@ -360,6 +392,35 @@ export function sizeStack(node: DesignNode): void {
     node.w = node.children.reduce((sum, child) => sum + child.w, 0) + gap * (node.children.length - 1) + pad * 2;
     node.h = Math.max(...node.children.map((child) => child.h)) + pad * 2;
   }
+}
+
+/** Sizes a stack frame from its children (bottom-up). */
+export function sizeStack(node: DesignNode): void {
+  for (const child of node.children) sizeStack(child);
+  stackSize(node);
+}
+
+/** Recomputes the node's stack ancestors after its content changed. */
+export function resizeAncestors(doc: DesignDoc, id: string): void {
+  const chain: DesignNode[] = [];
+  const find = (nodes: DesignNode[], path: DesignNode[]): boolean => {
+    for (const node of nodes) {
+      const next = [...path, node];
+      if (node.id === id) {
+        chain.push(...next);
+        return true;
+      }
+      if (find(node.children, next)) return true;
+    }
+    return false;
+  };
+  if (!find(doc.root, [])) return;
+  for (const node of chain.reverse()) stackSize(node);
+}
+
+/** Creates the layer for one ui schema element - what a palette button adds. */
+export function createElementNode(element: JsonFormsElement, dataSchema?: unknown): DesignNode {
+  return buildNode(element, dataSchema);
 }
 
 function createControlNode(element: JsonFormsElement, dataSchema?: unknown): DesignNode {
@@ -402,9 +463,7 @@ function createLayoutNode(element: JsonFormsElement, dataSchema?: unknown): Desi
     jsonforms: meta,
   });
 
-  if (label && (type === "Group" || type === "Category")) {
-    node.children.push(textNode("Label", label, 0, 0, 240, 18, { fontSize: 13, fontWeight: 600 }));
-  }
+  refreshLabelNode(node);
   for (const child of readElements(element)) node.children.push(buildNode(child, dataSchema));
   sizeStack(node);
   return node;
@@ -471,19 +530,19 @@ export interface JsonFormsIssue {
   path: string;
 }
 
-function requiredScopes(schema: unknown, prefix = "#", seen = new Set<unknown>()): string[] {
-  const resolved = resolveRef(schema, schema);
+function requiredScopes(schema: unknown, prefix = "#", seen = new Set<unknown>(), root: unknown = schema): string[] {
+  const resolved = resolveRef(root, schema);
   if (!resolved || seen.has(resolved)) return [];
-  seen.add(resolved);
+  const nextSeen = new Set(seen).add(resolved);
   const out: string[] = [];
   const required = Array.isArray(resolved.required) ? resolved.required : [];
   const properties = isObject(resolved.properties) ? resolved.properties : {};
   for (const [name, child] of Object.entries(properties)) {
     const scope = `${prefix}/properties/${name}`;
     if (required.includes(name)) out.push(scope);
-    out.push(...requiredScopes(child, scope, seen));
+    out.push(...requiredScopes(child, scope, nextSeen, root));
   }
-  if (resolved.items !== undefined) out.push(...requiredScopes(resolved.items, `${prefix}/items`, seen));
+  if (resolved.items !== undefined) out.push(...requiredScopes(resolved.items, `${prefix}/items`, nextSeen, root));
   return out;
 }
 
@@ -563,9 +622,7 @@ export function jsonformsIssues(uiSchema: JsonFormsElement | null, dataSchema?: 
 
 // ------------------------------------------------------------ parsing
 
-/** Parses a pasted ui schema: one element or an array (wrapped in a VerticalLayout). */
-export function parseUiSchema(text: string): JsonFormsElement {
-  const value: unknown = JSON.parse(text);
+function toUiSchema(value: unknown): JsonFormsElement {
   if (Array.isArray(value)) {
     if (value.length === 0) throw new Error("the ui schema array is empty");
     return { type: "VerticalLayout", elements: value };
@@ -574,6 +631,40 @@ export function parseUiSchema(text: string): JsonFormsElement {
     throw new Error('the ui schema needs a string "type", e.g. {"type": "VerticalLayout", "elements": []}');
   }
   return value as JsonFormsElement;
+}
+
+/** Parses a pasted ui schema: one element or an array (wrapped in a VerticalLayout). */
+export function parseUiSchema(text: string): JsonFormsElement {
+  return toUiSchema(JSON.parse(text) as unknown);
+}
+
+/** Whether a JSON value looks like a JSONForms ui schema (or an array of elements). */
+export function looksLikeUiSchema(value: unknown): boolean {
+  if (Array.isArray(value)) return value.length > 0 && value.every((entry) => isObject(entry) && typeof entry.type === "string");
+  if (!isObject(value)) return false;
+  if (Array.isArray(value.elements)) return true;
+  if (typeof value.type !== "string") return false;
+  return LAYOUT_TYPES.has(value.type) || value.type === "Control" || value.type === "Label" || value.type.endsWith("Layout");
+}
+
+export interface JsonFormsBundle {
+  uiSchema: JsonFormsElement;
+  dataSchema?: unknown;
+}
+
+/**
+ * Reads an opened JSON file: a bare ui schema, or a bundle with
+ * `uiSchema`/`uischema`/`ui` and `dataSchema`/`schema`/`data`.
+ */
+export function readJsonFormsBundle(value: unknown): JsonFormsBundle | null {
+  if (looksLikeUiSchema(value)) return { uiSchema: toUiSchema(value) };
+  if (!isObject(value)) return null;
+  const ui = value.uiSchema ?? value.uischema ?? value.ui;
+  if (ui === undefined) return null;
+  return {
+    uiSchema: toUiSchema(ui),
+    dataSchema: value.dataSchema ?? value.schema ?? value.data,
+  };
 }
 
 /** Parses a data schema; empty text means "none". */

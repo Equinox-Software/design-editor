@@ -3,18 +3,24 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   controlInfo,
+  createElementNode,
   exportJsonForms,
   humanize,
   importJsonForms,
   isLayoutElement,
   jsonformsIssues,
+  looksLikeUiSchema,
   parseDataSchema,
   parseUiSchema,
+  propertyScopes,
   readElements,
+  readJsonFormsBundle,
+  resizeAncestors,
   resolveScope,
   scopeInfo,
   sizeStack,
 } from "../src/jsonforms.ts";
+import { parseDesign } from "../src/format.ts";
 import type { DesignDoc, DesignNode, JsonFormsElement } from "../src/model.ts";
 import { createNode } from "../src/model.ts";
 
@@ -63,6 +69,31 @@ describe("scope resolution", () => {
     expect(resolveScope(dataSchema, "properties/city")).toBeUndefined();
     expect(resolveScope(undefined, "#/properties/city")).toBeUndefined();
     expect(scopeInfo(dataSchema, undefined)).toEqual({});
+  });
+
+  test("lists every property scope for pickers", () => {
+    const scopes = propertyScopes(dataSchema);
+    expect(scopes).toContain("#/properties/city");
+    expect(scopes).toContain("#/properties/tags");
+    expect(scopes).toContain("#/properties/tags/items");
+  });
+
+  test("a shared $ref lists its scopes under every branch", () => {
+    const schema = {
+      $defs: { Address: { type: "object", required: ["city"], properties: { city: { type: "string" } } } },
+      type: "object",
+      properties: { home: { $ref: "#/$defs/Address" }, work: { $ref: "#/$defs/Address" } },
+    };
+    expect(propertyScopes(schema)).toEqual([
+      "#/properties/home",
+      "#/properties/home/properties/city",
+      "#/properties/work",
+      "#/properties/work/properties/city",
+    ]);
+    const ui: JsonFormsElement = { type: "VerticalLayout", elements: [control("#/properties/home"), control("#/properties/work")] };
+    const messages = jsonformsIssues(ui, schema).map((issue) => issue.message);
+    expect(messages).toContain("Required property #/properties/home/properties/city has no control");
+    expect(messages).toContain("Required property #/properties/work/properties/city has no control");
   });
 });
 
@@ -185,6 +216,23 @@ describe("importJsonForms", () => {
     const node = createNode("frame", { w: 10, h: 20 });
     sizeStack(node);
     expect([node.w, node.h]).toEqual([10, 20]);
+  });
+
+  test("createElementNode builds a palette element with its preview", () => {
+    const node = createElementNode({ type: "Control", scope: "#/properties/city" }, dataSchema);
+    expect(node.jsonforms).toEqual({ type: "Control", scope: "#/properties/city" });
+    expect(node.children.length).toBeGreaterThan(0);
+    expect(node.w).toBeGreaterThan(0);
+  });
+
+  test("resizeAncestors recomputes the whole path after an edit", () => {
+    const doc = importJsonForms(uiSchema, dataSchema);
+    const row = byName(doc.root[0], "HorizontalLayout")!;
+    const before = row.w;
+    row.children.push(createElementNode({ type: "Control", scope: "#/properties/city" }, dataSchema));
+    resizeAncestors(doc, row.id);
+    expect(row.w).toBeGreaterThan(before);
+    expect(doc.root[0].w).toBeGreaterThanOrEqual(row.w);
   });
 });
 
@@ -327,5 +375,27 @@ describe("parsing", () => {
     expect(parseDataSchema('{"type":"object"}')).toEqual({ type: "object" });
     expect(() => parseDataSchema('["object"]')).toThrow(/must be a JSON object/);
     expect(() => parseDataSchema("{")).toThrow();
+  });
+
+  test("the committed sample .slate matches the sample schemas", () => {
+    const doc = parseDesign(readFileSync(join(samples, "search-form.slate"), "utf8"));
+    expect(exportJsonForms(doc)).toEqual(uiSchema);
+    expect(doc.jsonforms?.dataSchema).toEqual(dataSchema);
+  });
+
+  test("recognizes bare ui schemas and bundles", () => {
+    expect(looksLikeUiSchema(uiSchema)).toBe(true);
+    expect(looksLikeUiSchema([control("#/properties/city")])).toBe(true);
+    expect(looksLikeUiSchema({ type: "object", properties: {} })).toBe(false);
+    expect(looksLikeUiSchema("nope")).toBe(false);
+
+    expect(readJsonFormsBundle({ uiSchema, dataSchema })).toEqual({ uiSchema, dataSchema });
+    expect(readJsonFormsBundle({ uischema: { type: "Group" }, schema: { type: "object" } })).toEqual({
+      uiSchema: { type: "Group" },
+      dataSchema: { type: "object" },
+    });
+    expect(readJsonFormsBundle(uiSchema)).toEqual({ uiSchema });
+    expect(readJsonFormsBundle({ type: "object" })).toBeNull();
+    expect(readJsonFormsBundle(42)).toBeNull();
   });
 });

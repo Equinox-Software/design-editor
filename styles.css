@@ -276,6 +276,7 @@ select {
 }
 
 .tab {
+  position: relative;
   border: none;
   background: transparent;
   padding: 6px 12px;
@@ -289,9 +290,17 @@ select {
   color: var(--text);
 }
 
-.tab.active {
+.tab[aria-selected="true"] {
   background: var(--text);
   color: #fff;
+}
+
+/* A shape as well as a color, so the selection survives forced colors. */
+.tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 9px 3px;
+  border-block-end: 2px solid currentColor;
 }
 
 #actions {
@@ -1425,6 +1434,141 @@ select {
   }
 
   .overview-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- JSONForms ---------- */
+
+#jsonforms-panel {
+  position: absolute;
+  top: 60px;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(900px, calc(100% - 130px));
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+  overflow: hidden;
+}
+
+#jsonforms-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px;
+  min-height: 0;
+}
+
+.jf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.jf-field textarea {
+  flex: 1;
+  min-height: 140px;
+  resize: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  padding: 8px 10px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  outline: none;
+}
+
+.jf-field textarea:focus-visible {
+  border-color: var(--accent);
+}
+
+#jf-issues {
+  max-height: 30%;
+  overflow: auto;
+  padding: 0 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.jf-ok {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.jf-issue {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.jf-severity {
+  flex: none;
+  width: 54px;
+  text-transform: uppercase;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.jf-issue.error .jf-severity {
+  color: var(--danger);
+}
+
+.jf-issue.warning .jf-severity {
+  color: #a97415;
+}
+
+.jf-path {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.jf-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.jf-insp-note {
+  font-size: 10.5px;
+  color: var(--muted);
+  padding: 2px 1px 4px;
+}
+
+.field-error {
+  flex-basis: 100%;
+  font-size: 10px;
+  color: var(--danger);
+}
+
+@media (max-width: 900px) {
+  #jsonforms-panel {
+    width: calc(100% - 24px);
+    left: 12px;
+    transform: none;
+  }
+
+  #jsonforms-body {
     grid-template-columns: 1fr;
   }
 }

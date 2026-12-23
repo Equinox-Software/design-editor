@@ -9,7 +9,14 @@
   <body>
     <div id="app">
       <div id="stage">
-        <div id="viewport" class="tool-select" tabindex="0" aria-label="Design canvas">
+        <div
+          id="viewport"
+          class="tool-select"
+          tabindex="0"
+          role="tabpanel"
+          aria-labelledby="tab-canvas"
+          aria-label="Design canvas"
+        >
           <div id="world"></div>
           <div id="overlay"></div>
         </div>
@@ -19,12 +26,13 @@
             <span class="wordmark">slate</span>
             <input id="file-name" value="moonbox.slate" aria-label="File name" spellcheck="false" />
           </div>
-          <div class="island" id="tabs" role="tablist">
-            <button class="tab active" data-tab="canvas" role="tab">Canvas</button>
-            <button class="tab" data-tab="code" role="tab">Code</button>
-            <button class="tab" data-tab="tokens" role="tab">Tokens</button>
-            <button class="tab" data-tab="overview" role="tab">Overview</button>
-            <button class="tab" data-tab="docs" role="tab">Docs</button>
+          <div class="island" id="tabs" role="tablist" aria-label="Editor views">
+            <button class="tab" id="tab-canvas" data-tab="canvas" role="tab" type="button" aria-selected="true">Canvas</button>
+            <button class="tab" id="tab-code" data-tab="code" role="tab" type="button" aria-selected="false" tabindex="-1">Code</button>
+            <button class="tab" id="tab-tokens" data-tab="tokens" role="tab" type="button" aria-selected="false" tabindex="-1">Tokens</button>
+            <button class="tab" id="tab-overview" data-tab="overview" role="tab" type="button" aria-selected="false" tabindex="-1">Overview</button>
+            <button class="tab" id="tab-jsonforms" data-tab="jsonforms" role="tab" type="button" aria-selected="false" tabindex="-1">JSONForms</button>
+            <button class="tab" id="tab-docs" data-tab="docs" role="tab" type="button" aria-selected="false" tabindex="-1">Docs</button>
           </div>
           <div class="island" id="actions">
             <button id="undo" class="icon-btn" title="Undo (Cmd+Z)" aria-label="Undo"></button>
@@ -82,7 +90,7 @@
           </form>
         </section>
 
-        <section id="tokens-panel" class="island hidden">
+        <section id="tokens-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-tokens">
           <header class="code-head">
             <span>Tokens</span>
             <button id="add-token" class="ghost-btn">Add token</button>
@@ -90,7 +98,7 @@
           <div id="tokens-list"></div>
         </section>
 
-        <section id="code-panel" class="island hidden">
+        <section id="code-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-code">
           <header class="code-head">
             <span id="code-file-name">moonbox.slate</span>
             <span id="code-error" class="code-error"></span>
@@ -102,7 +110,7 @@
           </footer>
         </section>
 
-        <section id="overview-panel" class="island hidden">
+        <section id="overview-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-overview">
           <header class="code-head">
             <span>Overview</span>
             <span id="overview-summary" class="overview-summary"></span>
@@ -110,7 +118,31 @@
           <div id="overview-body"></div>
         </section>
 
-        <section id="docs-panel" class="island hidden">
+        <section id="jsonforms-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-jsonforms">
+          <header class="code-head">
+            <span>JSONForms</span>
+            <span id="jf-status" class="overview-summary"></span>
+          </header>
+          <div id="jsonforms-body">
+            <div class="jf-field">
+              <label for="jf-data-input">Data schema</label>
+              <textarea id="jf-data-input" spellcheck="false" placeholder='{ "type": "object", "properties": {} }'></textarea>
+            </div>
+            <div class="jf-field">
+              <label for="jf-ui-input">UI schema</label>
+              <textarea id="jf-ui-input" spellcheck="false" placeholder='{ "type": "VerticalLayout", "elements": [] }'></textarea>
+            </div>
+          </div>
+          <div id="jf-issues" aria-live="polite"></div>
+          <footer class="code-actions">
+            <span id="jf-error" class="code-error"></span>
+            <button id="jf-import" class="ghost-btn" type="button">Import into canvas</button>
+            <button id="jf-export" class="ghost-btn" type="button">Export from canvas</button>
+            <button id="jf-download" class="primary-btn" type="button">Download .ui.json</button>
+          </footer>
+        </section>
+
+        <section id="docs-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-docs">
           <header class="code-head">
             <span>Docs</span>
             <span id="docs-summary" class="overview-summary"></span>
@@ -121,7 +153,7 @@
           </div>
         </section>
 
-        <input type="file" id="file-input" accept=".slate,.txt" hidden />
+        <input type="file" id="file-input" accept=".slate,.txt,.json" hidden />
         <div id="toast" class="island hidden" role="status"></div>
       </div>
     </div>

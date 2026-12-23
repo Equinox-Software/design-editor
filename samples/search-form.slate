@@ -1,0 +1,308 @@
+name "Search form"
+
+jf-data {
+  {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+      "category": {
+        "enum": [
+          "Café",
+          "Hotel",
+          "Hike",
+          "Museum",
+          "Swim spot"
+        ],
+        "title": "Category",
+        "type": "string"
+      },
+      "city": {
+        "enum": [
+          "Konstanz",
+          "Friedrichshafen",
+          "Lindau",
+          "Bregenz",
+          "Überlingen"
+        ],
+        "title": "City",
+        "type": "string"
+      },
+      "from": {
+        "format": "date",
+        "title": "From",
+        "type": "string"
+      },
+      "minRating": {
+        "maximum": 5,
+        "minimum": 0,
+        "title": "Rating",
+        "type": "number"
+      },
+      "openNow": {
+        "title": "Open now",
+        "type": "boolean"
+      },
+      "query": {
+        "description": "Free text: place, city or keyword",
+        "title": "Search",
+        "type": "string"
+      },
+      "sort": {
+        "enum": [
+          "relevance",
+          "distance",
+          "rating"
+        ],
+        "title": "Sort by",
+        "type": "string"
+      },
+      "tags": {
+        "items": {
+          "enum": [
+            "family",
+            "vegan",
+            "pet-friendly",
+            "accessible"
+          ],
+          "type": "string"
+        },
+        "title": "Tags",
+        "type": "array"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "type": "object"
+  }
+}
+
+frame "VerticalLayout" 64 64 1050 425 {
+  fill none
+  radius 0
+  stack column gap 12 pad 8
+  jf {"type":"VerticalLayout"}
+  frame "Find a place" 0 0 1034 247 {
+    border #E1E5EA 1
+    stack column gap 12 pad 16
+    jf {"label":"Find a place","type":"Group"}
+    text "Label" 0 0 240 18 {
+      size 13 600
+      text "Find a place"
+    }
+    frame "HorizontalLayout" 0 0 760 95 {
+      fill none
+      radius 0
+      stack row gap 12 pad 8
+      jf {"type":"HorizontalLayout"}
+      frame "Search" 0 0 240 79 {
+        fill none
+        radius 0
+        jf {"options":{"placeholder":"Search places, cities, …"},"scope":"#/properties/query","type":"Control"}
+        text "Label" 0 0 240 16 {
+          size 12 500
+          color #5B6472
+          text "Search"
+        }
+        rect "Input" 0 22 240 40 {
+          fill #FFFFFF
+          border #C6CBD4 1
+          text "Hint" 12 11 216 18 {
+            size 13
+            color #98A1AE
+            text "Search places, cities, …"
+          }
+        }
+        text "Help" 0 65 240 14 {
+          size 11
+          color #8A93A0
+          text "Free text: place, city or keyword"
+        }
+      }
+      frame "City" 0 0 240 62 {
+        fill none
+        radius 0
+        jf {"scope":"#/properties/city","type":"Control"}
+        text "Label" 0 0 240 16 {
+          size 12 500
+          color #5B6472
+          text "City"
+        }
+        rect "Input" 0 22 240 40 {
+          fill #FFFFFF
+          border #C6CBD4 1
+          text "Hint" 12 11 192 18 {
+            size 13
+            color #98A1AE
+            text "Konstanz · Friedrichshafen · Lindau"
+          }
+          text "Glyph" 212 11 16 18 {
+            size 13
+            color #6B7280
+            align right
+            text "▾"
+          }
+        }
+      }
+      frame "Category" 0 0 240 62 {
+        fill none
+        radius 0
+        jf {"options":{"autocomplete":true},"scope":"#/properties/category","type":"Control"}
+        text "Label" 0 0 240 16 {
+          size 12 500
+          color #5B6472
+          text "Category"
+        }
+        rect "Input" 0 22 240 40 {
+          fill #FFFFFF
+          border #C6CBD4 1
+          text "Hint" 12 11 192 18 {
+            size 13
+            color #98A1AE
+            text "Café · Hotel · Hike"
+          }
+          text "Glyph" 212 11 16 18 {
+            size 13
+            color #6B7280
+            align right
+            text "▾"
+          }
+        }
+      }
+    }
+    frame "HorizontalLayout" 0 0 1002 78 {
+      fill none
+      radius 0
+      stack row gap 12 pad 8
+      jf {"type":"HorizontalLayout"}
+      frame "From" 0 0 240 62 {
+        fill none
+        radius 0
+        jf {"scope":"#/properties/from","type":"Control"}
+        text "Label" 0 0 240 16 {
+          size 12 500
+          color #5B6472
+          text "From"
+        }
+        rect "Input" 0 22 240 40 {
+          fill #FFFFFF
+          border #C6CBD4 1
+          text "Hint" 12 11 192 18 {
+            size 13
+            color #98A1AE
+            text "YYYY-MM-DD"
+          }
+          text "Glyph" 212 11 16 18 {
+            size 13
+            color #6B7280
+            align right
+            text "▦"
+          }
+        }
+      }
+      frame "Tags" 0 0 240 62 {
+        fill none
+        radius 0
+        jf {"options":{"autocomplete":true},"scope":"#/properties/tags","type":"Control"}
+        text "Label" 0 0 240 16 {
+          size 12 500
+          color #5B6472
+          text "Tags"
+        }
+        rect "Input" 0 22 240 40 {
+          fill #FFFFFF
+          border #C6CBD4 1
+          text "Glyph" 212 11 16 18 {
+            size 13
+            color #6B7280
+            align right
+            text "▾"
+          }
+        }
+      }
+      frame "Open now" 0 0 210 24 {
+        fill none
+        radius 0
+        jf {"scope":"#/properties/openNow","type":"Control"}
+        rect "Box" 0 3 18 18 {
+          fill #FFFFFF
+          radius 4
+          border #9AA3B2 1
+        }
+        text "Label" 26 4 184 18 {
+          size 13
+          text "Open now"
+        }
+      }
+      frame "Rating" 0 0 260 58 {
+        fill none
+        radius 0
+        jf {"options":{"slider":true},"scope":"#/properties/minRating","type":"Control"}
+        text "Label" 0 0 260 16 {
+          size 12 500
+          color #5B6472
+          text "Rating"
+        }
+        rect "Rail" 0 40 260 4 {
+          fill #DDE1E8
+          radius 2
+        }
+        ellipse "Knob" 117 32 20 20 {
+          fill #4F6BF0
+          radius 0
+        }
+        text "Value" 220 34 40 16 {
+          size 12
+          color #5B6472
+          align right
+          text "0 - 5"
+        }
+      }
+    }
+  }
+  frame "More filters" 0 0 272 150 {
+    border #E1E5EA 1
+    stack column gap 12 pad 16
+    jf {"label":"More filters","rule":{"condition":{"schema":{"const":true},"scope":"#/properties/openNow"},"effect":"SHOW"},"type":"Group"}
+    text "Label" 0 0 240 18 {
+      size 13 600
+      text "More filters"
+    }
+    frame "Sort by" 0 0 240 88 {
+      fill none
+      radius 0
+      jf {"options":{"format":"radio"},"scope":"#/properties/sort","type":"Control"}
+      text "Label" 0 0 240 16 {
+        size 12 500
+        color #5B6472
+        text "Sort by"
+      }
+      ellipse "Radio" 1 25 14 14 {
+        fill #FFFFFF
+        radius 0
+        border #9AA3B2 1.5
+      }
+      text "Option" 24 23 216 18 {
+        size 13
+        text "relevance"
+      }
+      ellipse "Radio" 1 47 14 14 {
+        fill #FFFFFF
+        radius 0
+        border #9AA3B2 1.5
+      }
+      text "Option" 24 45 216 18 {
+        size 13
+        text "distance"
+      }
+      ellipse "Radio" 1 69 14 14 {
+        fill #FFFFFF
+        radius 0
+        border #9AA3B2 1.5
+      }
+      text "Option" 24 67 216 18 {
+        size 13
+        text "rating"
+      }
+    }
+  }
+}
