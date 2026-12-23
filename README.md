@@ -98,4 +98,6 @@ errors with line numbers.
 - `src/interaction.ts` - pointer/keyboard handling, text editing
 - `src/panels.ts` - layers, tokens, inspector, comments
 - `src/main.ts` - wiring, toolbar, tabs, share/save/open
-- `serve.ts` - Bun static server with on-the-fly 
+- `serve.ts` - Bun static server with on-the-fly bundling
+
+Tests for the pure modules live in `test/` (`bun test design-editor/test`).
