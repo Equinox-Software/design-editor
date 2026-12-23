@@ -3,6 +3,7 @@
 
 import { join, resolve, sep } from "node:path";
 import { handleDocsRequest } from "./docs-server.ts";
+import { handleLiveRequest } from "./live-server.ts";
 import { handleProjectsRequest } from "./project-server.ts";
 
 const root = import.meta.dir;
@@ -41,6 +42,9 @@ const server = Bun.serve({
 
     const docs = await handleDocsRequest(path);
     if (docs) return docs;
+
+    const live = await handleLiveRequest(request);
+    if (live) return live;
 
     const projects = await handleProjectsRequest(request);
     if (projects) return projects;

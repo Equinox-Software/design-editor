@@ -54,6 +54,7 @@
             <button class="tab" id="tab-tokens" data-tab="tokens" role="tab" type="button" aria-selected="false" tabindex="-1">Tokens</button>
             <button class="tab" id="tab-overview" data-tab="overview" role="tab" type="button" aria-selected="false" tabindex="-1">Overview</button>
             <button class="tab" id="tab-screens" data-tab="screens" role="tab" type="button" aria-selected="false" tabindex="-1">Screens</button>
+            <button class="tab" id="tab-live" data-tab="live" role="tab" type="button" aria-selected="false" tabindex="-1">Live</button>
             <button class="tab" id="tab-jsonforms" data-tab="jsonforms" role="tab" type="button" aria-selected="false" tabindex="-1">JSONForms</button>
             <button class="tab" id="tab-rust" data-tab="rust" role="tab" type="button" aria-selected="false" tabindex="-1">Rust</button>
             <button class="tab" id="tab-icons" data-tab="icons" role="tab" type="button" aria-selected="false" tabindex="-1">Icons</button>
@@ -156,6 +157,35 @@
             <span id="screens-summary" class="overview-summary"></span>
           </header>
           <div id="screens-body"></div>
+        </section>
+
+        <section id="live-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-live">
+          <header class="code-head live-head">
+            <span>Live</span>
+            <form id="live-form" class="live-form">
+              <input id="live-url" type="text" spellcheck="false" placeholder="http://localhost:5173" aria-label="Web app URL" />
+              <button type="submit" class="primary-btn">Open</button>
+              <button id="live-reload" class="ghost-btn" type="button" title="Reload the page">Reload</button>
+              <button id="live-pick" class="ghost-btn" type="button" aria-pressed="true" title="Pick elements in the page">Pick</button>
+            </form>
+            <span id="live-status" class="overview-summary" aria-live="polite"></span>
+          </header>
+          <div class="live-body">
+            <div class="live-frame-wrap">
+              <iframe id="live-frame" title="Live web app"></iframe>
+            </div>
+            <aside class="live-side" aria-label="Live styles">
+              <div id="live-hint" class="live-hint hidden"></div>
+              <div id="live-selection" class="live-selection">Click an element in the page to edit it.</div>
+              <div id="live-controls" class="live-controls"></div>
+              <div class="live-overrides-bar">
+                <span>Changes</span>
+                <button id="live-copy-css" class="ghost-btn" type="button" disabled>Copy CSS</button>
+                <button id="live-reset" class="ghost-btn" type="button" disabled>Reset</button>
+              </div>
+              <div id="live-overrides" class="live-overrides"></div>
+            </aside>
+          </div>
         </section>
 
         <section id="jsonforms-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-jsonforms">

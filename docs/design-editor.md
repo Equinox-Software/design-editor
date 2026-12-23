@@ -59,6 +59,10 @@ the page base the same way.
 - **Comments** - the comment tool (`C`) pins Markdown notes to the layout,
   with mermaid diagrams; they render in the comments panel and save with the
   design (see [Comments](comments.md)).
+- **Live editing** - the `Live` tab opens a running web app by URL and edits
+  its UI in place: local addresses are proxied automatically, other origins
+  join through a bridge script, and the changes copy back as CSS (see
+  [Live UI editing](live.md)).
 - **Docs** - the `Docs` tab lists the Markdown pages in the repository's
   `docs/` directory and renders the selected one (see below).
 

@@ -1,0 +1,61 @@
+# Editing a running app live
+
+The **Live** tab opens a running web app inside the editor and edits its UI in
+place: pick an element, change its styles, watch the page update, then copy the
+changes back as CSS. The address bar takes any `http(s)` URL - `localhost:5173`
+without the scheme works too.
+
+## Connecting
+
+There are two ways in, and the tab picks the right one by itself:
+
+- **Local addresses** (`localhost`, `127.0.0.1`, `[::1]`, `*.localhost`) are
+  proxied through the editor server (`GET /api/live/proxy?url=...`). The page is
+  served from the editor's own origin, so the tab can reach into its DOM with
+  no setup at all. Only loopback hosts are proxied - the editor is not an open
+  proxy - and the proxied HTML keeps its original origin for its scripts,
+  styles and images through an injected `<base>` tag.
+- **Every other origin** needs the bridge script, a classic script that lets a
+  page talk to the editor over `postMessage`. Add one line to the project (or
+  any page you want to edit) and reopen it:
+
+  ```html
+  <script src="http://localhost:4477/api/live/bridge.js" data-slate-origin="http://localhost:4477"></script>
+  ```
+
+  The Live tab shows exactly this snippet (with its own origin) and a Copy
+  button whenever a page is not connected. `data-slate-origin` limits who may
+  drive the page; without it only loopback parents are accepted.
+
+## Editing
+
+- **Pick** (on by default) intercepts clicks in the page so you select
+  elements instead of following links; turn it off to use the app normally.
+- The picked element's computed values fill the sidebar: layout, typography and
+  appearance controls, plus a free-form `property`/`value` row for anything
+  else.
+- Every edit is applied to the element as an inline `!important` declaration,
+  so it wins over the page's own CSS and shows up immediately.
+- **Changes** lists every declaration per selector; `×` removes one, **Reset**
+  restores all of them, **Copy CSS** puts the equivalent stylesheet on the
+  clipboard - paste it into the project to keep the result.
+- The overrides live in the page only; reloading drops them, so copy the CSS
+  before you navigate away.
+
+## Limits
+
+- A page that refuses to be embedded (`X-Frame-Options: DENY`, a
+  `frame-ancestors` CSP) cannot be shown in the iframe.
+- The proxy strips a CSP meta tag so the editor's scripts can run, but the
+  project's own HMR websocket may not connect through the embedded view; a
+  reload of the Live tab picks up changes.
+- Links inside a proxied page stay in the proxy when they point at the same
+  origin; forms and external links navigate away.
+
+## Where the code lives
+
+- `design-editor/src/live.ts` - the tab: URL handling, connection, controls.
+- `design-editor/src/live-bridge.ts` - the in-page bridge: overlays, picking
+  and overrides; `live-bridge-entry.ts` is the served script.
+- `design-editor/live-server.ts` - the proxy and the bridge bundle.
+- `design-editor/src/live-protocol.ts` - the shared messages and style groups.

@@ -54,6 +54,11 @@ Then open the printed URL (a random port unless `PORT` is set).
   the states drawn side by side under their titles. `L` links the selection by
   clicking a target screen; the inspector edits screen id, state and start.
   See [docs/screens.md](../docs/screens.md).
+- **Live**: the `Live` tab opens a running web app by URL and edits its UI in
+  place. Local addresses are proxied through the editor server so their DOM is
+  reachable directly; any other origin joins through the bridge script. Pick an
+  element, change its styles, and copy the result back as CSS. See
+  [docs/live.md](../docs/live.md).
 - **Agent**: `Cmd+J` opens the chat. It understands local commands like "add a
   card", "duplicate", "3 variants", "radius to 16", "stack selection column
   gap 12", "align center". Results are marked *To Review* until you resolve

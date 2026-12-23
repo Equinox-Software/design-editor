@@ -25,6 +25,7 @@ import {
   type ThemeState,
 } from "./theme.ts";
 import { createDocsView } from "./docs.ts";
+import { createLiveView } from "./live.ts";
 import { createProjectsView, saveProjectFile } from "./projects.ts";
 import { exportEgui, importEgui } from "./egui.ts";
 import { renderMarkdown } from "./markdown.ts";
@@ -120,6 +121,22 @@ const docsNav = $<HTMLElement>("#docs-nav");
 const docsArticle = $<HTMLElement>("#docs-article");
 const docsSummary = $<HTMLElement>("#docs-summary");
 const docsView = createDocsView(docsNav, docsArticle, docsSummary);
+const livePanel = $<HTMLElement>("#live-panel");
+const liveView = createLiveView({
+  frame: $<HTMLIFrameElement>("#live-frame"),
+  form: $<HTMLFormElement>("#live-form"),
+  url: $<HTMLInputElement>("#live-url"),
+  reload: $<HTMLButtonElement>("#live-reload"),
+  pick: $<HTMLButtonElement>("#live-pick"),
+  status: $<HTMLElement>("#live-status"),
+  hint: $<HTMLElement>("#live-hint"),
+  selection: $<HTMLElement>("#live-selection"),
+  controls: $<HTMLElement>("#live-controls"),
+  overrides: $<HTMLElement>("#live-overrides"),
+  copyCss: $<HTMLButtonElement>("#live-copy-css"),
+  resetAll: $<HTMLButtonElement>("#live-reset"),
+  copy: copyText,
+});
 const jsonformsPanel = $<HTMLElement>("#jsonforms-panel");
 const rustPanel = $<HTMLElement>("#rust-panel");
 const rustCode = $<HTMLTextAreaElement>("#rust-code");
@@ -340,7 +357,7 @@ const projectsView = createProjectsView(
   },
 );
 
-type Tab = "canvas" | "code" | "tokens" | "overview" | "screens" | "jsonforms" | "rust" | "icons" | "projects" | "docs";
+type Tab = "canvas" | "code" | "tokens" | "overview" | "screens" | "live" | "jsonforms" | "rust" | "icons" | "projects" | "docs";
 
 const tabButtons = [...document.querySelectorAll<HTMLButtonElement>("#tabs .tab")];
 
@@ -358,6 +375,7 @@ const setTab = (tab: Tab): void => {
   tokensPanel.classList.toggle("hidden", tab !== "tokens");
   overviewPanel.classList.toggle("hidden", tab !== "overview");
   screensPanel.classList.toggle("hidden", tab !== "screens");
+  livePanel.classList.toggle("hidden", tab !== "live");
   jsonformsPanel.classList.toggle("hidden", tab !== "jsonforms");
   rustPanel.classList.toggle("hidden", tab !== "rust");
   iconsPanel.classList.toggle("hidden", tab !== "icons");
@@ -369,6 +387,7 @@ const setTab = (tab: Tab): void => {
   }
   if (tab === "overview") renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
   if (tab === "screens") renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText, exportScreenImage);
+  if (tab === "live") liveView.show();
   if (tab === "icons") renderIconBrowser(editor, iconsBody, iconsSummary, { onPick: pickIcon });
   if (tab === "jsonforms") showJsonForms();
   if (tab === "rust") generateEgui();
