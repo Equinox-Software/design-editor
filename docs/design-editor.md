@@ -28,8 +28,11 @@ unless `PORT` is set).
   "radius to 16", "stack selection column gap 12"). Results stay marked *To
   Review* until resolved.
 - **Code view** - the live `.slate` source; edit it and apply.
-- **Files** - save/open `.slate` files, share via URL hash, autosave to
-  localStorage.
+- **JSONForms** - the `JSONForms` tab imports a JSONForms ui schema (plus a
+  data schema) as a design, checks it and exports it back; the canvas previews
+  each control as its MUI renderer (see [JSONForms layouts](jsonforms.md)).
+- **Files** - save/open `.slate` files, open JSONForms JSON files, share via
+  URL hash, autosave to localStorage.
 - **Docs** - the `Docs` tab lists the Markdown pages in the repository's
   `docs/` directory and renders the selected one (see below).
 
@@ -83,6 +86,7 @@ frame "Player" 40 40 360 640 {
 | `src/main.ts` | Boots the editor, wires panels and tabs. |
 | `src/state.ts` | The `Editor` store: document, selection, undo/redo. |
 | `src/model.ts`, `src/format.ts` | Design document model and `.slate` parse/serialize. |
+| `src/jsonforms.ts` | JSONForms ui schema ⇄ design, MUI inference and form checks. |
 | `src/canvas.ts`, `src/interaction.ts`, `src/layout.ts` | Rendering, input handling, layout. |
 | `src/panels.ts` | Layers, inspector, tokens, comments and overview panels. |
 | `src/agent.ts` | The local command agent. |

@@ -21,6 +21,12 @@ Then open the printed URL (a random port unless `PORT` is set).
 - **Layers**: tree with nesting, rename (double click), show/hide.
 - **Inspector**: position, size, fill (hex or `@token`), radius, opacity, text
   properties, and stack layout (row/column, gap, padding) for frames.
+- **JSONForms**: the `JSONForms` tab imports a JSONForms ui schema (with an
+  optional data schema) as a design, lists problems and exports the canvas
+  back to a ui schema. Controls are previewed as the MUI component the
+  JSONForms material renderers would use, and a layer's binding (type, scope,
+  label, options, rule) is edited in the inspector. See
+  [docs/jsonforms.md](../docs/jsonforms.md).
 - **Tokens**: named colors (`Tokens` tab); layers reference them with `@name`,
   so changing a token updates every layer using it.
 - **Overview**: the `Overview` tab lists every color and element in use with the
@@ -40,8 +46,9 @@ Then open the printed URL (a random port unless `PORT` is set).
 
 ## The .slate format
 
-A line-based, human-readable design language (see `samples/` - `moonbox.slate`
-and `reisetipps.slate`, a Bodensee Guide built from the real reisetipps-sv theme):
+A line-based, human-readable design language (see `samples/` - `moonbox.slate`,
+`reisetipps.slate` (a Bodensee Guide built from the real reisetipps-sv theme) and
+`search-form.slate`, a JSONForms MUI search form):
 
 ```
 name "Moonbox"
@@ -67,9 +74,10 @@ frame "Player" 40 40 360 640 {
 
 Nodes are `frame|rect|ellipse|text "name" [x y w h] { ... }` and nest. Inside the
 braces: `fill`, `radius`, `opacity`, `border <color> <width>`, `stack <row|column>
-gap <n> pad <n>`, `hidden`, and for text `size <px> [weight]`, `color`, `align`,
-`text "..."`. `#` starts a comment line. The parser (`src/format.ts`) reports
-errors with line numbers.
+gap <n> pad <n>`, `hidden`, `jf <json>` (a JSONForms ui schema element), and for
+text `size <px> [weight]`, `color`, `align`, `text "..."`. `#` starts a comment
+line. At document level, `jf-data { ... }` holds the JSONForms data schema as a
+JSON block. The parser (`src/format.ts`) reports errors with line numbers.
 
 ## Shortcuts
 
