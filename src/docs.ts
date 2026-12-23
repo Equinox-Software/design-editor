@@ -1,4 +1,4 @@
-// The Docs tab: lists the Markdown pages served from /api/docs and renders the
+// The Docs tab: lists the Markdown pages served from api/docs and renders the
 // selected one into the panel. Loading, empty and error states are handled
 // here so the panel never shows a blank box.
 
@@ -7,6 +7,15 @@ import { renderMarkdown } from "./markdown.ts";
 interface DocEntry {
   slug: string;
   title: string;
+}
+
+/**
+ * Resolve a docs path against the page base. The editor can be served behind a
+ * path prefix (e.g. https://host/factory/editor/), where root-absolute URLs
+ * would escape the prefix; relative ones follow wherever the page was opened.
+ */
+export function docsUrl(path: string, base: string = document.baseURI): URL {
+  return new URL(path, base);
 }
 
 export interface DocsView {
@@ -44,7 +53,7 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
     renderNav();
     note("Loading…");
     try {
-      const response = await fetch(`/api/docs/${encodeURIComponent(slug)}`);
+      const response = await fetch(docsUrl(`api/docs/${encodeURIComponent(slug)}`));
       if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
       article.innerHTML = renderMarkdown(await response.text());
       article.scrollTop = 0;
@@ -56,7 +65,7 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
   const load = async (): Promise<void> => {
     note("Loading…");
     try {
-      const response = await fetch("/api/docs");
+      const response = await fetch(docsUrl("api/docs"));
       if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
       entries = (await response.json()) as DocEntry[];
       if (entries.length === 0) {
