@@ -26,6 +26,7 @@ import {
 } from "./theme.ts";
 import { createDocsView } from "./docs.ts";
 import { createProjectsView, saveProjectFile } from "./projects.ts";
+import { createShortcutsSheet } from "./shortcuts.ts";
 import { welcomeDoc } from "./welcome.ts";
 import { icons } from "./icons.ts";
 import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./icon-browser.ts";
@@ -87,6 +88,7 @@ const editor = new Editor(await loadInitialDoc());
 const viewport = $<HTMLElement>("#viewport");
 const refs: CanvasRefs = { viewport, world: $<HTMLElement>("#world"), overlay: $<HTMLElement>("#overlay") };
 const layersList = $<HTMLElement>("#layers-list");
+const leftPanel = $<HTMLElement>("#left-panel");
 const tokensList = $<HTMLElement>("#tokens-list");
 const inspector = $<HTMLElement>("#inspector");
 const commentsPanel = $<HTMLElement>("#comments-panel");
@@ -238,8 +240,31 @@ for (const [index, entry] of TOOLS.entries()) {
     editor.tool = entry.tool;
     editor.emit();
   });
+  button.setAttribute("aria-keyshortcuts", entry.shortcut);
+  button.tabIndex = index === 0 ? 0 : -1;
   toolbar.appendChild(button);
 }
+
+// The toolbar is one Tab stop; arrow keys move between tools.
+const toolButtons = [...toolbar.querySelectorAll<HTMLButtonElement>(".tool-btn")];
+for (const button of toolButtons) {
+  button.addEventListener("focus", () => {
+    for (const other of toolButtons) other.tabIndex = other === button ? 0 : -1;
+  });
+}
+toolbar.addEventListener("keydown", (event) => {
+  const index = toolButtons.indexOf(document.activeElement as HTMLButtonElement);
+  if (index < 0) return;
+  const last = toolButtons.length - 1;
+  let next: number | null = null;
+  if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = index === 0 ? last : index - 1;
+  else if (event.key === "ArrowRight" || event.key === "ArrowDown") next = index === last ? 0 : index + 1;
+  else if (event.key === "Home") next = 0;
+  else if (event.key === "End") next = last;
+  if (next === null) return;
+  event.preventDefault();
+  toolButtons[next].focus();
+});
 
 // ------------------------------------------------------------ top bar
 
@@ -310,6 +335,8 @@ type Tab = "canvas" | "code" | "tokens" | "overview" | "screens" | "jsonforms" |
 const tabButtons = [...document.querySelectorAll<HTMLButtonElement>("#tabs .tab")];
 
 const setTab = (tab: Tab): void => {
+  // The drawers belong to the canvas; another view puts them away.
+  if (tab !== "canvas") closeDrawers();
   for (const button of tabButtons) {
     const active = button.dataset.tab === tab;
     button.setAttribute("aria-selected", String(active));
@@ -885,6 +912,47 @@ $<HTMLButtonElement>("#comments-toggle").addEventListener("click", () => {
   editor.emit();
 });
 
+// ------------------------------------------------------------ dock extras
+
+const shortcutsSheet = createShortcutsSheet();
+
+/** Drawers only exist on narrow screens (CSS); the class is harmless on desktop. */
+function toggleDrawer(panel: HTMLElement, other: HTMLElement, button: HTMLButtonElement): void {
+  const open = !panel.classList.contains("drawer-open");
+  panel.classList.toggle("drawer-open", open);
+  other.classList.remove("drawer-open");
+  button.classList.toggle("active", open);
+  for (const id of ["#layers-toggle", "#inspector-toggle"]) {
+    const toggle = $(id) as HTMLButtonElement;
+    toggle.classList.toggle("active", (id === "#layers-toggle" ? leftPanel : inspector).classList.contains("drawer-open"));
+  }
+}
+
+function closeDrawers(): void {
+  leftPanel.classList.remove("drawer-open");
+  inspector.classList.remove("drawer-open");
+  $<HTMLButtonElement>("#layers-toggle").classList.remove("active");
+  $<HTMLButtonElement>("#inspector-toggle").classList.remove("active");
+}
+
+$<HTMLButtonElement>("#layers-toggle").addEventListener("click", (event) =>
+  toggleDrawer(leftPanel, inspector, event.currentTarget as HTMLButtonElement),
+);
+$<HTMLButtonElement>("#inspector-toggle").addEventListener("click", (event) =>
+  toggleDrawer(inspector, leftPanel, event.currentTarget as HTMLButtonElement),
+);
+$<HTMLButtonElement>("#shortcuts-toggle").addEventListener("click", () => shortcutsSheet.toggle());
+// A tap on the canvas puts the drawers away, like a real modal would.
+viewport.addEventListener("pointerdown", closeDrawers);
+window.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  closeDrawers();
+  if (!themePanel.classList.contains("hidden")) {
+    themePanel.classList.add("hidden");
+    themeToggle.setAttribute("aria-expanded", "false");
+  }
+});
+
 // ------------------------------------------------------------ interactions
 
 attachInteractions(editor, viewport, {
@@ -894,6 +962,8 @@ attachInteractions(editor, viewport, {
     agentInput.focus();
   },
   save: saveFile,
+  open: () => fileInput.click(),
+  shortcuts: () => shortcutsSheet.toggle(),
   fit: () => {
     const view = fitView(editor.doc, computeLayout(editor.doc), viewport.clientWidth, viewport.clientHeight);
     Object.assign(editor.view, view);

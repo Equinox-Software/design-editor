@@ -66,6 +66,19 @@ Then open the printed URL (a random port unless `PORT` is set).
 - **Docs**: the `Docs` tab lists the Markdown pages in the repository's `docs/`
   directory (served by `serve.ts`) and renders the selected one.
 
+## Desktop, tablet and phone
+
+The editor fills the window at every size, with the chrome adapting:
+
+- **Desktop** - the layers tree and the inspector sit beside the canvas.
+- **Tablet** - both become slide-in drawers toggled from the dock (`Layers`,
+  `Inspector`), so the canvas keeps the width.
+- **Phone** - the top bar folds into two rows (the tab strip scrolls), the tool
+  bar moves to the bottom above the dock, and panels fill the screen.
+
+Touch works throughout: one finger drags, selects and draws, two fingers
+pinch-zoom and pan, and touch targets grow on coarse pointers.
+
 ## The .slate format
 
 A line-based, human-readable design language (see `samples/` - `moonbox.slate`,
@@ -118,10 +131,16 @@ parser (`src/format.ts`) reports errors with line numbers.
 | `Cmd/Ctrl+[` / `]` | send backward / bring forward |
 | `Cmd/Ctrl+J` | open the agent |
 | `Cmd/Ctrl+S` | save `.slate` |
+| `Cmd/Ctrl+O` | open a file |
 | arrows (`Shift` = 10px) | nudge |
 | `Enter` | edit selected text |
 | `Delete` | delete selection |
-| `0` / `1` / `+` / `-` | fit / 100% / zoom in / out |
+| `0` / `1` / `+` / `-` | fit / 100% / zoom in / out (`Cmd/Ctrl` works too) |
+| `?` | the keyboard shortcut sheet |
+
+While editing text: `Enter` commits, `Shift+Enter` adds a line break and
+`Esc` cancels. The tool bar and the tab bar are single Tab stops - arrow keys
+move inside them.
 
 ## Layout of the code
 

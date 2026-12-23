@@ -44,6 +44,11 @@ the page base the same way.
   edited in the inspector (see [Icons](icons.md)).
 - **Files** - save/open `.slate` files, open JSONForms JSON files, share via
   URL hash, autosave to localStorage.
+- **Keyboard and touch** - tool keys, undo/redo, duplicate, nudge, zoom and the
+  `?` shortcut sheet; the tool bar and tab bar are arrow-navigable single Tab
+  stops. On touch, one finger drags and two fingers pinch-zoom.
+- **Every screen size** - side panels on desktop, drawers on tablets and a
+  bottom tool bar with a two-row top bar on phones.
 - **Projects** - the `Projects` tab lists projects from the workspace, the
   wizard creates one from a template or imports one from git or a local
   folder, and the open project file is saved back to its path (see

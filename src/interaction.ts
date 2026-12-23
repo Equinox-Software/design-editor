@@ -13,6 +13,8 @@ import { icons } from "./icons.ts";
 export interface InteractionHooks {
   focusAgent(): void;
   save(): void;
+  open(): void;
+  shortcuts(): void;
   fit(): void;
   zoomIn(): void;
   zoomOut(): void;
@@ -36,6 +38,9 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
   let drag: Drag | null = null;
   let spaceHeld = false;
   let lastDown: { time: number; x: number; y: number } | null = null;
+  // Touch: two fingers pinch-zoom and pan; the pointers are tracked for that.
+  const pointers = new Map<number, Point>();
+  let pinch: { distance: number; zoom: number; world: Point } | null = null;
 
   const layout = (): Map<string, LayoutEntry> => computeLayout(editor.doc);
   const screenPoint = (event: PointerEvent | WheelEvent | MouseEvent): Point => {
@@ -81,6 +86,20 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
   };
 
   viewport.addEventListener("pointerdown", (event) => {
+    pointers.set(event.pointerId, screenPoint(event));
+    if (pointers.size === 2) {
+      // A second finger starts a pinch: the drag the first one began is dropped.
+      const [a, b] = [...pointers.values()];
+      const midpoint = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      pinch = {
+        distance: Math.hypot(a.x - b.x, a.y - b.y),
+        zoom: editor.view.zoom,
+        world: screenToWorld(editor.view, midpoint.x, midpoint.y),
+      };
+      drag = null;
+      viewport.classList.remove("is-panning");
+      return;
+    }
     if (event.button === 1 || (event.button === 0 && (spaceHeld || editor.tool === "hand"))) {
       event.preventDefault();
       startPan(event);
@@ -183,6 +202,18 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
   });
 
   window.addEventListener("pointermove", (event) => {
+    if (pointers.has(event.pointerId)) pointers.set(event.pointerId, screenPoint(event));
+    if (pinch && pointers.size >= 2) {
+      const [a, b] = [...pointers.values()];
+      const distance = Math.hypot(a.x - b.x, a.y - b.y);
+      const midpoint = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      const zoom = Math.min(4, Math.max(0.05, pinch.zoom * (pinch.distance > 0 ? distance / pinch.distance : 1)));
+      editor.view.zoom = zoom;
+      editor.view.panX = midpoint.x - pinch.world.x * zoom;
+      editor.view.panY = midpoint.y - pinch.world.y * zoom;
+      editor.emit();
+      return;
+    }
     if (!drag) return;
     const p = screenPoint(event);
     const world = screenToWorld(editor.view, p.x, p.y);
@@ -245,7 +276,9 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     }
   });
 
-  window.addEventListener("pointerup", () => {
+  window.addEventListener("pointerup", (event) => {
+    pointers.delete(event.pointerId);
+    if (pointers.size < 2) pinch = null;
     if (!drag) return;
     const finished = drag;
     drag = null;
@@ -319,6 +352,16 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     }
   });
 
+  const endPointers = (event: PointerEvent): void => {
+    pointers.delete(event.pointerId);
+    if (pointers.size < 2) pinch = null;
+  };
+  window.addEventListener("pointercancel", (event) => {
+    endPointers(event);
+    drag = null;
+    viewport.classList.remove("is-panning");
+  });
+
   viewport.addEventListener("wheel", (event) => {
     event.preventDefault();
     const p = screenPoint(event);
@@ -341,6 +384,8 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       return;
     }
     if (typing) return;
+    // A modal (the project wizard, the shortcut sheet) owns the keyboard while open.
+    if (document.querySelector(".wizard-backdrop, .keys-backdrop")) return;
     const mod = event.metaKey || event.ctrlKey;
     const key = event.key.toLowerCase();
 
@@ -363,6 +408,18 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     } else if (mod && key === "s") {
       event.preventDefault();
       hooks.save();
+    } else if (mod && key === "o") {
+      event.preventDefault();
+      hooks.open();
+    } else if (mod && (key === "+" || key === "=")) {
+      event.preventDefault();
+      hooks.zoomIn();
+    } else if (mod && key === "-") {
+      event.preventDefault();
+      hooks.zoomOut();
+    } else if (mod && key === "0") {
+      event.preventDefault();
+      hooks.fit();
     } else if (mod && event.key === "]") {
       event.preventDefault();
       reorder(editor, 1);
@@ -402,6 +459,8 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       } else if (key === "l" && editor.selectedIds().length > 0) {
         editor.tool = "link";
         editor.emit();
+      } else if (event.key === "?") {
+        hooks.shortcuts();
       } else if (key === "0" || (key === "1" && event.shiftKey)) {
         hooks.fit();
       } else if (key === "1") {
@@ -455,7 +514,13 @@ export function enterTextEdit(editor: Editor, id: string): void {
   element.addEventListener("blur", () => commitTextEdit(editor, id), { once: true });
   element.addEventListener("keydown", (event) => {
     event.stopPropagation();
-    if (event.key === "Escape" || (event.key === "Enter" && (event.metaKey || event.ctrlKey))) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      // Cancel: put the layer's text back, then blur commits it unchanged.
+      element.textContent = findNode(editor.doc.root, id)?.text ?? "";
+      element.blur();
+    } else if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+      // Enter commits, Shift+Enter inserts a line break, IME Enter is left alone.
       event.preventDefault();
       element.blur();
     }
@@ -471,7 +536,8 @@ export function commitTextEdit(editor: Editor, id: string): void {
     return;
   }
   element.contentEditable = "false";
-  const text = element.textContent ?? "";
+  element.classList.remove("editing");
+  const text = (element.innerText ?? element.textContent ?? "").replace(/\r\n?/g, "\n").replace(/\n+$/, "");
   const measuredHeight = element.scrollHeight;
   editor.update((doc) => {
     const target = findNode(doc.root, id);
