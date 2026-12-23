@@ -359,3 +359,68 @@ describe("serializeDesign", () => {
     expect(serializeDesign({ name: "Untitled", tokens: {}, root: [] })).toBe('name "Untitled"\n');
   });
 });
+
+describe("JSONForms metadata", () => {
+  const SOURCE = `name "Search"
+
+jf-data {
+  {
+    "type": "object",
+    "properties": { "query": { "type": "string", "title": "Search" } }
+  }
+}
+
+frame "Filters" 0 0 480 120 {
+  jf {"type":"HorizontalLayout","options":{"align":"center"}}
+
+  frame "Query" 0 0 240 64 {
+    jf {"scope":"#/properties/query","type":"Control"}
+  }
+}
+`;
+
+  test("parses jf on nodes and the multi-line jf-data block", () => {
+    const doc = parseDesign(SOURCE);
+    expect(doc.jsonforms?.dataSchema).toEqual({
+      type: "object",
+      properties: { query: { type: "string", title: "Search" } },
+    });
+    expect(doc.root[0].jsonforms).toEqual({ type: "HorizontalLayout", options: { align: "center" } });
+    expect(doc.root[0].children[0].jsonforms).toEqual({ scope: "#/properties/query", type: "Control" });
+  });
+
+  test("serializes metadata with sorted keys", () => {
+    const source = serializeDesign(parseDesign(SOURCE));
+    expect(source).toContain('jf {"scope":"#/properties/query","type":"Control"}');
+    expect(source.indexOf('"properties"')).toBeLessThan(source.indexOf('"type"'));
+    expect(source).toContain('  "type": "object"');
+  });
+
+  test("round-trips metadata through the format", () => {
+    const doc = parseDesign(SOURCE);
+    const again = parseDesign(serializeDesign(doc));
+    expect(again.jsonforms).toEqual(doc.jsonforms);
+    expect(again.root[0].jsonforms).toEqual(doc.root[0].jsonforms);
+    expect(again.root[0].children[0].jsonforms).toEqual(doc.root[0].children[0].jsonforms);
+  });
+
+  test("accepts an inline jf-data value", () => {
+    const doc = parseDesign('name "X"\njf-data {"type":"object"}\n');
+    expect(doc.jsonforms?.dataSchema).toEqual({ type: "object" });
+  });
+
+  test("keeps unknown element keys for forward compatibility", () => {
+    const doc = parseDesign('name "X"\ntext "T" 0 0 10 10 {\n  jf {"type":"Label","text":"Hi","i18n":"label.key"}\n}\n');
+    expect(doc.root[0].jsonforms).toEqual({ type: "Label", text: "Hi", i18n: "label.key" });
+  });
+
+  test("reports bad metadata with line numbers", () => {
+    expect(() => parseDesign('name "X"\nframe "F" 0 0 10 10 {\n  jf nope\n}\n')).toThrow(/line 3: jf expects JSON/);
+    expect(() => parseDesign('name "X"\nframe "F" 0 0 10 10 {\n  jf {"type":1}\n}\n')).toThrow(
+      /line 3: jf expects a JSON object with a string "type"/,
+    );
+    expect(() => parseDesign('name "X"\nframe "F" 0 0 10 10 {\n  jf [1,2]\n}\n')).toThrow(/line 3: jf expects a JSON object/);
+    expect(() => parseDesign('name "X"\njf-data {\n  {"type":"object"}\n')).toThrow(/line 2: unclosed jf-data block/);
+    expect(() => parseDesign('name "X"\njf-data { oops }\n')).toThrow(/line 2: jf-data expects valid JSON/);
+  });
+});

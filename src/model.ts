@@ -14,6 +14,30 @@ export interface Border {
   width: number;
 }
 
+/**
+ * A JSONForms ui schema element, stored on the layer that stands for it.
+ * Kept open on purpose: JSONForms allows custom element types and options, and
+ * unknown keys must survive a round-trip through the .slate file.
+ */
+export interface JsonFormsElement {
+  type: string;
+  scope?: string;
+  label?: string | false;
+  text?: string;
+  options?: Record<string, unknown>;
+  rule?: {
+    effect: "SHOW" | "HIDE" | "ENABLE" | "DISABLE";
+    condition: { scope: string; schema: unknown };
+  };
+  [key: string]: unknown;
+}
+
+/** Document-level JSONForms state that is not part of the visual tree. */
+export interface JsonFormsDocument {
+  /** JSON schema of the form data: drives control inference and validation. */
+  dataSchema?: unknown;
+}
+
 /** One element on the canvas. Children of a frame are positioned relative to it. */
 export interface DesignNode {
   id: string;
@@ -36,12 +60,16 @@ export interface DesignNode {
   fontWeight: number;
   textColor: string;
   align: "left" | "center" | "right";
+  /** JSONForms ui schema element this layer stands for, when the design is a form. */
+  jsonforms?: JsonFormsElement;
   children: DesignNode[];
 }
 
 export interface DesignDoc {
   name: string;
   tokens: Record<string, string>;
+  /** Data schema and other JSONForms state, when the design is a form. */
+  jsonforms?: JsonFormsDocument;
   root: DesignNode[];
 }
 

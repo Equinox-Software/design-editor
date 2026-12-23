@@ -4,7 +4,7 @@
 // `type "name" x y w h {` and closes it with a lone `}`. Indentation is not
 // significant when parsing; the serializer always writes two spaces per depth.
 
-import { createNode, type DesignDoc, type DesignNode, type NodeType } from "./model.ts";
+import { createNode, type DesignDoc, type DesignNode, type JsonFormsElement, type NodeType } from "./model.ts";
 
 const NODE_TYPES: readonly NodeType[] = ["frame", "rect", "ellipse", "text"];
 
@@ -61,6 +61,42 @@ function parseNumber(token: string, lineNo: number): number {
 /** Deterministic number output: no trailing zeros, no negative zero. */
 function formatNumber(value: number): string {
   return Object.is(value, -0) ? "0" : String(value);
+}
+
+/** Copies JSON with object keys sorted, so metadata serializes deterministically. */
+function sortJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortJson);
+  if (value !== null && typeof value === "object") {
+    const sorted: Record<string, unknown> = {};
+    for (const key of Object.keys(value).sort()) sorted[key] = sortJson((value as Record<string, unknown>)[key]);
+    return sorted;
+  }
+  return value;
+}
+
+function stableJson(value: unknown): string {
+  return JSON.stringify(sortJson(value));
+}
+
+/**
+ * Tracks brace depth across one line of JSON, ignoring braces inside strings.
+ * Used to find where a `jf-data { ... }` block ends.
+ */
+function braceDepth(line: string, depth: number): number {
+  let inString = false;
+  let escaped = false;
+  for (const char of line) {
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (char === "\\") escaped = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+    if (char === '"') inString = true;
+    else if (char === "{") depth += 1;
+    else if (char === "}") depth -= 1;
+  }
+  return depth;
 }
 
 /** Parses a whole .slate document. Throws on malformed input, naming the line. */
@@ -164,6 +200,19 @@ export function parseDesign(source: string): DesignDoc {
       case "text":
         node.text = readQuoted(rest, 0, lineNo).value;
         return;
+      case "jf": {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(rest);
+        } catch {
+          fail(lineNo, 'jf expects JSON, e.g. jf {"type":"Control","scope":"#/properties/query"}');
+        }
+        if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed) || typeof (parsed as { type?: unknown }).type !== "string") {
+          fail(lineNo, 'jf expects a JSON object with a string "type"');
+        }
+        node.jsonforms = parsed as JsonFormsElement;
+        return;
+      }
       default:
         // Unknown properties are ignored for forward compatibility.
         return;
@@ -183,6 +232,44 @@ export function parseDesign(source: string): DesignDoc {
     }
 
     const current = stack[stack.length - 1] ?? null;
+
+    // Document-level JSONForms data schema, inline or as a multi-line JSON block.
+    if (current === null && (line === "jf-data" || line.startsWith("jf-data "))) {
+      const rest = line.slice("jf-data".length).trim();
+      if (rest === "{") {
+        // The value runs until a lone `}` at the block's own depth, which is
+        // the delimiter - braces inside the JSON keep the depth above one.
+        const raw: string[] = [];
+        let depth = 1;
+        let end = index;
+        let closed = false;
+        while (end + 1 < lines.length) {
+          end += 1;
+          const chunk = lines[end];
+          if (chunk.trim() === "}" && depth === 1) {
+            closed = true;
+            break;
+          }
+          raw.push(chunk);
+          depth = braceDepth(chunk, depth);
+        }
+        if (!closed) fail(lineNo, 'unclosed jf-data block - missing "}"');
+        try {
+          doc.jsonforms = { ...doc.jsonforms, dataSchema: JSON.parse(raw.join("\n")) };
+        } catch {
+          fail(lineNo, "jf-data block is not valid JSON");
+        }
+        index = end;
+        continue;
+      }
+      if (rest === "") fail(lineNo, "jf-data expects a JSON value");
+      try {
+        doc.jsonforms = { ...doc.jsonforms, dataSchema: JSON.parse(rest) };
+      } catch {
+        fail(lineNo, "jf-data expects valid JSON");
+      }
+      continue;
+    }
 
     if (line.endsWith("{")) {
       const node = parseNodeHeader(line.slice(0, -1).trim(), lineNo);
@@ -268,6 +355,7 @@ function serializeNode(node: DesignNode, depth: number, lines: string[]): void {
   // header), every other type defaults to the model's empty text.
   const baselineText = node.type === "text" ? node.name : defaults.text;
   if (node.text !== baselineText) push(`text "${escapeQuoted(node.text)}"`);
+  if (node.jsonforms) push(`jf ${stableJson(node.jsonforms)}`);
 
   for (const child of node.children) serializeNode(child, depth + 1, lines);
   lines.push(`${indent}}`);
@@ -281,6 +369,13 @@ export function serializeDesign(doc: DesignDoc): string {
   if (tokenNames.length > 0) {
     lines.push("");
     for (const tokenName of tokenNames) lines.push(`token ${tokenName} ${doc.tokens[tokenName]}`);
+  }
+
+  if (doc.jsonforms?.dataSchema !== undefined) {
+    lines.push("");
+    lines.push("jf-data {");
+    for (const line of JSON.stringify(sortJson(doc.jsonforms.dataSchema), null, 2).split("\n")) lines.push(`  ${line}`);
+    lines.push("}");
   }
 
   if (doc.root.length > 0) {
