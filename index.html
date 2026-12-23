@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Slate - visual design editor</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage">
+        <div id="viewport" class="tool-select" tabindex="0" aria-label="Design canvas">
+          <div id="world"></div>
+          <div id="overlay"></div>
+        </div>
+
+        <header id="topbar">
+          <div class="island" id="brand-island">
+            <span class="wordmark">slate</span>
+            <input id="file-name" value="moonbox.slate" aria-label="File name" spellcheck="false" />
+          </div>
+          <div class="island" id="tabs" role="tablist">
+            <button class="tab active" data-tab="canvas" role="tab">Canvas</button>
+            <button class="tab" data-tab="code" role="tab">Code</button>
+            <button class="tab" data-tab="tokens" role="tab">Tokens</button>
+          </div>
+          <div class="island" id="actions">
+            <button id="undo" class="icon-btn" title="Undo (Cmd+Z)" aria-label="Undo"></button>
+            <button id="redo" class="icon-btn" title="Redo (Shift+Cmd+Z)" aria-label="Redo"></button>
+            <span class="zoom-group">
+              <button id="zoom-out" class="icon-btn" aria-label="Zoom out">&minus;</button>
+              <button id="zoom-label" class="zoom-label" title="Zoom to 100%">100%</button>
+              <button id="zoom-in" class="icon-btn" aria-label="Zoom in">+</button>
+            </span>
+            <button id="save" class="ghost-btn" title="Save .slate file (Cmd+S)">Save</button>
+            <button id="open" class="ghost-btn">Open</button>
+            <button id="share" class="primary-btn">Share</button>
+          </div>
+        </header>
+
+        <nav id="toolbar" class="island" aria-label="Tools"></nav>
+
+        <aside id="left-panel" class="island panel">
+          <div class="panel-head">
+            <span>Layers</span>
+            <button id="add-frame" class="icon-btn" title="Add frame" aria-label="Add frame">+</button>
+          </div>
+          <div id="layers-list" class="panel-body"></div>
+        </aside>
+
+        <aside id="inspector" class="island panel"></aside>
+
+        <div id="dock" class="island">
+          <button id="agent-toggle" class="dock-btn">Agent</button>
+          <button id="comments-toggle" class="dock-btn">Comments</button>
+        </div>
+
+        <aside id="comments-panel" class="island panel hidden"></aside>
+
+        <form id="comment-composer" class="island hidden">
+          <textarea id="comment-text" rows="3" placeholder="Leave a comment"></textarea>
+          <div class="composer-actions">
+            <button type="button" id="comment-cancel" class="ghost-btn">Cancel</button>
+            <button type="submit" class="primary-btn">Add comment</button>
+          </div>
+        </form>
+
+        <section id="agent-panel" class="island hidden">
+          <header class="agent-head">
+            <span>Agent</span>
+            <button id="agent-close" class="icon-btn" aria-label="Close agent">&times;</button>
+          </header>
+          <div id="agent-messages"></div>
+          <form id="agent-form">
+            <textarea id="agent-input" rows="2" placeholder="Ask the agent to change the design"></textarea>
+            <div class="agent-actions">
+              <span class="hint">Acts on your selection</span>
+              <button type="submit" class="primary-btn">Send</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="tokens-panel" class="island hidden">
+          <header class="code-head">
+            <span>Tokens</span>
+            <button id="add-token" class="ghost-btn">Add token</button>
+          </header>
+          <div id="tokens-list"></div>
+        </section>
+
+        <section id="code-panel" class="island hidden">
+          <header class="code-head">
+            <span id="code-file-name">moonbox.slate</span>
+            <span id="code-error" class="code-error"></span>
+          </header>
+          <textarea id="code-input" spellcheck="false"></textarea>
+          <footer class="code-actions">
+            <button id="code-revert" class="ghost-btn">Revert</button>
+            <button id="code-apply" class="primary-btn">Apply</button>
+          </footer>
+        </section>
+
+        <input type="file" id="file-input" accept=".slate,.txt" hidden />
+        <div id="toast" class="island hidden" role="status"></div>
+      </div>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

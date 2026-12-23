@@ -1,0 +1,447 @@
+// Boots the editor: builds the toolbar, wires panels, the agent chat, the
+// code/tokens drawers and the render loop.
+
+import type { DesignDoc } from "./model.ts";
+import { createNode, findNode } from "./model.ts";
+import { Editor, type Tool } from "./state.ts";
+import { computeLayout, hitTest } from "./layout.ts";
+import { fitView, renderCanvas, screenToWorld, type CanvasRefs, type CommentPin } from "./canvas.ts";
+import { attachInteractions, zoomAt } from "./interaction.ts";
+import { parseDesign, serializeDesign } from "./format.ts";
+import { runAgent } from "./agent.ts";
+import { renderComments, renderInspector, renderLayers, renderTokens } from "./panels.ts";
+import { welcomeDoc } from "./welcome.ts";
+
+const $ = <T extends HTMLElement>(selector: string): T => {
+  const node = document.querySelector(selector);
+  if (!node) throw new Error(`missing element ${selector}`);
+  return node as T;
+};
+
+// ------------------------------------------------------------ persistence
+
+function base64UrlEncode(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function base64UrlDecode(encoded: string): Uint8Array {
+  const padded = encoded.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(padded + "=".repeat((4 - (padded.length % 4)) % 4));
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+}
+
+async function gzip(text: string): Promise<Uint8Array> {
+  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+async function gunzip(bytes: Uint8Array): Promise<string> {
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return await new Response(stream).text();
+}
+
+async function loadInitialDoc(): Promise<DesignDoc> {
+  const hash = location.hash.slice(1);
+  if (hash.startsWith("design=")) {
+    try {
+      return parseDesign(await gunzip(base64UrlDecode(hash.slice("design=".length))));
+    } catch {
+      // fall through to the saved design
+    }
+  }
+  const saved = localStorage.getItem("slate.doc");
+  if (saved) {
+    try {
+      return parseDesign(saved);
+    } catch {
+      // fall through to the welcome design
+    }
+  }
+  return welcomeDoc();
+}
+
+const editor = new Editor(await loadInitialDoc());
+
+// ------------------------------------------------------------ elements
+
+const viewport = $<HTMLElement>("#viewport");
+const refs: CanvasRefs = { viewport, world: $<HTMLElement>("#world"), overlay: $<HTMLElement>("#overlay") };
+const layersList = $<HTMLElement>("#layers-list");
+const tokensList = $<HTMLElement>("#tokens-list");
+const inspector = $<HTMLElement>("#inspector");
+const commentsPanel = $<HTMLElement>("#comments-panel");
+const toolbar = $<HTMLElement>("#toolbar");
+const zoomLabel = $<HTMLButtonElement>("#zoom-label");
+const undoButton = $<HTMLButtonElement>("#undo");
+const redoButton = $<HTMLButtonElement>("#redo");
+const fileNameInput = $<HTMLInputElement>("#file-name");
+const agentPanel = $<HTMLElement>("#agent-panel");
+const agentMessages = $<HTMLElement>("#agent-messages");
+const agentInput = $<HTMLTextAreaElement>("#agent-input");
+const agentForm = $<HTMLFormElement>("#agent-form");
+const codePanel = $<HTMLElement>("#code-panel");
+const codeInput = $<HTMLTextAreaElement>("#code-input");
+const codeError = $<HTMLElement>("#code-error");
+const tokensPanel = $<HTMLElement>("#tokens-panel");
+const commentComposer = $<HTMLFormElement>("#comment-composer");
+const commentText = $<HTMLTextAreaElement>("#comment-text");
+const toastEl = $<HTMLElement>("#toast");
+const fileInput = $<HTMLInputElement>("#file-input");
+
+const containsFocus = (element: HTMLElement): boolean => element.contains(document.activeElement);
+
+// ------------------------------------------------------------ render loop
+
+function scheduleRender(): void {
+  // Synchronous on purpose: the document is small, and interactions (entering
+  // text edit, focusing a fresh element) depend on the DOM being current.
+  render();
+}
+
+function render(): void {
+  const layout = computeLayout(editor.doc);
+  renderCanvas(refs, editor.doc, layout, editor.view, {
+    selection: editor.selectedIds(),
+    hoverId: editor.hoverId,
+    marquee: editor.marquee,
+    editingId: editor.editingId,
+    comments: editor.comments,
+    showComments: editor.showComments,
+  });
+
+  for (const className of [...viewport.classList]) {
+    if (className.startsWith("tool-")) viewport.classList.remove(className);
+  }
+  viewport.classList.add(`tool-${editor.tool}`);
+
+  if (!containsFocus(layersList)) renderLayers(editor, layersList);
+  if (!containsFocus(tokensList)) renderTokens(editor, tokensList);
+  if (!containsFocus(inspector)) renderInspector(editor, inspector);
+  renderComments(editor, commentsPanel);
+
+  zoomLabel.textContent = `${Math.round(editor.view.zoom * 100)}%`;
+  undoButton.disabled = !editor.canUndo();
+  redoButton.disabled = !editor.canRedo();
+  if (document.activeElement !== fileNameInput) fileNameInput.value = `${editor.doc.name || "untitled"}.slate`;
+  for (const button of toolbar.querySelectorAll<HTMLElement>(".tool-btn")) {
+    button.classList.toggle("active", button.dataset.tool === editor.tool);
+  }
+}
+
+let saveTimer = 0;
+editor.onChange(() => {
+  scheduleRender();
+  window.clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(() => {
+    localStorage.setItem("slate.doc", serializeDesign(editor.doc));
+  }, 400);
+});
+
+// ------------------------------------------------------------ toolbar
+
+const ICONS: Record<string, string> = {
+  select: '<path d="M4 2.5l8.5 7.2-3.8.5 2.1 4.3-1.8.9-2.1-4.3L4 14z"/>',
+  hand: '<path d="M5.5 10V5.2a1.1 1.1 0 0 1 2.2 0v4M7.7 9V3.6a1.1 1.1 0 0 1 2.2 0V9M9.9 9V4.8a1.1 1.1 0 0 1 2.2 0v6.4c0 2.4-1.9 4.3-4.3 4.3-1.5 0-2.6-.6-3.4-2l-1.2-2.3a1.1 1.1 0 0 1 1.9-1.1l1 1.6"/>',
+  frame: '<rect x="4.5" y="4.5" width="7" height="7" rx="1.2"/><path d="M6 2.5v2M10 2.5v2M6 11.5v2M10 11.5v2M2.5 6h2M2.5 10h2M11.5 6h2M11.5 10h2"/>',
+  rect: '<rect x="3" y="4" width="10" height="8" rx="1.8"/>',
+  ellipse: '<circle cx="8" cy="8" r="5.2"/>',
+  text: '<path d="M3.2 3.5h9.6M8 3.5v9M5.6 12.5h4.8"/>',
+  comment: '<path d="M3 4.2h10v6.2H7.2L4.4 12.8v-2.4H3z"/>',
+};
+
+const TOOLS: Array<{ tool: Tool; label: string; shortcut: string }> = [
+  { tool: "select", label: "Select", shortcut: "V" },
+  { tool: "hand", label: "Pan", shortcut: "H" },
+  { tool: "frame", label: "Frame", shortcut: "F" },
+  { tool: "rect", label: "Rectangle", shortcut: "R" },
+  { tool: "ellipse", label: "Ellipse", shortcut: "O" },
+  { tool: "text", label: "Text", shortcut: "T" },
+  { tool: "comment", label: "Comment", shortcut: "C" },
+];
+
+for (const [index, entry] of TOOLS.entries()) {
+  if (index === 2) {
+    const separator = document.createElement("div");
+    separator.className = "tool-sep";
+    toolbar.appendChild(separator);
+  }
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "tool-btn";
+  button.dataset.tool = entry.tool;
+  button.title = `${entry.label} (${entry.shortcut})`;
+  button.setAttribute("aria-label", entry.label);
+  button.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[entry.tool]}</svg>`;
+  button.addEventListener("click", () => {
+    editor.tool = entry.tool;
+    editor.emit();
+  });
+  toolbar.appendChild(button);
+}
+
+// ------------------------------------------------------------ top bar
+
+undoButton.addEventListener("click", () => editor.undo());
+redoButton.addEventListener("click", () => editor.redo());
+$<HTMLButtonElement>("#zoom-in").addEventListener("click", () => zoomAt(editor, 1.25, viewport.clientWidth / 2, viewport.clientHeight / 2));
+$<HTMLButtonElement>("#zoom-out").addEventListener("click", () => zoomAt(editor, 0.8, viewport.clientWidth / 2, viewport.clientHeight / 2));
+zoomLabel.addEventListener("click", () => {
+  editor.view.zoom = 1;
+  editor.emit();
+});
+fileNameInput.addEventListener("change", () => {
+  editor.doc.name = fileNameInput.value.trim().replace(/\.slate$/i, "") || "untitled";
+  editor.emit();
+});
+
+const setTab = (tab: "canvas" | "code" | "tokens"): void => {
+  for (const button of document.querySelectorAll<HTMLElement>("#tabs .tab")) {
+    button.classList.toggle("active", button.dataset.tab === tab);
+  }
+  codePanel.classList.toggle("hidden", tab !== "code");
+  tokensPanel.classList.toggle("hidden", tab !== "tokens");
+  if (tab === "code") {
+    codeInput.value = serializeDesign(editor.doc);
+    codeError.textContent = "";
+  }
+};
+
+for (const button of document.querySelectorAll<HTMLElement>("#tabs .tab")) {
+  button.addEventListener("click", () => setTab(button.dataset.tab as "canvas" | "code" | "tokens"));
+}
+
+$<HTMLButtonElement>("#code-apply").addEventListener("click", () => {
+  try {
+    const doc = parseDesign(codeInput.value);
+    editor.replaceDoc(doc);
+    codeError.textContent = "";
+    setTab("code");
+    toast("Design updated from code");
+  } catch (error) {
+    codeError.textContent = error instanceof Error ? error.message : String(error);
+  }
+});
+$<HTMLButtonElement>("#code-revert").addEventListener("click", () => setTab("code"));
+
+function toast(message: string): void {
+  toastEl.textContent = message;
+  toastEl.classList.remove("hidden");
+  window.setTimeout(() => toastEl.classList.add("hidden"), 2200);
+}
+
+// ------------------------------------------------------------ file actions
+
+function saveFile(): void {
+  const name = (fileNameInput.value.trim() || "design").replace(/\.slate$/i, "");
+  const blob = new Blob([serializeDesign(editor.doc)], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${name}.slate`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+$<HTMLButtonElement>("#save").addEventListener("click", saveFile);
+$<HTMLButtonElement>("#open").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", async () => {
+  const file = fileInput.files?.[0];
+  if (!file) return;
+  try {
+    const doc = parseDesign(await file.text());
+    editor.replaceDoc(doc);
+    toast(`Opened ${file.name}`);
+  } catch (error) {
+    toast(`Could not open: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  fileInput.value = "";
+});
+$<HTMLButtonElement>("#share").addEventListener("click", async () => {
+  const encoded = base64UrlEncode(await gzip(serializeDesign(editor.doc)));
+  history.replaceState(null, "", `#design=${encoded}`);
+  try {
+    await navigator.clipboard.writeText(location.href);
+    toast("Link copied");
+  } catch {
+    toast("Link is in the address bar");
+  }
+});
+
+// ------------------------------------------------------------ left panel extras
+
+$<HTMLButtonElement>("#add-frame").addEventListener("click", () => {
+  const center = screenToWorld(editor.view, viewport.clientWidth / 2, viewport.clientHeight / 2);
+  let id = "";
+  editor.update((doc) => {
+    const frame = createNode("frame", { name: "Frame", x: Math.round(center.x - 240), y: Math.round(center.y - 160), w: 480, h: 320 });
+    doc.root.push(frame);
+    id = frame.id;
+  });
+  editor.select([id]);
+});
+
+$<HTMLButtonElement>("#add-token").addEventListener("click", () => {
+  const palette = ["#4f6bf0", "#f2b84b", "#4caf7d", "#d96c4f", "#8b5cf6", "#1b1b1a"];
+  const count = Object.keys(editor.doc.tokens).length;
+  let name = `color-${count + 1}`;
+  while (editor.doc.tokens[name] !== undefined) name = `${name}-x`;
+  editor.update((doc) => {
+    doc.tokens[name] = palette[count % palette.length];
+  });
+  setTab("tokens");
+});
+
+// ------------------------------------------------------------ agent
+
+interface ChatMessage {
+  id: number;
+  role: "user" | "agent";
+  text: string;
+  status?: "review" | "resolved";
+}
+
+const messages: ChatMessage[] = [];
+let messageId = 0;
+
+function renderMessages(): void {
+  agentMessages.replaceChildren();
+  for (const message of messages) {
+    const bubble = document.createElement("div");
+    bubble.className = `msg ${message.role}`;
+    bubble.textContent = message.text;
+    if (message.role === "agent" && message.status) {
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      const label = document.createElement("span");
+      label.textContent = message.status === "review" ? "To Review" : "Resolved";
+      const resolve = document.createElement("button");
+      resolve.className = `review-btn${message.status === "resolved" ? " done" : ""}`;
+      resolve.textContent = message.status === "review" ? "Resolve" : "Done";
+      resolve.addEventListener("click", () => {
+        message.status = message.status === "review" ? "resolved" : "review";
+        renderMessages();
+      });
+      meta.append(label, resolve);
+      bubble.appendChild(meta);
+    }
+    agentMessages.appendChild(bubble);
+  }
+  agentMessages.scrollTop = agentMessages.scrollHeight;
+}
+
+agentForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const prompt = agentInput.value.trim();
+  if (!prompt) return;
+  agentInput.value = "";
+  messages.push({ id: ++messageId, role: "user", text: prompt });
+  const before = JSON.stringify(editor.doc);
+  const result = runAgent(prompt, editor.doc, editor.selectedIds());
+  const changed = JSON.stringify(result.doc) !== before;
+  if (changed) {
+    editor.replaceDoc(result.doc);
+    const survivors = result.changedIds.filter((id) => findNode(editor.doc.root, id));
+    if (survivors.length > 0) editor.select(survivors);
+  }
+  messages.push({ id: ++messageId, role: "agent", text: result.reply, status: changed ? "review" : undefined });
+  renderMessages();
+});
+
+$<HTMLButtonElement>("#agent-toggle").addEventListener("click", () => {
+  agentPanel.classList.toggle("hidden");
+  $<HTMLButtonElement>("#agent-toggle").classList.toggle("active", !agentPanel.classList.contains("hidden"));
+  if (!agentPanel.classList.contains("hidden")) agentInput.focus();
+});
+$<HTMLButtonElement>("#agent-close").addEventListener("click", () => {
+  agentPanel.classList.add("hidden");
+  $<HTMLButtonElement>("#agent-toggle").classList.remove("active");
+});
+
+// ------------------------------------------------------------ comments
+
+let pendingComment: { x: number; y: number } | null = null;
+
+window.addEventListener("editor:comment-request", (event) => {
+  const detail = (event as CustomEvent<{ worldX: number; worldY: number; screenX: number; screenY: number }>).detail;
+  pendingComment = { x: detail.worldX, y: detail.worldY };
+  commentComposer.classList.remove("hidden");
+  commentComposer.style.left = `${Math.min(Math.max(12, detail.screenX + 14), viewport.clientWidth - 286)}px`;
+  commentComposer.style.top = `${Math.min(Math.max(12, detail.screenY + 14), viewport.clientHeight - 170)}px`;
+  // Focus after the click finishes, or the canvas steals it back.
+  window.setTimeout(() => commentText.focus(), 0);
+});
+
+commentComposer.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const text = commentText.value.trim();
+  if (!text || !pendingComment) return;
+  const pin: CommentPin = { id: crypto.randomUUID(), x: pendingComment.x, y: pendingComment.y, text, resolved: false, author: "You" };
+  editor.comments.push(pin);
+  editor.selection.clear();
+  commentText.value = "";
+  pendingComment = null;
+  commentComposer.classList.add("hidden");
+  editor.tool = "select";
+  editor.emit();
+});
+$<HTMLButtonElement>("#comment-cancel").addEventListener("click", () => {
+  pendingComment = null;
+  commentComposer.classList.add("hidden");
+});
+$<HTMLButtonElement>("#comments-toggle").addEventListener("click", () => {
+  commentsPanel.classList.toggle("hidden");
+  editor.showComments = !commentsPanel.classList.contains("hidden");
+  $<HTMLButtonElement>("#comments-toggle").classList.toggle("active", editor.showComments);
+  editor.emit();
+});
+
+// ------------------------------------------------------------ interactions
+
+attachInteractions(editor, viewport, {
+  focusAgent: () => {
+    agentPanel.classList.remove("hidden");
+    $<HTMLButtonElement>("#agent-toggle").classList.add("active");
+    agentInput.focus();
+  },
+  save: saveFile,
+  fit: () => {
+    const view = fitView(editor.doc, computeLayout(editor.doc), viewport.clientWidth, viewport.clientHeight);
+    Object.assign(editor.view, view);
+    editor.emit();
+  },
+  zoomIn: () => zoomAt(editor, 1.25, viewport.clientWidth / 2, viewport.clientHeight / 2),
+  zoomOut: () => zoomAt(editor, 0.8, viewport.clientWidth / 2, viewport.clientHeight / 2),
+});
+
+let hoverRaf = 0;
+let hoverPoint: { x: number; y: number } | null = null;
+viewport.addEventListener("pointermove", (event) => {
+  if (event.buttons !== 0) return;
+  const rect = viewport.getBoundingClientRect();
+  hoverPoint = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  if (hoverRaf) return;
+  hoverRaf = requestAnimationFrame(() => {
+    hoverRaf = 0;
+    if (!hoverPoint) return;
+    const world = screenToWorld(editor.view, hoverPoint.x, hoverPoint.y);
+    const hit = hitTest(computeLayout(editor.doc), editor.doc, world.x, world.y);
+    const found = hit?.node.id ?? null;
+    if (found !== editor.hoverId) {
+      editor.hoverId = found;
+      scheduleRender();
+    }
+  });
+});viewport.addEventListener("pointerleave", () => {
+  if (editor.hoverId !== null) {
+    editor.hoverId = null;
+    scheduleRender();
+  }
+});
+
+// ------------------------------------------------------------ start
+
+Object.assign(editor.view, fitView(editor.doc, computeLayout(editor.doc), viewport.clientWidth, viewport.clientHeight));
+renderMessages();
+render();

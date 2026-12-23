@@ -1,0 +1,151 @@
+// Core document model of the design editor. Pure data - no DOM access - so it
+// is safe to import from tests and from the design file parser.
+
+export type NodeType = "frame" | "rect" | "ellipse" | "text";
+
+export interface StackLayout {
+  dir: "row" | "column";
+  gap: number;
+  pad: number;
+}
+
+export interface Border {
+  color: string;
+  width: number;
+}
+
+/** One element on the canvas. Children of a frame are positioned relative to it. */
+export interface DesignNode {
+  id: string;
+  type: NodeType;
+  name: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** "#rrggbb", "@token-name" or "none". */
+  fill: string;
+  radius: number;
+  opacity: number;
+  border: Border | null;
+  visible: boolean;
+  stack: StackLayout | null;
+  // Text-only properties (ignored by other types).
+  text: string;
+  fontSize: number;
+  fontWeight: number;
+  textColor: string;
+  align: "left" | "center" | "right";
+  children: DesignNode[];
+}
+
+export interface DesignDoc {
+  name: string;
+  tokens: Record<string, string>;
+  root: DesignNode[];
+}
+
+let idCounter = 0;
+
+export function nextId(): string {
+  idCounter += 1;
+  return `n${idCounter.toString(36)}`;
+}
+
+export function createNode(type: NodeType, partial: Partial<DesignNode> = {}): DesignNode {
+  const defaults: DesignNode = {
+    id: nextId(),
+    type,
+    name: type === "frame" ? "Frame" : type === "text" ? "Text" : type === "rect" ? "Rectangle" : "Ellipse",
+    x: 0,
+    y: 0,
+    w: type === "text" ? 200 : 240,
+    h: type === "text" ? 32 : 160,
+    fill: type === "frame" ? "#FFFFFF" : type === "text" ? "none" : "#E7E9EE",
+    radius: type === "frame" ? 12 : 8,
+    opacity: 1,
+    border: null,
+    visible: true,
+    stack: null,
+    text: type === "text" ? "Text" : "",
+    fontSize: 16,
+    fontWeight: 400,
+    textColor: "#1A1C22",
+    align: "left",
+    children: [],
+  };
+  return { ...defaults, ...partial, id: partial.id ?? defaults.id };
+}
+
+export function createDoc(name = "Untitled"): DesignDoc {
+  return { name, tokens: {}, root: [] };
+}
+
+/** Depth-first walk over the whole tree, parents before children. */
+export function walkNodes(nodes: DesignNode[], fn: (node: DesignNode, parent: DesignNode | null, depth: number) => void, parent: DesignNode | null = null, depth = 0): void {
+  for (const node of nodes) {
+    fn(node, parent, depth);
+    walkNodes(node.children, fn, node, depth + 1);
+  }
+}
+
+export function findNode(root: DesignNode[], id: string): DesignNode | null {
+  let found: DesignNode | null = null;
+  walkNodes(root, (node) => {
+    if (node.id === id) found = node;
+  });
+  return found;
+}
+
+export function findParent(root: DesignNode[], id: string): DesignNode | null {
+  let found: DesignNode | null = null;
+  walkNodes(root, (node, parent) => {
+    if (node.id === id) found = parent;
+  });
+  return found;
+}
+
+/** Siblings array that contains the node (root for top-level nodes). */
+export function siblingsOf(doc: DesignDoc, id: string): DesignNode[] {
+  const parent = findParent(doc.root, id);
+  return parent ? parent.children : doc.root;
+}
+
+export function removeNode(doc: DesignDoc, id: string): DesignNode | null {
+  const siblings = siblingsOf(doc, id);
+  const index = siblings.findIndex((node) => node.id === id);
+  if (index < 0) return null;
+  return siblings.splice(index, 1)[0];
+}
+
+/** Inserts into a parent (or the root) at an optional index. */
+export function insertNode(doc: DesignDoc, node: DesignNode, parentId: string | null, index?: number): void {
+  const siblings = parentId ? (findNode(doc.root, parentId)?.children ?? doc.root) : doc.root;
+  if (index === undefined || index < 0 || index > siblings.length) siblings.push(node);
+  else siblings.splice(index, 0, node);
+}
+
+/** Deep copy with fresh ids everywhere, so the copy is independent. */
+export function cloneNode(node: DesignNode): DesignNode {
+  return {
+    ...node,
+    id: nextId(),
+    children: node.children.map(cloneNode),
+  };
+}
+
+/** Resolves "@token" against the document tokens; other values pass through. */
+export function resolveColor(doc: DesignDoc, value: string): string {
+  if (value.startsWith("@")) {
+    const name = value.slice(1);
+    return doc.tokens[name] ?? "#FF00AA"; // obviously wrong magenta for a missing token
+  }
+  return value;
+}
+
+/** All nodes inside a frame subtree plus the frame itself. */
+export function subtree(node: DesignNode): DesignNode[] {
+  const out: DesignNode[] = [];
+  walkNodes([node], (child) => out.push(child));
+  return out;
+}

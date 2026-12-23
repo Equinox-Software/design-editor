@@ -1,0 +1,99 @@
+# Slate design editor
+
+A small visual design editor built around one idea: design lives next to
+code as a human-readable text file, on an infinite canvas, with layers, an
+inspector, tokens and an agent at your side.
+
+Everything here is dependency-free TypeScript running in the browser:
+
+```sh
+bun run design-editor/serve.ts    # or: bun run design
+```
+
+Then open the printed URL (a random port unless `PORT` is set).
+
+## What you can do
+
+- **Canvas**: pan (space+drag, middle mouse or the pan tool), zoom (Cmd+scroll,
+  pinch, the zoom controls), marquee select, drag, resize with handles.
+- **Draw**: frames, rectangles, ellipses and text (`F`, `R`, `O`, `T`). Double
+  click text to edit it in place.
+- **Layers**: tree with nesting, rename (double click), show/hide.
+- **Inspector**: position, size, fill (hex or `@token`), radius, opacity, text
+  properties, and stack layout (row/column, gap, padding) for frames.
+- **Tokens**: named colors (`Tokens` tab); layers reference them with `@name`,
+  so changing a token updates every layer using it.
+- **Agent**: `Cmd+J` opens the chat. It understands local commands like "add a
+  card", "duplicate", "3 variants", "radius to 16", "stack selection column
+  gap 12", "align center". Results are marked *To Review* until you resolve
+  them.
+- **Code view**: the `Code` tab shows the live `.slate` source; edit it and hit
+  Apply to change the design from text.
+- **Files**: Save downloads a `.slate` file, Open reads one, Share copies a link
+  that carries the whole design in the URL hash. The current design is also
+  auto-saved to localStorage.
+
+## The .slate format
+
+A line-based, human-readable design language (see `samples/moonbox.slate`):
+
+```
+name "Moonbox"
+
+token ink #1b1b1a
+token paper #faf9f6
+
+frame "Player" 40 40 360 640 {
+  fill @paper
+  radius 24
+  stack column gap 16 pad 24
+
+  text "Now playing" 0 0 312 28 {
+    size 20 600
+    color @ink
+  }
+  rect "Cover" 0 0 312 312 {
+    fill @ink
+    radius 16
+  }
+}
+```
+
+Nodes are `frame|rect|ellipse|text "name" [x y w h] { ... }` and nest. Inside the
+braces: `fill`, `radius`, `opacity`, `border <color> <width>`, `stack <row|column>
+gap <n> pad <n>`, `hidden`, and for text `size <px> [weight]`, `color`, `align`,
+`text "..."`. `#` starts a comment line. The parser (`src/format.ts`) reports
+errors with line numbers.
+
+## Shortcuts
+
+| Key | Action |
+|---|---|
+| `V` `H` `F` `R` `O` `T` `C` | select, pan, frame, rectangle, ellipse, text, comment |
+| `Space` + drag | pan |
+| `Cmd/Ctrl` + scroll | zoom to cursor |
+| `Cmd/Ctrl+Z` / `Shift+Cmd/Ctrl+Z` | undo / redo |
+| `Cmd/Ctrl+D` | duplicate |
+| `Cmd/Ctrl+A` | select all |
+| `Cmd/Ctrl+[` / `]` | send backward / bring forward |
+| `Cmd/Ctrl+J` | open the agent |
+| `Cmd/Ctrl+S` | save `.slate` |
+| arrows (`Shift` = 10px) | nudge |
+| `Enter` | edit selected text |
+| `Delete` | delete selection |
+| `0` / `1` / `+` / `-` | fit / 100% / zoom in / out |
+
+## Layout of the code
+
+- `src/model.ts` - document types and tree helpers (pure)
+- `src/layout.ts` - absolute layout of the tree incl. stack layouts (pure)
+- `src/format.ts` - `.slate` parser and serializer (pure)
+- `src/agent.ts` - the local agent command interpreter (pure)
+- `src/state.ts` - editor state, selection, snapshot undo/redo
+- `src/canvas.ts` - DOM renderer of the canvas and selection chrome
+- `src/interaction.ts` - pointer/keyboard handling, text editing
+- `src/panels.ts` - layers, tokens, inspector, comments
+- `src/main.ts` - wiring, toolbar, tabs, share/save/open
+- `serve.ts` - Bun static server with on-the-fly bundling
+
+Tests for the pure modules live in `test/` (`bun test design-editor/test`).

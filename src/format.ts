@@ -1,0 +1,292 @@
+// Human-readable ".slate" text format for the design editor.
+//
+// The format is line based and brace structured: a node opens a block with
+// `type "name" x y w h {` and closes it with a lone `}`. Indentation is not
+// significant when parsing; the serializer always writes two spaces per depth.
+
+import { createNode, type DesignDoc, type DesignNode, type NodeType } from "./model.ts";
+
+const NODE_TYPES: readonly NodeType[] = ["frame", "rect", "ellipse", "text"];
+
+/** Signs, digits, an optional fraction and an optional exponent. */
+const NUMERIC = /^[+-]?(\d+(\.\d+)?|\.\d+)([eE][+-]?\d+)?$/;
+
+function isNodeType(word: string): word is NodeType {
+  return (NODE_TYPES as readonly string[]).includes(word);
+}
+
+/** Throws a consistently formatted parse error. */
+function fail(lineNo: number, message: string): never {
+  throw new Error(`line ${lineNo}: ${message}`);
+}
+
+/**
+ * Reads a quoted string starting at `start` (which must be a `"`).
+ * Supports the escapes `\"` and `\\`; any other backslash is kept verbatim.
+ */
+function readQuoted(source: string, start: number, lineNo: number): { value: string; end: number } {
+  if (source[start] !== '"') fail(lineNo, "expected a quoted string");
+  let value = "";
+  let index = start + 1;
+  while (index < source.length) {
+    const char = source[index];
+    if (char === "\\") {
+      const next = source[index + 1];
+      if (next === '"' || next === "\\") {
+        value += next;
+        index += 2;
+        continue;
+      }
+      value += char;
+      index += 1;
+      continue;
+    }
+    if (char === '"') return { value, end: index + 1 };
+    value += char;
+    index += 1;
+  }
+  return fail(lineNo, "unterminated quoted string");
+}
+
+/** Inverse of `readQuoted` for serialization. */
+function escapeQuoted(value: string): string {
+  return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+}
+
+function parseNumber(token: string, lineNo: number): number {
+  if (!NUMERIC.test(token)) fail(lineNo, `invalid number "${token}"`);
+  return Number(token);
+}
+
+/** Deterministic number output: no trailing zeros, no negative zero. */
+function formatNumber(value: number): string {
+  return Object.is(value, -0) ? "0" : String(value);
+}
+
+/** Parses a whole .slate document. Throws on malformed input, naming the line. */
+export function parseDesign(source: string): DesignDoc {
+  const lines = source.split(/\r?\n/);
+  const doc: DesignDoc = { name: "Untitled", tokens: {}, root: [] };
+  // Nodes whose block is still open, innermost last, plus the line each opened on.
+  const stack: DesignNode[] = [];
+  const openLines: number[] = [];
+
+  const parseNodeHeader = (header: string, lineNo: number): DesignNode => {
+    const space = header.search(/\s/);
+    const typeWord = space < 0 ? header : header.slice(0, space);
+    if (!isNodeType(typeWord)) fail(lineNo, `unknown node type "${typeWord}"`);
+    const rest = space < 0 ? "" : header.slice(space + 1).trim();
+    if (!rest.startsWith('"')) fail(lineNo, `expected a quoted name after "${typeWord}"`);
+    const name = readQuoted(rest, 0, lineNo);
+    const tail = rest.slice(name.end).trim();
+    const coords = tail === "" ? [] : tail.split(/\s+/);
+    if (coords.length !== 0 && coords.length !== 4) {
+      fail(lineNo, `expected 0 or 4 numbers for x y w h, got ${coords.length}`);
+    }
+    const [x, y, w, h] = coords.map((coord) => parseNumber(coord, lineNo));
+    const node = createNode(typeWord, {
+      name: name.value,
+      ...(coords.length === 4 ? { x, y, w, h } : {}),
+    });
+    // For text layers the quoted string is both the layer name and the content.
+    if (typeWord === "text") node.text = name.value;
+    return node;
+  };
+
+  const parseProperty = (node: DesignNode, line: string, lineNo: number): void => {
+    const space = line.search(/\s/);
+    const key = space < 0 ? line : line.slice(0, space);
+    const rest = space < 0 ? "" : line.slice(space + 1).trim();
+    const requireValue = (): string => {
+      if (rest === "") fail(lineNo, `expected a value after "${key}"`);
+      return rest;
+    };
+
+    switch (key) {
+      case "fill":
+        node.fill = requireValue();
+        return;
+      case "radius":
+        node.radius = parseNumber(requireValue(), lineNo);
+        return;
+      case "opacity":
+        node.opacity = parseNumber(requireValue(), lineNo);
+        return;
+      case "border": {
+        const parts = rest.split(/\s+/).filter(Boolean);
+        if (parts.length !== 2) fail(lineNo, 'border expects a color and a width, e.g. "border #00000022 1"');
+        node.border = { color: parts[0], width: parseNumber(parts[1], lineNo) };
+        return;
+      }
+      case "stack": {
+        const parts = rest.split(/\s+/).filter(Boolean);
+        const dir = parts.shift();
+        if (dir !== "row" && dir !== "column") fail(lineNo, 'stack expects "row" or "column"');
+        let gap: number | null = null;
+        let pad: number | null = null;
+        while (parts.length > 0) {
+          const prop = parts.shift();
+          const value = parts.shift();
+          if ((prop !== "gap" && prop !== "pad") || value === undefined) {
+            fail(lineNo, `invalid stack property "${prop ?? ""}"`);
+          }
+          const parsed = parseNumber(value, lineNo);
+          if (prop === "gap") gap = parsed;
+          else pad = parsed;
+        }
+        if (gap === null || pad === null) fail(lineNo, "stack expects gap and pad");
+        node.stack = { dir, gap, pad };
+        return;
+      }
+      case "hidden":
+        node.visible = false;
+        return;
+      case "size": {
+        const parts = rest.split(/\s+/).filter(Boolean);
+        if (parts.length === 0 || parts.length > 2) {
+          fail(lineNo, 'size expects a font size and an optional font weight, e.g. "size 16 600"');
+        }
+        node.fontSize = parseNumber(parts[0], lineNo);
+        if (parts[1] !== undefined) node.fontWeight = parseNumber(parts[1], lineNo);
+        return;
+      }
+      case "color":
+        node.textColor = requireValue();
+        return;
+      case "align": {
+        const value = requireValue();
+        if (value !== "left" && value !== "center" && value !== "right") {
+          fail(lineNo, `invalid align "${value}"`);
+        }
+        node.align = value;
+        return;
+      }
+      case "text":
+        node.text = readQuoted(rest, 0, lineNo).value;
+        return;
+      default:
+        // Unknown properties are ignored for forward compatibility.
+        return;
+    }
+  };
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const lineNo = index + 1;
+    const line = lines[index].trim();
+    if (line === "" || line.startsWith("#")) continue;
+
+    if (line === "}") {
+      if (stack.length === 0) fail(lineNo, 'unexpected "}"');
+      stack.pop();
+      openLines.pop();
+      continue;
+    }
+
+    const current = stack[stack.length - 1] ?? null;
+
+    if (line.endsWith("{")) {
+      const node = parseNodeHeader(line.slice(0, -1).trim(), lineNo);
+      if (current) current.children.push(node);
+      else doc.root.push(node);
+      stack.push(node);
+      openLines.push(lineNo);
+      continue;
+    }
+
+    const head = line.split(/\s+/, 1)[0];
+    // `text` is both a node type and a property keyword, so inside a block a
+    // `text "..."` line without a brace is the property, not a broken header.
+    if (isNodeType(head) && (current === null || head !== "text")) {
+      fail(lineNo, `expected "{" at the end of the "${head}" header`);
+    }
+
+    if (current) {
+      parseProperty(current, line, lineNo);
+      continue;
+    }
+
+    if (line === "name" || line.startsWith("name ")) {
+      doc.name = readQuoted(line.slice("name".length).trim(), 0, lineNo).value;
+      continue;
+    }
+
+    if (line === "token" || line.startsWith("token ")) {
+      const rest = line.slice("token".length).trim();
+      const space = rest.search(/\s/);
+      if (space < 0) fail(lineNo, "expected a token name and a value");
+      doc.tokens[rest.slice(0, space)] = rest.slice(space + 1).trim();
+      continue;
+    }
+
+    fail(lineNo, `unexpected line "${line}"`);
+  }
+
+  if (openLines.length > 0) fail(openLines[openLines.length - 1], 'unclosed block - missing "}"');
+  return doc;
+}
+
+// createNode defaults per type, computed once so serialization has no side effects
+// beyond the first call per type (nextId is a plain counter).
+const DEFAULT_NODES = new Map<NodeType, DesignNode>();
+
+function defaultsFor(type: NodeType): DesignNode {
+  let defaults = DEFAULT_NODES.get(type);
+  if (!defaults) {
+    defaults = createNode(type);
+    DEFAULT_NODES.set(type, defaults);
+  }
+  return defaults;
+}
+
+function serializeNode(node: DesignNode, depth: number, lines: string[]): void {
+  const indent = "  ".repeat(depth);
+  const inner = "  ".repeat(depth + 1);
+  lines.push(
+    `${indent}${node.type} "${escapeQuoted(node.name)}" ${formatNumber(node.x)} ${formatNumber(node.y)} ${formatNumber(node.w)} ${formatNumber(node.h)} {`,
+  );
+
+  const defaults = defaultsFor(node.type);
+  const push = (line: string): void => {
+    lines.push(`${inner}${line}`);
+  };
+
+  if (node.fill !== defaults.fill) push(`fill ${node.fill}`);
+  if (node.radius !== defaults.radius) push(`radius ${formatNumber(node.radius)}`);
+  if (node.opacity !== defaults.opacity) push(`opacity ${formatNumber(node.opacity)}`);
+  if (node.border) push(`border ${node.border.color} ${formatNumber(node.border.width)}`);
+  if (node.stack) {
+    push(`stack ${node.stack.dir} gap ${formatNumber(node.stack.gap)} pad ${formatNumber(node.stack.pad)}`);
+  }
+  if (!node.visible) push("hidden");
+  if (node.fontSize !== defaults.fontSize || node.fontWeight !== defaults.fontWeight) {
+    const weight = node.fontWeight !== defaults.fontWeight ? ` ${formatNumber(node.fontWeight)}` : "";
+    push(`size ${formatNumber(node.fontSize)}${weight}`);
+  }
+  if (node.textColor !== defaults.textColor) push(`color ${node.textColor}`);
+  if (node.align !== defaults.align) push(`align ${node.align}`);
+  // A text node's content defaults to its name (the parser sets both from the
+  // header), every other type defaults to the model's empty text.
+  const baselineText = node.type === "text" ? node.name : defaults.text;
+  if (node.text !== baselineText) push(`text "${escapeQuoted(node.text)}"`);
+
+  for (const child of node.children) serializeNode(child, depth + 1, lines);
+  lines.push(`${indent}}`);
+}
+
+/** Serializes a document deterministically: name, sorted tokens, then the node tree. */
+export function serializeDesign(doc: DesignDoc): string {
+  const lines: string[] = [`name "${escapeQuoted(doc.name)}"`];
+
+  const tokenNames = Object.keys(doc.tokens).sort();
+  if (tokenNames.length > 0) {
+    lines.push("");
+    for (const tokenName of tokenNames) lines.push(`token ${tokenName} ${doc.tokens[tokenName]}`);
+  }
+
+  if (doc.root.length > 0) {
+    lines.push("");
+    for (const node of doc.root) serializeNode(node, 0, lines);
+  }
+
+  return `${lines.join("\n")}\n`;
+}

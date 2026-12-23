@@ -1,0 +1,481 @@
+// Side panels: layers tree, design tokens, inspector and comments list.
+// Every function rebuilds its container from the editor state; main.ts skips
+// a panel while it contains the focused element so typing never gets lost.
+
+import type { Editor } from "./state.ts";
+import type { DesignNode } from "./model.ts";
+import { findNode, resolveColor, walkNodes } from "./model.ts";
+import { boundsOf, computeLayout, type LayoutEntry } from "./layout.ts";
+import { duplicateSelection, deleteSelection } from "./interaction.ts";
+
+const collapsed = new Set<string>();
+
+function el(tag: string, className?: string): HTMLElement {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  return node;
+}
+
+function iconButton(className: string, label: string, glyph: string): HTMLButtonElement {
+  const button = el("button", className) as HTMLButtonElement;
+  button.type = "button";
+  button.setAttribute("aria-label", label);
+  button.title = label;
+  button.textContent = glyph;
+  return button;
+}
+
+function hexOr(value: string, fallback: string): string {
+  return /^#[0-9a-f]{6}/i.test(value) ? value.slice(0, 7) : fallback;
+}
+
+// ---------------------------------------------------------------- layers
+
+function layerRow(editor: Editor, node: DesignNode, depth: number): HTMLElement {
+  const row = el("div", "layer-row");
+  row.style.paddingLeft = `${5 + depth * 13}px`;
+  row.dataset.id = node.id;
+  if (editor.selection.has(node.id)) row.classList.add("selected");
+  if (!node.visible) row.classList.add("hidden-node");
+
+  const caret = el("button", "layer-caret") as HTMLButtonElement;
+  caret.type = "button";
+  caret.textContent = collapsed.has(node.id) ? "▸" : "▾";
+  if (node.children.length === 0) caret.classList.add("empty");
+  caret.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (collapsed.has(node.id)) collapsed.delete(node.id);
+    else collapsed.add(node.id);
+    editor.emit();
+  });
+  row.appendChild(caret);
+
+  const icon = el("span", "layer-icon");
+  const shape = el("span", `shape shape-${node.type}`);
+  if (node.type === "text") shape.textContent = "T";
+  icon.appendChild(shape);
+  row.appendChild(icon);
+
+  const name = el("span", "layer-name");
+  name.textContent = node.name;
+  name.addEventListener("dblclick", (event) => {
+    event.stopPropagation();
+    const input = document.createElement("input");
+    input.value = node.name;
+    input.className = "layer-rename";
+    input.style.cssText = "border:none;background:var(--surface);font:inherit;font-size:12.5px;width:100%;border-radius:4px;padding:1px 3px;";
+    name.replaceWith(input);
+    input.focus();
+    input.select();
+    const commit = (): void => {
+      const value = input.value.trim();
+      if (value && value !== node.name) {
+        editor.update((doc) => {
+          const target = findNode(doc.root, node.id);
+          if (target) target.name = value;
+        });
+      } else {
+        editor.emit();
+      }
+    };
+    input.addEventListener("blur", commit);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") input.blur();
+      if (e.key === "Escape") {
+        input.value = node.name;
+        input.blur();
+      }
+      e.stopPropagation();
+    });
+  });
+  row.appendChild(name);
+
+  const eye = iconButton("layer-eye", node.visible ? "Hide layer" : "Show layer", node.visible ? "◦" : "●");
+  eye.addEventListener("click", (event) => {
+    event.stopPropagation();
+    editor.update((doc) => {
+      const target = findNode(doc.root, node.id);
+      if (target) target.visible = !target.visible;
+    });
+  });
+  row.appendChild(eye);
+
+  row.addEventListener("click", (event) => {
+    if (event.shiftKey) editor.toggleSelect(node.id);
+    else editor.select([node.id]);
+  });
+  return row;
+}
+
+function appendLayers(editor: Editor, container: HTMLElement, nodes: DesignNode[], depth: number): void {
+  // Topmost layers first, like every design tool.
+  for (const node of [...nodes].reverse()) {
+    container.appendChild(layerRow(editor, node, depth));
+    if (node.children.length > 0 && !collapsed.has(node.id)) {
+      appendLayers(editor, container, node.children, depth + 1);
+    }
+  }
+}
+
+export function renderLayers(editor: Editor, container: HTMLElement): void {
+  container.replaceChildren();
+  if (editor.doc.root.length === 0) {
+    const empty = el("div", "empty-note");
+    empty.textContent = "No layers yet. Draw a frame to start.";
+    container.appendChild(empty);
+    return;
+  }
+  appendLayers(editor, container, editor.doc.root, 0);
+}
+
+// ---------------------------------------------------------------- tokens
+
+export function renderTokens(editor: Editor, container: HTMLElement): void {
+  container.replaceChildren();
+  const names = Object.keys(editor.doc.tokens).sort();
+  if (names.length === 0) {
+    const empty = el("div", "empty-note");
+    empty.textContent = "No tokens. Add colors to reuse them everywhere.";
+    container.appendChild(empty);
+    return;
+  }
+  for (const name of names) {
+    const row = el("div", "token-row");
+    const value = editor.doc.tokens[name];
+
+    const swatch = document.createElement("input");
+    swatch.type = "color";
+    swatch.className = "token-swatch";
+    swatch.value = hexOr(value, "#000000");
+    swatch.setAttribute("aria-label", `Color of token ${name}`);
+    swatch.addEventListener("input", () => {
+      editor.update((doc) => {
+        doc.tokens[name] = swatch.value;
+      });
+    });
+    row.appendChild(swatch);
+
+    const nameEl = el("span", "token-name");
+    nameEl.textContent = name;
+    nameEl.title = "Double-click to rename";
+    nameEl.addEventListener("dblclick", () => {
+      const input = document.createElement("input");
+      input.value = name;
+      input.style.cssText = "border:none;background:var(--surface);font:inherit;font-size:12.5px;width:100%;border-radius:4px;padding:1px 3px;";
+      nameEl.replaceWith(input);
+      input.focus();
+      input.select();
+      const commit = (): void => {
+        const next = input.value.trim().replace(/^@/, "").replace(/\s+/g, "-");
+        if (!next || next === name || editor.doc.tokens[next] !== undefined) {
+          editor.emit();
+          return;
+        }
+        editor.update((doc) => {
+          doc.tokens[next] = doc.tokens[name];
+          delete doc.tokens[name];
+          walkNodes(doc.root, (node) => {
+            const rewrite = (value: string): string => (value === `@${name}` ? `@${next}` : value);
+            node.fill = rewrite(node.fill);
+            node.textColor = rewrite(node.textColor);
+            if (node.border) node.border.color = rewrite(node.border.color);
+          });
+        });
+      };
+      input.addEventListener("blur", commit);
+      input.addEventListener("keydown", (event) => {
+        event.stopPropagation();
+        if (event.key === "Enter") input.blur();
+        if (event.key === "Escape") editor.emit();
+      });
+    });
+    row.appendChild(nameEl);
+
+    const valueEl = el("span", "token-value");
+    valueEl.textContent = value;
+    row.appendChild(valueEl);
+
+    const del = iconButton("token-delete", `Delete token ${name}`, "×");
+    del.addEventListener("click", () => {
+      editor.update((doc) => {
+        delete doc.tokens[name];
+      });
+    });
+    row.appendChild(del);
+    container.appendChild(row);
+  }
+}
+
+// ---------------------------------------------------------------- inspector
+
+function numberField(label: string, value: number, onCommit: (value: number) => void, suffix = ""): HTMLElement {
+  const wrap = el("label", "field");
+  const span = el("span");
+  span.textContent = label;
+  const input = document.createElement("input");
+  input.type = "number";
+  input.value = String(Math.round(value * 100) / 100);
+  input.addEventListener("change", () => {
+    const parsed = Number(input.value);
+    if (!Number.isNaN(parsed)) onCommit(parsed);
+  });
+  wrap.append(span, input);
+  if (suffix) {
+    const unit = el("span");
+    unit.textContent = suffix;
+    wrap.append(unit);
+  }
+  return wrap;
+}
+
+function colorField(editor: Editor, rawValue: string, onChange: (value: string) => void): HTMLElement {
+  const wrap = el("label", "field");
+  const swatch = document.createElement("input");
+  swatch.type = "color";
+  swatch.value = hexOr(resolveColor(editor.doc, rawValue), "#000000");
+  swatch.setAttribute("aria-label", "Color");
+  swatch.addEventListener("input", () => onChange(swatch.value));
+  const text = document.createElement("input");
+  text.value = rawValue;
+  text.spellcheck = false;
+  text.addEventListener("change", () => onChange(text.value.trim()));
+  wrap.append(swatch, text);
+  return wrap;
+}
+
+function selectField(options: Array<[string, string]>, value: string, onChange: (value: string) => void): HTMLElement {
+  const wrap = el("label", "field");
+  const select = document.createElement("select");
+  for (const [optionValue, label] of options) {
+    const option = document.createElement("option");
+    option.value = optionValue;
+    option.textContent = label;
+    if (optionValue === value) option.selected = true;
+    select.appendChild(option);
+  }
+  select.addEventListener("change", () => onChange(select.value));
+  wrap.appendChild(select);
+  return wrap;
+}
+
+function section(container: HTMLElement, title?: string): HTMLElement {
+  const box = el("div", "insp-section");
+  if (title) {
+    const head = el("div", "insp-section-title");
+    head.textContent = title;
+    box.appendChild(head);
+  }
+  container.appendChild(box);
+  return box;
+}
+
+function updateSelected(editor: Editor, mutate: (node: DesignNode) => void): void {
+  editor.update((doc) => {
+    for (const id of editor.selectedIds()) {
+      const node = findNode(doc.root, id);
+      if (node) mutate(node);
+    }
+  });
+}
+
+/** Aligning a multi-selection: match edges of every node's world rect. */
+function align(editor: Editor, mode: "left" | "hcenter" | "right" | "top" | "vcenter" | "bottom"): void {
+  const layout = computeLayout(editor.doc);
+  const entries = editor.selectedIds().map((id) => layout.get(id)).filter((entry): entry is LayoutEntry => entry !== undefined);
+  const bounds = boundsOf(entries);
+  if (!bounds) return;
+  editor.update((doc) => {
+    for (const id of editor.selectedIds()) {
+      const node = findNode(doc.root, id);
+      const entry = layout.get(id);
+      if (!node || !entry) continue;
+      if (mode === "left") node.x += bounds.x - entry.x;
+      if (mode === "hcenter") node.x += bounds.x + bounds.w / 2 - (entry.x + entry.w / 2);
+      if (mode === "right") node.x += bounds.x + bounds.w - (entry.x + entry.w);
+      if (mode === "top") node.y += bounds.y - entry.y;
+      if (mode === "vcenter") node.y += bounds.y + bounds.h / 2 - (entry.y + entry.h / 2);
+      if (mode === "bottom") node.y += bounds.y + bounds.h - (entry.y + entry.h);
+    }
+  });
+}
+
+export function renderInspector(editor: Editor, container: HTMLElement): void {
+  container.replaceChildren();
+  const ids = editor.selectedIds();
+
+  if (ids.length === 0) {
+    const empty = el("div", "insp-empty");
+    empty.innerHTML =
+      "Select a layer on the canvas to edit it.<br /><br />" +
+      "<kbd>V</kbd> select &nbsp; <kbd>R</kbd> rectangle &nbsp; <kbd>T</kbd> text<br />" +
+      "<kbd>Space</kbd>+drag to pan &nbsp; <kbd>⌘</kbd>+scroll to zoom";
+    container.appendChild(empty);
+    return;
+  }
+
+  if (ids.length > 1) {
+    const title = el("div", "insp-title");
+    const name = el("span");
+    name.textContent = `${ids.length} layers`;
+    title.appendChild(name);
+    container.appendChild(title);
+    const sectionAlign = section(container, "Align");
+    const grid = el("div", "insp-row three");
+    const modes: Array<["left" | "hcenter" | "right" | "top" | "vcenter" | "bottom", string]> = [
+      ["left", "Left"], ["hcenter", "Center"], ["right", "Right"],
+      ["top", "Top"], ["vcenter", "Middle"], ["bottom", "Bottom"],
+    ];
+    for (const [mode, label] of modes) {
+      const button = el("button", "ghost-btn") as HTMLButtonElement;
+      button.type = "button";
+      button.textContent = label;
+      button.style.fontSize = "11.5px";
+      button.style.padding = "4px 6px";
+      button.addEventListener("click", () => align(editor, mode));
+      grid.appendChild(button);
+    }
+    sectionAlign.appendChild(grid);
+    const actions = el("div", "insp-actions");
+    const del = el("button", "ghost-btn") as HTMLButtonElement;
+    del.textContent = "Delete";
+    del.addEventListener("click", () => deleteSelection(editor));
+    actions.appendChild(del);
+    container.appendChild(actions);
+    return;
+  }
+
+  const node = findNode(editor.doc.root, ids[0]);
+  if (!node) return;
+
+  const title = el("div", "insp-title");
+  const nameInput = document.createElement("input");
+  nameInput.value = node.name;
+  nameInput.setAttribute("aria-label", "Layer name");
+  nameInput.addEventListener("change", () => {
+    editor.update((doc) => {
+      const target = findNode(doc.root, node.id);
+      if (target) target.name = nameInput.value.trim() || target.name;
+    });
+  });
+  const kind = el("span", "kind");
+  kind.textContent = node.type;
+  title.append(nameInput, kind);
+  container.appendChild(title);
+
+  const geometry = section(container, "Position and size");
+  const row1 = el("div", "insp-row");
+  row1.append(
+    numberField("X", node.x, (value) => updateSelected(editor, (target) => { target.x = value; })),
+    numberField("Y", node.y, (value) => updateSelected(editor, (target) => { target.y = value; })),
+  );
+  const row2 = el("div", "insp-row");
+  row2.append(
+    numberField("W", node.w, (value) => updateSelected(editor, (target) => { target.w = Math.max(1, value); })),
+    numberField("H", node.h, (value) => updateSelected(editor, (target) => { target.h = Math.max(1, value); })),
+  );
+  geometry.append(row1, row2);
+
+  const appearance = section(container, "Appearance");
+  const fillRow = el("div", "insp-row");
+  fillRow.append(
+    colorField(editor, node.fill, (value) => updateSelected(editor, (target) => { target.fill = value; })),
+    numberField("R", node.radius, (value) => updateSelected(editor, (target) => { target.radius = Math.max(0, value); })),
+  );
+  appearance.append(fillRow);
+  const appearanceRow = el("div", "insp-row");
+  appearanceRow.append(
+    numberField("Opacity", node.opacity, (value) => updateSelected(editor, (target) => { target.opacity = Math.min(1, Math.max(0, value)); })),
+  );
+  appearance.append(appearanceRow);
+
+  if (node.type === "text") {
+    const textSection = section(container, "Text");
+    const textRow = el("div", "insp-row");
+    textRow.append(
+      numberField("Size", node.fontSize, (value) => updateSelected(editor, (target) => { target.fontSize = Math.max(1, value); })),
+      numberField("Weight", node.fontWeight, (value) => updateSelected(editor, (target) => { target.fontWeight = Math.min(900, Math.max(100, value)); })),
+    );
+    textSection.appendChild(textRow);
+    const colorRow = el("div", "insp-row");
+    colorRow.appendChild(colorField(editor, node.textColor, (value) => updateSelected(editor, (target) => { target.textColor = value; })));
+    textSection.appendChild(colorRow);
+    const alignSeg = el("div", "seg");
+    for (const option of ["left", "center", "right"] as const) {
+      const button = el("button", option === node.align ? "active" : "") as HTMLButtonElement;
+      button.type = "button";
+      button.textContent = option;
+      button.addEventListener("click", () => updateSelected(editor, (target) => { target.align = option; }));
+      alignSeg.appendChild(button);
+    }
+    textSection.appendChild(alignSeg);
+  }
+
+  if (node.type === "frame") {
+    const layoutSection = section(container, "Layout");
+    const seg = el("div", "seg");
+    for (const [value, label] of [["none", "Free"], ["row", "Row"], ["column", "Column"]] as const) {
+      const active = value === "none" ? !node.stack : node.stack?.dir === value;
+      const button = el("button", active ? "active" : "") as HTMLButtonElement;
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", () => {
+        editor.update((doc) => {
+          const target = findNode(doc.root, node.id);
+          if (!target) return;
+          target.stack = value === "none" ? null : { dir: value, gap: target.stack?.gap ?? 12, pad: target.stack?.pad ?? 16 };
+        });
+      });
+      seg.appendChild(button);
+    }
+    layoutSection.appendChild(seg);
+    if (node.stack) {
+      const stackRow = el("div", "insp-row");
+      stackRow.append(
+        numberField("Gap", node.stack.gap, (value) => updateSelected(editor, (target) => { if (target.stack) target.stack.gap = Math.max(0, value); })),
+        numberField("Pad", node.stack.pad, (value) => updateSelected(editor, (target) => { if (target.stack) target.stack.pad = Math.max(0, value); })),
+      );
+      layoutSection.appendChild(stackRow);
+    }
+  }
+
+  const actions = el("div", "insp-actions");
+  const duplicate = el("button", "ghost-btn") as HTMLButtonElement;
+  duplicate.textContent = "Duplicate";
+  duplicate.addEventListener("click", () => duplicateSelection(editor));
+  const del = el("button", "ghost-btn") as HTMLButtonElement;
+  del.textContent = "Delete";
+  del.addEventListener("click", () => deleteSelection(editor));
+  actions.append(duplicate, del);
+  container.appendChild(actions);
+}
+
+// ---------------------------------------------------------------- comments
+
+export function renderComments(editor: Editor, container: HTMLElement): void {
+  container.replaceChildren();
+  if (editor.comments.length === 0) {
+    const empty = el("div", "empty-note");
+    empty.textContent = "No comments. Pick the comment tool and click the canvas.";
+    container.appendChild(empty);
+    return;
+  }
+  for (const pin of editor.comments) {
+    const item = el("div", `comment-item${pin.resolved ? " resolved" : ""}`);
+    const meta = el("div", "comment-meta");
+    const author = el("span");
+    author.textContent = pin.author;
+    const pos = el("span");
+    pos.textContent = `${Math.round(pin.x)}, ${Math.round(pin.y)}`;
+    meta.append(author, pos);
+    const text = el("p");
+    text.textContent = pin.text;
+    const resolve = el("button", "resolve-btn") as HTMLButtonElement;
+    resolve.textContent = pin.resolved ? "Reopen" : "Resolve";
+    resolve.addEventListener("click", () => {
+      pin.resolved = !pin.resolved;
+      editor.emit();
+    });
+    item.append(meta, text, resolve);
+    container.appendChild(item);
+  }
+}
