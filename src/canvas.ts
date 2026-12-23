@@ -10,6 +10,7 @@ import { resolveColor } from "./model.ts";
 import type { LayoutEntry, View } from "./layout.ts";
 import { controlInfo } from "./jsonforms.ts";
 import { linkOf, screenIdOf, screenStateOf } from "./flow.ts";
+import { iconKey, icons } from "./icons.ts";
 
 export { fitView } from "./layout.ts";
 export type { View } from "./layout.ts";
@@ -84,6 +85,8 @@ interface NodeView {
   content: HTMLElement;
   title: HTMLElement | null;
   text: Text | null;
+  /** Inline SVG of an icon layer. */
+  icon: SVGSVGElement | null;
   /** Navigation badge (a real element - ::after is the JSONForms badge). */
   link: HTMLElement;
   /** Last applied box/style signature. */
@@ -92,6 +95,7 @@ interface NodeView {
   titleValue: string;
   jfKey: string;
   linkValue: string;
+  iconSignature: string;
 }
 
 interface WorldState {
@@ -120,6 +124,7 @@ function createView(node: DesignNode): NodeView {
   let content: HTMLElement;
   let title: HTMLElement | null = null;
   let text: Text | null = null;
+  let icon: SVGSVGElement | null = null;
 
   if (node.type === "frame") {
     title = el("span", "frame-title");
@@ -133,6 +138,12 @@ function createView(node: DesignNode): NodeView {
       text = document.createTextNode("");
       wrapper.appendChild(text);
     }
+    if (node.type === "icon") {
+      icon = document.createElementNS("http://www.w3.org/2000/svg", "svg") as SVGSVGElement;
+      icon.setAttribute("class", "icon-glyph");
+      icon.setAttribute("aria-hidden", "true");
+      wrapper.appendChild(icon);
+    }
     content = el("div", "node-children");
     content.style.position = "absolute";
     content.style.inset = "0";
@@ -143,14 +154,14 @@ function createView(node: DesignNode): NodeView {
   link.style.display = "none";
   wrapper.appendChild(link);
 
-  return { wrapper, content, title, text, link, box: "", textValue: "", titleValue: "", jfKey: "", linkValue: "" };
+  return { wrapper, content, title, text, icon, link, box: "", textValue: "", titleValue: "", jfKey: "", linkValue: "", iconSignature: "" };
 }
 
 /** Everything that decides the wrapper's (and frame content's) box styles. */
 function boxSignature(node: DesignNode, doc: DesignDoc, entry: LayoutEntry, parentX: number, parentY: number): string {
   const fill = node.type === "text" ? "" : resolveColor(doc, node.fill);
   const border = node.border ? `${resolveColor(doc, node.border.color)}:${node.border.width}` : "";
-  const textColor = node.type === "text" ? resolveColor(doc, node.textColor) : "";
+  const textColor = node.type === "text" || node.type === "icon" ? resolveColor(doc, node.textColor) : "";
   return [
     entry.x - parentX,
     entry.y - parentY,
@@ -191,12 +202,29 @@ function applyView(view: NodeView, node: DesignNode, doc: DesignDoc, entry: Layo
     wrapper.style.color = resolveColor(doc, node.textColor);
     wrapper.style.textAlign = node.align;
   }
+  if (node.type === "icon") {
+    wrapper.style.color = resolveColor(doc, node.textColor);
+  }
 }
 
 function updateText(view: NodeView, node: DesignNode, editing: boolean): void {
   if (!view.text || editing || view.textValue === node.text) return;
   view.text.nodeValue = node.text;
   view.textValue = node.text;
+}
+
+function updateIcon(view: NodeView, node: DesignNode): void {
+  if (!view.icon || !node.icon) return;
+  const glyph = icons.glyph(node.icon);
+  const signature = `${iconKey(node.icon)}|${glyph ? `${glyph.width}x${glyph.height}|${glyph.body}` : ""}`;
+  if (view.iconSignature === signature) return;
+  view.iconSignature = signature;
+  if (!glyph) {
+    view.icon.replaceChildren();
+    return;
+  }
+  view.icon.setAttribute("viewBox", `0 0 ${glyph.width} ${glyph.height}`);
+  view.icon.innerHTML = glyph.body;
 }
 
 function updateTitle(view: NodeView, node: DesignNode): void {
@@ -276,6 +304,10 @@ function renderNode(
   updateText(view, node, false);
   updateTitle(view, node);
   updateBadge(view, node, doc);
+  if (node.type === "icon" && node.icon) {
+    icons.ensure([node.icon]);
+    updateIcon(view, node);
+  }
 
   const children = node.children.map((child) => renderNode(child, doc, layout, state, entry.x, entry.y, options));
   reconcileChildren(view.content, children);

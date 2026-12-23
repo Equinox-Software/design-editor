@@ -4,6 +4,7 @@
 import type { DesignDoc, DesignNode } from "./model.ts";
 import { cloneNode, createNode, findNode, findParent, insertNode, removeNode } from "./model.ts";
 import { readFlow, screenIdOf } from "./flow.ts";
+import { iconLabel, parseIconRef } from "./icons.ts";
 
 export interface AgentResult {
   reply: string;
@@ -12,7 +13,7 @@ export interface AgentResult {
 }
 
 const HELP =
-  'I can add layers and screens, delete, duplicate, make variants and states, link screens, style, stack, align and resize - try "add a button", "new screen Checkout" or "link to Home state loading".';
+  'I can add layers and screens, icons, delete, duplicate, make variants and states, link screens, style, stack, align and resize - try "add a button", "add icon mdi:home", "new screen Checkout" or "link to Home state loading".';
 const NEED_SELECTION = "Select something first.";
 
 function unchanged(doc: DesignDoc, reply: string): AgentResult {
@@ -148,6 +149,14 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
       placeRoot(work, node);
       return { reply: "Added a card to the canvas.", doc: work, changedIds: [node.id] };
     }
+    const iconMatch = /\b(?:add|create|insert)\s+(?:an?\s+)?icon\b\s*(.*)$/i.exec(input);
+    if (iconMatch) {
+      const ref = parseIconRef(iconMatch[1]) ?? { library: "mui", name: "Star", variant: "filled" };
+      const work = structuredClone(doc);
+      const node = createNode("icon", { name: ref.library === "mui" ? ref.name : `${ref.set}:${ref.name}`, icon: ref });
+      placeRoot(work, node);
+      return { reply: `Added icon "${iconLabel(ref)}".`, doc: work, changedIds: [node.id] };
+    }
     const textMatch = /\b(?:add|create|insert)\s+(?:a\s+)?text\b([\s\S]*)$/i.exec(input);
     if (textMatch) {
       const phrase = cleanPhrase(textMatch[1]);
@@ -166,6 +175,21 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
       placeRoot(work, node);
       return { reply: "Added a title.", doc: work, changedIds: [node.id] };
     }
+  }
+
+  // Icon: "icon mui Home outlined" or "icon mdi:home" sets the selection.
+  const iconSet = /^icon\s+(.+)$/i.exec(input);
+  if (iconSet) {
+    if (selection.length === 0) return unchanged(doc, NEED_SELECTION);
+    const ref = parseIconRef(iconSet[1]);
+    if (!ref) return unchanged(doc, 'Which icon? Try "icon mui Home" or "icon mdi:home".');
+    const work = structuredClone(doc);
+    const targets = selectedNodes(work, selection);
+    for (const node of targets) {
+      node.icon = ref;
+      node.name = ref.library === "mui" ? ref.name : `${ref.set}:${ref.name}`;
+    }
+    return { reply: `Set ${plural(targets.length, "layer")} to ${iconLabel(ref)}.`, doc: work, changedIds: targets.map((node) => node.id) };
   }
 
   // Screens: "new screen <name>" adds a root frame (screens are root frames).

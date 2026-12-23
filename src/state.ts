@@ -5,7 +5,7 @@ import type { DesignDoc } from "./model.ts";
 import { walkNodes } from "./model.ts";
 import type { CommentPin, Rect, View } from "./canvas.ts";
 
-export type Tool = "select" | "hand" | "frame" | "rect" | "ellipse" | "text" | "comment" | "link";
+export type Tool = "select" | "hand" | "frame" | "rect" | "ellipse" | "text" | "icon" | "comment" | "link";
 
 const MAX_HISTORY = 80;
 

@@ -1,7 +1,7 @@
 // Boots the editor: builds the toolbar, wires panels, the agent chat, the
 // code/tokens drawers and the render loop.
 
-import type { DesignDoc, JsonFormsElement } from "./model.ts";
+import type { DesignDoc, IconRef, JsonFormsElement } from "./model.ts";
 import { createNode, findNode } from "./model.ts";
 import { Editor, type Tool } from "./state.ts";
 import { computeLayout, hitTest } from "./layout.ts";
@@ -26,6 +26,8 @@ import {
 } from "./theme.ts";
 import { createDocsView } from "./docs.ts";
 import { welcomeDoc } from "./welcome.ts";
+import { icons } from "./icons.ts";
+import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./icon-browser.ts";
 
 const $ = <T extends HTMLElement>(selector: string): T => {
   const node = document.querySelector(selector);
@@ -112,6 +114,9 @@ const docsArticle = $<HTMLElement>("#docs-article");
 const docsSummary = $<HTMLElement>("#docs-summary");
 const docsView = createDocsView(docsNav, docsArticle, docsSummary);
 const jsonformsPanel = $<HTMLElement>("#jsonforms-panel");
+const iconsPanel = $<HTMLElement>("#icons-panel");
+const iconsBody = $<HTMLElement>("#icons-body");
+const iconsSummary = $<HTMLElement>("#icons-summary");
 const jfDataInput = $<HTMLTextAreaElement>("#jf-data-input");
 const jfUiInput = $<HTMLTextAreaElement>("#jf-ui-input");
 const jfIssues = $<HTMLElement>("#jf-issues");
@@ -162,6 +167,7 @@ function render(): void {
     renderComments(editor, commentsPanel);
     if (!overviewPanel.classList.contains("hidden")) renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
     if (!screensPanel.classList.contains("hidden")) renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText);
+    if (!iconsPanel.classList.contains("hidden")) renderIconBrowser(editor, iconsBody, iconsSummary, { onPick: pickIcon });
   }
   if (!containsFocus(inspector)) renderInspector(editor, inspector);
 
@@ -183,6 +189,10 @@ editor.onChange(() => {
   }, 400);
 });
 
+// The icon catalogs load asynchronously; a new icon or set repaints the view.
+icons.onChange(() => scheduleRender());
+loadIconBrowserState();
+
 // ------------------------------------------------------------ toolbar
 
 const ICONS: Record<string, string> = {
@@ -192,6 +202,7 @@ const ICONS: Record<string, string> = {
   rect: '<rect x="3" y="4" width="10" height="8" rx="1.8"/>',
   ellipse: '<circle cx="8" cy="8" r="5.2"/>',
   text: '<path d="M3.2 3.5h9.6M8 3.5v9M5.6 12.5h4.8"/>',
+  icon: '<path d="M8 2.3l1.8 3.7 4 .6-2.9 2.8.7 4L8 11.5l-3.6 1.9.7-4-2.9-2.8 4-.6z"/>',
   comment: '<path d="M3 4.2h10v6.2H7.2L4.4 12.8v-2.4H3z"/>',
 };
 
@@ -202,6 +213,7 @@ const TOOLS: Array<{ tool: Tool; label: string; shortcut: string }> = [
   { tool: "rect", label: "Rectangle", shortcut: "R" },
   { tool: "ellipse", label: "Ellipse", shortcut: "O" },
   { tool: "text", label: "Text", shortcut: "T" },
+  { tool: "icon", label: "Icon", shortcut: "I" },
   { tool: "comment", label: "Comment", shortcut: "C" },
 ];
 
@@ -240,7 +252,7 @@ fileNameInput.addEventListener("change", () => {
   editor.emit();
 });
 
-type Tab = "canvas" | "code" | "tokens" | "overview" | "screens" | "jsonforms" | "docs";
+type Tab = "canvas" | "code" | "tokens" | "overview" | "screens" | "jsonforms" | "icons" | "docs";
 
 const tabButtons = [...document.querySelectorAll<HTMLButtonElement>("#tabs .tab")];
 
@@ -255,6 +267,7 @@ const setTab = (tab: Tab): void => {
   overviewPanel.classList.toggle("hidden", tab !== "overview");
   screensPanel.classList.toggle("hidden", tab !== "screens");
   jsonformsPanel.classList.toggle("hidden", tab !== "jsonforms");
+  iconsPanel.classList.toggle("hidden", tab !== "icons");
   docsPanel.classList.toggle("hidden", tab !== "docs");
   if (tab === "code") {
     codeInput.value = serializeDesign(editor.doc);
@@ -262,6 +275,7 @@ const setTab = (tab: Tab): void => {
   }
   if (tab === "overview") renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
   if (tab === "screens") renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText);
+  if (tab === "icons") renderIconBrowser(editor, iconsBody, iconsSummary, { onPick: pickIcon });
   if (tab === "jsonforms") showJsonForms();
   if (tab === "docs") docsView.show();
 };
@@ -288,6 +302,43 @@ const navigateToScreen = (screen: string, state?: string): void => {
 window.addEventListener("editor:navigate", (event) => {
   const detail = (event as CustomEvent<{ screen: string; state?: string }>).detail;
   navigateToScreen(detail.screen, detail.state);
+});
+
+/** Retargets the selected icon layer, or adds the icon at the viewport center. */
+const pickIcon = (ref: IconRef): void => {
+  icons.rememberIcon(ref);
+  const ids = editor.selectedIds();
+  if (ids.length === 1) {
+    const node = findNode(editor.doc.root, ids[0]);
+    if (node?.type === "icon") {
+      editor.update((doc) => {
+        const target = findNode(doc.root, ids[0]);
+        if (!target) return;
+        target.icon = ref;
+        target.name = ref.library === "mui" ? ref.name : `${ref.set}:${ref.name}`;
+      });
+      return;
+    }
+  }
+  const center = screenToWorld(editor.view, viewport.clientWidth / 2, viewport.clientHeight / 2);
+  let id = "";
+  editor.update((doc) => {
+    const node = createNode("icon", {
+      x: Math.round(center.x - 12),
+      y: Math.round(center.y - 12),
+      icon: ref,
+      name: ref.library === "mui" ? ref.name : `${ref.set}:${ref.name}`,
+    });
+    doc.root.push(node);
+    id = node.id;
+  });
+  editor.select([id]);
+};
+
+window.addEventListener("editor:open-icons", (event) => {
+  const ref = (event as CustomEvent<{ ref?: IconRef }>).detail?.ref;
+  if (ref) showIconInBrowser(ref);
+  setTab("icons");
 });
 
 for (const button of tabButtons) {

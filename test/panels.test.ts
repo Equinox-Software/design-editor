@@ -1,15 +1,23 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { createDoc, createNode } from "../src/model.ts";
+import { icons, parseMuiData } from "../src/icons.ts";
+import { join } from "node:path";
 import { Editor } from "../src/state.ts";
 
 // panels.ts builds real elements - give it a DOM without a browser.
 function setupDom(): Document {
   const window = new Window();
-  (globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
+  (globalThis as unknown as { document: Document; window: unknown }).document = window.document as unknown as Document;
+  (globalThis as unknown as { window: unknown }).window = window;
+  // Code under test builds events with the global constructor; happy-dom only
+  // dispatches its own Event class.
+  (globalThis as unknown as { CustomEvent: unknown }).CustomEvent = window.CustomEvent;
   return window.document as unknown as Document;
 }
 const doc = setupDom();
+const muiData = parseMuiData(new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "..", "data", "mui-icons.json.gz")).bytes())));
+icons.useMuiData(muiData);
 const { renderInspector, renderLayers, renderScreens, renderTokens } = await import("../src/panels.ts");
 
 function makeEditor(): Editor {
@@ -190,5 +198,68 @@ describe("screens", () => {
     renderInspector(editor, container);
     expect(container.textContent).toContain("Link");
     expect(container.textContent).toContain("Pick target");
+  });
+});
+
+describe("icons", () => {
+  function iconEditor(): Editor {
+    const design = createDoc("icons");
+    design.root.push(createNode("icon", { name: "Home", icon: { library: "mui", name: "Home", variant: "filled" } }));
+    return new Editor(design);
+  }
+
+  test("the layers list marks icon layers", () => {
+    const editor = iconEditor();
+    const container = div();
+    renderLayers(editor, container);
+    const row = container.querySelector(".layer-row")!;
+    expect(row.querySelector(".shape-icon")?.textContent).toBe("✦");
+  });
+
+  test("the inspector previews the icon and edits its theme", () => {
+    const editor = iconEditor();
+    const container = div();
+    editor.select([editor.doc.root[0].id]);
+    renderInspector(editor, container);
+
+    expect(container.textContent).toContain("Home · MUI filled");
+    expect(container.querySelector(".insp-icon-preview svg")?.innerHTML).toContain("<path");
+
+    const select = container.querySelector(".insp-section select") as HTMLSelectElement;
+    expect(select.value).toBe("filled");
+    select.value = "outlined";
+    select.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("change"));
+    expect(editor.doc.root[0].icon).toEqual({ library: "mui", name: "Home", variant: "outlined" });
+  });
+
+  test("switching the library gives a matching default and the library fields", () => {
+    const editor = iconEditor();
+    const container = div();
+    editor.select([editor.doc.root[0].id]);
+    renderInspector(editor, container);
+
+    const iconify = [...container.querySelectorAll(".seg button")].find((button) => button.textContent === "Iconify") as HTMLButtonElement;
+    iconify.click();
+    expect(editor.doc.root[0].icon).toEqual({ library: "iconify", set: "mdi", name: "star" });
+    expect(editor.doc.root[0].name).toBe("mdi:star");
+
+    renderInspector(editor, container);
+    expect(container.textContent).toContain("Set");
+    expect(container.querySelector('input[placeholder="mdi"]')).not.toBeNull();
+  });
+
+  test("browse all icons announces the current reference", () => {
+    const editor = iconEditor();
+    const container = div();
+    editor.select([editor.doc.root[0].id]);
+    renderInspector(editor, container);
+    let detail: unknown = null;
+    const listener = (event: Event): void => {
+      detail = (event as CustomEvent).detail;
+    };
+    (globalThis as unknown as { window: Window }).window.addEventListener("editor:open-icons", listener);
+    const browse = [...container.querySelectorAll("button")].find((button) => button.textContent === "Browse all icons") as HTMLButtonElement;
+    browse.click();
+    expect(detail).toEqual({ ref: { library: "mui", name: "Home", variant: "filled" } });
   });
 });

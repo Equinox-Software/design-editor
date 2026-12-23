@@ -8,6 +8,7 @@ import { computeLayout, hitTest } from "./layout.ts";
 import { screenToWorld, worldToScreen, type Rect } from "./canvas.ts";
 import { cloneNode, createNode, findNode, findParent, insertNode, removeNode, siblingsOf } from "./model.ts";
 import { linkOf, rootFrameOf, screenIdOf } from "./flow.ts";
+import { icons } from "./icons.ts";
 
 export interface InteractionHooks {
   focusAgent(): void;
@@ -118,6 +119,23 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       editor.tool = "select";
       editor.select([id]);
       enterTextEdit(editor, id);
+      return;
+    }
+    if (editor.tool === "icon") {
+      const ref = icons.lastIcon();
+      let id = "";
+      editor.update((doc) => {
+        const node = createNode("icon", {
+          x: Math.round(world.x),
+          y: Math.round(world.y),
+          icon: ref,
+          name: ref.library === "mui" ? ref.name : `${ref.set}:${ref.name}`,
+        });
+        doc.root.push(node);
+        id = node.id;
+      });
+      editor.tool = "select";
+      editor.select([id]);
       return;
     }
     if (editor.tool === "rect" || editor.tool === "ellipse" || editor.tool === "frame") {
@@ -376,7 +394,7 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       const dy = event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
       nudge(editor, dx, dy);
     } else if (!mod && !event.altKey) {
-      const tools: Record<string, Tool> = { v: "select", h: "hand", f: "frame", r: "rect", o: "ellipse", t: "text", c: "comment" };
+      const tools: Record<string, Tool> = { v: "select", h: "hand", f: "frame", r: "rect", o: "ellipse", t: "text", i: "icon", c: "comment" };
       const tool = tools[key];
       if (tool) {
         editor.tool = tool;

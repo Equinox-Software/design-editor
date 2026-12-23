@@ -3,6 +3,11 @@ import { Window } from "happy-dom";
 import { renderCanvas, screenToWorld, worldToScreen, type CanvasRefs, type RenderOptions } from "../src/canvas.ts";
 import { createDoc, createNode, type DesignDoc } from "../src/model.ts";
 import { computeLayout } from "../src/layout.ts";
+import { icons, parseMuiData } from "../src/icons.ts";
+import { join } from "node:path";
+
+const muiData = parseMuiData(new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "..", "data", "mui-icons.json.gz")).bytes())));
+icons.useMuiData(muiData);
 
 // canvas.ts builds real elements - give it a DOM without a browser.
 function setupDom(): Document {
@@ -226,5 +231,38 @@ describe("renderCanvas", () => {
     renderCanvas(r, design, computeLayout(design), view, options({ editingId: label.id }));
     expect(r.world.querySelector(`[data-id="${label.id}"]`)).toBe(editing);
     expect(editing.textContent).toBe("Hello");
+  });
+});
+
+describe("icon layers", () => {
+  test("renders the MUI glyph and swaps it when the variant changes", () => {
+    const design = createDoc("icons");
+    const node = createNode("icon", { name: "Home", icon: { library: "mui", name: "Home", variant: "filled" }, x: 10, y: 10, w: 32, h: 32, textColor: "#ff0000" });
+    design.root.push(node);
+    const r = refs();
+    renderCanvas(r, design, computeLayout(design), view, options());
+    const wrapper = r.world.querySelector(`[data-id="${node.id}"]`) as HTMLElement;
+    const svg = wrapper.querySelector("svg.icon-glyph")!;
+    expect(svg.getAttribute("viewBox")).toBe("0 0 24 24");
+    const filled = svg.innerHTML;
+    expect(filled).toStartWith("<path");
+    expect(wrapper.style.color).not.toBe("");
+
+    node.icon = { library: "mui", name: "Home", variant: "outlined" };
+    renderCanvas(r, design, computeLayout(design), view, options());
+    expect(svg.innerHTML).not.toBe(filled);
+  });
+
+  test("uses the glyph's own viewBox", () => {
+    const ref = { library: "iconify", set: "canvas-test-set", name: "blob" } as const;
+    icons.cacheGlyph(ref, { body: '<circle r="3"/>', width: 16, height: 16 });
+    const design = createDoc("icons");
+    const node = createNode("icon", { name: "Blob", icon: ref });
+    design.root.push(node);
+    const r = refs();
+    renderCanvas(r, design, computeLayout(design), view, options());
+    const svg = r.world.querySelector(`[data-id="${node.id}"] svg.icon-glyph`)!;
+    expect(svg.getAttribute("viewBox")).toBe("0 0 16 16");
+    expect(svg.innerHTML).toContain('circle r="3"');
   });
 });

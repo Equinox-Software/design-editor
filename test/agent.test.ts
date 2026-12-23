@@ -422,3 +422,44 @@ describe("screens", () => {
     expect(result.doc.root[0].screen?.start).toBe(true);
   });
 });
+
+describe("icons", () => {
+  function iconDoc(): DesignDoc {
+    const doc = createDoc("Icons");
+    doc.root.push(createNode("rect", { id: "button", name: "Button", w: 40, h: 40 }));
+    return doc;
+  }
+
+  test("add icon creates an icon layer with the parsed reference", () => {
+    const result = runAgent("add icon Home outlined", iconDoc(), []);
+    const created = findNode(result.doc.root, result.changedIds[0])!;
+    expect(created.type).toBe("icon");
+    expect(created.icon).toEqual({ library: "mui", name: "Home", variant: "outlined" });
+    expect(created.name).toBe("Home");
+    expect(result.reply).toContain("Home");
+  });
+
+  test("add icon understands iconify ids", () => {
+    const result = runAgent("add icon mdi:cart", iconDoc(), []);
+    const created = findNode(result.doc.root, result.changedIds[0])!;
+    expect(created.icon).toEqual({ library: "iconify", set: "mdi", name: "cart" });
+    expect(created.name).toBe("mdi:cart");
+  });
+
+  test("add icon without a name uses a star", () => {
+    const result = runAgent("add icon", iconDoc(), []);
+    expect(findNode(result.doc.root, result.changedIds[0])!.icon).toEqual({ library: "mui", name: "Star", variant: "filled" });
+  });
+
+  test("icon sets the icon on the selection", () => {
+    const result = runAgent("icon mui Favorite filled", iconDoc(), ["button"]);
+    expect(findNode(result.doc.root, "button")!.icon).toEqual({ library: "mui", name: "Favorite", variant: "filled" });
+    expect(findNode(result.doc.root, "button")!.name).toBe("Favorite");
+  });
+
+  test("icon asks for a selection", () => {
+    const result = runAgent("icon Home", iconDoc(), []);
+    expect(result.changedIds).toEqual([]);
+    expect(result.reply).toBe("Select something first.");
+  });
+});

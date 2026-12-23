@@ -67,3 +67,20 @@ describe("overview", () => {
     expect(resolveColor(doc, "#abcdef")).toBe("#abcdef");
   });
 });
+
+describe("icon layers", () => {
+  test("count as elements and their color as text color", () => {
+    const doc = createDoc("Icons");
+    doc.tokens = { ink: "#111111" };
+    const icon = createNode("icon", { name: "Home", icon: { library: "mui", name: "Home" }, textColor: "@ink", fill: "none" });
+    doc.root.push(icon);
+
+    const colors = colorUsage(doc);
+    expect(colors).toHaveLength(1);
+    expect(colors[0].value).toBe("@ink");
+    expect(colors[0].usages[0]).toMatchObject({ nodeId: icon.id, property: "text" });
+
+    const elements = elementUsage(doc);
+    expect(elements[0]).toMatchObject({ type: "icon", label: "Home" });
+  });
+});

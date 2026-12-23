@@ -1,5 +1,5 @@
 // The design shown on first run - a small "Moonbox" music app concept that
-// exercises frames, stacks, text, shapes and tokens.
+// exercises frames, stacks, text, icons, shapes and tokens.
 
 import type { DesignDoc } from "./model.ts";
 import { createNode } from "./model.ts";
@@ -71,7 +71,10 @@ export function welcomeDoc(): DesignDoc {
         radius: 10,
         fill: "@ink",
         stack: { dir: "row", gap: 8, pad: 12 },
-        children: [text("Play now", 0, 0, 236, 14, 500, "#ffffff")],
+        children: [
+          createNode("icon", { name: "PlayArrow", w: 18, h: 18, icon: { library: "mui", name: "PlayArrow", variant: "filled" }, textColor: "#ffffff" }),
+          text("Play now", 0, 0, 210, 14, 500, "#ffffff"),
+        ],
       }),
       createNode("frame", {
         name: "Secondary",
@@ -81,7 +84,10 @@ export function welcomeDoc(): DesignDoc {
         fill: "none",
         border: { color: "@ink", width: 1 },
         stack: { dir: "row", gap: 8, pad: 12 },
-        children: [text("Add to queue", 0, 0, 236, 14, 500, "@ink")],
+        children: [
+          createNode("icon", { name: "QueueMusic", w: 18, h: 18, icon: { library: "mui", name: "QueueMusic", variant: "outlined" }, textColor: "@ink" }),
+          text("Add to queue", 0, 0, 210, 14, 500, "@ink"),
+        ],
       }),
       createNode("frame", {
         name: "Accent",
@@ -90,7 +96,10 @@ export function welcomeDoc(): DesignDoc {
         radius: 10,
         fill: "@accent",
         stack: { dir: "row", gap: 8, pad: 12 },
-        children: [text("Share mix", 0, 0, 236, 14, 500, "#ffffff")],
+        children: [
+          createNode("icon", { name: "Share", w: 18, h: 18, icon: { library: "mui", name: "Share", variant: "rounded" }, textColor: "#ffffff" }),
+          text("Share mix", 0, 0, 210, 14, 500, "#ffffff"),
+        ],
       }),
       text("Radii and fills come from tokens.", 0, 0, 260, 11.5, 400, "@muted"),
     ],

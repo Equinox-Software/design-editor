@@ -3,12 +3,13 @@
 // a panel while it contains the focused element so typing never gets lost.
 
 import type { Editor } from "./state.ts";
-import type { DesignNode, JsonFormsElement } from "./model.ts";
+import type { DesignNode, IconRef, JsonFormsElement } from "./model.ts";
 import { cloneNode, findNode, resolveColor, walkNodes } from "./model.ts";
 import { boundsOf, computeLayout, type LayoutEntry } from "./layout.ts";
 import { duplicateSelection, deleteSelection } from "./interaction.ts";
 import { colorUsage, elementUsage, usageSummary, type UsageLocation } from "./overview.ts";
 import { flowSummary, flowToJson, flowToMermaid, layoutFlow, readFlow, screenIdOf, type FlowEdge, type FlowScreen } from "./flow.ts";
+import { iconLabel, icons, isMuiVariant, MUI_VARIANTS, MUI_VARIANT_LABELS } from "./icons.ts";
 import {
   controlInfo,
   createElementNode,
@@ -81,6 +82,7 @@ function layerRow(editor: Editor, node: DesignNode, depth: number): HTMLElement 
   const icon = el("span", "layer-icon");
   const shape = el("span", `shape shape-${node.type}`);
   if (node.type === "text") shape.textContent = "T";
+  if (node.type === "icon") shape.textContent = "✦";
   icon.appendChild(shape);
   row.appendChild(icon);
 
@@ -722,8 +724,120 @@ function renderLinkInspector(editor: Editor, container: HTMLElement, node: Desig
   }
 }
 
+/** Icon library, variant and name of the selected icon layer. */
+function renderIconInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
+  const box = section(container, "Icon");
+  const ref: IconRef = node.icon ?? { library: "mui", name: "Star", variant: "filled" };
+  if (ref.library === "mui" && !icons.muiReady()) void icons.loadMui();
+  icons.ensure([ref]);
+
+  const setIcon = (next: IconRef): void => {
+    editor.update((doc) => {
+      const target = findNode(doc.root, node.id);
+      if (!target) return;
+      target.icon = next;
+      target.name = next.library === "mui" ? next.name : `${next.set}:${next.name}`;
+    });
+  };
+
+  const previewRow = el("div", "insp-icon-preview");
+  const preview = document.createElementNS(SVG_NS, "svg") as SVGElement;
+  preview.setAttribute("aria-hidden", "true");
+  const glyph = icons.glyph(ref);
+  preview.setAttribute("viewBox", glyph ? `0 0 ${glyph.width} ${glyph.height}` : "0 0 24 24");
+  if (glyph) preview.innerHTML = glyph.body;
+  const caption = el("span", "insp-icon-caption");
+  caption.textContent = node.icon ? iconLabel(ref) : "No icon yet";
+  previewRow.append(preview, caption);
+  box.appendChild(previewRow);
+
+  const librarySeg = el("div", "seg");
+  for (const [value, label] of [["mui", "MUI"], ["iconify", "Iconify"]] as const) {
+    const button = el("button", ref.library === value ? "active" : "") as HTMLButtonElement;
+    button.type = "button";
+    button.textContent = label;
+    button.addEventListener("click", () => {
+      if (ref.library === value) return;
+      setIcon(value === "mui" ? { library: "mui", name: "Star", variant: "filled" } : { library: "iconify", set: "mdi", name: "star" });
+    });
+    librarySeg.appendChild(button);
+  }
+  box.appendChild(librarySeg);
+
+  if (ref.library === "mui") {
+    box.appendChild(
+      selectField(
+        MUI_VARIANTS.map((variant) => [variant, MUI_VARIANT_LABELS[variant]] as [string, string]),
+        isMuiVariant(ref.variant) ? ref.variant : "filled",
+        (value) => {
+          if (isMuiVariant(value)) setIcon({ ...ref, variant: value });
+        },
+      ),
+    );
+    const nameField = textField(
+      "Name",
+      ref.name,
+      (value) => {
+        const name = value.trim();
+        if (name) setIcon({ ...ref, name });
+      },
+      "Home",
+    );
+    const names = icons.muiNames();
+    if (names.length > 0) {
+      const list = document.createElement("datalist");
+      list.id = "icon-name-options";
+      for (const name of names) {
+        const option = document.createElement("option");
+        option.value = name;
+        list.appendChild(option);
+      }
+      nameField.querySelector("input")?.setAttribute("list", list.id);
+      nameField.appendChild(list);
+    }
+    box.appendChild(nameField);
+  } else {
+    box.appendChild(
+      textField(
+        "Set",
+        ref.set,
+        (value) => {
+          const set = value.trim();
+          if (set) setIcon({ ...ref, set });
+        },
+        "mdi",
+      ),
+    );
+    box.appendChild(
+      textField(
+        "Name",
+        ref.name,
+        (value) => {
+          const name = value.trim();
+          if (name) setIcon({ ...ref, name });
+        },
+        "home",
+      ),
+    );
+  }
+
+  box.appendChild(
+    colorField(editor, node.textColor, (value) =>
+      updateSelected(editor, (target) => {
+        target.textColor = value;
+      }),
+    ),
+  );
+
+  const browse = el("button", "ghost-btn") as HTMLButtonElement;
+  browse.type = "button";
+  browse.textContent = "Browse all icons";
+  browse.addEventListener("click", () => window.dispatchEvent(new CustomEvent("editor:open-icons", { detail: { ref } })));
+  box.appendChild(browse);
+}
+
 export function renderInspector(editor: Editor, container: HTMLElement): void {
-  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}`)) return;
+  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${icons.revision}`)) return;
   container.replaceChildren();
   const ids = editor.selectedIds();
 
@@ -862,6 +976,7 @@ export function renderInspector(editor: Editor, container: HTMLElement): void {
     }
   }
 
+  if (node.type === "icon") renderIconInspector(editor, container, node);
   renderScreenInspector(editor, container, node);
   renderLinkInspector(editor, container, node);
   renderJsonFormsInspector(editor, container, node);
@@ -991,6 +1106,7 @@ export function renderOverview(editor: Editor, container: HTMLElement, summary: 
     const icon = el("span", "layer-icon");
     const shape = el("span", `shape shape-${group.type}`);
     if (group.type === "text") shape.textContent = "T";
+    if (group.type === "icon") shape.textContent = "✦";
     icon.appendChild(shape);
     const label = el("span", "overview-label");
     label.textContent = group.label || group.type;

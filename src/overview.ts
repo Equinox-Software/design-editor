@@ -24,7 +24,7 @@ export interface ColorGroup {
 
 export interface ElementGroup {
   key: string;
-  type: "text" | "rect" | "ellipse";
+  type: "text" | "rect" | "ellipse" | "icon";
   /** Glyph for text layers, layer name otherwise. */
   label: string;
   usages: UsageLocation[];
@@ -77,7 +77,7 @@ export function colorUsage(doc: DesignDoc): ColorGroup[] {
   };
   walk(doc.root, [], (node, ancestors) => {
     add(node, ancestors, node.fill, "fill");
-    if (node.type === "text") add(node, ancestors, node.textColor, "text");
+    if (node.type === "text" || node.type === "icon") add(node, ancestors, node.textColor, "text");
     if (node.border) add(node, ancestors, node.border.color, "border");
   });
   return [...groups.values()].sort((a, b) => b.usages.length - a.usages.length || a.value.localeCompare(b.value));

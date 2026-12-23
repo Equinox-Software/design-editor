@@ -54,6 +54,7 @@
             <button class="tab" id="tab-overview" data-tab="overview" role="tab" type="button" aria-selected="false" tabindex="-1">Overview</button>
             <button class="tab" id="tab-screens" data-tab="screens" role="tab" type="button" aria-selected="false" tabindex="-1">Screens</button>
             <button class="tab" id="tab-jsonforms" data-tab="jsonforms" role="tab" type="button" aria-selected="false" tabindex="-1">JSONForms</button>
+            <button class="tab" id="tab-icons" data-tab="icons" role="tab" type="button" aria-selected="false" tabindex="-1">Icons</button>
             <button class="tab" id="tab-docs" data-tab="docs" role="tab" type="button" aria-selected="false" tabindex="-1">Docs</button>
           </div>
           <div class="island" id="actions">
@@ -171,6 +172,14 @@
             <button id="jf-export" class="ghost-btn" type="button">Export from canvas</button>
             <button id="jf-download" class="primary-btn" type="button">Download .ui.json</button>
           </footer>
+        </section>
+
+        <section id="icons-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-icons">
+          <header class="code-head">
+            <span>Icons</span>
+            <span id="icons-summary" class="overview-summary"></span>
+          </header>
+          <div id="icons-body"></div>
         </section>
 
         <section id="docs-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-docs">
