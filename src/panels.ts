@@ -10,6 +10,8 @@ import { duplicateSelection, deleteSelection } from "./interaction.ts";
 import { colorUsage, componentUsage, elementUsage, usageSummary, type UsageLocation } from "./overview.ts";
 import { flowSummary, flowToJson, flowToMermaid, layoutFlow, readFlow, screenIdOf, type FlowEdge, type FlowScreen } from "./flow.ts";
 import { iconLabel, icons, isMuiVariant, MUI_VARIANTS, MUI_VARIANT_LABELS } from "./icons.ts";
+import { renderMarkdown } from "./markdown.ts";
+import { renderMermaid } from "./mermaid.ts";
 import {
   controlInfo,
   createElementNode,
@@ -996,31 +998,59 @@ export function renderInspector(editor: Editor, container: HTMLElement): void {
 
 export function renderComments(editor: Editor, container: HTMLElement): void {
   container.replaceChildren();
-  if (editor.comments.length === 0) {
+  const comments = editor.comments;
+  const head = el("div", "comments-head");
+  const title = el("span");
+  title.textContent = `Comments${comments.length > 0 ? ` · ${comments.length}` : ""}`;
+  head.appendChild(title);
+  container.appendChild(head);
+
+  if (comments.length === 0) {
     const empty = el("div", "empty-note");
-    empty.textContent = "No comments. Pick the comment tool and click the canvas.";
+    empty.textContent = "No comments. Pick the comment tool (C) and click the canvas.";
     container.appendChild(empty);
     return;
   }
-  for (const pin of editor.comments) {
+
+  comments.forEach((pin, index) => {
     const item = el("div", `comment-item${pin.resolved ? " resolved" : ""}`);
+    item.dataset.commentId = pin.id;
     const meta = el("div", "comment-meta");
     const author = el("span");
-    author.textContent = pin.author;
+    author.textContent = `#${index + 1} · ${pin.author}`;
     const pos = el("span");
     pos.textContent = `${Math.round(pin.x)}, ${Math.round(pin.y)}`;
     meta.append(author, pos);
-    const text = el("p");
-    text.textContent = pin.text;
+
+    const body = el("div", "comment-body");
+    // The Markdown renderer escapes all text and builds diagrams from
+    // escaped labels, so this HTML is generated, never user markup.
+    body.innerHTML = renderMarkdown(pin.text, { mermaid: renderMermaid });
+
+    const actions = el("div", "comment-actions");
     const resolve = el("button", "resolve-btn") as HTMLButtonElement;
+    resolve.type = "button";
     resolve.textContent = pin.resolved ? "Reopen" : "Resolve";
     resolve.addEventListener("click", () => {
-      pin.resolved = !pin.resolved;
-      editor.emit();
+      editor.update((doc) => {
+        const target = doc.comments?.find((comment) => comment.id === pin.id);
+        if (target) target.resolved = !target.resolved;
+      });
     });
-    item.append(meta, text, resolve);
+    const remove = el("button", "resolve-btn danger") as HTMLButtonElement;
+    remove.type = "button";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", () => {
+      editor.update((doc) => {
+        if (!doc.comments) return;
+        const at = doc.comments.findIndex((comment) => comment.id === pin.id);
+        if (at >= 0) doc.comments.splice(at, 1);
+      });
+    });
+    actions.append(resolve, remove);
+    item.append(meta, body, actions);
     container.appendChild(item);
-  }
+  });
 }
 
 // ---------------------------------------------------------------- overview

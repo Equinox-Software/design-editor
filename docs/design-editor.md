@@ -56,6 +56,9 @@ the page base the same way.
   wizard creates one from a template or imports one from git or a local
   folder, and the open project file is saved back to its path (see
   [Projects](projects.md)).
+- **Comments** - the comment tool (`C`) pins Markdown notes to the layout,
+  with mermaid diagrams; they render in the comments panel and save with the
+  design (see [Comments](comments.md)).
 - **Docs** - the `Docs` tab lists the Markdown pages in the repository's
   `docs/` directory and renders the selected one (see below).
 
@@ -69,9 +72,12 @@ The docs page is intentionally small and has three pieces:
    - `GET /api/docs/<slug>` - the Markdown of `docs/<slug>.md`.
    Slugs are restricted to `[a-z0-9-]`, so the endpoints can only read files
    inside `docs/`.
-2. `src/markdown.ts` renders the Markdown subset the docs use - headings,
-   paragraphs, fenced code, lists, tables, blockquotes, links and inline
-   emphasis - always HTML-escaped, so a document can never inject markup.
+2. `src/markdown.ts` renders Markdown - headings, paragraphs, fenced and
+   indented code, nested lists with task items, tables with alignment,
+   blockquotes, rules, links, images, autolinks and inline emphasis - always
+   HTML-escaped, so a document can never inject markup. Fenced `mermaid`
+   blocks go through `src/mermaid.ts` (flowcharts, sequence diagrams, pie) and
+   fall back to code for unsupported diagram types.
 3. `src/docs.ts` builds the sidebar, fetches the selected page and renders it
    into the panel; `main.ts` wires the tab to the existing panel switching.
 
@@ -132,6 +138,10 @@ frame "Player" 40 40 360 640 {
 }
 ```
 
+Comments also live in the document: `comment <x> <y> [author "..."] [resolved]
+{ ... }` holds a Markdown review note (mermaid diagrams included), serialized
+before the layer tree - see [Comments](comments.md).
+
 ## Source layout
 
 | File | Responsibility |
@@ -146,5 +156,5 @@ frame "Player" 40 40 360 640 {
 | `src/canvas.ts`, `src/interaction.ts`, `src/layout.ts` | Rendering, input handling, layout. |
 | `src/panels.ts` | Layers, inspector, tokens, comments and overview panels. |
 | `src/agent.ts` | The local command agent. |
-| `src/markdown.ts`, `src/docs.ts` | The Docs tab. |
+| `src/markdown.ts`, `src/mermaid.ts`, `src/docs.ts` | Markdown and Mermaid rendering, the Docs tab. |
 | `src/projects.ts`, `project-server.ts` | The Projects tab, its wizard and the workspace API. |

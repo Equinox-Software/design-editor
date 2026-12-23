@@ -2,10 +2,10 @@
 // code/tokens drawers and the render loop.
 
 import type { DesignDoc, IconRef, JsonFormsElement } from "./model.ts";
-import { createNode, findNode } from "./model.ts";
+import { createNode, findNode, newCommentId } from "./model.ts";
 import { Editor, type Tool } from "./state.ts";
 import { computeLayout, hitTest } from "./layout.ts";
-import { fitView, renderCanvas, screenToWorld, type CanvasRefs, type CommentPin } from "./canvas.ts";
+import { fitView, renderCanvas, screenToWorld, type CanvasRefs } from "./canvas.ts";
 import { attachInteractions, zoomAt } from "./interaction.ts";
 import { parseDesign, serializeDesign } from "./format.ts";
 import { runAgent } from "./agent.ts";
@@ -27,6 +27,8 @@ import {
 import { createDocsView } from "./docs.ts";
 import { createProjectsView, saveProjectFile } from "./projects.ts";
 import { exportEgui, importEgui } from "./egui.ts";
+import { renderMarkdown } from "./markdown.ts";
+import { renderMermaid } from "./mermaid.ts";
 import { createShortcutsSheet } from "./shortcuts.ts";
 import { welcomeDoc } from "./welcome.ts";
 import { icons } from "./icons.ts";
@@ -141,6 +143,8 @@ const themeJsonInput = $<HTMLTextAreaElement>("#theme-json");
 const themeStatus = $<HTMLElement>("#theme-status");
 const commentComposer = $<HTMLFormElement>("#comment-composer");
 const commentText = $<HTMLTextAreaElement>("#comment-text");
+const commentPreview = $<HTMLElement>("#comment-preview");
+const commentsToggle = $<HTMLButtonElement>("#comments-toggle");
 const toastEl = $<HTMLElement>("#toast");
 const fileInput = $<HTMLInputElement>("#file-input");
 
@@ -926,38 +930,73 @@ $<HTMLButtonElement>("#agent-close").addEventListener("click", () => {
 
 let pendingComment: { x: number; y: number } | null = null;
 
+/** Opens or closes the comments panel; pins follow it. */
+function setCommentsOpen(open: boolean): void {
+  commentsPanel.classList.toggle("hidden", !open);
+  commentsToggle.classList.toggle("active", open);
+  commentsToggle.setAttribute("aria-expanded", String(open));
+  if (open) editor.showComments = true;
+  editor.emit();
+}
+
+/** Live Markdown + mermaid preview under the composer. */
+function updateCommentPreview(): void {
+  const text = commentText.value;
+  if (text.trim() === "") {
+    commentPreview.replaceChildren();
+    commentPreview.classList.add("hidden");
+    return;
+  }
+  commentPreview.innerHTML = renderMarkdown(text, { mermaid: renderMermaid });
+  commentPreview.classList.remove("hidden");
+}
+
 window.addEventListener("editor:comment-request", (event) => {
   const detail = (event as CustomEvent<{ worldX: number; worldY: number; screenX: number; screenY: number }>).detail;
   pendingComment = { x: detail.worldX, y: detail.worldY };
   commentComposer.classList.remove("hidden");
-  commentComposer.style.left = `${Math.min(Math.max(12, detail.screenX + 14), viewport.clientWidth - 286)}px`;
+  commentComposer.style.left = `${Math.min(Math.max(12, detail.screenX + 14), viewport.clientWidth - 320)}px`;
   commentComposer.style.top = `${Math.min(Math.max(12, detail.screenY + 14), viewport.clientHeight - 170)}px`;
   // Focus after the click finishes, or the canvas steals it back.
   window.setTimeout(() => commentText.focus(), 0);
 });
 
+commentText.addEventListener("input", updateCommentPreview);
+
 commentComposer.addEventListener("submit", (event) => {
   event.preventDefault();
   const text = commentText.value.trim();
   if (!text || !pendingComment) return;
-  const pin: CommentPin = { id: crypto.randomUUID(), x: pendingComment.x, y: pendingComment.y, text, resolved: false, author: "You" };
-  editor.comments.push(pin);
-  editor.selection.clear();
+  const pin = { id: newCommentId(), x: pendingComment.x, y: pendingComment.y, text, resolved: false, author: "You" };
+  editor.update((doc) => {
+    (doc.comments ??= []).push(pin);
+  });
   commentText.value = "";
+  updateCommentPreview();
   pendingComment = null;
   commentComposer.classList.add("hidden");
   editor.tool = "select";
-  editor.emit();
+  setCommentsOpen(true);
 });
 $<HTMLButtonElement>("#comment-cancel").addEventListener("click", () => {
   pendingComment = null;
   commentComposer.classList.add("hidden");
 });
-$<HTMLButtonElement>("#comments-toggle").addEventListener("click", () => {
-  commentsPanel.classList.toggle("hidden");
-  editor.showComments = !commentsPanel.classList.contains("hidden");
-  $<HTMLButtonElement>("#comments-toggle").classList.toggle("active", editor.showComments);
-  editor.emit();
+commentsToggle.addEventListener("click", () => setCommentsOpen(commentsPanel.classList.contains("hidden")));
+commentsToggle.setAttribute("aria-expanded", "false");
+
+// A pin jumps to its comment in the panel.
+refs.overlay.addEventListener("click", (event) => {
+  const pin = (event.target as HTMLElement).closest<HTMLElement>(".comment-pin");
+  if (!pin) return;
+  if (commentsPanel.classList.contains("hidden")) setCommentsOpen(true);
+  const item = pin.dataset.commentId
+    ? commentsPanel.querySelector<HTMLElement>(`[data-comment-id="${CSS.escape(pin.dataset.commentId)}"]`)
+    : null;
+  if (!item) return;
+  item.scrollIntoView({ block: "nearest" });
+  item.classList.add("flash");
+  window.setTimeout(() => item.classList.remove("flash"), 1200);
 });
 
 // ------------------------------------------------------------ dock extras

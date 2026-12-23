@@ -3,6 +3,7 @@
 // here so the panel never shows a blank box.
 
 import { renderMarkdown } from "./markdown.ts";
+import { renderMermaid } from "./mermaid.ts";
 
 interface DocEntry {
   slug: string;
@@ -55,12 +56,25 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
     try {
       const response = await fetch(docsUrl(`api/docs/${encodeURIComponent(slug)}`));
       if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-      article.innerHTML = renderMarkdown(await response.text());
+      article.innerHTML = renderMarkdown(await response.text(), { mermaid: renderMermaid });
       article.scrollTop = 0;
     } catch (error) {
       note(`Could not load "${slug}": ${error instanceof Error ? error.message : String(error)}`, "docs-error");
     }
   };
+
+  // Cross-links between pages (`[Projects](projects.md)`) navigate in place
+  // instead of opening a file URL that the server does not have.
+  article.addEventListener("click", (event) => {
+    const anchor = (event.target as HTMLElement).closest("a");
+    if (!anchor) return;
+    const href = anchor.getAttribute("href") ?? "";
+    if (href === "" || /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(href)) return;
+    const match = href.replace(/^\.\//, "").match(/^([\w-]+)\.md(?:#.*)?$/);
+    if (!match || !entries?.some((entry) => entry.slug === match[1])) return;
+    event.preventDefault();
+    void open(match[1]);
+  });
 
   const load = async (): Promise<void> => {
     note("Loading…");

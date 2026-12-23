@@ -62,6 +62,16 @@ export interface ScreenMeta {
   start?: boolean;
 }
 
+/** A review note pinned to a point of the layout. Its text is Markdown. */
+export interface Comment {
+  id: string;
+  x: number;
+  y: number;
+  text: string;
+  author: string;
+  resolved: boolean;
+}
+
 export type IconLibrary = "mui" | "iconify";
 
 /**
@@ -111,6 +121,8 @@ export interface DesignDoc {
   tokens: Record<string, string>;
   /** Data schema and other JSONForms state, when the design is a form. */
   jsonforms?: JsonFormsDocument;
+  /** Review notes pinned to the layout, saved with it. */
+  comments?: Comment[];
   root: DesignNode[];
 }
 
@@ -119,6 +131,14 @@ let idCounter = 0;
 export function nextId(): string {
   idCounter += 1;
   return `n${idCounter.toString(36)}`;
+}
+
+let commentCounter = 0;
+
+/** Id for a new comment. Regenerated per parse, so it is session-unique only. */
+export function newCommentId(): string {
+  commentCounter += 1;
+  return `c${Date.now().toString(36)}-${commentCounter.toString(36)}`;
 }
 
 export function createNode(type: NodeType, partial: Partial<DesignNode> = {}): DesignNode {

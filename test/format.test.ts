@@ -531,3 +531,73 @@ icon "Plain" 0 0 24 24 {
     expect(() => parseDesign('icon "A" {\n  icon iconify mdi home extra\n}\n')).toThrow(/line 2: icon expects/);
   });
 });
+
+describe("layout comments", () => {
+  const stripCommentIds = (doc: DesignDoc): unknown[] =>
+    (doc.comments ?? []).map(({ id: _id, ...rest }) => rest);
+
+  const SOURCE = `name "Review"
+
+comment 120 80 {
+  Is this button **too low**?
+
+  - [ ] align with the card
+  - [x] check contrast
+}
+
+comment 240 160 author "Nina" resolved {
+  Good now.
+}
+`;
+
+  test("parses the position, author, resolved flag and Markdown body", () => {
+    const doc = parseDesign(SOURCE);
+    expect(doc.comments?.length).toBe(2);
+    expect(doc.comments?.[0]).toMatchObject({ x: 120, y: 80, author: "You", resolved: false });
+    expect(doc.comments?.[0].text).toBe("Is this button **too low**?\n\n- [ ] align with the card\n- [x] check contrast");
+    expect(doc.comments?.[1]).toMatchObject({ x: 240, y: 160, author: "Nina", resolved: true, text: "Good now." });
+    // Comments are not layers.
+    expect(doc.root).toEqual([]);
+  });
+
+  test("a fenced block may contain braces and blank lines", () => {
+    const doc = parseDesign(`comment 10 20 {
+  Flow:
+
+  \`\`\`mermaid
+  flowchart TD
+    A{Choice} --> B
+  }
+  \`\`\`
+
+  After.
+}
+`);
+    expect(doc.comments?.[0].text).toContain("A{Choice} --> B\n}");
+    expect(doc.comments?.[0].text.endsWith("After.")).toBe(true);
+  });
+
+  test("serializes comments after tokens and before the node tree", () => {
+    const doc = parseDesign(SOURCE);
+    doc.tokens.ink = "#111111";
+    doc.root.push(createNode("frame", { name: "Screen" }));
+    const text = serializeDesign(doc);
+    expect(text.indexOf("token ink")).toBeLessThan(text.indexOf("comment 120 80"));
+    expect(text.indexOf("comment 120 80")).toBeLessThan(text.indexOf('frame "Screen"'));
+    expect(text).toContain('comment 240 160 author "Nina" resolved {');
+    expect(text).toContain("  Is this button **too low**?");
+  });
+
+  test("round-trips Markdown bodies through the format", () => {
+    const doc = parseDesign(SOURCE);
+    expect(stripCommentIds(parseDesign(serializeDesign(doc)))).toEqual(stripCommentIds(doc));
+  });
+
+  test("reports malformed comment blocks with line numbers", () => {
+    expect(() => parseDesign("comment 10 20 {\n  no end\n")).toThrow(/line 1: unclosed comment block/);
+    expect(() => parseDesign("comment 10 {\n}\n")).toThrow(/line 1: comment expects a position/);
+    expect(() => parseDesign('comment 10 20 weird {\n}\n')).toThrow(/line 1: unexpected "weird"/);
+    expect(() => parseDesign("comment 10 20\n")).toThrow(/line 1: expected "\{"/);
+    expect(() => parseDesign('comment 10 20 author {\n}\n')).toThrow(/line 1: expected a quoted string/);
+  });
+});

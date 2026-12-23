@@ -18,7 +18,7 @@ function setupDom(): Document {
 const doc = setupDom();
 const muiData = parseMuiData(new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "..", "data", "mui-icons.json.gz")).bytes())));
 icons.useMuiData(muiData);
-const { renderInspector, renderLayers, renderScreens, renderTokens } = await import("../src/panels.ts");
+const { renderComments, renderInspector, renderLayers, renderScreens, renderTokens } = await import("../src/panels.ts");
 
 function makeEditor(): Editor {
   const design = createDoc("panels");
@@ -261,5 +261,54 @@ describe("icons", () => {
     const browse = [...container.querySelectorAll("button")].find((button) => button.textContent === "Browse all icons") as HTMLButtonElement;
     browse.click();
     expect(detail).toEqual({ ref: { library: "mui", name: "Home", variant: "filled" } });
+  });
+});
+
+describe("comments panel", () => {
+  test("shows an empty state", () => {
+    const editor = makeEditor();
+    const container = div();
+    renderComments(editor, container);
+    expect(container.textContent).toContain("No comments");
+  });
+
+  test("renders the Markdown body and mermaid diagrams", () => {
+    const editor = makeEditor();
+    editor.comments.push({
+      id: "c1",
+      x: 10,
+      y: 20,
+      author: "You",
+      resolved: false,
+      text: "Check **this**\n\n```mermaid\nflowchart TD\n  A --> B\n```",
+    });
+    const container = div();
+    renderComments(editor, container);
+    expect(container.querySelector(".comment-meta")?.textContent).toContain("#1 · You");
+    expect(container.querySelector(".comment-body strong")?.textContent).toBe("this");
+    expect(container.querySelector(".comment-body svg.mermaid-svg")).not.toBeNull();
+    expect(container.querySelector(".comment-body")?.textContent).not.toContain("flowchart TD");
+  });
+
+  test("resolving, reopening and deleting go through the document history", () => {
+    const editor = makeEditor();
+    editor.comments.push({ id: "c1", x: 0, y: 0, author: "You", resolved: false, text: "note" });
+    const container = div();
+
+    renderComments(editor, container);
+    (container.querySelector(".resolve-btn") as HTMLButtonElement).click();
+    expect(editor.doc.comments?.[0].resolved).toBe(true);
+    expect(editor.canUndo()).toBe(true);
+
+    renderComments(editor, container);
+    (container.querySelector(".resolve-btn") as HTMLButtonElement).click();
+    expect(editor.doc.comments?.[0].resolved).toBe(false);
+
+    renderComments(editor, container);
+    (container.querySelector(".resolve-btn.danger") as HTMLButtonElement).click();
+    expect(editor.doc.comments).toEqual([]);
+
+    editor.undo();
+    expect(editor.doc.comments).toHaveLength(1);
   });
 });

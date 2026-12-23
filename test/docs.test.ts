@@ -97,3 +97,25 @@ describe("docs view", () => {
     expect(summary.textContent).toBe("");
   });
 });
+
+describe("docs cross-links", () => {
+  test("a link to another page opens it in place", async () => {
+    stubFetch({
+      "/api/docs": JSON.stringify([
+        { slug: "one", title: "One" },
+        { slug: "two", title: "Two" }
+      ]),
+      "/api/docs/one": "# One\n\nSee [Two](two.md)",
+      "/api/docs/two": "# Two\n\nBody"
+    });
+    const { nav, article, summary } = elements();
+    createDocsView(nav, article, summary).show();
+    await flush();
+
+    (article.querySelector("a") as HTMLAnchorElement).click();
+    await flush();
+
+    expect(article.querySelector("h1")?.textContent).toBe("Two");
+    expect(nav.querySelector("button.active")?.textContent).toBe("Two");
+  });
+});

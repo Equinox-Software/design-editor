@@ -4,7 +4,7 @@
 // `type "name" x y w h {` and closes it with a lone `}`. Indentation is not
 // significant when parsing; the serializer always writes two spaces per depth.
 
-import { createNode, type DesignDoc, type DesignNode, type JsonFormsElement, type NodeType } from "./model.ts";
+import { createNode, newCommentId, type Comment, type DesignDoc, type DesignNode, type JsonFormsElement, type NodeType } from "./model.ts";
 import { isMuiVariant } from "./icons.ts";
 
 const NODE_TYPES: readonly NodeType[] = ["frame", "rect", "ellipse", "text", "icon"];
@@ -311,6 +311,66 @@ export function parseDesign(source: string): DesignDoc {
       continue;
     }
 
+    if (current === null && (line === "comment" || line.startsWith("comment "))) {
+      if (!line.endsWith("{")) fail(lineNo, 'expected "{" at the end of the comment header');
+      const header = line.slice("comment".length, -1).trim();
+      const first = header.match(/^(\S+)\s+(\S+)(?:\s+([\s\S]*))?$/);
+      if (!first) fail(lineNo, "comment expects a position, e.g. comment 120 80 {");
+      const comment: Comment = {
+        id: newCommentId(),
+        x: parseNumber(first[1], lineNo),
+        y: parseNumber(first[2], lineNo),
+        text: "",
+        author: "You",
+        resolved: false,
+      };
+      let rest = first[3] ?? "";
+      while (rest !== "") {
+        if (rest === "resolved") {
+          comment.resolved = true;
+          rest = "";
+          continue;
+        }
+        if (rest === "author" || rest.startsWith("author ")) {
+          const author = readQuoted(rest.slice("author".length).trim(), 0, lineNo);
+          comment.author = author.value;
+          rest = rest.slice("author ".length + author.end).trim();
+          continue;
+        }
+        fail(lineNo, `unexpected "${rest}" in the comment header`);
+      }
+
+      // The body is raw Markdown; a lone `}` at column 0 closes it. Fenced
+      // code is skipped while looking for the closer, so diagrams with braces
+      // stay intact.
+      const body: string[] = [];
+      let fence: string | null = null;
+      let end = index;
+      let closed = false;
+      while (end + 1 < lines.length) {
+        end += 1;
+        const raw = lines[end];
+        const trimmed = raw.trim();
+        const marker = trimmed.match(/^(`{3,}|~{3,})(.*)$/);
+        if (marker) {
+          if (fence === null) fence = marker[1][0];
+          else if (fence === marker[1][0] && marker[2].trim() === "") fence = null;
+        }
+        if (fence === null && raw === "}") {
+          closed = true;
+          break;
+        }
+        body.push(raw.startsWith("  ") ? raw.slice(2) : raw);
+      }
+      if (!closed) fail(lineNo, 'unclosed comment block - missing "}"');
+      while (body.length > 0 && body[body.length - 1].trim() === "") body.pop();
+      while (body.length > 0 && body[0].trim() === "") body.shift();
+      comment.text = body.join("\n");
+      (doc.comments ??= []).push(comment);
+      index = end;
+      continue;
+    }
+
     if (line.endsWith("{")) {
       const node = parseNodeHeader(line.slice(0, -1).trim(), lineNo);
       if (current) current.children.push(node);
@@ -433,6 +493,20 @@ export function serializeDesign(doc: DesignDoc): string {
     lines.push("jf-data {");
     for (const line of JSON.stringify(sortJson(doc.jsonforms.dataSchema), null, 2).split("\n")) lines.push(`  ${line}`);
     lines.push("}");
+  }
+
+  const comments = doc.comments ?? [];
+  if (comments.length > 0) {
+    lines.push("");
+    comments.forEach((comment, index) => {
+      if (index > 0) lines.push("");
+      const meta: string[] = [];
+      if (comment.author !== "You") meta.push(`author "${escapeQuoted(comment.author)}"`);
+      if (comment.resolved) meta.push("resolved");
+      lines.push(`comment ${formatNumber(comment.x)} ${formatNumber(comment.y)}${meta.length > 0 ? ` ${meta.join(" ")}` : ""} {`);
+      for (const bodyLine of comment.text.split("\n")) lines.push(bodyLine === "" ? "" : `  ${bodyLine}`);
+      lines.push("}");
+    });
   }
 
   if (doc.root.length > 0) {

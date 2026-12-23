@@ -1,9 +1,9 @@
 // Central editor state: document, selection, viewport, tool, comments and
 // snapshot-based undo/redo. Everything else subscribes to it.
 
-import type { DesignDoc } from "./model.ts";
+import type { Comment, DesignDoc } from "./model.ts";
 import { walkNodes } from "./model.ts";
-import type { CommentPin, Rect, View } from "./canvas.ts";
+import type { Rect, View } from "./canvas.ts";
 
 export type Tool = "select" | "hand" | "frame" | "rect" | "ellipse" | "text" | "icon" | "comment" | "link";
 
@@ -17,7 +17,6 @@ export class Editor {
   hoverId: string | null = null;
   editingId: string | null = null;
   marquee: Rect | null = null;
-  comments: CommentPin[] = [];
   showComments = true;
   /** Bumped whenever the document content changes - panels cache on it. */
   docRevision = 0;
@@ -29,6 +28,14 @@ export class Editor {
 
   constructor(doc: DesignDoc) {
     this.doc = doc;
+  }
+
+  /**
+   * Comments are part of the document, so they save, share and undo with it.
+   * A getter (not a field) because undo replaces the whole document object.
+   */
+  get comments(): Comment[] {
+    return (this.doc.comments ??= []);
   }
 
   onChange(listener: () => void): () => void {

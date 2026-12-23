@@ -244,6 +244,8 @@ select {
 
 .comment-pin {
   position: absolute;
+  display: grid;
+  place-items: center;
   width: 22px;
   height: 22px;
   border-radius: 50% 50% 50% 4px;
@@ -253,6 +255,12 @@ select {
   transform: translate(-4px, -18px);
   cursor: pointer;
   pointer-events: auto;
+  padding: 0;
+  color: #1b1b1a;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
 }
 
 /* ---------- islands ---------- */
@@ -885,8 +893,25 @@ select {
   position: absolute;
   left: 12px;
   bottom: 64px;
-  width: 264px;
-  max-height: 320px;
+  width: 300px;
+  max-height: min(440px, calc(100dvh - 180px));
+  overflow: auto;
+  padding: 6px;
+}
+
+.comments-head {
+  position: sticky;
+  top: -6px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .comment-item {
@@ -903,6 +928,10 @@ select {
   opacity: 0.5;
 }
 
+.comment-item.flash {
+  background: var(--accent-soft);
+}
+
 .comment-meta {
   display: flex;
   justify-content: space-between;
@@ -911,9 +940,116 @@ select {
   margin-bottom: 3px;
 }
 
-.comment-item p {
-  margin: 0;
-  line-height: 1.45;
+.comment-body,
+.comment-preview {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.comment-body > :first-child,
+.comment-preview > :first-child {
+  margin-top: 0;
+}
+
+.comment-body > :last-child,
+.comment-preview > :last-child {
+  margin-bottom: 0;
+}
+
+.comment-body p,
+.comment-preview p {
+  margin: 4px 0;
+}
+
+.comment-body h1,
+.comment-body h2,
+.comment-body h3,
+.comment-body h4,
+.comment-preview h1,
+.comment-preview h2,
+.comment-preview h3,
+.comment-preview h4 {
+  font-size: 13px;
+  margin: 10px 0 4px;
+}
+
+.comment-body ul,
+.comment-body ol,
+.comment-preview ul,
+.comment-preview ol {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+.comment-body li,
+.comment-preview li {
+  margin: 1px 0;
+}
+
+.comment-body a,
+.comment-preview a {
+  color: var(--accent);
+}
+
+.comment-body code,
+.comment-preview code {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 3px;
+}
+
+.comment-body pre,
+.comment-preview pre {
+  margin: 6px 0;
+  padding: 7px 8px;
+  overflow: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.comment-body pre code,
+.comment-preview pre code {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+.comment-body table,
+.comment-preview table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 6px 0;
+  font-size: 11px;
+}
+
+.comment-body th,
+.comment-body td,
+.comment-preview th,
+.comment-preview td {
+  border: 1px solid var(--border);
+  padding: 2px 5px;
+}
+
+.comment-body blockquote,
+.comment-preview blockquote {
+  margin: 4px 0;
+  padding: 1px 8px;
+  border-left: 2px solid var(--border);
+  color: var(--muted);
+}
+
+.comment-body img,
+.comment-preview img {
+  max-width: 100%;
+}
+
+.comment-actions {
+  display: flex;
+  gap: 10px;
 }
 
 .comment-item .resolve-btn {
@@ -925,14 +1061,33 @@ select {
   padding: 0;
 }
 
+.comment-item .resolve-btn.danger {
+  color: var(--danger);
+  margin-left: auto;
+}
+
 #comment-composer {
   position: absolute;
-  width: 264px;
+  width: 300px;
   padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 6px;
   z-index: 20;
+}
+
+.composer-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.composer-hint {
+  font-weight: 400;
+  font-size: 10px;
 }
 
 #comment-composer textarea {
@@ -944,10 +1099,160 @@ select {
   background: var(--surface);
 }
 
+.comment-preview {
+  max-height: 180px;
+  overflow: auto;
+  padding: 6px 8px;
+  border: 1px dashed var(--border);
+  border-radius: 7px;
+  font-size: 12px;
+}
+
 .composer-actions {
   display: flex;
   justify-content: flex-end;
   gap: 6px;
+}
+
+/* ---------- mermaid diagrams ---------- */
+
+.mermaid-block {
+  margin: 6px 0;
+}
+
+.mermaid-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.mermaid-svg .mm-shape {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.mermaid-svg .mm-label {
+  fill: var(--text);
+  font-size: 12px;
+}
+
+.mermaid-svg .mm-edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+}
+
+.mermaid-svg .mm-edge.mm-thick {
+  stroke-width: 2.4;
+}
+
+.mermaid-svg .mm-dashed {
+  stroke-dasharray: 5 4;
+}
+
+.mermaid-svg .mm-arrow-head {
+  fill: var(--muted);
+}
+
+.mermaid-svg .mm-arrow-open {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+}
+
+.mermaid-svg .mm-edge-label rect {
+  fill: var(--surface);
+  stroke: var(--border);
+}
+
+.mermaid-svg .mm-edge-text {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.mermaid-svg .mm-participant rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+
+.mermaid-svg .mm-participant-label {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mermaid-svg .mm-lifeline {
+  stroke: var(--border);
+  stroke-dasharray: 4 4;
+}
+
+.mermaid-svg .mm-message {
+  stroke: var(--text);
+  stroke-width: 1.3;
+}
+
+.mermaid-svg .mm-message-label {
+  fill: var(--text);
+  font-size: 11.5px;
+}
+
+.mermaid-svg .mm-note rect {
+  fill: color-mix(in srgb, var(--warning) 16%, var(--surface));
+  stroke: var(--warning);
+}
+
+.mermaid-svg .mm-note-label {
+  fill: var(--text);
+  font-size: 11.5px;
+}
+
+.mermaid-svg .mm-frame rect {
+  fill: none;
+  stroke: var(--border-strong);
+}
+
+.mermaid-svg .mm-frame-label {
+  fill: var(--muted);
+  font-size: 10.5px;
+}
+
+.mermaid-svg .mm-frame-divider {
+  stroke: var(--border);
+  stroke-dasharray: 3 3;
+}
+
+.mermaid-svg .mm-title {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mermaid-svg .mm-legend-label {
+  fill: var(--text);
+  font-size: 11.5px;
+}
+
+.mermaid-svg .mm-legend-value {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.mermaid-svg .mm-pie-slice {
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.align-left {
+  text-align: left;
+}
+
+.align-center {
+  text-align: center;
+}
+
+.align-right {
+  text-align: right;
 }
 
 /* ---------- agent ---------- */
@@ -3042,7 +3347,7 @@ select {
 
   #comments-panel,
   #comment-composer {
-    width: min(264px, calc(100vw - 24px));
+    width: min(300px, calc(100vw - 24px));
   }
 
   #theme-panel {

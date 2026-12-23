@@ -56,6 +56,10 @@ Then open the printed URL (a random port unless `PORT` is set).
   card", "duplicate", "3 variants", "radius to 16", "stack selection column
   gap 12", "align center". Results are marked *To Review* until you resolve
   them.
+- **Comments**: the comment tool (`C`) pins a note anywhere on the canvas. Notes
+  are full Markdown with mermaid diagrams (flowchart, sequence, pie), show a
+  live preview while typing, render in the comments panel, and are saved with
+  the design. See [docs/comments.md](../docs/comments.md).
 - **Code view**: the `Code` tab shows the live `.slate` source; edit it and hit
   Apply to change the design from text.
 - **Files**: Save downloads a `.slate` file (or writes back to the project file
@@ -120,8 +124,10 @@ gap <n> pad <n>`, `hidden`, `jf <json>` (a JSONForms ui schema element), and for
 text `size <px> [weight]`, `color`, `align`, `text "..."`. Root frames add
 `screen "id"`, `state "name"` and `start`; any layer can carry `link "Screen"
 [state "name"]` as its navigation target. `#` starts a comment line. At document
-level, `jf-data { ... }` holds the JSONForms data schema as a JSON block. The
-parser (`src/format.ts`) reports errors with line numbers.
+level, `jf-data { ... }` holds the JSONForms data schema as a JSON block, and
+`comment <x> <y> [author "..."] [resolved] { ... }` holds a Markdown review note
+(see [docs/comments.md](../docs/comments.md)). The parser (`src/format.ts`)
+reports errors with line numbers.
 
 ## Shortcuts
 
@@ -160,6 +166,7 @@ move inside them.
 - `src/canvas.ts` - DOM renderer of the canvas and selection chrome
 - `src/interaction.ts` - pointer/keyboard handling, text editing
 - `src/panels.ts` - layers, tokens, inspector, comments
+- `src/markdown.ts`, `src/mermaid.ts` - Markdown rendering and Mermaid diagrams
 - `src/main.ts` - wiring, toolbar, tabs, share/save/open
 - `serve.ts` - Bun static server with on-the-fly bundling
 - `bench/render.bench.ts` - render benchmark (`bun run bench:render`)

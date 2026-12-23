@@ -5,7 +5,7 @@
 // across renders, and only the properties that actually changed are written.
 // That makes a render cheap enough to run on every pointer move.
 
-import type { DesignDoc, DesignNode } from "./model.ts";
+import type { Comment, DesignDoc, DesignNode } from "./model.ts";
 import { resolveColor } from "./model.ts";
 import type { LayoutEntry, View } from "./layout.ts";
 import { controlInfo } from "./jsonforms.ts";
@@ -22,22 +22,13 @@ export interface Rect {
   h: number;
 }
 
-export interface CommentPin {
-  id: string;
-  x: number;
-  y: number;
-  text: string;
-  resolved: boolean;
-  author: string;
-}
-
 export interface RenderOptions {
   selection: string[];
   hoverId: string | null;
   marquee: Rect | null;
   /** Text node currently being edited by the user - its DOM is left alone. */
   editingId: string | null;
-  comments: CommentPin[];
+  comments: Comment[];
   showComments: boolean;
 }
 
@@ -381,15 +372,19 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
 
   // Comment pins in screen space.
   if (options.showComments) {
-    for (const pin of options.comments) {
-      if (pin.resolved) continue;
+    options.comments.forEach((pin, index) => {
+      if (pin.resolved) return;
       const s = worldToScreen(view, pin.x, pin.y);
-      const dot = el("div", "comment-pin");
+      const dot = el("button", "comment-pin") as HTMLButtonElement;
+      dot.type = "button";
       dot.style.left = `${s.x}px`;
       dot.style.top = `${s.y}px`;
+      dot.textContent = String(index + 1);
+      dot.dataset.commentId = pin.id;
       dot.title = `${pin.author}: ${pin.text}`;
+      dot.setAttribute("aria-label", `Comment ${index + 1} by ${pin.author}`);
       overlay.appendChild(dot);
-    }
+    });
   }
 }
 
