@@ -4,12 +4,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   assignPathIds,
+  call,
   checkDesign,
   describeNode,
+  exportFlow,
   fitDocument,
+  flowOverview,
   formatTree,
+  linkLayer,
   loadDesign,
   placeNode,
+  setScreen,
   stackFrame,
 } from "../mcp/slate-layout.ts";
 import { parseDesign } from "../design-editor/src/format.ts";
@@ -59,6 +64,27 @@ frame "Box" 0 0 100 100 {
   }
   rect "Zero" 0 0 0 0 {
   }
+}
+`;
+
+const FLOW = `name "flow"
+
+frame "Login" 0 0 320 480 {
+  start
+  frame "Sign in" 20 100 200 44 {
+    link "Home"
+  }
+}
+
+frame "Home" 360 0 320 480 {
+  frame "Back" 20 100 200 44 {
+    link "Login" state "error"
+  }
+}
+
+frame "Login error" 720 0 320 480 {
+  screen "Login"
+  state "error"
 }
 `;
 
@@ -137,6 +163,10 @@ describe("slate-layout MCP", () => {
       "form_import",
       "form_export",
       "form_check",
+      "flow_overview",
+      "flow_link",
+      "flow_screen",
+      "flow_export",
     ]);
     expect(tools.find((tool) => tool.name === "layout_place")?.inputSchema.required).toEqual(["id"]);
   });
@@ -295,5 +325,58 @@ describe("slate-layout helpers", () => {
 
   test("malformed designs name the line", () => {
     expect(() => parseDesign('name "x"\nframe "F" 0 0 10 10 {\n')).toThrow(/line/);
+  });
+});
+
+describe("flow tools", () => {
+  test("flow_overview lists screens, states, links and the start", () => {
+    const text = flowOverview(parseDesign(FLOW));
+    expect(text).toContain("2 screen(s), 3 state(s), 2 link(s), 0 issue(s)");
+    expect(text).toContain("start Login");
+    expect(text).toContain("- Login (start): states default, error; 1 out, 1 in");
+    expect(text).toContain("-> Home  from Sign in");
+  });
+
+  test("flow_link points a layer at a screen and state and returns the design", async () => {
+    const doc = await loadDesign({ design: FLOW });
+    const text = linkLayer(doc, { id: "0.0", screen: "Login", state: "error" });
+    expect(text).toContain("Sign in links to Login · error");
+    expect(text).toContain('link "Login" state "error"');
+  });
+
+  test("flow_link rejects unknown screens and states", async () => {
+    const doc = await loadDesign({ design: FLOW });
+    expect(() => linkLayer(doc, { id: "0.0", screen: "Nope" })).toThrow(/no screen "Nope"/);
+    expect(() => linkLayer(doc, { id: "0.0", screen: "Home", state: "nope" })).toThrow(/no state "nope"/);
+    expect(() => linkLayer(doc, { id: "9", screen: "Home" })).toThrow(/no node/);
+  });
+
+  test("flow_screen sets the id, state and start flag", async () => {
+    const doc = await loadDesign({ design: FLOW });
+    const text = setScreen(doc, { id: "1", screen: "Dashboard", state: "empty", start: true });
+    expect(text).toContain("Home: Dashboard · empty (start)");
+    expect(doc.root[0].screen?.start).toBe(false);
+    expect(doc.root[1].screen).toMatchObject({ id: "Dashboard", state: "empty", start: true });
+  });
+
+  test("flow_screen only works on root frames", async () => {
+    const doc = await loadDesign({ design: FLOW });
+    expect(() => setScreen(doc, { id: "0.0", state: "x" })).toThrow(/root frame/);
+    expect(() => setScreen(doc, { id: "9", state: "x" })).toThrow(/no node/);
+  });
+
+  test("flow_export prints mermaid or json", async () => {
+    const doc = await loadDesign({ design: FLOW });
+    expect(exportFlow(doc, "mermaid")).toStartWith("flowchart LR");
+    const json = JSON.parse(exportFlow(doc, "json"));
+    expect(json.start).toBe("Login");
+    expect(json.links).toHaveLength(2);
+    expect(() => exportFlow(doc, "yaml")).toThrow(/mermaid or json/);
+  });
+
+  test("the call switch routes flow tools", async () => {
+    expect(await call("flow_overview", { design: FLOW })).toContain("2 screen(s)");
+    const exported = await call("flow_export", { design: FLOW, format: "json" });
+    expect(JSON.parse(exported).screens).toHaveLength(2);
   });
 });

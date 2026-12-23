@@ -13,6 +13,7 @@
 import { parseDesign, serializeDesign } from "../design-editor/src/format.ts";
 import { computeLayout, boundsOf, fitView, type LayoutEntry } from "../design-editor/src/layout.ts";
 import { exportJsonForms, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema } from "../design-editor/src/jsonforms.ts";
+import { DEFAULT_STATE, flowSummary, flowToJson, flowToMermaid, readFlow, screenIdOf, screenStateOf } from "../design-editor/src/flow.ts";
 import { findNode, walkNodes, type DesignDoc, type DesignNode, type JsonFormsElement } from "../design-editor/src/model.ts";
 import { expandHome } from "../src/util.ts";
 
@@ -133,6 +134,55 @@ const TOOLS = [
       required: ["uiSchema"],
     },
   },
+  {
+    name: "flow_overview",
+    description:
+      "Read the app flow of a .slate design: every screen (a root frame) with its states, the links between screens, which screen is the start, and issues (dangling links, unknown target states, unreachable screens, missing start). Use it to understand an app's screens before changing navigation.",
+    inputSchema: { type: "object", properties: { ...DESIGN_INPUT } },
+  },
+  {
+    name: "flow_link",
+    description:
+      "Point a layer at a screen (and optionally one of its states) - the navigation a button triggers - and get the updated design back. The target must be an existing screen id from flow_overview.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        id: { type: "string", description: "Node id of the layer carrying the link." },
+        screen: { type: "string", description: "Target screen id." },
+        state: { type: "string", description: "Optional target state." },
+      },
+      required: ["id", "screen"],
+    },
+  },
+  {
+    name: "flow_screen",
+    description:
+      "Set the screen id, state or start flag of a root frame and get the updated design back. Frames sharing a screen id are states of the same screen; an empty screen or state resets to the frame name and \"default\". Setting start clears the flag on other screens.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        id: { type: "string", description: "Root frame node id." },
+        screen: { type: "string", description: "Screen id (empty resets to the frame name)." },
+        state: { type: "string", description: "State name (empty or \"default\" resets it)." },
+        start: { type: "boolean", description: "Mark as the app's start screen (or unmark)." },
+      },
+      required: ["id"],
+    },
+  },
+  {
+    name: "flow_export",
+    description:
+      "Export the app flow as a Mermaid flowchart (screens, states and labelled links) or as JSON (screens, states, links with the layers that trigger them). Use it to drop the flow into docs, a PR description or a router skeleton.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        format: { type: "string", enum: ["mermaid", "json"], description: "Output format (default mermaid)." },
+      },
+    },
+  },
 ];
 
 /** MCP arguments may arrive as parsed JSON or as a JSON string. */
@@ -200,6 +250,76 @@ export function checkForm(uiSchema: unknown, dataSchema?: unknown): string {
   const ui = uiSchemaArg(uiSchema);
   const data = dataSchemaArg(dataSchema);
   return issueLines(ui, data).join("\n");
+}
+
+// ---------------------------------------------------------------- flow
+
+export function flowOverview(doc: DesignDoc): string {
+  const report = readFlow(doc);
+  const counts = flowSummary(report);
+  const lines = [
+    `${counts.screens} screen(s), ${counts.states} state(s), ${counts.edges} link(s), ${counts.issues} issue(s)`,
+    `start ${report.start ?? "(none)"}`,
+  ];
+  for (const screen of report.screens) {
+    const states = screen.states.map((state) => `${state.name}${state.frameIds.length > 1 ? ` x${state.frameIds.length}` : ""}`).join(", ");
+    lines.push(
+      `- ${screen.id}${screen.start ? " (start)" : ""}: states ${states}; ${screen.outgoing.length} out, ${screen.incoming.length} in`,
+    );
+    for (const edge of screen.outgoing) {
+      lines.push(`    -> ${edge.to}${edge.toState ? ` state ${edge.toState}` : ""}  from ${edge.path.slice(1).join(" / ")}`);
+    }
+  }
+  for (const issue of report.issues) lines.push(`${issue.severity.toUpperCase()} ${issue.message}`);
+  return lines.join("\n");
+}
+
+export function linkLayer(doc: DesignDoc, args: { id: string; screen: string; state?: string }): string {
+  const node = findNode(doc.root, args.id);
+  if (!node) throw new Error(`no node with id ${args.id}`);
+  const report = readFlow(doc);
+  const target = report.screens.find((screen) => screen.id === args.screen);
+  if (!target) {
+    const known = report.screens.map((screen) => screen.id).join(", ") || "(none)";
+    throw new Error(`no screen "${args.screen}" - screens: ${known}`);
+  }
+  if (args.state !== undefined && !target.states.some((state) => state.name === args.state)) {
+    throw new Error(`screen ${args.screen} has no state "${args.state}" - states: ${target.states.map((state) => state.name).join(", ")}`);
+  }
+  node.link = args.state ? { screen: args.screen, state: args.state } : { screen: args.screen };
+  return [`${node.name} links to ${args.screen}${args.state ? ` · ${args.state}` : ""}`, "", serializeDesign(doc)].join("\n");
+}
+
+export function setScreen(doc: DesignDoc, args: { id: string; screen?: string; state?: string; start?: boolean }): string {
+  const node = findNode(doc.root, args.id);
+  if (!node) throw new Error(`no node with id ${args.id}`);
+  if (!doc.root.includes(node)) throw new Error(`${node.name} is not a root frame - screens are root frames`);
+
+  if (args.screen !== undefined) {
+    const id = args.screen.trim();
+    node.screen = { ...node.screen, id: id || undefined };
+  }
+  if (args.state !== undefined) {
+    const state = args.state.trim();
+    node.screen = { ...node.screen, state: state && state !== DEFAULT_STATE ? state : undefined };
+  }
+  if (args.start !== undefined) {
+    if (args.start) {
+      for (const frame of doc.root) if (frame.screen?.start) frame.screen.start = false;
+    }
+    node.screen = { ...node.screen, start: args.start };
+  }
+  if (node.screen && Object.values(node.screen).every((value) => value === undefined || value === false)) delete node.screen;
+
+  const meta = `${screenIdOf(node)} · ${screenStateOf(node)}${node.screen?.start ? " (start)" : ""}`;
+  return [`${node.name}: ${meta}`, "", serializeDesign(doc)].join("\n");
+}
+
+export function exportFlow(doc: DesignDoc, format: string): string {
+  const report = readFlow(doc);
+  if (format === "mermaid") return flowToMermaid(report);
+  if (format === "json") return JSON.stringify(flowToJson(report), null, 2);
+  throw new Error("format must be mermaid or json");
 }
 
 /** LLM-facing ids: the index path in the tree, stable across parses of the same design. */
@@ -447,6 +567,23 @@ export async function call(name: string, args: Record<string, unknown>): Promise
       return exportForm(await loadDesign(args));
     case "form_check":
       return checkForm(args.uiSchema, args.dataSchema);
+    case "flow_overview":
+      return flowOverview(await loadDesign(args));
+    case "flow_link":
+      return linkLayer(await loadDesign(args), {
+        id: String(args.id ?? ""),
+        screen: String(args.screen ?? ""),
+        state: args.state === undefined ? undefined : String(args.state),
+      });
+    case "flow_screen":
+      return setScreen(await loadDesign(args), {
+        id: String(args.id ?? ""),
+        screen: args.screen === undefined ? undefined : String(args.screen),
+        state: args.state === undefined ? undefined : String(args.state),
+        start: args.start === undefined ? undefined : args.start === true || args.start === "true",
+      });
+    case "flow_export":
+      return exportFlow(await loadDesign(args), String(args.format ?? "mermaid"));
     default:
       throw new Error(`unknown tool ${name}`);
   }
