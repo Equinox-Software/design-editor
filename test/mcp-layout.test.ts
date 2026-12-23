@@ -33,6 +33,22 @@ frame "Card" 10 20 200 120 {
 }
 `;
 
+const SEARCH_DATA = {
+  type: "object",
+  properties: {
+    query: { type: "string", title: "Search" },
+    city: { type: "string", title: "City", enum: ["Lindau", "Konstanz"] },
+  },
+};
+
+const SEARCH_UI = {
+  type: "HorizontalLayout",
+  elements: [
+    { type: "Control", scope: "#/properties/query" },
+    { type: "Control", scope: "#/properties/city" },
+  ],
+};
+
 const BROKEN = `name "broken"
 
 frame "Box" 0 0 100 100 {
@@ -118,6 +134,9 @@ describe("slate-layout MCP", () => {
       "layout_place",
       "layout_stack",
       "layout_fit",
+      "form_import",
+      "form_export",
+      "form_check",
     ]);
     expect(tools.find((tool) => tool.name === "layout_place")?.inputSchema.required).toEqual(["id"]);
   });
@@ -162,6 +181,37 @@ describe("slate-layout MCP", () => {
     expect(text).toMatch(/PROBLEM .*Spill.*overflows its frame Box/);
     expect(text).toMatch(/PROBLEM .*unknown token @nope/);
     expect(text).toMatch(/PROBLEM .*Zero.*empty size/);
+  });
+
+  test("form_import turns a ui schema into a design", async () => {
+    const { text, isError } = await callTool("form_import", { uiSchema: SEARCH_UI, dataSchema: SEARCH_DATA });
+    expect(isError).toBe(false);
+    expect(text).toContain("imported 3 element(s), 2 control(s)");
+    expect(text).toContain("no issues");
+    expect(text).toContain("jf-data {");
+    expect(text).toContain('jf {"scope":"#/properties/query","type":"Control"}');
+  });
+
+  test("form_export reads the design back to the ui schema", async () => {
+    const imported = await callTool("form_import", { uiSchema: SEARCH_UI, dataSchema: SEARCH_DATA });
+    const design = imported.text.slice(imported.text.indexOf('name "'));
+    const exported = await callTool("form_export", { design });
+    expect(exported.isError).toBe(false);
+    expect(exported.text).toContain("exported 3 element(s), 2 control(s)");
+    expect(JSON.parse(exported.text.slice(exported.text.indexOf("{")))).toEqual(SEARCH_UI);
+  });
+
+  test("form_check reports the problems it finds", async () => {
+    const { text } = await callTool("form_check", { uiSchema: { type: "Control" }, dataSchema: SEARCH_DATA });
+    expect(text).toContain("ERROR Control has no scope");
+  });
+
+  test("layout_compute shows JSONForms bindings", async () => {
+    const imported = await callTool("form_import", { uiSchema: SEARCH_UI, dataSchema: SEARCH_DATA });
+    const design = imported.text.slice(imported.text.indexOf('name "'));
+    const { text } = await callTool("layout_compute", { design });
+    expect(text).toContain("jf HorizontalLayout");
+    expect(text).toContain("jf Control #/properties/city");
   });
 
   test("layout_fit reports the camera for a viewport", async () => {

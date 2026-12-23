@@ -12,7 +12,8 @@
  */
 import { parseDesign, serializeDesign } from "../design-editor/src/format.ts";
 import { computeLayout, boundsOf, fitView, type LayoutEntry } from "../design-editor/src/layout.ts";
-import { findNode, walkNodes, type DesignDoc, type DesignNode } from "../design-editor/src/model.ts";
+import { exportJsonForms, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema } from "../design-editor/src/jsonforms.ts";
+import { findNode, walkNodes, type DesignDoc, type DesignNode, type JsonFormsElement } from "../design-editor/src/model.ts";
 import { expandHome } from "../src/util.ts";
 
 const DESIGN_INPUT = {
@@ -99,7 +100,107 @@ const TOOLS = [
       required: ["width", "height"],
     },
   },
+  {
+    name: "form_import",
+    description:
+      "Turn a JSONForms ui schema (plus an optional data schema) into a .slate design: layouts become stack frames, controls become MUI-flavoured previews. Returns the design source and any issues. Use it to start a JSONForms design or to convert an existing ui schema - especially for MUI search forms.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        uiSchema: { type: "object", description: "The JSONForms ui schema (one element or an array), as JSON or a JSON string." },
+        dataSchema: { type: "object", description: "Optional JSON schema of the form data - drives control inference and scope checks." },
+        name: { type: "string", description: "Design name (default JSONForms)." },
+      },
+      required: ["uiSchema"],
+    },
+  },
+  {
+    name: "form_export",
+    description:
+      "Export the JSONForms ui schema from a .slate design and check it against the design's data schema. Bound layers become elements in tree order; unbound decoration is skipped. Use it to hand a design back to a React JSONForms app.",
+    inputSchema: { type: "object", properties: { ...DESIGN_INPUT } },
+  },
+  {
+    name: "form_check",
+    description:
+      "Check a JSONForms ui schema against an optional data schema: unknown scopes, controls without a scope, duplicate bindings, required properties without a control, empty layouts, bad Categorization children and rule conditions that do not resolve.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        uiSchema: { type: "object", description: "The ui schema, as JSON or a JSON string." },
+        dataSchema: { type: "object", description: "Optional data schema for scope checks." },
+      },
+      required: ["uiSchema"],
+    },
+  },
 ];
+
+/** MCP arguments may arrive as parsed JSON or as a JSON string. */
+function jsonArg(value: unknown): unknown {
+  if (value === undefined) return undefined;
+  if (typeof value === "string") return JSON.parse(value);
+  return value;
+}
+
+function uiSchemaArg(value: unknown): JsonFormsElement {
+  const parsed = jsonArg(value);
+  return parseUiSchema(typeof parsed === "string" ? parsed : JSON.stringify(parsed));
+}
+
+function dataSchemaArg(value: unknown): unknown {
+  const parsed = jsonArg(value);
+  if (parsed === undefined) return undefined;
+  return parseDataSchema(typeof parsed === "string" ? parsed : JSON.stringify(parsed));
+}
+
+function countElements(element: JsonFormsElement): { elements: number; controls: number } {
+  const children = Array.isArray(element.elements) ? (element.elements as JsonFormsElement[]) : [];
+  let elements = 1;
+  let controls = element.type === "Control" ? 1 : 0;
+  for (const child of children) {
+    const count = countElements(child);
+    elements += count.elements;
+    controls += count.controls;
+  }
+  return { elements, controls };
+}
+
+function issueLines(ui: JsonFormsElement, data: unknown): string[] {
+  const issues = jsonformsIssues(ui, data);
+  if (issues.length === 0) return ["no issues"];
+  return issues.map((issue) => `${issue.severity.toUpperCase()} ${issue.message}${issue.path ? ` (${issue.path})` : ""}`);
+}
+
+export function importForm(uiSchema: unknown, dataSchema?: unknown, name?: string): string {
+  const ui = uiSchemaArg(uiSchema);
+  const data = dataSchemaArg(dataSchema);
+  const doc = importJsonForms(ui, data, name || "JSONForms");
+  const count = countElements(ui);
+  return [
+    `imported ${count.elements} element(s), ${count.controls} control(s)`,
+    ...issueLines(ui, data),
+    "",
+    serializeDesign(doc),
+  ].join("\n");
+}
+
+export function exportForm(doc: DesignDoc): string {
+  const ui = exportJsonForms(doc);
+  if (!ui) throw new Error("no layer in the design is bound to JSONForms - bind one in the editor or import a ui schema first");
+  const count = countElements(ui);
+  return [
+    `exported ${count.elements} element(s), ${count.controls} control(s)`,
+    ...issueLines(ui, doc.jsonforms?.dataSchema),
+    "",
+    JSON.stringify(ui, null, 2),
+  ].join("\n");
+}
+
+export function checkForm(uiSchema: unknown, dataSchema?: unknown): string {
+  const ui = uiSchemaArg(uiSchema);
+  const data = dataSchemaArg(dataSchema);
+  return issueLines(ui, data).join("\n");
+}
 
 /** LLM-facing ids: the index path in the tree, stable across parses of the same design. */
 export function assignPathIds(doc: DesignDoc): DesignDoc {
@@ -134,6 +235,10 @@ function nodeLine(entry: LayoutEntry, indent: number): string {
   const bits = [`${"  ".repeat(indent)}${node.name} [${node.type}] #${node.id} ${rectText(entry)}`];
   if (node.stack) bits.push(`stack ${node.stack.dir} gap=${node.stack.gap} pad=${node.stack.pad}`);
   if (!node.visible) bits.push("hidden");
+  if (node.jsonforms) {
+    const scope = typeof node.jsonforms.scope === "string" ? ` ${node.jsonforms.scope}` : "";
+    bits.push(`jf ${node.jsonforms.type}${scope}`);
+  }
   if (node.type === "text") bits.push(`"${node.text.split("\n")[0].slice(0, 40)}"`);
   return bits.join("  ");
 }
@@ -175,6 +280,7 @@ export function describeNode(doc: DesignDoc, id: string): string {
   if (node.type === "text") {
     lines.push(`text    "${node.text}"  ${node.fontSize}px / ${node.fontWeight}  ${node.textColor}  ${node.align}`);
   }
+  if (node.jsonforms) lines.push(`jf      ${JSON.stringify(node.jsonforms)}`);
   if (node.children.length > 0) {
     lines.push(`children (${node.children.length}):`);
     for (const child of node.children) {
@@ -335,6 +441,12 @@ export async function call(name: string, args: Record<string, unknown>): Promise
       });
     case "layout_fit":
       return fitDocument(await loadDesign(args), Number(args.width), Number(args.height));
+    case "form_import":
+      return importForm(args.uiSchema, args.dataSchema, args.name === undefined ? undefined : String(args.name));
+    case "form_export":
+      return exportForm(await loadDesign(args));
+    case "form_check":
+      return checkForm(args.uiSchema, args.dataSchema);
     default:
       throw new Error(`unknown tool ${name}`);
   }
