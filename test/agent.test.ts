@@ -362,3 +362,63 @@ describe("contract", () => {
     }
   });
 });
+
+describe("screens", () => {
+  function flowDoc(): DesignDoc {
+    const doc = createDoc("Flow");
+    const login = createNode("frame", { id: "login", name: "Login", x: 0, y: 0, w: 320, h: 480 });
+    login.children.push(createNode("rect", { id: "button", name: "Sign in" }));
+    doc.root.push(login);
+    return doc;
+  }
+
+  test("new screen adds a root frame to the right", () => {
+    const result = runAgent("new screen Checkout", flowDoc(), []);
+    const created = findNode(result.doc.root, result.changedIds[0])!;
+    expect(created.type).toBe("frame");
+    expect(created.name).toBe("Checkout");
+    expect([created.x, created.y]).toEqual([360, 0]);
+  });
+
+  test("link to wires the selection, with an optional state", () => {
+    const result = runAgent("link to Home state loading", flowDoc(), ["button"]);
+    expect(findNode(result.doc.root, "button")!.link).toEqual({ screen: "Home", state: "loading" });
+  });
+
+  test("link without a target asks for one", () => {
+    const result = runAgent("link to", flowDoc(), ["button"]);
+    expect(result.changedIds).toEqual([]);
+  });
+
+  test("state sets the state of the selected root frame", () => {
+    const result = runAgent("state empty", flowDoc(), ["login"]);
+    expect(result.doc.root[0].screen).toEqual({ id: "Login", state: "empty" });
+  });
+
+  test("state needs a root frame", () => {
+    const result = runAgent("state empty", flowDoc(), ["button"]);
+    expect(result.doc.root[0].screen).toBeUndefined();
+  });
+
+  test("add state duplicates the screen as a variant with fresh ids", () => {
+    const doc = flowDoc();
+    const result = runAgent("add state error", doc, ["login"]);
+    const copy = findNode(result.doc.root, result.changedIds[0])!;
+    expect(copy.screen).toEqual({ id: "Login", state: "error" });
+    expect(copy.name).toBe("Login (error)");
+    expect(copy.x).toBe(320 + 24);
+    expect(copy.children[0].id).not.toBe(doc.root[0].children[0].id);
+  });
+
+  test("an existing state is not duplicated again", () => {
+    const doc = flowDoc();
+    doc.root[0].screen = { id: "Login", state: "error" };
+    const result = runAgent("add state error", doc, ["login"]);
+    expect(result.changedIds).toEqual([]);
+  });
+
+  test("start screen marks the entry point", () => {
+    const result = runAgent("start screen", flowDoc(), ["login"]);
+    expect(result.doc.root[0].screen?.start).toBe(true);
+  });
+});

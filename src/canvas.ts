@@ -9,6 +9,7 @@ import type { DesignDoc, DesignNode } from "./model.ts";
 import { resolveColor } from "./model.ts";
 import type { LayoutEntry, View } from "./layout.ts";
 import { controlInfo } from "./jsonforms.ts";
+import { linkOf, screenIdOf, screenStateOf } from "./flow.ts";
 
 export { fitView } from "./layout.ts";
 export type { View } from "./layout.ts";
@@ -83,11 +84,14 @@ interface NodeView {
   content: HTMLElement;
   title: HTMLElement | null;
   text: Text | null;
+  /** Navigation badge (a real element - ::after is the JSONForms badge). */
+  link: HTMLElement;
   /** Last applied box/style signature. */
   box: string;
   textValue: string;
   titleValue: string;
   jfKey: string;
+  linkValue: string;
 }
 
 interface WorldState {
@@ -135,7 +139,11 @@ function createView(node: DesignNode): NodeView {
     wrapper.appendChild(content);
   }
 
-  return { wrapper, content, title, text, box: "", textValue: "", titleValue: "", jfKey: "" };
+  const link = el("span", "link-badge");
+  link.style.display = "none";
+  wrapper.appendChild(link);
+
+  return { wrapper, content, title, text, link, box: "", textValue: "", titleValue: "", jfKey: "", linkValue: "" };
 }
 
 /** Everything that decides the wrapper's (and frame content's) box styles. */
@@ -204,13 +212,24 @@ function updateTitle(view: NodeView, node: DesignNode): void {
 function updateBadge(view: NodeView, node: DesignNode, doc: DesignDoc): void {
   const meta = node.jsonforms;
   const key = meta ? `${meta.type}|${typeof meta.scope === "string" ? meta.scope : ""}|${JSON.stringify(meta.options ?? {})}` : "";
-  if (key === view.jfKey) return;
-  view.jfKey = key;
-  if (!meta) {
-    delete view.wrapper.dataset.jf;
-    return;
+  if (key !== view.jfKey) {
+    view.jfKey = key;
+    if (!meta) {
+      delete view.wrapper.dataset.jf;
+    } else {
+      view.wrapper.dataset.jf = meta.type === "Control" ? controlInfo(meta, doc.jsonforms?.dataSchema).mui : meta.type;
+    }
   }
-  view.wrapper.dataset.jf = meta.type === "Control" ? controlInfo(meta, doc.jsonforms?.dataSchema).mui : meta.type;
+
+  const link = linkOf(node);
+  const wanted = link ? `→ ${link.screen}${link.state ? ` · ${link.state}` : ""}` : "";
+  if (wanted !== view.linkValue) {
+    view.linkValue = wanted;
+    view.link.textContent = wanted;
+    view.link.style.display = link ? "" : "none";
+    if (link) view.wrapper.dataset.link = link.screen;
+    else delete view.wrapper.dataset.link;
+  }
 }
 
 /** Puts `desired` in order, moving only what is out of place. */
@@ -356,6 +375,16 @@ export function renderCanvas(refs: CanvasRefs, doc: DesignDoc, layout: Map<strin
   const roots = doc.root.map((node) => renderNode(node, doc, layout, state, 0, 0, options));
   reconcileChildren(state.inner, roots);
   sweep(state);
+
+  // Screens are root frames: expose id, state and start for the canvas chrome.
+  doc.root.forEach((node, index) => {
+    const wrapper = roots[index];
+    if (!wrapper || node.type !== "frame") return;
+    wrapper.dataset.screen = screenIdOf(node);
+    wrapper.dataset.state = screenStateOf(node);
+    if (node.screen?.start) wrapper.dataset.start = "true";
+    else delete wrapper.dataset.start;
+  });
 
   world.style.transform = `translate(${view.panX}px, ${view.panY}px) scale(${view.zoom})`;
   renderOverlay(refs, layout, view, options);

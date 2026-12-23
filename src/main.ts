@@ -9,8 +9,9 @@ import { fitView, renderCanvas, screenToWorld, type CanvasRefs, type CommentPin 
 import { attachInteractions, zoomAt } from "./interaction.ts";
 import { parseDesign, serializeDesign } from "./format.ts";
 import { runAgent } from "./agent.ts";
-import { renderComments, renderInspector, renderLayers, renderOverview, renderTokens } from "./panels.ts";
+import { renderComments, renderInspector, renderLayers, renderOverview, renderScreens, renderTokens } from "./panels.ts";
 import { exportJsonForms, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "./jsonforms.ts";
+import { findScreenFrame } from "./flow.ts";
 import {
   applyTheme,
   defaultTheme,
@@ -102,6 +103,9 @@ const tokensPanel = $<HTMLElement>("#tokens-panel");
 const overviewPanel = $<HTMLElement>("#overview-panel");
 const overviewBody = $<HTMLElement>("#overview-body");
 const overviewSummary = $<HTMLElement>("#overview-summary");
+const screensPanel = $<HTMLElement>("#screens-panel");
+const screensBody = $<HTMLElement>("#screens-body");
+const screensSummary = $<HTMLElement>("#screens-summary");
 const docsPanel = $<HTMLElement>("#docs-panel");
 const docsNav = $<HTMLElement>("#docs-nav");
 const docsArticle = $<HTMLElement>("#docs-article");
@@ -157,6 +161,7 @@ function render(): void {
     if (!containsFocus(tokensList)) renderTokens(editor, tokensList);
     renderComments(editor, commentsPanel);
     if (!overviewPanel.classList.contains("hidden")) renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
+    if (!screensPanel.classList.contains("hidden")) renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText);
   }
   if (!containsFocus(inspector)) renderInspector(editor, inspector);
 
@@ -235,7 +240,7 @@ fileNameInput.addEventListener("change", () => {
   editor.emit();
 });
 
-type Tab = "canvas" | "code" | "tokens" | "overview" | "jsonforms" | "docs";
+type Tab = "canvas" | "code" | "tokens" | "overview" | "screens" | "jsonforms" | "docs";
 
 const tabButtons = [...document.querySelectorAll<HTMLButtonElement>("#tabs .tab")];
 
@@ -248,6 +253,7 @@ const setTab = (tab: Tab): void => {
   codePanel.classList.toggle("hidden", tab !== "code");
   tokensPanel.classList.toggle("hidden", tab !== "tokens");
   overviewPanel.classList.toggle("hidden", tab !== "overview");
+  screensPanel.classList.toggle("hidden", tab !== "screens");
   jsonformsPanel.classList.toggle("hidden", tab !== "jsonforms");
   docsPanel.classList.toggle("hidden", tab !== "docs");
   if (tab === "code") {
@@ -255,6 +261,7 @@ const setTab = (tab: Tab): void => {
     codeError.textContent = "";
   }
   if (tab === "overview") renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
+  if (tab === "screens") renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText);
   if (tab === "jsonforms") showJsonForms();
   if (tab === "docs") docsView.show();
 };
@@ -270,6 +277,18 @@ const jumpToNode = (id: string): void => {
   }
   editor.emit();
 };
+
+/** Shows a screen (and state) on the canvas - used by links and the Screens panel. */
+const navigateToScreen = (screen: string, state?: string): void => {
+  const frame = findScreenFrame(editor.doc, screen, state);
+  if (frame) jumpToNode(frame.id);
+  else toast(`No frame for screen ${screen}${state ? ` · ${state}` : ""}`);
+};
+
+window.addEventListener("editor:navigate", (event) => {
+  const detail = (event as CustomEvent<{ screen: string; state?: string }>).detail;
+  navigateToScreen(detail.screen, detail.state);
+});
 
 for (const button of tabButtons) {
   button.addEventListener("click", () => setTab(button.dataset.tab as Tab));
@@ -569,6 +588,13 @@ function toast(message: string): void {
   window.setTimeout(() => toastEl.classList.add("hidden"), 2200);
 }
 
+function copyText(text: string, label: string): void {
+  navigator.clipboard.writeText(text).then(
+    () => toast(`${label} copied`),
+    () => toast("Could not copy to the clipboard"),
+  );
+}
+
 // ------------------------------------------------------------ file actions
 
 function saveFile(): void {
@@ -757,6 +783,7 @@ attachInteractions(editor, viewport, {
   },
   zoomIn: () => zoomAt(editor, 1.25, viewport.clientWidth / 2, viewport.clientHeight / 2),
   zoomOut: () => zoomAt(editor, 0.8, viewport.clientWidth / 2, viewport.clientHeight / 2),
+  navigate: navigateToScreen,
 });
 
 let hoverRaf = 0;

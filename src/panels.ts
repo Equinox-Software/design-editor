@@ -4,10 +4,11 @@
 
 import type { Editor } from "./state.ts";
 import type { DesignNode, JsonFormsElement } from "./model.ts";
-import { findNode, resolveColor, walkNodes } from "./model.ts";
+import { cloneNode, findNode, resolveColor, walkNodes } from "./model.ts";
 import { boundsOf, computeLayout, type LayoutEntry } from "./layout.ts";
 import { duplicateSelection, deleteSelection } from "./interaction.ts";
 import { colorUsage, elementUsage, usageSummary, type UsageLocation } from "./overview.ts";
+import { flowSummary, flowToJson, flowToMermaid, layoutFlow, readFlow, screenIdOf, type FlowEdge, type FlowScreen } from "./flow.ts";
 import {
   controlInfo,
   createElementNode,
@@ -116,6 +117,13 @@ function layerRow(editor: Editor, node: DesignNode, depth: number): HTMLElement 
     });
   });
   row.appendChild(name);
+
+  if (node.link) {
+    const link = el("span", "layer-link");
+    link.textContent = `→ ${node.link.screen}${node.link.state ? ` · ${node.link.state}` : ""}`;
+    link.title = `Links to ${node.link.screen}${node.link.state ? ` (${node.link.state})` : ""}`;
+    row.appendChild(link);
+  }
 
   const eye = iconButton("layer-eye", node.visible ? "Hide layer" : "Show layer", node.visible ? "◦" : "●");
   eye.addEventListener("click", (event) => {
@@ -543,6 +551,177 @@ function renderJsonFormsInspector(editor: Editor, container: HTMLElement, node: 
   box.appendChild(remove);
 }
 
+// ---------------------------------------------------------------- screens
+
+function checkboxField(label: string, checked: boolean, onChange: (value: boolean) => void): HTMLElement {
+  const wrap = el("label", "field checkbox-field");
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.checked = checked;
+  input.addEventListener("change", () => onChange(input.checked));
+  const span = el("span");
+  span.textContent = label;
+  wrap.append(input, span);
+  return wrap;
+}
+
+function goToScreen(screen: string, state?: string): void {
+  window.dispatchEvent(new CustomEvent("editor:navigate", { detail: { screen, state } }));
+}
+
+/** Screen id, state, start and state variants - only for root frames. */
+function renderScreenInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
+  if (node.type !== "frame" || !editor.doc.root.includes(node)) return;
+  const box = section(container, "Screen");
+
+  box.appendChild(
+    textField("Screen", node.screen?.id ?? "", (value) =>
+      editor.update((doc) => {
+        const target = findNode(doc.root, node.id);
+        if (!target) return;
+        const id = value.trim();
+        target.screen = { ...target.screen, ...(id ? { id } : { id: undefined }) };
+        if (target.screen && Object.values(target.screen).every((entry) => entry === undefined)) delete target.screen;
+      }),
+    ),
+  );
+
+  box.appendChild(
+    textField("State", node.screen?.state ?? "", (value) =>
+      editor.update((doc) => {
+        const target = findNode(doc.root, node.id);
+        if (!target) return;
+        const state = value.trim();
+        target.screen = { ...target.screen, ...(state && state !== "default" ? { state } : { state: undefined }) };
+        if (target.screen && Object.values(target.screen).every((entry) => entry === undefined)) delete target.screen;
+      }),
+    ),
+  );
+
+  box.appendChild(
+    checkboxField("Start screen", node.screen?.start === true, (value) =>
+      editor.update((doc) => {
+        for (const frame of doc.root) {
+          if (!frame.screen?.start) continue;
+          frame.screen.start = false;
+        }
+        const target = findNode(doc.root, node.id);
+        if (!target) return;
+        target.screen = { ...target.screen, start: value };
+      }),
+    ),
+  );
+
+  const addRow = el("div", "insp-row");
+  const stateInput = document.createElement("input");
+  stateInput.placeholder = "new state";
+  stateInput.setAttribute("aria-label", "New state name");
+  const add = el("button", "ghost-btn") as HTMLButtonElement;
+  add.type = "button";
+  add.textContent = "Add state";
+  add.addEventListener("click", () => {
+    const state = stateInput.value.trim();
+    if (!state) return;
+    let created = "";
+    editor.update((doc) => {
+      const source = findNode(doc.root, node.id);
+      if (!source || !doc.root.includes(source)) return;
+      const screen = screenIdOf(source);
+      if (readFlow(doc).screens.find((entry) => entry.id === screen)?.states.some((entry) => entry.name === state)) return;
+      const copy = cloneNode(source);
+      copy.screen = { id: screen, state };
+      copy.name = `${source.name} (${state})`;
+      copy.x = Math.max(...doc.root.filter((frame) => frame.type === "frame" && screenIdOf(frame) === screen).map((frame) => frame.x + frame.w)) + 24;
+      copy.y = source.y;
+      doc.root.push(copy);
+      created = copy.id;
+    });
+    if (created) {
+      editor.select([created]);
+      stateInput.value = "";
+    }
+  });
+  addRow.append(stateInput, add);
+  box.appendChild(addRow);
+}
+
+/** Navigation target of the selected layer, with a canvas picker. */
+function renderLinkInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
+  const box = section(container, "Link");
+  const screens = readFlow(editor.doc).screens;
+  const target = node.link?.screen ?? "";
+
+  const options: Array<[string, string]> = [["", "No link"], ...screens.map((screen) => [screen.id, screen.id] as [string, string])];
+  if (target && !screens.some((screen) => screen.id === target)) options.push([target, `${target} (missing)`]);
+
+  const row = el("div", "insp-row");
+  row.appendChild(
+    selectField(options, target, (value) =>
+      editor.update((doc) => {
+        const selected = findNode(doc.root, node.id);
+        if (!selected) return;
+        if (!value) {
+          delete selected.link;
+          return;
+        }
+        const state = selected.link?.state;
+        const known = readFlow(doc).screens.find((screen) => screen.id === value)?.states.some((entry) => entry.name === state);
+        selected.link = state && known ? { screen: value, state } : { screen: value };
+      }),
+    ),
+  );
+
+  const targetScreen = screens.find((screen) => screen.id === target);
+  const stateOptions: Array<[string, string]> = [["", "any state"], ...(targetScreen?.states.map((state) => [state.name, state.name] as [string, string]) ?? [])];
+  row.appendChild(
+    selectField(stateOptions, node.link?.state ?? "", (value) =>
+      editor.update((doc) => {
+        const selected = findNode(doc.root, node.id);
+        if (!selected?.link) return;
+        selected.link = value ? { ...selected.link, state: value } : { screen: selected.link.screen };
+      }),
+    ),
+  );
+  box.appendChild(row);
+
+  const actions = el("div", "insp-row three");
+  const pick = el("button", "ghost-btn") as HTMLButtonElement;
+  pick.type = "button";
+  pick.textContent = "Pick target";
+  pick.title = "Link mode: click a screen frame on the canvas";
+  pick.addEventListener("click", () => {
+    editor.tool = "link";
+    editor.emit();
+  });
+  actions.appendChild(pick);
+
+  if (target) {
+    const go = el("button", "ghost-btn") as HTMLButtonElement;
+    go.type = "button";
+    go.textContent = "Go";
+    go.addEventListener("click", () => goToScreen(target, node.link?.state));
+    actions.appendChild(go);
+
+    const clear = el("button", "ghost-btn") as HTMLButtonElement;
+    clear.type = "button";
+    clear.textContent = "Clear";
+    clear.addEventListener("click", () =>
+      editor.update((doc) => {
+        const selected = findNode(doc.root, node.id);
+        if (selected) delete selected.link;
+      }),
+    );
+    actions.appendChild(clear);
+  }
+  box.appendChild(actions);
+
+  if (!target) {
+    const note = el("div", "jf-insp-note");
+    note.textContent = "Pick a screen, or press L and click one on the canvas.";
+    box.appendChild(note);
+  }
+}
+
 export function renderInspector(editor: Editor, container: HTMLElement): void {
   if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}`)) return;
   container.replaceChildren();
@@ -683,6 +862,8 @@ export function renderInspector(editor: Editor, container: HTMLElement): void {
     }
   }
 
+  renderScreenInspector(editor, container, node);
+  renderLinkInspector(editor, container, node);
   renderJsonFormsInspector(editor, container, node);
 
   const actions = el("div", "insp-actions");
@@ -829,4 +1010,189 @@ export function renderOverview(editor: Editor, container: HTMLElement, summary: 
   columns.appendChild(elements);
 
   container.appendChild(columns);
+}
+
+// ---------------------------------------------------------------- screens
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function svgEl(tag: string, attrs: Record<string, string> = {}): SVGElement {
+  const element = document.createElementNS(SVG_NS, tag) as SVGElement;
+  for (const [name, value] of Object.entries(attrs)) element.setAttribute(name, value);
+  return element;
+}
+
+function connectionRow(arrow: string, target: string, detail: string, onJump: () => void): HTMLButtonElement {
+  const row = el("button", "screen-link") as HTMLButtonElement;
+  row.type = "button";
+  const dir = el("span", "screen-link-dir");
+  dir.textContent = arrow;
+  const label = el("span", "screen-link-target");
+  label.textContent = target;
+  const sub = el("span", "screen-link-detail");
+  sub.textContent = detail;
+  row.append(dir, label, sub);
+  row.addEventListener("click", onJump);
+  return row;
+}
+
+/** The app's screens: flow graph, states per screen, connections and issues. */
+export function renderScreens(
+  editor: Editor,
+  container: HTMLElement,
+  summary: HTMLElement,
+  onJump: (id: string) => void,
+  onCopy: (text: string, label: string) => void,
+): void {
+  if (!stale(container, String(editor.docRevision))) return;
+  container.replaceChildren();
+  const report = readFlow(editor.doc);
+  const counts = flowSummary(report);
+  summary.textContent = `${counts.screens} screens · ${counts.states} states · ${counts.edges} links · ${counts.issues} issues`;
+
+  if (report.screens.length === 0) {
+    const empty = el("div", "empty-note");
+    empty.textContent = "No screens yet. Every root frame is a screen - draw a frame to start.";
+    container.appendChild(empty);
+    return;
+  }
+
+  const actions = el("div", "screens-actions");
+  const copyMermaid = el("button", "ghost-btn") as HTMLButtonElement;
+  copyMermaid.type = "button";
+  copyMermaid.textContent = "Copy Mermaid";
+  copyMermaid.addEventListener("click", () => onCopy(flowToMermaid(report), "Mermaid"));
+  const copyJson = el("button", "ghost-btn") as HTMLButtonElement;
+  copyJson.type = "button";
+  copyJson.textContent = "Copy JSON";
+  copyJson.addEventListener("click", () => onCopy(`${JSON.stringify(flowToJson(report), null, 2)}\n`, "flow JSON"));
+  actions.append(copyMermaid, copyJson);
+  container.appendChild(actions);
+
+  // Flow graph: screens as boxes, links as labelled arrows.
+  const graph = layoutFlow(report);
+  const svg = svgEl("svg", {
+    class: "flow-graph",
+    viewBox: `0 0 ${graph.width} ${graph.height}`,
+    width: String(graph.width),
+    height: String(graph.height),
+    role: "img",
+    "aria-label": "Screen flow",
+  });
+  const defs = svgEl("defs");
+  const marker = svgEl("marker", { id: "flow-arrow", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto-start-reverse" });
+  marker.appendChild(svgEl("path", { d: "M 0 0 L 10 5 L 0 10 z", class: "flow-arrow-head" }));
+  defs.appendChild(marker);
+  svg.appendChild(defs);
+
+  for (const edge of graph.edges) {
+    const path = svgEl("path", { d: edge.d, class: "flow-edge", "marker-end": "url(#flow-arrow)" });
+    path.addEventListener("click", () => onJump(edge.edge.nodeId));
+    svg.appendChild(path);
+    const label = svgEl("text", { x: String(edge.labelX), y: String(edge.labelY), class: "flow-edge-label", "text-anchor": "middle" });
+    label.textContent = `${edge.edge.nodeName}${edge.edge.toState ? ` → ${edge.edge.toState}` : ""}`;
+    label.addEventListener("click", () => onJump(edge.edge.nodeId));
+    svg.appendChild(label);
+  }
+
+  for (const box of graph.nodes) {
+    const group = svgEl("g", {
+      class: `flow-node${box.screen.start ? " start" : ""}`,
+      transform: `translate(${box.x}, ${box.y})`,
+      tabindex: "0",
+      role: "button",
+      "aria-label": `Screen ${box.screen.id}`,
+    });
+    const jump = (): void => onJump(box.screen.frames[0]);
+    group.addEventListener("click", jump);
+    group.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        jump();
+      }
+    });
+    group.appendChild(svgEl("rect", { width: String(box.w), height: String(box.h), rx: "10", class: "flow-node-box" }));
+    const title = svgEl("text", { x: "12", y: "22", class: "flow-node-title" });
+    title.textContent = `${box.screen.start ? "▶ " : ""}${box.screen.id}`;
+    const states = svgEl("text", { x: "12", y: "40", class: "flow-node-states" });
+    states.textContent = box.screen.states.map((state) => state.name).join(" · ");
+    group.append(title, states);
+    svg.appendChild(group);
+  }
+
+  const graphWrap = el("div", "flow-graph-wrap");
+  graphWrap.appendChild(svg);
+  container.appendChild(graphWrap);
+
+  const hint = el("div", "flow-hint");
+  hint.textContent = "Select a layer and press L to link it to a screen; double-click a linked layer to follow it.";
+  container.appendChild(hint);
+
+  // One card per screen: states, connections out and in.
+  const cards = el("div", "screen-cards");
+  for (const screen of report.screens) {
+    const card = el("div", "screen-card");
+    const head = el("div", "screen-card-head");
+    const title = el("button", "screen-title") as HTMLButtonElement;
+    title.type = "button";
+    title.textContent = `${screen.start ? "▶ " : ""}${screen.id}`;
+    title.addEventListener("click", () => onJump(screen.frames[0]));
+    const meta = el("span", "overview-meta");
+    meta.textContent = `${screen.states.length} ${screen.states.length === 1 ? "state" : "states"} · ${screen.outgoing.length} out · ${screen.incoming.length} in`;
+    head.append(title, meta);
+    card.appendChild(head);
+
+    const states = el("div", "screen-states");
+    for (const state of screen.states) {
+      const chip = el("button", `state-chip${state.name === "default" ? " default" : ""}`) as HTMLButtonElement;
+      chip.type = "button";
+      chip.textContent = `${state.name}${state.frameIds.length > 1 ? ` ×${state.frameIds.length}` : ""}`;
+      chip.title = `Show ${screen.id} · ${state.name}`;
+      chip.addEventListener("click", () => onJump(state.frameIds[0]));
+      states.appendChild(chip);
+    }
+    card.appendChild(states);
+
+    const links = el("div", "screen-links");
+    for (const edge of screen.outgoing) {
+      links.appendChild(
+        connectionRow("→", `${edge.to}${edge.toState ? ` · ${edge.toState}` : ""}`, edge.nodeName, () => onJump(edge.nodeId)),
+      );
+    }
+    for (const edge of screen.incoming) {
+      links.appendChild(connectionRow("←", edge.from, edge.nodeName, () => onJump(edge.nodeId)));
+    }
+    if (screen.outgoing.length === 0 && screen.incoming.length === 0) {
+      const none = el("div", "screen-none");
+      none.textContent = "No connections";
+      links.appendChild(none);
+    }
+    card.appendChild(links);
+    cards.appendChild(card);
+  }
+  container.appendChild(cards);
+
+  if (report.issues.length > 0) {
+    const issues = el("section", "flow-issues");
+    const head = el("div", "overview-head");
+    head.textContent = "Issues";
+    issues.appendChild(head);
+    for (const issue of report.issues) {
+      const row = el("button", `flow-issue ${issue.severity}`) as HTMLButtonElement;
+      row.type = "button";
+      const badge = el("span", "jf-severity");
+      badge.textContent = issue.severity;
+      const message = el("span", "flow-issue-text");
+      message.textContent = issue.message;
+      row.append(badge, message);
+      if (issue.nodeId) {
+        const nodeId = issue.nodeId;
+        row.addEventListener("click", () => onJump(nodeId));
+      } else {
+        row.disabled = true;
+      }
+      issues.appendChild(row);
+    }
+    container.appendChild(issues);
+  }
 }

@@ -7,6 +7,7 @@ import type { LayoutEntry } from "./layout.ts";
 import { computeLayout, hitTest } from "./layout.ts";
 import { screenToWorld, worldToScreen, type Rect } from "./canvas.ts";
 import { cloneNode, createNode, findNode, findParent, insertNode, removeNode, siblingsOf } from "./model.ts";
+import { linkOf, rootFrameOf, screenIdOf } from "./flow.ts";
 
 export interface InteractionHooks {
   focusAgent(): void;
@@ -14,6 +15,8 @@ export interface InteractionHooks {
   fit(): void;
   zoomIn(): void;
   zoomOut(): void;
+  /** Show a screen (and state) on the canvas - used by links. */
+  navigate(screen: string, state?: string): void;
 }
 
 interface Point {
@@ -123,9 +126,33 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     }
 
     const hit = hitTest(layout(), editor.doc, world.x, world.y);
+
+    // Link mode: the next click on a screen frame links the selection to it.
+    if (editor.tool === "link") {
+      const target = hit ? rootFrameOf(editor.doc, hit.node.id) : null;
+      const ids = editor.selectedIds();
+      if (target && ids.length > 0) {
+        const screen = screenIdOf(target);
+        editor.update((doc) => {
+          for (const id of ids) {
+            const node = findNode(doc.root, id);
+            if (node) node.link = { screen };
+          }
+        });
+      }
+      editor.tool = "select";
+      editor.emit();
+      return;
+    }
+
     if (hit) {
       if (isDoubleClick && hit.node.type === "text") {
         enterTextEdit(editor, hit.node.id);
+        return;
+      }
+      const link = linkOf(hit.node);
+      if (isDoubleClick && link) {
+        hooks.navigate(link.screen, link.state);
         return;
       }
       if (event.shiftKey) editor.toggleSelect(hit.node.id);
@@ -336,7 +363,12 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       }
     } else if (event.key === "Enter" && editor.selectedIds().length === 1) {
       const node = findNode(editor.doc.root, editor.selectedIds()[0]);
-      if (node?.type === "text") enterTextEdit(editor, node.id);
+      if (node?.type === "text") {
+        enterTextEdit(editor, node.id);
+      } else if (node) {
+        const link = linkOf(node);
+        if (link) hooks.navigate(link.screen, link.state);
+      }
     } else if (event.key.startsWith("Arrow")) {
       event.preventDefault();
       const step = event.shiftKey ? 10 : 1;
@@ -348,6 +380,9 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       const tool = tools[key];
       if (tool) {
         editor.tool = tool;
+        editor.emit();
+      } else if (key === "l" && editor.selectedIds().length > 0) {
+        editor.tool = "link";
         editor.emit();
       } else if (key === "0" || (key === "1" && event.shiftKey)) {
         hooks.fit();

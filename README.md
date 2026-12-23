@@ -36,6 +36,12 @@ Then open the printed URL (a random port unless `PORT` is set).
 - **Overview**: the `Overview` tab lists every color and element in use with the
   exact screen/module path of each use - click a path to jump to that layer on
   the canvas.
+- **Screens**: the `Screens` tab maps the app - every root frame is a screen,
+  frames sharing a screen id are states, and a layer's `link` is navigation.
+  It draws the flow graph, lists each screen's states and connections, flags
+  dangling links, unknown states and unreachable screens, and exports Mermaid
+  or JSON. `L` links the selection by clicking a target screen; the inspector
+  edits screen id, state and start. See [docs/screens.md](../docs/screens.md).
 - **Agent**: `Cmd+J` opens the chat. It understands local commands like "add a
   card", "duplicate", "3 variants", "radius to 16", "stack selection column
   gap 12", "align center". Results are marked *To Review* until you resolve
@@ -79,15 +85,18 @@ frame "Player" 40 40 360 640 {
 Nodes are `frame|rect|ellipse|text "name" [x y w h] { ... }` and nest. Inside the
 braces: `fill`, `radius`, `opacity`, `border <color> <width>`, `stack <row|column>
 gap <n> pad <n>`, `hidden`, `jf <json>` (a JSONForms ui schema element), and for
-text `size <px> [weight]`, `color`, `align`, `text "..."`. `#` starts a comment
-line. At document level, `jf-data { ... }` holds the JSONForms data schema as a
-JSON block. The parser (`src/format.ts`) reports errors with line numbers.
+text `size <px> [weight]`, `color`, `align`, `text "..."`. Root frames add
+`screen "id"`, `state "name"` and `start`; any layer can carry `link "Screen"
+[state "name"]` as its navigation target. `#` starts a comment line. At document
+level, `jf-data { ... }` holds the JSONForms data schema as a JSON block. The
+parser (`src/format.ts`) reports errors with line numbers.
 
 ## Shortcuts
 
 | Key | Action |
 |---|---|
 | `V` `H` `F` `R` `O` `T` `C` | select, pan, frame, rectangle, ellipse, text, comment |
+| `L` | link the selection to a screen (click the target frame) |
 | `Space` + drag | pan |
 | `Cmd/Ctrl` + scroll | zoom to cursor |
 | `Cmd/Ctrl+Z` / `Shift+Cmd/Ctrl+Z` | undo / redo |
@@ -106,6 +115,7 @@ JSON block. The parser (`src/format.ts`) reports errors with line numbers.
 - `src/model.ts` - document types and tree helpers (pure)
 - `src/layout.ts` - absolute layout of the tree incl. stack layouts (pure)
 - `src/format.ts` - `.slate` parser and serializer (pure)
+- `src/flow.ts` - screens, states, links, issues and the graph layout (pure)
 - `src/theme.ts` - light/dark/custom app themes and the color math
 - `src/agent.ts` - the local agent command interpreter (pure)
 - `src/state.ts` - editor state, selection, snapshot undo/redo

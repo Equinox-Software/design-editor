@@ -3,6 +3,7 @@
 
 import type { DesignDoc, DesignNode } from "./model.ts";
 import { cloneNode, createNode, findNode, findParent, insertNode, removeNode } from "./model.ts";
+import { readFlow, screenIdOf } from "./flow.ts";
 
 export interface AgentResult {
   reply: string;
@@ -11,7 +12,7 @@ export interface AgentResult {
 }
 
 const HELP =
-  'I can add layers, delete, duplicate, make variants, style, stack, align and resize - try "add a button" or "stack selection column gap 12".';
+  'I can add layers and screens, delete, duplicate, make variants and states, link screens, style, stack, align and resize - try "add a button", "new screen Checkout" or "link to Home state loading".';
 const NEED_SELECTION = "Select something first.";
 
 function unchanged(doc: DesignDoc, reply: string): AgentResult {
@@ -165,6 +166,95 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
       placeRoot(work, node);
       return { reply: "Added a title.", doc: work, changedIds: [node.id] };
     }
+  }
+
+  // Screens: "new screen <name>" adds a root frame (screens are root frames).
+  const newScreen = /\b(?:new|add|create)\s+screen\b\s*(.*)$/i.exec(input);
+  if (newScreen) {
+    const work = structuredClone(doc);
+    const name = cleanPhrase(newScreen[1]) || `Screen ${work.root.filter((node) => node.type === "frame").length + 1}`;
+    const last = work.root[work.root.length - 1];
+    const frame = createNode("frame", {
+      name,
+      x: last ? last.x + last.w + 40 : 80,
+      y: last ? last.y : 80,
+      w: 375,
+      h: 640,
+    });
+    work.root.push(frame);
+    return { reply: `Added screen "${name}".`, doc: work, changedIds: [frame.id] };
+  }
+
+  // States: "add state <name>" duplicates the selected root frame as another
+  // state of the same screen.
+  const addState = /\b(?:add|new)\s+state\s+(.+)$/i.exec(input);
+  if (addState) {
+    if (selection.length === 0) return unchanged(doc, NEED_SELECTION);
+    const state = cleanPhrase(addState[1]);
+    const work = structuredClone(doc);
+    const created: string[] = [];
+    for (const source of selectedNodes(work, selection)) {
+      if (!work.root.includes(source)) continue;
+      const screen = screenIdOf(source);
+      if (readFlow(work).screens.find((entry) => entry.id === screen)?.states.some((entry) => entry.name === state)) continue;
+      const copy = cloneNode(source);
+      copy.screen = { id: screen, state };
+      copy.name = `${source.name} (${state})`;
+      copy.x = Math.max(...work.root.filter((frame) => frame.type === "frame" && screenIdOf(frame) === screen).map((frame) => frame.x + frame.w)) + 24;
+      copy.y = source.y;
+      work.root.push(copy);
+      created.push(copy.id);
+    }
+    if (created.length === 0) return unchanged(doc, `Every selected screen already has a "${state}" state.`);
+    return { reply: `Added ${plural(created.length, "state variant")}.`, doc: work, changedIds: created };
+  }
+
+  // Link: "link to <screen> [state <name>]" points the selection at a screen.
+  const linkMatch = /\blink\b(?:\s+(?:selection|it|them))?\s+to\s+(.+)$/i.exec(input);
+  if (linkMatch) {
+    if (selection.length === 0) return unchanged(doc, NEED_SELECTION);
+    let target = cleanPhrase(linkMatch[1]);
+    let state: string | undefined;
+    const linkState = /\b(?:in\s+)?state\s+(.+)$/i.exec(target);
+    if (linkState) {
+      state = cleanPhrase(linkState[1]);
+      target = target.slice(0, linkState.index).trim();
+    }
+    if (!target) return unchanged(doc, 'Tell me where to link: "link to Home" or "link to Home state loading".');
+    const work = structuredClone(doc);
+    const targets = selectedNodes(work, selection);
+    for (const node of targets) node.link = state ? { screen: target, state } : { screen: target };
+    return {
+      reply: `Linked ${plural(targets.length, "layer")} to ${target}${state ? ` · ${state}` : ""}.`,
+      doc: work,
+      changedIds: targets.map((node) => node.id),
+    };
+  }
+
+  // Start: "start screen" marks the selected root frame as the entry point.
+  if (/\b(?:start|mark)\b.*\bscreen\b/i.test(text) && !/\bstate\b/i.test(text)) {
+    const roots = selectedNodes(doc, selection).filter((node) => doc.root.includes(node));
+    if (roots.length === 0) return unchanged(doc, "Select a root frame to make it the start screen.");
+    const work = structuredClone(doc);
+    for (const frame of work.root) if (frame.screen?.start) frame.screen.start = false;
+    const target = findNode(work.root, roots[0].id)!;
+    target.screen = { ...target.screen, start: true };
+    return { reply: `Marked "${target.name}" as the start screen.`, doc: work, changedIds: [target.id] };
+  }
+
+  // State: "state loading" sets the state of the selected root frame.
+  const stateMatch = /^(?:set\s+)?state\s+(.+)$/i.exec(input);
+  if (stateMatch) {
+    const roots = selectedNodes(doc, selection).filter((node) => doc.root.includes(node));
+    if (roots.length === 0) return unchanged(doc, "Select a root frame to set its screen state.");
+    const state = cleanPhrase(stateMatch[1]);
+    const work = structuredClone(doc);
+    const targets = roots.map((node) => findNode(work.root, node.id)!);
+    for (const node of targets) {
+      node.screen = { ...node.screen, state };
+      if (node.screen.id === undefined) node.screen.id = screenIdOf(node);
+    }
+    return { reply: `Set state "${state}" on ${plural(targets.length, "screen")}.`, doc: work, changedIds: targets.map((node) => node.id) };
   }
 
   // Rename captures arbitrary words, so it runs before the verb commands.
