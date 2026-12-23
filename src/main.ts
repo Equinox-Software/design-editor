@@ -26,6 +26,7 @@ import {
 } from "./theme.ts";
 import { createDocsView } from "./docs.ts";
 import { createProjectsView, saveProjectFile } from "./projects.ts";
+import { exportEgui, importEgui } from "./egui.ts";
 import { createShortcutsSheet } from "./shortcuts.ts";
 import { welcomeDoc } from "./welcome.ts";
 import { icons } from "./icons.ts";
@@ -117,6 +118,10 @@ const docsArticle = $<HTMLElement>("#docs-article");
 const docsSummary = $<HTMLElement>("#docs-summary");
 const docsView = createDocsView(docsNav, docsArticle, docsSummary);
 const jsonformsPanel = $<HTMLElement>("#jsonforms-panel");
+const rustPanel = $<HTMLElement>("#rust-panel");
+const rustCode = $<HTMLTextAreaElement>("#rust-code");
+const rustError = $<HTMLElement>("#rust-error");
+const rustStatus = $<HTMLElement>("#rust-status");
 const projectsPanel = $<HTMLElement>("#projects-panel");
 const projectsBody = $<HTMLElement>("#projects-body");
 const projectBadge = $<HTMLButtonElement>("#project-badge");
@@ -330,7 +335,7 @@ const projectsView = createProjectsView(
   },
 );
 
-type Tab = "canvas" | "code" | "tokens" | "overview" | "screens" | "jsonforms" | "icons" | "projects" | "docs";
+type Tab = "canvas" | "code" | "tokens" | "overview" | "screens" | "jsonforms" | "rust" | "icons" | "projects" | "docs";
 
 const tabButtons = [...document.querySelectorAll<HTMLButtonElement>("#tabs .tab")];
 
@@ -341,12 +346,15 @@ const setTab = (tab: Tab): void => {
     const active = button.dataset.tab === tab;
     button.setAttribute("aria-selected", String(active));
     button.tabIndex = active ? 0 : -1;
+    // Keyboard navigation can reach a tab the strip scrolled out of view.
+    if (active) button.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
   codePanel.classList.toggle("hidden", tab !== "code");
   tokensPanel.classList.toggle("hidden", tab !== "tokens");
   overviewPanel.classList.toggle("hidden", tab !== "overview");
   screensPanel.classList.toggle("hidden", tab !== "screens");
   jsonformsPanel.classList.toggle("hidden", tab !== "jsonforms");
+  rustPanel.classList.toggle("hidden", tab !== "rust");
   iconsPanel.classList.toggle("hidden", tab !== "icons");
   projectsPanel.classList.toggle("hidden", tab !== "projects");
   docsPanel.classList.toggle("hidden", tab !== "docs");
@@ -358,6 +366,7 @@ const setTab = (tab: Tab): void => {
   if (tab === "screens") renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText);
   if (tab === "icons") renderIconBrowser(editor, iconsBody, iconsSummary, { onPick: pickIcon });
   if (tab === "jsonforms") showJsonForms();
+  if (tab === "rust") generateEgui();
   if (tab === "projects") projectsView.show();
   if (tab === "docs") docsView.show();
 };
@@ -566,6 +575,37 @@ $<HTMLButtonElement>("#jf-download").addEventListener("click", () => {
   const link = document.createElement("a");
   link.href = url;
   link.download = `${(editor.doc.name || "form").replace(/[^\w.-]+/g, "-")}.ui.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
+// ------------------------------------------------------------ rust · egui
+
+function generateEgui(): void {
+  rustCode.value = exportEgui(editor.doc);
+  rustError.textContent = "";
+  const lines = rustCode.value.split("\n").length;
+  rustStatus.textContent = `${lines} lines · egui target`;
+}
+
+$<HTMLButtonElement>("#rust-export").addEventListener("click", generateEgui);
+$<HTMLButtonElement>("#rust-import").addEventListener("click", () => {
+  try {
+    editor.replaceDoc(importEgui(rustCode.value, editor.doc.name || "egui"));
+    rustError.textContent = "";
+    setTab("canvas");
+    toast("Imported the egui layout");
+  } catch (error) {
+    rustError.textContent = error instanceof Error ? error.message : String(error);
+  }
+});
+$<HTMLButtonElement>("#rust-copy").addEventListener("click", () => copyText(rustCode.value, "egui code"));
+$<HTMLButtonElement>("#rust-download").addEventListener("click", () => {
+  const blob = new Blob([rustCode.value], { type: "text/rust" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${(editor.doc.name || "design").replace(/[^\w.-]+/g, "_")}_ui.rs`;
   link.click();
   URL.revokeObjectURL(url);
 });

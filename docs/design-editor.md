@@ -38,6 +38,9 @@ the page base the same way.
 - **JSONForms** - the `JSONForms` tab imports a JSONForms ui schema (plus a
   data schema) as a design, checks it and exports it back; the canvas previews
   each control as its MUI renderer (see [JSONForms layouts](jsonforms.md)).
+- **Rust · egui** - the `Rust` tab exports the design as egui code for Rust
+  apps and imports egui builder code back onto the canvas (see
+  [egui apps](egui.md)).
 - **Icons** - the `Icons` tab browses the complete MUI icon set (five themes)
   and all Iconify collections, with a library toggle, search and per-set
   browsing; an icon is a layer, placed with the tab or the icon tool (`I`) and
@@ -139,6 +142,7 @@ frame "Player" 40 40 360 640 {
 | `src/state.ts` | The `Editor` store: document, selection, undo/redo. |
 | `src/model.ts`, `src/format.ts` | Design document model and `.slate` parse/serialize. |
 | `src/jsonforms.ts` | JSONForms ui schema ⇄ design, MUI inference and form checks. |
+| `src/egui.ts` | egui (Rust) code ⇄ design. |
 | `src/canvas.ts`, `src/interaction.ts`, `src/layout.ts` | Rendering, input handling, layout. |
 | `src/panels.ts` | Layers, inspector, tokens, comments and overview panels. |
 | `src/agent.ts` | The local command agent. |

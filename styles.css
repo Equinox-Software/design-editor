@@ -1646,6 +1646,55 @@ select {
   }
 }
 
+/* ---------- Rust · egui ---------- */
+
+#rust-panel {
+  position: absolute;
+  top: 60px;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(900px, calc(100% - 130px));
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+  overflow: hidden;
+}
+
+#rust-code {
+  flex: 1;
+  min-height: 0;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  padding: 10px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+#rust-panel .code-actions {
+  flex-wrap: wrap;
+}
+
+#rust-panel .code-actions .code-error {
+  flex: 1 1 100%;
+}
+
+#rust-panel .code-actions button {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 900px) {
+  #rust-panel {
+    width: calc(100% - 24px);
+    left: 12px;
+    transform: none;
+  }
+}
+
 /* ---------- theme panel ---------- */
 
 #theme-toggle[aria-expanded="true"] {
@@ -2856,6 +2905,7 @@ select {
   #overview-panel,
   #screens-panel,
   #jsonforms-panel,
+  #rust-panel,
   #icons-panel,
   #docs-panel,
   #projects-panel,

@@ -27,6 +27,10 @@ Then open the printed URL (a random port unless `PORT` is set).
   JSONForms material renderers would use, and a layer's binding (type, scope,
   label, options, rule) is edited in the inspector. See
   [docs/jsonforms.md](../docs/jsonforms.md).
+- **Rust · egui**: the `Rust` tab exports the design as an egui module
+  (tokens as `Color32` constants, one function per screen, stacks as
+  `ui.horizontal`/`ui.vertical`, text as headings/labels, buttons) and imports
+  egui builder code back onto the canvas. See [docs/egui.md](../docs/egui.md).
 - **Theme**: light, dark or a custom company theme from the toggle in the top
   bar - nine brand colors, edited as a grid or pasted as JSON. A
   `company-theme.json` next to `index.html` is the default until someone picks

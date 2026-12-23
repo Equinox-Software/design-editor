@@ -55,6 +55,7 @@
             <button class="tab" id="tab-overview" data-tab="overview" role="tab" type="button" aria-selected="false" tabindex="-1">Overview</button>
             <button class="tab" id="tab-screens" data-tab="screens" role="tab" type="button" aria-selected="false" tabindex="-1">Screens</button>
             <button class="tab" id="tab-jsonforms" data-tab="jsonforms" role="tab" type="button" aria-selected="false" tabindex="-1">JSONForms</button>
+            <button class="tab" id="tab-rust" data-tab="rust" role="tab" type="button" aria-selected="false" tabindex="-1">Rust</button>
             <button class="tab" id="tab-icons" data-tab="icons" role="tab" type="button" aria-selected="false" tabindex="-1">Icons</button>
             <button class="tab" id="tab-projects" data-tab="projects" role="tab" type="button" aria-selected="false" tabindex="-1">Projects</button>
             <button class="tab" id="tab-docs" data-tab="docs" role="tab" type="button" aria-selected="false" tabindex="-1">Docs</button>
@@ -176,6 +177,21 @@
             <button id="jf-import" class="ghost-btn" type="button">Import into canvas</button>
             <button id="jf-export" class="ghost-btn" type="button">Export from canvas</button>
             <button id="jf-download" class="primary-btn" type="button">Download .ui.json</button>
+          </footer>
+        </section>
+
+        <section id="rust-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-rust">
+          <header class="code-head">
+            <span>Rust · egui</span>
+            <span id="rust-status" class="overview-summary"></span>
+          </header>
+          <textarea id="rust-code" spellcheck="false" aria-label="egui code"></textarea>
+          <footer class="code-actions">
+            <span id="rust-error" class="code-error"></span>
+            <button id="rust-export" class="ghost-btn" type="button">Generate from canvas</button>
+            <button id="rust-import" class="ghost-btn" type="button">Apply to canvas</button>
+            <button id="rust-copy" class="ghost-btn" type="button">Copy</button>
+            <button id="rust-download" class="primary-btn" type="button">Download .rs</button>
           </footer>
         </section>
 
