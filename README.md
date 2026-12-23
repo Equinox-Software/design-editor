@@ -33,9 +33,10 @@ Then open the printed URL (a random port unless `PORT` is set).
   their own (see `company-theme.example.json`).
 - **Tokens**: named colors (`Tokens` tab); layers reference them with `@name`,
   so changing a token updates every layer using it.
-- **Overview**: the `Overview` tab lists every color and element in use with the
-  exact screen/module path of each use - click a path to jump to that layer on
-  the canvas.
+- **Overview**: the `Overview` tab lists every color, component and element in
+  use with the exact screen/module path of each use - components are JSONForms
+  controls (by their MUI renderer) and nested frames (modules) - click a path
+  to jump to that layer on the canvas.
 - **Icons**: the `Icons` tab browses the complete MUI icon set (all five
   themes) and every Iconify collection, toggling between the two, with search
   and per-set browsing. An icon is a layer (`I` places the last pick), edited

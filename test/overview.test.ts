@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createDoc, createNode, resolveColor } from "../src/model.ts";
-import { colorUsage, elementUsage, pathTo, usageSummary } from "../src/overview.ts";
+import { colorUsage, componentUsage, elementUsage, pathTo, usageSummary } from "../src/overview.ts";
 
 function sample() {
   const title = createNode("text", { name: "Title", text: "Hello", textColor: "@ink" });
@@ -53,9 +53,38 @@ describe("overview", () => {
     expect(covers.usages[0].path).toEqual(["Home", "Cover"]);
   });
 
-  test("the summary counts screens, color groups and element instances", () => {
+  test("the summary counts screens, color groups, components and element instances", () => {
     const { doc } = sample();
-    expect(usageSummary(doc)).toEqual({ screens: 1, colors: 3, elements: 4 });
+    expect(usageSummary(doc)).toEqual({ screens: 1, colors: 3, components: 1, elements: 4 });
+  });
+
+  test("components group controls by MUI renderer and frames as modules", () => {
+    const doc = createDoc("Components");
+    doc.tokens = { ink: "#111111" };
+    doc.jsonforms = {
+      dataSchema: { type: "object", properties: { city: { type: "string", enum: ["Lindau", "Bregenz"] } } },
+    };
+    const city = createNode("frame", { name: "City", jsonforms: { type: "Control", scope: "#/properties/city" } });
+    const caption = createNode("text", { name: "Caption", text: "Filters", jsonforms: { type: "Label", text: "Filters" } });
+    const filters = createNode("frame", { name: "Filters", children: [city] });
+    const search = createNode("frame", { name: "Search", children: [filters, caption] });
+    const card = createNode("frame", { name: "Card" });
+    const detail = createNode("frame", { name: "Detail", children: [createNode("frame", { name: "Card" })] });
+    doc.root.push(search, detail, card);
+
+    const groups = componentUsage(doc);
+    // The enum schema makes the control a select.
+    const select = groups.find((group) => group.name === "MuiSelect")!;
+    expect(select.kind).toBe("mui");
+    expect(select.usages).toHaveLength(1);
+    expect(select.usages[0].screen).toBe("Search");
+    expect(select.usages[0].path).toEqual(["Search", "Filters", "City"]);
+
+    // Root frames are screens, not modules; nested frames group by name.
+    expect(groups.some((group) => group.name === "Search")).toBe(false);
+    const cards = groups.find((group) => group.name === "Card" && group.kind === "module")!;
+    expect(cards.usages.map((usage) => usage.path)).toEqual([["Detail", "Card"]]);
+    expect(groups.find((group) => group.name === "Filters")?.usages[0].path).toEqual(["Search", "Filters"]);
   });
 
   test("token chains resolve, cycles and missing tokens are magenta", () => {

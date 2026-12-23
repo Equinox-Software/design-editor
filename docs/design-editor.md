@@ -22,8 +22,9 @@ unless `PORT` is set).
   properties and stack layout.
 - **Tokens** - named colors; layers reference them with `@name`, so one change
   updates every user.
-- **Overview** - every color and element in use with the exact path of each
-  use; click a path to jump to that layer.
+- **Overview** - every color, component and element in use with the exact path
+  of each use; components are JSONForms controls (by MUI renderer) and nested
+  module frames; click a path to jump to that layer.
 - **Agent** - `Cmd+J` opens the chat; it understands local edits ("add a card",
   "radius to 16", "stack selection column gap 12"). Results stay marked *To
   Review* until resolved.
