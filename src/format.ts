@@ -5,8 +5,9 @@
 // significant when parsing; the serializer always writes two spaces per depth.
 
 import { createNode, type DesignDoc, type DesignNode, type JsonFormsElement, type NodeType } from "./model.ts";
+import { isMuiVariant } from "./icons.ts";
 
-const NODE_TYPES: readonly NodeType[] = ["frame", "rect", "ellipse", "text"];
+const NODE_TYPES: readonly NodeType[] = ["frame", "rect", "ellipse", "text", "icon"];
 
 /** Signs, digits, an optional fraction and an optional exponent. */
 const NUMERIC = /^[+-]?(\d+(\.\d+)?|\.\d+)([eE][+-]?\d+)?$/;
@@ -200,6 +201,23 @@ export function parseDesign(source: string): DesignDoc {
       case "text":
         node.text = readQuoted(rest, 0, lineNo).value;
         return;
+      case "icon": {
+        // icon mui Home [filled]  or  icon iconify mdi home
+        const parts = rest.split(/\s+/).filter(Boolean);
+        if (parts[0] === "mui" && parts[1] && parts.length <= 3) {
+          const variant = parts[2];
+          if (variant !== undefined && !isMuiVariant(variant)) {
+            fail(lineNo, `unknown MUI icon variant "${variant}" - expected ${["filled", "outlined", "rounded", "sharp", "twoTone"].join(", ")}`);
+          }
+          node.icon = { library: "mui", name: parts[1], ...(variant ? { variant } : {}) };
+          return;
+        }
+        if (parts[0] === "iconify" && parts[1] && parts[2] && parts.length === 3) {
+          node.icon = { library: "iconify", set: parts[1], name: parts[2] };
+          return;
+        }
+        fail(lineNo, 'icon expects "icon mui Home [variant]" or "icon iconify <set> <name>"');
+      }
       case "jf": {
         let parsed: unknown;
         try {
@@ -303,9 +321,10 @@ export function parseDesign(source: string): DesignDoc {
     }
 
     const head = line.split(/\s+/, 1)[0];
-    // `text` is both a node type and a property keyword, so inside a block a
-    // `text "..."` line without a brace is the property, not a broken header.
-    if (isNodeType(head) && (current === null || head !== "text")) {
+    // `text` and `icon` are both node types and property keywords, so inside a
+    // block a `text "..."` or `icon mui ...` line without a brace is a property,
+    // not a broken header.
+    if (isNodeType(head) && (current === null || (head !== "text" && head !== "icon"))) {
       fail(lineNo, `expected "{" at the end of the "${head}" header`);
     }
 
@@ -377,6 +396,13 @@ function serializeNode(node: DesignNode, depth: number, lines: string[]): void {
   // header), every other type defaults to the model's empty text.
   const baselineText = node.type === "text" ? node.name : defaults.text;
   if (node.text !== baselineText) push(`text "${escapeQuoted(node.text)}"`);
+  if (node.icon) {
+    if (node.icon.library === "mui") {
+      push(`icon mui ${node.icon.name}${node.icon.variant ? ` ${node.icon.variant}` : ""}`);
+    } else {
+      push(`icon iconify ${node.icon.set} ${node.icon.name}`);
+    }
+  }
   if (node.jsonforms) push(`jf ${stableJson(node.jsonforms)}`);
   if (node.screen) {
     if (node.screen.id !== undefined) push(`screen "${escapeQuoted(node.screen.id)}"`);

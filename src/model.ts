@@ -1,7 +1,7 @@
 // Core document model of the design editor. Pure data - no DOM access - so it
 // is safe to import from tests and from the design file parser.
 
-export type NodeType = "frame" | "rect" | "ellipse" | "text";
+export type NodeType = "frame" | "rect" | "ellipse" | "text" | "icon";
 
 export interface StackLayout {
   dir: "row" | "column";
@@ -62,6 +62,17 @@ export interface ScreenMeta {
   start?: boolean;
 }
 
+export type IconLibrary = "mui" | "iconify";
+
+/**
+ * The icon an icon layer shows. MUI icons are named by their React export
+ * (`Home`) plus one of the five themes; Iconify icons by collection prefix
+ * (`mdi`) and icon name (`home`).
+ */
+export type IconRef =
+  | { library: "mui"; name: string; variant?: string }
+  | { library: "iconify"; set: string; name: string };
+
 /** One element on the canvas. Children of a frame are positioned relative to it. */
 export interface DesignNode {
   id: string;
@@ -86,6 +97,8 @@ export interface DesignNode {
   align: "left" | "center" | "right";
   /** JSONForms ui schema element this layer stands for, when the design is a form. */
   jsonforms?: JsonFormsElement;
+  /** Icon shown by an icon layer. */
+  icon?: IconRef;
   /** Navigation this layer triggers (a button going to a screen). */
   link?: NodeLink;
   /** Screen metadata, meaningful on root frames. */
@@ -112,13 +125,13 @@ export function createNode(type: NodeType, partial: Partial<DesignNode> = {}): D
   const defaults: DesignNode = {
     id: nextId(),
     type,
-    name: type === "frame" ? "Frame" : type === "text" ? "Text" : type === "rect" ? "Rectangle" : "Ellipse",
+    name: type === "frame" ? "Frame" : type === "text" ? "Text" : type === "rect" ? "Rectangle" : type === "icon" ? "Icon" : "Ellipse",
     x: 0,
     y: 0,
-    w: type === "text" ? 200 : 240,
-    h: type === "text" ? 32 : 160,
-    fill: type === "frame" ? "#FFFFFF" : type === "text" ? "none" : "#E7E9EE",
-    radius: type === "frame" ? 12 : 8,
+    w: type === "text" ? 200 : type === "icon" ? 24 : 240,
+    h: type === "text" ? 32 : type === "icon" ? 24 : 160,
+    fill: type === "frame" ? "#FFFFFF" : type === "text" || type === "icon" ? "none" : "#E7E9EE",
+    radius: type === "frame" ? 12 : type === "icon" ? 0 : 8,
     opacity: 1,
     border: null,
     visible: true,

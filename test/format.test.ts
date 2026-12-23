@@ -480,3 +480,54 @@ frame "Home" 400 0 320 480 {
     expect(() => parseDesign('frame "A" {\n  state\n}\n')).toThrow(/line 2: expected a quoted string/);
   });
 });
+
+describe("icon layers", () => {
+  const SOURCE = `name "Icons"
+
+icon "Home" 10 10 24 24 {
+  icon mui Home filled
+  color @ink
+}
+
+icon "Cart" 40 10 24 24 {
+  icon iconify mdi cart
+}
+
+icon "Plain" 0 0 24 24 {
+}
+`;
+
+  test("parses both libraries and defaults", () => {
+    const doc = parseDesign(SOURCE);
+    expect(doc.root[0].type).toBe("icon");
+    expect(doc.root[0].icon).toEqual({ library: "mui", name: "Home", variant: "filled" });
+    expect(doc.root[1].icon).toEqual({ library: "iconify", set: "mdi", name: "cart" });
+    expect(doc.root[2].icon).toBeUndefined();
+  });
+
+  test("an icon header without coordinates uses the icon defaults", () => {
+    const node = parseDesign('icon "Star" {\n  icon mui Star\n}\n').root[0];
+    expect([node.w, node.h]).toEqual([24, 24]);
+    expect(node.fill).toBe("none");
+    expect(node.icon).toEqual({ library: "mui", name: "Star" });
+  });
+
+  test("serializes the reference after the text property", () => {
+    const source = serializeDesign(parseDesign(SOURCE));
+    expect(source).toContain('icon "Home" 10 10 24 24 {\n  color @ink\n  icon mui Home filled\n');
+    expect(source).toContain('  icon iconify mdi cart\n');
+  });
+
+  test("round-trips through the format", () => {
+    const doc = parseDesign(SOURCE);
+    expect(normalize(parseDesign(serializeDesign(doc)))).toEqual(normalize(doc));
+  });
+
+  test("reports bad icon metadata with line numbers", () => {
+    expect(() => parseDesign('icon "A" {\n  icon mui\n}\n')).toThrow(/line 2: icon expects/);
+    expect(() => parseDesign('icon "A" {\n  icon nope Home\n}\n')).toThrow(/line 2: icon expects/);
+    expect(() => parseDesign('icon "A" {\n  icon mui Home huge\n}\n')).toThrow(/line 2: unknown MUI icon variant "huge"/);
+    expect(() => parseDesign('icon "A" {\n  icon iconify mdi\n}\n')).toThrow(/line 2: icon expects/);
+    expect(() => parseDesign('icon "A" {\n  icon iconify mdi home extra\n}\n')).toThrow(/line 2: icon expects/);
+  });
+});
