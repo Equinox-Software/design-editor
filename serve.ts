@@ -3,6 +3,7 @@
 
 import { join, resolve, sep } from "node:path";
 import { handleDocsRequest } from "./docs-server.ts";
+import { handleProjectsRequest } from "./project-server.ts";
 
 const root = import.meta.dir;
 let cached: { js: string; at: number } | null = null;
@@ -40,6 +41,9 @@ const server = Bun.serve({
 
     const docs = await handleDocsRequest(path);
     if (docs) return docs;
+
+    const projects = await handleProjectsRequest(request);
+    if (projects) return projects;
 
     const wanted = path === "/" ? "/index.html" : path;
     const filePath = resolve(join(root, wanted.slice(1)));

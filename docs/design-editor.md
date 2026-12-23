@@ -44,6 +44,10 @@ the page base the same way.
   edited in the inspector (see [Icons](icons.md)).
 - **Files** - save/open `.slate` files, open JSONForms JSON files, share via
   URL hash, autosave to localStorage.
+- **Projects** - the `Projects` tab lists projects from the workspace, the
+  wizard creates one from a template or imports one from git or a local
+  folder, and the open project file is saved back to its path (see
+  [Projects](projects.md)).
 - **Docs** - the `Docs` tab lists the Markdown pages in the repository's
   `docs/` directory and renders the selected one (see below).
 
@@ -134,3 +138,4 @@ frame "Player" 40 40 360 640 {
 | `src/panels.ts` | Layers, inspector, tokens, comments and overview panels. |
 | `src/agent.ts` | The local command agent. |
 | `src/markdown.ts`, `src/docs.ts` | The Docs tab. |
+| `src/projects.ts`, `project-server.ts` | The Projects tab, its wizard and the workspace API. |

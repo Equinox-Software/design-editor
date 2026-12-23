@@ -25,6 +25,7 @@ import {
   type ThemeState,
 } from "./theme.ts";
 import { createDocsView } from "./docs.ts";
+import { createProjectsView, saveProjectFile } from "./projects.ts";
 import { welcomeDoc } from "./welcome.ts";
 import { icons } from "./icons.ts";
 import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./icon-browser.ts";
@@ -114,6 +115,9 @@ const docsArticle = $<HTMLElement>("#docs-article");
 const docsSummary = $<HTMLElement>("#docs-summary");
 const docsView = createDocsView(docsNav, docsArticle, docsSummary);
 const jsonformsPanel = $<HTMLElement>("#jsonforms-panel");
+const projectsPanel = $<HTMLElement>("#projects-panel");
+const projectsBody = $<HTMLElement>("#projects-body");
+const projectBadge = $<HTMLButtonElement>("#project-badge");
 const iconsPanel = $<HTMLElement>("#icons-panel");
 const iconsBody = $<HTMLElement>("#icons-body");
 const iconsSummary = $<HTMLElement>("#icons-summary");
@@ -252,7 +256,56 @@ fileNameInput.addEventListener("change", () => {
   editor.emit();
 });
 
-type Tab = "canvas" | "code" | "tokens" | "overview" | "screens" | "jsonforms" | "icons" | "docs";
+// ------------------------------------------------------------ project files
+
+interface OpenProjectFile {
+  project: string;
+  path: string;
+}
+
+function readStoredProject(): OpenProjectFile | null {
+  try {
+    const raw = localStorage.getItem("slate.project");
+    if (!raw) return null;
+    const value = JSON.parse(raw) as { project?: unknown; path?: unknown };
+    return typeof value.project === "string" && typeof value.path === "string" ? { project: value.project, path: value.path } : null;
+  } catch {
+    return null;
+  }
+}
+
+let projectFile: OpenProjectFile | null = readStoredProject();
+
+/** Remembers (or forgets) the project file the document belongs to. */
+function setProjectFile(next: OpenProjectFile | null): void {
+  projectFile = next;
+  if (next) localStorage.setItem("slate.project", JSON.stringify(next));
+  else localStorage.removeItem("slate.project");
+  projectBadge.textContent = next ? `${next.project} / ${next.path}` : "";
+  projectBadge.classList.toggle("hidden", !next);
+}
+setProjectFile(projectFile);
+projectBadge.addEventListener("click", () => setTab("projects"));
+
+const projectsView = createProjectsView(
+  projectsBody,
+  {
+    openFile: (project, path, text) => {
+      try {
+        editor.replaceDoc(parseDesign(text));
+        setProjectFile({ project, path });
+        setTab("canvas");
+        toast(`Opened ${project}/${path}`);
+      } catch (error) {
+        toast(`Could not open ${project}/${path}: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    },
+    active: () => projectFile,
+    toast,
+  },
+);
+
+type Tab = "canvas" | "code" | "tokens" | "overview" | "screens" | "jsonforms" | "icons" | "projects" | "docs";
 
 const tabButtons = [...document.querySelectorAll<HTMLButtonElement>("#tabs .tab")];
 
@@ -268,6 +321,7 @@ const setTab = (tab: Tab): void => {
   screensPanel.classList.toggle("hidden", tab !== "screens");
   jsonformsPanel.classList.toggle("hidden", tab !== "jsonforms");
   iconsPanel.classList.toggle("hidden", tab !== "icons");
+  projectsPanel.classList.toggle("hidden", tab !== "projects");
   docsPanel.classList.toggle("hidden", tab !== "docs");
   if (tab === "code") {
     codeInput.value = serializeDesign(editor.doc);
@@ -277,6 +331,7 @@ const setTab = (tab: Tab): void => {
   if (tab === "screens") renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText);
   if (tab === "icons") renderIconBrowser(editor, iconsBody, iconsSummary, { onPick: pickIcon });
   if (tab === "jsonforms") showJsonForms();
+  if (tab === "projects") projectsView.show();
   if (tab === "docs") docsView.show();
 };
 
@@ -649,6 +704,16 @@ function copyText(text: string, label: string): void {
 // ------------------------------------------------------------ file actions
 
 function saveFile(): void {
+  // A document opened from a project saves back to its file; anything else
+  // downloads as a .slate file.
+  if (projectFile) {
+    const target = projectFile;
+    void saveProjectFile(target.project, target.path, serializeDesign(editor.doc)).then(
+      () => toast(`Saved ${target.project}/${target.path}`),
+      (error) => toast(`Could not save: ${error instanceof Error ? error.message : String(error)}`),
+    );
+    return;
+  }
   const name = (fileNameInput.value.trim() || "design").replace(/\.slate$/i, "");
   const blob = new Blob([serializeDesign(editor.doc)], { type: "text/plain" });
   const url = URL.createObjectURL(blob);
@@ -673,6 +738,8 @@ fileInput.addEventListener("change", async () => {
     } else {
       editor.replaceDoc(parseDesign(text));
     }
+    // A standalone file is no longer the project file that was open.
+    setProjectFile(null);
     toast(`Opened ${file.name}`);
   } catch (error) {
     toast(`Could not open: ${error instanceof Error ? error.message : String(error)}`);

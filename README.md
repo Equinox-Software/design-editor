@@ -54,9 +54,15 @@ Then open the printed URL (a random port unless `PORT` is set).
   them.
 - **Code view**: the `Code` tab shows the live `.slate` source; edit it and hit
   Apply to change the design from text.
-- **Files**: Save downloads a `.slate` file, Open reads one, Share copies a link
-  that carries the whole design in the URL hash. The current design is also
-  auto-saved to localStorage.
+- **Files**: Save downloads a `.slate` file (or writes back to the project file
+  that is open), Open reads one, Share copies a link that carries the whole
+  design in the URL hash. The current design is also auto-saved to
+  localStorage.
+- **Projects**: the `Projects` tab lists design projects from the workspace
+  (`~/.local/share/slate/projects`, or `SLATE_PROJECTS`). The wizard creates a
+  project from a template or imports one from a git URL or a local folder,
+  and opening a project file makes Save write back to it. See
+  [docs/projects.md](../docs/projects.md).
 - **Docs**: the `Docs` tab lists the Markdown pages in the repository's `docs/`
   directory (served by `serve.ts`) and renders the selected one.
 

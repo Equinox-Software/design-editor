@@ -46,6 +46,7 @@
           <div class="island" id="brand-island">
             <span class="wordmark">slate</span>
             <input id="file-name" value="moonbox.slate" aria-label="File name" spellcheck="false" />
+            <button id="project-badge" class="project-badge hidden" type="button" title="Open the Projects tab"></button>
           </div>
           <div class="island" id="tabs" role="tablist" aria-label="Editor views">
             <button class="tab" id="tab-canvas" data-tab="canvas" role="tab" type="button" aria-selected="true">Canvas</button>
@@ -55,6 +56,7 @@
             <button class="tab" id="tab-screens" data-tab="screens" role="tab" type="button" aria-selected="false" tabindex="-1">Screens</button>
             <button class="tab" id="tab-jsonforms" data-tab="jsonforms" role="tab" type="button" aria-selected="false" tabindex="-1">JSONForms</button>
             <button class="tab" id="tab-icons" data-tab="icons" role="tab" type="button" aria-selected="false" tabindex="-1">Icons</button>
+            <button class="tab" id="tab-projects" data-tab="projects" role="tab" type="button" aria-selected="false" tabindex="-1">Projects</button>
             <button class="tab" id="tab-docs" data-tab="docs" role="tab" type="button" aria-selected="false" tabindex="-1">Docs</button>
           </div>
           <div class="island" id="actions">
@@ -180,6 +182,13 @@
             <span id="icons-summary" class="overview-summary"></span>
           </header>
           <div id="icons-body"></div>
+        </section>
+
+        <section id="projects-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-projects">
+          <header class="code-head">
+            <span>Projects</span>
+          </header>
+          <div id="projects-body"></div>
         </section>
 
         <section id="docs-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-docs">
