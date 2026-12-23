@@ -9,7 +9,7 @@ import { fitView, renderCanvas, screenToWorld, type CanvasRefs, type CommentPin 
 import { attachInteractions, zoomAt } from "./interaction.ts";
 import { parseDesign, serializeDesign } from "./format.ts";
 import { runAgent } from "./agent.ts";
-import { renderComments, renderInspector, renderLayers, renderTokens } from "./panels.ts";
+import { renderComments, renderInspector, renderLayers, renderOverview, renderTokens } from "./panels.ts";
 import { welcomeDoc } from "./welcome.ts";
 
 const $ = <T extends HTMLElement>(selector: string): T => {
@@ -85,6 +85,9 @@ const codePanel = $<HTMLElement>("#code-panel");
 const codeInput = $<HTMLTextAreaElement>("#code-input");
 const codeError = $<HTMLElement>("#code-error");
 const tokensPanel = $<HTMLElement>("#tokens-panel");
+const overviewPanel = $<HTMLElement>("#overview-panel");
+const overviewBody = $<HTMLElement>("#overview-body");
+const overviewSummary = $<HTMLElement>("#overview-summary");
 const commentComposer = $<HTMLFormElement>("#comment-composer");
 const commentText = $<HTMLTextAreaElement>("#comment-text");
 const toastEl = $<HTMLElement>("#toast");
@@ -120,6 +123,7 @@ function render(): void {
   if (!containsFocus(tokensList)) renderTokens(editor, tokensList);
   if (!containsFocus(inspector)) renderInspector(editor, inspector);
   renderComments(editor, commentsPanel);
+  if (!overviewPanel.classList.contains("hidden")) renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
 
   zoomLabel.textContent = `${Math.round(editor.view.zoom * 100)}%`;
   undoButton.disabled = !editor.canUndo();
@@ -196,20 +200,34 @@ fileNameInput.addEventListener("change", () => {
   editor.emit();
 });
 
-const setTab = (tab: "canvas" | "code" | "tokens"): void => {
+const setTab = (tab: "canvas" | "code" | "tokens" | "overview"): void => {
   for (const button of document.querySelectorAll<HTMLElement>("#tabs .tab")) {
     button.classList.toggle("active", button.dataset.tab === tab);
   }
   codePanel.classList.toggle("hidden", tab !== "code");
   tokensPanel.classList.toggle("hidden", tab !== "tokens");
+  overviewPanel.classList.toggle("hidden", tab !== "overview");
   if (tab === "code") {
     codeInput.value = serializeDesign(editor.doc);
     codeError.textContent = "";
   }
+  if (tab === "overview") renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
+};
+
+/** Selects a layer and centers it on the canvas - used by the Overview paths. */
+const jumpToNode = (id: string): void => {
+  const entry = computeLayout(editor.doc).get(id);
+  setTab("canvas");
+  editor.select([id]);
+  if (entry) {
+    editor.view.panX = viewport.clientWidth / 2 - (entry.x + entry.w / 2) * editor.view.zoom;
+    editor.view.panY = viewport.clientHeight / 2 - (entry.y + entry.h / 2) * editor.view.zoom;
+  }
+  editor.emit();
 };
 
 for (const button of document.querySelectorAll<HTMLElement>("#tabs .tab")) {
-  button.addEventListener("click", () => setTab(button.dataset.tab as "canvas" | "code" | "tokens"));
+  button.addEventListener("click", () => setTab(button.dataset.tab as "canvas" | "code" | "tokens" | "overview"));
 }
 
 $<HTMLButtonElement>("#code-apply").addEventListener("click", () => {

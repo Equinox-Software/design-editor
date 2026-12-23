@@ -23,6 +23,9 @@ Then open the printed URL (a random port unless `PORT` is set).
   properties, and stack layout (row/column, gap, padding) for frames.
 - **Tokens**: named colors (`Tokens` tab); layers reference them with `@name`,
   so changing a token updates every layer using it.
+- **Overview**: the `Overview` tab lists every color and element in use with the
+  exact screen/module path of each use - click a path to jump to that layer on
+  the canvas.
 - **Agent**: `Cmd+J` opens the chat. It understands local commands like "add a
   card", "duplicate", "3 variants", "radius to 16", "stack selection column
   gap 12", "align center". Results are marked *To Review* until you resolve

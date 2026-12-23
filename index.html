@@ -23,6 +23,7 @@
             <button class="tab active" data-tab="canvas" role="tab">Canvas</button>
             <button class="tab" data-tab="code" role="tab">Code</button>
             <button class="tab" data-tab="tokens" role="tab">Tokens</button>
+            <button class="tab" data-tab="overview" role="tab">Overview</button>
           </div>
           <div class="island" id="actions">
             <button id="undo" class="icon-btn" title="Undo (Cmd+Z)" aria-label="Undo"></button>
@@ -98,6 +99,14 @@
             <button id="code-revert" class="ghost-btn">Revert</button>
             <button id="code-apply" class="primary-btn">Apply</button>
           </footer>
+        </section>
+
+        <section id="overview-panel" class="island hidden">
+          <header class="code-head">
+            <span>Overview</span>
+            <span id="overview-summary" class="overview-summary"></span>
+          </header>
+          <div id="overview-body"></div>
         </section>
 
         <input type="file" id="file-input" accept=".slate,.txt" hidden />

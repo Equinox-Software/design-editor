@@ -134,13 +134,19 @@ export function cloneNode(node: DesignNode): DesignNode {
   };
 }
 
-/** Resolves "@token" against the document tokens; other values pass through. */
+/** Resolves "@token" chains against the document tokens; other values pass through. */
 export function resolveColor(doc: DesignDoc, value: string): string {
-  if (value.startsWith("@")) {
-    const name = value.slice(1);
-    return doc.tokens[name] ?? "#FF00AA"; // obviously wrong magenta for a missing token
+  const seen = new Set<string>();
+  let current = value;
+  while (current.startsWith("@")) {
+    const name = current.slice(1);
+    if (seen.has(name)) return "#FF00AA"; // a cycle - obviously wrong magenta
+    seen.add(name);
+    const next = doc.tokens[name];
+    if (next === undefined) return "#FF00AA"; // missing token - obviously wrong magenta
+    current = next;
   }
-  return value;
+  return current;
 }
 
 /** All nodes inside a frame subtree plus the frame itself. */
