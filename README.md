@@ -36,6 +36,11 @@ Then open the printed URL (a random port unless `PORT` is set).
 - **Overview**: the `Overview` tab lists every color and element in use with the
   exact screen/module path of each use - click a path to jump to that layer on
   the canvas.
+- **Icons**: the `Icons` tab browses the complete MUI icon set (all five
+  themes) and every Iconify collection, toggling between the two, with search
+  and per-set browsing. An icon is a layer (`I` places the last pick), edited
+  in the inspector like any other layer. See
+  [docs/icons.md](../docs/icons.md).
 - **Screens**: the `Screens` tab maps the app - every root frame is a screen,
   frames sharing a screen id are states, and a layer's `link` is navigation.
   It draws the flow graph, lists each screen's states and connections, flags
@@ -57,8 +62,9 @@ Then open the printed URL (a random port unless `PORT` is set).
 ## The .slate format
 
 A line-based, human-readable design language (see `samples/` - `moonbox.slate`,
-`reisetipps.slate` (a Bodensee Guide built from the real reisetipps-sv theme) and
-`search-form.slate`, a JSONForms MUI search form):
+`reisetipps.slate` (a Bodensee Guide built from the real reisetipps-sv theme),
+`search-form.slate`, a JSONForms MUI search form, `shop-flow.slate`, a linked
+shopping flow, and `icons.slate`, an icon sheet):
 
 ```
 name "Moonbox"
@@ -95,7 +101,7 @@ parser (`src/format.ts`) reports errors with line numbers.
 
 | Key | Action |
 |---|---|
-| `V` `H` `F` `R` `O` `T` `C` | select, pan, frame, rectangle, ellipse, text, comment |
+| `V` `H` `F` `R` `O` `T` `I` `C` | select, pan, frame, rectangle, ellipse, text, icon, comment |
 | `L` | link the selection to a screen (click the target frame) |
 | `Space` + drag | pan |
 | `Cmd/Ctrl` + scroll | zoom to cursor |

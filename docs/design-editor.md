@@ -31,6 +31,10 @@ unless `PORT` is set).
 - **JSONForms** - the `JSONForms` tab imports a JSONForms ui schema (plus a
   data schema) as a design, checks it and exports it back; the canvas previews
   each control as its MUI renderer (see [JSONForms layouts](jsonforms.md)).
+- **Icons** - the `Icons` tab browses the complete MUI icon set (five themes)
+  and all Iconify collections, with a library toggle, search and per-set
+  browsing; an icon is a layer, placed with the tab or the icon tool (`I`) and
+  edited in the inspector (see [Icons](icons.md)).
 - **Files** - save/open `.slate` files, open JSONForms JSON files, share via
   URL hash, autosave to localStorage.
 - **Docs** - the `Docs` tab lists the Markdown pages in the repository's
