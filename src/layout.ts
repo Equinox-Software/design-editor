@@ -21,6 +21,23 @@ export interface View {
   panY: number;
 }
 
+/** Splits the children of a wrapping row into the lines they take. */
+export function wrapLines(children: DesignNode[], innerWidth: number, gap: number): DesignNode[][] {
+  const lines: DesignNode[][] = [];
+  let used = 0;
+  for (const child of children) {
+    const line = lines[lines.length - 1];
+    if (line && used + gap + child.w <= innerWidth + 0.5) {
+      line.push(child);
+      used += gap + child.w;
+    } else {
+      lines.push([child]);
+      used = child.w;
+    }
+  }
+  return lines;
+}
+
 /** Local position of each child inside a parent, honouring its stack layout. */
 export function childPositions(parent: DesignNode): Map<string, { x: number; y: number }> {
   const positions = new Map<string, { x: number; y: number }>();
@@ -29,6 +46,19 @@ export function childPositions(parent: DesignNode): Map<string, { x: number; y: 
     return positions;
   }
   const { dir, gap, pad } = parent.stack;
+  if (parent.stack.wrap && dir === "row") {
+    let y = pad;
+    for (const child of parent.children) positions.set(child.id, { x: pad, y: pad });
+    for (const line of wrapLines(parent.children.filter((child) => child.visible), parent.w - pad * 2, gap)) {
+      let x = pad;
+      for (const child of line) {
+        positions.set(child.id, { x, y });
+        x += child.w + gap;
+      }
+      y += Math.max(...line.map((child) => child.h)) + gap;
+    }
+    return positions;
+  }
   let cursor = pad;
   for (const child of parent.children) {
     if (!child.visible) {
@@ -64,8 +94,15 @@ export function computeLayout(doc: DesignDoc): Map<string, LayoutEntry> {
   return entries;
 }
 
+export interface Bounds {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 /** Bounding box of several layout entries. */
-export function boundsOf(entries: LayoutEntry[]): { x: number; y: number; w: number; h: number } | null {
+export function boundsOf(entries: LayoutEntry[]): Bounds | null {
   if (entries.length === 0) return null;
   let minX = Infinity;
   let minY = Infinity;
@@ -107,34 +144,18 @@ export function hitTest(layout: Map<string, LayoutEntry>, doc: DesignDoc, x: num
   return visit(doc.root, null);
 }
 
+/** The camera that centers a box in a viewport, as large as the margin and the zoom limit allow. */
+export function fitBounds(box: Bounds, viewportW: number, viewportH: number, margin: number, maxZoom: number): View {
+  const zoom = Math.max(0.05, Math.min((viewportW - margin * 2) / box.w, (viewportH - margin * 2) / box.h, maxZoom));
+  return {
+    zoom,
+    panX: (viewportW - box.w * zoom) / 2 - box.x * zoom,
+    panY: (viewportH - box.h * zoom) / 2 - box.y * zoom,
+  };
+}
+
 /** Fit the whole document into the viewport with padding. */
 export function fitView(doc: DesignDoc, layout: Map<string, LayoutEntry>, viewportW: number, viewportH: number): View {
-  let minX = 0;
-  let minY = 0;
-  let maxX = 0;
-  let maxY = 0;
-  let first = true;
-  for (const entry of layout.values()) {
-    if (first) {
-      minX = entry.x;
-      minY = entry.y;
-      maxX = entry.x + entry.w;
-      maxY = entry.y + entry.h;
-      first = false;
-    } else {
-      minX = Math.min(minX, entry.x);
-      minY = Math.min(minY, entry.y);
-      maxX = Math.max(maxX, entry.x + entry.w);
-      maxY = Math.max(maxY, entry.y + entry.h);
-    }
-  }
-  if (first || doc.root.length === 0) return { zoom: 1, panX: 48, panY: 48 };
-  const pad = 80;
-  const zoom = Math.min((viewportW - pad * 2) / (maxX - minX), (viewportH - pad * 2) / (maxY - minY), 1.5);
-  const clamped = Math.max(0.05, zoom);
-  return {
-    zoom: clamped,
-    panX: (viewportW - (maxX - minX) * clamped) / 2 - minX * clamped,
-    panY: (viewportH - (maxY - minY) * clamped) / 2 - minY * clamped,
-  };
+  const box = doc.root.length > 0 ? boundsOf([...layout.values()]) : null;
+  return box ? fitBounds(box, viewportW, viewportH, 80, 1.5) : { zoom: 1, panX: 48, panY: 48 };
 }

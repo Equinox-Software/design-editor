@@ -131,7 +131,8 @@ export function componentUsage(doc: DesignDoc): ComponentGroup[] {
   walk(doc.root, [], (node, ancestors) => {
     const meta = node.jsonforms;
     if (meta?.type === "Control") {
-      add(controlInfo(meta, doc.jsonforms?.dataSchema).mui, "mui", node, ancestors);
+      const form = [node, ...ancestors.toReversed()].find((layer) => layer.formSchema !== undefined);
+      add(controlInfo(meta, form?.formSchema ?? doc.jsonforms?.dataSchema).mui, "mui", node, ancestors);
       return;
     }
     if (node.type !== "frame" || ancestors.length === 0) return;

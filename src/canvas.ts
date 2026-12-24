@@ -6,11 +6,14 @@
 // That makes a render cheap enough to run on every pointer move.
 
 import type { Comment, DesignDoc, DesignNode } from "./model.ts";
-import { resolveColor } from "./model.ts";
+import { imageOf, resolveColor } from "./model.ts";
 import type { LayoutEntry, View } from "./layout.ts";
 import { controlInfo } from "./jsonforms.ts";
 import { linkOf, screenIdOf, screenStateOf } from "./flow.ts";
 import { iconKey, icons } from "./icons.ts";
+import { componentOf, emphasisOf } from "./components.ts";
+import type { Guide } from "./snap.ts";
+import type { DropPlace } from "./structure.ts";
 
 export { fitView } from "./layout.ts";
 export type { View } from "./layout.ts";
@@ -30,6 +33,12 @@ export interface RenderOptions {
   editingId: string | null;
   comments: Comment[];
   showComments: boolean;
+  guides?: Guide[];
+  drop?: DropPlace | null;
+  /** Identifies the document content; the layer tree is left alone while it stays the same. */
+  revision?: number;
+  /** Root layers the step from the previous revision stayed within. */
+  changedRoots?: ReadonlySet<string> | null;
 }
 
 export interface CanvasRefs {
@@ -63,6 +72,13 @@ function applyBoxStyle(style: CSSStyleDeclaration, node: DesignNode, doc: Design
     const fill = resolveColor(doc, node.fill);
     style.background = fill === "none" ? "transparent" : fill;
   }
+  const image = imageOf(doc, node);
+  if (image) {
+    style.backgroundImage = `url("${image}")`;
+    style.backgroundPosition = "center";
+    style.backgroundSize = "contain";
+    style.backgroundRepeat = "no-repeat";
+  }
   if (node.border) {
     style.boxShadow = `inset 0 0 0 ${node.border.width}px ${resolveColor(doc, node.border.color)}`;
   }
@@ -93,6 +109,8 @@ interface WorldState {
   inner: HTMLElement;
   views: Map<string, NodeView>;
   seen: Set<string>;
+  /** What the tree was last drawn for. */
+  drawn: { doc: DesignDoc; revision: number; icons: number; editingId: string | null } | null;
 }
 
 const WORLDS = new WeakMap<HTMLElement, WorldState>();
@@ -103,7 +121,7 @@ function worldState(world: HTMLElement): WorldState {
     world.replaceChildren();
     const inner = el("div", "world-inner");
     world.appendChild(inner);
-    state = { inner, views: new Map(), seen: new Set() };
+    state = { inner, views: new Map(), seen: new Set(), drawn: null };
     WORLDS.set(world, state);
   }
   return state;
@@ -167,6 +185,8 @@ function boxSignature(node: DesignNode, doc: DesignDoc, entry: LayoutEntry, pare
     node.fontWeight,
     textColor,
     node.align,
+    node.image ?? "",
+    node.image === undefined ? "" : (doc.images?.[node.image]?.length ?? 0),
   ].join("|");
 }
 
@@ -228,7 +248,7 @@ function updateTitle(view: NodeView, node: DesignNode): void {
   view.title.style.display = node.jsonforms ? "none" : "";
 }
 
-function updateBadge(view: NodeView, node: DesignNode, doc: DesignDoc): void {
+function updateBadge(view: NodeView, node: DesignNode, dataSchema: unknown): void {
   const meta = node.jsonforms;
   const key = meta ? `${meta.type}|${typeof meta.scope === "string" ? meta.scope : ""}|${JSON.stringify(meta.options ?? {})}` : "";
   if (key !== view.jfKey) {
@@ -236,7 +256,7 @@ function updateBadge(view: NodeView, node: DesignNode, doc: DesignDoc): void {
     if (!meta) {
       delete view.wrapper.dataset.jf;
     } else {
-      view.wrapper.dataset.jf = meta.type === "Control" ? controlInfo(meta, doc.jsonforms?.dataSchema).mui : meta.type;
+      view.wrapper.dataset.jf = meta.type === "Control" ? controlInfo(meta, dataSchema).mui : meta.type;
     }
   }
 
@@ -249,6 +269,20 @@ function updateBadge(view: NodeView, node: DesignNode, doc: DesignDoc): void {
     if (link) view.wrapper.dataset.link = link.screen;
     else delete view.wrapper.dataset.link;
   }
+}
+
+/** Marks which component a layer stands for, so a component look can style it. */
+function updateComponent(view: NodeView, node: DesignNode, doc: DesignDoc, isRoot: boolean): void {
+  const component = componentOf(node, isRoot);
+  const { dataset } = view.wrapper;
+  if (!component) {
+    delete dataset.component;
+    delete dataset.emphasis;
+    return;
+  }
+  const emphasis = emphasisOf(doc, node);
+  if (dataset.component !== component) dataset.component = component;
+  if (dataset.emphasis !== emphasis) dataset.emphasis = emphasis;
 }
 
 /** Puts `desired` in order, moving only what is out of place. */
@@ -274,7 +308,9 @@ function renderNode(
   parentX: number,
   parentY: number,
   options: RenderOptions,
+  outerSchema: unknown = doc.jsonforms?.dataSchema,
 ): HTMLElement {
+  const dataSchema = node.formSchema ?? outerSchema;
   let view = state.views.get(node.id);
   if (!view) {
     view = createView(node);
@@ -294,13 +330,14 @@ function renderNode(
   applyView(view, node, doc, entry, parentX, parentY);
   updateText(view, node, false);
   updateTitle(view, node);
-  updateBadge(view, node, doc);
+  updateBadge(view, node, dataSchema);
+  updateComponent(view, node, doc, entry.parentId === null);
   if (node.type === "icon" && node.icon) {
     icons.ensure([node.icon]);
     updateIcon(view, node);
   }
 
-  const children = node.children.map((child) => renderNode(child, doc, layout, state, entry.x, entry.y, options));
+  const children = node.children.map((child) => renderNode(child, doc, layout, state, entry.x, entry.y, options, dataSchema));
   reconcileChildren(view.content, children);
   return view.wrapper;
 }
@@ -319,6 +356,13 @@ function sweep(state: WorldState): void {
 
 const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
 
+function appendScreenBox(overlay: HTMLElement, view: View, box: Rect, className: string): void {
+  const at = worldToScreen(view, box.x, box.y);
+  const element = el("div", className);
+  Object.assign(element.style, { left: `${at.x}px`, top: `${at.y}px`, width: `${box.w * view.zoom}px`, height: `${box.h * view.zoom}px` });
+  overlay.appendChild(element);
+}
+
 function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view: View, options: RenderOptions): void {
   const { overlay } = refs;
   overlay.replaceChildren();
@@ -326,22 +370,12 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
   // Hover outline.
   if (options.hoverId && !options.selection.includes(options.hoverId)) {
     const entry = layout.get(options.hoverId);
-    if (entry) {
-      const s = worldToScreen(view, entry.x, entry.y);
-      const box = el("div", "hover-box");
-      Object.assign(box.style, { left: `${s.x}px`, top: `${s.y}px`, width: `${entry.w * view.zoom}px`, height: `${entry.h * view.zoom}px` });
-      overlay.appendChild(box);
-    }
+    if (entry) appendScreenBox(overlay, view, entry, "hover-box");
   }
 
   // Selection: one outlined box per node, handles only for a single selection.
   const selected = options.selection.map((id) => layout.get(id)).filter((entry): entry is LayoutEntry => Boolean(entry));
-  for (const entry of selected) {
-    const s = worldToScreen(view, entry.x, entry.y);
-    const box = el("div", "sel-box");
-    Object.assign(box.style, { left: `${s.x}px`, top: `${s.y}px`, width: `${entry.w * view.zoom}px`, height: `${entry.h * view.zoom}px` });
-    overlay.appendChild(box);
-  }
+  for (const entry of selected) appendScreenBox(overlay, view, entry, "sel-box");
   if (selected.length === 1 && !options.editingId) {
     const entry = selected[0];
     const s = worldToScreen(view, entry.x, entry.y);
@@ -360,6 +394,22 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
     label.textContent = `${Math.round(entry.w)} × ${Math.round(entry.h)}`;
     Object.assign(label.style, { left: `${s.x}px`, top: `${s.y + h + 6}px` });
     overlay.appendChild(label);
+  }
+
+  if (options.drop) {
+    const { parentId, line } = options.drop;
+    const target = parentId ? layout.get(parentId) : undefined;
+    if (target) appendScreenBox(overlay, view, target, "drop-box");
+    if (line) appendScreenBox(overlay, view, line, "drop-line");
+  }
+
+  for (const guide of options.guides ?? []) {
+    const vertical = guide.axis === "x";
+    const from = vertical ? worldToScreen(view, guide.at, guide.from) : worldToScreen(view, guide.from, guide.at);
+    const length = `${(guide.to - guide.from) * view.zoom}px`;
+    const line = el("div", "center-guide");
+    Object.assign(line.style, { left: `${from.x}px`, top: `${from.y}px`, width: vertical ? "1px" : length, height: vertical ? length : "1px" });
+    overlay.appendChild(line);
   }
 
   // Marquee rectangle.
@@ -390,18 +440,24 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
 
 // ------------------------------------------------------------ entry point
 
-export function renderCanvas(refs: CanvasRefs, doc: DesignDoc, layout: Map<string, LayoutEntry>, view: View, options: RenderOptions): void {
-  const { world, viewport } = refs;
-
-  // Dot grid follows pan and zoom.
-  const step = 24 * view.zoom;
-  viewport.style.backgroundSize = `${step}px ${step}px`;
-  viewport.style.backgroundPosition = `${view.panX}px ${view.panY}px`;
-
+/** Brings the layer elements up to date, skipping whatever cannot have changed. */
+function renderTree(world: HTMLElement, doc: DesignDoc, layout: Map<string, LayoutEntry>, options: RenderOptions): void {
   const state = worldState(world);
-  const roots = doc.root.map((node) => renderNode(node, doc, layout, state, 0, 0, options));
+  const { revision, changedRoots, editingId } = options;
+  const { drawn } = state;
+  const comparable = revision !== undefined && drawn?.doc === doc && drawn.icons === icons.revision && drawn.editingId === editingId;
+  if (comparable && drawn.revision === revision) return;
+  const untouched = comparable && changedRoots && drawn.revision + 1 === revision ? (node: DesignNode) => !changedRoots.has(node.id) : () => false;
+
+  const roots = doc.root.map((node) => {
+    const view = untouched(node) ? state.views.get(node.id) : undefined;
+    if (!view) return renderNode(node, doc, layout, state, 0, 0, options);
+    markSubtree(node, state);
+    return view.wrapper;
+  });
   reconcileChildren(state.inner, roots);
   sweep(state);
+  state.drawn = revision === undefined ? null : { doc, revision, icons: icons.revision, editingId };
 
   // Screens are root frames: expose id, state and start for the canvas chrome.
   doc.root.forEach((node, index) => {
@@ -412,7 +468,17 @@ export function renderCanvas(refs: CanvasRefs, doc: DesignDoc, layout: Map<strin
     if (node.screen?.start) wrapper.dataset.start = "true";
     else delete wrapper.dataset.start;
   });
+}
 
-  world.style.transform = `translate(${view.panX}px, ${view.panY}px) scale(${view.zoom})`;
+export function renderCanvas(refs: CanvasRefs, doc: DesignDoc, layout: Map<string, LayoutEntry>, view: View, options: RenderOptions): void {
+  const { viewport } = refs;
+
+  // Dot grid follows pan and zoom.
+  const step = 24 * view.zoom * 2 ** Math.max(0, Math.ceil(Math.log2(0.5 / view.zoom)));
+  viewport.style.backgroundSize = `${step}px ${step}px`;
+  viewport.style.backgroundPosition = `${view.panX}px ${view.panY}px`;
+
+  renderTree(refs.world, doc, layout, options);
+  refs.world.style.transform = `translate(${view.panX}px, ${view.panY}px) scale(${view.zoom})`;
   renderOverlay(refs, layout, view, options);
 }

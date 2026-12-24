@@ -3,14 +3,38 @@
 
 import type { Comment, DesignDoc } from "./model.ts";
 import { walkNodes } from "./model.ts";
+import { followMasters, hasComponents, snapshotComponents, type ComponentsBefore } from "./instances.ts";
 import type { Rect, View } from "./canvas.ts";
+import { computeLayout, type LayoutEntry } from "./layout.ts";
+import type { Guide, SnapKinds } from "./snap.ts";
+import type { DropPlace } from "./structure.ts";
 
 export type Tool = "select" | "hand" | "frame" | "rect" | "ellipse" | "text" | "icon" | "comment" | "link";
 
 const MAX_HISTORY = 80;
 
+/** The project file a document belongs to. */
+export interface OpenFile {
+  project: string;
+  path: string;
+  /** Content hash the server last reported for the file; null when it has not been written yet. */
+  version: string | null;
+  /** Fingerprint of the design as it was last read or written; null when it never was. */
+  saved: string | null;
+}
+
+/** A document in the undo history, with the file it belonged to at the time. */
+interface HistoryStep {
+  doc: string;
+  file: OpenFile | null;
+}
+
 export class Editor {
   doc: DesignDoc;
+  /** Travels with the document through undo, so a save never reaches another design's file. */
+  file: OpenFile | null = null;
+  /** Called after copies of components were put back in shape. */
+  onRestored: (copies: number) => void = () => {};
   selection = new Set<string>();
   view: View = { zoom: 1, panX: 48, panY: 48 };
   tool: Tool = "select";
@@ -18,12 +42,25 @@ export class Editor {
   editingId: string | null = null;
   marquee: Rect | null = null;
   showComments = true;
+  snap: SnapKinds = { centers: true, edges: true };
+  /** How close, in screen pixels, a line has to come to be caught. */
+  snapDistance = 6;
+  /** Pixels an arrow key moves a layer, without and with Shift. */
+  nudge = { small: 1, big: 10 };
+  /** Alignment lines the current drag caught. */
+  guides: Guide[] = [];
+  /** Where the current drag would drop the layers, when that is another place in the tree. */
+  drop: DropPlace | null = null;
   /** Bumped whenever the document content changes - panels cache on it. */
   docRevision = 0;
+  /** Root layers the change being announced stays within; null when it can be anywhere. */
+  changedRoots: ReadonlySet<string> | null = null;
+  private layoutCache: { doc: DesignDoc; revision: number; entries: Map<string, LayoutEntry> } | null = null;
   /** Camera before the current space-pan, restored on release. */
   private pendingSnapshot: string | null = null;
-  private undoStack: string[] = [];
-  private redoStack: string[] = [];
+  private componentsBefore: ComponentsBefore | null = null;
+  private undoStack: HistoryStep[] = [];
+  private redoStack: HistoryStep[] = [];
   private listeners = new Set<() => void>();
 
   constructor(doc: DesignDoc) {
@@ -49,18 +86,39 @@ export class Editor {
 
   /** Captures the current document once, so a whole drag is one undo step. */
   beginHistory(): void {
-    if (this.pendingSnapshot === null) this.pendingSnapshot = JSON.stringify(this.doc);
+    if (this.pendingSnapshot !== null) return;
+    this.pendingSnapshot = JSON.stringify(this.doc);
+    this.componentsBefore = hasComponents(this.doc) ? snapshotComponents(this.doc) : null;
   }
 
   commitHistory(): void {
     if (this.pendingSnapshot === null) return;
-    const current = JSON.stringify(this.doc);
-    if (this.pendingSnapshot !== current) {
-      this.undoStack.push(this.pendingSnapshot);
-      if (this.undoStack.length > MAX_HISTORY) this.undoStack.shift();
-      this.redoStack = [];
+    let current = JSON.stringify(this.doc);
+    let restored = 0;
+    if (this.pendingSnapshot !== current && (this.componentsBefore || hasComponents(this.doc))) {
+      ({ restored } = followMasters(this.doc, this.componentsBefore ?? { masters: new Map(), copies: new Map() }));
+      current = JSON.stringify(this.doc);
+      this.docRevision += 1;
     }
+    if (this.pendingSnapshot !== current) this.remember({ doc: this.pendingSnapshot, file: this.file });
     this.pendingSnapshot = null;
+    this.componentsBefore = null;
+    if (restored > 0) this.onRestored(restored);
+  }
+
+  private remember(step: HistoryStep): void {
+    this.undoStack.push(step);
+    if (this.undoStack.length > MAX_HISTORY) this.undoStack.shift();
+    this.redoStack = [];
+  }
+
+  /** Puts the document back to where the pending step began. */
+  cancelHistory(): void {
+    if (this.pendingSnapshot === null) return;
+    this.doc = JSON.parse(this.pendingSnapshot) as DesignDoc;
+    this.pendingSnapshot = null;
+    this.componentsBefore = null;
+    this.docRevision += 1;
   }
 
   /** Mutates the document as one undoable step and notifies listeners. */
@@ -72,10 +130,23 @@ export class Editor {
     this.emit();
   }
 
-  /** A direct document mutation elsewhere (a drag) that must invalidate caches. */
-  touchDoc(): void {
+  /**
+   * A direct document mutation elsewhere (a drag) that must invalidate caches.
+   * Naming the root layers it stays within lets the canvas skip the others.
+   */
+  touchDoc(roots?: ReadonlySet<string>): void {
     this.docRevision += 1;
+    this.changedRoots = roots ?? null;
     this.emit();
+    this.changedRoots = null;
+  }
+
+  /** The resolved layout, computed once per document revision. */
+  layout(): Map<string, LayoutEntry> {
+    if (this.layoutCache?.doc !== this.doc || this.layoutCache.revision !== this.docRevision) {
+      this.layoutCache = { doc: this.doc, revision: this.docRevision, entries: computeLayout(this.doc) };
+    }
+    return this.layoutCache.entries;
   }
 
   /** True while a drag is in progress (history captured, not committed yet). */
@@ -84,20 +155,19 @@ export class Editor {
   }
 
   undo(): void {
-    const previous = this.undoStack.pop();
-    if (previous === undefined) return;
-    this.redoStack.push(JSON.stringify(this.doc));
-    this.doc = JSON.parse(previous) as DesignDoc;
-    this.pruneSelection();
-    this.docRevision += 1;
-    this.emit();
+    this.step(this.undoStack, this.redoStack);
   }
 
   redo(): void {
-    const next = this.redoStack.pop();
-    if (next === undefined) return;
-    this.undoStack.push(JSON.stringify(this.doc));
-    this.doc = JSON.parse(next) as DesignDoc;
+    this.step(this.redoStack, this.undoStack);
+  }
+
+  private step(from: HistoryStep[], to: HistoryStep[]): void {
+    const target = from.pop();
+    if (!target) return;
+    to.push({ doc: JSON.stringify(this.doc), file: this.file });
+    this.doc = JSON.parse(target.doc) as DesignDoc;
+    this.file = target.file;
     this.pruneSelection();
     this.docRevision += 1;
     this.emit();
@@ -111,18 +181,17 @@ export class Editor {
     return this.redoStack.length > 0;
   }
 
-  /** Replaces the document (open, share link, agent) as one undoable step. */
-  replaceDoc(doc: DesignDoc, opts: { history?: boolean } = {}): void {
-    if (opts.history === false) {
-      this.doc = doc;
-      this.selection.clear();
-      this.docRevision += 1;
-      this.emit();
-      return;
-    }
-    this.beginHistory();
+  /**
+   * Replaces the document (open, share link, code) as one undoable step.
+   * Without `file` the new content belongs to the file that is open.
+   */
+  replaceDoc(doc: DesignDoc, opts: { file?: OpenFile | null; history?: boolean } = {}): void {
+    if (opts.history === false) this.selection.clear();
+    else this.remember({ doc: this.pendingSnapshot ?? JSON.stringify(this.doc), file: this.file });
+    this.pendingSnapshot = null;
+    this.componentsBefore = null;
     this.doc = doc;
-    this.commitHistory();
+    if (opts.file !== undefined) this.file = opts.file;
     this.pruneSelection();
     this.docRevision += 1;
     this.emit();

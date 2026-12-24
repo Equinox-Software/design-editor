@@ -4,18 +4,17 @@
 
 name "Shop flow"
 
-token paper #FAF9F6
-token ink #1B1B1A
-token muted #85827A
 token accent #4F6BF0
+token ink #1B1B1A
 token line #DCD9D0
+token muted #85827A
+token paper #FAF9F6
 
 frame "Login" 40 80 320 480 {
   fill @paper
   radius 18
   screen "Login"
   start
-
   text "Sign in" 24 28 272 34 {
     size 26 700
     color @ink
@@ -26,7 +25,6 @@ frame "Login" 40 80 320 480 {
   }
   rect "Email field" 24 110 272 40 {
     fill #FFFFFF
-    radius 8
     border @line 1
   }
   text "Password" 24 168 272 20 {
@@ -35,18 +33,17 @@ frame "Login" 40 80 320 480 {
   }
   rect "Password field" 24 190 272 40 {
     fill #FFFFFF
-    radius 8
     border @line 1
   }
   frame "Sign in button" 24 264 272 44 {
     fill @accent
     radius 10
     link "Home"
-  }
-  text "Sign in" 0 12 272 20 {
-    size 15 600
-    color #FFFFFF
-    align center
+    text "Sign in" 0 12 272 20 {
+      size 15 600
+      color #FFFFFF
+      align center
+    }
   }
   text "Show error" 24 330 272 20 {
     size 13 500
@@ -61,14 +58,12 @@ frame "Login error" 400 80 320 480 {
   radius 18
   screen "Login"
   state "error"
-
   text "Sign in" 24 28 272 34 {
     size 26 700
     color @ink
   }
   rect "Error banner" 24 88 272 56 {
     fill #FBEAE8
-    radius 8
     border #BF4438 1
   }
   text "Wrong email or password. Try again." 36 104 248 28 {
@@ -79,11 +74,11 @@ frame "Login error" 400 80 320 480 {
     fill @accent
     radius 10
     link "Login"
-  }
-  text "Try again" 0 12 272 20 {
-    size 15 600
-    color #FFFFFF
-    align center
+    text "Try again" 0 12 272 20 {
+      size 15 600
+      color #FFFFFF
+      align center
+    }
   }
 }
 
@@ -91,48 +86,43 @@ frame "Home" 760 80 320 480 {
   fill @paper
   radius 18
   screen "Home"
-
   text "Shop" 24 24 272 34 {
     size 26 700
     color @ink
   }
   frame "Search bar" 24 80 272 40 {
-    fill #FFFFFF
     radius 10
     border @line 1
     link "Search"
-  }
-  text "Search products" 14 11 240 18 {
-    size 13 400
-    color @muted
+    text "Search products" 14 11 240 18 {
+      size 13
+      color @muted
+    }
   }
   frame "Product card" 24 140 272 140 {
-    fill #FFFFFF
-    radius 12
     border @line 1
     link "Detail"
-  }
-  rect "Cover" 12 12 100 116 {
-    fill @accent
-    radius 8
-  }
-  text "Travel mug" 124 24 132 24 {
-    size 16 600
-    color @ink
-  }
-  text "€ 18,00" 124 50 132 20 {
-    size 13 500
-    color @muted
+    rect "Cover" 12 12 100 116 {
+      fill @accent
+    }
+    text "Travel mug" 124 24 132 24 {
+      size 16 600
+      color @ink
+    }
+    text "€ 18,00" 124 50 132 20 {
+      size 13 500
+      color @muted
+    }
   }
   frame "Cart button" 24 300 272 44 {
     fill @ink
     radius 10
     link "Cart"
-  }
-  text "Open cart" 0 12 272 20 {
-    size 15 600
-    color #FFFFFF
-    align center
+    text "Open cart" 0 12 272 20 {
+      size 15 600
+      color #FFFFFF
+      align center
+    }
   }
 }
 
@@ -140,7 +130,6 @@ frame "Search" 1120 80 320 480 {
   fill @paper
   radius 18
   screen "Search"
-
   text "Search" 24 24 272 34 {
     size 26 700
     color @ink
@@ -155,29 +144,28 @@ frame "Search" 1120 80 320 480 {
     color @ink
   }
   frame "Result" 24 140 272 64 {
-    fill #FFFFFF
     radius 10
     border @line 1
     link "Detail"
-  }
-  text "Travel mug" 14 12 240 20 {
-    size 14 600
-    color @ink
-  }
-  text "€ 18,00" 14 34 240 18 {
-    size 12 400
-    color @muted
+    text "Travel mug" 14 12 240 20 {
+      size 14 600
+      color @ink
+    }
+    text "€ 18,00" 14 34 240 18 {
+      size 12
+      color @muted
+    }
   }
   frame "Empty state link" 24 220 272 44 {
-    fill "none"
+    fill none
     radius 10
     border @line 1
     link "Search" state "empty"
-  }
-  text "See empty state" 0 12 272 20 {
-    size 13 500
-    color @muted
-    align center
+    text "See empty state" 0 12 272 20 {
+      size 13 500
+      color @muted
+      align center
+    }
   }
 }
 
@@ -186,7 +174,6 @@ frame "Search empty" 1480 80 320 480 {
   radius 18
   screen "Search"
   state "empty"
-
   text "Search" 24 24 272 34 {
     size 26 700
     color @ink
@@ -202,7 +189,6 @@ frame "Detail" 40 620 320 480 {
   fill @paper
   radius 18
   screen "Detail"
-
   rect "Cover" 24 24 272 180 {
     fill @accent
     radius 12
@@ -212,18 +198,18 @@ frame "Detail" 40 620 320 480 {
     color @ink
   }
   text "Keeps coffee hot for six hours. 350 ml." 24 258 272 44 {
-    size 13 400
+    size 13
     color @muted
   }
   frame "Add to cart" 24 330 272 44 {
     fill @accent
     radius 10
     link "Cart"
-  }
-  text "Add to cart" 0 12 272 20 {
-    size 15 600
-    color #FFFFFF
-    align center
+    text "Add to cart" 0 12 272 20 {
+      size 15 600
+      color #FFFFFF
+      align center
+    }
   }
 }
 
@@ -231,34 +217,32 @@ frame "Cart" 400 620 320 480 {
   fill @paper
   radius 18
   screen "Cart"
-
   text "Cart" 24 24 272 34 {
     size 26 700
     color @ink
   }
   frame "Line item" 24 80 272 64 {
-    fill #FFFFFF
     radius 10
     border @line 1
     link "Detail"
-  }
-  text "Travel mug × 1" 14 12 240 20 {
-    size 14 500
-    color @ink
-  }
-  text "€ 18,00" 14 34 240 18 {
-    size 12 400
-    color @muted
+    text "Travel mug × 1" 14 12 240 20 {
+      size 14 500
+      color @ink
+    }
+    text "€ 18,00" 14 34 240 18 {
+      size 12
+      color @muted
+    }
   }
   frame "Checkout" 24 360 272 44 {
     fill @ink
     radius 10
     link "Checkout" state "loading"
-  }
-  text "Checkout" 0 12 272 20 {
-    size 15 600
-    color #FFFFFF
-    align center
+    text "Checkout" 0 12 272 20 {
+      size 15 600
+      color #FFFFFF
+      align center
+    }
   }
 }
 
@@ -267,7 +251,6 @@ frame "Checkout" 760 620 320 480 {
   radius 18
   screen "Checkout"
   state "loading"
-
   text "Checkout" 24 24 272 34 {
     size 26 700
     color @ink
@@ -288,23 +271,22 @@ frame "Order placed" 1120 620 320 480 {
   radius 18
   screen "Checkout"
   state "success"
-
   text "Order placed" 24 24 272 34 {
     size 26 700
     color @ink
   }
   text "Thanks! Your mug is on its way." 24 80 272 44 {
-    size 15 400
+    size 15
     color @muted
   }
   frame "Back home" 24 360 272 44 {
     fill @accent
     radius 10
     link "Home"
-  }
-  text "Back to shop" 0 12 272 20 {
-    size 15 600
-    color #FFFFFF
-    align center
+    text "Back to shop" 0 12 272 20 {
+      size 15 600
+      color #FFFFFF
+      align center
+    }
   }
 }

@@ -4,8 +4,9 @@
 // `type "name" x y w h {` and closes it with a lone `}`. Indentation is not
 // significant when parsing; the serializer always writes two spaces per depth.
 
-import { createNode, newCommentId, type Comment, type DesignDoc, type DesignNode, type JsonFormsElement, type NodeType } from "./model.ts";
+import { createNode, DEVICES, IMAGE_URL, newCommentId, walkNodes, RESIZE_X, RESIZE_Y, type Comment, type DesignDoc, type DesignNode, type IconRef, type JsonFormsElement, type NodeLink, type NodeType } from "./model.ts";
 import { isMuiVariant } from "./icons.ts";
+import { linkInstance, mastersOf, OVERRIDABLE, overridesOf, partKeys, rebuildInstance, type Override } from "./instances.ts";
 
 const NODE_TYPES: readonly NodeType[] = ["frame", "rect", "ellipse", "text", "icon"];
 
@@ -14,6 +15,10 @@ const NUMERIC = /^[+-]?(\d+(\.\d+)?|\.\d+)([eE][+-]?\d+)?$/;
 
 function isNodeType(word: string): word is NodeType {
   return (NODE_TYPES as readonly string[]).includes(word);
+}
+
+function isOneOf<T extends string>(values: readonly T[], word: string): word is T {
+  return (values as readonly string[]).includes(word);
 }
 
 /** Throws a consistently formatted parse error. */
@@ -38,6 +43,11 @@ function readQuoted(source: string, start: number, lineNo: number): { value: str
         index += 2;
         continue;
       }
+      if (next === "n") {
+        value += "\n";
+        index += 2;
+        continue;
+      }
       value += char;
       index += 1;
       continue;
@@ -51,7 +61,7 @@ function readQuoted(source: string, start: number, lineNo: number): { value: str
 
 /** Inverse of `readQuoted` for serialization. */
 function escapeQuoted(value: string): string {
-  return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, "\\n");
 }
 
 function parseNumber(token: string, lineNo: number): number {
@@ -107,6 +117,8 @@ export function parseDesign(source: string): DesignDoc {
   // Nodes whose block is still open, innermost last, plus the line each opened on.
   const stack: DesignNode[] = [];
   const openLines: number[] = [];
+  /** What copies of components set on their parts, applied once all main versions are known. */
+  const partLines = new Map<DesignNode, Array<{ key: string; line: string; lineNo: number }>>();
 
   const parseNodeHeader = (header: string, lineNo: number): DesignNode => {
     const space = header.search(/\s/);
@@ -150,6 +162,10 @@ export function parseDesign(source: string): DesignDoc {
         node.opacity = parseNumber(requireValue(), lineNo);
         return;
       case "border": {
+        if (rest === "none") {
+          node.border = null;
+          return;
+        }
         const parts = rest.split(/\s+/).filter(Boolean);
         if (parts.length !== 2) fail(lineNo, 'border expects a color and a width, e.g. "border #00000022 1"');
         node.border = { color: parts[0], width: parseNumber(parts[1], lineNo) };
@@ -175,8 +191,56 @@ export function parseDesign(source: string): DesignDoc {
         node.stack = { dir, gap, pad };
         return;
       }
+      case "wrap":
+        if (node.stack?.dir !== "row") fail(lineNo, 'wrap belongs after "stack row"');
+        node.stack.wrap = true;
+        return;
+      case "resize": {
+        const [x, y, ...extra] = rest.split(/\s+/).filter(Boolean);
+        if (!y || extra.length > 0) fail(lineNo, 'resize expects two rules, e.g. "resize stretch top" or "resize auto bottom"');
+        if (x !== "auto" && !isOneOf(RESIZE_X, x)) fail(lineNo, `invalid horizontal rule "${x}" - expected auto, ${RESIZE_X.join(", ")}`);
+        if (y !== "auto" && !isOneOf(RESIZE_Y, y)) fail(lineNo, `invalid vertical rule "${y}" - expected auto, ${RESIZE_Y.join(", ")}`);
+        node.resize = { ...(x === "auto" ? {} : { x }), ...(y === "auto" ? {} : { y }) };
+        return;
+      }
+      case "hide-on":
+        node.hideOn = requireValue()
+          .split(/\s+/)
+          .map((word) => (isOneOf(DEVICES, word) ? word : fail(lineNo, `invalid screen size "${word}" - expected ${DEVICES.join(", ")}`)));
+        return;
+      case "component":
+        node.component = requireValue();
+        return;
       case "hidden":
         node.visible = false;
+        return;
+      case "visible":
+        node.visible = true;
+        return;
+      case "image":
+        if (rest === "none") delete node.image;
+        else node.image = readQuoted(rest, 0, lineNo).value;
+        return;
+      case "source":
+        node.source = readQuoted(rest, 0, lineNo).value;
+        return;
+      case "master":
+        node.master = readQuoted(rest, 0, lineNo).value;
+        return;
+      case "instance":
+        node.instance = readQuoted(rest, 0, lineNo).value;
+        return;
+      case "set": {
+        const key = readQuoted(rest, 0, lineNo);
+        partLines.set(node, [...(partLines.get(node) ?? []), { key: key.value, line: rest.slice(key.end).trim(), lineNo }]);
+        return;
+      }
+      case "jf-schema":
+        try {
+          node.formSchema = JSON.parse(rest);
+        } catch {
+          fail(lineNo, "jf-schema expects valid JSON");
+        }
         return;
       case "size": {
         const parts = rest.split(/\s+/).filter(Boolean);
@@ -233,6 +297,10 @@ export function parseDesign(source: string): DesignDoc {
       }
       case "link": {
         // link "Screen" or link "Screen" state "loading"
+        if (rest === "none") {
+          delete node.link;
+          return;
+        }
         const target = readQuoted(rest, 0, lineNo);
         const tail = rest.slice(target.end).trim();
         if (tail === "") {
@@ -272,6 +340,24 @@ export function parseDesign(source: string): DesignDoc {
     }
 
     const current = stack[stack.length - 1] ?? null;
+
+    if (current === null && line.startsWith("jf-messages ")) {
+      try {
+        doc.jsonforms = { ...doc.jsonforms, messages: JSON.parse(line.slice("jf-messages ".length)) as Record<string, string> };
+      } catch {
+        fail(lineNo, "jf-messages expects valid JSON");
+      }
+      continue;
+    }
+
+    if (current === null && line.startsWith("image-data ")) {
+      const rest = line.slice("image-data ".length).trim();
+      const name = readQuoted(rest, 0, lineNo);
+      const url = rest.slice(name.end).trim();
+      if (!IMAGE_URL.test(url)) fail(lineNo, 'image-data expects a name and a picture, e.g. image-data "logo.png" data:image/png;base64,...');
+      doc.images = { ...doc.images, [name.value]: url };
+      continue;
+    }
 
     // Document-level JSONForms data schema, inline or as a multi-line JSON block.
     if (current === null && (line === "jf-data" || line.startsWith("jf-data "))) {
@@ -410,7 +496,102 @@ export function parseDesign(source: string): DesignDoc {
   }
 
   if (openLines.length > 0) fail(openLines[openLines.length - 1], 'unclosed block - missing "}"');
+  fillInstances(doc, partLines, parseProperty);
   return doc;
+}
+
+/** Draws the copies of components, which the file only describes by their differences. */
+function fillInstances(doc: DesignDoc, partLines: Map<DesignNode, Array<{ key: string; line: string; lineNo: number }>>, parseProperty: (node: DesignNode, line: string, lineNo: number) => void): void {
+  const masters = mastersOf(doc);
+  if (masters.size === 0) return;
+  const done = new Set<DesignNode>();
+  const fill = (node: DesignNode): void => {
+    if (done.has(node)) return;
+    done.add(node);
+    const master = masters.get(node.instance ?? "");
+    if (!master) {
+      node.children.forEach(fill);
+      return;
+    }
+    fill(master);
+    if (node.children.length > 0) linkInstance(master, node);
+    else {
+      const { w, h } = node;
+      rebuildInstance(master, node, new Map(), { w: master.w, h: master.h });
+      const keys = new Map([...partKeys(master)].map(([key, part]) => [key, part.id]));
+      const parts = new Map<string, DesignNode>([["", node]]);
+      const visit = (nodes: DesignNode[]): void => {
+        for (const child of nodes) {
+          parts.set(child.part!, child);
+          visit(child.children);
+        }
+      };
+      visit(node.children);
+      for (const { key, line, lineNo } of partLines.get(node) ?? []) {
+        const target = parts.get(key === "" ? "" : (keys.get(key) ?? "?"));
+        if (target) parseProperty(target, line, lineNo);
+      }
+      if (w !== master.w || h !== master.h) rebuildInstance(master, node, overridesOf(master, node), { w, h });
+    }
+  };
+  doc.root.forEach(fill);
+}
+
+/** The property lines that turn a component's layer into a copy's one. */
+function overrideLines(changes: Override, node: DesignNode): string[] {
+  const lines: string[] = [];
+  for (const key of OVERRIDABLE) {
+    if (!(key in changes)) continue;
+    if (key === "text") lines.push(`text "${escapeQuoted(node.text)}"`);
+    else if (key === "fill") lines.push(`fill ${node.fill}`);
+    else if (key === "textColor") lines.push(`color ${node.textColor}`);
+    else if (key === "visible") lines.push(node.visible ? "visible" : "hidden");
+    else if (key === "icon" && node.icon) lines.push(iconLine(node.icon));
+    else if (key === "image") lines.push(node.image === undefined ? "image none" : `image "${escapeQuoted(node.image)}"`);
+    else if (key === "link") lines.push(node.link ? linkLine(node.link) : "link none");
+    else if (key === "border") lines.push(node.border ? `border ${node.border.color} ${formatNumber(node.border.width)}` : "border none");
+    else if (key === "radius" || key === "opacity") lines.push(`${key} ${formatNumber(node[key])}`);
+    else if (key === "fontSize" || (key === "fontWeight" && !("fontSize" in changes))) lines.push(`size ${formatNumber(node.fontSize)} ${formatNumber(node.fontWeight)}`);
+    else if (key === "align") lines.push(`align ${node.align}`);
+  }
+  return lines;
+}
+
+const iconLine = (icon: IconRef): string => (icon.library === "mui" ? `icon mui ${icon.name}${icon.variant ? ` ${icon.variant}` : ""}` : `icon iconify ${icon.set} ${icon.name}`);
+const linkLine = (link: NodeLink): string => `link "${escapeQuoted(link.screen)}"${link.state !== undefined ? ` state "${escapeQuoted(link.state)}"` : ""}`;
+
+function serializeInstance(node: DesignNode, master: DesignNode, depth: number, lines: string[]): void {
+  const inner = "  ".repeat(depth + 1);
+  lines.push(headerLine(node, depth), `${inner}instance "${escapeQuoted(node.instance!)}"`);
+  if (!node.visible) lines.push(`${inner}hidden`);
+  lines.push(...placementLines(node).map((line) => inner + line));
+  if (node.link) lines.push(inner + linkLine(node.link));
+  const overrides = overridesOf(master, node);
+  const parts = new Map<string, DesignNode>();
+  const visit = (nodes: DesignNode[]): void => {
+    for (const child of nodes) {
+      if (child.part) parts.set(child.part, child);
+      visit(child.children);
+    }
+  };
+  visit(node.children);
+  const own = overrides.get(master.id);
+  if (own) for (const line of overrideLines(own, node)) lines.push(`${inner}set "" ${line}`);
+  for (const [key, part] of partKeys(master)) {
+    const changes = overrides.get(part.id);
+    if (changes) for (const line of overrideLines(changes, parts.get(part.id)!)) lines.push(`${inner}set "${escapeQuoted(key)}" ${line}`);
+  }
+  lines.push(`${"  ".repeat(depth)}}`);
+}
+
+const headerLine = (node: DesignNode, depth: number): string =>
+  `${"  ".repeat(depth)}${node.type} "${escapeQuoted(node.name)}" ${formatNumber(node.x)} ${formatNumber(node.y)} ${formatNumber(node.w)} ${formatNumber(node.h)} {`;
+
+function placementLines(node: DesignNode): string[] {
+  const lines: string[] = [];
+  if (node.resize?.x || node.resize?.y) lines.push(`resize ${node.resize.x ?? "auto"} ${node.resize.y ?? "auto"}`);
+  if (node.hideOn?.length) lines.push(`hide-on ${DEVICES.filter((device) => node.hideOn!.includes(device)).join(" ")}`);
+  return lines;
 }
 
 // createNode defaults per type, computed once so serialization has no side effects
@@ -426,18 +607,24 @@ function defaultsFor(type: NodeType): DesignNode {
   return defaults;
 }
 
-function serializeNode(node: DesignNode, depth: number, lines: string[]): void {
+function serializeNode(node: DesignNode, depth: number, lines: string[], masters: Map<string, DesignNode>): void {
+  const master = node.instance ? masters.get(node.instance) : undefined;
+  if (master) {
+    serializeInstance(node, master, depth, lines);
+    return;
+  }
   const indent = "  ".repeat(depth);
   const inner = "  ".repeat(depth + 1);
-  lines.push(
-    `${indent}${node.type} "${escapeQuoted(node.name)}" ${formatNumber(node.x)} ${formatNumber(node.y)} ${formatNumber(node.w)} ${formatNumber(node.h)} {`,
-  );
+  lines.push(headerLine(node, depth));
 
   const defaults = defaultsFor(node.type);
   const push = (line: string): void => {
     lines.push(`${inner}${line}`);
   };
 
+  if (node.master) push(`master "${escapeQuoted(node.master)}"`);
+  if (node.instance) push(`instance "${escapeQuoted(node.instance)}"`);
+  if (node.source) push(`source "${escapeQuoted(node.source)}"`);
   if (node.fill !== defaults.fill) push(`fill ${node.fill}`);
   if (node.radius !== defaults.radius) push(`radius ${formatNumber(node.radius)}`);
   if (node.opacity !== defaults.opacity) push(`opacity ${formatNumber(node.opacity)}`);
@@ -445,6 +632,9 @@ function serializeNode(node: DesignNode, depth: number, lines: string[]): void {
   if (node.stack) {
     push(`stack ${node.stack.dir} gap ${formatNumber(node.stack.gap)} pad ${formatNumber(node.stack.pad)}`);
   }
+  if (node.stack?.wrap && node.stack.dir === "row") push("wrap");
+  placementLines(node).forEach(push);
+  if (node.component) push(`component ${node.component}`);
   if (!node.visible) push("hidden");
   if (node.fontSize !== defaults.fontSize || node.fontWeight !== defaults.fontWeight) {
     const weight = node.fontWeight !== defaults.fontWeight ? ` ${formatNumber(node.fontWeight)}` : "";
@@ -456,25 +646,18 @@ function serializeNode(node: DesignNode, depth: number, lines: string[]): void {
   // header), every other type defaults to the model's empty text.
   const baselineText = node.type === "text" ? node.name : defaults.text;
   if (node.text !== baselineText) push(`text "${escapeQuoted(node.text)}"`);
-  if (node.icon) {
-    if (node.icon.library === "mui") {
-      push(`icon mui ${node.icon.name}${node.icon.variant ? ` ${node.icon.variant}` : ""}`);
-    } else {
-      push(`icon iconify ${node.icon.set} ${node.icon.name}`);
-    }
-  }
+  if (node.icon) push(iconLine(node.icon));
+  if (node.image !== undefined) push(`image "${escapeQuoted(node.image)}"`);
+  if (node.formSchema !== undefined) push(`jf-schema ${stableJson(node.formSchema)}`);
   if (node.jsonforms) push(`jf ${stableJson(node.jsonforms)}`);
   if (node.screen) {
     if (node.screen.id !== undefined) push(`screen "${escapeQuoted(node.screen.id)}"`);
     if (node.screen.state !== undefined) push(`state "${escapeQuoted(node.screen.state)}"`);
     if (node.screen.start) push("start");
   }
-  if (node.link) {
-    const state = node.link.state !== undefined ? ` state "${escapeQuoted(node.link.state)}"` : "";
-    push(`link "${escapeQuoted(node.link.screen)}"${state}`);
-  }
+  if (node.link) push(linkLine(node.link));
 
-  for (const child of node.children) serializeNode(child, depth + 1, lines);
+  for (const child of node.children) serializeNode(child, depth + 1, lines, masters);
   lines.push(`${indent}}`);
 }
 
@@ -495,6 +678,13 @@ export function serializeDesign(doc: DesignDoc): string {
     lines.push("}");
   }
 
+  if (doc.jsonforms?.messages && Object.keys(doc.jsonforms.messages).length > 0) lines.push("", `jf-messages ${stableJson(doc.jsonforms.messages)}`);
+
+  const used = new Set<string>();
+  walkNodes(doc.root, (node) => void (node.image !== undefined && used.add(node.image)));
+  const images = Object.keys(doc.images ?? {}).filter((name) => used.has(name)).sort();
+  if (images.length > 0) lines.push("", ...images.map((name) => `image-data "${escapeQuoted(name)}" ${doc.images![name]}`));
+
   const comments = doc.comments ?? [];
   if (comments.length > 0) {
     lines.push("");
@@ -511,7 +701,8 @@ export function serializeDesign(doc: DesignDoc): string {
 
   if (doc.root.length > 0) {
     lines.push("");
-    for (const node of doc.root) serializeNode(node, 0, lines);
+    const masters = mastersOf(doc);
+    for (const node of doc.root) serializeNode(node, 0, lines, masters);
   }
 
   return `${lines.join("\n")}\n`;

@@ -16,6 +16,7 @@ await mkdir(join(out, "docs"), { recursive: true });
 const build = await Bun.build({
   entrypoints: [join(root, "src/main.ts")],
   target: "browser",
+  minify: true,
 });
 if (!build.success) {
   for (const log of build.logs) console.error(String(log));

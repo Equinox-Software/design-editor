@@ -7,6 +7,21 @@ export interface StackLayout {
   dir: "row" | "column";
   gap: number;
   pad: number;
+  /** Rows only: children that do not fit continue on the next line. */
+  wrap?: boolean;
+}
+
+/** Screen sizes a layer can be hidden on. */
+export const DEVICES = ["phone", "tablet", "desktop"] as const;
+export type Device = (typeof DEVICES)[number];
+
+export const RESIZE_X = ["left", "center", "right", "stretch"] as const;
+export const RESIZE_Y = ["top", "center", "bottom", "stretch"] as const;
+
+/** What a layer does when its parent gets another size. An unset axis is inferred. */
+export interface ResizeRule {
+  x?: (typeof RESIZE_X)[number];
+  y?: (typeof RESIZE_Y)[number];
 }
 
 export interface Border {
@@ -36,6 +51,8 @@ export interface JsonFormsElement {
 export interface JsonFormsDocument {
   /** JSON schema of the form data: drives control inference and validation. */
   dataSchema?: unknown;
+  /** Texts for the `${key}` labels of the forms. */
+  messages?: Record<string, string>;
 }
 
 /**
@@ -109,10 +126,28 @@ export interface DesignNode {
   jsonforms?: JsonFormsElement;
   /** Icon shown by an icon layer. */
   icon?: IconRef;
+  /** Name of the document image a rectangle shows, scaled to fit. */
+  image?: string;
   /** Navigation this layer triggers (a button going to a screen). */
   link?: NodeLink;
   /** Screen metadata, meaningful on root frames. */
   screen?: ScreenMeta;
+  /** How the layer follows its parent in other viewports. */
+  resize?: ResizeRule;
+  /** Screen sizes the layer is left out on. */
+  hideOn?: Device[];
+  /** Component the layer stands for, overriding its recognition; "none" for no component. */
+  component?: string;
+  /** Data schema of the form this layer holds; the document's applies when there is none. */
+  formSchema?: unknown;
+  /** The page or form in the connected codebase a screen was drawn from. */
+  source?: string;
+  /** Name of the reusable component this layer is the main version of. */
+  master?: string;
+  /** Name of the reusable component this layer is a copy of. */
+  instance?: string;
+  /** Inside a copy: id of the main version's layer this one stands for. */
+  part?: string;
   children: DesignNode[];
 }
 
@@ -123,6 +158,8 @@ export interface DesignDoc {
   jsonforms?: JsonFormsDocument;
   /** Review notes pinned to the layout, saved with it. */
   comments?: Comment[];
+  /** Pictures the layers show, as data URLs by name. */
+  images?: Record<string, string>;
   root: DesignNode[];
 }
 
@@ -216,11 +253,20 @@ export function insertNode(doc: DesignDoc, node: DesignNode, parentId: string | 
 
 /** Deep copy with fresh ids everywhere, so the copy is independent. */
 export function cloneNode(node: DesignNode): DesignNode {
-  return {
-    ...node,
-    id: nextId(),
-    children: node.children.map(cloneNode),
-  };
+  const copy = structuredClone(node);
+  walkNodes([copy], (child) => {
+    child.id = nextId();
+  });
+  return copy;
+}
+
+/** Pictures are embedded; a design never loads anything from elsewhere. */
+export const IMAGE_URL = /^data:image\/(?:png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/]+=*$/;
+
+/** The data URL of the picture a layer shows, if the document has it. */
+export function imageOf(doc: DesignDoc, node: DesignNode): string | null {
+  const url = node.image === undefined ? undefined : doc.images?.[node.image];
+  return url !== undefined && IMAGE_URL.test(url) ? url : null;
 }
 
 /** Resolves "@token" chains against the document tokens; other values pass through. */

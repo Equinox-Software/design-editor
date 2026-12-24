@@ -559,6 +559,7 @@ export function stackFrame(doc: DesignDoc, args: { id: string; direction: string
       dir: direction as "row" | "column",
       gap: Math.max(0, args.gap ?? node.stack?.gap ?? 12),
       pad: Math.max(0, args.pad ?? node.stack?.pad ?? 16),
+      ...(direction === "row" && node.stack?.wrap ? { wrap: true } : {}),
     };
   }
   const entry = computeLayout(doc).get(node.id)!;

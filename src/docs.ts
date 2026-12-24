@@ -20,14 +20,16 @@ export function docsUrl(path: string, base: string = document.baseURI): URL {
 }
 
 export interface DocsView {
-  /** Called when the Docs tab becomes visible. */
-  show(): void;
+  /** Called when the Docs tab becomes visible; opens a page when one is named. */
+  show(slug?: string): void;
 }
 
 export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: HTMLElement): DocsView {
   let entries: DocEntry[] | null = null;
   let active: string | null = null;
   let pending: Promise<void> | null = null;
+  /** Page to open once the index is loaded. */
+  let requested: string | null = null;
 
   const note = (text: string, extra = ""): void => {
     article.replaceChildren();
@@ -89,7 +91,7 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
       }
       summary.textContent = `${entries.length} ${entries.length === 1 ? "page" : "pages"}`;
       renderNav();
-      await open(entries[0].slug);
+      await open(entries.find((entry) => entry.slug === requested)?.slug ?? entries[0].slug);
     } catch (error) {
       entries = null;
       note(
@@ -100,11 +102,13 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
   };
 
   return {
-    show(): void {
+    show(slug?: string): void {
       if (entries) {
-        renderNav();
+        if (slug && slug !== active) void open(slug);
+        else renderNav();
         return;
       }
+      requested = slug ?? requested;
       if (!pending) pending = load().finally(() => (pending = null));
     }
   };

@@ -3,7 +3,7 @@
 
 import type { DesignDoc, DesignNode } from "./model.ts";
 import { cloneNode, createNode, findNode, findParent, insertNode, removeNode } from "./model.ts";
-import { readFlow, screenIdOf } from "./flow.ts";
+import { addScreen, addScreenState, screenIdOf } from "./flow.ts";
 import { iconLabel, parseIconRef } from "./icons.ts";
 
 export interface AgentResult {
@@ -196,17 +196,10 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
   const newScreen = /\b(?:new|add|create)\s+screen\b\s*(.*)$/i.exec(input);
   if (newScreen) {
     const work = structuredClone(doc);
-    const name = cleanPhrase(newScreen[1]) || `Screen ${work.root.filter((node) => node.type === "frame").length + 1}`;
-    const last = work.root[work.root.length - 1];
-    const frame = createNode("frame", {
-      name,
-      x: last ? last.x + last.w + 40 : 80,
-      y: last ? last.y : 80,
-      w: 375,
-      h: 640,
-    });
-    work.root.push(frame);
-    return { reply: `Added screen "${name}".`, doc: work, changedIds: [frame.id] };
+    const name = cleanPhrase(newScreen[1]);
+    const frame = addScreen(work, name);
+    if (!frame) return unchanged(doc, `There is already a screen "${name}".`);
+    return { reply: `Added screen "${frame.name}".`, doc: work, changedIds: [frame.id] };
   }
 
   // States: "add state <name>" duplicates the selected root frame as another
@@ -218,16 +211,8 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
     const work = structuredClone(doc);
     const created: string[] = [];
     for (const source of selectedNodes(work, selection)) {
-      if (!work.root.includes(source)) continue;
-      const screen = screenIdOf(source);
-      if (readFlow(work).screens.find((entry) => entry.id === screen)?.states.some((entry) => entry.name === state)) continue;
-      const copy = cloneNode(source);
-      copy.screen = { id: screen, state };
-      copy.name = `${source.name} (${state})`;
-      copy.x = Math.max(...work.root.filter((frame) => frame.type === "frame" && screenIdOf(frame) === screen).map((frame) => frame.x + frame.w)) + 24;
-      copy.y = source.y;
-      work.root.push(copy);
-      created.push(copy.id);
+      const copy = addScreenState(work, source.id, state);
+      if (copy) created.push(copy.id);
     }
     if (created.length === 0) return unchanged(doc, `Every selected screen already has a "${state}" state.`);
     return { reply: `Added ${plural(created.length, "state variant")}.`, doc: work, changedIds: created };

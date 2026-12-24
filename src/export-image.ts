@@ -3,7 +3,7 @@
 // PNG for download, the MCP server hands it to an agent as text.
 
 import type { DesignDoc, DesignNode } from "./model.ts";
-import { resolveColor } from "./model.ts";
+import { imageOf, resolveColor } from "./model.ts";
 import { computeLayout, type LayoutEntry } from "./layout.ts";
 import { icons } from "./icons.ts";
 
@@ -70,13 +70,15 @@ export function estimateTextWidth(text: string, fontSize: number, fontWeight = 4
   return em * fontSize * (fontWeight >= 600 ? 1.06 : 1);
 }
 
+export type TextWidth = (text: string, fontSize: number, fontWeight: number) => number;
+
 /**
  * Wraps like the canvas text layers do: explicit newlines kept, words broken
  * at spaces, over-long words broken anywhere.
  */
-export function wrapText(text: string, maxWidth: number, fontSize: number, fontWeight = 400): string[] {
+export function wrapText(text: string, maxWidth: number, fontSize: number, fontWeight = 400, widthOf: TextWidth = estimateTextWidth): string[] {
   const lines: string[] = [];
-  const fits = (line: string): boolean => maxWidth <= 0 || estimateTextWidth(line, fontSize, fontWeight) <= maxWidth;
+  const fits = (line: string): boolean => maxWidth <= 0 || widthOf(line, fontSize, fontWeight) <= maxWidth;
   for (const paragraph of text.split("\n")) {
     let line = "";
     for (const ch of paragraph) {
@@ -155,7 +157,7 @@ function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number
       if (children) {
         const clip = `clip-${ctx.clipCount++}`;
         ctx.defs.push(`<clipPath id="${clip}"><rect width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}"/></clipPath>`);
-        parts.push(`<g clip-path="url(#${clip})">${children}</g>`);
+        parts.push(`<g transform="translate(${fmt(x)}, ${fmt(y)})" clip-path="url(#${clip})">${children}</g>`);
       }
       break;
     }
@@ -170,14 +172,16 @@ function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number
       if (icon) parts.push(icon);
       break;
     }
-    default:
-      parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}/>`);
+    default: {
+      const image = imageOf(ctx.doc, node);
+      if (fill !== "none" || stroke || !image) parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}/>`);
+      if (image) parts.push(`<image x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" preserveAspectRatio="xMidYMid meet" href="${image}"/>`);
       break;
+    }
   }
 
-  for (const child of node.children) {
-    if (node.type === "frame") break;
-    parts.push(renderNode(child, ctx, entry.x, entry.y));
+  if (node.type !== "frame" && node.children.length > 0) {
+    parts.push(`<g transform="translate(${fmt(x)}, ${fmt(y)})">${node.children.map((child) => renderNode(child, ctx, entry.x, entry.y)).join("")}</g>`);
   }
 
   if (parts.length === 0) return "";

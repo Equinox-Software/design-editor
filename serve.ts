@@ -9,20 +9,33 @@ import { handleProjectsRequest } from "./project-server.ts";
 const root = import.meta.dir;
 /** The files and folders the page may load; the rest of the repository stays private. */
 const PAGE_FILES = ["index.html", "styles.css", "company-theme.json", "company-theme.example.json", "data", "samples"];
-let cached: { js: string; at: number } | null = null;
+let cached: { js: Uint8Array<ArrayBuffer>; stamp: string } | null = null;
 
-async function bundle(): Promise<string> {
-  if (cached && Date.now() - cached.at < 500) return cached.js;
+/** Changes whenever a source file is added, removed or saved. */
+async function sourceStamp(): Promise<string> {
+  const stamps: string[] = [];
+  for await (const file of new Bun.Glob("**/*.{ts,json}").scan({ cwd: join(root, "src") })) {
+    stamps.push(`${file}:${Bun.file(join(root, "src", file)).lastModified}`);
+  }
+  return stamps.sort().join("|");
+}
+
+/** The client bundle, minified and gzipped, rebuilt only after a source changed. */
+async function bundle(): Promise<Uint8Array<ArrayBuffer>> {
+  const stamp = await sourceStamp();
+  if (cached?.stamp === stamp) return cached.js;
   const build = await Bun.build({
     entrypoints: [join(root, "src/main.ts")],
     target: "browser",
+    // Names stay readable for debugging in the browser.
+    minify: { whitespace: true, syntax: true },
   });
   if (!build.success) {
     const details = build.logs.map((log) => String(log)).join("\n");
     throw new Error(details || "build failed");
   }
-  const js = await build.outputs[0].text();
-  cached = { js, at: Date.now() };
+  const js = Bun.gzipSync(await build.outputs[0].arrayBuffer());
+  cached = { js, stamp };
   return js;
 }
 
@@ -34,7 +47,7 @@ const server = Bun.serve({
 
     if (path === "/app.js") {
       try {
-        return new Response(await bundle(), { headers: { "content-type": "application/javascript; charset=utf-8" } });
+        return new Response(await bundle(), { headers: { "content-type": "application/javascript; charset=utf-8", "content-encoding": "gzip" } });
       } catch (error) {
         return new Response(`console.error(${JSON.stringify(String(error))});`, {
           headers: { "content-type": "application/javascript; charset=utf-8" },

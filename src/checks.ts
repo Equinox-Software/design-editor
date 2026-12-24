@@ -1,0 +1,118 @@
+// Design checks: problems a reader or a user of the app would hit - low
+// contrast, cut-off text, tiny targets, layouts that break on a phone. Each
+// finding names the layer, so the panel can jump to it. Pure data, no DOM.
+
+import type { DesignDoc, DesignNode } from "./model.ts";
+import { resolveColor } from "./model.ts";
+import { computeLayout, type LayoutEntry } from "./layout.ts";
+import { linkOf, readFlow, screenIdOf, screenStateOf } from "./flow.ts";
+import { luminance, parseHex } from "./theme.ts";
+import { wrapText } from "./export-image.ts";
+import { brokenLayers, fitScreen, VIEWPORTS, type CountLines } from "./viewport.ts";
+
+export type CheckKind = "Contrast" | "Text" | "Layout" | "Targets" | "Viewports" | "Tokens" | "Flow";
+
+export interface CheckFinding {
+  kind: CheckKind;
+  severity: "error" | "warning";
+  message: string;
+  nodeId?: string;
+}
+
+/** WCAG 2.2 AA: contrast 4.5 (3 for large text) and targets of 24 by 24. */
+const MIN_CONTRAST = 4.5;
+const MIN_CONTRAST_LARGE = 3;
+const MIN_TARGET = 24;
+const MIN_FONT_SIZE = 11;
+const LINE_HEIGHT = 1.3;
+
+/** Contrast ratio of two opaque hex colors, or null when one is not a plain hex color. */
+export function contrastRatio(a: string, b: string): number | null {
+  const [first, second] = [parseHex(a), parseHex(b)];
+  if (!first || !second) return null;
+  const [light, dark] = [luminance(first), luminance(second)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/** Color behind a layer: the last filled box drawn before it that covers its center. */
+function backdropOf(doc: DesignDoc, layout: Map<string, LayoutEntry>, screen: DesignNode, target: DesignNode): string | null {
+  const at = layout.get(target.id)!;
+  const x = at.x + at.w / 2;
+  const y = at.y + at.h / 2;
+  let color: string | null = null;
+  let done = false;
+  const visit = (node: DesignNode): void => {
+    if (done || node === target) {
+      done = true;
+      return;
+    }
+    const entry = layout.get(node.id)!;
+    const covers = x >= entry.x && x <= entry.x + entry.w && y >= entry.y && y <= entry.y + entry.h;
+    if (!node.visible || (node.type === "frame" && !covers)) return;
+    if (covers && node.type !== "text" && node.type !== "icon" && node.fill !== "none") color = resolveColor(doc, node.fill);
+    node.children.forEach(visit);
+  };
+  visit(screen);
+  return color;
+}
+
+export function designChecks(doc: DesignDoc, lines?: CountLines): CheckFinding[] {
+  const findings: CheckFinding[] = [];
+  const layout = computeLayout(doc);
+  const countLines: CountLines = lines ?? ((node, width) => wrapText(node.text, width, node.fontSize, node.fontWeight).length);
+  const add = (kind: CheckKind, severity: CheckFinding["severity"], message: string, nodeId?: string): void => {
+    findings.push({ kind, severity, message, ...(nodeId ? { nodeId } : {}) });
+  };
+
+  for (const screen of doc.root) {
+    if (!screen.visible) continue;
+    const where = screen.type === "frame" ? `${screenIdOf(screen)}${screenStateOf(screen) === "default" ? "" : ` · ${screenStateOf(screen)}`}` : "Canvas";
+    const visit = (node: DesignNode, parent: DesignNode | null): void => {
+      if (!node.visible) return;
+      const entry = layout.get(node.id)!;
+      const name = `${where}: "${node.name}"`;
+
+      for (const value of [node.fill, node.textColor, node.border?.color ?? ""]) {
+        if (value.startsWith("@") && doc.tokens[value.slice(1)] === undefined) add("Tokens", "error", `${name} uses the missing token ${value}`, node.id);
+      }
+      if (node.type === "text" && node.text.trim()) {
+        const large = node.fontSize >= 24 || (node.fontSize >= 18.66 && node.fontWeight >= 700);
+        const backdrop = backdropOf(doc, layout, screen, node);
+        const ratio = backdrop ? contrastRatio(resolveColor(doc, node.textColor), backdrop) : null;
+        if (ratio !== null && ratio < (large ? MIN_CONTRAST_LARGE : MIN_CONTRAST)) {
+          add("Contrast", ratio < 2 ? "error" : "warning", `${name} has a contrast of ${ratio.toFixed(2)}:1, needs ${large ? MIN_CONTRAST_LARGE : MIN_CONTRAST}:1`, node.id);
+        }
+        if (node.fontSize < MIN_FONT_SIZE) add("Text", "warning", `${name} is set in ${node.fontSize}px, hard to read below ${MIN_FONT_SIZE}px`, node.id);
+        // Half a line of tolerance: the last line's descent may stick out unnoticed.
+        if (countLines(node, node.w) * node.fontSize * LINE_HEIGHT > node.h + (node.fontSize * LINE_HEIGHT) / 2) {
+          add("Text", "error", `${name} does not fit its box, the end is cut off`, node.id);
+        }
+      }
+      if (linkOf(node) && (entry.w < MIN_TARGET || entry.h < MIN_TARGET)) {
+        add("Targets", "warning", `${name} is ${Math.round(entry.w)} × ${Math.round(entry.h)}, too small to tap (at least ${MIN_TARGET} × ${MIN_TARGET})`, node.id);
+      }
+      if (parent?.type === "frame") {
+        const box = layout.get(parent.id)!;
+        const outside = entry.x >= box.x + box.w || entry.y >= box.y + box.h || entry.x + entry.w <= box.x || entry.y + entry.h <= box.y;
+        const cut = entry.x < box.x - 1 || entry.y < box.y - 1 || entry.x + entry.w > box.x + box.w + 1 || entry.y + entry.h > box.y + box.h + 1;
+        if (outside) add("Layout", "error", `${name} lies outside ${parent.name} and is not visible`, node.id);
+        else if (cut) add("Layout", "warning", `${name} is cut off by ${parent.name}`, node.id);
+      }
+      for (const child of node.children) visit(child, node);
+    };
+    visit(screen, null);
+
+    if (screen.type !== "frame") continue;
+    for (const viewport of VIEWPORTS) {
+      if (!viewport.size) continue;
+      const broken = brokenLayers(screen, fitScreen(screen, viewport, countLines));
+      if (broken.length > 0) add("Viewports", "warning", `${where} does not fit ${viewport.label.toLowerCase()}: ${broken.join(", ")}`, screen.id);
+    }
+  }
+
+  for (const issue of readFlow(doc).issues) {
+    const target = issue.nodeId ?? doc.root.find((frame) => frame.type === "frame" && screenIdOf(frame) === issue.screen)?.id;
+    add("Flow", issue.severity, issue.message, target);
+  }
+  return findings.sort((a, b) => Number(b.severity === "error") - Number(a.severity === "error"));
+}

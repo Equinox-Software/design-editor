@@ -4,18 +4,35 @@
 import type { Editor } from "./state.ts";
 import type { Tool } from "./state.ts";
 import type { LayoutEntry } from "./layout.ts";
-import { computeLayout, hitTest } from "./layout.ts";
+import { hitTest } from "./layout.ts";
 import { screenToWorld, worldToScreen, type Rect } from "./canvas.ts";
-import { cloneNode, createNode, findNode, findParent, insertNode, removeNode, siblingsOf } from "./model.ts";
+import { cloneNode, createNode, findNode, findParent, insertNode, removeNode, siblingsOf, type DesignNode } from "./model.ts";
+import { boxOf, resizeBox, snapBox, snapTargets, type Box } from "./snap.ts";
+import { canChangeParent, dropPlace, groupLayers, moveInto, topMostIds, ungroupLayer } from "./structure.ts";
+import { copyLayers, pasteLayers } from "./clipboard.ts";
 import { linkOf, rootFrameOf, screenIdOf } from "./flow.ts";
 import { icons } from "./icons.ts";
+import { componentOf } from "./components.ts";
+import { instanceAround } from "./instances.ts";
 
 export interface InteractionHooks {
   focusAgent(): void;
   save(): void;
   open(): void;
+  /** Shows the shortcut overview. */
   shortcuts(): void;
+  preview(): void;
   fit(): void;
+  fitSelection(): void;
+  /** Opens the search over commands, layers and screens. */
+  palette(): void;
+  find(): void;
+  component(): void;
+  /** Shows or hides the panels around the canvas. */
+  togglePanels(): void;
+  /** Opens the menu for the selection at a point of the window. */
+  contextMenu(x: number, y: number): void;
+  toast(message: string): void;
   zoomIn(): void;
   zoomOut(): void;
   /** Show a screen (and state) on the canvas - used by links. */
@@ -28,11 +45,69 @@ interface Point {
 }
 
 type Drag =
-  | { kind: "move"; startWorld: Point; origins: Map<string, { x: number; y: number }>; moved: boolean; clickedId: string; shift: boolean }
-  | { kind: "resize"; handle: string; id: string; startWorld: Point; start: { x: number; y: number; w: number; h: number } }
+  | {
+      kind: "move";
+      startWorld: Point;
+      layers: MovingLayer[];
+      /** Parent all layers share; undefined when they do not or must stay where they are. */
+      parentId: string | null | undefined;
+      roots: Set<string>;
+      box: Box | null;
+      targets: Box[];
+      moved: boolean;
+      clickedId: string;
+      shift: boolean;
+    }
+  | {
+      kind: "resize";
+      handle: string;
+      id: string;
+      roots: Set<string>;
+      startWorld: Point;
+      /** Box in world coordinates, and where the parent starts. */
+      start: Box;
+      origin: Point;
+      /** Only stored positions of layers a stack does not place may change. */
+      isPlaced: boolean;
+      targets: Box[];
+    }
   | { kind: "marquee"; startScreen: Point; union: string[] }
   | { kind: "pan"; startScreen: Point; startPan: Point }
   | { kind: "create"; tool: Tool; startWorld: Point; rect: Rect | null };
+
+interface MovingLayer {
+  node: DesignNode;
+  /** Position in the parent as drawn; a stack ignores the stored one. */
+  from: Point;
+  stored: Point;
+}
+
+const CONTROLS: ReadonlySet<string | null> = new Set(["button", "input", "chip", "checkbox", "radio"]);
+
+/**
+ * The layer a click means. A control is picked and dragged as a whole; its
+ * parts are reached with `deep`, or once one of them is selected.
+ */
+export function pickLayer(editor: Editor, hit: LayoutEntry | null, deep = false): LayoutEntry | null {
+  if (!hit || deep) return hit;
+  const entries = editor.layout();
+  const parentOf = (entry: LayoutEntry): LayoutEntry | undefined => (entry.parentId ? entries.get(entry.parentId) : undefined);
+  let control: LayoutEntry | null = null;
+  for (let entry: LayoutEntry | undefined = hit; entry; entry = parentOf(entry)) {
+    if (CONTROLS.has(componentOf(entry.node, entry.parentId === null))) control = entry;
+  }
+  if (!control) return hit;
+  for (const id of editor.selection) {
+    let entry = entries.get(id);
+    if (entry === control) continue;
+    while (entry && entry !== control) entry = parentOf(entry);
+    if (entry) return hit;
+  }
+  return control;
+}
+
+/** What takes the keyboard away from the canvas while it is open. */
+const COVERS = ".wizard-backdrop, #preview:not(.hidden), dialog[open], #menu:not(.hidden)";
 
 export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks: InteractionHooks): void {
   let drag: Drag | null = null;
@@ -42,42 +117,99 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
   const pointers = new Map<number, Point>();
   let pinch: { distance: number; zoom: number; world: Point } | null = null;
 
-  const layout = (): Map<string, LayoutEntry> => computeLayout(editor.doc);
+  const layout = (): Map<string, LayoutEntry> => editor.layout();
   const screenPoint = (event: PointerEvent | WheelEvent | MouseEvent): Point => {
     const rect = viewport.getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   };
 
-  /** Removes ids whose ancestor is also selected - moving both would double-shift. */
-  const topMost = (ids: string[]): string[] => {
-    const set = new Set(ids);
-    return ids.filter((id) => {
-      let parent = findParent(editor.doc.root, id);
-      while (parent) {
-        if (set.has(parent.id)) return false;
-        parent = findParent(editor.doc.root, parent.id);
-      }
-      return true;
-    });
+  /** The root layers a set of layers lives in. */
+  const rootsOf = (ids: string[]): Set<string> => {
+    const entries = layout();
+    return new Set(
+      ids.map((id) => {
+        let entry = entries.get(id);
+        while (entry?.parentId) entry = entries.get(entry.parentId);
+        return entry?.node.id ?? id;
+      }),
+    );
   };
 
   const startMove = (event: PointerEvent, clickedId: string): void => {
     editor.beginHistory();
-    const origins = new Map<string, { x: number; y: number }>();
-    for (const id of topMost(editor.selectedIds())) {
-      const node = findNode(editor.doc.root, id);
-      if (node) origins.set(id, { x: node.x, y: node.y });
-    }
+    const ids = topMostIds(editor.doc, editor.selection);
+    const entries = layout();
+    const layers = ids.map((id): MovingLayer => {
+      const { node, parentId, x, y } = entries.get(id)!;
+      const parent = parentId ? entries.get(parentId)! : { x: 0, y: 0 };
+      return { node, from: { x: x - parent.x, y: y - parent.y }, stored: { x: node.x, y: node.y } };
+    });
+    const parents = new Set(ids.map((id) => entries.get(id)!.parentId));
     const p = screenPoint(event);
-    drag = { kind: "move", startWorld: screenToWorld(editor.view, p.x, p.y), origins, moved: false, clickedId, shift: event.shiftKey };
+    drag = {
+      kind: "move",
+      startWorld: screenToWorld(editor.view, p.x, p.y),
+      layers,
+      parentId: parents.size === 1 && ids.every((id) => canChangeParent(editor.doc, id)) ? [...parents][0] : undefined,
+      roots: rootsOf(ids),
+      box: boxOf(entries, ids),
+      targets: snapTargets(editor.doc, entries, ids),
+      moved: false,
+      clickedId,
+      shift: event.shiftKey,
+    };
+  };
+
+  const finishMove = (finished: Extract<Drag, { kind: "move" }>): void => {
+    const { drop } = editor;
+    editor.drop = null;
+    if (!drop || drop.parentId === finished.parentId) {
+      // A stack places its children itself, so their stored position stays as it was.
+      const stacked = finished.parentId ? findNode(editor.doc.root, finished.parentId)?.stack : null;
+      if (stacked || !finished.moved) for (const { node, stored } of finished.layers) Object.assign(node, stored);
+    }
+    if (drop) moveInto(editor.doc, finished.layers.map(({ node }) => node.id), drop);
+    editor.commitHistory();
+    editor.touchDoc();
+  };
+
+  /** Adds a new layer to the frame under a point, or to the canvas. */
+  const place = (node: DesignNode, at: Point): void => {
+    editor.update((doc) => {
+      doc.root.push(node);
+      moveInto(doc, [node.id], dropPlace(doc, layout(), [node.id], at.x, at.y));
+    });
+    editor.tool = "select";
+    editor.select([node.id]);
+  };
+
+  const cancelDrag = (): void => {
+    if (drag?.kind === "move" || drag?.kind === "resize") editor.cancelHistory();
+    drag = null;
+    editor.guides = [];
+    editor.drop = null;
+    editor.marquee = null;
+    viewport.classList.remove("is-panning");
   };
 
   const startResize = (event: PointerEvent, handle: string, id: string): void => {
-    const node = findNode(editor.doc.root, id);
-    if (!node) return;
+    const entries = layout();
+    const entry = entries.get(id);
+    if (!entry) return;
     editor.beginHistory();
     const p = screenPoint(event);
-    drag = { kind: "resize", handle, id, startWorld: screenToWorld(editor.view, p.x, p.y), start: { x: node.x, y: node.y, w: node.w, h: node.h } };
+    const parent = entry.parentId ? entries.get(entry.parentId)! : null;
+    drag = {
+      kind: "resize",
+      handle,
+      id,
+      roots: rootsOf([id]),
+      startWorld: screenToWorld(editor.view, p.x, p.y),
+      start: { x: entry.x, y: entry.y, w: entry.node.w, h: entry.node.h },
+      origin: { x: parent?.x ?? 0, y: parent?.y ?? 0 },
+      isPlaced: Boolean(parent?.node.stack),
+      targets: snapTargets(editor.doc, entries, [id]),
+    };
   };
 
   const startPan = (event: PointerEvent): void => {
@@ -96,8 +228,7 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
         zoom: editor.view.zoom,
         world: screenToWorld(editor.view, midpoint.x, midpoint.y),
       };
-      drag = null;
-      viewport.classList.remove("is-panning");
+      cancelDrag();
       return;
     }
     if (event.button === 1 || (event.button === 0 && (spaceHeld || editor.tool === "hand"))) {
@@ -129,32 +260,14 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       return;
     }
     if (editor.tool === "text") {
-      let id = "";
-      editor.update((doc) => {
-        const node = createNode("text", { x: Math.round(world.x), y: Math.round(world.y), w: 220, h: 28, text: "Text", name: "Text", fontSize: 20, fontWeight: 500 });
-        doc.root.push(node);
-        id = node.id;
-      });
-      editor.tool = "select";
-      editor.select([id]);
-      enterTextEdit(editor, id);
+      const node = createNode("text", { x: Math.round(world.x), y: Math.round(world.y), w: 220, h: 28, text: "Text", name: "Text", fontSize: 20, fontWeight: 500 });
+      place(node, world);
+      enterTextEdit(editor, node.id);
       return;
     }
     if (editor.tool === "icon") {
       const ref = icons.lastIcon();
-      let id = "";
-      editor.update((doc) => {
-        const node = createNode("icon", {
-          x: Math.round(world.x),
-          y: Math.round(world.y),
-          icon: ref,
-          name: ref.library === "mui" ? ref.name : `${ref.set}:${ref.name}`,
-        });
-        doc.root.push(node);
-        id = node.id;
-      });
-      editor.tool = "select";
-      editor.select([id]);
+      place(createNode("icon", { x: Math.round(world.x), y: Math.round(world.y), icon: ref, name: ref.library === "mui" ? ref.name : `${ref.set}:${ref.name}` }), world);
       return;
     }
     if (editor.tool === "rect" || editor.tool === "ellipse" || editor.tool === "frame") {
@@ -192,9 +305,10 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
         hooks.navigate(link.screen, link.state);
         return;
       }
-      if (event.shiftKey) editor.toggleSelect(hit.node.id);
-      else if (!editor.selection.has(hit.node.id)) editor.select([hit.node.id]);
-      startMove(event, hit.node.id);
+      const { id } = pickLayer(editor, hit, event.ctrlKey || event.metaKey)!.node;
+      if (event.shiftKey) editor.toggleSelect(id);
+      else if (!editor.selection.has(id)) editor.select([id]);
+      startMove(event, id);
     } else {
       if (!event.shiftKey) editor.clearSelection();
       drag = { kind: "marquee", startScreen: p, union: event.shiftKey ? editor.selectedIds() : [] };
@@ -219,38 +333,54 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     const world = screenToWorld(editor.view, p.x, p.y);
 
     if (drag.kind === "move") {
-      const dx = Math.round(world.x - drag.startWorld.x);
-      const dy = Math.round(world.y - drag.startWorld.y);
-      if (dx !== 0 || dy !== 0) drag.moved = true;
-      for (const [id, origin] of drag.origins) {
-        const node = findNode(editor.doc.root, id);
-        if (!node) continue;
-        node.x = origin.x + dx;
-        node.y = origin.y + dy;
+      let dx = world.x - drag.startWorld.x;
+      let dy = world.y - drag.startWorld.y;
+      if (Math.round(dx) !== 0 || Math.round(dy) !== 0) drag.moved = true;
+      if (!drag.moved) return;
+      if (event.shiftKey) {
+        if (Math.abs(dx) > Math.abs(dy)) dy = 0;
+        else dx = 0;
       }
-      editor.touchDoc();
+      editor.guides = [];
+      if (drag.box && !event.altKey) {
+        const { box } = drag;
+        const snap = snapBox({ ...box, x: box.x + dx, y: box.y + dy }, drag.targets, editor.snapDistance / editor.view.zoom, editor.snap);
+        dx += snap.dx;
+        dy += snap.dy;
+        editor.guides = snap.guides;
+      }
+      for (const { node, from } of drag.layers) {
+        node.x = Math.round(from.x + dx);
+        node.y = Math.round(from.y + dy);
+      }
+      editor.drop = null;
+      if (drag.parentId !== undefined && !event.ctrlKey && !event.metaKey) {
+        const place = dropPlace(editor.doc, layout(), drag.layers.map(({ node }) => node.id), world.x, world.y);
+        if (place.parentId !== drag.parentId || place.index !== undefined) editor.drop = place;
+      }
+      editor.touchDoc(drag.roots);
     } else if (drag.kind === "resize") {
       const node = findNode(editor.doc.root, drag.id);
       if (!node) return;
-      const dx = world.x - drag.startWorld.x;
-      const dy = world.y - drag.startWorld.y;
-      const { handle, start } = drag;
-      let { x, y, w, h } = start;
-      if (handle.includes("e")) w = start.w + dx;
-      if (handle.includes("s")) h = start.h + dy;
-      if (handle.includes("w")) {
-        w = start.w - dx;
-        x = start.x + dx;
+      const { start, origin } = drag;
+      const { box, guides } = resizeBox(start, drag.handle, {
+        dx: world.x - drag.startWorld.x,
+        dy: world.y - drag.startWorld.y,
+        keepRatio: event.shiftKey,
+        targets: drag.targets,
+        threshold: event.altKey ? 0 : editor.snapDistance / editor.view.zoom,
+        kinds: editor.snap,
+      });
+      const left = Math.round(box.x - origin.x);
+      const top = Math.round(box.y - origin.y);
+      node.w = Math.max(4, Math.round(box.x + box.w - origin.x) - left);
+      node.h = Math.max(4, Math.round(box.y + box.h - origin.y) - top);
+      if (!drag.isPlaced) {
+        if (drag.handle.includes("w")) node.x = left;
+        if (drag.handle.includes("n")) node.y = top;
       }
-      if (handle.includes("n")) {
-        h = start.h - dy;
-        y = start.y + dy;
-      }
-      node.x = Math.round(x);
-      node.y = Math.round(y);
-      node.w = Math.max(4, Math.round(w));
-      node.h = Math.max(4, Math.round(h));
-      editor.touchDoc();
+      editor.guides = guides;
+      editor.touchDoc(drag.roots);
     } else if (drag.kind === "marquee") {
       editor.marquee = {
         x: Math.min(drag.startScreen.x, p.x),
@@ -282,17 +412,18 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     if (!drag) return;
     const finished = drag;
     drag = null;
+    editor.guides = [];
     viewport.classList.remove("is-panning");
 
     if (finished.kind === "move") {
       if (!finished.moved && !finished.shift && editor.selectedIds().length > 1) {
         editor.select([finished.clickedId]);
       }
-      editor.commitHistory();
-      editor.emit();
+      if (finished.moved) finishMove(finished);
+      else editor.commitHistory();
     } else if (finished.kind === "resize") {
       editor.commitHistory();
-      editor.emit();
+      editor.touchDoc();
     } else if (finished.kind === "marquee") {
       const rect = editor.marquee;
       editor.marquee = null;
@@ -315,40 +446,20 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
           entry.y + entry.h > worldRect.y;
         if (intersects) hits.push(entry.node.id);
       }
-      const set = new Set(hits);
-      const filtered = hits.filter((id) => {
-        let parent = findParent(editor.doc.root, id);
-        while (parent) {
-          if (set.has(parent.id)) return false;
-          parent = findParent(editor.doc.root, parent.id);
-        }
-        return true;
-      });
-      editor.select([...new Set([...finished.union, ...filtered])]);
+      editor.select([...new Set([...finished.union, ...topMostIds(editor.doc, hits)])]);
     } else if (finished.kind === "pan") {
       editor.emit();
     } else if (finished.kind === "create") {
       editor.marquee = null;
       editor.tool = "select";
       const rect = finished.rect && finished.rect.w > 6 && finished.rect.h > 6 ? finished.rect : { x: finished.startWorld.x, y: finished.startWorld.y, w: 240, h: 160 };
-      const parentHit = hitTest(layout(), editor.doc, finished.startWorld.x, finished.startWorld.y);
-      const parentId = parentHit && parentHit.node.type === "frame" ? parentHit.node.id : null;
-      const parentEntry = parentId ? layout().get(parentId) : null;
-      // Children are positioned relative to their frame's absolute origin.
-      const originX = parentEntry ? parentEntry.x : 0;
-      const originY = parentEntry ? parentEntry.y : 0;
-      let id = "";
-      editor.update((doc) => {
-        const node = createNode(finished.tool === "frame" ? "frame" : finished.tool === "ellipse" ? "ellipse" : "rect", {
-          x: Math.round(rect.x - originX),
-          y: Math.round(rect.y - originY),
-          w: Math.round(rect.w),
-          h: Math.round(rect.h),
-        });
-        insertNode(doc, node, parentId);
-        id = node.id;
+      const shape = createNode(finished.tool === "frame" ? "frame" : finished.tool === "ellipse" ? "ellipse" : "rect", {
+        x: Math.round(rect.x),
+        y: Math.round(rect.y),
+        w: Math.round(rect.w),
+        h: Math.round(rect.h),
       });
-      editor.select([id]);
+      place(shape, finished.startWorld);
     }
   });
 
@@ -358,8 +469,8 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
   };
   window.addEventListener("pointercancel", (event) => {
     endPointers(event);
-    drag = null;
-    viewport.classList.remove("is-panning");
+    cancelDrag();
+    editor.emit();
   });
 
   viewport.addEventListener("wheel", (event) => {
@@ -374,9 +485,52 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     }
   }, { passive: false });
 
+  viewport.addEventListener("contextmenu", (event) => {
+    event.preventDefault();
+    const p = screenPoint(event);
+    const world = screenToWorld(editor.view, p.x, p.y);
+    const hit = pickLayer(editor, hitTest(layout(), editor.doc, world.x, world.y));
+    if (!hit) editor.clearSelection();
+    else if (!editor.selection.has(hit.node.id)) editor.select([hit.node.id]);
+    hooks.contextMenu(event.clientX, event.clientY);
+  });
+
+  /** Whether canvas shortcuts apply: not while typing or while something covers the editor. */
+  const ownsKeyboard = (target: EventTarget | null): boolean =>
+    !document.querySelector(COVERS) && !(target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable='true']");
+
+  for (const type of ["copy", "cut"] as const) {
+    document.addEventListener(type, (event) => {
+      // Text the user marked in a panel or a doc page is what they want to copy.
+      if (!ownsKeyboard(event.target) || !window.getSelection()?.isCollapsed) return;
+      const text = copyLayers(editor.doc, editor.selectedIds());
+      if (!text) return;
+      event.preventDefault();
+      event.clipboardData?.setData("text/plain", text);
+      if (type === "cut") deleteSelection(editor);
+    });
+  }
+  document.addEventListener("paste", (event) => {
+    if (!ownsKeyboard(event.target)) return;
+    event.preventDefault();
+    if (!pasteIntoEditor(editor, viewport, event.clipboardData?.getData("text/plain") ?? "")) hooks.toast("Nothing to paste");
+  });
+
   window.addEventListener("keydown", (event) => {
+    if (document.querySelector(COVERS)) return;
     const target = event.target as HTMLElement;
-    const typing = Boolean(target.closest?.("input, textarea, select, [contenteditable]"));
+    const typing = Boolean(target.closest?.("input, textarea, select, [contenteditable='true']"));
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      if (event.shiftKey) hooks.component();
+      else hooks.palette();
+      return;
+    }
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "f") {
+      event.preventDefault();
+      hooks.find();
+      return;
+    }
     if (event.code === "Space" && !typing) {
       spaceHeld = true;
       viewport.classList.add("can-pan");
@@ -384,8 +538,6 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       return;
     }
     if (typing) return;
-    // A modal (the project wizard, the shortcut sheet) owns the keyboard while open.
-    if (document.querySelector(".wizard-backdrop, .keys-backdrop")) return;
     const mod = event.metaKey || event.ctrlKey;
     const key = event.key.toLowerCase();
 
@@ -399,6 +551,10 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     } else if (mod && key === "d") {
       event.preventDefault();
       duplicateSelection(editor);
+    } else if (mod && key === "g") {
+      event.preventDefault();
+      if (event.shiftKey) ungroupSelection(editor);
+      else if (!groupSelection(editor)) hooks.toast("Only layers of the same frame can be grouped, screens cannot");
     } else if (mod && key === "a") {
       event.preventDefault();
       editor.select(editor.doc.root.map((node) => node.id));
@@ -430,7 +586,10 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       event.preventDefault();
       deleteSelection(editor);
     } else if (event.key === "Escape") {
-      if (editor.tool !== "select") {
+      if (drag) {
+        cancelDrag();
+        editor.emit();
+      } else if (editor.tool !== "select") {
         editor.tool = "select";
         editor.emit();
       } else {
@@ -446,7 +605,7 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       }
     } else if (event.key.startsWith("Arrow")) {
       event.preventDefault();
-      const step = event.shiftKey ? 10 : 1;
+      const step = event.shiftKey ? editor.nudge.big : editor.nudge.small;
       const dx = event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0;
       const dy = event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
       nudge(editor, dx, dy);
@@ -459,6 +618,12 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       } else if (key === "l" && editor.selectedIds().length > 0) {
         editor.tool = "link";
         editor.emit();
+      } else if (key === "p") {
+        hooks.preview();
+      } else if (key === "\\") {
+        hooks.togglePanels();
+      } else if (key === "2") {
+        hooks.fitSelection();
       } else if (event.key === "?") {
         hooks.shortcuts();
       } else if (key === "0" || (key === "1" && event.shiftKey)) {
@@ -543,6 +708,8 @@ export function commitTextEdit(editor: Editor, id: string): void {
     const target = findNode(doc.root, id);
     if (!target) return;
     target.text = text;
+    // In a copy the main version decides names and sizes.
+    if (instanceAround(doc, id)) return;
     if (text.trim()) target.name = text.trim().slice(0, 40);
     target.h = Math.max(target.h, measuredHeight || target.h);
   });
@@ -579,7 +746,35 @@ export function duplicateSelection(editor: Editor): void {
   editor.select(clones);
 }
 
-function reorder(editor: Editor, direction: 1 | -1): void {
+export function groupSelection(editor: Editor): boolean {
+  let group: string | null = null;
+  editor.update((doc) => {
+    group = groupLayers(doc, editor.selectedIds());
+  });
+  if (group) editor.select([group]);
+  return group !== null;
+}
+
+export function ungroupSelection(editor: Editor): void {
+  const freed: string[] = [];
+  editor.update((doc) => {
+    for (const id of editor.selectedIds()) freed.push(...ungroupLayer(doc, id));
+  });
+  if (freed.length > 0) editor.select(freed);
+}
+
+/** Pastes copied layers or text where the user is looking; false when there was nothing usable. */
+export function pasteIntoEditor(editor: Editor, viewport: HTMLElement, text: string): boolean {
+  let pasted: string[] = [];
+  const center = screenToWorld(editor.view, viewport.clientWidth / 2, viewport.clientHeight / 2);
+  editor.update((doc) => {
+    pasted = pasteLayers(doc, text, { selection: editor.selectedIds(), center });
+  });
+  if (pasted.length > 0) editor.select(pasted);
+  return pasted.length > 0;
+}
+
+export function reorder(editor: Editor, direction: 1 | -1): void {
   const ids = editor.selectedIds();
   if (ids.length !== 1) return;
   editor.update((doc) => {

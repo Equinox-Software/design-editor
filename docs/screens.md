@@ -47,6 +47,9 @@ The `Screens` tab is the overview:
 - **Flow graph** - one box per screen (start marked with `▶`), a labelled arrow
   per link (`layer name → target state`). Click a box to jump to the screen's
   first frame, an arrow to jump to the layer that triggers it.
+- **Add screen** - type a name (or leave it empty for `Screen N`) to add an empty
+  375 × 640 screen to the right of the design. `Add state` on a card copies that
+  screen's first frame as a new state.
 - **Screen cards** - one card per screen with its states as chips (each chip
   jumps to that state's frame), its outgoing (`→`) and incoming (`←`)
   connections, and the layer that triggers each.
@@ -55,6 +58,55 @@ The `Screens` tab is the overview:
   and several start screens.
 - **Exports** - `Copy Mermaid` for docs and PRs, `Copy JSON` for a router
   skeleton, a backend or a diff, and `Export image` for a picture of the screen.
+
+## Preview mode
+
+`▶` in the top bar (or `P`) runs the design as an app. It opens at the selected
+layer's screen, or at the start screen, and `Esc` closes it.
+
+- **Links work** - click a linked layer to go to its screen and state. `Back`
+  returns, `Restart` goes to the start screen.
+- **States** - switch the current screen between its states, or pick another
+  screen, without following a link.
+- **Viewports** - `Design` (the size the screen was drawn at), `Phone`
+  (390 × 844), `Tablet` (820 × 1180), `Desktop` (1440 × 900) or `All` three next
+  to each other. The slider sets any width from 280 to 1920. Large viewports are
+  scaled down to fit the window, taller screens scroll.
+
+The same switches are in the settings (`⚙`) under `Preview`; using one there opens the preview next to the panel.
+
+The preview never changes the design. Layers that no longer fit are counted in
+the preview bar as `cut off`; hover it for their names.
+
+### How a screen adapts
+
+Without any rules, a layer reacts by where it sits in its frame:
+
+- Nearly full-width layers stretch, centered layers stay centered, layers closer
+  to the right edge stay at that edge, and everything else keeps its place.
+- Boxes side by side share the width. When they get too narrow they wrap, and so
+  do the children of a row stack.
+- Text that needs more lines grows and pushes down what is below it, and the
+  screen gets taller with its content.
+- Bars at the bottom edge stay there, and full-height parts grow with the screen.
+
+Where that is not what you want, set it in the inspector's `Responsive` section
+or in the file. These rules win over the guesses:
+
+```
+frame "Sidebar" 0 0 200 640 {
+  resize left stretch
+  hide-on phone
+}
+```
+
+| Property | Values |
+| --- | --- |
+| `resize <x> <y>` | x: `auto`, `left`, `center`, `right`, `stretch`; y: `auto`, `top`, `center`, `bottom`, `stretch` |
+| `hide-on` | any of `phone` (below 600), `tablet` (below 1024), `desktop`; a hidden sidebar or bar gives its space back |
+| `wrap` | on its own line after `stack row ...`: children that do not fit move to the next line, on the canvas too |
+
+The result is still a layout model, not a browser: check the built app as well.
 
 ## Mock images
 
@@ -100,4 +152,4 @@ the label) and one labelled edge per link. `flowToJson` produces:
 ```
 
 `samples/shop-flow.slate` is a complete example (six screens,
-eight frames, states and links).
+nine frames, states and links).

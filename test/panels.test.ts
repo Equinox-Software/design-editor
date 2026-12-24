@@ -312,3 +312,29 @@ describe("comments panel", () => {
     expect(editor.doc.comments).toHaveLength(1);
   });
 });
+
+describe("adding in the screens panel", () => {
+  const submit = (container: HTMLElement, selector: string, value: string): HTMLInputElement => {
+    const form = container.querySelector(selector) as HTMLFormElement;
+    const input = form.querySelector("input") as HTMLInputElement;
+    input.value = value;
+    form.dispatchEvent(new (window as unknown as { Event: typeof Event }).Event("submit", { cancelable: true }));
+    return input;
+  };
+
+  test("adds a screen from an empty document and then a state of it", () => {
+    const editor = new Editor(createDoc("empty"));
+    const container = div();
+    const render = (): void => renderScreens(editor, container, div(), () => {}, () => {}, () => {});
+    editor.onChange(render);
+    render();
+
+    submit(container, ".add-screen", "Cart");
+    submit(container, ".add-state", "error");
+    expect(editor.doc.root.map((frame) => frame.name)).toEqual(["Cart", "Cart (error)"]);
+
+    const input = submit(container, ".add-screen", "Cart");
+    expect(input.validationMessage).toContain("already a screen");
+    expect(editor.doc.root).toHaveLength(2);
+  });
+});

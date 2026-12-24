@@ -44,37 +44,46 @@
 
         <header id="topbar">
           <div class="island" id="brand-island">
-            <span class="wordmark">slate</span>
+            <button id="projects-toggle" class="icon-btn" type="button" title="Projects" aria-label="Projects" aria-expanded="false" aria-controls="projects-panel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 12.6V3.6c0-.5.4-.9.9-.9h3.4l1.5 1.7h5.7c.5 0 .9.4.9.9v7.3c0 .5-.4.9-.9.9H2.7a.9.9 0 0 1-.9-.9z"/></svg></button>
+            <button id="file-menu" class="icon-btn" type="button" title="Menu" aria-label="Menu" aria-haspopup="menu">☰</button>
             <input id="file-name" value="moonbox.slate" aria-label="File name" spellcheck="false" />
-            <button id="project-badge" class="project-badge hidden" type="button" title="Open the Projects tab"></button>
+            <button id="project-badge" class="project-badge hidden" type="button"></button>
           </div>
           <div class="island" id="tabs" role="tablist" aria-label="Editor views">
             <button class="tab" id="tab-canvas" data-tab="canvas" role="tab" type="button" aria-selected="true">Canvas</button>
-            <button class="tab" id="tab-code" data-tab="code" role="tab" type="button" aria-selected="false" tabindex="-1">Code</button>
-            <button class="tab" id="tab-tokens" data-tab="tokens" role="tab" type="button" aria-selected="false" tabindex="-1">Tokens</button>
-            <button class="tab" id="tab-overview" data-tab="overview" role="tab" type="button" aria-selected="false" tabindex="-1">Overview</button>
             <button class="tab" id="tab-screens" data-tab="screens" role="tab" type="button" aria-selected="false" tabindex="-1">Screens</button>
+            <button class="tab" id="tab-library" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1">Library</button>
+            <button class="tab" id="tab-checks" data-tab="checks" role="tab" type="button" aria-selected="false" tabindex="-1">Checks</button>
+            <span class="tab-sep" role="presentation"></span>
+            <button class="tab" id="tab-source" data-group="source" role="tab" type="button" aria-selected="false" tabindex="-1">Code</button>
             <button class="tab" id="tab-live" data-tab="live" role="tab" type="button" aria-selected="false" tabindex="-1">Live</button>
-            <button class="tab" id="tab-jsonforms" data-tab="jsonforms" role="tab" type="button" aria-selected="false" tabindex="-1">JSONForms</button>
-            <button class="tab" id="tab-rust" data-tab="rust" role="tab" type="button" aria-selected="false" tabindex="-1">Rust</button>
-            <button class="tab" id="tab-icons" data-tab="icons" role="tab" type="button" aria-selected="false" tabindex="-1">Icons</button>
-            <button class="tab" id="tab-projects" data-tab="projects" role="tab" type="button" aria-selected="false" tabindex="-1">Projects</button>
+            <span class="tab-sep" role="presentation"></span>
             <button class="tab" id="tab-docs" data-tab="docs" role="tab" type="button" aria-selected="false" tabindex="-1">Docs</button>
           </div>
           <div class="island" id="actions">
-            <button id="undo" class="icon-btn" title="Undo (Cmd+Z)" aria-label="Undo"></button>
-            <button id="redo" class="icon-btn" title="Redo (Shift+Cmd+Z)" aria-label="Redo"></button>
+            <button id="undo" class="icon-btn" aria-label="Undo">↶</button>
+            <button id="redo" class="icon-btn" aria-label="Redo">↷</button>
             <span class="zoom-group">
               <button id="zoom-out" class="icon-btn" aria-label="Zoom out">&minus;</button>
               <button id="zoom-label" class="zoom-label" title="Zoom to 100%">100%</button>
               <button id="zoom-in" class="icon-btn" aria-label="Zoom in">+</button>
             </span>
-            <button id="save" class="ghost-btn" title="Save .slate file (Cmd+S)">Save</button>
-            <button id="open" class="ghost-btn">Open</button>
-            <button id="share" class="primary-btn">Share</button>
-            <button id="theme-toggle" class="icon-btn" title="Theme: Light" aria-label="Theme" aria-expanded="false">☾</button>
+            <button id="palette-open" class="icon-btn" type="button" aria-label="Search commands and layers">⌕</button>
+            <button id="preview-open" class="primary-btn" title="Preview (P)" aria-label="Preview">▶</button>
+            <button id="theme-toggle" class="icon-btn" title="Theme and screen sizes" aria-label="Theme and screen sizes" aria-expanded="false">◐</button>
+            <button id="settings-open" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
           </div>
         </header>
+
+        <div id="subtabs" class="island hidden" role="tablist" aria-label="Views of this group">
+          <button class="tab" id="tab-components" data-tab="components" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1">Components</button>
+          <button class="tab" id="tab-tokens" data-tab="tokens" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1">Tokens</button>
+          <button class="tab" id="tab-icons" data-tab="icons" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1">Icons</button>
+          <button class="tab" id="tab-overview" data-tab="overview" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1">Usage</button>
+          <button class="tab" id="tab-code" data-tab="code" data-group="source" role="tab" type="button" aria-selected="false" tabindex="-1">Slate</button>
+          <button class="tab" id="tab-jsonforms" data-tab="jsonforms" data-group="source" role="tab" type="button" aria-selected="false" tabindex="-1">JSONForms</button>
+          <button class="tab" id="tab-rust" data-tab="rust" data-group="source" role="tab" type="button" aria-selected="false" tabindex="-1">Rust</button>
+        </div>
 
         <nav id="toolbar" class="island" aria-label="Tools"></nav>
 
@@ -83,6 +92,7 @@
             <span>Layers</span>
             <button id="add-frame" class="icon-btn" title="Add frame" aria-label="Add frame">+</button>
           </div>
+          <input id="layers-filter" type="search" placeholder="Filter layers" aria-label="Filter layers" spellcheck="false" />
           <div id="layers-list" class="panel-body"></div>
         </aside>
 
@@ -93,7 +103,7 @@
           <button id="comments-toggle" class="dock-btn">Comments</button>
           <button id="layers-toggle" class="dock-btn dock-narrow">Layers</button>
           <button id="inspector-toggle" class="dock-btn dock-narrow dock-phone">Inspector</button>
-          <button id="shortcuts-toggle" class="dock-btn" title="Keyboard shortcuts (?)">Keys</button>
+          <select id="look-select" class="look-select" aria-label="Component look" title="Show components in the look of a UI library"></select>
         </div>
 
         <aside id="comments-panel" class="island panel hidden" aria-label="Comments"></aside>
@@ -123,7 +133,25 @@
           </form>
         </section>
 
-        <section id="tokens-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-tokens">
+        <section id="components-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-components">
+          <header class="code-head">
+            <span>Components</span>
+            <span id="components-summary" class="overview-summary"></span>
+          </header>
+          <div id="components-body"></div>
+        </section>
+
+        <section id="settings-panel" class="island view-panel hidden" aria-label="Settings">
+          <header class="code-head">
+            <span>Settings</span>
+            <button id="settings-close" class="icon-btn" type="button" aria-label="Close settings">&times;</button>
+          </header>
+          <div id="settings-body"></div>
+        </section>
+
+        <aside id="find-panel" class="island hidden" role="search" aria-label="Find and replace"></aside>
+
+        <section id="tokens-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-tokens">
           <header class="code-head">
             <span>Tokens</span>
             <button id="add-token" class="ghost-btn">Add token</button>
@@ -131,7 +159,7 @@
           <div id="tokens-list"></div>
         </section>
 
-        <section id="code-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-code">
+        <section id="code-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-code">
           <header class="code-head">
             <span id="code-file-name">moonbox.slate</span>
             <span id="code-error" class="code-error"></span>
@@ -143,15 +171,23 @@
           </footer>
         </section>
 
-        <section id="overview-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-overview">
+        <section id="overview-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-overview">
           <header class="code-head">
-            <span>Overview</span>
+            <span>Usage</span>
             <span id="overview-summary" class="overview-summary"></span>
           </header>
           <div id="overview-body"></div>
         </section>
 
-        <section id="screens-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-screens">
+        <section id="checks-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-checks">
+          <header class="code-head">
+            <span>Checks</span>
+            <span id="checks-summary" class="overview-summary"></span>
+          </header>
+          <div id="checks-body"></div>
+        </section>
+
+        <section id="screens-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-screens">
           <header class="code-head">
             <span>Screens</span>
             <span id="screens-summary" class="overview-summary"></span>
@@ -159,7 +195,7 @@
           <div id="screens-body"></div>
         </section>
 
-        <section id="live-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-live">
+        <section id="live-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-live">
           <header class="code-head live-head">
             <span>Live</span>
             <form id="live-form" class="live-form">
@@ -167,6 +203,7 @@
               <button type="submit" class="primary-btn">Open</button>
               <button id="live-reload" class="ghost-btn" type="button" title="Reload the page">Reload</button>
               <button id="live-pick" class="ghost-btn" type="button" aria-pressed="true" title="Pick elements in the page">Pick</button>
+              <button id="live-capture" class="ghost-btn" type="button" title="Turns the page as it is now into an editable screen" disabled>Capture</button>
             </form>
             <span id="live-status" class="overview-summary" aria-live="polite"></span>
           </header>
@@ -188,7 +225,7 @@
           </div>
         </section>
 
-        <section id="jsonforms-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-jsonforms">
+        <section id="jsonforms-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-jsonforms">
           <header class="code-head">
             <span>JSONForms</span>
             <span id="jf-status" class="overview-summary"></span>
@@ -213,7 +250,7 @@
           </footer>
         </section>
 
-        <section id="rust-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-rust">
+        <section id="rust-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-rust">
           <header class="code-head">
             <span>Rust · egui</span>
             <span id="rust-status" class="overview-summary"></span>
@@ -228,7 +265,7 @@
           </footer>
         </section>
 
-        <section id="icons-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-icons">
+        <section id="icons-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-icons">
           <header class="code-head">
             <span>Icons</span>
             <span id="icons-summary" class="overview-summary"></span>
@@ -236,14 +273,15 @@
           <div id="icons-body"></div>
         </section>
 
-        <section id="projects-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-projects">
+        <aside id="projects-panel" class="island hidden" aria-label="Projects">
           <header class="code-head">
             <span>Projects</span>
+            <button id="projects-close" class="icon-btn" type="button" aria-label="Close projects">&times;</button>
           </header>
           <div id="projects-body"></div>
-        </section>
+        </aside>
 
-        <section id="docs-panel" class="island hidden" role="tabpanel" aria-labelledby="tab-docs">
+        <section id="docs-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-docs">
           <header class="code-head">
             <span>Docs</span>
             <span id="docs-summary" class="overview-summary"></span>
@@ -254,33 +292,55 @@
           </div>
         </section>
 
-        <section id="theme-panel" class="island hidden" aria-label="Theme">
+        <section id="theme-panel" class="island hidden" aria-label="Theme and screen sizes">
           <header class="code-head">
-            <span>Theme</span>
-            <button id="theme-close" class="icon-btn" aria-label="Close theme">&times;</button>
+            <span>Theme and screen sizes</span>
+            <button id="theme-close" class="icon-btn" aria-label="Close theme and screen sizes">&times;</button>
           </header>
           <div id="theme-body">
-            <div id="theme-modes" class="seg" role="group" aria-label="Theme mode">
-              <button type="button" data-mode="light">Light</button>
-              <button type="button" data-mode="dark">Dark</button>
-              <button type="button" data-mode="custom">Custom</button>
-            </div>
-            <div id="theme-colors" class="theme-colors"></div>
-            <div class="theme-actions">
-              <button id="theme-copy" class="ghost-btn" type="button">Copy JSON</button>
-              <button id="theme-reset" class="ghost-btn" type="button">Reset</button>
-            </div>
-            <div class="jf-field">
-              <label for="theme-json">Company theme JSON</label>
-              <textarea id="theme-json" spellcheck="false" rows="6"></textarea>
-            </div>
-            <div class="theme-footer">
-              <span id="theme-status" class="code-error"></span>
-              <button id="theme-apply" class="primary-btn" type="button">Apply JSON</button>
-            </div>
+            <section class="settings-group">
+              <h3>Theme</h3>
+              <div id="theme-modes" class="seg" role="group" aria-label="Theme mode">
+                <button type="button" data-mode="light">Light</button>
+                <button type="button" data-mode="dark">Dark</button>
+                <button type="button" data-mode="custom">Custom</button>
+              </div>
+              <div id="theme-colors" class="theme-colors"></div>
+              <details>
+                <summary>Import or export as JSON</summary>
+                <textarea id="theme-json" spellcheck="false" rows="6" aria-label="Company theme JSON"></textarea>
+                <span id="theme-status" class="code-error"></span>
+                <div class="theme-actions">
+                  <button id="theme-reset" class="ghost-btn" type="button">Reset</button>
+                  <button id="theme-copy" class="ghost-btn" type="button">Copy</button>
+                  <button id="theme-apply" class="primary-btn" type="button">Apply</button>
+                </div>
+              </details>
+            </section>
+            <section class="settings-group">
+              <h3>Preview: viewport, screen and state</h3>
+              <div id="theme-preview" class="preview-controls"></div>
+            </section>
           </div>
         </section>
 
+        <section id="preview" class="hidden" role="region" aria-label="Preview">
+          <header class="preview-bar">
+            <button id="preview-back" class="ghost-btn" type="button">Back</button>
+            <button id="preview-restart" class="ghost-btn" type="button" title="Go to the start screen">Restart</button>
+            <div id="preview-controls" class="preview-controls"></div>
+            <select id="preview-look" class="look-select" aria-label="Component look"></select>
+            <span id="preview-info" class="preview-info" aria-live="polite"></span>
+            <button id="preview-close" class="primary-btn" type="button" title="Close the preview (Esc)">Close</button>
+          </header>
+          <div id="preview-stage"></div>
+        </section>
+
+        <div id="menu" class="island hidden"></div>
+        <dialog id="palette" aria-label="Command palette">
+          <input type="text" placeholder="Search commands, screens and layers" aria-label="Search commands, screens and layers" role="combobox" aria-expanded="true" aria-controls="palette-list" spellcheck="false" />
+          <div id="palette-list" role="listbox" aria-label="Results"></div>
+        </dialog>
         <input type="file" id="file-input" accept=".slate,.txt,.json" hidden />
         <div id="toast" class="island hidden" role="status"></div>
       </div>

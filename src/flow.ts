@@ -7,7 +7,7 @@
 // MCP tools all speak the same model.
 
 import type { DesignDoc, DesignNode, NodeLink } from "./model.ts";
-import { walkNodes } from "./model.ts";
+import { cloneNode, createNode, findNode, walkNodes } from "./model.ts";
 
 export const DEFAULT_STATE = "default";
 
@@ -251,6 +251,44 @@ export function rootFrameOf(doc: DesignDoc, id: string): DesignNode | null {
 export function screenOfNode(doc: DesignDoc, id: string): string | null {
   const frame = rootFrameOf(doc, id);
   return frame ? screenIdOf(frame) : null;
+}
+
+// ---------------------------------------------------------------- editing
+
+/** Adds an empty screen right of the design; null when the name is taken. */
+export function addScreen(doc: DesignDoc, name = ""): DesignNode | null {
+  const taken = new Set(readFlow(doc).screens.map((screen) => screen.id));
+  let id = name.trim();
+  if (taken.has(id)) return null;
+  for (let number = taken.size + 1; !id; number++) {
+    if (!taken.has(`Screen ${number}`)) id = `Screen ${number}`;
+  }
+  const last = doc.root[doc.root.length - 1];
+  const frame = createNode("frame", {
+    name: id,
+    x: last ? Math.max(...doc.root.map((node) => node.x + node.w)) + 40 : 80,
+    y: last ? last.y : 80,
+    w: 375,
+    h: 640,
+  });
+  doc.root.push(frame);
+  return frame;
+}
+
+/** Copies a root frame as another state of its screen; null when the state exists. */
+export function addScreenState(doc: DesignDoc, frameId: string, state: string): DesignNode | null {
+  const source = findNode(doc.root, frameId);
+  if (!source || !doc.root.includes(source)) return null;
+  const id = screenIdOf(source);
+  const frames = doc.root.filter((frame) => frame.type === "frame" && screenIdOf(frame) === id);
+  if (frames.some((frame) => screenStateOf(frame) === state)) return null;
+  const copy = cloneNode(source);
+  copy.screen = { id, state };
+  copy.name = `${source.name} (${state})`;
+  copy.x = Math.max(...frames.map((frame) => frame.x + frame.w)) + 24;
+  copy.y = source.y;
+  doc.root.push(copy);
+  return copy;
 }
 
 // ---------------------------------------------------------------- exports

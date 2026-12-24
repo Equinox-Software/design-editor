@@ -4,10 +4,56 @@ User-visible changes to the Slate design editor, newest first. One section per
 day with changes; internal work (refactors, tests, tooling, deployment) is left
 out. The same page is rendered by the editor's **Docs** tab.
 
+## 2026-12-24
+
+### Added
+
+- **Responsive screens** - in the preview, cards and rows wrap and longer text
+  pushes down what is below it. Layers can stretch, stick to an edge or hide per
+  device, and the preview shows phone, tablet and desktop side by side or any
+  width.
+- **Checks tab** - finds low contrast, cut-off text, small touch targets, layers
+  that break on a device, missing tokens and flow problems.
+- **Command search** - `Cmd+K` finds commands, screens and layers.
+- **Moving layers between frames** - drag a layer into another frame or to a new
+  place in a stack, group and ungroup, and even out the space between layers.
+- **Copy and paste** - copy, cut and paste layers, also between designs.
+- **Snapping to edges** - next to centers, dragged layers catch the edges of their
+  parent and of the layers beside them.
+- **Choosing the component** - set which component a layer is when the look
+  guesses wrong.
+
+### Changed
+
+- **Clearer layout** - fewer tabs with related views grouped under Library and
+  Code, a file menu, a right-click menu, a tool bar at the bottom and a key (`\`)
+  that hides the side panels.
+- **Buttons and fields move as one** - a click picks the whole control; `Cmd` +
+  click picks its label.
+- **Faster editor** - panning and dragging in large designs redraw only what
+  changed, and the editor is a much smaller download.
+
+### Fixed
+
+- Editing a duplicated layer's stack, border or link no longer changes the
+  original.
+- Projects list their files and templates correctly on Windows.
+
 ## 2026-12-23
 
 ### Added
 
+- **Preview mode** - run the design as an app with `▶` or `P`: links navigate,
+  and screens switch between their states and between phone, tablet and desktop
+  viewports. The same switches are in the settings.
+- **Add screens and states** - create both directly in the Screens tab.
+- **Component looks** - show buttons, fields, cards and other components on the
+  canvas and in the preview the way MUI, egui or daisyUI draws them.
+- **Center snapping** - dragged layers catch the center of their parent and of
+  the layers beside them, and the inspector centers a layer in its parent.
+- **Tidier editor** - grouped tabs, one settings panel, canvas tools only on the
+  canvas, name labels only on screens, and the keyboard shortcuts as a Docs page
+  (`?`).
 - **Mock images** - export a screen or all of its states as a PNG from the
   Screens tab; states are drawn side by side with a title each.
 - **Live UI editing** - the `Live` tab opens a running web app by URL and edits

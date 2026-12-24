@@ -74,6 +74,19 @@ describe("docs view", () => {
     expect(nav.querySelector("button.active")?.textContent).toBe("Factory");
   });
 
+  test("opens a named page, before and after the index is loaded", async () => {
+    stubFetch(PAGES);
+    const { nav, article, summary } = elements();
+    const view = createDocsView(nav, article, summary);
+    view.show();
+    view.show("factory");
+    await flush();
+    expect(article.querySelector("h1")?.textContent).toBe("Factory");
+    view.show("README");
+    await flush();
+    expect(article.querySelector("h1")?.textContent).toBe("Home");
+  });
+
   test("shows an error when the index cannot be loaded", async () => {
     globalThis.fetch = (async () => {
       throw new Error("offline");

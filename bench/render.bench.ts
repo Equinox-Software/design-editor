@@ -15,7 +15,7 @@ const { createDoc, createNode } = await import("../src/model.ts");
 type DesignDoc = ReturnType<typeof createDoc>;
 const { computeLayout } = await import("../src/layout.ts");
 const { Editor } = await import("../src/state.ts");
-const { renderInspector, renderLayers } = await import("../src/panels.ts");
+const { renderInspector, renderLayers, syncInspectorGeometry } = await import("../src/panels.ts");
 
 function makeDoc(frames: number): DesignDoc {
   const doc = createDoc("bench");
@@ -62,6 +62,11 @@ for (const frames of [20, 100, 300]) {
     doc.root[0].x += 1;
     renderCanvas(refs, doc, computeLayout(doc), view, options);
   });
+  const canvasEditor = new Editor(doc);
+  measure(`${nodes} nodes: pan frame`, 50, () => {
+    view.panX += 1;
+    renderCanvas(refs, doc, canvasEditor.layout(), view, { ...options, revision: canvasEditor.docRevision });
+  });
 }
 
 // A whole editor tick: canvas + layers + inspector on a selected node.
@@ -72,12 +77,18 @@ const inspector = make();
 measure("600 nodes: layers (cached)", 50, () => renderLayers(editor, layers));
 measure("600 nodes: layers (changed)", 20, () => {
   editor.docRevision += 1;
+  editor.doc.root[0].name += "x";
   renderLayers(editor, layers);
 });
 measure("600 nodes: inspector (cached)", 50, () => renderInspector(editor, inspector));
 measure("600 nodes: drag frame (canvas+inspector)", 50, () => {
   editor.doc.root[0].x += 1;
   editor.docRevision += 1;
-  renderCanvas(refs, editor.doc, computeLayout(editor.doc), editor.view, { ...options, selection: editor.selectedIds() });
-  renderInspector(editor, inspector);
+  renderCanvas(refs, editor.doc, editor.layout(), editor.view, {
+    ...options,
+    selection: editor.selectedIds(),
+    revision: editor.docRevision,
+    changedRoots: new Set([editor.doc.root[0].id]),
+  });
+  syncInspectorGeometry(editor, inspector);
 });

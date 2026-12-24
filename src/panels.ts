@@ -3,18 +3,27 @@
 // a panel while it contains the focused element so typing never gets lost.
 
 import type { Editor } from "./state.ts";
-import type { DesignNode, IconRef, JsonFormsElement } from "./model.ts";
-import { cloneNode, findNode, resolveColor, walkNodes } from "./model.ts";
+import type { DesignNode, IconRef, JsonFormsElement, ResizeRule } from "./model.ts";
+import { DEVICES, findNode, findParent, RESIZE_X, RESIZE_Y, resolveColor, walkNodes } from "./model.ts";
 import { boundsOf, computeLayout, type LayoutEntry } from "./layout.ts";
-import { duplicateSelection, deleteSelection } from "./interaction.ts";
-import { colorUsage, componentUsage, elementUsage, usageSummary, type UsageLocation } from "./overview.ts";
-import { flowSummary, flowToJson, flowToMermaid, layoutFlow, readFlow, screenIdOf, type FlowEdge, type FlowScreen } from "./flow.ts";
+import { centeringParent, centerInParent } from "./snap.ts";
+import { distributeLayers } from "./structure.ts";
+import { COMPONENTS, componentOf } from "./components.ts";
+import { horizontalRule, verticalRule } from "./viewport.ts";
+import type { CheckFinding, CheckKind } from "./checks.ts";
+import type { ListedLayer } from "./layer-drop.ts";
+import { componentObstacle, mastersOf } from "./instances.ts";
+import { countOverrides, createComponent, detachCopy, dissolveComponent, resetCopy, selectedCopy } from "./component-view.ts";
+import { deleteSelection, duplicateSelection, groupSelection } from "./interaction.ts";
+import { colorUsage, componentUsage, elementUsage, usageSummary } from "./overview.ts";
+import { addScreen, addScreenState, flowSummary, flowToJson, flowToMermaid, layoutFlow, readFlow } from "./flow.ts";
 import { iconLabel, icons, isMuiVariant, MUI_VARIANTS, MUI_VARIANT_LABELS } from "./icons.ts";
 import { renderMarkdown } from "./markdown.ts";
 import { renderMermaid } from "./mermaid.ts";
 import {
   controlInfo,
   createElementNode,
+  formContext,
   isLayoutElement,
   propertyScopes,
   refreshControlNode,
@@ -61,24 +70,33 @@ function hexOr(value: string, fallback: string): string {
 
 // ---------------------------------------------------------------- layers
 
-function layerRow(editor: Editor, node: DesignNode, depth: number): HTMLElement {
+interface LayerRow {
+  element: HTMLElement;
+  signature: string;
+}
+
+const layerRows = new WeakMap<HTMLElement, Map<string, LayerRow>>();
+const layerFilters = new WeakMap<HTMLElement, string>();
+
+function linkLabel(node: DesignNode): string {
+  return node.link ? `${node.link.screen}${node.link.state ? ` · ${node.link.state}` : ""}` : "";
+}
+
+function layerSignature(node: DesignNode, depth: number): string {
+  return [node.name, node.type, node.visible, depth, node.children.length > 0, collapsed.has(node.id), linkLabel(node), node.master, node.instance].join("|");
+}
+
+function layerRow(node: DesignNode, depth: number): HTMLElement {
   const row = el("div", "layer-row");
   row.style.paddingLeft = `${5 + depth * 13}px`;
   row.dataset.id = node.id;
-  if (editor.selection.has(node.id)) row.classList.add("selected");
   if (!node.visible) row.classList.add("hidden-node");
 
   const caret = el("button", "layer-caret") as HTMLButtonElement;
   caret.type = "button";
+  caret.setAttribute("aria-label", collapsed.has(node.id) ? "Expand" : "Collapse");
   caret.textContent = collapsed.has(node.id) ? "▸" : "▾";
   if (node.children.length === 0) caret.classList.add("empty");
-  caret.addEventListener("click", (event) => {
-    event.stopPropagation();
-    if (collapsed.has(node.id)) collapsed.delete(node.id);
-    else collapsed.add(node.id);
-    collapseRevision += 1;
-    editor.emit();
-  });
   row.appendChild(caret);
 
   const icon = el("span", "layer-icon");
@@ -90,82 +108,176 @@ function layerRow(editor: Editor, node: DesignNode, depth: number): HTMLElement 
 
   const name = el("span", "layer-name");
   name.textContent = node.name;
-  name.addEventListener("dblclick", (event) => {
-    event.stopPropagation();
-    const input = document.createElement("input");
-    input.value = node.name;
-    input.className = "layer-rename";
-    input.style.cssText = "border:none;background:var(--surface);font:inherit;font-size:12.5px;width:100%;border-radius:4px;padding:1px 3px;";
-    name.replaceWith(input);
-    input.focus();
-    input.select();
-    const commit = (): void => {
-      const value = input.value.trim();
-      if (value && value !== node.name) {
-        editor.update((doc) => {
-          const target = findNode(doc.root, node.id);
-          if (target) target.name = value;
-        });
-      } else {
-        editor.emit();
-      }
-    };
-    input.addEventListener("blur", commit);
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") input.blur();
-      if (e.key === "Escape") {
-        input.value = node.name;
-        input.blur();
-      }
-      e.stopPropagation();
-    });
-  });
   row.appendChild(name);
 
+  if (node.master || node.instance) {
+    const badge = el("span", "layer-component");
+    badge.textContent = node.master ? "◆" : "◇";
+    badge.title = node.master ? `Main version of ${node.master}` : `Copy of ${node.instance}`;
+    row.appendChild(badge);
+  }
   if (node.link) {
     const link = el("span", "layer-link");
-    link.textContent = `→ ${node.link.screen}${node.link.state ? ` · ${node.link.state}` : ""}`;
-    link.title = `Links to ${node.link.screen}${node.link.state ? ` (${node.link.state})` : ""}`;
+    link.textContent = `→ ${linkLabel(node)}`;
+    link.title = `Links to ${linkLabel(node)}`;
     row.appendChild(link);
   }
-
-  const eye = iconButton("layer-eye", node.visible ? "Hide layer" : "Show layer", node.visible ? "◦" : "●");
-  eye.addEventListener("click", (event) => {
-    event.stopPropagation();
-    editor.update((doc) => {
-      const target = findNode(doc.root, node.id);
-      if (target) target.visible = !target.visible;
-    });
-  });
-  row.appendChild(eye);
-
-  row.addEventListener("click", (event) => {
-    if (event.shiftKey) editor.toggleSelect(node.id);
-    else editor.select([node.id]);
-  });
+  row.appendChild(iconButton("layer-eye", node.visible ? "Hide layer" : "Show layer", node.visible ? "◦" : "●"));
   return row;
 }
 
-function appendLayers(editor: Editor, container: HTMLElement, nodes: DesignNode[], depth: number): void {
-  // Topmost layers first, like every design tool.
-  for (const node of nodes.toReversed()) {
-    container.appendChild(layerRow(editor, node, depth));
-    if (node.children.length > 0 && !collapsed.has(node.id)) {
-      appendLayers(editor, container, node.children, depth + 1);
+function renameLayer(editor: Editor, id: string, name: HTMLElement): void {
+  const before = findNode(editor.doc.root, id)?.name ?? "";
+  const input = document.createElement("input");
+  input.value = before;
+  input.className = "layer-rename";
+  name.replaceChildren(input);
+  input.focus();
+  input.select();
+  input.addEventListener("blur", () => {
+    const value = input.value.trim() || before;
+    name.textContent = value;
+    if (value === before) return;
+    editor.update((doc) => {
+      const target = findNode(doc.root, id);
+      if (target) target.name = value;
+    });
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") input.blur();
+    if (event.key === "Escape") {
+      input.value = before;
+      input.blur();
     }
-  }
+    event.stopPropagation();
+  });
+}
+
+/** One set of listeners serves every row, however often rows come and go. */
+function attachLayerEvents(editor: Editor, container: HTMLElement): void {
+  const rowIdOf = (event: Event): string | undefined => (event.target as HTMLElement).closest<HTMLElement>(".layer-row")?.dataset.id;
+  container.addEventListener("click", (event) => {
+    const id = rowIdOf(event);
+    const target = event.target as HTMLElement;
+    if (!id || target.closest(".layer-rename")) return;
+    if (target.closest(".layer-caret")) {
+      if (!collapsed.delete(id)) collapsed.add(id);
+      collapseRevision += 1;
+      editor.emit();
+    } else if (target.closest(".layer-eye")) {
+      editor.update((doc) => {
+        const node = findNode(doc.root, id);
+        if (node) node.visible = !node.visible;
+      });
+    } else if ((event as MouseEvent).shiftKey) {
+      editor.toggleSelect(id);
+    } else {
+      editor.select([id]);
+    }
+  });
+  container.addEventListener("dblclick", (event) => {
+    const name = (event.target as HTMLElement).closest<HTMLElement>(".layer-name");
+    const id = rowIdOf(event);
+    if (name && id && !name.querySelector("input")) renameLayer(editor, id, name);
+  });
+}
+
+/** Layers whose name or an ancestor's or descendant's name contains the filter. */
+function filterLayers(nodes: DesignNode[], filter: string): Set<string> {
+  const shown = new Set<string>();
+  const visit = (node: DesignNode, inside: boolean): boolean => {
+    const matches = inside || node.name.toLowerCase().includes(filter);
+    const below = node.children.map((child) => visit(child, matches)).some(Boolean);
+    if (matches || below) shown.add(node.id);
+    return matches || below;
+  };
+  for (const node of nodes) visit(node, false);
+  return shown;
+}
+
+/** The rows of the layers panel as they are listed now. */
+export function listedLayers(editor: Editor, container: HTMLElement): ListedLayer[] {
+  const depths = new Map<string, number>();
+  walkNodes(editor.doc.root, (node, _parent, depth) => depths.set(node.id, depth));
+  const ids = [...container.querySelectorAll<HTMLElement>(".layer-row")].map((row) => row.dataset.id!);
+  return ids.filter((id) => depths.has(id)).map((id, index, all) => ({ id, depth: depths.get(id)!, isOpen: index + 1 < all.length && depths.get(all[index + 1])! > depths.get(id)! }));
+}
+
+export function expandLayer(editor: Editor, id: string): void {
+  if (!collapsed.delete(id)) return;
+  collapseRevision += 1;
+  editor.emit();
+}
+
+export function setLayerFilter(editor: Editor, container: HTMLElement, filter: string): void {
+  layerFilters.set(container, filter.trim().toLowerCase());
+  collapseRevision += 1;
+  renderLayers(editor, container);
 }
 
 export function renderLayers(editor: Editor, container: HTMLElement): void {
-  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${collapseRevision}`)) return;
-  container.replaceChildren();
-  if (editor.doc.root.length === 0) {
-    const empty = el("div", "empty-note");
-    empty.textContent = "No layers yet. Draw a frame to start.";
-    container.appendChild(empty);
-    return;
+  if (!layerRows.has(container)) {
+    layerRows.set(container, new Map());
+    attachLayerEvents(editor, container);
   }
-  appendLayers(editor, container, editor.doc.root, 0);
+  const rows = layerRows.get(container)!;
+  const rebuilt = staleLayers(editor, container);
+  if (rebuilt) {
+    const filter = layerFilters.get(container) ?? "";
+    const shown = filter ? filterLayers(editor.doc.root, filter) : null;
+    const wanted: HTMLElement[] = [];
+    const used = new Set<string>();
+    const visit = (nodes: DesignNode[], depth: number): void => {
+      // Topmost layers first, like every design tool.
+      for (const node of nodes.toReversed()) {
+        if (shown && !shown.has(node.id)) continue;
+        const signature = layerSignature(node, depth);
+        let row = rows.get(node.id);
+        if (row?.signature !== signature) {
+          row = { element: layerRow(node, depth), signature };
+          rows.set(node.id, row);
+        }
+        used.add(node.id);
+        wanted.push(row.element);
+        if (shown || !collapsed.has(node.id)) visit(node.children, depth + 1);
+      }
+    };
+    visit(editor.doc.root, 0);
+    for (const id of rows.keys()) if (!used.has(id)) rows.delete(id);
+    if (wanted.length === 0) {
+      const empty = el("div", "empty-note");
+      empty.textContent = filter ? "No layer has this name." : "No layers yet. Draw a frame to start.";
+      wanted.push(empty);
+    }
+    syncChildren(container, wanted);
+  }
+
+  const selectionChanged = stale(container, selectionKey(editor));
+  if (!rebuilt && !selectionChanged) return;
+  for (const selected of container.querySelectorAll(".layer-row.selected")) selected.classList.remove("selected");
+  for (const id of editor.selection) rows.get(id)?.element.classList.add("selected");
+  const [only] = editor.selectedIds();
+  if (selectionChanged && editor.selection.size === 1) rows.get(only)?.element.scrollIntoView?.({ block: "nearest" });
+}
+
+const layerKeys = new WeakMap<HTMLElement, string>();
+
+function staleLayers(editor: Editor, container: HTMLElement): boolean {
+  const key = `${editor.docRevision}:${collapseRevision}`;
+  if (layerKeys.get(container) === key) return false;
+  layerKeys.set(container, key);
+  return true;
+}
+
+/** Makes `wanted` the children of a container, touching only what differs. */
+function syncChildren(container: HTMLElement, wanted: HTMLElement[]): void {
+  const keep = new Set<Element>(wanted);
+  for (const child of [...container.children]) if (!keep.has(child)) child.remove();
+  let current = container.firstElementChild;
+  for (const element of wanted) {
+    if (element === current) current = current.nextElementSibling;
+    else container.insertBefore(element, current);
+  }
 }
 
 // ---------------------------------------------------------------- tokens
@@ -340,6 +452,111 @@ function align(editor: Editor, mode: "left" | "hcenter" | "right" | "top" | "vce
   });
 }
 
+// ---------------------------------------------------------------- responsive
+
+/** How the layer behaves at other viewport sizes, and which component it is. */
+function renderResponsiveInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
+  const parent = findParent(editor.doc.root, node.id);
+  const box = section(container, "Responsive");
+  if (parent) {
+    const setRule = (axis: "x" | "y", value: string): void =>
+      updateSelected(editor, (target) => {
+        const rule = { ...target.resize } as Record<"x" | "y", string | undefined>;
+        if (value) rule[axis] = value;
+        else delete rule[axis];
+        if (rule.x || rule.y) target.resize = rule as ResizeRule;
+        else delete target.resize;
+      });
+    const auto = parent.stack
+      ? { x: "Auto", y: "Auto" }
+      : { x: `Auto (${horizontalRule(parent.w, { ...node, resize: undefined })})`, y: `Auto (${verticalRule(parent.h, { ...node, resize: undefined })})` };
+    const row = el("div", "insp-row");
+    for (const [axis, rules, label] of [["x", RESIZE_X, "Horizontal"], ["y", RESIZE_Y, "Vertical"]] as const) {
+      const field = selectField([["", auto[axis]], ...rules.map((rule) => [rule, rule[0].toUpperCase() + rule.slice(1)] as [string, string])], node.resize?.[axis] ?? "", (value) => setRule(axis, value));
+      field.title = `${label}: what the layer does when its parent gets another size`;
+      field.querySelector("select")!.setAttribute("aria-label", `${label} resizing`);
+      row.appendChild(field);
+    }
+    box.appendChild(row);
+
+    const hide = el("div", "seg");
+    hide.setAttribute("role", "group");
+    hide.setAttribute("aria-label", "Show on");
+    for (const device of DEVICES) {
+      const shown = !node.hideOn?.includes(device);
+      const button = el("button", shown ? "active" : "") as HTMLButtonElement;
+      button.type = "button";
+      button.textContent = device[0].toUpperCase() + device.slice(1);
+      button.title = shown ? `Shown on ${device}, click to hide it there` : `Hidden on ${device}`;
+      button.setAttribute("aria-pressed", String(shown));
+      button.addEventListener("click", () =>
+        updateSelected(editor, (target) => {
+          const hidden = new Set(target.hideOn);
+          if (!hidden.delete(device)) hidden.add(device);
+          if (hidden.size > 0) target.hideOn = DEVICES.filter((entry) => hidden.has(entry));
+          else delete target.hideOn;
+        }),
+      );
+      hide.appendChild(button);
+    }
+    box.appendChild(hide);
+  }
+
+  const recognized = componentOf({ ...node, component: undefined }, parent === null);
+  const label = (component: string): string => component[0].toUpperCase() + component.slice(1);
+  const component = selectField(
+    [["", `Component: auto (${recognized ?? "none"})`], ...COMPONENTS.map((entry) => [entry, label(entry)] as [string, string]), ["none", "No component"]],
+    node.component ?? "",
+    (value) =>
+      updateSelected(editor, (target) => {
+        if (value) target.component = value;
+        else delete target.component;
+      }),
+  );
+  component.title = "What the layer is drawn as in the MUI, egui and daisyUI looks";
+  component.querySelector("select")!.setAttribute("aria-label", "Component");
+  box.appendChild(component);
+}
+
+// ---------------------------------------------------------------- checks
+
+/** The findings of the design checks, grouped by kind; a click jumps to the layer. */
+export function renderChecks(editor: Editor, container: HTMLElement, summary: HTMLElement, check: () => CheckFinding[], onJump: (id: string) => void): void {
+  if (!stale(container, String(editor.docRevision))) return;
+  const findings = check();
+  container.replaceChildren();
+  const errors = findings.filter((finding) => finding.severity === "error").length;
+  summary.textContent = `${errors} ${errors === 1 ? "error" : "errors"}, ${findings.length - errors} ${findings.length - errors === 1 ? "warning" : "warnings"}`;
+  if (findings.length === 0) {
+    const ok = el("div", "jf-ok");
+    ok.textContent = "No findings - contrast, text, sizes, links and viewports look fine.";
+    container.appendChild(ok);
+    return;
+  }
+  const kinds = new Map<CheckKind, CheckFinding[]>();
+  for (const finding of findings) kinds.set(finding.kind, [...(kinds.get(finding.kind) ?? []), finding]);
+  for (const [kind, group] of kinds) {
+    const box = el("section", "flow-issues");
+    const head = el("div", "overview-head");
+    head.textContent = `${kind} · ${group.length}`;
+    box.appendChild(head);
+    for (const finding of group) {
+      const row = el("button", `flow-issue ${finding.severity}`) as HTMLButtonElement;
+      row.type = "button";
+      const badge = el("span", "jf-severity");
+      badge.textContent = finding.severity;
+      const message = el("span", "flow-issue-text");
+      message.textContent = finding.message;
+      row.append(badge, message);
+      const { nodeId } = finding;
+      if (nodeId) row.addEventListener("click", () => onJump(nodeId));
+      else row.disabled = true;
+      box.appendChild(row);
+    }
+    container.appendChild(box);
+  }
+}
+
 // ---------------------------------------------------------------- jsonforms
 
 const JF_TYPES = ["Control", "VerticalLayout", "HorizontalLayout", "Group", "Categorization", "Category", "Label"];
@@ -383,7 +600,7 @@ function jsonField(label: string, value: string, onCommit: (value: unknown) => v
 /** Binding editor for the selected layer: type, scope, label, options, rule. */
 function renderJsonFormsInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
   const box = section(container, "JSONForms");
-  const dataSchema = editor.doc.jsonforms?.dataSchema;
+  const { dataSchema, messages } = formContext(editor.doc, node.id);
   const meta = node.jsonforms;
 
   const apply = (mutate: (target: JsonFormsElement) => void): void => {
@@ -393,8 +610,8 @@ function renderJsonFormsInspector(editor: Editor, container: HTMLElement, node: 
       const wasControl = target.jsonforms.type === "Control";
       mutate(target.jsonforms);
       if (target.jsonforms.type !== "Control" && wasControl) target.children = [];
-      refreshLabelNode(target);
-      if (target.jsonforms.type === "Control") refreshControlNode(target, doc.jsonforms?.dataSchema);
+      refreshLabelNode(target, messages);
+      if (target.jsonforms.type === "Control") refreshControlNode(target, dataSchema, messages);
     });
   };
 
@@ -409,7 +626,7 @@ function renderJsonFormsInspector(editor: Editor, container: HTMLElement, node: 
           const target = findNode(doc.root, node.id);
           if (!target) return;
           target.jsonforms = value === "Control" ? { type: "Control", scope: "" } : { type: value };
-          if (value === "Control") refreshControlNode(target, doc.jsonforms?.dataSchema);
+          if (value === "Control") refreshControlNode(target, dataSchema, messages);
           else refreshLabelNode(target);
         });
       }),
@@ -457,7 +674,7 @@ function renderJsonFormsInspector(editor: Editor, container: HTMLElement, node: 
     }
     box.appendChild(scopeField);
 
-    const info = controlInfo(meta, dataSchema);
+    const info = controlInfo(meta, dataSchema, messages);
     const note = el("div", "jf-insp-note");
     note.textContent = `${info.mui}${info.required ? " · required" : ""}${info.choices.length > 0 ? ` · ${info.choices.length} choices` : ""}`;
     box.appendChild(note);
@@ -531,7 +748,7 @@ function renderJsonFormsInspector(editor: Editor, container: HTMLElement, node: 
         editor.update((doc) => {
           const parent = findNode(doc.root, node.id);
           if (!parent) return;
-          const child = createElementNode(type === "Control" ? { type: "Control", scope: "" } : { type }, doc.jsonforms?.dataSchema);
+          const child = createElementNode(type === "Control" ? { type: "Control", scope: "" } : { type }, dataSchema);
           child.x = parent.stack?.pad ?? 0;
           child.y = parent.stack?.pad ?? 0;
           parent.children.push(child);
@@ -616,7 +833,7 @@ function renderScreenInspector(editor: Editor, container: HTMLElement, node: Des
     ),
   );
 
-  const addRow = el("div", "insp-row");
+  const addRow = el("div", "insp-add");
   const stateInput = document.createElement("input");
   stateInput.placeholder = "new state";
   stateInput.setAttribute("aria-label", "New state name");
@@ -628,17 +845,7 @@ function renderScreenInspector(editor: Editor, container: HTMLElement, node: Des
     if (!state) return;
     let created = "";
     editor.update((doc) => {
-      const source = findNode(doc.root, node.id);
-      if (!source || !doc.root.includes(source)) return;
-      const screen = screenIdOf(source);
-      if (readFlow(doc).screens.find((entry) => entry.id === screen)?.states.some((entry) => entry.name === state)) return;
-      const copy = cloneNode(source);
-      copy.screen = { id: screen, state };
-      copy.name = `${source.name} (${state})`;
-      copy.x = Math.max(...doc.root.filter((frame) => frame.type === "frame" && screenIdOf(frame) === screen).map((frame) => frame.x + frame.w)) + 24;
-      copy.y = source.y;
-      doc.root.push(copy);
-      created = copy.id;
+      created = addScreenState(doc, node.id, state)?.id ?? "";
     });
     if (created) {
       editor.select([created]);
@@ -688,7 +895,7 @@ function renderLinkInspector(editor: Editor, container: HTMLElement, node: Desig
   );
   box.appendChild(row);
 
-  const actions = el("div", "insp-row three");
+  const actions = el("div", "insp-row link-actions");
   const pick = el("button", "ghost-btn") as HTMLButtonElement;
   pick.type = "button";
   pick.textContent = "Pick target";
@@ -838,6 +1045,60 @@ function renderIconInspector(editor: Editor, container: HTMLElement, node: Desig
   box.appendChild(browse);
 }
 
+/** What a main version or a copy can do; offered for the parts of a copy too. */
+function renderComponentInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
+  const copy = selectedCopy(editor);
+  if (!node.master && !copy) return;
+  const target = section(container, "Component");
+  const note = el("p", "insp-note");
+  const actions = el("div", "insp-buttons");
+  const button = (label: string, run: () => void, isDisabled = false): void => {
+    const element = el("button", "ghost-btn small") as HTMLButtonElement;
+    element.type = "button";
+    element.textContent = label;
+    element.disabled = isDisabled;
+    element.addEventListener("click", run);
+    actions.appendChild(element);
+  };
+  if (copy) {
+    const master = mastersOf(editor.doc).get(copy.instance!);
+    const count = countOverrides(editor, copy);
+    note.textContent = `Copy of ${copy.instance}${count > 0 ? `, ${count} ${count === 1 ? "layer" : "layers"} set differently` : ""}. Texts, colors and links can differ; the rest follows the main version.`;
+    button("Go to main version", () => {
+      if (master) window.dispatchEvent(new CustomEvent("editor:jump", { detail: { id: master.id } }));
+    });
+    button("Reset changes", () => resetCopy(editor, copy.id), count === 0 && copy.w === master?.w && copy.h === master?.h);
+    button("Detach copy", () => detachCopy(editor, copy.id));
+  } else {
+    target.appendChild(
+      textField("Name", node.master!, (value) => {
+        const name = value.trim();
+        if (!name || name === node.master || mastersOf(editor.doc).has(name)) {
+          editor.emit();
+          return;
+        }
+        updateSelected(editor, (selected) => {
+          selected.master = name;
+        });
+      }),
+    );
+    note.textContent = "Every change here is made in all copies as well.";
+    button("Dissolve component", () => dissolveComponent(editor, node.master!));
+  }
+  target.append(note, actions);
+}
+
+/** Shows the position and size of a layer while it is dragged, without rebuilding the inspector. */
+export function syncInspectorGeometry(editor: Editor, container: HTMLElement): void {
+  if (editor.selection.size !== 1) return;
+  const node = editor.layout().get(editor.selectedIds()[0])?.node;
+  if (!node) return;
+  for (const label of ["X", "Y", "W", "H"] as const) {
+    const input = container.querySelector<HTMLInputElement>(`[data-geometry="${label}"] input`);
+    if (input) input.value = String(node[label.toLowerCase() as "x" | "y" | "w" | "h"]);
+  }
+}
+
 export function renderInspector(editor: Editor, container: HTMLElement): void {
   if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${icons.revision}`)) return;
   container.replaceChildren();
@@ -848,7 +1109,8 @@ export function renderInspector(editor: Editor, container: HTMLElement): void {
     empty.innerHTML =
       "Select a layer on the canvas to edit it.<br /><br />" +
       "<kbd>V</kbd> select &nbsp; <kbd>R</kbd> rectangle &nbsp; <kbd>T</kbd> text<br />" +
-      "<kbd>Space</kbd>+drag to pan &nbsp; <kbd>⌘</kbd>+scroll to zoom";
+      "<kbd>Space</kbd>+drag to pan &nbsp; <kbd>Ctrl</kbd>+scroll to zoom<br />" +
+      "<kbd>?</kbd> all shortcuts";
     container.appendChild(empty);
     return;
   }
@@ -875,7 +1137,23 @@ export function renderInspector(editor: Editor, container: HTMLElement): void {
       grid.appendChild(button);
     }
     sectionAlign.appendChild(grid);
+    const button = (label: string, title: string, onClick: () => void): HTMLButtonElement => {
+      const element = el("button", "ghost-btn") as HTMLButtonElement;
+      element.type = "button";
+      element.textContent = label;
+      element.title = title;
+      element.addEventListener("click", onClick);
+      return element;
+    };
+    if (ids.length > 2) {
+      const spacing = el("div", "insp-row");
+      for (const [axis, label] of [["x", "Space ↔"], ["y", "Space ↕"]] as const) {
+        spacing.appendChild(button(label, "Equal gaps between the outermost layers", () => editor.update((doc) => distributeLayers(doc, ids, axis))));
+      }
+      sectionAlign.appendChild(spacing);
+    }
     const actions = el("div", "insp-actions");
+    actions.appendChild(button("Group", "Wrap the layers in a frame (Cmd+G)", () => groupSelection(editor)));
     const del = el("button", "ghost-btn") as HTMLButtonElement;
     del.textContent = "Delete";
     del.addEventListener("click", () => deleteSelection(editor));
@@ -913,7 +1191,20 @@ export function renderInspector(editor: Editor, container: HTMLElement): void {
     numberField("W", node.w, (value) => updateSelected(editor, (target) => { target.w = Math.max(1, value); })),
     numberField("H", node.h, (value) => updateSelected(editor, (target) => { target.h = Math.max(1, value); })),
   );
+  for (const field of [...row1.children, ...row2.children] as HTMLElement[]) field.dataset.geometry = field.textContent ?? "";
   geometry.append(row1, row2);
+  if (centeringParent(editor.doc, node.id)) {
+    const centerRow = el("div", "insp-row");
+    for (const [axis, label] of [["x", "Center ↔"], ["y", "Center ↕"]] as const) {
+      const button = el("button", "ghost-btn") as HTMLButtonElement;
+      button.type = "button";
+      button.textContent = label;
+      button.title = `Center ${axis === "x" ? "horizontally" : "vertically"} in the parent frame`;
+      button.addEventListener("click", () => editor.update((doc) => centerInParent(doc, node.id, axis)));
+      centerRow.appendChild(button);
+    }
+    geometry.appendChild(centerRow);
+  }
 
   const appearance = section(container, "Appearance");
   const fillRow = el("div", "insp-row");
@@ -962,7 +1253,7 @@ export function renderInspector(editor: Editor, container: HTMLElement): void {
         editor.update((doc) => {
           const target = findNode(doc.root, node.id);
           if (!target) return;
-          target.stack = value === "none" ? null : { dir: value, gap: target.stack?.gap ?? 12, pad: target.stack?.pad ?? 16 };
+          target.stack = value === "none" ? null : { dir: value, gap: target.stack?.gap ?? 12, pad: target.stack?.pad ?? 16, ...(value === "row" && target.stack?.wrap ? { wrap: true } : {}) };
         });
       });
       seg.appendChild(button);
@@ -975,10 +1266,23 @@ export function renderInspector(editor: Editor, container: HTMLElement): void {
         numberField("Pad", node.stack.pad, (value) => updateSelected(editor, (target) => { if (target.stack) target.stack.pad = Math.max(0, value); })),
       );
       layoutSection.appendChild(stackRow);
+      if (node.stack.dir === "row") {
+        layoutSection.appendChild(
+          checkboxField("Wrap to the next line", node.stack.wrap === true, (value) =>
+            updateSelected(editor, (target) => {
+              if (!target.stack) return;
+              if (value) target.stack.wrap = true;
+              else delete target.stack.wrap;
+            }),
+          ),
+        );
+      }
     }
   }
 
+  renderComponentInspector(editor, container, node);
   if (node.type === "icon") renderIconInspector(editor, container, node);
+  renderResponsiveInspector(editor, container, node);
   renderScreenInspector(editor, container, node);
   renderLinkInspector(editor, container, node);
   renderJsonFormsInspector(editor, container, node);
@@ -991,12 +1295,19 @@ export function renderInspector(editor: Editor, container: HTMLElement): void {
   del.textContent = "Delete";
   del.addEventListener("click", () => deleteSelection(editor));
   actions.append(duplicate, del);
+  if (componentObstacle(editor.doc, node.id) === null) {
+    const component = el("button", "ghost-btn") as HTMLButtonElement;
+    component.textContent = "Create component";
+    component.addEventListener("click", () => createComponent(editor));
+    actions.append(component);
+  }
   container.appendChild(actions);
 }
 
 // ---------------------------------------------------------------- comments
 
 export function renderComments(editor: Editor, container: HTMLElement): void {
+  if (!stale(container, String(editor.docRevision))) return;
   container.replaceChildren();
   const comments = editor.comments;
   const head = el("div", "comments-head");
@@ -1222,6 +1533,27 @@ function connectionRow(arrow: string, target: string, detail: string, onJump: ()
   return row;
 }
 
+/** A name field with a submit button; `onAdd` returns an error to show, or null. */
+function addForm(className: string, placeholder: string, buttonLabel: string, onAdd: (name: string) => string | null): HTMLFormElement {
+  const form = el("form", `add-form ${className}`) as HTMLFormElement;
+  const input = document.createElement("input");
+  input.placeholder = placeholder;
+  input.setAttribute("aria-label", placeholder);
+  input.addEventListener("input", () => input.setCustomValidity(""));
+  const button = el("button", "ghost-btn") as HTMLButtonElement;
+  button.type = "submit";
+  button.textContent = buttonLabel;
+  form.append(input, button);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const error = onAdd(input.value.trim());
+    if (!error) return;
+    input.setCustomValidity(error);
+    input.reportValidity();
+  });
+  return form;
+}
+
 /** The app's screens: flow graph, states per screen, connections and issues. */
 export function renderScreens(
   editor: Editor,
@@ -1237,14 +1569,29 @@ export function renderScreens(
   const counts = flowSummary(report);
   summary.textContent = `${counts.screens} screens · ${counts.states} states · ${counts.edges} links · ${counts.issues} issues`;
 
+  const actions = el("div", "screens-actions");
+  actions.appendChild(
+    addForm("add-screen", "New screen name", "Add screen", (name) => {
+      if (report.screens.some((screen) => screen.id === name)) return `There is already a screen "${name}"`;
+      let created = "";
+      editor.update((doc) => {
+        created = addScreen(doc, name)?.id ?? "";
+      });
+      editor.select([created]);
+      // The panel was rebuilt; keep typing in its new field.
+      container.querySelector<HTMLInputElement>(".add-screen input")?.focus();
+      return null;
+    }),
+  );
+  container.appendChild(actions);
+
   if (report.screens.length === 0) {
     const empty = el("div", "empty-note");
-    empty.textContent = "No screens yet. Every root frame is a screen - draw a frame to start.";
+    empty.textContent = "No screens yet. Every root frame is a screen - add one here or draw a frame on the canvas.";
     container.appendChild(empty);
     return;
   }
 
-  const actions = el("div", "screens-actions");
   const copyMermaid = el("button", "ghost-btn") as HTMLButtonElement;
   copyMermaid.type = "button";
   copyMermaid.textContent = "Copy Mermaid";
@@ -1254,7 +1601,6 @@ export function renderScreens(
   copyJson.textContent = "Copy JSON";
   copyJson.addEventListener("click", () => onCopy(`${JSON.stringify(flowToJson(report), null, 2)}\n`, "flow JSON"));
   actions.append(copyMermaid, copyJson);
-  container.appendChild(actions);
 
   // Flow graph: screens as boxes, links as labelled arrows.
   const graph = layoutFlow(report);
@@ -1373,6 +1719,18 @@ export function renderScreens(
       row.append(chip, exportState);
       states.appendChild(row);
     }
+    states.appendChild(
+      addForm("add-state", "New state", "Add state", (state) => {
+        if (!state) return "Name the state, e.g. error or loading";
+        if (screen.states.some((entry) => entry.name === state)) return `${screen.id} already has a state "${state}"`;
+        let created = "";
+        editor.update((doc) => {
+          created = addScreenState(doc, screen.frames[0], state)?.id ?? "";
+        });
+        editor.select([created]);
+        return null;
+      }),
+    );
     card.appendChild(states);
 
     const links = el("div", "screen-links");
