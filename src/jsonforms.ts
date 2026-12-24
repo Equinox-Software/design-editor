@@ -6,6 +6,8 @@
 // can all use it.
 
 import { createDoc, createNode, type DesignDoc, type DesignNode, type JsonFormsElement } from "./model.ts";
+import { wrapLines } from "./layout.ts";
+import { drawFormControl, isFormControl } from "./form-layout.ts";
 
 type JsonSchema = Record<string, unknown>;
 
@@ -116,8 +118,8 @@ function choicesOf(schema: JsonSchema | undefined): string[] {
   return variants
     .map((variant) => {
       if (!isObject(variant)) return String(variant);
-      if (variant.const !== undefined) return String(variant.const);
       if (typeof variant.title === "string") return variant.title;
+      if (variant.const !== undefined) return String(variant.const);
       if (Array.isArray(variant.enum)) return String(variant.enum[0]);
       return "";
     })
@@ -186,13 +188,39 @@ const MUI_COMPONENT: Record<ControlKind, string> = {
   unknown: "MuiTextField",
 };
 
+export type Messages = Record<string, string>;
+
+/** Replaces `${key}` by its text; keys without one stay readable. */
+export function translate(text: string, messages: Messages = {}): string {
+  return text.replace(/\$\{([^}]+)\}/g, (_all, key: string) => messages[key] ?? humanize(key.slice(key.lastIndexOf(".") + 1)));
+}
+
+export interface FormContext {
+  dataSchema?: unknown;
+  messages?: Messages;
+}
+
+/** The data schema and texts that apply to a layer: those of the form it is in, else the document's. */
+export function formContext(doc: DesignDoc, id: string): FormContext {
+  const visit = (nodes: DesignNode[], schema: unknown): { schema: unknown } | null => {
+    for (const node of nodes) {
+      const own = node.formSchema ?? schema;
+      if (node.id === id) return { schema: own };
+      const below = visit(node.children, own);
+      if (below) return below;
+    }
+    return null;
+  };
+  return { dataSchema: visit(doc.root, doc.jsonforms?.dataSchema)?.schema, messages: doc.jsonforms?.messages };
+}
+
 /**
  * What a Control will look like under JSONForms' MUI renderer set, based on
  * its options and on the data schema it points at. The mapping follows the
  * renderers' testers: enums become selects, booleans checkboxes, date formats
  * date pickers, and `options.slider/toggle/multi/format` switch the rest.
  */
-export function controlInfo(control: JsonFormsElement, dataSchema?: unknown): ControlInfo {
+export function controlInfo(control: JsonFormsElement, dataSchema?: unknown, messages?: Messages): ControlInfo {
   const scope = typeof control.scope === "string" ? control.scope : undefined;
   const { schema, parent, key } = scopeInfo(dataSchema, scope);
   const options = isObject(control.options) ? control.options : {};
@@ -207,7 +235,9 @@ export function controlInfo(control: JsonFormsElement, dataSchema?: unknown): Co
   else if (options.toggle === true) kind = "switch";
   else if (options.multi === true) kind = "textarea";
   else if (type === "boolean") kind = "checkbox";
-  else if (choices.length > 0) kind = options.autocomplete === true ? "autocomplete" : "select";
+  // Choices a form looks up from a service are named by a hyper-schema link.
+  else if (options.autocomplete === true || (schema?.links !== undefined && type !== "array" && type !== "object")) kind = "autocomplete";
+  else if (choices.length > 0) kind = "select";
   else if (type === "number" || type === "integer") kind = "number";
   else if (type === "string" && (format === "date" || format === "date-time" || format === "time")) kind = "date";
   else if (type === "array") {
@@ -219,9 +249,9 @@ export function controlInfo(control: JsonFormsElement, dataSchema?: unknown): Co
     control.label === false
       ? ""
       : typeof control.label === "string"
-        ? control.label
+        ? translate(control.label, messages)
         : typeof schema?.title === "string"
-          ? schema.title
+          ? translate(schema.title, messages)
           : scopeTail(scope);
 
   const hint =
@@ -248,7 +278,7 @@ export function controlInfo(control: JsonFormsElement, dataSchema?: unknown): Co
     hint,
     description: typeof schema?.description === "string" ? schema.description : "",
     required,
-    choices,
+    choices: choices.map((choice) => translate(choice, messages)),
   };
 }
 
@@ -259,7 +289,7 @@ const LAYOUT_TYPES = new Set(["VerticalLayout", "HorizontalLayout", "Group", "Ca
 /** Layout-like elements carry their children in `elements`. */
 export function isLayoutElement(element: JsonFormsElement): boolean {
   if (element.type === "Control" || element.type === "Label") return false;
-  return LAYOUT_TYPES.has(element.type) || element.type.endsWith("Layout");
+  return LAYOUT_TYPES.has(element.type) || /(Layout|Group)$/.test(element.type);
 }
 
 export function readElements(element: JsonFormsElement): JsonFormsElement[] {
@@ -269,7 +299,7 @@ export function readElements(element: JsonFormsElement): JsonFormsElement[] {
 }
 
 /** The element without its `elements`: the visual tree holds the children. */
-function stripElements(element: JsonFormsElement): JsonFormsElement {
+export function stripElements(element: JsonFormsElement): JsonFormsElement {
   const { elements: _elements, ...meta } = element as JsonFormsElement & { elements?: unknown };
   return meta;
 }
@@ -292,10 +322,18 @@ function controlWidth(kind: ControlKind): number {
   return 240;
 }
 
+const hasLabelNode = (type: string): boolean => type.endsWith("Group") || type === "Category";
+
 /** Keeps a Group/Category's decorative label in sync with its metadata. */
-export function refreshLabelNode(node: DesignNode): void {
-  if (!node.jsonforms || (node.jsonforms.type !== "Group" && node.jsonforms.type !== "Category")) return;
-  const label = typeof node.jsonforms.label === "string" ? node.jsonforms.label : "";
+export function refreshLabelNode(node: DesignNode, messages?: Messages): void {
+  if (!node.jsonforms || !hasLabelNode(node.jsonforms.type)) return;
+  const label = typeof node.jsonforms.label === "string" ? translate(node.jsonforms.label, messages) : "";
+  const bar = node.children.find((child) => child.name === "Header" && !child.jsonforms);
+  if (bar) {
+    const text = bar.children.find((child) => child.type === "text");
+    if (text) text.text = label;
+    return;
+  }
   const index = node.children.findIndex((child) => child.type === "text" && child.name === "Label" && !child.jsonforms);
   if (!label) {
     if (index >= 0) node.children.splice(index, 1);
@@ -309,9 +347,13 @@ export function refreshLabelNode(node: DesignNode): void {
 }
 
 /** Rebuilds a control's decorative children and size from its metadata. */
-export function refreshControlNode(node: DesignNode, dataSchema?: unknown): void {
+export function refreshControlNode(node: DesignNode, dataSchema?: unknown, messages?: Messages): void {
   if (node.jsonforms?.type !== "Control") return;
-  const info = controlInfo(node.jsonforms, dataSchema);
+  if (isFormControl(node)) {
+    drawFormControl(node, node.w, { dataSchema, messages });
+    return;
+  }
+  const info = controlInfo(node.jsonforms, dataSchema, messages);
   const children: DesignNode[] = [];
   const width = controlWidth(info.kind);
   let height: number;
@@ -383,14 +425,18 @@ export function refreshControlNode(node: DesignNode, dataSchema?: unknown): void
 }
 
 function stackSize(node: DesignNode): void {
-  if (!node.stack || node.children.length === 0) return;
-  const { dir, gap, pad } = node.stack;
+  const children = node.children.filter((child) => child.visible);
+  if (!node.stack || children.length === 0) return;
+  const { dir, gap, pad, wrap } = node.stack;
   if (dir === "column") {
-    node.w = Math.max(...node.children.map((child) => child.w)) + pad * 2;
-    node.h = node.children.reduce((sum, child) => sum + child.h, 0) + gap * (node.children.length - 1) + pad * 2;
+    node.w = Math.max(...children.map((child) => child.w)) + pad * 2;
+    node.h = children.reduce((sum, child) => sum + child.h, 0) + gap * (children.length - 1) + pad * 2;
+  } else if (wrap) {
+    const lines = wrapLines(children, node.w - pad * 2, gap);
+    node.h = lines.reduce((sum, line) => sum + Math.max(...line.map((child) => child.h)), 0) + gap * (lines.length - 1) + pad * 2;
   } else {
-    node.w = node.children.reduce((sum, child) => sum + child.w, 0) + gap * (node.children.length - 1) + pad * 2;
-    node.h = Math.max(...node.children.map((child) => child.h)) + pad * 2;
+    node.w = children.reduce((sum, child) => sum + child.w, 0) + gap * (children.length - 1) + pad * 2;
+    node.h = Math.max(...children.map((child) => child.h)) + pad * 2;
   }
 }
 
