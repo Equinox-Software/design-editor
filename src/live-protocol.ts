@@ -3,6 +3,8 @@
 // export of the applied overrides. Pure data and functions - it runs in the
 // editor, in the page and in tests.
 
+import type { PageCapture } from "./live-capture.ts";
+
 export const LIVE_CHANNEL = "slate-live";
 
 /** Hosts the live proxy and the bridge treat as the local machine. */
@@ -98,16 +100,18 @@ export type LiveCommand =
   | { channel: typeof LIVE_CHANNEL; type: "pick"; enabled: boolean }
   | { channel: typeof LIVE_CHANNEL; type: "style"; prop: string; value: string }
   | { channel: typeof LIVE_CHANNEL; type: "clear"; prop: string; selector?: string }
-  | { channel: typeof LIVE_CHANNEL; type: "reset" };
+  | { channel: typeof LIVE_CHANNEL; type: "reset" }
+  | { channel: typeof LIVE_CHANNEL; type: "capture" };
 
 /** Messages the page sends back to the editor. */
 export type LiveEvent =
   | { channel: typeof LIVE_CHANNEL; type: "ready" }
   | { channel: typeof LIVE_CHANNEL; type: "selected"; info: LiveElementInfo | null; styles: Record<string, string>; overrides: LiveOverride[] }
-  | { channel: typeof LIVE_CHANNEL; type: "overrides"; overrides: LiveOverride[] };
+  | { channel: typeof LIVE_CHANNEL; type: "overrides"; overrides: LiveOverride[] }
+  | { channel: typeof LIVE_CHANNEL; type: "captured"; page: PageCapture };
 
-const COMMAND_TYPES = new Set(["hello", "pick", "style", "clear", "reset"]);
-const EVENT_TYPES = new Set(["ready", "selected", "overrides"]);
+const COMMAND_TYPES = new Set(["hello", "pick", "style", "clear", "reset", "capture"]);
+const EVENT_TYPES = new Set(["ready", "selected", "overrides", "captured"]);
 
 function isMessageOf(data: unknown, types: Set<string>): data is { channel: string; type: string } {
   if (!data || typeof data !== "object") return false;

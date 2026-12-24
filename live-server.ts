@@ -27,16 +27,30 @@ const CSP_META = /<meta[^>]+http-equiv=["']?content-security-policy["']?[^>]*>/g
 const BASE_TAG = /<base[\s>][^>]*>/i;
 const HEAD_TAG = /<head[^>]*>/i;
 
+/** Page addresses for scripts inside a <script> element. */
+const scriptString = (value: string): string => JSON.stringify(value).replace(/</g, "\\u003c");
+
+/**
+ * Runs before the page's own scripts. Browsers resolve history addresses
+ * against <base> and refuse another origin, so they are resolved against the
+ * frame's own address here; then the frame shows the page's real path.
+ */
+function historyScript(target: URL): string {
+  const path = `${target.pathname}${target.search}`;
+  return `<script>(()=>{for(const name of ["pushState","replaceState"]){const go=history[name].bind(history);history[name]=(state,title,url)=>{if(url==null)return go(state,title);const next=new URL(url,location.href);go(state,title,next.origin===${scriptString(target.origin)}||next.origin===location.origin?location.origin+next.pathname+next.search+next.hash:url)}}history.replaceState(history.state,"",${scriptString(path)}+location.hash)})()</script>`;
+}
+
 /**
  * Makes proxied HTML behave like the original page: <base> points relative
- * URLs (scripts, styles, images) at the real origin, and the CSP meta tag that
- * would block the editor's own scripts is dropped.
+ * URLs (scripts, styles, images) at the real origin, the address shows the
+ * page's own path so that a client-side router finds its route, and the CSP
+ * meta tag that would block the editor's own scripts is dropped.
  */
 export function rewriteLiveHtml(html: string, target: URL): string {
-  const base = `<base href="${target.href}">`;
+  const base = `<base href="${target.href.replace(/"/g, "&quot;")}">${historyScript(target)}`;
   let out = html.replace(CSP_META, "");
   if (BASE_TAG.test(out)) {
-    out = out.replace(BASE_TAG, base);
+    out = out.replace(BASE_TAG, () => base);
   } else if (HEAD_TAG.test(out)) {
     out = out.replace(HEAD_TAG, (match) => `${match}\n    ${base}`);
   } else {
@@ -57,6 +71,15 @@ function errorPage(target: URL, error: unknown): string {
 <p>The editor could not reach <code>${escapeHtml(target.href)}</code>.</p>
 <p>${escapeHtml(detail)}</p>
 <p>Start the project's dev server first, then open its URL again.</p></body></html>`;
+}
+
+/** Origin of the page opened last: its address is restored in the frame, so a reload asks the editor for it. */
+let lastOrigin: string | null = null;
+
+/** The live page a frame asks for by its own path, after a reload or a full page navigation. */
+function framedTarget(request: Request, url: URL): URL | null {
+  if (!lastOrigin || request.method !== "GET" || request.headers.get("sec-fetch-dest") !== "iframe") return null;
+  return new URL(`${url.pathname}${url.search}`, lastOrigin);
 }
 
 let bridgeBundle: { js: string; at: number } | null = null;
@@ -90,9 +113,10 @@ export async function handleLiveRequest(request: Request): Promise<Response | nu
     }
   }
 
-  if (url.pathname !== PROXY_PATH) return null;
+  const framed = url.pathname === PROXY_PATH ? null : framedTarget(request, url);
+  if (url.pathname !== PROXY_PATH && !framed) return null;
 
-  const target = proxyTarget(url.searchParams.get("url"));
+  const target = framed ?? proxyTarget(url.searchParams.get("url"));
   if (!target) {
     return new Response("Only http(s) URLs on this machine can be proxied", { status: 400 });
   }
@@ -102,6 +126,7 @@ export async function handleLiveRequest(request: Request): Promise<Response | nu
     const final = new URL(upstream.url || target.href);
     if (!isLoopbackHostname(final.hostname)) throw new Error(`redirected off this machine to ${final.hostname}`);
     const type = upstream.headers.get("content-type") ?? "";
+    if (type.includes("text/html")) lastOrigin = final.origin;
     if (!type.includes("text/html")) {
       return new Response(upstream.body, {
         status: upstream.status,

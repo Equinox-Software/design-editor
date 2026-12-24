@@ -4,6 +4,7 @@
 // postMessage. Every style change is applied live and can be copied back as
 // CSS for the project.
 
+import { loadPictures } from "./live-capture.ts";
 import {
   LIVE_CHANNEL,
   LIVE_STYLE_GROUPS,
@@ -53,6 +54,7 @@ export interface LiveClientHandlers {
   onReady(via: "direct" | "bridge"): void;
   onSelect(info: LiveElementInfo | null, styles: Record<string, string>, overrides: LiveOverride[]): void;
   onOverrides(overrides: LiveOverride[]): void;
+  onCapture?(page: unknown): void;
 }
 
 export interface LiveClient {
@@ -60,6 +62,8 @@ export interface LiveClient {
   applyStyle(prop: string, value: string): void;
   clearStyle(prop: string, selector?: string): void;
   reset(): void;
+  /** Asks for the page as layers; the answer goes to `onCapture`. */
+  capture(): void;
   destroy(): void;
 }
 
@@ -81,6 +85,7 @@ export function createDirectClient(
     applyStyle: (prop, value) => bridge.applyStyle(prop, value),
     clearStyle: (prop, selector) => bridge.clearStyle(prop, selector),
     reset: () => bridge.reset(),
+    capture: () => handlers.onCapture?.(bridge.capture()),
     destroy: () => bridge.destroy(),
   };
 }
@@ -96,6 +101,7 @@ export function createBridgeClient(frame: HTMLIFrameElement, win: Window, handle
     if (data.type === "ready") handlers.onReady("bridge");
     else if (data.type === "selected") handlers.onSelect(data.info, data.styles, data.overrides);
     else if (data.type === "overrides") handlers.onOverrides(data.overrides);
+    else if (data.type === "captured") handlers.onCapture?.(data.page);
   };
   win.addEventListener("message", listener);
   send({ channel: LIVE_CHANNEL, type: "hello" });
@@ -104,6 +110,7 @@ export function createBridgeClient(frame: HTMLIFrameElement, win: Window, handle
     applyStyle: (prop, value) => send({ channel: LIVE_CHANNEL, type: "style", prop, value }),
     clearStyle: (prop, selector) => send({ channel: LIVE_CHANNEL, type: "clear", prop, selector }),
     reset: () => send({ channel: LIVE_CHANNEL, type: "reset" }),
+    capture: () => send({ channel: LIVE_CHANNEL, type: "capture" }),
     destroy: () => win.removeEventListener("message", listener),
   };
 }
@@ -121,11 +128,15 @@ export interface LiveViewElements {
   overrides: HTMLElement;
   copyCss: HTMLButtonElement;
   resetAll: HTMLButtonElement;
+  capture: HTMLButtonElement;
   copy: (text: string, label: string) => void;
+  /** Receives the page as measured, unchecked when it is of another origin. */
+  captured: (page: unknown) => void;
 }
 
 export interface LiveView {
   show(): void;
+  open(url: string): void;
 }
 
 export function createLiveView(elements: LiveViewElements): LiveView {
@@ -145,6 +156,20 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   };
 
   const proxyUrlFor = (href: string): string => new URL(`api/live/proxy?url=${encodeURIComponent(href)}`, document.baseURI).href;
+
+  /** Reads a picture of the opened app through the proxy, which is the only address the editor may read. */
+  const readPicture = async (address: string): Promise<string | null> => {
+    if (new URL(address).origin !== proxyOrigin) return null;
+    const response = await fetch(proxyUrlFor(address));
+    if (!response.ok) return null;
+    const blob = await response.blob();
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  };
 
   const overriddenFor = (prop: string): LiveOverride | undefined =>
     applied.find((override) => override.prop === prop && override.selector === selection?.info.selector);
@@ -298,6 +323,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
 
   const markReady = (via: "direct" | "bridge"): void => {
     connected = true;
+    elements.capture.disabled = false;
     if (connectTimer !== null) {
       window.clearTimeout(connectTimer);
       connectTimer = null;
@@ -320,6 +346,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
       syncRows();
       renderOverrides();
     },
+    onCapture: (page) => void loadPictures(page, readPicture).then(() => elements.captured(page)),
   };
 
   const showBridgeHint = (): void => {
@@ -353,6 +380,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
     client?.destroy();
     client = null;
     connected = false;
+    elements.capture.disabled = true;
     selection = null;
     applied = [];
     rows.clear();
@@ -436,6 +464,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   elements.reload.addEventListener("click", () => {
     if (currentUrl) open(currentUrl);
   });
+  elements.capture.addEventListener("click", () => client?.capture());
   elements.pick.addEventListener("click", () => setPicking(!picking));
   elements.copyCss.addEventListener("click", () => elements.copy(overridesToCss(applied), "CSS"));
   elements.resetAll.addEventListener("click", () => client?.reset());
@@ -445,6 +474,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   setPicking(true);
 
   return {
+    open,
     show(): void {
       if (!elements.url.value) elements.url.focus();
     },

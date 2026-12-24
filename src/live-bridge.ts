@@ -14,6 +14,8 @@ import {
   type LiveOverride,
 } from "./live-protocol.ts";
 
+import { capturePage, type PageCapture } from "./live-capture.ts";
+
 export interface LiveBridgeHandlers {
   onSelect?(info: LiveElementInfo | null, styles: Record<string, string>, overrides: LiveOverride[]): void;
   onOverrides?(overrides: LiveOverride[]): void;
@@ -35,6 +37,8 @@ export interface LiveBridge {
   clearStyle(prop: string, selector?: string): void;
   reset(): void;
   overrides(): LiveOverride[];
+  /** Measures the page as it is shown now. */
+  capture(): PageCapture;
   selected(): Element | null;
   update(options: LiveBridgeOptions): void;
   destroy(): void;
@@ -247,6 +251,8 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
     emitOverrides([]);
   };
 
+  const capture = (): PageCapture => capturePage(win, isOverlay);
+
   const pick = (enabled: boolean): void => {
     picking = enabled;
     if (!enabled) place(hoverBox, null);
@@ -272,7 +278,7 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
       if (!isOverlay(target)) select(target);
       return;
     }
-    if (!options.linkProxy || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!linkProxy || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
     if (!anchor || (anchor.target && anchor.target !== "_self")) return;
     const proxied = linkProxy(anchor.href);
@@ -300,6 +306,7 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
     else if (command.type === "style") applyStyle(command.prop, command.value);
     else if (command.type === "clear") clearStyle(command.prop, command.selector);
     else if (command.type === "reset") reset();
+    else if (command.type === "capture") send({ channel: LIVE_CHANNEL, type: "captured", page: capture() });
   };
   if (canPost) win.addEventListener("message", onMessage);
 
@@ -309,6 +316,7 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
     clearStyle,
     reset,
     overrides,
+    capture,
     selected: () => selected,
     update: (next: LiveBridgeOptions): void => {
       if (next.handlers) handlers = next.handlers;
