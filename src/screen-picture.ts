@@ -1,0 +1,30 @@
+// Draws one layer or screen of a design on its own, outside the canvas.
+
+import type { DesignDoc, DesignNode } from "./model.ts";
+import { computeLayout, type LayoutEntry } from "./layout.ts";
+import { renderCanvas } from "./canvas.ts";
+
+export interface ScreenPicture {
+  element: HTMLElement;
+  draw(doc: DesignDoc, node: DesignNode, scale: number): Map<string, LayoutEntry>;
+}
+
+export function createScreenPicture(): ScreenPicture {
+  const element = document.createElement("div");
+  element.className = "screen-picture";
+  const world = document.createElement("div");
+  world.className = "preview-world";
+  element.appendChild(world);
+  const refs = { viewport: document.createElement("div"), world, overlay: document.createElement("div") };
+  return {
+    element,
+    draw: (doc, node, scale) => {
+      const page: DesignDoc = { ...doc, comments: [], root: [{ ...node, x: 0, y: 0, visible: true }] };
+      const layout = computeLayout(page);
+      element.style.width = `${node.w * scale}px`;
+      element.style.height = `${node.h * scale}px`;
+      renderCanvas(refs, page, layout, { zoom: scale, panX: 0, panY: 0 }, { selection: [], hoverId: null, marquee: null, editingId: null, comments: [], showComments: false });
+      return layout;
+    },
+  };
+}
