@@ -1,10 +1,10 @@
-// Builds design-editor/data/mui-icons.json.gz from an extracted
+// Builds data/mui-icons.json.gz from an extracted
 // @mui/icons-material package: the SVG children of every icon, per theme
 // variant, keyed by the MUI export name.
 //
 // Usage:
 //   curl -sL https://registry.npmjs.org/@mui/icons-material/-/icons-material-<version>.tgz | tar xz -C /tmp
-//   bun run design-editor/tools/build-mui-icons.ts /tmp/package [out.json.gz]
+//   bun run tools/build-mui-icons.ts /tmp/package [out.json.gz]
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -67,7 +67,7 @@ export function buildMuiData(packageDir: string, version: string): MuiIconData {
 if (import.meta.main) {
   const packageDir = process.argv[2];
   if (!packageDir) {
-    console.error("usage: bun run design-editor/tools/build-mui-icons.ts <extracted @mui/icons-material> [out.json.gz]");
+    console.error("usage: bun run tools/build-mui-icons.ts <extracted @mui/icons-material> [out.json.gz]");
     process.exit(2);
   }
   const manifest = (await Bun.file(join(packageDir, "package.json")).json()) as { version?: string };

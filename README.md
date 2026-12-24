@@ -7,7 +7,8 @@ inspector, tokens and an agent at your side.
 Everything here is dependency-free TypeScript running in the browser:
 
 ```sh
-bun run design-editor/serve.ts    # or: bun run design
+bun install
+bun run dev
 ```
 
 Then open the printed URL (a random port unless `PORT` is set).
@@ -26,11 +27,11 @@ Then open the printed URL (a random port unless `PORT` is set).
   back to a ui schema. Controls are previewed as the MUI component the
   JSONForms material renderers would use, and a layer's binding (type, scope,
   label, options, rule) is edited in the inspector. See
-  [docs/jsonforms.md](../docs/jsonforms.md).
+  [docs/jsonforms.md](docs/jsonforms.md).
 - **Rust · egui**: the `Rust` tab exports the design as an egui module
   (tokens as `Color32` constants, one function per screen, stacks as
   `ui.horizontal`/`ui.vertical`, text as headings/labels, buttons) and imports
-  egui builder code back onto the canvas. See [docs/egui.md](../docs/egui.md).
+  egui builder code back onto the canvas. See [docs/egui.md](docs/egui.md).
 - **Theme**: light, dark or a custom company theme from the toggle in the top
   bar - nine brand colors, edited as a grid or pasted as JSON. A
   `company-theme.json` next to `index.html` is the default until someone picks
@@ -45,7 +46,7 @@ Then open the printed URL (a random port unless `PORT` is set).
   themes) and every Iconify collection, toggling between the two, with search
   and per-set browsing. An icon is a layer (`I` places the last pick), edited
   in the inspector like any other layer. See
-  [docs/icons.md](../docs/icons.md).
+  [docs/icons.md](docs/icons.md).
 - **Screens**: the `Screens` tab maps the app - every root frame is a screen,
   frames sharing a screen id are states, and a layer's `link` is navigation.
   It draws the flow graph, lists each screen's states and connections, flags
@@ -53,12 +54,12 @@ Then open the printed URL (a random port unless `PORT` is set).
   or JSON. A screen (or one state) can also be exported as a PNG image, with
   the states drawn side by side under their titles. `L` links the selection by
   clicking a target screen; the inspector edits screen id, state and start.
-  See [docs/screens.md](../docs/screens.md).
+  See [docs/screens.md](docs/screens.md).
 - **Live**: the `Live` tab opens a running web app by URL and edits its UI in
   place. Local addresses are proxied through the editor server so their DOM is
   reachable directly; any other origin joins through the bridge script. Pick an
   element, change its styles, and copy the result back as CSS. See
-  [docs/live.md](../docs/live.md).
+  [docs/live.md](docs/live.md).
 - **Agent**: `Cmd+J` opens the chat. It understands local commands like "add a
   card", "duplicate", "3 variants", "radius to 16", "stack selection column
   gap 12", "align center". Results are marked *To Review* until you resolve
@@ -66,7 +67,7 @@ Then open the printed URL (a random port unless `PORT` is set).
 - **Comments**: the comment tool (`C`) pins a note anywhere on the canvas. Notes
   are full Markdown with mermaid diagrams (flowchart, sequence, pie), show a
   live preview while typing, render in the comments panel, and are saved with
-  the design. See [docs/comments.md](../docs/comments.md).
+  the design. See [docs/comments.md](docs/comments.md).
 - **Code view**: the `Code` tab shows the live `.slate` source; edit it and hit
   Apply to change the design from text.
 - **Files**: Save downloads a `.slate` file (or writes back to the project file
@@ -79,10 +80,10 @@ Then open the printed URL (a random port unless `PORT` is set).
   folder, and opening a project file makes Save write back to it. Every
   workspace is versioned with git (History shows, diffs and restores saved
   versions) and can be connected to the codebase its UI belongs to. See
-  [docs/projects.md](../docs/projects.md).
+  [docs/projects.md](docs/projects.md).
 - **Docs**: the `Docs` tab lists the Markdown pages in the repository's `docs/`
   directory (served by `serve.ts`) and renders the selected one - including the
-  [changelog](../docs/changelog.md).
+  [changelog](docs/changelog.md).
 
 ## Desktop, tablet and phone
 
@@ -134,7 +135,7 @@ text `size <px> [weight]`, `color`, `align`, `text "..."`. Root frames add
 [state "name"]` as its navigation target. `#` starts a comment line. At document
 level, `jf-data { ... }` holds the JSONForms data schema as a JSON block, and
 `comment <x> <y> [author "..."] [resolved] { ... }` holds a Markdown review note
-(see [docs/comments.md](../docs/comments.md)). The parser (`src/format.ts`)
+(see [docs/comments.md](docs/comments.md)). The parser (`src/format.ts`)
 reports errors with line numbers.
 
 ## Shortcuts
@@ -177,6 +178,6 @@ move inside them.
 - `src/markdown.ts`, `src/mermaid.ts` - Markdown rendering and Mermaid diagrams
 - `src/main.ts` - wiring, toolbar, tabs, share/save/open
 - `serve.ts` - Bun static server with on-the-fly bundling
-- `bench/render.bench.ts` - render benchmark (`bun run bench:render`)
+- `bench/render.bench.ts` - render benchmark (`bun run bench`)
 
-Tests for the pure modules live in `test/` (`bun test design-editor/test`).
+Tests for the pure modules live in `test/` (`bun test`).

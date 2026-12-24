@@ -1,14 +1,14 @@
 // Static export of the design editor for hosting without a Bun server.
 // Bundles the client, copies the shell and pre-renders the docs the Docs tab
 // fetches from /api/docs; vercel.json rewrites keep those URLs unchanged.
-// Run: bun run build:editor
+// Run: bun run build
 
 import { cp, mkdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { listDocs, readDoc } from "./docs-server.ts";
 
 const root = import.meta.dir;
-const out = resolve(root, "..", "dist", "editor");
+const out = resolve(root, "dist");
 
 await rm(out, { recursive: true, force: true });
 await mkdir(join(out, "docs"), { recursive: true });

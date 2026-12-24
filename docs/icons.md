@@ -50,14 +50,14 @@ so it survives renames in the catalogs.
 
 ## Where the data comes from
 
-- **MUI** is vendored: `design-editor/data/mui-icons.json.gz` holds the SVG
+- **MUI** is vendored: `data/mui-icons.json.gz` holds the SVG
   children of every icon in every theme (568 KB gzipped, from
   `@mui/icons-material` 9.6.0), loaded on first use. Regenerate it from an
   extracted package with:
 
   ```sh
   curl -sL https://registry.npmjs.org/@mui/icons-material/-/icons-material-<version>.tgz | tar xz -C /tmp
-  bun run design-editor/tools/build-mui-icons.ts /tmp/package
+  bun run tools/build-mui-icons.ts /tmp/package
   ```
 
 - **Iconify** is fetched from its public API (`https://api.iconify.design`) on
@@ -77,5 +77,5 @@ layer's reference, so a coding LLM can reason about them like any other layer.
 
 ## Example
 
-`design-editor/samples/icons.slate` is a small icon sheet with both libraries,
+`samples/icons.slate` is a small icon sheet with both libraries,
 all five MUI themes and three icon sizes.

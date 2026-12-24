@@ -1,0 +1,21 @@
+{
+  "name": "slate-design-editor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A visual design editor whose designs are readable text files next to the code.",
+  "repository": "github:Equinox-Software/design-editor",
+  "scripts": {
+    "dev": "bun run serve.ts",
+    "build": "bun run build-static.ts",
+    "mcp": "bun run mcp/slate-layout.ts",
+    "bench": "bun run bench/render.bench.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "happy-dom": "^21.0.4",
+    "typescript": "6.0.3"
+  }
+}

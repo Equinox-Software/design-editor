@@ -1,11 +1,11 @@
 # The design editor
 
-`design-editor/` is a small visual design editor - dependency-free TypeScript
+Slate is a small visual design editor - dependency-free TypeScript
 in the browser - built around one idea: design lives next to code as a
 human-readable text file (`.slate`) on an infinite canvas.
 
 ```sh
-bun run design-editor/serve.ts    # or: bun run design
+bun run dev
 ```
 
 `serve.ts` is a tiny Bun server: it bundles `src/main.ts` on the fly at
@@ -117,7 +117,7 @@ written by a company. The toggle sits at the right of the top bar.
   Omitted colors fall back to the base preset, which is picked from the
   background's luminance.
 - A company default ships as `company-theme.json` next to `index.html` (see
-  `design-editor/company-theme.example.json`). It applies only when the user
+  `company-theme.example.json`). It applies only when the user
   has not chosen a theme; the choice is saved in `localStorage` under
   `slate.theme`, and an inline script applies it before the first paint.
 

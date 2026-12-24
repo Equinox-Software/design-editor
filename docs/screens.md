@@ -99,5 +99,5 @@ the label) and one labelled edge per link. `flowToJson` produces:
 }
 ```
 
-`design-editor/samples/shop-flow.slate` is a complete example (six screens,
+`samples/shop-flow.slate` is a complete example (six screens,
 eight frames, states and links).

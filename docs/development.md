@@ -1,0 +1,56 @@
+# Development
+
+The editor needs [Bun](https://bun.sh) 1.5 and nothing else: the client is
+TypeScript without dependencies.
+
+```sh
+bun install
+bun run dev          # serve the editor, open the printed URL (PORT pins the port)
+bun test             # unit tests, in a simulated browser where one is needed
+bun run typecheck
+bun run bench        # render benchmark: canvas, panels and a drag frame
+bun run build        # static export into dist/
+```
+
+`serve.ts` bundles the TypeScript on the fly, so there is no build step while
+developing; reload the page after a change. The canvas reconciles its DOM
+(layers keep their elements; only changed properties are written) and the panels
+cache on the document revision, so re-renders are cheap.
+
+## Static export and deployment
+
+`build-static.ts` bundles the client into `dist/app.js`, copies `index.html`,
+`styles.css` and the icon data, and pre-renders what the Docs tab fetches:
+`docs/index.json` plus one Markdown file per page. The generated `vercel.json`
+rewrites `/api/docs` to those files, so the client's URLs are the same locally
+and on Vercel. Projects, screens from code and the Live tab's proxy need the
+server and are not part of the static export.
+
+`.github/workflows/ci.yml` typechecks, tests and builds every push. It also
+deploys `main` to Vercel when the repository variable `DEPLOY_TO_VERCEL` is
+`true` and the secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`
+are set. Create the Vercel project once with `vercel link`, then copy its
+`orgId` and `projectId` from `.vercel/project.json`.
+
+## The layout MCP
+
+`mcp/slate-layout.ts` exposes the layout engine over MCP, so a coding agent can
+make layout decisions on a `.slate` file instead of guessing coordinates:
+
+| Tool | What it does |
+| --- | --- |
+| `layout_compute` | every node's resolved world rectangle, in tree order (stacks resolved) |
+| `layout_node` | one node by id: local/world rect, style, text, children |
+| `layout_check` | overflow beyond a frame, unknown `@tokens`, empty sizes, sibling overlaps |
+| `layout_place` | move/resize a node, returns the updated design |
+| `layout_stack` | make a frame's children a row/column stack (or unstack) |
+| `layout_fit` | the zoom/pan a viewport of a given size would get |
+
+Further tools read the screen flow, the icons and JSONForms layouts. Node ids
+are index paths (`0`, `0.1`, `0.1.2`) and stay stable while the structure does.
+Tools take the design inline (`design`) or from a file (`path`). Register it
+where your agent's MCP servers live:
+
+```json
+{ "mcp": { "slate-layout": { "type": "local", "command": ["bun", "/path/to/design-editor/mcp/slate-layout.ts"] } } }
+```

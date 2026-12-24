@@ -10,14 +10,14 @@
  * Tools take the design inline (`design`) or from a file (`path`), and edits
  * return the updated design source.
  */
-import { parseDesign, serializeDesign } from "../design-editor/src/format.ts";
-import { computeLayout, boundsOf, fitView, type LayoutEntry } from "../design-editor/src/layout.ts";
-import { exportJsonForms, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema } from "../design-editor/src/jsonforms.ts";
-import { DEFAULT_STATE, flowSummary, flowToJson, flowToMermaid, readFlow, screenIdOf, screenStateOf } from "../design-editor/src/flow.ts";
-import { renderMockImage } from "../design-editor/src/export-image.ts";
-import { findNode, walkNodes, type DesignDoc, type DesignNode, type JsonFormsElement } from "../design-editor/src/model.ts";
-import { iconLabel } from "../design-editor/src/icons.ts";
-import { expandHome } from "../src/util.ts";
+import { parseDesign, serializeDesign } from "../src/format.ts";
+import { computeLayout, boundsOf, fitView, type LayoutEntry } from "../src/layout.ts";
+import { exportJsonForms, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema } from "../src/jsonforms.ts";
+import { DEFAULT_STATE, flowSummary, flowToJson, flowToMermaid, readFlow, screenIdOf, screenStateOf } from "../src/flow.ts";
+import { renderMockImage } from "../src/export-image.ts";
+import { findNode, walkNodes, type DesignDoc, type DesignNode, type JsonFormsElement } from "../src/model.ts";
+import { iconLabel } from "../src/icons.ts";
+import { expandHome } from "../project-server.ts";
 
 const DESIGN_INPUT = {
   design: { type: "string", description: "The .slate design source to work on. Pass this or `path`. Node ids are index paths in the tree (0, 0.1, 0.1.2) and stay stable while the structure does." },

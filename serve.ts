@@ -1,5 +1,5 @@
 // Static server for the design editor with on-the-fly TypeScript bundling.
-// Run: bun run design-editor/serve.ts   (PORT=xxxx to pin a port)
+// Run: bun run dev   (PORT=xxxx to pin a port)
 
 import { join, resolve, sep } from "node:path";
 import { handleDocsRequest } from "./docs-server.ts";
@@ -7,6 +7,8 @@ import { handleLiveRequest } from "./live-server.ts";
 import { handleProjectsRequest } from "./project-server.ts";
 
 const root = import.meta.dir;
+/** The files and folders the page may load; the rest of the repository stays private. */
+const PAGE_FILES = ["index.html", "styles.css", "company-theme.json", "company-theme.example.json", "data", "samples"];
 let cached: { js: string; at: number } | null = null;
 
 async function bundle(): Promise<string> {
@@ -51,7 +53,7 @@ const server = Bun.serve({
 
     const wanted = path === "/" ? "/index.html" : path;
     const filePath = resolve(join(root, wanted.slice(1)));
-    if (!filePath.startsWith(root + sep) && filePath !== root) {
+    if (!PAGE_FILES.some((entry) => filePath === join(root, entry) || filePath.startsWith(join(root, entry) + sep))) {
       return new Response("Not found", { status: 404 });
     }
     const file = Bun.file(filePath);

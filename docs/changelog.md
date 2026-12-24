@@ -1,8 +1,8 @@
 # Changelog
 
-User-visible changes to the Slate design editor,
-newest first. One section per day with changes; internal work (refactors,
-tests, tooling, deployment) is left out.
+User-visible changes to the Slate design editor, newest first. One section per
+day with changes; internal work (refactors, tests, tooling, deployment) is left
+out. The same page is rendered by the editor's **Docs** tab.
 
 ## 2026-12-23
 

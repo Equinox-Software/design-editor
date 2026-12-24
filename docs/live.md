@@ -54,8 +54,8 @@ There are two ways in, and the tab picks the right one by itself:
 
 ## Where the code lives
 
-- `design-editor/src/live.ts` - the tab: URL handling, connection, controls.
-- `design-editor/src/live-bridge.ts` - the in-page bridge: overlays, picking
+- `src/live.ts` - the tab: URL handling, connection, controls.
+- `src/live-bridge.ts` - the in-page bridge: overlays, picking
   and overrides; `live-bridge-entry.ts` is the served script.
-- `design-editor/live-server.ts` - the proxy and the bridge bundle.
-- `design-editor/src/live-protocol.ts` - the shared messages and style groups.
+- `live-server.ts` - the proxy and the bridge bundle.
+- `src/live-protocol.ts` - the shared messages and style groups.

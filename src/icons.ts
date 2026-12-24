@@ -113,7 +113,7 @@ export function parseMuiData(json: string): MuiIconFile {
   return { version: value.version ?? "unknown", source: value.source ?? "@mui/icons-material", icons: value.icons };
 }
 
-async function gunzipText(bytes: Uint8Array): Promise<string> {
+async function gunzipText(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
   if (typeof Bun !== "undefined") return new TextDecoder().decode(Bun.gunzipSync(new Uint8Array(bytes)));
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
   return await new Response(stream).text();

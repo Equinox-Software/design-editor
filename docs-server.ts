@@ -5,7 +5,7 @@
 
 import { join, resolve } from "node:path";
 
-export const DOCS_DIR = resolve(import.meta.dir, "..", "docs");
+export const DOCS_DIR = resolve(import.meta.dir, "docs");
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/i;
 
