@@ -270,7 +270,7 @@ describe("project helpers", () => {
   test("saving writes the file back to its project", async () => {
     const calls: Call[] = [];
     const request = fakeFetch(calls);
-    const result = await saveProjectFile("demo", "screens/home.slate", 'name "Home"', request);
+    const result = await saveProjectFile("demo", "screens/home.slate", 'name "Home"', undefined, request);
     const put = calls.find((call) => call.method === "PUT");
     expect(put?.url).toBe("api/projects/demo/file?path=screens%2Fhome.slate");
     expect(put?.body).toBe('name "Home"');

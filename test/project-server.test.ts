@@ -1,7 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import {
   browseFolder,
   connectCodebase,
@@ -24,6 +24,9 @@ import {
   writeProjectFile,
 } from "../project-server.ts";
 import { parseDesign } from "../src/format.ts";
+
+// Most tests start git several times, which takes seconds on Windows.
+setDefaultTimeout(60_000);
 
 function tempRoot(): string {
   return mkdtempSync(join(tmpdir(), "slate-projects-"));
@@ -173,7 +176,7 @@ describe("creating and importing", () => {
 
     // Without a name the folder is named after the URL's last segment.
     const again = await importGitProject(root, { url: repo });
-    expect(again.name).toBe(repo.split("/").pop()!);
+    expect(again.name).toBe(basename(repo));
   });
 
   test("a failed clone leaves nothing behind", async () => {

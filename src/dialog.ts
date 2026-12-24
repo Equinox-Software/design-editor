@@ -1,0 +1,42 @@
+// Small modal questions with named answers.
+
+export interface Answer<T extends string> {
+  id: T;
+  label: string;
+  kind?: "primary" | "danger";
+}
+
+/** Asks a question; resolves to the chosen answer, or null when it was closed. */
+export function ask<T extends string>(title: string, text: string, answers: Answer<T>[]): Promise<T | null> {
+  const dialog = document.createElement("dialog");
+  dialog.className = "ask";
+  dialog.setAttribute("aria-label", title);
+  const heading = document.createElement("h2");
+  heading.textContent = title;
+  const body = document.createElement("p");
+  body.textContent = text;
+  const foot = document.createElement("footer");
+  dialog.append(heading, body, foot);
+  return new Promise((resolve) => {
+    let chosen: T | null = null;
+    for (const answer of [{ id: null, label: "Cancel" }, ...answers] as Array<Partial<Answer<T>> & { label: string }>) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = answer.kind === "primary" ? "primary-btn" : `ghost-btn${answer.kind === "danger" ? " danger" : ""}`;
+      button.textContent = answer.label;
+      button.addEventListener("click", () => {
+        chosen = answer.id ?? null;
+        dialog.close();
+      });
+      foot.appendChild(button);
+      if (answer.kind === "primary") button.autofocus = true;
+    }
+    dialog.addEventListener("keydown", (event) => event.stopPropagation());
+    dialog.addEventListener("close", () => {
+      dialog.remove();
+      resolve(chosen);
+    });
+    document.body.appendChild(dialog);
+    dialog.showModal();
+  });
+}

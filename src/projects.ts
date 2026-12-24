@@ -23,6 +23,32 @@ export interface ProjectInfo {
   path: string;
   files: ProjectFile[];
   codebase?: CodebaseInfo | null;
+  liveUrl?: string | null;
+}
+
+export interface CodeScreen {
+  id: string;
+  name: string;
+  module: string;
+  kind: "page" | "form";
+  file: string;
+}
+
+export interface CodeScreens {
+  screens: CodeScreen[];
+  languages: string[];
+}
+
+export interface CodeDesign {
+  design: string;
+  failed: Array<{ name: string; reason: string }>;
+}
+
+/** How screens are drawn from code. */
+export interface CodeOptions {
+  lang: string;
+  width: number;
+  height: number;
 }
 
 export interface ProjectTemplate {
@@ -62,16 +88,28 @@ export interface SaveResult {
   project: string;
   path: string;
   version?: HistoryEntry | null;
+  /** Names the saved content, for the next save to build on. */
+  content: string;
 }
 
-export type WizardMode = "new" | "git" | "folder";
+export type WizardMode = "new" | "codebase" | "git" | "folder";
 
 export interface ProjectHooks {
   /** A project file was opened: the editor should show it. */
-  openFile: (project: string, path: string, text: string) => void;
+  openFile: (project: string, path: string, text: string, version: string | null) => void;
   /** The file currently open, highlighted in the list. */
   active: () => { project: string; path: string } | null;
   toast: (message: string) => void;
+  /** Screens were drawn from code: a new design for `path`, or more screens for the open one. */
+  openCode?: (project: string, path: string, result: CodeDesign, mode: "open" | "add") => void;
+  code?: {
+    options: () => CodeOptions;
+    screens: Array<{ id: string; label: string }>;
+    change: (options: { lang?: string; screen?: string }) => void;
+  };
+  openLive?: (url: string) => void;
+  /** Shows how a file was in an older version, next to how it is now. */
+  compareVersion?: (project: string, path: string, entry: HistoryEntry, text: string) => void;
 }
 
 export interface ProjectsView {
@@ -92,13 +130,37 @@ export interface ProjectsOptions {
 const projectUrl = (project: string, suffix = ""): string => `api/projects/${encodeURIComponent(project)}${suffix}`;
 const fileUrl = (project: string, path: string): string => `${projectUrl(project)}/file?path=${encodeURIComponent(path)}`;
 
-/** Writes one design back to its project; the server commits it as a version. */
-export async function saveProjectFile(project: string, path: string, text: string, request: typeof fetch = fetch): Promise<SaveResult> {
-  return apiRequest<SaveResult>(request, fileUrl(project, path), { method: "PUT", body: text });
+/** The file on the server is not the one a save was based on. */
+export class SaveConflict extends Error {}
+
+/**
+ * Writes one design back to its project; the server commits it as a version.
+ * `base` is the version it was read as, null when the file must not exist yet,
+ * and undefined to overwrite whatever is there.
+ */
+export async function saveProjectFile(project: string, path: string, text: string, base?: string | null, request: typeof fetch = fetch): Promise<SaveResult> {
+  return apiRequest<SaveResult>(request, fileUrl(project, path), { method: "PUT", body: text, ...(base === undefined ? {} : { headers: { "x-slate-base": base ?? "none" } }) });
+}
+
+export async function readProjectFile(project: string, path: string, request: typeof fetch = fetch): Promise<{ text: string; version: string | null }> {
+  const response = await request(fileUrl(project, path));
+  return { version: response.headers.get("x-slate-version"), text: await readResponse<string>(response) };
+}
+
+/** Draws screens of the connected codebase again. */
+export async function drawCodeScreens(project: string, ids: string[], { lang, width, height }: CodeOptions, name: string, request: typeof fetch = fetch): Promise<CodeDesign> {
+  return apiRequest<CodeDesign>(request, projectUrl(project, "/screens"), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ids, lang, width, height, name }),
+  });
 }
 
 async function apiRequest<T>(request: typeof fetch, path: string, init?: RequestInit): Promise<T> {
-  const response = await request(path, init);
+  return readResponse<T>(await request(path, init));
+}
+
+async function readResponse<T>(response: Response): Promise<T> {
   const type = response.headers.get("content-type") ?? "";
   if (!response.ok) {
     let message = `${response.status} ${response.statusText}`.trim();
@@ -106,10 +168,13 @@ async function apiRequest<T>(request: typeof fetch, path: string, init?: Request
       const body = (await response.json().catch(() => null)) as { error?: string } | null;
       if (body?.error) message = body.error;
     }
+    if (response.status === 409) throw new SaveConflict(message);
     throw new Error(message);
   }
   return (type.includes("application/json") ? await response.json() : await response.text()) as T;
 }
+
+const folderName = (path: string): string => path.split(/[/\\]/).filter(Boolean).pop() ?? "";
 
 const message = (cause: unknown): string => (cause instanceof Error ? cause.message : String(cause));
 
@@ -232,8 +297,8 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
 
   const openProjectFile = async (project: string, path: string): Promise<void> => {
     try {
-      const text = await apiRequest<string>(fetcher, fileUrl(project, path));
-      hooks.openFile(project, path, text);
+      const { text, version } = await readProjectFile(project, path, fetcher);
+      hooks.openFile(project, path, text, version);
     } catch (cause) {
       hooks.toast(`Could not open ${project}/${path}: ${message(cause)}`);
     }
@@ -305,6 +370,19 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         );
       });
 
+      const file = hooks.active();
+      if (hooks.compareVersion && file?.project === name) {
+        const compare = el("button", "link-btn", "Compare");
+        compare.type = "button";
+        compare.title = `Show ${file.path} as it was then next to the open design`;
+        compare.addEventListener("click", () => {
+          void apiRequest<string>(fetcher, projectUrl(name, `/history/${entry.hash}/file?path=${encodeURIComponent(file.path)}`)).then(
+            (text) => hooks.compareVersion!(name, file.path, entry, text),
+            (cause) => hooks.toast(message(cause)),
+          );
+        });
+        row.append(compare);
+      }
       row.append(diff, restore);
       item.append(row, body);
       list.appendChild(item);
@@ -411,6 +489,238 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     window.setTimeout(() => dialog.querySelector<HTMLInputElement>(".folder-path")?.focus(), 0);
   };
 
+  // -------------------------------------------------------- screens in code
+
+  interface CodeState {
+    isOpen: boolean;
+    isLoading: boolean;
+    found: CodeScreens | null;
+    error: string | null;
+    filter: string;
+    picked: Set<string>;
+    openModules: Set<string>;
+    /** Where the list is shown; replaced whenever the projects are drawn again. */
+    holder: HTMLElement | null;
+  }
+  const codeStates = new Map<string, CodeState>();
+  const codeState = (name: string): CodeState => {
+    let state = codeStates.get(name);
+    if (!state) codeStates.set(name, (state = { isOpen: false, isLoading: false, found: null, error: null, filter: "", picked: new Set(), openModules: new Set(), holder: null }));
+    return state;
+  };
+
+  const renderCode = (holder: HTMLElement, project: ProjectInfo): void => {
+    const state = codeState(project.name);
+    state.holder = holder;
+    const button = (label: string, className: string, run: () => void): HTMLButtonElement => {
+      const element = el("button", className, label);
+      element.type = "button";
+      element.addEventListener("click", run);
+      return element;
+    };
+    const load = async (isFresh: boolean): Promise<void> => {
+      state.isLoading = true;
+      state.error = null;
+      renderCode(state.holder!, project);
+      try {
+        const { lang } = hooks.code!.options();
+        state.found = await apiRequest<CodeScreens>(fetcher, projectUrl(project.name, `/screens?lang=${lang}${isFresh ? "&fresh=1" : ""}`));
+        const known = new Set(state.found.screens.map((screen) => screen.id));
+        for (const id of state.picked) if (!known.has(id)) state.picked.delete(id);
+      } catch (cause) {
+        state.error = message(cause);
+      }
+      state.isLoading = false;
+      renderCode(state.holder!, project);
+    };
+
+    const toggle = button("Screens in code", "code-toggle", () => {
+      state.isOpen = !state.isOpen;
+      renderCode(holder, project);
+    });
+    toggle.setAttribute("aria-expanded", String(state.isOpen));
+    if (state.found) toggle.appendChild(el("small", "", String(state.found.screens.length)));
+    holder.replaceChildren(toggle);
+    if (!state.isOpen) return;
+    if (state.error) holder.append(el("div", "projects-note error", state.error), button("Try again", "ghost-btn small", () => void load(true)));
+    if (!state.found) {
+      if (state.isLoading) holder.append(el("div", "projects-note", "Looking for screens…"));
+      else if (!state.error) void load(false);
+      return;
+    }
+    const { screens, languages } = state.found;
+    if (screens.length === 0) {
+      holder.append(el("div", "projects-note", "No screens found. Slate reads Tabris pages and dialogs written in Java, and JSONForms ui schemas."), button("Look again", "ghost-btn small", () => void load(true)));
+      return;
+    }
+
+    const filter = el("input", "code-filter");
+    Object.assign(filter, { type: "search", placeholder: `Filter ${screens.length} screens`, value: state.filter, spellcheck: false });
+    filter.setAttribute("aria-label", "Filter screens");
+    const list = el("div", "code-list");
+    const foot = el("div", "code-foot");
+
+    const choice = (label: string, value: string, entries: Array<[string, string]>, run: (value: string) => void): HTMLSelectElement => {
+      const select = el("select");
+      select.setAttribute("aria-label", label);
+      select.title = label;
+      select.append(...entries.map(([id, text]) => new Option(text, id, false, id === value)));
+      select.addEventListener("change", () => run(select.value));
+      return select;
+    };
+    const { lang, width, height } = hooks.code!.options();
+    const names = new Intl.DisplayNames(["en"], { type: "language" });
+    const allLanguages = [...new Set([...languages, "en", lang])].sort();
+    const bar = el("div", "code-options");
+    bar.append(
+      choice("Language of the texts", lang, allLanguages.map((id) => [id, names.of(id) ?? id]), (value) => {
+        hooks.code!.change({ lang: value });
+        void load(false);
+      }),
+      choice("Screen size for app pages", `${width}x${height}`, hooks.code!.screens.map(({ id, label }) => [id, label]), (value) => hooks.code!.change({ screen: value })),
+      button("↻", "icon-btn", () => void load(true)),
+    );
+    bar.lastElementChild!.setAttribute("aria-label", "Look for new screens");
+    bar.lastElementChild!.setAttribute("title", "Look for new screens");
+
+    const draw = async (ids: string[], mode: "open" | "add"): Promise<void> => {
+      for (const element of foot.querySelectorAll("button")) element.disabled = true;
+      foot.prepend(el("span", "projects-note", `Drawing ${ids.length} ${ids.length === 1 ? "screen" : "screens"}…`));
+      try {
+        const result = await drawCodeScreens(project.name, ids, hooks.code!.options(), project.name, fetcher);
+        const taken = new Set(project.files.map((file) => file.path));
+        let path = "screens.slate";
+        for (let count = 2; taken.has(path); count += 1) path = `screens-${count}.slate`;
+        hooks.openCode?.(project.name, path, result, mode);
+      } catch (cause) {
+        hooks.toast(`Could not draw the screens: ${message(cause)}`);
+      }
+      renderFoot();
+    };
+    const renderFoot = (): void => {
+      const count = state.picked.size;
+      const ids = (): string[] => screens.filter((screen) => count === 0 || state.picked.has(screen.id)).map((screen) => screen.id);
+      const add = button("Add to canvas", "ghost-btn small", () => void draw(ids(), "add"));
+      add.disabled = count === 0;
+      add.title = "Adds the chosen screens to the open design";
+      foot.replaceChildren(button(count === 0 ? `Open all ${screens.length}` : `Open ${count}`, "primary-btn small", () => void draw(ids(), "open")), add);
+      if (count > 0) {
+        foot.appendChild(
+          button("Clear", "link-btn", () => {
+            state.picked.clear();
+            renderList();
+            renderFoot();
+          }),
+        );
+      }
+    };
+    const renderList = (): void => {
+      const wanted = state.filter.trim().toLowerCase();
+      const modules = new Map<string, CodeScreen[]>();
+      for (const screen of screens) {
+        if (wanted && !`${screen.module} ${screen.name}`.toLowerCase().includes(wanted)) continue;
+        modules.set(screen.module, [...(modules.get(screen.module) ?? []), screen]);
+      }
+      list.replaceChildren(
+        ...[...modules].map(([module, entries]) => {
+          const group = el("details", "code-module");
+          group.open = Boolean(wanted) || modules.size === 1 || state.openModules.has(module);
+          group.addEventListener("toggle", () => {
+            if (group.open) state.openModules.add(module);
+            else state.openModules.delete(module);
+          });
+          const head = el("summary");
+          const all = el("input");
+          all.type = "checkbox";
+          all.setAttribute("aria-label", `Choose all of ${module}`);
+          const chosen = entries.filter((screen) => state.picked.has(screen.id)).length;
+          all.checked = chosen === entries.length;
+          all.indeterminate = chosen > 0 && chosen < entries.length;
+          all.addEventListener("change", () => {
+            for (const screen of entries) {
+              if (all.checked) state.picked.add(screen.id);
+              else state.picked.delete(screen.id);
+            }
+            renderList();
+            renderFoot();
+          });
+          head.append(all, el("span", "", module), el("small", "", String(entries.length)));
+          group.append(head);
+          for (const screen of entries) {
+            const row = el("div", "code-screen");
+            const label = el("label");
+            const box = el("input");
+            box.type = "checkbox";
+            box.checked = state.picked.has(screen.id);
+            box.addEventListener("change", () => {
+              if (box.checked) state.picked.add(screen.id);
+              else state.picked.delete(screen.id);
+              const count = entries.filter((entry) => state.picked.has(entry.id)).length;
+              all.checked = count === entries.length;
+              all.indeterminate = count > 0 && count < entries.length;
+              renderFoot();
+            });
+            label.append(box, el("span", "", screen.name));
+            label.title = screen.file;
+            row.append(label, button("Open", "link-btn", () => void draw([screen.id], "open")));
+            group.append(row);
+          }
+          return group;
+        }),
+      );
+      if (modules.size === 0) list.append(el("div", "projects-note", "No screen has this name."));
+    };
+    filter.addEventListener("input", () => {
+      state.filter = filter.value;
+      renderList();
+    });
+    holder.append(bar, filter, list, foot);
+    renderList();
+    renderFoot();
+  };
+
+  const setLiveUrl = async (name: string, url: string): Promise<void> => {
+    try {
+      await apiRequest(fetcher, projectUrl(name, "/live"), { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ url }) });
+      await reload();
+    } catch (cause) {
+      hooks.toast(message(cause));
+    }
+  };
+
+  /** Opens the running web app, or asks where it runs. */
+  const renderLive = (project: ProjectInfo): HTMLElement => {
+    const row = el("div", "project-live");
+    const edit = (): void => {
+      const form = el("form", "project-live");
+      const input = el("input", "code-filter");
+      Object.assign(input, { type: "text", placeholder: "http://localhost:3000", value: project.liveUrl ?? "", spellcheck: false });
+      input.setAttribute("aria-label", `Address of the running web app of ${project.name}`);
+      const save = el("button", "ghost-btn small", "Save");
+      save.type = "submit";
+      form.append(input, save);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        void setLiveUrl(project.name, input.value);
+      });
+      row.replaceWith(form);
+      input.focus();
+    };
+    const action = el("button", project.liveUrl ? "ghost-btn small" : "link-btn", project.liveUrl ? "Open live app" : "Add live app address");
+    action.type = "button";
+    action.addEventListener("click", () => (project.liveUrl ? hooks.openLive?.(project.liveUrl) : edit()));
+    row.append(action);
+    if (project.liveUrl) {
+      const address = el("code", "codebase-path", project.liveUrl);
+      address.title = project.liveUrl;
+      const change = el("button", "link-btn", "Change");
+      change.type = "button";
+      change.addEventListener("click", edit);
+      row.append(address, change);
+    }
+    return row;
+  };
+
   // -------------------------------------------------------------- the list
 
   const render = (): void => {
@@ -448,7 +758,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     }
     if (!payload) return;
     if (payload.projects.length === 0) {
-      container.appendChild(el("div", "projects-note", "No projects yet - create one from a template, or import a repository or folder."));
+      container.appendChild(el("div", "projects-note", "No projects yet. Create one from a template, or connect the code of an app to design with its real screens."));
       return;
     }
 
@@ -494,6 +804,12 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         codebase.appendChild(connect);
       }
       card.appendChild(codebase);
+      if (connected?.exists && hooks.code) {
+        const screens = el("div", "project-code");
+        renderCode(screens, project);
+        card.appendChild(screens);
+      }
+      if (hooks.openLive) card.appendChild(renderLive(project));
 
       const versions = el("div", "project-history");
       const historyButton = el("button", "ghost-btn small", "History");
@@ -529,6 +845,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
 
   const reload = async (): Promise<void> => {
     if (pending) return pending;
+    historyEntries.clear();
     loading = true;
     error = null;
     render();
@@ -575,8 +892,9 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     const modes = el("div", "wizard-modes seg");
     const MODES: Array<{ id: WizardMode; label: string }> = [
       { id: "new", label: "New project" },
+      { id: "codebase", label: "From code" },
       { id: "git", label: "From git" },
-      { id: "folder", label: "Local folder" },
+      { id: "folder", label: "Copy folder" },
     ];
     for (const entry of MODES) {
       const button = el("button", "seg-btn", entry.label);
@@ -645,7 +963,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         button.disabled = busy;
       }
       body.replaceChildren();
-      go.textContent = mode === "new" ? "Create project" : mode === "git" ? "Clone project" : "Import folder";
+      go.textContent = mode === "new" ? "Create project" : mode === "git" ? "Clone project" : mode === "codebase" ? "Connect code" : "Import folder";
 
       if (mode === "new") {
         const name = nameInput("");
@@ -691,17 +1009,30 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         appendImportTemplate();
         window.setTimeout(() => url.focus(), 0);
       } else {
+        body.appendChild(
+          el(
+            "p",
+            "wizard-hint",
+            mode === "codebase"
+              ? "Pick the folder of an app. Nothing in it is copied or changed: Slate reads its screens (Java pages and JSONForms) and keeps the designs in a workspace of its own."
+              : "Copies a folder of designs into the workspace.",
+          ),
+        );
         if (!browser) {
           browser = createFolderBrowser(fetcher, "", (path) => {
             const input = dialog.querySelector<HTMLInputElement>("#wizard-folder-name");
-            if (input) input.value = path.split("/").pop() ?? "";
+            if (input) input.value = folderName(path);
           });
         }
         body.appendChild(browser.element);
-        const name = nameInput(browser.path()?.split("/").pop() ?? "");
+        const name = nameInput(folderName(browser.path() ?? ""));
         name.id = "wizard-folder-name";
         body.appendChild(field("Project name", name));
-        appendImportTemplate();
+        if (mode === "codebase") {
+          const live = el("input", "wizard-input");
+          Object.assign(live, { id: "wizard-live-url", placeholder: "http://localhost:3000", spellcheck: false });
+          body.appendChild(field("Address of the running web app (optional)", live));
+        } else appendImportTemplate();
         window.setTimeout(() => browser?.element.querySelector<HTMLButtonElement>(".folder-row")?.focus(), 0);
       }
     };
@@ -735,19 +1066,24 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
           } else {
             const path = browser?.path();
             if (!path) throw new Error("Pick a folder first.");
-            setStatus("Copying…");
+            const liveUrl = dialog.querySelector<HTMLInputElement>("#wizard-live-url")?.value.trim();
+            setStatus(mode === "codebase" ? "Connecting…" : "Copying…");
             project = await apiRequest<ProjectInfo>(fetcher, "api/projects/import", {
               method: "POST",
               headers: { "content-type": "application/json" },
-              body: JSON.stringify({ kind: "folder", path, name: name || undefined, template: importTemplate || undefined }),
+              body: JSON.stringify(mode === "codebase" ? { kind: "codebase", path, name: name || undefined, liveUrl: liveUrl || undefined } : { kind: "folder", path, name: name || undefined, template: importTemplate || undefined }),
             });
           }
           hooks.toast(`Created ${project.name}`);
           closeWizard?.();
+          if (mode === "codebase") {
+            codeState(project.name).isOpen = true;
+            codeStates.get(project.name)!.found = await apiRequest<CodeScreens>(fetcher, projectUrl(project.name, `/screens?lang=${hooks.code?.options().lang ?? "en"}`)).catch(() => null);
+          }
           await reload();
           const first = project.files[0];
           if (first) await openProjectFile(project.name, first.path);
-          else hooks.toast(`"${project.name}" has no .slate designs yet`);
+          else if (mode !== "codebase") hooks.toast(`"${project.name}" has no .slate designs yet`);
         } catch (cause) {
           setStatus(message(cause), true);
           busy = false;
