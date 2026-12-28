@@ -28,9 +28,17 @@
   --handle: #fff;
   --shadow-island: 0 1px 2px rgba(20, 20, 18, 0.05), 0 10px 30px rgba(20, 20, 18, 0.07);
   --shadow-pin: 0 1px 4px rgba(20, 20, 18, 0.25);
-  --radius: 10px;
+  --radius: 12px;
   --font: "Inter", "SF Pro Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  /* Slate identity: warm paper, ink, cobalt selection, sun highlights. */
+  --brand-ink: #17181c;
+  --brand-paper: #fbfaf7;
+  --brand-stone: #e9e4d8;
+  --brand-cobalt: #3f57d4;
+  --brand-cobalt-bright: #4f6bf0;
+  --brand-sun: #f2b84b;
 }
 
 /* Dark mode keeps the warm, papery character of the light theme. */
@@ -95,6 +103,39 @@ body {
   background: var(--bg);
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  color: var(--text);
+}
+
+/* ---------- brand ---------- */
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-right: 2px;
+  user-select: none;
+}
+
+.brand-mark {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  box-shadow: 0 1px 2px rgba(20, 20, 18, 0.18), 0 0 0 1px var(--hairline);
+}
+
+.brand-word {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--text);
+  padding-top: 2px;
 }
 
 button {
@@ -636,7 +677,7 @@ select {
 
 .island {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--border) 88%, var(--text) 6%);
   border-radius: var(--radius);
   box-shadow: var(--shadow-island);
 }
@@ -664,17 +705,22 @@ select {
 #brand-island {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
+  gap: 6px;
+  padding: 6px 10px 6px 8px;
+}
+
+#brand-island .brand-lockup + .icon-btn {
+  margin-left: 2px;
 }
 
 #file-name {
   border: none;
   background: transparent;
-  width: 110px;
+  width: 118px;
   padding: 3px 5px;
   border-radius: 5px;
   font-size: 12.5px;
+  font-weight: 500;
   color: var(--muted);
   min-width: 0;
 }
@@ -1015,16 +1061,18 @@ select {
 }
 
 .primary-btn {
-  background: var(--text);
-  color: var(--on-text);
-  border: 1px solid var(--text);
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
   padding: 5px 12px;
   border-radius: 7px;
   font-size: 12.5px;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 .primary-btn:hover {
-  background: var(--text-hover);
+  background: color-mix(in srgb, var(--accent) 86%, var(--text));
+  border-color: color-mix(in srgb, var(--accent) 86%, var(--text));
 }
 
 /* ---------- toolbar ---------- */
@@ -1605,10 +1653,48 @@ select {
 }
 
 .insp-empty {
-  padding: 14px 12px;
+  padding: 16px 13px;
   font-size: 12.5px;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.55;
+}
+
+.insp-empty-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.insp-empty-brand img {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.insp-empty-tagline {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.insp-empty-hint {
+  margin: 0 0 10px;
+  color: var(--muted);
+}
+
+.insp-empty-keys {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
 }
 
 .insp-empty kbd {
@@ -4843,6 +4929,24 @@ select {
   padding: 20px 0 16px;
 }
 
+.settings-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.settings-eyebrow .brand-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
 .settings-hero h2 {
   margin: 0 0 6px;
   font-size: 19px;
@@ -6078,6 +6182,10 @@ select {
   #brand-island {
     flex: 1 1 0;
     min-width: 0;
+  }
+
+  .brand-word {
+    display: none;
   }
 
   #file-name {

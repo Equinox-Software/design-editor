@@ -8,6 +8,11 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 
 ### Added
 
+- **Visual identity** - Slate has a coherent editorial look across the app and
+  README: a stacked-sheet mark with a cobalt frame and sun handle, a serif
+  wordmark, warm paper / ink / cobalt / sun color roles, cobalt primary
+  buttons, matching favicon and desktop app icon, branded empty inspector and
+  settings headers, and a README lockup.
 - **Stack layout controls** - per-axis fixed, fill and hug sizing, min/max
   width and height, cross-axis alignment, main-axis justification, per-side
   padding, row wrapping and a clip toggle on frames. The same rules drive the

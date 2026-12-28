@@ -1037,7 +1037,7 @@ function showFile(): void {
   projectBadge.classList.toggle("unsaved", session.isDirty());
   projectBadge.textContent = file ? `${file.project} / ${file.path}` : "";
   projectBadge.title = !file ? "" : session.isDirty() ? `Unsaved changes in ${file.path}. Click to compare with the saved version.` : `${file.path} is saved. Click for its project.`;
-  document.title = `${session.isDirty() ? "• " : ""}${editor.doc.name || "Slate"} - Slate`;
+  document.title = `${session.isDirty() ? "• " : ""}${editor.doc.name || "Untitled"} · Slate`;
 }
 session.check();
 projectBadge.addEventListener("click", () => (session.isDirty() && editor.file?.version ? void compareWithSaved() : setProjectsOpen(true)));

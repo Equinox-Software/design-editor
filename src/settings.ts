@@ -221,11 +221,22 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
   const render = (): void => {
     const header = document.createElement("header");
     header.className = "settings-hero";
+    const eyebrow = document.createElement("div");
+    eyebrow.className = "settings-eyebrow";
+    const mark = document.createElement("img");
+    mark.className = "brand-mark";
+    mark.src = "./favicon.svg";
+    mark.alt = "";
+    mark.width = 22;
+    mark.height = 22;
+    const eyebrowText = document.createElement("span");
+    eyebrowText.textContent = "Slate · workspace";
+    eyebrow.append(mark, eyebrowText);
     const title = document.createElement("h2");
     title.textContent = "Workspace settings";
     const intro = document.createElement("p");
     intro.textContent = "Defaults for this browser. Project-specific choices such as the framework live on each project card.";
-    header.append(title, intro);
+    header.append(eyebrow, title, intro);
 
     const grid = document.createElement("div");
     grid.className = "settings-grid";

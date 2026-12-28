@@ -26,6 +26,7 @@ await Bun.write(join(out, "app.js"), build.outputs[0]);
 
 await Bun.write(join(out, "index.html"), Bun.file(join(root, "index.html")));
 await Bun.write(join(out, "styles.css"), Bun.file(join(root, "styles.css")));
+await Bun.write(join(out, "favicon.svg"), Bun.file(join(root, "favicon.svg")));
 // The icon catalogs are data, not code: the browser fetches them on demand.
 await cp(join(root, "data"), join(out, "data"), { recursive: true });
 await cp(join(root, "docs", "assets"), join(out, "docs", "assets"), { recursive: true });

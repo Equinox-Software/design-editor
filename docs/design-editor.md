@@ -18,6 +18,21 @@ page, so open the page with the trailing slash (`/factory/editor/`) and they
 resolve inside the prefix instead of one level above it; the Docs tab follows
 the page base the same way.
 
+## Visual identity
+
+Slate's chrome is built around four color roles: warm **paper** surfaces over
+the dotted canvas, **ink** for text and active pills, **cobalt** for primary
+actions and selection, and **sun** yellow for pins and handles. The mark is a
+stack of offset sheets with a selected cobalt frame and a sun handle
+(`favicon.svg`); the horizontal lockup is
+[`docs/assets/slate-lockup.svg`](assets/slate-lockup.svg) and heads the README.
+The serif wordmark uses a local serif stack only for the brand and empty-state
+intro; the working UI stays in the sans UI font.
+
+Custom themes replace the core colors while the mark and wordmark keep their
+ink, paper, cobalt and sun palette, so the editor stays recognizable in light,
+dark and company themes.
+
 ## What you can do
 
 - **Canvas** - pan (space+drag, middle mouse or the pan tool), zoom, marquee

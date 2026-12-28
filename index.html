@@ -4,7 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>Slate - visual design editor</title>
+    <meta name="theme-color" content="#17181c" />
+    <meta name="description" content="Slate - a visual design editor whose designs live next to code as readable .slate text files." />
+    <title>Slate — design lives next to code</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
     <script>
       // Apply the saved theme before the first paint; main.ts wires the panel.
@@ -48,6 +51,10 @@
 
         <header id="topbar">
           <div class="island" id="brand-island">
+            <span class="brand-lockup" title="Slate — design lives next to code">
+              <img class="brand-mark" src="./favicon.svg" alt="" width="24" height="24" />
+              <span class="brand-word">Slate</span>
+            </span>
             <button id="projects-toggle" class="icon-btn" type="button" title="Projects" aria-label="Projects" aria-expanded="false" aria-controls="projects-panel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 12.6V3.6c0-.5.4-.9.9-.9h3.4l1.5 1.7h5.7c.5 0 .9.4.9.9v7.3c0 .5-.4.9-.9.9H2.7a.9.9 0 0 1-.9-.9z"/></svg></button>
             <button id="file-menu" class="icon-btn" type="button" title="Menu" aria-label="Menu" aria-haspopup="menu">☰</button>
             <input id="file-name" value="moonbox.slate" aria-label="File name" spellcheck="false" />

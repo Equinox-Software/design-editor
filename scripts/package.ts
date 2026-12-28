@@ -70,7 +70,7 @@ async function prepareAssets(): Promise<string> {
   if (!bridge.success) throw new Error(`bridge build failed\n${bridge.logs.map(String).join("\n")}`);
   await Bun.write(join(assets, "bridge.js"), bridge.outputs[0]);
 
-  for (const file of ["index.html", "styles.css", "company-theme.example.json"]) {
+  for (const file of ["index.html", "styles.css", "favicon.svg", "company-theme.example.json"]) {
     await cp(join(ROOT, file), join(assets, file));
   }
   if (await Bun.file(join(ROOT, "company-theme.json")).exists()) {

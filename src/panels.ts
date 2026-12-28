@@ -1754,10 +1754,12 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
   if (ids.length === 0) {
     const empty = el("div", "insp-empty");
     empty.innerHTML =
-      "Select a layer on the canvas to edit it.<br /><br />" +
-      "<kbd>V</kbd> select &nbsp; <kbd>R</kbd> rectangle &nbsp; <kbd>T</kbd> text<br />" +
+      '<div class="insp-empty-brand"><img src="./favicon.svg" alt="" width="24" height="24" /><strong>Slate</strong></div>' +
+      '<p class="insp-empty-tagline">Design lives next to code</p>' +
+      '<p class="insp-empty-hint">Select a layer on the canvas to edit its layout, type and style.</p>' +
+      '<div class="insp-empty-keys"><kbd>V</kbd> select &nbsp; <kbd>R</kbd> rectangle &nbsp; <kbd>T</kbd> text<br />' +
       "<kbd>Space</kbd>+drag to pan &nbsp; <kbd>Ctrl</kbd>+scroll to zoom<br />" +
-      "<kbd>?</kbd> all shortcuts";
+      "<kbd>?</kbd> all shortcuts</div>";
     container.appendChild(empty);
     return;
   }

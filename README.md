@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/slate-lockup.svg" width="560" alt="Slate — design lives next to code">
+</p>
+
 # Slate design editor
 
 **Design lives next to code.** Slate is a small visual design editor whose
