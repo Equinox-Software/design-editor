@@ -3,8 +3,10 @@
 // built from escaped text only - unsupported diagram types return null, and
 // the caller falls back to showing the source as a code block.
 //
-// Layout is deliberately simple (layered ranks, barycenter ordering); it is
-// meant for review notes, not for pixel-perfect publishing.
+// graph-layout.ts places the boxes and lines of flowcharts.
+
+import { estimateTextWidth, wrapText, type TextWidth } from "./export-image.ts";
+import { layoutGraph, type GraphLink } from "./graph-layout.ts";
 
 function escapeXml(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -21,8 +23,9 @@ function svgDocument(width: number, height: number, label: string, body: string)
   );
 }
 
-function labelLines(label: string): string[] {
-  return label.split(/<br\s*\/?>/i);
+/** The lines of a label, broken where they get wider than `maxWidth`. */
+function labelLines(label: string, maxWidth = 0, size = 12, textWidth: TextWidth = estimateTextWidth): string[] {
+  return label.split(/<br\s*\/?>/i).flatMap((line) => wrapText(line, maxWidth, size, 500, textWidth));
 }
 
 function textWidth(lines: string[], charWidth = 6.9): number {
@@ -55,8 +58,6 @@ interface FlowNode {
   h: number;
   x: number;
   y: number;
-  rank: number;
-  order: number;
 }
 
 interface FlowEdge {
@@ -145,18 +146,15 @@ function parseFlowchart(lines: string[]): { nodes: FlowNode[]; edges: FlowEdge[]
         id: ref.id,
         label: ref.label,
         shape: ref.shape,
-        lines: labelLines(ref.label),
+        lines: [],
         w: 0,
         h: 0,
         x: 0,
         y: 0,
-        rank: 0,
-        order: nodes.size,
       };
       nodes.set(ref.id, node);
     } else if (node.label === node.id && ref.label !== ref.id) {
       node.label = ref.label;
-      node.lines = labelLines(ref.label);
       node.shape = ref.shape;
     }
     return node;
@@ -193,7 +191,7 @@ function parseFlowchart(lines: string[]): { nodes: FlowNode[]; edges: FlowEdge[]
       tokens.push({
         kind: "edge",
         edge: {
-          label: (match[2] ?? "").trim(),
+          label: (match[2] ?? "").trim().replace(/^"(.*)"$/, "$1"),
           dashed: op.includes("."),
           thick: op.includes("="),
           arrow: /[>ox]$/.test(op),
@@ -225,175 +223,21 @@ function parseFlowchart(lines: string[]): { nodes: FlowNode[]; edges: FlowEdge[]
   return nodes.size > 0 ? { nodes: [...nodes.values()], edges, direction } : null;
 }
 
-function sizeFlowNode(node: FlowNode): void {
-  const width = textWidth(node.lines) + 28;
-  const height = node.lines.length * 16 + 14;
+function sizeFlowNode(node: FlowNode, textWidth: TextWidth): void {
+  node.lines = labelLines(node.label, 190, 12, textWidth);
+  const width = Math.max(...node.lines.map((line) => textWidth(line, 12, 500))) + 32;
+  const height = node.lines.length * 16 + 18;
   if (node.shape === "diamond") {
-    node.w = width + 34;
-    node.h = height + 20;
+    node.w = width * 1.3 + 16;
+    node.h = height + 28;
   } else if (node.shape === "circle") {
-    const diameter = Math.max(width, height) + 14;
+    const diameter = Math.max(width, height) + 10;
     node.w = diameter;
     node.h = diameter;
   } else {
-    node.w = Math.max(46, width);
-    node.h = Math.max(30, height);
+    node.w = Math.max(54, width);
+    node.h = Math.max(34, height);
   }
-}
-
-function rankFlowchart(nodes: FlowNode[], edges: FlowEdge[]): void {
-  const outgoing = new Map<string, FlowEdge[]>();
-  for (const edge of edges) {
-    if (!outgoing.has(edge.from)) outgoing.set(edge.from, []);
-    outgoing.get(edge.from)!.push(edge);
-  }
-
-  // Break cycles first: a DFS marks edges back to an active node.
-  const state = new Map<string, 0 | 1 | 2>();
-  const back = new Set<FlowEdge>();
-  const visit = (id: string): void => {
-    state.set(id, 1);
-    for (const edge of outgoing.get(id) ?? []) {
-      const targetState = state.get(edge.to) ?? 0;
-      if (targetState === 1) back.add(edge);
-      else if (targetState === 0) visit(edge.to);
-    }
-    state.set(id, 2);
-  };
-  for (const node of nodes) if ((state.get(node.id) ?? 0) === 0) visit(node.id);
-
-  const forward = edges.filter((edge) => !back.has(edge) && edge.from !== edge.to);
-  const indegree = new Map(nodes.map((node) => [node.id, 0]));
-  for (const edge of forward) indegree.set(edge.to, (indegree.get(edge.to) ?? 0) + 1);
-  const queue = nodes.filter((node) => (indegree.get(node.id) ?? 0) === 0).map((node) => node.id);
-  const rank = new Map(nodes.map((node) => [node.id, 0]));
-  while (queue.length > 0) {
-    const id = queue.shift()!;
-    for (const edge of outgoing.get(id) ?? []) {
-      if (back.has(edge) || edge.from === edge.to) continue;
-      rank.set(edge.to, Math.max(rank.get(edge.to) ?? 0, (rank.get(id) ?? 0) + 1));
-      indegree.set(edge.to, (indegree.get(edge.to) ?? 0) - 1);
-      if (indegree.get(edge.to) === 0) queue.push(edge.to);
-    }
-  }
-  for (const node of nodes) node.rank = rank.get(node.id) ?? 0;
-}
-
-function layoutFlowchart(nodes: FlowNode[], edges: FlowEdge[], direction: string): { width: number; height: number } {
-  for (const node of nodes) sizeFlowNode(node);
-  rankFlowchart(nodes, edges);
-
-  const reversed = direction === "BT" || direction === "RL";
-  const horizontal = direction === "LR" || direction === "RL";
-  const ranks = new Map<number, FlowNode[]>();
-  for (const node of nodes) {
-    const rank = reversed ? -node.rank : node.rank;
-    if (!ranks.has(rank)) ranks.set(rank, []);
-    ranks.get(rank)!.push(node);
-  }
-  const rankKeys = [...ranks.keys()].sort((a, b) => a - b);
-
-  // Barycenter passes: order each rank by the average position of neighbors.
-  const byId = new Map(nodes.map((node) => [node.id, node]));
-  const neighborIds = new Map<string, string[]>();
-  for (const edge of edges) {
-    if (edge.from === edge.to) continue;
-    if (!neighborIds.has(edge.from)) neighborIds.set(edge.from, []);
-    if (!neighborIds.has(edge.to)) neighborIds.set(edge.to, []);
-    neighborIds.get(edge.from)!.push(edge.to);
-    neighborIds.get(edge.to)!.push(edge.from);
-  }
-  for (let pass = 0; pass < 4; pass += 1) {
-    for (const key of rankKeys) {
-      const positions = new Map<string, number>();
-      for (const rankKey of rankKeys) ranks.get(rankKey)!.forEach((node, index) => positions.set(node.id, index));
-      const list = ranks.get(key)!;
-      const score = new Map<FlowNode, number>();
-      for (const node of list) {
-        const related = (neighborIds.get(node.id) ?? [])
-          .map((id) => byId.get(id))
-          .filter((other): other is FlowNode => other !== undefined && other.rank !== node.rank);
-        score.set(
-          node,
-          related.length === 0
-            ? positions.get(node.id)!
-            : related.reduce((sum, other) => sum + (positions.get(other.id) ?? 0), 0) / related.length
-        );
-      }
-      list.sort((a, b) => (score.get(a) ?? 0) - (score.get(b) ?? 0) || a.order - b.order);
-    }
-  }
-
-  const rankGap = horizontal ? 64 : 52;
-  const nodeGap = 24;
-  const rankMain = new Map<number, number>();
-  const rankCross = new Map<number, number>();
-  for (const key of rankKeys) {
-    const list = ranks.get(key)!;
-    if (horizontal) {
-      rankMain.set(key, Math.max(...list.map((node) => node.w)));
-      rankCross.set(key, list.reduce((sum, node) => sum + node.h, 0) + nodeGap * (list.length - 1));
-    } else {
-      rankMain.set(key, Math.max(...list.map((node) => node.h)));
-      rankCross.set(key, list.reduce((sum, node) => sum + node.w, 0) + nodeGap * (list.length - 1));
-    }
-  }
-  const maxCross = Math.max(0, ...rankCross.values());
-  let main = 0;
-  for (const key of rankKeys) {
-    const cross = rankCross.get(key)!;
-    let offset = (maxCross - cross) / 2;
-    for (const node of ranks.get(key)!) {
-      if (horizontal) {
-        node.x = main + (rankMain.get(key)! - node.w) / 2;
-        node.y = offset;
-        offset += node.h + nodeGap;
-      } else {
-        node.x = offset;
-        node.y = main + (rankMain.get(key)! - node.h) / 2;
-        offset += node.w + nodeGap;
-      }
-    }
-    main += rankMain.get(key)! + rankGap;
-  }
-
-  return {
-    width: (horizontal ? main - rankGap : maxCross) + 28,
-    height: (horizontal ? maxCross : main - rankGap) + 28,
-  };
-}
-
-function flowEdgePath(from: FlowNode, to: FlowNode, horizontal: boolean, lane: number): string {
-  const forward = to.rank > from.rank;
-  const same = to.rank === from.rank;
-  if (horizontal) {
-    const sy = from.y + from.h / 2;
-    const ty = to.y + to.h / 2;
-    if (forward && to.rank === from.rank + 1) {
-      const sx = from.x + from.w;
-      const tx = to.x;
-      const dx = Math.max(24, (tx - sx) / 2);
-      return `M ${round(sx)} ${round(sy)} C ${round(sx + dx)} ${round(sy)}, ${round(tx - dx)} ${round(ty)}, ${round(tx)} ${round(ty)}`;
-    }
-    const laneY = lane;
-    if (same) {
-      return `M ${round(from.x + from.w)} ${round(sy)} C ${round(from.x + from.w + 34)} ${round(sy)}, ${round(to.x + to.w + 34)} ${round(ty)}, ${round(to.x + to.w)} ${round(ty)}`;
-    }
-    return `M ${round(from.x + from.w / 2)} ${round(forward ? from.y + from.h : from.y)} V ${round(laneY)} H ${round(to.x + to.w / 2)} V ${round(ty)}`;
-  }
-  const sx = from.x + from.w / 2;
-  const tx = to.x + to.w / 2;
-  if (forward && to.rank === from.rank + 1) {
-    const sy = from.y + from.h;
-    const ty = to.y;
-    const dy = Math.max(24, (ty - sy) / 2);
-    return `M ${round(sx)} ${round(sy)} C ${round(sx)} ${round(sy + dy)}, ${round(tx)} ${round(ty - dy)}, ${round(tx)} ${round(ty)}`;
-  }
-  const laneX = lane;
-  if (same) {
-    return `M ${round(from.x + from.w)} ${round(from.y + from.h / 2)} C ${round(from.x + from.w + 34)} ${round(from.y + from.h / 2)}, ${round(to.x + to.w + 34)} ${round(to.y + to.h / 2)}, ${round(to.x + to.w)} ${round(to.y + to.h / 2)}`;
-  }
-  return `M ${round(sx)} ${round(forward ? from.y + from.h : from.y)} H ${round(laneX)} V ${round(to.y + to.h / 2)} H ${round(to.x + to.w)}`;
 }
 
 function drawFlowNode(node: FlowNode): string {
@@ -409,50 +253,56 @@ function drawFlowNode(node: FlowNode): string {
     const inset = Math.min(18, w / 4);
     shape = `<polygon class="mm-shape" points="${round(x + inset)},${round(y)} ${round(x + w - inset)},${round(y)} ${round(x + w)},${round(cy)} ${round(x + w - inset)},${round(y + h)} ${round(x + inset)},${round(y + h)} ${round(x)},${round(cy)}" />`;
   } else {
-    const radius = node.shape === "stadium" ? h / 2 : node.shape === "round" ? 12 : 6;
+    const radius = node.shape === "stadium" ? h / 2 : node.shape === "round" ? 14 : 8;
     shape = `<rect class="mm-shape" x="${round(x)}" y="${round(y)}" width="${round(w)}" height="${round(h)}" rx="${round(radius)}" />`;
   }
-  return `<g class="mm-node">${shape}${drawText(node.lines, cx, cy, "mm-label")}</g>`;
+  return `<g class="mm-node mm-${node.shape}">${shape}${drawText(node.lines, cx, cy, "mm-label")}</g>`;
 }
 
-function renderFlowchart(source: string): string | null {
+interface FlowRoute extends GraphLink {
+  edge: FlowEdge;
+  lines: Array<{ line: string; isCondition: boolean }>;
+}
+
+/** One line for edges between the same nodes, with all their labels on it. */
+function flowRoutes(edges: FlowEdge[], textWidth: TextWidth): FlowRoute[] {
+  const merged = new Map<string, FlowEdge>();
+  for (const edge of edges) {
+    const isLoop = edge.from === edge.to;
+    const key = JSON.stringify(isLoop ? [edge.from] : [edge.from, edge.to, edge.dashed, edge.thick, edge.arrow, edge.both]);
+    const known = merged.get(key);
+    if (known) known.label = [...new Set([known.label, edge.label].filter(Boolean))].join("<br>");
+    else merged.set(key, { ...edge });
+  }
+  return [...merged.values()].map((edge) => {
+    const lines = edge.label ? labelLines(edge.label).flatMap((text) => labelLines(text, 150, 11, textWidth).map((line) => ({ line, isCondition: text.startsWith("when ") }))) : [];
+    return { edge, lines, from: edge.from, to: edge.to, label: lines.length > 0 ? { w: Math.max(...lines.map(({ line }) => textWidth(line, 11, 400))) + 18, h: lines.length * 14 + 6 } : null };
+  });
+}
+
+function drawFlowchart(nodes: FlowNode[], edges: FlowEdge[], direction: string, arrowId: string, textWidth: TextWidth): { width: number; height: number; body: string } {
+  for (const node of nodes) sizeFlowNode(node, textWidth);
+  const { width, height, links } = layoutGraph(nodes, flowRoutes(edges, textWidth), direction);
+  const lines = links.map(({ link: { edge }, path }) => {
+    const classes = ["mm-edge", edge.dashed ? "mm-dashed" : "", edge.thick ? "mm-thick" : ""].filter(Boolean).join(" ");
+    return `<path class="${classes}" d="${path}"${edge.both ? ` marker-start="url(#${arrowId})"` : ""}${edge.arrow ? ` marker-end="url(#${arrowId})"` : ""} />`;
+  });
+  const labels = links.map(({ link, label }) => {
+    if (!label) return "";
+    const { w, h } = link.label!;
+    const text = link.lines.map(({ line, isCondition }, index) => drawText([line], round(label.x), round(label.y + (index - (link.lines.length - 1) / 2) * 14), isCondition ? "mm-edge-text mm-when" : "mm-edge-text"));
+    return `<g class="mm-edge-label"><rect x="${round(label.x - w / 2)}" y="${round(label.y - h / 2)}" width="${round(w)}" height="${round(h)}" rx="7" />${text.join("")}</g>`;
+  });
+  return { width, height, body: `${lines.join("")}${labels.join("")}${nodes.map(drawFlowNode).join("")}` };
+}
+
+function renderFlowchart(source: string, textWidth: TextWidth): string | null {
   const parsed = parseFlowchart(source.split("\n"));
   if (!parsed) return null;
-  const { nodes, edges, direction } = parsed;
-  const horizontal = direction === "LR" || direction === "RL";
-  const size = layoutFlowchart(nodes, edges, direction);
-
   const arrowId = `mm-arrow-${++diagramCounter}`;
   const defs = `<defs><marker id="${arrowId}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mm-arrow-head" d="M 0 0 L 10 5 L 0 10 z" /></marker></defs>`;
-
-  const byId = new Map(nodes.map((node) => [node.id, node]));
-  const edgeParts: string[] = [];
-  let lane = 0;
-  for (const edge of edges) {
-    const from = byId.get(edge.from);
-    const to = byId.get(edge.to);
-    if (!from || !to) continue;
-    lane += 1;
-    const laneValue = horizontal
-      ? Math.max(...nodes.map((node) => node.y + node.h)) + 16 + lane * 12
-      : Math.max(...nodes.map((node) => node.x + node.w)) + 16 + lane * 12;
-    const path = flowEdgePath(from, to, horizontal, laneValue);
-    const classes = ["mm-edge", edge.dashed ? "mm-dashed" : "", edge.thick ? "mm-thick" : ""].filter(Boolean).join(" ");
-    const start = edge.both ? ` marker-start="url(#${arrowId})"` : "";
-    const end = edge.arrow ? ` marker-end="url(#${arrowId})"` : "";
-    edgeParts.push(`<path class="${classes}" d="${path}"${start}${end} />`);
-    if (edge.label) {
-      const mx = (from.x + from.w / 2 + to.x + to.w / 2) / 2;
-      const my = (from.y + from.h / 2 + to.y + to.h / 2) / 2;
-      const width = textWidth(labelLines(edge.label)) + 12;
-      edgeParts.push(
-        `<g class="mm-edge-label"><rect x="${round(mx - width / 2)}" y="${round(my - 9)}" width="${round(width)}" height="18" rx="4" />${drawText(labelLines(edge.label), mx, my, "mm-edge-text", 14)}</g>`
-      );
-    }
-  }
-
-  const body = `${defs}<g transform="translate(14,14)">${edgeParts.join("")}${nodes.map(drawFlowNode).join("")}</g>`;
-  return svgDocument(size.width, size.height, "Mermaid flowchart", body);
+  const { width, height, body } = drawFlowchart(parsed.nodes, parsed.edges, parsed.direction, arrowId, textWidth);
+  return svgDocument(width, height, "Mermaid flowchart", defs + body);
 }
 
 // ------------------------------------------------------------ sequence diagram
@@ -763,11 +613,11 @@ function renderPie(source: string): string | null {
 // ------------------------------------------------------------ entry point
 
 /** Renders Mermaid source to SVG, or null when the diagram type is unsupported. */
-export function renderMermaid(source: string): string | null {
+export function renderMermaid(source: string, textWidth: TextWidth = estimateTextWidth): string | null {
   const first = source.split("\n").map((line) => line.trim()).find((line) => line !== "" && !line.startsWith("%%"));
   if (!first) return null;
   const kind = first.split(/\s+/)[0].toLowerCase();
-  if (kind === "flowchart" || kind === "graph") return renderFlowchart(source);
+  if (kind === "flowchart" || kind === "graph") return renderFlowchart(source, textWidth);
   if (kind === "sequencediagram") return renderSequence(source);
   if (kind === "pie") return renderPie(source);
   return null;

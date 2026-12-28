@@ -5,9 +5,10 @@
 import type { BoxShadow, DesignDoc, DesignNode } from "./model.ts";
 import { imageOf, resolveColor, textOfNode } from "./model.ts";
 import { clipsContent, computeLayout, type LayoutEntry } from "./layout.ts";
+import { FONT_STACK } from "./fonts.ts";
 import { icons } from "./icons.ts";
 import { readFlow } from "./flow.ts";
-import { estimateTextWidth, wrapText } from "./text-metrics.ts";
+import { estimateTextWidth, wrapText, type TextWidth } from "./text-metrics.ts";
 import { dressNode, type Dressed, type Inherited, type Look } from "./looks.ts";
 
 export interface MockFrameRef {
@@ -32,6 +33,19 @@ export interface MockImageOptions {
   titleGap?: number;
   /** UI library whose component look the layers are drawn in. */
   look?: Look;
+  /** Measures text; estimated where there is no browser to ask. */
+  textWidth?: TextWidth;
+  /** The design's resolved layout, when it is known already. */
+  layout?: Map<string, LayoutEntry>;
+  /** Numbered marks at points of the canvas. */
+  pins?: MockPin[];
+}
+
+export interface MockPin {
+  x: number;
+  y: number;
+  label: string;
+  isMuted?: boolean;
 }
 
 export interface MockImage {
@@ -42,9 +56,6 @@ export interface MockImage {
   frameCount: number;
 }
 
-// The editor renders with the page font stack; the exported image has no page
-// CSS, so it carries the same stack itself.
-const FONT = `"Inter", "SF Pro Text", system-ui, -apple-system, "Segoe UI", sans-serif`;
 /** The canvas text layers use line-height 1.3. */
 const LINE_HEIGHT = 1.3;
 
@@ -65,6 +76,7 @@ interface RenderContext {
   layout: Map<string, LayoutEntry>;
   defs: string[];
   look: Look;
+  textWidth: TextWidth;
 }
 
 function renderText({ node, font, uppercase }: Dressed, entry: LayoutEntry, ox: number, oy: number, ctx: RenderContext): string {
@@ -72,7 +84,7 @@ function renderText({ node, font, uppercase }: Dressed, entry: LayoutEntry, ox: 
   const y = entry.y - oy;
   const fullText = uppercase ? textOfNode(node).toUpperCase() : textOfNode(node);
   const letterSpacing = node.letterSpacing ?? 0;
-  const measure = (text: string, size: number, weight: number): number => estimateTextWidth(text, size, weight, letterSpacing);
+  const measure = (text: string, size: number, weight: number): number => ctx.textWidth(text, size, weight) + Math.max(0, [...text].length - 1) * letterSpacing;
   const lines = wrapText(fullText, entry.w, node.fontSize, node.fontWeight, measure);
   const anchor = node.align === "center" ? "middle" : node.align === "right" ? "end" : "start";
   const tx = node.align === "center" ? x + entry.w / 2 : node.align === "right" ? x + entry.w : x;
@@ -257,6 +269,20 @@ function renderNode(layer: DesignNode, ctx: RenderContext, ox: number, oy: numbe
   return `<g${opacity}>${parts.join("")}</g>`;
 }
 
+// ------------------------------------------------------------ pins
+
+const PIN_RADIUS = 11;
+
+const isNear = (box: LayoutEntry, { x, y }: MockPin): boolean => x >= box.x - 2 * PIN_RADIUS && x <= box.x + box.w + 2 * PIN_RADIUS && y >= box.y - 2 * PIN_RADIUS && y <= box.y + box.h + 2 * PIN_RADIUS;
+
+/** A numbered dot at the point, moved inside the box when it hangs over the edge. */
+function renderPin({ x, y, label, isMuted }: MockPin, box: LayoutEntry): string {
+  const inside = (value: number, size: number): number => Math.min(Math.max(value, PIN_RADIUS + 1), Math.max(PIN_RADIUS + 1, size - PIN_RADIUS - 1));
+  const cx = fmt(inside(x - box.x, box.w));
+  const cy = fmt(inside(y - box.y, box.h));
+  return `<circle cx="${cx}" cy="${cy}" r="${PIN_RADIUS}" fill="${isMuted ? "#DCD9D0" : "#F2B84B"}" stroke="#FFFFFF" stroke-width="2"/><text x="${cx}" y="${cy}" dy="0.36em" font-size="11" font-weight="700" fill="#1B1B1A" text-anchor="middle">${escapeXml(label)}</text>`;
+}
+
 // ------------------------------------------------------------ sheet
 
 /**
@@ -291,7 +317,7 @@ export function mockSheetLayout(doc: DesignDoc, frames: MockFrameRef[], options:
   const titleColor = options.titleColor ?? "#1A1C22";
   const titleFontSize = options.titleFontSize ?? 13;
   const titleGap = options.titleGap ?? 8;
-  const layout = computeLayout(doc);
+  const layout = options.layout ?? computeLayout(doc);
   const columns = frames.flatMap((ref) => {
     const entry = layout.get(ref.frameId);
     if (!entry || entry.node.type !== "frame") return [];
@@ -351,20 +377,22 @@ export function mockFramesFor(doc: DesignDoc, options: MockScreenOptions = {}, d
 export function renderMockImage(doc: DesignDoc, frames: MockFrameRef[], options: MockImageOptions = {}): MockImage {
   const sheet = mockSheetLayout(doc, frames, options);
   const { layout, columns } = sheet;
-  const ctx: RenderContext = { doc, layout, defs: [], look: options.look ?? "design" };
+  const ctx: RenderContext = { doc, layout, defs: [], look: options.look ?? "design", textWidth: options.textWidth ?? estimateTextWidth };
   const groups: string[] = [];
   let cursor = sheet.padding;
   for (const column of columns) {
     const title = column.title
       ? `<text x="0" y="${fmt(sheet.titleFontSize)}" font-size="${fmt(sheet.titleFontSize)}" font-weight="600" fill="${escapeXml(sheet.titleColor)}">${escapeXml(column.title)}</text>`
       : "";
-    const frame = renderNode(column.entry.node, ctx, column.entry.x, column.entry.y);
-    groups.push(`<g transform="translate(${fmt(cursor)}, ${fmt(sheet.padding)})">${title}<g transform="translate(0, ${fmt(column.titleHeight)})">${frame}</g></g>`);
+    const { entry } = column;
+    const frame = renderNode(entry.node, ctx, entry.x, entry.y);
+    const pins = (options.pins ?? []).filter((pin) => isNear(entry, pin)).map((pin) => renderPin(pin, entry)).join("");
+    groups.push(`<g transform="translate(${fmt(cursor)}, ${fmt(sheet.padding)})">${title}<g transform="translate(0, ${fmt(column.titleHeight)})">${frame}${pins}</g></g>`);
     cursor += column.width + sheet.gap;
   }
 
   const svg = [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${fmt(sheet.width)}" height="${fmt(sheet.height)}" viewBox="0 0 ${fmt(sheet.width)} ${fmt(sheet.height)}" font-family='${FONT}'>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${fmt(sheet.width)}" height="${fmt(sheet.height)}" viewBox="0 0 ${fmt(sheet.width)} ${fmt(sheet.height)}" font-family='${FONT_STACK}'>`,
     `<rect width="100%" height="100%" fill="${escapeXml(sheet.background)}"/>`,
     ctx.defs.length > 0 ? `<defs>${ctx.defs.join("")}</defs>` : "",
     ...groups,

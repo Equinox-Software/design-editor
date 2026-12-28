@@ -1,6 +1,7 @@
 // The History tab: every saved version of the open design by day, with what
 // changed in it in words and pictures, to compare or to bring back.
 
+import { alertBox, type Toast } from "./alert.ts";
 import type { Editor } from "./state.ts";
 import type { DesignDoc } from "./model.ts";
 import { compareDesigns, type Comparison, type LayerChange, type ScreenChange } from "./compare.ts";
@@ -11,7 +12,7 @@ import { apiRequest, type HistoryEntry } from "./projects.ts";
 import { createScreenPicture } from "./screen-picture.ts";
 
 export interface HistoryHooks {
-  toast(message: string): void;
+  toast: Toast;
   isDirty(): boolean;
   /** Saves the open design with a note; false when that did not work. */
   save(note: string): Promise<boolean>;
@@ -144,7 +145,7 @@ export function createHistoryView(editor: Editor, container: HTMLElement, summar
       const older = entries![index + 1];
       const [doc, before] = [await docAt(entry), older ? await docAt(older) : null];
       if (loadedFor !== key || !holder.isConnected || !isVisible()) return;
-      const parts = doc ? describe(doc, before, !older && entries!.length < MAX_ENTRIES) : [el("p", "track-note", "The design cannot be read in this version")];
+      const parts = doc ? describe(doc, before, !older && entries!.length < MAX_ENTRIES) : [alertBox("error", "The design cannot be read in this version")];
       changes.set(entry.hash, parts);
       holder.replaceChildren(...parts);
       // Lets the page answer between two large designs.
@@ -154,13 +155,13 @@ export function createHistoryView(editor: Editor, container: HTMLElement, summar
 
   const bringBack = async (entry: HistoryEntry): Promise<void> => {
     const doc = await docAt(entry);
-    if (!doc) return hooks.toast("The design cannot be read in this version");
+    if (!doc) return hooks.toast("The design cannot be read in this version", "error");
     // Comments are about the work, not part of a version.
     editor.update((current) => {
       for (const key of Object.keys(current) as Array<keyof DesignDoc>) if (key !== "comments" && !(key in doc)) delete current[key];
       Object.assign(current, parseDesign(serializeDesign(doc)), { comments: current.comments });
     });
-    hooks.toast("This version is back on the canvas. Save to keep it, undo to go back");
+    hooks.toast("This version is back on the canvas. Save to keep it, undo to go back", "success");
   };
 
   const row = (entry: HistoryEntry): { item: HTMLElement; holder: HTMLElement } => {
@@ -174,7 +175,7 @@ export function createHistoryView(editor: Editor, container: HTMLElement, summar
     if (web) Object.assign(hash, { href: web, target: "_blank", rel: "noreferrer", title: "Open at the git provider" });
     head.append(time, el("strong", "history-note", isPlain ? "Saved" : entry.subject), el("span", "history-author", entry.author), hash);
     head.append(
-      glyphButton("link-btn", "compare", "Compare", "Compare with the open design", () => void docAt(entry).then((doc) => (doc ? hooks.compare(entry, doc) : hooks.toast("The design cannot be read in this version")))),
+      glyphButton("link-btn", "compare", "Compare", "Compare with the open design", () => void docAt(entry).then((doc) => (doc ? hooks.compare(entry, doc) : hooks.toast("The design cannot be read in this version", "error")))),
       glyphButton("link-btn", "restore", "Bring back", "Bring this version back onto the canvas", () => void bringBack(entry)),
     );
     const holder = el("div", "history-what");
@@ -218,7 +219,7 @@ export function createHistoryView(editor: Editor, container: HTMLElement, summar
     }
     summary.textContent = entries ? `${entries.length} ${entries.length === 1 ? "version" : "versions"} of ${editor.file.path}` : "";
     const parts: HTMLElement[] = [saveForm()];
-    if (failure) parts.push(el("p", "track-note error", failure));
+    if (failure) parts.push(alertBox("error", failure));
     else if (!entries) parts.push(el("p", "track-note", "Loading…"));
     else if (entries.length === 0) parts.push(el("p", "empty-note", "No versions yet. Each save makes one."));
     const holders = new Map<string, HTMLElement>();

@@ -7,7 +7,8 @@ import { computeLayout, type LayoutEntry } from "./layout.ts";
 import { linkOf, readFlow, screenIdOf, screenStateOf } from "./flow.ts";
 import { luminance, parseHex } from "./theme.ts";
 import { estimateTextWidth, wrapText } from "./text-metrics.ts";
-import { brokenLayers, fitScreen, VIEWPORTS, type CountLines } from "./viewport.ts";
+import { devices } from "./devices.ts";
+import { brokenLayers, fitScreen, viewports, type CountLines } from "./viewport.ts";
 
 export type CheckKind = "Contrast" | "Text" | "Layout" | "Targets" | "Viewports" | "Tokens" | "Flow" | "Libraries";
 
@@ -106,7 +107,7 @@ export function designChecks(doc: DesignDoc, lines?: CountLines): CheckFinding[]
     visit(screen, null);
 
     if (screen.type !== "frame") continue;
-    for (const viewport of VIEWPORTS) {
+    for (const viewport of viewports(devices())) {
       if (!viewport.size) continue;
       const broken = brokenLayers(screen, fitScreen(screen, viewport, countLines));
       if (broken.length > 0) add("Viewports", "warning", `${where} does not fit ${viewport.label.toLowerCase()}: ${broken.join(", ")}`, screen.id);

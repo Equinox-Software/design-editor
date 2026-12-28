@@ -1,6 +1,7 @@
 // Pushing the versions of a project to a git provider: the line in the project
 // panel, the dialog that sets it up, and the push after a save.
 
+import { say, type Toast } from "./alert.ts";
 import { GIT_HOSTS, hostOf, shortAddress, webAddress, type GitHost } from "./git-hosts.ts";
 import { glyphButton } from "./glyphs.ts";
 import { apiRequest } from "./projects.ts";
@@ -26,7 +27,7 @@ export interface GitView {
 }
 
 export interface GitHooks {
-  toast(message: string): void;
+  toast: Toast;
   /** Files of the project were changed by what others pushed. */
   pulled(project: string): void;
 }
@@ -71,11 +72,11 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
       const result = await apiRequest<RemoteInfo & { pushed: number; pulled: number }>(request, remoteUrl(project, `/${action}`), { method: "POST" });
       learn(project, result);
       const done = [...(result.pulled > 0 ? [`got ${versions(result.pulled)}`] : []), ...(result.pushed > 0 ? [`pushed ${versions(result.pushed)}`] : [])];
-      if (done.length > 0) hooks.toast(`${project}: ${done.join(", ")}`);
+      if (done.length > 0) hooks.toast(`${project}: ${done.join(", ")}`, "success");
       else if (!isQuiet) hooks.toast(`${project} is up to date`);
       if (result.pulled > 0) hooks.pulled(project);
     } catch (cause) {
-      hooks.toast(`Could not ${action === "push" ? "push" : "get"} ${project}: ${message(cause)}`);
+      hooks.toast(`Could not ${action === "push" ? "push" : "get"} ${project}: ${message(cause)}`, "error");
     } finally {
       busy.delete(project);
       void draw(project);
@@ -111,7 +112,7 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
 
   const setUp = async (project: string): Promise<void> => {
     const current = await info(project);
-    if (!current) return hooks.toast("Pushing works when the editor runs on this computer");
+    if (!current) return hooks.toast("Pushing works when the editor runs on this computer", "warning");
     const dialog = el("dialog", "ask git-setup");
     dialog.setAttribute("aria-label", `Push ${project} to a git provider`);
     const form = el("form");
@@ -179,13 +180,11 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
 
     const act = async (work: () => Promise<void>): Promise<void> => {
       for (const button of [stop, save]) button.disabled = true;
-      status.classList.remove("error");
       try {
         await work();
         dialog.close();
       } catch (cause) {
-        status.classList.add("error");
-        status.textContent = message(cause);
+        say(status, message(cause), "error");
       } finally {
         for (const button of [stop, save]) button.disabled = false;
       }
@@ -193,12 +192,12 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       void act(async () => {
-        status.textContent = "Pushing… Your git may ask you to sign in.";
+        say(status, "Pushing… Your git may ask you to sign in.", "info");
         const body = JSON.stringify({ url: url.input.value.trim(), branch: branch.input.value.trim(), autoPush: autoInput.checked });
         learn(project, await apiRequest<RemoteInfo>(request, remoteUrl(project), { method: "PUT", headers: JSON_HEADERS, body }));
         const result = await apiRequest<RemoteInfo & { pulled: number }>(request, remoteUrl(project, "/push"), { method: "POST" });
         learn(project, result);
-        hooks.toast(`${project} is pushed to ${result.branch}`);
+        hooks.toast(`${project} is pushed to ${result.branch}`, "success");
         if (result.pulled > 0) hooks.pulled(project);
       });
     });

@@ -1,7 +1,7 @@
 // What a code field does with text: finding, checking, tidying up and the
 // small edits typing needs. Pure text, no DOM.
 
-import { parseDesign, SLATE_PROPERTIES } from "./format.ts";
+import { parseDesign, SLATE_PROPERTIES, STORY_WORDS } from "./format.ts";
 
 export interface Selection {
   start: number;
@@ -337,16 +337,20 @@ export function formatJson(text: string): string | null {
 const LAYERS = ["frame", "rect", "ellipse", "text", "icon", "image"];
 
 /** Walks the lines of a design, telling what each belongs to. */
-function* slateLines(text: string): Generator<{ line: string; start: number; index: number; part: "layer" | "json" | "note"; depth: number }> {
+function* slateLines(text: string): Generator<{ line: string; start: number; index: number; part: "layer" | "json" | "note" | "story"; depth: number }> {
   let start = 0;
   let depth = 0;
   let json = 0;
   let isNote = false;
+  let isStory = false;
   for (const [index, line] of text.split("\n").entries()) {
     const trimmed = line.trim();
     if (isNote) {
       yield { line, start, index, part: "note", depth };
       if (line === "}") isNote = false;
+    } else if (isStory) {
+      yield { line, start, index, part: "story", depth };
+      if (trimmed === "}") isStory = false;
     } else if (json > 0) {
       yield { line, start, index, part: "json", depth };
       json += bracesIn(line);
@@ -354,6 +358,7 @@ function* slateLines(text: string): Generator<{ line: string; start: number; ind
       yield { line, start, index, part: "layer", depth };
       if (depth === 0 && /^jf-data\b/.test(trimmed)) json = Math.max(0, bracesIn(trimmed));
       else if (depth === 0 && /^comment\b.*\{$/.test(trimmed)) isNote = true;
+      else if (depth === 0 && /^story\b.*\{$/.test(trimmed)) isStory = true;
       else if (trimmed === "}") depth = Math.max(0, depth - 1);
       else if (trimmed.endsWith("{") && !trimmed.startsWith("#")) depth += 1;
     }
@@ -529,7 +534,9 @@ export function suggestSlate(text: string, caret: number): Suggestions | null {
     const items = Array.from(text.matchAll(/^token[ \t]+(\S+)[ \t]+(\S+)/gm), ([, name, value]) => ({ label: `@${name}`, hint: value }));
     return { from: caret - token[0].length, items: matching(items, token[0]) };
   }
-  const quoted = /^\s*(?:set\s+"(?:[^"\\]|\\.)*"\s+)?(link|instance|state|screen)\s+(?:.*\s)?"([^"]*)$/.exec(line);
+  const quoted = /^\s*(?:set\s+"(?:[^"\\]|\\.)*"\s+)?(link|or|step|instance|state|screen)\s+(?:.*\s)?"([^"]*)$/.exec(line);
+  // What people do and expect is their own text, not a name to pick.
+  if (quoted && / (?:when|do|expect) "[^"]*$/.test(line)) return null;
   if (quoted) {
     const word = / state "[^"]*$/.test(line) ? "state" : quoted[1] === "instance" ? "master" : quoted[1] === "state" ? "state" : "screen";
     const items = unique(Array.from(text.matchAll(new RegExp(`^\\s*${word}\\s+"((?:[^"\\\\]|\\\\.)*)"`, "gm")), ([, name]) => name));
@@ -538,8 +545,9 @@ export function suggestSlate(text: string, caret: number): Suggestions | null {
   const first = /^(\s*)([a-z-]*)$/.exec(line);
   if (first) {
     const isInside = first[1] !== "";
+    if (isInside && [...slateLines(text.slice(0, caret))].at(-1)?.part === "story") return { from: caret - first[2].length, items: matching(Object.entries(STORY_WORDS).map(([label, { hint }]) => ({ label, hint })), first[2]) };
     const layers = LAYERS.map((label) => ({ label, insert: `${label} "`, hint: "layer" }));
-    const words = isInside ? [...Object.entries(SLATE_PROPERTIES).map(([label, { hint }]) => ({ label, hint })), ...layers.filter(({ label }) => !Object.hasOwn(SLATE_PROPERTIES, label))] : [...layers, { label: "token", hint: "a color with a name" }, { label: "name", hint: "of the design" }, { label: "use", hint: '"file" to share tokens and components from' }, { label: "guide", hint: "x or y and a position" }];
+    const words = isInside ? [...Object.entries(SLATE_PROPERTIES).map(([label, { hint }]) => ({ label, hint })), ...layers.filter(({ label }) => !Object.hasOwn(SLATE_PROPERTIES, label))] : [...layers, { label: "story", insert: 'story "', hint: "what somebody wants to get done" }, { label: "token", hint: "a color with a name" }, { label: "name", hint: "of the design" }, { label: "use", hint: '"file" to share tokens and components from' }, { label: "guide", hint: "x or y and a position" }];
     return { from: caret - first[2].length, items: matching(words, first[2]) };
   }
   const value = /^\s*(?:set\s+"(?:[^"\\]|\\.)*"\s+)?([a-z-]+)\s+(?:.*\s)?([\w-]*)$/.exec(line);

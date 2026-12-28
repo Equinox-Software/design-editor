@@ -1,6 +1,7 @@
 // The project file a design belongs to: whether it has unsaved changes, saving
 // without overwriting somebody else's work, and noticing newer versions.
 
+import type { Toast } from "./alert.ts";
 import type { Editor, OpenFile } from "./state.ts";
 import { parseDesign, serializeDesign } from "./format.ts";
 import { parseWithLibraries } from "./library.ts";
@@ -34,7 +35,7 @@ export function storedFile(storage: Pick<Storage, "getItem">): OpenFile | null {
 }
 
 export interface FileSessionHooks {
-  toast(message: string): void;
+  toast: Toast;
   /** Called when the file, or whether it has unsaved changes, may have changed. */
   changed(): void;
   saved(project: string): void;
@@ -100,7 +101,7 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
     declined = null;
     check();
     hooks.saved(file.project);
-    hooks.toast(`Saved ${file.project}/${file.path}${result.version ? ` · ${result.version.short}` : ""}`);
+    hooks.toast(`Saved ${file.project}/${file.path}${result.version ? ` · ${result.version.short}` : ""}`, "success");
     return true;
   };
 
@@ -135,7 +136,7 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
         throw cause;
       })
       .catch((cause: unknown) => {
-        hooks.toast(`Could not save: ${message(cause)}`);
+        hooks.toast(`Could not save: ${message(cause)}`, "error");
         return false;
       })
       .finally(() => {

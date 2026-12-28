@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { createNode, type DesignNode } from "../src/model.ts";
-import { brokenLayers, deviceOf, fitScreen, resizeNode, VIEWPORTS } from "../src/viewport.ts";
+import { brokenLayers, deviceOf, fitScreen, resizeNode, viewports } from "../src/viewport.ts";
 import { childPositions } from "../src/layout.ts";
 
-const preset = (id: string) => VIEWPORTS.find((entry) => entry.id === id)!;
+const preset = (id: string) => viewports().find((entry) => entry.id === id)!;
 const screen = (children: DesignNode[] = [], partial: Partial<DesignNode> = {}) =>
   createNode("frame", { name: "Home", x: 500, y: 90, w: 320, h: 480, children, ...partial });
 const wideScreen = (children: DesignNode[]) => screen(children, { w: 1440, h: 900 });

@@ -1,5 +1,5 @@
-// The editor's own settings, kept in the browser. Themes and preview sizes are
-// not settings: they belong to the look of the page (theme.ts, preview.ts).
+// The editor's own settings, kept in the browser. Themes are not settings: they
+// belong to the look of the page (theme.ts). Devices have a list of their own (devices.ts).
 
 import type { AgentInfo } from "./coding-agents.ts";
 import type { Look } from "./looks.ts";
@@ -23,8 +23,6 @@ export interface Settings {
   notifyAgent: boolean;
   checkFile: boolean;
   codeLanguage: string;
-  /** Screen the pages of a codebase are drawn for, as "width x height". */
-  codeScreen: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -40,23 +38,9 @@ export const DEFAULT_SETTINGS: Settings = {
   notifyAgent: false,
   checkFile: true,
   codeLanguage: "de",
-  codeScreen: "390x844",
 };
 
 const LIMITS: Partial<Record<keyof Settings, [min: number, max: number]>> = { snapDistance: [1, 40], nudge: [1, 100], bigNudge: [1, 500], autoSaveInterval: [1, 300] };
-
-export const CODE_SCREENS: Array<{ id: string; label: string }> = [
-  { id: "390x844", label: "Phone, 390 × 844" },
-  { id: "360x640", label: "Small phone, 360 × 640" },
-  { id: "600x1067", label: "Large phone, 600 × 1067" },
-  { id: "800x1280", label: "Tablet, 800 × 1280" },
-  { id: "1280x800", label: "Tablet, landscape, 1280 × 800" },
-];
-
-export function parseScreen(id: string): { width: number; height: number } {
-  const [width, height] = (/^\d+x\d+$/.test(id) ? id : DEFAULT_SETTINGS.codeScreen).split("x").map(Number);
-  return { width, height };
-}
 
 /** Takes over what is valid and falls back to the default for the rest. */
 export function readSettings(raw: unknown): Settings {
@@ -71,7 +55,6 @@ export function readSettings(raw: unknown): Settings {
   }
   const result = settings as unknown as Settings;
   if (!/^[a-z]{2}$/.test(result.codeLanguage)) result.codeLanguage = DEFAULT_SETTINGS.codeLanguage;
-  if (!/^\d+x\d+$/.test(result.codeScreen)) result.codeScreen = DEFAULT_SETTINGS.codeScreen;
   return result;
 }
 
@@ -98,7 +81,7 @@ type NumberKey = { [K in keyof Settings]: Settings[K] extends number ? K : never
 interface Row {
   label: string;
   hint?: string;
-  control: { kind: "switch"; key: BooleanKey } | { kind: "number"; key: NumberKey; unit: string } | { kind: "choice"; key: "codeLanguage" | "codeScreen"; options: Array<{ id: string; label: string }> };
+  control: { kind: "switch"; key: BooleanKey } | { kind: "number"; key: NumberKey; unit: string } | { kind: "choice"; key: "codeLanguage"; options: Array<{ id: string; label: string }> };
 }
 
 interface Section {
@@ -115,6 +98,8 @@ const ICONS = {
   keyboard: '<rect x="2" y="4.5" width="12" height="7" rx="1.5"/><path d="M4.3 7h.1M6.4 7h.1M8.5 7h.1M10.6 7h.1M5 9.4h6"/>',
   files: '<path d="M3 2.5h6l4 4v7H3z"/><path d="M9 2.5v4h4"/>',
   code: '<path d="M5.5 5.5L2.5 8l3 2.5M10.5 5.5l3 2.5-3 2.5M9 3.5l-2 9"/>',
+  devices: '<rect x="2" y="3.5" width="8.5" height="6.5" rx="1"/><path d="M4.5 12.5h3.5"/><rect x="11.5" y="6" width="3" height="6.5" rx=".8"/>',
+  font: '<path d="M4 13 8 3l4 10M5.4 9.5h5.2"/>',
   bell: '<path d="M4 7a4 4 0 0 1 8 0c0 3 1.2 4 1.2 4H2.8S4 10 4 7zM6.7 13.3a1.5 1.5 0 0 0 2.6 0"/>',
   app: '<path d="M8 2.5v7.5M4.8 7 8 10.2 11.2 7M3 13.3h10"/>',
   help: '<circle cx="8" cy="8" r="5.5"/><path d="M6.3 6.3a1.8 1.8 0 1 1 2.7 1.5c-.6.4-1 .8-1 1.7M8 11.4h.1"/>',
@@ -165,8 +150,7 @@ const PAGE: Section[] = [
 ];
 
 const CODE_ROWS: Row[] = [
-  { label: "Texts in", hint: "Used when the codebase has this language, else its default texts.", control: { kind: "choice", key: "codeLanguage", options: [{ id: "de", label: "German" }, { id: "en", label: "English" }, { id: "fr", label: "French" }, { id: "nl", label: "Dutch" }] } },
-  { label: "Drawn for", hint: "App pages adapt to this size. Forms keep their own width.", control: { kind: "choice", key: "codeScreen", options: CODE_SCREENS } },
+  { label: "Texts in", hint: "Used when the codebase has this language, else its default texts. Pages are drawn for the device picked under Preview.", control: { kind: "choice", key: "codeLanguage", options: [{ id: "de", label: "German" }, { id: "en", label: "English" }, { id: "fr", label: "French" }, { id: "nl", label: "Dutch" }] } },
 ];
 
 export interface SettingsLinks {
@@ -199,6 +183,9 @@ export interface SettingsSources {
   agents?: () => AgentInfo | null;
   copy?: (text: string, what: string) => void;
   openRequirements?: () => void;
+  /** Elements with settings of their own. */
+  devices?: () => HTMLElement;
+  font?: () => HTMLElement;
   /** Installs the editor as an app; null when the browser does not offer it. */
   install?: () => (() => void) | null;
 }
@@ -342,6 +329,8 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
       }
       grid.appendChild(card(entry, lines));
     }
+    if (sources.devices) grid.appendChild(card({ id: "devices", title: "Devices", description: "The screens this browser designs for.", icon: ICONS.devices }, [line("Sizes to design for", "For the preview, the checks and screens drawn from code.", sources.devices(), "div")]));
+    if (sources.font) grid.appendChild(card({ id: "font", title: "Font", description: "The typeface of the editor, of pictures and of PDFs.", icon: ICONS.font }, [sources.font()]));
     const agents = sources.agents?.();
     if (agents) {
       const status = document.createElement("span");

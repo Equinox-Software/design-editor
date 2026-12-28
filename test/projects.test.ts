@@ -198,8 +198,8 @@ describe("projects view", () => {
     (dialog.querySelector("#wizard-new-name") as HTMLInputElement).value = "demo";
     dialog.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("submit"));
     await flush();
-    expect(dialog.querySelector(".wizard-status")?.textContent).toBe("already exists");
-    expect(dialog.querySelector(".wizard-status")?.classList.contains("error")).toBe(true);
+    expect(dialog.querySelector(".wizard-status")?.textContent).toContain("already exists");
+    expect(dialog.querySelector(".wizard-status")?.classList.contains("alert-error")).toBe(true);
     expect(h.wizard()).not.toBeNull();
   });
 

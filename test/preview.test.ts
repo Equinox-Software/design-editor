@@ -45,8 +45,8 @@ test("linkAt clicks through labels but not through covering layers", () => {
     }),
   );
   const layout = computeLayout(doc);
-  expect(linkAt(doc, layout, 30, 10)).toEqual({ screen: "Home" });
-  expect(linkAt(doc, layout, 10, 10)).toEqual({ screen: "Home" });
+  expect(linkAt(doc, layout, 30, 10)?.link).toEqual({ screen: "Home" });
+  expect(linkAt(doc, layout, 10, 10)?.link).toEqual({ screen: "Home" });
   expect(linkAt(doc, layout, 80, 30)).toBeNull();
   expect(linkAt(doc, layout, 150, 150)).toBeNull();
 });

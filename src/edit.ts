@@ -3,6 +3,7 @@
 // validates values the same way the editor's model does.
 
 import { createNode, findNode, findParent, insertNode, removeNode, type Border, type BoxShadow, type ComponentProperty, type DesignDoc, type DesignNode, type IconRef, type ImageFit, type NodeLink, type NodeType, type ScreenMeta, type SizingMode, type StackLayout, type TextRun } from "./model.ts";
+import type { Outcome } from "./flow.ts";
 import { componentObstacle, freeComponentName } from "./instances.ts";
 import { createComponentLayer, COMPONENTS, type ComponentId } from "./components.ts";
 import { parseIconRef } from "./icons.ts";
@@ -170,14 +171,23 @@ function parseComponentProperties(value: unknown): ComponentProperty[] | null {
   return properties.length > 0 ? properties : null;
 }
 
+function parseOutcome(value: unknown): Outcome {
+  if (!isObject(value)) throw new Error("link must be { screen, state?, when?, or? } or null");
+  const screen = stringValue(value.screen, "link.screen").trim();
+  if (!screen) throw new Error("link.screen must not be empty");
+  const state = String(value.state ?? "").trim();
+  const when = String(value.when ?? "").trim();
+  return { screen, ...(state ? { state } : {}), ...(when ? { when } : {}) };
+}
+
 function parseLink(value: unknown): NodeLink | null | undefined {
   if (value === undefined) return undefined;
   if (value === null) return null;
-  if (!isObject(value)) throw new Error("link must be { screen, state? } or null");
-  const screen = stringValue(value.screen, "link.screen").trim();
-  if (!screen) throw new Error("link.screen must not be empty");
-  const state = value.state === undefined || value.state === null ? undefined : String(value.state).trim() || undefined;
-  return state ? { screen, state } : { screen };
+  const first = parseOutcome(value);
+  const others = (value as { or?: unknown }).or;
+  if (others === undefined || others === null) return first;
+  if (!Array.isArray(others)) throw new Error("link.or must be a list of { screen, state?, when? }");
+  return others.length > 0 ? { ...first, or: others.map(parseOutcome) } : first;
 }
 
 function parseScreen(value: unknown): ScreenMeta | null | undefined {

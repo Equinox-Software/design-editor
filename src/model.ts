@@ -130,6 +130,32 @@ export interface JsonFormsDocument {
 export interface NodeLink {
   screen: string;
   state?: string;
+  /** Condition it goes there under, such as "the password is right". */
+  when?: string;
+  /** Where else it may lead, under other conditions. */
+  or?: Array<Omit<NodeLink, "or">>;
+}
+
+/** One screen on the way of a user story. */
+export interface StoryStep {
+  screen: string;
+  state?: string;
+  /** What the person does here to get on. */
+  action?: string;
+  /** What has to be true here, an acceptance criterion. */
+  expect?: string;
+}
+
+export interface Story {
+  /** Unique within a session only, like the ids of layers. */
+  id: string;
+  name: string;
+  /** Epics, stories and requirements it stands for, see tracking.ts. */
+  tracks?: string[];
+  as?: string;
+  want?: string;
+  so?: string;
+  steps: StoryStep[];
 }
 
 /**
@@ -271,6 +297,8 @@ export interface DesignDoc {
   jsonforms?: JsonFormsDocument;
   /** Review notes pinned to the layout, saved with it. */
   comments?: Comment[];
+  /** Ways through the screens, see stories.ts. */
+  stories?: Story[];
   /** Pictures the layers show, as data URLs by name. */
   images?: Record<string, string>;
   /** Manually placed ruler guides in world coordinates. */

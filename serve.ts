@@ -6,6 +6,7 @@ import { networkInterfaces } from "node:os";
 import { handleAgentRequest } from "./agent-server.ts";
 import { handleAtlassianRequest } from "./atlassian.ts";
 import { handleDocsRequest } from "./docs-server.ts";
+import { handleDocumentRequest } from "./document-server.ts";
 import { handleRemoteRequest } from "./git-remote.ts";
 import { handleLiveRequest } from "./live-server.ts";
 import { handleProjectsRequest } from "./project-server.ts";
@@ -14,7 +15,7 @@ import { buildServerNetworkInfo, isShareHostname, parseServerOptions } from "./s
 
 const root = import.meta.dir;
 /** The files and folders the page may load; the rest of the repository stays private. */
-const PAGE_FILES = ["index.html", "styles.css", "favicon.svg", "sw.js", "manifest.webmanifest", "icons", "company-theme.json", "company-theme.example.json", "data", "samples", "docs/assets"];
+const PAGE_FILES = ["index.html", "styles.css", "favicon.svg", "sw.js", "manifest.webmanifest", "icons", "fonts", "company-theme.json", "company-theme.example.json", "data", "samples", "docs/assets"];
 /** Fixed, because the browser keeps open designs, settings and the installed app per address. */
 const DEFAULT_PORT = 4780;
 const TYPES: Record<string, string> = {
@@ -128,7 +129,7 @@ const start = (port: number) => Bun.serve({
     if (live) return live;
 
     const address = self.requestIP(request)?.address ?? null;
-    const local = (await handleAgentRequest(request, { address })) ?? (await handleAtlassianRequest(request, { address })) ?? (await handleRemoteRequest(request, { address }));
+    const local = (await handleAgentRequest(request, { address })) ?? (await handleAtlassianRequest(request, { address })) ?? (await handleRemoteRequest(request, { address })) ?? (await handleDocumentRequest(request, { address }));
     if (local) return local;
 
     const projects = await handleProjectsRequest(request);

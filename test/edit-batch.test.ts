@@ -25,6 +25,16 @@ describe("editing new node fields through patches", () => {
     expect(result.changed).toContain("runs");
   });
 
+  test("a link keeps its conditions and other outcomes", () => {
+    const node = createNode("rect", { name: "Sign in" });
+    const link = { screen: "Home", when: "the password is right", or: [{ screen: "Login", state: "error", when: "it is wrong" }] };
+    applyNodePatch(node, { link });
+    expect(node.link).toEqual(link);
+    applyNodePatch(node, { link: { screen: "Home", state: null } });
+    expect(node.link).toEqual({ screen: "Home" });
+    expect(() => applyNodePatch(node, { link: { screen: "Home", or: [{ state: "error" }] } })).toThrow(/link.screen/);
+  });
+
   test("applies image fit, focus, crop, component properties and slots", () => {
     const node = createNode("frame", { name: "Master" });
     applyNodePatch(node, {

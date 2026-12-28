@@ -5,6 +5,7 @@
 import type { DesignDoc, DesignNode } from "./model.ts";
 import { walkNodes } from "./model.ts";
 import { DEFAULT_STATE, screenIdOf, screenStateOf } from "./flow.ts";
+import { stepFrame, stepName } from "./stories.ts";
 
 /** "SHOP-12" in Jira, "page:123" or "page:123#R-1" in Confluence. */
 export type Reference = string;
@@ -84,9 +85,11 @@ export interface Coverage {
   id: string;
   name: string;
   screen: string;
+  /** The story of the design that leads there, when the layer itself has no reference. */
+  story?: string;
 }
 
-/** Every reference in the design with the layers that carry it. */
+/** Every reference in the design with the layers that carry it, and the screens of the stories written for it. */
 export function coverageOf(doc: DesignDoc): Map<Reference, Coverage[]> {
   const found = new Map<Reference, Coverage[]>();
   for (const frame of doc.root) {
@@ -95,6 +98,16 @@ export function coverageOf(doc: DesignDoc): Map<Reference, Coverage[]> {
     walkNodes([frame], (node) => {
       for (const ref of node.tracks ?? []) found.set(ref, [...(found.get(ref) ?? []), { id: node.id, name: node === frame ? screen : `${screen} › ${node.name}`, screen }]);
     });
+  }
+  for (const story of doc.stories ?? []) {
+    for (const ref of story.tracks ?? []) {
+      const places = found.get(ref) ?? [];
+      for (const step of story.steps) {
+        const frame = stepFrame(doc, step);
+        if (frame && !places.some(({ id }) => id === frame.id)) places.push({ id: frame.id, name: stepName(step), screen: stepName(step), story: story.id });
+      }
+      if (places.length > 0) found.set(ref, places);
+    }
   }
   return found;
 }

@@ -79,6 +79,7 @@ export async function prepareAssets(options: { root?: string; out?: string } = {
     await cp(join(root, "company-theme.json"), join(assets, "company-theme.json"));
   }
   await cp(join(root, "icons"), join(assets, "icons"), { recursive: true });
+  await cp(join(root, "fonts"), join(assets, "fonts"), { recursive: true });
   await cp(join(root, "data"), join(assets, "data"), { recursive: true });
   await cp(join(root, "samples"), join(assets, "samples"), { recursive: true });
 

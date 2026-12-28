@@ -17,7 +17,7 @@
 import { parseDesign, serializeDesign } from "../src/format.ts";
 import { computeLayout, boundsOf, fitView, type LayoutEntry } from "../src/layout.ts";
 import { exportJsonForms, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema } from "../src/jsonforms.ts";
-import { DEFAULT_STATE, flowSummary, flowToJson, flowToMermaid, readFlow, screenIdOf, screenStateOf } from "../src/flow.ts";
+import { DEFAULT_STATE, flowSummary, flowToJson, flowToMermaid, linksOf, readFlow, screenIdOf, screenStateOf, setLinks } from "../src/flow.ts";
 import { mockFramesFor, renderMockImage } from "../src/export-image.ts";
 import { findNode, walkNodes, type DesignDoc, type DesignNode, type JsonFormsElement } from "../src/model.ts";
 import { iconLabel } from "../src/icons.ts";
@@ -172,7 +172,7 @@ const TOOLS = [
   {
     name: "flow_link",
     description:
-      "Point a layer at a screen (and optionally one of its states) - the navigation a button triggers - and get the updated design back. The target must be an existing screen id from flow_overview.",
+      "Point a layer at a screen (and optionally one of its states) - the navigation a button triggers - and get the updated design back. The target must be an existing screen id from flow_overview. When the result depends on something, give every outcome its condition: the first call with `when`, the others with `when` and `add`.",
     inputSchema: {
       type: "object",
       properties: {
@@ -180,6 +180,8 @@ const TOOLS = [
         id: { type: "string", description: "Node id of the layer carrying the link." },
         screen: { type: "string", description: "Target screen id." },
         state: { type: "string", description: "Optional target state." },
+        when: { type: "string", description: 'Condition it leads there under, e.g. "the password is wrong".' },
+        add: { type: "boolean", description: "Keep the outcomes the layer has and add this one." },
       },
       required: ["id", "screen"],
     },
@@ -256,7 +258,7 @@ const TOOLS = [
         icon: { type: "string", description: 'Icon name or reference, e.g. "mui Home filled" or "mdi:home".' },
         component: { type: "string", description: "Component type override for this layer." },
         stack: { type: "object", description: "{ dir: row|column, gap, pad, wrap? }." },
-        link: { type: "object", description: "{ screen, state? } navigation target." },
+        link: { type: "object", description: "{ screen, state?, when?, or?: [{ screen, state?, when? }] } navigation target; `when` is the condition, `or` the other outcomes." },
         image: { type: "string", description: "Name of an embedded picture (image-data) to show." },
       },
       required: ["type"],
@@ -291,7 +293,7 @@ const TOOLS = [
         border: { type: "object", description: "{ color, width } or null." },
         shadow: { type: "object", description: "{ x, y, blur, spread, color } or null." },
         stack: { type: "object", description: "{ dir: row|column, gap, pad, wrap? } or null." },
-        link: { type: "object", description: "{ screen, state? } or null." },
+        link: { type: "object", description: "{ screen, state?, when?, or?: [{ screen, state?, when? }] } or null. Replaces all outcomes." },
         icon: { type: "string", description: 'Icon reference, e.g. "mui Home filled" or "mdi:home".' },
         component: { type: "string" },
         parent: { type: "string", description: "Move into this parent node id (empty moves to the canvas root)." },
@@ -490,14 +492,14 @@ export function flowOverview(doc: DesignDoc): string {
       `- ${screen.id}${screen.start ? " (start)" : ""}: states ${states}; ${screen.outgoing.length} out, ${screen.incoming.length} in`,
     );
     for (const edge of screen.outgoing) {
-      lines.push(`    -> ${edge.to}${edge.toState ? ` state ${edge.toState}` : ""}  from ${edge.path.slice(1).join(" / ")}`);
+      lines.push(`    -> ${edge.to}${edge.toState ? ` state ${edge.toState}` : ""}${edge.when ? ` when ${edge.when}` : ""}  from ${edge.path.slice(1).join(" / ")}`);
     }
   }
   for (const issue of report.issues) lines.push(`${issue.severity.toUpperCase()} ${issue.message}`);
   return lines.join("\n");
 }
 
-export function linkLayer(doc: DesignDoc, args: { id: string; screen: string; state?: string }): string {
+export function linkLayer(doc: DesignDoc, args: { id: string; screen: string; state?: string; when?: string; add?: boolean }): string {
   const node = findNode(doc.root, args.id);
   if (!node) throw new Error(`no node with id ${args.id}`);
   const report = readFlow(doc);
@@ -509,8 +511,9 @@ export function linkLayer(doc: DesignDoc, args: { id: string; screen: string; st
   if (args.state !== undefined && !target.states.some((state) => state.name === args.state)) {
     throw new Error(`screen ${args.screen} has no state "${args.state}" - states: ${target.states.map((state) => state.name).join(", ")}`);
   }
-  node.link = args.state ? { screen: args.screen, state: args.state } : { screen: args.screen };
-  return [`${node.name} links to ${args.screen}${args.state ? ` · ${args.state}` : ""}`, "", serializeDesign(doc)].join("\n");
+  const outcome = { screen: args.screen, ...(args.state ? { state: args.state } : {}), ...(args.when ? { when: args.when } : {}) };
+  setLinks(node, [...(args.add ? linksOf(node) : []), outcome]);
+  return [`${node.name} links to ${args.screen}${args.state ? ` · ${args.state}` : ""}${args.when ? ` when ${args.when}` : ""}`, "", serializeDesign(doc)].join("\n");
 }
 
 export function setScreen(doc: DesignDoc, args: { id: string; screen?: string; state?: string; start?: boolean }): string {
@@ -965,6 +968,8 @@ export async function call(name: string, args: Record<string, unknown>): Promise
           id: String(args.id ?? ""),
           screen: String(args.screen ?? ""),
           state: args.state === undefined ? undefined : String(args.state),
+          when: args.when === undefined ? undefined : String(args.when),
+          add: args.add === true || args.add === "true",
         }),
       );
     case "flow_screen":

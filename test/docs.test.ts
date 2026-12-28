@@ -109,7 +109,7 @@ describe("docs view", () => {
     await flush();
 
     expect(nav.querySelectorAll("button")).toHaveLength(0);
-    expect(article.querySelector(".docs-error")?.textContent).toContain("offline");
+    expect(article.querySelector(".alert-error")?.textContent).toContain("offline");
   });
 
   test("shows an empty state when no pages exist", async () => {

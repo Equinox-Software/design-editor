@@ -1,6 +1,7 @@
 // Pointer and keyboard interactions on the canvas: selection, move, resize,
 // marquee, pan/zoom, shape creation and inline text editing.
 
+import type { Toast } from "./alert.ts";
 import type { Editor } from "./state.ts";
 import type { Tool } from "./state.ts";
 import type { LayoutEntry } from "./layout.ts";
@@ -10,7 +11,7 @@ import { cloneNode, createNode, findNode, findParent, insertNode, removeNode, si
 import { boxOf, resizeBox, snapBox, snapTargets, type Box } from "./snap.ts";
 import { canChangeParent, dropPlace, groupLayers, moveInto, topMostIds, ungroupLayer } from "./structure.ts";
 import { copyLayers, pasteLayers } from "./clipboard.ts";
-import { linkOf, rootFrameOf, screenIdOf } from "./flow.ts";
+import { DEFAULT_STATE, linkOf, linksOf, rootFrameOf, screenIdOf, screenStateOf, setLinks } from "./flow.ts";
 import { iconName, icons } from "./icons.ts";
 import { componentOf } from "./components.ts";
 import { instanceAround } from "./instances.ts";
@@ -37,7 +38,7 @@ export interface InteractionHooks {
   togglePanels(): void;
   /** Opens the menu for the selection at a point of the window. */
   contextMenu(x: number, y: number): void;
-  toast(message: string): void;
+  toast: Toast;
   zoomIn(): void;
   zoomOut(): void;
   /** Show a screen (and state) on the canvas - used by links. */
@@ -449,10 +450,14 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       const ids = editor.selectedIds();
       if (target && ids.length > 0) {
         const screen = screenIdOf(target);
+        const state = screenStateOf(target);
         editor.update((doc) => {
           for (const id of ids) {
             const node = findNode(doc.root, id);
-            if (node) node.link = { screen };
+            if (!node) continue;
+            const links = linksOf(node);
+            const { when } = links.at(-1) ?? {};
+            setLinks(node, [...links.slice(0, -1), { screen, ...(state === DEFAULT_STATE ? {} : { state }), ...(when ? { when } : {}) }]);
           }
         });
       }
@@ -709,7 +714,7 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     void importImageFiles(editor, viewport, files, world).then((result) => {
       if (result.ok) {
         if (result.message) hooks.toast(result.message);
-      } else hooks.toast(result.message ?? "Could not add those images");
+      } else hooks.toast(result.message ?? "Could not add those images", "error");
     });
   });
 
@@ -760,11 +765,11 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     if (file) {
       void importImageFile(editor, viewport, file).then((result) => {
         if (result.message) hooks.toast(result.message);
-        else if (!result.ok) hooks.toast("Could not paste that image");
+        else if (!result.ok) hooks.toast("Could not paste that image", "error");
       });
       return;
     }
-    if (!pasteIntoEditor(editor, viewport, event.clipboardData?.getData("text/plain") ?? "")) hooks.toast("Nothing to paste");
+    if (!pasteIntoEditor(editor, viewport, event.clipboardData?.getData("text/plain") ?? "")) hooks.toast("Nothing to paste", "warning");
   });
 
   // Save works everywhere, also while typing in a field and on Windows/Linux
@@ -843,7 +848,7 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     } else if (mod && key === "g") {
       event.preventDefault();
       if (event.shiftKey) ungroupSelection(editor);
-      else if (!groupSelection(editor)) hooks.toast("Only layers of the same frame can be grouped, screens cannot");
+      else if (!groupSelection(editor)) hooks.toast("Only layers of the same frame can be grouped, screens cannot", "warning");
     } else if (mod && key === "a") {
       event.preventDefault();
       editor.select(editor.doc.root.map((node) => node.id));

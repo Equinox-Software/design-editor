@@ -165,6 +165,13 @@ function compareLayers(before: DesignNode, after: DesignNode, path: string, foun
   }
 }
 
+/** What is different between two layers that show the same thing, such as two states of a screen. */
+export function layerChanges(before: DesignNode, after: DesignNode): LayerChange[] {
+  const found: LayerChange[] = [];
+  compareLayers(before, after, "", found);
+  return found;
+}
+
 const screenName = (node: DesignNode): string => {
   const state = node.type === "frame" ? screenStateOf(node) : "default";
   return state === "default" ? node.name : `${node.name} · ${state}`;

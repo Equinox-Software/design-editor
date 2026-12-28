@@ -1,5 +1,6 @@
 // Dragging rows of the layers panel to reorder layers and move them between frames.
 
+import type { Toast } from "./alert.ts";
 import type { Editor } from "./state.ts";
 import { canDrag, layerDropAt, type LayerDrop, type ListedLayer } from "./layer-drop.ts";
 import { moveInto, topMostIds } from "./structure.ts";
@@ -9,7 +10,7 @@ export interface LayerDragHooks {
   rows(): ListedLayer[];
   /** Opens a collapsed layer the pointer rests on. */
   expand(id: string): void;
-  toast(message: string): void;
+  toast: Toast;
 }
 
 const START_DISTANCE = 4;
@@ -71,7 +72,7 @@ export function attachLayerDrag(editor: Editor, list: HTMLElement, hooks: LayerD
     if (!editor.selection.has(id)) editor.select([id]);
     moving = topMostIds(editor.doc, editor.selection);
     if (!moving.every((entry) => canDrag(editor.doc, entry))) {
-      hooks.toast("Layers inside a copy follow the main version - detach the copy to change them");
+      hooks.toast("Layers inside a copy follow the main version - detach the copy to change them", "warning");
       stop();
       return;
     }

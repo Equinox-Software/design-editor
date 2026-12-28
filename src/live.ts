@@ -4,6 +4,7 @@
 // postMessage. Every style change is applied live and can be copied back as
 // CSS for the project.
 
+import { say, type Level } from "./alert.ts";
 import { loadPictures } from "./live-capture.ts";
 import {
   LIVE_CHANNEL,
@@ -179,9 +180,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   let recording: ActiveRecording | null = null;
   let recordClock = 0;
 
-  const setStatus = (text: string): void => {
-    elements.status.textContent = text;
-  };
+  const setStatus = (text: string, level: Level | null = null): void => say(elements.status, text, level);
 
   const proxyUrlFor = (href: string): string => new URL(`api/live/proxy?url=${encodeURIComponent(href)}`, document.baseURI).href;
 
@@ -371,7 +370,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
       window.clearTimeout(connectTimer);
       connectTimer = null;
     }
-    setStatus(via === "direct" ? "connected" : "connected via bridge");
+    setStatus(via === "direct" ? "connected" : "connected via bridge", "success");
     elements.hint.classList.add("hidden");
     client?.pick(picking);
     client?.dots(elements.dots.checked);
@@ -636,7 +635,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   const open = (raw: string): void => {
     const url = normalizeLiveUrl(raw);
     if (!url) {
-      setStatus("Enter an http(s) URL");
+      setStatus("Enter an http(s) URL", "warning");
       elements.url.focus();
       return;
     }
@@ -659,7 +658,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
         const doc = win?.document;
         if (!win || !doc || !doc.body) throw new Error("no document");
         if (doc.body.dataset.slateLiveError) {
-          setStatus("could not reach the page - is the dev server running?");
+          setStatus("could not reach the page - is the dev server running?", "error");
           return;
         }
         client?.destroy();
@@ -683,7 +682,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
     setStatus("waiting for the bridge…");
     if (connectTimer !== null) window.clearTimeout(connectTimer);
     connectTimer = window.setTimeout(() => {
-      if (!connected) setStatus("not connected - add the bridge script");
+      if (!connected) setStatus("not connected - add the bridge script", "warning");
     }, 900);
   };
 

@@ -417,16 +417,17 @@
             <span id="preview-info" class="preview-info" aria-live="polite"></span>
             <button id="preview-close" class="primary-btn" type="button" title="Close the preview (Esc)" aria-label="Close" data-glyph="close"></button>
           </header>
+          <div id="preview-story" class="preview-story hidden" role="status"></div>
           <div id="preview-stage"></div>
         </section>
 
-        <div id="menu" class="island hidden"></div>
+        <div id="menu" class="island menu hidden"></div>
         <dialog id="palette" aria-label="Command palette">
           <input type="text" placeholder="Search commands, screens and layers" aria-label="Search commands, screens and layers" role="combobox" aria-expanded="true" aria-controls="palette-list" spellcheck="false" />
           <div id="palette-list" role="listbox" aria-label="Results"></div>
         </dialog>
         <input type="file" id="file-input" accept=".slate,.txt,.json" hidden />
-        <div id="toast" class="island hidden" role="status"></div>
+        <div id="toast" popover="manual" role="status"></div>
       </div>
     </div>
     <script type="module" src="./app.js"></script>

@@ -1,5 +1,6 @@
 // The find and replace panel over the canvas.
 
+import type { Toast } from "./alert.ts";
 import type { Editor } from "./state.ts";
 import { resolveColor } from "./model.ts";
 import { colorToToken, findMatches, isInCopy, normalColor, replaceMatches, replaceObstacle, type FindKind, type FindMatch, type FindQuery } from "./find.ts";
@@ -27,7 +28,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text 
   return node;
 }
 
-export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast(message: string): void; jump(id: string): void }): FindView {
+export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast: Toast; jump(id: string): void }): FindView {
   let kind: FindKind = "text";
   let drawnFor = "";
 
@@ -81,7 +82,7 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
   const replace = (only?: FindMatch): void => {
     const obstacle = replaceObstacle(kind, replacement.value);
     if (obstacle) {
-      hooks.toast(obstacle);
+      hooks.toast(obstacle, "warning");
       replacement.focus();
       return;
     }
@@ -89,7 +90,7 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
     editor.update((doc) => {
       count = replaceMatches(doc, query(), replacement.value, only);
     });
-    hooks.toast(count === 1 ? "Replaced 1 value" : `Replaced ${count} values`);
+    hooks.toast(count === 1 ? "Replaced 1 value" : `Replaced ${count} values`, "success");
   };
 
   /** Every color of the design, the most used first, to pick from. */
@@ -181,7 +182,7 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
     });
     find.value = `@${made.name}`;
     replacement.value = "";
-    hooks.toast(`@${made.name} is now used in ${made.count} places`);
+    hooks.toast(`@${made.name} is now used in ${made.count} places`, "success");
     drawnFor = "";
     render();
   });

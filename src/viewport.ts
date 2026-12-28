@@ -7,10 +7,12 @@
 // height that is left over in the viewport.
 
 import { textOfNode, type Device, type DesignNode, type ResizeRule } from "./model.ts";
+import { DEFAULT_DEVICES, type DeviceSize } from "./devices.ts";
 import { childPositions, hugHeight, hugWidth, sizeMode, stackPadding, wrapLines } from "./layout.ts";
 import { estimateTextWidth, wrapText } from "./text-metrics.ts";
 
-export type ViewportId = "design" | "phone" | "tablet" | "desktop" | "custom" | "all";
+/** "design", "all", "custom" or the id of a device. */
+export type ViewportId = string;
 
 export interface Size {
   w: number;
@@ -24,23 +26,18 @@ export interface ViewportPreset {
   size: Size | null;
 }
 
-export const VIEWPORTS: readonly ViewportPreset[] = [
-  { id: "design", label: "Design", size: null },
-  { id: "phone", label: "Phone", size: { w: 390, h: 844 } },
-  { id: "tablet", label: "Tablet", size: { w: 820, h: 1180 } },
-  { id: "desktop", label: "Desktop", size: { w: 1440, h: 900 } },
-];
+const DESIGN: ViewportPreset = { id: "design", label: "Design", size: null };
 
-/** The sizes "all" shows next to each other. */
-export const DEVICE_VIEWPORTS = VIEWPORTS.filter((viewport) => viewport.size !== null);
+/** The size a screen was drawn at, then every device. */
+export const viewports = (list: readonly DeviceSize[] = DEFAULT_DEVICES): ViewportPreset[] => [DESIGN, ...list.map(({ id, label, w, h }) => ({ id, label, size: { w, h } }))];
 
 export const CUSTOM_WIDTH = { min: 280, max: 1920 } as const;
 
 /** A viewport of any width, as tall as the usual device of that width. */
 export function customViewport(width: number): ViewportPreset {
   const w = Math.round(Math.min(CUSTOM_WIDTH.max, Math.max(CUSTOM_WIDTH.min, width)));
-  const like = VIEWPORTS.find((viewport) => viewport.id === deviceOf(w))!;
-  return { id: "custom", label: "Custom", size: { w, h: like.size!.h } };
+  const like = DEFAULT_DEVICES.find((device) => device.id === deviceOf(w))!;
+  return { id: "custom", label: "Custom", size: { w, h: like.h } };
 }
 
 export function deviceOf(width: number): Device {

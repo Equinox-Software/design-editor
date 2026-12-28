@@ -4,7 +4,7 @@
 // `type "name" x y w h {` and closes it with a lone `}`. Indentation is not
 // significant when parsing; the serializer always writes two spaces per depth.
 
-import { createNode, DEVICES, IMAGE_URL, newCommentId, walkNodes, RESIZE_X, RESIZE_Y, type BoxShadow, type Comment, type ComponentProperty, type DesignDoc, type DesignNode, type IconRef, type ImageFit, type JsonFormsElement, type LibraryData, type NodeLink, type NodeType, type SizingMode, type StackAlign, type StackJustify, type TextRun } from "./model.ts";
+import { createNode, DEVICES, IMAGE_URL, newCommentId, nextId, walkNodes, RESIZE_X, RESIZE_Y, type BoxShadow, type Comment, type ComponentProperty, type DesignDoc, type DesignNode, type IconRef, type ImageFit, type JsonFormsElement, type LibraryData, type NodeLink, type NodeType, type SizingMode, type StackAlign, type StackJustify, type Story, type TextRun } from "./model.ts";
 import { COMPONENTS } from "./components.ts";
 import { isMuiVariant, MUI_VARIANTS, muiIcon } from "./mui-icons.ts";
 import { linkInstance, mastersOf, OVERRIDABLE, overridesOf, partKeys, rebuildInstance, type Override } from "./instances.ts";
@@ -67,7 +67,8 @@ export const SLATE_PROPERTIES: Record<string, { hint: string; values?: readonly 
   text: { hint: '"content"' },
   runs: { hint: "JSON list of formatted pieces of text" },
   icon: { hint: "iconify set name", values: ["iconify", "mui"] },
-  link: { hint: '"Screen" it leads to' },
+  link: { hint: '"Screen" it leads to, state "…", when "…"' },
+  or: { hint: '"Screen" it leads to otherwise, state "…", when "…"' },
   screen: { hint: '"name" of the screen' },
   state: { hint: '"name" of the state' },
   start: { hint: "the first screen" },
@@ -116,6 +117,62 @@ function readQuoted(source: string, start: number, lineNo: number): { value: str
   }
   return fail(lineNo, "unterminated quoted string");
 }
+
+/** Reads `"Main" key "value" key "value"`; null when something else is in there. */
+function readFields<K extends string>(source: string, keys: readonly K[], lineNo: number): { main: string; fields: Partial<Record<K, string>> } | null {
+  const main = readQuoted(source, 0, lineNo);
+  const fields: Partial<Record<K, string>> = {};
+  let rest = source.slice(main.end).trim();
+  while (rest !== "") {
+    const key = keys.find((word) => rest.startsWith(`${word} `));
+    if (!key || key in fields) return null;
+    rest = rest.slice(key.length).trim();
+    const value = readQuoted(rest, 0, lineNo);
+    fields[key] = value.value;
+    rest = rest.slice(value.end).trim();
+  }
+  return { main: main.value, fields };
+}
+
+function readTarget(source: string, lineNo: number, word: "link" | "or"): Omit<NodeLink, "or"> {
+  const read = readFields(source, ["state", "when"], lineNo);
+  if (!read) fail(lineNo, `${word} expects ${word} "Screen" or ${word} "Screen" state "loading" when "the network is slow"`);
+  return { screen: read.main, ...read.fields };
+}
+
+/** What a line of a story can start with. */
+export const STORY_WORDS: Record<string, { hint: string }> = {
+  tracks: { hint: '"SHOP-12", what it stands for' },
+  as: { hint: '"returning customer"' },
+  want: { hint: '"to pay with a saved card"' },
+  so: { hint: '"checkout takes seconds"' },
+  step: { hint: '"Cart" state "empty" do "…" expect "…"' },
+};
+
+/** Reads one line inside of a `story` block. */
+function readStoryLine(story: Story, line: string, lineNo: number): void {
+  const word = line.split(/\s+/, 1)[0];
+  const rest = line.slice(word.length).trim();
+  if (word === "as" || word === "want" || word === "so") story[word] = readQuoted(rest, 0, lineNo).value;
+  else if (word === "tracks") story.tracks = [...(story.tracks ?? []), readQuoted(rest, 0, lineNo).value];
+  else if (word === "step") {
+    const read = readFields(rest, ["state", "do", "expect"], lineNo);
+    if (!read) fail(lineNo, 'step expects step "Screen" state "error" do "Press Retry" expect "a message says why"');
+    const { state, do: action, expect } = read.fields;
+    story.steps.push({ screen: read.main, ...(state === undefined ? {} : { state }), ...(action === undefined ? {} : { action }), ...(expect === undefined ? {} : { expect }) });
+  } else fail(lineNo, `unexpected "${word}" in a story - expected tracks, as, want, so or step`);
+}
+
+const storyLines = (story: Story): string[] => {
+  const line = (word: string, value: string | undefined): string[] => (value === undefined ? [] : [`${word} "${escapeQuoted(value)}"`]);
+  return [
+    ...(story.tracks ?? []).flatMap((ref) => line("tracks", ref)),
+    ...line("as", story.as),
+    ...line("want", story.want),
+    ...line("so", story.so),
+    ...story.steps.map((step) => [...line("step", step.screen), ...line("state", step.state), ...line("do", step.action), ...line("expect", step.expect)].join(" ")),
+  ];
+};
 
 /** Inverse of `readQuoted` for serialization. */
 function escapeQuoted(value: string): string {
@@ -549,22 +606,17 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
         return;
       }
       case "link": {
-        // link "Screen" or link "Screen" state "loading"
         if (rest === "none") {
           delete node.link;
           return;
         }
-        const target = readQuoted(rest, 0, lineNo);
-        const tail = rest.slice(target.end).trim();
-        if (tail === "") {
-          node.link = { screen: target.value };
-          return;
-        }
-        const stateRest = tail.startsWith("state ") ? tail.slice("state ".length).trim() : "";
-        if (stateRest === "") fail(lineNo, 'link expects link "Screen" or link "Screen" state "loading"');
-        node.link = { screen: target.value, state: readQuoted(stateRest, 0, lineNo).value };
+        node.link = readTarget(rest, lineNo, "link");
         return;
       }
+      case "or":
+        if (!node.link) fail(lineNo, 'or belongs after "link"');
+        node.link = { ...node.link, or: [...(node.link.or ?? []), readTarget(rest, lineNo, "or")] };
+        return;
       case "screen":
         node.screen = { ...node.screen, id: readQuoted(rest, 0, lineNo).value };
         return;
@@ -710,6 +762,18 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
       continue;
     }
 
+    if (current === null && line.startsWith("story ")) {
+      if (!line.endsWith("{")) fail(lineNo, 'expected "{" at the end of the story header');
+      const story: Story = { id: nextId(), name: readQuoted(line.slice("story".length, -1).trim(), 0, lineNo).value, steps: [] };
+      for (index += 1; index < lines.length && lines[index].trim() !== "}"; index += 1) {
+        const inner = lines[index].trim();
+        if (inner !== "") readStoryLine(story, inner, index + 1);
+      }
+      if (index >= lines.length) fail(lineNo, 'unclosed story block - missing "}"');
+      (doc.stories ??= []).push(story);
+      continue;
+    }
+
     if (line.endsWith("{")) {
       const node = parseNodeHeader(line.slice(0, -1).trim(), lineNo);
       if (current) current.children.push(node);
@@ -817,7 +881,7 @@ function overrideLines(changes: Override, node: DesignNode): string[] {
     else if (key === "visible") lines.push(node.visible ? "visible" : "hidden");
     else if (key === "icon" && node.icon) lines.push(iconLine(node.icon));
     else if (key === "image") lines.push(node.image === undefined ? "image none" : `image "${escapeQuoted(node.image)}"`);
-    else if (key === "link") lines.push(node.link ? linkLine(node.link) : "link none");
+    else if (key === "link") lines.push(...(node.link ? linkLines(node.link) : ["link none"]));
     else if (key === "border") lines.push(node.border ? `border ${node.border.color} ${formatNumber(node.border.width)}` : "border none");
     else if (key === "radius" || key === "opacity") lines.push(`${key} ${formatNumber(node[key])}`);
     else if (key === "fontSize" || (key === "fontWeight" && !("fontSize" in changes))) lines.push(`size ${formatNumber(node.fontSize)} ${formatNumber(node.fontWeight)}`);
@@ -839,7 +903,8 @@ function overrideLines(changes: Override, node: DesignNode): string[] {
 }
 
 const iconLine = (icon: IconRef): string => `icon iconify ${icon.set} ${icon.name}`;
-const linkLine = (link: NodeLink): string => `link "${escapeQuoted(link.screen)}"${link.state !== undefined ? ` state "${escapeQuoted(link.state)}"` : ""}`;
+const linkLines = (link: NodeLink): string[] =>
+  [link, ...(link.or ?? [])].map(({ screen, state, when }, index) => `${index === 0 ? "link" : "or"} "${escapeQuoted(screen)}"${state === undefined ? "" : ` state "${escapeQuoted(state)}"`}${when === undefined ? "" : ` when "${escapeQuoted(when)}"`}`);
 
 /** What is noted on a layer rather than drawn. */
 const noteLines = (node?: DesignNode): string[] => [...(node?.task ? [`task "${escapeQuoted(node.task)}"`] : []), ...(node?.tracks ?? []).map((ref) => `tracks "${escapeQuoted(ref)}"`)];
@@ -850,7 +915,7 @@ function serializeInstance(node: DesignNode, master: DesignNode, depth: number, 
   if (!node.visible) lines.push(`${inner}hidden`);
   lines.push(...placementLines(node).map((line) => inner + line));
   if (node.props && Object.keys(node.props).length > 0) lines.push(`${inner}props ${stableJson(node.props)}`);
-  if (node.link) lines.push(inner + linkLine(node.link));
+  if (node.link) lines.push(...linkLines(node.link).map((line) => inner + line));
   lines.push(...noteLines(node).map((line) => inner + line));
   const overrides = overridesOf(master, node);
   const parts = new Map<string, DesignNode>();
@@ -970,7 +1035,7 @@ function serializeNode(node: DesignNode, depth: number, lines: string[], masters
     if (node.screen.state !== undefined) push(`state "${escapeQuoted(node.screen.state)}"`);
     if (node.screen.start) push("start");
   }
-  if (node.link) push(linkLine(node.link));
+  if (node.link) linkLines(node.link).forEach(push);
   noteLines(node).forEach(push);
 
   for (const child of node.children) serializeNode(child, depth + 1, lines, masters);
@@ -1031,6 +1096,8 @@ export function serializeDesign(doc: DesignDoc): string {
       lines.push("}");
     });
   }
+
+  for (const story of doc.stories ?? []) lines.push("", `story "${escapeQuoted(story.name)}" {`, ...storyLines(story).map((line) => `  ${line}`), "}");
 
   if (doc.root.length > 0) {
     lines.push("");

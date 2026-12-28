@@ -2,6 +2,7 @@
 // Every function rebuilds its container from the editor state; main.ts skips
 // a panel while it contains the focused element so typing never gets lost.
 
+import { alertBox, levelIcon } from "./alert.ts";
 import { showGlyph, type Glyph } from "./glyphs.ts";
 import { trackingField } from "./tracking-view.ts";
 import type { Editor } from "./state.ts";
@@ -20,11 +21,13 @@ import { embedImage } from "./image-embed.ts";
 import { countOverrides, createComponent, detachCopy, dissolveComponent, resetCopy, selectedCopy } from "./component-view.ts";
 import { deleteSelection, duplicateSelection, groupSelection } from "./interaction.ts";
 import { colorUsage, componentUsage, elementUsage, usageSummary } from "./overview.ts";
-import { addScreen, addScreenState, flowSummary, flowToJson, flowToMermaid, layoutFlow, readFlow } from "./flow.ts";
+import { addScreen, addScreenState, flowSummary, flowToJson, flowToMermaid, linksOf, readFlow, screenIdOf, screenOfNode, setLinks, type Outcome } from "./flow.ts";
 import { iconKey, iconLabel, iconName, icons, parseIconRef } from "./icons.ts";
 import { isMuiVariant, MUI_VARIANT_LABELS, MUI_VARIANTS, muiIcon, muiNameOf } from "./mui-icons.ts";
 import { renderMarkdown } from "./markdown.ts";
 import { renderMermaid } from "./mermaid.ts";
+import { drawScreenMap, placeOnMap, screenMapOf, type ScreenMap } from "./screen-map.ts";
+import { renderMockImage } from "./export-image.ts";
 import {
   controlInfo,
   createElementNode,
@@ -99,7 +102,8 @@ interface LayerDescriptor {
 }
 
 function linkLabel(node: DesignNode): string {
-  return node.link ? `${node.link.screen}${node.link.state ? ` · ${node.link.state}` : ""}` : "";
+  const [first, ...others] = linksOf(node);
+  return first ? `${first.screen}${first.state ? ` · ${first.state}` : ""}${others.length > 0 ? ` +${others.length}` : ""}` : "";
 }
 
 function layerSignature(node: DesignNode, depth: number): string {
@@ -664,9 +668,7 @@ export function renderChecks(editor: Editor, container: HTMLElement, summary: HT
   const errors = findings.filter((finding) => finding.severity === "error").length;
   summary.textContent = `${errors} ${errors === 1 ? "error" : "errors"}, ${findings.length - errors} ${findings.length - errors === 1 ? "warning" : "warnings"}`;
   if (findings.length === 0) {
-    const ok = el("div", "jf-ok");
-    ok.textContent = "No findings - contrast, text, sizes, links and viewports look fine.";
-    container.appendChild(ok);
+    container.appendChild(alertBox("success", "No findings - contrast, text, sizes, links and viewports look fine."));
     return;
   }
   const kinds = new Map<CheckKind, CheckFinding[]>();
@@ -679,11 +681,9 @@ export function renderChecks(editor: Editor, container: HTMLElement, summary: HT
     for (const finding of group) {
       const row = el("button", `flow-issue ${finding.severity}`) as HTMLButtonElement;
       row.type = "button";
-      const badge = el("span", "jf-severity");
-      badge.textContent = finding.severity;
       const message = el("span", "flow-issue-text");
       message.textContent = finding.message;
-      row.append(badge, message);
+      row.append(levelIcon(finding.severity), message);
       const { nodeId } = finding;
       if (nodeId) row.addEventListener("click", () => onJump(nodeId));
       else row.disabled = true;
@@ -931,6 +931,26 @@ function renderScreenInspector(editor: Editor, container: HTMLElement, node: Des
   if (node.type !== "frame" || !editor.doc.root.includes(node)) return;
   const box = section(container, "Screen");
 
+  const place = placeOnMap(screenMapOf(readFlow(editor.doc), editor.doc), screenIdOf(node), { w: 250, h: 170 });
+  if (place) {
+    const picture = el("div", "screen-place");
+    picture.innerHTML = place.svg;
+    const svg = picture.querySelector("svg")!;
+    svg.setAttribute("role", "group");
+    svg.setAttribute("aria-label", `Where ${screenIdOf(node)} sits among the screens`);
+    svg.querySelectorAll<SVGGElement>(".map-screen").forEach((card) => {
+      const id = card.querySelector("title")!.textContent!;
+      if (id === screenIdOf(node)) return;
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.addEventListener("click", () => goToScreen(id));
+      card.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") goToScreen(id);
+      });
+    });
+    box.appendChild(picture);
+  }
+
   box.appendChild(
     textField("Screen", node.screen?.id ?? "", (value) =>
       editor.update((doc) => {
@@ -992,79 +1012,77 @@ function renderScreenInspector(editor: Editor, container: HTMLElement, node: Des
   box.appendChild(addRow);
 }
 
-/** Navigation target of the selected layer, with a canvas picker. */
+/** Where the selected layer leads, under which conditions, with a canvas picker. */
 function renderLinkInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
   const box = section(container, "Link");
-  const screens = readFlow(editor.doc).screens;
-  const target = node.link?.screen ?? "";
+  const { screens } = readFlow(editor.doc);
+  const outcomes = linksOf(node);
 
-  const options: Array<[string, string]> = [["", "No link"], ...screens.map((screen) => [screen.id, screen.id] as [string, string])];
-  if (target && !screens.some((screen) => screen.id === target)) options.push([target, `${target} (missing)`]);
+  const change = (run: (outcomes: Outcome[]) => Outcome[]): void =>
+    editor.update((doc) => {
+      const selected = findNode(doc.root, node.id);
+      if (selected) setLinks(selected, run(linksOf(selected)));
+    });
+  const button = (name: Glyph, label: string, title: string, run: () => void): HTMLButtonElement => {
+    const made = el("button", "ghost-btn") as HTMLButtonElement;
+    made.type = "button";
+    showGlyph(made, name, label, title);
+    made.addEventListener("click", run);
+    return made;
+  };
 
-  const row = el("div", "insp-row");
-  row.appendChild(
-    selectField(options, target, (value) =>
-      editor.update((doc) => {
-        const selected = findNode(doc.root, node.id);
-        if (!selected) return;
-        if (!value) {
-          delete selected.link;
-          return;
-        }
-        const state = selected.link?.state;
-        const known = readFlow(doc).screens.find((screen) => screen.id === value)?.states.some((entry) => entry.name === state);
-        selected.link = state && known ? { screen: value, state } : { screen: value };
-      }),
-    ),
-  );
-
-  const targetScreen = screens.find((screen) => screen.id === target);
-  const stateOptions: Array<[string, string]> = [["", "any state"], ...(targetScreen?.states.map((state) => [state.name, state.name] as [string, string]) ?? [])];
-  row.appendChild(
-    selectField(stateOptions, node.link?.state ?? "", (value) =>
-      editor.update((doc) => {
-        const selected = findNode(doc.root, node.id);
-        if (!selected?.link) return;
-        selected.link = value ? { ...selected.link, state: value } : { screen: selected.link.screen };
-      }),
-    ),
-  );
-  box.appendChild(row);
+  const outcomeFields = (outcome: Outcome | null, index: number): HTMLElement => {
+    const target = outcome?.screen ?? "";
+    const group = el("div", "link-outcome");
+    const set = (values: Partial<Outcome>): void =>
+      change((all) => {
+        const next = { ...all[index], ...values } as Outcome;
+        if (!next.state) delete next.state;
+        if (!next.when) delete next.when;
+        return Object.assign([...all], { [index]: next });
+      });
+    const options: Array<[string, string]> = [["", "No link"], ...screens.map((screen) => [screen.id, screen.id] as [string, string])];
+    if (target && !screens.some((screen) => screen.id === target)) options.push([target, `${target} (missing)`]);
+    const row = el("div", "insp-row");
+    const statesOf = (id: string): string[] => screens.find((screen) => screen.id === id)?.states.map((state) => state.name) ?? [];
+    row.append(
+      selectField(options, target, (value) => (value ? set({ screen: value, state: outcome?.state && statesOf(value).includes(outcome.state) ? outcome.state : undefined }) : change((all) => all.filter((_, other) => other !== index)))),
+      selectField([["", "any state"], ...statesOf(target).map((state) => [state, state] as [string, string])], outcome?.state ?? "", (value) => outcome && set({ state: value || undefined })),
+    );
+    group.append(row);
+    if (!outcome) return group;
+    const when = el("label", "link-when");
+    const input = document.createElement("input");
+    Object.assign(input, { value: outcome.when ?? "", placeholder: outcomes.length > 1 ? "the password is wrong" : "always" });
+    input.setAttribute("aria-label", "Condition");
+    input.addEventListener("change", () => set({ when: input.value.trim() || undefined }));
+    when.append("When", input);
+    group.append(when);
+    return group;
+  };
+  box.append(...(outcomes.length > 0 ? outcomes : [null]).map(outcomeFields));
 
   const actions = el("div", "insp-row link-actions");
-  const pick = el("button", "ghost-btn") as HTMLButtonElement;
-  pick.type = "button";
-  showGlyph(pick, "pointer", "Pick target", "Pick the target: click a screen on the canvas (L)");
-  pick.addEventListener("click", () => {
-    editor.tool = "link";
-    editor.emit();
-  });
-  actions.appendChild(pick);
-
-  if (target) {
-    const go = el("button", "ghost-btn") as HTMLButtonElement;
-    go.type = "button";
-    showGlyph(go, "target", "Go to the target");
-    go.addEventListener("click", () => goToScreen(target, node.link?.state));
-    actions.appendChild(go);
-
-    const clear = el("button", "ghost-btn") as HTMLButtonElement;
-    clear.type = "button";
-    showGlyph(clear, "unlink", "Clear the link");
-    clear.addEventListener("click", () =>
-      editor.update((doc) => {
-        const selected = findNode(doc.root, node.id);
-        if (selected) delete selected.link;
-      }),
+  actions.append(
+    button("pointer", "Pick target", "Pick the target: click a screen on the canvas (L)", () => {
+      editor.tool = "link";
+      editor.emit();
+    }),
+  );
+  if (outcomes.length > 0) {
+    const [{ screen, state }] = outcomes;
+    actions.append(
+      button("plus", "Another outcome", "Lead somewhere else under another condition", () => change((all) => [...all, { screen: screenOfNode(editor.doc, node.id) ?? screen }])),
+      button("target", "Go to the target", "Go to the target", () => goToScreen(screen, state)),
+      button("unlink", "Clear the link", "Clear the link", () => change(() => [])),
     );
-    actions.appendChild(clear);
   }
-  box.appendChild(actions);
+  box.append(actions);
 
-  if (!target) {
+  if (outcomes.length === 0) {
     const note = el("div", "jf-insp-note");
     note.textContent = "Pick a screen, or press L and click one on the canvas.";
-    box.appendChild(note);
+    box.append(note);
   }
 }
 
@@ -1247,7 +1265,7 @@ function renderIconInspector(editor: Editor, container: HTMLElement, node: Desig
   };
 
   const previewRow = el("div", "insp-icon-preview");
-  const preview = document.createElementNS(SVG_NS, "svg") as SVGElement;
+  const preview = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   preview.setAttribute("aria-hidden", "true");
   const glyph = icons.glyph(ref);
   preview.setAttribute("viewBox", glyph ? `0 0 ${glyph.width} ${glyph.height}` : "0 0 24 24");
@@ -2342,14 +2360,6 @@ export function renderOverview(editor: Editor, container: HTMLElement, summary: 
 
 // ---------------------------------------------------------------- screens
 
-const SVG_NS = "http://www.w3.org/2000/svg";
-
-function svgEl(tag: string, attrs: Record<string, string> = {}): SVGElement {
-  const element = document.createElementNS(SVG_NS, tag) as SVGElement;
-  for (const [name, value] of Object.entries(attrs)) element.setAttribute(name, value);
-  return element;
-}
-
 function connectionRow(arrow: string, target: string, detail: string, onJump: () => void): HTMLButtonElement {
   const row = el("button", "screen-link") as HTMLButtonElement;
   row.type = "button";
@@ -2385,7 +2395,74 @@ function addForm(className: string, placeholder: string, buttonLabel: string, on
   return form;
 }
 
-/** The app's screens: flow graph, states per screen, connections and issues. */
+/** Pictures of the screens as addresses, by frame; kept until newer ones are drawn. */
+const screenThumbs = new Map<string, string>();
+const BLANK_THUMB = "data:,";
+/** A wide map shrinks this far to fit, then it scrolls. */
+const LEAST_MAP_SCALE = 0.68;
+let thumbRun = 0;
+
+/** Draws the pictures of a map anew while nothing else is to do, as a design may have hundreds. */
+function refreshThumbs(editor: Editor, svg: SVGElement, map: ScreenMap): void {
+  const run = ++thumbRun;
+  const { doc, look } = editor;
+  const images = [...svg.querySelectorAll("image")];
+  const frames = map.screens.flatMap(({ frame }) => (frame ? [frame.id] : []));
+  const known = new Set(frames);
+  for (const id of screenThumbs.keys()) if (!known.has(id)) screenThumbs.delete(id);
+  const layout = computeLayout(doc);
+  const later = window.requestIdleCallback ?? ((work: (deadline: { timeRemaining(): number }) => void) => window.setTimeout(() => work({ timeRemaining: () => 0 }), 16));
+  let next = 0;
+  const work = (deadline: { timeRemaining(): number }): void => {
+    if (run !== thumbRun || !svg.isConnected) return;
+    do {
+      const id = frames[next];
+      if (id === undefined) return;
+      const picture = renderMockImage(doc, [{ frameId: id }], { padding: 0, background: "none", look, layout });
+      const address = `data:image/svg+xml,${encodeURIComponent(picture.svg.replace("<svg ", '<svg preserveAspectRatio="xMidYMin slice" '))}`;
+      if (screenThumbs.get(id) !== address || images[next]?.getAttribute("href") !== address) images[next]?.setAttribute("href", address);
+      screenThumbs.set(id, address);
+      next += 1;
+    } while (deadline.timeRemaining() > 4);
+    later(work);
+  };
+  if (frames.length > 0) later(work);
+}
+
+/** Points out a screen of the map with everything it leads to and from; none for all alike. */
+function showWays(svg: Element, screen: string | null): void {
+  const near = new Set<string>();
+  const items = [...svg.querySelectorAll<SVGElement>("[data-from]")];
+  for (const { dataset } of items) if (dataset.from === screen || dataset.to === screen) near.add(dataset.from!).add(dataset.to!);
+  const mark = (item: SVGElement, isNear: boolean): void => {
+    item.classList.toggle("near", screen !== null && isNear);
+    item.classList.toggle("far", screen !== null && !isNear);
+  };
+  for (const item of items) {
+    const isNear = item.dataset.from === screen || item.dataset.to === screen;
+    mark(item, isNear);
+    const arrow = item.getAttribute("marker-end");
+    if (arrow) item.setAttribute("marker-end", arrow.replace(/(?:-near)?\)$/, isNear ? "-near)" : ")"));
+  }
+  svg.querySelectorAll<SVGElement>("[data-screen]").forEach((card) => {
+    const isCurrent = card.dataset.screen === screen;
+    mark(card, near.has(card.dataset.screen!) || isCurrent);
+    card.classList.toggle("current", isCurrent);
+  });
+}
+
+/** Points out the screen of the selected layer on the map. */
+function markOpenScreen(editor: Editor, container: HTMLElement): void {
+  const svg = container.querySelector(".flow-map svg");
+  if (!svg) return;
+  const [selected] = editor.selection;
+  const open = selected ? screenOfNode(editor.doc, selected) : null;
+  const cards = [...svg.querySelectorAll<SVGElement>("[data-screen]")];
+  const card = open === null ? undefined : cards.find((entry) => entry.querySelector("title")?.textContent === open);
+  showWays(svg, card?.dataset.screen ?? null);
+}
+
+/** The app's screens: their map, the states of each, connections and issues. */
 export function renderScreens(
   editor: Editor,
   container: HTMLElement,
@@ -2394,7 +2471,7 @@ export function renderScreens(
   onCopy: (text: string, label: string) => void,
   onExportImage: (frames: Array<{ frameId: string; title?: string }>, name: string) => void,
 ): void {
-  if (!stale(container, String(editor.docRevision))) return;
+  if (!stale(container, `${editor.docRevision} ${editor.look}`)) return markOpenScreen(editor, container);
   container.replaceChildren();
   const report = readFlow(editor.doc);
   const counts = flowSummary(report);
@@ -2433,60 +2510,33 @@ export function renderScreens(
   copyJson.addEventListener("click", () => onCopy(`${JSON.stringify(flowToJson(report), null, 2)}\n`, "flow JSON"));
   actions.append(copyMermaid, copyJson);
 
-  // Flow graph: screens as boxes, links as labelled arrows.
-  const graph = layoutFlow(report);
-  const svg = svgEl("svg", {
-    class: "flow-graph",
-    viewBox: `0 0 ${graph.width} ${graph.height}`,
-    width: String(graph.width),
-    height: String(graph.height),
-    role: "img",
-    "aria-label": "Screen flow",
-  });
-  const defs = svgEl("defs");
-  const marker = svgEl("marker", { id: "flow-arrow", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto-start-reverse" });
-  marker.appendChild(svgEl("path", { d: "M 0 0 L 10 5 L 0 10 z", class: "flow-arrow-head" }));
-  defs.appendChild(marker);
-  svg.appendChild(defs);
-
-  for (const edge of graph.edges) {
-    const path = svgEl("path", { d: edge.d, class: "flow-edge", "marker-end": "url(#flow-arrow)" });
-    path.addEventListener("click", () => onJump(edge.edge.nodeId));
-    svg.appendChild(path);
-    const label = svgEl("text", { x: String(edge.labelX), y: String(edge.labelY), class: "flow-edge-label", "text-anchor": "middle" });
-    label.textContent = `${edge.edge.nodeName}${edge.edge.toState ? ` → ${edge.edge.toState}` : ""}`;
-    label.addEventListener("click", () => onJump(edge.edge.nodeId));
-    svg.appendChild(label);
-  }
-
-  for (const box of graph.nodes) {
-    const group = svgEl("g", {
-      class: `flow-node${box.screen.start ? " start" : ""}`,
-      transform: `translate(${box.x}, ${box.y})`,
-      tabindex: "0",
-      role: "button",
-      "aria-label": `Screen ${box.screen.id}`,
-    });
-    const jump = (): void => onJump(box.screen.frames[0]);
+  const map = screenMapOf(report, editor.doc);
+  const drawn = drawScreenMap(map, { cards: "tall", direction: "LR", pictureOf: (id) => screenThumbs.get(id) ?? BLANK_THUMB });
+  const mapWrap = el("div", "flow-map");
+  mapWrap.innerHTML = drawn.svg;
+  const svg = mapWrap.querySelector("svg")!;
+  svg.setAttribute("role", "group");
+  svg.setAttribute("aria-label", "Map of the screens");
+  Object.assign(svg.style, { width: `clamp(${Math.round(drawn.w * LEAST_MAP_SCALE)}px, 100%, ${drawn.w}px)`, height: "auto" });
+  svg.querySelectorAll<SVGGElement>("[data-screen]").forEach((group) => {
+    const { id, kind, frame } = map.screens[Number(group.dataset.screen)];
+    group.addEventListener("pointerenter", () => showWays(svg, group.dataset.screen!));
+    group.addEventListener("pointerleave", () => markOpenScreen(editor, container));
+    if (kind !== "screen") return;
+    group.setAttribute("tabindex", "0");
+    group.setAttribute("role", "button");
+    group.setAttribute("aria-label", `Go to ${id}`);
+    const jump = (): void => onJump(frame?.id ?? report.screens.find((screen) => screen.id === id)!.frames[0]);
     group.addEventListener("click", jump);
     group.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        jump();
-      }
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      jump();
     });
-    group.appendChild(svgEl("rect", { width: String(box.w), height: String(box.h), rx: "10", class: "flow-node-box" }));
-    const title = svgEl("text", { x: "12", y: "22", class: "flow-node-title" });
-    title.textContent = `${box.screen.start ? "▶ " : ""}${box.screen.id}`;
-    const states = svgEl("text", { x: "12", y: "40", class: "flow-node-states" });
-    states.textContent = box.screen.states.map((state) => state.name).join(" · ");
-    group.append(title, states);
-    svg.appendChild(group);
-  }
-
-  const graphWrap = el("div", "flow-graph-wrap");
-  graphWrap.appendChild(svg);
-  container.appendChild(graphWrap);
+  });
+  svg.querySelectorAll<SVGTextElement>("text[data-node]").forEach((text) => text.addEventListener("click", () => onJump(text.dataset.node!)));
+  container.appendChild(mapWrap);
+  refreshThumbs(editor, svg, map);
 
   const hint = el("div", "flow-hint");
   hint.textContent = "Select a layer and press L to link it to a screen; double-click a linked layer to follow it.";
@@ -2496,6 +2546,8 @@ export function renderScreens(
   const cards = el("div", "screen-cards");
   for (const screen of report.screens) {
     const card = el("div", "screen-card");
+    card.addEventListener("pointerenter", () => showWays(svg, String(map.screens.findIndex(({ id }) => id === screen.id))));
+    card.addEventListener("pointerleave", () => markOpenScreen(editor, container));
     const head = el("div", "screen-card-head");
     const title = el("button", "screen-title") as HTMLButtonElement;
     title.type = "button";
@@ -2588,11 +2640,9 @@ export function renderScreens(
     for (const issue of report.issues) {
       const row = el("button", `flow-issue ${issue.severity}`) as HTMLButtonElement;
       row.type = "button";
-      const badge = el("span", "jf-severity");
-      badge.textContent = issue.severity;
       const message = el("span", "flow-issue-text");
       message.textContent = issue.message;
-      row.append(badge, message);
+      row.append(levelIcon(issue.severity), message);
       if (issue.nodeId) {
         const nodeId = issue.nodeId;
         row.addEventListener("click", () => onJump(nodeId));
@@ -2603,4 +2653,7 @@ export function renderScreens(
     }
     container.appendChild(issues);
   }
+  markOpenScreen(editor, container);
+  const open = mapWrap.querySelector(".current");
+  if (open) mapWrap.scrollLeft += open.getBoundingClientRect().left - mapWrap.getBoundingClientRect().left - mapWrap.clientWidth / 2;
 }

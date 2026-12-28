@@ -3,6 +3,7 @@
 // asynchronously; every load bumps the catalog revision, which is part of this
 // view's cache key, so the grid fills in as data arrives.
 
+import { alertBox } from "./alert.ts";
 import type { IconRef } from "./model.ts";
 import type { Editor } from "./state.ts";
 import { iconLabel, icons, type IconCatalog, type IconifyCollection } from "./icons.ts";
@@ -98,15 +99,11 @@ function iconCell(ref: IconRef, hooks: IconBrowserHooks, catalog: IconCatalog): 
 }
 
 function errorNote(source: string, message: string, retry: () => void): HTMLElement {
-  const box = el("div", "icons-error");
-  const text = el("span");
-  text.textContent = `${source}: ${message}`;
-  const button = el("button", "ghost-btn") as HTMLButtonElement;
+  const button = el("button", "ghost-btn small") as HTMLButtonElement;
   button.type = "button";
   button.textContent = "Retry";
   button.addEventListener("click", retry);
-  box.append(text, button);
-  return box;
+  return alertBox("error", `${source}: ${message}`, button);
 }
 
 function moreButton(editor: Editor, hidden: number): HTMLButtonElement {

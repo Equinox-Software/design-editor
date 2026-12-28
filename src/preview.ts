@@ -2,13 +2,18 @@
 // stage or several next to each other, links navigate, and the viewport and
 // the screen's state can be switched from the preview bar or the settings.
 
-import { textOfNode, type DesignDoc, type DesignNode, type NodeLink } from "./model.ts";
+import { levelIcon, type Toast } from "./alert.ts";
+import { textOfNode, type DesignDoc, type DesignNode } from "./model.ts";
 import { computeLayout, type LayoutEntry } from "./layout.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas.ts";
 import type { Look } from "./looks.ts";
-import { findScreenFrame, linkOf, readFlow, screenIdOf, screenStateOf } from "./flow.ts";
+import { devices, sizeText } from "./devices.ts";
+import { findScreenFrame, linksOf, readFlow, screenIdOf, screenStateOf, type Outcome } from "./flow.ts";
+import { glyphButton } from "./glyphs.ts";
+import { createMenu } from "./menu.ts";
+import { findStory, stepAt, stepFrame, stepName, storyGaps, wayThrough } from "./stories.ts";
 import { estimateTextWidth, wrapText } from "./text-metrics.ts";
-import { brokenLayers, CUSTOM_WIDTH, customViewport, DEVICE_VIEWPORTS, fitScreen, VIEWPORTS, type CountLines, type Size, type ViewportId, type ViewportPreset } from "./viewport.ts";
+import { brokenLayers, CUSTOM_WIDTH, customViewport, fitScreen, viewports, type CountLines, type Size, type ViewportId, type ViewportPreset } from "./viewport.ts";
 
 // ------------------------------------------------------------ session
 
@@ -21,9 +26,16 @@ export class PreviewSession {
 
   /** The viewports on show, one unless all devices are compared. */
   get viewports(): readonly ViewportPreset[] {
-    if (this.viewportId === "all") return DEVICE_VIEWPORTS;
+    const known = viewports(devices());
+    if (this.viewportId === "all") return known.slice(1);
     if (this.viewportId === "custom") return [customViewport(this.customWidth)];
-    return VIEWPORTS.filter((preset) => preset.id === this.viewportId);
+    return [known.find((preset) => preset.id === this.viewportId) ?? known[0]];
+  }
+
+  /** The picked size; that of the first device when the preview shows none or several. */
+  get deviceSize(): Size {
+    const { viewports: shown } = this;
+    return (shown.length === 1 && shown[0].size) || devices()[0];
   }
 
   /** The shown frame; the start screen when nothing (valid) is picked. */
@@ -67,18 +79,18 @@ export class PreviewSession {
 }
 
 /**
- * The link a click at a point triggers. A label drawn over a button is often
+ * The layer whose link a click at a point triggers. A label drawn over a button is often
  * its sibling, so unlinked text and icons let the click through; other filled
  * layers cover what is below them.
  */
-export function linkAt(doc: DesignDoc, layout: Map<string, LayoutEntry>, x: number, y: number): NodeLink | null {
-  let found: NodeLink | null = null;
-  const visit = (nodes: DesignNode[], inherited: NodeLink | null): void => {
+export function linkAt(doc: DesignDoc, layout: Map<string, LayoutEntry>, x: number, y: number): DesignNode | null {
+  let found: DesignNode | null = null;
+  const visit = (nodes: DesignNode[], inherited: DesignNode | null): void => {
     for (const node of nodes) {
       const entry = layout.get(node.id);
       if (!node.visible || !entry) continue;
       if (x < entry.x || x > entry.x + entry.w || y < entry.y || y > entry.y + entry.h) continue;
-      const link = linkOf(node) ?? inherited;
+      const link = linksOf(node).length > 0 ? node : inherited;
       const covers = node.type !== "text" && node.type !== "icon" && node.fill !== "none";
       if (link || covers) found = link;
       visit(node.children, link);
@@ -112,6 +124,9 @@ function segmentButton(label: string, active: boolean, onPick: () => void): HTML
   return button;
 }
 
+/** With more sizes than this, a list takes less room than buttons. */
+const MOST_BUTTONS = 6;
+
 interface ControlHooks {
   pickViewport(id: ViewportId): void;
   pickWidth(width: number): void;
@@ -120,7 +135,10 @@ interface ControlHooks {
 
 /** Viewport, screen and state pickers - shown in the preview bar and the settings panel. */
 function createControls(container: HTMLElement, hooks: ControlHooks): (doc: DesignDoc, session: PreviewSession) => void {
-  const viewports = segment("Viewport");
+  const segments = segment("Viewport");
+  const sizes = el("select", "preview-size");
+  sizes.setAttribute("aria-label", "Viewport");
+  sizes.addEventListener("change", () => hooks.pickViewport(sizes.value));
   const width = el("input", "preview-width");
   width.type = "range";
   width.min = String(CUSTOM_WIDTH.min);
@@ -132,7 +150,7 @@ function createControls(container: HTMLElement, hooks: ControlHooks): (doc: Desi
   screens.setAttribute("aria-label", "Screen");
   screens.addEventListener("change", () => hooks.pickScreen(screens.value));
   const states = segment("Screen state");
-  container.replaceChildren(viewports, width, screens, states);
+  container.replaceChildren(segments, sizes, width, screens, states);
 
   const refill = (group: HTMLElement, buttons: HTMLButtonElement[]): void => {
     const hadFocus = group.contains(document.activeElement);
@@ -141,15 +159,26 @@ function createControls(container: HTMLElement, hooks: ControlHooks): (doc: Desi
   };
 
   return (doc, session) => {
-    refill(
-      viewports,
-      [...VIEWPORTS, { id: "all" as const, label: "All", size: null }].map((preset) => {
-        const button = segmentButton(preset.label, preset.id === session.viewportId, () => hooks.pickViewport(preset.id));
-        if (preset.id === "all") button.title = "Phone, tablet and desktop next to each other";
-        else button.title = preset.size ? `${preset.size.w} × ${preset.size.h}` : "The size the screen was drawn at";
-        return button;
-      }),
-    );
+    const known: ViewportPreset[] = [...viewports(devices()), { id: "all", label: "All", size: null }];
+    const isLong = known.length > MOST_BUTTONS;
+    sizes.classList.toggle("hidden", !isLong);
+    segments.classList.toggle("hidden", isLong);
+    if (isLong) {
+      const options = known.map((preset) => new Option(preset.size ? `${preset.label}, ${sizeText(preset.size)}` : preset.label, preset.id));
+      if (session.viewportId === "custom") options.push(new Option("Custom", "custom"));
+      sizes.replaceChildren(...options);
+      sizes.value = session.viewportId;
+    } else {
+      refill(
+        segments,
+        known.map((preset) => {
+          const button = segmentButton(preset.label, preset.id === session.viewportId, () => hooks.pickViewport(preset.id));
+          if (preset.id === "all") button.title = "All devices next to each other";
+          else button.title = preset.size ? sizeText(preset.size) : "The size the screen was drawn at";
+          return button;
+        }),
+      );
+    }
 
     const frame = session.frame(doc);
     if (session.viewportId !== "all") width.value = String(session.viewports[0].size?.w ?? frame?.w ?? session.customWidth);
@@ -188,12 +217,15 @@ export interface PreviewElements {
   back: HTMLButtonElement;
   restart: HTMLButtonElement;
   close: HTMLButtonElement;
+  /** Where the user story that is walked through or recorded is told. */
+  story: HTMLElement;
 }
 
 export interface PreviewHooks {
   doc(): DesignDoc;
   look(): Look;
-  toast(message: string): void;
+  toast: Toast;
+  update(change: (doc: DesignDoc) => void): void;
   /** Called after the preview opened or closed. */
   toggled(open: boolean): void;
 }
@@ -205,6 +237,15 @@ export interface Preview {
   isOpen(): boolean;
   /** Opens at a viewport. */
   pickViewport(id: ViewportId): void;
+  /** Picks a viewport without opening. */
+  setViewport(id: ViewportId): void;
+  /** What screens from code are drawn for. */
+  device(): ViewportId;
+  deviceSize(): { width: number; height: number };
+  /** Walks through a user story step by step. */
+  playStory(id: string): void;
+  /** Adds every screen that is visited from now on to a user story. */
+  recordStory(id: string): void;
   /** Brings the controls and, while open, the stage up to date. */
   render(): void;
 }
@@ -244,7 +285,7 @@ export function browserLineCounter(): CountLines {
   };
 }
 
-function createDeviceView(follow: (link: NodeLink) => void, lines: CountLines, look: () => Look): DeviceView {
+function createDeviceView(follow: (node: DesignNode, at: { x: number; y: number }) => void, lines: CountLines, look: () => Look): DeviceView {
   const element = el("figure", "preview-figure");
   const caption = el("figcaption", "preview-caption");
   const device = el("div", "preview-device");
@@ -256,14 +297,14 @@ function createDeviceView(follow: (link: NodeLink) => void, lines: CountLines, l
   const refs: CanvasRefs = { viewport: page, world, overlay: el("div") };
   let shown: { doc: DesignDoc; layout: Map<string, LayoutEntry>; scale: number; frameId: string } | null = null;
 
-  const linkUnder = (event: MouseEvent): NodeLink | null => {
+  const linkUnder = (event: MouseEvent): DesignNode | null => {
     if (!shown) return null;
     const box = page.getBoundingClientRect();
     return linkAt(shown.doc, shown.layout, (event.clientX - box.left) / shown.scale, (event.clientY - box.top) / shown.scale);
   };
   page.addEventListener("click", (event) => {
     const link = linkUnder(event);
-    if (link) follow(link);
+    if (link) follow(link, { x: event.clientX, y: event.clientY });
   });
   page.addEventListener("pointermove", (event) => {
     page.style.cursor = linkUnder(event) ? "pointer" : "";
@@ -272,8 +313,9 @@ function createDeviceView(follow: (link: NodeLink) => void, lines: CountLines, l
     if (event.key !== "Enter") return;
     const id = (event.target as HTMLElement).dataset.id;
     const node = id ? shown?.layout.get(id)?.node : undefined;
-    const link = node && linkOf(node);
-    if (link) follow(link);
+    if (!node || linksOf(node).length === 0) return;
+    const box = (event.target as HTMLElement).getBoundingClientRect();
+    follow(node, { x: box.left, y: box.bottom });
   });
 
   const draw: DeviceView["draw"] = (doc, frame, viewport, scale, titled) => {
@@ -349,21 +391,122 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     const broken = new Set(viewports.flatMap((viewport, index) => views[index].draw(doc, frame, viewport, scale, titled)));
     info.textContent = `${titled ? "" : `${sizes[0].w} × ${sizes[0].h} · `}${Math.round(scale * 100)}%${broken.size > 0 ? ` · ${broken.size} cut off` : ""}`;
     info.classList.toggle("warning", broken.size > 0);
+    if (broken.size > 0) info.prepend(levelIcon("warning"));
     info.title = broken.size > 0 ? `Does not fit this viewport: ${[...broken].join(", ")}` : "";
+  };
+
+  let story: { id: string; step: number; mode: "play" | "record" } | null = null;
+
+  const shownFrame = (): DesignNode | null => session.frame(hooks.doc());
+
+  const toStep = (step: number): void => {
+    const told = story && findStory(hooks.doc(), story.id);
+    if (!story || !told) return;
+    story.step = Math.min(Math.max(0, step), told.steps.length - 1);
+    const frame = told.steps.length > 0 ? stepFrame(hooks.doc(), told.steps[story.step]) : null;
+    if (frame) session.go(hooks.doc(), screenIdOf(frame), screenStateOf(frame));
+    open();
+  };
+
+  const renderStory = (): void => {
+    const box = elements.story;
+    const doc = hooks.doc();
+    const told = story && findStory(doc, story.id);
+    box.classList.toggle("hidden", !told);
+    if (!story || !told) {
+      story = null;
+      return;
+    }
+    const text = el("div", "story-step");
+    const actions = el("div", "story-nav");
+    const leave = (label: string): HTMLButtonElement => {
+      const button = el("button", "ghost-btn small", label);
+      button.type = "button";
+      button.addEventListener("click", () => {
+        story = null;
+        render();
+      });
+      return button;
+    };
+    if (story.mode === "record") {
+      text.append(el("strong", "story-recording", "Recording"), el("span", "", `${told.name} · ${told.steps.length} ${told.steps.length === 1 ? "step" : "steps"}`), el("span", "story-hint", "Click through the design as the person would."));
+      actions.append(leave("Done"));
+      box.replaceChildren(text, actions);
+      return;
+    }
+    const at = Math.min(story.step, told.steps.length - 1);
+    const step = told.steps[at];
+    if (!step) {
+      text.append(el("strong", "", told.name), el("span", "story-hint", "This story has no steps yet."));
+      actions.append(leave("Close"));
+      box.replaceChildren(text, actions);
+      return;
+    }
+    text.append(el("strong", "", told.name), el("span", "story-count", `${at + 1} of ${told.steps.length}`));
+    if (stepFrame(doc, step) !== shownFrame()) text.append(el("span", "story-hint", `The story goes on at ${stepName(step)}`));
+    else {
+      if (step.expect) text.append(el("span", "story-expect", step.expect));
+      if (step.action) text.append(el("span", "story-action", step.action));
+    }
+    const gap = storyGaps(doc, told).find((entry) => entry.step === at);
+    if (gap) text.append(el("span", "story-gap", gap.message));
+    const previous = glyphButton("ghost-btn", "back", "Step before", "Step before", () => toStep(at - 1));
+    previous.disabled = at === 0;
+    const next = glyphButton("ghost-btn", "next", "Next step", "Next step", () => toStep(at + 1));
+    next.disabled = at === told.steps.length - 1;
+    actions.append(previous, next, leave("End story"));
+    box.replaceChildren(text, actions);
+  };
+
+  /** Keeps up with what was clicked: the story goes on, or gets another step. */
+  const advance = (from: DesignNode | null, by: DesignNode, when: string | undefined): void => {
+    const told = story && findStory(hooks.doc(), story.id);
+    const frame = shownFrame();
+    if (!story || !told || !frame) return;
+    if (story.mode === "play") {
+      const next = told.steps[story.step + 1];
+      if (next && stepFrame(hooks.doc(), next) === frame) story.step += 1;
+      return;
+    }
+    const { id } = story;
+    hooks.update((doc) => {
+      const steps = findStory(doc, id)?.steps;
+      if (!steps) return;
+      const last = steps.at(-1);
+      if (last && from && stepFrame(doc, last)?.id === from.id) last.action ??= wayThrough(by.id === from.id ? null : by, when);
+      steps.push(stepAt(frame));
+    });
   };
 
   const render = (): void => {
     syncBar(hooks.doc(), session);
     syncTheme(hooks.doc(), session);
-    if (isOpen()) renderStage();
+    if (!isOpen()) return;
+    renderStory();
+    renderStage();
   };
 
-  const follow = (link: NodeLink): void => {
-    if (!session.go(hooks.doc(), link.screen, link.state)) {
-      hooks.toast(`No frame for screen ${link.screen}`);
+  const go = (by: DesignNode, { screen, state, when }: Outcome): void => {
+    const from = shownFrame();
+    if (!session.go(hooks.doc(), screen, state)) {
+      hooks.toast(`No frame for screen ${screen}`, "warning");
       return;
     }
+    advance(from, by, when);
     render();
+  };
+
+  const choices = el("div", "island menu hidden");
+  root.append(choices);
+  const menu = createMenu(choices);
+  root.addEventListener("pointerdown", (event) => {
+    if (!choices.contains(event.target as Node)) menu.close();
+  });
+
+  const follow = (node: DesignNode, { x, y }: { x: number; y: number }): void => {
+    const outcomes = linksOf(node);
+    if (outcomes.length === 1) return go(node, outcomes[0]);
+    menu.open(outcomes.map((outcome) => ({ label: outcome.when ? `When ${outcome.when}` : `Otherwise`, shortcut: stepName(outcome), run: () => go(node, outcome) })), x, y);
   };
 
   const open = (frameId?: string): void => {
@@ -376,6 +519,8 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
 
   const close = (): void => {
     if (!isOpen()) return;
+    menu.close();
+    story = null;
     root.classList.add("hidden");
     hooks.toggled(false);
   };
@@ -411,5 +556,32 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     if (isOpen()) renderStage();
   }).observe(stage);
 
-  return { open, close, isOpen, render, pickViewport };
+  const beginStory = (id: string, mode: "play" | "record"): void => {
+    const told = findStory(hooks.doc(), id);
+    if (!told) return;
+    story = { id, step: 0, mode };
+    session.restart();
+    if (mode === "play") return told.steps.length > 0 ? toStep(0) : open();
+    const last = told.steps.at(-1);
+    const frame = last ? stepFrame(hooks.doc(), last) : shownFrame();
+    if (frame) session.enter(frame.id);
+    if (!last && frame) hooks.update((doc) => void findStory(doc, id)?.steps.push(stepAt(frame)));
+    open();
+  };
+
+  return {
+    open,
+    close,
+    isOpen,
+    render,
+    pickViewport,
+    setViewport: (id) => {
+      session.viewportId = id;
+      render();
+    },
+    device: () => session.viewportId,
+    deviceSize: () => ({ width: session.deviceSize.w, height: session.deviceSize.h }),
+    playStory: (id) => beginStory(id, "play"),
+    recordStory: (id) => beginStory(id, "record"),
+  };
 }

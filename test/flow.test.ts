@@ -5,7 +5,6 @@ import {
   flowSummary,
   flowToJson,
   flowToMermaid,
-  layoutFlow,
   readFlow,
   screenIdOf,
   screenOfNode,
@@ -173,34 +172,5 @@ describe("exports", () => {
       "Login->Login:error",
       "Home->Detail",
     ]);
-  });
-});
-
-describe("layoutFlow", () => {
-  test("puts connected screens on successive levels and keeps unreachable ones after", () => {
-    const doc = appDoc();
-    doc.root.push(screen("Island"));
-    const graph = layoutFlow(readFlow(doc));
-    const byId = new Map(graph.nodes.map((box) => [box.screen.id, box]));
-    expect(byId.get("Login")?.level).toBe(0);
-    expect(byId.get("Home")?.level).toBe(1);
-    expect(byId.get("Island")?.level).toBe(3);
-    expect(graph.width).toBeGreaterThan(0);
-    expect(graph.height).toBeGreaterThan(0);
-  });
-
-  test("edges are cubic paths between node boxes, self links loop", () => {
-    const graph = layoutFlow(readFlow(appDoc()));
-    const normal = graph.edges.find((edge) => edge.edge.nodeName === "Submit")!;
-    expect(normal.self).toBe(false);
-    expect(normal.d.startsWith("M ")).toBe(true);
-    expect(normal.d).toContain(" C ");
-    const self = graph.edges.find((edge) => edge.edge.nodeName === "Fail")!;
-    expect(self.self).toBe(true);
-  });
-
-  test("is deterministic", () => {
-    const report = readFlow(appDoc());
-    expect(layoutFlow(report)).toEqual(layoutFlow(report));
   });
 });

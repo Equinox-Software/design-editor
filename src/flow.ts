@@ -21,12 +21,26 @@ export function screenStateOf(frame: DesignNode): string {
   return frame.screen?.state?.trim() || DEFAULT_STATE;
 }
 
-/** Normalized link, or null when the node has none (or an empty target). */
-export function linkOf(node: DesignNode): NodeLink | null {
-  const screen = node.link?.screen.trim();
-  if (!screen) return null;
-  const state = node.link?.state?.trim();
-  return state ? { screen, state } : { screen };
+export type Outcome = Omit<NodeLink, "or">;
+
+/** Everywhere a layer leads, normalized; more than one place when it depends on a condition. */
+export function linksOf(node: DesignNode): Outcome[] {
+  if (!node.link) return [];
+  return [node.link, ...(node.link.or ?? [])].flatMap((link) => {
+    const screen = link.screen.trim();
+    const state = link.state?.trim();
+    const when = link.when?.trim();
+    return screen ? [{ screen, ...(state ? { state } : {}), ...(when ? { when } : {}) }] : [];
+  });
+}
+
+/** Where a layer leads first of all, or null when it has no link (or an empty target). */
+export const linkOf = (node: DesignNode): Outcome | null => linksOf(node)[0] ?? null;
+
+/** Gives a layer these outcomes instead of the ones it has. */
+export function setLinks(node: DesignNode, [first, ...others]: Outcome[]): void {
+  if (first) node.link = { ...first, ...(others.length > 0 ? { or: others } : {}) };
+  else delete node.link;
 }
 
 export interface FlowState {
@@ -43,6 +57,8 @@ export interface FlowEdge {
   fromState: string;
   /** Requested state of the target, when the link names one. */
   toState?: string;
+  /** Condition under which it goes there. */
+  when?: string;
   /** The layer carrying the link. */
   nodeId: string;
   nodeName: string;
@@ -126,26 +142,31 @@ export function readFlow(doc: DesignDoc): FlowReport {
 
   const edges: FlowEdge[] = [];
   const looseLinks: DesignNode[] = [];
+  const undecided: DesignNode[] = [];
   walkNodes(doc.root, (node) => {
-    const link = linkOf(node);
-    if (!link) return;
+    const links = linksOf(node);
+    if (links.length === 0) return;
     const screen = nodeScreen.get(node.id);
     if (!screen) {
       looseLinks.push(node);
       return;
     }
-    const edge: FlowEdge = {
-      from: screen.id,
-      to: link.screen,
-      fromState: nodeState.get(node.id) ?? DEFAULT_STATE,
-      ...(link.state ? { toState: link.state } : {}),
-      nodeId: node.id,
-      nodeName: node.name,
-      path: nodePath.get(node.id) ?? [node.name],
-    };
-    edges.push(edge);
-    screen.outgoing.push(edge);
-    screens.get(link.screen)?.incoming.push(edge);
+    if (links.length > 1 && links.some((link) => !link.when)) undecided.push(node);
+    for (const link of links) {
+      const edge: FlowEdge = {
+        from: screen.id,
+        to: link.screen,
+        fromState: nodeState.get(node.id) ?? DEFAULT_STATE,
+        ...(link.state ? { toState: link.state } : {}),
+        ...(link.when ? { when: link.when } : {}),
+        nodeId: node.id,
+        nodeName: node.name,
+        path: nodePath.get(node.id) ?? [node.name],
+      };
+      edges.push(edge);
+      screen.outgoing.push(edge);
+      screens.get(link.screen)?.incoming.push(edge);
+    }
   });
 
   const starts = [...screens.values()].filter((screen) => screen.start);
@@ -175,6 +196,10 @@ export function readFlow(doc: DesignDoc): FlowReport {
       message: `"${node.name}" links to "${linkOf(node)!.screen}" but sits outside any screen frame - the link is ignored`,
       nodeId: node.id,
     });
+  }
+
+  for (const node of undecided) {
+    report({ severity: "warning", message: `"${node.name}" leads to several screens, but does not say when it goes where`, nodeId: node.id });
   }
 
   for (const edge of edges) {
@@ -306,7 +331,7 @@ export function flowToMermaid(report: FlowReport): string {
   for (const edge of report.edges) {
     const from = index.get(edge.from);
     const to = index.get(edge.to) ?? `missing${index.size}`;
-    const label = `${quote(edge.nodeName)}${edge.toState ? ` → ${quote(edge.toState)}` : ""}`;
+    const label = `${quote(edge.nodeName)}${edge.toState ? ` → ${quote(edge.toState)}` : ""}${edge.when ? `<br/>when ${quote(edge.when)}` : ""}`;
     lines.push(`  ${from} -->|"${label}"| ${to}`);
   }
   return lines.join("\n");
@@ -316,7 +341,7 @@ export function flowToMermaid(report: FlowReport): string {
 export function flowToJson(report: FlowReport): {
   start: string | null;
   screens: Array<{ id: string; start: boolean; states: Array<{ name: string; frames: string[] }> }>;
-  links: Array<{ from: string; to: string; state?: string; layer: string; path: string[] }>;
+  links: Array<{ from: string; to: string; state?: string; when?: string; layer: string; path: string[] }>;
 } {
   return {
     start: report.start,
@@ -329,134 +354,11 @@ export function flowToJson(report: FlowReport): {
       from: edge.from,
       to: edge.to,
       ...(edge.toState ? { state: edge.toState } : {}),
+      ...(edge.when ? { when: edge.when } : {}),
       layer: edge.nodeName,
       path: edge.path,
     })),
   };
-}
-
-// ---------------------------------------------------------------- graph layout
-
-export const FLOW_NODE_W = 156;
-export const FLOW_NODE_H = 56;
-const GAP_X = 72;
-const GAP_Y = 24;
-const PAD = 20;
-
-export interface FlowNodeBox {
-  screen: FlowScreen;
-  level: number;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-export interface FlowEdgePath {
-  edge: FlowEdge;
-  from: FlowNodeBox;
-  to: FlowNodeBox;
-  /** Cubic bezier in SVG coordinates. */
-  d: string;
-  self: boolean;
-  labelX: number;
-  labelY: number;
-}
-
-export interface FlowGraph {
-  nodes: FlowNodeBox[];
-  edges: FlowEdgePath[];
-  width: number;
-  height: number;
-}
-
-/**
- * Layered left-to-right layout: BFS levels from the start screen (or the
- * first one), unreachable screens parked in one extra column. Deterministic,
- * so the graph does not jump between renders.
- */
-export function layoutFlow(report: FlowReport): FlowGraph {
-  const levels = new Map<string, number>();
-  const order = report.screens.map((screen) => screen.id);
-  const seed = report.start ?? order[0];
-  if (seed !== undefined) {
-    levels.set(seed, 0);
-    const queue = [seed];
-    while (queue.length > 0) {
-      const current = queue.shift()!;
-      const level = levels.get(current)!;
-      const screen = report.screens.find((candidate) => candidate.id === current);
-      for (const edge of screen?.outgoing ?? []) {
-        if (levels.has(edge.to)) continue;
-        levels.set(edge.to, level + 1);
-        queue.push(edge.to);
-      }
-    }
-  }
-  const maxLevel = Math.max(0, ...levels.values());
-  for (const id of order) if (!levels.has(id)) levels.set(id, maxLevel + 1);
-  const levelCount = Math.max(0, ...levels.values()) + 1;
-
-  const columns: FlowScreen[][] = Array.from({ length: levelCount }, () => []);
-  for (const screen of report.screens) columns[levels.get(screen.id)!].push(screen);
-  const maxRows = Math.max(1, ...columns.map((column) => column.length));
-
-  const nodes: FlowNodeBox[] = [];
-  columns.forEach((column, level) => {
-    const offsetY = ((maxRows - column.length) * (FLOW_NODE_H + GAP_Y)) / 2;
-    column.forEach((screen, row) => {
-      nodes.push({
-        screen,
-        level,
-        x: PAD + level * (FLOW_NODE_W + GAP_X),
-        y: PAD + offsetY + row * (FLOW_NODE_H + GAP_Y),
-        w: FLOW_NODE_W,
-        h: FLOW_NODE_H,
-      });
-    });
-  });
-
-  const byScreen = new Map(nodes.map((box) => [box.screen.id, box]));
-  const edges: FlowEdgePath[] = [];
-  for (const edge of report.edges) {
-    const from = byScreen.get(edge.from);
-    const to = byScreen.get(edge.to);
-    if (!from || !to) continue;
-    const self = from === to;
-    let d: string;
-    let labelX: number;
-    let labelY: number;
-    if (self) {
-      const x = from.x + from.w / 2;
-      d = `M ${x + 18} ${from.y} C ${x + 34} ${from.y - 36}, ${x - 34} ${from.y - 36}, ${x - 18} ${from.y}`;
-      labelX = x;
-      labelY = from.y - 26;
-    } else if (to.level > from.level) {
-      const x1 = from.x + from.w;
-      const y1 = from.y + from.h / 2;
-      const x2 = to.x;
-      const y2 = to.y + to.h / 2;
-      const mid = (x1 + x2) / 2;
-      d = `M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`;
-      labelX = mid;
-      labelY = (y1 + y2) / 2 - 4;
-    } else {
-      // Back edge: leave the bottom, come back into the top.
-      const x1 = from.x + from.w / 2;
-      const y1 = from.y + from.h;
-      const x2 = to.x + to.w / 2;
-      const y2 = to.y + to.h;
-      const drop = Math.max(from.y + from.h, to.y + to.h) + 36;
-      d = `M ${x1} ${y1} C ${x1} ${drop}, ${x2} ${drop}, ${x2} ${y2}`;
-      labelX = (x1 + x2) / 2;
-      labelY = drop - 8;
-    }
-    edges.push({ edge, from, to, d, self, labelX, labelY });
-  }
-
-  const width = PAD * 2 + levelCount * FLOW_NODE_W + (levelCount - 1) * GAP_X;
-  const height = PAD * 2 + maxRows * FLOW_NODE_H + (maxRows - 1) * GAP_Y;
-  return { nodes, edges, width, height };
 }
 
 /** One-line counts for headers. */

@@ -29,7 +29,7 @@ const SCRIPT_PARTS = codeParts(SCRIPT_WORDS, "\"(?:[^\"\\\\]|\\\\.)*\"?|'(?:[^'\
 
 /** Inside the text of a comment, which ends with a brace at the start of a line. */
 const COMMENT_BODY = "comment";
-const SLATE_WORDS = new Set(["comment", "name", "token", "use", "guide", "frame", "rect", "ellipse", "text", "icon", "image"]);
+const SLATE_WORDS = new Set(["comment", "name", "token", "story", "use", "guide", "frame", "rect", "ellipse", "text", "icon", "image"]);
 
 function split(line: string, parts: RegExp): Token[] {
   const tokens: Token[] = [];

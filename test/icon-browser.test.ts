@@ -165,7 +165,7 @@ describe("icon browser", () => {
     renderIconBrowser(editor, container, summary, { onPick: () => {} }, broken);
     await broken.loadCollection("ic");
     renderIconBrowser(editor, container, summary, { onPick: () => {} }, broken);
-    expect(container.querySelector(".icons-error")?.textContent).toContain("500");
+    expect(container.querySelector(".alert-error")?.textContent).toContain("500");
     expect(byText(container, "Retry")).not.toBeUndefined();
   });
 });

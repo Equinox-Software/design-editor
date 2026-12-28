@@ -138,6 +138,14 @@ describe(".slate", () => {
     ]);
   });
 
+  test("knows the lines of a story, and of a link with conditions", () => {
+    const text = `${DESIGN.replace("  fill @ink\n", '  fill @ink\n  link "Home" when "it is open"\n  or "Home" state "closed" when "it is not"\n')}\nstory "Visit" {\n  as "guest"\n  step "Home" do "Look @around"\n}\n`;
+    expect(mistakes(text)).toEqual([]);
+    expect(formatSlate(text)).toBe(text);
+    expect(mistakes(text.replace('as "guest"', 'like "guest"'))).toEqual(['error 14 like: Unexpected "like" in a story - expected tracks, as, want, so or step']);
+    expect(suggestSlate(text, text.indexOf('as "guest"') + 1)?.items.map(({ label }) => label)).toEqual(["as", "tracks", "want"]);
+  });
+
   test("finds a block that is never closed", () => {
     expect(mistakes(DESIGN.slice(0, -2))[0]).toStartWith('error 4 frame "Home" 0 0 100 100 {: Unclosed block');
   });

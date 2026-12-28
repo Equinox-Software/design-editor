@@ -5,6 +5,8 @@
 // creates a project from a template or imports one from git or a local folder.
 
 import { FRAMEWORKS, frameworkLabel, type Framework } from "./components.ts";
+import { alertBox, say, type Toast } from "./alert.ts";
+import { devices } from "./devices.ts";
 import { showGlyph } from "./glyphs.ts";
 import { highlightHtml } from "./highlight.ts";
 import { isLook, LOOKS, type Look } from "./looks.ts";
@@ -111,13 +113,14 @@ export interface ProjectHooks {
   openFile: (project: string, path: string, text: string, version: string | null) => void;
   /** The file currently open, highlighted in the list. */
   active: () => { project: string; path: string } | null;
-  toast: (message: string) => void;
+  toast: Toast;
   /** Screens were drawn from code: a new design for `path`, or more screens for the open one. */
   openCode?: (project: string, path: string, result: CodeDesign, mode: "open" | "add") => void;
   code?: {
     options: () => CodeOptions;
-    screens: Array<{ id: string; label: string }>;
-    change: (options: { lang?: string; screen?: string }) => void;
+    /** The viewport of the preview, which app pages are drawn for. */
+    device: () => string;
+    change: (options: { lang?: string; device?: string }) => void;
   };
   openLive?: (url: string) => void;
   /** The line about the repository a project is pushed to. */
@@ -306,7 +309,7 @@ function createFolderBrowser(request: typeof fetch, initial: string, onNavigate?
     element.appendChild(bar);
 
     if (error) {
-      element.appendChild(el("div", "projects-note error", error));
+      element.appendChild(alertBox("error", error));
       return;
     }
     if (!folder) {
@@ -346,7 +349,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       const { text, version } = await readProjectFile(project, path, fetcher);
       hooks.openFile(project, path, text, version);
     } catch (cause) {
-      hooks.toast(`Could not open ${project}/${path}: ${message(cause)}`);
+      hooks.toast(`Could not open ${project}/${path}: ${message(cause)}`, "error");
     }
   };
 
@@ -361,12 +364,12 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     select.disabled = true;
     try {
       await setProjectFramework(project.name, framework, fetcher);
-      hooks.toast(`Framework of ${project.name} set to ${frameworkLabel(framework)}`);
+      hooks.toast(`Framework of ${project.name} set to ${frameworkLabel(framework)}`, "success");
       await reload();
     } catch (cause) {
       select.disabled = false;
       select.value = previous;
-      hooks.toast(`Could not change the framework: ${message(cause)}`);
+      hooks.toast(`Could not change the framework: ${message(cause)}`, "error");
     }
   };
 
@@ -404,8 +407,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
             else body.textContent = "No textual changes (binary or empty file).";
           },
           (cause) => {
-            body.textContent = message(cause);
-            body.classList.add("error");
+            say(body, message(cause), "error");
           },
         );
       });
@@ -424,7 +426,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         restore.textContent = "Restoring…";
         void apiRequest(fetcher, projectUrl(name, `/history/${entry.hash}/restore`), { method: "POST" }).then(
           async () => {
-            hooks.toast(`Restored ${entry.short} in ${name}`);
+            hooks.toast(`Restored ${entry.short} in ${name}`, "success");
             historyEntries.delete(name);
             await reload();
             const active = hooks.active();
@@ -434,7 +436,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
             restore.disabled = false;
             restore.classList.remove("armed");
             showGlyph(restore, "restore", `Restore version ${entry.short}`);
-            hooks.toast(`Could not restore: ${message(cause)}`);
+            hooks.toast(`Could not restore: ${message(cause)}`, "error");
           },
         );
       });
@@ -447,7 +449,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         compare.addEventListener("click", () => {
           void apiRequest<string>(fetcher, projectUrl(name, `/history/${entry.hash}/file?path=${encodeURIComponent(file.path)}`)).then(
             (text) => hooks.compareVersion!(name, file.path, entry, text),
-            (cause) => hooks.toast(message(cause)),
+            (cause) => hooks.toast(message(cause), "error"),
           );
         });
         row.append(compare);
@@ -473,7 +475,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         target.replaceChildren(renderHistoryList(name, result.entries));
       },
       (cause) => {
-        target.replaceChildren(el("div", "projects-note error", `Could not load history: ${message(cause)}`));
+        target.replaceChildren(alertBox("error", `Could not load history: ${message(cause)}`));
       },
     );
   };
@@ -486,7 +488,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       hooks.toast(`Disconnected the codebase from ${name}`);
       await reload();
     } catch (cause) {
-      hooks.toast(`Could not disconnect: ${message(cause)}`);
+      hooks.toast(`Could not disconnect: ${message(cause)}`, "error");
     }
   };
 
@@ -527,13 +529,11 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     connect.addEventListener("click", () => {
       const path = browser.path();
       if (!path) {
-        status.textContent = "Pick a folder first.";
-        status.classList.add("error");
+        say(status, "Pick a folder first", "warning");
         return;
       }
       connect.disabled = true;
-      status.textContent = "Connecting…";
-      status.classList.remove("error");
+      say(status, "Connecting…");
       void apiRequest<ProjectInfo>(fetcher, projectUrl(name, "/codebase"), {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -541,13 +541,12 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       }).then(
         async () => {
           dismiss();
-          hooks.toast(`Connected ${path}`);
+          hooks.toast(`Connected ${path}`, "success");
           await reload();
         },
         (cause) => {
           connect.disabled = false;
-          status.textContent = message(cause);
-          status.classList.add("error");
+          say(status, message(cause), "error");
         },
       );
     });
@@ -611,7 +610,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     if (state.found) toggle.appendChild(el("small", "", String(state.found.screens.length)));
     holder.replaceChildren(toggle);
     if (!state.isOpen) return;
-    if (state.error) holder.append(el("div", "projects-note error", state.error), button("Try again", "ghost-btn small", () => void load(true)));
+    if (state.error) holder.append(alertBox("error", state.error, button("Try again", "ghost-btn small", () => void load(true))));
     if (!state.found) {
       if (state.isLoading) holder.append(skeleton("code-screens"));
       else if (!state.error) void load(false);
@@ -638,6 +637,10 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       return select;
     };
     const { lang, width, height } = hooks.code!.options();
+    const sizes = devices().map(({ id, label, w, h }): [string, string] => [id, `${label}, ${w} × ${h}`]);
+    const picked = hooks.code!.device();
+    const device = picked === "custom" || sizes.some(([id]) => id === picked) ? picked : sizes[0][0];
+    if (device === "custom") sizes.push(["custom", `Custom, ${width} × ${height}`]);
     const names = new Intl.DisplayNames(["en"], { type: "language" });
     const allLanguages = [...new Set([...languages, "en", lang])].sort();
     const bar = el("div", "code-options");
@@ -646,7 +649,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         hooks.code!.change({ lang: value });
         void load(false);
       }),
-      choice("Screen size for app pages", `${width}x${height}`, hooks.code!.screens.map(({ id, label }) => [id, label]), (value) => hooks.code!.change({ screen: value })),
+      choice("Screen size for app pages", device, sizes, (value) => hooks.code!.change({ device: value })),
       button("↻", "icon-btn", () => void load(true)),
     );
     bar.lastElementChild!.setAttribute("aria-label", "Look for new screens");
@@ -662,7 +665,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         for (let count = 2; taken.has(path); count += 1) path = `screens-${count}.slate`;
         hooks.openCode?.(project.name, path, result, mode);
       } catch (cause) {
-        hooks.toast(`Could not draw the screens: ${message(cause)}`);
+        hooks.toast(`Could not draw the screens: ${message(cause)}`, "error");
       }
       renderFoot();
     };
@@ -753,7 +756,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       await apiRequest(fetcher, projectUrl(name, "/live"), { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ url }) });
       await reload();
     } catch (cause) {
-      hooks.toast(message(cause));
+      hooks.toast(message(cause), "error");
     }
   };
 
@@ -764,7 +767,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       render();
       hooks.lookChanged?.(name, updated.look ?? null);
     } catch (cause) {
-      hooks.toast(message(cause));
+      hooks.toast(message(cause), "error");
     }
   };
 
@@ -843,7 +846,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       return;
     }
     if (error) {
-      const note = el("div", "projects-note error", `Could not load projects: ${error}. Is the editor running through serve.ts?`);
+      const note = alertBox("error", `Could not load projects: ${error}. Is the editor running through serve.ts?`);
       container.appendChild(note);
       return;
     }
@@ -1036,8 +1039,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     dialog.appendChild(foot);
 
     const setStatus = (text: string, isError = false): void => {
-      status.textContent = text;
-      status.classList.toggle("error", isError);
+      say(status, text, isError ? "error" : null);
     };
 
     const nameInput = (value: string): HTMLInputElement => {
@@ -1190,7 +1192,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
             });
           }
           if (wizardLook) await apiRequest(fetcher, projectUrl(project.name, "/look"), { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ look: wizardLook }) });
-          hooks.toast(`Created ${project.name}`);
+          hooks.toast(`Created ${project.name}`, "success");
           closeWizard?.();
           if (mode === "codebase") {
             codeState(project.name).isOpen = true;

@@ -3,6 +3,7 @@
 // text and, below that, marks for mistakes, matches and brackets.
 // Only the lines on screen are drawn, so a design of any size stays quick.
 
+import { levelIcon } from "./alert.ts";
 import { glyphButton } from "./glyphs.ts";
 import { deletePair, findMatches, indentLines, matchingBrackets, moveLines, newLine, replaceMatches, replacementFor, toggleComment, typeCharacter, type Edit, type FindOptions, type Problem, type Selection, type Suggestions } from "./code-text.ts";
 import { START, tokenizeLine, tokensToHtml, type Language, type LineState } from "./highlight.ts";
@@ -198,6 +199,7 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
     const [worst] = problems.filter(({ severity }) => severity === "error").concat(problems);
     status.className = `code-status ${worst?.severity ?? ""}`;
     status.textContent = worst ? `Line ${worst.line}: ${worst.message}${problems.length > 1 ? ` (+${problems.length - 1})` : ""}` : "";
+    if (worst) status.prepend(levelIcon(worst.severity));
     status.title = problems.map(({ line, message }) => `Line ${line}: ${message}`).join("\n");
   };
 

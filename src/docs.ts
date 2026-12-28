@@ -2,6 +2,7 @@
 // selected one into the panel. Loading, empty and error states are handled
 // here so the panel never shows a blank box.
 
+import { alertBox } from "./alert.ts";
 import { renderMarkdown } from "./markdown.ts";
 import { renderMermaid } from "./mermaid.ts";
 import { skeleton } from "./skeleton.ts";
@@ -63,7 +64,7 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
       article.innerHTML = renderMarkdown(await response.text(), { mermaid: renderMermaid });
       article.scrollTop = 0;
     } catch (error) {
-      note(`Could not load "${slug}": ${error instanceof Error ? error.message : String(error)}`, "docs-error");
+      article.replaceChildren(alertBox("error", `Could not load "${slug}": ${error instanceof Error ? error.message : String(error)}`));
     }
   };
 
@@ -99,10 +100,7 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
     } catch (error) {
       entries = null;
       nav.replaceChildren();
-      note(
-        `Could not load the documentation index: ${error instanceof Error ? error.message : String(error)}. Start the editor with "bun run design" so serve.ts can provide /api/docs.`,
-        "docs-error"
-      );
+      article.replaceChildren(alertBox("error", `Could not load the documentation index: ${error instanceof Error ? error.message : String(error)}. Start the editor with "bun run dev" so serve.ts can provide /api/docs.`));
     }
   };
 

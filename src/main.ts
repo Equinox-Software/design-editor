@@ -1,6 +1,7 @@
 // Boots the editor: builds the toolbar, wires panels, the agent chat, the
 // code/tokens drawers and the render loop.
 
+import { alertBox, createToaster, levelIcon, say } from "./alert.ts";
 import type { DesignDoc, DesignNode, IconRef, JsonFormsElement } from "./model.ts";
 import { createDoc, createNode, findNode, newCommentId, walkNodes } from "./model.ts";
 import { Editor, type Tool } from "./state.ts";
@@ -34,7 +35,11 @@ import { exportJsonForms, exportJsonFormsBundle, DATA_SCHEMA_VALUES, importJsonF
 import { messagesToJson, messagesToProperties, parseMessagesJson } from "./i18n.ts";
 import { addScreen, findScreenFrame, rootFrameOf, screenIdOf, screenStateOf } from "./flow.ts";
 import { browserLineCounter, createPreview } from "./preview.ts";
-import { VIEWPORTS } from "./viewport.ts";
+import { createFontRow } from "./font-settings.ts";
+import { loadOwnFont } from "./fonts.ts";
+import { createDeviceList } from "./device-settings.ts";
+import { devices, loadDevices, setDevices } from "./devices.ts";
+import { viewports } from "./viewport.ts";
 import {
   applyTheme,
   defaultTheme,
@@ -57,8 +62,10 @@ import { createFindView } from "./find-view.ts";
 import { attachLayerDrag } from "./layer-drag.ts";
 import { captureIntoDesign } from "./live-capture.ts";
 import { pageMockImage } from "./live-shot.ts";
-import { CODE_SCREENS, createSettingsView, loadSettings, parseScreen, saveSettings, type Settings } from "./settings.ts";
+import { createSettingsView, loadSettings, saveSettings, type Settings } from "./settings.ts";
 import { askToNotify, installer, notify, openLaunchedFiles, registerApp, watchInstall } from "./app-shell.ts";
+import { openDocumentDialog } from "./document-view.ts";
+import { downloadFile, rasterize } from "./rasterize.ts";
 import { createGitView } from "./git-view.ts";
 import { createHistoryView } from "./history-view.ts";
 import { createTrackingView } from "./tracking-view.ts";
@@ -240,13 +247,13 @@ const liveView = createLiveView({
   screenshot: (page, area) => {
     const image = pageMockImage(page, editor.doc, area);
     if (!image) {
-      toast("There was nothing on the page to capture");
+      toast("There was nothing on the page to capture", "warning");
       return;
     }
     const file = `${editor.doc.name || "live"}-${area ? "region" : "screenshot"}`;
     void downloadMockPng(image, file, area ? 2 : 1).then(
-      () => toast(`Saved ${file}.png`),
-      (error) => toast(`Could not save the screenshot: ${error instanceof Error ? error.message : String(error)}`),
+      () => toast(`Saved ${file}.png`, "success"),
+      (error) => toast(`Could not save the screenshot: ${error instanceof Error ? error.message : String(error)}`, "error"),
     );
   },
   copy: copyText,
@@ -295,6 +302,8 @@ const commentPreview = $<HTMLElement>("#comment-preview");
 const commentsToggle = $<HTMLButtonElement>("#comments-toggle");
 const previewRoot = $<HTMLElement>("#preview");
 const previewButton = $<HTMLButtonElement>("#preview-open");
+const toastEl = $<HTMLElement>("#toast");
+const toast = createToaster(toastEl);
 const preview = createPreview(
   {
     root: previewRoot,
@@ -305,10 +314,10 @@ const preview = createPreview(
     back: $<HTMLButtonElement>("#preview-back"),
     restart: $<HTMLButtonElement>("#preview-restart"),
     close: $<HTMLButtonElement>("#preview-close"),
+    story: $<HTMLElement>("#preview-story"),
   },
-  { doc: () => editor.doc, look: () => editor.look, toast, toggled: onPreviewToggled },
+  { doc: () => editor.doc, look: () => editor.look, toast, update: (change) => editor.update(change), toggled: onPreviewToggled },
 );
-const toastEl = $<HTMLElement>("#toast");
 const agentNotify = $<HTMLButtonElement>("#agent-notify");
 const fileInput = $<HTMLInputElement>("#file-input");
 
@@ -326,7 +335,7 @@ function viewportEventPoint(event: { clientX: number; clientY: number }): { x: n
 
 function importSvgSource(source: string, fileName: string, at?: { x: number; y: number }): void {
   if (!/<svg[\s>]/i.test(source)) {
-    toast("That file is not an SVG");
+    toast("That file is not an SVG", "error");
     return;
   }
   const base = fileName.replace(/\.[^.]+$/, "") || "SVG";
@@ -340,7 +349,7 @@ function importSvgSource(source: string, fileName: string, at?: { x: number; y: 
       ids = importSvgIntoDoc(doc, source, { name: base, x, y, width: parsed.width, height: parsed.height }).ids;
     });
     if (ids.length > 0) editor.select(ids);
-    toast("That SVG uses gradients, clip paths or other features Slate cannot edit yet - added it as an image");
+    toast("That SVG uses gradients, clip paths or other features Slate cannot edit yet - added it as an image", "warning");
     return;
   }
   const frame = parsed.frame;
@@ -352,7 +361,7 @@ function importSvgSource(source: string, fileName: string, at?: { x: number; y: 
     if (place.parentId !== null || place.index !== undefined) moveInto(doc, [frame.id], place);
   });
   editor.select([frame.id]);
-  toast(`Imported ${base} as editable layers`);
+  toast(`Imported ${base} as editable layers`, "success");
 }
 
 const svgInput = document.createElement("input");
@@ -367,7 +376,7 @@ svgInput.addEventListener("change", async () => {
     const source = typeof file.text === "function" ? await file.text() : new TextDecoder().decode(await file.arrayBuffer());
     importSvgSource(source, file.name);
   } catch (error) {
-    toast(`Could not read that SVG: ${error instanceof Error ? error.message : String(error)}`);
+    toast(`Could not read that SVG: ${error instanceof Error ? error.message : String(error)}`, "error");
   }
   svgInput.value = "";
 });
@@ -526,7 +535,7 @@ function keepInBrowser(text: string): void {
       await designStorage.save(text);
       storageWarned = false;
     } catch {
-      if (!storageWarned) toast("This design is too big to keep in the browser - save it to a project or a file");
+      if (!storageWarned) toast("This design is too big to keep in the browser - save it to a project or a file", "warning");
       storageWarned = true;
     }
   });
@@ -780,6 +789,7 @@ previewLook.addEventListener("change", () => setLook(previewLook.value as Look))
 editor.look = storedLook();
 showLook(editor.look);
 
+loadDevices(localStorage);
 let settings = loadSettings(localStorage);
 
 function applySettings(next: Settings): void {
@@ -798,7 +808,7 @@ function changeSettings(next: Settings): void {
       if (isAllowed) return;
       changeSettings({ ...settings, notifyAgent: false });
       settingsView.render();
-      toast("This browser does not allow notifications of this page");
+      toast("This browser does not allow notifications of this page", "warning");
     });
   }
   applySettings(next);
@@ -813,7 +823,16 @@ function openDocs(slug?: string): void {
 const trackingView = createTrackingView(editor, $<HTMLElement>("#requirements-body"), $<HTMLElement>("#requirements-summary"), {
   toast,
   jump: (id) => jumpToNode(id),
+  play: (id) => preview.playStory(id),
+  record: (id) => preview.recordStory(id),
 });
+/** Text has another width now. */
+function fontChanged(): void {
+  editor.emit();
+  scheduleRender();
+}
+void loadOwnFont().then(fontChanged);
+void document.fonts.ready.then(fontChanged);
 const settingsView = createSettingsView($<HTMLElement>("#settings-body"), () => settings, changeSettings, {
   project: () => {
     const name = editor.file?.project;
@@ -832,6 +851,12 @@ const settingsView = createSettingsView($<HTMLElement>("#settings-body"), () => 
   agents: () => agents,
   copy: copyText,
   install: installer,
+  font: () => createFontRow(fontChanged, toast),
+  devices: () => createDeviceList((list) => {
+    setDevices(localStorage, list);
+    preview.render();
+    scheduleRender();
+  }),
   openRequirements: () => setTab("requirements"),
 });
 let agents: AgentInfo | null = null;
@@ -859,7 +884,7 @@ const layersFilter = $<HTMLInputElement>("#layers-filter");
 layersFilter.addEventListener("input", () => setLayerFilter(editor, layersList, layersFilter.value));
 attachLayerDrag(editor, layersList, { rows: () => listedLayers(editor, layersList), expand: (id) => expandLayer(editor, id), toast });
 
-editor.onRestored = (copies) => toast(`${copies === 1 ? "A copy keeps" : `${copies} copies keep`} the layout of the main version - detach the copy to change it`);
+editor.onRestored = (copies) => toast(`${copies === 1 ? "A copy keeps" : `${copies} copies keep`} the layout of the main version - detach the copy to change it`, "warning");
 
 // ------------------------------------------------------------ components
 
@@ -888,19 +913,19 @@ function insertionPoint(): { x: number; y: number } {
 
 function insertAtCenter(name: string): void {
   const at = insertionPoint();
-  if (insertCopy(editor, name, at) === null) toast(`There is no component ${name}`);
+  if (insertCopy(editor, name, at) === null) toast(`There is no component ${name}`, "warning");
 }
 
 function insertComponent(component: ComponentId): void {
   const at = insertionPoint();
   setTab("canvas");
   insertKitComponent(editor, component, at);
-  toast(`${componentLabel(component)} added to the canvas`);
+  toast(`${componentLabel(component)} added to the canvas`, "success");
 }
 
 function makeComponent(): void {
   const obstacle = createComponent(editor);
-  toast(obstacle ?? "Component created - insert copies from its menu or the Library");
+  toast(obstacle ?? "Component created - insert copies from its menu or the Library", obstacle ? "warning" : "success");
 }
 
 window.addEventListener("editor:jump", (event) => jumpToNode((event as CustomEvent<{ id: string }>).detail.id));
@@ -937,7 +962,7 @@ function compareWithOpen(title: string, other: Version, isOtherNewer: boolean): 
           } else if (current) doc.root = doc.root.filter((node) => node.id !== current.id);
         });
         mine.doc = editor.doc;
-        toast(wanted ? `Took over ${change.name}` : `Removed ${change.name}`);
+        toast(wanted ? `Took over ${change.name}` : `Removed ${change.name}`, "success");
       },
     },
     takeLayer: {
@@ -950,7 +975,7 @@ function compareWithOpen(title: string, other: Version, isOtherNewer: boolean): 
         });
         mine.doc = editor.doc;
         const name = change.path.split(" / ").pop() ?? change.path;
-        toast(applied ? `${isOtherNewer ? "Took over" : "Restored"} ${name}` : `Could not apply ${name}`);
+        toast(applied ? `${isOtherNewer ? "Took over" : "Restored"} ${name}` : `Could not apply ${name}`, applied ? "success" : "error");
       },
     },
   });
@@ -959,20 +984,20 @@ function compareWithOpen(title: string, other: Version, isOtherNewer: boolean): 
 async function compareWithSaved(): Promise<void> {
   const { file } = editor;
   if (!file) {
-    toast("This design is not part of a project yet");
+    toast("This design is not part of a project yet", "warning");
     return;
   }
   try {
     const { text } = await readProjectFile(file.project, file.path);
     compareWithOpen("Changes since the last save", { label: "Saved", doc: await parseInProject(file.project, file.path, text) }, false);
   } catch (error) {
-    toast(`Could not read the saved design: ${error instanceof Error ? error.message : String(error)}`);
+    toast(`Could not read the saved design: ${error instanceof Error ? error.message : String(error)}`, "error");
   }
 }
 
 // ------------------------------------------------------------ screens from code
 
-const codeOptions = (): { lang: string; width: number; height: number } => ({ lang: settings.codeLanguage, ...parseScreen(settings.codeScreen) });
+const codeOptions = (): { lang: string; width: number; height: number } => ({ lang: settings.codeLanguage, ...preview.deviceSize() });
 
 const reportFailed = ({ failed }: CodeDesign): string =>
   failed.length === 0 ? "" : `, ${failed.length} could not be drawn: ${failed.slice(0, 3).map((entry) => entry.name).join(", ")}${failed.length > 3 ? "…" : ""}`;
@@ -981,7 +1006,7 @@ function openCodeDesign(project: string, path: string, result: CodeDesign, mode:
   const drawn = parseDesign(result.design);
   const count = drawn.root.length;
   if (count === 0) {
-    toast(`Nothing was drawn${reportFailed(result)}`);
+    toast(`Nothing was drawn${reportFailed(result)}`, "warning");
     return;
   }
   if (mode === "open") {
@@ -998,7 +1023,7 @@ function openCodeDesign(project: string, path: string, result: CodeDesign, mode:
   setTab("canvas");
   if (mode === "open") fitDesign();
   else fitSelection();
-  toast(`${count === 1 ? "1 screen" : `${count} screens`} from code${reportFailed(result)}`);
+  toast(`${count === 1 ? "1 screen" : `${count} screens`} from code${reportFailed(result)}`, result.failed.length > 0 ? "warning" : "success");
 }
 
 /** Draws the screens of the design again from the code as it is now, and shows what differs. */
@@ -1006,7 +1031,7 @@ async function compareWithCode(): Promise<void> {
   const ids = [...new Set(editor.doc.root.flatMap((node) => node.source ?? []))];
   const project = editor.file?.project;
   if (ids.length === 0 || !project) {
-    toast(ids.length === 0 ? "No screen of this design came from code" : "Save the design to a project with connected code first");
+    toast(ids.length === 0 ? "No screen of this design came from code" : "Save the design to a project with connected code first", "warning");
     return;
   }
   toast(`Drawing ${ids.length === 1 ? "1 screen" : `${ids.length} screens`} from code…`);
@@ -1015,10 +1040,10 @@ async function compareWithCode(): Promise<void> {
     const code = parseDesign(result.design);
     // Screens that never came from code are no difference.
     const mine = { ...editor.doc, root: editor.doc.root.filter((node) => node.source) };
-    if (compareDesigns(mine, code).screens.every((screen) => screen.kind === "same")) toast("The design matches the code");
+    if (compareDesigns(mine, code).screens.every((screen) => screen.kind === "same")) toast("The design matches the code", "success");
     else compareWithOpen(`Changes in the code${reportFailed(result)}`, { label: "Code now", doc: { ...code, tokens: { ...editor.doc.tokens, ...code.tokens }, root: [...code.root, ...editor.doc.root.filter((node) => !node.source)] } }, true);
   } catch (error) {
-    toast(`Could not draw the screens: ${error instanceof Error ? error.message : String(error)}`);
+    toast(`Could not draw the screens: ${error instanceof Error ? error.message : String(error)}`, "error");
   }
 }
 
@@ -1026,9 +1051,9 @@ async function compareWithCode(): Promise<void> {
 function sizeOfPages(): { width: number; height: number } | null {
   const sizes = new Map<string, number>();
   for (const node of editor.doc.root) if (node.source) sizes.set(`${node.w}x${node.h}`, (sizes.get(`${node.w}x${node.h}`) ?? 0) + 1);
-  const known = CODE_SCREENS.map((screen) => screen.id).filter((id) => sizes.has(id));
-  const [best] = known.sort((a, b) => sizes.get(b)! - sizes.get(a)!);
-  return best ? parseScreen(best) : null;
+  const known = devices().filter(({ w, h }) => sizes.has(`${w}x${h}`));
+  const [best] = known.sort((a, b) => sizes.get(`${b.w}x${b.h}`)! - sizes.get(`${a.w}x${a.h}`)!);
+  return best ? { width: best.w, height: best.h } : null;
 }
 
 /** Adds the page of the Live tab to the design, or updates its earlier captured screen. */
@@ -1039,14 +1064,15 @@ function addCapturedScreen(page: unknown): void {
   });
   const result = state.result;
   if (!result) {
-    toast("There was nothing on the page to capture");
+    toast("There was nothing on the page to capture", "warning");
     return;
   }
   const { screen, updated } = result;
   jumpToNode(screen.id);
   fitSelection();
-  if (updated) toast("Updated the captured screen from the live page");
-  else toast((page as { isCut?: unknown }).isCut === true ? "Captured the page, without its last layers - it has too many" : "Captured the page as a screen");
+  const isCut = (page as { isCut?: unknown }).isCut === true;
+  if (updated) toast("Updated the captured screen from the live page", "success");
+  else toast(isCut ? "Captured the page, without its last layers - it has too many" : "Captured the page as a screen", isCut ? "warning" : "success");
 }
 
 // ------------------------------------------------------------ project files
@@ -1129,9 +1155,9 @@ const projectsView = createProjectsView(projectsBody, {
         setTab("canvas");
       fitDesign();
       const warning = editor.doc.library?.errors?.[0];
-      toast(warning ? `Opened ${project}/${path} - ${warning}` : `Opened ${project}/${path}`);
+      toast(warning ? `Opened ${project}/${path} - ${warning}` : `Opened ${project}/${path}`, warning ? "warning" : "info");
     } catch (error) {
-      toast(`Could not open ${project}/${path}: ${error instanceof Error ? error.message : String(error)}`);
+      toast(`Could not open ${project}/${path}: ${error instanceof Error ? error.message : String(error)}`, "error");
     }
   },
   active: () => editor.file,
@@ -1142,8 +1168,11 @@ const projectsView = createProjectsView(projectsBody, {
   },
   code: {
     options: codeOptions,
-    screens: CODE_SCREENS,
-    change: ({ lang, screen }) => changeSettings({ ...settings, ...(lang ? { codeLanguage: lang } : {}), ...(screen ? { codeScreen: screen } : {}) }),
+    device: () => preview.device(),
+    change: ({ lang, device }) => {
+      if (lang) changeSettings({ ...settings, codeLanguage: lang });
+      if (device) preview.setViewport(device);
+    },
   },
   lookChanged: (project, look) => {
     if (editor.file?.project === project) useProjectLook(look);
@@ -1155,7 +1184,7 @@ const projectsView = createProjectsView(projectsBody, {
   compareVersion: (project, path, entry, text) => {
     void parseInProject(project, path, text).then(
       (doc) => compareWithOpen(`${entry.subject} · ${new Date(entry.date).toLocaleString()}`, { label: `Version ${entry.short}`, doc }, false),
-      (error) => toast(`Could not read that version: ${error instanceof Error ? error.message : String(error)}`),
+      (error) => toast(`Could not read that version: ${error instanceof Error ? error.message : String(error)}`, "error"),
     );
   },
   confirmFrameworkChange,
@@ -1311,20 +1340,20 @@ const jumpToNode = (id: string): void => {
 const navigateToScreen = (screen: string, state?: string): void => {
   const frame = findScreenFrame(editor.doc, screen, state);
   if (frame) jumpToNode(frame.id);
-  else toast(`No frame for screen ${screen}${state ? ` · ${state}` : ""}`);
+  else toast(`No frame for screen ${screen}${state ? ` · ${state}` : ""}`, "warning");
 };
 
 /** Draws screen frames as one image and downloads it - the Screens panel's export. */
 const exportScreenImage = (frames: Array<{ frameId: string; title?: string }>, name: string): void => {
   const image = renderMockImage(editor.doc, frames, { look: editor.look });
   if (image.frameCount === 0) {
-    toast("Nothing to export");
+    toast("Nothing to export", "warning");
     return;
   }
   const file = `${editor.doc.name || "mock"} ${name}`;
   void downloadMockPng(image, file).then(
-    () => toast(`Exported ${file}.png`),
-    (error) => toast(`Could not export: ${error instanceof Error ? error.message : String(error)}`),
+    () => toast(`Exported ${file}.png`, "success"),
+    (error) => toast(`Could not export: ${error instanceof Error ? error.message : String(error)}`, "error"),
   );
 };
 
@@ -1414,9 +1443,9 @@ function showCode(): void {
   const name = editor.file ? `${editor.file.project}/${editor.file.path}` : `${editor.doc.name || "Untitled"}.slate`;
   const isSame = name === shownCodeName;
   shownCodeName = $<HTMLElement>("#code-file-name").textContent = name;
-  codeError.textContent = "";
+  say(codeError, "");
   if (!isSame || codeInput.value === shownCode || codeInput.value === text) codeInput.value = shownCode = text;
-  else if (text !== shownCode) codeError.textContent = "The design changed since you typed this. Apply replaces it, Revert drops your text.";
+  else if (text !== shownCode) say(codeError, "The design changed since you typed this. Apply replaces it, Revert drops your text.", "warning");
 }
 
 async function applyCode(): Promise<void> {
@@ -1430,15 +1459,15 @@ async function applyCode(): Promise<void> {
     const doc = file ? await parseInProject(file.project, file.path, codeInput.value) : await parseWithLibraries(codeInput.value, null, async () => null);
     editor.replaceDoc(doc, { label: "Applied code" });
     revertCode();
-    toast("Design updated from code");
+    toast("Design updated from code", "success");
   } catch (error) {
-    codeError.textContent = error instanceof Error ? error.message : String(error);
+    say(codeError, error instanceof Error ? error.message : String(error), "error");
   }
 }
 
 function revertCode(): void {
   codeInput.value = shownCode = serializeDesign(editor.doc);
-  codeError.textContent = "";
+  say(codeError, "");
 }
 $<HTMLButtonElement>("#code-apply").addEventListener("click", () => void applyCode());
 $<HTMLButtonElement>("#code-revert").addEventListener("click", revertCode);
@@ -1448,21 +1477,15 @@ $<HTMLButtonElement>("#code-revert").addEventListener("click", revertCode);
 function showIssues(issues: ReturnType<typeof jsonformsIssues>): void {
   jfIssues.replaceChildren();
   if (issues.length === 0) {
-    const ok = document.createElement("div");
-    ok.className = "jf-ok";
-    ok.textContent = "No issues - this form is ready for JSONForms.";
-    jfIssues.appendChild(ok);
+    jfIssues.appendChild(alertBox("success", "No issues - this form is ready for JSONForms."));
     return;
   }
   for (const issue of issues) {
     const row = document.createElement("div");
     row.className = `jf-issue ${issue.severity}`;
-    const badge = document.createElement("span");
-    badge.className = "jf-severity";
-    badge.textContent = issue.severity;
     const message = document.createElement("span");
     message.textContent = issue.message;
-    row.append(badge, message);
+    row.append(levelIcon(issue.severity), message);
     if (issue.path) {
       const path = document.createElement("span");
       path.className = "jf-path";
@@ -1509,7 +1532,7 @@ function readSchemas(): { ui: JsonFormsElement | null; data: unknown; messages: 
 }
 
 function updateJsonFormsStatus(): void {
-  jfError.textContent = "";
+  say(jfError, "");
   try {
     const { ui, data } = readSchemas();
     const issues = jsonformsIssues(ui, data);
@@ -1520,7 +1543,7 @@ function updateJsonFormsStatus(): void {
   } catch (error) {
     // The field itself shows where its JSON is broken.
     const isBroken = error instanceof Error && error.cause instanceof SyntaxError;
-    jfError.textContent = isBroken ? "" : error instanceof Error ? error.message : String(error);
+    say(jfError, isBroken ? "" : error instanceof Error ? error.message : String(error), "error");
     jfIssues.replaceChildren();
     jfStatus.textContent = isBroken ? "Not valid JSON yet" : "";
   }
@@ -1547,16 +1570,16 @@ $<HTMLButtonElement>("#jf-import").addEventListener("click", () => {
     if (!ui) throw new Error("Paste a UI schema first");
     editor.replaceDoc(importJsonForms(ui, data, editor.doc.name || "JSONForms", messages), { label: "Imported form" });
     setTab("canvas");
-    toast("Imported the JSONForms layout");
+    toast("Imported the JSONForms layout", "success");
   } catch (error) {
-    jfError.textContent = error instanceof Error ? error.message : String(error);
+    say(jfError, error instanceof Error ? error.message : String(error), "error");
   }
 });
 
 $<HTMLButtonElement>("#jf-export").addEventListener("click", () => {
   const ui = exportJsonForms(editor.doc);
   if (!ui) {
-    jfError.textContent = "Nothing is bound to JSONForms on the canvas yet";
+    say(jfError, "Nothing is bound to JSONForms on the canvas yet", "info");
     return;
   }
   jfUiInput.value = JSON.stringify(ui, null, 2);
@@ -1565,13 +1588,13 @@ $<HTMLButtonElement>("#jf-export").addEventListener("click", () => {
   const messages = editor.doc.jsonforms?.messages;
   jfMessagesInput.value = messages && Object.keys(messages).length > 0 ? JSON.stringify(messages, null, 2) : "";
   updateJsonFormsStatus();
-  toast("Exported the canvas to the UI schema");
+  toast("Exported the canvas to the UI schema", "success");
 });
 
 $<HTMLButtonElement>("#jf-download").addEventListener("click", () => {
   const ui = exportJsonForms(editor.doc);
   if (!ui) {
-    jfError.textContent = "Nothing is bound to JSONForms on the canvas yet";
+    say(jfError, "Nothing is bound to JSONForms on the canvas yet", "info");
     return;
   }
   downloadText(`${(editor.doc.name || "form").replace(/[^\w.-]+/g, "-")}.ui.json`, `${JSON.stringify(ui, null, 2)}\n`);
@@ -1580,7 +1603,7 @@ $<HTMLButtonElement>("#jf-download").addEventListener("click", () => {
 $<HTMLButtonElement>("#jf-download-bundle").addEventListener("click", () => {
   const bundle = exportJsonFormsBundle(editor.doc);
   if (!bundle) {
-    jfError.textContent = "Nothing is bound to JSONForms on the canvas yet";
+    say(jfError, "Nothing is bound to JSONForms on the canvas yet", "info");
     return;
   }
   downloadText(`${(editor.doc.name || "form").replace(/[^\w.-]+/g, "-")}.jsonforms.json`, `${JSON.stringify(bundle, null, 2)}\n`);
@@ -1604,7 +1627,7 @@ for (const format of ["json", "properties"] as const) {
 
 function generateEgui(): void {
   rustCode.value = exportEgui(editor.doc);
-  rustError.textContent = "";
+  say(rustError, "");
   const lines = rustCode.value.split("\n").length;
   rustStatus.textContent = `${lines} lines · egui target`;
 }
@@ -1613,11 +1636,11 @@ $<HTMLButtonElement>("#rust-export").addEventListener("click", generateEgui);
 $<HTMLButtonElement>("#rust-import").addEventListener("click", () => {
   try {
     editor.replaceDoc(importEgui(rustCode.value, editor.doc.name || "egui"), { label: "Imported egui" });
-    rustError.textContent = "";
+    say(rustError, "");
     setTab("canvas");
-    toast("Imported the egui layout");
+    toast("Imported the egui layout", "success");
   } catch (error) {
-    rustError.textContent = error instanceof Error ? error.message : String(error);
+    say(rustError, error instanceof Error ? error.message : String(error), "error");
   }
 });
 $<HTMLButtonElement>("#rust-copy").addEventListener("click", () => copyText(rustCode.value, "egui code"));
@@ -1745,9 +1768,9 @@ themePanel.addEventListener("keydown", (event) => {
 $<HTMLButtonElement>("#theme-copy").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(themeJson(themeState));
-    toast("Theme JSON copied");
+    toast("Theme JSON copied", "success");
   } catch {
-    toast("Could not copy the theme");
+    toast("Could not copy the theme", "error");
   }
 });
 
@@ -1757,77 +1780,36 @@ $<HTMLButtonElement>("#theme-reset").addEventListener("click", () => {
 });
 
 themeJsonInput.element.addEventListener("input", () => {
-  themeStatus.textContent = "";
+  say(themeStatus, "");
 });
 
 $<HTMLButtonElement>("#theme-apply").addEventListener("click", () => {
   const parsed = parseThemeJson(themeJsonInput.value);
   if (!parsed) {
-    themeStatus.textContent = 'Not a theme - expected {"colors":{"bg":"#…"}}';
+    say(themeStatus, 'Not a theme - expected {"colors":{"bg":"#…"}}', "error");
     return;
   }
-  themeStatus.textContent = "";
+  say(themeStatus, "");
   themeState = parsed;
   commitTheme();
-  toast("Theme applied");
+  toast("Theme applied", "success");
 });
 
 applyTheme(document.documentElement, themeState);
 syncThemePanel();
 
-function toast(message: string): void {
-  toastEl.textContent = message;
-  toastEl.classList.remove("hidden");
-  window.setTimeout(() => toastEl.classList.add("hidden"), 2200);
-}
-
 function copyText(text: string, label: string): void {
   navigator.clipboard.writeText(text).then(
-    () => toast(`${label} copied`),
-    () => toast("Could not copy to the clipboard"),
+    () => toast(`${label} copied`, "success"),
+    () => toast("Could not copy to the clipboard", "error"),
   );
 }
 
 /** Saves text to a file through a temporary object URL. */
-function downloadText(name: string, text: string, type = "application/json"): void {
-  const blob = new Blob([text], { type });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
-}
+const downloadText = (name: string, text: string, type = "application/json"): void => downloadFile(name, new Blob([text], { type }));
 
-/** Rasterizes an exported mock SVG and downloads it as a PNG. */
-async function downloadMockPng(image: MockImage, name: string, scale = 2): Promise<void> {
-  const blob = new Blob([image.svg], { type: "image/svg+xml;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  try {
-    const img = new Image();
-    await new Promise<void>((resolve, reject) => {
-      img.onload = () => resolve();
-      img.onerror = () => reject(new Error("the exported SVG could not be rendered"));
-      img.src = url;
-    });
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(image.width * scale));
-    canvas.height = Math.max(1, Math.round(image.height * scale));
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("no 2D canvas context");
-    context.scale(scale, scale);
-    context.drawImage(img, 0, 0, image.width, image.height);
-    const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-    if (!png) throw new Error("the PNG could not be encoded");
-    const pngUrl = URL.createObjectURL(png);
-    const link = document.createElement("a");
-    link.href = pngUrl;
-    link.download = `${name.replace(/[^\w.-]+/g, "-").replace(/^-+|-+$/g, "") || "mock"}.png`;
-    link.click();
-    URL.revokeObjectURL(pngUrl);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
+async function downloadMockPng({ svg, width, height }: MockImage, name: string, scale = 2): Promise<void> {
+  downloadFile(`${name.replace(/[^\w.-]+/g, "-").replace(/^-+|-+$/g, "") || "mock"}.png`, await rasterize(svg, width, height, scale));
 }
 
 // ------------------------------------------------------------ file actions
@@ -1840,13 +1822,7 @@ function saveFile(): void {
     return;
   }
   const name = (fileNameInput.value.trim() || "design").replace(/\.slate$/i, "");
-  const blob = new Blob([serializeDesign(editor.doc)], { type: "text/plain" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${name}.slate`;
-  link.click();
-  URL.revokeObjectURL(url);
+  downloadText(`${name}.slate`, serializeDesign(editor.doc), "text/plain");
 }
 
 async function openLocalFile(file: File): Promise<void> {
@@ -1861,7 +1837,7 @@ async function openLocalFile(file: File): Promise<void> {
     }
     toast(`Opened ${file.name}`);
   } catch (error) {
-    toast(`Could not open: ${error instanceof Error ? error.message : String(error)}`);
+    toast(`Could not open: ${error instanceof Error ? error.message : String(error)}`, "error");
   }
 }
 fileInput.addEventListener("change", async () => {
@@ -1897,10 +1873,10 @@ async function shareLink(review = false): Promise<void> {
   history.replaceState(null, "", `${current.pathname}${current.search}${current.hash}`);
   try {
     await navigator.clipboard.writeText(share.href);
-    if (share.host !== location.host) toast(`${review ? "Review link" : "Link"} copied for your local network`);
-    else toast(review ? "Review link copied" : "Link copied");
+    if (share.host !== location.host) toast(`${review ? "Review link" : "Link"} copied for your local network`, "success");
+    else toast(review ? "Review link copied" : "Link copied", "success");
   } catch {
-    toast("Link is in the address bar");
+    toast("Link is in the address bar", "success");
   }
 }
 
@@ -1908,7 +1884,7 @@ async function shareOnLocalNetwork(): Promise<void> {
   const encoded = base64UrlEncode(await gzip(serializeDesign(editor.doc)));
   const info = await loadNetworkInfo();
   if (isLoopbackHostname(location.hostname) && (!info || info.networkUrls.length === 0)) {
-    toast("Network sharing is off - start Slate with --host (or HOST=0.0.0.0)");
+    toast("Network sharing is off - start Slate with --host (or HOST=0.0.0.0)", "warning");
     return;
   }
   const url = new URL(preferredShareUrl(location.href, info));
@@ -1916,9 +1892,9 @@ async function shareOnLocalNetwork(): Promise<void> {
   url.hash = `design=${encoded}`;
   try {
     await navigator.clipboard.writeText(url.href);
-    toast(`Network review link copied (${url.host})`);
+    toast(`Network review link copied (${url.host})`, "success");
   } catch {
-    toast("Could not copy the network link");
+    toast("Could not copy the network link", "error");
   }
 }
 
@@ -1979,9 +1955,9 @@ const agentView = createAgentView(
     jump: (id) => jumpToNode(id),
     save: async () => !session.isDirty() || (await session.save()),
     refresh: () => session.refresh(),
-    finished: (title, text, thread) => {
+    finished: (title, text, thread, level) => {
       if (settings.notifyAgent) void notify(title, text.slice(0, 200), thread);
-      if (!agentView.isOpen()) toast(title);
+      if (!agentView.isOpen()) toast(title, level);
     },
   },
 );
@@ -2067,9 +2043,9 @@ async function restoreRecovery(snapshot: RecoverySnapshot): Promise<void> {
   try {
     const doc = await parseWithLibraries(snapshot.text, null, async () => null);
     editor.replaceDoc(doc, { label: `Restored · ${snapshot.label}` });
-    toast(`Restored snapshot from ${formatSnapshotTime(snapshot.time)}`);
+    toast(`Restored snapshot from ${formatSnapshotTime(snapshot.time)}`, "success");
   } catch {
-    toast("That recovery snapshot could not be opened");
+    toast("That recovery snapshot could not be opened", "error");
   }
 }
 
@@ -2231,7 +2207,7 @@ const pasteSelection = async (): Promise<void> => {
     // Image clipboard access may be refused; fall back to text.
   }
   const text = await (navigator.clipboard?.readText() ?? Promise.reject()).catch(() => ownClipboard);
-  if (!pasteIntoEditor(editor, viewport, text)) toast("Nothing to paste");
+  if (!pasteIntoEditor(editor, viewport, text)) toast("Nothing to paste", "warning");
 };
 
 const menu = createMenu($<HTMLElement>("#menu"));
@@ -2245,6 +2221,7 @@ fileMenu.addEventListener("click", () => {
       { label: "Projects…", run: () => setProjectsOpen(true) },
       "separator",
       { label: editor.file ? "Save to project" : "Save as .slate file", shortcut: keys("S"), run: saveFile },
+      { label: "Export as PDF document…", run: () => openDocumentDialog(editor, toast) },
       { label: "Copy share link", run: () => void shareLink() },
       { label: "Copy review link", run: () => void shareLink(true) },
       { label: "Share on local network", run: () => void shareOnLocalNetwork() },
@@ -2279,7 +2256,7 @@ function openContextMenu(x: number, y: number): void {
       shortcut: keys("G"),
       disabled: none,
       run: () => {
-        if (!groupSelection(editor)) toast("Only layers of the same frame can be grouped, screens cannot");
+        if (!groupSelection(editor)) toast("Only layers of the same frame can be grouped, screens cannot", "warning");
       },
     },
     { label: "Ungroup", shortcut: keys("G", true), disabled: !single || single.children.length === 0, run: () => ungroupSelection(editor) },
@@ -2341,6 +2318,7 @@ function collectCommands(): Command[] {
   add("Action", "New design", newDesign);
   add("Action", "Open file", () => fileInput.click(), keys("O"));
   add("Action", "Save", saveFile, keys("S"));
+  add("Action", "Export document (PDF)", () => openDocumentDialog(editor, toast));
   add("Action", "Copy share link", () => void shareLink());
   add("Action", "Copy review link", () => void shareLink(true));
   add("Action", "Share on local network", () => void shareOnLocalNetwork());
@@ -2370,7 +2348,7 @@ function collectCommands(): Command[] {
   });
   add("Action", "Keyboard shortcuts", showShortcuts, "?");
   for (const look of LOOKS) add("Component look", look.label, () => setLook(look.id));
-  for (const viewport of VIEWPORTS) add("Preview", `Preview on ${viewport.label.toLowerCase()}`, () => preview.pickViewport(viewport.id));
+  for (const viewport of viewports(devices())) add("Preview", `Preview on ${viewport.label.toLowerCase()}`, () => preview.pickViewport(viewport.id));
   add("Preview", "Compare all sizes", () => preview.pickViewport("all"));
   for (const frame of editor.doc.root) {
     if (frame.type !== "frame") continue;

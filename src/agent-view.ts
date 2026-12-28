@@ -1,6 +1,7 @@
 // The agent panel: the layers tagged for the next instruction, the chat with
 // the built-in agent or a coding agent in T3 Code, and the tasks left on layers.
 
+import type { Level, Toast } from "./alert.ts";
 import type { Editor } from "./state.ts";
 import { findNode, type DesignDoc } from "./model.ts";
 import { runAgent } from "./agent.ts";
@@ -55,7 +56,7 @@ export interface AgentElements {
 }
 
 export interface AgentHooks {
-  toast(message: string): void;
+  toast: Toast;
   copy(text: string, what: string): void;
   jump(id: string): void;
   /** Brings the project file up to date; false when that did not work. */
@@ -63,7 +64,7 @@ export interface AgentHooks {
   /** Opens a newer version of the project file. */
   refresh(): Promise<void>;
   /** An agent in T3 Code is done, has a question or stopped. */
-  finished(title: string, text: string, thread: string): void;
+  finished(title: string, text: string, thread: string, level: Level): void;
 }
 
 export interface AgentView {
@@ -167,7 +168,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
       if (known) await continueThread(known.id, instruction);
       thread = known ? Object.assign(known, { isWorking: true, isWaiting: false }) : await startThread(target.replace(/^new:/, ""), instruction);
     } catch (cause) {
-      hooks.toast(`T3 Code: ${cause instanceof Error ? cause.message : String(cause)}`);
+      hooks.toast(`T3 Code: ${cause instanceof Error ? cause.message : String(cause)}`, "error");
       return false;
     }
     if (said) messages.push({ role: "user", ...said });
@@ -192,7 +193,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
       renderMessages();
       if (!progress.isWorking) {
         const what = progress.error ? "stopped" : progress.isWaiting ? "has a question" : "is done";
-        hooks.finished(`${progress.title || "The agent"} ${what}`, answer.text, thread.id);
+        hooks.finished(`${progress.title || "The agent"} ${what}`, answer.text, thread.id, progress.error ? "error" : progress.isWaiting ? "warning" : "success");
       }
       if (editor.file?.project === name && editor.file.path === path) void hooks.refresh();
     };
@@ -213,7 +214,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
 
   const chip = (tag: TagLabel, number: number): HTMLElement => {
     const node = el("span", "agent-tag");
-    const go = button("agent-tag-name", `@${number} ${tag.name}`, () => (findNode(editor.doc.root, tag.id) ? hooks.jump(tag.id) : hooks.toast("This layer does not exist any more")));
+    const go = button("agent-tag-name", `@${number} ${tag.name}`, () => (findNode(editor.doc.root, tag.id) ? hooks.jump(tag.id) : hooks.toast("This layer does not exist any more", "warning")));
     go.title = tag.name;
     node.append(go);
     return node;
@@ -222,7 +223,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
   const applyPreview = (message: ChatMessage, preview: AgentPreview): void => {
     const { doc, applied, skipped } = applyAgentChanges(preview.base, preview.after, preview.selected, editor.doc);
     if (applied === 0) {
-      hooks.toast(skipped.length > 0 ? "Those changes no longer fit the design" : "Nothing to apply");
+      hooks.toast(skipped.length > 0 ? "Those changes no longer fit the design" : "Nothing to apply", "warning");
       return;
     }
     const changes = `${applied} ${applied === 1 ? "change" : "changes"}`;
@@ -232,7 +233,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     preview.state = "applied";
     message.status = "review";
     renderMessages();
-    hooks.toast(skipped.length > 0 ? `Applied ${changes}, skipped ${skipped.length}` : `Applied ${changes} - Undo reverts it`);
+    hooks.toast(skipped.length > 0 ? `Applied ${changes}, skipped ${skipped.length}` : `Applied ${changes} - Undo reverts it`, skipped.length > 0 ? "warning" : "success");
   };
 
   const changeRow = (change: AgentChange, preview: AgentPreview): HTMLElement => {
@@ -394,7 +395,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     if (!text) return null;
     const mentions = resolveMentions(editor.doc, text, editor.tags);
     if (mentions.unknown.length > 0) {
-      hooks.toast(`${mentions.unknown.join(", ")} is not tagged`);
+      hooks.toast(`${mentions.unknown.join(", ")} is not tagged`, "warning");
       return null;
     }
     input.value = "";
@@ -418,7 +419,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     const text = input.value.trim();
     if (!text) return;
     const { unknown, named } = resolveMentions(editor.doc, text, editor.tags);
-    if (unknown.length > 0) return hooks.toast(`${unknown.join(", ")} is not tagged`);
+    if (unknown.length > 0) return hooks.toast(`${unknown.join(", ")} is not tagged`, "warning");
     const ids = editor.tags.length > 0 ? editor.tags : editor.selectedIds();
     const file = editor.file ? `${editor.file.project}/${editor.file.path}` : undefined;
     const message = describeLayers(editor.doc, editor.layout(), ids.map((id) => ({ id })), { file, prompt: text });
@@ -468,7 +469,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
 
   elements.task.addEventListener("click", () => {
     if (!input.value.trim()) {
-      hooks.toast("Write what the coding agent should do first");
+      hooks.toast("Write what the coding agent should do first", "warning");
       input.focus();
       return;
     }

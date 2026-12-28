@@ -31,6 +31,9 @@ describe("addresses", () => {
   });
 });
 
+// Every test runs dozens of git commands.
+setDefaultTimeout(30_000);
+
 describe("pushing a project", () => {
   let root = "";
   let there = "";

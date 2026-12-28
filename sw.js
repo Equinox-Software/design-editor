@@ -9,7 +9,7 @@ const ICON_API = "https://api.iconify.design";
 
 const base = new URL(self.registration.scope).pathname;
 /** Projects, agents and sign-ins must never be answered from a cache. */
-const isPageFile = (path) => /^(?:|index\.html|app\.js|styles\.css|manifest\.webmanifest|favicon\.svg|(?:icons|samples)\/[^/]+|api\/docs(?:\/[\w-]+)?)$/.test(path);
+const isPageFile = (path) => /^(?:|index\.html|app\.js|styles\.css|manifest\.webmanifest|favicon\.svg|(?:fonts|icons|samples)\/[^/]+|api\/docs(?:\/[\w-]+)?)$/.test(path);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -146,8 +146,8 @@ describe("screens", () => {
     renderScreens(editor, container, summary, () => {}, () => {});
 
     expect(summary.textContent).toBe("2 screens · 2 states · 2 links · 1 issues");
-    expect(container.querySelector("svg.flow-graph")).not.toBeNull();
-    expect(container.querySelectorAll(".flow-node")).toHaveLength(2);
+    expect(container.querySelectorAll(".flow-map .map-screen")).toHaveLength(2);
+    expect(container.querySelectorAll(".flow-map .map-missing")).toHaveLength(1);
     expect(container.querySelectorAll(".screen-card")).toHaveLength(2);
     const issue = container.querySelector(".flow-issue.error");
     expect(issue).not.toBeNull();
@@ -164,6 +164,31 @@ describe("screens", () => {
     expect(jumps).toEqual([editor.doc.root[0].id]);
     (container.querySelector(".screen-link") as HTMLButtonElement).click();
     expect(jumps).toHaveLength(2);
+  });
+
+  test("points out the screen of the selected layer on the map, with what it is linked to", () => {
+    const editor = flowEditor();
+    const container = div();
+    const draw = (): void => renderScreens(editor, container, div(), () => {}, () => {});
+    const cards = (name: string): string[] => [...container.querySelectorAll(`.map-card.${name} title`)].map((title) => title.textContent!);
+    draw();
+    expect([cards("current"), cards("far")]).toEqual([[], []]);
+    editor.select([editor.doc.root[0].children[0].id]);
+    draw();
+    expect([cards("current"), cards("near"), cards("far")]).toEqual([["Login"], ["Login", "Home"], ["Nope"]]);
+    expect([...container.querySelectorAll(".map-line.near")].map((line) => line.getAttribute("marker-end"))).toEqual([expect.stringMatching(/-near\)$/)]);
+    editor.select([]);
+    draw();
+    expect([cards("current"), cards("far")]).toEqual([[], []]);
+  });
+
+  test("the inspector shows where a screen sits", () => {
+    const editor = flowEditor();
+    const container = div();
+    editor.select([editor.doc.root[1].id]);
+    renderInspector(editor, container);
+    expect(container.querySelector(".screen-place .current title")?.textContent).toBe("Home");
+    expect(container.querySelectorAll('.screen-place [role="button"]')).toHaveLength(1);
   });
 
   test("copies the exports through the hook", () => {
@@ -183,14 +208,14 @@ describe("screens", () => {
     const editor = flowEditor();
     const container = div();
     renderScreens(editor, container, div(), () => {}, () => {});
-    const graph = container.querySelector("svg.flow-graph");
+    const graph = container.querySelector(".flow-map svg");
     renderScreens(editor, container, div(), () => {}, () => {});
-    expect(container.querySelector("svg.flow-graph")).toBe(graph);
+    expect(container.querySelector(".flow-map svg")).toBe(graph);
     editor.update((design) => {
       design.root[1].name = "Dashboard";
     });
     renderScreens(editor, container, div(), () => {}, () => {});
-    expect(container.querySelector("svg.flow-graph")).not.toBe(graph);
+    expect(container.querySelector(".flow-map svg")).not.toBe(graph);
   });
 
   test("the inspector shows the Screen section for root frames", () => {

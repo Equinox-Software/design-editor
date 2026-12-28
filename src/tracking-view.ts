@@ -1,16 +1,20 @@
 // The Requirements tab: epics with their stories and pages with their
 // requirements, each with the screens that cover it, and what has none yet.
 
+import { alertBox, type Toast } from "./alert.ts";
 import type { Editor } from "./state.ts";
 import { findNode } from "./model.ts";
 import { addScreen } from "./flow.ts";
 import { glyphButton, showGlyph } from "./glyphs.ts";
+import { createStoryView } from "./story-view.ts";
 import { apiRequest, type ProjectInfo } from "./projects.ts";
 import { addReference, coverageOf, groupItems, isReference, parseSource, removeReference, sourceText, type Coverage, type Reference, type TrackedGroup, type TrackedItem } from "./tracking.ts";
 
 export interface TrackingHooks {
-  toast(message: string): void;
+  toast: Toast;
   jump(id: string): void;
+  play(story: string): void;
+  record(story: string): void;
 }
 
 export interface TrackingView {
@@ -73,6 +77,8 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
   let shown = "";
   const closed = new Set<Reference | null>();
 
+  const stories = createStoryView(editor, { ...hooks, address: (ref) => editor.tracked.find((item) => item.ref === ref)?.url ?? null });
+
   const project = (): string | null => editor.file?.project ?? null;
 
   const load = async (): Promise<void> => {
@@ -110,7 +116,7 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
       connection = await apiRequest<Connection>(fetch, "api/atlassian", init);
       await load();
     } catch (cause) {
-      hooks.toast(message(cause));
+      hooks.toast(message(cause), "error");
     }
   };
 
@@ -122,7 +128,7 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
       sources = saved.tracking ?? [];
       await load();
     } catch (cause) {
-      hooks.toast(message(cause));
+      hooks.toast(message(cause), "error");
     }
   };
 
@@ -174,7 +180,7 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const source = parseSource(field.value);
-      if (!source) return hooks.toast("Paste the key of an epic, a project key, a link to a page or a JQL query");
+      if (!source) return hooks.toast("Paste the key of an epic, a project key, a link to a page or a JQL query", "warning");
       void setSources([...sources, sourceText(source)]);
     });
     const refresh = button("ghost-btn", "", () => void load());
@@ -211,7 +217,7 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
   const link = (ref: Reference): void => {
     const ids = editor.selectedIds();
     editor.update((doc) => addReference(ids.flatMap((id) => findNode(doc.root, id) ?? []), ref));
-    hooks.toast(`${ref} is covered by ${ids.length === 1 ? "the selected layer" : `${ids.length} layers`} now`);
+    hooks.toast(`${ref} is covered by ${ids.length === 1 ? "the selected layer" : `${ids.length} layers`} now`, "success");
   };
 
   const design = (item: TrackedItem): void => {
@@ -223,19 +229,20 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
       created = frame.id;
     });
     if (created) hooks.jump(created);
-    else hooks.toast(`There is already a screen "${screenName(item.title)}": select it and link the story`);
+    else hooks.toast(`There is already a screen "${screenName(item.title)}": select it and link the story`, "warning");
   };
 
   const places = (ref: Reference, covered: Coverage[]): HTMLElement => {
     const list = el("span", "track-places");
-    for (const { id, name } of covered) {
+    for (const { id, name, story } of covered) {
       const chip = el("span", "agent-tag");
       const remove = button("agent-tag-remove", "×", () => editor.update((doc) => {
         const node = findNode(doc.root, id);
         if (node) removeReference(node, ref);
       }));
       remove.setAttribute("aria-label", `${name} does not cover ${ref}`);
-      chip.append(button("agent-tag-name", name, () => hooks.jump(id), name), remove);
+      chip.append(button("agent-tag-name", name, () => hooks.jump(id), story ? `${name}, a step of its story` : name));
+      if (!story) chip.append(remove);
       list.append(chip);
     }
     return list;
@@ -252,6 +259,12 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
     if (item.status) line.append(el("span", `track-status ${item.progress ?? ""}`, item.status));
     const actions = el("span", "track-actions");
     if (editor.selection.size > 0) actions.append(glyphButton("link-btn", "link", "Link selection", "Link: the selected layers cover this", () => link(item.ref)));
+    if (item.kind === "story" && !editor.doc.stories?.some((story) => story.tracks?.includes(item.ref))) {
+      actions.append(glyphButton("link-btn", "task", "Write the steps", "Write down the way through the screens", () => {
+        stories.add(item.title, { tracks: [item.ref] });
+        container.scrollTo({ top: 0 });
+      }));
+    }
     if (covered.length === 0) actions.append(glyphButton("link-btn", "screen", "New screen", "Add a screen for this", () => design(item)));
     line.append(actions);
     if (covered.length > 0) line.append(places(item.ref, covered));
@@ -316,9 +329,10 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
     if (!isForced && state === shown) return;
     if (!isLoading && !isForced && loadedFor !== project()) return void load();
     shown = state;
-    const parts: HTMLElement[] = [];
-    if (problem) parts.push(el("p", "track-note error", problem));
-    if (!project()) parts.push(el("p", "track-note", "Epics, stories and pages are chosen per project. Save this design in a project first."));
+    stories.render();
+    const parts: HTMLElement[] = [stories.element];
+    if (problem) parts.push(alertBox("error", problem));
+    if (!project()) parts.push(alertBox("info", "Epics, stories and pages are chosen per project. Save this design in a project first."));
     if (connection && !connection.connected) parts.push(connectForm());
     if (connection?.connected && project()) parts.push(sourceBar());
     if (editor.tracked.length > 0) parts.push(tools());
