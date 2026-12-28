@@ -3,6 +3,7 @@
 
 import type { DesignDoc } from "./model.ts";
 import { createNode } from "./model.ts";
+import { muiIcon } from "./mui-icons.ts";
 
 export function welcomeDoc(): DesignDoc {
   const tokens: Record<string, string> = {
@@ -72,7 +73,7 @@ export function welcomeDoc(): DesignDoc {
         fill: "@ink",
         stack: { dir: "row", gap: 8, pad: 12 },
         children: [
-          createNode("icon", { name: "PlayArrow", w: 18, h: 18, icon: { library: "mui", name: "PlayArrow", variant: "filled" }, textColor: "#ffffff" }),
+          createNode("icon", { name: "PlayArrow", w: 18, h: 18, icon: muiIcon("PlayArrow"), textColor: "#ffffff" }),
           text("Play now", 0, 0, 210, 14, 500, "#ffffff"),
         ],
       }),
@@ -85,7 +86,7 @@ export function welcomeDoc(): DesignDoc {
         border: { color: "@ink", width: 1 },
         stack: { dir: "row", gap: 8, pad: 12 },
         children: [
-          createNode("icon", { name: "QueueMusic", w: 18, h: 18, icon: { library: "mui", name: "QueueMusic", variant: "outlined" }, textColor: "@ink" }),
+          createNode("icon", { name: "QueueMusic", w: 18, h: 18, icon: muiIcon("QueueMusic", "outlined"), textColor: "@ink" }),
           text("Add to queue", 0, 0, 210, 14, 500, "@ink"),
         ],
       }),
@@ -97,7 +98,7 @@ export function welcomeDoc(): DesignDoc {
         fill: "@accent",
         stack: { dir: "row", gap: 8, pad: 12 },
         children: [
-          createNode("icon", { name: "Share", w: 18, h: 18, icon: { library: "mui", name: "Share", variant: "rounded" }, textColor: "#ffffff" }),
+          createNode("icon", { name: "Share", w: 18, h: 18, icon: muiIcon("Share", "rounded"), textColor: "#ffffff" }),
           text("Share mix", 0, 0, 210, 14, 500, "#ffffff"),
         ],
       }),

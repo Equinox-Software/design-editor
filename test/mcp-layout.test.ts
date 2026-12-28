@@ -282,7 +282,7 @@ describe("slate-layout MCP", () => {
     expect(button.component).toBe("button");
     const icon = await callTool("node_add", { design: DESIGN, type: "icon", parent: "0", icon: "mdi:home" });
     expect(icon.isError).toBe(false);
-    expect(parseDesign(icon.text.slice(icon.text.indexOf('name "test"'))).root[0].children[2].icon).toEqual({ library: "iconify", set: "mdi", name: "home" });
+    expect(parseDesign(icon.text.slice(icon.text.indexOf('name "test"'))).root[0].children[2].icon).toEqual({ set: "mdi", name: "home" });
   });
 
   test("token_set sets and removes tokens", async () => {

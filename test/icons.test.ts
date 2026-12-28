@@ -2,15 +2,20 @@ import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import {
   IconCatalog,
+  glyphOf,
   iconKey,
   iconLabel,
+  iconName,
   parseIconRef,
-  parseMuiData,
+  parseIconSet,
   sanitizeIconBody,
   type IconCatalogOptions,
+  type IconSetData,
 } from "../src/icons.ts";
+import { MUI_SET, MUI_VARIANTS, muiIcon, muiNameOf, muiNames } from "../src/mui-icons.ts";
 
-const MUI_DATA = join(import.meta.dir, "..", "data", "mui-icons.json.gz");
+const MATERIAL_ICONS = join(import.meta.dir, "..", "data", "icons-ic.json.gz");
+const materialIcons = parseIconSet(new TextDecoder().decode(Bun.gunzipSync(await Bun.file(MATERIAL_ICONS).bytes())));
 
 type Route = [string, unknown | Response | (() => Response)];
 
@@ -61,74 +66,111 @@ const ICONIFY_ROUTES: Route[] = [
 ];
 
 describe("icon references", () => {
-  test("keys and labels are stable per library", () => {
-    expect(iconKey({ library: "mui", name: "Home", variant: "outlined" })).toBe("mui:Home:outlined");
-    expect(iconKey({ library: "iconify", set: "mdi", name: "home" })).toBe("iconify:mdi:home");
-    expect(iconLabel({ library: "mui", name: "Home", variant: "filled" })).toBe("Home · MUI filled");
-    expect(iconLabel({ library: "iconify", set: "mdi", name: "home" })).toBe("mdi:home");
+  test("keys, names and labels use the MUI name where there is one", () => {
+    const home = { set: "ic", name: "outline-home" };
+    expect(iconKey(home)).toBe("ic:outline-home");
+    expect(iconName(home)).toBe("Home");
+    expect(iconLabel(home)).toBe("Home · MUI outlined");
+    expect(iconName({ set: "mdi", name: "home" })).toBe("mdi:home");
+    expect(iconLabel({ set: "ic", name: "baseline-paypal" })).toBe("ic:baseline-paypal");
   });
 
-  test("parses the formats the format, agent and inspector accept", () => {
-    expect(parseIconRef("mui Home outlined")).toEqual({ library: "mui", name: "Home", variant: "outlined" });
-    expect(parseIconRef("mui Home")).toEqual({ library: "mui", name: "Home", variant: "filled" });
-    expect(parseIconRef("iconify mdi home")).toEqual({ library: "iconify", set: "mdi", name: "home" });
-    expect(parseIconRef("mdi:home")).toEqual({ library: "iconify", set: "mdi", name: "home" });
-    expect(parseIconRef("Home")).toEqual({ library: "mui", name: "Home", variant: "filled" });
+  test("parses the forms the format, agent and inspector accept", () => {
+    expect(parseIconRef("mui Home outlined")).toEqual({ set: "ic", name: "outline-home" });
+    expect(parseIconRef("mui PlayArrow")).toEqual({ set: "ic", name: "baseline-play-arrow" });
+    expect(parseIconRef("iconify mdi home")).toEqual({ set: "mdi", name: "home" });
+    expect(parseIconRef("mdi:home")).toEqual({ set: "mdi", name: "home" });
+    expect(parseIconRef("Home")).toEqual({ set: "ic", name: "baseline-home" });
     expect(parseIconRef("   ")).toBeNull();
   });
 });
 
-describe("MUI catalog", () => {
-  test("loads the vendored data through the injected fetch", async () => {
-    const bytes = await Bun.file(MUI_DATA).bytes();
-    const { fetch, calls } = fakeFetch([["mui-icons.json.gz", () => new Response(bytes)]]);
-    const catalog = new IconCatalog({ fetch, muiUrl: "mui-icons.json.gz" });
+describe("MUI names", () => {
+  const names = Object.keys(materialIcons.icons).concat(Object.keys(materialIcons.aliases ?? {}));
 
-    expect(catalog.muiReady()).toBe(false);
-    await catalog.loadMui();
-    expect(calls).toEqual(["mui-icons.json.gz"]);
-    expect(catalog.muiReady()).toBe(true);
-    expect(catalog.muiVersion()).toBe("9.6.0");
-    expect(catalog.muiNames()).toHaveLength(2202);
-    expect(catalog.muiNames()).toContain("Home");
-    // Sorted and stable.
-    expect(catalog.muiNames()[0]).toBe("Abc");
+  test("lists what @mui/icons-material exports", () => {
+    const all = muiNames(names);
+    expect(all).toHaveLength(2202);
+    for (const name of ["Abc", "Crop169", "EightKPlus", "GitHub", "Grid3x3", "Home", "PlayArrow", "WhatsApp"]) expect(all).toContain(name);
   });
 
-  test("resolves every theme, falling back when a variant is missing", async () => {
-    const bytes = await Bun.file(MUI_DATA).bytes();
-    const catalog = new IconCatalog({ fetch: async () => new Response(bytes) });
-    await catalog.loadMui();
+  test("every name in every style leads to an existing icon and back", () => {
+    const known = new Set(names);
+    for (const name of muiNames(names)) {
+      for (const variant of MUI_VARIANTS) {
+        const ref = muiIcon(name, variant);
+        if (ref.set !== MUI_SET) continue;
+        expect(known.has(ref.name)).toBe(true);
+        const back = muiNameOf(ref);
+        if (back) expect(muiIcon(back.name, back.variant)).toEqual(ref);
+      }
+    }
+  });
 
-    const filled = catalog.glyph({ library: "mui", name: "Home", variant: "filled" });
-    const outlined = catalog.glyph({ library: "mui", name: "Home", variant: "outlined" });
-    expect(filled?.body).toStartWith("<path");
-    expect(filled?.width).toBe(24);
-    expect(outlined?.body).not.toBe(filled?.body);
+  test("brand and newer icons come from other sets", () => {
+    expect(muiIcon("GitHub", "outlined")).toEqual({ set: "mdi", name: "github" });
+    expect(muiIcon("EditSquare", "outlined")).toEqual({ set: "material-symbols", name: "edit-square-outline" });
+    expect(muiIcon("constructor")).toEqual({ set: "ic", name: "baseline-constructor" });
+  });
+});
 
-    // YouTube only ships filled: asking for another theme still previews it.
-    expect(catalog.glyph({ library: "mui", name: "YouTube", variant: "outlined" })).toEqual(
-      catalog.glyph({ library: "mui", name: "YouTube", variant: "filled" }),
-    );
-    expect(catalog.glyph({ library: "mui", name: "Nope", variant: "filled" })).toBeNull();
+describe("bundled set", () => {
+  test("loads once, without asking the API", async () => {
+    const bytes = await Bun.file(MATERIAL_ICONS).bytes();
+    const { fetch, calls } = fakeFetch([["icons-ic.json.gz", () => new Response(bytes)]]);
+    const catalog = new IconCatalog({ fetch, bundled: { ic: "icons-ic.json.gz" } });
+    const home = muiIcon("Home");
+    expect(catalog.glyph(home)).toBeNull();
+    await Promise.all([catalog.ensure([home]), catalog.loadCollection("ic"), catalog.ensure([muiIcon("Star", "twoTone")])]);
+    expect(calls).toEqual(["icons-ic.json.gz"]);
+    expect(catalog.glyph(home)).toMatchObject({ width: 24, height: 24 });
+    expect(catalog.glyph(home)?.body).toStartWith("<path");
+    expect(catalog.glyph(muiIcon("Home", "outlined"))?.body).not.toBe(catalog.glyph(home)?.body);
+    expect(catalog.glyph(muiIcon("Nope"))).toBeNull();
+    expect(catalog.collectionNames("ic")).toContain("sharp-home");
   });
 
   test("a failed load keeps the error for the UI", async () => {
     const catalog = new IconCatalog({ fetch: async () => new Response("boom", { status: 500, statusText: "Server Error" }) });
     const revisions: number[] = [];
     catalog.onChange(() => revisions.push(catalog.revision));
-    await catalog.loadMui();
-    expect(catalog.muiReady()).toBe(false);
-    expect(catalog.failure("mui")).toContain("500");
+    await catalog.loadCollection("ic");
+    expect(catalog.failure("ic")).toContain("500");
     expect(revisions).toHaveLength(1);
-
-    catalog.clearFailure("mui");
-    expect(catalog.failure("mui")).toBeNull();
+    catalog.clearFailure("ic");
+    expect(catalog.failure("ic")).toBeNull();
   });
 
-  test("rejects data that is not an icon map", () => {
-    expect(() => parseMuiData("{}")).toThrow(/not MUI icon data/);
-    expect(parseMuiData('{"icons":{"Home":{"filled":"<path/>"}}}').icons.Home.filled).toBe("<path/>");
+  test("rejects data that is not an icon set", () => {
+    expect(() => parseIconSet("{}")).toThrow(/not an Iconify icon set/);
+    expect(() => parseIconSet("null")).toThrow(/not an Iconify icon set/);
+  });
+});
+
+describe("aliases", () => {
+  const set: IconSetData = {
+    prefix: "demo",
+    width: 24,
+    height: 16,
+    icons: { arrow: { body: '<path d="M0 0"/>' }, offset: { body: '<path d="M9 9"/>', left: 8, top: 4 } },
+    aliases: {
+      back: { parent: "arrow", hFlip: true },
+      forth: { parent: "back", hFlip: true },
+      down: { parent: "arrow", rotate: 1 },
+      loop: { parent: "loop" },
+    },
+  };
+
+  test("apply their flips and turns", () => {
+    expect(glyphOf(set, "back")?.body).toBe('<g transform="translate(24 0) scale(-1 1)"><path d="M0 0"/></g>');
+    expect(glyphOf(set, "forth")?.body).toBe('<path d="M0 0"/>');
+    expect(glyphOf(set, "down")).toEqual({ body: '<g transform="translate(16 0) rotate(90)"><path d="M0 0"/></g>', width: 16, height: 24 });
+  });
+
+  test("move offset icons to the origin and survive broken data", () => {
+    expect(glyphOf(set, "offset")?.body).toBe('<g transform="translate(-8 -4)"><path d="M9 9"/></g>');
+    expect(glyphOf(set, "loop")).toBeNull();
+    expect(glyphOf(set, "missing")).toBeNull();
   });
 });
 
@@ -160,19 +202,19 @@ describe("Iconify catalog", () => {
     const { fetch, calls } = fakeFetch(ICONIFY_ROUTES);
     const catalog = new IconCatalog({ fetch });
     await catalog.ensure([
-      { library: "iconify", set: "mdi", name: "home" },
-      { library: "iconify", set: "mdi", name: "house" },
-      { library: "iconify", set: "mdi", name: "cart" },
+      { set: "mdi", name: "home" },
+      { set: "mdi", name: "house" },
+      { set: "mdi", name: "cart" },
     ]);
     const requests = calls.filter((url) => url.includes("mdi.json"));
     expect(requests).toHaveLength(1);
     expect(requests[0]).toContain("icons=cart,home,house");
-    expect(catalog.glyph({ library: "iconify", set: "mdi", name: "home" })?.body).toBe('<path d="M1 1"/>');
-    expect(catalog.glyph({ library: "iconify", set: "mdi", name: "house" })?.body).toBe('<path d="M1 1"/>');
-    expect(catalog.glyph({ library: "iconify", set: "mdi", name: "cart" })?.body).toBe('<circle r="2"/>');
+    expect(catalog.glyph({ set: "mdi", name: "home" })?.body).toBe('<path d="M1 1"/>');
+    expect(catalog.glyph({ set: "mdi", name: "house" })?.body).toBe('<path d="M1 1"/>');
+    expect(catalog.glyph({ set: "mdi", name: "cart" })?.body).toBe('<circle r="2"/>');
 
     // Already cached: no second request.
-    await catalog.ensure([{ library: "iconify", set: "mdi", name: "home" }]);
+    await catalog.ensure([{ set: "mdi", name: "home" }]);
     expect(calls.filter((url) => url.includes("mdi.json"))).toHaveLength(1);
   });
 

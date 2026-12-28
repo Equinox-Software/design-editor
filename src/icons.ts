@@ -1,25 +1,17 @@
-// Icon catalogs for the design editor: the complete MUI icon set, loaded from
-// the vendored data file, and Iconify's sets, fetched from its public API on
-// demand. Pure string data - the canvas and the panels turn it into SVG.
+// Icons for the design editor, all from Iconify: Google's Material Icons - the
+// ones MUI ships - from a bundled copy of the set, every other set from
+// Iconify's public API on demand. Pure string data - the canvas and the panels
+// turn it into SVG.
 //
 // Everything is cached per catalog instance and announced through revision
 // bumps, so an async load can repaint the canvas and the panels.
 
 import type { IconRef } from "./model.ts";
-
-export const MUI_VARIANTS = ["filled", "outlined", "rounded", "sharp", "twoTone"] as const;
-export type MuiVariant = (typeof MUI_VARIANTS)[number];
-
-export const MUI_VARIANT_LABELS: Record<MuiVariant, string> = {
-  filled: "Filled",
-  outlined: "Outlined",
-  rounded: "Rounded",
-  sharp: "Sharp",
-  twoTone: "Two-tone",
-};
+import { isMuiVariant, MUI_SET, muiIcon, muiNameOf, muiNames } from "./mui-icons.ts";
 
 export const ICONIFY_API = "https://api.iconify.design";
-export const MUI_DATA_URL = "./data/mui-icons.json.gz";
+/** Sets that ship with the editor, in Iconify's JSON format, and work offline. */
+export const BUNDLED_SETS: Readonly<Record<string, string>> = { [MUI_SET]: "./data/icons-ic.json.gz" };
 
 /** One icon as SVG children plus the viewBox they were drawn for. */
 export interface IconGlyph {
@@ -39,47 +31,43 @@ export interface IconifyCollection {
 
 export interface IconCatalogOptions {
   fetch?: FetchLike;
-  muiUrl?: string;
+  bundled?: Readonly<Record<string, string>>;
   iconifyApi?: string;
 }
 
 type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
-export function isMuiVariant(value: unknown): value is MuiVariant {
-  return typeof value === "string" && (MUI_VARIANTS as readonly string[]).includes(value);
-}
-
 /** Stable identity of an icon reference, for caches and DOM keys. */
 export function iconKey(ref: IconRef): string {
-  if (ref.library === "mui") return `mui:${ref.name}:${ref.variant ?? "filled"}`;
-  return `iconify:${ref.set}:${ref.name}`;
+  return `${ref.set}:${ref.name}`;
+}
+
+/** Short name for layers: the MUI name where there is one, else "mdi:home". */
+export function iconName(ref: IconRef): string {
+  return muiNameOf(ref)?.name ?? iconKey(ref);
 }
 
 /** Human-readable form, e.g. "Home · MUI filled" or "mdi:home". */
 export function iconLabel(ref: IconRef): string {
-  if (ref.library === "mui") return `${ref.name} · MUI ${ref.variant ?? "filled"}`;
-  return `${ref.set}:${ref.name}`;
+  const mui = muiNameOf(ref);
+  return mui ? `${mui.name} · MUI ${mui.variant}` : iconKey(ref);
 }
 
 /**
- * Reads an icon reference from words: "mui Home filled", "iconify mdi home",
- * "mdi:home" or a bare MUI name like "Home".
+ * Reads an icon reference from words: "mdi:home", "iconify mdi home",
+ * "mui Home outlined" or a bare MUI name like "Home".
  */
 export function parseIconRef(text: string): IconRef | null {
   const words = text.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return null;
   const [head, second, third] = words;
-  if (head.toLowerCase() === "mui" && second) {
-    return { library: "mui", name: second, variant: isMuiVariant(third) ? third : "filled" };
-  }
-  if (head.toLowerCase() === "iconify" && second && third) {
-    return { library: "iconify", set: second, name: third };
-  }
+  if (head.toLowerCase() === "mui" && second) return muiIcon(second, isMuiVariant(third) ? third : "filled");
+  if (head.toLowerCase() === "iconify" && second && third) return { set: second, name: third };
   if (words.length === 1 && head.includes(":")) {
     const [set, ...rest] = head.split(":");
-    if (set && rest.length > 0) return { library: "iconify", set, name: rest.join(":") };
+    if (set && rest.length > 0) return { set, name: rest.join(":") };
   }
-  return { library: "mui", name: head, variant: isMuiVariant(second) ? second : "filled" };
+  return muiIcon(head, isMuiVariant(second) ? second : "filled");
 }
 
 // ------------------------------------------------------------ markup safety
@@ -97,20 +85,91 @@ export function sanitizeIconBody(body: string): string {
     .replace(/(?:xlink:)?href\s*=\s*"(?!#)[^"]*"/gi, "");
 }
 
-// ------------------------------------------------------------ MUI data
+// ------------------------------------------------------------ Iconify data
 
-export interface MuiIconFile {
-  version: string;
-  source: string;
-  icons: Record<string, Partial<Record<MuiVariant, string>>>;
+interface IconifyIcon {
+  body: string;
+  left?: number;
+  top?: number;
+  width?: number;
+  height?: number;
+  hFlip?: boolean;
+  vFlip?: boolean;
+  /** Quarter turns, clockwise. */
+  rotate?: number;
 }
 
-export function parseMuiData(json: string): MuiIconFile {
-  const value = JSON.parse(json) as Partial<MuiIconFile>;
-  if (!value || typeof value !== "object" || !value.icons || typeof value.icons !== "object") {
-    throw new Error("not MUI icon data: expected { icons: { Name: { variant: markup } } }");
+type IconifyAlias = Partial<IconifyIcon> & { parent: string };
+
+/** Icons of one set, as Iconify's API and its npm packages deliver them. */
+export interface IconSetData {
+  prefix: string;
+  width?: number;
+  height?: number;
+  icons: Record<string, IconifyIcon>;
+  aliases?: Record<string, IconifyAlias>;
+}
+
+export function parseIconSet(json: string): IconSetData {
+  const value = JSON.parse(json) as Partial<IconSetData> | null;
+  if (!value || typeof value.prefix !== "string" || !value.icons || typeof value.icons !== "object") {
+    throw new Error("not an Iconify icon set: expected { prefix, icons: { name: { body } } }");
   }
-  return { version: value.version ?? "unknown", source: value.source ?? "@mui/icons-material", icons: value.icons };
+  return value as IconSetData;
+}
+
+const MAX_ALIAS_DEPTH = 5;
+
+/** One icon of a set, with aliases followed and their flips and turns applied. */
+export function glyphOf(data: IconSetData, name: string): IconGlyph | null {
+  let flipX = false;
+  let flipY = false;
+  let turns = 0;
+  let size: Partial<IconifyIcon> = {};
+  for (let depth = 0; depth <= MAX_ALIAS_DEPTH; depth += 1) {
+    const icon = Object.hasOwn(data.icons, name) ? data.icons[name] : undefined;
+    const alias = !icon && data.aliases && Object.hasOwn(data.aliases, name) ? data.aliases[name] : undefined;
+    const entry = icon ?? alias;
+    if (!entry) return null;
+    flipX = flipX !== (entry.hFlip ?? false);
+    flipY = flipY !== (entry.vFlip ?? false);
+    turns += entry.rotate ?? 0;
+    size = { ...entry, ...size };
+    if (alias) {
+      name = alias.parent;
+      continue;
+    }
+    const width = size.width ?? data.width ?? 16;
+    const height = size.height ?? data.height ?? 16;
+    return placeGlyph(sanitizeIconBody(icon!.body), { left: size.left ?? 0, top: size.top ?? 0, width, height, flipX, flipY, turns: turns % 4 });
+  }
+  return null;
+}
+
+interface Placement {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  flipX: boolean;
+  flipY: boolean;
+  turns: number;
+}
+
+function placeGlyph(body: string, { left, top, width, height, flipX, flipY, turns }: Placement): IconGlyph {
+  const steps: string[] = [];
+  if (turns === 1) steps.push(`translate(${height} 0) rotate(90)`);
+  if (turns === 2) steps.push(`translate(${width} ${height}) rotate(180)`);
+  if (turns === 3) steps.push(`translate(0 ${width}) rotate(-90)`);
+  if (flipX) steps.push(`translate(${width} 0) scale(-1 1)`);
+  if (flipY) steps.push(`translate(0 ${height}) scale(1 -1)`);
+  if (left !== 0 || top !== 0) steps.push(`translate(${-left} ${-top})`);
+  const sideways = turns % 2 === 1;
+  return {
+    body: steps.length > 0 ? `<g transform="${steps.join(" ")}">${body}</g>` : body,
+    width: sideways ? height : width,
+    height: sideways ? width : height,
+  };
 }
 
 async function gunzipText(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
@@ -120,14 +179,6 @@ async function gunzipText(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 }
 
 // ------------------------------------------------------------ catalog
-
-interface IconifyResponse {
-  prefix: string;
-  width?: number;
-  height?: number;
-  icons?: Record<string, { body: string; width?: number; height?: number }>;
-  aliases?: Record<string, { parent: string }>;
-}
 
 interface IconifyCollectionResponse {
   prefix: string;
@@ -142,12 +193,13 @@ interface IconifyCollectionResponse {
 export class IconCatalog {
   revision = 0;
   private fetchImpl: FetchLike;
-  private muiUrl: string;
+  private bundledUrls: Readonly<Record<string, string>>;
   private iconifyApi: string;
   private listeners = new Set<() => void>();
 
-  private mui: MuiIconFile | null = null;
-  private muiPending: Promise<void> | null = null;
+  private bundledSets = new Map<string, IconSetData>();
+  private muiNameCache: { icons: string[]; names: string[] } | null = null;
+  private bundledPending = new Map<string, Promise<void>>();
   private collectionMap = new Map<string, IconifyCollection>();
   private collectionsPending: Promise<void> | null = null;
   private setNames = new Map<string, string[]>();
@@ -157,11 +209,11 @@ export class IconCatalog {
   private glyphs = new Map<string, IconGlyph>();
   private glyphPending = new Map<string, Promise<void>>();
   private errors = new Map<string, string>();
-  private last: IconRef = { library: "mui", name: "Star", variant: "filled" };
+  private last: IconRef = muiIcon("Star");
 
   constructor(options: IconCatalogOptions = {}) {
     this.fetchImpl = options.fetch ?? ((input, init) => fetch(input, init));
-    this.muiUrl = options.muiUrl ?? MUI_DATA_URL;
+    this.bundledUrls = options.bundled ?? BUNDLED_SETS;
     this.iconifyApi = options.iconifyApi ?? ICONIFY_API;
   }
 
@@ -175,7 +227,7 @@ export class IconCatalog {
     for (const listener of this.listeners) listener();
   }
 
-  /** Last load error for a source ("mui" or an Iconify set prefix), if any. */
+  /** Last load error for a source (a set prefix, "iconify" or "search"), if any. */
   failure(source: string): string | null {
     return this.errors.get(source) ?? null;
   }
@@ -203,46 +255,45 @@ export class IconCatalog {
     this.last = ref;
   }
 
-  // MUI ------------------------------------------------------------
+  // Bundled sets ---------------------------------------------------
 
-  muiReady(): boolean {
-    return this.mui !== null;
-  }
-
-  /** Version of the vendored @mui/icons-material data, once loaded. */
-  muiVersion(): string {
-    return this.mui?.version ?? "";
-  }
-
-  /** Every MUI icon name, sorted. Empty until the data is loaded. */
-  muiNames(): string[] {
-    return this.mui ? Object.keys(this.mui.icons).sort() : [];
-  }
-
-  loadMui(): Promise<void> {
-    if (this.mui) return Promise.resolve();
-    this.muiPending ??= (async () => {
+  private loadBundled(prefix: string): Promise<void> {
+    if (this.bundledSets.has(prefix)) return Promise.resolve();
+    let pending = this.bundledPending.get(prefix);
+    if (pending) return pending;
+    pending = (async () => {
       try {
-        const response = await this.request(this.muiUrl);
-        if (!response.ok) throw new Error(`${response.status} ${response.statusText} for ${this.muiUrl}`);
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        const data = parseMuiData(await gunzipText(bytes));
-        this.mui = data;
-        this.errors.delete("mui");
+        const response = await this.request(this.bundledUrls[prefix]);
+        if (!response.ok) throw new Error(`${response.status} ${response.statusText} for ${this.bundledUrls[prefix]}`);
+        this.adopt(parseIconSet(await gunzipText(new Uint8Array(await response.arrayBuffer()))));
       } catch (error) {
-        this.errors.set("mui", error instanceof Error ? error.message : String(error));
+        this.errors.set(prefix, error instanceof Error ? error.message : String(error));
       } finally {
-        this.muiPending = null;
+        this.bundledPending.delete(prefix);
         this.bump();
       }
     })();
-    return this.muiPending;
+    this.bundledPending.set(prefix, pending);
+    return pending;
   }
 
-  /** Adopts already-loaded MUI data (a bundled catalog, or a test). */
-  useMuiData(data: MuiIconFile): void {
-    this.mui = data;
-    this.errors.delete("mui");
+  private adopt(data: IconSetData): void {
+    this.bundledSets.set(data.prefix, data);
+    this.setNames.set(data.prefix, [...Object.keys(data.icons), ...Object.keys(data.aliases ?? {})].sort());
+    this.errors.delete(data.prefix);
+  }
+
+  /** Every MUI icon name, or null until the set is loaded. */
+  muiNames(): string[] | null {
+    const icons = this.collectionNames(MUI_SET);
+    if (!icons) return null;
+    if (this.muiNameCache?.icons !== icons) this.muiNameCache = { icons, names: muiNames(icons) };
+    return this.muiNameCache.names;
+  }
+
+  /** Adopts an already-loaded set (a bundled catalog, or a test). */
+  useSet(data: IconSetData): void {
+    this.adopt(data);
     this.bump();
   }
 
@@ -287,8 +338,8 @@ export class IconCatalog {
   }
 
   loadCollection(prefix: string): Promise<void> {
-    const cached = this.setNames.get(prefix);
-    if (cached) return Promise.resolve();
+    if (this.setNames.has(prefix)) return Promise.resolve();
+    if (Object.hasOwn(this.bundledUrls, prefix)) return this.loadBundled(prefix);
     let pending = this.setPending.get(prefix);
     if (pending) return pending;
     pending = (async () => {
@@ -345,35 +396,30 @@ export class IconCatalog {
 
   /** The icon's SVG children when already cached. */
   glyph(ref: IconRef): IconGlyph | null {
-    if (ref.library === "mui") {
-      const variants = this.mui?.icons[ref.name];
-      if (!variants) return null;
-      const variant = isMuiVariant(ref.variant) ? ref.variant : "filled";
-      const body = variants[variant] ?? variants.filled ?? Object.values(variants)[0];
-      return body ? { body, width: 24, height: 24 } : null;
-    }
-    return this.glyphs.get(`${ref.set}:${ref.name}`) ?? null;
+    const key = iconKey(ref);
+    const cached = this.glyphs.get(key);
+    if (cached) return cached;
+    const bundled = this.bundledSets.get(ref.set);
+    const glyph = bundled ? glyphOf(bundled, ref.name) : null;
+    if (glyph) this.glyphs.set(key, glyph);
+    return glyph;
   }
 
-  /** Stores a glyph in the cache - used when a load resolves, and by tests. */
+  /** Stores a glyph in the cache - used by tests. */
   cacheGlyph(ref: IconRef, glyph: IconGlyph): void {
-    if (ref.library === "iconify") this.glyphs.set(`${ref.set}:${ref.name}`, glyph);
+    this.glyphs.set(iconKey(ref), glyph);
   }
 
   /** Starts the loads an icon needs and settles when they finish. */
   ensure(refs: IconRef[]): Promise<void> {
-    const loads: Promise<void>[] = [];
-    if (refs.some((ref) => ref.library === "mui") && !this.mui) loads.push(this.loadMui());
-
     const bySet = new Map<string, Set<string>>();
     for (const ref of refs) {
-      if (ref.library !== "iconify") continue;
-      if (this.glyphs.has(`${ref.set}:${ref.name}`)) continue;
+      if (this.bundledSets.has(ref.set) || this.glyphs.has(iconKey(ref))) continue;
       let names = bySet.get(ref.set);
       if (!names) bySet.set(ref.set, (names = new Set()));
       names.add(ref.name);
     }
-    for (const [set, names] of bySet) loads.push(this.loadGlyphs(set, [...names]));
+    const loads = [...bySet].map(([set, names]) => (Object.hasOwn(this.bundledUrls, set) ? this.loadBundled(set) : this.loadGlyphs(set, [...names])));
     return Promise.all(loads).then(() => undefined);
   }
 
@@ -388,20 +434,11 @@ export class IconCatalog {
         const chunks: string[][] = [];
         for (let index = 0; index < missing.length; index += 50) chunks.push(missing.slice(index, index + 50));
         for (const chunk of chunks) {
-          const value = (await this.json(`${this.iconifyApi}/${encodeURIComponent(set)}.json?icons=${chunk.map(encodeURIComponent).join(",")}`)) as IconifyResponse;
-          const width = value.width ?? 24;
-          const height = value.height ?? width;
+          const url = `${this.iconifyApi}/${encodeURIComponent(set)}.json?icons=${chunk.map(encodeURIComponent).join(",")}`;
+          const data = (await this.json(url)) as IconSetData;
           for (const name of chunk) {
-            const icon = value.icons?.[name];
-            const alias = icon ? undefined : value.aliases?.[name];
-            const parent = alias ? value.icons?.[alias.parent] : undefined;
-            const body = icon?.body ?? parent?.body;
-            if (!body) continue;
-            this.glyphs.set(`${set}:${name}`, {
-              body: sanitizeIconBody(body),
-              width: icon?.width ?? parent?.width ?? width,
-              height: icon?.height ?? parent?.height ?? height,
-            });
+            const glyph = glyphOf({ ...data, icons: data.icons ?? {} }, name);
+            if (glyph) this.glyphs.set(`${set}:${name}`, glyph);
           }
         }
         this.errors.delete(set);

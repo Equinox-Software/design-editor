@@ -5,6 +5,7 @@
 import { createNode, type Border, type BoxShadow, type DesignNode } from "../src/model.ts";
 import { estimateTextWidth, wrapText } from "../src/export-image.ts";
 import { humanize } from "../src/jsonforms.ts";
+import { muiIcon } from "../src/mui-icons.ts";
 import type { Messages } from "../src/i18n.ts";
 import {
   classifyValue,
@@ -1002,7 +1003,7 @@ function iconNode(name: string, iconName: string, size: number, color: string, x
     y,
     w: size,
     h: size,
-    icon: { library: "mui", name: iconName, variant: "filled" },
+    icon: muiIcon(iconName),
     textColor: color,
   });
 }

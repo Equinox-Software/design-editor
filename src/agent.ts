@@ -4,7 +4,8 @@
 import type { DesignDoc, DesignNode } from "./model.ts";
 import { cloneNode, createNode, findNode, findParent, insertNode, removeNode } from "./model.ts";
 import { addScreen, addScreenState, screenIdOf } from "./flow.ts";
-import { iconLabel, parseIconRef } from "./icons.ts";
+import { iconLabel, iconName, parseIconRef } from "./icons.ts";
+import { muiIcon } from "./mui-icons.ts";
 
 export interface AgentResult {
   reply: string;
@@ -151,9 +152,9 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
     }
     const iconMatch = /\b(?:add|create|insert)\s+(?:an?\s+)?icon\b\s*(.*)$/i.exec(input);
     if (iconMatch) {
-      const ref = parseIconRef(iconMatch[1]) ?? { library: "mui", name: "Star", variant: "filled" };
+      const ref = parseIconRef(iconMatch[1]) ?? muiIcon("Star");
       const work = structuredClone(doc);
-      const node = createNode("icon", { name: ref.library === "mui" ? ref.name : `${ref.set}:${ref.name}`, icon: ref });
+      const node = createNode("icon", { name: iconName(ref), icon: ref });
       placeRoot(work, node);
       return { reply: `Added icon "${iconLabel(ref)}".`, doc: work, changedIds: [node.id] };
     }
@@ -187,7 +188,7 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
     const targets = selectedNodes(work, selection);
     for (const node of targets) {
       node.icon = ref;
-      node.name = ref.library === "mui" ? ref.name : `${ref.set}:${ref.name}`;
+      node.name = iconName(ref);
     }
     return { reply: `Set ${plural(targets.length, "layer")} to ${iconLabel(ref)}.`, doc: work, changedIds: targets.map((node) => node.id) };
   }

@@ -5,7 +5,7 @@
 // significant when parsing; the serializer always writes two spaces per depth.
 
 import { createNode, DEVICES, IMAGE_URL, newCommentId, walkNodes, RESIZE_X, RESIZE_Y, type BoxShadow, type Comment, type ComponentProperty, type DesignDoc, type DesignNode, type IconRef, type ImageFit, type JsonFormsElement, type LibraryData, type NodeLink, type NodeType, type SizingMode, type StackAlign, type StackJustify, type TextRun } from "./model.ts";
-import { isMuiVariant } from "./icons.ts";
+import { isMuiVariant, MUI_VARIANTS, muiIcon } from "./mui-icons.ts";
 import { linkInstance, mastersOf, OVERRIDABLE, overridesOf, partKeys, rebuildInstance, type Override } from "./instances.ts";
 
 const NODE_TYPES: readonly NodeType[] = ["frame", "rect", "ellipse", "text", "icon", "image"];
@@ -459,21 +459,21 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
         node.text = readQuoted(rest, 0, lineNo).value;
         return;
       case "icon": {
-        // icon mui Home [filled]  or  icon iconify mdi home
+        // icon iconify mdi home  or, by MUI name,  icon mui Home [filled]
         const parts = rest.split(/\s+/).filter(Boolean);
         if (parts[0] === "mui" && parts[1] && parts.length <= 3) {
           const variant = parts[2];
           if (variant !== undefined && !isMuiVariant(variant)) {
-            fail(lineNo, `unknown MUI icon variant "${variant}" - expected ${["filled", "outlined", "rounded", "sharp", "twoTone"].join(", ")}`);
+            fail(lineNo, `unknown MUI icon variant "${variant}" - expected ${MUI_VARIANTS.join(", ")}`);
           }
-          node.icon = { library: "mui", name: parts[1], ...(variant ? { variant } : {}) };
+          node.icon = muiIcon(parts[1], variant);
           return;
         }
         if (parts[0] === "iconify" && parts[1] && parts[2] && parts.length === 3) {
-          node.icon = { library: "iconify", set: parts[1], name: parts[2] };
+          node.icon = { set: parts[1], name: parts[2] };
           return;
         }
-        fail(lineNo, 'icon expects "icon mui Home [variant]" or "icon iconify <set> <name>"');
+        fail(lineNo, 'icon expects "icon iconify <set> <name>" or "icon mui Home [variant]"');
       }
       case "jf": {
         let parsed: unknown;
@@ -778,7 +778,7 @@ function overrideLines(changes: Override, node: DesignNode): string[] {
   return lines;
 }
 
-const iconLine = (icon: IconRef): string => (icon.library === "mui" ? `icon mui ${icon.name}${icon.variant ? ` ${icon.variant}` : ""}` : `icon iconify ${icon.set} ${icon.name}`);
+const iconLine = (icon: IconRef): string => `icon iconify ${icon.set} ${icon.name}`;
 const linkLine = (link: NodeLink): string => `link "${escapeQuoted(link.screen)}"${link.state !== undefined ? ` state "${escapeQuoted(link.state)}"` : ""}`;
 
 function serializeInstance(node: DesignNode, master: DesignNode, depth: number, lines: string[]): void {

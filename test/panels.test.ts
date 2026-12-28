@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { createDoc, createNode } from "../src/model.ts";
-import { icons, parseMuiData } from "../src/icons.ts";
+import { icons, parseIconSet } from "../src/icons.ts";
 import { join } from "node:path";
 import { Editor } from "../src/state.ts";
 
@@ -16,8 +16,8 @@ function setupDom(): Document {
   return window.document as unknown as Document;
 }
 const doc = setupDom();
-const muiData = parseMuiData(new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "..", "data", "mui-icons.json.gz")).bytes())));
-icons.useMuiData(muiData);
+const materialIcons = parseIconSet(new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "..", "data", "icons-ic.json.gz")).bytes())));
+icons.useSet(materialIcons);
 const { renderComments, renderInspector, renderLayers, renderScreens, renderTokens } = await import("../src/panels.ts");
 
 function makeEditor(): Editor {
@@ -230,7 +230,7 @@ describe("screens", () => {
 describe("icons", () => {
   function iconEditor(): Editor {
     const design = createDoc("icons");
-    design.root.push(createNode("icon", { name: "Home", icon: { library: "mui", name: "Home", variant: "filled" } }));
+    design.root.push(createNode("icon", { name: "Home", icon: { set: "ic", name: "baseline-home" } }));
     return new Editor(design);
   }
 
@@ -255,23 +255,28 @@ describe("icons", () => {
     expect(select.value).toBe("filled");
     select.value = "outlined";
     select.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("change"));
-    expect(editor.doc.root[0].icon).toEqual({ library: "mui", name: "Home", variant: "outlined" });
+    expect(editor.doc.root[0].icon).toEqual({ set: "ic", name: "outline-home" });
   });
 
-  test("switching the library gives a matching default and the library fields", () => {
+  test("the icon field takes MUI names and Iconify names", () => {
     const editor = iconEditor();
+    const type = (value: string): void => {
+      const container = div();
+      editor.select([editor.doc.root[0].id]);
+      renderInspector(editor, container);
+      const input = container.querySelector('input[placeholder="Home or mdi:home"]') as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("change"));
+    };
+    editor.doc.root[0].icon = { set: "ic", name: "sharp-home" };
+    type("PlayArrow");
+    expect(editor.doc.root[0].icon).toEqual({ set: "ic", name: "sharp-play-arrow" });
+    type("mdi:star");
+    expect(editor.doc.root[0]).toMatchObject({ icon: { set: "mdi", name: "star" }, name: "mdi:star" });
+
     const container = div();
-    editor.select([editor.doc.root[0].id]);
     renderInspector(editor, container);
-
-    const iconify = [...container.querySelectorAll(".seg button")].find((button) => button.textContent === "Iconify") as HTMLButtonElement;
-    iconify.click();
-    expect(editor.doc.root[0].icon).toEqual({ library: "iconify", set: "mdi", name: "star" });
-    expect(editor.doc.root[0].name).toBe("mdi:star");
-
-    renderInspector(editor, container);
-    expect(container.textContent).toContain("Set");
-    expect(container.querySelector('input[placeholder="mdi"]')).not.toBeNull();
+    expect(container.querySelector(".insp-section select option[value=twoTone]")).toBeNull();
   });
 
   test("browse all icons announces the current reference", () => {
@@ -286,7 +291,7 @@ describe("icons", () => {
     (globalThis as unknown as { window: Window }).window.addEventListener("editor:open-icons", listener);
     const browse = [...container.querySelectorAll("button")].find((button) => button.textContent === "Browse all icons") as HTMLButtonElement;
     browse.click();
-    expect(detail).toEqual({ ref: { library: "mui", name: "Home", variant: "filled" } });
+    expect(detail).toEqual({ ref: { set: "ic", name: "baseline-home" } });
   });
 });
 

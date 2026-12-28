@@ -19,7 +19,8 @@ import { countOverrides, createComponent, detachCopy, dissolveComponent, resetCo
 import { deleteSelection, duplicateSelection, groupSelection } from "./interaction.ts";
 import { colorUsage, componentUsage, elementUsage, usageSummary } from "./overview.ts";
 import { addScreen, addScreenState, flowSummary, flowToJson, flowToMermaid, layoutFlow, readFlow } from "./flow.ts";
-import { iconLabel, icons, isMuiVariant, MUI_VARIANTS, MUI_VARIANT_LABELS } from "./icons.ts";
+import { iconKey, iconLabel, iconName, icons, parseIconRef } from "./icons.ts";
+import { isMuiVariant, MUI_VARIANT_LABELS, MUI_VARIANTS, muiIcon, muiNameOf } from "./mui-icons.ts";
 import { renderMarkdown } from "./markdown.ts";
 import { renderMermaid } from "./mermaid.ts";
 import {
@@ -1228,19 +1229,19 @@ function renderImageInspector(editor: Editor, container: HTMLElement, node: Desi
   });
 }
 
-/** Icon library, variant and name of the selected icon layer. */
+/** Icon, style and color of the selected icon layer. */
 function renderIconInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
   const box = section(container, "Icon");
-  const ref: IconRef = node.icon ?? { library: "mui", name: "Star", variant: "filled" };
-  if (ref.library === "mui" && !icons.muiReady()) void icons.loadMui();
-  icons.ensure([ref]);
+  const ref: IconRef = node.icon ?? muiIcon("Star");
+  const mui = muiNameOf(ref);
+  void icons.ensure([ref]);
 
   const setIcon = (next: IconRef): void => {
     editor.update((doc) => {
       const target = findNode(doc.root, node.id);
       if (!target) return;
       target.icon = next;
-      target.name = next.library === "mui" ? next.name : `${next.set}:${next.name}`;
+      target.name = iconName(next);
     });
   };
 
@@ -1255,72 +1256,34 @@ function renderIconInspector(editor: Editor, container: HTMLElement, node: Desig
   previewRow.append(preview, caption);
   box.appendChild(previewRow);
 
-  const librarySeg = el("div", "seg");
-  for (const [value, label] of [["mui", "MUI"], ["iconify", "Iconify"]] as const) {
-    const button = el("button", ref.library === value ? "active" : "") as HTMLButtonElement;
-    button.type = "button";
-    button.textContent = label;
-    button.addEventListener("click", () => {
-      if (ref.library === value) return;
-      setIcon(value === "mui" ? { library: "mui", name: "Star", variant: "filled" } : { library: "iconify", set: "mdi", name: "star" });
-    });
-    librarySeg.appendChild(button);
+  const iconField = textField(
+    "Icon",
+    mui?.name ?? iconKey(ref),
+    (value) => {
+      const next = parseIconRef(mui && !value.includes(":") ? `mui ${value.trim()} ${mui.variant}` : value);
+      if (next && value.trim()) setIcon(next);
+    },
+    "Home or mdi:home",
+  );
+  const options = document.createElement("datalist");
+  options.id = "icon-name-options";
+  for (const name of icons.muiNames() ?? []) {
+    const option = document.createElement("option");
+    option.value = name;
+    options.appendChild(option);
   }
-  box.appendChild(librarySeg);
+  iconField.querySelector("input")?.setAttribute("list", options.id);
+  iconField.appendChild(options);
+  box.appendChild(iconField);
 
-  if (ref.library === "mui") {
+  if (mui) {
     box.appendChild(
       selectField(
         MUI_VARIANTS.map((variant) => [variant, MUI_VARIANT_LABELS[variant]] as [string, string]),
-        isMuiVariant(ref.variant) ? ref.variant : "filled",
+        mui.variant,
         (value) => {
-          if (isMuiVariant(value)) setIcon({ ...ref, variant: value });
+          if (isMuiVariant(value)) setIcon(muiIcon(mui.name, value));
         },
-      ),
-    );
-    const nameField = textField(
-      "Name",
-      ref.name,
-      (value) => {
-        const name = value.trim();
-        if (name) setIcon({ ...ref, name });
-      },
-      "Home",
-    );
-    const names = icons.muiNames();
-    if (names.length > 0) {
-      const list = document.createElement("datalist");
-      list.id = "icon-name-options";
-      for (const name of names) {
-        const option = document.createElement("option");
-        option.value = name;
-        list.appendChild(option);
-      }
-      nameField.querySelector("input")?.setAttribute("list", list.id);
-      nameField.appendChild(list);
-    }
-    box.appendChild(nameField);
-  } else {
-    box.appendChild(
-      textField(
-        "Set",
-        ref.set,
-        (value) => {
-          const set = value.trim();
-          if (set) setIcon({ ...ref, set });
-        },
-        "mdi",
-      ),
-    );
-    box.appendChild(
-      textField(
-        "Name",
-        ref.name,
-        (value) => {
-          const name = value.trim();
-          if (name) setIcon({ ...ref, name });
-        },
-        "home",
       ),
     );
   }

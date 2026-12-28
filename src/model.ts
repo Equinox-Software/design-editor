@@ -155,16 +155,11 @@ export interface Comment {
   resolved: boolean;
 }
 
-export type IconLibrary = "mui" | "iconify";
-
-/**
- * The icon an icon layer shows. MUI icons are named by their React export
- * (`Home`) plus one of the five themes; Iconify icons by collection prefix
- * (`mdi`) and icon name (`home`).
- */
-export type IconRef =
-  | { library: "mui"; name: string; variant?: string }
-  | { library: "iconify"; set: string; name: string };
+/** The Iconify icon an icon layer shows: set prefix (`mdi`) and icon name (`home`). */
+export interface IconRef {
+  set: string;
+  name: string;
+}
 
 /** One element on the canvas. Children of a frame are positioned relative to it. */
 export interface DesignNode {

@@ -102,7 +102,7 @@ describe("renderMockImage", () => {
   });
 
   test("icons with a cached glyph become nested SVG", () => {
-    const ref = { library: "iconify" as const, set: "test", name: "export-icon" };
+    const ref = { set: "test", name: "export-icon" };
     icons.cacheGlyph(ref, { body: '<path d="M0 0h24v24H0z"/>', width: 24, height: 24 });
     const doc = createDoc("App");
     const screen = frame("Home", 40, 40, {}, [createNode("icon", { name: "Glyph", icon: ref, w: 24, h: 24, textColor: "#ff0000" })]);

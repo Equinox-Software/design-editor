@@ -101,7 +101,7 @@ describe("icon layers", () => {
   test("count as elements and their color as text color", () => {
     const doc = createDoc("Icons");
     doc.tokens = { ink: "#111111" };
-    const icon = createNode("icon", { name: "Home", icon: { library: "mui", name: "Home" }, textColor: "@ink", fill: "none" });
+    const icon = createNode("icon", { name: "Home", icon: { set: "ic", name: "baseline-home" }, textColor: "@ink", fill: "none" });
     doc.root.push(icon);
 
     const colors = colorUsage(doc);

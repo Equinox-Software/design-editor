@@ -434,7 +434,7 @@ describe("icons", () => {
     const result = runAgent("add icon Home outlined", iconDoc(), []);
     const created = findNode(result.doc.root, result.changedIds[0])!;
     expect(created.type).toBe("icon");
-    expect(created.icon).toEqual({ library: "mui", name: "Home", variant: "outlined" });
+    expect(created.icon).toEqual({ set: "ic", name: "outline-home" });
     expect(created.name).toBe("Home");
     expect(result.reply).toContain("Home");
   });
@@ -442,18 +442,18 @@ describe("icons", () => {
   test("add icon understands iconify ids", () => {
     const result = runAgent("add icon mdi:cart", iconDoc(), []);
     const created = findNode(result.doc.root, result.changedIds[0])!;
-    expect(created.icon).toEqual({ library: "iconify", set: "mdi", name: "cart" });
+    expect(created.icon).toEqual({ set: "mdi", name: "cart" });
     expect(created.name).toBe("mdi:cart");
   });
 
   test("add icon without a name uses a star", () => {
     const result = runAgent("add icon", iconDoc(), []);
-    expect(findNode(result.doc.root, result.changedIds[0])!.icon).toEqual({ library: "mui", name: "Star", variant: "filled" });
+    expect(findNode(result.doc.root, result.changedIds[0])!.icon).toEqual({ set: "ic", name: "baseline-star" });
   });
 
   test("icon sets the icon on the selection", () => {
     const result = runAgent("icon mui Favorite filled", iconDoc(), ["button"]);
-    expect(findNode(result.doc.root, "button")!.icon).toEqual({ library: "mui", name: "Favorite", variant: "filled" });
+    expect(findNode(result.doc.root, "button")!.icon).toEqual({ set: "ic", name: "baseline-favorite" });
     expect(findNode(result.doc.root, "button")!.name).toBe("Favorite");
   });
 

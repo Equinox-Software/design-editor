@@ -1,30 +1,26 @@
-// The Icons tab: browse the MUI and Iconify catalogs, search them and hand
-// the picked icon to the editor. The catalogs load asynchronously; every load
-// bumps the catalog revision, which is part of this view's cache key, so the
-// grid fills in as data arrives.
+// The Icons tab: browse and search Iconify's sets - MUI's Material Icons
+// first - and hand the picked icon to the editor. The sets load
+// asynchronously; every load bumps the catalog revision, which is part of this
+// view's cache key, so the grid fills in as data arrives.
 
-import type { IconLibrary, IconRef } from "./model.ts";
+import type { IconRef } from "./model.ts";
 import type { Editor } from "./state.ts";
-import {
-  iconLabel,
-  icons,
-  isMuiVariant,
-  MUI_VARIANTS,
-  MUI_VARIANT_LABELS,
-  type IconCatalog,
-  type IconifyCollection,
-  type MuiVariant,
-} from "./icons.ts";
+import { iconLabel, icons, type IconCatalog, type IconifyCollection } from "./icons.ts";
+import { isMuiVariant, MUI_SET, MUI_VARIANTS, MUI_VARIANT_LABELS, muiIcon, muiNameOf, type MuiVariant } from "./mui-icons.ts";
 import { skeleton } from "./skeleton.ts";
 
+const MUI_TITLE = "MUI icons (Material)";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PAGE = 120;
+/** With this few hits in one set, the search offers to look in all of them. */
+const FEW_RESULTS = 24;
 const STORAGE_KEY = "slate.icons";
 
 interface BrowserState {
-  library: IconLibrary;
   query: string;
+  /** Style of the MUI icons on show. */
   variant: MuiVariant;
+  /** Prefix of the set on show; empty for all of them. */
   collection: string;
   limit: number;
 }
@@ -34,18 +30,17 @@ export interface IconBrowserHooks {
   onPick: (ref: IconRef) => void;
 }
 
-const state: BrowserState = { library: "mui", query: "", variant: "filled", collection: "", limit: PAGE };
+const state: BrowserState = { query: "", variant: "filled", collection: MUI_SET, limit: PAGE };
 
 function storage(): Storage | null {
   return typeof localStorage === "undefined" ? null : localStorage;
 }
 
-/** Restores the last library, variant and collection (the query stays empty). */
+/** Restores the last collection and style (the query stays empty). */
 export function loadIconBrowserState(): void {
   try {
     const saved = JSON.parse(storage()?.getItem(STORAGE_KEY) ?? "null") as Partial<BrowserState> | null;
     if (!saved) return;
-    if (saved.library === "mui" || saved.library === "iconify") state.library = saved.library;
     if (isMuiVariant(saved.variant)) state.variant = saved.variant;
     if (typeof saved.collection === "string") state.collection = saved.collection;
   } catch {
@@ -54,15 +49,15 @@ export function loadIconBrowserState(): void {
 }
 
 function saveIconBrowserState(): void {
-  storage()?.setItem(STORAGE_KEY, JSON.stringify({ library: state.library, variant: state.variant, collection: state.collection }));
+  storage()?.setItem(STORAGE_KEY, JSON.stringify({ variant: state.variant, collection: state.collection }));
 }
 
 /** Points the browser at a reference, e.g. from the inspector. */
 export function showIconInBrowser(ref: IconRef): void {
-  state.library = ref.library;
-  state.query = ref.name;
-  if (ref.library === "mui" && isMuiVariant(ref.variant)) state.variant = ref.variant;
-  if (ref.library === "iconify") state.collection = ref.set;
+  const mui = muiNameOf(ref);
+  state.collection = ref.set;
+  state.query = mui?.name ?? ref.name;
+  if (mui) state.variant = mui.variant;
   state.limit = PAGE;
 }
 
@@ -127,30 +122,38 @@ function moreButton(editor: Editor, hidden: number): HTMLButtonElement {
 
 // ------------------------------------------------------------ toolbar
 
+function optionFor(value: string, label = value): HTMLOptionElement {
+  const option = document.createElement("option");
+  option.value = value;
+  option.textContent = label;
+  return option;
+}
+
 function renderToolbar(editor: Editor, toolbar: HTMLElement, catalog: IconCatalog): void {
   toolbar.replaceChildren();
 
-  const library = el("div", "seg");
-  for (const [value, label] of [["mui", "MUI icons"], ["iconify", "Iconify"]] as const) {
-    const button = el("button", state.library === value ? "active" : "") as HTMLButtonElement;
-    button.type = "button";
-    button.textContent = label;
-    button.addEventListener("click", () => {
-      if (state.library === value) return;
-      state.library = value;
-      state.query = "";
-      state.limit = PAGE;
-      saveIconBrowserState();
-      editor.emit();
-    });
-    library.appendChild(button);
+  void catalog.loadCollections();
+  const select = document.createElement("select");
+  select.className = "icons-set-select";
+  select.setAttribute("aria-label", "Icon set");
+  select.append(optionFor(MUI_SET, MUI_TITLE), optionFor("", "All Iconify sets"));
+  for (const collection of catalog.collections()) {
+    if (collection.prefix !== MUI_SET) select.append(optionFor(collection.prefix, `${collection.name} (${collection.prefix})`));
   }
-  toolbar.appendChild(library);
+  if (![...select.options].some((option) => option.value === state.collection)) select.append(optionFor(state.collection));
+  select.value = state.collection;
+  select.addEventListener("change", () => {
+    state.collection = select.value;
+    state.limit = PAGE;
+    saveIconBrowserState();
+    editor.emit();
+  });
+  toolbar.appendChild(select);
 
   const search = document.createElement("input");
   search.type = "search";
   search.className = "icons-search";
-  search.placeholder = state.library === "mui" ? "Search MUI icons" : "Search all Iconify icons";
+  search.placeholder = state.collection === MUI_SET ? "Search MUI icons" : state.collection ? `Search ${state.collection}` : "Search all sets";
   search.setAttribute("aria-label", "Search icons");
   search.value = state.query;
   let timer = 0;
@@ -162,46 +165,20 @@ function renderToolbar(editor: Editor, toolbar: HTMLElement, catalog: IconCatalo
   });
   toolbar.appendChild(search);
 
-  if (state.library === "mui") {
-    const variants = el("div", "seg");
-    for (const variant of MUI_VARIANTS) {
-      const button = el("button", state.variant === variant ? "active" : "") as HTMLButtonElement;
-      button.type = "button";
-      button.textContent = MUI_VARIANT_LABELS[variant];
-      button.title = `MUI ${MUI_VARIANT_LABELS[variant]}`;
-      button.addEventListener("click", () => {
-        state.variant = variant;
-        saveIconBrowserState();
-        editor.emit();
-      });
-      variants.appendChild(button);
-    }
-    toolbar.appendChild(variants);
-  } else {
-    void catalog.loadCollections();
-    const select = document.createElement("select");
-    select.className = "icons-set-select";
-    select.setAttribute("aria-label", "Icon collection");
-    const all = document.createElement("option");
-    all.value = "";
-    all.textContent = "All collections";
-    select.appendChild(all);
-    for (const collection of catalog.collections()) {
-      const option = document.createElement("option");
-      option.value = collection.prefix;
-      option.textContent = `${collection.name} (${collection.prefix})`;
-      if (collection.prefix === state.collection) option.selected = true;
-      select.appendChild(option);
-    }
-    select.addEventListener("change", () => {
-      state.collection = select.value;
-      state.query = "";
-      state.limit = PAGE;
+  if (state.collection !== MUI_SET) return;
+  const variants = el("div", "seg");
+  for (const variant of MUI_VARIANTS) {
+    const button = el("button", state.variant === variant ? "active" : "") as HTMLButtonElement;
+    button.type = "button";
+    button.textContent = MUI_VARIANT_LABELS[variant];
+    button.addEventListener("click", () => {
+      state.variant = variant;
       saveIconBrowserState();
       editor.emit();
     });
-    toolbar.appendChild(select);
+    variants.appendChild(button);
   }
+  toolbar.appendChild(variants);
 }
 
 // ------------------------------------------------------------ content
@@ -225,20 +202,19 @@ function syncIconGrid(
   content: HTMLElement,
   parts: BrowserParts,
   key: string,
-  names: string[],
-  refFor: (name: string) => IconRef,
+  wantedRefs: IconRef[],
   hooks: IconBrowserHooks,
   catalog: IconCatalog,
 ): void {
-  const wanted = Math.min(state.limit, names.length);
+  const wanted = Math.min(state.limit, wantedRefs.length);
   let grid = parts.grid?.key === key && parts.grid.grid.parentElement === content ? parts.grid : null;
-  if (!grid || grid.total !== names.length) {
+  if (!grid || grid.total !== wantedRefs.length) {
     content.replaceChildren();
     const element = el("div", "icon-grid");
     const refs: IconRef[] = [];
     const cells: HTMLButtonElement[] = [];
     for (let index = 0; index < wanted; index += 1) {
-      const ref = refFor(names[index]);
+      const ref = wantedRefs[index];
       const cell = iconCell(ref, hooks, catalog);
       refs.push(ref);
       cells.push(cell);
@@ -246,11 +222,11 @@ function syncIconGrid(
     }
     content.appendChild(element);
     let more: HTMLButtonElement | null = null;
-    if (names.length > wanted) {
-      more = moreButton(editor, names.length - wanted);
+    if (wantedRefs.length > wanted) {
+      more = moreButton(editor, wantedRefs.length - wanted);
       content.appendChild(more);
     }
-    grid = { key, grid: element, cells, refs, total: names.length, more };
+    grid = { key, grid: element, cells, refs, total: wantedRefs.length, more };
     parts.grid = grid;
     catalog.ensure(refs);
     return;
@@ -260,7 +236,7 @@ function syncIconGrid(
   if (wanted > grid.cells.length) {
     const appended: IconRef[] = [];
     for (let index = grid.cells.length; index < wanted; index += 1) {
-      const ref = refFor(names[index]);
+      const ref = wantedRefs[index];
       const cell = iconCell(ref, hooks, catalog);
       grid.refs.push(ref);
       grid.cells.push(cell);
@@ -278,7 +254,7 @@ function syncIconGrid(
   for (let index = 0; index < grid.cells.length; index += 1) updateIconCell(grid.cells[index], grid.refs[index], catalog);
   catalog.ensure(grid.refs);
 
-  const hidden = names.length - grid.cells.length;
+  const hidden = wantedRefs.length - grid.cells.length;
   if (hidden > 0) {
     if (!grid.more) {
       grid.more = moreButton(editor, hidden);
@@ -292,26 +268,7 @@ function syncIconGrid(
   }
 }
 
-function renderMuiGrid(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog, parts: BrowserParts): void {
-  void catalog.loadMui();
-  const failure = catalog.failure("mui");
-  if (!catalog.muiReady()) {
-    content.replaceChildren();
-    parts.grid = null;
-    summary.textContent = "MUI";
-    if (failure) content.appendChild(errorNote("MUI icons", failure, () => { catalog.clearFailure("mui"); void catalog.loadMui(); }));
-    content.appendChild(skeleton("icons", "Loading the MUI icon set…"));
-    return;
-  }
-
-  const query = state.query.trim().toLowerCase();
-  const all = catalog.muiNames();
-  const names = query ? all.filter((name) => name.toLowerCase().includes(query)) : all;
-  summary.textContent = `${names.length} of ${all.length} MUI icons`;
-  syncIconGrid(editor, content, parts, `mui|${state.variant}|${query}`, names, (name) => ({ library: "mui", name, variant: state.variant }), hooks, catalog);
-}
-
-function iconifyCells(refs: IconRef[], hooks: IconBrowserHooks, catalog: IconCatalog): HTMLElement {
+function iconGrid(refs: IconRef[], hooks: IconBrowserHooks, catalog: IconCatalog): HTMLElement {
   const grid = el("div", "icon-grid");
   for (const ref of refs) grid.appendChild(iconCell(ref, hooks, catalog));
   catalog.ensure(refs);
@@ -320,7 +277,7 @@ function iconifyCells(refs: IconRef[], hooks: IconBrowserHooks, catalog: IconCat
 
 function parseIconId(id: string): IconRef | null {
   const [set, ...rest] = id.split(":");
-  return set && rest.length > 0 ? { library: "iconify", set, name: rest.join(":") } : null;
+  return set && rest.length > 0 ? { set, name: rest.join(":") } : null;
 }
 
 function renderCollections(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog): void {
@@ -343,7 +300,8 @@ function renderCollections(editor: Editor, content: HTMLElement, summary: HTMLEl
   summary.textContent = `${collections.length} Iconify collections`;
 
   const list = el("div", "icon-set-grid");
-  for (const collection of collections) {
+  const isMui = (collection: IconifyCollection): number => (collection.prefix === MUI_SET ? 0 : 1);
+  for (const collection of [...collections].sort((a, b) => isMui(a) - isMui(b))) {
     list.appendChild(collectionCard(editor, collection, hooks, catalog));
   }
   content.appendChild(list);
@@ -355,12 +313,12 @@ function collectionCard(editor: Editor, collection: IconifyCollection, hooks: Ic
   card.title = `${collection.name} - ${collection.total} icons`;
 
   const head = el("span", "icon-set-name");
-  head.textContent = collection.name;
+  head.textContent = collection.prefix === MUI_SET ? MUI_TITLE : collection.name;
   const meta = el("span", "icon-set-meta");
   meta.textContent = `${collection.total} icons · ${collection.prefix}`;
 
   const samples = el("span", "icon-set-samples");
-  const refs: IconRef[] = (collection.samples ?? []).slice(0, 5).map((name) => ({ library: "iconify", set: collection.prefix, name }));
+  const refs: IconRef[] = (collection.samples ?? []).slice(0, 5).map((name) => ({ set: collection.prefix, name }));
   for (const ref of refs) samples.appendChild(svgFor(ref, catalog));
   catalog.ensure(refs);
 
@@ -375,28 +333,56 @@ function collectionCard(editor: Editor, collection: IconifyCollection, hooks: Ic
   return card;
 }
 
-function renderCollectionIcons(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog, parts: BrowserParts): void {
-  const names = catalog.collectionNames(state.collection);
-  if (!names) {
-    summary.textContent = state.collection;
-    content.replaceChildren();
-    parts.grid = null;
-    content.appendChild(skeleton("icons", `Loading ${state.collection}…`));
-    return;
+/** The set's icons that match the search; MUI icons by their MUI name, in the chosen style. */
+function matchingRefs(names: string[], catalog: IconCatalog): { refs: IconRef[]; total: number } {
+  const query = state.query.trim().toLowerCase().replaceAll(/[\s_]+/g, "-");
+  if (state.collection === MUI_SET) {
+    const all = catalog.muiNames() ?? [];
+    const wanted = query.replaceAll("-", "");
+    return { refs: all.filter((name) => name.toLowerCase().includes(wanted)).map((name) => muiIcon(name, state.variant)), total: all.length };
   }
+  return { refs: names.filter((name) => name.includes(query)).map((name) => ({ set: state.collection, name })), total: names.length };
+}
+
+function renderCollectionIcons(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog, parts: BrowserParts): void {
+  const title = state.collection === MUI_SET ? "MUI icons" : state.collection;
+  const showInstead = (element: HTMLElement): void => {
+    summary.textContent = title;
+    content.replaceChildren(element);
+    parts.grid = null;
+  };
   const failure = catalog.failure(state.collection);
   if (failure) {
-    content.appendChild(
+    showInstead(
       errorNote(state.collection, failure, () => {
         catalog.clearFailure(state.collection);
         void catalog.loadCollection(state.collection);
       }),
     );
+    return;
   }
-  const query = state.query.trim().toLowerCase();
-  const filtered = query ? names.filter((name) => name.includes(query)) : names;
-  summary.textContent = `${filtered.length} icons in ${state.collection}`;
-  syncIconGrid(editor, content, parts, `iconify|${state.collection}|${query}`, filtered, (name) => ({ library: "iconify", set: state.collection, name }), hooks, catalog);
+  const names = catalog.collectionNames(state.collection);
+  if (!names) {
+    showInstead(skeleton("icons", `Loading ${title}…`));
+    return;
+  }
+  const { refs, total } = matchingRefs(names, catalog);
+  summary.textContent = `${refs.length} of ${total} ${state.collection === MUI_SET ? "MUI icons" : `icons in ${state.collection}`}`;
+  syncIconGrid(editor, content, parts, `${state.collection}|${state.variant}|${state.query}`, refs, hooks, catalog);
+  content.querySelector(".icons-search-all")?.remove();
+  if (refs.length <= FEW_RESULTS && state.query.trim()) content.appendChild(searchEverywhereButton(editor));
+}
+
+function searchEverywhereButton(editor: Editor): HTMLButtonElement {
+  const button = el("button", "ghost-btn icons-search-all") as HTMLButtonElement;
+  button.type = "button";
+  button.textContent = "Search all Iconify sets";
+  button.addEventListener("click", () => {
+    state.collection = "";
+    state.limit = PAGE;
+    editor.emit();
+  });
+  return button;
 }
 
 function renderSearch(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog): void {
@@ -417,7 +403,7 @@ function renderSearch(editor: Editor, content: HTMLElement, summary: HTMLElement
   }
   summary.textContent = `${results.length} Iconify results for "${state.query}"`;
   const refs = results.map(parseIconId).filter((ref): ref is IconRef => ref !== null);
-  content.appendChild(iconifyCells(refs, hooks, catalog));
+  content.appendChild(iconGrid(refs, hooks, catalog));
 }
 
 // ------------------------------------------------------------ entry point
@@ -432,7 +418,7 @@ interface BrowserParts {
 
 const PARTS = new WeakMap<HTMLElement, BrowserParts>();
 
-/** The Icons tab: library toggle, search and the icon grid. */
+/** The Icons tab: set picker, search and the icon grid. */
 export function renderIconBrowser(editor: Editor, container: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog = icons): void {
   let parts = PARTS.get(container);
   if (!parts) {
@@ -445,10 +431,12 @@ export function renderIconBrowser(editor: Editor, container: HTMLElement, summar
   }
   const current = parts;
 
-  const toolbarKey = `${state.library}|${state.variant}|${state.collection}|${state.library === "iconify" ? catalog.collections().length : 0}`;
+  const toolbarKey = `${state.variant}|${state.collection}|${catalog.collections().length}`;
   if (current.toolbarKey !== toolbarKey) {
     current.toolbarKey = toolbarKey;
+    const wasTyping = document.activeElement?.classList.contains("icons-search") && current.toolbar.contains(document.activeElement);
     renderToolbar(editor, current.toolbar, catalog);
+    if (wasTyping) current.toolbar.querySelector<HTMLInputElement>(".icons-search")?.focus();
   } else {
     // The toolbar is reused: follow queries set from elsewhere (the inspector),
     // but never overwrite what the user is typing.
@@ -460,22 +448,19 @@ export function renderIconBrowser(editor: Editor, container: HTMLElement, summar
   if (current.contentKey === contentKey) return;
   current.contentKey = contentKey;
 
-  const usesChunkedGrid = state.library === "mui" || Boolean(state.collection);
-  if (!usesChunkedGrid) {
+  if (!state.collection) {
     current.content.replaceChildren();
     current.grid = null;
   }
-  if (state.library === "mui") renderMuiGrid(editor, current.content, summary, hooks, catalog, current);
-  else if (state.collection) renderCollectionIcons(editor, current.content, summary, hooks, catalog, current);
+  if (state.collection) renderCollectionIcons(editor, current.content, summary, hooks, catalog, current);
   else if (state.query.trim()) renderSearch(editor, current.content, summary, hooks, catalog);
   else renderCollections(editor, current.content, summary, hooks, catalog);
 }
 
 /** Only for tests: resets the Browser's state. */
 export function resetIconBrowserState(over: Partial<BrowserState> = {}): void {
-  state.library = over.library ?? "mui";
   state.query = over.query ?? "";
   state.variant = over.variant ?? "filled";
-  state.collection = over.collection ?? "";
+  state.collection = over.collection ?? MUI_SET;
   state.limit = over.limit ?? PAGE;
 }

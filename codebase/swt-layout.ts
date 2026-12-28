@@ -4,6 +4,7 @@
 import { createNode, type DesignNode } from "../src/model.ts";
 import { estimateTextWidth as textWidth, wrapText } from "../src/export-image.ts";
 import { humanize } from "../src/jsonforms.ts";
+import { muiIcon } from "../src/mui-icons.ts";
 import { BUTTON_HEIGHT, FIELD_HEIGHT, PHONE, SWT, type GridData, type GridLayout, type PageResult, type Picture, type ScreenSize, type Widget } from "./java-ui.ts";
 
 const TITLE_BAR = 64;
@@ -310,7 +311,7 @@ function text(value: string, box: Box, style: Partial<DesignNode>): DesignNode {
 }
 
 function icon(name: string, box: Box, textColor: string): DesignNode {
-  return createNode("icon", { name: humanize(name), x: round(box.x), y: round(box.y), w: box.w, h: box.h, icon: { library: "mui", name, variant: "filled" }, textColor });
+  return createNode("icon", { name: humanize(name), x: round(box.x), y: round(box.y), w: box.w, h: box.h, icon: muiIcon(name), textColor });
 }
 
 function nameOf(widget: Widget): string {

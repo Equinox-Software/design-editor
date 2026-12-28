@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { createDoc } from "../src/model.ts";
 import type { IconRef } from "../src/model.ts";
 import { Editor } from "../src/state.ts";
-import { IconCatalog, parseMuiData } from "../src/icons.ts";
+import { IconCatalog, parseIconSet } from "../src/icons.ts";
 
 function setupDom(): Document {
   const window = new Window();
@@ -17,7 +17,7 @@ function setupDom(): Document {
 const doc = setupDom();
 const { renderIconBrowser, resetIconBrowserState } = await import("../src/icon-browser.ts");
 
-const muiData = parseMuiData(new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "..", "data", "mui-icons.json.gz")).bytes())));
+const materialIcons = parseIconSet(new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "..", "data", "icons-ic.json.gz")).bytes())));
 
 const ICONIFY_ROUTES: Record<string, unknown> = {
   "https://api.iconify.design/collections": { mdi: { name: "Material Design Icons", total: 2, samples: ["home"] } },
@@ -39,10 +39,10 @@ async function catalog(): Promise<IconCatalog> {
       return match ? Response.json(match[1]) : new Response("not found", { status: 404 });
     },
   });
-  instance.useMuiData(muiData);
+  instance.useSet(materialIcons);
   await instance.loadCollections();
   await instance.loadCollection("mdi");
-  await instance.ensure([{ library: "iconify", set: "mdi", name: "home" }]);
+  await instance.ensure([{ set: "mdi", name: "home" }]);
   return instance;
 }
 
@@ -86,7 +86,7 @@ describe("icon browser", () => {
     expect(container.querySelector(".icons-search")).not.toBeNull();
 
     (container.querySelector(".icon-cell") as HTMLButtonElement).click();
-    expect(picks).toEqual([{ library: "mui", name: "Abc", variant: "filled" }]);
+    expect(picks).toEqual([{ set: "ic", name: "baseline-abc" }]);
 
     byText(container, "Show 120 more").click();
     paint();
@@ -103,14 +103,17 @@ describe("icon browser", () => {
   });
 
   test("filters by search text", async () => {
-    const { container, summary, catalog: instance, paint } = await setup();
+    const { container, summary, paint } = await setup();
     const search = container.querySelector(".icons-search") as HTMLInputElement;
-    search.value = "home";
+    search.value = "play arrow";
     fire(search, "input");
     paint();
-    const expected = instance.muiNames().filter((name) => name.toLowerCase().includes("home")).length;
-    expect(summary.textContent).toBe(`${expected} of 2202 MUI icons`);
-    expect(container.querySelectorAll(".icon-cell").length).toBe(Math.min(120, expected));
+    expect(summary.textContent).toBe("1 of 2202 MUI icons");
+    expect(container.querySelector(".icon-cell")?.getAttribute("aria-label")).toBe("PlayArrow · MUI filled");
+
+    byText(container, "Search all Iconify sets").click();
+    paint();
+    expect((container.querySelector(".icons-set-select") as HTMLSelectElement).value).toBe("");
   });
 
   test("the theme toggle changes what the cells insert", async () => {
@@ -118,13 +121,18 @@ describe("icon browser", () => {
     byText(container, "Outlined").click();
     paint();
     (container.querySelector(".icon-cell") as HTMLButtonElement).click();
-    expect(picks[0]).toEqual({ library: "mui", name: "Abc", variant: "outlined" });
+    expect(picks[0]).toEqual({ set: "ic", name: "outline-abc" });
   });
 
-  test("toggles to Iconify: collections, a set's icons and global search", async () => {
+  test("all sets: collections, a set's icons and global search", async () => {
     const { container, summary, catalog: instance, paint } = await setup();
-    byText(container, "Iconify").click();
-    paint();
+    const choose = (value: string): void => {
+      const select = container.querySelector(".icons-set-select") as HTMLSelectElement;
+      select.value = value;
+      fire(select, "change");
+      paint();
+    };
+    choose("");
 
     expect(summary.textContent).toBe("1 Iconify collections");
     expect(container.querySelector(".icons-set-select")).not.toBeNull();
@@ -132,15 +140,12 @@ describe("icon browser", () => {
     expect(card.textContent).toContain("Material Design Icons");
     card.click();
     paint();
-    expect(summary.textContent).toBe("2 icons in mdi");
+    expect(summary.textContent).toBe("2 of 2 icons in mdi");
     expect(container.querySelectorAll(".icon-cell")).toHaveLength(2);
     const homeCell = [...container.querySelectorAll(".icon-cell")].find((cell) => cell.getAttribute("aria-label") === "mdi:home");
     expect(homeCell?.querySelector("svg")?.innerHTML).toContain("<path");
 
-    const select = container.querySelector(".icons-set-select") as HTMLSelectElement;
-    select.value = "";
-    fire(select, "change");
-    paint();
+    choose("");
     expect(container.querySelectorAll(".icon-set-card")).toHaveLength(1);
 
     const search = container.querySelector(".icons-search") as HTMLInputElement;
@@ -158,9 +163,7 @@ describe("icon browser", () => {
     const container = div();
     const summary = div();
     renderIconBrowser(editor, container, summary, { onPick: () => {} }, broken);
-    await broken.loadCollections();
-    renderIconBrowser(editor, container, summary, { onPick: () => {} }, broken);
-    byText(container, "Iconify").click();
+    await broken.loadCollection("ic");
     renderIconBrowser(editor, container, summary, { onPick: () => {} }, broken);
     expect(container.querySelector(".icons-error")?.textContent).toContain("500");
     expect(byText(container, "Retry")).not.toBeUndefined();

@@ -6,6 +6,7 @@ import { createNode, findNode, findParent, insertNode, removeNode, type Border, 
 import { componentObstacle, freeComponentName } from "./instances.ts";
 import { createComponentLayer, COMPONENTS, type ComponentId } from "./components.ts";
 import { parseIconRef } from "./icons.ts";
+import { isMuiVariant, MUI_VARIANTS, muiIcon } from "./mui-icons.ts";
 import { messagesToJson, messagesToProperties } from "./i18n.ts";
 
 const NODE_TYPES: NodeType[] = ["frame", "rect", "ellipse", "text", "icon", "image"];
@@ -202,11 +203,11 @@ function parseIcon(value: unknown): IconRef | null | undefined {
   const library = value.library;
   if (library === "mui") {
     const name = stringValue(value.name, "icon.name");
-    const variant = value.variant === undefined ? undefined : String(value.variant);
-    return variant ? { library: "mui", name, variant } : { library: "mui", name };
+    if (value.variant !== undefined && !isMuiVariant(value.variant)) throw new Error(`icon.variant must be one of ${MUI_VARIANTS.join(", ")}`);
+    return muiIcon(name, value.variant);
   }
-  if (library === "iconify") {
-    return { library: "iconify", set: stringValue(value.set, "icon.set"), name: stringValue(value.name, "icon.name") };
+  if (library === "iconify" || library === undefined) {
+    return { set: stringValue(value.set, "icon.set"), name: stringValue(value.name, "icon.name") };
   }
   throw new Error('icon.library must be "mui" or "iconify"');
 }
@@ -462,7 +463,7 @@ export function addNode(doc: DesignDoc, spec: Loose): AddedNode {
     if (rawType === undefined) throw new Error("type is required (frame, rect, ellipse, text, icon, image, or a component id)");
     const type = parseNodeType(rawType);
     node = createNode(type);
-    if (type === "icon" && spec.icon === undefined) node.icon = { library: "mui", name: "Star", variant: "filled" };
+    if (type === "icon" && spec.icon === undefined) node.icon = muiIcon("Star");
   }
   const parentRaw = spec.parent ?? spec.parentId ?? spec.into;
   const parentId = parentRaw === undefined || parentRaw === null || parentRaw === "" ? null : stringValue(parentRaw, "parent");

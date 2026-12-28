@@ -137,7 +137,7 @@ flowchart LR
 | **Docs & helpers** | `src/i18n.ts`, `src/settings.ts`, `src/projects.ts`, `src/file-session.ts`, `src/docs.ts`, `src/markdown.ts`, `src/mermaid.ts`, `src/theme.ts`, `src/skeleton.ts` | Message catalogs (`.properties` and React `messages.json`), browser settings, workspace client, docs/Markdown/Mermaid rendering, themes, loading skeletons |
 | **Server & workspace** | `serve.ts`, `project-server.ts`, `docs-server.ts`, `live-server.ts`, `build-static.ts` | On-the-fly bundling, static export, git-versioned projects, docs endpoint, loopback live proxy |
 | **Codebase scanner** | `codebase/scan.ts`, `codebase/java-project.ts`, `codebase/java.ts`, `codebase/java-ui.ts`, `codebase/swt-layout.ts` | Finds Tabris/Java pages and JSONForms forms, runs Java builders/templates and draws screens with translated texts |
-| **MCP & tooling** | `mcp/slate-layout.ts`, `src/cli.ts`, `src/edit.ts`, `src/raster.ts`, `tools/build-mui-icons.ts`, `bench/render.bench.ts` | Editing/flow/JSONForms/PNG MCP tools, the `slate` CLI, pure editing ops, PNG rasterizer, icon catalog builder, render benchmark |
+| **MCP & tooling** | `mcp/slate-layout.ts`, `src/cli.ts`, `src/edit.ts`, `src/raster.ts`, `tools/vendor-icons.ts`, `bench/render.bench.ts` | Editing/flow/JSONForms/PNG MCP tools, the `slate` CLI, pure editing ops, PNG rasterizer, bundled icon set download, render benchmark |
 
 The canvas reconciles its DOM: layers keep their elements between renders and
 only changed properties are written. Panels cache on the document revision, so

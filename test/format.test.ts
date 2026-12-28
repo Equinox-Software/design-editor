@@ -518,8 +518,8 @@ icon "Plain" 0 0 24 24 {
   test("parses both libraries and defaults", () => {
     const doc = parseDesign(SOURCE);
     expect(doc.root[0].type).toBe("icon");
-    expect(doc.root[0].icon).toEqual({ library: "mui", name: "Home", variant: "filled" });
-    expect(doc.root[1].icon).toEqual({ library: "iconify", set: "mdi", name: "cart" });
+    expect(doc.root[0].icon).toEqual({ set: "ic", name: "baseline-home" });
+    expect(doc.root[1].icon).toEqual({ set: "mdi", name: "cart" });
     expect(doc.root[2].icon).toBeUndefined();
   });
 
@@ -527,12 +527,12 @@ icon "Plain" 0 0 24 24 {
     const node = parseDesign('icon "Star" {\n  icon mui Star\n}\n').root[0];
     expect([node.w, node.h]).toEqual([24, 24]);
     expect(node.fill).toBe("none");
-    expect(node.icon).toEqual({ library: "mui", name: "Star" });
+    expect(node.icon).toEqual({ set: "ic", name: "baseline-star" });
   });
 
   test("serializes the reference after the text property", () => {
     const source = serializeDesign(parseDesign(SOURCE));
-    expect(source).toContain('icon "Home" 10 10 24 24 {\n  color @ink\n  icon mui Home filled\n');
+    expect(source).toContain('icon "Home" 10 10 24 24 {\n  color @ink\n  icon iconify ic baseline-home\n');
     expect(source).toContain('  icon iconify mdi cart\n');
   });
 

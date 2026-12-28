@@ -83,9 +83,9 @@ dark and company themes.
 - **Rust · egui** - `Code` > `Rust` exports the design as egui code for Rust
   apps and imports egui builder code back onto the canvas (see
   [egui apps](egui.md)).
-- **Icons** - `Library` > `Icons` browses the complete MUI icon set (five themes)
-  and all Iconify collections, with a library toggle, search and per-set
-  browsing; an icon is a layer, placed with the tab or the icon tool (`I`) and
+- **Icons** - `Library` > `Icons` browses all Iconify sets, among them the
+  complete MUI icons under their MUI names, with search across one set or all;
+  an icon is a layer, placed with the tab or the icon tool (`I`) and
   edited in the inspector (see [Icons](icons.md)).
 - **Files** (`☰`) - save/open `.slate` files, open JSONForms JSON files, share via
   URL hash, autosave to IndexedDB (migrating localStorage and falling back to

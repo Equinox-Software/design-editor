@@ -15,23 +15,23 @@ frame "Icon sheet" 40 40 620 340 {
     color @ink
   }
   icon "Home" 28 60 36 36 {
-    icon mui Home filled
+    icon iconify ic baseline-home
     color @ink
   }
   icon "Search" 80 60 36 36 {
-    icon mui Search outlined
+    icon iconify ic outline-search
     color @ink
   }
   icon "Favorite" 132 60 36 36 {
-    icon mui Favorite rounded
+    icon iconify ic round-favorite
     color @accent
   }
   icon "Settings" 184 60 36 36 {
-    icon mui Settings sharp
+    icon iconify ic sharp-settings
     color @ink
   }
   icon "Star" 236 60 36 36 {
-    icon mui Star twoTone
+    icon iconify ic twotone-star
     color @accent
   }
 
@@ -57,15 +57,15 @@ frame "Icon sheet" 40 40 620 340 {
     color @muted
   }
   icon "Small" 28 284 24 24 {
-    icon mui Home
+    icon iconify ic baseline-home
     color @muted
   }
   icon "Medium" 64 280 32 32 {
-    icon mui Home
+    icon iconify ic baseline-home
     color @ink
   }
   icon "Large" 108 272 48 48 {
-    icon mui Home
+    icon iconify ic baseline-home
     color @accent
   }
 }

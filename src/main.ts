@@ -69,7 +69,7 @@ import { componentsFor, componentLabel, frameworkLabel, isFramework, LOOKS, miss
 import { welcomeDoc } from "./welcome.ts";
 import { createDesignStorage, indexedDbKeyValue, safeLocalStorage } from "./design-storage.ts";
 import { createRecoveryStore, type RecoverySnapshot } from "./recovery.ts";
-import { icons } from "./icons.ts";
+import { iconName, icons } from "./icons.ts";
 import { addRulerGuide, moveRulerGuide, removeRulerGuide } from "./measurements.ts";
 import { importSvgIntoDoc, parseSvgLayers } from "./svg-import.ts";
 import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./icon-browser.ts";
@@ -1273,7 +1273,7 @@ const pickIcon = (ref: IconRef): void => {
         const target = findNode(doc.root, ids[0]);
         if (!target) return;
         target.icon = ref;
-        target.name = ref.library === "mui" ? ref.name : `${ref.set}:${ref.name}`;
+        target.name = iconName(ref);
       });
       return;
     }
@@ -1285,7 +1285,7 @@ const pickIcon = (ref: IconRef): void => {
       x: Math.round(center.x - 12),
       y: Math.round(center.y - 12),
       icon: ref,
-      name: ref.library === "mui" ? ref.name : `${ref.set}:${ref.name}`,
+      name: iconName(ref),
     });
     doc.root.push(node);
     moveInto(doc, [node.id], dropPlace(doc, editor.layout(), [node.id], center.x, center.y));

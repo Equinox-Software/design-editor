@@ -11,7 +11,7 @@ import { boxOf, resizeBox, snapBox, snapTargets, type Box } from "./snap.ts";
 import { canChangeParent, dropPlace, groupLayers, moveInto, topMostIds, ungroupLayer } from "./structure.ts";
 import { copyLayers, pasteLayers } from "./clipboard.ts";
 import { linkOf, rootFrameOf, screenIdOf } from "./flow.ts";
-import { icons } from "./icons.ts";
+import { iconName, icons } from "./icons.ts";
 import { componentOf } from "./components.ts";
 import { instanceAround } from "./instances.ts";
 import { spacingMeasurements } from "./measurements.ts";
@@ -426,7 +426,7 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     }
     if (editor.tool === "icon") {
       const ref = icons.lastIcon();
-      place(createNode("icon", { x: Math.round(world.x), y: Math.round(world.y), icon: ref, name: ref.library === "mui" ? ref.name : `${ref.set}:${ref.name}` }), world);
+      place(createNode("icon", { x: Math.round(world.x), y: Math.round(world.y), icon: ref, name: iconName(ref) }), world);
       return;
     }
     if (editor.tool === "image") {
