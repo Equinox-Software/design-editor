@@ -66,6 +66,8 @@ import { renderMermaid } from "./mermaid.ts";
 import { renderMockImage, type MockImage } from "./export-image.ts";
 import { componentsFor, componentLabel, frameworkLabel, isFramework, LOOKS, missingComponents, missingSummary, type ComponentId, type Framework, type Look } from "./components.ts";
 import { welcomeDoc } from "./welcome.ts";
+import { createDesignStorage, indexedDbKeyValue, safeLocalStorage } from "./design-storage.ts";
+import { createRecoveryStore, type RecoverySnapshot } from "./recovery.ts";
 import { icons } from "./icons.ts";
 import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./icon-browser.ts";
 
@@ -101,27 +103,38 @@ async function gunzip(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 
 const reviewMode = new URLSearchParams(location.search).get("view") === "review";
 
-async function loadInitialDoc(): Promise<DesignDoc> {
+const browserLocal = safeLocalStorage();
+const browserDatabase = typeof indexedDB === "undefined" ? null : indexedDbKeyValue(indexedDB);
+const designStorage = createDesignStorage({ local: browserLocal, backend: browserDatabase });
+const recoveryStore = createRecoveryStore({ local: browserLocal, backend: browserDatabase, limit: 6, intervalMs: 120_000 });
+
+interface InitialDesign {
+  doc: DesignDoc;
+  saved: string | null;
+}
+
+async function loadInitialDoc(): Promise<InitialDesign> {
   const hash = location.hash.slice(1);
   if (hash.startsWith("design=")) {
     try {
-      return parseDesign(await gunzip(base64UrlDecode(hash.slice("design=".length))));
+      return { doc: parseDesign(await gunzip(base64UrlDecode(hash.slice("design=".length)))), saved: null };
     } catch {
       // fall through to the saved design
     }
   }
-  const saved = localStorage.getItem("slate.doc");
-  if (saved) {
+  const stored = await designStorage.load();
+  if (stored.text) {
     try {
-      return parseDesign(saved);
+      return { doc: parseDesign(stored.text), saved: stored.text };
     } catch {
       // fall through to the welcome design
     }
   }
-  return welcomeDoc();
+  return { doc: welcomeDoc(), saved: null };
 }
 
-const editor = new Editor(await loadInitialDoc());
+const initialDesign = await loadInitialDoc();
+const editor = new Editor(initialDesign.doc);
 editor.readOnly = reviewMode;
 
 async function parseInProject(project: string, path: string, text: string): Promise<DesignDoc> {
@@ -136,8 +149,8 @@ async function parseInProject(project: string, path: string, text: string): Prom
 
 // A shared link opens somebody's design, not the project file that was open here.
 if (!reviewMode && !location.hash.startsWith("#design=")) {
-  editor.file = storedFile(localStorage);
-  const saved = localStorage.getItem("slate.doc");
+  editor.file = storedFile(browserLocal ?? { getItem: () => null });
+  const saved = initialDesign.saved;
   if (editor.file && saved && /^\s*use\s+"/m.test(saved)) {
     try {
       editor.doc = await parseInProject(editor.file.project, editor.file.path, saved);
@@ -247,6 +260,10 @@ const projectBadge = $<HTMLButtonElement>("#project-badge");
 const iconsPanel = $<HTMLElement>("#icons-panel");
 const iconsBody = $<HTMLElement>("#icons-body");
 const iconsSummary = $<HTMLElement>("#icons-summary");
+const historyButton = $<HTMLButtonElement>("#history-open");
+const historyPanel = $<HTMLElement>("#history-panel");
+const historyList = $<HTMLElement>("#history-list");
+const recoveryList = $<HTMLElement>("#recovery-list");
 const jfDataInput = $<HTMLTextAreaElement>("#jf-data-input");
 const jfUiInput = $<HTMLTextAreaElement>("#jf-ui-input");
 const jfMessagesInput = $<HTMLTextAreaElement>("#jf-messages-input");
@@ -331,6 +348,7 @@ function render(): void {
   else if (!containsFocus(inspector)) renderInspector(editor, inspector, activeFramework());
   if (preview.isOpen() || !themePanel.classList.contains("hidden")) preview.render();
 
+  if (!historyPanel.classList.contains("hidden")) renderHistoryList();
   updateChecksButton();
   zoomLabel.textContent = `${Math.round(editor.view.zoom * 100)}%`;
   undoButton.disabled = !editor.canUndo();
@@ -382,16 +400,19 @@ function updateChecksButton(): void {
   checksOpenButton.title = `Checks: ${summary}`;
 }
 
-let isStorageFull = false;
-/** Keeps the design in the browser, so a reload brings it back. */
+let storageWarned = false;
+let storageQueue: Promise<void> = Promise.resolve();
+/** Keeps the design in IndexedDB (localStorage fallback), so a reload brings it back. */
 function keepInBrowser(text: string): void {
-  try {
-    localStorage.setItem("slate.doc", text);
-    isStorageFull = false;
-  } catch {
-    if (!isStorageFull) toast("This design is too big for the browser's own memory - save it to a project or a file");
-    isStorageFull = true;
-  }
+  storageQueue = storageQueue.then(async () => {
+    try {
+      await designStorage.save(text);
+      storageWarned = false;
+    } catch {
+      if (!storageWarned) toast("This design is too big to keep in the browser - save it to a project or a file");
+      storageWarned = true;
+    }
+  });
 }
 
 let saveTimer = 0;
@@ -406,6 +427,12 @@ editor.onChange(() => {
     const text = serializeDesign(editor.doc);
     keepInBrowser(text);
     session.check(text);
+    const active = editor.history().find((item) => item.current)?.label;
+    void recoveryStore
+      .record(text, { name: editor.doc.name, label: active && active !== "Start" ? active : "Autosave" })
+      .then((saved) => {
+        if (saved && !historyPanel.classList.contains("hidden")) void loadRecoveryList();
+      });
     window.clearTimeout(autoSaveTimer);
     if (settings.autoSave && session.isDirty()) autoSaveTimer = window.setTimeout(() => void session.save(), settings.autoSaveInterval * 1000);
   }, 400);
@@ -920,7 +947,7 @@ window.setInterval(() => {
 }, 2500);
 window.addEventListener("beforeunload", (event) => {
   // The browser keeps the design; only one it could not hold would be lost.
-  if (isStorageFull && session.isDirty()) event.preventDefault();
+  if (storageWarned && session.isDirty()) event.preventDefault();
 });
 
 /** Replaces the design by one of a project, after asking about unsaved changes. */
@@ -1204,7 +1231,7 @@ $<HTMLButtonElement>("#code-apply").addEventListener("click", async () => {
   try {
     const file = editor.file;
     const doc = file ? await parseInProject(file.project, file.path, codeInput.value) : await parseWithLibraries(codeInput.value, null, async () => null);
-    editor.replaceDoc(doc);
+    editor.replaceDoc(doc, { label: "Applied code" });
     codeError.textContent = "";
     setTab("code");
     toast("Design updated from code");
@@ -1305,7 +1332,7 @@ $<HTMLButtonElement>("#jf-import").addEventListener("click", () => {
   try {
     const { ui, data, messages } = readSchemas();
     if (!ui) throw new Error("Paste a UI schema first");
-    editor.replaceDoc(importJsonForms(ui, data, editor.doc.name || "JSONForms", messages));
+    editor.replaceDoc(importJsonForms(ui, data, editor.doc.name || "JSONForms", messages), { label: "Imported form" });
     setTab("canvas");
     toast("Imported the JSONForms layout");
   } catch (error) {
@@ -1372,7 +1399,7 @@ function generateEgui(): void {
 $<HTMLButtonElement>("#rust-export").addEventListener("click", generateEgui);
 $<HTMLButtonElement>("#rust-import").addEventListener("click", () => {
   try {
-    editor.replaceDoc(importEgui(rustCode.value, editor.doc.name || "egui"));
+    editor.replaceDoc(importEgui(rustCode.value, editor.doc.name || "egui"), { label: "Imported egui" });
     rustError.textContent = "";
     setTab("canvas");
     toast("Imported the egui layout");
@@ -1616,9 +1643,9 @@ fileInput.addEventListener("change", async () => {
     if (/\.json$/i.test(file.name)) {
       const bundle = readJsonFormsBundle(JSON.parse(text) as unknown);
       if (!bundle) throw new Error("no ui schema in that JSON - expected one, or a { uiSchema, dataSchema } bundle");
-      editor.replaceDoc(importJsonForms(bundle.uiSchema, bundle.dataSchema, editor.doc.name || "JSONForms", bundle.messages), { file: null });
+      editor.replaceDoc(importJsonForms(bundle.uiSchema, bundle.dataSchema, editor.doc.name || "JSONForms", bundle.messages), { file: null, label: "Opened form" });
     } else {
-      editor.replaceDoc(await parseWithLibraries(text, null, async () => null), { file: null });
+      editor.replaceDoc(await parseWithLibraries(text, null, async () => null), { file: null, label: "Opened file" });
     }
     toast(`Opened ${file.name}`);
   } catch (error) {
@@ -1644,7 +1671,7 @@ async function shareLink(review = false): Promise<void> {
 function newDesign(): void {
   const doc = createDoc("Untitled");
   addScreen(doc, "Home");
-  editor.replaceDoc(doc, { file: null });
+  editor.replaceDoc(doc, { file: null, label: "New design" });
   setTab("canvas");
   fitDesign();
   toast(`New design - ${keys("Z")} brings the last one back`);
@@ -1710,7 +1737,7 @@ function applyPreview(message: ChatMessage): void {
     toast(result.skipped.length > 0 ? "Those changes no longer fit the design" : "Nothing to apply");
     return;
   }
-  editor.replaceDoc(result.doc);
+  editor.replaceDoc(result.doc, { label: result.applied === 1 ? "Applied agent change" : `Applied ${result.applied} agent changes` });
   const survivors = preview.changedIds.filter((id) => findNode(editor.doc.root, id));
   if (survivors.length > 0) editor.select(survivors);
   preview.applied = true;
@@ -1871,6 +1898,101 @@ $<HTMLButtonElement>("#agent-close").addEventListener("click", () => {
   agentPanel.classList.add("hidden");
   $<HTMLButtonElement>("#agent-toggle").classList.remove("active");
 });
+
+// ------------------------------------------------------------ history
+
+function formatSnapshotTime(time: number): string {
+  const date = new Date(time);
+  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function renderHistoryList(): void {
+  const items = editor.history();
+  const currentIndex = editor.historyIndex();
+  const key = currentIndex + "|" + items.map((item) => `${item.index}:${item.label}:${item.current ? 1 : 0}`).join("|");
+  if (historyList.dataset.key === key) return;
+  historyList.dataset.key = key;
+  historyList.replaceChildren();
+  for (const item of items) {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = `history-row${item.current ? " current" : ""}${item.index > currentIndex ? " future" : ""}`;
+    row.title = item.index === 0 ? "Jump to the start" : `Jump to after "${item.label}"`;
+    const label = document.createElement("span");
+    label.className = "history-label";
+    label.textContent = item.label;
+    const time = document.createElement("span");
+    time.className = "history-time";
+    time.textContent = item.time === null ? "" : formatSnapshotTime(item.time);
+    row.append(label, time);
+    row.addEventListener("click", () => {
+      editor.jumpToHistory(item.index);
+    });
+    historyList.appendChild(row);
+  }
+}
+
+let recoverySnapshots: RecoverySnapshot[] = [];
+
+function renderRecoveryList(): void {
+  recoveryList.replaceChildren();
+  if (recoverySnapshots.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-note";
+    empty.textContent = "Snapshots appear while you edit.";
+    recoveryList.appendChild(empty);
+    return;
+  }
+  for (const snapshot of recoverySnapshots) {
+    const row = document.createElement("div");
+    row.className = "history-row recovery-row";
+    const info = document.createElement("span");
+    info.className = "history-recovery-info";
+    const label = document.createElement("span");
+    label.className = "history-label";
+    label.textContent = snapshot.label;
+    const meta = document.createElement("span");
+    meta.className = "history-time";
+    meta.textContent = `${snapshot.name} · ${formatSnapshotTime(snapshot.time)}`;
+    info.append(label, meta);
+    const restore = document.createElement("button");
+    restore.type = "button";
+    restore.className = "ghost-btn small";
+    restore.textContent = "Restore";
+    restore.addEventListener("click", () => void restoreRecovery(snapshot));
+    row.append(info, restore);
+    recoveryList.appendChild(row);
+  }
+}
+
+async function loadRecoveryList(): Promise<void> {
+  recoverySnapshots = await recoveryStore.list();
+  renderRecoveryList();
+}
+
+async function restoreRecovery(snapshot: RecoverySnapshot): Promise<void> {
+  try {
+    const doc = await parseWithLibraries(snapshot.text, null, async () => null);
+    editor.replaceDoc(doc, { label: `Restored · ${snapshot.label}` });
+    toast(`Restored snapshot from ${formatSnapshotTime(snapshot.time)}`);
+  } catch {
+    toast("That recovery snapshot could not be opened");
+  }
+}
+
+function setHistoryOpen(open: boolean): void {
+  historyPanel.classList.toggle("hidden", !open);
+  historyButton.classList.toggle("active", open);
+  historyButton.setAttribute("aria-expanded", String(open));
+  if (open) {
+    historyList.dataset.key = "";
+    renderHistoryList();
+    void loadRecoveryList();
+  }
+}
+
+historyButton.addEventListener("click", () => setHistoryOpen(historyPanel.classList.contains("hidden")));
+$<HTMLButtonElement>("#history-close").addEventListener("click", () => setHistoryOpen(false));
 
 // ------------------------------------------------------------ comments
 

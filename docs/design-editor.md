@@ -61,9 +61,13 @@ the page base the same way.
   browsing; an icon is a layer, placed with the tab or the icon tool (`I`) and
   edited in the inspector (see [Icons](icons.md)).
 - **Files** (`☰`) - save/open `.slate` files, open JSONForms JSON files, share via
-  URL hash, autosave to localStorage. **Copy review link** adds
+  URL hash, autosave to IndexedDB (migrating localStorage and falling back to
+  it when needed). **Copy review link** adds
   `?view=review` to the share link: a read-only view with pan/zoom, preview,
   comments and checks, without editing tools or saving.
+- **History** (`◷` beside Undo/Redo) - labeled undo steps with a timeline you
+  can jump through (past and redoable future), plus periodic recovery
+  snapshots in browser storage with a Restore button.
 - **Settings** (`⚙`) - cards for canvas, keyboard, project files and screens
   from code, with links to the documentation, changelog, keyboard shortcuts and
   theme panel. The code views (Slate, JSONForms, Rust) open from the icon at
@@ -228,3 +232,4 @@ before the layer tree - see [Comments](comments.md).
 | `src/projects.ts`, `project-server.ts` | The Projects tab, its wizard and the workspace API. |
 | `codebase/scan.ts`, `codebase/react.ts`, `codebase/jsx.ts` | Screens from code: Java/Tabris pages, JSONForms forms and React TSX/JSX components. |
 | `src/agent-diff.ts`, `src/edit.ts`, `src/cli.ts`, `src/raster.ts` | Agent change previews and partial apply, pure MCP editing operations, the `slate` CLI and the dependency-free PNG rasterizer. |
+| `src/design-storage.ts`, `src/recovery.ts`, `src/history.ts` | IndexedDB design storage with localStorage fallback/migration, recovery snapshots and labeled undo history. |

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { boundsOf, childPositions, computeLayout, fitView, hitTest } from "../src/layout.ts";
+import { boundsOf, childPositions, computeLayout, fitView, hitTest, updateLayout } from "../src/layout.ts";
 import { createDoc, createNode, type DesignDoc, type DesignNode } from "../src/model.ts";
 
 function docWith(...nodes: DesignNode[]): DesignDoc {
@@ -47,6 +47,48 @@ describe("computeLayout", () => {
     const a = createNode("rect", { name: "A", x: 7, y: 9, w: 1, h: 1 });
     const frame = createNode("frame", { name: "F", children: [a] });
     expect(childPositions(frame).get(a.id)).toEqual({ x: 7, y: 9 });
+  });
+});
+
+describe("incremental layout", () => {
+  function twoRoots() {
+    const a = createNode("frame", { name: "A", x: 0, y: 0, w: 100, h: 100, children: [createNode("text", { name: "A1", text: "a", x: 5, y: 6, w: 40, h: 10 })] });
+    const b = createNode("frame", { name: "B", x: 200, y: 0, w: 100, h: 100, children: [createNode("text", { name: "B1", text: "b", x: 7, y: 8, w: 40, h: 10 })] });
+    return { doc: docWith(a, b), a, b };
+  }
+
+  test("reuses untouched root entries and resolves the changed subtree", () => {
+    const { doc, a, b } = twoRoots();
+    const before = computeLayout(doc);
+    a.children[0].x = 20;
+    const after = updateLayout(doc, before, new Set([a.id]));
+    expect(after.get(b.id)).toBe(before.get(b.id));
+    expect(after.get(b.children[0].id)).toBe(before.get(b.children[0].id));
+    expect(after.get(a.id)).not.toBe(before.get(a.id));
+    expect(after.get(a.children[0].id)).toMatchObject({ x: 20, y: 6, parentId: a.id });
+    expect(after.get(a.id)?.rootId).toBe(a.id);
+  });
+
+  test("a changed nested id resolves to its root; removed roots disappear", () => {
+    const { doc, a, b } = twoRoots();
+    const before = computeLayout(doc);
+    b.children[0].x = 30;
+    const afterChild = updateLayout(doc, before, new Set([b.children[0].id]));
+    expect(afterChild.get(a.id)).toBe(before.get(a.id));
+    expect(afterChild.get(b.children[0].id)).toMatchObject({ x: 230, y: 8 });
+
+    doc.root = [a];
+    const afterRemoved = updateLayout(doc, before, new Set([a.id]));
+    expect(afterRemoved.has(b.id)).toBe(false);
+    expect(afterRemoved.has(b.children[0].id)).toBe(false);
+  });
+
+  test("falls back to a full layout for unknown roots", () => {
+    const { doc } = twoRoots();
+    const before = computeLayout(doc);
+    doc.root[0].x = 10;
+    const after = updateLayout(doc, before, new Set(["missing-id"]));
+    expect(after.get(doc.root[0].id)).toMatchObject({ x: 10, y: 0 });
   });
 });
 

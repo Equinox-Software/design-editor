@@ -12,6 +12,19 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
   selectors and the page URL; capturing the same page again updates matching
   layers in place while keeping ids and hand-added layers, and captures outer
   box shadows and simple `::before`/`::after` text.
+- **IndexedDB storage** - browser autosave now keeps the open design (including
+  embedded pictures) in IndexedDB, migrating an existing `localStorage` copy
+  and falling back to `localStorage` when IndexedDB is unavailable - large
+  captures no longer hit the small quota warning.
+- **Undo history and recovery snapshots** - undo steps carry readable action
+  labels ("Moved 3 layers", "Changed fill", "Imported form"), and a new
+  History panel lists the timeline so you can jump to any past or redoable
+  step. Periodic recovery snapshots are kept in browser storage and can be
+  restored from the same panel.
+- **Faster large files** - dragging reuses the cached layout of untouched
+  screen subtrees, the Layers panel renders only the rows around the scroll
+  position, and the icon grid appends new chunks and refreshes glyphs in place
+  instead of rebuilding thousands of cells.
 - **Agent change previews** - the Agent chat shows a compact added / removed /
   changed layer diff before applying a suggestion; each change can be toggled
   on or off, Discard drops the suggestion, and Apply is one undoable step.

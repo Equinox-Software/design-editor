@@ -61,6 +61,7 @@
           <div class="island" id="actions">
             <button id="undo" class="icon-btn" aria-label="Undo">↶</button>
             <button id="redo" class="icon-btn" aria-label="Redo">↷</button>
+            <button id="history-open" class="icon-btn" type="button" title="History" aria-label="History" aria-haspopup="dialog" aria-expanded="false" aria-controls="history-panel">◷</button>
             <span class="zoom-group">
               <button id="zoom-out" class="icon-btn" aria-label="Zoom out">&minus;</button>
               <button id="zoom-label" class="zoom-label" title="Zoom to 100%">100%</button>
@@ -118,6 +119,16 @@
           <button id="inspector-toggle" class="dock-btn dock-narrow dock-phone">Inspector</button>
           <select id="look-select" class="look-select" aria-label="Component look" title="Show components in the look of a UI library"></select>
         </div>
+
+        <aside id="history-panel" class="island panel hidden" aria-label="History">
+          <div class="panel-head">
+            <span>History</span>
+            <button id="history-close" class="icon-btn" type="button" aria-label="Close history">&times;</button>
+          </div>
+          <div id="history-list" class="history-list"></div>
+          <div class="history-subhead">Recovery snapshots</div>
+          <div id="recovery-list" class="history-list recovery-list"></div>
+        </aside>
 
         <aside id="comments-panel" class="island panel hidden" aria-label="Comments"></aside>
 

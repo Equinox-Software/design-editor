@@ -72,8 +72,11 @@ When the open document belongs to a project, **Save** (`Cmd+S` or `Ctrl+S`)
 writes it back to its file and the workspace commits that as a version. With
 **Save automatically** on in the settings, a changed file is saved again after
 the chosen interval in seconds. Without a project it
-downloads a `.slate` file as before. The editor still autosaves to
-localStorage, so a reload never loses work.
+downloads a `.slate` file as before. The editor still autosaves the open
+design to IndexedDB (including embedded pictures), migrating any legacy
+`localStorage` copy and falling back to `localStorage` when IndexedDB is
+unavailable, so a reload never loses work. Periodic recovery snapshots of the
+open design are kept in browser storage and listed under **History**.
 
 ## Version history
 

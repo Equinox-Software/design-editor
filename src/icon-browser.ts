@@ -81,6 +81,16 @@ function svgFor(ref: IconRef, catalog: IconCatalog): SVGElement {
   return svg;
 }
 
+function updateIconCell(button: HTMLButtonElement, ref: IconRef, catalog: IconCatalog): void {
+  const glyph = catalog.glyph(ref);
+  const svg = button.querySelector("svg");
+  if (svg) {
+    svg.setAttribute("viewBox", glyph ? `0 0 ${glyph.width} ${glyph.height}` : "0 0 24 24");
+    svg.innerHTML = glyph ? glyph.body : "";
+  }
+  button.classList.toggle("pending", !glyph);
+}
+
 function iconCell(ref: IconRef, hooks: IconBrowserHooks, catalog: IconCatalog): HTMLButtonElement {
   const button = el("button", "icon-cell") as HTMLButtonElement;
   button.type = "button";
@@ -196,19 +206,100 @@ function renderToolbar(editor: Editor, toolbar: HTMLElement, catalog: IconCatalo
 
 // ------------------------------------------------------------ content
 
-function renderMuiGrid(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog): void {
+interface GridState {
+  key: string;
+  grid: HTMLElement;
+  cells: HTMLButtonElement[];
+  refs: IconRef[];
+  total: number;
+  more: HTMLButtonElement | null;
+}
+
+function fillMoreButton(button: HTMLButtonElement, hidden: number): void {
+  button.textContent = `Show ${Math.min(PAGE, hidden)} more`;
+}
+
+/** Appends only the new chunk of cells when `limit` grows, and refreshes glyphs in place. */
+function syncIconGrid(
+  editor: Editor,
+  content: HTMLElement,
+  parts: BrowserParts,
+  key: string,
+  names: string[],
+  refFor: (name: string) => IconRef,
+  hooks: IconBrowserHooks,
+  catalog: IconCatalog,
+): void {
+  const wanted = Math.min(state.limit, names.length);
+  let grid = parts.grid?.key === key && parts.grid.grid.parentElement === content ? parts.grid : null;
+  if (!grid || grid.total !== names.length) {
+    content.replaceChildren();
+    const element = el("div", "icon-grid");
+    const refs: IconRef[] = [];
+    const cells: HTMLButtonElement[] = [];
+    for (let index = 0; index < wanted; index += 1) {
+      const ref = refFor(names[index]);
+      const cell = iconCell(ref, hooks, catalog);
+      refs.push(ref);
+      cells.push(cell);
+      element.appendChild(cell);
+    }
+    content.appendChild(element);
+    let more: HTMLButtonElement | null = null;
+    if (names.length > wanted) {
+      more = moreButton(editor, names.length - wanted);
+      content.appendChild(more);
+    }
+    grid = { key, grid: element, cells, refs, total: names.length, more };
+    parts.grid = grid;
+    catalog.ensure(refs);
+    return;
+  }
+
+  // Add the next chunk without touching the cells already on screen.
+  if (wanted > grid.cells.length) {
+    const appended: IconRef[] = [];
+    for (let index = grid.cells.length; index < wanted; index += 1) {
+      const ref = refFor(names[index]);
+      const cell = iconCell(ref, hooks, catalog);
+      grid.refs.push(ref);
+      grid.cells.push(cell);
+      appended.push(ref);
+      grid.grid.appendChild(cell);
+    }
+    if (appended.length > 0) catalog.ensure(appended);
+  } else if (wanted < grid.cells.length) {
+    for (const cell of grid.cells.slice(wanted)) cell.remove();
+    grid.cells = grid.cells.slice(0, wanted);
+    grid.refs = grid.refs.slice(0, wanted);
+  }
+
+  // Catalog chunks arrive asynchronously: repaint the cells already placed.
+  for (let index = 0; index < grid.cells.length; index += 1) updateIconCell(grid.cells[index], grid.refs[index], catalog);
+  catalog.ensure(grid.refs);
+
+  const hidden = names.length - grid.cells.length;
+  if (hidden > 0) {
+    if (!grid.more) {
+      grid.more = moreButton(editor, hidden);
+      content.appendChild(grid.more);
+    } else {
+      fillMoreButton(grid.more, hidden);
+    }
+  } else if (grid.more) {
+    grid.more.remove();
+    grid.more = null;
+  }
+}
+
+function renderMuiGrid(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog, parts: BrowserParts): void {
   void catalog.loadMui();
   const failure = catalog.failure("mui");
-  if (failure) {
-    content.appendChild(
-      errorNote("MUI icons", failure, () => {
-        catalog.clearFailure("mui");
-        void catalog.loadMui();
-      }),
-    );
-  }
   if (!catalog.muiReady()) {
+    content.replaceChildren();
+    parts.grid = null;
     summary.textContent = "MUI";
+    if (failure) content.appendChild(errorNote("MUI icons", failure, () => { catalog.clearFailure("mui"); void catalog.loadMui(); }));
     content.appendChild(skeleton("icons", "Loading the MUI icon set…"));
     return;
   }
@@ -217,17 +308,7 @@ function renderMuiGrid(editor: Editor, content: HTMLElement, summary: HTMLElemen
   const all = catalog.muiNames();
   const names = query ? all.filter((name) => name.toLowerCase().includes(query)) : all;
   summary.textContent = `${names.length} of ${all.length} MUI icons`;
-
-  const grid = el("div", "icon-grid");
-  const refs: IconRef[] = [];
-  for (const name of names.slice(0, state.limit)) {
-    const ref: IconRef = { library: "mui", name, variant: state.variant };
-    refs.push(ref);
-    grid.appendChild(iconCell(ref, hooks, catalog));
-  }
-  catalog.ensure(refs);
-  content.appendChild(grid);
-  if (names.length > state.limit) content.appendChild(moreButton(editor, names.length - state.limit));
+  syncIconGrid(editor, content, parts, `mui|${state.variant}|${query}`, names, (name) => ({ library: "mui", name, variant: state.variant }), hooks, catalog);
 }
 
 function iconifyCells(refs: IconRef[], hooks: IconBrowserHooks, catalog: IconCatalog): HTMLElement {
@@ -294,10 +375,12 @@ function collectionCard(editor: Editor, collection: IconifyCollection, hooks: Ic
   return card;
 }
 
-function renderCollectionIcons(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog): void {
+function renderCollectionIcons(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog, parts: BrowserParts): void {
   const names = catalog.collectionNames(state.collection);
   if (!names) {
     summary.textContent = state.collection;
+    content.replaceChildren();
+    parts.grid = null;
     content.appendChild(skeleton("icons", `Loading ${state.collection}…`));
     return;
   }
@@ -313,9 +396,7 @@ function renderCollectionIcons(editor: Editor, content: HTMLElement, summary: HT
   const query = state.query.trim().toLowerCase();
   const filtered = query ? names.filter((name) => name.includes(query)) : names;
   summary.textContent = `${filtered.length} icons in ${state.collection}`;
-  const refs: IconRef[] = filtered.slice(0, state.limit).map((name) => ({ library: "iconify", set: state.collection, name }));
-  content.appendChild(iconifyCells(refs, hooks, catalog));
-  if (filtered.length > state.limit) content.appendChild(moreButton(editor, filtered.length - state.limit));
+  syncIconGrid(editor, content, parts, `iconify|${state.collection}|${query}`, filtered, (name) => ({ library: "iconify", set: state.collection, name }), hooks, catalog);
 }
 
 function renderSearch(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog): void {
@@ -346,6 +427,7 @@ interface BrowserParts {
   content: HTMLElement;
   toolbarKey: string;
   contentKey: string;
+  grid: GridState | null;
 }
 
 const PARTS = new WeakMap<HTMLElement, BrowserParts>();
@@ -358,7 +440,7 @@ export function renderIconBrowser(editor: Editor, container: HTMLElement, summar
     const toolbar = el("div", "icons-toolbar");
     const content = el("div", "icons-content");
     container.append(toolbar, content);
-    parts = { toolbar, content, toolbarKey: "", contentKey: "" };
+    parts = { toolbar, content, toolbarKey: "", contentKey: "", grid: null };
     PARTS.set(container, parts);
   }
   const current = parts;
@@ -377,10 +459,14 @@ export function renderIconBrowser(editor: Editor, container: HTMLElement, summar
   const contentKey = `${toolbarKey}|${state.query}|${state.limit}|${catalog.revision}`;
   if (current.contentKey === contentKey) return;
   current.contentKey = contentKey;
-  current.content.replaceChildren();
 
-  if (state.library === "mui") renderMuiGrid(editor, current.content, summary, hooks, catalog);
-  else if (state.collection) renderCollectionIcons(editor, current.content, summary, hooks, catalog);
+  const usesChunkedGrid = state.library === "mui" || Boolean(state.collection);
+  if (!usesChunkedGrid) {
+    current.content.replaceChildren();
+    current.grid = null;
+  }
+  if (state.library === "mui") renderMuiGrid(editor, current.content, summary, hooks, catalog, current);
+  else if (state.collection) renderCollectionIcons(editor, current.content, summary, hooks, catalog, current);
   else if (state.query.trim()) renderSearch(editor, current.content, summary, hooks, catalog);
   else renderCollections(editor, current.content, summary, hooks, catalog);
 }

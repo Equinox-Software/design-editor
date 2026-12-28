@@ -86,7 +86,7 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
   const opened: FileSession["opened"] = async (project, path, text, version) => {
     const doc = await parseProject(project, path, text);
     declined = null;
-    editor.replaceDoc(doc, { file: { project, path, version, saved: fingerprint(serializeDesign(doc)) } });
+    editor.replaceDoc(doc, { file: { project, path, version, saved: fingerprint(serializeDesign(doc)) }, label: "Opened design" });
     setFile(editor.file);
     check();
   };

@@ -81,6 +81,15 @@ The `android` job in `.github/workflows/release.yml` builds `Slate-android.apk`
 on every push to `main` and attaches it to `v*` releases; download the
 `Slate-android-apk` workflow artifact and sideload it with `adb install`.
 
+## Large files and performance
+
+Large designs stay responsive through a few targeted caches: the editor layout
+map reuses unchanged root subtrees during drags, the Layers panel renders a
+window of rows around its scroll position for trees with hundreds of layers,
+the icon grid appends new chunks and updates glyphs in place, and heavy panels
+cache on the document revision. Run `bun run bench` to compare layout, canvas
+and panel costs on growing documents before and after a change.
+
 ## The layout MCP
 
 `mcp/slate-layout.ts` exposes the layout engine, editing and export tools over

@@ -91,6 +91,32 @@ describe("panel caching", () => {
     expect(container.querySelector(".token-row")).not.toBe(row);
   });
 
+  test("a large layer tree renders only a window around the scroll position", () => {
+    const design = createDoc("huge");
+    const frame = createNode("frame", { name: "Frame", w: 100, h: 100 });
+    for (let index = 0; index < 400; index += 1) frame.children.push(createNode("rect", { name: `Child ${index}`, w: 10, h: 10 }));
+    design.root.push(frame);
+    const editor = new Editor(design);
+    const container = div();
+    renderLayers(editor, container);
+    const firstWindow = [...container.querySelectorAll<HTMLElement>(".layer-row")];
+    expect(firstWindow.length).toBeGreaterThan(10);
+    expect(firstWindow.length).toBeLessThan(80);
+    expect(container.querySelector(".layer-spacer")).not.toBeNull();
+    expect(firstWindow[0].dataset.id).toBe(frame.id);
+
+    container.scrollTop = 27 * 300;
+    renderLayers(editor, container);
+    const secondWindow = [...container.querySelectorAll<HTMLElement>(".layer-row")];
+    expect(secondWindow.length).toBeGreaterThan(10);
+    expect(secondWindow.length).toBeLessThan(80);
+    expect(secondWindow.some((row) => row.dataset.id === firstWindow.at(-1)!.dataset.id)).toBe(false);
+    const spacers = [...container.querySelectorAll<HTMLElement>(".layer-spacer")];
+    expect(spacers).toHaveLength(2);
+    expect(parseInt(spacers[0].style.height)).toBeGreaterThan(0);
+    expect(parseInt(spacers[1].style.height)).toBeGreaterThan(0);
+  });
+
   test("containers have their own cache", () => {
     const editor = makeEditor();
     const first = div();

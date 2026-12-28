@@ -6,6 +6,8 @@ import type { DesignDoc, DesignNode } from "./model.ts";
 export interface LayoutEntry {
   node: DesignNode;
   parentId: string | null;
+  /** Root layer the entry belongs to (useful for incremental layout). */
+  rootId?: string;
   depth: number;
   /** Absolute position and size in world coordinates. */
   x: number;
@@ -76,12 +78,13 @@ export function childPositions(parent: DesignNode): Map<string, { x: number; y: 
   return positions;
 }
 
-export function computeLayout(doc: DesignDoc): Map<string, LayoutEntry> {
-  const entries = new Map<string, LayoutEntry>();
-
+function visitRoot(root: DesignNode, entries: Map<string, LayoutEntry>): string[] {
+  const rootId = root.id;
+  const ids: string[] = [];
   const visit = (node: DesignNode, x: number, y: number, parentId: string | null, depth: number): void => {
-    const entry: LayoutEntry = { node, parentId, depth, x, y, w: node.w, h: node.h };
+    const entry: LayoutEntry = { node, parentId, rootId, depth, x, y, w: node.w, h: node.h };
     entries.set(node.id, entry);
+    ids.push(node.id);
     if (node.children.length === 0) return;
     const positions = childPositions(node);
     for (const child of node.children) {
@@ -89,8 +92,103 @@ export function computeLayout(doc: DesignDoc): Map<string, LayoutEntry> {
       visit(child, entry.x + local.x, entry.y + local.y, node.id, depth + 1);
     }
   };
+  visit(root, root.x, root.y, null, 0);
+  return ids;
+}
 
-  for (const node of doc.root) visit(node, node.x, node.y, null, 0);
+/** Entry ids per root for layout maps produced here, so incremental updates need not scan every entry. */
+const LAYOUT_GROUPS = new WeakMap<Map<string, LayoutEntry>, Map<string, string[]>>();
+
+export function computeLayout(doc: DesignDoc): Map<string, LayoutEntry> {
+  const entries = new Map<string, LayoutEntry>();
+  const groups = new Map<string, string[]>();
+  for (const node of doc.root) groups.set(node.id, visitRoot(node, entries));
+  LAYOUT_GROUPS.set(entries, groups);
+  return entries;
+}
+
+/**
+ * Incremental layout: roots that did not change reuse their previous entries
+ * (same objects, no traversal of their subtrees), while changed/new roots are
+ * resolved again. Falls back to a full layout when a changed id cannot be
+ * matched to a current root.
+ */
+export function updateLayout(doc: DesignDoc, previous: Map<string, LayoutEntry>, changedRoots: ReadonlySet<string>): Map<string, LayoutEntry> {
+  const currentRoots = new Map(doc.root.map((root) => [root.id, root]));
+  const changed = new Set<string>();
+  for (const id of changedRoots) {
+    if (currentRoots.has(id)) {
+      changed.add(id);
+      continue;
+    }
+    const old = previous.get(id);
+    if (!old) return computeLayout(doc);
+    let rootId = old.rootId;
+    if (!rootId) {
+      let entry: LayoutEntry | undefined = old;
+      while (entry?.parentId) entry = previous.get(entry.parentId);
+      rootId = entry?.node.id;
+    }
+    if (!rootId || !currentRoots.has(rootId)) return computeLayout(doc);
+    changed.add(rootId);
+  }
+  if (changed.size === 0) return new Map(doc.root.flatMap((root) => {
+    const list: Array<[string, LayoutEntry]> = [];
+    const walk = (node: DesignNode): void => {
+      const entry = previous.get(node.id);
+      if (entry) list.push([node.id, entry]);
+      for (const child of node.children) walk(child);
+    };
+    walk(root);
+    return list;
+  }));
+  const previousGroups = LAYOUT_GROUPS.get(previous);
+  if (previousGroups) {
+    const entries = new Map(previous);
+    const keep = new Set(doc.root.map((root) => root.id).filter((id) => !changed.has(id)));
+    for (const [rootId, ids] of previousGroups) {
+      if (keep.has(rootId)) continue;
+      for (const id of ids) entries.delete(id);
+    }
+    const groups = new Map<string, string[]>();
+    for (const rootId of keep) {
+      const ids = previousGroups.get(rootId);
+      if (ids) groups.set(rootId, ids);
+    }
+    for (const root of doc.root) {
+      if (keep.has(root.id)) continue;
+      groups.set(root.id, visitRoot(root, entries));
+    }
+    LAYOUT_GROUPS.set(entries, groups);
+    return entries;
+  }
+  const grouped = new Map<string, Array<[string, LayoutEntry]>>();
+  for (const [id, entry] of previous) {
+    const rootId = entry.rootId ?? (() => {
+      let current: LayoutEntry | undefined = entry;
+      while (current?.parentId) current = previous.get(current.parentId);
+      return current?.node.id;
+    })();
+    if (!rootId) continue;
+    const list = grouped.get(rootId);
+    if (list) list.push([id, entry]);
+    else grouped.set(rootId, [[id, entry]]);
+  }
+  const entries = new Map<string, LayoutEntry>();
+  const groups = new Map<string, string[]>();
+  for (const root of doc.root) {
+    if (!changed.has(root.id) && grouped.has(root.id)) {
+      const ids: string[] = [];
+      for (const [id, entry] of grouped.get(root.id)!) {
+        entries.set(id, entry);
+        ids.push(id);
+      }
+      groups.set(root.id, ids);
+    } else {
+      groups.set(root.id, visitRoot(root, entries));
+    }
+  }
+  LAYOUT_GROUPS.set(entries, groups);
   return entries;
 }
 

@@ -77,6 +77,21 @@ interface LayerRow {
 
 const layerRows = new WeakMap<HTMLElement, Map<string, LayerRow>>();
 const layerFilters = new WeakMap<HTMLElement, string>();
+const layerDescriptorCache = new WeakMap<HTMLElement, { key: string; list: LayerDescriptor[] }>();
+
+/** Windowed layer rows: fixed row height in CSS, rendered around the scroll position. */
+const LAYER_ROW_HEIGHT = 27;
+const LAYER_WINDOW_THRESHOLD = 120;
+const LAYER_OVERSCAN = 8;
+const LAYER_DEFAULT_HEIGHT = 600;
+
+const layerScrollBound = new WeakSet<HTMLElement>();
+
+interface LayerDescriptor {
+  node: DesignNode;
+  depth: number;
+  signature: string;
+}
 
 function linkLabel(node: DesignNode): string {
   return node.link ? `${node.link.screen}${node.link.state ? ` · ${node.link.state}` : ""}` : "";
@@ -216,23 +231,68 @@ export function setLayerFilter(editor: Editor, container: HTMLElement, filter: s
   renderLayers(editor, container);
 }
 
+function layerDescriptors(editor: Editor, filter: string): LayerDescriptor[] {
+  const shown = filter ? filterLayers(editor.doc.root, filter) : null;
+  const descriptors: LayerDescriptor[] = [];
+  const visit = (nodes: DesignNode[], depth: number): void => {
+    // Topmost layers first, like every design tool.
+    for (const node of nodes.toReversed()) {
+      if (shown && !shown.has(node.id)) continue;
+      descriptors.push({ node, depth, signature: layerSignature(node, depth) });
+      if (shown || !collapsed.has(node.id)) visit(node.children, depth + 1);
+    }
+  };
+  visit(editor.doc.root, 0);
+  return descriptors;
+}
+
+function layerWindow(container: HTMLElement, total: number): { start: number; end: number; key: string } {
+  if (total <= LAYER_WINDOW_THRESHOLD) return { start: 0, end: total, key: "all" };
+  const height = container.clientHeight > 0 ? container.clientHeight : (typeof window !== "undefined" && window.innerHeight > 0 ? Math.min(LAYER_DEFAULT_HEIGHT, window.innerHeight) : LAYER_DEFAULT_HEIGHT);
+  const scrollTop = Math.max(0, container.scrollTop || 0);
+  const start = Math.max(0, Math.floor(scrollTop / LAYER_ROW_HEIGHT) - LAYER_OVERSCAN);
+  const end = Math.min(total, Math.ceil((scrollTop + height) / LAYER_ROW_HEIGHT) + LAYER_OVERSCAN);
+  return { start, end, key: `${start}:${end}` };
+}
+
 export function renderLayers(editor: Editor, container: HTMLElement): void {
   if (!layerRows.has(container)) {
     layerRows.set(container, new Map());
     attachLayerEvents(editor, container);
   }
+  if (!layerScrollBound.has(container)) {
+    layerScrollBound.add(container);
+    container.addEventListener("scroll", () => {
+      if (container.querySelector(".layer-spacer")) renderLayers(editor, container);
+    });
+  }
   const rows = layerRows.get(container)!;
-  const rebuilt = staleLayers(editor, container);
+  const filter = layerFilters.get(container) ?? "";
+  const docKey = `${editor.docRevision}:${collapseRevision}`;
+  let cachedDescriptors = layerDescriptorCache.get(container);
+  if (!cachedDescriptors || cachedDescriptors.key !== docKey) {
+    cachedDescriptors = { key: docKey, list: layerDescriptors(editor, filter) };
+    layerDescriptorCache.set(container, cachedDescriptors);
+  }
+  const descriptors = cachedDescriptors.list;
+  const window = layerWindow(container, descriptors.length);
+  const rebuilt = staleLayers(editor, container, `${docKey}:${window.key}`);
   if (rebuilt) {
-    const filter = layerFilters.get(container) ?? "";
-    const shown = filter ? filterLayers(editor.doc.root, filter) : null;
     const wanted: HTMLElement[] = [];
     const used = new Set<string>();
-    const visit = (nodes: DesignNode[], depth: number): void => {
-      // Topmost layers first, like every design tool.
-      for (const node of nodes.toReversed()) {
-        if (shown && !shown.has(node.id)) continue;
-        const signature = layerSignature(node, depth);
+    if (descriptors.length === 0) {
+      const empty = el("div", "empty-note");
+      empty.textContent = filter ? "No layer has this name." : "No layers yet. Draw a frame to start.";
+      wanted.push(empty);
+    } else {
+      if (window.start > 0) {
+        const spacer = el("div", "layer-spacer");
+        spacer.style.height = `${window.start * LAYER_ROW_HEIGHT}px`;
+        spacer.setAttribute("aria-hidden", "true");
+        wanted.push(spacer);
+      }
+      for (let index = window.start; index < window.end; index += 1) {
+        const { node, depth, signature } = descriptors[index];
         let row = rows.get(node.id);
         if (row?.signature !== signature) {
           row = { element: layerRow(node, depth), signature };
@@ -240,16 +300,15 @@ export function renderLayers(editor: Editor, container: HTMLElement): void {
         }
         used.add(node.id);
         wanted.push(row.element);
-        if (shown || !collapsed.has(node.id)) visit(node.children, depth + 1);
       }
-    };
-    visit(editor.doc.root, 0);
-    for (const id of rows.keys()) if (!used.has(id)) rows.delete(id);
-    if (wanted.length === 0) {
-      const empty = el("div", "empty-note");
-      empty.textContent = filter ? "No layer has this name." : "No layers yet. Draw a frame to start.";
-      wanted.push(empty);
+      if (window.end < descriptors.length) {
+        const spacer = el("div", "layer-spacer");
+        spacer.style.height = `${(descriptors.length - window.end) * LAYER_ROW_HEIGHT}px`;
+        spacer.setAttribute("aria-hidden", "true");
+        wanted.push(spacer);
+      }
     }
+    for (const id of rows.keys()) if (!used.has(id)) rows.delete(id);
     syncChildren(container, wanted);
   }
 
@@ -263,8 +322,7 @@ export function renderLayers(editor: Editor, container: HTMLElement): void {
 
 const layerKeys = new WeakMap<HTMLElement, string>();
 
-function staleLayers(editor: Editor, container: HTMLElement): boolean {
-  const key = `${editor.docRevision}:${collapseRevision}`;
+function staleLayers(editor: Editor, container: HTMLElement, key: string): boolean {
   if (layerKeys.get(container) === key) return false;
   layerKeys.set(container, key);
   return true;

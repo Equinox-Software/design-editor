@@ -13,7 +13,7 @@ const window = new Window();
 const { renderCanvas } = await import("../src/canvas.ts");
 const { createDoc, createNode } = await import("../src/model.ts");
 type DesignDoc = ReturnType<typeof createDoc>;
-const { computeLayout } = await import("../src/layout.ts");
+const { computeLayout, updateLayout } = await import("../src/layout.ts");
 const { Editor } = await import("../src/state.ts");
 const { renderInspector, renderLayers, syncInspectorGeometry } = await import("../src/panels.ts");
 
@@ -58,6 +58,12 @@ for (const frames of [20, 100, 300]) {
   const doc = makeDoc(frames);
   const nodes = frames * 6;
   measure(`${nodes} nodes: layout`, 50, () => computeLayout(doc));
+  let incremental = computeLayout(doc);
+  const moving = doc.root[0];
+  measure(`${nodes} nodes: layout (one root)`, 50, () => {
+    moving.x += 1;
+    incremental = updateLayout(doc, incremental, new Set([moving.id]));
+  });
   measure(`${nodes} nodes: canvas`, 50, () => {
     doc.root[0].x += 1;
     renderCanvas(refs, doc, computeLayout(doc), view, options);
@@ -74,6 +80,7 @@ const editor = new Editor(makeDoc(100));
 editor.select([editor.doc.root[0].children[0].id]);
 const layers = make();
 const inspector = make();
+measure("600 nodes: layers (first)", 5, () => renderLayers(editor, make()));
 measure("600 nodes: layers (cached)", 50, () => renderLayers(editor, layers));
 measure("600 nodes: layers (changed)", 20, () => {
   editor.docRevision += 1;

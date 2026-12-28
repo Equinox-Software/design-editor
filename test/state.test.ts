@@ -126,6 +126,23 @@ describe("Editor render bookkeeping", () => {
     expect(state.docRevision).toBe(start + 6);
   });
 
+  test("layout only re-resolves the drag's changed root and reuses the rest", () => {
+    const state = editor();
+    const other = createNode("frame", { name: "Other", w: 80, h: 80 });
+    other.children.push(createNode("rect", { name: "Other child", w: 20, h: 20 }));
+    state.doc.root.push(other);
+    const before = state.layout();
+    const untouched = before.get(other.id);
+    const untouchedChild = before.get(other.children[0].id);
+    let during: ReturnType<Editor["layout"]> | null = null;
+    state.onChange(() => { during = state.layout(); });
+    state.doc.root[0].x = 30;
+    state.touchDoc(new Set([state.doc.root[0].id]));
+    expect(during!.get(other.id)).toBe(untouched);
+    expect(during!.get(other.children[0].id)).toBe(untouchedChild);
+    expect(during!.get(state.doc.root[0].id)).toMatchObject({ x: 30, y: 0 });
+  });
+
   test("isPending is true between begin and commit", () => {
     const state = editor();
     expect(state.isPending()).toBe(false);

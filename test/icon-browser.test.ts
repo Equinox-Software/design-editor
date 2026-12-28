@@ -93,6 +93,15 @@ describe("icon browser", () => {
     expect(container.querySelectorAll(".icon-cell")).toHaveLength(240);
   });
 
+  test("showing more appends a chunk and keeps the cells already drawn", async () => {
+    const { container, paint } = await setup();
+    const first = container.querySelector(".icon-cell");
+    byText(container, "Show 120 more").click();
+    paint();
+    expect(container.querySelectorAll(".icon-cell")).toHaveLength(240);
+    expect(container.querySelector(".icon-cell")).toBe(first);
+  });
+
   test("filters by search text", async () => {
     const { container, summary, catalog: instance, paint } = await setup();
     const search = container.querySelector(".icons-search") as HTMLInputElement;
