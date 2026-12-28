@@ -8,6 +8,10 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 
 ### Added
 
+- **Cross-file design systems** - a `.slate` document can `use` a shared
+  library file for tokens, reusable component masters and pictures; shared
+  tokens and components work in the canvas, preview, checks and exports, and
+  missing libraries show a warning without blocking the design.
 - **Review-only share links** - **Copy review link** shares a read-only view
   with pan/zoom, preview, comments and checks, and an **Open editor** button
   that opens the design for editing.

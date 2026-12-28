@@ -287,7 +287,10 @@ export function renderTokens(editor: Editor, container: HTMLElement): void {
   if (!stale(container, String(editor.docRevision))) return;
   container.replaceChildren();
   const names = Object.keys(editor.doc.tokens).sort();
-  if (names.length === 0) {
+  const shared = Object.entries(editor.doc.library?.tokens ?? {})
+    .filter(([name]) => editor.doc.tokens[name] === undefined)
+    .sort(([a], [b]) => a.localeCompare(b));
+  if (names.length === 0 && shared.length === 0) {
     const empty = el("div", "empty-note");
     empty.textContent = "No tokens. Add colors to reuse them everywhere.";
     container.appendChild(empty);
@@ -357,6 +360,22 @@ export function renderTokens(editor: Editor, container: HTMLElement): void {
     });
     row.appendChild(del);
     container.appendChild(row);
+  }
+  if (shared.length > 0) {
+    const head = el("div", "token-shared-head");
+    head.textContent = "Shared from library";
+    container.appendChild(head);
+    for (const [name, value] of shared) {
+      const row = el("div", "token-row shared");
+      const swatch = el("span", "token-swatch token-shared-swatch");
+      swatch.style.background = hexOr(value, "#000000");
+      const nameEl = el("span", "token-name");
+      nameEl.textContent = name;
+      const valueEl = el("span", "token-value");
+      valueEl.textContent = value;
+      row.append(swatch, nameEl, valueEl);
+      container.appendChild(row);
+    }
   }
 }
 

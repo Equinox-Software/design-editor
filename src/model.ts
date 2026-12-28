@@ -151,9 +151,24 @@ export interface DesignNode {
   children: DesignNode[];
 }
 
+/** Tokens, components and pictures resolved from `use "..."` files. */
+export interface LibraryData {
+  tokens: Record<string, string>;
+  masters: DesignNode[];
+  images: Record<string, string>;
+  /** Files that could not be read or parsed, as readable warnings. */
+  errors: string[];
+  /** Relative paths of the library files that contributed. */
+  files: string[];
+}
+
 export interface DesignDoc {
   name: string;
   tokens: Record<string, string>;
+  /** Relative `.slate` library files this design shares tokens and components with. */
+  uses?: string[];
+  /** Resolved contents of `uses`, attached at load time (not serialized). */
+  library?: LibraryData;
   /** Data schema and other JSONForms state, when the design is a form. */
   jsonforms?: JsonFormsDocument;
   /** Review notes pinned to the layout, saved with it. */
@@ -263,21 +278,29 @@ export function cloneNode(node: DesignNode): DesignNode {
 /** Pictures are embedded; a design never loads anything from elsewhere. */
 export const IMAGE_URL = /^data:image\/(?:png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/]+=*$/;
 
-/** The data URL of the picture a layer shows, if the document has it. */
+/** The data URL of the picture a layer shows, if the document or a library has it. */
 export function imageOf(doc: DesignDoc, node: DesignNode): string | null {
-  const url = node.image === undefined ? undefined : doc.images?.[node.image];
+  if (node.image === undefined) return null;
+  const url = doc.images?.[node.image] ?? doc.library?.images?.[node.image];
   return url !== undefined && IMAGE_URL.test(url) ? url : null;
 }
 
-/** Resolves "@token" chains against the document tokens; other values pass through. */
+/** All tokens a document can reference: library tokens with local ones on top. */
+export function allTokens(doc: DesignDoc): Record<string, string> {
+  if (!doc.library || Object.keys(doc.library.tokens).length === 0) return doc.tokens;
+  return { ...doc.library.tokens, ...doc.tokens };
+}
+
+/** Resolves "@token" chains against the document and library tokens; other values pass through. */
 export function resolveColor(doc: DesignDoc, value: string): string {
+  const tokens = allTokens(doc);
   const seen = new Set<string>();
   let current = value;
   while (current.startsWith("@")) {
     const name = current.slice(1);
     if (seen.has(name)) return "#FF00AA"; // a cycle - obviously wrong magenta
     seen.add(name);
-    const next = doc.tokens[name];
+    const next = tokens[name];
     if (next === undefined) return "#FF00AA"; // missing token - obviously wrong magenta
     current = next;
   }

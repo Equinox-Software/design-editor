@@ -2,7 +2,7 @@
 // browser tabs and a text editor. Pure data, no DOM.
 
 import type { DesignDoc, DesignNode } from "./model.ts";
-import { cloneNode, createNode, findNode, insertNode, walkNodes } from "./model.ts";
+import { allTokens, cloneNode, createNode, findNode, insertNode, walkNodes } from "./model.ts";
 import { parseDesign, serializeDesign } from "./format.ts";
 import { boundsOf, computeLayout } from "./layout.ts";
 import { topMostIds } from "./structure.ts";
@@ -11,9 +11,10 @@ const PASTE_OFFSET = 16;
 
 function usedTokens(doc: DesignDoc, nodes: DesignNode[]): Record<string, string> {
   const used: Record<string, string> = {};
+  const tokens = allTokens(doc);
   const add = (value: string): void => {
     const name = value.startsWith("@") ? value.slice(1) : "";
-    const token = doc.tokens[name];
+    const token = tokens[name];
     if (token === undefined || used[name] !== undefined) return;
     used[name] = token;
     add(token);
@@ -29,7 +30,8 @@ function usedTokens(doc: DesignDoc, nodes: DesignNode[]): Record<string, string>
 function usedImages(doc: DesignDoc, nodes: DesignNode[]): Record<string, string> {
   const used: Record<string, string> = {};
   walkNodes(nodes, ({ image }) => {
-    if (image !== undefined && doc.images?.[image] !== undefined) used[image] = doc.images[image];
+    const url = image === undefined ? undefined : (doc.images?.[image] ?? doc.library?.images?.[image]);
+    if (image !== undefined && url !== undefined) used[image] = url;
   });
   return used;
 }

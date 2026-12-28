@@ -3,6 +3,7 @@
 
 import type { Editor, OpenFile } from "./state.ts";
 import { parseDesign, serializeDesign } from "./format.ts";
+import { parseWithLibraries } from "./library.ts";
 import type { DesignDoc } from "./model.ts";
 import { ask } from "./dialog.ts";
 import { readProjectFile, SaveConflict, saveProjectFile } from "./projects.ts";
@@ -43,8 +44,8 @@ export interface FileSession {
   isDirty(): boolean;
   /** Compares the design with what was last saved, given its current text. */
   check(text?: string): void;
-  /** Opens the text of a project file. */
-  opened(project: string, path: string, text: string, version: string | null): void;
+  /** Opens the text of a project file, resolving its shared libraries. */
+  opened(project: string, path: string, text: string, version: string | null): Promise<void>;
   /** Saves to the project; false when there is no project file or it did not work. */
   save(): Promise<boolean>;
   /** Looks for a newer version on the server. */
@@ -73,8 +74,17 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
     hooks.changed();
   };
 
-  const opened: FileSession["opened"] = (project, path, text, version) => {
-    const doc = parseDesign(text);
+  const parseProject = (project: string, path: string, text: string): Promise<DesignDoc> =>
+    parseWithLibraries(text, path, async (relative) => {
+      try {
+        return (await readProjectFile(project, relative)).text;
+      } catch {
+        return null;
+      }
+    });
+
+  const opened: FileSession["opened"] = async (project, path, text, version) => {
+    const doc = await parseProject(project, path, text);
     declined = null;
     editor.replaceDoc(doc, { file: { project, path, version, saved: fingerprint(serializeDesign(doc)) } });
     setFile(editor.file);
@@ -105,7 +115,7 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
     );
     if (answer === "compare") hooks.compare("Your design and the newer file", { label: "Newer file", doc: parseDesign(current.text) }, { label: "Your design", doc: editor.doc });
     if (answer === "theirs") {
-      opened(file.project, file.path, current.text, current.version);
+      await opened(file.project, file.path, current.text, current.version);
       hooks.toast("Opened the newer version - undo brings yours back");
     }
     if (answer === "mine") return write(file, undefined);
@@ -138,7 +148,7 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
     const current = await readProjectFile(file.project, file.path).catch(() => null);
     if (!current || current.version === null || current.version === file.version || current.version === declined || editor.file !== file || busy) return;
     if (!dirty) {
-      opened(file.project, file.path, current.text, current.version);
+      await opened(file.project, file.path, current.text, current.version);
       hooks.toast(`${file.path} was changed - opened the newer version`);
       return;
     }

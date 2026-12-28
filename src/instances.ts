@@ -22,9 +22,12 @@ const same = (a: unknown, b: unknown): boolean => a === b || JSON.stringify(a) =
 
 export function mastersOf(doc: DesignDoc): Map<string, DesignNode> {
   const masters = new Map<string, DesignNode>();
+  for (const master of doc.library?.masters ?? []) if (master.master) masters.set(master.master, master);
+  const local = new Map<string, DesignNode>();
   walkNodes(doc.root, (node) => {
-    if (node.master && !masters.has(node.master)) masters.set(node.master, node);
+    if (node.master && !local.has(node.master)) local.set(node.master, node);
   });
+  for (const [name, node] of local) masters.set(name, node);
   return masters;
 }
 
@@ -187,14 +190,17 @@ export function followMasters(doc: DesignDoc, before: ComponentsBefore): FollowR
   const ids = new Map([...before.masters].map(([name, node]) => [node.id, name]));
   // Of two layers with one name the known one stays the main version; the other was duplicated from it.
   const masters = new Map<string, DesignNode>();
+  for (const master of doc.library?.masters ?? []) if (master.master) masters.set(master.master, master);
+  const localMasters = new Map<string, DesignNode>();
   for (const node of all) {
     const name = node.master!;
     const oldName = ids.get(node.id);
     if (oldName !== undefined && oldName !== name) renamed.set(oldName, name);
-    if (!masters.has(name) || before.masters.get(name)?.id === node.id) masters.set(name, node);
+    if (!localMasters.has(name) || before.masters.get(name)?.id === node.id) localMasters.set(name, node);
   }
+  for (const [name, node] of localMasters) masters.set(name, node);
   for (const node of all) {
-    const master = masters.get(node.master!)!;
+    const master = localMasters.get(node.master!)!;
     if (master !== node) linkInstance(master, node);
   }
 

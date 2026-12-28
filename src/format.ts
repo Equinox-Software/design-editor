@@ -4,7 +4,7 @@
 // `type "name" x y w h {` and closes it with a lone `}`. Indentation is not
 // significant when parsing; the serializer always writes two spaces per depth.
 
-import { createNode, DEVICES, IMAGE_URL, newCommentId, walkNodes, RESIZE_X, RESIZE_Y, type Comment, type DesignDoc, type DesignNode, type IconRef, type JsonFormsElement, type NodeLink, type NodeType } from "./model.ts";
+import { createNode, DEVICES, IMAGE_URL, newCommentId, walkNodes, RESIZE_X, RESIZE_Y, type Comment, type DesignDoc, type DesignNode, type IconRef, type JsonFormsElement, type LibraryData, type NodeLink, type NodeType } from "./model.ts";
 import { isMuiVariant } from "./icons.ts";
 import { linkInstance, mastersOf, OVERRIDABLE, overridesOf, partKeys, rebuildInstance, type Override } from "./instances.ts";
 
@@ -111,9 +111,10 @@ function braceDepth(line: string, depth: number): number {
 }
 
 /** Parses a whole .slate document. Throws on malformed input, naming the line. */
-export function parseDesign(source: string): DesignDoc {
+export function parseDesign(source: string, options: { library?: LibraryData } = {}): DesignDoc {
   const lines = source.split(/\r?\n/);
   const doc: DesignDoc = { name: "Untitled", tokens: {}, root: [] };
+  if (options.library) doc.library = options.library;
   // Nodes whose block is still open, innermost last, plus the line each opened on.
   const stack: DesignNode[] = [];
   const openLines: number[] = [];
@@ -484,6 +485,13 @@ export function parseDesign(source: string): DesignDoc {
       continue;
     }
 
+    if (line === "use" || line.startsWith("use ")) {
+      const spec = readQuoted(line.slice("use".length).trim(), 0, lineNo).value.trim();
+      if (!spec) fail(lineNo, "use expects a relative file path");
+      if (!doc.uses?.includes(spec)) (doc.uses ??= []).push(spec);
+      continue;
+    }
+
     if (line === "token" || line.startsWith("token ")) {
       const rest = line.slice("token".length).trim();
       const space = rest.search(/\s/);
@@ -664,6 +672,11 @@ function serializeNode(node: DesignNode, depth: number, lines: string[], masters
 /** Serializes a document deterministically: name, sorted tokens, then the node tree. */
 export function serializeDesign(doc: DesignDoc): string {
   const lines: string[] = [`name "${escapeQuoted(doc.name)}"`];
+
+  if (doc.uses?.length) {
+    lines.push("");
+    for (const use of doc.uses) lines.push(`use "${escapeQuoted(use)}"`);
+  }
 
   const tokenNames = Object.keys(doc.tokens).sort();
   if (tokenNames.length > 0) {

@@ -87,6 +87,12 @@ history of its UI changes:
 - **Restore** puts a commit's files back and records the restore as a new
   commit - the history is append-only, nothing is ever rewritten.
 
+A design in a project can `use "design-system.slate"` (relative to its own
+folder) to share tokens, reusable components and pictures across files; the
+library resolves in the canvas, preview, checks and exports, and missing files
+are listed as check warnings. Shared components appear in the Components tab
+with a **shared library** label.
+
 When a save conflicts with a newer version, **Compare** shows both versions
 screen by screen and layer by layer. Besides taking a whole screen over, one
 layer change at a time can be taken (or restored from an older version). A

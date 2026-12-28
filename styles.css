@@ -1368,6 +1368,27 @@ select {
   color: var(--muted);
 }
 
+.token-shared-head {
+  margin: 12px 4px 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.token-row.shared {
+  opacity: 0.85;
+}
+
+.token-shared-swatch {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  flex: none;
+}
+
 .token-delete {
   border: none;
   background: transparent;

@@ -3,14 +3,14 @@
 // finding names the layer, so the panel can jump to it. Pure data, no DOM.
 
 import type { DesignDoc, DesignNode } from "./model.ts";
-import { resolveColor } from "./model.ts";
+import { allTokens, resolveColor } from "./model.ts";
 import { computeLayout, type LayoutEntry } from "./layout.ts";
 import { linkOf, readFlow, screenIdOf, screenStateOf } from "./flow.ts";
 import { luminance, parseHex } from "./theme.ts";
 import { wrapText } from "./export-image.ts";
 import { brokenLayers, fitScreen, VIEWPORTS, type CountLines } from "./viewport.ts";
 
-export type CheckKind = "Contrast" | "Text" | "Layout" | "Targets" | "Viewports" | "Tokens" | "Flow";
+export type CheckKind = "Contrast" | "Text" | "Layout" | "Targets" | "Viewports" | "Tokens" | "Flow" | "Libraries";
 
 export interface CheckFinding {
   kind: CheckKind;
@@ -64,6 +64,8 @@ export function designChecks(doc: DesignDoc, lines?: CountLines): CheckFinding[]
     findings.push({ kind, severity, message, ...(nodeId ? { nodeId } : {}) });
   };
 
+  for (const error of doc.library?.errors ?? []) add("Libraries", "warning", error);
+  const tokens = allTokens(doc);
   for (const screen of doc.root) {
     if (!screen.visible) continue;
     const where = screen.type === "frame" ? `${screenIdOf(screen)}${screenStateOf(screen) === "default" ? "" : ` · ${screenStateOf(screen)}`}` : "Canvas";
@@ -73,7 +75,7 @@ export function designChecks(doc: DesignDoc, lines?: CountLines): CheckFinding[]
       const name = `${where}: "${node.name}"`;
 
       for (const value of [node.fill, node.textColor, node.border?.color ?? ""]) {
-        if (value.startsWith("@") && doc.tokens[value.slice(1)] === undefined) add("Tokens", "error", `${name} uses the missing token ${value}`, node.id);
+        if (value.startsWith("@") && tokens[value.slice(1)] === undefined) add("Tokens", "error", `${name} uses the missing token ${value}`, node.id);
       }
       if (node.type === "text" && node.text.trim()) {
         const large = node.fontSize >= 24 || (node.fontSize >= 18.66 && node.fontWeight >= 700);

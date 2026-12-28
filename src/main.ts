@@ -25,6 +25,7 @@ import type { Command } from "./commands.ts";
 import { createMenu, type MenuItem } from "./menu.ts";
 import { createPalette } from "./palette.ts";
 import { parseDesign, serializeDesign } from "./format.ts";
+import { parseWithLibraries } from "./library.ts";
 import { runAgent } from "./agent.ts";
 import { expandLayer, listedLayers, renderChecks, renderComments, renderInspector, renderLayers, renderOverview, renderScreens, renderTokens, setLayerFilter, syncInspectorGeometry } from "./panels.ts";
 import { exportJsonForms, exportJsonFormsBundle, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "./jsonforms.ts";
@@ -121,8 +122,29 @@ async function loadInitialDoc(): Promise<DesignDoc> {
 
 const editor = new Editor(await loadInitialDoc());
 editor.readOnly = reviewMode;
+
+async function parseInProject(project: string, path: string, text: string): Promise<DesignDoc> {
+  return parseWithLibraries(text, path, async (relative) => {
+    try {
+      return (await readProjectFile(project, relative)).text;
+    } catch {
+      return null;
+    }
+  });
+}
+
 // A shared link opens somebody's design, not the project file that was open here.
-if (!reviewMode && !location.hash.startsWith("#design=")) editor.file = storedFile(localStorage);
+if (!reviewMode && !location.hash.startsWith("#design=")) {
+  editor.file = storedFile(localStorage);
+  const saved = localStorage.getItem("slate.doc");
+  if (editor.file && saved && /^\s*use\s+"/m.test(saved)) {
+    try {
+      editor.doc = await parseInProject(editor.file.project, editor.file.path, saved);
+    } catch {
+      // Keep the parsed browser copy when the workspace is not reachable.
+    }
+  }
+}
 
 // ------------------------------------------------------------ elements
 
@@ -776,7 +798,7 @@ async function compareWithSaved(): Promise<void> {
   }
   try {
     const { text } = await readProjectFile(file.project, file.path);
-    compareWithOpen("Changes since the last save", { label: "Saved", doc: parseDesign(text) }, false);
+    compareWithOpen("Changes since the last save", { label: "Saved", doc: await parseInProject(file.project, file.path, text) }, false);
   } catch (error) {
     toast(`Could not read the saved design: ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -914,11 +936,12 @@ const projectsView = createProjectsView(projectsBody, {
   openFile: async (project, path, text, version) => {
     if (!(await mayLeaveDesign())) return;
     try {
-      session.opened(project, path, text, version);
+      await session.opened(project, path, text, version);
       syncFrameworkLook(true);
       setTab("canvas");
       fitDesign();
-      toast(`Opened ${project}/${path}`);
+      const warning = editor.doc.library?.errors?.[0];
+      toast(warning ? `Opened ${project}/${path} - ${warning}` : `Opened ${project}/${path}`);
     } catch (error) {
       toast(`Could not open ${project}/${path}: ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -938,12 +961,11 @@ const projectsView = createProjectsView(projectsBody, {
     setTab("live");
     liveView.open(url);
   },
-  compareVersion: (_project, _path, entry, text) => {
-    try {
-      compareWithOpen(`${entry.subject} · ${new Date(entry.date).toLocaleString()}`, { label: `Version ${entry.short}`, doc: parseDesign(text) }, false);
-    } catch (error) {
-      toast(`Could not read that version: ${error instanceof Error ? error.message : String(error)}`);
-    }
+  compareVersion: (project, path, entry, text) => {
+    void parseInProject(project, path, text).then(
+      (doc) => compareWithOpen(`${entry.subject} · ${new Date(entry.date).toLocaleString()}`, { label: `Version ${entry.short}`, doc }, false),
+      (error) => toast(`Could not read that version: ${error instanceof Error ? error.message : String(error)}`),
+    );
   },
   confirmFrameworkChange,
   onProjects: (projects) => {
@@ -1177,9 +1199,10 @@ for (const strip of [mainTabs, groupedTabs]) {
   }
 }
 
-$<HTMLButtonElement>("#code-apply").addEventListener("click", () => {
+$<HTMLButtonElement>("#code-apply").addEventListener("click", async () => {
   try {
-    const doc = parseDesign(codeInput.value);
+    const file = editor.file;
+    const doc = file ? await parseInProject(file.project, file.path, codeInput.value) : await parseWithLibraries(codeInput.value, null, async () => null);
     editor.replaceDoc(doc);
     codeError.textContent = "";
     setTab("code");
@@ -1594,7 +1617,7 @@ fileInput.addEventListener("change", async () => {
       if (!bundle) throw new Error("no ui schema in that JSON - expected one, or a { uiSchema, dataSchema } bundle");
       editor.replaceDoc(importJsonForms(bundle.uiSchema, bundle.dataSchema, editor.doc.name || "JSONForms", bundle.messages), { file: null });
     } else {
-      editor.replaceDoc(parseDesign(text), { file: null });
+      editor.replaceDoc(await parseWithLibraries(text, null, async () => null), { file: null });
     }
     toast(`Opened ${file.name}`);
   } catch (error) {

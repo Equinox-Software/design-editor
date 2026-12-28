@@ -171,11 +171,12 @@ export function renderComponents(editor: Editor, container: HTMLElement, summary
       const frame = document.createElement("div");
       frame.className = "component-picture";
       frame.appendChild(picture.element);
+      const local = findNode(editor.doc.root, master.id) !== null;
       const title = document.createElement("strong");
       title.textContent = name;
       const count = instancesOf(editor.doc, name).length;
       const uses = document.createElement("small");
-      uses.textContent = count === 1 ? "1 copy" : `${count} copies`;
+      uses.textContent = `${count === 1 ? "1 copy" : `${count} copies`}${local ? "" : " · shared library"}`;
       const actions = document.createElement("div");
       actions.className = "component-actions";
       const button = (label: string, className: string, run: () => void): void => {
@@ -187,7 +188,7 @@ export function renderComponents(editor: Editor, container: HTMLElement, summary
         actions.appendChild(element);
       };
       button("Insert copy", "primary-btn", () => hooks.insert(name));
-      button("Go to", "ghost-btn", () => hooks.jump(master.id));
+      if (local) button("Go to", "ghost-btn", () => hooks.jump(master.id));
       card.append(frame, title, uses, actions);
       return card;
     }),
