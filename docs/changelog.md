@@ -21,7 +21,8 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 - **Image placeholder layers** - press `M` or pick the Image tool to place an
   image placeholder on the canvas, then choose, replace or remove its picture in
   the inspector.
-- **Live capture modes** - the Live tab's **Capture** menu saves a full-page
+- **Live capture modes** - the Live tab's **To canvas** button turns the page
+  into an editable screen, and the new **Capture** menu saves a full-page
   screenshot or a drawn-box screenshot as PNG, records a video, and can show
   presses, holds and key presses as animated interaction dots.
 - **Loading skeletons** - Projects, history, the screens in code, Docs and Icons
@@ -30,8 +31,11 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
   the screen in place.
 - **More components for each framework** - a project picks its framework
   (`MUI`, `egui` or `daisyUI`) in the project settings, and the Components
-  library adds ready-made buttons, fields, selects, switches, sliders, cards,
-  dialogs, alerts, tabs, menus, tables and more that the framework offers.
+  library adds ready-made buttons, inputs, text areas, selects, checkboxes,
+  radios, switches, sliders, chips, cards, dialogs, alerts, tabs, menus, lists,
+  avatars, progress bars, spinners, rails, dividers, tooltips, tables and
+  skeletons that the framework offers. The inspector's component picker is
+  filtered to the same set.
 - **Framework switch warning** - changing to a framework that lacks components
   used in the project first lists the layers that will not get its look.
 
@@ -48,8 +52,10 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 - **Saving with Ctrl+S** - `Ctrl+S` saves from anywhere, including while
   typing in a field, and never opens the browser's save dialog.
 - **Accessibility** - higher contrast text and controls in the light theme,
-  labelled inputs, linked tabs and panels, a skip link to the canvas and reduced
-  motion for loading animations.
+  labelled inputs, linked tabs and panels, a skip link to the canvas, visible
+  focus and reduced motion for loading animations.
+- **README showcase** - screenshots, an architecture diagram and code
+  composition charts present the editor for designers, developers and agents.
 
 ## 2026-12-24
 
