@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "bun run serve.ts",
     "build": "bun run build-static.ts",
+    "android": "bun run build && cd android && ./gradlew assembleDebug",
     "mcp": "bun run mcp/slate-layout.ts",
     "bench": "bun run bench/render.bench.ts",
     "test": "bun test",

@@ -23,6 +23,12 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
   `.AppImage` and macOS `.dmg`; GitHub Actions builds and attaches them to
   releases for `v*` tags. The launcher starts the local server and opens the
   browser.
+- **Android app** - Slate can be packaged as a debug-signed Android `.apk`
+  wrapping the static build in a WebView, for trying the editor on a phone.
+  GitHub Actions builds `Slate-android.apk` on every push to `main`, uploads it
+  as a workflow artifact and attaches it to `v*` releases; Save writes to
+  `Downloads/Slate/`. The canvas, icons and Docs work offline, while Projects
+  and the Live preview proxy need the local server as on the static web export.
 - **Text on double click** - double-click empty canvas or a frame to add a text
   layer there and start typing.
 - **Autosave interval** - the settings choose how many seconds pass after an

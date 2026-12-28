@@ -52,9 +52,34 @@ in the usual projects root and the compiled binary uses the host's `git` for
 workspace versioning.
 
 `.github/workflows/release.yml` builds the Windows `.exe`, Linux `.AppImage`
-(x86_64, Fedora-friendly) and macOS arm64/x64 `.dmg` on every push to `main`,
-smoke-tests the AppImage, and publishes all four files as a GitHub Release when
-a `v*` tag is pushed. The package icons live in `packaging/`.
+(x86_64, Fedora-friendly), macOS arm64/x64 `.dmg` and an Android APK (see
+below) on every push to `main`, smoke-tests the AppImage, and publishes all
+files as a GitHub Release when a `v*` tag is pushed. The package icons live in
+`packaging/`.
+
+## Android app
+
+The editor can also be packaged as a debug-signed Android app for testing on a
+phone. `android/` is a small WebView wrapper around the static build: it
+serves `dist/` from the APK assets through a virtual `https://slate.local`
+origin and maps `/api/docs` onto the pre-rendered docs files, so the canvas,
+icons and Docs tab work offline. Projects and the Live proxy need the Bun
+server (same as the static web export). Save links write to
+`Downloads/Slate/` and Open uses the system file picker.
+
+```sh
+bun run build            # dist/ is copied into the APK assets by the build
+cd android
+ANDROID_HOME=$HOME/.local/android-sdk ./gradlew assembleDebug
+# -> android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+The Gradle project needs JDK 17+ and an Android SDK with `compileSdk 37`
+(minSdk 24). `bun run android` runs both steps when `ANDROID_HOME` is set.
+
+The `android` job in `.github/workflows/release.yml` builds `Slate-android.apk`
+on every push to `main` and attaches it to `v*` releases; download the
+`Slate-android-apk` workflow artifact and sideload it with `adb install`.
 
 ## The layout MCP
 
