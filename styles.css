@@ -8,11 +8,11 @@
   --surface: #faf9f6;
   --surface-2: #f0eee7;
   --text: #1b1b1a;
-  --muted: #85827a;
+  --muted: #5f5d57;
   --border: #dcd9d0;
-  --accent: #4f6bf0;
+  --accent: #3f57d4;
   --accent-soft: #e6e9fc;
-  --danger: #bf4438;
+  --danger: #a8372d;
   /* Dependent chrome colors: presets set them here, a custom theme derives
      them in src/theme.ts and overrides them inline. */
   --on-text: #fff;
@@ -21,7 +21,7 @@
   --border-strong: #c3bfb5;
   --grid-dot: #d3d0c7;
   --scroll-thumb: #d3d0c7;
-  --warning: #a97415;
+  --warning: #8a5d0f;
   --pin: #f2b84b;
   --pin-ring: #fff;
   --hairline: rgba(0, 0, 0, 0.14);
@@ -198,16 +198,18 @@ select {
 
 .frame-title {
   position: absolute;
-  top: -20px;
+  top: -21px;
   left: 0;
   max-width: 100%;
+  padding: 1px 4px;
   font-size: 11px;
   color: var(--muted);
+  background: var(--bg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: text;
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 .frame-title.editing {
@@ -1012,15 +1014,23 @@ select {
 }
 
 #checks-open[data-status="warnings"] {
-  color: var(--warning);
+  color: var(--text);
   border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
   background: color-mix(in srgb, var(--warning) 10%, var(--surface));
 }
 
+#checks-open[data-status="warnings"] svg {
+  color: var(--warning);
+}
+
 #checks-open[data-status="errors"] {
-  color: var(--danger);
+  color: var(--text);
   border-color: color-mix(in srgb, var(--danger) 60%, var(--border));
   background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+}
+
+#checks-open[data-status="errors"] svg {
+  color: var(--danger);
 }
 
 #checks-open:is([data-status="warnings"], [data-status="errors"]) .checks-ok {
@@ -1048,14 +1058,14 @@ select {
   border-radius: 999px;
   border: 2px solid var(--surface);
   background: var(--danger);
-  color: #fff;
+  color: var(--on-text);
   font: 650 10px/1 var(--font);
   font-variant-numeric: tabular-nums;
 }
 
 #checks-open[data-status="warnings"] .checks-badge {
   background: var(--warning);
-  color: #201a0c;
+  color: var(--on-text);
 }
 
 #checks-open[data-count="0"] .checks-badge {

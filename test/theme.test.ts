@@ -94,7 +94,7 @@ describe("deriveCustom", () => {
     const vars = deriveCustom(LIGHT_BASE, {});
     expect(vars["--on-text"]).toBe("#ffffff");
     expect(vars["--hairline"]).toBe("rgba(0, 0, 0, 0.14)");
-    expect(vars["--warning"]).toBe("#a97415");
+    expect(vars["--warning"]).toBe("#8a5d0f");
   });
 
   test("invalid overrides fall back to the base", () => {

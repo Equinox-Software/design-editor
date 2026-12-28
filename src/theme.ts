@@ -123,7 +123,7 @@ export function deriveCustom(base: ThemeColors, colors: ThemeColors): ThemeColor
   const bg = core.bg ?? "#eceae4";
   const text = core.text ?? "#1b1b1a";
   const surface = core.surface ?? "#faf9f6";
-  const accent = core.accent ?? "#4f6bf0";
+  const accent = core.accent ?? "#3f57d4";
   const border = core.border ?? "#dcd9d0";
   const dark = isDark(bg);
 
@@ -135,7 +135,7 @@ export function deriveCustom(base: ThemeColors, colors: ThemeColors): ThemeColor
   vars["--border-strong"] = mix(border, text, 0.2);
   vars["--grid-dot"] = mix(bg, text, 0.14);
   vars["--scroll-thumb"] = mix(bg, text, 0.14);
-  vars["--warning"] = dark ? "#e2b45c" : "#a97415";
+  vars["--warning"] = dark ? "#e2b45c" : "#8a5d0f";
   vars["--pin-ring"] = surface;
   vars["--hairline"] = dark ? "rgba(255, 255, 255, 0.16)" : "rgba(0, 0, 0, 0.14)";
   vars["--handle"] = dark ? "#14151f" : "#ffffff";
