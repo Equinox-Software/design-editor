@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { loadPictures, readColor, screenFromCapture, type PageCapture } from "../src/live-capture.ts";
-import { createDoc } from "../src/model.ts";
+import { captureIntoDesign, loadPictures, parseShadow, readColor, screenFromCapture, type PageCapture } from "../src/live-capture.ts";
+import { createDoc, createNode, findNode, walkNodes } from "../src/model.ts";
 
 const PICTURE = "data:image/png;base64,AAAA";
 const page = (): PageCapture => ({
@@ -49,5 +49,82 @@ describe("capturing a page", () => {
     const { screen, images } = screenFromCapture(capture, createDoc("Shop"))!;
     expect(images).toEqual({});
     for (const node of screen.children) expect([node.x, node.y, node.w, node.h].every(Number.isFinite)).toBe(true);
+  });
+
+  test("box shadows and selectors are captured and survive untrusted data", () => {
+    expect(parseShadow("rgba(0, 0, 0, 0.2) 0px 4px 12px 2px")).toEqual({ x: 0, y: 4, blur: 12, spread: 2, color: "#00000033" });
+    expect(parseShadow("rgb(10, 20, 30) 1px 2px 3px")).toEqual({ x: 1, y: 2, blur: 3, spread: 0, color: "#0A141E" });
+    expect(parseShadow("inset 0 1px 2px #000")).toBeNull();
+    expect(parseShadow("none")).toBeNull();
+    const capture = page() as PageCapture;
+    capture.url = "http://localhost:3000/orders";
+    capture.layers[0].selector = "#orders > .card";
+    capture.layers[0].shadow = { x: 0, y: 4, blur: 12, spread: 0, color: "#00000033" };
+    const { screen } = screenFromCapture(capture, createDoc("Shop"))!;
+    expect(screen).toMatchObject({ liveUrl: "http://localhost:3000/orders", selector: "body" });
+    expect(screen.children[0]).toMatchObject({ selector: "#orders > .card", shadow: { y: 4, blur: 12, color: "#00000033" } });
+  });
+});
+
+describe("binding repeated captures to layers", () => {
+  const capture = (title: string): PageCapture => ({
+    title,
+    url: "http://localhost:3000/orders",
+    width: 400,
+    height: 300,
+    background: "#FFFFFF",
+    isCut: false,
+    layers: [
+      {
+        kind: "box", name: "Card", selector: "#orders > .card", x: 10, y: 10, w: 200, h: 80, fill: "#FFFFFF", children: [
+          { kind: "text", name: "Title", selector: "#orders > .card::text1", x: 8, y: 8, w: 100, h: 20, text: title, fontSize: 14, color: "#111111", align: "left" },
+        ],
+      },
+    ],
+  });
+
+  test("a repeated capture updates matching layers, ids and keeps manual layers", () => {
+    const doc = createDoc("Shop");
+    const first = captureIntoDesign(doc, capture("Orders"))!;
+    expect(first.updated).toBe(false);
+    expect(doc.root).toHaveLength(1);
+    const screen = first.screen;
+    const card = screen.children[0];
+    const textNode = card.children[0];
+    expect(card.selector).toBe("#orders > .card");
+    screen.children.push(createNode("text", { name: "My note", text: "manual" }));
+
+    const next = capture("Orders · 2");
+    next.layers[0].x = 24;
+    next.layers[0].w = 260;
+    next.layers[0].shadow = { x: 0, y: 2, blur: 8, spread: 0, color: "#00000022" };
+    (next.layers[0].children as Array<Record<string, unknown>>)[0].text = "Orders · 2";
+    next.layers.push({ kind: "box", name: "Footer", selector: "#orders > footer", x: 0, y: 120, w: 400, h: 30, fill: "#EEEEEE" });
+    const second = captureIntoDesign(doc, next)!;
+    expect(second.updated).toBe(true);
+    expect(doc.root).toHaveLength(1);
+    expect(second.screen.id).toBe(screen.id);
+    const updatedCard = findNode(doc.root, card.id)!;
+    expect(updatedCard).toMatchObject({ x: 24, w: 260, shadow: { y: 2, blur: 8, color: "#00000022" } });
+    expect(findNode(doc.root, textNode.id)).toMatchObject({ text: "Orders · 2" });
+    expect(doc.root[0].children.some((child) => child.name === "Footer" && child.selector === "#orders > footer")).toBe(true);
+    expect(doc.root[0].children.some((child) => child.name === "My note" && !child.selector)).toBe(true);
+
+    // A stale bound layer disappears on the next capture; manual layers stay.
+    const third = capture("Orders");
+    third.layers = third.layers.slice(0, 1);
+    captureIntoDesign(doc, third);
+    expect(doc.root[0].children.some((child) => child.name === "Footer")).toBe(false);
+    expect(doc.root[0].children.some((child) => child.name === "My note")).toBe(true);
+  });
+
+  test("a different URL adds another captured screen", () => {
+    const doc = createDoc("Shop");
+    captureIntoDesign(doc, capture("Orders"));
+    const other = capture("Orders");
+    other.url = "http://localhost:3000/archive";
+    const result = captureIntoDesign(doc, other)!;
+    expect(result.updated).toBe(false);
+    expect(doc.root).toHaveLength(2);
   });
 });

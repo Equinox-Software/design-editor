@@ -53,7 +53,7 @@ import { createCompareView } from "./compare-view.ts";
 import { applyLayerChange, compareDesigns, placeBeside, takeScreen } from "./compare.ts";
 import { createFindView } from "./find-view.ts";
 import { attachLayerDrag } from "./layer-drag.ts";
-import { screenFromCapture } from "./live-capture.ts";
+import { captureIntoDesign } from "./live-capture.ts";
 import { pageMockImage } from "./live-shot.ts";
 import { CODE_SCREENS, createSettingsView, loadSettings, parseScreen, saveSettings, type Settings } from "./settings.ts";
 import { countOverrides, createComponent, detachCopy, dissolveComponent, insertCopy, insertKitComponent, renderComponents, resetCopy, selectedCopy } from "./component-view.ts";
@@ -866,22 +866,22 @@ function sizeOfPages(): { width: number; height: number } | null {
   return best ? parseScreen(best) : null;
 }
 
-/** Adds the page of the Live tab to the design as a screen. */
+/** Adds the page of the Live tab to the design, or updates its earlier captured screen. */
 function addCapturedScreen(page: unknown): void {
-  const captured = screenFromCapture(page, editor.doc);
-  if (!captured || captured.screen.children.length === 0) {
+  const state: { result: ReturnType<typeof captureIntoDesign> } = { result: null };
+  editor.update((doc) => {
+    state.result = captureIntoDesign(doc, page);
+  });
+  const result = state.result;
+  if (!result) {
     toast("There was nothing on the page to capture");
     return;
   }
-  const { screen, images } = captured;
-  editor.update((doc) => {
-    if (Object.keys(images).length > 0) doc.images = { ...doc.images, ...images };
-    doc.root.push(screen);
-    placeBeside(doc, [screen]);
-  });
+  const { screen, updated } = result;
   jumpToNode(screen.id);
   fitSelection();
-  toast((page as { isCut?: unknown }).isCut === true ? "Captured the page, without its last layers - it has too many" : "Captured the page as a screen");
+  if (updated) toast("Updated the captured screen from the live page");
+  else toast((page as { isCut?: unknown }).isCut === true ? "Captured the page, without its last layers - it has too many" : "Captured the page as a screen");
 }
 
 // ------------------------------------------------------------ project files

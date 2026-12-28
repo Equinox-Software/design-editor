@@ -14,7 +14,9 @@ import {
   type LiveOverride,
 } from "./live-protocol.ts";
 
-import { capturePage, type PageCapture } from "./live-capture.ts";
+import { capturePage, selectorFor, type PageCapture } from "./live-capture.ts";
+
+export { selectorFor };
 
 export interface LiveBridgeHandlers {
   onSelect?(info: LiveElementInfo | null, styles: Record<string, string>, overrides: LiveOverride[]): void;
@@ -65,39 +67,6 @@ export function isAllowedBridgeParent(origin: string, configured?: string | null
   } catch {
     return false;
   }
-}
-
-function cssIdent(value: string): string {
-  return value.replace(/[^\w-]/g, (char) => `\\${char}`);
-}
-
-/** A short, stable CSS selector for an element - the nearest id wins, else the child path. */
-export function selectorFor(element: Element): string {
-  const parts: string[] = [];
-  let current: Element | null = element;
-  while (current && current.nodeType === 1) {
-    const tag = current.tagName.toLowerCase();
-    if (tag === "html") break;
-    if (current.id) {
-      parts.unshift(`#${cssIdent(current.id)}`);
-      break;
-    }
-    const classes = [...current.classList]
-      .filter((name) => /^[A-Za-z_][\w-]*$/.test(name))
-      .slice(0, 2)
-      .map((name) => `.${name}`)
-      .join("");
-    let part = `${tag}${classes}`;
-    const parent: Element | null = current.parentElement;
-    if (parent) {
-      const sameTag = [...parent.children].filter((child) => child.tagName === current!.tagName);
-      if (sameTag.length > 1) part += `:nth-of-type(${sameTag.indexOf(current) + 1})`;
-    }
-    parts.unshift(part);
-    if (tag === "body") break;
-    current = parent;
-  }
-  return parts.join(" > ");
 }
 
 function describe(element: Element): LiveElementInfo {

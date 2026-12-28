@@ -29,6 +29,15 @@ export interface Border {
   width: number;
 }
 
+/** Outer box shadow; color may carry alpha as #rrggbbaa. */
+export interface BoxShadow {
+  x: number;
+  y: number;
+  blur: number;
+  spread: number;
+  color: string;
+}
+
 /**
  * A JSONForms ui schema element, stored on the layer that stands for it.
  * Kept open on purpose: JSONForms allows custom element types and options, and
@@ -114,6 +123,7 @@ export interface DesignNode {
   radius: number;
   opacity: number;
   border: Border | null;
+  shadow?: BoxShadow;
   visible: boolean;
   stack: StackLayout | null;
   // Text-only properties (ignored by other types).
@@ -142,6 +152,10 @@ export interface DesignNode {
   formSchema?: unknown;
   /** The page or form in the connected codebase a screen was drawn from. */
   source?: string;
+  /** DOM selector the layer was captured from in the Live tab. */
+  selector?: string;
+  /** Page address a captured screen came from, so a new capture updates it. */
+  liveUrl?: string;
   /** Name of the reusable component this layer is the main version of. */
   master?: string;
   /** Name of the reusable component this layer is a copy of. */

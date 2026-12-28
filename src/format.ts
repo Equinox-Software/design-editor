@@ -4,7 +4,7 @@
 // `type "name" x y w h {` and closes it with a lone `}`. Indentation is not
 // significant when parsing; the serializer always writes two spaces per depth.
 
-import { createNode, DEVICES, IMAGE_URL, newCommentId, walkNodes, RESIZE_X, RESIZE_Y, type Comment, type DesignDoc, type DesignNode, type IconRef, type JsonFormsElement, type LibraryData, type NodeLink, type NodeType } from "./model.ts";
+import { createNode, DEVICES, IMAGE_URL, newCommentId, walkNodes, RESIZE_X, RESIZE_Y, type BoxShadow, type Comment, type DesignDoc, type DesignNode, type IconRef, type JsonFormsElement, type LibraryData, type NodeLink, type NodeType } from "./model.ts";
 import { isMuiVariant } from "./icons.ts";
 import { linkInstance, mastersOf, OVERRIDABLE, overridesOf, partKeys, rebuildInstance, type Override } from "./instances.ts";
 
@@ -225,6 +225,23 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
       case "source":
         node.source = readQuoted(rest, 0, lineNo).value;
         return;
+      case "selector":
+        node.selector = readQuoted(rest, 0, lineNo).value;
+        return;
+      case "live-url":
+        node.liveUrl = readQuoted(rest, 0, lineNo).value;
+        return;
+      case "shadow": {
+        if (rest === "none") {
+          delete node.shadow;
+          return;
+        }
+        const [color, x, y, blur, spread, ...extra] = rest.split(/\s+/).filter(Boolean);
+        if (!color || !x || !y || !blur || extra.length > 0) fail(lineNo, 'shadow expects "<color> <x> <y> <blur> [spread]"');
+        const shadow: BoxShadow = { color, x: parseNumber(x, lineNo), y: parseNumber(y, lineNo), blur: parseNumber(blur, lineNo), spread: spread === undefined ? 0 : parseNumber(spread, lineNo) };
+        node.shadow = shadow;
+        return;
+      }
       case "master":
         node.master = readQuoted(rest, 0, lineNo).value;
         return;
@@ -656,6 +673,9 @@ function serializeNode(node: DesignNode, depth: number, lines: string[], masters
   if (node.text !== baselineText) push(`text "${escapeQuoted(node.text)}"`);
   if (node.icon) push(iconLine(node.icon));
   if (node.image !== undefined) push(`image "${escapeQuoted(node.image)}"`);
+  if (node.shadow) push(`shadow ${node.shadow.color} ${formatNumber(node.shadow.x)} ${formatNumber(node.shadow.y)} ${formatNumber(node.shadow.blur)} ${formatNumber(node.shadow.spread)}`);
+  if (node.selector) push(`selector "${escapeQuoted(node.selector)}"`);
+  if (node.liveUrl) push(`live-url "${escapeQuoted(node.liveUrl)}"`);
   if (node.formSchema !== undefined) push(`jf-schema ${stableJson(node.formSchema)}`);
   if (node.jsonforms) push(`jf ${stableJson(node.jsonforms)}`);
   if (node.screen) {

@@ -134,6 +134,32 @@ function renderIcon(node: DesignNode, entry: LayoutEntry, ox: number, oy: number
   return `<svg x="${fmt(x)}" y="${fmt(y)}" width="${fmt(entry.w)}" height="${fmt(entry.h)}" viewBox="0 0 ${glyph.width} ${glyph.height}" preserveAspectRatio="xMidYMid meet" fill="currentColor" color="${color}">${glyph.body}</svg>`;
 }
 
+function shadowAttribute(node: DesignNode, ctx: RenderContext): string {
+  if (!node.shadow) return "";
+  const { x, y, blur, spread: _spread, color } = node.shadow;
+  const resolved = resolveColor(ctx.doc, color);
+  let rgb = resolved;
+  let alpha = 1;
+  const hex = resolved.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/i);
+  if (hex) {
+    rgb = `#${hex[1]}`;
+    alpha = hex[2] ? Number.parseInt(hex[2], 16) / 255 : 1;
+  } else {
+    const rgba = resolved.match(/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?\s*\)$/i);
+    if (rgba) {
+      rgb = `rgb(${rgba[1]}, ${rgba[2]}, ${rgba[3]})`;
+      alpha = rgba[4] === undefined ? 1 : Number(rgba[4]);
+    } else {
+      rgb = "#000000";
+    }
+  }
+  const id = `shadow-${ctx.defs.length}`;
+  ctx.defs.push(
+    `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feDropShadow dx="${fmt(x)}" dy="${fmt(y)}" stdDeviation="${fmt(Math.max(0, blur / 2))}" flood-color="${escapeXml(rgb)}" flood-opacity="${fmt(Math.max(0, Math.min(1, alpha)))}"/></filter>`,
+  );
+  return ` filter="url(#${id})"`;
+}
+
 function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number): string {
   if (!node.visible) return "";
   const entry = ctx.layout.get(node.id);
@@ -149,10 +175,11 @@ function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number
     ? ` stroke="${escapeXml(resolveColor(ctx.doc, node.border.color))}" stroke-width="${fmt(node.border.width)}"`
     : "";
   const parts: string[] = [];
+  const shadow = shadowAttribute(node, ctx);
 
   switch (node.type) {
     case "frame": {
-      parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}/>`);
+      parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
       const children = node.children.map((child) => renderNode(child, ctx, entry.x, entry.y)).join("");
       if (children) {
         const clip = `clip-${ctx.clipCount++}`;
@@ -162,7 +189,7 @@ function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number
       break;
     }
     case "ellipse":
-      parts.push(`<ellipse cx="${fmt(x + w / 2)}" cy="${fmt(y + h / 2)}" rx="${fmt(w / 2)}" ry="${fmt(h / 2)}" fill="${escapeXml(fill)}"${stroke}/>`);
+      parts.push(`<ellipse cx="${fmt(x + w / 2)}" cy="${fmt(y + h / 2)}" rx="${fmt(w / 2)}" ry="${fmt(h / 2)}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
       break;
     case "text":
       parts.push(renderText(node, entry, ox, oy, ctx));
@@ -174,7 +201,7 @@ function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number
     }
     case "image": {
       const image = imageOf(ctx.doc, node);
-      if (fill !== "none" || stroke || !image) parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}/>`);
+      if (fill !== "none" || stroke || !image) parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
       if (image) parts.push(`<image x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" preserveAspectRatio="xMidYMid meet" href="${image}"/>`);
       else {
         const size = Math.max(11, Math.min(14, w / 12, h / 8));
@@ -184,7 +211,7 @@ function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number
     }
     default: {
       const image = imageOf(ctx.doc, node);
-      if (fill !== "none" || stroke || !image) parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}/>`);
+      if (fill !== "none" || stroke || !image) parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
       if (image) parts.push(`<image x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" preserveAspectRatio="xMidYMid meet" href="${image}"/>`);
       break;
     }

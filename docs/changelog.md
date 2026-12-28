@@ -8,6 +8,10 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 
 ### Added
 
+- **Higher-fidelity live capture** - captured layers remember their DOM
+  selectors and the page URL; capturing the same page again updates matching
+  layers in place while keeping ids and hand-added layers, and captures outer
+  box shadows and simple `::before`/`::after` text.
 - **Cross-file design systems** - a `.slate` document can `use` a shared
   library file for tokens, reusable component masters and pictures; shared
   tokens and components work in the canvas, preview, checks and exports, and

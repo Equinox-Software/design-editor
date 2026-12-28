@@ -45,7 +45,11 @@ There are two ways in, and the tab picks the right one by itself:
 ## Capturing
 
 **To canvas** turns the page as it is now into an editable screen (layers,
-texts and pictures). **Capture ▾** offers media captures of the running app:
+texts and pictures, outer box shadows and simple `::before`/`::after` text).
+Captured layers keep their DOM selector and the screen remembers its URL, so
+capturing the same page again updates the matching layers in place - keeping
+their ids and any layers you added by hand - instead of adding a duplicate
+screen. **Capture ▾** offers media captures of the running app:
 
 - **Full page screenshot** - the whole page as a PNG, from the top to the
   bottom of its content.

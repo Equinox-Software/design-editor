@@ -83,9 +83,13 @@ function applyBoxStyle(style: CSSStyleDeclaration, node: DesignNode, doc: Design
     style.backgroundSize = "contain";
     style.backgroundRepeat = "no-repeat";
   }
-  if (node.border) {
-    style.boxShadow = `inset 0 0 0 ${node.border.width}px ${resolveColor(doc, node.border.color)}`;
+  const shadows: string[] = [];
+  if (node.border) shadows.push(`inset 0 0 0 ${node.border.width}px ${resolveColor(doc, node.border.color)}`);
+  if (node.shadow) {
+    const { x, y, blur, spread, color } = node.shadow;
+    shadows.push(`${x}px ${y}px ${blur}px ${spread}px ${resolveColor(doc, color)}`);
   }
+  style.boxShadow = shadows.join(", ");
 }
 
 // ------------------------------------------------------------ view state

@@ -169,7 +169,7 @@ frame "A" {
   });
 
   test("ignores unknown property lines", () => {
-    const doc = parseDesign('frame "A" {\n  shadow huge\n  fill #ABCDEF\n  wobble 7\n}\n');
+    const doc = parseDesign('frame "A" {\n  glow huge\n  fill #ABCDEF\n  wobble 7\n}\n');
     expect(doc.root[0].fill).toBe("#ABCDEF");
   });
 
@@ -177,6 +177,24 @@ frame "A" {
     const doc = parseDesign('text "T" {\n  size 18\n}\n');
     expect(doc.root[0].fontSize).toBe(18);
     expect(doc.root[0].fontWeight).toBe(400);
+  });
+
+  test("shadow, selector and live-url survive a round trip", () => {
+    const source = `name "test"
+
+frame "Card" 0 0 100 50 {
+  shadow #00000033 0 4 12 2
+  selector "#app > div.card"
+  live-url "http://localhost:3000/"
+}
+`;
+    const doc = parseDesign(source);
+    expect(doc.root[0].shadow).toEqual({ color: "#00000033", x: 0, y: 4, blur: 12, spread: 2 });
+    expect(doc.root[0].selector).toBe("#app > div.card");
+    expect(doc.root[0].liveUrl).toBe("http://localhost:3000/");
+    expect(serializeDesign(doc)).toBe(source);
+    expect(parseDesign('frame "A" {\n  shadow none\n}').root[0].shadow).toBeUndefined();
+    expect(() => parseDesign('frame "A" {\n  shadow bad\n}')).toThrow(/shadow expects/);
   });
 
   test("accepts decimal and negative numbers", () => {

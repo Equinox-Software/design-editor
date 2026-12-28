@@ -2,8 +2,9 @@
 // the page and only measures; `screenFromCapture` runs in the editor, where a
 // capture of another origin is untrusted data and is checked value by value.
 
-import type { DesignDoc, DesignNode } from "./model.ts";
-import { createNode, IMAGE_URL } from "./model.ts";
+import type { BoxShadow, DesignDoc, DesignNode } from "./model.ts";
+import { createNode, IMAGE_URL, walkNodes } from "./model.ts";
+import { placeBeside } from "./compare.ts";
 
 export interface CapturedLayer {
   kind: "box" | "text" | "image";
@@ -25,11 +26,16 @@ export interface CapturedLayer {
   url?: string;
   /** Address of a picture the page itself was not allowed to read. */
   source?: string;
+  /** Stable CSS selector of the element this layer was captured from. */
+  selector?: string;
+  shadow?: BoxShadow;
   children?: CapturedLayer[];
 }
 
 export interface PageCapture {
   title: string;
+  /** Address of the page, so a later capture can update its screen. */
+  url?: string;
   width: number;
   height: number;
   background: string;
@@ -42,6 +48,73 @@ const MAX_LAYERS = 4000;
 const MAX_HEIGHT = 12_000;
 const MAX_PICTURE = 400_000;
 const SKIPPED = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "HEAD", "LINK", "META", "IFRAME", "OBJECT"]);
+
+function cssIdent(value: string): string {
+  return value.replace(/[^\w-]/g, (char) => `\\${char}`);
+}
+
+/** A short, stable CSS selector for an element - the nearest id wins, else the child path. */
+export function selectorFor(element: Element): string {
+  const parts: string[] = [];
+  let current: Element | null = element;
+  while (current && current.nodeType === 1) {
+    const tag = current.tagName.toLowerCase();
+    if (tag === "html") break;
+    if (current.id) {
+      parts.unshift(`#${cssIdent(current.id)}`);
+      break;
+    }
+    const classes = [...current.classList]
+      .filter((name) => /^[A-Za-z_][\w-]*$/.test(name))
+      .slice(0, 2)
+      .map((name) => `.${name}`)
+      .join("");
+    let part = `${tag}${classes}`;
+    const parent: Element | null = current.parentElement;
+    if (parent) {
+      const sameTag = [...parent.children].filter((child) => child.tagName === current!.tagName);
+      if (sameTag.length > 1) part += `:nth-of-type(${sameTag.indexOf(current) + 1})`;
+    }
+    parts.unshift(part);
+    if (tag === "body") break;
+    current = parent;
+  }
+  return parts.join(" > ");
+}
+
+function splitTopLevel(value: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value[index];
+    if (char === "(") depth += 1;
+    else if (char === ")") depth = Math.max(0, depth - 1);
+    else if (char === "," && depth === 0) {
+      parts.push(value.slice(start, index));
+      start = index + 1;
+    }
+  }
+  parts.push(value.slice(start));
+  return parts;
+}
+
+/** Parses the first outer CSS box-shadow into the design model shape. */
+export function parseShadow(value: string): BoxShadow | null {
+  if (!value || value === "none") return null;
+  const first = splitTopLevel(value)[0]?.trim();
+  if (!first || first.includes("inset")) return null;
+  const colorMatch = first.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/i);
+  if (!colorMatch) return null;
+  const color = readColor(colorMatch[0]);
+  if (!color) return null;
+  const rest = first.replace(colorMatch[0], " ");
+  const numbers = [...rest.matchAll(/-?[\d.]+(?:px)?/g)].map((match) => Number.parseFloat(match[0])).filter(Number.isFinite);
+  if (numbers.length < 2) return null;
+  const [x, y, blur = 0, spread = 0] = numbers;
+  const colorHex = color.alpha < 1 ? `${color.hex}${Math.round(Math.max(0, Math.min(1, color.alpha)) * 255).toString(16).padStart(2, "0").toUpperCase()}` : color.hex;
+  return { x, y, blur, spread, color: colorHex };
+}
 
 // ------------------------------------------------------------ in the page
 
@@ -121,7 +194,9 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
     if (clip && (box.right <= clip.left || box.left >= clip.right || box.bottom <= clip.top || box.top >= clip.bottom) && box.width > 0) return [];
     const isShown = style.visibility !== "hidden" && Number(style.opacity) > 0;
     if (Number(style.opacity) === 0) return [];
-    const base = { ...place(box, origin), name: nameOf(element) };
+    const elementSelector = selectorFor(element);
+    const base = { ...place(box, origin), name: nameOf(element), selector: elementSelector };
+    const shadow = parseShadow(style.boxShadow ?? "");
     const tag = element.tagName.toUpperCase();
 
     if (tag === "SVG" || tag === "IMG" || tag === "CANVAS") {
@@ -141,23 +216,42 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
     const drawn = isShown ? sides.filter((side) => side.width > 0 && side.color && side.color.alpha > 0) : [];
     const isFramed = drawn.length === 4;
     const clips = /hidden|auto|scroll|clip/.test(`${style.overflowX}${style.overflowY}`);
-    const isBox = fill !== undefined || isFramed || Number(style.opacity) < 1;
+    const isBox = fill !== undefined || isFramed || Number(style.opacity) < 1 || shadow !== null;
     const inner = isBox ? { x: box.left, y: box.top } : origin;
     const behind = fill ?? below;
     const children: CapturedLayer[] = [];
 
-    const addText = (text: string, rect: { left: number; top: number; width: number; height: number }, color = style.color): void => {
+    let textIndex = 0;
+    const addText = (text: string, rect: { left: number; top: number; width: number; height: number }, color = style.color, selector?: string, paint: CSSStyleDeclaration = style): void => {
       const value = text.replace(/\s+/g, " ").trim();
       const ink = readColor(color);
       if (!value || !isShown || rect.width < 1 || !ink || ink.alpha === 0) return;
       count += 1;
-      const transformed = style.textTransform === "uppercase" ? value.toUpperCase() : value;
-      const align = /center/.test(style.textAlign) ? "center" : /right|end/.test(style.textAlign) ? "right" : "left";
+      const transformed = paint.textTransform === "uppercase" ? value.toUpperCase() : value;
+      const align = /center/.test(paint.textAlign) ? "center" : /right|end/.test(paint.textAlign) ? "right" : "left";
+      textIndex += 1;
       children.push({
         kind: "text", name: value.slice(0, 40), x: rect.left - inner.x, y: rect.top - inner.y, w: rect.width, h: rect.height,
-        text: transformed, fontSize: Number.parseFloat(style.fontSize) || 16, fontWeight: Number(style.fontWeight) || 400, color: mixed(ink, behind), align,
+        selector: selector ?? `${elementSelector}::text${textIndex}`,
+        text: transformed, fontSize: Number.parseFloat(paint.fontSize) || 16, fontWeight: Number(paint.fontWeight) || 400, color: mixed(ink, behind), align,
       });
     };
+
+    const addPseudo = (which: "::before" | "::after"): void => {
+      const pseudo = win.getComputedStyle(element, which);
+      if (!pseudo) return;
+      if (pseudo.display === "none" || pseudo.visibility === "hidden" || Number(pseudo.opacity) === 0) return;
+      const raw = (pseudo.content ?? "").trim();
+      if (!raw || raw === "none" || raw === "normal" || raw === '""' || raw === "''") return;
+      if (/^(url|attr|counter|counters|image-set|linear-gradient|radial-gradient)\(/i.test(raw)) return;
+      let text = raw;
+      if ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'"))) text = text.slice(1, -1);
+      text = text.replace(/\\([\\"'])/g, "$1").replace(/\\A\s?/gi, "\n");
+      if (!text.trim()) return;
+      addText(text, { left: box.left, top: box.top, width: box.width, height: box.height }, pseudo.color || style.color, `${elementSelector}${which}`, pseudo);
+    };
+
+    addPseudo("::before");
 
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
       const field = element as HTMLInputElement;
@@ -181,6 +275,7 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
         }
       }
     }
+    addPseudo("::after");
     if (!isFramed) {
       for (const { side, width: thickness, color } of drawn) {
         count += 1;
@@ -194,6 +289,7 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
     const layer: CapturedLayer = { ...base, kind: "box", children };
     if (fill) layer.fill = fill;
     if (isFramed) layer.border = { color: mixed(drawn[0].color!, behind), width: drawn[0].width };
+    if (shadow) layer.shadow = shadow;
     const radius = Number.parseFloat(style.borderTopLeftRadius) || 0;
     if (radius > 0) layer.radius = Math.min(radius, box.width / 2, box.height / 2);
     if (Number(style.opacity) < 1) layer.opacity = Number(style.opacity);
@@ -204,7 +300,8 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
   const background = page ? mixed(page, "#FFFFFF") : "#FFFFFF";
   const top = root.getBoundingClientRect();
   const layers = [...doc.body.children].flatMap((element) => visit(element, { x: top.left, y: top.top }, background, null));
-  return { title: doc.title, width, height, background, layers, isCut };
+  const url = typeof win.location?.href === "string" ? win.location.href : undefined;
+  return { title: doc.title, ...(url ? { url } : {}), width, height, background, layers, isCut };
 }
 
 // ------------------------------------------------------------ in the editor
@@ -264,7 +361,15 @@ export function screenFromCapture(data: unknown, doc: DesignDoc): CapturedScreen
     const layer = raw as Partial<CapturedLayer> | null;
     if (!layer || typeof layer !== "object" || (count += 1) > MAX_LAYERS * 2) return [];
     const box = { x: Math.round(number(layer.x, -20000, 20000)), y: Math.round(number(layer.y, -20000, 20000)), w: Math.max(1, Math.round(number(layer.w, 0, 20000))), h: Math.max(1, Math.round(number(layer.h, 0, 20000))) };
-    const base = { ...box, name: string(layer.name, "Layer", 60) || "Layer", opacity: number(layer.opacity, 0, 1, 1) };
+    const selector = string(layer.selector, "", 300).trim();
+    const shadow = sanitizeShadow(layer.shadow);
+    const base = {
+      ...box,
+      name: string(layer.name, "Layer", 60) || "Layer",
+      opacity: number(layer.opacity, 0, 1, 1),
+      ...(selector ? { selector } : {}),
+      ...(shadow ? { shadow } : {}),
+    };
     if (layer.kind === "text") {
       const fontSize = Math.round(number(layer.fontSize, 1, 400, 16));
       // Fonts differ a little between the page and the canvas; a line must not wrap because of it.
@@ -282,13 +387,101 @@ export function screenFromCapture(data: unknown, doc: DesignDoc): CapturedScreen
     return [createNode(children.length > 0 ? "frame" : "rect", { ...look, children })];
   };
 
+  const liveUrl = string(capture.url, "", 500).trim();
   const screen = createNode("frame", {
     name: string(capture.title, "", 60).trim() || "Captured page",
     w: Math.round(number(capture.width, 100, 10000, 1280)),
     h: Math.round(number(capture.height, 100, MAX_HEIGHT, 800)),
     fill: hex(capture.background, "#FFFFFF"),
     radius: 0,
+    selector: "body",
+    ...(liveUrl ? { liveUrl } : {}),
     children: capture.layers.flatMap(build),
   });
   return { screen, images };
+}
+
+function sanitizeShadow(value: unknown): BoxShadow | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const raw = value as Partial<BoxShadow>;
+  if (typeof raw.color !== "string" || !/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(raw.color)) return undefined;
+  return {
+    x: number(raw.x, -1000, 1000, 0),
+    y: number(raw.y, -1000, 1000, 0),
+    blur: number(raw.blur, 0, 1000, 0),
+    spread: number(raw.spread, -1000, 1000, 0),
+    color: raw.color.toUpperCase(),
+  };
+}
+
+export interface CaptureResult {
+  screen: DesignNode;
+  images: Record<string, string>;
+  updated: boolean;
+}
+
+function syncCaptured(existing: DesignNode, captured: DesignNode, isRoot = false): void {
+  const manual = existing.children.filter((child) => !child.selector);
+  const matched = new Map<string, DesignNode>();
+  for (const child of existing.children) if (child.selector) matched.set(child.selector, child);
+  const record = existing as unknown as Record<string, unknown>;
+  for (const key of Object.keys(existing)) {
+    if (key === "id" || key === "children" || key === "name" || key === "screen") continue;
+    if (isRoot && (key === "x" || key === "y")) continue;
+    delete record[key];
+  }
+  for (const [key, value] of Object.entries(captured)) {
+    if (key === "id" || key === "children" || key === "name" || key === "screen") continue;
+    if (isRoot && (key === "x" || key === "y")) continue;
+    record[key] = structuredClone(value);
+  }
+  const next: DesignNode[] = [];
+  for (const child of captured.children) {
+    const old = child.selector ? matched.get(child.selector) : undefined;
+    if (old) {
+      matched.delete(child.selector!);
+      syncCaptured(old, child);
+      next.push(old);
+    } else {
+      next.push(child);
+    }
+  }
+  existing.children = [...next, ...manual];
+}
+
+/**
+ * Adds a captured page to a design, or updates the screen previously captured
+ * from the same URL: layers with the same DOM selector keep their ids and stay
+ * in place while geometry, text, pictures and styles follow the page, and
+ * layers added by hand (without a selector) are kept.
+ */
+export function captureIntoDesign(doc: DesignDoc, data: unknown): CaptureResult | null {
+  const captured = screenFromCapture(data, doc);
+  if (!captured || captured.screen.children.length === 0) return null;
+  const { screen, images } = captured;
+  const byUrl = new Map<string, string>();
+  for (const [name, url] of Object.entries(doc.images ?? {})) if (!byUrl.has(url)) byUrl.set(url, name);
+  const remap = new Map<string, string>();
+  for (const [name, url] of Object.entries(images)) {
+    const existing = byUrl.get(url);
+    if (existing) remap.set(name, existing);
+  }
+  if (remap.size > 0) {
+    walkNodes([screen], (node) => {
+      if (node.image && remap.has(node.image)) node.image = remap.get(node.image);
+    });
+    for (const name of remap.keys()) delete images[name];
+  }
+  const existing = screen.liveUrl
+    ? (doc.root.find((node) => node.type === "frame" && node.liveUrl === screen.liveUrl) ?? null)
+    : null;
+  if (existing) {
+    syncCaptured(existing, screen, true);
+    if (Object.keys(images).length > 0) doc.images = { ...(doc.images ?? {}), ...images };
+    return { screen: existing, images, updated: true };
+  }
+  placeBeside(doc, [screen]);
+  doc.root.push(screen);
+  if (Object.keys(images).length > 0) doc.images = { ...(doc.images ?? {}), ...images };
+  return { screen, images, updated: false };
 }
