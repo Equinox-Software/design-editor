@@ -5,7 +5,7 @@ TypeScript without dependencies.
 
 ```sh
 bun install
-bun run dev          # serve the editor, open the printed URL (PORT pins the port)
+bun run dev          # serve the editor on http://localhost:4780 (PORT sets another port)
 bun run dev --host   # share on the local network and print the Network URL
 bun test             # unit, integration and e2e tests
 bun run test:e2e     # only the dev-server, static-export and target suites
@@ -66,7 +66,8 @@ required asset in the Android APK.
 `docs/index.json` plus one Markdown file per page. The generated `vercel.json`
 rewrites `/api/docs` to those files, so the client's URLs are the same locally
 and on Vercel. Projects, screens from code and the Live tab's proxy need the
-server and are not part of the static export.
+server and are not part of the static export, and neither are agents, requirements and
+the PDF export.
 
 `.github/workflows/ci.yml` typechecks, tests and builds every push. It also
 deploys `main` to Vercel when the repository variable `DEPLOY_TO_VERCEL` is
@@ -132,37 +133,32 @@ the icon grid appends new chunks and updates glyphs in place, and heavy panels
 cache on the document revision. Run `bun run bench` to compare layout, canvas
 and panel costs on growing documents before and after a change.
 
-## The layout MCP
+## Environment variables
 
-`mcp/slate-layout.ts` exposes the layout engine, editing and export tools over
-MCP, so a coding agent can inspect, change, check and render a `.slate` file
-without brittle text edits:
-
-| Tool | What it does |
+| Variable | What it does |
 | --- | --- |
-| `layout_compute` | every node's resolved world rectangle, in tree order (stacks resolved) |
-| `layout_node` | one node by id: local/world rect, style, text, children |
-| `layout_check` | overflow beyond a frame, unknown `@tokens`, empty sizes, sibling overlaps |
-| `layout_place` | move/resize a node, returns the updated design |
-| `layout_stack` | make a frame's children a row/column stack (or unstack) |
-| `layout_fit` | the zoom/pan a viewport of a given size would get |
-| `node_add` | add a layer or ready-made component to the canvas or inside a frame |
-| `node_update` | change a layer's style, text, link, stack, position or parent |
-| `node_delete` | remove a layer and its subtree |
-| `token_set` | set, change or remove a color token |
-| `component_create` | mark a layer (or create one) as a reusable component master |
-| `checks_run` | run the editor's design checks, as text or JSON |
-| `render_png` | render a screen, state or sheet as PNG (MCP image content) |
-| `i18n_export` | export JSONForms messages as `messages.json` or `.properties` |
+| `PORT`, `HOST` | The port instead of 4780, and the address to listen on (same as `--port` and `--host`). |
+| `SLATE_NO_OPEN` | `1` keeps a packaged Slate from opening the browser. |
+| `SLATE_PROJECTS` | The folder of the projects. |
+| `SLATE_LATEX` | The LaTeX program for the [PDF export](pdf-export.md). |
+| `SLATE_ATLASSIAN_FILE` | The file with the sign-in for Jira and Confluence. |
+| `T3_BIN` | The command line tool of T3 Code. |
 
-Further tools read the screen flow, the icons and JSONForms layouts. Node ids
-are index paths (`0`, `0.1`, `0.1.2`) and stay stable while the structure does.
-Tools take the design inline (`design`) or from a file (`path`). Register it
-where your agent's MCP servers live:
+## Local requests only
 
-```json
-{ "mcp": { "slate-layout": { "type": "local", "command": ["bun", "/path/to/design-editor/mcp/slate-layout.ts"] } } }
-```
+Routes that start programs or use somebody's sign-in (agents, MCP, Jira and Confluence, git push,
+PDF export) answer only requests that come from this machine and are addressed to it. New routes
+of that kind use `isLocalRequest` from `local-requests.ts`.
+
+## The app's cache
+
+`sw.js` keeps the page, the docs and icons for starting without a network. The page always comes from the
+server when that answers, so a change shows on the next reload. Projects, agents and sign-ins are never
+answered from the cache.
+
+## The MCP server
+
+See [Agents](agents.md#the-mcp-server).
 
 ## The `slate` CLI
 

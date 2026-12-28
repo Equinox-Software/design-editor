@@ -100,6 +100,12 @@ describe("creating and importing", () => {
     expect(text).toContain("jf-data");
   });
 
+  test("starts a project from the egui template in the egui look", async () => {
+    const root = tempRoot();
+    expect((await createProject(root, { name: "tool", template: "egui-app" })).look).toBe("egui");
+    expect((await createProject(root, { name: "plain" })).look).toBeNull();
+  });
+
   test("an existing name is refused", async () => {
     const root = tempRoot();
     await createProject(root, { name: "demo" });

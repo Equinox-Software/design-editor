@@ -7,7 +7,7 @@
   `Group`, `Categorization`/`Category`, `Label`, and `Control` elements that
   point at a property with a `scope` like `#/properties/city`.
 
-The design editor's **JSONForms** tab turns a ui schema into a design on the
+The design editor's `Code` > `JSONForms` tab turns a ui schema into a design on the
 canvas and back, so a form can be laid out, inspected and edited visually
 before it goes into a React app.
 
@@ -28,6 +28,9 @@ before it goes into a React app.
 5. **Export from canvas** (or **Download .ui.json**) writes the ui schema back;
    **Download layout + data** saves one bundle file with the ui schema *and*
    the data schema, which **Open** reads back in a single step.
+
+Forms of a connected codebase can be drawn without copying them here, see
+[Connecting a codebase](projects.md#connecting-a-codebase).
 
 The data schema is kept in the `.slate` file, so reopening a design restores
 the previews and scope suggestions.

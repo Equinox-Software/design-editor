@@ -12,7 +12,7 @@ and the exported code stay in sync.
   an id are states of one screen, so a screen can be drawn in several frames
   side by side: `Login`, `Login · error`, `Login · loading`.
 - **A link is navigation on any layer.** A button, a card or a whole screen can
-  link to a screen, optionally to one named state of it.
+  link to a screen, optionally to one named state of it, or to several under conditions.
 
 Root frames may carry `screen "id"`, `state "name"` and `start`; any layer may
 carry `link "Screen"` or `link "Screen" state "loading"`:
@@ -40,13 +40,29 @@ The start screen is the first frame marked `start`. Two frames of the same
 screen can both be marked, but only the first counts - the report warns about
 it.
 
+### Conditions
+
+Where a button leads often depends on something. Give each outcome its condition, in the
+inspector's `Link` section or in the file:
+
+```
+frame "Sign in button" 24 264 272 44 {
+  link "Home" when "the password is right"
+  or "Login" state "error" when "it is wrong"
+}
+```
+
+The conditions are on the arrows of the map and of the state diagrams. In the
+preview, a click on such a button asks which outcome to follow.
+
 ## The Screens tab
 
 The `Screens` tab is the overview:
 
-- **Flow graph** - one box per screen (start marked with `▶`), a labelled arrow
-  per link (`layer name → target state`). Click a box to jump to the screen's
-  first frame, an arrow to jump to the layer that triggers it.
+- **Map** - a picture of every screen, the number of its states, and the ways to the other
+  screens. The start screen is marked. Pointing at a screen highlights where it leads and
+  what leads to it. Click one to jump to its first frame, or a way to jump to the layer that
+  triggers it.
 - **Add screen** - type a name (or leave it empty for `Screen N`) to add an empty
   375 × 640 screen to the right of the design. `Add state` on a card copies that
   screen's first frame as a new state.
@@ -68,15 +84,21 @@ layer's screen, or at the start screen, and `Esc` closes it.
   returns, `Restart` goes to the start screen.
 - **States** - switch the current screen between its states, or pick another
   screen, without following a link.
-- **Viewports** - `Design` (the size the screen was drawn at), `Phone`
-  (390 × 844), `Tablet` (820 × 1180), `Desktop` (1440 × 900) or `All` three next
-  to each other. The slider sets any width from 280 to 1920. Large viewports are
+- **Viewports** - `Design` (the size the screen was drawn at), one of your
+  [devices](#devices), or `All` of them next to each other. The slider sets any width. Large viewports are
   scaled down to fit the window, taller screens scroll.
 
-The same switches are in the settings (`⚙`) under `Preview`; using one there opens the preview next to the panel.
+The same switches are in the panel `Theme and screens`; using one there opens the preview next to it.
 
 The preview never changes the design. Layers that no longer fit are counted in
 the preview bar as `cut off`; hover it for their names.
+
+### Devices
+
+The settings hold one list of devices: Phone (390 × 844), Tablet (820 × 1180) and Desktop
+(1440 × 900) to begin with. Add a common device or your own size, rename, turn or remove
+them. The preview, the checks and screens drawn from code use this list. It is stored
+in the browser.
 
 ### How a screen adapts
 
@@ -108,6 +130,29 @@ frame "Sidebar" 0 0 200 640 {
 
 The result is still a layout model, not a browser: check the built app as well.
 
+## User stories
+
+A story is a way through the screens: who wants what and why, and what to do and to expect on
+each screen. Stories are in the `Requirements` tab, below what comes from Jira and Confluence.
+
+- **Record steps** opens the preview and writes down the screens you click through.
+- **Walk through** plays the story in the preview, step by step.
+- Steps show the picture of their screen and state, and can be moved, changed and
+  removed. A step whose screen no longer exists is marked.
+
+```
+story "Buy a mug" {
+  tracks "SHOP-2"
+  as "returning customer"
+  want "to pay with one click"
+  so "it is quick"
+  step "Cart" do "Press Pay" expect "The order is confirmed"
+  step "Cart" state "failed" do "Press Pay with an expired card"
+}
+```
+
+The [PDF](pdf-export.md) contains the stories with their pictures.
+
 ## Mock images
 
 A screen can be exported as an image straight from the Screens tab - the frames
@@ -125,8 +170,8 @@ or a slide. The same rendering is available to agents through the
 ## Editing
 
 - **Inspector** - select a root frame for its `Screen` section: screen id,
-  state, `Start screen`, and `Add state` (duplicates the frame as a new state
-  of the same screen, placed to the right). Any layer gets a `Link` section
+  state, `Start screen`, `Add state` (duplicates the frame as a new state
+  of the same screen, placed to the right), and a small map of where the screen sits. Any layer gets a `Link` section
   with its target screen and state, `Go` and `Clear`.
 - **Link tool** - with something selected, press `L` (or `Pick target`) and
   click a screen frame on the canvas to link the selection to it.

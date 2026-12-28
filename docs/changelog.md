@@ -1,8 +1,7 @@
 # Changelog
 
-User-visible changes to the Slate design editor, newest first. One section per
-day with changes; internal work (refactors, tests, tooling, deployment) is left
-out. The same page is rendered by the editor's **Docs** view (settings → Changelog).
+What is new in the Slate design editor and what was fixed, newest first. Each day
+is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ## 2026-12-28
 
@@ -156,104 +155,224 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 - **README showcase** - screenshots, an architecture diagram and code
   composition charts present the editor for designers, developers and agents.
 
-## 2026-12-24
+## 2026-12-24 · Documents, user stories and the screen map
 
-### Added
+### New
 
-- **Responsive screens** - in the preview, cards and rows wrap and longer text
-  pushes down what is below it. Layers can stretch, stick to an edge or hide per
-  device, and the preview shows phone, tablet and desktop side by side or any
-  width.
-- **Checks tab** - finds low contrast, cut-off text, small touch targets, layers
-  that break on a device, missing tokens and flow problems.
-- **Command search** - `Cmd+K` finds commands, screens and layers.
-- **Moving layers between frames** - drag a layer into another frame or to a new
-  place in a stack, group and ungroup, and even out the space between layers.
-- **Copy and paste** - copy, cut and paste layers, also between designs.
-- **Snapping to edges** - next to centers, dragged layers catch the edges of their
-  parent and of the layers beside them.
-- **Choosing the component** - set which component a layer is when the look
-  guesses wrong.
-
-### Changed
-
-- **Clearer layout** - fewer tabs with related views grouped under Library and
-  Code, a file menu, a right-click menu, a tool bar at the bottom and a key (`\`)
-  that hides the side panels.
-- **Buttons and fields move as one** - a click picks the whole control; `Cmd` +
-  click picks its label.
-- **Faster editor** - panning and dragging in large designs redraw only what
-  changed, and the editor is a much smaller download.
+- **Export as PDF** - the file menu exports the design as a document typeset with
+  LaTeX. Every page carries the project, the version, the export date and its page
+  number.
+- **What goes in** - all screens or only the selected ones, with comments, user
+  stories, navigation, tasks and colors as you like. The dialog shows the finished PDF
+  while you choose.
+- **Changes between states** - the PDF lists what differs from a screen's default
+  state and draws which condition leads to which state.
+- **User stories** - write a story as steps through the screens, record it by
+  clicking through the preview, and walk through it again.
+- **Conditions on links** - one button can lead to several screens or states, each
+  under its own condition.
+- **Map of the screens** - the `Screens` tab draws every screen as a picture with its
+  ways to the others. Pointing at one highlights its neighbors.
+- **Where a screen sits** - the inspector and each screen page of the PDF show the
+  screen's place on the map.
+- **Nicer flowcharts** - start, decision and end have their own shapes and colors, and
+  lines go around the boxes.
+- **Devices** - the settings hold one list of device sizes for the preview, the checks
+  and the screens drawn from code. Add, change, turn and remove them there.
+- **Your own font** - use your own font files in the editor and in the PDF. Inter and
+  JetBrains Mono come with it.
+- **Clear messages** - errors, warnings, notes and successes have their own color and
+  icon. Several stack up, and pointing at one keeps it open.
 
 ### Fixed
 
-- Editing a duplicated layer's stack, border or link no longer changes the
-  original.
+- Lines of a flowchart no longer run through boxes, and long labels are not cut off.
+- The second device setting, "Drawn for", is gone. It repeated the preview's device.
+- The code view knows the words of stories and conditions.
+- A project made from the Rust egui template starts with the egui look, so its `Rust` tab
+  is there.
+
+## 2026-12-24 · History, pushing and the app
+
+### New
+
+- **History tab** - every saved version by day, with what changed in words and
+  pictures. Add a note to a version, compare it or bring it back.
+- **Push to a git provider** - each project can be pushed to GitHub, GitLab, Bitbucket
+  or any other git server, by hand or after every save. Changes of others are merged
+  first.
+- **Install as an app** - Slate gets its own window and icon, opens `.slate` files and
+  starts without its server or a network.
+- **Notifications** - a system notification tells when an agent in T3 Code is done.
+- **Icon buttons** - buttons show an icon where it is clear, with the name on hover.
+- **Thin scrollbars** in all panels.
+- **Cleaner title** - the file name at the top left no longer ends in `.slate`.
+- **Rust only for egui** - the `Rust` tab shows for designs with the egui look only.
+- **Screens from code** - their options moved from the settings to the theme panel.
+
+### Fixed
+
+- The editor always starts on port 4780 when it is free, so the browser finds its
+  designs and settings again.
+
+## 2026-12-24 · Requirements from Jira and Confluence
+
+### New
+
+- **Requirements tab** - choose epics, projects, Confluence pages or JQL queries per
+  project and see which of them the design covers.
+- **References on layers** - connect a layer to a requirement, also in the inspector.
+  Agents are told about them.
+- **Changelog link** in the settings.
+
+## 2026-12-24 · Code editor and coding agents
+
+### New
+
+- **Comfortable code fields** - `.slate`, JSON and Rust have undo and redo, find and
+  replace, line numbers, suggestions, matching brackets, commenting and moving of
+  lines.
+- **Prettify** tidies up `.slate` and JSON without changing a value.
+- **Better error marks** - all mistakes are underlined at once with the reason beside
+  the line, including misspelled properties and unknown tokens.
+- **Syntax colors** in the code fields, the docs, comments and the diffs of versions.
+- **Tag layers for the agent** - press `A` and click layers, then name them in the
+  instruction: "link @1 to @2".
+- **Tasks** - leave what the built-in agent cannot do on the layer, for a coding agent.
+- **T3 Code** - hand an instruction or the open tasks to a new or an open thread. The
+  changes show on the canvas while the agent works.
+- **More for MCP** - agents can ask which design is open and what is selected or
+  tagged, list all projects, and write their changes back to the file.
+
+### Fixed
+
+- Code that was typed but not applied stays when another tab is opened.
+
+## 2026-12-24 · Looks and icons
+
+### New
+
+- **Look per project** - the project settings choose between Tabris, Material (MUI),
+  daisyUI, egui and as designed. Exported pictures show it too.
+- **All icons from Iconify** - with the MUI icons under their MUI names, also offline.
+
+### Fixed
+
+- Buttons and labels in the panels no longer break over two lines.
+- Mirrored and turned icons are drawn the right way round.
+
+## 2026-12-24 · Projects, code and live apps
+
+### New
+
+- **Projects behind the folder** - the folder icon at the top left opens the projects.
+- **Settings page** - the settings are separate from the theme and the screen sizes.
+- **Screens from code** - connect a codebase and draw its Tabris pages, dialogs and
+  JSONForms forms as designs, with their translations and pictures.
+- **Compare with the code** - see what differs between a design and the current code.
+- **Capture a live page** - turn a page of the `Live` tab into an editable screen.
+- **Reusable components** - copies follow their main version and keep their own texts,
+  colors and links.
+- **Compare versions** - two versions side by side or on top of each other, with a list
+  of the changes. Take over a single screen.
+- **Find and replace** - texts, layer names, colors and font sizes across all screens.
+- **Drag layers in the layers panel** - to another place or into another frame.
+- **Snapping while resizing** - edges catch the same lines as when moving.
+- **Safe saving** - a save that would overwrite somebody else's change asks first.
+
+### Fixed
+
+- Resizing past the opposite side no longer turns a layer inside out.
+- Undo after switching files no longer saves into the wrong file.
+- Nested layers sit in the right place in exported PNG images, and borders are complete.
+- Projects open when their folder is not a git repository.
+- Links between pages of a proxied app stay in the `Live` tab.
+
+## 2026-12-24 · Responsive screens and design checks
+
+### New
+
+- **Responsive screens** - in the preview, cards and rows wrap and longer text pushes
+  down what is below it. Layers can stretch, stick to an edge or hide per device.
+- **All devices at once** - the preview shows them side by side, or at any width.
+- **Checks tab** - finds low contrast, cut-off text, small touch targets, layers that
+  break on a device, missing tokens and flow problems.
+- **Command search** - `Cmd+K` finds commands, screens and layers.
+- **Moving layers between frames** - drag a layer into another frame or to a new place
+  in a stack, group and ungroup, and even out the space between layers.
+- **Copy and paste** - copy, cut and paste layers, also between designs.
+- **Snapping to edges** - dragged layers catch the edges of their parent and of the
+  layers beside them.
+- **Choosing the component** - set which component a layer is when the look guesses
+  wrong.
+- **Clearer layout** - fewer tabs, a file menu, a right-click menu, a tool bar at the
+  bottom and a key (`\`) that hides the side panels.
+- **Buttons and fields move as one** - a click picks the whole control, `Cmd` + click
+  picks its label.
+- **Faster editor** - panning and dragging redraw only what changed.
+
+### Fixed
+
+- Editing a duplicated layer's stack, border or link no longer changes the original.
 - Projects list their files and templates correctly on Windows.
 
-## 2026-12-23
+## 2026-12-23 · Preview, looks and live editing
 
-### Added
+### New
 
-- **Preview mode** - run the design as an app with `▶` or `P`: links navigate,
-  and screens switch between their states and between phone, tablet and desktop
-  viewports. The same switches are in the settings.
-- **Add screens and states** - create both directly in the Screens tab.
-- **Component looks** - show buttons, fields, cards and other components on the
-  canvas and in the preview the way MUI, egui or daisyUI draws them.
-- **Center snapping** - dragged layers catch the center of their parent and of
-  the layers beside them, and the inspector centers a layer in its parent.
-- **Tidier editor** - grouped tabs, one settings panel, canvas tools only on the
-  canvas, name labels only on screens, and the keyboard shortcuts as a Docs page
-  (`?`).
-- **Mock images** - export a screen or all of its states as a PNG from the
-  Screens tab; states are drawn side by side with a title each.
-- **Live UI editing** - the `Live` tab opens a running web app by URL and edits
-  its UI in place: local apps are proxied automatically, other origins join
-  through a bridge script, and the changes copy back as CSS.
-- **Comments on the layout** - pin a note anywhere on the canvas and write it
-  in Markdown with a live preview. Notes render in the comments panel, save
-  with the design, travel in share links and undo like any other edit.
-- **Mermaid diagrams** - fenced `mermaid` blocks in comments and docs render as
-  flowcharts, sequence diagrams and pie charts; other diagram types fall back
-  to their source.
-- **Richer Markdown** - nested lists with task checkboxes, aligned tables,
-  images, autolinks, strikethrough, setext headings, hard breaks and indented
-  code, on top of the existing headings, code, quotes and emphasis.
-- **Templates and starter designs** - pick a starter on the New project cards,
-  or seed a git/folder import with one; your own `.slate` files in
-  `.templates/` join the gallery.
-- **Rust · egui target** - export a design as egui code and import egui builder
-  code back onto the canvas.
-- **JSONForms bundle export** - download the layout and data schema as one
-  file that Open reads back in a single step.
-- **Workspace history** - every workspace is a git repository with history,
-  diffs and restore, and can be linked to the codebase its UI belongs to.
-- **Projects tab** - create a workspace from a template or import one from a
-  git URL or a local folder.
-- **Screens and links** - screens, states and navigation links, edited on the
-  canvas, in the inspector, the agent or the Screens tab, and exported as
-  Mermaid or JSON.
-- **Icons** - browse the complete MUI and Iconify catalogs, place icons as
-  layers and edit them in the inspector.
-- **Docs tab** - the repository documentation inside the editor.
-- **JSONForms layouts** - import a ui schema with an optional data schema,
-  preview each control as its MUI renderer, edit bindings and export back.
-- **Overview** - every color, component and element in use with the exact path
-  of each use; click a path to jump to the layer.
-- **Themes** - light, dark and a company theme, edited as a color grid or
-  pasted as JSON.
-- **Desktop, tablet and phone** - the editor adapts at every size, with touch
-  gestures and keyboard shortcuts.
-- **Layout MCP** - agents can compute, check and edit `.slate` layouts through
-  MCP tools.
+- **Preview mode** - run the design as an app with `▶` or `P`: links navigate, and
+  screens switch between their states and viewports.
+- **Add screens and states** directly in the `Screens` tab.
+- **Component looks** - show buttons, fields and cards the way MUI, egui or daisyUI
+  draws them.
+- **Center snapping** - dragged layers catch the center of their parent and of the
+  layers beside them.
+- **Mock images** - export a screen or all of its states as a PNG.
+- **Live UI editing** - open a running web app by URL, edit its styles in place and
+  copy the changes back as CSS.
 
-### Changed
+## 2026-12-23 · Comments and documentation
 
-- The canvas updates layers in place instead of rebuilding them, so large
-  designs stay smooth while dragging.
-- Links between documentation pages now open in the Docs tab instead of
-  pointing at a missing file.
+### New
+
+- **Comments on the layout** - pin a Markdown note anywhere on the canvas. Notes save
+  with the design.
+- **Mermaid diagrams** - flowcharts, sequence diagrams and pie charts in comments and
+  docs.
+- **Richer Markdown** - nested lists, task checkboxes, aligned tables, images and more.
+- **Docs tab** - the documentation inside the editor.
+
+### Fixed
+
+- Links between documentation pages open in the `Docs` tab instead of pointing at a
+  missing file.
+- Emphasis across a line break is rendered.
+
+## 2026-12-23 · Projects and code targets
+
+### New
+
+- **Projects** - create one from a template or import one from a git URL or a folder.
+- **Templates and starter designs** - also your own `.slate` files in `.templates/`.
+- **Version history** - every project is a git repository with diffs and restore.
+- **JSONForms layouts** - import a ui schema, preview each control as its MUI renderer,
+  edit the bindings and export back.
+- **JSONForms bundle export** - layout and data schema as one file.
+- **Rust · egui** - export a design as egui code and import egui code.
+- **Layout MCP** - agents can compute, check and edit layouts through MCP tools.
+
+## 2026-12-23 · The first editor
+
+### New
+
+- **Canvas** - frames, shapes and text with layers, an inspector and an agent.
+- **Screens and links** - screens, states and navigation, exported as Mermaid or JSON.
+- **Icons** - browse, place and edit icons as layers.
+- **Usage** - every color, component and element with the path of each use.
+- **Themes** - light, dark and a company theme.
+- **Desktop, tablet and phone** - the editor adapts to every size, with touch gestures
+  and keyboard shortcuts.
+- **Smooth canvas** - layers update in place, so large designs stay fast.
 
 ### Fixed
 

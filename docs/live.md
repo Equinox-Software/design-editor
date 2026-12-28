@@ -20,7 +20,7 @@ There are two ways in, and the tab picks the right one by itself:
   any page you want to edit) and reopen it:
 
   ```html
-  <script src="http://localhost:4477/api/live/bridge.js" data-slate-origin="http://localhost:4477"></script>
+  <script src="http://localhost:4780/api/live/bridge.js" data-slate-origin="http://localhost:4780"></script>
   ```
 
   The Live tab shows exactly this snippet (with its own origin) and a Copy
@@ -62,6 +62,11 @@ screen. **Capture ▾** offers media captures of the running app:
   recorded video shows what was clicked and typed. They are left out of the
   screenshots and captures.
 
+A project can remember the address of its app: `Add live app address` on the project card.
+
+A captured page contains the data it shows. Use test data, or remove real customer names
+before you save, share or export the design.
+
 ## Limits
 
 - A page that refuses to be embedded (`X-Frame-Options: DENY`, a
@@ -77,5 +82,6 @@ screen. **Capture ▾** offers media captures of the running app:
 - `src/live.ts` - the tab: URL handling, connection, controls.
 - `src/live-bridge.ts` - the in-page bridge: overlays, picking
   and overrides; `live-bridge-entry.ts` is the served script.
+- `src/live-capture.ts` - turns a page into layers.
 - `live-server.ts` - the proxy and the bridge bundle.
 - `src/live-protocol.ts` - the shared messages and style groups.

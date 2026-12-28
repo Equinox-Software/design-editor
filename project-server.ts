@@ -68,6 +68,8 @@ export interface ProjectTemplate {
   description: string;
   /** Absolute .slate file to start from, or null for the blank starter. */
   source: string | null;
+  /** The look a project made from it starts with. */
+  look?: Look;
 }
 
 export const SAMPLES_DIR = resolve(import.meta.dir, "samples");
@@ -79,7 +81,7 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
   { id: "shop-flow", label: "Shop flow", description: "Login, catalog and cart as linked screens.", source: join(SAMPLES_DIR, "shop-flow.slate") },
   { id: "icon-sheet", label: "Icon sheet", description: "A sheet of icon layers to browse the catalogs.", source: join(SAMPLES_DIR, "icons.slate") },
   { id: "reisetipps", label: "Reisetipps guide", description: "A travel guide layout with cards and images.", source: join(SAMPLES_DIR, "reisetipps.slate") },
-  { id: "egui-app", label: "Rust egui app", description: "A desktop app window: top bar, sidebar and a page - ready for the Rust tab.", source: join(SAMPLES_DIR, "egui-app.slate") },
+  { id: "egui-app", label: "Rust egui app", description: "A desktop app window: top bar, sidebar and a page - ready for the Rust tab.", source: join(SAMPLES_DIR, "egui-app.slate"), look: "egui" },
 ];
 
 /** Directories never worth importing, listing or searching. */
@@ -378,6 +380,7 @@ export async function createProject(root: string, input: { name: string; templat
   const sample = await templateText(template);
   const file = sample !== null ? basename(template.source ?? "") : `${name}.slate`;
   await writeDesign(dir, file, template, name);
+  if (template.look) await updateMeta(dir, { look: template.look });
   await commitWorkspace(dir, "Create workspace");
   return readProject(root, name);
 }

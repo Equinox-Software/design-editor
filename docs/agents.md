@@ -1,0 +1,71 @@
+# Agents
+
+`Cmd+J` opens the agent panel. The select at its top decides who gets the instruction.
+
+## The built-in agent
+
+It understands short commands and runs in the browser: "add a card", "3 variants",
+"radius to 16", "stack selection column gap 12", "new screen Checkout", "link @1 to @2".
+Results stay marked as *To review* until you resolve them.
+
+## Tags and tasks
+
+Press `A` and click layers to tag them. They get the numbers `@1`, `@2`, … on the canvas, and
+the instruction can name them.
+
+What the built-in agent cannot do can be saved as a **task** on the tagged layers. It is part
+of the file, so a coding agent finds it there:
+
+```
+frame "Pay button" 24 600 272 44 {
+  task "Show a spinner while the payment runs"
+}
+```
+
+## T3 Code
+
+With T3 Code installed on the same machine, the panel can hand an instruction or the open
+tasks to a new or an open thread, in the connected codebase or beside the designs. This needs a
+design that belongs to a project; it is saved first. The changes show on the canvas while
+the agent works, and its answer appears in the panel with a link to the thread. The bell turns
+on a notification for when it is done.
+
+`T3_BIN` names the command line tool if it is not found.
+
+## The MCP server
+
+`mcp/slate-layout.ts` lets any coding agent read and change designs. The settings
+have the setup ready to copy for Claude Code, T3 Code and other agents. For Claude Code
+it is:
+
+```sh
+claude mcp add --scope user slate-layout -- bun /path/to/design-editor/mcp/slate-layout.ts
+```
+
+A running editor also answers MCP over HTTP at `http://localhost:4780/mcp`.
+
+| Tool | What it does |
+| --- | --- |
+| `editor_context` | the open design, and the layers that are selected or tagged |
+| `design_list` | every project with its files, codebase and open tasks |
+| `agent_tasks`, `agent_task_done` | read the tasks on layers, and finish one |
+| `layout_compute` | every node's resolved world rectangle, in tree order |
+| `layout_node` | one node by id: rectangles, style, text, children |
+| `layout_check` | overflow beyond a frame, unknown tokens, empty sizes, overlaps |
+| `layout_place`, `layout_stack` | move or resize a node, make a frame a stack |
+| `layout_fit` | the zoom and pan a viewport of a given size would get |
+| `flow_overview`, `flow_export` | read the screens and links, also as Mermaid or JSON |
+| `flow_link`, `flow_screen` | link a layer (`when` and `add` for conditions), name a screen or state |
+| `mock_export`, `render_png` | a screen and its states as SVG or PNG |
+| `node_add`, `node_update`, `node_delete` | add, change and remove layers |
+| `token_set`, `component_create` | set a color token, make a reusable component |
+| `checks_run` | the design checks, as text or JSON |
+| `i18n_export` | the texts of a form as `messages.json` or `.properties` |
+| `form_import`, `form_export`, `form_check` | convert and check JSONForms ui schemas |
+
+Node ids are index paths (`0`, `0.1`, `0.1.2`). Tools take the design inline (`design`) or from
+a file (`path`). With `path` and `save: true` a change is written to the file, gets a
+version like a save in the editor, and shows in an open editor at once.
+
+Agents can only be reached from the machine the editor runs on. A design handed to an
+agent is sent to its provider, so remove real customer data first.

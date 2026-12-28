@@ -16,6 +16,7 @@ Every shortcut of the design editor. Press `?` in the editor to open this page.
 | `I` | Icon |
 | `M` | Image placeholder |
 | `C` | Comment |
+| `A` | Tag layers for the agent |
 | `L` | Link the selection to a screen: click the target frame |
 
 ## Edit
@@ -31,7 +32,7 @@ Every shortcut of the design editor. Press `?` in the editor to open this page.
 | `Cmd+A` | Select all |
 | `Delete` | Delete the selection |
 | Arrow keys | Nudge by 1px, with `Shift` by 10px |
-| `Alt` + drag | Move without snapping |
+| `Alt` + drag | Move or resize without snapping |
 | `Shift` + drag | Move along one axis; on a handle, keep the proportions |
 | `Cmd` + drag | Move without changing the parent frame |
 | `Cmd` + click | Pick a part of a button or field instead of the whole control |
@@ -63,11 +64,26 @@ Every shortcut of the design editor. Press `?` in the editor to open this page.
 | `Shift+Enter` | While editing: line break |
 | `Esc` | While editing: cancel |
 
+## Code fields
+
+| Key | Action |
+| --- | --- |
+| `Cmd+Enter` | Apply |
+| `Cmd+F`, `Cmd+H` | Find, find and replace |
+| `F3`, `Shift+F3` | Next and previous match |
+| `Cmd+Space` | Suggestions |
+| `Shift+Alt+F` | Prettify |
+| `Cmd+/` | Comment lines in or out |
+| `Alt+↑`, `Alt+↓` | Move lines |
+| `Tab`, `Shift+Tab` | Indent and outdent |
+| `Esc`, then `Tab` | Leave the field with the keyboard |
+
 ## Files and general
 
 | Key | Action |
 | --- | --- |
 | `Cmd+K` | Search commands, screens and layers |
+| `Cmd+F` | Find and replace in the design |
 | `Cmd+S`, `Ctrl+S` | Save, also while typing in a field |
 | `Cmd+O` | Open a file |
 | `Cmd+J` | Open the agent |

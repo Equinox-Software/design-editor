@@ -6,10 +6,13 @@ Rust, usually run through `eframe`. Apps like
 `egui::TopBottomPanel`, `SidePanel`, `ScrollArea`, `ui.horizontal`,
 `ui.heading`, `ui.button` and friends.
 
-The design editor's **Rust** tab bridges the canvas and that code: it exports
+The design editor's `Code` > `Rust` tab bridges the canvas and that code: it exports
 the design as an egui module and imports egui code back onto the canvas, so a
 UI can be sketched, inspected and edited visually before it goes into a Rust
 app.
+
+The tab shows for designs with the egui look. Choose it in the settings, or start a project
+from the Rust egui template.
 
 ## Workflow
 

@@ -25,16 +25,18 @@ dependency-free TypeScript running in the browser on Bun.
 
 ```sh
 bun install
-bun run dev          # serves the editor (PORT=xxxx pins a port)
+bun run dev          # serves the editor on port 4780 (PORT=xxxx sets another)
 bun test             # unit tests
 bun run typecheck
 bun run bench        # render benchmark
 bun run build        # static export into dist/
 ```
 
-Open the printed URL. `bun run dev` bundles the TypeScript on the fly, so there
-is no build step while developing. To try Slate or a design on a phone or
-another device on the same Wi-Fi, start with `bun run dev --host` (or
+Open <http://localhost:4780>. When that port is taken, the server picks another one
+and prints it; `PORT=5000 bun run dev` sets it yourself. Keep to one port: the browser
+stores settings and unsaved designs per address. `bun run dev` bundles the TypeScript
+on the fly, so there is no build step while developing. To try Slate or a design on a
+phone or another device on the same Wi-Fi, start with `bun run dev --host` (or
 `HOST=0.0.0.0 bun run dev`), open the printed `Network:` URL, and use **Share on
 local network** to copy a review link on that address.
 
@@ -53,8 +55,8 @@ artifacts on every push to `main`. Local packaging commands are in
 | ![Components library with framework components](docs/assets/screenshot-components.png) | ![JSONForms layout and messages editor](docs/assets/screenshot-jsonforms.png) |
 
 **Settings, docs and resources** - one page for canvas defaults, keyboard,
-project files, autosave interval, screens from code, documentation, changelog
-and theme controls.
+project files, autosave interval, devices, fonts, coding agents, documentation,
+changelog and theme controls.
 
 ![Settings page](docs/assets/screenshot-settings.png)
 
@@ -72,12 +74,21 @@ and theme controls.
   sliders, cards, dialogs, alerts, tabs, menus, lists, avatars, tables,
   skeletons and more for that framework. Switching to a framework that lacks a
   component warns first.
+- **Looks** - show the design the way Tabris, MUI, daisyUI or egui draws its
+  buttons, fields and cards. A project can have a look of its own.
 - **Screens, states & links** - every root frame is a screen; root frames sharing
-  an id are states. The Screens tab draws the flow graph, lists states and
-  connections, flags dangling links and unreachable screens, exports Mermaid or
-  JSON, and exports screens/states as PNG sheets.
-- **Preview** - press `P` or `▶`: links navigate, and phone, tablet, desktop,
-  all side by side or any custom width are one click away.
+  an id are states. The Screens tab draws a map with a picture of
+  every screen, lists states and connections, flags dangling links and unreachable screens, exports Mermaid or
+  JSON, and exports screens/states as PNG sheets. A link can lead to different
+  screens, each under its own condition.
+- **User stories & requirements** - steps through the screens, recorded by clicking
+  through the preview, and layers connected to epics, stories and pages from Jira
+  and Confluence. See [Screens](docs/screens.md#user-stories) and
+  [Requirements](docs/requirements.md).
+- **PDF export** - the design as a document with the map, states, stories and
+  comments, typeset with LaTeX. See [Export as PDF](docs/pdf-export.md).
+- **Preview** - press `P` or `▶`: links navigate, and every device of
+  your list, all side by side or any custom width are one click away.
 - **Checks** - the shield button in the bottom-left corner turns amber for
   warnings, red with a count for errors, and lists low contrast, cut-off text,
   small touch targets, clipped layers, missing tokens, broken viewports and
@@ -87,8 +98,8 @@ and theme controls.
   showing where every color, component and element is used.
 - **Projects** - create from templates, import from git or a folder, connect a
   codebase, save with `Cmd+S` / `Ctrl+S` (also while typing), see every save as
-  a git version, compare/restore history, and optionally autosave after a
-  configurable interval.
+  a git version, compare/restore history, push to GitHub, GitLab, Bitbucket or another git
+  server, and optionally autosave after a configurable interval.
 - **Live editing & capture** - open a running web app in the Live tab, pick
   elements, edit styles and copy the CSS back. Capture the page as editable
   layers, take full-page or drawn-box PNG screenshots, or record a video with
@@ -103,6 +114,11 @@ and theme controls.
   keyboard shortcuts (`?`).
 - **Every screen size** - desktop side panels, tablet/phone drawers, touch
   pinch-zoom and larger touch targets.
+- **Installable** - install Slate from the settings as an app with its own window;
+  it then starts without its server or a network.
+
+A static copy of the editor (`bun run build`) works without the server, but has no
+projects, no screens from code, no proxy for live apps, no agents and no PDF export.
 
 ## For developers
 
@@ -177,11 +193,14 @@ Inside braces: `fill`, `radius`, `opacity`, `border <color> <width>`,
 `hide-on <devices>`, `component <name>`, `hidden`, `image "name"`,
 `jf <json>`, and for text `size <px> [weight]`, `color`, `align`,
 `text "..."`. Root frames add `screen "id"`, `state "name"` and `start`; any
-layer can carry `link "Screen" [state "name"]`. Document level: `jf-data { ... }`
+layer can carry `link "Screen" [state "name"] [when "condition"]` with `or` lines for
+other outcomes, `tracks "KEY"` for a requirement and `task "..."` for an agent.
+Document level: `story "name" { ... }` (user stories), `jf-data { ... }`
 (JSONForms data schema), `jf-messages <json>` (i18n texts),
 `image-data "name" data:...` and `comment <x> <y> [author "..."] [resolved] { ... }`
 (Markdown review notes with Mermaid diagrams). `#` starts a comment line. The
-parser reports errors with line numbers.
+parser reports errors with line numbers. Every property is listed in
+[docs/design-editor.md](docs/design-editor.md#the-slate-format).
 
 ### Codebase scanning & i18n
 
@@ -221,6 +240,10 @@ a browser.
 - **Use the CLI:** `bun run slate --help` prints `fmt`, `check`, `render`,
   `flow export` and `convert` for shell-based agents and CI.
 
+- **Work beside the editor:** the agent panel (`Cmd+J`) hands an instruction or the
+  tasks left on layers to T3 Code, and a running editor answers MCP over HTTP too. See
+  [Agents](docs/agents.md).
+
 ```json
 {
   "mcp": {
@@ -234,6 +257,8 @@ a browser.
 
 | MCP tool | What it does |
 | --- | --- |
+| `editor_context`, `design_list` | The open design with its selection and tags, and every project |
+| `agent_tasks`, `agent_task_done` | Read the tasks on layers, and finish one |
 | `layout_compute` | Every node's resolved world rectangle in tree order (stacks resolved) |
 | `layout_node` | One node by id: local/world rect, style, text, children |
 | `layout_check` | Overflow, unknown `@tokens`, empty sizes, sibling overlaps |
@@ -263,8 +288,11 @@ a browser.
 | Page | What it covers |
 | --- | --- |
 | [Design editor](docs/design-editor.md) | Canvas, views, themes, component looks, settings and the `.slate` format |
-| [Projects](docs/projects.md) | Workspaces, templates, git history, codebases, autosave and API |
-| [Screens, states and links](docs/screens.md) | Flow model, Screens tab, preview mode and viewport adaptation |
+| [Projects](docs/projects.md) | Workspaces, templates, git history, pushing, codebases, autosave and API |
+| [Screens, states and links](docs/screens.md) | Flow model, conditions, user stories, screen map, preview mode and viewport adaptation |
+| [Requirements](docs/requirements.md) | Epics, stories and pages from Jira and Confluence, and which of them a design covers |
+| [Export as PDF](docs/pdf-export.md) | The design as a document, and the LaTeX it needs |
+| [Agents](docs/agents.md) | The built-in agent, tags and tasks, T3 Code and the MCP server |
 | [Comments](docs/comments.md) | Markdown review notes and Mermaid comment syntax |
 | [JSONForms layouts](docs/jsonforms.md) | Import/export, MUI control inference, messages and i18n |
 | [egui apps](docs/egui.md) | Rust egui export and import |
@@ -278,6 +306,11 @@ a browser.
 
 Press `?` in the editor for the full table. Highlights: `V` select, `H` pan,
 `F` frame, `R` rect, `O` ellipse, `T` text, `I` icon, `M` image, `C` comment,
-`P` preview, `Cmd/Ctrl+S` save (also while typing), `Cmd/Ctrl+K` command
+`A` tag for the agent, `P` preview, `Cmd/Ctrl+F` find and replace, `Cmd/Ctrl+S` save (also while typing), `Cmd/Ctrl+K` command
 search, `Cmd/Ctrl+J` agent, `?` shortcuts. While editing text: `Enter` commits,
 `Shift+Enter` adds a line break and `Esc` cancels.
+
+## Licenses of bundled files
+
+- The fonts Inter and JetBrains Mono: SIL Open Font License 1.1 (texts in `fonts/`).
+- The Material Icons from Iconify's set `ic`: Apache License 2.0.
