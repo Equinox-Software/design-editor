@@ -101,7 +101,8 @@ export type LiveCommand =
   | { channel: typeof LIVE_CHANNEL; type: "style"; prop: string; value: string }
   | { channel: typeof LIVE_CHANNEL; type: "clear"; prop: string; selector?: string }
   | { channel: typeof LIVE_CHANNEL; type: "reset" }
-  | { channel: typeof LIVE_CHANNEL; type: "capture" };
+  | { channel: typeof LIVE_CHANNEL; type: "capture" }
+  | { channel: typeof LIVE_CHANNEL; type: "dots"; enabled: boolean };
 
 /** Messages the page sends back to the editor. */
 export type LiveEvent =
@@ -110,7 +111,7 @@ export type LiveEvent =
   | { channel: typeof LIVE_CHANNEL; type: "overrides"; overrides: LiveOverride[] }
   | { channel: typeof LIVE_CHANNEL; type: "captured"; page: PageCapture };
 
-const COMMAND_TYPES = new Set(["hello", "pick", "style", "clear", "reset", "capture"]);
+const COMMAND_TYPES = new Set(["hello", "pick", "style", "clear", "reset", "capture", "dots"]);
 const EVENT_TYPES = new Set(["ready", "selected", "overrides", "captured"]);
 
 function isMessageOf(data: unknown, types: Set<string>): data is { channel: string; type: string } {

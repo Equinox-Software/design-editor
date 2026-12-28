@@ -281,6 +281,11 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       place(createNode("icon", { x: Math.round(world.x), y: Math.round(world.y), icon: ref, name: ref.library === "mui" ? ref.name : `${ref.set}:${ref.name}` }), world);
       return;
     }
+    if (editor.tool === "image") {
+      const node = createNode("image", { x: Math.round(world.x - 120), y: Math.round(world.y - 80), name: "Image" });
+      place(node, world);
+      return;
+    }
     if (editor.tool === "rect" || editor.tool === "ellipse" || editor.tool === "frame") {
       drag = { kind: "create", tool: editor.tool, startWorld: world, rect: null };
       return;
@@ -621,7 +626,7 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       const dy = event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
       nudge(editor, dx, dy);
     } else if (!mod && !event.altKey) {
-      const tools: Record<string, Tool> = { v: "select", h: "hand", f: "frame", r: "rect", o: "ellipse", t: "text", i: "icon", c: "comment" };
+      const tools: Record<string, Tool> = { v: "select", h: "hand", f: "frame", r: "rect", o: "ellipse", t: "text", i: "icon", m: "image", c: "comment" };
       const tool = tools[key];
       if (tool) {
         editor.tool = tool;

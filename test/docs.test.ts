@@ -61,6 +61,18 @@ describe("docs view", () => {
     expect(summary.textContent).toBe("2 pages");
   });
 
+  test("shows layout skeletons while the index and pages load", async () => {
+    stubFetch(PAGES);
+    const { nav, article, summary } = elements();
+    createDocsView(nav, article, summary).show();
+    expect(nav.querySelector(".skeleton-docs-nav")).toBeTruthy();
+    expect(article.querySelector(".skeleton-docs")).toBeTruthy();
+    await flush();
+    expect(nav.querySelector(".skeleton-docs-nav")).toBeNull();
+    expect(article.querySelector(".skeleton-docs")).toBeNull();
+    expect(article.querySelector("h1")?.textContent).toBe("Home");
+  });
+
   test("opens another page on click", async () => {
     stubFetch(PAGES);
     const { nav, article, summary } = elements();

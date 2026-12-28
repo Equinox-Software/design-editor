@@ -42,6 +42,22 @@ There are two ways in, and the tab picks the right one by itself:
 - The overrides live in the page only; reloading drops them, so copy the CSS
   before you navigate away.
 
+## Capturing
+
+**To canvas** turns the page as it is now into an editable screen (layers,
+texts and pictures). **Capture ▾** offers media captures of the running app:
+
+- **Full page screenshot** - the whole page as a PNG, from the top to the
+  bottom of its content.
+- **Draw box screenshot** - drag a rectangle over the page and save just that
+  region as a PNG.
+- **Record video** - records a tab or window you pick from the browser's share
+  dialog and saves it as a `.webm` video. Stop it from the same menu.
+- **Show interaction dots** - while connected, presses and holds appear as
+  animated dots and key presses as floating key labels in the page, so the
+  recorded video shows what was clicked and typed. They are left out of the
+  screenshots and captures.
+
 ## Limits
 
 - A page that refuses to be embedded (`X-Frame-Options: DENY`, a

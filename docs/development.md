@@ -20,7 +20,7 @@ cache on the document revision, so re-renders are cheap.
 ## Static export and deployment
 
 `build-static.ts` bundles the client into `dist/app.js`, copies `index.html`,
-`styles.css` and the icon data, and pre-renders what the Docs tab fetches:
+`styles.css` and the icon data, and pre-renders what the Docs view fetches:
 `docs/index.json` plus one Markdown file per page. The generated `vercel.json`
 rewrites `/api/docs` to those files, so the client's URLs are the same locally
 and on Vercel. Projects, screens from code and the Live tab's proxy need the

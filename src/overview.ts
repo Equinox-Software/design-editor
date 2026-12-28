@@ -25,7 +25,7 @@ export interface ColorGroup {
 
 export interface ElementGroup {
   key: string;
-  type: "text" | "rect" | "ellipse" | "icon";
+  type: "text" | "rect" | "ellipse" | "icon" | "image";
   /** Glyph for text layers, layer name otherwise. */
   label: string;
   usages: UsageLocation[];

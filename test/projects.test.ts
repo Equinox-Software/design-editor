@@ -226,6 +226,24 @@ describe("projects view", () => {
     expect(h.toasts.some((toast) => toast.includes("Restored aaa1111"))).toBe(true);
   });
 
+  test("shows shimmering layout boxes while projects load", async () => {
+    const container = document.createElement("div") as unknown as HTMLElement;
+    let finish: ((response: Response) => void) | null = null;
+    const request = (async () => new Promise<Response>((resolve) => (finish = resolve))) as unknown as typeof fetch;
+    const view = createProjectsView(
+      container,
+      { openFile: () => {}, active: () => null, toast: () => {} },
+      { request },
+    );
+    const loading = view.reload();
+    expect(container.querySelector(".skeleton-projects")).toBeTruthy();
+    expect(container.querySelectorAll(".skeleton-card").length).toBe(3);
+    finish!(Response.json({ root: "/workspace", templates: [], projects: [PROJECT] }));
+    await loading;
+    expect(container.querySelector(".skeleton-projects")).toBeNull();
+    expect(container.textContent).toContain("demo");
+  });
+
   test("the project framework is chosen in the project settings", async () => {
     const asked: Array<{ project: string; framework: string }> = [];
     const h = await setup({}, {

@@ -5,6 +5,7 @@
 // creates a project from a template or imports one from git or a local folder.
 
 import { FRAMEWORKS, frameworkLabel, type Framework } from "./components.ts";
+import { skeleton } from "./skeleton.ts";
 
 export interface ProjectFile {
   path: string;
@@ -281,7 +282,7 @@ function createFolderBrowser(request: typeof fetch, initial: string, onNavigate?
       return;
     }
     if (!folder) {
-      element.appendChild(el("div", "projects-note", "Loading folders…"));
+      element.appendChild(skeleton("folders"));
       return;
     }
     const dirs = el("div", "folder-list");
@@ -367,7 +368,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         diff.setAttribute("aria-expanded", String(opening));
         if (!opening || loaded) return;
         loaded = true;
-        body.textContent = "Loading diff…";
+        body.replaceChildren(skeleton("diff"));
         void apiRequest<CommitDetail>(fetcher, projectUrl(name, `/history/${entry.hash}`)).then(
           (detail) => {
             body.textContent = detail.patch || "No textual changes (binary or empty file).";
@@ -434,7 +435,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       target.replaceChildren(renderHistoryList(name, cached));
       return;
     }
-    target.replaceChildren(el("div", "projects-note", "Loading history…"));
+    target.replaceChildren(skeleton("history"));
     void apiRequest<{ entries: HistoryEntry[] }>(fetcher, projectUrl(name, "/history")).then(
       (result) => {
         historyEntries.set(name, result.entries);
@@ -581,7 +582,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     if (!state.isOpen) return;
     if (state.error) holder.append(el("div", "projects-note error", state.error), button("Try again", "ghost-btn small", () => void load(true)));
     if (!state.found) {
-      if (state.isLoading) holder.append(el("div", "projects-note", "Looking for screens…"));
+      if (state.isLoading) holder.append(skeleton("code-screens"));
       else if (!state.error) void load(false);
       return;
     }
@@ -785,7 +786,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     }
 
     if (loading && !payload) {
-      container.appendChild(el("div", "projects-note", "Loading projects…"));
+      container.appendChild(skeleton("projects"));
       return;
     }
     if (error) {

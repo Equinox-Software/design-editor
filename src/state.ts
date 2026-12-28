@@ -9,7 +9,7 @@ import { computeLayout, type LayoutEntry } from "./layout.ts";
 import type { Guide, SnapKinds } from "./snap.ts";
 import type { DropPlace } from "./structure.ts";
 
-export type Tool = "select" | "hand" | "frame" | "rect" | "ellipse" | "text" | "icon" | "comment" | "link";
+export type Tool = "select" | "hand" | "frame" | "rect" | "ellipse" | "text" | "icon" | "image" | "comment" | "link";
 
 const MAX_HISTORY = 80;
 

@@ -1,0 +1,198 @@
+// Shimmering layout placeholders for views whose content loads asynchronously.
+// Each kind mirrors the shape of the real content so the layout does not jump.
+
+export type SkeletonKind =
+  | "projects"
+  | "history"
+  | "folders"
+  | "code-screens"
+  | "diff"
+  | "docs"
+  | "docs-nav"
+  | "icons"
+  | "icon-sets";
+
+function make(tag: string, className?: string): HTMLElement {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  return node;
+}
+
+function block(width?: number | string, height?: number | string, extra = ""): HTMLElement {
+  const node = make("div", `skeleton${extra ? ` ${extra}` : ""}`);
+  node.setAttribute("aria-hidden", "true");
+  if (width !== undefined) node.style.width = typeof width === "number" ? `${width}px` : width;
+  if (height !== undefined) node.style.height = typeof height === "number" ? `${height}px` : height;
+  return node;
+}
+
+function row(children: HTMLElement[], className = "skeleton-row"): HTMLElement {
+  const node = make("div", className);
+  node.setAttribute("aria-hidden", "true");
+  node.append(...children);
+  return node;
+}
+
+function wrapper(kind: SkeletonKind, label: string): HTMLElement {
+  const root = make("div", `skeleton-layout skeleton-${kind}`);
+  root.setAttribute("role", "status");
+  root.setAttribute("aria-busy", "true");
+  root.setAttribute("aria-label", label);
+  const text = make("span", "sr-only");
+  text.textContent = label;
+  root.appendChild(text);
+  return root;
+}
+
+function projects(): HTMLElement {
+  const root = wrapper("projects", "Loading projects…");
+  const grid = make("div", "skeleton-project-grid");
+  grid.setAttribute("aria-hidden", "true");
+  for (let index = 0; index < 3; index += 1) {
+    const card = make("div", "skeleton-card");
+    card.append(
+      row([block("48%", 13), block(56, 9)], "skeleton-card-head"),
+      block("78%", 10),
+      block("64%", 10),
+      block("70%", 10),
+      block(96, 22, "skeleton-pill"),
+    );
+    grid.appendChild(card);
+  }
+  root.appendChild(grid);
+  return root;
+}
+
+function history(): HTMLElement {
+  const root = wrapper("history", "Loading history…");
+  const list = make("div", "skeleton-list");
+  list.setAttribute("aria-hidden", "true");
+  for (let index = 0; index < 3; index += 1) {
+    list.appendChild(row([block(52, 10), block(`${54 + (index % 2) * 14}%`, 10), block(64, 10), block(48, 10)], "skeleton-history-row"));
+  }
+  root.appendChild(list);
+  return root;
+}
+
+function folders(): HTMLElement {
+  const root = wrapper("folders", "Loading folders…");
+  const list = make("div", "skeleton-folder-list");
+  list.setAttribute("aria-hidden", "true");
+  for (const width of ["34%", "48%", "28%", "56%", "40%"]) {
+    list.appendChild(row([block(width, 10)], "skeleton-folder-row"));
+  }
+  root.appendChild(list);
+  return root;
+}
+
+function codeScreens(): HTMLElement {
+  const root = wrapper("code-screens", "Looking for screens…");
+  const body = make("div", "skeleton-code-list");
+  body.setAttribute("aria-hidden", "true");
+  body.append(
+    row([block(84, 26, "skeleton-pill"), block(118, 26, "skeleton-pill"), block(26, 26, "skeleton-square")], "skeleton-code-options"),
+    block("100%", 28, "skeleton-input"),
+  );
+  const module = make("div", "skeleton-module");
+  module.append(
+    row([block(14, 14, "skeleton-square"), block("32%", 11), block(22, 16, "skeleton-pill")], "skeleton-module-head"),
+    ...["46%", "38%", "52%"].map((width) => row([block(13, 13, "skeleton-square"), block(width, 10), block(42, 9)], "skeleton-screen-row")),
+  );
+  body.appendChild(module);
+  body.appendChild(row([block(62, 28, "skeleton-pill"), block(104, 28, "skeleton-pill")], "skeleton-code-foot"));
+  root.appendChild(body);
+  return root;
+}
+
+function diff(): HTMLElement {
+  const root = wrapper("diff", "Loading diff…");
+  const body = make("div", "skeleton-diff");
+  body.setAttribute("aria-hidden", "true");
+  for (const [width, indent] of [["38%", 0], ["60%", 12], ["72%", 12], ["48%", 12], ["30%", 0], ["58%", 0]] as const) {
+    const line = block(width, 9);
+    line.style.marginLeft = indent ? `${indent}px` : "";
+    body.appendChild(line);
+  }
+  root.appendChild(body);
+  return root;
+}
+
+function docs(): HTMLElement {
+  const root = wrapper("docs", "Loading page…");
+  const body = make("div", "skeleton-doc");
+  body.setAttribute("aria-hidden", "true");
+  body.append(block("46%", 24), block("28%", 10));
+  for (const width of ["100%", "96%", "90%", "72%"]) body.appendChild(block(width, 11));
+  body.append(block("32%", 15));
+  for (const width of ["100%", "94%", "84%"]) body.appendChild(block(width, 11));
+  body.append(block("64%", 96, "skeleton-panel"));
+  root.appendChild(body);
+  return root;
+}
+
+function docsNav(): HTMLElement {
+  const root = wrapper("docs-nav", "Loading pages…");
+  const nav = make("div", "skeleton-doc-nav");
+  nav.setAttribute("aria-hidden", "true");
+  for (const width of ["68%", "52%", "76%", "60%", "44%", "70%"]) nav.appendChild(block(width, 12));
+  root.appendChild(nav);
+  return root;
+}
+
+function icons(): HTMLElement {
+  const root = wrapper("icons", "Loading icons…");
+  const grid = make("div", "skeleton-icon-grid");
+  grid.setAttribute("aria-hidden", "true");
+  for (let index = 0; index < 30; index += 1) grid.appendChild(block(undefined, undefined, "skeleton-icon"));
+  root.appendChild(grid);
+  return root;
+}
+
+function iconSets(): HTMLElement {
+  const root = wrapper("icon-sets", "Loading icon sets…");
+  const grid = make("div", "skeleton-set-grid");
+  grid.setAttribute("aria-hidden", "true");
+  for (let index = 0; index < 6; index += 1) {
+    const card = make("div", "skeleton-set-card");
+    const samples = row(
+      Array.from({ length: 5 }, () => block(16, 16, "skeleton-icon")),
+      "skeleton-set-samples",
+    );
+    card.append(block("58%", 12), block("42%", 9), samples);
+    grid.appendChild(card);
+  }
+  root.appendChild(grid);
+  return root;
+}
+
+/** A shimmering placeholder shaped like the content that is loading. */
+export function skeleton(kind: SkeletonKind, label?: string): HTMLElement {
+  const root = (() => {
+    switch (kind) {
+      case "projects":
+        return projects();
+      case "history":
+        return history();
+      case "folders":
+        return folders();
+      case "code-screens":
+        return codeScreens();
+      case "diff":
+        return diff();
+      case "docs":
+        return docs();
+      case "docs-nav":
+        return docsNav();
+      case "icons":
+        return icons();
+      case "icon-sets":
+        return iconSets();
+    }
+  })();
+  if (label) {
+    root.setAttribute("aria-label", label);
+    const text = root.querySelector<HTMLElement>(".sr-only");
+    if (text) text.textContent = label;
+  }
+  return root;
+}

@@ -4,6 +4,7 @@
 
 import { renderMarkdown } from "./markdown.ts";
 import { renderMermaid } from "./mermaid.ts";
+import { skeleton } from "./skeleton.ts";
 
 interface DocEntry {
   slug: string;
@@ -54,7 +55,7 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
   const open = async (slug: string): Promise<void> => {
     active = slug;
     renderNav();
-    note("Loading…");
+    article.replaceChildren(skeleton("docs"));
     try {
       const response = await fetch(docsUrl(`api/docs/${encodeURIComponent(slug)}`));
       if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
@@ -79,13 +80,15 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
   });
 
   const load = async (): Promise<void> => {
-    note("Loading…");
+    nav.replaceChildren(skeleton("docs-nav"));
+    article.replaceChildren(skeleton("docs"));
     try {
       const response = await fetch(docsUrl("api/docs"));
       if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
       entries = (await response.json()) as DocEntry[];
       if (entries.length === 0) {
         summary.textContent = "";
+        nav.replaceChildren();
         note("No documentation yet.");
         return;
       }
@@ -94,6 +97,7 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
       await open(entries.find((entry) => entry.slug === requested)?.slug ?? entries[0].slug);
     } catch (error) {
       entries = null;
+      nav.replaceChildren();
       note(
         `Could not load the documentation index: ${error instanceof Error ? error.message : String(error)}. Start the editor with "bun run design" so serve.ts can provide /api/docs.`,
         "docs-error"

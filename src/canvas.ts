@@ -96,6 +96,8 @@ interface NodeView {
   text: Text | null;
   /** Inline SVG of an icon layer. */
   icon: SVGSVGElement | null;
+  /** Placeholder shown by an image layer without a picture. */
+  imagePlaceholder: HTMLElement | null;
   /** Navigation badge (a real element - ::after is the JSONForms badge). */
   link: HTMLElement;
   /** Last applied box/style signature. */
@@ -136,6 +138,7 @@ function createView(node: DesignNode): NodeView {
   let title: HTMLElement | null = null;
   let text: Text | null = null;
   let icon: SVGSVGElement | null = null;
+  let imagePlaceholder: HTMLElement | null = null;
 
   if (node.type === "frame") {
     title = el("span", "frame-title");
@@ -155,6 +158,12 @@ function createView(node: DesignNode): NodeView {
       icon.setAttribute("aria-hidden", "true");
       wrapper.appendChild(icon);
     }
+    if (node.type === "image") {
+      imagePlaceholder = el("span", "image-placeholder");
+      imagePlaceholder.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.8 17l5.2-4.4 3.8 3.2 2.6-2.2 3 2.8"/></svg><span>Image</span>';
+      wrapper.appendChild(imagePlaceholder);
+    }
     content = el("div", "node-children");
     content.style.position = "absolute";
     content.style.inset = "0";
@@ -165,7 +174,7 @@ function createView(node: DesignNode): NodeView {
   link.style.display = "none";
   wrapper.appendChild(link);
 
-  return { wrapper, content, title, text, icon, link, box: "", textValue: "", titleValue: "", jfKey: "", linkValue: "", iconSignature: "" };
+  return { wrapper, content, title, text, icon, imagePlaceholder, link, box: "", textValue: "", titleValue: "", jfKey: "", linkValue: "", iconSignature: "" };
 }
 
 /** Everything that decides the wrapper's (and frame content's) box styles. */
@@ -248,6 +257,14 @@ function updateTitle(view: NodeView, node: DesignNode, editing: boolean): void {
     view.titleValue = wanted;
   }
   view.title.style.display = node.jsonforms ? "none" : "";
+}
+
+function updateImagePlaceholder(view: NodeView, node: DesignNode, doc: DesignDoc): void {
+  if (!view.imagePlaceholder) return;
+  const hasImage = imageOf(doc, node) !== null;
+  view.imagePlaceholder.style.display = hasImage ? "none" : "";
+  if (hasImage) view.wrapper.dataset.hasImage = "true";
+  else delete view.wrapper.dataset.hasImage;
 }
 
 function updateBadge(view: NodeView, node: DesignNode, dataSchema: unknown): void {
@@ -333,6 +350,7 @@ function renderNode(
   updateText(view, node, false);
   updateTitle(view, node, options.editingTitleId === node.id);
   updateBadge(view, node, dataSchema);
+  updateImagePlaceholder(view, node, doc);
   updateComponent(view, node, doc, entry.parentId === null);
   if (node.type === "icon" && node.icon) {
     icons.ensure([node.icon]);

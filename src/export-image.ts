@@ -172,6 +172,16 @@ function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number
       if (icon) parts.push(icon);
       break;
     }
+    case "image": {
+      const image = imageOf(ctx.doc, node);
+      if (fill !== "none" || stroke || !image) parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}/>`);
+      if (image) parts.push(`<image x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" preserveAspectRatio="xMidYMid meet" href="${image}"/>`);
+      else {
+        const size = Math.max(11, Math.min(14, w / 12, h / 8));
+        parts.push(`<text x="${fmt(x + w / 2)}" y="${fmt(y + h / 2 + size * 0.35)}" font-size="${fmt(size)}" font-weight="500" fill="#8A8F9A" text-anchor="middle">Image</text>`);
+      }
+      break;
+    }
     default: {
       const image = imageOf(ctx.doc, node);
       if (fill !== "none" || stroke || !image) parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}/>`);

@@ -39,6 +39,8 @@ export interface LiveBridge {
   overrides(): LiveOverride[];
   /** Measures the page as it is shown now. */
   capture(): PageCapture;
+  /** Shows animated press, hold and key markers over the page. */
+  dots(enabled: boolean): void;
   selected(): Element | null;
   update(options: LiveBridgeOptions): void;
   destroy(): void;
@@ -127,6 +129,12 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
   const changes = new Map<Element, Map<string, Change>>();
   let picking = false;
   let selected: Element | null = null;
+  let dotsOn = false;
+  let dotsLayer: HTMLElement | null = null;
+  let dotsStyle: HTMLStyleElement | null = null;
+  const holds = new Map<number, { dot: HTMLElement; timer: number }>();
+  const heldKeys = new Map<string, HTMLElement>();
+  let pointer = { x: 0, y: 0 };
 
   const overlay = (color: string): HTMLElement => {
     const box = doc.createElement("div");
@@ -158,7 +166,7 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
     box.style.height = `${rect.height}px`;
   };
 
-  const isOverlay = (element: Element): boolean => element === hoverBox || element === selectBox;
+  const isOverlay = (element: Element): boolean => element === hoverBox || element === selectBox || element === dotsLayer || Boolean(dotsLayer?.contains(element));
 
   // The served bridge script is driven by the editor in the parent window;
   // direct installs call the methods below instead. Events go to the local
@@ -251,6 +259,123 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
     emitOverrides([]);
   };
 
+  const DOTS_CSS = `
+@keyframes slate-dot-ripple { 0% { transform: translate(-50%, -50%) scale(.55); opacity: .9; } 100% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; } }
+@keyframes slate-dot-hold { 0% { transform: translate(-50%, -50%) scale(.8); opacity: .9; } 100% { transform: translate(-50%, -50%) scale(1.55); opacity: .35; } }
+@keyframes slate-dot-fade { 0% { transform: translate(-50%, -50%) scale(1.55); opacity: .35; } 100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; } }
+@keyframes slate-key-fade { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.88); } }
+.slate-interaction-layer { position: fixed; inset: 0; z-index: 2147483646; pointer-events: none; overflow: hidden; }
+.slate-press { position: absolute; width: 28px; height: 28px; border-radius: 50%; background: rgba(79, 107, 240, .42); border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(79, 107, 240, .75); transform: translate(-50%, -50%); animation: slate-dot-ripple .55s ease-out forwards; }
+.slate-press.holding { animation: slate-dot-hold .7s ease-in-out infinite alternate; }
+.slate-press.release { animation: slate-dot-fade .4s ease-out forwards; }
+.slate-key { position: absolute; padding: 4px 9px; border-radius: 7px; background: #1f2329; color: #fff; border: 1px solid rgba(255, 255, 255, .25); box-shadow: 0 3px 10px rgba(0, 0, 0, .25); font: 600 12px/1.2 ui-sans-serif, system-ui, sans-serif; white-space: nowrap; transform: translate(-50%, -50%); animation: slate-key-fade .7s ease-out forwards; }
+.slate-key.holding { animation: none; }
+.slate-key.release { animation: slate-key-fade .55s ease-out forwards; }
+`;
+
+  const clearDots = (): void => {
+    for (const { dot, timer } of holds.values()) {
+      win.clearTimeout(timer);
+      dot.remove();
+    }
+    holds.clear();
+    for (const element of heldKeys.values()) element.remove();
+    heldKeys.clear();
+    dotsLayer?.replaceChildren();
+  };
+
+  const onDotsDown = (event: Event): void => {
+    if (!dotsOn || !dotsLayer) return;
+    const target = event.target as Element | null;
+    if (target && isOverlay(target)) return;
+    const pointerEvent = event as PointerEvent;
+    const x = Number.isFinite(pointerEvent.clientX) ? pointerEvent.clientX : pointer.x;
+    const y = Number.isFinite(pointerEvent.clientY) ? pointerEvent.clientY : pointer.y;
+    pointer = { x, y };
+    const dot = doc.createElement("div");
+    dot.className = "slate-press";
+    dot.style.left = `${x}px`;
+    dot.style.top = `${y}px`;
+    dotsLayer.appendChild(dot);
+    const id = Number.isFinite(pointerEvent.pointerId) ? pointerEvent.pointerId : 1;
+    const timer = win.setTimeout(() => dot.classList.add("holding"), 260);
+    holds.set(id, { dot, timer });
+  };
+
+  const onDotsUp = (event: Event): void => {
+    const pointerEvent = event as PointerEvent;
+    const id = Number.isFinite(pointerEvent.pointerId) ? pointerEvent.pointerId : 1;
+    const active = holds.get(id);
+    if (!active) return;
+    win.clearTimeout(active.timer);
+    holds.delete(id);
+    active.dot.classList.remove("holding");
+    active.dot.classList.add("release");
+    win.setTimeout(() => active.dot.remove(), 450);
+  };
+
+  const keyLabel = (event: KeyboardEvent): string => {
+    const key = event.key;
+    if (key === " ") return "Space";
+    if (key.length === 1) return event.shiftKey ? key.toUpperCase() : key.toUpperCase();
+    return key;
+  };
+
+  const onDotsKeyDown = (event: KeyboardEvent): void => {
+    if (!dotsOn || !dotsLayer || event.repeat) return;
+    if (heldKeys.has(event.code || event.key)) return;
+    const label = doc.createElement("div");
+    label.className = "slate-key holding";
+    label.textContent = keyLabel(event);
+    const x = pointer.x || win.innerWidth / 2;
+    const y = pointer.y || win.innerHeight / 2;
+    label.style.left = `${Math.min(win.innerWidth - 20, Math.max(20, x))}px`;
+    label.style.top = `${Math.max(20, y - 42)}px`;
+    dotsLayer.appendChild(label);
+    heldKeys.set(event.code || event.key, label);
+  };
+
+  const onDotsKeyUp = (event: KeyboardEvent): void => {
+    const id = event.code || event.key;
+    const label = heldKeys.get(id);
+    if (!label) return;
+    heldKeys.delete(id);
+    label.classList.remove("holding");
+    label.classList.add("release");
+    win.setTimeout(() => label.remove(), 600);
+  };
+
+  const onDotsMove = (event: Event): void => {
+    const pointerEvent = event as PointerEvent;
+    if (Number.isFinite(pointerEvent.clientX) && Number.isFinite(pointerEvent.clientY)) pointer = { x: pointerEvent.clientX, y: pointerEvent.clientY };
+  };
+
+  const ensureDots = (): void => {
+    if (dotsLayer) return;
+    dotsStyle = doc.createElement("style");
+    dotsStyle.textContent = DOTS_CSS;
+    dotsLayer = doc.createElement("div");
+    dotsLayer.className = "slate-interaction-layer";
+    (doc.documentElement ?? doc.body).append(dotsStyle, dotsLayer);
+    doc.addEventListener("pointerdown", onDotsDown, true);
+    doc.addEventListener("pointerup", onDotsUp, true);
+    doc.addEventListener("pointercancel", onDotsUp, true);
+    doc.addEventListener("pointermove", onDotsMove, true);
+    doc.addEventListener("keydown", onDotsKeyDown, true);
+    doc.addEventListener("keyup", onDotsKeyUp, true);
+  };
+
+  const dots = (enabled: boolean): void => {
+    dotsOn = enabled;
+    if (enabled) {
+      ensureDots();
+      if (dotsLayer) dotsLayer.style.display = "";
+    } else {
+      clearDots();
+      if (dotsLayer) dotsLayer.style.display = "none";
+    }
+  };
+
   const capture = (): PageCapture => capturePage(win, isOverlay);
 
   const pick = (enabled: boolean): void => {
@@ -307,6 +432,7 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
     else if (command.type === "clear") clearStyle(command.prop, command.selector);
     else if (command.type === "reset") reset();
     else if (command.type === "capture") send({ channel: LIVE_CHANNEL, type: "captured", page: capture() });
+    else if (command.type === "dots") dots(command.enabled);
   };
   if (canPost) win.addEventListener("message", onMessage);
 
@@ -317,6 +443,7 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
     reset,
     overrides,
     capture,
+    dots,
     selected: () => selected,
     update: (next: LiveBridgeOptions): void => {
       if (next.handlers) handlers = next.handlers;
@@ -328,6 +455,17 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
       doc.removeEventListener("click", onClick, true);
       win.removeEventListener("resize", onReposition);
       if (canPost) win.removeEventListener("message", onMessage);
+      clearDots();
+      doc.removeEventListener("pointerdown", onDotsDown, true);
+      doc.removeEventListener("pointerup", onDotsUp, true);
+      doc.removeEventListener("pointercancel", onDotsUp, true);
+      doc.removeEventListener("pointermove", onDotsMove, true);
+      doc.removeEventListener("keydown", onDotsKeyDown, true);
+      doc.removeEventListener("keyup", onDotsKeyUp, true);
+      dotsStyle?.remove();
+      dotsLayer?.remove();
+      dotsLayer = null;
+      dotsStyle = null;
       hoverBox.remove();
       selectBox.remove();
       delete (win as BridgeWindow).__slateLiveBridge;

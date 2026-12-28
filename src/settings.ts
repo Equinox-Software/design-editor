@@ -91,9 +91,29 @@ interface Row {
   control: { kind: "switch"; key: BooleanKey } | { kind: "number"; key: NumberKey; unit: string } | { kind: "choice"; key: "codeLanguage" | "codeScreen"; options: Array<{ id: string; label: string }> };
 }
 
-const PAGE: Array<{ title: string; rows: Row[] }> = [
+interface Section {
+  id: string;
+  title: string;
+  description: string;
+  /** Inline SVG body, 16 x 16. */
+  icon: string;
+  rows: Row[];
+}
+
+const ICONS = {
+  canvas: '<rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/><path d="M5.5 6.5h5M5.5 9.5h3"/>',
+  keyboard: '<rect x="2" y="4.5" width="12" height="7" rx="1.5"/><path d="M4.3 7h.1M6.4 7h.1M8.5 7h.1M10.6 7h.1M5 9.4h6"/>',
+  files: '<path d="M3 2.5h6l4 4v7H3z"/><path d="M9 2.5v4h4"/>',
+  code: '<path d="M5.5 5.5L2.5 8l3 2.5M10.5 5.5l3 2.5-3 2.5M9 3.5l-2 9"/>',
+  help: '<circle cx="8" cy="8" r="5.5"/><path d="M6.3 6.3a1.8 1.8 0 1 1 2.7 1.5c-.6.4-1 .8-1 1.7M8 11.4h.1"/>',
+} as const;
+
+const PAGE: Section[] = [
   {
+    id: "canvas",
     title: "Canvas",
+    description: "Snapping, guides and the dot grid while designing.",
+    icon: ICONS.canvas,
     rows: [
       { label: "Snap to centers", hint: "While moving and resizing. Hold Alt to place freely.", control: { kind: "switch", key: "snapCenters" } },
       { label: "Snap to edges", hint: "Edges of the frame and of the layers beside it.", control: { kind: "switch", key: "snapEdges" } },
@@ -103,21 +123,30 @@ const PAGE: Array<{ title: string; rows: Row[] }> = [
     ],
   },
   {
+    id: "keyboard",
     title: "Keyboard",
+    description: "How far the arrow keys move layers.",
+    icon: ICONS.keyboard,
     rows: [
       { label: "Arrow keys move by", control: { kind: "number", key: "nudge", unit: "px" } },
       { label: "With Shift", control: { kind: "number", key: "bigNudge", unit: "px" } },
     ],
   },
   {
+    id: "files",
     title: "Project files",
+    description: "Saving designs back to their project and noticing other versions.",
+    icon: ICONS.files,
     rows: [
       { label: "Save automatically", hint: "Saves a design of a project shortly after each change. Every save is a version you can go back to.", control: { kind: "switch", key: "autoSave" } },
       { label: "Notice changes by others", hint: "Looks for a newer version of the open file when you come back to this window.", control: { kind: "switch", key: "checkFile" } },
     ],
   },
   {
+    id: "code",
     title: "Screens from code",
+    description: "How pages and forms of a connected codebase become screens.",
+    icon: ICONS.code,
     rows: [
       { label: "Texts in", hint: "Used when the codebase has this language, else its default texts.", control: { kind: "choice", key: "codeLanguage", options: [{ id: "de", label: "German" }, { id: "en", label: "English" }, { id: "fr", label: "French" }, { id: "nl", label: "Dutch" }] } },
       { label: "Drawn for", hint: "App pages adapt to this size. Forms keep their own width.", control: { kind: "choice", key: "codeScreen", options: CODE_SCREENS } },
@@ -125,18 +154,40 @@ const PAGE: Array<{ title: string; rows: Row[] }> = [
   },
 ];
 
+export interface SettingsLinks {
+  docs(): void;
+  changelog(): void;
+  shortcuts?(): void;
+  theme?(): void;
+}
+
 export interface SettingsView {
   render(): void;
 }
 
-export function createSettingsView(container: HTMLElement, read: () => Settings, change: (settings: Settings) => void): SettingsView {
+function iconSvg(body: string): SVGSVGElement {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg") as SVGSVGElement;
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = body;
+  return svg;
+}
+
+export function createSettingsView(container: HTMLElement, read: () => Settings, change: (settings: Settings) => void, links?: SettingsLinks): SettingsView {
   const set = (values: Partial<Settings>): void => change(readSettings({ ...read(), ...values }));
 
   const controlFor = ({ label, control }: Row): HTMLElement => {
     const value = read()[control.key];
     if (control.kind === "choice") {
       const select = document.createElement("select");
-      select.append(...control.options.map((option) => new Option(option.label, option.id, false, option.id === value)));
+      select.setAttribute("aria-label", label);
+      for (const option of control.options) {
+        const entry = document.createElement("option");
+        entry.value = option.id;
+        entry.textContent = option.label;
+        entry.selected = option.id === value;
+        select.appendChild(entry);
+      }
       select.addEventListener("change", () => set({ [control.key]: select.value }));
       return select;
     }
@@ -145,6 +196,7 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
     if (control.kind === "switch") {
       input.className = "switch";
       input.setAttribute("role", "switch");
+      input.setAttribute("aria-label", label);
       input.checked = value as boolean;
       input.addEventListener("change", () => set({ [control.key]: input.checked }));
       return input;
@@ -163,13 +215,34 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
   };
 
   const render = (): void => {
-    const groups = PAGE.map(({ title, rows }) => {
-      const group = document.createElement("section");
-      group.className = "settings-section";
+    const header = document.createElement("header");
+    header.className = "settings-hero";
+    const title = document.createElement("h2");
+    title.textContent = "Workspace settings";
+    const intro = document.createElement("p");
+    intro.textContent = "Defaults for this browser. Project-specific choices such as the framework live on each project card.";
+    header.append(title, intro);
+
+    const grid = document.createElement("div");
+    grid.className = "settings-grid";
+    for (const entry of PAGE) {
+      const card = document.createElement("section");
+      card.className = "settings-card";
+      card.dataset.section = entry.id;
+      const head = document.createElement("header");
+      head.className = "settings-card-head";
+      const icon = document.createElement("span");
+      icon.className = "settings-icon";
+      icon.appendChild(iconSvg(entry.icon));
+      const titles = document.createElement("div");
       const heading = document.createElement("h3");
-      heading.textContent = title;
-      group.appendChild(heading);
-      for (const row of rows) {
+      heading.textContent = entry.title;
+      const description = document.createElement("p");
+      description.textContent = entry.description;
+      titles.append(heading, description);
+      head.append(icon, titles);
+      card.appendChild(head);
+      for (const row of entry.rows) {
         const line = document.createElement("label");
         line.className = "settings-row";
         const text = document.createElement("span");
@@ -181,10 +254,64 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
           text.appendChild(hint);
         }
         line.append(text, controlFor(row));
-        group.appendChild(line);
+        card.appendChild(line);
       }
-      return group;
-    });
+      grid.appendChild(card);
+    }
+
+    const help = document.createElement("section");
+    help.className = "settings-card settings-card-help";
+    help.dataset.section = "resources";
+    const helpHead = document.createElement("header");
+    helpHead.className = "settings-card-head";
+    const helpIcon = document.createElement("span");
+    helpIcon.className = "settings-icon";
+    helpIcon.appendChild(iconSvg(ICONS.help));
+    const helpTitles = document.createElement("div");
+    const helpTitle = document.createElement("h3");
+    helpTitle.textContent = "Documentation and resources";
+    const helpDescription = document.createElement("p");
+    helpDescription.textContent = "Guides for every feature, what changed recently and the full shortcut list.";
+    helpTitles.append(helpTitle, helpDescription);
+    helpHead.append(helpIcon, helpTitles);
+    help.appendChild(helpHead);
+    const linkGrid = document.createElement("div");
+    linkGrid.className = "settings-links";
+    const addLink = (id: string, label: string, hint: string, glyph: string, run?: () => void): void => {
+      if (!run) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "settings-link";
+      button.dataset.link = id;
+      const mark = document.createElement("span");
+      mark.className = "settings-link-icon";
+      mark.appendChild(iconSvg(glyph));
+      const copy = document.createElement("span");
+      const name = document.createElement("strong");
+      name.textContent = label;
+      const small = document.createElement("small");
+      small.textContent = hint;
+      copy.append(name, small);
+      const arrow = document.createElement("span");
+      arrow.className = "settings-link-arrow";
+      arrow.textContent = "›";
+      button.append(mark, copy, arrow);
+      button.addEventListener("click", run);
+      linkGrid.appendChild(button);
+    };
+    addLink("docs", "Documentation", "All guides in the Docs view", '<path d="M3 2.5h6l4 4v7H3z"/><path d="M9 2.5v4h4M5.5 8.5h5M5.5 11h3.5"/>', links?.docs);
+    addLink("changelog", "Changelog", "What changed and when", '<path d="M8 3.5v9M3.5 8h9"/><circle cx="8" cy="8" r="5.5"/>', links?.changelog);
+    addLink("shortcuts", "Keyboard shortcuts", "Every key in one table", ICONS.keyboard, links?.shortcuts);
+    addLink("theme", "Theme and screen sizes", "Colors, dark mode and preview sizes", '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11M8 8l3.8-3.8"/>', links?.theme);
+    if (linkGrid.childElementCount > 0) help.appendChild(linkGrid);
+    grid.appendChild(help);
+    if (linkGrid.childElementCount === 0) help.remove();
+
+    const footer = document.createElement("footer");
+    footer.className = "settings-footer";
+    const note = document.createElement("span");
+    note.className = "settings-saved";
+    note.textContent = "Changes are saved automatically in this browser.";
     const reset = document.createElement("button");
     reset.type = "button";
     reset.className = "ghost-btn";
@@ -193,7 +320,8 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
       change({ ...DEFAULT_SETTINGS });
       render();
     });
-    container.replaceChildren(...groups, reset);
+    footer.append(note, reset);
+    container.replaceChildren(header, grid, footer);
   };
   return { render };
 }

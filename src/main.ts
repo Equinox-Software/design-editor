@@ -52,6 +52,7 @@ import { compareDesigns, placeBeside, takeScreen } from "./compare.ts";
 import { createFindView } from "./find-view.ts";
 import { attachLayerDrag } from "./layer-drag.ts";
 import { screenFromCapture } from "./live-capture.ts";
+import { pageMockImage } from "./live-shot.ts";
 import { CODE_SCREENS, createSettingsView, loadSettings, parseScreen, saveSettings, type Settings } from "./settings.ts";
 import { countOverrides, createComponent, detachCopy, dissolveComponent, insertCopy, insertKitComponent, renderComponents, resetCopy, selectedCopy } from "./component-view.ts";
 import { componentObstacle, mastersOf } from "./instances.ts";
@@ -172,7 +173,28 @@ const liveView = createLiveView({
   copyCss: $<HTMLButtonElement>("#live-copy-css"),
   resetAll: $<HTMLButtonElement>("#live-reset"),
   capture: $<HTMLButtonElement>("#live-capture"),
+  captureMenu: $<HTMLButtonElement>("#live-capture-menu"),
+  capturePopover: $<HTMLElement>("#live-capture-popover"),
+  captureFull: $<HTMLButtonElement>('#live-capture-popover [data-capture="full"]'),
+  captureBox: $<HTMLButtonElement>('#live-capture-popover [data-capture="box"]'),
+  record: $<HTMLButtonElement>('#live-capture-popover [data-capture="record"]'),
+  dots: $<HTMLInputElement>("#live-dots"),
+  recording: $<HTMLElement>("#live-recording"),
+  boxOverlay: $<HTMLElement>("#live-box-overlay"),
+  boxSelection: $<HTMLElement>("#live-box-selection"),
   captured: addCapturedScreen,
+  screenshot: (page, area) => {
+    const image = pageMockImage(page, editor.doc, area);
+    if (!image) {
+      toast("There was nothing on the page to capture");
+      return;
+    }
+    const file = `${editor.doc.name || "live"}-${area ? "region" : "screenshot"}`;
+    void downloadMockPng(image, file, area ? 2 : 1).then(
+      () => toast(`Saved ${file}.png`),
+      (error) => toast(`Could not save the screenshot: ${error instanceof Error ? error.message : String(error)}`),
+    );
+  },
   copy: copyText,
 });
 const jsonformsPanel = $<HTMLElement>("#jsonforms-panel");
@@ -187,6 +209,7 @@ const componentsPanel = $<HTMLElement>("#components-panel");
 const componentsBody = $<HTMLElement>("#components-body");
 const componentsSummary = $<HTMLElement>("#components-summary");
 const settingsPanel = $<HTMLElement>("#settings-panel");
+const codeOpenButton = $<HTMLButtonElement>("#code-open");
 const projectBadge = $<HTMLButtonElement>("#project-badge");
 const iconsPanel = $<HTMLElement>("#icons-panel");
 const iconsBody = $<HTMLElement>("#icons-body");
@@ -337,6 +360,7 @@ const ICONS: Record<string, string> = {
   ellipse: '<circle cx="8" cy="8" r="5.2"/>',
   text: '<path d="M3.2 3.5h9.6M8 3.5v9M5.6 12.5h4.8"/>',
   icon: '<path d="M8 2.3l1.8 3.7 4 .6-2.9 2.8.7 4L8 11.5l-3.6 1.9.7-4-2.9-2.8 4-.6z"/>',
+  image: '<rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/><circle cx="6" cy="6.4" r="1.1"/><path d="M3.5 11l3-2.6 2.2 1.9 1.6-1.4 2.2 2.1"/>',
   comment: '<path d="M3 4.2h10v6.2H7.2L4.4 12.8v-2.4H3z"/>',
 };
 
@@ -348,6 +372,7 @@ const TOOLS: Array<{ tool: Tool; label: string; shortcut: string }> = [
   { tool: "ellipse", label: "Ellipse", shortcut: "O" },
   { tool: "text", label: "Text", shortcut: "T" },
   { tool: "icon", label: "Icon", shortcut: "I" },
+  { tool: "image", label: "Image", shortcut: "M" },
   { tool: "comment", label: "Comment", shortcut: "C" },
 ];
 
@@ -561,9 +586,23 @@ function changeSettings(next: Settings): void {
   saveSettings(localStorage, next);
 }
 applySettings(settings);
-const settingsView = createSettingsView($<HTMLElement>("#settings-body"), () => settings, changeSettings);
+function openDocs(slug?: string): void {
+  setTab("docs");
+  docsView.show(slug);
+}
+
+const settingsView = createSettingsView($<HTMLElement>("#settings-body"), () => settings, changeSettings, {
+  docs: () => openDocs(),
+  changelog: () => openDocs("changelog"),
+  shortcuts: () => showShortcuts(),
+  theme: () => {
+    setTab("canvas");
+    if (themePanel.classList.contains("hidden")) themeToggle.click();
+  },
+});
 $<HTMLButtonElement>("#settings-open").addEventListener("click", () => setTab(stage.dataset.view === "settings" ? "canvas" : "settings"));
 $<HTMLButtonElement>("#settings-close").addEventListener("click", () => setTab("canvas"));
+$<HTMLButtonElement>("#docs-back").addEventListener("click", () => setTab("settings"));
 settingsPanel.addEventListener("keydown", (event) => {
   if (event.key === "Escape") setTab("canvas");
 });
@@ -880,7 +919,9 @@ const setTab = (tab: Tab): void => {
   // The drawers belong to the canvas; another view puts them away.
   if (tab !== "canvas") closeDrawers();
   stage.dataset.view = tab;
-  const group = groupedTabs.find((button) => button.dataset.tab === tab)?.dataset.group;
+  const group = groupedTabs.find((button) => button.dataset.tab === tab)?.dataset.group ?? (tab === "code" || tab === "jsonforms" || tab === "rust" ? "source" : undefined);
+  codeOpenButton.classList.toggle("active", group === "source");
+  codeOpenButton.setAttribute("aria-pressed", String(group === "source"));
   if (group) {
     lastInGroup.set(group, tab);
     stage.dataset.group = group;
@@ -1030,6 +1071,11 @@ window.addEventListener("editor:open-icons", (event) => {
   const ref = (event as CustomEvent<{ ref?: IconRef }>).detail?.ref;
   if (ref) showIconInBrowser(ref);
   setTab("icons");
+});
+
+codeOpenButton.addEventListener("click", () => {
+  if (stage.dataset.group === "source") setTab("canvas");
+  else setTab(lastInGroup.get("source") ?? "code");
 });
 
 const activateTab = (button: HTMLButtonElement): void => {
@@ -1806,6 +1852,8 @@ function collectCommands(): Command[] {
   for (const name of mastersOf(editor.doc).keys()) add("Component", `Insert copy of ${name}`, () => insertAtCenter(name));
   for (const spec of componentsFor(activeFramework())) add("Component", `Add ${spec.label}`, () => insertComponent(spec.id));
   add("Action", "Open settings", () => setTab("settings"));
+  add("Action", "Documentation", () => openDocs());
+  add("Action", "Changelog", () => openDocs("changelog"));
   add("Action", "Theme and screen sizes", () => {
     if (themePanel.classList.contains("hidden")) themeToggle.click();
   });

@@ -16,6 +16,7 @@ import {
   type LiveOverride,
 } from "./live-protocol.ts";
 import { installLiveBridge } from "./live-bridge.ts";
+import type { CaptureArea } from "./live-shot.ts";
 
 const LIVE_URL_KEY = "slate.live.url";
 
@@ -64,6 +65,8 @@ export interface LiveClient {
   reset(): void;
   /** Asks for the page as layers; the answer goes to `onCapture`. */
   capture(): void;
+  /** Shows or hides the in-page press, hold and key markers. */
+  dots(enabled: boolean): void;
   destroy(): void;
 }
 
@@ -86,6 +89,7 @@ export function createDirectClient(
     clearStyle: (prop, selector) => bridge.clearStyle(prop, selector),
     reset: () => bridge.reset(),
     capture: () => handlers.onCapture?.(bridge.capture()),
+    dots: (enabled) => bridge.dots(enabled),
     destroy: () => bridge.destroy(),
   };
 }
@@ -111,6 +115,7 @@ export function createBridgeClient(frame: HTMLIFrameElement, win: Window, handle
     clearStyle: (prop, selector) => send({ channel: LIVE_CHANNEL, type: "clear", prop, selector }),
     reset: () => send({ channel: LIVE_CHANNEL, type: "reset" }),
     capture: () => send({ channel: LIVE_CHANNEL, type: "capture" }),
+    dots: (enabled) => send({ channel: LIVE_CHANNEL, type: "dots", enabled }),
     destroy: () => win.removeEventListener("message", listener),
   };
 }
@@ -129,14 +134,33 @@ export interface LiveViewElements {
   copyCss: HTMLButtonElement;
   resetAll: HTMLButtonElement;
   capture: HTMLButtonElement;
+  captureMenu: HTMLButtonElement;
+  capturePopover: HTMLElement;
+  captureFull: HTMLButtonElement;
+  captureBox: HTMLButtonElement;
+  record: HTMLButtonElement;
+  dots: HTMLInputElement;
+  recording: HTMLElement;
+  boxOverlay: HTMLElement;
+  boxSelection: HTMLElement;
   copy: (text: string, label: string) => void;
   /** Receives the page as measured, unchecked when it is of another origin. */
   captured: (page: unknown) => void;
+  /** Saves the page, or a rectangle of it, as a screenshot. */
+  screenshot: (page: unknown, area: CaptureArea | null) => void;
 }
 
 export interface LiveView {
   show(): void;
   open(url: string): void;
+}
+
+interface ActiveRecording {
+  recorder: MediaRecorder;
+  stream: MediaStream;
+  chunks: Blob[];
+  timer: number;
+  saved: boolean;
 }
 
 export function createLiveView(elements: LiveViewElements): LiveView {
@@ -150,6 +174,10 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   let applied: LiveOverride[] = [];
   let connectTimer: number | null = null;
   const rows = new Map<string, HTMLElement>();
+  let pendingCapture: ((page: unknown) => void) | null = null;
+  let boxMode: { startX: number; startY: number } | null = null;
+  let recording: ActiveRecording | null = null;
+  let recordClock = 0;
 
   const setStatus = (text: string): void => {
     elements.status.textContent = text;
@@ -321,9 +349,22 @@ export function createLiveView(elements: LiveViewElements): LiveView {
     elements.controls.appendChild(custom);
   };
 
+  const setCaptureControls = (enabled: boolean): void => {
+    elements.capture.disabled = !enabled;
+    elements.captureFull.disabled = !enabled || recording !== null;
+    elements.captureBox.disabled = !enabled || recording !== null;
+    elements.record.disabled = !enabled;
+    if (!enabled) setCaptureOpen(false);
+  };
+
+  const setCaptureOpen = (open: boolean): void => {
+    elements.capturePopover.classList.toggle("hidden", !open);
+    elements.captureMenu.setAttribute("aria-expanded", String(open));
+  };
+
   const markReady = (via: "direct" | "bridge"): void => {
     connected = true;
-    elements.capture.disabled = false;
+    setCaptureControls(true);
     if (connectTimer !== null) {
       window.clearTimeout(connectTimer);
       connectTimer = null;
@@ -331,6 +372,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
     setStatus(via === "direct" ? "connected" : "connected via bridge");
     elements.hint.classList.add("hidden");
     client?.pick(picking);
+    client?.dots(elements.dots.checked);
   };
 
   const handlers: LiveClientHandlers = {
@@ -346,7 +388,12 @@ export function createLiveView(elements: LiveViewElements): LiveView {
       syncRows();
       renderOverrides();
     },
-    onCapture: (page) => void loadPictures(page, readPicture).then(() => elements.captured(page)),
+    onCapture: (page) =>
+      void loadPictures(page, readPicture).then(() => {
+        const action = pendingCapture ?? elements.captured;
+        pendingCapture = null;
+        action(page);
+      }),
   };
 
   const showBridgeHint = (): void => {
@@ -376,11 +423,199 @@ export function createLiveView(elements: LiveViewElements): LiveView {
     elements.hint.classList.remove("hidden");
   };
 
+  const requestCapture = (action: (page: unknown) => void): void => {
+    if (!client) return;
+    pendingCapture = action;
+    client.capture();
+  };
+
+  const cancelBox = (): void => {
+    boxMode = null;
+    elements.boxOverlay.classList.add("hidden");
+    elements.boxSelection.classList.add("hidden");
+    elements.boxOverlay.style.cursor = "";
+  };
+
+  const startBoxMode = (): void => {
+    setCaptureOpen(false);
+    boxMode = null;
+    elements.boxOverlay.classList.remove("hidden");
+    elements.boxSelection.classList.add("hidden");
+    elements.boxOverlay.style.cursor = "crosshair";
+    setStatus("Drag a box over the page to capture it");
+  };
+
+  const boxPoint = (event: PointerEvent): { x: number; y: number } => {
+    const rect = elements.boxOverlay.getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  };
+
+  elements.boxOverlay.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const point = boxPoint(event);
+    boxMode = { startX: point.x, startY: point.y };
+    elements.boxOverlay.setPointerCapture?.(event.pointerId);
+    Object.assign(elements.boxSelection.style, { left: `${point.x}px`, top: `${point.y}px`, width: "0px", height: "0px" });
+    elements.boxSelection.classList.remove("hidden");
+  });
+  elements.boxOverlay.addEventListener("pointermove", (event) => {
+    if (!boxMode) return;
+    const point = boxPoint(event);
+    const left = Math.min(boxMode.startX, point.x);
+    const top = Math.min(boxMode.startY, point.y);
+    const width = Math.abs(point.x - boxMode.startX);
+    const height = Math.abs(point.y - boxMode.startY);
+    Object.assign(elements.boxSelection.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
+  });
+  const finishBox = (event: PointerEvent): void => {
+    if (!boxMode) return;
+    const point = boxPoint(event);
+    const start = boxMode;
+    const left = Math.min(start.startX, point.x);
+    const top = Math.min(start.startY, point.y);
+    const width = Math.abs(point.x - start.startX);
+    const height = Math.abs(point.y - start.startY);
+    cancelBox();
+    if (width < 4 || height < 4) {
+      setStatus("The capture box was too small");
+      return;
+    }
+    let scrollX = 0;
+    let scrollY = 0;
+    try {
+      scrollX = elements.frame.contentWindow?.scrollX ?? 0;
+      scrollY = elements.frame.contentWindow?.scrollY ?? 0;
+    } catch {
+      // A cross-origin frame keeps its scroll position.
+    }
+    const area: CaptureArea = { x: left + scrollX, y: top + scrollY, w: width, h: height };
+    setStatus("Capturing the box…");
+    requestCapture((page) => {
+      setStatus(connected ? "connected" : "");
+      elements.screenshot(page, area);
+    });
+  };
+  elements.boxOverlay.addEventListener("pointerup", finishBox);
+  elements.boxOverlay.addEventListener("pointercancel", cancelBox);
+
+  const formatClock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
+  const updateRecordingUi = (): void => {
+    elements.record.textContent = recording ? "Stop video recording" : "Record video";
+    elements.captureFull.disabled = !connected || recording !== null;
+    elements.captureBox.disabled = !connected || recording !== null;
+    elements.recording.classList.toggle("hidden", !recording);
+    if (recording) elements.recording.textContent = `● REC ${formatClock(Math.floor((Date.now() - recordClock) / 1000))}`;
+  };
+
+  const stopRecording = (save = true): void => {
+    const active = recording;
+    if (!active) return;
+    recording = null;
+    window.clearInterval(active.timer);
+    active.recorder.stop();
+    active.saved = save;
+    window.setTimeout(() => {
+      for (const track of active.stream.getTracks()) track.stop();
+    }, 0);
+    elements.recording.classList.add("hidden");
+    elements.record.textContent = "Record video";
+    updateRecordingUi();
+  };
+
+  const startRecording = async (): Promise<void> => {
+    setCaptureOpen(false);
+    if (recording) {
+      stopRecording(true);
+      return;
+    }
+    if (!navigator.mediaDevices?.getDisplayMedia || typeof MediaRecorder === "undefined") {
+      setStatus("Video recording is not supported in this browser");
+      return;
+    }
+    setStatus("Choose a tab or window to record…");
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false });
+      const types = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
+      const mimeType = types.find((type) => MediaRecorder.isTypeSupported?.(type));
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      const chunks: Blob[] = [];
+      recordClock = Date.now();
+      const active: ActiveRecording = {
+        recorder,
+        stream,
+        chunks,
+        timer: window.setInterval(updateRecordingUi, 500),
+        saved: true,
+      };
+      recording = active;
+      recorder.addEventListener("dataavailable", (event) => {
+        if (event.data.size > 0) chunks.push(event.data);
+      });
+      recorder.addEventListener("stop", () => {
+        const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
+        if (active.saved && blob.size > 0) {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `${(document.title || "live").replace(/\s*-\s*Slate$/, "").replace(/[^\w.-]+/g, "-")}-recording.webm`;
+          link.click();
+          URL.revokeObjectURL(url);
+          setStatus("Recording saved");
+        }
+      });
+      stream.getVideoTracks()[0]?.addEventListener("ended", () => stopRecording(true));
+      if (elements.dots.checked) client?.dots(true);
+      recorder.start(1000);
+      updateRecordingUi();
+      setStatus("Recording - stop in the Capture menu when done");
+    } catch (error) {
+      recording = null;
+      setStatus(error instanceof Error && error.name === "NotAllowedError" ? "Recording cancelled" : "Could not start recording");
+      updateRecordingUi();
+    }
+  };
+
+  elements.captureMenu.addEventListener("click", () => {
+    setCaptureOpen(elements.capturePopover.classList.contains("hidden"));
+  });
+  document.addEventListener("pointerdown", (event) => {
+    const target = event.target as Node;
+    if (!elements.capturePopover.classList.contains("hidden") && !elements.capturePopover.contains(target) && !elements.captureMenu.contains(target)) setCaptureOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (boxMode || !elements.boxOverlay.classList.contains("hidden")) {
+      cancelBox();
+      setStatus(connected ? "connected" : "");
+    } else if (!elements.capturePopover.classList.contains("hidden")) {
+      setCaptureOpen(false);
+    }
+  });
+  elements.captureFull.addEventListener("click", () => {
+    setCaptureOpen(false);
+    setStatus("Capturing the page…");
+    requestCapture((page) => {
+      setStatus(connected ? "connected" : "");
+      elements.screenshot(page, null);
+    });
+  });
+  elements.captureBox.addEventListener("click", startBoxMode);
+  elements.record.addEventListener("click", () => void startRecording());
+  elements.dots.addEventListener("change", () => {
+    if (client && connected) client.dots(elements.dots.checked);
+  });
+
   const teardown = (): void => {
+    if (recording) void stopRecording(false);
+    cancelBox();
+    client?.dots(false);
     client?.destroy();
     client = null;
     connected = false;
-    elements.capture.disabled = true;
+    pendingCapture = null;
+    setCaptureControls(false);
     selection = null;
     applied = [];
     rows.clear();
@@ -464,7 +699,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   elements.reload.addEventListener("click", () => {
     if (currentUrl) open(currentUrl);
   });
-  elements.capture.addEventListener("click", () => client?.capture());
+  elements.capture.addEventListener("click", () => requestCapture(elements.captured));
   elements.pick.addEventListener("click", () => setPicking(!picking));
   elements.copyCss.addEventListener("click", () => elements.copy(overridesToCss(applied), "CSS"));
   elements.resetAll.addEventListener("click", () => client?.reset());
@@ -472,6 +707,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   const saved = localStorage.getItem(LIVE_URL_KEY);
   if (saved) elements.url.value = saved;
   setPicking(true);
+  setCaptureControls(false);
 
   return {
     open,

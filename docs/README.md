@@ -4,7 +4,7 @@ The README is the quick start; these pages explain the parts in depth.
 
 | Page | What it covers |
 | --- | --- |
-| [The design editor](design-editor.md) | The canvas, the views, themes, component looks and the Docs tab. |
+| [The design editor](design-editor.md) | The canvas, the views, themes, component looks and settings. |
 | [Projects](projects.md) | Workspaces, templates, version history, connected codebases and saving. |
 | [Screens, states and links](screens.md) | Modelling an app's screens, states and navigation, and exporting the flow. |
 | [Comments](comments.md) | Markdown review notes pinned to the layout, Mermaid diagrams and the comment syntax. |
@@ -17,4 +17,4 @@ The README is the quick start; these pages explain the parts in depth.
 | [Changelog](changelog.md) | User-visible changes, newest first. |
 
 All pages are plain Markdown, so they read fine on GitHub, in a text editor, or
-in the design editor's **Docs** tab.
+in the design editor's **Docs** view (settings → Documentation).

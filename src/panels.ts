@@ -4,7 +4,7 @@
 
 import type { Editor } from "./state.ts";
 import type { DesignNode, IconRef, JsonFormsElement, ResizeRule } from "./model.ts";
-import { DEVICES, findNode, findParent, RESIZE_X, RESIZE_Y, resolveColor, walkNodes } from "./model.ts";
+import { DEVICES, findNode, findParent, IMAGE_URL, imageOf, RESIZE_X, RESIZE_Y, resolveColor, walkNodes } from "./model.ts";
 import { boundsOf, computeLayout, type LayoutEntry } from "./layout.ts";
 import { centeringParent, centerInParent } from "./snap.ts";
 import { distributeLayers } from "./structure.ts";
@@ -103,6 +103,7 @@ function layerRow(node: DesignNode, depth: number): HTMLElement {
   const shape = el("span", `shape shape-${node.type}`);
   if (node.type === "text") shape.textContent = "T";
   if (node.type === "icon") shape.textContent = "✦";
+  if (node.type === "image") shape.textContent = "▧";
   icon.appendChild(shape);
   row.appendChild(icon);
 
@@ -941,6 +942,90 @@ function renderLinkInspector(editor: Editor, container: HTMLElement, node: Desig
   }
 }
 
+/** Picture of the selected image layer: upload, replace or remove a picture. */
+function renderImageInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
+  const box = section(container, "Image");
+  const url = imageOf(editor.doc, node);
+  const preview = el("div", "insp-image-preview");
+  if (url) {
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = node.name;
+    preview.appendChild(img);
+  } else {
+    const icon = document.createElement("span");
+    icon.className = "insp-image-empty";
+    icon.innerHTML =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.8 17l5.2-4.4 3.8 3.2 2.6-2.2 3 2.8"/></svg><span>No picture yet</span>';
+    preview.appendChild(icon);
+  }
+  box.appendChild(preview);
+
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/png,image/jpeg,image/gif,image/webp,image/svg+xml";
+  input.className = "sr-only";
+  input.setAttribute("aria-label", "Choose an image");
+  const error = el("div", "insp-image-error");
+  error.hidden = true;
+  const fail = (message: string): void => {
+    error.textContent = message;
+    error.hidden = false;
+  };
+
+  const actions = el("div", "insp-actions");
+  const pick = el("button", "ghost-btn") as HTMLButtonElement;
+  pick.type = "button";
+  pick.textContent = url ? "Replace image…" : "Choose image…";
+  pick.addEventListener("click", () => input.click());
+  actions.appendChild(pick);
+  if (url) {
+    const clear = el("button", "ghost-btn") as HTMLButtonElement;
+    clear.type = "button";
+    clear.textContent = "Remove picture";
+    clear.addEventListener("click", () =>
+      updateSelected(editor, (target) => {
+        delete target.image;
+      }),
+    );
+    actions.appendChild(clear);
+  }
+  box.append(input, actions, error);
+
+  input.addEventListener("change", () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    error.hidden = true;
+    if (file.size > 4_000_000) {
+      fail("That image is larger than 4 MB - pick a smaller one.");
+      input.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const value = String(reader.result ?? "");
+      if (!IMAGE_URL.test(value)) {
+        fail("That file is not a PNG, JPEG, GIF, WebP or SVG image.");
+        return;
+      }
+      editor.update((doc) => {
+        const target = findNode(doc.root, node.id);
+        if (!target) return;
+        const images = { ...(doc.images ?? {}) };
+        const base = file.name.replace(/[^\w.-]+/g, "-").replace(/^-+|-+$/g, "") || "image";
+        let name = base;
+        for (let index = 2; images[name] !== undefined && images[name] !== value; index += 1) name = `${index}-${base}`;
+        images[name] = value;
+        doc.images = images;
+        target.image = name;
+        if (!target.name || target.name === "Image") target.name = base.replace(/\.[^.]+$/, "");
+      });
+    };
+    reader.onerror = () => fail("Could not read that image.");
+    reader.readAsDataURL(file);
+  });
+}
+
 /** Icon library, variant and name of the selected icon layer. */
 function renderIconInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
   const box = section(container, "Icon");
@@ -1290,6 +1375,7 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
 
   renderComponentInspector(editor, container, node);
   if (node.type === "icon") renderIconInspector(editor, container, node);
+  if (node.type === "image") renderImageInspector(editor, container, node);
   renderResponsiveInspector(editor, container, node, framework);
   renderScreenInspector(editor, container, node);
   renderLinkInspector(editor, container, node);

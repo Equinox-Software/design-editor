@@ -15,6 +15,7 @@ import {
   type IconifyCollection,
   type MuiVariant,
 } from "./icons.ts";
+import { skeleton } from "./skeleton.ts";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PAGE = 120;
@@ -89,12 +90,6 @@ function iconCell(ref: IconRef, hooks: IconBrowserHooks, catalog: IconCatalog): 
   button.appendChild(svgFor(ref, catalog));
   button.addEventListener("click", () => hooks.onPick(ref));
   return button;
-}
-
-function note(text: string, className = "icons-note"): HTMLElement {
-  const node = el("div", className);
-  node.textContent = text;
-  return node;
 }
 
 function errorNote(source: string, message: string, retry: () => void): HTMLElement {
@@ -214,7 +209,7 @@ function renderMuiGrid(editor: Editor, content: HTMLElement, summary: HTMLElemen
   }
   if (!catalog.muiReady()) {
     summary.textContent = "MUI";
-    content.appendChild(note("Loading the MUI icon set…"));
+    content.appendChild(skeleton("icons", "Loading the MUI icon set…"));
     return;
   }
 
@@ -261,7 +256,7 @@ function renderCollections(editor: Editor, content: HTMLElement, summary: HTMLEl
   const collections = catalog.collections();
   if (collections.length === 0) {
     summary.textContent = "Iconify";
-    content.appendChild(note("Loading the Iconify collections…"));
+    content.appendChild(skeleton("icon-sets", "Loading the Iconify collections…"));
     return;
   }
   summary.textContent = `${collections.length} Iconify collections`;
@@ -303,7 +298,7 @@ function renderCollectionIcons(editor: Editor, content: HTMLElement, summary: HT
   const names = catalog.collectionNames(state.collection);
   if (!names) {
     summary.textContent = state.collection;
-    content.appendChild(note(`Loading ${state.collection}…`));
+    content.appendChild(skeleton("icons", `Loading ${state.collection}…`));
     return;
   }
   const failure = catalog.failure(state.collection);
@@ -327,7 +322,7 @@ function renderSearch(editor: Editor, content: HTMLElement, summary: HTMLElement
   const results = catalog.search(state.query, PAGE);
   if (!results) {
     summary.textContent = "Searching Iconify…";
-    content.appendChild(note(`Searching all Iconify sets for "${state.query}"…`));
+    content.appendChild(skeleton("icons", `Searching all Iconify sets for "${state.query}"…`));
     return;
   }
   const failure = catalog.failure("search");

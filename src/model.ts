@@ -1,7 +1,7 @@
 // Core document model of the design editor. Pure data - no DOM access - so it
 // is safe to import from tests and from the design file parser.
 
-export type NodeType = "frame" | "rect" | "ellipse" | "text" | "icon";
+export type NodeType = "frame" | "rect" | "ellipse" | "text" | "icon" | "image";
 
 export interface StackLayout {
   dir: "row" | "column";
@@ -182,12 +182,12 @@ export function createNode(type: NodeType, partial: Partial<DesignNode> = {}): D
   const defaults: DesignNode = {
     id: nextId(),
     type,
-    name: type === "frame" ? "Frame" : type === "text" ? "Text" : type === "rect" ? "Rectangle" : type === "icon" ? "Icon" : "Ellipse",
+    name: type === "frame" ? "Frame" : type === "text" ? "Text" : type === "rect" ? "Rectangle" : type === "icon" ? "Icon" : type === "image" ? "Image" : "Ellipse",
     x: 0,
     y: 0,
     w: type === "text" ? 200 : type === "icon" ? 24 : 240,
-    h: type === "text" ? 32 : type === "icon" ? 24 : 160,
-    fill: type === "frame" ? "#FFFFFF" : type === "text" || type === "icon" ? "none" : "#E7E9EE",
+    h: type === "text" ? 32 : type === "icon" ? 24 : type === "image" ? 160 : 160,
+    fill: type === "frame" ? "#FFFFFF" : type === "text" || type === "icon" ? "none" : type === "image" ? "#EEF1F5" : "#E7E9EE",
     radius: type === "frame" ? 12 : type === "icon" ? 0 : 8,
     opacity: 1,
     border: null,

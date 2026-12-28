@@ -98,7 +98,7 @@ function boundsOf(boxes: Box[]): Box {
 }
 
 function isBox(node: DesignNode): boolean {
-  return node.type === "frame" || node.type === "rect";
+  return node.type === "frame" || node.type === "rect" || node.type === "image";
 }
 
 function canStretch(node: DesignNode): boolean {

@@ -8,7 +8,7 @@ import { createNode, DEVICES, IMAGE_URL, newCommentId, walkNodes, RESIZE_X, RESI
 import { isMuiVariant } from "./icons.ts";
 import { linkInstance, mastersOf, OVERRIDABLE, overridesOf, partKeys, rebuildInstance, type Override } from "./instances.ts";
 
-const NODE_TYPES: readonly NodeType[] = ["frame", "rect", "ellipse", "text", "icon"];
+const NODE_TYPES: readonly NodeType[] = ["frame", "rect", "ellipse", "text", "icon", "image"];
 
 /** Signs, digits, an optional fraction and an optional exponent. */
 const NUMERIC = /^[+-]?(\d+(\.\d+)?|\.\d+)([eE][+-]?\d+)?$/;
@@ -470,7 +470,7 @@ export function parseDesign(source: string): DesignDoc {
     // `text` and `icon` are both node types and property keywords, so inside a
     // block a `text "..."` or `icon mui ...` line without a brace is a property,
     // not a broken header.
-    if (isNodeType(head) && (current === null || (head !== "text" && head !== "icon"))) {
+    if (isNodeType(head) && (current === null || (head !== "text" && head !== "icon" && head !== "image"))) {
       fail(lineNo, `expected "{" at the end of the "${head}" header`);
     }
 

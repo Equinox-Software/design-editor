@@ -29,7 +29,10 @@ the page base the same way.
 - **Checks** - the `Checks` tab lists low contrast, cut-off text, small touch
   targets, clipped layers, layers that break on a device, missing tokens and flow
   problems; click a finding to jump to its layer.
-- **Draw** - frames, rectangles, ellipses and text; double-click text to edit, or double-click a frame title on the canvas to rename the screen in place.
+- **Draw** - frames, rectangles, ellipses, text, icons and image placeholders
+  (`F`, `R`, `O`, `T`, `I`, `M`); double-click text to edit, or double-click a
+  frame title on the canvas to rename the screen in place. An image layer shows
+  a placeholder until a picture is chosen in the inspector.
 - **Layers** - a tree with nesting, filter, rename, show/hide.
 - **Inspector** - position, size, fill (hex or `@token`), radius, opacity, text
   properties, stack layout and [responsive rules](screens.md#how-a-screen-adapts).
@@ -54,6 +57,10 @@ the page base the same way.
   edited in the inspector (see [Icons](icons.md)).
 - **Files** (`☰`) - save/open `.slate` files, open JSONForms JSON files, share via
   URL hash, autosave to localStorage.
+- **Settings** (`⚙`) - cards for canvas, keyboard, project files and screens
+  from code, with links to the documentation, changelog, keyboard shortcuts and
+  theme panel. The code views (Slate, JSONForms, Rust) open from the icon at
+  the bottom-left corner of the canvas.
 - **Keyboard and touch** - tool keys, undo/redo, duplicate, nudge, zoom and the
   `?` for all [shortcuts](shortcuts.md); the tool bar and tab bar are arrow-navigable single Tab
   stops. On touch, one finger drags and two fingers pinch-zoom.
@@ -70,12 +77,14 @@ the page base the same way.
   its UI in place: local addresses are proxied automatically, other origins
   join through a bridge script, and the changes copy back as CSS (see
   [Live UI editing](live.md)).
-- **Docs** - the `Docs` tab lists the Markdown pages in the repository's
-  `docs/` directory and renders the selected one (see below).
+- **Docs** - opened from the documentation and changelog links in settings;
+  lists the Markdown pages in the repository's `docs/` directory and renders the
+  selected one (see below).
 
-## The Docs tab
+## The Docs view
 
-The docs page is intentionally small and has three pieces:
+The docs page is intentionally small and has three pieces (it opens from the
+links in settings and has a back button to settings):
 
 1. `serve.ts` exposes the documentation over HTTP:
    - `GET /api/docs` - JSON list of `{ slug, title }` (title = first `#`
@@ -208,5 +217,5 @@ before the layer tree - see [Comments](comments.md).
 | `src/viewport.ts`, `src/preview.ts` | Preview mode and its viewports. |
 | `src/panels.ts` | Layers, inspector, tokens, comments and overview panels. |
 | `src/agent.ts` | The local command agent. |
-| `src/markdown.ts`, `src/mermaid.ts`, `src/docs.ts` | Markdown and Mermaid rendering, the Docs tab. |
+| `src/markdown.ts`, `src/mermaid.ts`, `src/docs.ts` | Markdown and Mermaid rendering, the Docs view. |
 | `src/projects.ts`, `project-server.ts` | The Projects tab, its wizard and the workspace API. |

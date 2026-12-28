@@ -2,12 +2,20 @@
 
 User-visible changes to the Slate design editor, newest first. One section per
 day with changes; internal work (refactors, tests, tooling, deployment) is left
-out. The same page is rendered by the editor's **Docs** tab.
+out. The same page is rendered by the editor's **Docs** view (settings → Changelog).
 
 ## 2026-12-28
 
 ### Added
 
+- **Image placeholder layers** - press `M` or pick the Image tool to place an
+  image placeholder on the canvas, then choose, replace or remove its picture in
+  the inspector.
+- **Live capture modes** - the Live tab's **Capture** menu saves a full-page
+  screenshot or a drawn-box screenshot as PNG, records a video, and can show
+  presses, holds and key presses as animated interaction dots.
+- **Loading skeletons** - Projects, history, the screens in code, Docs and Icons
+  show shimmering layout boxes while their content loads.
 - **Rename frame titles on the canvas** - double-click a frame title to rename
   the screen in place.
 - **More components for each framework** - a project picks its framework
@@ -19,6 +27,11 @@ out. The same page is rendered by the editor's **Docs** tab.
 
 ### Changed
 
+- **Settings page** - redesigned into section cards with links to the
+  documentation, changelog, shortcuts and theme panel; Docs is no longer a main
+  tab.
+- **Code in the corner** - the code views moved to an icon button in the
+  bottom-left corner of the canvas.
 - **Adding components** - new and reusable components land inside the selected
   frame when there is one, and the same components are in command search.
 

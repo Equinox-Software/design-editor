@@ -52,6 +52,7 @@ describe("live URL handling", () => {
 describe("live protocol", () => {
   test("recognizes commands and events by channel and type", () => {
     expect(isLiveCommand({ channel: LIVE_CHANNEL, type: "pick", enabled: true })).toBe(true);
+    expect(isLiveCommand({ channel: LIVE_CHANNEL, type: "dots", enabled: true })).toBe(true);
     expect(isLiveCommand({ channel: LIVE_CHANNEL, type: "nope" })).toBe(false);
     expect(isLiveCommand({ channel: "other", type: "pick" })).toBe(false);
     expect(isLiveEvent({ channel: LIVE_CHANNEL, type: "ready" })).toBe(true);
@@ -125,6 +126,22 @@ describe("live bridge", () => {
     expect(button.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }))).toBe(false);
     bridge.pick(false);
     expect(button.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }))).toBe(true);
+  });
+
+  test("interaction dots mark presses, holds and keys in the page", () => {
+    const window = setupWindow(`<button id="go">Go</button>`);
+    const bridge = installLiveBridge(window as unknown as Window, {});
+    bridge.dots(true);
+    const document = window.document;
+    expect(document.querySelector(".slate-interaction-layer")).toBeTruthy();
+    document.dispatchEvent(new window.MouseEvent("pointerdown", { bubbles: true, clientX: 12, clientY: 18, button: 0 }));
+    expect(document.querySelectorAll(".slate-press")).toHaveLength(1);
+    document.dispatchEvent(new window.MouseEvent("pointerup", { bubbles: true, clientX: 12, clientY: 18 }));
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "a", code: "KeyA", bubbles: true }));
+    expect(document.querySelectorAll(".slate-key")).toHaveLength(1);
+    document.dispatchEvent(new window.KeyboardEvent("keyup", { key: "a", code: "KeyA", bubbles: true }));
+    bridge.dots(false);
+    expect(document.querySelectorAll(".slate-press, .slate-key")).toHaveLength(0);
   });
 
   test("reset restores the original inline styles", () => {

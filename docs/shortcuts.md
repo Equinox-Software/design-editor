@@ -14,6 +14,7 @@ Every shortcut of the design editor. Press `?` in the editor to open this page.
 | `O` | Ellipse |
 | `T` | Text |
 | `I` | Icon |
+| `M` | Image placeholder |
 | `C` | Comment |
 | `L` | Link the selection to a screen: click the target frame |
 
