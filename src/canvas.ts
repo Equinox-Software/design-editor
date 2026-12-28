@@ -46,6 +46,8 @@ export interface RenderOptions {
   /** Image layer whose crop rectangle is being edited on the canvas. */
   cropId?: string | null;
   drop?: DropPlace | null;
+  /** Layers tagged for the agent, in order. */
+  tags?: string[];
   /** UI library whose component look the layers are shown in. */
   look?: Look;
   /** Identifies the document content; the layer tree is left alone while it stays the same. */
@@ -522,6 +524,12 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
       }
     }
   }
+  options.tags?.forEach((id, index) => {
+    const entry = layout.get(id);
+    if (!entry) return;
+    appendScreenBox(overlay, view, entry, "tag-box");
+    overlay.lastElementChild!.appendChild(el("span", "tag-label")).textContent = `@${index + 1}`;
+  });
 
   if (options.drop) {
     const { parentId, line } = options.drop;

@@ -1,0 +1,124 @@
+// Layers tagged for the agent: what "@2" in an instruction means, tasks left on
+// layers for a coding agent, and the description a coding agent gets of them.
+// Pure data, no DOM.
+
+import type { DesignDoc, DesignNode } from "./model.ts";
+import { findNode, walkNodes } from "./model.ts";
+import { DEFAULT_STATE, linkOf, rootFrameOf, screenIdOf, screenStateOf } from "./flow.ts";
+import { componentOf } from "./components.ts";
+import { serializeDesign } from "./format.ts";
+import type { LayoutEntry } from "./layout.ts";
+
+/** Names from the screen down to the layer. */
+export function layerPath(doc: DesignDoc, id: string): string {
+  const find = (nodes: DesignNode[], trail: string[]): string[] | null => {
+    for (const node of nodes) {
+      const path = [...trail, node.name];
+      if (node.id === id) return path;
+      const deeper = find(node.children, path);
+      if (deeper) return deeper;
+    }
+    return null;
+  };
+  return (find(doc.root, []) ?? []).join(" › ");
+}
+
+export interface Mentions {
+  /** The instruction with every "@2" taken out, or turned into the screen it stands for. */
+  prompt: string;
+  /** The instruction with the layers' names in place of "@2", for a reader without the tags. */
+  named: string;
+  /** The layers it is about: the mentioned ones, else all that are tagged. */
+  ids: string[];
+  /** Mentions no tag exists for. */
+  unknown: string[];
+}
+
+/** Resolves mentions by the order of the tags; "to @2" names the screen of that layer. */
+export function resolveMentions(doc: DesignDoc, prompt: string, tags: readonly string[]): Mentions {
+  const unknown: string[] = [];
+  const mentioned: string[] = [];
+  const tagAt = (number: string): string | null => {
+    const id = tags[Number(number) - 1];
+    if (id === undefined) unknown.push(`@${number}`);
+    return id ?? null;
+  };
+  const rest = prompt
+    .replace(/\bto\s+@(\d+)\b/gi, (_, number: string) => {
+      const id = tagAt(number);
+      const frame = id === null ? null : rootFrameOf(doc, id);
+      if (!frame) return "";
+      const state = screenStateOf(frame);
+      return `to ${screenIdOf(frame)}${state === DEFAULT_STATE ? "" : ` state ${state}`}`;
+    })
+    .replace(/@(\d+)\b/g, (_, number: string) => {
+      const id = tagAt(number);
+      if (id !== null && !mentioned.includes(id)) mentioned.push(id);
+      return "";
+    });
+  const named = prompt.replace(/@(\d+)\b/g, (mention, number: string) => {
+    const node = findNode(doc.root, tags[Number(number) - 1] ?? "");
+    return node ? `"${node.name}"` : mention;
+  });
+  return { named, prompt: rest.replace(/\s+/g, " ").trim(), ids: mentioned.length > 0 ? mentioned : [...tags], unknown };
+}
+
+export interface Task {
+  node: DesignNode;
+  path: string;
+  text: string;
+}
+
+/** Tasks left on layers, in the order of the design. */
+export function tasksOf(doc: DesignDoc): Task[] {
+  const tasks: Task[] = [];
+  walkNodes(doc.root, (node) => {
+    if (node.task) tasks.push({ node, path: layerPath(doc, node.id), text: node.task });
+  });
+  return tasks;
+}
+
+const MAX_SOURCE_LINES = 60;
+
+/** The layer in the .slate format, shortened, without tokens and pictures. */
+function sourceOf(doc: DesignDoc, node: DesignNode): string {
+  const text = serializeDesign({ name: "", tokens: {}, root: [{ ...node, task: undefined }] });
+  const lines = text.slice(text.indexOf("\n") + 1).trim().split("\n").map((line) => (line.length > 200 ? `${line.slice(0, 200)}…` : line));
+  return lines.length > MAX_SOURCE_LINES ? [...lines.slice(0, MAX_SOURCE_LINES), `… ${lines.length - MAX_SOURCE_LINES} more lines`].join("\n") : lines.join("\n");
+}
+
+export interface DescribedLayer {
+  id: string;
+  /** What to do with this layer. */
+  task?: string;
+}
+
+/** Explains layers to a coding agent that sees the files, but not the canvas. */
+export function describeLayers(doc: DesignDoc, layout: ReadonlyMap<string, LayoutEntry>, layers: DescribedLayer[], context: { file?: string; prompt?: string } = {}): string {
+  const parts: string[] = [];
+  if (context.prompt) parts.push(context.prompt);
+  parts.push(`Design: ${doc.name}${context.file ? ` (${context.file})` : ""}`);
+  layers.forEach(({ id, task }, index) => {
+    const node = findNode(doc.root, id);
+    const entry = layout.get(id);
+    const frame = rootFrameOf(doc, id);
+    if (!node || !entry || !frame) return;
+    const screen = layout.get(frame.id)!;
+    const state = screenStateOf(frame);
+    const component = componentOf(node, node === frame);
+    const link = linkOf(node);
+    const lines = [
+      `## @${index + 1} ${node.name}`,
+      ...(task ? ["", task, ""] : [""]),
+      `- Layer: ${layerPath(doc, id)}`,
+      `- Screen: ${screenIdOf(frame)}${state === DEFAULT_STATE ? "" : `, state ${state}`}`,
+      `- Size: ${Math.round(entry.w)} × ${Math.round(entry.h)}${node === frame ? "" : ` at ${Math.round(entry.x - screen.x)}, ${Math.round(entry.y - screen.y)} in the screen`}`,
+    ];
+    if (component && component !== "screen") lines.push(`- Component: ${component}`);
+    if (link) lines.push(`- Leads to: ${link.screen}${link.state ? `, state ${link.state}` : ""}`);
+    if (frame.source) lines.push(`- Drawn from code: ${frame.source}`);
+    lines.push("", "```", sourceOf(doc, node), "```");
+    parts.push(lines.join("\n"));
+  });
+  return `${parts.join("\n\n")}\n`;
+}

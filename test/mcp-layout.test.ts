@@ -181,6 +181,8 @@ describe("slate-layout MCP", () => {
       "checks_run",
       "render_png",
       "i18n_export",
+      "agent_tasks",
+      "agent_task_done",
     ]);
     expect(tools.find((tool) => tool.name === "layout_place")?.inputSchema.required).toEqual(["id"]);
   });

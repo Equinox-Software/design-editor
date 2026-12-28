@@ -225,6 +225,8 @@ export interface DesignNode {
   component?: string;
   /** Data schema of the form this layer holds; the document's applies when there is none. */
   formSchema?: unknown;
+  /** What a coding agent should do with this layer. */
+  task?: string;
   /** The page or form in the connected codebase a screen was drawn from. */
   source?: string;
   /** DOM selector the layer was captured from in the Live tab. */

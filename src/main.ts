@@ -27,8 +27,7 @@ import { createMenu, type MenuItem } from "./menu.ts";
 import { createPalette } from "./palette.ts";
 import { parseDesign, serializeDesign } from "./format.ts";
 import { parseWithLibraries } from "./library.ts";
-import { runAgent } from "./agent.ts";
-import { applyAgentChanges, diffDocuments, type AgentChange } from "./agent-diff.ts";
+import { createAgentView } from "./agent-view.ts";
 import { expandLayer, listedLayers, renderChecks, renderComments, renderInspector, renderLayers, renderOverview, renderScreens, renderTokens, setLayerFilter, syncInspectorGeometry } from "./panels.ts";
 import { exportJsonForms, exportJsonFormsBundle, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "./jsonforms.ts";
 import { messagesToJson, messagesToProperties, parseMessagesJson } from "./i18n.ts";
@@ -183,10 +182,6 @@ const zoomLabel = $<HTMLButtonElement>("#zoom-label");
 const undoButton = $<HTMLButtonElement>("#undo");
 const redoButton = $<HTMLButtonElement>("#redo");
 const fileNameInput = $<HTMLInputElement>("#file-name");
-const agentPanel = $<HTMLElement>("#agent-panel");
-const agentMessages = $<HTMLElement>("#agent-messages");
-const agentInput = $<HTMLTextAreaElement>("#agent-input");
-const agentForm = $<HTMLFormElement>("#agent-form");
 const codePanel = $<HTMLElement>("#code-panel");
 const codeInput = $<HTMLTextAreaElement>("#code-input");
 const codeError = $<HTMLElement>("#code-error");
@@ -432,6 +427,7 @@ function render(): void {
     rulerGuides: editor.doc.guides,
     cropId: editor.cropId,
     drop: editor.drop,
+    tags: editor.tags,
     revision: editor.docRevision,
     changedRoots: editor.changedRoots,
     look: editor.look,
@@ -561,6 +557,7 @@ const ICONS: Record<string, string> = {
   icon: '<path d="M8 2.3l1.8 3.7 4 .6-2.9 2.8.7 4L8 11.5l-3.6 1.9.7-4-2.9-2.8 4-.6z"/>',
   image: '<rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/><circle cx="6" cy="6.4" r="1.1"/><path d="M3.5 11l3-2.6 2.2 1.9 1.6-1.4 2.2 2.1"/>',
   comment: '<path d="M3 4.2h10v6.2H7.2L4.4 12.8v-2.4H3z"/>',
+  tag: '<circle cx="8" cy="8" r="2.3"/><path d="M10.3 5.7v3.2a1.6 1.6 0 0 0 3.2 0V8A5.5 5.5 0 1 0 11 12.6"/>',
 };
 
 const TOOLS: Array<{ tool: Tool; label: string; shortcut: string }> = [
@@ -573,6 +570,7 @@ const TOOLS: Array<{ tool: Tool; label: string; shortcut: string }> = [
   { tool: "icon", label: "Icon", shortcut: "I" },
   { tool: "image", label: "Image", shortcut: "M" },
   { tool: "comment", label: "Comment", shortcut: "C" },
+  { tool: "tag", label: "Tag for the agent", shortcut: "A" },
 ];
 
 for (const [index, entry] of TOOLS.entries()) {
@@ -1844,201 +1842,24 @@ $<HTMLButtonElement>("#add-token").addEventListener("click", () => {
 
 // ------------------------------------------------------------ agent
 
-interface AgentPreview {
-  changes: AgentChange[];
-  selected: Set<string>;
-  after: DesignDoc;
-  changedIds: string[];
-  base: string;
-  applied: boolean;
-  discarded: boolean;
-}
-
-interface ChatMessage {
-  id: number;
-  role: "user" | "agent";
-  text: string;
-  status?: "review" | "resolved";
-  preview?: AgentPreview;
-}
-
-const messages: ChatMessage[] = [];
-let messageId = 0;
-
-function applyPreview(message: ChatMessage): void {
-  const preview = message.preview;
-  if (!preview || preview.applied || preview.discarded) return;
-  if (preview.selected.size === 0) {
-    toast("Choose at least one change to apply");
-    return;
-  }
-  const base = JSON.parse(preview.base) as DesignDoc;
-  const result = applyAgentChanges(base, preview.after, preview.selected, editor.doc);
-  if (result.applied === 0) {
-    toast(result.skipped.length > 0 ? "Those changes no longer fit the design" : "Nothing to apply");
-    return;
-  }
-  editor.replaceDoc(result.doc, { label: result.applied === 1 ? "Applied agent change" : `Applied ${result.applied} agent changes` });
-  const survivors = preview.changedIds.filter((id) => findNode(editor.doc.root, id));
-  if (survivors.length > 0) editor.select(survivors);
-  preview.applied = true;
-  message.status = "review";
-  renderMessages();
-  toast(result.skipped.length > 0 ? `Applied ${result.applied} change${result.applied === 1 ? "" : "s"}, skipped ${result.skipped.length}` : `Applied ${result.applied} change${result.applied === 1 ? "" : "s"} - Undo reverts it`);
-}
-
-function renderPreview(bubble: HTMLElement, message: ChatMessage): void {
-  const preview = message.preview;
-  if (!preview || preview.discarded) return;
-  bubble.classList.add("has-diff");
-  const diff = document.createElement("div");
-  diff.className = `msg-diff${preview.applied ? " applied" : ""}`;
-  for (const change of preview.changes) {
-    const row = document.createElement("label");
-    row.className = `diff-row ${change.kind}`;
-    row.title = change.path;
-    const box = document.createElement("input");
-    box.type = "checkbox";
-    box.checked = preview.selected.has(change.id);
-    box.disabled = preview.applied;
-    box.setAttribute("aria-label", `${change.kind} ${change.name}`);
-    box.addEventListener("change", () => {
-      if (box.checked) preview.selected.add(change.id);
-      else preview.selected.delete(change.id);
-      renderMessages();
-    });
-    const main = document.createElement("span");
-    main.className = "diff-main";
-    const head = document.createElement("span");
-    head.className = "diff-head";
-    const kind = document.createElement("span");
-    kind.className = `diff-kind ${change.kind}`;
-    kind.textContent = change.kind;
-    const name = document.createElement("strong");
-    name.textContent = change.name;
-    head.append(kind, name);
-    if (change.path && change.path !== change.name) head.append(Object.assign(document.createElement("span"), { className: "diff-path", textContent: change.path }));
-    const details = document.createElement("span");
-    details.className = "diff-details";
-    details.textContent = change.details.join(" · ");
-    main.append(head, details);
-    row.append(box, main);
-    diff.appendChild(row);
-  }
-  bubble.appendChild(diff);
-  if (!preview.applied) {
-    const actions = document.createElement("div");
-    actions.className = "diff-actions";
-    const count = preview.selected.size;
-    const apply = document.createElement("button");
-    apply.type = "button";
-    apply.className = "primary-btn small";
-    apply.textContent = count === preview.changes.length ? `Apply ${count}` : `Apply ${count} of ${preview.changes.length}`;
-    apply.disabled = count === 0;
-    apply.title = "Applies the chosen changes as one undoable step";
-    apply.addEventListener("click", (event) => {
-      event.preventDefault();
-      applyPreview(message);
-    });
-    const discard = document.createElement("button");
-    discard.type = "button";
-    discard.className = "ghost-btn small";
-    discard.textContent = "Discard";
-    discard.addEventListener("click", (event) => {
-      event.preventDefault();
-      preview.discarded = true;
-      renderMessages();
-    });
-    const hint = document.createElement("span");
-    hint.className = "hint";
-    hint.textContent = preview.applied ? "" : "Preview before applying";
-    actions.append(apply, discard, hint);
-    bubble.appendChild(actions);
-  }
-}
-
-function renderMessages(): void {
-  agentMessages.replaceChildren();
-  for (const message of messages) {
-    const bubble = document.createElement("div");
-    bubble.className = `msg ${message.role}`;
-    bubble.textContent = message.text;
-    if (message.role === "agent") {
-      renderPreview(bubble, message);
-      if (message.preview?.discarded) {
-        const meta = document.createElement("div");
-        meta.className = "msg-meta";
-        meta.append(Object.assign(document.createElement("span"), { textContent: "Discarded" }));
-        bubble.appendChild(meta);
-      } else if (message.status) {
-        const meta = document.createElement("div");
-        meta.className = "msg-meta";
-        const label = document.createElement("span");
-        label.textContent = message.status === "review" ? "To Review" : "Resolved";
-        const resolve = document.createElement("button");
-        resolve.className = `review-btn${message.status === "resolved" ? " done" : ""}`;
-        resolve.textContent = message.status === "review" ? "Resolve" : "Done";
-        resolve.addEventListener("click", () => {
-          message.status = message.status === "review" ? "resolved" : "review";
-          renderMessages();
-        });
-        meta.append(label, resolve);
-        bubble.appendChild(meta);
-      }
-    }
-    agentMessages.appendChild(bubble);
-  }
-  agentMessages.scrollTop = agentMessages.scrollHeight;
-}
-
-agentForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const prompt = agentInput.value.trim();
-  if (!prompt) return;
-  agentInput.value = "";
-  messages.push({ id: ++messageId, role: "user", text: prompt });
-  const beforeDoc = editor.doc;
-  const before = JSON.stringify(beforeDoc);
-  const result = runAgent(prompt, beforeDoc, editor.selectedIds());
-  const changed = JSON.stringify(result.doc) !== before;
-  if (changed) {
-    const changes = diffDocuments(beforeDoc, result.doc);
-    if (changes.length > 0) {
-      messages.push({
-        id: ++messageId,
-        role: "agent",
-        text: result.reply,
-        preview: {
-          changes,
-          selected: new Set(changes.map((change) => change.id)),
-          after: result.doc,
-          changedIds: result.changedIds,
-          base: before,
-          applied: false,
-          discarded: false,
-        },
-      });
-    } else {
-      editor.update((doc) => Object.assign(doc, result.doc));
-      const survivors = result.changedIds.filter((id) => findNode(editor.doc.root, id));
-      if (survivors.length > 0) editor.select(survivors);
-      messages.push({ id: ++messageId, role: "agent", text: result.reply, status: "review" });
-    }
-  } else {
-    messages.push({ id: ++messageId, role: "agent", text: result.reply });
-  }
-  renderMessages();
-});
-
-$<HTMLButtonElement>("#agent-toggle").addEventListener("click", () => {
-  agentPanel.classList.toggle("hidden");
-  $<HTMLButtonElement>("#agent-toggle").classList.toggle("active", !agentPanel.classList.contains("hidden"));
-  if (!agentPanel.classList.contains("hidden")) agentInput.focus();
-});
-$<HTMLButtonElement>("#agent-close").addEventListener("click", () => {
-  agentPanel.classList.add("hidden");
-  $<HTMLButtonElement>("#agent-toggle").classList.remove("active");
-});
+const agentView = createAgentView(
+  editor,
+  {
+    panel: $<HTMLElement>("#agent-panel"),
+    toggle: $<HTMLButtonElement>("#agent-toggle"),
+    close: $<HTMLButtonElement>("#agent-close"),
+    tasks: $<HTMLElement>("#agent-tasks"),
+    messages: $<HTMLElement>("#agent-messages"),
+    form: $<HTMLFormElement>("#agent-form"),
+    tags: $<HTMLElement>("#agent-tags"),
+    input: $<HTMLTextAreaElement>("#agent-input"),
+    hint: $<HTMLElement>("#agent-hint"),
+    pick: $<HTMLButtonElement>("#agent-pick"),
+    task: $<HTMLButtonElement>("#agent-task"),
+  },
+  { toast, copy: copyText, jump: (id) => jumpToNode(id) },
+);
+editor.onChange(agentView.render);
 
 // ------------------------------------------------------------ history
 
@@ -2334,6 +2155,8 @@ function openContextMenu(x: number, y: number): void {
     "separator",
     ...componentItems(),
     "separator",
+    { label: "Tag for the agent", shortcut: "A", disabled: none, run: agentView.tagSelection },
+    "separator",
     { label: "Zoom to selection", shortcut: "2", disabled: none, run: fitSelection },
     { label: "Preview", shortcut: "P", run: openPreview },
     "separator",
@@ -2401,6 +2224,7 @@ function collectCommands(): Command[] {
   add("Action", "Add vertical guide", () => addGuideAtCenter("x"));
   add("Action", "Add horizontal guide", () => addGuideAtCenter("y"));
   add("Action", "Clear guides", () => editor.update((doc) => { delete doc.guides; }, "Clear guides"));
+  add("Action", "Tag layers for the agent", agentView.tagSelection, "A");
   for (const name of mastersOf(editor.doc).keys()) add("Component", `Insert copy of ${name}`, () => insertAtCenter(name));
   for (const spec of componentsFor(activeFramework())) add("Component", `Add ${spec.label}`, () => insertComponent(spec.id));
   add("Action", "Open settings", () => setTab("settings"));
@@ -2490,11 +2314,8 @@ bindRuler($<HTMLElement>("#ruler-top"), "y");
 bindRuler($<HTMLElement>("#ruler-left"), "x");
 
 attachInteractions(editor, viewport, {
-  focusAgent: () => {
-    agentPanel.classList.remove("hidden");
-    $<HTMLButtonElement>("#agent-toggle").classList.add("active");
-    agentInput.focus();
-  },
+  focusAgent: agentView.open,
+  tag: agentView.tagSelection,
   save: saveFile,
   open: () => fileInput.click(),
   shortcuts: showShortcuts,
@@ -2540,6 +2361,5 @@ viewport.addEventListener("pointerleave", () => {
 
 // ------------------------------------------------------------ start
 
-renderMessages();
 render();
 fitDesign();

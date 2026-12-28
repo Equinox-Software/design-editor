@@ -156,11 +156,15 @@
             <span>Agent</span>
             <button id="agent-close" class="icon-btn" aria-label="Close agent">&times;</button>
           </header>
+          <div id="agent-tasks" class="hidden"></div>
           <div id="agent-messages"></div>
           <form id="agent-form">
+            <div id="agent-tags" class="agent-tags hidden"></div>
             <textarea id="agent-input" rows="2" placeholder="Ask the agent to change the design" aria-label="Message to the agent"></textarea>
             <div class="agent-actions">
-              <span class="hint">Acts on your selection</span>
+              <button id="agent-pick" type="button" class="ghost-btn small" aria-pressed="false" title="Click layers on the canvas to tag them (A)">@ Tag layers</button>
+              <span id="agent-hint" class="hint"></span>
+              <button id="agent-task" type="button" class="ghost-btn small" title="Saves the instruction on the layers, for a coding agent">Save as task</button>
               <button type="submit" class="primary-btn">Send</button>
             </div>
           </form>

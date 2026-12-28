@@ -397,6 +397,9 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
         if (rest === "none") delete node.image;
         else node.image = readQuoted(rest, 0, lineNo).value;
         return;
+      case "task":
+        node.task = readQuoted(rest, 0, lineNo).value;
+        return;
       case "source":
         node.source = readQuoted(rest, 0, lineNo).value;
         return;
@@ -788,6 +791,7 @@ function serializeInstance(node: DesignNode, master: DesignNode, depth: number, 
   lines.push(...placementLines(node).map((line) => inner + line));
   if (node.props && Object.keys(node.props).length > 0) lines.push(`${inner}props ${stableJson(node.props)}`);
   if (node.link) lines.push(inner + linkLine(node.link));
+  if (node.task) lines.push(`${inner}task "${escapeQuoted(node.task)}"`);
   const overrides = overridesOf(master, node);
   const parts = new Map<string, DesignNode>();
   const visit = (nodes: DesignNode[]): void => {
@@ -802,6 +806,8 @@ function serializeInstance(node: DesignNode, master: DesignNode, depth: number, 
   for (const [key, part] of partKeys(master)) {
     const changes = overrides.get(part.id);
     if (changes) for (const line of overrideLines(changes, parts.get(part.id)!)) lines.push(`${inner}set "${escapeQuoted(key)}" ${line}`);
+    const task = parts.get(part.id)?.task;
+    if (task) lines.push(`${inner}set "${escapeQuoted(key)}" task "${escapeQuoted(task)}"`);
   }
   lines.push(`${"  ".repeat(depth)}}`);
 }
@@ -906,6 +912,7 @@ function serializeNode(node: DesignNode, depth: number, lines: string[], masters
     if (node.screen.start) push("start");
   }
   if (node.link) push(linkLine(node.link));
+  if (node.task) push(`task "${escapeQuoted(node.task)}"`);
 
   for (const child of node.children) serializeNode(child, depth + 1, lines, masters);
   lines.push(`${indent}}`);

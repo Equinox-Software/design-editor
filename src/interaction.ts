@@ -20,6 +20,8 @@ import { importSvgIntoDoc, parseSvgLayers } from "./svg-import.ts";
 
 export interface InteractionHooks {
   focusAgent(): void;
+  /** Tags the selection for the agent. */
+  tag(): void;
   save(): void;
   open(): void;
   /** Shows the shortcut overview. */
@@ -456,6 +458,11 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       }
       editor.tool = "select";
       editor.emit();
+      return;
+    }
+
+    if (editor.tool === "tag") {
+      if (hit) editor.toggleTag(pickLayer(editor, hit, event.ctrlKey || event.metaKey)!.node.id);
       return;
     }
 
@@ -897,6 +904,10 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       } else if (key === "l" && editor.selectedIds().length > 0) {
         editor.tool = "link";
         editor.emit();
+      } else if (key === "a") {
+        // Keeps the letter out of the field that gets the focus.
+        event.preventDefault();
+        hooks.tag();
       } else if (key === "p") {
         hooks.preview();
       } else if (key === "\\") {

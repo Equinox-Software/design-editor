@@ -11,6 +11,8 @@ export interface AgentResult {
   reply: string;
   doc: DesignDoc;
   changedIds: string[];
+  /** The instruction is none this agent knows. */
+  isUnknown?: boolean;
 }
 
 const HELP =
@@ -493,5 +495,5 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
     return { reply: `Duplicated ${plural(created.length, "layer")}.`, doc: work, changedIds: created };
   }
 
-  return unchanged(doc, HELP);
+  return { ...unchanged(doc, HELP), isUnknown: true };
 }

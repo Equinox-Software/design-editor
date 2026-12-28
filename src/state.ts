@@ -12,7 +12,7 @@ import { inferActionLabel, type HistoryItem } from "./history.ts";
 import type { Measurement } from "./measurements.ts";
 import type { Look } from "./looks.ts";
 
-export type Tool = "select" | "hand" | "frame" | "rect" | "ellipse" | "text" | "icon" | "image" | "comment" | "link";
+export type Tool = "select" | "hand" | "frame" | "rect" | "ellipse" | "text" | "icon" | "image" | "comment" | "link" | "tag";
 
 const MAX_HISTORY = 80;
 
@@ -55,6 +55,8 @@ export class Editor {
   showComments = true;
   snap: SnapKinds = { centers: true, edges: true };
   /** How close, in screen pixels, a line has to come to be caught. */
+  /** Layers tagged for the agent, numbered in this order. */
+  tags: string[] = [];
   /** UI library whose component look the design is shown in. */
   look: Look = "design";
   snapDistance = 6;
@@ -308,6 +310,15 @@ export class Editor {
     this.emit();
   }
 
+  setTags(ids: string[]): void {
+    this.tags = ids;
+    this.emit();
+  }
+
+  toggleTag(id: string): void {
+    this.setTags(this.tags.includes(id) ? this.tags.filter((tag) => tag !== id) : [...this.tags, id]);
+  }
+
   clearSelection(): void {
     if (this.selection.size === 0 && this.cropId === null) return;
     this.selection.clear();
@@ -320,6 +331,7 @@ export class Editor {
     walkNodes(this.doc.root, (node) => ids.add(node.id));
     for (const id of [...this.selection]) if (!ids.has(id)) this.selection.delete(id);
     if (this.cropId && !ids.has(this.cropId)) this.cropId = null;
+    this.tags = this.tags.filter((id) => ids.has(id));
   }
 
   selectedIds(): string[] {

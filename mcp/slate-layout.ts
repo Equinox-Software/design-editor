@@ -18,6 +18,7 @@ import { DEFAULT_STATE, flowSummary, flowToJson, flowToMermaid, readFlow, screen
 import { mockFramesFor, renderMockImage } from "../src/export-image.ts";
 import { findNode, walkNodes, type DesignDoc, type DesignNode, type JsonFormsElement } from "../src/model.ts";
 import { iconLabel } from "../src/icons.ts";
+import { describeLayers, tasksOf } from "../src/agent-tags.ts";
 import { expandHome } from "../project-server.ts";
 import { parseWithLibraries } from "../src/library.ts";
 import { basename, dirname, resolve } from "node:path";
@@ -370,6 +371,21 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: "agent_tasks",
+    description:
+      "List the tasks a person left on layers in the design editor: what to do, and for each layer its node id, path, screen, size, the code it was drawn from and its .slate source. Start here when asked to work on the tasks of a design.",
+    inputSchema: { type: "object", properties: { ...DESIGN_INPUT } },
+  },
+  {
+    name: "agent_task_done",
+    description: "Remove the task from a layer once it is done and get the updated design back.",
+    inputSchema: {
+      type: "object",
+      properties: { ...DESIGN_INPUT, id: { type: "string", description: "Node id from agent_tasks." } },
+      required: ["id"],
+    },
+  },
 ];
 
 /** MCP arguments may arrive as parsed JSON or as a JSON string. */
@@ -637,6 +653,21 @@ function pathOf(doc: DesignDoc, id: string): string {
   return parts.join(" / ");
 }
 
+export function listTasks(doc: DesignDoc, file?: string): string {
+  const tasks = tasksOf(doc);
+  if (tasks.length === 0) return `No tasks in "${doc.name}".`;
+  const ids = tasks.map(({ node }, index) => `@${index + 1} is #${node.id}`).join(", ");
+  return describeLayers(doc, computeLayout(doc), tasks.map(({ node, text }) => ({ id: node.id, task: text })), { file, prompt: `${tasks.length} open: ${ids}` });
+}
+
+export function finishTask(doc: DesignDoc, id: string): string {
+  const node = findNode(doc.root, id);
+  if (!node) throw new Error(`no node with id ${id}`);
+  if (!node.task) throw new Error(`"${node.name}" (#${id}) has no task`);
+  delete node.task;
+  return serializeDesign(doc);
+}
+
 const intersects = (a: LayoutEntry, b: LayoutEntry): boolean =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
@@ -894,6 +925,10 @@ export async function call(name: string, args: Record<string, unknown>): Promise
     }
     case "i18n_export":
       return exportI18n(await loadDesign(args), String(args.format ?? "json"));
+    case "agent_tasks":
+      return listTasks(await loadDesign(args), args.path === undefined ? undefined : String(args.path));
+    case "agent_task_done":
+      return finishTask(await loadDesign(args), String(args.id ?? ""));
     default:
       throw new Error(`unknown tool ${name}`);
   }

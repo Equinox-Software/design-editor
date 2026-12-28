@@ -188,6 +188,7 @@ select {
 #viewport.tool-frame,
 #viewport.tool-rect,
 #viewport.tool-ellipse,
+#viewport.tool-tag,
 #viewport.tool-comment {
   cursor: crosshair;
 }
@@ -347,6 +348,25 @@ select {
 .center-guide {
   position: absolute;
   background: var(--danger);
+}
+
+.tag-box {
+  position: absolute;
+  outline: 1.5px dashed var(--accent);
+  outline-offset: 2px;
+}
+
+.tag-label {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.4;
 }
 
 .drop-box {
@@ -1992,7 +2012,7 @@ select {
   transform: translateX(-50%);
   width: 400px;
   max-width: calc(100% - 130px);
-  height: 370px;
+  max-height: 370px;
   display: flex;
   flex-direction: column;
   z-index: 10;
@@ -2008,8 +2028,12 @@ select {
   border-bottom: 1px solid var(--border);
 }
 
+#agent-messages:empty {
+  display: none;
+}
+
 #agent-messages {
-  flex: 1;
+  flex: 1 1 auto;
   overflow: auto;
   padding: 8px 10px;
   display: flex;
@@ -2181,7 +2205,104 @@ select {
 .agent-actions {
   display: flex;
   align-items: center;
+  gap: 6px;
+}
+
+.agent-actions .hint {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-actions .ghost-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.agent-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 76px;
+  overflow: auto;
+}
+
+.msg .agent-tags {
+  margin-bottom: 5px;
+}
+
+.agent-tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 180px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.agent-tag button {
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+}
+
+.agent-tag-name {
+  min-width: 0;
+  padding: 2px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-tag-remove {
+  padding: 2px 6px 2px 0;
+}
+
+#agent-tasks {
+  max-height: 40%;
+  overflow: auto;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.agent-tasks-head,
+.agent-task {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 8px;
+}
+
+.agent-tasks-head {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.agent-task-go {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 12.5px;
+}
+
+.agent-task-text {
+  white-space: pre-line;
+}
+
+.agent-task small {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .hint {
@@ -6047,7 +6168,7 @@ select {
     width: auto;
     max-width: none;
     transform: none;
-    height: min(420px, 62dvh);
+    max-height: min(420px, 62dvh);
   }
 
   #comments-panel,
