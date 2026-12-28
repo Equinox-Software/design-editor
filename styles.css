@@ -2467,6 +2467,14 @@ select {
   color: var(--muted);
 }
 
+.jf-field-messages {
+  grid-column: 1 / -1;
+}
+
+.jf-field-messages textarea {
+  min-height: 90px;
+}
+
 .jf-field textarea {
   flex: 1;
   min-height: 140px;

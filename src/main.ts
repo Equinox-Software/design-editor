@@ -28,6 +28,7 @@ import { parseDesign, serializeDesign } from "./format.ts";
 import { runAgent } from "./agent.ts";
 import { expandLayer, listedLayers, renderChecks, renderComments, renderInspector, renderLayers, renderOverview, renderScreens, renderTokens, setLayerFilter, syncInspectorGeometry } from "./panels.ts";
 import { exportJsonForms, exportJsonFormsBundle, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "./jsonforms.ts";
+import { messagesToJson, messagesToProperties, parseMessagesJson } from "./i18n.ts";
 import { addScreen, findScreenFrame, rootFrameOf, screenIdOf, screenStateOf } from "./flow.ts";
 import { browserLineCounter, createPreview } from "./preview.ts";
 import { VIEWPORTS } from "./viewport.ts";
@@ -219,6 +220,7 @@ const iconsBody = $<HTMLElement>("#icons-body");
 const iconsSummary = $<HTMLElement>("#icons-summary");
 const jfDataInput = $<HTMLTextAreaElement>("#jf-data-input");
 const jfUiInput = $<HTMLTextAreaElement>("#jf-ui-input");
+const jfMessagesInput = $<HTMLTextAreaElement>("#jf-messages-input");
 const jfIssues = $<HTMLElement>("#jf-issues");
 const jfStatus = $<HTMLElement>("#jf-status");
 const jfError = $<HTMLElement>("#jf-error");
@@ -1183,7 +1185,7 @@ function showIssues(issues: ReturnType<typeof jsonformsIssues>): void {
   }
 }
 
-function readSchemas(): { ui: JsonFormsElement | null; data: unknown } {
+function readSchemas(): { ui: JsonFormsElement | null; data: unknown; messages: Record<string, string> } {
   let data: unknown;
   try {
     data = parseDataSchema(jfDataInput.value);
@@ -1198,7 +1200,15 @@ function readSchemas(): { ui: JsonFormsElement | null; data: unknown } {
       throw new Error(`UI schema: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
-  return { ui, data };
+  let messages: Record<string, string> = {};
+  if (jfMessagesInput.value.trim()) {
+    try {
+      messages = parseMessagesJson(jfMessagesInput.value);
+    } catch (error) {
+      throw new Error(`Messages: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  return { ui, data, messages };
 }
 
 function updateJsonFormsStatus(): void {
@@ -1223,17 +1233,20 @@ function showJsonForms(): void {
   jfDataInput.value = data === undefined ? "" : JSON.stringify(data, null, 2);
   const ui = exportJsonForms(editor.doc);
   jfUiInput.value = ui ? JSON.stringify(ui, null, 2) : "";
+  const messages = editor.doc.jsonforms?.messages;
+  jfMessagesInput.value = messages && Object.keys(messages).length > 0 ? JSON.stringify(messages, null, 2) : "";
   updateJsonFormsStatus();
 }
 
 jfDataInput.addEventListener("input", updateJsonFormsStatus);
 jfUiInput.addEventListener("input", updateJsonFormsStatus);
+jfMessagesInput.addEventListener("input", updateJsonFormsStatus);
 
 $<HTMLButtonElement>("#jf-import").addEventListener("click", () => {
   try {
-    const { ui, data } = readSchemas();
+    const { ui, data, messages } = readSchemas();
     if (!ui) throw new Error("Paste a UI schema first");
-    editor.replaceDoc(importJsonForms(ui, data, editor.doc.name || "JSONForms"));
+    editor.replaceDoc(importJsonForms(ui, data, editor.doc.name || "JSONForms", messages));
     setTab("canvas");
     toast("Imported the JSONForms layout");
   } catch (error) {
@@ -1250,6 +1263,8 @@ $<HTMLButtonElement>("#jf-export").addEventListener("click", () => {
   jfUiInput.value = JSON.stringify(ui, null, 2);
   const data = editor.doc.jsonforms?.dataSchema;
   jfDataInput.value = data === undefined ? "" : JSON.stringify(data, null, 2);
+  const messages = editor.doc.jsonforms?.messages;
+  jfMessagesInput.value = messages && Object.keys(messages).length > 0 ? JSON.stringify(messages, null, 2) : "";
   updateJsonFormsStatus();
   toast("Exported the canvas to the UI schema");
 });
@@ -1271,6 +1286,20 @@ $<HTMLButtonElement>("#jf-download-bundle").addEventListener("click", () => {
   }
   downloadText(`${(editor.doc.name || "form").replace(/[^\w.-]+/g, "-")}.jsonforms.json`, `${JSON.stringify(bundle, null, 2)}\n`);
 });
+
+for (const format of ["json", "properties"] as const) {
+  $(format === "json" ? "#jf-download-messages-json" : "#jf-download-messages-properties").addEventListener("click", () => {
+    const messages = editor.doc.jsonforms?.messages;
+    if (!messages || Object.keys(messages).length === 0) {
+      jfError.textContent = "There are no messages on this form yet";
+      return;
+    }
+    const slug = (editor.doc.name || "form").replace(/[^\w.-]+/g, "-");
+    if (format === "json") downloadText(`${slug}.messages.json`, messagesToJson(messages), "application/json");
+    else downloadText(`${slug}.messages.properties`, messagesToProperties(messages), "text/plain");
+    jfError.textContent = "";
+  });
+}
 
 // ------------------------------------------------------------ rust · egui
 
@@ -1528,7 +1557,7 @@ fileInput.addEventListener("change", async () => {
     if (/\.json$/i.test(file.name)) {
       const bundle = readJsonFormsBundle(JSON.parse(text) as unknown);
       if (!bundle) throw new Error("no ui schema in that JSON - expected one, or a { uiSchema, dataSchema } bundle");
-      editor.replaceDoc(importJsonForms(bundle.uiSchema, bundle.dataSchema, editor.doc.name || "JSONForms"), { file: null });
+      editor.replaceDoc(importJsonForms(bundle.uiSchema, bundle.dataSchema, editor.doc.name || "JSONForms", bundle.messages), { file: null });
     } else {
       editor.replaceDoc(parseDesign(text), { file: null });
     }

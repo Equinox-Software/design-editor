@@ -98,7 +98,9 @@ without a configured git identity gets commits as `Slate`.
 of the codebase whose UI is being designed (picked with the same folder
 browser). The link is stored in `.slate-workspace.json` inside the workspace
 and shows on the card - with **Change** and **Disconnect** - so it is always
-clear which code a workspace's designs belong to. The file is machine-local
+clear which code a workspace's designs belong to. Drawn screens use the
+chosen language's texts from Java/Tabris `.properties` bundles and React
+`messages.json` files in the codebase. The file is machine-local
 configuration, excluded from the workspace's git, so restoring a version never
 drops the link. A path that has moved away is marked `missing`; the designs
 stay usable either way.

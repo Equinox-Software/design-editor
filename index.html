@@ -263,13 +263,19 @@
               <label for="jf-ui-input">UI schema</label>
               <textarea id="jf-ui-input" spellcheck="false" placeholder='{ "type": "VerticalLayout", "elements": [] }'></textarea>
             </div>
+            <div class="jf-field jf-field-messages">
+              <label for="jf-messages-input">Messages (i18n)</label>
+              <textarea id="jf-messages-input" spellcheck="false" placeholder='{ "plant.name": "Plant name" }'></textarea>
+            </div>
           </div>
           <div id="jf-issues" aria-live="polite"></div>
           <footer class="code-actions">
             <span id="jf-error" class="code-error"></span>
             <button id="jf-import" class="ghost-btn" type="button">Import into canvas</button>
             <button id="jf-export" class="ghost-btn" type="button">Export from canvas</button>
-            <button id="jf-download-bundle" class="ghost-btn" type="button">Download layout + data</button>
+            <button id="jf-download-bundle" class="ghost-btn" type="button">Download bundle</button>
+            <button id="jf-download-messages-json" class="ghost-btn" type="button" title="Download React messages.json">messages.json</button>
+            <button id="jf-download-messages-properties" class="ghost-btn" type="button" title="Download Java/Tabris properties bundle">messages.properties</button>
             <button id="jf-download" class="primary-btn" type="button">Download .ui.json</button>
           </footer>
         </section>

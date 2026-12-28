@@ -7,6 +7,9 @@ import { join } from "node:path";
 import { parseJava, type JavaFile } from "./java.ts";
 import { JavaUi, PHONE, type JavaSources, type PageResult, type ScreenSize } from "./java-ui.ts";
 import { naturalSize } from "./swt-layout.ts";
+import { mergeMessageFiles, parseProperties } from "../src/i18n.ts";
+
+export { parseProperties };
 
 export interface JavaPage {
   /** Fully qualified class name. */
@@ -16,16 +19,6 @@ export interface JavaPage {
   file: string;
 }
 
-/** `key = value` lines with \uXXXX escapes and continuation lines. */
-export function parseProperties(source: string): Record<string, string> {
-  const texts: Record<string, string> = {};
-  for (const line of source.replace(/\\\r?\n\s*/g, "").split(/\r?\n/)) {
-    const match = line.match(/^\s*([^#!\s=:][^=:\s]*)\s*[=:]?\s*(.*)$/);
-    if (match) texts[match[1]] = match[2].replace(/\\u([0-9a-fA-F]{4})/g, (_all, code: string) => String.fromCharCode(parseInt(code, 16))).replace(/\\n/g, "\n").replace(/\\(.)/g, "$1");
-  }
-  return texts;
-}
-
 const LANGUAGE_SUFFIX = /_([a-z]{2})(?:_[A-Z]{2})?(?=\.properties$|$)/;
 
 /** The language of a resource bundle file; null for the default one. */
@@ -33,10 +26,7 @@ export const bundleLanguage = (path: string): string | null => path.match(LANGUA
 
 /** Texts of the default bundle with those of the language on top. */
 export function mergeBundles(paths: string[], language: string, read: (path: string) => string): Record<string, string> {
-  const texts: Record<string, string> = {};
-  const wanted = paths.filter((path) => [null, language].includes(bundleLanguage(path)));
-  for (const path of wanted.sort((a, b) => Number(bundleLanguage(a) !== null) - Number(bundleLanguage(b) !== null))) Object.assign(texts, parseProperties(read(path)));
-  return texts;
+  return mergeMessageFiles(paths, language, read);
 }
 
 /** The path of a source below its root folder, e.g. "com/acme/Page" for "app/src/main/java/com/acme/Page.java". */

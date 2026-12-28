@@ -32,6 +32,28 @@ before it goes into a React app.
 The data schema is kept in the `.slate` file, so reopening a design restores
 the previews and scope suggestions.
 
+## Translations (i18n)
+
+Labels can use message keys as `${key}` placeholders. The **Messages
+(i18n)** field in the JSONForms tab holds the texts as a JSON object
+(`{"plant.name": "Plant name"}`); nested objects and react-intl descriptors
+(`{"plant.name": {"defaultMessage": "Plant name"}}`) are flattened to dot keys
+as well. Importing translates the labels on the canvas, editing a label or
+text refreshes it, and the texts are saved with the design (`jf-messages` in
+`.slate`).
+
+Two downloads turn the texts into app files:
+
+- **messages.json** - a flat React `messages.json` file;
+- **messages.properties** - a Java/Tabris resource bundle the way NLS and
+  `ResourceBundle` read it (with `\uXXXX` escapes for non-ASCII text).
+
+A bundle downloaded with **Download bundle** also carries the messages, so
+**Open** reads a form back with its translations. When screens are drawn from
+a connected codebase, Slate reads both React `messages.json` files and Java
+`.properties` bundles in `messages`, `i18n` and `locales` folders and picks the
+language chosen in the project's **Screens in code** bar.
+
 ## What the MUI renderers will show
 
 The preview follows the testers of JSONForms' MUI renderer set: the data

@@ -469,31 +469,31 @@ export function createElementNode(element: JsonFormsElement, dataSchema?: unknow
   return buildNode(element, dataSchema);
 }
 
-function createControlNode(element: JsonFormsElement, dataSchema?: unknown): DesignNode {
+function createControlNode(element: JsonFormsElement, dataSchema?: unknown, messages?: Messages): DesignNode {
   const meta = stripElements(element);
   const node = createNode("frame", {
-    name: controlInfo(meta, dataSchema).label || "Control",
+    name: controlInfo(meta, dataSchema, messages).label || "Control",
     x: 0,
     y: 0,
     fill: "none",
     radius: 0,
     jsonforms: meta,
   });
-  refreshControlNode(node, dataSchema);
+  refreshControlNode(node, dataSchema, messages);
   return node;
 }
 
-function createLabelNode(element: JsonFormsElement): DesignNode {
-  const text = typeof element.text === "string" ? element.text : "Label";
+function createLabelNode(element: JsonFormsElement, messages?: Messages): DesignNode {
+  const text = typeof element.text === "string" ? translate(element.text, messages) : "Label";
   const node = textNode(text, text, 0, 0, 240, 20, { fontSize: 13, fontWeight: 500 });
   node.jsonforms = stripElements(element);
   return node;
 }
 
-function createLayoutNode(element: JsonFormsElement, dataSchema?: unknown): DesignNode {
+function createLayoutNode(element: JsonFormsElement, dataSchema?: unknown, messages?: Messages): DesignNode {
   const meta = stripElements(element);
   const type = element.type;
-  const label = typeof element.label === "string" ? element.label : "";
+  const label = typeof element.label === "string" ? translate(element.label, messages) : "";
   const node = createNode("frame", {
     name: label || type,
     x: 0,
@@ -509,8 +509,8 @@ function createLayoutNode(element: JsonFormsElement, dataSchema?: unknown): Desi
     jsonforms: meta,
   });
 
-  refreshLabelNode(node);
-  for (const child of readElements(element)) node.children.push(buildNode(child, dataSchema));
+  refreshLabelNode(node, messages);
+  for (const child of readElements(element)) node.children.push(buildNode(child, dataSchema, messages));
   sizeStack(node);
   return node;
 }
@@ -532,10 +532,10 @@ function createCustomNode(element: JsonFormsElement): DesignNode {
   return node;
 }
 
-function buildNode(element: JsonFormsElement, dataSchema?: unknown): DesignNode {
-  if (element.type === "Control") return createControlNode(element, dataSchema);
-  if (element.type === "Label") return createLabelNode(element);
-  if (isLayoutElement(element) || readElements(element).length > 0) return createLayoutNode(element, dataSchema);
+function buildNode(element: JsonFormsElement, dataSchema?: unknown, messages?: Messages): DesignNode {
+  if (element.type === "Control") return createControlNode(element, dataSchema, messages);
+  if (element.type === "Label") return createLabelNode(element, messages);
+  if (isLayoutElement(element) || readElements(element).length > 0) return createLayoutNode(element, dataSchema, messages);
   return createCustomNode(element);
 }
 
@@ -544,16 +544,22 @@ function buildNode(element: JsonFormsElement, dataSchema?: unknown): DesignNode 
  * The data schema is kept on the document so controls can be previewed and
  * scopes checked later.
  */
-export function importJsonForms(uiSchema: unknown, dataSchema?: unknown, name = "JSONForms"): DesignDoc {
+export function importJsonForms(uiSchema: unknown, dataSchema?: unknown, name = "JSONForms", messages?: Messages): DesignDoc {
   const elements = (Array.isArray(uiSchema) ? uiSchema : [uiSchema]).filter(
     (element): element is JsonFormsElement => isObject(element) && typeof element.type === "string",
   );
   if (elements.length === 0) throw new Error("the ui schema has no elements");
 
   const doc = createDoc(name);
-  if (dataSchema !== undefined) doc.jsonforms = { dataSchema };
-  const nodes = elements.map((element) => buildNode(element, dataSchema));
-  const root = nodes.length === 1 ? nodes[0] : createLayoutNode({ type: "VerticalLayout", elements }, dataSchema);
+  const hasMessages = messages !== undefined && Object.keys(messages).length > 0;
+  if (dataSchema !== undefined || hasMessages) {
+    doc.jsonforms = {
+      ...(dataSchema === undefined ? {} : { dataSchema }),
+      ...(hasMessages ? { messages } : {}),
+    };
+  }
+  const nodes = elements.map((element) => buildNode(element, dataSchema, messages));
+  const root = nodes.length === 1 ? nodes[0] : createLayoutNode({ type: "VerticalLayout", elements }, dataSchema, messages);
   root.x = 64;
   root.y = 64;
   doc.root = [root];
@@ -714,6 +720,7 @@ export function looksLikeUiSchema(value: unknown): boolean {
 export interface JsonFormsBundle {
   uiSchema: JsonFormsElement;
   dataSchema?: unknown;
+  messages?: Messages;
 }
 
 /**
@@ -725,10 +732,16 @@ export function readJsonFormsBundle(value: unknown): JsonFormsBundle | null {
   if (!isObject(value)) return null;
   const ui = value.uiSchema ?? value.uischema ?? value.ui;
   if (ui === undefined) return null;
-  return {
+  const bundle: JsonFormsBundle = {
     uiSchema: toUiSchema(ui),
     dataSchema: value.dataSchema ?? value.schema ?? value.data,
   };
+  if (isObject(value.messages)) {
+    const messages: Messages = {};
+    for (const [key, text] of Object.entries(value.messages)) if (typeof text === "string") messages[key] = text;
+    if (Object.keys(messages).length > 0) bundle.messages = messages;
+  }
+  return bundle;
 }
 
 /**
@@ -739,7 +752,12 @@ export function exportJsonFormsBundle(doc: DesignDoc): JsonFormsBundle | null {
   const uiSchema = exportJsonForms(doc);
   if (!uiSchema) return null;
   const dataSchema = doc.jsonforms?.dataSchema;
-  return dataSchema === undefined ? { uiSchema } : { uiSchema, dataSchema };
+  const messages = doc.jsonforms?.messages;
+  return {
+    uiSchema,
+    ...(dataSchema === undefined ? {} : { dataSchema }),
+    ...(messages && Object.keys(messages).length > 0 ? { messages } : {}),
+  };
 }
 
 /** Parses a data schema; empty text means "none". */

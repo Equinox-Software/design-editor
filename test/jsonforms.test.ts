@@ -373,6 +373,32 @@ describe("jsonformsIssues", () => {
 
 // ------------------------------------------------------------ parsing
 
+describe("messages and i18n", () => {
+  test("imported labels are translated with messages and kept on the document", () => {
+    const messages = { "plant.name": "Pflanzenname", "filters.group": "Filter" };
+    const ui: JsonFormsElement = {
+      type: "VerticalLayout",
+      elements: [
+        { type: "Group", label: "${filters.group}", elements: [control("#/properties/name", { label: "${plant.name}" })] },
+      ],
+    };
+    const doc = importJsonForms(ui, undefined, "Form", messages);
+    expect(doc.jsonforms?.messages).toEqual(messages);
+    expect(byName(doc.root[0], "Pflanzenname")).toBeDefined();
+    expect(byName(doc.root[0], "Pflanzenname")?.children.some((child) => child.type === "text" && child.text === "Pflanzenname")).toBe(true);
+    expect(byName(doc.root[0], "Label")?.text).toBe("Filter");
+    expect(exportJsonForms(doc)).toEqual(ui);
+  });
+
+  test("the bundle carries and reads messages too", () => {
+    const messages = { "plant.name": "Pflanzenname" };
+    const doc = importJsonForms(uiSchema, dataSchema, "Search form", messages);
+    expect(exportJsonFormsBundle(doc)).toEqual({ uiSchema, dataSchema, messages });
+    expect(readJsonFormsBundle({ uiSchema, dataSchema, messages })).toEqual({ uiSchema, dataSchema, messages });
+    expect(readJsonFormsBundle({ uiSchema, messages: { broken: 5 } })).toEqual({ uiSchema });
+  });
+});
+
 describe("parsing", () => {
   test("parses one element or an array", () => {
     expect(parseUiSchema('{"type":"Group"}')).toEqual({ type: "Group" });

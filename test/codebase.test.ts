@@ -66,6 +66,8 @@ public class PlantPage extends GardenPage {
   }),
   "web/messages/messages.properties": "plant.name=Plant name\n",
   "web/messages/messages_de.properties": "plant.name=Pflanzenname\n",
+  "web/messages/messages.json": JSON.stringify({ plant: { name: "Plant name" } }),
+  "web/messages/messages.de.json": JSON.stringify({ plant: { name: { defaultMessage: "Pflanzenname", description: "Name of the plant" } } }),
   "garden/img/leaf.png": PNG,
 };
 

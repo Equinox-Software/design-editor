@@ -7,7 +7,8 @@ import { join } from "node:path";
 import { drawForm } from "../src/form-layout.ts";
 import { parseUiSchema } from "../src/jsonforms.ts";
 import { createDoc, type DesignDoc, type DesignNode } from "../src/model.ts";
-import { bundleLanguage, JavaProject, mergeBundles, PAGE_CLASS } from "./java-project.ts";
+import { JavaProject, PAGE_CLASS } from "./java-project.ts";
+import { isMessageFile, mergeMessageFiles, messagesLanguage, type Messages } from "../src/i18n.ts";
 import { PHONE, type Picture, type ScreenSize } from "./java-ui.ts";
 import { DEFAULT_LOOK, drawPage, type AppLook, type StoredPicture } from "./swt-layout.ts";
 
@@ -195,7 +196,8 @@ export class Codebase {
   list(): CodeScreens {
     const languages = new Set<string>();
     for (const path of this.paths) {
-      const language = path.endsWith(".properties") ? bundleLanguage(path) : null;
+      if (!path.endsWith(".properties") && !isMessageFile(path)) continue;
+      const language = messagesLanguage(path);
       if (language) languages.add(language);
     }
     const forms = this.forms.map(({ schema: _schema, ...screen }) => screen);
@@ -247,11 +249,11 @@ export class Codebase {
     return readFileSync(file, "utf8").replace(/^\uFEFF/, "");
   }
 
-  /** Texts for a form: every bundle in a messages folder, those closest to the form last. */
+  /** Texts for a form: every catalog in a messages folder, those closest to the form last. */
   private messagesFor(file: string): Record<string, string> {
-    const bundles = this.paths.filter((path) => path.endsWith(".properties") && /(^|\/)_?(messages|i18n|locales?)\//i.test(path));
+    const bundles = this.paths.filter(isMessageFile);
     const folders = [...new Set(bundles.map(folderOf))].sort((a, b) => sharedFolders(a, file) - sharedFolders(b, file));
-    return Object.assign({}, ...folders.map((folder) => mergeBundles(bundles.filter((path) => folderOf(path) === folder), this.language, (path) => this.text(path)))) as Record<string, string>;
+    return Object.assign({}, ...folders.map((folder) => mergeMessageFiles(bundles.filter((path) => folderOf(path) === folder), this.language, (path) => this.text(path)))) as Messages;
   }
 
   /** Draws screens as a design; the ones that cannot be drawn are named instead. */

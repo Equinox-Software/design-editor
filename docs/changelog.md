@@ -12,6 +12,12 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
   layer there and start typing.
 - **Autosave interval** - the settings choose how many seconds pass after an
   edit before a changed project file saves automatically.
+- **Translations from the codebase** - screens drawn from code read React
+  `messages.json` files (flat, nested or react-intl descriptors) as well as
+  Java/Tabris `.properties` resource bundles.
+- **JSONForms messages** - edit a form's translations in the JSONForms tab,
+  translate `${key}` labels, and download them as `messages.json` for React or
+  `messages.properties` for Tabris/Java.
 - **Image placeholder layers** - press `M` or pick the Image tool to place an
   image placeholder on the canvas, then choose, replace or remove its picture in
   the inspector.
