@@ -18,9 +18,10 @@ Then open the printed URL (a random port unless `PORT` is set).
 - **Canvas**: pan (space+drag, middle mouse or the pan tool), zoom (Cmd+scroll,
   pinch, the zoom controls), marquee select, drag, resize with handles.
 - **Draw**: frames, rectangles, ellipses, text, icons and image placeholders
-  (`F`, `R`, `O`, `T`, `I`, `M`). Double click text to edit it in place, or
-  double-click a frame title on the canvas to rename the screen. Image layers
-  get their picture from the inspector.
+  (`F`, `R`, `O`, `T`, `I`, `M`). Double click text to edit it in place, double
+  click empty canvas or a frame to add text there, or double-click a frame
+  title on the canvas to rename the screen. Image layers get their picture from
+  the inspector.
 - **Snapping**: a dragged layer catches the edges and centers of its parent frame
   and of the layers beside it (`Alt` or the settings turn it off); `Center ↔`
   and `Center ↕` in the inspector center it at once.

@@ -32,9 +32,10 @@ the page base the same way.
   break on a device, missing tokens and flow problems; click a finding to jump
   to its layer.
 - **Draw** - frames, rectangles, ellipses, text, icons and image placeholders
-  (`F`, `R`, `O`, `T`, `I`, `M`); double-click text to edit, or double-click a
-  frame title on the canvas to rename the screen in place. An image layer shows
-  a placeholder until a picture is chosen in the inspector.
+  (`F`, `R`, `O`, `T`, `I`, `M`); double-click text to edit, double-click empty
+  canvas or a frame to add a text layer right there, or double-click a frame
+  title to rename the screen in place. An image layer shows a placeholder until
+  a picture is chosen in the inspector.
 - **Layers** - a tree with nesting, filter, rename, show/hide.
 - **Inspector** - position, size, fill (hex or `@token`), radius, opacity, text
   properties, stack layout and [responsive rules](screens.md#how-a-screen-adapts).

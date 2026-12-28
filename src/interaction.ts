@@ -183,6 +183,12 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     editor.select([node.id]);
   };
 
+  const addTextAt = (at: Point): void => {
+    const node = createNode("text", { x: Math.round(at.x), y: Math.round(at.y), w: 220, h: 28, text: "Text", name: "Text", fontSize: 20, fontWeight: 500 });
+    place(node, at);
+    enterTextEdit(editor, node.id);
+  };
+
   const cancelDrag = (): void => {
     if (drag?.kind === "move" || drag?.kind === "resize") editor.cancelHistory();
     drag = null;
@@ -271,9 +277,7 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       return;
     }
     if (editor.tool === "text") {
-      const node = createNode("text", { x: Math.round(world.x), y: Math.round(world.y), w: 220, h: 28, text: "Text", name: "Text", fontSize: 20, fontWeight: 500 });
-      place(node, world);
-      enterTextEdit(editor, node.id);
+      addTextAt(world);
       return;
     }
     if (editor.tool === "icon") {
@@ -321,11 +325,19 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
         hooks.navigate(link.screen, link.state);
         return;
       }
+      if (isDoubleClick && editor.tool === "select" && hit.node.type === "frame" && !hit.node.jsonforms && (!hit.node.component || hit.node.component === "none")) {
+        addTextAt(world);
+        return;
+      }
       const { id } = pickLayer(editor, hit, event.ctrlKey || event.metaKey)!.node;
       if (event.shiftKey) editor.toggleSelect(id);
       else if (!editor.selection.has(id)) editor.select([id]);
       startMove(event, id);
     } else {
+      if (isDoubleClick && editor.tool === "select") {
+        addTextAt(world);
+        return;
+      }
       if (!event.shiftKey) editor.clearSelection();
       drag = { kind: "marquee", startScreen: p, union: event.shiftKey ? editor.selectedIds() : [] };
     }
