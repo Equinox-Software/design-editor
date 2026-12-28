@@ -5,6 +5,7 @@
 import { textOfNode, type DesignDoc, type DesignNode, type NodeLink } from "./model.ts";
 import { computeLayout, type LayoutEntry } from "./layout.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas.ts";
+import type { Look } from "./looks.ts";
 import { findScreenFrame, linkOf, readFlow, screenIdOf, screenStateOf } from "./flow.ts";
 import { estimateTextWidth, wrapText } from "./text-metrics.ts";
 import { brokenLayers, CUSTOM_WIDTH, customViewport, DEVICE_VIEWPORTS, fitScreen, VIEWPORTS, type CountLines, type Size, type ViewportId, type ViewportPreset } from "./viewport.ts";
@@ -191,6 +192,7 @@ export interface PreviewElements {
 
 export interface PreviewHooks {
   doc(): DesignDoc;
+  look(): Look;
   toast(message: string): void;
   /** Called after the preview opened or closed. */
   toggled(open: boolean): void;
@@ -242,7 +244,7 @@ export function browserLineCounter(): CountLines {
   };
 }
 
-function createDeviceView(follow: (link: NodeLink) => void, lines: CountLines): DeviceView {
+function createDeviceView(follow: (link: NodeLink) => void, lines: CountLines, look: () => Look): DeviceView {
   const element = el("figure", "preview-figure");
   const caption = el("figcaption", "preview-caption");
   const device = el("div", "preview-device");
@@ -296,6 +298,7 @@ function createDeviceView(follow: (link: NodeLink) => void, lines: CountLines): 
       editingId: null,
       comments: [],
       showComments: false,
+      look: look(),
     });
     for (const layer of world.querySelectorAll<HTMLElement>("[data-link]")) {
       layer.tabIndex = 0;
@@ -332,7 +335,7 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
 
     const { viewports } = session;
     const titled = viewports.length > 1;
-    while (views.length < viewports.length) views.push(createDeviceView(follow, lines));
+    while (views.length < viewports.length) views.push(createDeviceView(follow, lines, hooks.look));
     const wanted = views.slice(0, viewports.length).map((view) => view.element);
     if (stage.children.length !== wanted.length || wanted.some((element, index) => stage.children[index] !== element)) stage.replaceChildren(...wanted);
 

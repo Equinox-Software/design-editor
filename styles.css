@@ -304,241 +304,21 @@ select {
   display: none;
 }
 
-/* ---------- component looks ----------
-   Shows the layers recognized by src/components.ts the way a UI library draws
-   them by default. The renderer writes the designed box inline, so these rules
-   need !important. A frame paints its box twice: the wrapper carries the outer
-   shadow, .frame-content the fill and the border on top of it. */
+/* ---------- component motion ----------
+   Looks draw a spinner as a ring in the text color and let skeletons pulse. */
 
-[data-look="mui"] {
-  --look-font: Roboto, Helvetica, Arial, sans-serif;
-  --look-screen: #fff;
-  --look-text: rgba(0, 0, 0, 0.87);
-  --look-surface: #fff;
-  --look-line: rgba(0, 0, 0, 0.23);
-  --look-divider: rgba(0, 0, 0, 0.12);
-  --look-primary: #1976d2;
-  --look-on-primary: #fff;
-  --look-outlined-bg: transparent;
-  --look-outlined-text: #1976d2;
-  --look-outlined-line: rgba(25, 118, 210, 0.5);
-  --look-button-case: uppercase;
-  --look-button-weight: 500;
-  --look-field: 4px;
-  --look-box: 4px;
-  --look-chip: 16px;
-  --look-check: 2px;
-  --look-button-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px rgba(0, 0, 0, 0.14), 0 1px 5px rgba(0, 0, 0, 0.12);
-  --look-card-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.12);
-  --look-card-line: transparent;
-}
-
-[data-look="egui"] {
-  --look-font: Ubuntu, "Segoe UI", sans-serif;
-  --look-screen: #f8f8f8;
-  --look-text: #505050;
-  --look-surface: #f8f8f8;
-  --look-field-bg: #fff;
-  --look-line: #bebebe;
-  --look-divider: #bebebe;
-  --look-primary: #90d1ff;
-  --look-on-primary: #00537d;
-  --look-outlined-bg: #e6e6e6;
-  --look-outlined-text: #3c3c3c;
-  --look-outlined-line: transparent;
-  --look-button-case: none;
-  --look-button-weight: 400;
-  --look-field: 2px;
-  --look-box: 6px;
-  --look-chip: 2px;
-  --look-check: 2px;
-  --look-button-shadow: none;
-  --look-card-shadow: none;
-  --look-card-line: #bebebe;
-}
-
-[data-look="daisyui"] {
-  --look-font: ui-sans-serif, system-ui, sans-serif;
-  --look-screen: oklch(98% 0 0);
-  --look-text: oklch(21% 0.006 285.885);
-  --look-surface: oklch(100% 0 0);
-  --look-line: oklch(21% 0.006 285.885 / 0.2);
-  --look-divider: oklch(21% 0.006 285.885 / 0.1);
-  --look-primary: oklch(45% 0.24 277.023);
-  --look-on-primary: oklch(93% 0.034 272.788);
-  --look-outlined-bg: oklch(98% 0 0);
-  --look-outlined-text: oklch(21% 0.006 285.885);
-  --look-outlined-line: oklch(21% 0.006 285.885 / 0.12);
-  --look-button-case: none;
-  --look-button-weight: 600;
-  --look-field: 4px;
-  --look-box: 8px;
-  --look-chip: 8px;
-  --look-check: 4px;
-  --look-button-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-  --look-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
-  --look-card-line: transparent;
-}
-
-[data-look] .node[data-component] {
-  --box-bg: var(--look-surface);
-  --box-line: transparent;
-  --box-radius: var(--look-box);
-  --box-shadow: 0 0 transparent;
-}
-
-[data-look] .node[data-component],
-[data-look] .node[data-component] > .frame-content {
-  background: var(--box-bg) !important;
-  border-radius: var(--box-radius) !important;
-  box-shadow: inset 0 0 0 1px var(--box-line) !important;
-}
-
-[data-look] .node-frame[data-component] {
-  background: none !important;
-  box-shadow: var(--box-shadow) !important;
-}
-
-[data-look] .node-rect[data-component] {
-  box-shadow: inset 0 0 0 1px var(--box-line), var(--box-shadow) !important;
-}
-
-[data-look] .node[data-component="screen"] {
-  --box-bg: var(--look-screen);
-  --box-radius: 0;
-}
-
-[data-look] .node[data-component="card"] {
-  --box-line: var(--look-card-line);
-  --box-shadow: var(--look-card-shadow, 0 0 transparent);
-}
-
-[data-look] .node[data-component="input"] {
-  --box-bg: var(--look-field-bg, var(--look-surface));
-  --box-line: var(--look-line);
-  --box-radius: var(--look-field);
-}
-
-[data-look] .node[data-component="button"],
-[data-look] .node[data-component="chip"] {
-  --box-bg: var(--look-outlined-bg);
-  --box-line: var(--look-outlined-line);
-  --box-radius: var(--look-field);
-  --box-text: var(--look-outlined-text);
-}
-
-[data-look] .node[data-component="chip"] {
-  --box-radius: var(--look-chip);
-}
-
-[data-look] .node:is([data-component="button"], [data-component="chip"])[data-emphasis="filled"] {
-  --box-bg: var(--look-primary);
-  --box-line: transparent;
-  --box-text: var(--look-on-primary);
-}
-
-[data-look] .node[data-component="button"][data-emphasis="filled"] {
-  --box-shadow: var(--look-button-shadow, 0 0 transparent);
-}
-
-[data-look] .node:is([data-component="checkbox"], [data-component="radio"]) {
-  --box-line: var(--look-line);
-  --box-radius: var(--look-check);
-}
-
-[data-look] .node[data-component="radio"] {
-  --box-radius: 50%;
-}
-
-[data-look] .node:is([data-component="knob"], [data-component="progress"]) {
-  --box-bg: var(--look-primary);
-  --box-radius: 999px;
-}
-
-[data-look] .node[data-component="rail"] {
-  --box-bg: var(--look-line);
-  --box-radius: 999px;
-}
-
-[data-look] .node[data-component="divider"] {
-  --box-bg: var(--look-divider);
-  --box-radius: 0;
-}
-
-[data-look] .node[data-component="textarea"],
-[data-look] .node[data-component="select"] {
-  --box-bg: var(--look-field-bg, var(--look-surface));
-  --box-line: var(--look-line);
-  --box-radius: var(--look-field);
-}
-
-[data-look] .node[data-component="dialog"] {
-  --box-bg: var(--look-surface);
-  --box-line: var(--look-card-line);
-  --box-shadow: var(--look-card-shadow, 0 8px 24px rgba(0, 0, 0, 0.18));
-  --box-radius: var(--look-box);
-}
-
-[data-look] .node[data-component="alert"] {
-  --box-bg: var(--look-outlined-bg);
-  --box-line: var(--look-outlined-line);
-  --box-radius: var(--look-field);
-}
-
-[data-look] .node[data-component="switch"] {
-  --box-bg: var(--look-primary);
-  --box-line: transparent;
-  --box-radius: 999px;
-}
-
-[data-look] .node[data-component="slider"],
-[data-look] .node[data-component="tabs"] {
-  --box-bg: transparent;
-  --box-line: transparent;
-  --box-shadow: none;
-}
-
-[data-look] .node[data-component="tab"] {
-  --box-bg: transparent;
-  --box-line: transparent;
-  --box-radius: var(--look-field);
-  --box-shadow: none;
-}
-
-[data-look] .node[data-component="menu"],
-[data-look] .node[data-component="list"],
-[data-look] .node[data-component="table"] {
-  --box-bg: var(--look-surface);
-  --box-line: var(--look-line);
-  --box-radius: var(--look-box);
-}
-
-[data-look] .node[data-component="avatar"] {
-  --box-bg: var(--look-primary);
-  --box-line: transparent;
-  --box-radius: 50%;
-}
-
-[data-look] .node[data-component="spinner"] {
-  --box-bg: transparent;
-  --box-line: transparent;
-  box-shadow: none !important;
-  border: 3px solid var(--look-line) !important;
-  border-top-color: var(--look-primary) !important;
-  border-radius: 50% !important;
+.node[data-motion="spin"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 50%;
   animation: look-spin 0.8s linear infinite;
 }
 
-[data-look] .node[data-component="tooltip"] {
-  --box-bg: var(--look-text);
-  --box-line: transparent;
-  --box-radius: var(--look-field);
-}
-
-[data-look] .node[data-component="skeleton"] {
-  --box-bg: var(--look-divider);
-  --box-line: transparent;
-  animation: look-skeleton 1.4s ease-in-out infinite;
+.node[data-motion="pulse"] {
+  animation: look-pulse 1.4s ease-in-out infinite;
 }
 
 @keyframes look-spin {
@@ -547,27 +327,10 @@ select {
   }
 }
 
-@keyframes look-skeleton {
+@keyframes look-pulse {
   50% {
     opacity: 0.45;
   }
-}
-
-[data-look] .node-text {
-  font-family: var(--look-font);
-}
-
-[data-look="egui"] .node-text {
-  color: var(--look-text) !important;
-}
-
-[data-look] .node:is([data-component="button"], [data-component="chip"]) :is(.node-text, .node-icon) {
-  color: var(--box-text) !important;
-}
-
-[data-look] .node[data-component="button"] .node-text {
-  font-weight: var(--look-button-weight) !important;
-  text-transform: var(--look-button-case);
 }
 
 .look-select {
@@ -1045,6 +808,14 @@ select {
 
 .zoom-label:hover {
   background: var(--surface-2);
+}
+
+.ghost-btn,
+.primary-btn,
+.link-btn,
+.dock-btn,
+.tab {
+  white-space: nowrap;
 }
 
 .ghost-btn {
@@ -1597,6 +1368,11 @@ select {
   border-radius: 4px;
   font-size: 11.5px;
   color: var(--muted);
+  white-space: nowrap;
+}
+
+.icons-toolbar .seg button {
+  padding: 3px 8px;
 }
 
 .seg button.active {
@@ -2446,6 +2222,7 @@ select {
 
 .code-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 6px;
   padding: 8px;
@@ -3221,6 +2998,7 @@ select {
 
 .screens-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   justify-content: flex-end;
   padding: 4px 0 10px;
@@ -3759,12 +3537,19 @@ select {
 }
 
 .projects-root {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
   color: var(--muted);
   font-size: 11px;
   padding: 0 0 12px;
+  white-space: nowrap;
 }
 
 .projects-root code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-family: var(--mono);
   font-size: 10.5px;
 }
@@ -4117,7 +3902,6 @@ select {
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
   border-top: 1px solid var(--border);
   margin-top: 4px;
   padding-top: 6px;
@@ -4749,6 +4533,13 @@ select {
 .project-live {
   flex-direction: row;
   align-items: center;
+}
+
+.project-look {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
 }
 
 .project-live .code-filter {
@@ -5626,8 +5417,8 @@ select {
     opacity: 0.45;
   }
 
-  [data-look] .node[data-component="spinner"],
-  [data-look] .node[data-component="skeleton"] {
+  .node[data-motion="spin"]::before,
+  .node[data-motion="pulse"] {
     animation: none;
   }
 }

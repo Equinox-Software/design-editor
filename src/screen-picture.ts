@@ -3,10 +3,11 @@
 import type { DesignDoc, DesignNode } from "./model.ts";
 import { computeLayout, type LayoutEntry } from "./layout.ts";
 import { renderCanvas } from "./canvas.ts";
+import type { Look } from "./looks.ts";
 
 export interface ScreenPicture {
   element: HTMLElement;
-  draw(doc: DesignDoc, node: DesignNode, scale: number): Map<string, LayoutEntry>;
+  draw(doc: DesignDoc, node: DesignNode, scale: number, look?: Look): Map<string, LayoutEntry>;
 }
 
 export function createScreenPicture(): ScreenPicture {
@@ -18,12 +19,12 @@ export function createScreenPicture(): ScreenPicture {
   const refs = { viewport: document.createElement("div"), world, overlay: document.createElement("div") };
   return {
     element,
-    draw: (doc, node, scale) => {
+    draw: (doc, node, scale, look) => {
       const page: DesignDoc = { ...doc, comments: [], root: [{ ...node, x: 0, y: 0, visible: true }] };
       const layout = computeLayout(page);
       element.style.width = `${node.w * scale}px`;
       element.style.height = `${node.h * scale}px`;
-      renderCanvas(refs, page, layout, { zoom: scale, panX: 0, panY: 0 }, { selection: [], hoverId: null, marquee: null, editingId: null, comments: [], showComments: false });
+      renderCanvas(refs, page, layout, { zoom: scale, panX: 0, panY: 0 }, { selection: [], hoverId: null, marquee: null, editingId: null, comments: [], showComments: false, look });
       return layout;
     },
   };

@@ -12,6 +12,7 @@ import { basename, dirname, join, resolve, sep } from "node:path";
 import { openCodebase, type CodeScreens } from "./codebase/scan.ts";
 import { serializeDesign } from "./src/format.ts";
 import { isFramework, type Framework } from "./src/components.ts";
+import { isLook, LOOKS, type Look } from "./src/looks.ts";
 import { embeddedText } from "./assets.ts";
 
 export interface ProjectFile {
@@ -40,6 +41,8 @@ export interface ProjectInfo {
   liveUrl: string | null;
   /** Component framework selected in the project settings; null until chosen. */
   framework: Framework | null;
+  /** UI library its designs are shown in the look of. */
+  look: Look | null;
 }
 
 export interface HistoryEntry {
@@ -146,6 +149,7 @@ interface WorkspaceMeta {
   codebase?: { path: string; connectedAt: string };
   liveUrl?: string;
   framework?: Framework;
+  look?: Look;
 }
 
 async function readMeta(dir: string): Promise<WorkspaceMeta> {
@@ -174,6 +178,7 @@ async function projectInfo(name: string, dir: string): Promise<ProjectInfo> {
     codebase: path ? { path, name: basename(path), connectedAt: meta.codebase?.connectedAt ?? "", exists: await exists(path) } : null,
     liveUrl: meta.liveUrl ?? null,
     framework: meta.framework ?? null,
+    look: isLook(meta.look) ? meta.look : null,
   };
 }
 
@@ -655,6 +660,16 @@ export async function setProjectFramework(root: string, name: string, framework:
   return readProject(root, name);
 }
 
+/** Remembers the look the designs of a workspace are shown in; null forgets it. */
+export async function setLook(root: string, name: string, look: unknown): Promise<ProjectInfo> {
+  const dir = projectDir(root, name);
+  if (!(await exists(dir))) throw new Error(`no project named "${name}"`);
+  if (look !== null && !isLook(look)) throw new Error(`"${look}" is not a look - expected ${LOOKS.map(({ id }) => id).join(", ")}`);
+  const { look: _old, ...meta } = await readMeta(dir);
+  await writeMeta(dir, look === null ? meta : { ...meta, look });
+  return readProject(root, name);
+}
+
 async function connectedCodebase(root: string, name: string): Promise<string> {
   const { codebase } = await readProject(root, name);
   if (!codebase) throw new Error(`"${name}" has no connected codebase`);
@@ -741,6 +756,7 @@ async function jsonBody(request: Request): Promise<Record<string, unknown>> {
  *   DELETE /api/projects/<name>/codebase  disconnect it
  *   PUT  /api/projects/<name>/live        remember the running web app { url }
  *   PUT  /api/projects/<name>/framework   choose the component framework { framework }
+ *   PUT  /api/projects/<name>/look        choose the component look { look }, null for none
  *   GET  /api/projects/<name>/screens     screens of the codebase (?lang=, ?fresh=1)
  *   POST /api/projects/<name>/screens     draw some { ids, lang, name, width, height }
  *   GET  /api/projects/<name>/history     recent commits of the workspace (?path= of one file)
@@ -828,6 +844,9 @@ export async function handleProjectsRequest(request: Request, root: string = pro
       if (rest.length === 1 && rest[0] === "framework" && request.method === "PUT") {
         const body = await jsonBody(request);
         return Response.json(await setProjectFramework(root, name, body.framework as Framework));
+      }
+      if (rest.length === 1 && rest[0] === "look" && request.method === "PUT") {
+        return Response.json(await setLook(root, name, (await jsonBody(request)).look ?? null));
       }
 
       if (rest.length === 1 && rest[0] === "screens") {

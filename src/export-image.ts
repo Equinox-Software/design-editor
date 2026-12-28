@@ -2,12 +2,13 @@
 // standalone SVG. Pure data in, string out - the browser rasterizes it to a
 // PNG for download, the MCP server hands it to an agent as text.
 
-import type { DesignDoc, DesignNode } from "./model.ts";
+import type { BoxShadow, DesignDoc, DesignNode } from "./model.ts";
 import { imageOf, resolveColor, textOfNode } from "./model.ts";
 import { clipsContent, computeLayout, type LayoutEntry } from "./layout.ts";
 import { icons } from "./icons.ts";
 import { readFlow } from "./flow.ts";
 import { estimateTextWidth, wrapText } from "./text-metrics.ts";
+import { dressNode, type Dressed, type Inherited, type Look } from "./looks.ts";
 
 export interface MockFrameRef {
   /** Root frame to draw - a screen or one state of it. */
@@ -29,6 +30,8 @@ export interface MockImageOptions {
   titleFontSize?: number;
   /** Space between a caption and its frame (default 8). */
   titleGap?: number;
+  /** UI library whose component look the layers are drawn in. */
+  look?: Look;
 }
 
 export interface MockImage {
@@ -61,13 +64,13 @@ interface RenderContext {
   doc: DesignDoc;
   layout: Map<string, LayoutEntry>;
   defs: string[];
-  clipCount: number;
+  look: Look;
 }
 
-function renderText(node: DesignNode, entry: LayoutEntry, ox: number, oy: number, ctx: RenderContext): string {
+function renderText({ node, font, uppercase }: Dressed, entry: LayoutEntry, ox: number, oy: number, ctx: RenderContext): string {
   const x = entry.x - ox;
   const y = entry.y - oy;
-  const fullText = textOfNode(node);
+  const fullText = uppercase ? textOfNode(node).toUpperCase() : textOfNode(node);
   const letterSpacing = node.letterSpacing ?? 0;
   const measure = (text: string, size: number, weight: number): number => estimateTextWidth(text, size, weight, letterSpacing);
   const lines = wrapText(fullText, entry.w, node.fontSize, node.fontWeight, measure);
@@ -75,7 +78,8 @@ function renderText(node: DesignNode, entry: LayoutEntry, ox: number, oy: number
   const tx = node.align === "center" ? x + entry.w / 2 : node.align === "right" ? x + entry.w : x;
   const lineHeight = node.fontSize * (node.lineHeight ?? LINE_HEIGHT);
   const baseFill = escapeXml(resolveColor(ctx.doc, node.textColor));
-  const family = node.fontFamily ? ` font-family="${escapeXml(node.fontFamily)}"` : "";
+  const fontFamily = node.fontFamily ?? font;
+  const family = fontFamily ? ` font-family="${escapeXml(fontFamily)}"` : "";
   const spacing = letterSpacing ? ` letter-spacing="${fmt(letterSpacing)}"` : "";
   const runs = node.runs && node.runs.length > 0 ? node.runs : null;
   if (!runs) {
@@ -131,9 +135,14 @@ function renderIcon(node: DesignNode, entry: LayoutEntry, ox: number, oy: number
   return `<svg x="${fmt(x)}" y="${fmt(y)}" width="${fmt(entry.w)}" height="${fmt(entry.h)}" viewBox="0 0 ${glyph.width} ${glyph.height}" preserveAspectRatio="xMidYMid meet" fill="currentColor" color="${color}">${glyph.body}</svg>`;
 }
 
-function shadowAttribute(node: DesignNode, ctx: RenderContext): string {
-  if (!node.shadow) return "";
-  const { x, y, blur, spread: _spread, color } = node.shadow;
+/** Adds a definition and returns the reference to it. */
+function define(ctx: RenderContext, kind: string, markup: (id: string) => string): string {
+  const id = `${kind}-${ctx.defs.length}`;
+  ctx.defs.push(markup(id));
+  return `url(#${id})`;
+}
+
+function dropShadow(ctx: RenderContext, { x, y, blur, color }: BoxShadow): string {
   const resolved = resolveColor(ctx.doc, color);
   let rgb = resolved;
   let alpha = 1;
@@ -150,23 +159,25 @@ function shadowAttribute(node: DesignNode, ctx: RenderContext): string {
       rgb = "#000000";
     }
   }
-  const id = `shadow-${ctx.defs.length}`;
-  ctx.defs.push(
-    `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feDropShadow dx="${fmt(x)}" dy="${fmt(y)}" stdDeviation="${fmt(Math.max(0, blur / 2))}" flood-color="${escapeXml(rgb)}" flood-opacity="${fmt(Math.max(0, Math.min(1, alpha)))}"/></filter>`,
-  );
-  return ` filter="url(#${id})"`;
+  return `<feDropShadow dx="${fmt(x)}" dy="${fmt(y)}" stdDeviation="${fmt(Math.max(0, blur / 2))}" flood-color="${escapeXml(rgb)}" flood-opacity="${fmt(Math.max(0, Math.min(1, alpha)))}"/>`;
+}
+
+function shadowFilter(ctx: RenderContext, { node, shadow }: Dressed): string {
+  const shadows = [...shadow.map((drop) => ({ x: 0, ...drop })), ...(node.shadow ? [node.shadow] : [])];
+  if (shadows.length === 0) return "";
+  const drops = shadows.map((drop) => dropShadow(ctx, drop)).join("");
+  return ` filter="${define(ctx, "shadow", (id) => `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">${drops}</filter>`)}"`;
 }
 
 function imageMarkup(node: DesignNode, image: string, x: number, y: number, w: number, h: number, ctx: RenderContext): string {
   if (node.imageCrop) {
     const { x: cx, y: cy, w: cw, h: ch } = node.imageCrop;
-    const clip = `clip-${ctx.clipCount++}`;
-    ctx.defs.push(`<clipPath id="${clip}"><rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}"/></clipPath>`);
+    const clip = define(ctx, "clip", (id) => `<clipPath id="${id}"><rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}"/></clipPath>`);
     const fullW = w / Math.max(0.001, cw);
     const fullH = h / Math.max(0.001, ch);
     const ix = x - cx * fullW;
     const iy = y - cy * fullH;
-    return `<g clip-path="url(#${clip})"><image x="${fmt(ix)}" y="${fmt(iy)}" width="${fmt(fullW)}" height="${fmt(fullH)}" preserveAspectRatio="none" href="${image}"/></g>`;
+    return `<g clip-path="${clip}"><image x="${fmt(ix)}" y="${fmt(iy)}" width="${fmt(fullW)}" height="${fmt(fullH)}" preserveAspectRatio="none" href="${image}"/></g>`;
   }
   const fit = node.imageFit ?? "contain";
   const focus = node.imageFocus ?? { x: 0.5, y: 0.5 };
@@ -176,10 +187,12 @@ function imageMarkup(node: DesignNode, image: string, x: number, y: number, w: n
   return `<image x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" preserveAspectRatio="${aspect}" href="${image}"/>`;
 }
 
-function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number): string {
-  if (!node.visible) return "";
-  const entry = ctx.layout.get(node.id);
+function renderNode(layer: DesignNode, ctx: RenderContext, ox: number, oy: number, outerStyle?: Inherited): string {
+  if (!layer.visible) return "";
+  const entry = ctx.layout.get(layer.id);
   if (!entry) return "";
+  const dressed = dressNode(ctx.doc, layer, entry.parentId === null, ctx.look, outerStyle);
+  const { node } = dressed;
 
   const x = entry.x - ox;
   const y = entry.y - oy;
@@ -187,32 +200,30 @@ function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number
   const h = entry.h;
   const rx = Math.min(node.radius, w / 2, h / 2);
   const fill = resolveColor(ctx.doc, node.fill);
+  // A border lies inside its box, an SVG stroke on the line.
+  const inset = (node.border?.width ?? 0) / 2;
   const stroke = node.border
     ? ` stroke="${escapeXml(resolveColor(ctx.doc, node.border.color))}" stroke-width="${fmt(node.border.width)}"`
     : "";
+  const shadow = shadowFilter(ctx, dressed);
+  const box = `<rect x="${fmt(x + inset)}" y="${fmt(y + inset)}" width="${fmt(Math.max(0, w - 2 * inset))}" height="${fmt(Math.max(0, h - 2 * inset))}" rx="${fmt(Math.max(0, rx - inset))}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`;
   const parts: string[] = [];
-  const shadow = shadowAttribute(node, ctx);
 
   switch (node.type) {
     case "frame": {
-      parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
-      const children = node.children.map((child) => renderNode(child, ctx, entry.x, entry.y)).join("");
+      parts.push(box);
+      const children = node.children.map((child) => renderNode(child, ctx, entry.x, entry.y, dressed.inherited)).join("");
       if (children) {
-        if (clipsContent(node)) {
-          const clip = `clip-${ctx.clipCount++}`;
-          ctx.defs.push(`<clipPath id="${clip}"><rect width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}"/></clipPath>`);
-          parts.push(`<g transform="translate(${fmt(x)}, ${fmt(y)})" clip-path="url(#${clip})">${children}</g>`);
-        } else {
-          parts.push(`<g transform="translate(${fmt(x)}, ${fmt(y)})">${children}</g>`);
-        }
+        const clip = clipsContent(node) ? define(ctx, "clip", (id) => `<clipPath id="${id}"><rect width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}"/></clipPath>`) : null;
+        parts.push(`<g transform="translate(${fmt(x)}, ${fmt(y)})"${clip ? ` clip-path="${clip}"` : ""}>${children}</g>`);
       }
       break;
     }
     case "ellipse":
-      parts.push(`<ellipse cx="${fmt(x + w / 2)}" cy="${fmt(y + h / 2)}" rx="${fmt(w / 2)}" ry="${fmt(h / 2)}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
+      parts.push(`<ellipse cx="${fmt(x + w / 2)}" cy="${fmt(y + h / 2)}" rx="${fmt(Math.max(0, w / 2 - inset))}" ry="${fmt(Math.max(0, h / 2 - inset))}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
       break;
     case "text":
-      parts.push(renderText(node, entry, ox, oy, ctx));
+      parts.push(renderText(dressed, entry, ox, oy, ctx));
       break;
     case "icon": {
       const icon = renderIcon(node, entry, ox, oy, ctx);
@@ -221,7 +232,7 @@ function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number
     }
     case "image": {
       const image = imageOf(ctx.doc, node);
-      if (fill !== "none" || stroke || !image) parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
+      if (fill !== "none" || stroke || !image) parts.push(box);
       if (image) parts.push(imageMarkup(node, image, x, y, w, h, ctx));
       else {
         const size = Math.max(11, Math.min(14, w / 12, h / 8));
@@ -231,14 +242,14 @@ function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number
     }
     default: {
       const image = imageOf(ctx.doc, node);
-      if (fill !== "none" || stroke || !image) parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
+      if (fill !== "none" || stroke || !image) parts.push(box);
       if (image) parts.push(imageMarkup(node, image, x, y, w, h, ctx));
       break;
     }
   }
 
   if (node.type !== "frame" && node.children.length > 0) {
-    parts.push(`<g transform="translate(${fmt(x)}, ${fmt(y)})">${node.children.map((child) => renderNode(child, ctx, entry.x, entry.y)).join("")}</g>`);
+    parts.push(`<g transform="translate(${fmt(x)}, ${fmt(y)})">${node.children.map((child) => renderNode(child, ctx, entry.x, entry.y, dressed.inherited)).join("")}</g>`);
   }
 
   if (parts.length === 0) return "";
@@ -340,7 +351,7 @@ export function mockFramesFor(doc: DesignDoc, options: MockScreenOptions = {}, d
 export function renderMockImage(doc: DesignDoc, frames: MockFrameRef[], options: MockImageOptions = {}): MockImage {
   const sheet = mockSheetLayout(doc, frames, options);
   const { layout, columns } = sheet;
-  const ctx: RenderContext = { doc, layout, defs: [], clipCount: 0 };
+  const ctx: RenderContext = { doc, layout, defs: [], look: options.look ?? "design" };
   const groups: string[] = [];
   let cursor = sheet.padding;
   for (const column of columns) {

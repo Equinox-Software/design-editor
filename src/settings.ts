@@ -1,6 +1,9 @@
 // The editor's own settings, kept in the browser. Themes and preview sizes are
 // not settings: they belong to the look of the page (theme.ts, preview.ts).
 
+import type { Look } from "./looks.ts";
+import { lookSelect } from "./projects.ts";
+
 export interface Settings {
   snapCenters: boolean;
   snapEdges: boolean;
@@ -165,6 +168,13 @@ export interface SettingsLinks {
   theme?(): void;
 }
 
+/** The project of the open design, whose own settings come first on the page. */
+export interface ProjectSettings {
+  name: string;
+  look: Look | null;
+  setLook(look: Look | null): void;
+}
+
 export interface SettingsView {
   render(): void;
 }
@@ -177,7 +187,7 @@ function iconSvg(body: string): SVGSVGElement {
   return svg;
 }
 
-export function createSettingsView(container: HTMLElement, read: () => Settings, change: (settings: Settings) => void, links?: SettingsLinks): SettingsView {
+export function createSettingsView(container: HTMLElement, read: () => Settings, change: (settings: Settings) => void, links?: SettingsLinks, project: () => ProjectSettings | null = () => null): SettingsView {
   const set = (values: Partial<Settings>): void => change(readSettings({ ...read(), ...values }));
 
   const controlFor = ({ label, control }: Row): HTMLElement => {
@@ -218,6 +228,41 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
     return wrap;
   };
 
+  const card = ({ id, title, description, icon }: Omit<Section, "rows">, lines: HTMLElement[]): HTMLElement => {
+    const element = document.createElement("section");
+    element.className = "settings-card";
+    element.dataset.section = id;
+    const head = document.createElement("header");
+    head.className = "settings-card-head";
+    const mark = document.createElement("span");
+    mark.className = "settings-icon";
+    mark.appendChild(iconSvg(icon));
+    const titles = document.createElement("div");
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    const text = document.createElement("p");
+    text.textContent = description;
+    titles.append(heading, text);
+    head.append(mark, titles);
+    element.append(head, ...lines);
+    return element;
+  };
+
+  const line = (label: string, hint: string | undefined, control: HTMLElement): HTMLElement => {
+    const row = document.createElement("label");
+    row.className = "settings-row";
+    const text = document.createElement("span");
+    text.className = "settings-label";
+    text.textContent = label;
+    if (hint) {
+      const small = document.createElement("small");
+      small.textContent = hint;
+      text.appendChild(small);
+    }
+    row.append(text, control);
+    return row;
+  };
+
   const render = (): void => {
     const header = document.createElement("header");
     header.className = "settings-hero";
@@ -240,39 +285,12 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
 
     const grid = document.createElement("div");
     grid.className = "settings-grid";
-    for (const entry of PAGE) {
-      const card = document.createElement("section");
-      card.className = "settings-card";
-      card.dataset.section = entry.id;
-      const head = document.createElement("header");
-      head.className = "settings-card-head";
-      const icon = document.createElement("span");
-      icon.className = "settings-icon";
-      icon.appendChild(iconSvg(entry.icon));
-      const titles = document.createElement("div");
-      const heading = document.createElement("h3");
-      heading.textContent = entry.title;
-      const description = document.createElement("p");
-      description.textContent = entry.description;
-      titles.append(heading, description);
-      head.append(icon, titles);
-      card.appendChild(head);
-      for (const row of entry.rows) {
-        const line = document.createElement("label");
-        line.className = "settings-row";
-        const text = document.createElement("span");
-        text.className = "settings-label";
-        text.textContent = row.label;
-        if (row.hint) {
-          const hint = document.createElement("small");
-          hint.textContent = row.hint;
-          text.appendChild(hint);
-        }
-        line.append(text, controlFor(row));
-        card.appendChild(line);
-      }
-      grid.appendChild(card);
+    const open = project();
+    if (open) {
+      const look = line("Look", "Shows buttons, fields and other components of its designs the way this UI library draws them. The designs keep their own values.", lookSelect(open.look, open.setLook));
+      grid.appendChild(card({ id: "project", title: `Project ${open.name}`, description: "Kept with the project, for everyone who opens it.", icon: ICONS.files }, [look]));
     }
+    for (const entry of PAGE) grid.appendChild(card(entry, entry.rows.map((row) => line(row.label, row.hint, controlFor(row)))));
 
     const help = document.createElement("section");
     help.className = "settings-card settings-card-help";

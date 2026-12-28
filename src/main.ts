@@ -49,7 +49,7 @@ import {
 } from "./theme.ts";
 import { createDocsView } from "./docs.ts";
 import { createLiveView } from "./live.ts";
-import { createProjectsView, drawCodeScreens, readProjectFile, setProjectFramework, type CodeDesign, type ProjectInfo } from "./projects.ts";
+import { createProjectsView, drawCodeScreens, readProjectFile, type CodeDesign, type ProjectInfo } from "./projects.ts";
 import { createFileSession, storedFile } from "./file-session.ts";
 import { createCompareView } from "./compare-view.ts";
 import { applyLayerChange, compareDesigns, placeBeside, takeScreen } from "./compare.ts";
@@ -65,7 +65,8 @@ import { exportEgui, importEgui } from "./egui.ts";
 import { renderMarkdown } from "./markdown.ts";
 import { renderMermaid } from "./mermaid.ts";
 import { renderMockImage, type MockImage } from "./export-image.ts";
-import { componentsFor, componentLabel, frameworkLabel, isFramework, LOOKS, missingComponents, missingSummary, type ComponentId, type Framework, type Look } from "./components.ts";
+import { componentsFor, componentLabel, frameworkLabel, isFramework, missingComponents, missingSummary, type ComponentId, type Framework } from "./components.ts";
+import { isLook, LOOKS, type Look } from "./looks.ts";
 import { welcomeDoc } from "./welcome.ts";
 import { createDesignStorage, indexedDbKeyValue, safeLocalStorage } from "./design-storage.ts";
 import { createRecoveryStore, type RecoverySnapshot } from "./recovery.ts";
@@ -298,7 +299,7 @@ const preview = createPreview(
     restart: $<HTMLButtonElement>("#preview-restart"),
     close: $<HTMLButtonElement>("#preview-close"),
   },
-  { doc: () => editor.doc, toast, toggled: onPreviewToggled },
+  { doc: () => editor.doc, look: () => editor.look, toast, toggled: onPreviewToggled },
 );
 const toastEl = $<HTMLElement>("#toast");
 const fileInput = $<HTMLInputElement>("#file-input");
@@ -433,6 +434,7 @@ function render(): void {
     drop: editor.drop,
     revision: editor.docRevision,
     changedRoots: editor.changedRoots,
+    look: editor.look,
   });
   renderTool();
 
@@ -673,65 +675,40 @@ previewButton.addEventListener("click", openPreview);
 const LOOK_KEY = "slate.look";
 const lookSelects = [$<HTMLSelectElement>("#look-select"), $<HTMLSelectElement>("#preview-look")];
 const projectFrameworks = new Map<string, Framework>();
-let knownProjects: ProjectInfo[] = [];
-let currentLook: Look = "design";
-let shownFramework: Framework = "mui";
+
+/** The look chosen for the project of the open design. */
+let projectLook: Look | null = null;
+
+function storedLook(): Look {
+  const stored = localStorage.getItem(LOOK_KEY);
+  return isLook(stored) ? stored : "design";
+}
 
 /** Shows components as a UI library draws them; the document stays as designed. */
-function setLook(look: Look): void {
-  currentLook = look;
-  if (look === "design") delete stage.dataset.look;
-  else stage.dataset.look = look;
+function showLook(look: Look): void {
   for (const select of lookSelects) select.value = look;
-  localStorage.setItem(LOOK_KEY, look);
+  if (editor.look === look) return;
+  editor.look = look;
+  editor.emit();
+}
+
+/** The look of the open project: its own, else the one of its framework. */
+function lookOfProject(): Look | null {
+  const project = editor.file?.project;
+  return projectLook ?? (project ? projectFrameworks.get(project) : undefined) ?? null;
+}
+
+/** Switches the look. In a project that has its own, this lasts until a design is opened again. */
+function setLook(look: Look): void {
+  if (!lookOfProject()) localStorage.setItem(LOOK_KEY, look);
+  showLook(look);
 }
 
 /** The framework of the open project, or the last chosen look for other designs. */
 function activeFramework(): Framework {
   const project = editor.file?.project;
   if (project) return projectFrameworks.get(project) ?? "mui";
-  return isFramework(currentLook) ? currentLook : "mui";
-}
-
-function syncFrameworkLook(force = false): void {
-  const framework = activeFramework();
-  if (!force && framework === shownFramework) return;
-  shownFramework = framework;
-  setLook(framework);
-}
-
-/** Changes the framework of the open project, warning about components it lacks. */
-async function chooseLook(look: Look): Promise<void> {
-  const project = editor.file?.project;
-  if (!project || !isFramework(look)) {
-    setLook(look);
-    return;
-  }
-  const info: ProjectInfo = knownProjects.find((entry) => entry.name === project) ?? {
-    name: project,
-    path: "",
-    files: [],
-    codebase: null,
-    framework: projectFrameworks.get(project) ?? null,
-  };
-  const confirmed = await confirmFrameworkChange(info, look);
-  if (!confirmed) {
-    for (const select of lookSelects) select.value = currentLook;
-    return;
-  }
-  try {
-    await setProjectFramework(project, look);
-    projectFrameworks.set(project, look);
-    const known = knownProjects.find((entry) => entry.name === project);
-    if (known) known.framework = look;
-    shownFramework = look;
-    setLook(look);
-    toast(`Framework of ${project} set to ${frameworkLabel(look)}`);
-    if (!projectsPanel.classList.contains("hidden")) void projectsView.reload();
-  } catch (cause) {
-    for (const select of lookSelects) select.value = currentLook;
-    toast(`Could not change the framework: ${cause instanceof Error ? cause.message : String(cause)}`);
-  }
+  return isFramework(editor.look) ? editor.look : "mui";
 }
 
 /** Warns when a framework lacks components the project's designs use. */
@@ -770,11 +747,10 @@ async function confirmFrameworkChange(project: ProjectInfo, framework: Framework
 
 for (const select of lookSelects) {
   select.append(...LOOKS.map((look) => new Option(look.label, look.id)));
-  select.addEventListener("change", () => void chooseLook(select.value as Look));
+  select.addEventListener("change", () => setLook(select.value as Look));
 }
-const savedLook = LOOKS.find((look) => look.id === localStorage.getItem(LOOK_KEY))?.id ?? "design";
-setLook(savedLook);
-shownFramework = isFramework(savedLook) ? savedLook : "mui";
+editor.look = storedLook();
+showLook(editor.look);
 
 let settings = loadSettings(localStorage);
 
@@ -805,6 +781,9 @@ const settingsView = createSettingsView($<HTMLElement>("#settings-body"), () => 
     setTab("canvas");
     if (themePanel.classList.contains("hidden")) themeToggle.click();
   },
+}, () => {
+  const name = editor.file?.project;
+  return name ? { name, look: projectLook, setLook: (look) => void projectsView.setLook(name, look) } : null;
 });
 settingsOpenButton.addEventListener("click", () => setTab(stage.dataset.view === "settings" ? "canvas" : "settings"));
 $<HTMLButtonElement>("#settings-close").addEventListener("click", () => setTab("canvas"));
@@ -953,7 +932,6 @@ function openCodeDesign(project: string, path: string, result: CodeDesign, mode:
   }
   if (mode === "open") {
     editor.replaceDoc(drawn, { file: { project, path, version: null, saved: null } });
-    syncFrameworkLook(true);
     session.check();
   } else {
     const added: DesignNode[] = [];
@@ -1029,8 +1007,14 @@ const session = createFileSession(editor, {
 });
 
 let shownVersion = editor.file?.version;
+let shownPath = editor.file && `${editor.file.project}/${editor.file.path}`;
 function showFile(): void {
   const { file } = editor;
+  const path = file && `${file.project}/${file.path}`;
+  if (path !== shownPath) {
+    shownPath = path;
+    void followProjectLook();
+  }
   if (file?.version !== shownVersion) {
     shownVersion = file?.version;
     if (!projectsPanel.classList.contains("hidden")) void projectsView.reload();
@@ -1070,8 +1054,7 @@ const projectsView = createProjectsView(projectsBody, {
     if (!(await mayLeaveDesign())) return;
     try {
       await session.opened(project, path, text, version);
-      syncFrameworkLook(true);
-      setTab("canvas");
+        setTab("canvas");
       fitDesign();
       const warning = editor.doc.library?.errors?.[0];
       toast(warning ? `Opened ${project}/${path} - ${warning}` : `Opened ${project}/${path}`);
@@ -1090,6 +1073,9 @@ const projectsView = createProjectsView(projectsBody, {
     screens: CODE_SCREENS,
     change: ({ lang, screen }) => changeSettings({ ...settings, ...(lang ? { codeLanguage: lang } : {}), ...(screen ? { codeScreen: screen } : {}) }),
   },
+  lookChanged: (project, look) => {
+    if (editor.file?.project === project) useProjectLook(look);
+  },
   openLive: (url) => {
     setTab("live");
     liveView.open(url);
@@ -1102,12 +1088,26 @@ const projectsView = createProjectsView(projectsBody, {
   },
   confirmFrameworkChange,
   onProjects: (projects) => {
-    knownProjects = projects;
+    const before = lookOfProject();
     projectFrameworks.clear();
     for (const project of projects) if (project.framework) projectFrameworks.set(project.name, project.framework);
-    syncFrameworkLook();
+    if (lookOfProject() !== before) showLook(lookOfProject() ?? storedLook());
   },
 });
+
+function useProjectLook(look: Look | null): void {
+  projectLook = look;
+  showLook(lookOfProject() ?? storedLook());
+  settingsView.render();
+}
+
+/** Takes over the look of the project the open design belongs to. */
+async function followProjectLook(): Promise<void> {
+  const project = editor.file?.project;
+  const look = project ? await projectsView.lookOf(project) : null;
+  if (editor.file?.project === project) useProjectLook(look);
+}
+void followProjectLook();
 
 /** Shows or hides the projects beside the canvas, in place of the layers. */
 function setProjectsOpen(isOpen: boolean): void {
@@ -1245,7 +1245,7 @@ const navigateToScreen = (screen: string, state?: string): void => {
 
 /** Draws screen frames as one image and downloads it - the Screens panel's export. */
 const exportScreenImage = (frames: Array<{ frameId: string; title?: string }>, name: string): void => {
-  const image = renderMockImage(editor.doc, frames);
+  const image = renderMockImage(editor.doc, frames, { look: editor.look });
   if (image.frameCount === 0) {
     toast("Nothing to export");
     return;
@@ -2411,7 +2411,7 @@ function collectCommands(): Command[] {
     if (themePanel.classList.contains("hidden")) themeToggle.click();
   });
   add("Action", "Keyboard shortcuts", showShortcuts, "?");
-  for (const look of LOOKS) add("Component look", look.label, () => void chooseLook(look.id));
+  for (const look of LOOKS) add("Component look", look.label, () => setLook(look.id));
   for (const viewport of VIEWPORTS) add("Preview", `Preview on ${viewport.label.toLowerCase()}`, () => preview.pickViewport(viewport.id));
   add("Preview", "Compare all sizes", () => preview.pickViewport("all"));
   for (const frame of editor.doc.root) {

@@ -167,7 +167,7 @@ export function renderComponents(editor: Editor, container: HTMLElement, summary
       const card = document.createElement("article");
       card.className = "component-card";
       const picture = createScreenPicture();
-      picture.draw(editor.doc, master, Math.min(1, THUMBNAIL.w / master.w, THUMBNAIL.h / master.h));
+      picture.draw(editor.doc, master, Math.min(1, THUMBNAIL.w / master.w, THUMBNAIL.h / master.h), editor.look);
       const frame = document.createElement("div");
       frame.className = "component-picture";
       frame.appendChild(picture.element);

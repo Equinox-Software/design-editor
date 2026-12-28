@@ -1,24 +1,17 @@
 // Which UI component a layer stands for. The canvas can show a design in the
-// look of a component library (styles.css, "component looks"); this decides
-// which layers such a look restyles and which components each framework can
-// show. Pure data, no DOM.
+// look of a component library (looks.ts); this decides which layers such a look
+// restyles and which components each framework can show. Pure data, no DOM.
 
 import type { DesignDoc, DesignNode } from "./model.ts";
 import { createNode, resolveColor, walkNodes } from "./model.ts";
 import { luminance, parseHex } from "./theme.ts";
 
 export type Framework = "mui" | "egui" | "daisyui";
-export type Look = "design" | Framework;
 
 export const FRAMEWORKS: ReadonlyArray<{ id: Framework; label: string }> = [
   { id: "mui", label: "MUI (React)" },
   { id: "egui", label: "egui (Rust)" },
   { id: "daisyui", label: "daisyUI (Tailwind)" },
-];
-
-export const LOOKS: ReadonlyArray<{ id: Look; label: string }> = [
-  { id: "design", label: "As designed" },
-  ...FRAMEWORKS,
 ];
 
 export function isFramework(value: unknown): value is Framework {

@@ -5,6 +5,7 @@
 // creates a project from a template or imports one from git or a local folder.
 
 import { FRAMEWORKS, frameworkLabel, type Framework } from "./components.ts";
+import { isLook, LOOKS, type Look } from "./looks.ts";
 import { skeleton } from "./skeleton.ts";
 
 export interface ProjectFile {
@@ -29,6 +30,8 @@ export interface ProjectInfo {
   liveUrl?: string | null;
   /** Component framework of the project settings; null until chosen. */
   framework?: Framework | null;
+  /** UI library its designs are shown in the look of. */
+  look?: Look | null;
 }
 
 export interface CodeScreen {
@@ -113,6 +116,8 @@ export interface ProjectHooks {
     change: (options: { lang?: string; screen?: string }) => void;
   };
   openLive?: (url: string) => void;
+  /** The look of a project was changed. */
+  lookChanged?: (project: string, look: Look | null) => void;
   /** Shows how a file was in an older version, next to how it is now. */
   compareVersion?: (project: string, path: string, entry: HistoryEntry, text: string) => void;
   /** Called before the project framework changes; false keeps the old one. */
@@ -128,6 +133,9 @@ export interface ProjectsView {
   reload(): Promise<void>;
   /** Opens the new/import wizard. */
   openWizard(mode?: WizardMode): void;
+  /** The look chosen for a project; null when there is none. */
+  lookOf(project: string): Promise<Look | null>;
+  setLook(project: string, look: Look | null): Promise<void>;
 }
 
 export interface ProjectsOptions {
@@ -138,6 +146,19 @@ export interface ProjectsOptions {
 // Paths are relative to the page, so the editor also works behind a path prefix.
 const projectUrl = (project: string, suffix = ""): string => `api/projects/${encodeURIComponent(project)}${suffix}`;
 const fileUrl = (project: string, path: string): string => `${projectUrl(project)}/file?path=${encodeURIComponent(path)}`;
+
+/** Chooses the UI library a project's designs are shown in the look of. */
+export function lookSelect(value: Look | null, change: (look: Look | null) => void): HTMLSelectElement {
+  const select = el("select", "look-select");
+  for (const { id, label } of [{ id: "", label: "Not set" }, ...LOOKS]) {
+    const option = el("option", undefined, label);
+    option.value = id;
+    select.append(option);
+  }
+  select.value = value ?? "";
+  select.addEventListener("change", () => change(isLook(select.value) ? select.value : null));
+  return select;
+}
 
 /** The file on the server is not the one a save was based on. */
 export class SaveConflict extends Error {}
@@ -726,6 +747,23 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     }
   };
 
+  const setLook = async (name: string, look: Look | null): Promise<void> => {
+    try {
+      const updated = await apiRequest<ProjectInfo>(fetcher, projectUrl(name, "/look"), { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ look }) });
+      if (payload) payload.projects = payload.projects.map((project) => (project.name === name ? updated : project));
+      render();
+      hooks.lookChanged?.(name, updated.look ?? null);
+    } catch (cause) {
+      hooks.toast(message(cause));
+    }
+  };
+
+  const renderLook = (project: ProjectInfo): HTMLElement => {
+    const row = el("label", "project-look");
+    row.append(el("span", "codebase-label", "Look"), lookSelect(project.look ?? null, (look) => void setLook(project.name, look)));
+    return row;
+  };
+
   /** Opens the running web app, or asks where it runs. */
   const renderLive = (project: ProjectInfo): HTMLElement => {
     const row = el("div", "project-live");
@@ -781,7 +819,9 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     if (payload) {
       const root = el("div", "projects-root");
       const count = payload.projects.length;
-      root.append("Workspace ", el("code", undefined, payload.root), ` · ${count} ${count === 1 ? "project" : "projects"}`);
+      const path = el("code", undefined, payload.root);
+      path.title = payload.root;
+      root.append("Workspace", path, `${count} ${count === 1 ? "project" : "projects"}`);
       container.appendChild(root);
     }
 
@@ -863,6 +903,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         renderCode(screens, project);
         card.appendChild(screens);
       }
+      card.appendChild(renderLook(project));
       if (hooks.openLive) card.appendChild(renderLive(project));
 
       const versions = el("div", "project-history");
@@ -1012,6 +1053,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       body.appendChild(field("Starter design (optional)", select));
     };
 
+    let wizardLook: Look | null = null;
     const renderWizard = (): void => {
       for (const button of modes.querySelectorAll<HTMLButtonElement>("button")) {
         button.classList.toggle("active", button.dataset.mode === mode);
@@ -1090,6 +1132,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         } else appendImportTemplate();
         window.setTimeout(() => browser?.element.querySelector<HTMLButtonElement>(".folder-row")?.focus(), 0);
       }
+      body.appendChild(field("Look (optional)", lookSelect(wizardLook, (look) => (wizardLook = look))));
     };
 
     dialog.addEventListener("submit", (event) => {
@@ -1129,6 +1172,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
               body: JSON.stringify(mode === "codebase" ? { kind: "codebase", path, name: name || undefined, liveUrl: liveUrl || undefined } : { kind: "folder", path, name: name || undefined, template: importTemplate || undefined }),
             });
           }
+          if (wizardLook) await apiRequest(fetcher, projectUrl(project.name, "/look"), { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ look: wizardLook }) });
           hooks.toast(`Created ${project.name}`);
           closeWizard?.();
           if (mode === "codebase") {
@@ -1171,5 +1215,10 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     },
     reload,
     openWizard,
+    async lookOf(name): Promise<Look | null> {
+      const known = payload ?? (await apiRequest<ProjectsPayload>(fetcher, "api/projects").catch(() => null));
+      return known?.projects.find((project) => project.name === name)?.look ?? null;
+    },
+    setLook,
   };
 }

@@ -10,6 +10,7 @@ import type { Guide, SnapKinds } from "./snap.ts";
 import type { DropPlace } from "./structure.ts";
 import { inferActionLabel, type HistoryItem } from "./history.ts";
 import type { Measurement } from "./measurements.ts";
+import type { Look } from "./looks.ts";
 
 export type Tool = "select" | "hand" | "frame" | "rect" | "ellipse" | "text" | "icon" | "image" | "comment" | "link";
 
@@ -54,6 +55,8 @@ export class Editor {
   showComments = true;
   snap: SnapKinds = { centers: true, edges: true };
   /** How close, in screen pixels, a line has to come to be caught. */
+  /** UI library whose component look the design is shown in. */
+  look: Look = "design";
   snapDistance = 6;
   /** Pixels an arrow key moves a layer, without and with Shift. */
   nudge = { small: 1, big: 10 };

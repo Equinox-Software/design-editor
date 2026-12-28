@@ -11,7 +11,7 @@ import { clipsContent, type LayoutEntry, type View } from "./layout.ts";
 import { controlInfo } from "./jsonforms.ts";
 import { linkOf, screenIdOf, screenStateOf } from "./flow.ts";
 import { iconKey, icons } from "./icons.ts";
-import { componentOf, emphasisOf, type Component } from "./components.ts";
+import { dressNode, type Dressed, type Inherited, type Look, type Shadow } from "./looks.ts";
 import type { Guide } from "./snap.ts";
 import type { DropPlace } from "./structure.ts";
 import type { Measurement } from "./measurements.ts";
@@ -46,6 +46,8 @@ export interface RenderOptions {
   /** Image layer whose crop rectangle is being edited on the canvas. */
   cropId?: string | null;
   drop?: DropPlace | null;
+  /** UI library whose component look the layers are shown in. */
+  look?: Look;
   /** Identifies the document content; the layer tree is left alone while it stays the same. */
   revision?: number;
   /** Root layers the step from the previous revision stayed within. */
@@ -72,7 +74,7 @@ function el(tag: string, className?: string): HTMLElement {
   return node;
 }
 
-function applyBoxStyle(style: CSSStyleDeclaration, node: DesignNode, doc: DesignDoc, x: number, y: number, w: number, h: number): void {
+function applyBoxStyle(style: CSSStyleDeclaration, node: DesignNode, doc: DesignDoc, x: number, y: number, w: number, h: number, shadow: Shadow[] = []): void {
   style.left = `${x}px`;
   style.top = `${y}px`;
   style.width = `${w}px`;
@@ -100,13 +102,10 @@ function applyBoxStyle(style: CSSStyleDeclaration, node: DesignNode, doc: Design
       style.backgroundPosition = `${Math.max(0, Math.min(1, focus.x)) * 100}% ${Math.max(0, Math.min(1, focus.y)) * 100}%`;
     }
   }
-  const shadows: string[] = [];
-  if (node.border) shadows.push(`inset 0 0 0 ${node.border.width}px ${resolveColor(doc, node.border.color)}`);
-  if (node.shadow) {
-    const { x, y, blur, spread, color } = node.shadow;
-    shadows.push(`${x}px ${y}px ${blur}px ${spread}px ${resolveColor(doc, color)}`);
-  }
-  style.boxShadow = shadows.join(", ");
+  const line = node.border ? [`inset 0 0 0 ${node.border.width}px ${resolveColor(doc, node.border.color)}`] : [];
+  const designed = node.shadow ? [node.shadow] : [];
+  const drops = [...shadow.map((drop) => ({ x: 0, ...drop })), ...designed];
+  style.boxShadow = [...line, ...drops.map(({ x, y, blur, spread, color }) => `${x}px ${y}px ${blur}px ${spread}px ${resolveColor(doc, color)}`)].join(", ");
 }
 
 // ------------------------------------------------------------ view state
@@ -132,10 +131,6 @@ interface NodeView {
   jfKey: string;
   linkValue: string;
   iconSignature: string;
-  componentSig: string;
-  componentValue: Component | null;
-  emphasisValue: "filled" | "outlined";
-  emphasisTokenKey: string;
 }
 
 interface WorldState {
@@ -143,7 +138,7 @@ interface WorldState {
   views: Map<string, NodeView>;
   seen: Set<string>;
   /** What the tree was last drawn for. */
-  drawn: { doc: DesignDoc; revision: number; icons: number; editingId: string | null; editingTitleId: string | null } | null;
+  drawn: { doc: DesignDoc; revision: number; icons: number; look: Look | undefined; editingId: string | null; editingTitleId: string | null } | null;
 }
 
 const WORLDS = new WeakMap<HTMLElement, WorldState>();
@@ -205,15 +200,14 @@ function createView(node: DesignNode): NodeView {
 
   return {
     wrapper, content, title, text, runElements: [], icon, imagePlaceholder, link, box: "", textValue: "", titleValue: "", jfKey: "", linkValue: "", iconSignature: "",
-    componentSig: "", componentValue: null, emphasisValue: "outlined", emphasisTokenKey: "",
   };
 }
 
 /** Everything that decides the wrapper's (and frame content's) box styles. */
-function boxSignature(node: DesignNode, doc: DesignDoc, entry: LayoutEntry, parentX: number, parentY: number): string {
+function boxSignature({ node, shadow, font, uppercase, motion }: Dressed, doc: DesignDoc, entry: LayoutEntry, parentX: number, parentY: number): string {
   const x = entry.x - parentX;
   const y = entry.y - parentY;
-  let signature = `${x}|${y}|${entry.w}|${entry.h}|${node.radius}|${node.opacity}|${node.visible ? 1 : 0}`;
+  let signature = `${x}|${y}|${entry.w}|${entry.h}|${node.radius}|${node.opacity}|${node.visible ? 1 : 0}|${font}|${uppercase ? 1 : 0}|${motion ?? ""}`;
   if (node.type === "text") {
     signature += `|t|${resolveColor(doc, node.textColor)}|${node.fontSize}|${node.fontWeight}|${node.fontFamily ?? ""}|${node.lineHeight ?? 1.3}|${node.letterSpacing ?? 0}|${node.align}`;
   } else if (node.type === "icon") {
@@ -223,6 +217,7 @@ function boxSignature(node: DesignNode, doc: DesignDoc, entry: LayoutEntry, pare
   }
   if (node.border) signature += `|b|${resolveColor(doc, node.border.color)}|${node.border.width}`;
   if (node.shadow) signature += `|s|${node.shadow.x}|${node.shadow.y}|${node.shadow.blur}|${node.shadow.spread}|${resolveColor(doc, node.shadow.color)}`;
+  for (const { y: offset, blur, spread, color } of shadow) signature += `|ls|${offset}|${blur}|${spread}|${color}`;
   if (node.type === "frame") signature += `|c|${clipsContent(node) ? 1 : 0}`;
   if (node.image !== undefined) {
     signature += `|m|${node.image}|${doc.images?.[node.image]?.length ?? doc.library?.images?.[node.image]?.length ?? 0}`;
@@ -232,8 +227,9 @@ function boxSignature(node: DesignNode, doc: DesignDoc, entry: LayoutEntry, pare
   return signature;
 }
 
-function applyView(view: NodeView, node: DesignNode, doc: DesignDoc, entry: LayoutEntry, parentX: number, parentY: number): void {
-  const signature = boxSignature(node, doc, entry, parentX, parentY);
+function applyView(view: NodeView, dressed: Dressed, doc: DesignDoc, entry: LayoutEntry, parentX: number, parentY: number): void {
+  const { node } = dressed;
+  const signature = boxSignature(dressed, doc, entry, parentX, parentY);
   if (signature === view.box) return;
   view.box = signature;
 
@@ -243,7 +239,7 @@ function applyView(view: NodeView, node: DesignNode, doc: DesignDoc, entry: Layo
     return;
   }
   wrapper.style.display = "";
-  applyBoxStyle(wrapper.style, node, doc, entry.x - parentX, entry.y - parentY, entry.w, entry.h);
+  applyBoxStyle(wrapper.style, node, doc, entry.x - parentX, entry.y - parentY, entry.w, entry.h, dressed.shadow);
   if (node.type === "frame") {
     applyBoxStyle(content.style, node, doc, 0, 0, entry.w, entry.h);
     content.style.position = "absolute";
@@ -252,14 +248,22 @@ function applyView(view: NodeView, node: DesignNode, doc: DesignDoc, entry: Layo
   if (node.type === "text") {
     wrapper.style.fontSize = `${node.fontSize}px`;
     wrapper.style.fontWeight = String(node.fontWeight);
-    wrapper.style.fontFamily = node.fontFamily ?? "";
     wrapper.style.lineHeight = String(node.lineHeight ?? 1.3);
     wrapper.style.letterSpacing = node.letterSpacing ? `${node.letterSpacing}px` : "";
     wrapper.style.color = resolveColor(doc, node.textColor);
     wrapper.style.textAlign = node.align;
+    wrapper.style.fontFamily = node.fontFamily ?? dressed.font;
+    wrapper.style.textTransform = dressed.uppercase ? "uppercase" : "";
   }
   if (node.type === "icon") {
     wrapper.style.color = resolveColor(doc, node.textColor);
+  }
+  if (dressed.motion) {
+    wrapper.dataset.motion = dressed.motion;
+    wrapper.style.color = dressed.inherited.color ?? "";
+  } else if (wrapper.dataset.motion) {
+    delete wrapper.dataset.motion;
+    wrapper.style.color = "";
   }
 }
 
@@ -367,50 +371,6 @@ function updateBadge(view: NodeView, node: DesignNode, dataSchema: unknown): voi
   }
 }
 
-/** Marks which component a layer stands for, so a component look can style it. */
-function updateComponent(view: NodeView, node: DesignNode, doc: DesignDoc, isRoot: boolean, tokenKey: string): void {
-  const dataset = view.wrapper.dataset;
-  if (!node.component && node.type !== "frame" && node.type !== "rect" && node.type !== "ellipse") {
-    if (view.componentSig === "plain") return;
-    view.componentSig = "plain";
-    view.componentValue = null;
-    delete dataset.component;
-    delete dataset.emphasis;
-    return;
-  }
-  let signature: string;
-  if (node.component) {
-    signature = `c:${node.component}|${node.type}|${node.name}|${node.w}|${node.h}|${node.fill}|${node.border !== null ? 1 : 0}|${node.link ? 1 : 0}|${isRoot ? 1 : 0}`;
-  } else {
-    let visible = 0;
-    let only = "";
-    for (const child of node.children) {
-      if (!child.visible) continue;
-      visible += 1;
-      if (visible === 1) only = child.type === "text" ? `text:${child.align}` : child.type;
-      if (visible > 1) break;
-    }
-    signature = `${isRoot ? 1 : 0}|${node.type}|${node.name}|${node.w}|${node.h}|${node.fill}|${node.border !== null ? 1 : 0}|${node.link ? 1 : 0}|${visible}|${only}`;
-  }
-  if (signature !== view.componentSig) {
-    view.componentSig = signature;
-    view.componentValue = componentOf(node, isRoot);
-    view.emphasisTokenKey = "";
-  }
-  const component = view.componentValue;
-  if (!component) {
-    delete dataset.component;
-    delete dataset.emphasis;
-    return;
-  }
-  if (view.emphasisTokenKey !== tokenKey) {
-    view.emphasisValue = emphasisOf(doc, node);
-    view.emphasisTokenKey = tokenKey;
-  }
-  if (dataset.component !== component) dataset.component = component;
-  if (dataset.emphasis !== view.emphasisValue) dataset.emphasis = view.emphasisValue;
-}
-
 /** Puts `desired` in order, moving only what is out of place. */
 function reconcileChildren(container: HTMLElement, desired: HTMLElement[]): void {
   for (let index = 0; index < desired.length; index += 1) {
@@ -434,8 +394,8 @@ function renderNode(
   parentX: number,
   parentY: number,
   options: RenderOptions,
-  tokenKey: string,
   outerSchema: unknown = doc.jsonforms?.dataSchema,
+  outerStyle?: Inherited,
 ): HTMLElement {
   const dataSchema = node.formSchema ?? outerSchema;
   let view = state.views.get(node.id);
@@ -454,12 +414,12 @@ function renderNode(
     return view.wrapper;
   }
 
-  applyView(view, node, doc, entry, parentX, parentY);
-  if (node.type === "text") updateText(view, node, doc, false);
+  const dressed = dressNode(doc, node, entry.parentId === null, options.look ?? "design", outerStyle);
+  applyView(view, dressed, doc, entry, parentX, parentY);
+  if (node.type === "text") updateText(view, dressed.node, doc, false);
   if (node.type === "frame") updateTitle(view, node, options.editingTitleId === node.id);
   if (node.jsonforms || node.link || view.jfKey || view.linkValue) updateBadge(view, node, dataSchema);
   if (node.type === "image") updateImagePlaceholder(view, node, doc);
-  updateComponent(view, node, doc, entry.parentId === null, tokenKey);
   if (node.type === "icon" && node.icon) {
     icons.ensure([node.icon]);
     updateIcon(view, node);
@@ -469,7 +429,7 @@ function renderNode(
     if (view.content.firstChild) reconcileChildren(view.content, []);
     return view.wrapper;
   }
-  const children = node.children.map((child) => renderNode(child, doc, layout, state, entry.x, entry.y, options, tokenKey, dataSchema));
+  const children = node.children.map((child) => renderNode(child, doc, layout, state, entry.x, entry.y, options, dataSchema, dressed.inherited));
   reconcileChildren(view.content, children);
   return view.wrapper;
 }
@@ -656,23 +616,22 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
 /** Brings the layer elements up to date, skipping whatever cannot have changed. */
 function renderTree(world: HTMLElement, doc: DesignDoc, layout: Map<string, LayoutEntry>, options: RenderOptions): void {
   const state = worldState(world);
-  const { revision, changedRoots, editingId } = options;
+  const { revision, changedRoots, editingId, look } = options;
   const editingTitleId = options.editingTitleId ?? null;
   const { drawn } = state;
-  const comparable = revision !== undefined && drawn?.doc === doc && drawn.icons === icons.revision && drawn.editingId === editingId && drawn.editingTitleId === editingTitleId;
+  const comparable = revision !== undefined && drawn?.doc === doc && drawn.icons === icons.revision && drawn.look === look && drawn.editingId === editingId && drawn.editingTitleId === editingTitleId;
   if (comparable && drawn.revision === revision) return;
   const untouched = comparable && changedRoots && drawn.revision + 1 === revision ? (node: DesignNode) => !changedRoots.has(node.id) : () => false;
 
-  const tokenKey = JSON.stringify(doc.tokens) + (doc.library ? JSON.stringify(doc.library.tokens) : "");
   const roots = doc.root.map((node) => {
     const view = untouched(node) ? state.views.get(node.id) : undefined;
-    if (!view) return renderNode(node, doc, layout, state, 0, 0, options, tokenKey);
+    if (!view) return renderNode(node, doc, layout, state, 0, 0, options);
     markSubtree(node, state);
     return view.wrapper;
   });
   reconcileChildren(state.inner, roots);
   sweep(state);
-  state.drawn = revision === undefined ? null : { doc, revision, icons: icons.revision, editingId, editingTitleId };
+  state.drawn = revision === undefined ? null : { doc, revision, icons: icons.revision, look, editingId, editingTitleId };
 
   // Screens are root frames: expose id, state and start for the canvas chrome.
   doc.root.forEach((node, index) => {
