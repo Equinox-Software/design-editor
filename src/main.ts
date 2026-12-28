@@ -375,7 +375,7 @@ editor.onChange(() => {
     keepInBrowser(text);
     session.check(text);
     window.clearTimeout(autoSaveTimer);
-    if (settings.autoSave && session.isDirty()) autoSaveTimer = window.setTimeout(() => void session.save(), AUTO_SAVE_DELAY);
+    if (settings.autoSave && session.isDirty()) autoSaveTimer = window.setTimeout(() => void session.save(), settings.autoSaveInterval * 1000);
   }, 400);
 });
 
@@ -602,7 +602,6 @@ const savedLook = LOOKS.find((look) => look.id === localStorage.getItem(LOOK_KEY
 setLook(savedLook);
 shownFramework = isFramework(savedLook) ? savedLook : "mui";
 
-const AUTO_SAVE_DELAY = 1500;
 let settings = loadSettings(localStorage);
 
 function applySettings(next: Settings): void {

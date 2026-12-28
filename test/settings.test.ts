@@ -15,6 +15,13 @@ describe("settings", () => {
     expect(readSettings({ snapDistance: 100000 }).snapDistance).toBeLessThan(1000);
   });
 
+  test("the autosave interval is kept in a sensible range", () => {
+    expect(readSettings({ autoSave: true, autoSaveInterval: 15 })).toMatchObject({ autoSave: true, autoSaveInterval: 15 });
+    expect(readSettings({ autoSaveInterval: 0 }).autoSaveInterval).toBe(DEFAULT_SETTINGS.autoSaveInterval);
+    expect(readSettings({ autoSaveInterval: 100000 }).autoSaveInterval).toBe(DEFAULT_SETTINGS.autoSaveInterval);
+    expect(readSettings({ autoSaveInterval: "5" }).autoSaveInterval).toBe(DEFAULT_SETTINGS.autoSaveInterval);
+  });
+
   test("a screen is its width and height", () => {
     expect(parseScreen("390x844")).toEqual({ width: 390, height: 844 });
   });

@@ -13,6 +13,8 @@ export interface Settings {
   nudge: number;
   bigNudge: number;
   autoSave: boolean;
+  /** Seconds between automatic saves of a changed project file. */
+  autoSaveInterval: number;
   checkFile: boolean;
   codeLanguage: string;
   /** Screen the pages of a codebase are drawn for, as "width x height". */
@@ -28,12 +30,13 @@ export const DEFAULT_SETTINGS: Settings = {
   nudge: 1,
   bigNudge: 10,
   autoSave: false,
+  autoSaveInterval: 2,
   checkFile: true,
   codeLanguage: "de",
   codeScreen: "390x844",
 };
 
-const LIMITS: Partial<Record<keyof Settings, [min: number, max: number]>> = { snapDistance: [1, 40], nudge: [1, 100], bigNudge: [1, 500] };
+const LIMITS: Partial<Record<keyof Settings, [min: number, max: number]>> = { snapDistance: [1, 40], nudge: [1, 100], bigNudge: [1, 500], autoSaveInterval: [1, 300] };
 
 export const CODE_SCREENS: Array<{ id: string; label: string }> = [
   { id: "390x844", label: "Phone, 390 × 844" },
@@ -138,7 +141,8 @@ const PAGE: Section[] = [
     description: "Saving designs back to their project and noticing other versions.",
     icon: ICONS.files,
     rows: [
-      { label: "Save automatically", hint: "Saves a design of a project shortly after each change. Every save is a version you can go back to.", control: { kind: "switch", key: "autoSave" } },
+      { label: "Save automatically", hint: "Saves a design of a project after each change. Every save is a version you can go back to.", control: { kind: "switch", key: "autoSave" } },
+      { label: "Autosave interval", hint: "Seconds to wait after an edit before saving automatically.", control: { kind: "number", key: "autoSaveInterval", unit: "s" } },
       { label: "Notice changes by others", hint: "Looks for a newer version of the open file when you come back to this window.", control: { kind: "switch", key: "checkFile" } },
     ],
   },

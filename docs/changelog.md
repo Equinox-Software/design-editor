@@ -10,6 +10,8 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 
 - **Text on double click** - double-click empty canvas or a frame to add a text
   layer there and start typing.
+- **Autosave interval** - the settings choose how many seconds pass after an
+  edit before a changed project file saves automatically.
 - **Image placeholder layers** - press `M` or pick the Image tool to place an
   image placeholder on the canvas, then choose, replace or remove its picture in
   the inspector.
