@@ -27,7 +27,9 @@ const codeParts = (words: string, strings: string): RegExp =>
 const RUST_PARTS = codeParts(RUST_WORDS, `"(?:[^"\\\\]|\\\\.)*(?:"|$)|'(?:[^'\\\\]|\\\\.)'`);
 const SCRIPT_PARTS = codeParts(SCRIPT_WORDS, "\"(?:[^\"\\\\]|\\\\.)*\"?|'(?:[^'\\\\]|\\\\.)*'?|`(?:[^`\\\\]|\\\\.)*(?:`|$)");
 
-const SLATE_WORDS = new Set(["name", "token", "frame", "rect", "ellipse", "text", "icon"]);
+/** Inside the text of a comment, which ends with a brace at the start of a line. */
+const COMMENT_BODY = "comment";
+const SLATE_WORDS = new Set(["comment", "name", "token", "use", "guide", "frame", "rect", "ellipse", "text", "icon", "image"]);
 
 function split(line: string, parts: RegExp): Token[] {
   const tokens: Token[] = [];
@@ -49,11 +51,12 @@ function jsonDepth(line: string, depth: number): number {
 
 function slateLine(line: string, state: LineState): [Token[], LineState] {
   if (typeof state === "number") return [split(line, JSON_PARTS), jsonDepth(line, state) || START];
+  if (state === COMMENT_BODY && line !== "}") return [[[line, "string"]], state];
   const [, indent, word, rest] = /^(\s*)([^\s{}]*)(.*)$/s.exec(line)!;
   if (word.startsWith("#")) return [[[line, "comment"]], START];
   const head: Token[] = [[indent, ""], [word, SLATE_WORDS.has(word) ? "keyword" : "key"]];
   if (word === "jf-data") return [[...head, ...split(rest, JSON_PARTS)], jsonDepth(rest, 0) || START];
-  return [[...head, ...split(rest, SLATE_PARTS)], START];
+  return [[...head, ...split(rest, SLATE_PARTS)], word === "comment" && indent === "" && rest.trimEnd().endsWith("{") ? COMMENT_BODY : START];
 }
 
 /** The delimiter a line of code ends inside of. */

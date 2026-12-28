@@ -30,7 +30,7 @@ import { parseWithLibraries } from "./library.ts";
 import { createAgentView } from "./agent-view.ts";
 import { agentInfo, shareContext, type AgentInfo } from "./coding-agents.ts";
 import { expandLayer, listedLayers, renderChecks, renderComments, renderInspector, renderLayers, renderOverview, renderScreens, renderTokens, setLayerFilter, syncInspectorGeometry } from "./panels.ts";
-import { exportJsonForms, exportJsonFormsBundle, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "./jsonforms.ts";
+import { exportJsonForms, exportJsonFormsBundle, DATA_SCHEMA_VALUES, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema, readJsonFormsBundle, uiSchemaValues } from "./jsonforms.ts";
 import { messagesToJson, messagesToProperties, parseMessagesJson } from "./i18n.ts";
 import { addScreen, findScreenFrame, rootFrameOf, screenIdOf, screenStateOf } from "./flow.ts";
 import { browserLineCounter, createPreview } from "./preview.ts";
@@ -64,6 +64,7 @@ import { ask } from "./dialog.ts";
 import { exportEgui, importEgui } from "./egui.ts";
 import { renderMarkdown } from "./markdown.ts";
 import { createCodeField } from "./code-field.ts";
+import { checkJson, checkSlate, formatJson, formatSlate, suggestJson, suggestSlate } from "./code-text.ts";
 import { renderMermaid } from "./mermaid.ts";
 import { renderMockImage, type MockImage } from "./export-image.ts";
 import { componentsFor, componentLabel, frameworkLabel, isFramework, missingComponents, missingSummary, type ComponentId, type Framework } from "./components.ts";
@@ -185,7 +186,7 @@ const undoButton = $<HTMLButtonElement>("#undo");
 const redoButton = $<HTMLButtonElement>("#redo");
 const fileNameInput = $<HTMLInputElement>("#file-name");
 const codePanel = $<HTMLElement>("#code-panel");
-const codeInput = createCodeField($<HTMLTextAreaElement>("#code-input"), "slate");
+const codeInput = createCodeField($<HTMLTextAreaElement>("#code-input"), { language: "slate", check: checkSlate, format: formatSlate, suggest: suggestSlate, comment: "#", submit: () => applyCode() });
 const codeError = $<HTMLElement>("#code-error");
 const tokensPanel = $<HTMLElement>("#tokens-panel");
 const overviewPanel = $<HTMLElement>("#overview-panel");
@@ -243,7 +244,7 @@ const liveView = createLiveView({
 });
 const jsonformsPanel = $<HTMLElement>("#jsonforms-panel");
 const rustPanel = $<HTMLElement>("#rust-panel");
-const rustCode = createCodeField($<HTMLTextAreaElement>("#rust-code"), "rust");
+const rustCode = createCodeField($<HTMLTextAreaElement>("#rust-code"), { language: "rust", comment: "//" });
 const rustError = $<HTMLElement>("#rust-error");
 const rustStatus = $<HTMLElement>("#rust-status");
 const projectsPanel = $<HTMLElement>("#projects-panel");
@@ -267,9 +268,9 @@ const historyButton = $<HTMLButtonElement>("#history-open");
 const historyPanel = $<HTMLElement>("#history-panel");
 const historyList = $<HTMLElement>("#history-list");
 const recoveryList = $<HTMLElement>("#recovery-list");
-const jfDataInput = createCodeField($<HTMLTextAreaElement>("#jf-data-input"), "json");
-const jfUiInput = createCodeField($<HTMLTextAreaElement>("#jf-ui-input"), "json");
-const jfMessagesInput = createCodeField($<HTMLTextAreaElement>("#jf-messages-input"), "json");
+const jfDataInput = createCodeField($<HTMLTextAreaElement>("#jf-data-input"), { language: "json", check: checkJson, format: formatJson, suggest: (text, caret) => suggestJson(text, caret, DATA_SCHEMA_VALUES) });
+const jfUiInput = createCodeField($<HTMLTextAreaElement>("#jf-ui-input"), { language: "json", check: checkJson, format: formatJson, suggest: (text, caret) => suggestJson(text, caret, uiSchemaValues(jfDataInput.value)) });
+const jfMessagesInput = createCodeField($<HTMLTextAreaElement>("#jf-messages-input"), { language: "json", check: checkJson, format: formatJson });
 const jfIssues = $<HTMLElement>("#jf-issues");
 const jfStatus = $<HTMLElement>("#jf-status");
 const jfError = $<HTMLElement>("#jf-error");
@@ -277,7 +278,7 @@ const themeToggle = $<HTMLButtonElement>("#theme-toggle");
 const themePanel = $<HTMLElement>("#theme-panel");
 const themeModes = $<HTMLElement>("#theme-modes");
 const themeColors = $<HTMLElement>("#theme-colors");
-const themeJsonInput = createCodeField($<HTMLTextAreaElement>("#theme-json"), "json");
+const themeJsonInput = createCodeField($<HTMLTextAreaElement>("#theme-json"), { language: "json", check: checkJson, format: formatJson });
 const themeStatus = $<HTMLElement>("#theme-status");
 const commentComposer = $<HTMLFormElement>("#comment-composer");
 const commentText = $<HTMLTextAreaElement>("#comment-text");
@@ -1193,9 +1194,7 @@ const setTab = (tab: Tab): void => {
   settingsPanel.classList.toggle("hidden", tab !== "settings");
   docsPanel.classList.toggle("hidden", tab !== "docs");
   if (tab === "code") {
-    codeInput.value = serializeDesign(editor.doc);
-    $<HTMLElement>("#code-file-name").textContent = editor.file?.path ?? `${editor.doc.name || "Untitled"}.slate`;
-    codeError.textContent = "";
+    showCode();
   }
   if (tab === "overview") renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
   if (tab === "checks") showChecks();
@@ -1348,19 +1347,44 @@ for (const strip of [mainTabs, groupedTabs]) {
   }
 }
 
-$<HTMLButtonElement>("#code-apply").addEventListener("click", async () => {
+/** The design as the code field last showed it; what differs from it was typed. */
+let shownCode = "";
+let shownCodeName = "";
+
+/** Shows the design as text, but keeps text that was typed and not applied yet. */
+function showCode(): void {
+  const text = serializeDesign(editor.doc);
+  const name = editor.file ? `${editor.file.project}/${editor.file.path}` : `${editor.doc.name || "Untitled"}.slate`;
+  const isSame = name === shownCodeName;
+  shownCodeName = $<HTMLElement>("#code-file-name").textContent = name;
+  codeError.textContent = "";
+  if (!isSame || codeInput.value === shownCode || codeInput.value === text) codeInput.value = shownCode = text;
+  else if (text !== shownCode) codeError.textContent = "The design changed since you typed this. Apply replaces it, Revert drops your text.";
+}
+
+async function applyCode(): Promise<void> {
+  const [problem] = codeInput.check();
+  if (problem?.severity === "error") {
+    codeInput.reveal({ start: problem.start, end: problem.start });
+    return;
+  }
   try {
-    const file = editor.file;
+    const { file } = editor;
     const doc = file ? await parseInProject(file.project, file.path, codeInput.value) : await parseWithLibraries(codeInput.value, null, async () => null);
     editor.replaceDoc(doc, { label: "Applied code" });
-    codeError.textContent = "";
-    setTab("code");
+    revertCode();
     toast("Design updated from code");
   } catch (error) {
     codeError.textContent = error instanceof Error ? error.message : String(error);
   }
-});
-$<HTMLButtonElement>("#code-revert").addEventListener("click", () => setTab("code"));
+}
+
+function revertCode(): void {
+  codeInput.value = shownCode = serializeDesign(editor.doc);
+  codeError.textContent = "";
+}
+$<HTMLButtonElement>("#code-apply").addEventListener("click", () => void applyCode());
+$<HTMLButtonElement>("#code-revert").addEventListener("click", revertCode);
 
 // ------------------------------------------------------------ jsonforms
 
@@ -1392,24 +1416,33 @@ function showIssues(issues: ReturnType<typeof jsonformsIssues>): void {
   }
 }
 
+/** Says where JSON is broken; the browser's own message only counts characters. */
+function requireJson(text: string): void {
+  const problem = text.trim() && checkJson(text).find(({ severity }) => severity === "error");
+  if (problem) throw new SyntaxError(`line ${problem.line}: ${problem.message}`);
+}
+
 function readSchemas(): { ui: JsonFormsElement | null; data: unknown; messages: Record<string, string> } {
   let data: unknown;
   try {
+    requireJson(jfDataInput.value);
     data = parseDataSchema(jfDataInput.value);
   } catch (error) {
-    throw new Error(`Data schema: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Data schema: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
   let ui: JsonFormsElement | null = null;
   if (jfUiInput.value.trim()) {
     try {
+      requireJson(jfUiInput.value);
       ui = parseUiSchema(jfUiInput.value);
     } catch (error) {
-      throw new Error(`UI schema: ${error instanceof Error ? error.message : String(error)}`);
+      throw new Error(`UI schema: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
     }
   }
   let messages: Record<string, string> = {};
   if (jfMessagesInput.value.trim()) {
     try {
+      requireJson(jfMessagesInput.value);
       messages = parseMessagesJson(jfMessagesInput.value);
     } catch (error) {
       throw new Error(`Messages: ${error instanceof Error ? error.message : String(error)}`);
@@ -1428,9 +1461,11 @@ function updateJsonFormsStatus(): void {
     const warnings = issues.length - errors;
     jfStatus.textContent = `${errors} error${errors === 1 ? "" : "s"}, ${warnings} warning${warnings === 1 ? "" : "s"}`;
   } catch (error) {
-    jfError.textContent = error instanceof Error ? error.message : String(error);
+    // The field itself shows where its JSON is broken.
+    const isBroken = error instanceof Error && error.cause instanceof SyntaxError;
+    jfError.textContent = isBroken ? "" : error instanceof Error ? error.message : String(error);
     jfIssues.replaceChildren();
-    jfStatus.textContent = "";
+    jfStatus.textContent = isBroken ? "Not valid JSON yet" : "";
   }
 }
 

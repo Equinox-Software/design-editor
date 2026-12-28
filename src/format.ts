@@ -5,6 +5,7 @@
 // significant when parsing; the serializer always writes two spaces per depth.
 
 import { createNode, DEVICES, IMAGE_URL, newCommentId, walkNodes, RESIZE_X, RESIZE_Y, type BoxShadow, type Comment, type ComponentProperty, type DesignDoc, type DesignNode, type IconRef, type ImageFit, type JsonFormsElement, type LibraryData, type NodeLink, type NodeType, type SizingMode, type StackAlign, type StackJustify, type TextRun } from "./model.ts";
+import { COMPONENTS } from "./components.ts";
 import { isMuiVariant, MUI_VARIANTS, muiIcon } from "./mui-icons.ts";
 import { linkInstance, mastersOf, OVERRIDABLE, overridesOf, partKeys, rebuildInstance, type Override } from "./instances.ts";
 
@@ -20,6 +21,58 @@ const NUMERIC = /^[+-]?(\d+(\.\d+)?|\.\d+)([eE][+-]?\d+)?$/;
 function isNodeType(word: string): word is NodeType {
   return (NODE_TYPES as readonly string[]).includes(word);
 }
+
+/** Every property a layer can have, for the code editor. */
+export const SLATE_PROPERTIES: Record<string, { hint: string; values?: readonly string[] }> = {
+  fill: { hint: "color or @token" },
+  radius: { hint: "corner radius" },
+  opacity: { hint: "0 to 1" },
+  border: { hint: "color width, or none", values: ["none"] },
+  stack: { hint: "row or column, gap, pad", values: ["row", "column", "gap", "pad", "pad-top", "pad-right", "pad-bottom", "pad-left", "align", "justify", ...new Set([...STACK_ALIGNS, ...STACK_JUSTIFIES])] },
+  wrap: { hint: "lets a row wrap" },
+  sizing: { hint: "fixed, fill or hug, across and down", values: SIZING_MODES },
+  "min-w": { hint: "smallest width" },
+  "max-w": { hint: "largest width" },
+  "min-h": { hint: "smallest height" },
+  "max-h": { hint: "largest height" },
+  clip: { hint: "cuts off what sticks out" },
+  unclip: { hint: "shows what sticks out" },
+  shadow: { hint: "color x y blur spread, or none", values: ["none"] },
+  resize: { hint: "how it follows its frame", values: ["auto", ...new Set([...RESIZE_X, ...RESIZE_Y])] },
+  "hide-on": { hint: "screen sizes without it", values: DEVICES },
+  component: { hint: "what it is", values: COMPONENTS },
+  hidden: { hint: "not shown" },
+  visible: { hint: "shown" },
+  image: { hint: '"picture"' },
+  "image-fit": { hint: "how it fills the layer", values: IMAGE_FITS },
+  "image-focus": { hint: "x y from 0 to 1" },
+  "image-crop": { hint: "x y w h from 0 to 1, or none", values: ["none"] },
+  task: { hint: '"for a coding agent"' },
+  source: { hint: '"file it is drawn from"' },
+  selector: { hint: '"CSS selector" it was captured from' },
+  "live-url": { hint: '"address" it was captured from' },
+  master: { hint: '"name" of a reusable component' },
+  properties: { hint: "JSON list of what copies can change" },
+  props: { hint: "JSON of what this copy changes" },
+  slot: { hint: '"name" of a place for content' },
+  instance: { hint: '"name" of the component it copies' },
+  set: { hint: '"part" and what differs in this copy' },
+  size: { hint: "font size and weight" },
+  color: { hint: "text color or @token" },
+  "font-family": { hint: '"font", or none', values: ["none"] },
+  "line-height": { hint: "times the font size" },
+  "letter-spacing": { hint: "pixels between letters" },
+  align: { hint: "left, center or right", values: ["left", "center", "right"] },
+  text: { hint: '"content"' },
+  runs: { hint: "JSON list of formatted pieces of text" },
+  icon: { hint: "iconify set name", values: ["iconify", "mui"] },
+  link: { hint: '"Screen" it leads to' },
+  screen: { hint: '"name" of the screen' },
+  state: { hint: '"name" of the state' },
+  start: { hint: "the first screen" },
+  jf: { hint: "JSONForms element" },
+  "jf-schema": { hint: "JSON schema of the form" },
+};
 
 function isOneOf<T extends string>(values: readonly T[], word: string): word is T {
   return (values as readonly string[]).includes(word);

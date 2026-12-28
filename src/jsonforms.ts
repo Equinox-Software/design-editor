@@ -284,6 +284,36 @@ export function controlInfo(control: JsonFormsElement, dataSchema?: unknown, mes
 
 // ------------------------------------------------------------ element helpers
 
+/** Values the code editor suggests in a data schema, by their key. */
+export const DATA_SCHEMA_VALUES = {
+  type: ["object", "string", "number", "integer", "boolean", "array", "null"].map((label) => ({ label })),
+  format: ["date", "date-time", "time", "email", "uri", "uuid"].map((label) => ({ label })),
+};
+
+/** Values the code editor suggests in a ui schema: the element types and the scopes the data schema offers. */
+export function uiSchemaValues(dataSchema: string): Record<string, Array<{ label: string; hint?: string }>> {
+  const scopes: Array<{ label: string; hint?: string }> = [];
+  const visit = (schema: unknown, path: string, depth: number): void => {
+    const { properties } = (schema ?? {}) as { properties?: Record<string, { type?: unknown }> };
+    if (!properties || typeof properties !== "object" || depth > 6) return;
+    for (const [name, property] of Object.entries(properties)) {
+      const label = `${path}/properties/${name.replaceAll("~", "~0").replaceAll("/", "~1")}`;
+      scopes.push({ label, hint: typeof property?.type === "string" ? property.type : undefined });
+      visit(property, label, depth + 1);
+    }
+  };
+  try {
+    visit(JSON.parse(dataSchema), "#", 0);
+  } catch {
+    // While the data schema is being written there are no scopes to offer.
+  }
+  return {
+    type: [...LAYOUT_TYPES, "Control", "Label"].map((label) => ({ label })),
+    scope: scopes,
+    effect: ["SHOW", "HIDE", "ENABLE", "DISABLE"].map((label) => ({ label })),
+  };
+}
+
 const LAYOUT_TYPES = new Set(["VerticalLayout", "HorizontalLayout", "Group", "Categorization", "Category"]);
 
 /** Layout-like elements carry their children in `elements`. */
