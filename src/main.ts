@@ -209,6 +209,7 @@ const componentsPanel = $<HTMLElement>("#components-panel");
 const componentsBody = $<HTMLElement>("#components-body");
 const componentsSummary = $<HTMLElement>("#components-summary");
 const settingsPanel = $<HTMLElement>("#settings-panel");
+const settingsOpenButton = $<HTMLButtonElement>("#settings-open");
 const codeOpenButton = $<HTMLButtonElement>("#code-open");
 const checksOpenButton = $<HTMLButtonElement>("#checks-open");
 const checksBadge = checksOpenButton.querySelector<HTMLElement>(".checks-badge")!;
@@ -632,7 +633,7 @@ const settingsView = createSettingsView($<HTMLElement>("#settings-body"), () => 
     if (themePanel.classList.contains("hidden")) themeToggle.click();
   },
 });
-$<HTMLButtonElement>("#settings-open").addEventListener("click", () => setTab(stage.dataset.view === "settings" ? "canvas" : "settings"));
+settingsOpenButton.addEventListener("click", () => setTab(stage.dataset.view === "settings" ? "canvas" : "settings"));
 $<HTMLButtonElement>("#settings-close").addEventListener("click", () => setTab("canvas"));
 $<HTMLButtonElement>("#docs-back").addEventListener("click", () => setTab("settings"));
 settingsPanel.addEventListener("keydown", (event) => {
@@ -956,6 +957,7 @@ const setTab = (tab: Tab): void => {
   codeOpenButton.setAttribute("aria-pressed", String(group === "source"));
   checksOpenButton.classList.toggle("active", tab === "checks");
   checksOpenButton.setAttribute("aria-pressed", String(tab === "checks"));
+  settingsOpenButton.setAttribute("aria-expanded", String(tab === "settings"));
   if (group) {
     lastInGroup.set(group, tab);
     stage.dataset.group = group;

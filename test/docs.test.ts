@@ -56,6 +56,7 @@ describe("docs view", () => {
 
     expect([...nav.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["Home", "Factory"]);
     expect(nav.querySelector("button.active")?.textContent).toBe("Home");
+    expect(nav.querySelector("button.active")?.getAttribute("aria-current")).toBe("page");
     expect(article.querySelector("h1")?.textContent).toBe("Home");
     expect(article.querySelector("strong")?.textContent).toBe("world");
     expect(summary.textContent).toBe("2 pages");

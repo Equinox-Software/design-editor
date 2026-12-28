@@ -64,6 +64,25 @@
   box-sizing: border-box;
 }
 
+.skip-link {
+  position: absolute;
+  top: -60px;
+  left: 12px;
+  z-index: 100;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-island);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
 html,
 body {
   margin: 0;
@@ -175,13 +194,25 @@ select {
   position: absolute;
   inset: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  padding: 8px;
+  pointer-events: none;
+}
+
+.image-placeholder-card {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
   color: var(--muted);
   font-size: 11px;
-  pointer-events: none;
+  line-height: 1.2;
+  box-shadow: var(--shadow-island);
 }
 
 .image-placeholder svg,
@@ -5209,6 +5240,11 @@ select {
   .skeleton::after {
     animation: none;
     opacity: 0.45;
+  }
+
+  [data-look] .node[data-component="spinner"],
+  [data-look] .node[data-component="skeleton"] {
+    animation: none;
   }
 }
 

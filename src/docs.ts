@@ -47,6 +47,7 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
       button.type = "button";
       button.textContent = entry.title;
       button.classList.toggle("active", entry.slug === active);
+      if (entry.slug === active) button.setAttribute("aria-current", "page");
       button.addEventListener("click", () => void open(entry.slug));
       nav.appendChild(button);
     }

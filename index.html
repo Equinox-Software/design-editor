@@ -28,6 +28,8 @@
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#viewport">Skip to canvas</a>
+    <h1 class="sr-only">Slate design editor</h1>
     <div id="app">
       <div id="stage">
         <div
@@ -50,11 +52,11 @@
             <button id="project-badge" class="project-badge hidden" type="button"></button>
           </div>
           <div class="island" id="tabs" role="tablist" aria-label="Editor views">
-            <button class="tab" id="tab-canvas" data-tab="canvas" role="tab" type="button" aria-selected="true">Canvas</button>
-            <button class="tab" id="tab-screens" data-tab="screens" role="tab" type="button" aria-selected="false" tabindex="-1">Screens</button>
-            <button class="tab" id="tab-library" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1">Library</button>
+            <button class="tab" id="tab-canvas" data-tab="canvas" role="tab" type="button" aria-selected="true" aria-controls="viewport">Canvas</button>
+            <button class="tab" id="tab-screens" data-tab="screens" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="screens-panel">Screens</button>
+            <button class="tab" id="tab-library" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="components-panel tokens-panel icons-panel overview-panel">Library</button>
             <span class="tab-sep" role="presentation"></span>
-            <button class="tab" id="tab-live" data-tab="live" role="tab" type="button" aria-selected="false" tabindex="-1">Live</button>
+            <button class="tab" id="tab-live" data-tab="live" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="live-panel">Live</button>
           </div>
           <div class="island" id="actions">
             <button id="undo" class="icon-btn" aria-label="Undo">↶</button>
@@ -67,18 +69,18 @@
             <button id="palette-open" class="icon-btn" type="button" aria-label="Search commands and layers">⌕</button>
             <button id="preview-open" class="primary-btn" title="Preview (P)" aria-label="Preview">▶</button>
             <button id="theme-toggle" class="icon-btn" title="Theme and screen sizes" aria-label="Theme and screen sizes" aria-expanded="false">◐</button>
-            <button id="settings-open" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
+            <button id="settings-open" class="icon-btn" type="button" title="Settings" aria-label="Settings" aria-controls="settings-panel" aria-expanded="false">⚙</button>
           </div>
         </header>
 
         <div id="subtabs" class="island hidden" role="tablist" aria-label="Views of this group">
-          <button class="tab" id="tab-components" data-tab="components" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1">Components</button>
-          <button class="tab" id="tab-tokens" data-tab="tokens" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1">Tokens</button>
-          <button class="tab" id="tab-icons" data-tab="icons" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1">Icons</button>
-          <button class="tab" id="tab-overview" data-tab="overview" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1">Usage</button>
-          <button class="tab" id="tab-code" data-tab="code" data-group="source" role="tab" type="button" aria-selected="false" tabindex="-1">Slate</button>
-          <button class="tab" id="tab-jsonforms" data-tab="jsonforms" data-group="source" role="tab" type="button" aria-selected="false" tabindex="-1">JSONForms</button>
-          <button class="tab" id="tab-rust" data-tab="rust" data-group="source" role="tab" type="button" aria-selected="false" tabindex="-1">Rust</button>
+          <button class="tab" id="tab-components" data-tab="components" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="components-panel">Components</button>
+          <button class="tab" id="tab-tokens" data-tab="tokens" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="tokens-panel">Tokens</button>
+          <button class="tab" id="tab-icons" data-tab="icons" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="icons-panel">Icons</button>
+          <button class="tab" id="tab-overview" data-tab="overview" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="overview-panel">Usage</button>
+          <button class="tab" id="tab-code" data-tab="code" data-group="source" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="code-panel">Slate</button>
+          <button class="tab" id="tab-jsonforms" data-tab="jsonforms" data-group="source" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="jsonforms-panel">JSONForms</button>
+          <button class="tab" id="tab-rust" data-tab="rust" data-group="source" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="rust-panel">Rust</button>
         </div>
 
         <nav id="toolbar" class="island" aria-label="Tools"></nav>
@@ -134,7 +136,7 @@
           </header>
           <div id="agent-messages"></div>
           <form id="agent-form">
-            <textarea id="agent-input" rows="2" placeholder="Ask the agent to change the design"></textarea>
+            <textarea id="agent-input" rows="2" placeholder="Ask the agent to change the design" aria-label="Message to the agent"></textarea>
             <div class="agent-actions">
               <span class="hint">Acts on your selection</span>
               <button type="submit" class="primary-btn">Send</button>
@@ -173,7 +175,7 @@
             <span id="code-file-name">moonbox.slate</span>
             <span id="code-error" class="code-error"></span>
           </header>
-          <textarea id="code-input" spellcheck="false"></textarea>
+          <textarea id="code-input" spellcheck="false" aria-label="Slate source"></textarea>
           <footer class="code-actions">
             <button id="code-revert" class="ghost-btn">Revert</button>
             <button id="code-apply" class="primary-btn">Apply</button>
@@ -303,7 +305,7 @@
           <div id="projects-body"></div>
         </aside>
 
-        <section id="docs-panel" class="island view-panel hidden" role="tabpanel" aria-label="Docs">
+        <section id="docs-panel" class="island view-panel hidden" role="region" aria-label="Documentation">
           <header class="code-head">
             <button id="docs-back" class="ghost-btn" type="button" title="Back to settings">← Settings</button>
             <span>Docs</span>

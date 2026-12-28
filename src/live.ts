@@ -329,10 +329,12 @@ export function createLiveView(elements: LiveViewElements): LiveView {
     propInput.type = "text";
     propInput.placeholder = "property";
     propInput.spellcheck = false;
+    propInput.setAttribute("aria-label", "CSS property");
     const valueInput = document.createElement("input");
     valueInput.type = "text";
     valueInput.placeholder = "value";
     valueInput.spellcheck = false;
+    valueInput.setAttribute("aria-label", "CSS value");
     const add = document.createElement("button");
     add.type = "submit";
     add.className = "ghost-btn";
@@ -591,6 +593,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
       setStatus(connected ? "connected" : "");
     } else if (!elements.capturePopover.classList.contains("hidden")) {
       setCaptureOpen(false);
+      elements.captureMenu.focus();
     }
   });
   elements.captureFull.addEventListener("click", () => {

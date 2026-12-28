@@ -161,7 +161,7 @@ function createView(node: DesignNode): NodeView {
     if (node.type === "image") {
       imagePlaceholder = el("span", "image-placeholder");
       imagePlaceholder.innerHTML =
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.8 17l5.2-4.4 3.8 3.2 2.6-2.2 3 2.8"/></svg><span>Image</span>';
+        '<span class="image-placeholder-card"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.8 17l5.2-4.4 3.8 3.2 2.6-2.2 3 2.8"/></svg><span>Image</span></span>';
       wrapper.appendChild(imagePlaceholder);
     }
     content = el("div", "node-children");
