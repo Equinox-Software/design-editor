@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
 /**
- * slate-layout MCP server: the design editor's layout engine as MCP tools,
- * so a coding LLM (Claude Code, OpenCode, ...) can make layout decisions on a
- * .slate design instead of guessing coordinates.
+ * slate-layout MCP server: the design editor's layout engine and editing tools
+ * (layout, flow, JSONForms, layers, tokens, components, checks, PNG and i18n),
+ * so a coding LLM (Claude Code, OpenCode, ...) can inspect, change, check and
+ * render a .slate design without brittle text editing.
  *
  * Same minimal stdio protocol loop as the other local MCP servers
  * (newline-delimited JSON-RPC 2.0).
@@ -14,10 +15,15 @@ import { parseDesign, serializeDesign } from "../src/format.ts";
 import { computeLayout, boundsOf, fitView, type LayoutEntry } from "../src/layout.ts";
 import { exportJsonForms, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema } from "../src/jsonforms.ts";
 import { DEFAULT_STATE, flowSummary, flowToJson, flowToMermaid, readFlow, screenIdOf, screenStateOf } from "../src/flow.ts";
-import { renderMockImage } from "../src/export-image.ts";
+import { mockFramesFor, renderMockImage } from "../src/export-image.ts";
 import { findNode, walkNodes, type DesignDoc, type DesignNode, type JsonFormsElement } from "../src/model.ts";
 import { iconLabel } from "../src/icons.ts";
 import { expandHome } from "../project-server.ts";
+import { parseWithLibraries } from "../src/library.ts";
+import { basename, dirname, resolve } from "node:path";
+import { addNode, createComponent, deleteNode, exportI18n, setToken, updateNode } from "../src/edit.ts";
+import { designChecks, formatChecks } from "../src/checks.ts";
+import { base64Png, renderScreenPng } from "../src/raster.ts";
 
 const DESIGN_INPUT = {
   design: { type: "string", description: "The .slate design source to work on. Pass this or `path`. Node ids are index paths in the tree (0, 0.1, 0.1.2) and stay stable while the structure does." },
@@ -199,6 +205,171 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: "node_add",
+    description:
+      "Add a layer to the design and return the updated design: frame, rect, ellipse, text, icon or image, or a ready-made component id (button, input, card, dialog, ...). Put it inside a frame with `parent` or on the root canvas; x/y are in the parent space and default to 0, 0. Use layout_compute afterwards to see the resolved rectangles.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        type: { type: "string", description: "frame, rect, ellipse, text, icon, image, or a component id such as button, input, card or dialog." },
+        parent: { type: "string", description: "Parent node id; omit to add on the root canvas." },
+        index: { type: "integer", description: "Position among the parent's children (default append)." },
+        name: { type: "string" },
+        x: { type: "number" },
+        y: { type: "number" },
+        width: { type: "number" },
+        height: { type: "number" },
+        fill: { type: "string", description: "Hex color, @token or none." },
+        radius: { type: "number" },
+        opacity: { type: "number", minimum: 0, maximum: 1 },
+        visible: { type: "boolean" },
+        text: { type: "string" },
+        textColor: { type: "string" },
+        fontSize: { type: "number" },
+        fontWeight: { type: "number" },
+        align: { type: "string", enum: ["left", "center", "right"] },
+        border: { type: "object", description: "{ color, width } or null.", properties: { color: { type: "string" }, width: { type: "number" } } },
+        shadow: { type: "object", description: "{ x, y, blur, spread, color }." },
+        icon: { type: "string", description: 'Icon name or reference, e.g. "mui Home filled" or "mdi:home".' },
+        component: { type: "string", description: "Component type override for this layer." },
+        stack: { type: "object", description: "{ dir: row|column, gap, pad, wrap? }." },
+        link: { type: "object", description: "{ screen, state? } navigation target." },
+        image: { type: "string", description: "Name of an embedded picture (image-data) to show." },
+      },
+      required: ["type"],
+    },
+  },
+  {
+    name: "node_update",
+    description:
+      "Change properties of one layer by id (name, position, size, fill, text, opacity, visibility, border, shadow, stack, link, icon, component or parent/index) and return the updated design. Pass fields at the top level or inside `patch`.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        id: { type: "string", description: "Node id to update." },
+        patch: { type: "object", description: "Fields to change; same keys as the top-level properties." },
+        name: { type: "string" },
+        x: { type: "number" },
+        y: { type: "number" },
+        width: { type: "number" },
+        height: { type: "number" },
+        fill: { type: "string" },
+        background: { type: "string" },
+        color: { type: "string" },
+        radius: { type: "number" },
+        opacity: { type: "number", minimum: 0, maximum: 1 },
+        visible: { type: "boolean" },
+        text: { type: "string" },
+        textColor: { type: "string" },
+        fontSize: { type: "number" },
+        fontWeight: { type: "number" },
+        align: { type: "string", enum: ["left", "center", "right"] },
+        border: { type: "object", description: "{ color, width } or null." },
+        shadow: { type: "object", description: "{ x, y, blur, spread, color } or null." },
+        stack: { type: "object", description: "{ dir: row|column, gap, pad, wrap? } or null." },
+        link: { type: "object", description: "{ screen, state? } or null." },
+        icon: { type: "string", description: 'Icon reference, e.g. "mui Home filled" or "mdi:home".' },
+        component: { type: "string" },
+        parent: { type: "string", description: "Move into this parent node id (empty moves to the canvas root)." },
+        index: { type: "integer", description: "Move to this child index." },
+      },
+      required: ["id"],
+    },
+  },
+  {
+    name: "node_delete",
+    description: "Delete a layer by id, including its whole subtree, and return the updated design.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        id: { type: "string", description: "Node id to delete." },
+      },
+      required: ["id"],
+    },
+  },
+  {
+    name: "token_set",
+    description: "Set, change or remove (value null or remove true) a color token on the document and return the updated design. Layers can reference it as @name.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        name: { type: "string", description: "Token name without the @ prefix." },
+        value: { type: "string", description: "Color value such as #1976d2, or null to remove the token." },
+        remove: { type: "boolean", description: "Remove the token instead of setting it." },
+      },
+      required: ["name"],
+    },
+  },
+  {
+    name: "component_create",
+    description:
+      "Make a layer a reusable component master and return the updated design. Pass the layer `id` (and optional `name`), or a layer spec with `type`/`parent` to create and mark it in one step. Copies can then reference the component by name.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        id: { type: "string", description: "Existing layer to turn into a component." },
+        name: { type: "string", description: "Component name (defaults to the layer name, made unique)." },
+        parent: { type: "string", description: "For a new spec: parent frame id." },
+        type: { type: "string", description: "For a new spec: layer type or component id." },
+        width: { type: "number" },
+        height: { type: "number" },
+        x: { type: "number" },
+        y: { type: "number" },
+        fill: { type: "string" },
+        text: { type: "string" },
+        spec: { type: "object", description: "Optional node_add spec for creating the layer first." },
+      },
+    },
+  },
+  {
+    name: "checks_run",
+    description:
+      "Run the editor's design checks on the design (contrast, cut-off text, small targets, viewport layouts, missing tokens, flow and library issues) and report errors and warnings. Return text or a JSON array.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        format: { type: "string", enum: ["text", "json"], description: "Report format (default text)." },
+      },
+    },
+  },
+  {
+    name: "render_png",
+    description:
+      "Render a screen, a state or the whole design to a PNG image (returned as MCP image content and optionally saved with `out`). Uses the same mock sheet layout as mock_export; defaults to no title and no padding.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        screen: { type: "string", description: "Screen id; every screen when omitted." },
+        state: { type: "string", description: "Only this state of the screen." },
+        scale: { type: "number", description: "Integer scale 1-4 (default 1)." },
+        titles: { type: "boolean", description: "Caption each frame (default false)." },
+        padding: { type: "number", description: "Outer padding in px (default 0)." },
+        gap: { type: "number", description: "Gap between frames in px." },
+        background: { type: "string", description: "Canvas background color." },
+        out: { type: "string", description: "Optional file path to write the PNG to as well." },
+      },
+    },
+  },
+  {
+    name: "i18n_export",
+    description:
+      "Export the design's i18n messages (the JSONForms translations) as messages.json for React or messages.properties for Java/Tabris. Returns the file content.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        format: { type: "string", enum: ["json", "properties"], description: "Output format (default json)." },
+      },
+    },
+  },
 ];
 
 /** MCP arguments may arrive as parsed JSON or as a JSON string. */
@@ -342,27 +513,7 @@ export function exportFlow(doc: DesignDoc, format: string): string {
  * SVG of the screens: all states side by side with their titles, or one state.
  */
 export function exportMockImage(doc: DesignDoc, options: { screen?: string; state?: string; titles?: boolean } = {}): string {
-  const report = readFlow(doc);
-  const screens = options.screen ? report.screens.filter((screen) => screen.id === options.screen) : report.screens;
-  if (screens.length === 0) {
-    throw new Error(`no screen "${options.screen}" (have: ${report.screens.map((screen) => screen.id).join(", ") || "none"})`);
-  }
-  const frames = screens.flatMap((screen) =>
-    screen.states
-      .filter((state) => !options.state || state.name === options.state)
-      .flatMap((state) =>
-        state.frameIds.map((frameId, index) => ({
-          frameId,
-          title:
-            options.titles === false
-              ? undefined
-              : `${screens.length > 1 || screen.states.length > 1 ? `${screen.id} · ` : ""}${state.name}${state.frameIds.length > 1 ? ` ${index + 1}` : ""}`,
-        })),
-      ),
-  );
-  if (frames.length === 0) {
-    throw new Error(`screen "${screens[0].id}" has no state "${options.state}" (have: ${screens[0].states.map((state) => state.name).join(", ")})`);
-  }
+  const frames = mockFramesFor(doc, options);
   return renderMockImage(doc, frames).svg;
 }
 
@@ -381,9 +532,21 @@ export function assignPathIds(doc: DesignDoc): DesignDoc {
 export async function loadDesign(args: Record<string, unknown>): Promise<DesignDoc> {
   if (typeof args.design === "string" && args.design.trim()) return assignPathIds(parseDesign(args.design));
   if (typeof args.path === "string" && args.path.trim()) {
-    const file = Bun.file(expandHome(args.path.trim()));
+    const filePath = resolve(expandHome(args.path.trim()));
+    const file = Bun.file(filePath);
     if (!(await file.exists())) throw new Error(`no design file at ${args.path}`);
-    return assignPathIds(parseDesign(await file.text()));
+    const source = await file.text();
+    const base = dirname(filePath);
+    const name = basename(filePath);
+    const doc = await parseWithLibraries(source, name, async (relative) => {
+      try {
+        const library = Bun.file(resolve(base, relative));
+        return (await library.exists()) ? await library.text() : null;
+      } catch {
+        return null;
+      }
+    });
+    return assignPathIds(doc);
   }
   throw new Error("pass the design in `design` (.slate source) or in `path` (a .slate file)");
 }
@@ -585,6 +748,43 @@ export function fitDocument(doc: DesignDoc, width: number, height: number): stri
   ].join("\n");
 }
 
+export interface ToolOutput {
+  text: string;
+  image?: { data: string; mimeType: string };
+}
+
+function boolArg(value: unknown, fallback = false): boolean {
+  if (value === undefined) return fallback;
+  return value === true || value === "true" || value === 1 || value === "1";
+}
+
+function numberArg(value: unknown, fallback: number | undefined): number | undefined {
+  if (value === undefined || value === null || value === "") return fallback;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+}
+
+export async function callWithContent(name: string, args: Record<string, unknown>): Promise<ToolOutput> {
+  if (name === "render_png") {
+    const doc = await loadDesign(args);
+    const result = renderScreenPng(doc, {
+      screen: args.screen === undefined || args.screen === "" ? undefined : String(args.screen),
+      state: args.state === undefined || args.state === "" ? undefined : String(args.state),
+      scale: numberArg(args.scale, 1),
+      titles: boolArg(args.titles, false),
+      padding: numberArg(args.padding, 0),
+      gap: numberArg(args.gap, undefined),
+      background: args.background === undefined ? undefined : String(args.background),
+    });
+    const out = typeof args.out === "string" && args.out.trim() ? expandHome(args.out.trim()) : null;
+    if (out) await Bun.write(out, result.png);
+    const target = [args.screen ? `screen "${String(args.screen)}"` : "all screens", args.state ? `state "${String(args.state)}"` : ""].filter(Boolean).join(" · ");
+    const text = `rendered ${target} · ${result.width}×${result.height} px · ${result.frameCount} frame(s)${out ? ` · ${out}` : ""}`;
+    return { text, image: { data: base64Png(result.png), mimeType: "image/png" } };
+  }
+  return { text: await call(name, args) };
+}
+
 export async function call(name: string, args: Record<string, unknown>): Promise<string> {
   switch (name) {
     case "layout_compute":
@@ -641,6 +841,55 @@ export async function call(name: string, args: Record<string, unknown>): Promise
         state: args.state === undefined ? undefined : String(args.state),
         titles: args.titles === undefined ? undefined : args.titles === true || args.titles === "true",
       });
+    case "node_add": {
+      const doc = await loadDesign(args);
+      const { node, parentId } = addNode(doc, args);
+      const parentName = parentId ? findNode(doc.root, parentId)?.name ?? parentId : null;
+      assignPathIds(doc);
+      const where = parentName ? `inside ${parentName}` : "on the canvas";
+      return [`Added ${node.type} "${node.name}" #${node.id} ${where} at ${round(node.x)}, ${round(node.y)} ${round(node.w)}×${round(node.h)}`, "", serializeDesign(doc)].join("\n");
+    }
+    case "node_update": {
+      const doc = await loadDesign(args);
+      const id = String(args.id ?? "");
+      if (!id) throw new Error("id is required");
+      const { node, changed } = updateNode(doc, id, args);
+      return [
+        changed.length > 0 ? `Updated "${node.name}" #${node.id}: ${changed.join(", ")}` : `"${node.name}" #${node.id} is unchanged`,
+        "",
+        serializeDesign(doc),
+      ].join("\n");
+    }
+    case "node_delete": {
+      const doc = await loadDesign(args);
+      const id = String(args.id ?? "");
+      if (!id) throw new Error("id is required");
+      const { node, layers } = deleteNode(doc, id);
+      return [`Deleted ${node.type} "${node.name}" #${id}${layers > 1 ? ` (${layers} layers)` : ""}`, "", serializeDesign(doc)].join("\n");
+    }
+    case "token_set": {
+      const doc = await loadDesign(args);
+      const result = setToken(doc, args.name, args.value, boolArg(args.remove, false));
+      const message = result.value === null
+        ? result.removed
+          ? `Removed token ${result.name}`
+          : `Token ${result.name} was not set`
+        : `Token ${result.name} = ${result.value}`;
+      return [message, "", serializeDesign(doc)].join("\n");
+    }
+    case "component_create": {
+      const doc = await loadDesign(args);
+      const { node, name } = createComponent(doc, args);
+      assignPathIds(doc);
+      return [`Made "${node.name}" #${node.id} the component "${name}"`, "", serializeDesign(doc)].join("\n");
+    }
+    case "checks_run": {
+      const doc = await loadDesign(args);
+      const findings = designChecks(doc);
+      return formatChecks(findings, { json: String(args.format ?? "text") === "json", ids: true });
+    }
+    case "i18n_export":
+      return exportI18n(await loadDesign(args), String(args.format ?? "json"));
     default:
       throw new Error(`unknown tool ${name}`);
   }
@@ -686,8 +935,10 @@ if (import.meta.main) {
         } else if (method === "tools/call") {
           const callParams = (params ?? {}) as { name?: string; arguments?: Record<string, unknown> };
           try {
-            const text = await call(String(callParams.name ?? ""), callParams.arguments ?? {});
-            result(id, { content: [{ type: "text", text }] });
+            const output = await callWithContent(String(callParams.name ?? ""), callParams.arguments ?? {});
+            const content: Array<Record<string, unknown>> = [{ type: "text", text: output.text }];
+            if (output.image) content.push({ type: "image", data: output.image.data, mimeType: output.image.mimeType });
+            result(id, { content });
           } catch (error) {
             result(id, { content: [{ type: "text", text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true });
           }

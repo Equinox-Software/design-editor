@@ -13,7 +13,8 @@
     "bench": "bun run bench/render.bench.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "package": "bun run scripts/package.ts"
+    "package": "bun run scripts/package.ts",
+    "slate": "bun run slate.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",

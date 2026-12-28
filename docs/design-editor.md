@@ -45,8 +45,10 @@ the page base the same way.
   of each use; components are JSONForms controls (by MUI renderer) and nested
   module frames; click a path to jump to that layer.
 - **Agent** - `Cmd+J` opens the chat; it understands local edits ("add a card",
-  "radius to 16", "stack selection column gap 12"). Results stay marked *To
-  Review* until resolved.
+  "radius to 16", "stack selection column gap 12"). Suggestions show a compact
+  added / removed / changed layer preview first: toggle individual changes and
+  apply or discard; an applied suggestion is one undo step and stays marked
+  *To Review* until resolved.
 - **Code view** - the live `.slate` source; edit it and apply.
 - **JSONForms** - `Code` > `JSONForms` imports a JSONForms ui schema (plus a
   data schema) as a design, checks it and exports it back; the canvas previews
@@ -225,3 +227,4 @@ before the layer tree - see [Comments](comments.md).
 | `src/markdown.ts`, `src/mermaid.ts`, `src/docs.ts` | Markdown and Mermaid rendering, the Docs view. |
 | `src/projects.ts`, `project-server.ts` | The Projects tab, its wizard and the workspace API. |
 | `codebase/scan.ts`, `codebase/react.ts`, `codebase/jsx.ts` | Screens from code: Java/Tabris pages, JSONForms forms and React TSX/JSX components. |
+| `src/agent-diff.ts`, `src/edit.ts`, `src/cli.ts`, `src/raster.ts` | Agent change previews and partial apply, pure MCP editing operations, the `slate` CLI and the dependency-free PNG rasterizer. |

@@ -6,6 +6,7 @@ import type { DesignDoc, DesignNode } from "./model.ts";
 import { imageOf, resolveColor } from "./model.ts";
 import { computeLayout, type LayoutEntry } from "./layout.ts";
 import { icons } from "./icons.ts";
+import { readFlow } from "./flow.ts";
 
 export interface MockFrameRef {
   /** Root frame to draw - a screen or one state of it. */
@@ -232,7 +233,28 @@ function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number
  * Draws the given frames next to each other, each under its title. One frame
  * without a title is just that mock; all states of a screen become one sheet.
  */
-export function renderMockImage(doc: DesignDoc, frames: MockFrameRef[], options: MockImageOptions = {}): MockImage {
+export interface MockSheetColumn {
+  entry: LayoutEntry;
+  title?: string;
+  titleHeight: number;
+  width: number;
+}
+
+export interface MockSheetLayout {
+  layout: Map<string, LayoutEntry>;
+  columns: MockSheetColumn[];
+  width: number;
+  height: number;
+  padding: number;
+  gap: number;
+  background: string;
+  titleColor: string;
+  titleFontSize: number;
+  titleGap: number;
+}
+
+/** Shared sheet geometry for SVG and PNG exports: frames side by side, each under its title. */
+export function mockSheetLayout(doc: DesignDoc, frames: MockFrameRef[], options: MockImageOptions = {}): MockSheetLayout {
   const gap = options.gap ?? 32;
   const padding = options.padding ?? 24;
   const background = options.background ?? "#F4F5F7";
@@ -240,7 +262,6 @@ export function renderMockImage(doc: DesignDoc, frames: MockFrameRef[], options:
   const titleFontSize = options.titleFontSize ?? 13;
   const titleGap = options.titleGap ?? 8;
   const layout = computeLayout(doc);
-
   const columns = frames.flatMap((ref) => {
     const entry = layout.get(ref.frameId);
     if (!entry || entry.node.type !== "frame") return [];
@@ -248,32 +269,78 @@ export function renderMockImage(doc: DesignDoc, frames: MockFrameRef[], options:
     const width = Math.max(entry.w, ref.title ? estimateTextWidth(ref.title, titleFontSize, 600) : 0);
     return [{ entry, title: ref.title, titleHeight, width }];
   });
-
   const contentWidth = columns.reduce((sum, column) => sum + column.width, 0) + gap * Math.max(0, columns.length - 1);
   const contentHeight = columns.reduce((max, column) => Math.max(max, column.titleHeight + column.entry.h), 0);
-  const width = Math.max(1, padding * 2 + contentWidth);
-  const height = Math.max(1, padding * 2 + contentHeight);
+  return {
+    layout,
+    columns,
+    width: Math.max(1, padding * 2 + contentWidth),
+    height: Math.max(1, padding * 2 + contentHeight),
+    padding,
+    gap,
+    background,
+    titleColor,
+    titleFontSize,
+    titleGap,
+  };
+}
 
+export interface MockScreenOptions {
+  screen?: string;
+  state?: string;
+  titles?: boolean;
+}
+
+/** Picks the frames of a screen or state for a mock export, with readable errors. */
+export function mockFramesFor(doc: DesignDoc, options: MockScreenOptions = {}, defaultTitles = true): MockFrameRef[] {
+  const report = readFlow(doc);
+  const screens = options.screen ? report.screens.filter((screen) => screen.id === options.screen) : report.screens;
+  if (screens.length === 0) {
+    throw new Error(`no screen "${options.screen}" (have: ${report.screens.map((screen) => screen.id).join(", ") || "none"})`);
+  }
+  const titles = options.titles ?? defaultTitles;
+  const frames = screens.flatMap((screen) =>
+    screen.states
+      .filter((state) => !options.state || state.name === options.state)
+      .flatMap((state) =>
+        state.frameIds.map((frameId, index) => ({
+          frameId,
+          title:
+            !titles
+              ? undefined
+              : `${screens.length > 1 || screen.states.length > 1 ? `${screen.id} · ` : ""}${state.name}${state.frameIds.length > 1 ? ` ${index + 1}` : ""}`,
+        })),
+      ),
+  );
+  if (frames.length === 0) {
+    throw new Error(`screen "${screens[0].id}" has no state "${options.state}" (have: ${screens[0].states.map((state) => state.name).join(", ")})`);
+  }
+  return frames;
+}
+
+export function renderMockImage(doc: DesignDoc, frames: MockFrameRef[], options: MockImageOptions = {}): MockImage {
+  const sheet = mockSheetLayout(doc, frames, options);
+  const { layout, columns } = sheet;
   const ctx: RenderContext = { doc, layout, defs: [], clipCount: 0 };
   const groups: string[] = [];
-  let cursor = padding;
+  let cursor = sheet.padding;
   for (const column of columns) {
     const title = column.title
-      ? `<text x="0" y="${fmt(titleFontSize)}" font-size="${fmt(titleFontSize)}" font-weight="600" fill="${escapeXml(titleColor)}">${escapeXml(column.title)}</text>`
+      ? `<text x="0" y="${fmt(sheet.titleFontSize)}" font-size="${fmt(sheet.titleFontSize)}" font-weight="600" fill="${escapeXml(sheet.titleColor)}">${escapeXml(column.title)}</text>`
       : "";
     const frame = renderNode(column.entry.node, ctx, column.entry.x, column.entry.y);
-    groups.push(`<g transform="translate(${fmt(cursor)}, ${fmt(padding)})">${title}<g transform="translate(0, ${fmt(column.titleHeight)})">${frame}</g></g>`);
-    cursor += column.width + gap;
+    groups.push(`<g transform="translate(${fmt(cursor)}, ${fmt(sheet.padding)})">${title}<g transform="translate(0, ${fmt(column.titleHeight)})">${frame}</g></g>`);
+    cursor += column.width + sheet.gap;
   }
 
   const svg = [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${fmt(width)}" height="${fmt(height)}" viewBox="0 0 ${fmt(width)} ${fmt(height)}" font-family='${FONT}'>`,
-    `<rect width="100%" height="100%" fill="${escapeXml(background)}"/>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${fmt(sheet.width)}" height="${fmt(sheet.height)}" viewBox="0 0 ${fmt(sheet.width)} ${fmt(sheet.height)}" font-family='${FONT}'>`,
+    `<rect width="100%" height="100%" fill="${escapeXml(sheet.background)}"/>`,
     ctx.defs.length > 0 ? `<defs>${ctx.defs.join("")}</defs>` : "",
     ...groups,
     `</svg>`,
   ].join("");
 
-  return { svg, width, height, frameCount: columns.length };
+  return { svg, width: sheet.width, height: sheet.height, frameCount: columns.length };
 }
 

@@ -124,13 +124,13 @@ flowchart LR
 | --- | --- | --- |
 | **Editor UI** | `index.html`, `styles.css`, `src/main.ts`, `src/panels.ts`, `src/canvas.ts`, `src/interaction.ts` | Markup, design-system CSS, wiring, reconciling DOM renderer, pointer/keyboard input, panels and inspector |
 | **State & model** | `src/model.ts`, `src/state.ts`, `src/layout.ts`, `src/snap.ts`, `src/structure.ts`, `src/clipboard.ts` | Document tree, selection/undo history, absolute layout with stacks, snapping, grouping and paste |
-| **Pure core** | `src/format.ts`, `src/checks.ts`, `src/flow.ts`, `src/components.ts`, `src/viewport.ts`, `src/agent.ts`, `src/find.ts`, `src/overview.ts` | `.slate` parse/serialize, design checks, screens/links analysis, framework component looks, responsive rules, local command agent |
+| **Pure core** | `src/format.ts`, `src/checks.ts`, `src/flow.ts`, `src/components.ts`, `src/viewport.ts`, `src/agent.ts`, `src/agent-diff.ts`, `src/find.ts`, `src/overview.ts` | `.slate` parse/serialize, design checks, screens/links analysis, framework component looks, responsive rules, local command agent and change previews |
 | **Code bridges** | `src/jsonforms.ts`, `src/form-layout.ts`, `src/egui.ts`, `src/export-image.ts`, `src/icons.ts`, `src/icon-browser.ts` | JSONForms UI schema ⇄ design + MUI previews, egui import/export, SVG/PNG mock sheets, icon catalogs |
 | **Preview & live** | `src/preview.ts`, `src/live.ts`, `src/live-bridge.ts`, `src/live-capture.ts`, `src/live-shot.ts`, `src/live-protocol.ts` | Device previews and navigation, live app proxy/bridge, in-place style editing, page capture and media capture |
 | **Docs & helpers** | `src/i18n.ts`, `src/settings.ts`, `src/projects.ts`, `src/file-session.ts`, `src/docs.ts`, `src/markdown.ts`, `src/mermaid.ts`, `src/theme.ts`, `src/skeleton.ts` | Message catalogs (`.properties` and React `messages.json`), browser settings, workspace client, docs/Markdown/Mermaid rendering, themes, loading skeletons |
 | **Server & workspace** | `serve.ts`, `project-server.ts`, `docs-server.ts`, `live-server.ts`, `build-static.ts` | On-the-fly bundling, static export, git-versioned projects, docs endpoint, loopback live proxy |
 | **Codebase scanner** | `codebase/scan.ts`, `codebase/java-project.ts`, `codebase/java.ts`, `codebase/java-ui.ts`, `codebase/swt-layout.ts` | Finds Tabris/Java pages and JSONForms forms, runs Java builders/templates and draws screens with translated texts |
-| **MCP & tooling** | `mcp/slate-layout.ts`, `tools/build-mui-icons.ts`, `bench/render.bench.ts` | Layout/flow/icons/JSONForms MCP tools for agents, icon catalog builder, render benchmark |
+| **MCP & tooling** | `mcp/slate-layout.ts`, `src/cli.ts`, `src/edit.ts`, `src/raster.ts`, `tools/build-mui-icons.ts`, `bench/render.bench.ts` | Editing/flow/JSONForms/PNG MCP tools, the `slate` CLI, pure editing ops, PNG rasterizer, icon catalog builder, render benchmark |
 
 The canvas reconciles its DOM: layers keep their elements between renders and
 only changed properties are written. Panels cache on the document revision, so
@@ -208,9 +208,11 @@ a browser.
   [`src/model.ts`](src/model.ts) (document types), [`src/layout.ts`](src/layout.ts)
   (resolved rectangles), [`src/checks.ts`](src/checks.ts) (design findings).
 - **Use the MCP server:** [`mcp/slate-layout.ts`](mcp/slate-layout.ts) exposes
-  layout and authoring tools over stdio. Tools take a design inline (`design`)
-  or from a file (`path`); node ids are index paths (`0`, `0.1`, `0.2.1`) and
-  stay stable while the structure does.
+  layout, editing and export tools over stdio. Tools take a design inline
+  (`design`) or from a file (`path`); node ids are index paths (`0`, `0.1`,
+  `0.2.1`) and stay stable while the structure does.
+- **Use the CLI:** `bun run slate --help` prints `fmt`, `check`, `render`,
+  `flow export` and `convert` for shell-based agents and CI.
 
 ```json
 {
@@ -234,6 +236,11 @@ a browser.
 | `flow_overview`, `flow_link`, `flow_screen`, `flow_export` | Read and edit screen states, links and flow exports |
 | `form_import`, `form_export`, `form_check` | JSONForms layouts and validation |
 | `mock_export` | Render screens as SVG mock sheets |
+| `node_add`, `node_update`, `node_delete` | Add, edit and delete layers in the design |
+| `token_set`, `component_create` | Set tokens and make reusable components |
+| `checks_run` | Run the editor's design checks (text or JSON) |
+| `render_png` | Render a screen/state as PNG image content (or to a file) |
+| `i18n_export` | Export form messages as `messages.json` or `.properties` |
 
 - **Invariants:** `.slate` serialization is deterministic (sorted keys, stable
   numbers); pure modules (`model`, `layout`, `format`, `flow`, `checks`,

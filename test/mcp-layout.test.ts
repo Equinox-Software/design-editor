@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -123,13 +123,17 @@ describe("slate-layout MCP", () => {
     }
   };
 
-  /** Calls a tool and returns its text (or the isError flag with the text). */
-  const callTool = async (name: string, args: Record<string, unknown>): Promise<{ text: string; isError: boolean }> => {
+  const callToolContent = async (name: string, args: Record<string, unknown>): Promise<{ content: Array<Record<string, unknown>>; isError: boolean }> => {
     const id = nextId++;
     send({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } });
     const response = await next();
-    const content = response.result?.content as Array<{ text: string }>;
-    return { text: content[0].text, isError: response.result?.isError === true };
+    return { content: (response.result?.content ?? []) as Array<Record<string, unknown>>, isError: response.result?.isError === true };
+  };
+
+  /** Calls a tool and returns its text (or the isError flag with the text). */
+  const callTool = async (name: string, args: Record<string, unknown>): Promise<{ text: string; isError: boolean }> => {
+    const { content, isError } = await callToolContent(name, args);
+    return { text: String(content[0]?.text ?? ""), isError };
   };
 
   beforeAll(() => {
@@ -169,6 +173,14 @@ describe("slate-layout MCP", () => {
       "flow_screen",
       "flow_export",
       "mock_export",
+      "node_add",
+      "node_update",
+      "node_delete",
+      "token_set",
+      "component_create",
+      "checks_run",
+      "render_png",
+      "i18n_export",
     ]);
     expect(tools.find((tool) => tool.name === "layout_place")?.inputSchema.required).toEqual(["id"]);
   });
@@ -236,6 +248,106 @@ describe("slate-layout MCP", () => {
   test("form_check reports the problems it finds", async () => {
     const { text } = await callTool("form_check", { uiSchema: { type: "Control" }, dataSchema: SEARCH_DATA });
     expect(text).toContain("ERROR Control has no scope");
+  });
+
+  test("node_add, node_update and node_delete edit layers", async () => {
+    const added = await callTool("node_add", { design: DESIGN, type: "text", parent: "0", name: "Subtitle", x: 16, y: 60, width: 120, height: 20, text: "Hello" });
+    expect(added.isError).toBe(false);
+    expect(added.text).toContain('Added text "Subtitle" #0.2 inside Card');
+    const design1 = added.text.slice(added.text.indexOf('name "test"'));
+    expect(parseDesign(design1).root[0].children.map((child) => child.name)).toEqual(["Title", "Badge", "Subtitle"]);
+
+    const updated = await callTool("node_update", { design: design1, id: "0.2", patch: { text: "Changed", width: 150, fill: "#ff0000", radius: 12 } });
+    expect(updated.isError).toBe(false);
+    expect(updated.text).toContain("Updated \"Subtitle\" #0.2");
+    const design2 = updated.text.slice(updated.text.indexOf('name "test"'));
+    const subtitle = parseDesign(design2).root[0].children[2];
+    expect(subtitle).toMatchObject({ text: "Changed", w: 150, fill: "#ff0000", radius: 12 });
+
+    const deleted = await callTool("node_delete", { design: design2, id: "0.2" });
+    expect(deleted.isError).toBe(false);
+    expect(deleted.text).toContain('Deleted text "Subtitle"');
+    expect(parseDesign(deleted.text.slice(deleted.text.indexOf('name "test"'))).root[0].children).toHaveLength(2);
+
+    expect((await callTool("node_add", { design: DESIGN, type: "rect", parent: "9" })).text).toContain("no node with id 9");
+    expect((await callTool("node_update", { design: DESIGN, id: "9", name: "x" })).text).toContain("no node with id 9");
+    expect((await callTool("node_delete", { design: DESIGN, id: "9" })).text).toContain("no node with id 9");
+  });
+
+  test("node_add creates ready-made components and icon layers", async () => {
+    const added = await callTool("node_add", { design: DESIGN, type: "button", parent: "0", x: 16, y: 80 });
+    expect(added.isError).toBe(false);
+    const design = added.text.slice(added.text.indexOf('name "test"'));
+    const button = parseDesign(design).root[0].children[2];
+    expect(button.component).toBe("button");
+    const icon = await callTool("node_add", { design: DESIGN, type: "icon", parent: "0", icon: "mdi:home" });
+    expect(icon.isError).toBe(false);
+    expect(parseDesign(icon.text.slice(icon.text.indexOf('name "test"'))).root[0].children[2].icon).toEqual({ library: "iconify", set: "mdi", name: "home" });
+  });
+
+  test("token_set sets and removes tokens", async () => {
+    const set = await callTool("token_set", { design: DESIGN, name: "accent", value: "#123456" });
+    expect(set.isError).toBe(false);
+    expect(set.text).toContain("Token accent = #123456");
+    const design1 = set.text.slice(set.text.indexOf('name "test"'));
+    expect(parseDesign(design1).tokens.accent).toBe("#123456");
+    const removed = await callTool("token_set", { design: design1, name: "accent", value: null });
+    expect(removed.text).toContain("Removed token accent");
+    expect(parseDesign(removed.text.slice(removed.text.indexOf('name "test"'))).tokens.accent).toBeUndefined();
+    expect((await callTool("token_set", { design: DESIGN, name: "missing", remove: true })).text).toContain("Token missing was not set");
+  });
+
+  test("component_create marks a layer as a reusable component", async () => {
+    const design = `name "Components"\n\nframe "Home" 0 0 320 480 {\n  rect "Badge" 10 10 60 40 {\n    fill #ff8800\n  }\n}\n`;
+    const made = await callTool("component_create", { design, id: "0.0", name: "Badge" });
+    expect(made.isError).toBe(false);
+    expect(made.text).toContain('Made "Badge" #0.0 the component "Badge"');
+    const updated = parseDesign(made.text.slice(made.text.indexOf('name "Components"')));
+    expect(updated.root[0].children[0].master).toBe("Badge");
+    const screen = await callTool("component_create", { design, id: "0" });
+    expect(screen.isError).toBe(true);
+    expect(screen.text).toContain("screen cannot be a component");
+  });
+
+  test("checks_run reports design check findings", async () => {
+    const lowContrast = `name "Checks"\n\nframe "Home" 0 0 320 480 {\n  fill #000000\n  text "Low" 20 20 160 24 {\n    text "Low contrast"\n    color #111111\n    size 16\n  }\n}\n`;
+    const report = await callTool("checks_run", { design: lowContrast });
+    expect(report.isError).toBe(false);
+    expect(report.text).toMatch(/ERROR \[Contrast\]/);
+    const json = await callTool("checks_run", { design: lowContrast, format: "json" });
+    const findings = JSON.parse(json.text) as Array<{ severity: string; nodeId?: string }>;
+    expect(findings[0].severity).toBe("error");
+    expect(findings[0].nodeId).toBeDefined();
+  });
+
+  test("render_png returns PNG image content with the requested dimensions", async () => {
+    const result = await callToolContent("render_png", { design: FLOW, screen: "Login", state: "error", scale: 2 });
+    expect(result.isError).toBe(false);
+    expect(String(result.content[0]?.text)).toContain('rendered screen "Login" · state "error"');
+    const image = result.content.find((entry) => entry.type === "image") as { data: string; mimeType: string } | undefined;
+    expect(image?.mimeType).toBe("image/png");
+    const bytes = Buffer.from(image!.data, "base64");
+    expect([...bytes.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([640, 960]);
+  });
+
+  test("render_png can save to a file", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "slate-png-"));
+    const path = join(dir, "flow.png");
+    const result = await callTool("render_png", { design: FLOW, screen: "Login", out: path });
+    expect(result.isError).toBe(false);
+    expect(result.text).toContain(path);
+    expect([...readFileSync(path).subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+  });
+
+  test("i18n_export writes messages as json or properties", async () => {
+    const design = `name "Form"\n\njf-messages {"plant.name":"Pflanzenname","ok":"OK"}\n\nframe "Form" 0 0 100 100 {\n}\n`;
+    const json = await callTool("i18n_export", { design, format: "json" });
+    expect(json.isError).toBe(false);
+    expect(JSON.parse(json.text)).toEqual({ ok: "OK", "plant.name": "Pflanzenname" });
+    const properties = await callTool("i18n_export", { design, format: "properties" });
+    expect(properties.text).toContain("plant.name=Pflanzenname");
+    expect((await callTool("i18n_export", { design: DESIGN })).text).toContain("no i18n messages");
   });
 
   test("layout_compute shows JSONForms bindings", async () => {

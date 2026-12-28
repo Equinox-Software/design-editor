@@ -12,6 +12,18 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
   selectors and the page URL; capturing the same page again updates matching
   layers in place while keeping ids and hand-added layers, and captures outer
   box shadows and simple `::before`/`::after` text.
+- **Agent change previews** - the Agent chat shows a compact added / removed /
+  changed layer diff before applying a suggestion; each change can be toggled
+  on or off, Discard drops the suggestion, and Apply is one undoable step.
+- **`slate` CLI** - `bun run slate` brings `fmt`, `check` (with exit codes and
+  `--strict`/`--json`), `render` (screen or state PNG/SVG), `flow export`
+  (Mermaid/JSON) and `convert` (JSONForms bundles and message catalogs) to
+  shells and CI without the browser.
+- **Editing MCP tools** - the MCP server now adds/updates/deletes layers, sets
+  tokens, creates reusable components, runs design checks, renders PNG images
+  and exports i18n messages (`node_add`, `node_update`, `node_delete`,
+  `token_set`, `component_create`, `checks_run`, `render_png`,
+  `i18n_export`) alongside layout, flow and JSONForms tools.
 - **React source adapter** - **Screens in code** now finds exported React
   components in TSX/JSX files alongside Java/Tabris pages and JSONForms forms.
   Each component is drawn as a sketch screen from its JSX: MUI and daisyUI

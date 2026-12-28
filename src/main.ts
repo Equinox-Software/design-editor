@@ -27,6 +27,7 @@ import { createPalette } from "./palette.ts";
 import { parseDesign, serializeDesign } from "./format.ts";
 import { parseWithLibraries } from "./library.ts";
 import { runAgent } from "./agent.ts";
+import { applyAgentChanges, diffDocuments, type AgentChange } from "./agent-diff.ts";
 import { expandLayer, listedLayers, renderChecks, renderComments, renderInspector, renderLayers, renderOverview, renderScreens, renderTokens, setLayerFilter, syncInspectorGeometry } from "./panels.ts";
 import { exportJsonForms, exportJsonFormsBundle, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "./jsonforms.ts";
 import { messagesToJson, messagesToProperties, parseMessagesJson } from "./i18n.ts";
@@ -1675,15 +1676,118 @@ $<HTMLButtonElement>("#add-token").addEventListener("click", () => {
 
 // ------------------------------------------------------------ agent
 
+interface AgentPreview {
+  changes: AgentChange[];
+  selected: Set<string>;
+  after: DesignDoc;
+  changedIds: string[];
+  base: string;
+  applied: boolean;
+  discarded: boolean;
+}
+
 interface ChatMessage {
   id: number;
   role: "user" | "agent";
   text: string;
   status?: "review" | "resolved";
+  preview?: AgentPreview;
 }
 
 const messages: ChatMessage[] = [];
 let messageId = 0;
+
+function applyPreview(message: ChatMessage): void {
+  const preview = message.preview;
+  if (!preview || preview.applied || preview.discarded) return;
+  if (preview.selected.size === 0) {
+    toast("Choose at least one change to apply");
+    return;
+  }
+  const base = JSON.parse(preview.base) as DesignDoc;
+  const result = applyAgentChanges(base, preview.after, preview.selected, editor.doc);
+  if (result.applied === 0) {
+    toast(result.skipped.length > 0 ? "Those changes no longer fit the design" : "Nothing to apply");
+    return;
+  }
+  editor.replaceDoc(result.doc);
+  const survivors = preview.changedIds.filter((id) => findNode(editor.doc.root, id));
+  if (survivors.length > 0) editor.select(survivors);
+  preview.applied = true;
+  message.status = "review";
+  renderMessages();
+  toast(result.skipped.length > 0 ? `Applied ${result.applied} change${result.applied === 1 ? "" : "s"}, skipped ${result.skipped.length}` : `Applied ${result.applied} change${result.applied === 1 ? "" : "s"} - Undo reverts it`);
+}
+
+function renderPreview(bubble: HTMLElement, message: ChatMessage): void {
+  const preview = message.preview;
+  if (!preview || preview.discarded) return;
+  bubble.classList.add("has-diff");
+  const diff = document.createElement("div");
+  diff.className = `msg-diff${preview.applied ? " applied" : ""}`;
+  for (const change of preview.changes) {
+    const row = document.createElement("label");
+    row.className = `diff-row ${change.kind}`;
+    row.title = change.path;
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = preview.selected.has(change.id);
+    box.disabled = preview.applied;
+    box.setAttribute("aria-label", `${change.kind} ${change.name}`);
+    box.addEventListener("change", () => {
+      if (box.checked) preview.selected.add(change.id);
+      else preview.selected.delete(change.id);
+      renderMessages();
+    });
+    const main = document.createElement("span");
+    main.className = "diff-main";
+    const head = document.createElement("span");
+    head.className = "diff-head";
+    const kind = document.createElement("span");
+    kind.className = `diff-kind ${change.kind}`;
+    kind.textContent = change.kind;
+    const name = document.createElement("strong");
+    name.textContent = change.name;
+    head.append(kind, name);
+    if (change.path && change.path !== change.name) head.append(Object.assign(document.createElement("span"), { className: "diff-path", textContent: change.path }));
+    const details = document.createElement("span");
+    details.className = "diff-details";
+    details.textContent = change.details.join(" · ");
+    main.append(head, details);
+    row.append(box, main);
+    diff.appendChild(row);
+  }
+  bubble.appendChild(diff);
+  if (!preview.applied) {
+    const actions = document.createElement("div");
+    actions.className = "diff-actions";
+    const count = preview.selected.size;
+    const apply = document.createElement("button");
+    apply.type = "button";
+    apply.className = "primary-btn small";
+    apply.textContent = count === preview.changes.length ? `Apply ${count}` : `Apply ${count} of ${preview.changes.length}`;
+    apply.disabled = count === 0;
+    apply.title = "Applies the chosen changes as one undoable step";
+    apply.addEventListener("click", (event) => {
+      event.preventDefault();
+      applyPreview(message);
+    });
+    const discard = document.createElement("button");
+    discard.type = "button";
+    discard.className = "ghost-btn small";
+    discard.textContent = "Discard";
+    discard.addEventListener("click", (event) => {
+      event.preventDefault();
+      preview.discarded = true;
+      renderMessages();
+    });
+    const hint = document.createElement("span");
+    hint.className = "hint";
+    hint.textContent = preview.applied ? "" : "Preview before applying";
+    actions.append(apply, discard, hint);
+    bubble.appendChild(actions);
+  }
+}
 
 function renderMessages(): void {
   agentMessages.replaceChildren();
@@ -1691,20 +1795,28 @@ function renderMessages(): void {
     const bubble = document.createElement("div");
     bubble.className = `msg ${message.role}`;
     bubble.textContent = message.text;
-    if (message.role === "agent" && message.status) {
-      const meta = document.createElement("div");
-      meta.className = "msg-meta";
-      const label = document.createElement("span");
-      label.textContent = message.status === "review" ? "To Review" : "Resolved";
-      const resolve = document.createElement("button");
-      resolve.className = `review-btn${message.status === "resolved" ? " done" : ""}`;
-      resolve.textContent = message.status === "review" ? "Resolve" : "Done";
-      resolve.addEventListener("click", () => {
-        message.status = message.status === "review" ? "resolved" : "review";
-        renderMessages();
-      });
-      meta.append(label, resolve);
-      bubble.appendChild(meta);
+    if (message.role === "agent") {
+      renderPreview(bubble, message);
+      if (message.preview?.discarded) {
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        meta.append(Object.assign(document.createElement("span"), { textContent: "Discarded" }));
+        bubble.appendChild(meta);
+      } else if (message.status) {
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        const label = document.createElement("span");
+        label.textContent = message.status === "review" ? "To Review" : "Resolved";
+        const resolve = document.createElement("button");
+        resolve.className = `review-btn${message.status === "resolved" ? " done" : ""}`;
+        resolve.textContent = message.status === "review" ? "Resolve" : "Done";
+        resolve.addEventListener("click", () => {
+          message.status = message.status === "review" ? "resolved" : "review";
+          renderMessages();
+        });
+        meta.append(label, resolve);
+        bubble.appendChild(meta);
+      }
     }
     agentMessages.appendChild(bubble);
   }
@@ -1717,15 +1829,36 @@ agentForm.addEventListener("submit", (event) => {
   if (!prompt) return;
   agentInput.value = "";
   messages.push({ id: ++messageId, role: "user", text: prompt });
-  const before = JSON.stringify(editor.doc);
-  const result = runAgent(prompt, editor.doc, editor.selectedIds());
+  const beforeDoc = editor.doc;
+  const before = JSON.stringify(beforeDoc);
+  const result = runAgent(prompt, beforeDoc, editor.selectedIds());
   const changed = JSON.stringify(result.doc) !== before;
   if (changed) {
-    editor.update((doc) => Object.assign(doc, result.doc));
-    const survivors = result.changedIds.filter((id) => findNode(editor.doc.root, id));
-    if (survivors.length > 0) editor.select(survivors);
+    const changes = diffDocuments(beforeDoc, result.doc);
+    if (changes.length > 0) {
+      messages.push({
+        id: ++messageId,
+        role: "agent",
+        text: result.reply,
+        preview: {
+          changes,
+          selected: new Set(changes.map((change) => change.id)),
+          after: result.doc,
+          changedIds: result.changedIds,
+          base: before,
+          applied: false,
+          discarded: false,
+        },
+      });
+    } else {
+      editor.update((doc) => Object.assign(doc, result.doc));
+      const survivors = result.changedIds.filter((id) => findNode(editor.doc.root, id));
+      if (survivors.length > 0) editor.select(survivors);
+      messages.push({ id: ++messageId, role: "agent", text: result.reply, status: "review" });
+    }
+  } else {
+    messages.push({ id: ++messageId, role: "agent", text: result.reply });
   }
-  messages.push({ id: ++messageId, role: "agent", text: result.reply, status: changed ? "review" : undefined });
   renderMessages();
 });
 

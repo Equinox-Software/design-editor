@@ -83,8 +83,9 @@ on every push to `main` and attaches it to `v*` releases; download the
 
 ## The layout MCP
 
-`mcp/slate-layout.ts` exposes the layout engine over MCP, so a coding agent can
-make layout decisions on a `.slate` file instead of guessing coordinates:
+`mcp/slate-layout.ts` exposes the layout engine, editing and export tools over
+MCP, so a coding agent can inspect, change, check and render a `.slate` file
+without brittle text edits:
 
 | Tool | What it does |
 | --- | --- |
@@ -94,6 +95,14 @@ make layout decisions on a `.slate` file instead of guessing coordinates:
 | `layout_place` | move/resize a node, returns the updated design |
 | `layout_stack` | make a frame's children a row/column stack (or unstack) |
 | `layout_fit` | the zoom/pan a viewport of a given size would get |
+| `node_add` | add a layer or ready-made component to the canvas or inside a frame |
+| `node_update` | change a layer's style, text, link, stack, position or parent |
+| `node_delete` | remove a layer and its subtree |
+| `token_set` | set, change or remove a color token |
+| `component_create` | mark a layer (or create one) as a reusable component master |
+| `checks_run` | run the editor's design checks, as text or JSON |
+| `render_png` | render a screen, state or sheet as PNG (MCP image content) |
+| `i18n_export` | export JSONForms messages as `messages.json` or `.properties` |
 
 Further tools read the screen flow, the icons and JSONForms layouts. Node ids
 are index paths (`0`, `0.1`, `0.1.2`) and stay stable while the structure does.
@@ -103,3 +112,24 @@ where your agent's MCP servers live:
 ```json
 { "mcp": { "slate-layout": { "type": "local", "command": ["bun", "/path/to/design-editor/mcp/slate-layout.ts"] } } }
 ```
+
+## The `slate` CLI
+
+`slate.ts` reuses the same pure modules for shell-based agents and CI:
+
+```sh
+bun run slate --help
+bun run slate fmt design.slate --check
+bun run slate check design.slate --strict --json
+bun run slate render design.slate --screen Login --state error --scale 2 -o login-error.png
+bun run slate flow export design.slate --format mermaid
+bun run slate convert form.ui.json --data schema.json --messages messages.json -o form.slate
+bun run slate convert form.slate --to jsonforms
+bun run slate convert messages.json --to properties -o messages.properties
+```
+
+`fmt` prints canonical `.slate`, `--write` rewrites files in place and
+`--check` exits 1 when formatting differs. `check` exits 1 on errors (and on
+warnings with `--strict`). `render` writes a dependency-free PNG (or SVG with
+`--svg`), and `convert` moves between `.slate`, JSONForms bundles and
+`messages.json`/`.properties` catalogs.

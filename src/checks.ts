@@ -118,3 +118,29 @@ export function designChecks(doc: DesignDoc, lines?: CountLines): CheckFinding[]
   }
   return findings.sort((a, b) => Number(b.severity === "error") - Number(a.severity === "error"));
 }
+
+export interface CheckSummary {
+  errors: number;
+  warnings: number;
+}
+
+export function summarizeChecks(findings: readonly CheckFinding[]): CheckSummary {
+  return {
+    errors: findings.filter((finding) => finding.severity === "error").length,
+    warnings: findings.filter((finding) => finding.severity === "warning").length,
+  };
+}
+
+/** Readable text (or JSON) report of design checks, shared by the CLI and MCP. */
+export function formatChecks(findings: readonly CheckFinding[], options: { json?: boolean; ids?: boolean } = {}): string {
+  if (options.json) return JSON.stringify(findings, null, 2);
+  const { errors, warnings } = summarizeChecks(findings);
+  const lines = [`${errors} error${errors === 1 ? "" : "s"}, ${warnings} warning${warnings === 1 ? "" : "s"}`];
+  if (findings.length === 0) lines.push("No problems found.");
+  for (const finding of findings) {
+    const label = finding.severity === "error" ? "ERROR" : "WARNING";
+    const id = options.ids && finding.nodeId ? ` (${finding.nodeId})` : "";
+    lines.push(`${label} [${finding.kind}] ${finding.message}${id}`);
+  }
+  return lines.join("\n");
+}
