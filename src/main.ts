@@ -28,6 +28,7 @@ import { createPalette } from "./palette.ts";
 import { parseDesign, serializeDesign } from "./format.ts";
 import { parseWithLibraries } from "./library.ts";
 import { createAgentView } from "./agent-view.ts";
+import { agentInfo, shareContext, type AgentInfo } from "./coding-agents.ts";
 import { expandLayer, listedLayers, renderChecks, renderComments, renderInspector, renderLayers, renderOverview, renderScreens, renderTokens, setLayerFilter, syncInspectorGeometry } from "./panels.ts";
 import { exportJsonForms, exportJsonFormsBundle, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "./jsonforms.ts";
 import { messagesToJson, messagesToProperties, parseMessagesJson } from "./i18n.ts";
@@ -791,6 +792,13 @@ const settingsView = createSettingsView($<HTMLElement>("#settings-body"), () => 
       if (themePanel.classList.contains("hidden")) themeToggle.click();
     },
   },
+  agents: () => agents,
+  copy: copyText,
+});
+let agents: AgentInfo | null = null;
+void agentInfo().then((found) => {
+  agents = found;
+  settingsView.render();
 });
 settingsOpenButton.addEventListener("click", () => setTab(stage.dataset.view === "settings" ? "canvas" : "settings"));
 $<HTMLButtonElement>("#settings-close").addEventListener("click", () => setTab("canvas"));
@@ -1858,6 +1866,7 @@ const agentView = createAgentView(
     panel: $<HTMLElement>("#agent-panel"),
     toggle: $<HTMLButtonElement>("#agent-toggle"),
     close: $<HTMLButtonElement>("#agent-close"),
+    target: $<HTMLSelectElement>("#agent-target"),
     tasks: $<HTMLElement>("#agent-tasks"),
     messages: $<HTMLElement>("#agent-messages"),
     form: $<HTMLFormElement>("#agent-form"),
@@ -1867,9 +1876,16 @@ const agentView = createAgentView(
     pick: $<HTMLButtonElement>("#agent-pick"),
     task: $<HTMLButtonElement>("#agent-task"),
   },
-  { toast, copy: copyText, jump: (id) => jumpToNode(id) },
+  {
+    toast,
+    copy: copyText,
+    jump: (id) => jumpToNode(id),
+    save: async () => !session.isDirty() || (await session.save()),
+    refresh: () => session.refresh(),
+  },
 );
 editor.onChange(agentView.render);
+shareContext(editor, () => session.isDirty());
 
 // ------------------------------------------------------------ history
 

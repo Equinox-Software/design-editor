@@ -1,6 +1,7 @@
 // The editor's own settings, kept in the browser. Themes and preview sizes are
 // not settings: they belong to the look of the page (theme.ts, preview.ts).
 
+import type { AgentInfo } from "./coding-agents.ts";
 import type { Look } from "./looks.ts";
 import { lookSelect } from "./projects.ts";
 
@@ -185,6 +186,20 @@ export interface SettingsSources {
   project?: () => ProjectSettings | null;
   look?: () => GeneralLook;
   links?: SettingsLinks;
+  /** Coding agents this machine offers; null when the page is hosted elsewhere. */
+  agents?: () => AgentInfo | null;
+  copy?: (text: string, what: string) => void;
+}
+
+/** Ways to give a coding agent the MCP server of the editor. */
+function mcpSetups({ mcp }: AgentInfo): Array<{ label: string; hint: string; what: string; text: string }> {
+  const server = { command: mcp.command, args: mcp.args };
+  const quoted = [mcp.command, ...mcp.args].map((part) => (/[\s\\]/.test(part) ? `"${part}"` : part)).join(" ");
+  return [
+    { label: "Claude Code", hint: "A command to run once in a terminal.", what: "Command", text: `claude mcp add --scope user slate-layout -- ${quoted}` },
+    { label: "T3 Code", hint: "A message for any thread; its agent sets the server up for all agents.", what: "Message", text: `Add this MCP server for the agents of T3 Code, under the name "slate-layout":\n\n${JSON.stringify(server, null, 2)}` },
+    { label: "other agents", hint: "The entry most MCP settings files expect.", what: "Settings", text: JSON.stringify({ mcpServers: { "slate-layout": server } }, null, 2) },
+  ];
 }
 
 export interface SettingsView {
@@ -311,6 +326,21 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
         lines.push(line("Component look", open ? "For designs whose project has no look of its own." : what, select));
       }
       grid.appendChild(card(entry, lines));
+    }
+    const agents = sources.agents?.();
+    if (agents) {
+      const status = document.createElement("span");
+      status.className = "settings-value";
+      status.textContent = agents.t3 ? "Found" : "Not installed";
+      const copies = mcpSetups(agents).map(({ label, hint, what, text }) => {
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "ghost-btn small";
+        copy.textContent = `Copy ${what.toLowerCase()}`;
+        copy.addEventListener("click", () => sources.copy?.(text, what));
+        return line(`MCP for ${label}`, hint, copy);
+      });
+      grid.appendChild(card({ id: "agents", title: "Coding agents", description: "Agents that work on designs from outside the editor.", icon: ICONS.code }, [line("T3 Code", "Its agents can work on a design of a project: choose T3 Code in the agent panel.", status), ...copies]));
     }
 
     const help = document.createElement("section");

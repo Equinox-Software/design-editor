@@ -726,7 +726,7 @@ export async function disconnectCodebase(root: string, name: string): Promise<Pr
 // ------------------------------------------------------------------ requests
 
 /** Browsers send Origin on cross-site writes; only our own page may write. */
-function sameOrigin(request: Request): boolean {
+export function sameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return true; // curl, tests, native clients
   try {
@@ -736,7 +736,7 @@ function sameOrigin(request: Request): boolean {
   }
 }
 
-async function jsonBody(request: Request): Promise<Record<string, unknown>> {
+export async function jsonBody(request: Request): Promise<Record<string, unknown>> {
   try {
     const value = (await request.json()) as unknown;
     return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};

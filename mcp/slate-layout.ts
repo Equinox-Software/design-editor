@@ -8,8 +8,11 @@
  * Same minimal stdio protocol loop as the other local MCP servers
  * (newline-delimited JSON-RPC 2.0).
  *
- * Tools take the design inline (`design`) or from a file (`path`), and edits
- * return the updated design source.
+ * Tools take the design inline (`design`) or from a file (`path`). Edits
+ * return the updated design source, or write it back to the file with `save`.
+ * `editor_context` tells what is open and selected in the running editor.
+ *
+ * The editor's server answers the same messages over HTTP at /mcp.
  */
 import { parseDesign, serializeDesign } from "../src/format.ts";
 import { computeLayout, boundsOf, fitView, type LayoutEntry } from "../src/layout.ts";
@@ -19,19 +22,36 @@ import { mockFramesFor, renderMockImage } from "../src/export-image.ts";
 import { findNode, walkNodes, type DesignDoc, type DesignNode, type JsonFormsElement } from "../src/model.ts";
 import { iconLabel } from "../src/icons.ts";
 import { describeLayers, tasksOf } from "../src/agent-tags.ts";
-import { expandHome } from "../project-server.ts";
 import { parseWithLibraries } from "../src/library.ts";
-import { basename, dirname, resolve } from "node:path";
 import { addNode, createComponent, deleteNode, exportI18n, setToken, updateNode } from "../src/edit.ts";
 import { designChecks, formatChecks } from "../src/checks.ts";
 import { base64Png, renderScreenPng } from "../src/raster.ts";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { readEditorContext } from "../editor-context.ts";
+import { contentVersion, expandHome, listProjects, projectsRoot, writeProjectFile } from "../project-server.ts";
 
 const DESIGN_INPUT = {
   design: { type: "string", description: "The .slate design source to work on. Pass this or `path`. Node ids are index paths in the tree (0, 0.1, 0.1.2) and stay stable while the structure does." },
   path: { type: "string", description: "Path to a .slate file instead of inline `design`." },
 };
 
+const EDIT_INPUT = {
+  ...DESIGN_INPUT,
+  save: { type: "boolean", description: "With `path`: write the change to the file and only get a short confirmation back. An open editor shows it at once." },
+};
+
 const TOOLS = [
+  {
+    name: "editor_context",
+    description:
+      "What the person has open in the Slate editor right now: the design file, the layers they selected and the ones they tagged as @1, @2, … Start here when they say \"this screen\", \"the selected button\" or \"@2\".",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "design_list",
+    description: "Every design project on this machine with the paths of its .slate files, the codebase it belongs to and how many tasks are open.",
+    inputSchema: { type: "object", properties: {} },
+  },
   {
     name: "layout_compute",
     description:
@@ -70,7 +90,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        ...DESIGN_INPUT,
+        ...EDIT_INPUT,
         id: { type: "string", description: "Node id to change." },
         x: { type: "number" },
         y: { type: "number" },
@@ -87,7 +107,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        ...DESIGN_INPUT,
+        ...EDIT_INPUT,
         id: { type: "string", description: "Frame id." },
         direction: { type: "string", enum: ["row", "column", "none"], description: "Stack direction, or none to unstack." },
         gap: { type: "number", minimum: 0 },
@@ -156,7 +176,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        ...DESIGN_INPUT,
+        ...EDIT_INPUT,
         id: { type: "string", description: "Node id of the layer carrying the link." },
         screen: { type: "string", description: "Target screen id." },
         state: { type: "string", description: "Optional target state." },
@@ -171,7 +191,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        ...DESIGN_INPUT,
+        ...EDIT_INPUT,
         id: { type: "string", description: "Root frame node id." },
         screen: { type: "string", description: "Screen id (empty resets to the frame name)." },
         state: { type: "string", description: "State name (empty or \"default\" resets it)." },
@@ -213,7 +233,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        ...DESIGN_INPUT,
+        ...EDIT_INPUT,
         type: { type: "string", description: "frame, rect, ellipse, text, icon, image, or a component id such as button, input, card or dialog." },
         parent: { type: "string", description: "Parent node id; omit to add on the root canvas." },
         index: { type: "integer", description: "Position among the parent's children (default append)." },
@@ -249,7 +269,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        ...DESIGN_INPUT,
+        ...EDIT_INPUT,
         id: { type: "string", description: "Node id to update." },
         patch: { type: "object", description: "Fields to change; same keys as the top-level properties." },
         name: { type: "string" },
@@ -286,7 +306,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        ...DESIGN_INPUT,
+        ...EDIT_INPUT,
         id: { type: "string", description: "Node id to delete." },
       },
       required: ["id"],
@@ -298,7 +318,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        ...DESIGN_INPUT,
+        ...EDIT_INPUT,
         name: { type: "string", description: "Token name without the @ prefix." },
         value: { type: "string", description: "Color value such as #1976d2, or null to remove the token." },
         remove: { type: "boolean", description: "Remove the token instead of setting it." },
@@ -313,7 +333,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        ...DESIGN_INPUT,
+        ...EDIT_INPUT,
         id: { type: "string", description: "Existing layer to turn into a component." },
         name: { type: "string", description: "Component name (defaults to the layer name, made unique)." },
         parent: { type: "string", description: "For a new spec: parent frame id." },
@@ -382,7 +402,7 @@ const TOOLS = [
     description: "Remove the task from a layer once it is done and get the updated design back.",
     inputSchema: {
       type: "object",
-      properties: { ...DESIGN_INPUT, id: { type: "string", description: "Node id from agent_tasks." } },
+      properties: { ...EDIT_INPUT, id: { type: "string", description: "Node id from agent_tasks." } },
       required: ["id"],
     },
   },
@@ -545,26 +565,104 @@ export function assignPathIds(doc: DesignDoc): DesignDoc {
   return doc;
 }
 
-export async function loadDesign(args: Record<string, unknown>): Promise<DesignDoc> {
-  if (typeof args.design === "string" && args.design.trim()) return assignPathIds(parseDesign(args.design));
+interface DesignSource {
+  text: string;
+  path: string | null;
+}
+
+/** Reads the design an edit is made to. */
+async function readSource(args: Record<string, unknown>): Promise<DesignSource> {
+  if (typeof args.design === "string" && args.design.trim()) return { text: args.design, path: null };
   if (typeof args.path === "string" && args.path.trim()) {
-    const filePath = resolve(expandHome(args.path.trim()));
-    const file = Bun.file(filePath);
+    const path = resolve(expandHome(args.path.trim()));
+    const file = Bun.file(path);
     if (!(await file.exists())) throw new Error(`no design file at ${args.path}`);
-    const source = await file.text();
-    const base = dirname(filePath);
-    const name = basename(filePath);
-    const doc = await parseWithLibraries(source, name, async (relative) => {
-      try {
-        const library = Bun.file(resolve(base, relative));
-        return (await library.exists()) ? await library.text() : null;
-      } catch {
-        return null;
-      }
-    });
-    return assignPathIds(doc);
+    return { text: await file.text(), path };
   }
   throw new Error("pass the design in `design` (.slate source) or in `path` (a .slate file)");
+}
+
+export async function loadDesign(args: Record<string, unknown>): Promise<DesignDoc> {
+  return parseSource(await readSource(args));
+}
+
+/** Parses a design; the libraries of one in a file are read from beside it. */
+async function parseSource({ text, path }: DesignSource): Promise<DesignDoc> {
+  if (path === null) return assignPathIds(parseDesign(text));
+  const doc = await parseWithLibraries(text, basename(path), async (library) => {
+    try {
+      const file = Bun.file(resolve(dirname(path), library));
+      return (await file.exists()) ? await file.text() : null;
+    } catch {
+      return null;
+    }
+  });
+  return assignPathIds(doc);
+}
+
+/** Writes a file; one of a project gets a version in its history, like a save in the editor. */
+async function saveDesign(path: string, before: string, after: string): Promise<void> {
+  const root = projectsRoot();
+  const [project, ...rest] = relative(root, path).split(sep);
+  if (isAbsolute(project) || project === ".." || rest.length === 0) await Bun.write(path, after);
+  else await writeProjectFile(root, project, rest.join("/"), after, contentVersion(before));
+}
+
+/** Makes a change and returns what `edit` says about it, or saves it when asked to. */
+async function change(args: Record<string, unknown>, edit: (doc: DesignDoc) => string): Promise<string> {
+  const source = await readSource(args);
+  const doc = await parseSource(source);
+  const answer = edit(doc);
+  if (args.save !== true && args.save !== "true") return answer;
+  if (source.path === null) throw new Error("`save` needs the design as `path`");
+  const after = serializeDesign(doc);
+  await saveDesign(source.path, source.text, after);
+  const note = answer.endsWith(after) ? answer.slice(0, -after.length).trim() : answer;
+  return `${note ? `${note}\n` : ""}saved ${source.path}`;
+}
+
+function age(date: string, now = Date.now()): string {
+  const minutes = Math.round((now - Date.parse(date)) / 60_000);
+  return minutes < 1 ? "just now" : minutes < 60 ? `${minutes} min ago` : minutes < 48 * 60 ? `${Math.round(minutes / 60)} h ago` : `${Math.round(minutes / 1440)} days ago`;
+}
+
+export async function describeEditor(root: string = projectsRoot()): Promise<string> {
+  const context = await readEditorContext(root);
+  if (!context) return "The Slate editor has not been opened on this machine yet.";
+  if (!context.file) return `The design in the editor belongs to no project file (${age(context.updatedAt)}). Ask the person to save it into a project, or use design_list.`;
+  const path = join(root, context.file.project, context.file.path);
+  const doc = await loadDesign({ path });
+  const existing = (ids: string[]): string[] => ids.filter((id) => findNode(doc.root, id));
+  const tags = existing(context.tags);
+  const selection = existing(context.selection);
+  const tasks = tasksOf(doc).length;
+  const shown = tags.length > 0 ? tags : selection;
+  const ids = shown.map((id, index) => `@${index + 1} is #${id}`).join(", ");
+  const facts = [
+    `Open in the editor (${age(context.updatedAt)}): ${path}`,
+    ...(context.isDirty ? ["The editor has changes that are not saved in this file yet, so layers may be off. Ask the person to save before you edit it."] : []),
+    ...(tasks > 0 ? [`${tasks} open task(s): see agent_tasks.`] : []),
+    shown.length === 0 ? "Nothing is tagged or selected." : `${tags.length > 0 ? "Tagged" : "Selected"} layers: ${ids}`,
+  ];
+  return shown.length === 0 ? facts.join("\n") : describeLayers(doc, computeLayout(doc), shown.map((id) => ({ id })), { file: path, prompt: facts.join("\n") });
+}
+
+export async function describeProjects(root: string = projectsRoot()): Promise<string> {
+  const projects = await listProjects(root);
+  if (projects.length === 0) return `No design projects in ${root}.`;
+  const parts = await Promise.all(
+    projects.map(async (project) => {
+      const files = await Promise.all(
+        project.files.map(async (file) => {
+          const path = join(project.path, file.path);
+          const tasks = await loadDesign({ path }).then((doc) => tasksOf(doc).length, () => null);
+          return `- ${path}${tasks === null ? "  (not readable)" : tasks > 0 ? `  (${tasks} open task(s))` : ""}`;
+        }),
+      );
+      return [`${project.name}${project.codebase ? `  - codebase ${project.codebase.path}` : ""}`, ...files].join("\n");
+    }),
+  );
+  return parts.join("\n\n");
 }
 
 const round = (value: number): number => Math.round(value * 10) / 10;
@@ -822,29 +920,35 @@ export async function callWithContent(name: string, args: Record<string, unknown
 
 export async function call(name: string, args: Record<string, unknown>): Promise<string> {
   switch (name) {
+    case "editor_context":
+      return describeEditor();
+    case "design_list":
+      return describeProjects();
     case "layout_compute":
       return formatTree(await loadDesign(args), args.node ? String(args.node) : undefined);
     case "layout_node":
       return describeNode(await loadDesign(args), String(args.id ?? ""));
     case "layout_check":
       return checkDesign(await loadDesign(args));
-    case "layout_place": {
-      const doc = await loadDesign(args);
-      return placeNode(doc, {
-        id: String(args.id ?? ""),
-        x: args.x === undefined ? undefined : Number(args.x),
-        y: args.y === undefined ? undefined : Number(args.y),
-        width: args.width === undefined ? undefined : Number(args.width),
-        height: args.height === undefined ? undefined : Number(args.height),
-      });
-    }
+    case "layout_place":
+      return change(args, (doc) =>
+        placeNode(doc, {
+          id: String(args.id ?? ""),
+          x: args.x === undefined ? undefined : Number(args.x),
+          y: args.y === undefined ? undefined : Number(args.y),
+          width: args.width === undefined ? undefined : Number(args.width),
+          height: args.height === undefined ? undefined : Number(args.height),
+        }),
+      );
     case "layout_stack":
-      return stackFrame(await loadDesign(args), {
-        id: String(args.id ?? ""),
-        direction: String(args.direction ?? ""),
-        gap: args.gap === undefined ? undefined : Number(args.gap),
-        pad: args.pad === undefined ? undefined : Number(args.pad),
-      });
+      return change(args, (doc) =>
+        stackFrame(doc, {
+          id: String(args.id ?? ""),
+          direction: String(args.direction ?? ""),
+          gap: args.gap === undefined ? undefined : Number(args.gap),
+          pad: args.pad === undefined ? undefined : Number(args.pad),
+        }),
+      );
     case "layout_fit":
       return fitDocument(await loadDesign(args), Number(args.width), Number(args.height));
     case "form_import":
@@ -856,18 +960,22 @@ export async function call(name: string, args: Record<string, unknown>): Promise
     case "flow_overview":
       return flowOverview(await loadDesign(args));
     case "flow_link":
-      return linkLayer(await loadDesign(args), {
-        id: String(args.id ?? ""),
-        screen: String(args.screen ?? ""),
-        state: args.state === undefined ? undefined : String(args.state),
-      });
+      return change(args, (doc) =>
+        linkLayer(doc, {
+          id: String(args.id ?? ""),
+          screen: String(args.screen ?? ""),
+          state: args.state === undefined ? undefined : String(args.state),
+        }),
+      );
     case "flow_screen":
-      return setScreen(await loadDesign(args), {
-        id: String(args.id ?? ""),
-        screen: args.screen === undefined ? undefined : String(args.screen),
-        state: args.state === undefined ? undefined : String(args.state),
-        start: args.start === undefined ? undefined : args.start === true || args.start === "true",
-      });
+      return change(args, (doc) =>
+        setScreen(doc, {
+          id: String(args.id ?? ""),
+          screen: args.screen === undefined ? undefined : String(args.screen),
+          state: args.state === undefined ? undefined : String(args.state),
+          start: args.start === undefined ? undefined : args.start === true || args.start === "true",
+        }),
+      );
     case "flow_export":
       return exportFlow(await loadDesign(args), String(args.format ?? "mermaid"));
     case "mock_export":
@@ -876,48 +984,48 @@ export async function call(name: string, args: Record<string, unknown>): Promise
         state: args.state === undefined ? undefined : String(args.state),
         titles: args.titles === undefined ? undefined : args.titles === true || args.titles === "true",
       });
-    case "node_add": {
-      const doc = await loadDesign(args);
-      const { node, parentId } = addNode(doc, args);
-      const parentName = parentId ? findNode(doc.root, parentId)?.name ?? parentId : null;
-      assignPathIds(doc);
-      const where = parentName ? `inside ${parentName}` : "on the canvas";
-      return [`Added ${node.type} "${node.name}" #${node.id} ${where} at ${round(node.x)}, ${round(node.y)} ${round(node.w)}×${round(node.h)}`, "", serializeDesign(doc)].join("\n");
-    }
-    case "node_update": {
-      const doc = await loadDesign(args);
-      const id = String(args.id ?? "");
-      if (!id) throw new Error("id is required");
-      const { node, changed } = updateNode(doc, id, args);
-      return [
-        changed.length > 0 ? `Updated "${node.name}" #${node.id}: ${changed.join(", ")}` : `"${node.name}" #${node.id} is unchanged`,
-        "",
-        serializeDesign(doc),
-      ].join("\n");
-    }
-    case "node_delete": {
-      const doc = await loadDesign(args);
-      const id = String(args.id ?? "");
-      if (!id) throw new Error("id is required");
-      const { node, layers } = deleteNode(doc, id);
-      return [`Deleted ${node.type} "${node.name}" #${id}${layers > 1 ? ` (${layers} layers)` : ""}`, "", serializeDesign(doc)].join("\n");
-    }
-    case "token_set": {
-      const doc = await loadDesign(args);
-      const result = setToken(doc, args.name, args.value, boolArg(args.remove, false));
-      const message = result.value === null
-        ? result.removed
-          ? `Removed token ${result.name}`
-          : `Token ${result.name} was not set`
-        : `Token ${result.name} = ${result.value}`;
-      return [message, "", serializeDesign(doc)].join("\n");
-    }
-    case "component_create": {
-      const doc = await loadDesign(args);
-      const { node, name } = createComponent(doc, args);
-      assignPathIds(doc);
-      return [`Made "${node.name}" #${node.id} the component "${name}"`, "", serializeDesign(doc)].join("\n");
-    }
+    case "node_add":
+      return change(args, (doc) => {
+        const { node, parentId } = addNode(doc, args);
+        const parentName = parentId ? findNode(doc.root, parentId)?.name ?? parentId : null;
+        assignPathIds(doc);
+        const where = parentName ? `inside ${parentName}` : "on the canvas";
+        return [`Added ${node.type} "${node.name}" #${node.id} ${where} at ${round(node.x)}, ${round(node.y)} ${round(node.w)}×${round(node.h)}`, "", serializeDesign(doc)].join("\n");
+      });
+    case "node_update":
+      return change(args, (doc) => {
+        const id = String(args.id ?? "");
+        if (!id) throw new Error("id is required");
+        const { node, changed } = updateNode(doc, id, args);
+        return [
+          changed.length > 0 ? `Updated "${node.name}" #${node.id}: ${changed.join(", ")}` : `"${node.name}" #${node.id} is unchanged`,
+          "",
+          serializeDesign(doc),
+        ].join("\n");
+      });
+    case "node_delete":
+      return change(args, (doc) => {
+        const id = String(args.id ?? "");
+        if (!id) throw new Error("id is required");
+        const { node, layers } = deleteNode(doc, id);
+        return [`Deleted ${node.type} "${node.name}" #${id}${layers > 1 ? ` (${layers} layers)` : ""}`, "", serializeDesign(doc)].join("\n");
+      });
+    case "token_set":
+      return change(args, (doc) => {
+        const result = setToken(doc, args.name, args.value, boolArg(args.remove, false));
+        const message = result.value === null
+          ? result.removed
+            ? `Removed token ${result.name}`
+            : `Token ${result.name} was not set`
+          : `Token ${result.name} = ${result.value}`;
+        return [message, "", serializeDesign(doc)].join("\n");
+      });
+    case "component_create":
+      return change(args, (doc) => {
+        const { node, name } = createComponent(doc, args);
+        assignPathIds(doc);
+        return [`Made "${node.name}" #${node.id} the component "${name}"`, "", serializeDesign(doc)].join("\n");
+      });
     case "checks_run": {
       const doc = await loadDesign(args);
       const findings = designChecks(doc);
@@ -928,67 +1036,66 @@ export async function call(name: string, args: Record<string, unknown>): Promise
     case "agent_tasks":
       return listTasks(await loadDesign(args), args.path === undefined ? undefined : String(args.path));
     case "agent_task_done":
-      return finishTask(await loadDesign(args), String(args.id ?? ""));
+      return change(args, (doc) => finishTask(doc, String(args.id ?? "")));
     default:
       throw new Error(`unknown tool ${name}`);
   }
 }
 
-function send(message: unknown): void {
-  process.stdout.write(JSON.stringify(message) + "\n");
+const INSTRUCTIONS = `Slate designs are text files (.slate) that hold screens of an app. Use editor_context to see what the person is looking at and agent_tasks for the work they left on layers. Change designs with \`path\` and \`save: true\`, check them with layout_check, and call agent_task_done for every finished task.`;
+
+export interface RpcMessage {
+  id?: unknown;
+  method?: string;
+  params?: Record<string, unknown>;
 }
 
-function result(id: unknown, value: unknown): void {
-  send({ jsonrpc: "2.0", id, result: value });
-}
-
-function fail(id: unknown, code: number, message: string): void {
-  send({ jsonrpc: "2.0", id, error: { code, message } });
+/** Answers one JSON-RPC message; null when it wants no answer. */
+export async function handleMessage({ id, method, params }: RpcMessage): Promise<object | null> {
+  if (id === undefined || id === null || !method) return null;
+  const result = (value: unknown): object => ({ jsonrpc: "2.0", id, result: value });
+  switch (method) {
+    case "initialize":
+      return result({
+        protocolVersion: String(params?.protocolVersion ?? "2025-06-18"),
+        capabilities: { tools: {} },
+        serverInfo: { name: "slate-layout", version: "1.1.0" },
+        instructions: INSTRUCTIONS,
+      });
+    case "tools/list":
+      return result({ tools: TOOLS });
+    case "tools/call":
+      try {
+        const { text, image } = await callWithContent(String(params?.name ?? ""), (params?.arguments ?? {}) as Record<string, unknown>);
+        return result({ content: [{ type: "text", text }, ...(image ? [{ type: "image", ...image }] : [])] });
+      } catch (error) {
+        return result({ content: [{ type: "text", text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true });
+      }
+    case "ping":
+      return result({});
+    default:
+      return { jsonrpc: "2.0", id, error: { code: -32601, message: `Unknown method ${method}` } };
+  }
 }
 
 if (import.meta.main) {
+  const decoder = new TextDecoder();
   let buffer = "";
   for await (const piece of Bun.stdin.stream()) {
-    buffer += new TextDecoder().decode(piece);
+    buffer += decoder.decode(piece, { stream: true });
     let newline: number;
     while ((newline = buffer.indexOf("\n")) >= 0) {
       const line = buffer.slice(0, newline).trim();
       buffer = buffer.slice(newline + 1);
       if (!line) continue;
-      let message: { id?: unknown; method?: string; params?: Record<string, unknown> };
+      let message: RpcMessage;
       try {
-        message = JSON.parse(line);
+        message = JSON.parse(line) as RpcMessage;
       } catch {
         continue;
       }
-      const { id, method, params } = message;
-      try {
-        if (method === "initialize") {
-          result(id, {
-            protocolVersion: String(params?.protocolVersion ?? "2025-06-18"),
-            capabilities: { tools: {} },
-            serverInfo: { name: "slate-layout", version: "1.0.0" },
-          });
-        } else if (method === "tools/list") {
-          result(id, { tools: TOOLS });
-        } else if (method === "tools/call") {
-          const callParams = (params ?? {}) as { name?: string; arguments?: Record<string, unknown> };
-          try {
-            const output = await callWithContent(String(callParams.name ?? ""), callParams.arguments ?? {});
-            const content: Array<Record<string, unknown>> = [{ type: "text", text: output.text }];
-            if (output.image) content.push({ type: "image", data: output.image.data, mimeType: output.image.mimeType });
-            result(id, { content });
-          } catch (error) {
-            result(id, { content: [{ type: "text", text: `Error: ${error instanceof Error ? error.message : String(error)}` }], isError: true });
-          }
-        } else if (method === "ping") {
-          result(id, {});
-        } else if (id != null && method && !method.startsWith("notifications/")) {
-          fail(id, -32601, `Unknown method ${method}`);
-        }
-      } catch (error) {
-        if (id != null) fail(id, -32603, error instanceof Error ? error.message : String(error));
-      }
+      const answer = await handleMessage(message);
+      if (answer) process.stdout.write(`${JSON.stringify(answer)}\n`);
     }
   }
 }

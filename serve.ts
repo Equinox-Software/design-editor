@@ -3,6 +3,7 @@
 
 import { join, resolve, sep } from "node:path";
 import { networkInterfaces } from "node:os";
+import { handleAgentRequest } from "./agent-server.ts";
 import { handleDocsRequest } from "./docs-server.ts";
 import { handleLiveRequest } from "./live-server.ts";
 import { handleProjectsRequest } from "./project-server.ts";
@@ -85,7 +86,7 @@ let server: ReturnType<typeof Bun.serve>;
 server = Bun.serve({
   hostname: options.hostname,
   port: options.port,
-  async fetch(request): Promise<Response> {
+  async fetch(request, self): Promise<Response> {
     const url = new URL(request.url);
     const path = decodeURIComponent(url.pathname);
 
@@ -112,6 +113,9 @@ server = Bun.serve({
 
     const live = await handleLiveRequest(request);
     if (live) return live;
+
+    const agent = await handleAgentRequest(request, { address: self.requestIP(request)?.address ?? null });
+    if (agent) return agent;
 
     const projects = await handleProjectsRequest(request);
     if (projects) return projects;

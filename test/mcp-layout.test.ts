@@ -149,7 +149,7 @@ describe("slate-layout MCP", () => {
   test("initialize reports the server identity", async () => {
     send({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "0" } } });
     const response = await next();
-    expect(response.result?.serverInfo).toEqual({ name: "slate-layout", version: "1.0.0" });
+    expect(response.result?.serverInfo).toEqual({ name: "slate-layout", version: "1.1.0" });
     expect(response.result?.capabilities).toEqual({ tools: {} });
   });
 
@@ -159,6 +159,8 @@ describe("slate-layout MCP", () => {
     const response = await next();
     const tools = response.result?.tools as Array<{ name: string; inputSchema: { required?: string[] } }>;
     expect(tools.map((tool) => tool.name)).toEqual([
+      "editor_context",
+      "design_list",
       "layout_compute",
       "layout_node",
       "layout_check",

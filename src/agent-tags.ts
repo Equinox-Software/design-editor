@@ -23,6 +23,20 @@ export function layerPath(doc: DesignDoc, id: string): string {
   return (find(doc.root, []) ?? []).join(" › ");
 }
 
+/** Where layers are in the tree, such as "0.2.1": stays the same in the saved file, unlike ids. */
+export function indexPaths(doc: DesignDoc, ids: Iterable<string>): string[] {
+  const wanted = new Set(ids);
+  const paths = new Map<string, string>();
+  const visit = (nodes: DesignNode[], prefix: string): void =>
+    nodes.forEach((node, index) => {
+      const path = `${prefix}${index}`;
+      if (wanted.has(node.id)) paths.set(node.id, path);
+      if (paths.size < wanted.size) visit(node.children, `${path}.`);
+    });
+  visit(doc.root, "");
+  return [...wanted].flatMap((id) => paths.get(id) ?? []);
+}
+
 export interface Mentions {
   /** The instruction with every "@2" taken out, or turned into the screen it stands for. */
   prompt: string;

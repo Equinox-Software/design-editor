@@ -117,6 +117,7 @@ describe("the agent panel", () => {
   let editor: Editor;
   let panel: Document;
   let copied = "";
+  let saves = (): boolean => true;
   const toasts: string[] = [];
   const $ = (id: string): HTMLElement => panel.getElementById(id) as HTMLElement;
   const send = (text: string, id = "send"): void => {
@@ -130,7 +131,7 @@ describe("the agent panel", () => {
     const window = new Window();
     panel = window.document as unknown as Document;
     (globalThis as unknown as { document: Document }).document = panel;
-    panel.body.innerHTML = `<button id="toggle"></button><div id="panel" class="hidden"><button id="close"></button><div id="tasks"></div><div id="messages"></div>
+    panel.body.innerHTML = `<button id="toggle"></button><div id="panel" class="hidden"><select id="target"></select><button id="close"></button><div id="tasks"></div><div id="messages"></div>
       <form id="form"><div id="tags"></div><textarea id="input"></textarea><button id="pick" type="button"></button><span id="hint"></span><button id="task" type="button"></button></form></div>`;
     const { createAgentView } = await import("../src/agent-view.ts");
     editor = new Editor(parseDesign(SOURCE));
@@ -138,8 +139,8 @@ describe("the agent panel", () => {
     const get = <T extends HTMLElement>(id: string): T => $(id) as T;
     const view = createAgentView(
       editor,
-      { panel: get("panel"), toggle: get("toggle"), close: get("close"), tasks: get("tasks"), messages: get("messages"), form: get("form"), tags: get("tags"), input: get("input"), hint: get("hint"), pick: get("pick"), task: get("task") },
-      { toast: (message) => toasts.push(message), copy: (text) => (copied = text), jump: () => {} },
+      { panel: get("panel"), toggle: get("toggle"), target: get("target"), close: get("close"), tasks: get("tasks"), messages: get("messages"), form: get("form"), tags: get("tags"), input: get("input"), hint: get("hint"), pick: get("pick"), task: get("task") },
+      { toast: (message) => toasts.push(message), copy: (text) => (copied = text), jump: () => {}, save: async () => saves(), refresh: async () => {} },
     );
     editor.onChange(view.render);
     editor.select([named(editor.doc, "Pay button").id]);
@@ -165,6 +166,46 @@ describe("the agent panel", () => {
     press("Discard");
     expect($("messages").textContent).toContain("Discarded");
     expect(editor.docRevision).toBe(before);
+  });
+
+  test("hands an instruction to T3 Code once the design is saved", async () => {
+    const requests: Array<{ path: string; body: Record<string, string> | null }> = [];
+    const before = { fetch: globalThis.fetch, storage: globalThis.localStorage };
+    const places = [{ place: "code", label: "shop-app", threads: [] }];
+    Object.assign(globalThis, {
+      localStorage: { getItem: () => null, setItem: () => {} },
+      fetch: async (path: string, init?: RequestInit) => {
+        requests.push({ path, body: init?.body ? JSON.parse(String(init.body)) : null });
+        return Response.json(path === "api/agent" ? { t3: true } : init?.method === "POST" ? { id: "thread-one", title: "Pay", link: null, isWorking: true, isWaiting: false } : { places });
+      },
+    });
+    try {
+      editor.file = { project: "shop", path: "home.slate", version: null, saved: null };
+      editor.emit();
+      await Bun.sleep(5);
+      const target = $("target") as HTMLSelectElement;
+      expect([...target.options].map((option) => option.value)).toEqual(["built-in", "new:code"]);
+      target.value = "new:code";
+
+      saves = () => false;
+      send("Make @1 blue");
+      await Bun.sleep(5);
+      expect(requests.some(({ body }) => body)).toBe(false);
+      expect(($("input") as HTMLTextAreaElement).value).toBe("Make @1 blue");
+
+      saves = () => true;
+      send("Make @1 blue");
+      await Bun.sleep(5);
+      const { body } = requests.at(-1)!;
+      expect(body).toMatchObject({ project: "shop", path: "home.slate", place: "code", title: 'Make "Pay button" blue' });
+      expect(body!.message).toContain("## @1 Pay button");
+      expect(target.value).toBe("thread:thread-one");
+      expect($("messages").textContent).toContain("Working on it in T3 Code");
+      expect(named(editor.doc, "Pay button").fill).not.toBe("blue");
+      expect(editor.tags).toEqual([]);
+    } finally {
+      Object.assign(globalThis, { fetch: before.fetch, localStorage: before.storage });
+    }
   });
 
   test("leaves what it cannot do as a task", () => {

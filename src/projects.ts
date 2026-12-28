@@ -196,7 +196,7 @@ export async function drawCodeScreens(project: string, ids: string[], { lang, wi
   });
 }
 
-async function apiRequest<T>(request: typeof fetch, path: string, init?: RequestInit): Promise<T> {
+export async function apiRequest<T>(request: typeof fetch, path: string, init?: RequestInit): Promise<T> {
   return readResponse<T>(await request(path, init));
 }
 
