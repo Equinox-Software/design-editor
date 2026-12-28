@@ -49,7 +49,7 @@ import { createLiveView } from "./live.ts";
 import { createProjectsView, drawCodeScreens, readProjectFile, setProjectFramework, type CodeDesign, type ProjectInfo } from "./projects.ts";
 import { createFileSession, storedFile } from "./file-session.ts";
 import { createCompareView } from "./compare-view.ts";
-import { compareDesigns, placeBeside, takeScreen } from "./compare.ts";
+import { applyLayerChange, compareDesigns, placeBeside, takeScreen } from "./compare.ts";
 import { createFindView } from "./find-view.ts";
 import { attachLayerDrag } from "./layer-drag.ts";
 import { screenFromCapture } from "./live-capture.ts";
@@ -714,6 +714,8 @@ interface Version {
 function compareWithOpen(title: string, other: Version, isOtherNewer: boolean): void {
   const mine: Version = { label: "Open design", doc: editor.doc };
   const [before, after] = isOtherNewer ? [mine, other] : [other, mine];
+  const wantedSide = isOtherNewer ? "after" : "before";
+  const currentSide = isOtherNewer ? "before" : "after";
   compareView.open({
     title,
     before,
@@ -731,6 +733,19 @@ function compareWithOpen(title: string, other: Version, isOtherNewer: boolean): 
         });
         mine.doc = editor.doc;
         toast(wanted ? `Took over ${change.name}` : `Removed ${change.name}`);
+      },
+    },
+    takeLayer: {
+      label: isOtherNewer ? "Take this layer" : "Restore this layer",
+      run: (screen, change) => {
+        let applied = false;
+        editor.update((doc) => {
+          const currentScreen = screen[currentSide] ? (findNode(doc.root, screen[currentSide]!.id) ?? null) : null;
+          applied = applyLayerChange(doc, currentScreen, change, other.doc, wantedSide);
+        });
+        mine.doc = editor.doc;
+        const name = change.path.split(" / ").pop() ?? change.path;
+        toast(applied ? `${isOtherNewer ? "Took over" : "Restored"} ${name}` : `Could not apply ${name}`);
       },
     },
   });
@@ -860,6 +875,9 @@ projectBadge.addEventListener("click", () => (session.isDirty() && editor.file?.
 window.addEventListener("focus", () => {
   if (settings.checkFile) void session.refresh();
 });
+window.setInterval(() => {
+  if (settings.checkFile && document.visibilityState !== "hidden" && editor.file && !session.isDirty()) void session.refresh();
+}, 2500);
 window.addEventListener("beforeunload", (event) => {
   // The browser keeps the design; only one it could not hold would be lost.
   if (isStorageFull && session.isDirty()) event.preventDefault();

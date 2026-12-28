@@ -16,6 +16,9 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
   layer there and start typing.
 - **Autosave interval** - the settings choose how many seconds pass after an
   edit before a changed project file saves automatically.
+- **Smarter version merging** - the compare view can take over or restore
+  individual layer changes, not only whole screens, and unchanged project files
+  reload automatically when they change on disk.
 - **Translations from the codebase** - screens drawn from code read React
   `messages.json` files (flat, nested or react-intl descriptors) as well as
   Java/Tabris `.properties` resource bundles.

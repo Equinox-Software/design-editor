@@ -87,6 +87,12 @@ history of its UI changes:
 - **Restore** puts a commit's files back and records the restore as a new
   commit - the history is append-only, nothing is ever rewritten.
 
+When a save conflicts with a newer version, **Compare** shows both versions
+screen by screen and layer by layer. Besides taking a whole screen over, one
+layer change at a time can be taken (or restored from an older version). A
+project file that changed on disk reloads by itself while it has no local
+edits.
+
 Versioning is local and best effort: the editor never pushes, and a save still
 succeeds when git is unavailable. An imported git repository keeps its own
 history and the workspace's versions are committed on top of it. A machine

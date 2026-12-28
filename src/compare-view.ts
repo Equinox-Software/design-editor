@@ -11,6 +11,8 @@ export interface CompareRequest {
   after: { label: string; doc: DesignDoc };
   /** Takes the version of a screen into the open design. */
   take?: { label: string; run(change: ScreenChange): void };
+  /** Takes one layer change of the picked screen into the open design. */
+  takeLayer?: { label: string; run(screen: ScreenChange, change: LayerChange): void };
 }
 
 export interface CompareView {
@@ -54,11 +56,12 @@ export function createCompareView(): CompareView {
   const slider = el("input", "compare-slider");
   Object.assign(slider, { type: "range", min: "0", max: "100", value: "50" });
   slider.setAttribute("aria-label", "How much of the newer version is shown");
+  const takeLayer = el("button", "ghost-btn");
   const take = el("button", "ghost-btn");
   const close = el("button", "primary-btn", "Close");
-  for (const button of [take, close]) button.type = "button";
+  for (const button of [takeLayer, take, close]) button.type = "button";
   const head = el("header", "compare-head");
-  head.append(title, summary, modes, slider, take, close);
+  head.append(title, summary, modes, slider, takeLayer, take, close);
 
   const list = el("nav", "compare-list");
   list.setAttribute("aria-label", "Screens");
@@ -126,6 +129,13 @@ export function createCompareView(): CompareView {
     panes[1].page.style.clipPath = stage.dataset.mode === "slider" ? `inset(0 0 0 ${slider.value}%)` : "";
   };
 
+  const syncTake = (): void => {
+    takeLayer.textContent = request?.takeLayer?.label ?? "";
+    takeLayer.classList.toggle("hidden", !request?.takeLayer || !current || !picked);
+    take.classList.toggle("hidden", !request?.take || !current || current.kind === "same");
+    takeLayer.disabled = !picked;
+  };
+
   const drawChanges = (): void => {
     changes.replaceChildren();
     if (current) {
@@ -139,6 +149,7 @@ export function createCompareView(): CompareView {
         row.addEventListener("click", () => {
           picked = picked === change ? null : change;
           for (const other of changes.querySelectorAll(".compare-change")) other.setAttribute("aria-pressed", String(other === row && picked !== null));
+          syncTake();
           drawStage();
         });
         changes.appendChild(row);
@@ -181,9 +192,9 @@ export function createCompareView(): CompareView {
   const show = (screen: ScreenChange | null): void => {
     current = screen;
     picked = null;
-    take.classList.toggle("hidden", !request?.take || !screen || screen.kind === "same");
     drawList();
     drawChanges();
+    syncTake();
     drawStage();
     stage.scrollTop = 0;
   };
@@ -221,6 +232,13 @@ export function createCompareView(): CompareView {
     request.take.run(current);
     refresh(name);
   });
+  takeLayer.addEventListener("click", () => {
+    if (!current || !picked || !request?.takeLayer) return;
+    const { name } = current;
+    const change = picked;
+    request.takeLayer.run(current, change);
+    refresh(name);
+  });
   // Shortcuts of the canvas must not reach the design behind the dialog.
   dialog.addEventListener("keydown", (event) => event.stopPropagation());
   dialog.addEventListener("close", () => {
@@ -236,6 +254,7 @@ export function createCompareView(): CompareView {
       request = next;
       title.textContent = next.title;
       take.textContent = next.take?.label ?? "";
+      takeLayer.textContent = next.takeLayer?.label ?? "";
       if (!dialog.open) dialog.showModal();
       refresh();
     },

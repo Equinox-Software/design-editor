@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { compareDesigns, placeBeside, takeScreen } from "../src/compare.ts";
+import { applyLayerChange, compareDesigns, placeBeside, takeScreen } from "../src/compare.ts";
 import { summaryOf } from "../src/compare-view.ts";
 import { parseDesign, serializeDesign } from "../src/format.ts";
-import { createDoc, createNode, type DesignDoc } from "../src/model.ts";
+import { createDoc, createNode, findNode, type DesignDoc } from "../src/model.ts";
 
 const PICTURE = "data:image/png;base64,AAAA";
 
@@ -83,5 +83,78 @@ describe("taking a screen over", () => {
     expect(doc.images["logo.png"]).toBe("data:image/png;base64,BBBB");
     expect(doc.images[taken.children[0].image!]).toBe(PICTURE);
     expect(taken.x).toBeGreaterThanOrEqual(700);
+  });
+});
+
+
+describe("taking a layer over", () => {
+  test("a changed layer is replaced in place and keeps its id", () => {
+    const doc = shop();
+    const other = reread(shop());
+    other.tokens.brand = "#00aa00";
+    other.root[0].children[0].text = "Store";
+    other.root[0].children[0].textColor = "@brand";
+    const [home] = compareDesigns(doc, other).screens;
+    const title = home.layers.find((layer) => layer.path === "Title")!;
+    const id = doc.root[0].children[0].id;
+    expect(applyLayerChange(doc, doc.root[0], title, other, "after")).toBe(true);
+    expect(doc.root[0].children[0]).toMatchObject({ id, text: "Store", textColor: "@brand" });
+    expect(doc.tokens.brand).toBe("#00aa00");
+  });
+
+  test("a layer added on the other side is inserted, and can be removed again", () => {
+    const doc = shop();
+    const other = reread(shop());
+    other.root[0].children.push(createNode("rect", { name: "Badge", w: 20, h: 20 }));
+    const [home] = compareDesigns(doc, other).screens;
+    const added = home.layers.find((layer) => layer.path === "Badge")!;
+    expect(applyLayerChange(doc, doc.root[0], added, other, "after")).toBe(true);
+    const badge = doc.root[0].children.find((child) => child.name === "Badge")!;
+    expect(badge).toBeDefined();
+    // Taking the older side back removes it from the newer document.
+    const older = shop();
+    const reverse = compareDesigns(older, other).screens[0].layers.find((layer) => layer.path === "Badge")!;
+    expect(applyLayerChange(other, other.root[0], reverse, older, "before")).toBe(true);
+    expect(other.root[0].children.some((child) => child.name === "Badge")).toBe(false);
+  });
+
+  test("a layer removed on the other side can be restored or removed", () => {
+    const doc = shop();
+    const other = reread(shop());
+    other.root[0].children = other.root[0].children.filter((child) => child.name !== "Title");
+    const [home] = compareDesigns(doc, other).screens;
+    const removed = home.layers.find((layer) => layer.path === "Title")!;
+    expect(applyLayerChange(doc, doc.root[0], removed, other, "after")).toBe(true);
+    expect(doc.root[0].children.some((child) => child.name === "Title")).toBe(false);
+    // The older document still has it, so the reverse side restores it.
+    const back = reread(shop());
+    const reverse = compareDesigns(back, doc).screens[0].layers.find((layer) => layer.path === "Title")!;
+    expect(applyLayerChange(doc, doc.root[0], reverse, back, "before")).toBe(true);
+    expect(doc.root[0].children.some((child) => child.name === "Title")).toBe(true);
+  });
+
+  test("a changed nested layer inside a renamed parent is found by id", () => {
+    const doc = shop();
+    doc.root[0].children[1].name = "Header";
+    const other = reread(doc);
+    other.root[0].children[1].children[0].fill = "#ff00ff";
+    const [home] = compareDesigns(doc, other).screens;
+    const change = home.layers.find((layer) => layer.path === "Header / Button")!;
+    const id = doc.root[0].children[1].children[0].id;
+    expect(applyLayerChange(doc, doc.root[0], change, other, "after")).toBe(true);
+    expect(findNode(doc.root, id)?.fill).toBe("#ff00ff");
+  });
+
+  test("taking a screen-level layer keeps the screen root", () => {
+    const doc = shop();
+    const other = reread(shop());
+    other.root[0].fill = "#123456";
+    other.root[0].children.push(createNode("text", { name: "Extra", text: "Extra" }));
+    const [home] = compareDesigns(doc, other).screens;
+    const rootChange = home.layers.find((layer) => layer.path === "Home" && layer.before && layer.after)!;
+    const id = doc.root[0].id;
+    expect(applyLayerChange(doc, doc.root[0], rootChange, other, "after")).toBe(true);
+    expect(doc.root[0]).toMatchObject({ id, fill: "#123456" });
+    expect(doc.root[0].children.some((child) => child.name === "Extra")).toBe(true);
   });
 });
