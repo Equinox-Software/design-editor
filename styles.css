@@ -2329,16 +2329,75 @@ select {
   font-size: 11.5px;
 }
 
-#code-input {
+/* The letters of the textarea are transparent; the colored text behind it has
+   to break lines, space letters and scroll exactly the same way. */
+.code-field {
+  position: relative;
   flex: 1;
-  border: none;
-  outline: none;
-  resize: none;
-  background: transparent;
-  padding: 10px 12px;
+  min-height: 0;
+  overflow: hidden;
   font-family: var(--mono);
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 19px;
+}
+
+.code-field > :is(textarea, pre) {
+  margin: 0;
+  border: none;
+  background: none;
+  padding: 10px 12px;
+  font: inherit;
+  letter-spacing: normal;
+  tab-size: 2;
+  white-space: pre;
+}
+
+.code-field > pre {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--text);
+  pointer-events: none;
+}
+
+.code-field > textarea {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  resize: none;
+  color: transparent;
+  caret-color: var(--text);
+}
+
+.code-field > textarea::placeholder {
+  color: var(--muted);
+}
+
+.code-field > textarea::selection {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: transparent;
+}
+
+.hl-key { color: light-dark(#0b6b8a, #7cc7e0); }
+.hl-keyword { color: light-dark(#8a3fb0, #cf9cf0); }
+.hl-string { color: light-dark(#2f7a3c, #9bd19f); }
+.hl-number { color: light-dark(#b0500f, #f0ab78); }
+.hl-color { color: light-dark(#b02a6b, #f294bd); }
+.hl-name { color: light-dark(#3a56c5, #a3b3ff); }
+.hl-comment { color: var(--muted); }
+.hl-added { color: light-dark(#2f7a3c, #9bd19f); }
+.hl-removed { color: light-dark(#b03a2e, #ff9c8f); }
+
+@media (forced-colors: active) {
+  .code-field > pre {
+    display: none;
+  }
+
+  .code-field > textarea {
+    color: CanvasText;
+  }
 }
 
 .code-actions {
@@ -2727,25 +2786,20 @@ select {
   grid-column: 1 / -1;
 }
 
-.jf-field-messages textarea {
-  min-height: 90px;
-}
-
-.jf-field textarea {
-  flex: 1;
+.jf-field .code-field {
   min-height: 140px;
-  resize: none;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface-2);
-  padding: 8px 10px;
-  font-family: var(--mono);
   font-size: 11.5px;
-  line-height: 1.5;
-  outline: none;
+  line-height: 18px;
 }
 
-.jf-field textarea:focus-visible {
+.jf-field-messages .code-field {
+  min-height: 90px;
+}
+
+.jf-field .code-field:focus-within {
   border-color: var(--accent);
 }
 
@@ -2833,20 +2887,6 @@ select {
 }
 
 /* ---------- Rust · egui ---------- */
-
-#rust-code {
-  flex: 1;
-  min-height: 0;
-  border: none;
-  outline: none;
-  resize: none;
-  background: transparent;
-  padding: 10px 12px;
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.55;
-  white-space: pre;
-}
 
 #rust-panel .code-actions {
   flex-wrap: wrap;
@@ -2958,16 +2998,15 @@ select {
   margin: 0;
 }
 
-#theme-json {
-  width: 100%;
+#theme-body .code-field {
+  height: 130px;
   min-height: 90px;
   margin: 8px 0 4px;
-  padding: 8px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface-2);
-  font-family: var(--mono);
   font-size: 11px;
+  line-height: 17px;
   resize: vertical;
 }
 
@@ -4237,8 +4276,9 @@ select {
 
   .icons-search,
   .wizard-input,
-  .jf-field textarea {
+  .jf-field .code-field {
     font-size: 15px;
+    line-height: 22px;
   }
 }
 

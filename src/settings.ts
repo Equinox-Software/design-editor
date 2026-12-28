@@ -175,6 +175,18 @@ export interface ProjectSettings {
   setLook(look: Look | null): void;
 }
 
+/** The look of designs whose project has none, or that are in no project. */
+export interface GeneralLook {
+  value: Look;
+  set(look: Look): void;
+}
+
+export interface SettingsSources {
+  project?: () => ProjectSettings | null;
+  look?: () => GeneralLook;
+  links?: SettingsLinks;
+}
+
 export interface SettingsView {
   render(): void;
 }
@@ -187,7 +199,7 @@ function iconSvg(body: string): SVGSVGElement {
   return svg;
 }
 
-export function createSettingsView(container: HTMLElement, read: () => Settings, change: (settings: Settings) => void, links?: SettingsLinks, project: () => ProjectSettings | null = () => null): SettingsView {
+export function createSettingsView(container: HTMLElement, read: () => Settings, change: (settings: Settings) => void, sources: SettingsSources = {}): SettingsView {
   const set = (values: Partial<Settings>): void => change(readSettings({ ...read(), ...values }));
 
   const controlFor = ({ label, control }: Row): HTMLElement => {
@@ -285,12 +297,21 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
 
     const grid = document.createElement("div");
     grid.className = "settings-grid";
-    const open = project();
+    const open = sources.project?.() ?? null;
+    const general = sources.look?.();
+    const what = "Shows buttons, fields and other components the way this UI library draws them. The designs keep their own values.";
     if (open) {
-      const look = line("Look", "Shows buttons, fields and other components of its designs the way this UI library draws them. The designs keep their own values.", lookSelect(open.look, open.setLook));
+      const look = line("Component look", what, lookSelect(open.look, open.setLook, "As in all designs"));
       grid.appendChild(card({ id: "project", title: `Project ${open.name}`, description: "Kept with the project, for everyone who opens it.", icon: ICONS.files }, [look]));
     }
-    for (const entry of PAGE) grid.appendChild(card(entry, entry.rows.map((row) => line(row.label, row.hint, controlFor(row)))));
+    for (const entry of PAGE) {
+      const lines = entry.rows.map((row) => line(row.label, row.hint, controlFor(row)));
+      if (entry.id === "canvas" && general) {
+        const select = lookSelect(general.value, (look) => look && general.set(look), null);
+        lines.push(line("Component look", open ? "For designs whose project has no look of its own." : what, select));
+      }
+      grid.appendChild(card(entry, lines));
+    }
 
     const help = document.createElement("section");
     help.className = "settings-card settings-card-help";
@@ -332,10 +353,10 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
       button.addEventListener("click", run);
       linkGrid.appendChild(button);
     };
-    addLink("docs", "Documentation", "All guides in the Docs view", '<path d="M3 2.5h6l4 4v7H3z"/><path d="M9 2.5v4h4M5.5 8.5h5M5.5 11h3.5"/>', links?.docs);
-    addLink("changelog", "Changelog", "What changed and when", '<path d="M8 3.5v9M3.5 8h9"/><circle cx="8" cy="8" r="5.5"/>', links?.changelog);
-    addLink("shortcuts", "Keyboard shortcuts", "Every key in one table", ICONS.keyboard, links?.shortcuts);
-    addLink("theme", "Theme and screen sizes", "Colors, dark mode and preview sizes", '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11M8 8l3.8-3.8"/>', links?.theme);
+    addLink("docs", "Documentation", "All guides in the Docs view", '<path d="M3 2.5h6l4 4v7H3z"/><path d="M9 2.5v4h4M5.5 8.5h5M5.5 11h3.5"/>', sources.links?.docs);
+    addLink("changelog", "Changelog", "What changed and when", '<path d="M8 3.5v9M3.5 8h9"/><circle cx="8" cy="8" r="5.5"/>', sources.links?.changelog);
+    addLink("shortcuts", "Keyboard shortcuts", "Every key in one table", ICONS.keyboard, sources.links?.shortcuts);
+    addLink("theme", "Theme and screen sizes", "Colors, dark mode and preview sizes", '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11M8 8l3.8-3.8"/>', sources.links?.theme);
     if (linkGrid.childElementCount > 0) help.appendChild(linkGrid);
     grid.appendChild(help);
     if (linkGrid.childElementCount === 0) help.remove();

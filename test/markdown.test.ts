@@ -16,7 +16,7 @@ describe("renderMarkdown", () => {
 
   test("renders fenced code with its language and without inline parsing", () => {
     const html = renderMarkdown("```ts\nconst a = **b** < c;\n```");
-    expect(html).toBe('<pre><code class="language-ts">const a = **b** &lt; c;</code></pre>');
+    expect(html).toBe('<pre><code class="language-ts"><span class="hl-keyword">const</span> a = **b** &lt; c;</code></pre>');
   });
 
   test("renders inline code, bold and italic", () => {

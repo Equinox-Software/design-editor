@@ -5,6 +5,7 @@
 // creates a project from a template or imports one from git or a local folder.
 
 import { FRAMEWORKS, frameworkLabel, type Framework } from "./components.ts";
+import { highlightHtml } from "./highlight.ts";
 import { isLook, LOOKS, type Look } from "./looks.ts";
 import { skeleton } from "./skeleton.ts";
 
@@ -147,10 +148,10 @@ export interface ProjectsOptions {
 const projectUrl = (project: string, suffix = ""): string => `api/projects/${encodeURIComponent(project)}${suffix}`;
 const fileUrl = (project: string, path: string): string => `${projectUrl(project)}/file?path=${encodeURIComponent(path)}`;
 
-/** Chooses the UI library a project's designs are shown in the look of. */
-export function lookSelect(value: Look | null, change: (look: Look | null) => void): HTMLSelectElement {
+/** Chooses the UI library designs are shown in the look of; `unset` names what no choice means. */
+export function lookSelect(value: Look | null, change: (look: Look | null) => void, unset: string | null = "Not set"): HTMLSelectElement {
   const select = el("select", "look-select");
-  for (const { id, label } of [{ id: "", label: "Not set" }, ...LOOKS]) {
+  for (const { id, label } of [...(unset === null ? [] : [{ id: "", label: unset }]), ...LOOKS]) {
     const option = el("option", undefined, label);
     option.value = id;
     select.append(option);
@@ -392,7 +393,8 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         body.replaceChildren(skeleton("diff"));
         void apiRequest<CommitDetail>(fetcher, projectUrl(name, `/history/${entry.hash}`)).then(
           (detail) => {
-            body.textContent = detail.patch || "No textual changes (binary or empty file).";
+            if (detail.patch) body.innerHTML = highlightHtml(detail.patch, "diff");
+            else body.textContent = "No textual changes (binary or empty file).";
           },
           (cause) => {
             body.textContent = message(cause);

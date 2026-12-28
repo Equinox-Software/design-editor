@@ -62,6 +62,7 @@ import { componentObstacle, mastersOf } from "./instances.ts";
 import { ask } from "./dialog.ts";
 import { exportEgui, importEgui } from "./egui.ts";
 import { renderMarkdown } from "./markdown.ts";
+import { createCodeField } from "./code-field.ts";
 import { renderMermaid } from "./mermaid.ts";
 import { renderMockImage, type MockImage } from "./export-image.ts";
 import { componentsFor, componentLabel, frameworkLabel, isFramework, missingComponents, missingSummary, type ComponentId, type Framework } from "./components.ts";
@@ -183,7 +184,7 @@ const undoButton = $<HTMLButtonElement>("#undo");
 const redoButton = $<HTMLButtonElement>("#redo");
 const fileNameInput = $<HTMLInputElement>("#file-name");
 const codePanel = $<HTMLElement>("#code-panel");
-const codeInput = $<HTMLTextAreaElement>("#code-input");
+const codeInput = createCodeField($<HTMLTextAreaElement>("#code-input"), "slate");
 const codeError = $<HTMLElement>("#code-error");
 const tokensPanel = $<HTMLElement>("#tokens-panel");
 const overviewPanel = $<HTMLElement>("#overview-panel");
@@ -241,7 +242,7 @@ const liveView = createLiveView({
 });
 const jsonformsPanel = $<HTMLElement>("#jsonforms-panel");
 const rustPanel = $<HTMLElement>("#rust-panel");
-const rustCode = $<HTMLTextAreaElement>("#rust-code");
+const rustCode = createCodeField($<HTMLTextAreaElement>("#rust-code"), "rust");
 const rustError = $<HTMLElement>("#rust-error");
 const rustStatus = $<HTMLElement>("#rust-status");
 const projectsPanel = $<HTMLElement>("#projects-panel");
@@ -265,9 +266,9 @@ const historyButton = $<HTMLButtonElement>("#history-open");
 const historyPanel = $<HTMLElement>("#history-panel");
 const historyList = $<HTMLElement>("#history-list");
 const recoveryList = $<HTMLElement>("#recovery-list");
-const jfDataInput = $<HTMLTextAreaElement>("#jf-data-input");
-const jfUiInput = $<HTMLTextAreaElement>("#jf-ui-input");
-const jfMessagesInput = $<HTMLTextAreaElement>("#jf-messages-input");
+const jfDataInput = createCodeField($<HTMLTextAreaElement>("#jf-data-input"), "json");
+const jfUiInput = createCodeField($<HTMLTextAreaElement>("#jf-ui-input"), "json");
+const jfMessagesInput = createCodeField($<HTMLTextAreaElement>("#jf-messages-input"), "json");
 const jfIssues = $<HTMLElement>("#jf-issues");
 const jfStatus = $<HTMLElement>("#jf-status");
 const jfError = $<HTMLElement>("#jf-error");
@@ -275,7 +276,7 @@ const themeToggle = $<HTMLButtonElement>("#theme-toggle");
 const themePanel = $<HTMLElement>("#theme-panel");
 const themeModes = $<HTMLElement>("#theme-modes");
 const themeColors = $<HTMLElement>("#theme-colors");
-const themeJsonInput = $<HTMLTextAreaElement>("#theme-json");
+const themeJsonInput = createCodeField($<HTMLTextAreaElement>("#theme-json"), "json");
 const themeStatus = $<HTMLElement>("#theme-status");
 const commentComposer = $<HTMLFormElement>("#comment-composer");
 const commentText = $<HTMLTextAreaElement>("#comment-text");
@@ -671,7 +672,7 @@ previewButton.addEventListener("click", openPreview);
 // ------------------------------------------------------------ canvas settings
 
 const LOOK_KEY = "slate.look";
-const lookSelects = [$<HTMLSelectElement>("#look-select"), $<HTMLSelectElement>("#preview-look")];
+const previewLook = $<HTMLSelectElement>("#preview-look");
 const projectFrameworks = new Map<string, Framework>();
 
 /** The look chosen for the project of the open design. */
@@ -684,7 +685,7 @@ function storedLook(): Look {
 
 /** Shows components as a UI library draws them; the document stays as designed. */
 function showLook(look: Look): void {
-  for (const select of lookSelects) select.value = look;
+  previewLook.value = look;
   if (editor.look === look) return;
   editor.look = look;
   editor.emit();
@@ -698,8 +699,14 @@ function lookOfProject(): Look | null {
 
 /** Switches the look. In a project that has its own, this lasts until a design is opened again. */
 function setLook(look: Look): void {
-  if (!lookOfProject()) localStorage.setItem(LOOK_KEY, look);
-  showLook(look);
+  if (lookOfProject()) showLook(look);
+  else setGeneralLook(look);
+}
+
+/** Changes the look of the designs whose project has none. */
+function setGeneralLook(look: Look): void {
+  localStorage.setItem(LOOK_KEY, look);
+  if (!lookOfProject()) showLook(look);
 }
 
 /** The framework of the open project, or the last chosen look for other designs. */
@@ -743,10 +750,8 @@ async function confirmFrameworkChange(project: ProjectInfo, framework: Framework
   return answer === "switch";
 }
 
-for (const select of lookSelects) {
-  select.append(...LOOKS.map((look) => new Option(look.label, look.id)));
-  select.addEventListener("change", () => setLook(select.value as Look));
-}
+previewLook.append(...LOOKS.map((look) => new Option(look.label, look.id)));
+previewLook.addEventListener("change", () => setLook(previewLook.value as Look));
 editor.look = storedLook();
 showLook(editor.look);
 
@@ -772,16 +777,20 @@ function openDocs(slug?: string): void {
 }
 
 const settingsView = createSettingsView($<HTMLElement>("#settings-body"), () => settings, changeSettings, {
-  docs: () => openDocs(),
-  changelog: () => openDocs("changelog"),
-  shortcuts: () => showShortcuts(),
-  theme: () => {
-    setTab("canvas");
-    if (themePanel.classList.contains("hidden")) themeToggle.click();
+  project: () => {
+    const name = editor.file?.project;
+    return name ? { name, look: projectLook, setLook: (look) => void projectsView.setLook(name, look) } : null;
   },
-}, () => {
-  const name = editor.file?.project;
-  return name ? { name, look: projectLook, setLook: (look) => void projectsView.setLook(name, look) } : null;
+  look: () => ({ value: storedLook(), set: setGeneralLook }),
+  links: {
+    docs: () => openDocs(),
+    changelog: () => openDocs("changelog"),
+    shortcuts: () => showShortcuts(),
+    theme: () => {
+      setTab("canvas");
+      if (themePanel.classList.contains("hidden")) themeToggle.click();
+    },
+  },
 });
 settingsOpenButton.addEventListener("click", () => setTab(stage.dataset.view === "settings" ? "canvas" : "settings"));
 $<HTMLButtonElement>("#settings-close").addEventListener("click", () => setTab("canvas"));
@@ -1177,6 +1186,7 @@ const setTab = (tab: Tab): void => {
   docsPanel.classList.toggle("hidden", tab !== "docs");
   if (tab === "code") {
     codeInput.value = serializeDesign(editor.doc);
+    $<HTMLElement>("#code-file-name").textContent = editor.file?.path ?? `${editor.doc.name || "Untitled"}.slate`;
     codeError.textContent = "";
   }
   if (tab === "overview") renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
@@ -1427,9 +1437,9 @@ function showJsonForms(): void {
   updateJsonFormsStatus();
 }
 
-jfDataInput.addEventListener("input", updateJsonFormsStatus);
-jfUiInput.addEventListener("input", updateJsonFormsStatus);
-jfMessagesInput.addEventListener("input", updateJsonFormsStatus);
+jfDataInput.element.addEventListener("input", updateJsonFormsStatus);
+jfUiInput.element.addEventListener("input", updateJsonFormsStatus);
+jfMessagesInput.element.addEventListener("input", updateJsonFormsStatus);
 
 $<HTMLButtonElement>("#jf-import").addEventListener("click", () => {
   try {
@@ -1579,7 +1589,7 @@ function syncThemePanel(): void {
     const value = themeState.colors[key] ?? computed.getPropertyValue(`--${key}`).trim();
     if (/^#[0-9a-f]{6}$/i.test(value) && document.activeElement !== input) input.value = value;
   }
-  if (document.activeElement !== themeJsonInput) themeJsonInput.value = themeJson(themeState);
+  if (document.activeElement !== themeJsonInput.element) themeJsonInput.value = themeJson(themeState);
 }
 
 function commitTheme(): void {
@@ -1645,7 +1655,7 @@ $<HTMLButtonElement>("#theme-reset").addEventListener("click", () => {
   commitTheme();
 });
 
-themeJsonInput.addEventListener("input", () => {
+themeJsonInput.element.addEventListener("input", () => {
   themeStatus.textContent = "";
 });
 

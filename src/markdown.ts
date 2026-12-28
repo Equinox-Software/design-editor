@@ -8,6 +8,8 @@
 // Mermaid blocks are handed to an optional renderer; without one they stay a
 // normal code block.
 
+import { highlightHtml, languageNamed } from "./highlight.ts";
+
 export interface MarkdownOptions {
   /** Renders a ```mermaid block. Return null to show the source instead. */
   mermaid?: (source: string) => string | null;
@@ -119,7 +121,8 @@ function languageOf(info: string): string {
 }
 
 function codeBlock(code: string, language: string): string {
-  return `<pre><code${language ? ` class="language-${language}"` : ""}>${escapeHtml(code)}</code></pre>`;
+  const known = languageNamed(language);
+  return `<pre><code${language ? ` class="language-${language}"` : ""}>${known ? highlightHtml(code, known) : escapeHtml(code)}</code></pre>`;
 }
 
 function cells(row: string): string[] {
