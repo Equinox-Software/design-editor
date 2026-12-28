@@ -110,8 +110,9 @@ dark and company themes.
   stops. On touch, one finger drags and two fingers pinch-zoom.
 - **Every screen size** - side panels on desktop (`\` hides them), drawers on
   tablets and a two-row top bar on phones.
-- **Projects** - the `Projects` tab lists projects from the workspace, the
-  wizard creates one from a template or imports one from git or a local
+- **Projects** - the `Projects` panel summarises the workspace and lists each
+  project with its design files, framework, codebase, live app and history;
+  the wizard creates one from a template or imports one from git or a local
   folder, and the open project file is saved back to its path (see
   [Projects](projects.md)).
 - **Comments** - the comment tool (`C`) pins Markdown notes to the layout,

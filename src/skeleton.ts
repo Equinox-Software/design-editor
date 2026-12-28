@@ -51,11 +51,10 @@ function projects(): HTMLElement {
   for (let index = 0; index < 3; index += 1) {
     const card = make("div", "skeleton-card");
     card.append(
-      row([block("48%", 13), block(56, 9)], "skeleton-card-head"),
-      block("78%", 10),
-      block("64%", 10),
-      block("70%", 10),
-      block(96, 22, "skeleton-pill"),
+      row([block(30, 30, "skeleton-avatar"), block("54%", 12), block(44, 9)], "skeleton-row skeleton-project-head"),
+      block("100%", 56, "skeleton-files"),
+      row([block(54, 9), block("46%", 20, "skeleton-pill")], "skeleton-row skeleton-card-row"),
+      row([block(54, 9), block(112, 20, "skeleton-pill")], "skeleton-row skeleton-card-row"),
     );
     grid.appendChild(card);
   }

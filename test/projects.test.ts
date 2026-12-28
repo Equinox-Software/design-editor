@@ -238,6 +238,8 @@ describe("projects view", () => {
     const loading = view.reload();
     expect(container.querySelector(".skeleton-projects")).toBeTruthy();
     expect(container.querySelectorAll(".skeleton-card").length).toBe(3);
+    expect(container.querySelectorAll(".skeleton-avatar").length).toBe(3);
+    expect(container.querySelectorAll(".skeleton-files").length).toBe(3);
     finish!(Response.json({ root: "/workspace", templates: [], projects: [PROJECT] }));
     await loading;
     expect(container.querySelector(".skeleton-projects")).toBeNull();
@@ -301,6 +303,108 @@ describe("projects view", () => {
     await flush();
     expect(h.calls.some((call) => call.method === "DELETE" && call.url === "api/projects/linked/codebase")).toBe(true);
     expect(h.toasts.some((toast) => toast.includes("Disconnected"))).toBe(true);
+  });
+
+  test("the overview summarises the workspace and marks the open design", async () => {
+    const h = await setup({}, { active: () => ({ project: "demo", path: "screens/home.slate" }) });
+    const summary = h.container.querySelector(".projects-summary")!;
+    expect(summary.querySelector(".projects-eyebrow")?.textContent).toBe("Workspace");
+    expect(summary.querySelector(".projects-count")?.textContent).toBe("2 projects");
+    expect(summary.querySelector(".projects-design-count")?.textContent).toBe("1 design");
+    expect(summary.querySelector(".projects-root")?.textContent).toBe("/workspace");
+    expect(h.container.querySelector(".projects-refresh")?.getAttribute("aria-label")).toBe("Refresh projects");
+
+    const cards = [...h.container.querySelectorAll<HTMLElement>(".project-card")];
+    expect(cards).toHaveLength(2);
+    const demo = cards[0];
+    expect(demo.classList.contains("active")).toBe(true);
+    expect(demo.querySelector(".project-avatar")?.textContent).toBe("D");
+    expect(demo.querySelector(".project-meta")?.textContent).toBe("1 design · 2.0 KB");
+    expect(demo.querySelector(".project-open-chip")?.textContent).toBe("Open");
+    const file = demo.querySelector<HTMLButtonElement>(".project-file")!;
+    expect(file.classList.contains("active")).toBe(true);
+    expect(file.getAttribute("aria-current")).toBe("true");
+    expect(file.querySelector(".project-file-icon")).toBeTruthy();
+    expect(file.querySelector(".project-file-size")?.textContent).toBe("2.0 KB");
+    expect(demo.querySelector(".project-details .project-settings")).toBeTruthy();
+
+    const linked = cards[1];
+    expect(linked.classList.contains("active")).toBe(false);
+    expect(linked.querySelector(".project-avatar")?.textContent).toBe("L");
+    expect(linked.querySelector(".project-empty")?.textContent).toBe("No .slate designs in this project.");
+    expect(linked.querySelector(".project-codebase .codebase-label")?.textContent).toBe("Codebase");
+    expect(linked.querySelector(".project-codebase .codebase-path")?.textContent).toBe("/code/app");
+    expect([...linked.querySelectorAll(".project-row-actions button")].map((entry) => entry.textContent)).toEqual(["Change", "Disconnect"]);
+  });
+
+  test("an empty workspace shows a friendly first-run state", async () => {
+    const h = await setup({ "GET api/projects": () => Response.json({ root: "/workspace", templates: [], projects: [] }) });
+    expect(h.container.querySelector(".projects-count")?.textContent).toBe("0 projects");
+    expect(h.container.querySelector(".projects-design-count")?.textContent).toBe("0 designs");
+    expect(h.container.querySelector(".projects-list")).toBeNull();
+    expect(h.container.querySelector(".projects-empty-title")?.textContent).toBe("No projects yet");
+    expect(h.container.querySelector(".projects-empty-copy")?.textContent).toContain("connect the code of an app");
+    expect(h.container.querySelector(".projects-empty-mark")?.getAttribute("src")).toBe("./favicon.svg");
+  });
+
+  test("a load error offers a retry that reloads the workspace", async () => {
+    let attempts = 0;
+    const payload = { root: "/workspace", templates: [], projects: [PROJECT] };
+    const request = (async () => {
+      attempts += 1;
+      return attempts === 1 ? Response.json({ error: "server offline" }, { status: 503 }) : Response.json(payload);
+    }) as unknown as typeof fetch;
+    const container = document.createElement("div") as unknown as HTMLElement;
+    const view = createProjectsView(container, { openFile: () => {}, active: () => null, toast: () => {} }, { request });
+    await view.reload();
+    expect(container.querySelector(".projects-error .projects-note.error")?.textContent).toContain("Could not load projects: server offline");
+    click(button(container, "Try again"));
+    await flush();
+    expect(attempts).toBe(2);
+    expect(container.querySelector(".projects-error")).toBeNull();
+    expect(container.textContent).toContain("demo");
+  });
+
+  test("a live app address can be opened, edited and cancelled", async () => {
+    const opened: string[] = [];
+    const live = { ...PROJECT, liveUrl: "http://localhost:3000" };
+    const h = await setup(
+      { "GET api/projects": () => Response.json({ root: "/workspace", templates: [], projects: [live, LINKED] }) },
+      { openLive: (url) => opened.push(url) },
+    );
+    const card = h.container.querySelector<HTMLElement>(".project-card")!;
+    const row = card.querySelector(".project-live")!;
+    expect(row.querySelector(".codebase-label")?.textContent).toBe("Live app");
+    expect(row.querySelector(".project-live-url")?.textContent).toBe("http://localhost:3000");
+    click(button(row, "Open live app"));
+    expect(opened).toEqual(["http://localhost:3000"]);
+
+    click(button(row, "Change"));
+    const form = card.querySelector<HTMLFormElement>(".project-live-form")!;
+    expect(form.querySelector("input")?.value).toBe("http://localhost:3000");
+    click(button(form, "Cancel"));
+    expect(card.querySelector(".project-live-form")).toBeNull();
+    expect(button(row, "Open live app")).toBeTruthy();
+
+    click(button(row, "Change"));
+    const edit = card.querySelector<HTMLFormElement>(".project-live-form")!;
+    edit.querySelector("input")!.value = "http://localhost:4000";
+    edit.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("submit"));
+    await flush();
+    const put = h.calls.find((call) => call.method === "PUT" && call.url === "api/projects/demo/live");
+    expect(put && JSON.parse(put.body)).toEqual({ url: "http://localhost:4000" });
+  });
+
+  test("history separates commit details from its actions", async () => {
+    const h = await setup();
+    click(button(h.container, "History"));
+    await flush();
+    const entry = h.container.querySelector<HTMLElement>(".history-entry")!;
+    expect(entry.querySelector(".history-main .history-hash")?.textContent).toBe("aaa1111");
+    expect(entry.querySelector(".history-main .history-subject")?.textContent).toBe("Save home.slate");
+    expect(entry.querySelector(".history-main .history-date")?.textContent).toBe("just now");
+    expect([...entry.querySelectorAll(".history-actions button")].map((item) => item.textContent)).toEqual(["Diff", "Restore"]);
+    expect(h.container.querySelector(".projects-summary .projects-count")?.textContent).toBe("2 projects");
   });
 });
 

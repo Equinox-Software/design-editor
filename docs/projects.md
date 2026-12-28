@@ -18,14 +18,19 @@ workspace, and the `Projects` tab lists them all.
 
 ## The Projects tab
 
-The `Projects` tab lists every project in the workspace with its `.slate`
-files. Click a file to open it in the editor; the project chip next to the file
-name in the top bar shows which project file the document belongs to.
+The `Projects` tab opens on a workspace summary with the folder on disk and
+the number of projects and designs, above one card per project. Each card
+shows the project's name and monogram, its `.slate` files with their sizes,
+and its details below. Click a file to open it in the editor; the project with
+the open file gets an **Open** chip and its active file is highlighted. The
+project chip next to the file name in the top bar shows which project file the
+document belongs to.
 
 Each card also carries its **project settings** - the **Framework** the
 designs are built for (`MUI (React)`, `egui (Rust)` or `daisyUI (Tailwind)`) -
-its **codebase** link and its **History**. Switching the framework warns when
-the project's designs use components that framework does not have.
+its **codebase** link, its **live app** address and its **History**.
+Switching the framework warns when the project's designs use components that
+framework does not have.
 
 ## The wizard
 

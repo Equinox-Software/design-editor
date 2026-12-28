@@ -140,6 +140,11 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 
 ### Changed
 
+- **Projects overview** - the Projects panel has a sticky action bar, a
+  workspace summary with project and design counts, serif project names with
+  monogram tiles, grouped file rows with a clear active highlight, tidy
+  framework / codebase / live app rows, separated history actions, a designed
+  empty state and matching loading cards.
 - **Settings** - the settings panel now uses a grouped sidebar (Editor,
   Projects, Appearance, Help) with one focused section at a time, arrow-key
   navigation, per-section reset and reset-all controls. Theme and screen sizes
