@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Slate design editor",
+  "short_name": "Slate",
+  "description": "A visual design editor whose designs are readable text files next to the code.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eceae4",
+  "theme_color": "#eceae4",
+  "icons": [
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "file_handlers": [{ "action": "./", "accept": { "text/plain": [".slate"] } }],
+  "launch_handler": { "client_mode": ["focus-existing", "auto"] }
+}

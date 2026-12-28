@@ -1,11 +1,12 @@
 // Static server for the design editor with on-the-fly TypeScript bundling.
-// Run: bun run dev   (PORT=xxxx to pin a port)
+// Run: bun run dev   (PORT=xxxx for another port)
 
 import { join, resolve, sep } from "node:path";
 import { networkInterfaces } from "node:os";
 import { handleAgentRequest } from "./agent-server.ts";
 import { handleAtlassianRequest } from "./atlassian.ts";
 import { handleDocsRequest } from "./docs-server.ts";
+import { handleRemoteRequest } from "./git-remote.ts";
 import { handleLiveRequest } from "./live-server.ts";
 import { handleProjectsRequest } from "./project-server.ts";
 import { embeddedFile, isPackaged } from "./assets.ts";
@@ -13,8 +14,29 @@ import { buildServerNetworkInfo, isShareHostname, parseServerOptions } from "./s
 
 const root = import.meta.dir;
 /** The files and folders the page may load; the rest of the repository stays private. */
-const PAGE_FILES = ["index.html", "styles.css", "favicon.svg", "company-theme.json", "company-theme.example.json", "data", "samples", "docs/assets"];
+const PAGE_FILES = ["index.html", "styles.css", "favicon.svg", "sw.js", "manifest.webmanifest", "icons", "company-theme.json", "company-theme.example.json", "data", "samples", "docs/assets"];
+/** Fixed, because the browser keeps open designs, settings and the installed app per address. */
+const DEFAULT_PORT = 4780;
+const TYPES: Record<string, string> = {
+  css: "text/css; charset=utf-8",
+  html: "text/html; charset=utf-8",
+  js: "application/javascript; charset=utf-8",
+  json: "application/json; charset=utf-8",
+  md: "text/plain; charset=utf-8",
+  slate: "text/plain; charset=utf-8",
+  svg: "image/svg+xml",
+  txt: "text/plain; charset=utf-8",
+  webmanifest: "application/manifest+json",
+};
+const staticType = (path: string, fallback: string): string => TYPES[path.split(".").pop()!] ?? fallback;
 let cached: { js: Uint8Array<ArrayBuffer>; stamp: string } | null = null;
+
+/** Answers with what `make` gives, or that the browser's copy is still good. */
+function fresh(request: Request, content: string | number | bigint, headers: Record<string, string>, make: () => BodyInit): Response {
+  const etag = `"${Bun.hash(String(content)).toString(36)}"`;
+  const all = { ...headers, etag, "cache-control": "no-cache" };
+  return request.headers.get("if-none-match") === etag ? new Response(null, { status: 304, headers: all }) : new Response(make(), { headers: all });
+}
 
 /** Changes whenever a source file is added, removed or saved. */
 async function sourceStamp(): Promise<string> {
@@ -44,23 +66,13 @@ async function bundle(): Promise<Uint8Array<ArrayBuffer>> {
   return js;
 }
 
-function staticType(path: string, fallback?: string): string | undefined {
-  if (path.endsWith(".css")) return "text/css; charset=utf-8";
-  if (path.endsWith(".html")) return "text/html; charset=utf-8";
-  if (path.endsWith(".js")) return "application/javascript; charset=utf-8";
-  if (path.endsWith(".json")) return "application/json; charset=utf-8";
-  if (path.endsWith(".slate") || path.endsWith(".md") || path.endsWith(".txt")) return "text/plain; charset=utf-8";
-  if (path.endsWith(".svg")) return "image/svg+xml";
-  return fallback;
-}
-
 const options = parseServerOptions(process.argv.slice(2), process.env);
 if (options.help) {
   console.log([
     "Usage: bun run dev [options]",
     "",
     "Options:",
-    "  --port <n>        Listen on this port (default: random, or PORT)",
+    "  --port <n>        Listen on this port (default: PORT, or 4780 if it is free)",
     "  --host [address]  Share on the local network (default address 0.0.0.0)",
     "  --lan             Same as --host 0.0.0.0",
     "  --help            Show this help",
@@ -82,11 +94,10 @@ function lanAddresses(): string[] {
   return [...new Set(addresses)];
 }
 
-let listeningPort = options.port;
-let server: ReturnType<typeof Bun.serve>;
-server = Bun.serve({
+let listeningPort = 0;
+const start = (port: number) => Bun.serve({
   hostname: options.hostname,
-  port: options.port,
+  port,
   async fetch(request, self): Promise<Response> {
     const url = new URL(request.url);
     const path = decodeURIComponent(url.pathname);
@@ -95,7 +106,8 @@ server = Bun.serve({
       const embedded = embeddedFile("app.js");
       if (embedded) return new Response(embedded, { headers: { "content-type": "application/javascript; charset=utf-8" } });
       try {
-        return new Response(await bundle(), { headers: { "content-type": "application/javascript; charset=utf-8", "content-encoding": "gzip" } });
+        const js = await bundle();
+        return fresh(request, cached!.stamp, { "content-type": "application/javascript; charset=utf-8", "content-encoding": "gzip" }, () => js);
       } catch (error) {
         return new Response(`console.error(${JSON.stringify(String(error))});`, {
           headers: { "content-type": "application/javascript; charset=utf-8" },
@@ -116,7 +128,7 @@ server = Bun.serve({
     if (live) return live;
 
     const address = self.requestIP(request)?.address ?? null;
-    const local = (await handleAgentRequest(request, { address })) ?? (await handleAtlassianRequest(request, { address }));
+    const local = (await handleAgentRequest(request, { address })) ?? (await handleAtlassianRequest(request, { address })) ?? (await handleRemoteRequest(request, { address }));
     if (local) return local;
 
     const projects = await handleProjectsRequest(request);
@@ -134,14 +146,20 @@ server = Bun.serve({
     }
     const file = Bun.file(filePath);
     if (await file.exists()) {
-      const type = staticType(wanted);
-      return new Response(file, type ? { headers: { "content-type": type } } : undefined);
+      return fresh(request, `${file.size} ${file.lastModified}`, { "content-type": staticType(wanted, file.type) }, () => file);
     }
     return new Response("Not found", { status: 404 });
   },
 });
 
-listeningPort = server.port ?? options.port;
+let server: ReturnType<typeof start>;
+try {
+  server = start(options.port ?? DEFAULT_PORT);
+} catch (error) {
+  if (options.port !== null || (error as { code?: string }).code !== "EADDRINUSE") throw error;
+  server = start(0);
+}
+listeningPort = server.port ?? 0;
 const networkInfo = buildServerNetworkInfo(options.hostname, listeningPort, lanAddresses());
 console.log("Slate design editor");
 console.log(`  Local:   ${networkInfo.localUrl}`);

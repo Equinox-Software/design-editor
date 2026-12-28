@@ -106,7 +106,7 @@ const click = (element: Element | null | undefined): void => {
 };
 
 const button = (scope: ParentNode, label: string): HTMLButtonElement | undefined =>
-  [...scope.querySelectorAll("button")].find((candidate) => candidate.textContent === label) as HTMLButtonElement | undefined;
+  [...scope.querySelectorAll("button")].find((candidate) => candidate.textContent === label || candidate.getAttribute("aria-label") === label) as HTMLButtonElement | undefined;
 
 describe("projects view", () => {
   beforeEach(() => {
@@ -217,7 +217,7 @@ describe("projects view", () => {
     expect(h.calls.some((call) => call.url === `api/projects/demo/history/${HISTORY[0].hash}`)).toBe(true);
     expect(h.container.querySelector(".history-diff")?.textContent).toContain("diff --git");
 
-    const restore = button(h.container, "Restore");
+    const restore = button(h.container, `Restore version ${HISTORY[0].short}`);
     click(restore);
     expect(restore?.textContent).toBe("Confirm");
     click(restore);
@@ -323,9 +323,9 @@ describe("project helpers", () => {
   test("saving writes the file back to its project", async () => {
     const calls: Call[] = [];
     const request = fakeFetch(calls);
-    const result = await saveProjectFile("demo", "screens/home.slate", 'name "Home"', undefined, request);
+    const result = await saveProjectFile("demo", "screens/home.slate", 'name "Home"', undefined, "Larger text", request);
     const put = calls.find((call) => call.method === "PUT");
-    expect(put?.url).toBe("api/projects/demo/file?path=screens%2Fhome.slate");
+    expect(put?.url).toBe("api/projects/demo/file?path=screens%2Fhome.slate&note=Larger%20text");
     expect(put?.body).toBe('name "Home"');
     expect(result.version?.short).toBe("aaa1111");
   });

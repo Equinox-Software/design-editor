@@ -13,7 +13,8 @@ export interface ServerNetworkInfo {
 
 export interface ServerOptions {
   hostname: string;
-  port: number;
+  /** Null when none was asked for; 0 asks for any free one. */
+  port: number | null;
   help: boolean;
 }
 
@@ -68,7 +69,7 @@ export function parseServerOptions(args: readonly string[], env: Record<string, 
       portRaw = arg.slice("--port=".length);
     }
   }
-  let port = 0;
+  let port: number | null = null;
   if (portRaw !== undefined && portRaw !== "") {
     const parsed = Number(portRaw);
     if (!Number.isInteger(parsed) || parsed < 0 || parsed > 65535) throw new Error(`invalid port "${portRaw}"`);

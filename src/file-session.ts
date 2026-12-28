@@ -37,6 +37,7 @@ export interface FileSessionHooks {
   toast(message: string): void;
   /** Called when the file, or whether it has unsaved changes, may have changed. */
   changed(): void;
+  saved(project: string): void;
   compare(title: string, before: { label: string; doc: DesignDoc }, after: { label: string; doc: DesignDoc }): void;
 }
 
@@ -46,8 +47,8 @@ export interface FileSession {
   check(text?: string): void;
   /** Opens the text of a project file, resolving its shared libraries. */
   opened(project: string, path: string, text: string, version: string | null): Promise<void>;
-  /** Saves to the project; false when there is no project file or it did not work. */
-  save(): Promise<boolean>;
+  /** Saves to the project, with a note about the change; false when there is no project file or it did not work. */
+  save(note?: string): Promise<boolean>;
   /** Looks for a newer version on the server. */
   refresh(): Promise<void>;
 }
@@ -91,13 +92,14 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
     check();
   };
 
-  const write = async (file: OpenFile, base: string | null | undefined): Promise<boolean> => {
+  const write = async (file: OpenFile, base: string | null | undefined, note = ""): Promise<boolean> => {
     const text = serializeDesign(editor.doc);
-    const result = await saveProjectFile(file.project, file.path, text, base);
+    const result = await saveProjectFile(file.project, file.path, text, base, note);
     // The design may have been changed, or another one opened, while the file was written.
     if (editor.file?.project === file.project && editor.file.path === file.path) setFile({ ...file, version: result.content, saved: fingerprint(text) });
     declined = null;
     check();
+    hooks.saved(file.project);
     hooks.toast(`Saved ${file.project}/${file.path}${result.version ? ` · ${result.version.short}` : ""}`);
     return true;
   };
@@ -123,11 +125,11 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
     return false;
   };
 
-  const save = (): Promise<boolean> => {
+  const save = (note?: string): Promise<boolean> => {
     if (busy) return busy;
     const { file } = editor;
     if (!file) return Promise.resolve(false);
-    busy = write(file, file.version ?? (file.saved === null ? null : undefined))
+    busy = write(file, file.version ?? (file.saved === null ? null : undefined), note)
       .catch((cause: unknown) => {
         if (cause instanceof SaveConflict) return resolve(file, true);
         throw cause;

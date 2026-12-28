@@ -58,6 +58,9 @@ import { attachLayerDrag } from "./layer-drag.ts";
 import { captureIntoDesign } from "./live-capture.ts";
 import { pageMockImage } from "./live-shot.ts";
 import { CODE_SCREENS, createSettingsView, loadSettings, parseScreen, saveSettings, type Settings } from "./settings.ts";
+import { askToNotify, installer, notify, openLaunchedFiles, registerApp, watchInstall } from "./app-shell.ts";
+import { createGitView } from "./git-view.ts";
+import { createHistoryView } from "./history-view.ts";
 import { createTrackingView } from "./tracking-view.ts";
 import { countOverrides, createComponent, detachCopy, dissolveComponent, insertCopy, insertKitComponent, renderComponents, resetCopy, selectedCopy } from "./component-view.ts";
 import { componentObstacle, mastersOf } from "./instances.ts";
@@ -73,6 +76,7 @@ import { isLook, LOOKS, type Look } from "./looks.ts";
 import { welcomeDoc } from "./welcome.ts";
 import { createDesignStorage, indexedDbKeyValue, safeLocalStorage } from "./design-storage.ts";
 import { createRecoveryStore, type RecoverySnapshot } from "./recovery.ts";
+import { showPageGlyphs } from "./glyphs.ts";
 import { iconName, icons } from "./icons.ts";
 import { addRulerGuide, moveRulerGuide, removeRulerGuide } from "./measurements.ts";
 import { importSvgIntoDoc, parseSvgLayers } from "./svg-import.ts";
@@ -183,6 +187,8 @@ const inspector = $<HTMLElement>("#inspector");
 const commentsPanel = $<HTMLElement>("#comments-panel");
 const toolbar = $<HTMLElement>("#toolbar");
 const zoomLabel = $<HTMLButtonElement>("#zoom-label");
+showPageGlyphs(document);
+
 const undoButton = $<HTMLButtonElement>("#undo");
 const redoButton = $<HTMLButtonElement>("#redo");
 const fileNameInput = $<HTMLInputElement>("#file-name");
@@ -199,6 +205,7 @@ const checksSummary = $<HTMLElement>("#checks-summary");
 const screensPanel = $<HTMLElement>("#screens-panel");
 const screensBody = $<HTMLElement>("#screens-body");
 const screensSummary = $<HTMLElement>("#screens-summary");
+const versionsPanel = $<HTMLElement>("#versions-panel");
 const requirementsPanel = $<HTMLElement>("#requirements-panel");
 const docsPanel = $<HTMLElement>("#docs-panel");
 const docsNav = $<HTMLElement>("#docs-nav");
@@ -302,6 +309,7 @@ const preview = createPreview(
   { doc: () => editor.doc, look: () => editor.look, toast, toggled: onPreviewToggled },
 );
 const toastEl = $<HTMLElement>("#toast");
+const agentNotify = $<HTMLButtonElement>("#agent-notify");
 const fileInput = $<HTMLInputElement>("#file-input");
 
 function viewportCenterWorld(): { x: number; y: number } {
@@ -462,7 +470,7 @@ function render(): void {
   zoomLabel.textContent = `${Math.round(editor.view.zoom * 100)}%`;
   undoButton.disabled = !editor.canUndo();
   redoButton.disabled = !editor.canRedo();
-  if (document.activeElement !== fileNameInput) fileNameInput.value = `${editor.doc.name || "untitled"}.slate`;
+  if (document.activeElement !== fileNameInput) fileNameInput.value = editor.doc.name || "untitled";
 }
 
 let shownTool: Tool | null = null;
@@ -688,9 +696,21 @@ function storedLook(): Look {
   return isLook(stored) ? stored : "design";
 }
 
+const mainTabs = [...document.querySelectorAll<HTMLButtonElement>("#tabs .tab")];
+const subtabs = $<HTMLElement>("#subtabs");
+const groupedTabs = [...subtabs.querySelectorAll<HTMLButtonElement>(".tab")];
+/** The view each group was last left at. */
+const lastInGroup = new Map<string, Tab>();
+
+/** Some code is only of use for one look, such as Rust for egui. */
+const fitsLook = (button: HTMLButtonElement): boolean => !button.dataset.look || button.dataset.look === editor.look;
+const isTabShown = (button: HTMLButtonElement): boolean => button.dataset.group === stage.dataset.group && fitsLook(button);
+
 /** Shows components as a UI library draws them; the document stays as designed. */
 function showLook(look: Look): void {
   previewLook.value = look;
+  for (const button of groupedTabs) button.classList.toggle("hidden", !isTabShown(button));
+  if (stage.dataset.view === "rust" && look !== "egui") setTab("code");
   if (editor.look === look) return;
   editor.look = look;
   editor.emit();
@@ -767,11 +787,20 @@ function applySettings(next: Settings): void {
   Object.assign(editor.snap, { centers: next.snapCenters, edges: next.snapEdges });
   editor.snapDistance = next.snapDistance;
   editor.nudge = { small: next.nudge, big: next.bigNudge };
+  agentNotify.setAttribute("aria-pressed", String(next.notifyAgent));
   stage.classList.toggle("no-grid", !next.showGrid);
   stage.classList.toggle("no-links", !next.showLinks);
 }
 
 function changeSettings(next: Settings): void {
+  if (next.notifyAgent && !settings.notifyAgent) {
+    void askToNotify().then((isAllowed) => {
+      if (isAllowed) return;
+      changeSettings({ ...settings, notifyAgent: false });
+      settingsView.render();
+      toast("This browser does not allow notifications of this page");
+    });
+  }
   applySettings(next);
   saveSettings(localStorage, next);
 }
@@ -788,7 +817,7 @@ const trackingView = createTrackingView(editor, $<HTMLElement>("#requirements-bo
 const settingsView = createSettingsView($<HTMLElement>("#settings-body"), () => settings, changeSettings, {
   project: () => {
     const name = editor.file?.project;
-    return name ? { name, look: projectLook, setLook: (look) => void projectsView.setLook(name, look) } : null;
+    return name ? { name, look: projectLook, setLook: (look) => void projectsView.setLook(name, look), gitRow: () => gitView.row(name) } : null;
   },
   look: () => ({ value: storedLook(), set: setGeneralLook }),
   links: {
@@ -802,6 +831,7 @@ const settingsView = createSettingsView($<HTMLElement>("#settings-body"), () => 
   },
   agents: () => agents,
   copy: copyText,
+  install: installer,
   openRequirements: () => setTab("requirements"),
 });
 let agents: AgentInfo | null = null;
@@ -1024,6 +1054,7 @@ function addCapturedScreen(page: unknown): void {
 const session = createFileSession(editor, {
   toast,
   changed: showFile,
+  saved: (project) => gitView.saved(project),
   compare: (title, before, after) => {
     if (after.doc === editor.doc) compareWithOpen(title, before, true);
     else compareView.open({ title, before, after });
@@ -1045,8 +1076,9 @@ function showFile(): void {
   }
   projectBadge.classList.toggle("hidden", !file);
   projectBadge.classList.toggle("unsaved", session.isDirty());
-  projectBadge.textContent = file ? `${file.project} / ${file.path}` : "";
+  projectBadge.textContent = file ? `${file.project} / ${file.path.replace(/\.slate$/i, "")}` : "";
   projectBadge.title = !file ? "" : session.isDirty() ? `Unsaved changes in ${file.path}. Click to compare with the saved version.` : `${file.path} is saved. Click for its project.`;
+  if (!versionsPanel.classList.contains("hidden") && !(document.activeElement instanceof HTMLInputElement && containsFocus(versionsPanel))) historyView.render();
   document.title = `${session.isDirty() ? "• " : ""}${editor.doc.name || "Untitled"} · Slate`;
 }
 session.check();
@@ -1073,7 +1105,23 @@ async function mayLeaveDesign(): Promise<boolean> {
   return answer === "discard" || (answer === "save" && (await session.save()));
 }
 
+const gitView = createGitView({
+  toast,
+  pulled: (project) => {
+    void projectsView.reload();
+    if (editor.file?.project === project) void session.refresh();
+  },
+});
+const historyView = createHistoryView(editor, $<HTMLElement>("#history-body"), $<HTMLElement>("#history-summary"), {
+  toast,
+  isDirty: () => session.isDirty(),
+  save: (note) => session.save(note),
+  compare: (entry, doc) => compareWithOpen(`${entry.subject} · ${new Date(entry.date).toLocaleString()}`, { label: `Version ${entry.short}`, doc }, false),
+  remote: async (project) => (await gitView.info(project))?.url ?? null,
+});
+
 const projectsView = createProjectsView(projectsBody, {
+  gitRow: gitView.row,
   openFile: async (project, path, text, version) => {
     if (!(await mayLeaveDesign())) return;
     try {
@@ -1157,13 +1205,7 @@ projectsPanel.addEventListener("keydown", (event) => {
   projectsToggle.focus();
 });
 
-type Tab = "canvas" | "code" | "tokens" | "overview" | "checks" | "screens" | "requirements" | "live" | "jsonforms" | "rust" | "icons" | "components" | "settings" | "docs";
-
-const mainTabs = [...document.querySelectorAll<HTMLButtonElement>("#tabs .tab")];
-const subtabs = $<HTMLElement>("#subtabs");
-const groupedTabs = [...subtabs.querySelectorAll<HTMLButtonElement>(".tab")];
-/** The view each group was last left at. */
-const lastInGroup = new Map<string, Tab>();
+type Tab = "canvas" | "code" | "tokens" | "overview" | "checks" | "screens" | "requirements" | "history" | "live" | "jsonforms" | "rust" | "icons" | "components" | "settings" | "docs";
 
 const setTab = (tab: Tab): void => {
   // The drawers belong to the canvas; another view puts them away.
@@ -1184,7 +1226,7 @@ const setTab = (tab: Tab): void => {
   subtabs.classList.toggle("hidden", !group);
   for (const button of [...mainTabs, ...groupedTabs]) {
     const grouped = groupedTabs.includes(button);
-    button.classList.toggle("hidden", grouped && button.dataset.group !== group);
+    button.classList.toggle("hidden", grouped && !isTabShown(button));
     const active = button.dataset.tab === tab || (!grouped && group !== undefined && button.dataset.group === group);
     button.setAttribute("aria-selected", String(active));
     button.tabIndex = active ? 0 : -1;
@@ -1197,6 +1239,7 @@ const setTab = (tab: Tab): void => {
   checksPanel.classList.toggle("hidden", tab !== "checks");
   screensPanel.classList.toggle("hidden", tab !== "screens");
   requirementsPanel.classList.toggle("hidden", tab !== "requirements");
+  versionsPanel.classList.toggle("hidden", tab !== "history");
   livePanel.classList.toggle("hidden", tab !== "live");
   jsonformsPanel.classList.toggle("hidden", tab !== "jsonforms");
   rustPanel.classList.toggle("hidden", tab !== "rust");
@@ -1211,6 +1254,7 @@ const setTab = (tab: Tab): void => {
   if (tab === "checks") showChecks();
   if (tab === "screens") renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText, exportScreenImage);
   if (tab === "requirements") trackingView.show();
+  if (tab === "history") historyView.show();
   if (tab === "live") liveView.show();
   if (tab === "icons") renderIconBrowser(editor, iconsBody, iconsSummary, { onPick: pickIcon });
   if (tab === "jsonforms") showJsonForms();
@@ -1336,6 +1380,7 @@ checksOpenButton.addEventListener("click", () => setTab(stage.dataset.view === "
 
 const activateTab = (button: HTMLButtonElement): void => {
   const { tab, group } = button.dataset;
+  if (group && lastInGroup.get(group) === "rust" && editor.look !== "egui") lastInGroup.delete(group);
   setTab((tab ?? lastInGroup.get(group!) ?? groupedTabs.find((entry) => entry.dataset.group === group)!.dataset.tab) as Tab);
 };
 
@@ -1675,6 +1720,7 @@ for (const button of themeModes.querySelectorAll<HTMLButtonElement>("button")) {
 themeToggle.addEventListener("click", () => {
   const hidden = themePanel.classList.toggle("hidden");
   themeToggle.setAttribute("aria-expanded", String(!hidden));
+  if (!hidden) settingsView.renderCode($<HTMLElement>("#theme-code"));
   if (hidden) return;
   syncThemePanel();
   preview.render();
@@ -1803,9 +1849,7 @@ function saveFile(): void {
   URL.revokeObjectURL(url);
 }
 
-fileInput.addEventListener("change", async () => {
-  const file = fileInput.files?.[0];
-  if (!file) return;
+async function openLocalFile(file: File): Promise<void> {
   try {
     const text = await file.text();
     if (/\.json$/i.test(file.name)) {
@@ -1819,6 +1863,10 @@ fileInput.addEventListener("change", async () => {
   } catch (error) {
     toast(`Could not open: ${error instanceof Error ? error.message : String(error)}`);
   }
+}
+fileInput.addEventListener("change", async () => {
+  const file = fileInput.files?.[0];
+  if (file) await openLocalFile(file);
   fileInput.value = "";
 });
 let networkInfoRequest: Promise<ServerNetworkInfo | null> | null = null;
@@ -1831,6 +1879,8 @@ function loadNetworkInfo(): Promise<ServerNetworkInfo | null> {
     .catch(() => null);
   return networkInfoRequest;
 }
+
+openLaunchedFiles((file) => void openLocalFile(file));
 
 async function shareLink(review = false): Promise<void> {
   const encoded = base64UrlEncode(await gzip(serializeDesign(editor.doc)));
@@ -1929,8 +1979,16 @@ const agentView = createAgentView(
     jump: (id) => jumpToNode(id),
     save: async () => !session.isDirty() || (await session.save()),
     refresh: () => session.refresh(),
+    finished: (title, text, thread) => {
+      if (settings.notifyAgent) void notify(title, text.slice(0, 200), thread);
+      if (!agentView.isOpen()) toast(title);
+    },
   },
 );
+agentNotify.addEventListener("click", () => {
+  changeSettings({ ...settings, notifyAgent: !settings.notifyAgent });
+  settingsView.render();
+});
 editor.onChange(agentView.render);
 shareContext(editor, () => session.isDirty());
 
@@ -2192,6 +2250,8 @@ fileMenu.addEventListener("click", () => {
       { label: "Share on local network", run: () => void shareOnLocalNetwork() },
       "separator",
       { label: "Find and replace…", shortcut: keys("F"), run: () => findView.open() },
+      { label: "Version history", run: () => setTab("history") },
+      { label: "Push to the git provider", disabled: !editor.file, run: () => void gitView.push(editor.file!.project) },
       { label: "Compare with the saved version", disabled: !editor.file?.version, run: () => void compareWithSaved() },
       { label: "Compare with the code", disabled: !editor.doc.root.some((node) => node.source), run: () => void compareWithCode() },
       "separator",
@@ -2268,7 +2328,7 @@ function collectCommands(): Command[] {
     commands.push({ title, detail, run, shortcut });
   };
   for (const button of [...mainTabs, ...groupedTabs]) {
-    if (button.dataset.tab) add("Go to", button.textContent ?? "", () => activateTab(button));
+    if (button.dataset.tab && fitsLook(button)) add("Go to", button.textContent ?? "", () => activateTab(button));
   }
   add("Action", "Preview the design", openPreview, "P");
   add("Action", "New screen", () => {
@@ -2290,6 +2350,7 @@ function collectCommands(): Command[] {
   add("Action", "Projects", () => setProjectsOpen(true));
   add("Action", "Find and replace", () => findView.open(), keys("F"));
   add("Action", "Replace a color", () => findView.open("color"));
+  if (editor.file) add("Action", "Push to the git provider", () => void gitView.push(editor.file!.project));
   add("Action", "Compare with the saved version", () => void compareWithSaved());
   add("Action", "Compare with the code", () => void compareWithCode());
   add("Action", "Create component", makeComponent, keys("K", true));
@@ -2304,7 +2365,7 @@ function collectCommands(): Command[] {
   add("Action", "Open checks", () => setTab("checks"));
   add("Action", "Documentation", () => openDocs());
   add("Action", "Changelog", () => openDocs("changelog"));
-  add("Action", "Theme and screen sizes", () => {
+  add("Action", "Theme and screens", () => {
     if (themePanel.classList.contains("hidden")) themeToggle.click();
   });
   add("Action", "Keyboard shortcuts", showShortcuts, "?");
@@ -2436,3 +2497,5 @@ viewport.addEventListener("pointerleave", () => {
 
 render();
 fitDesign();
+registerApp();
+watchInstall(() => settingsView.render());

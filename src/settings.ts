@@ -19,6 +19,8 @@ export interface Settings {
   autoSave: boolean;
   /** Seconds between automatic saves of a changed project file. */
   autoSaveInterval: number;
+  /** Tells through the system when an agent is done while the window is not looked at. */
+  notifyAgent: boolean;
   checkFile: boolean;
   codeLanguage: string;
   /** Screen the pages of a codebase are drawn for, as "width x height". */
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
   bigNudge: 10,
   autoSave: false,
   autoSaveInterval: 2,
+  notifyAgent: false,
   checkFile: true,
   codeLanguage: "de",
   codeScreen: "390x844",
@@ -112,6 +115,8 @@ const ICONS = {
   keyboard: '<rect x="2" y="4.5" width="12" height="7" rx="1.5"/><path d="M4.3 7h.1M6.4 7h.1M8.5 7h.1M10.6 7h.1M5 9.4h6"/>',
   files: '<path d="M3 2.5h6l4 4v7H3z"/><path d="M9 2.5v4h4"/>',
   code: '<path d="M5.5 5.5L2.5 8l3 2.5M10.5 5.5l3 2.5-3 2.5M9 3.5l-2 9"/>',
+  bell: '<path d="M4 7a4 4 0 0 1 8 0c0 3 1.2 4 1.2 4H2.8S4 10 4 7zM6.7 13.3a1.5 1.5 0 0 0 2.6 0"/>',
+  app: '<path d="M8 2.5v7.5M4.8 7 8 10.2 11.2 7M3 13.3h10"/>',
   help: '<circle cx="8" cy="8" r="5.5"/><path d="M6.3 6.3a1.8 1.8 0 1 1 2.7 1.5c-.6.4-1 .8-1 1.7M8 11.4h.1"/>',
 } as const;
 
@@ -140,6 +145,13 @@ const PAGE: Section[] = [
     ],
   },
   {
+    id: "notifications",
+    title: "Notifications",
+    description: "What you hear about while you look at something else.",
+    icon: ICONS.bell,
+    rows: [{ label: "When an agent is done", hint: "Shows a system notification. Works with threads in T3 Code.", control: { kind: "switch", key: "notifyAgent" } }],
+  },
+  {
     id: "files",
     title: "Project files",
     description: "Saving designs back to their project and noticing other versions.",
@@ -150,16 +162,11 @@ const PAGE: Section[] = [
       { label: "Notice changes by others", hint: "Looks for a newer version of the open file when you come back to this window.", control: { kind: "switch", key: "checkFile" } },
     ],
   },
-  {
-    id: "code",
-    title: "Screens from code",
-    description: "How pages and forms of a connected codebase become screens.",
-    icon: ICONS.code,
-    rows: [
-      { label: "Texts in", hint: "Used when the codebase has this language, else its default texts.", control: { kind: "choice", key: "codeLanguage", options: [{ id: "de", label: "German" }, { id: "en", label: "English" }, { id: "fr", label: "French" }, { id: "nl", label: "Dutch" }] } },
-      { label: "Drawn for", hint: "App pages adapt to this size. Forms keep their own width.", control: { kind: "choice", key: "codeScreen", options: CODE_SCREENS } },
-    ],
-  },
+];
+
+const CODE_ROWS: Row[] = [
+  { label: "Texts in", hint: "Used when the codebase has this language, else its default texts.", control: { kind: "choice", key: "codeLanguage", options: [{ id: "de", label: "German" }, { id: "en", label: "English" }, { id: "fr", label: "French" }, { id: "nl", label: "Dutch" }] } },
+  { label: "Drawn for", hint: "App pages adapt to this size. Forms keep their own width.", control: { kind: "choice", key: "codeScreen", options: CODE_SCREENS } },
 ];
 
 export interface SettingsLinks {
@@ -174,6 +181,8 @@ export interface ProjectSettings {
   name: string;
   look: Look | null;
   setLook(look: Look | null): void;
+  /** The line about the repository it is pushed to. */
+  gitRow?: () => HTMLElement;
 }
 
 /** The look of designs whose project has none, or that are in no project. */
@@ -190,6 +199,8 @@ export interface SettingsSources {
   agents?: () => AgentInfo | null;
   copy?: (text: string, what: string) => void;
   openRequirements?: () => void;
+  /** Installs the editor as an app; null when the browser does not offer it. */
+  install?: () => (() => void) | null;
 }
 
 /** Ways to give a coding agent the MCP server of the editor. */
@@ -205,6 +216,8 @@ function mcpSetups({ mcp }: AgentInfo): Array<{ label: string; hint: string; wha
 
 export interface SettingsView {
   render(): void;
+  /** Fills the theme panel's part about screens drawn from code. */
+  renderCode(container: HTMLElement): void;
 }
 
 function iconSvg(body: string): SVGSVGElement {
@@ -276,8 +289,8 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
     return element;
   };
 
-  const line = (label: string, hint: string | undefined, control: HTMLElement): HTMLElement => {
-    const row = document.createElement("label");
+  const line = (label: string, hint: string | undefined, control: HTMLElement, tag: "label" | "div" = "label"): HTMLElement => {
+    const row = document.createElement(tag);
     row.className = "settings-row";
     const text = document.createElement("span");
     text.className = "settings-label";
@@ -317,8 +330,9 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
     const general = sources.look?.();
     const what = "Shows buttons, fields and other components the way this UI library draws them. The designs keep their own values.";
     if (open) {
-      const look = line("Component look", what, lookSelect(open.look, open.setLook, "As in all designs"));
-      grid.appendChild(card({ id: "project", title: `Project ${open.name}`, description: "Kept with the project, for everyone who opens it.", icon: ICONS.files }, [look]));
+      const lines = [line("Component look", what, lookSelect(open.look, open.setLook, "As in all designs"))];
+      if (open.gitRow) lines.push(line("Git repository", "Pushes the saved versions to GitHub, GitLab, Bitbucket or any other git server.", open.gitRow(), "div"));
+      grid.appendChild(card({ id: "project", title: `Project ${open.name}`, description: "Kept with the project, for everyone who opens it.", icon: ICONS.files }, lines));
     }
     for (const entry of PAGE) {
       const lines = entry.rows.map((row) => line(row.label, row.hint, controlFor(row)));
@@ -355,6 +369,9 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
       const requirements = line("Epics, stories and requirements", "Connect your site and see which of them the design covers.", opener("Open requirements", sources.openRequirements));
       grid.appendChild(card({ id: "requirements", title: "Jira and Confluence", description: "What the screens are built for.", icon: ICONS.files }, [requirements]));
     }
+
+    const install = sources.install?.();
+    if (install) grid.appendChild(card({ id: "app", title: "Slate as an app", description: "Its own window and icon.", icon: ICONS.app }, [line("Install", "Opens .slate files, and starts without a network.", opener("Install", install))]));
 
     const help = document.createElement("section");
     help.className = "settings-card settings-card-help";
@@ -399,7 +416,7 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
     addLink("docs", "Documentation", "All guides in the Docs view", '<path d="M3 2.5h6l4 4v7H3z"/><path d="M9 2.5v4h4M5.5 8.5h5M5.5 11h3.5"/>', sources.links?.docs);
     addLink("changelog", "Changelog", "What changed and when", '<path d="M8 3.5v9M3.5 8h9"/><circle cx="8" cy="8" r="5.5"/>', sources.links?.changelog);
     addLink("shortcuts", "Keyboard shortcuts", "Every key in one table", ICONS.keyboard, sources.links?.shortcuts);
-    addLink("theme", "Theme and screen sizes", "Colors, dark mode and preview sizes", '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11M8 8l3.8-3.8"/>', sources.links?.theme);
+    addLink("theme", "Theme and screens", "Colors, dark mode, preview sizes and screens from code", '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11M8 8l3.8-3.8"/>', sources.links?.theme);
     if (linkGrid.childElementCount > 0) help.appendChild(linkGrid);
     grid.appendChild(help);
     if (linkGrid.childElementCount === 0) help.remove();
@@ -420,5 +437,8 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
     footer.append(note, reset);
     container.replaceChildren(header, grid, footer);
   };
-  return { render };
+  return {
+    render,
+    renderCode: (target) => target.replaceChildren(...CODE_ROWS.map((row) => line(row.label, row.hint, controlFor(row)))),
+  };
 }

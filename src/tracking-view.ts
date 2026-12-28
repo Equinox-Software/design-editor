@@ -4,6 +4,7 @@
 import type { Editor } from "./state.ts";
 import { findNode } from "./model.ts";
 import { addScreen } from "./flow.ts";
+import { glyphButton, showGlyph } from "./glyphs.ts";
 import { apiRequest, type ProjectInfo } from "./projects.ts";
 import { addReference, coverageOf, groupItems, isReference, parseSource, removeReference, sourceText, type Coverage, type Reference, type TrackedGroup, type TrackedItem } from "./tracking.ts";
 
@@ -166,7 +167,8 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
     const field = el("input");
     Object.assign(field, { type: "text", placeholder: "Epic, project, link or JQL", spellcheck: false });
     field.setAttribute("aria-label", "Epic, project, link to a page or JQL query to track");
-    const add = el("button", "ghost-btn", "Add");
+    const add = el("button", "ghost-btn");
+    showGlyph(add, "plus", "Add", "Track this too");
     add.type = "submit";
     form.append(field, add);
     form.addEventListener("submit", (event) => {
@@ -175,7 +177,10 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
       if (!source) return hooks.toast("Paste the key of an epic, a project key, a link to a page or a JQL query");
       void setSources([...sources, sourceText(source)]);
     });
-    bar.append(form, button("ghost-btn", isLoading ? "Loading…" : "Refresh", () => void load()));
+    const refresh = button("ghost-btn", "", () => void load());
+    showGlyph(refresh, "refresh", isLoading ? "Loading…" : "Refresh");
+    refresh.classList.toggle("is-busy", isLoading);
+    bar.append(form, refresh);
     return bar;
   };
 
@@ -246,8 +251,8 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
     line.append(key, title);
     if (item.status) line.append(el("span", `track-status ${item.progress ?? ""}`, item.status));
     const actions = el("span", "track-actions");
-    if (editor.selection.size > 0) actions.append(button("link-btn", "Link selection", () => link(item.ref), "The selected layers cover this"));
-    if (covered.length === 0) actions.append(button("link-btn", "New screen", () => design(item), "Adds a screen for this"));
+    if (editor.selection.size > 0) actions.append(glyphButton("link-btn", "link", "Link selection", "Link: the selected layers cover this", () => link(item.ref)));
+    if (covered.length === 0) actions.append(glyphButton("link-btn", "screen", "New screen", "Add a screen for this", () => design(item)));
     line.append(actions);
     if (covered.length > 0) line.append(places(item.ref, covered));
     return line;

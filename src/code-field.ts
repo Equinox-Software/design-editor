@@ -3,6 +3,7 @@
 // text and, below that, marks for mistakes, matches and brackets.
 // Only the lines on screen are drawn, so a design of any size stays quick.
 
+import { glyphButton } from "./glyphs.ts";
 import { deletePair, findMatches, indentLines, matchingBrackets, moveLines, newLine, replaceMatches, replacementFor, toggleComment, typeCharacter, type Edit, type FindOptions, type Problem, type Selection, type Suggestions } from "./code-text.ts";
 import { START, tokenizeLine, tokensToHtml, type Language, type LineState } from "./highlight.ts";
 import { escapeHtml } from "./markdown.ts";
@@ -230,8 +231,8 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
   let present: Snapshot = { text: value, start: 0, end: 0 };
   let typedAt = 0;
 
-  const undoButton = button("icon-btn", "↶", `Undo (${keys("Z")})`, () => travel(undos, redos));
-  const redoButton = button("icon-btn", "↷", `Redo (${isMac ? "⇧⌘Z" : "Ctrl+Y"})`, () => travel(redos, undos));
+  const undoButton = glyphButton("icon-btn", "undo", "Undo", `Undo (${keys("Z")})`, () => travel(undos, redos));
+  const redoButton = glyphButton("icon-btn", "redo", "Redo", `Redo (${isMac ? "⇧⌘Z" : "Ctrl+Y"})`, () => travel(redos, undos));
 
   const showHistory = (): void => {
     undoButton.disabled = undos.length === 0;
@@ -477,13 +478,13 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
     query,
     option("isCase", "Aa", "Match upper and lower case"),
     option("isRegex", ".*", "Use a regular expression"),
-    button("icon-btn", "↑", "Previous match (Shift+Enter)", () => goOn(-1)),
-    button("icon-btn", "↓", "Next match (Enter)", () => goOn(1)),
+    glyphButton("icon-btn", "up", "Previous match", "Previous match (Shift+Enter)", () => goOn(-1)),
+    glyphButton("icon-btn", "down", "Next match", "Next match (Enter)", () => goOn(1)),
     count,
     replacement,
     button("ghost-btn small", "Replace", "Replace this match", replaceOne),
     button("ghost-btn small", "All", "Replace all matches", replaceAll),
-    button("icon-btn", "×", "Close (Esc)", closeFind),
+    glyphButton("icon-btn", "close", "Close", "Close (Esc)", closeFind),
   );
   bar.addEventListener("keydown", (event) => {
     event.stopPropagation();
@@ -515,8 +516,8 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
   };
 
   const tools = el("div", "code-tools");
-  tools.append(undoButton, redoButton, button("ghost-btn small", "Find", `Find and replace (${keys("F")})`, () => openFind(false)));
-  if (options.format) tools.append(button("ghost-btn small", "Prettify", "Indent and space the text evenly (Shift+Alt+F)", prettify));
+  tools.append(undoButton, redoButton, glyphButton("icon-btn", "search", "Find", `Find and replace (${keys("F")})`, () => openFind(false)));
+  if (options.format) tools.append(glyphButton("icon-btn", "prettify", "Prettify", "Prettify: indent and space the text evenly (Shift+Alt+F)", prettify));
   tools.append(status);
   holder.append(tools, bar, area);
 

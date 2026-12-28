@@ -87,8 +87,8 @@ bun run package --target=darwin-x64   # Slate-macos-x64.dmg (macOS only)
 ```
 
 The build embeds the client bundle, icon data, docs, samples, live bridge and
-server into a single Bun executable. On launch it serves on a random localhost
-port and opens the default browser; set `SLATE_NO_OPEN=1` to skip opening the
+server into a single Bun executable. On launch it serves on localhost
+port 4780 (or a free one when it is taken) and opens the default browser; set `SLATE_NO_OPEN=1` to skip opening the
 browser (useful for smoke tests) and `PORT` to pin a port. User data still lives
 in the usual projects root and the compiled binary uses the host's `git` for
 workspace versioning.

@@ -7,6 +7,7 @@ import { runAgent } from "./agent.ts";
 import { applyAgentChanges, diffDocuments, type AgentChange } from "./agent-diff.ts";
 import { describeLayers, resolveMentions, tasksOf } from "./agent-tags.ts";
 import { agentInfo, agentPlaces, continueThread, followThread, startThread, type AgentPlace, type ThreadInfo, type ThreadProgress } from "./coding-agents.ts";
+import { glyphButton } from "./glyphs.ts";
 import { renderMarkdown } from "./markdown.ts";
 
 interface TagLabel {
@@ -61,6 +62,8 @@ export interface AgentHooks {
   save(): Promise<boolean>;
   /** Opens a newer version of the project file. */
   refresh(): Promise<void>;
+  /** An agent in T3 Code is done, has a question or stopped. */
+  finished(title: string, text: string, thread: string): void;
 }
 
 export interface AgentView {
@@ -187,6 +190,10 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
       else if (progress.isWaiting) answer.text = "The agent has a question. Answer it here or in T3 Code.";
       else if (!progress.isWorking) answer.text = "Finished.";
       renderMessages();
+      if (!progress.isWorking) {
+        const what = progress.error ? "stopped" : progress.isWaiting ? "has a question" : "is done";
+        hooks.finished(`${progress.title || "The agent"} ${what}`, answer.text, thread.id);
+      }
       if (editor.file?.project === name && editor.file.path === path) void hooks.refresh();
     };
     void followThread(thread.id, step).catch((cause: unknown) => {
@@ -348,7 +355,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
       return describeLayers(editor.doc, editor.layout(), tasks.map((task) => ({ id: task.node.id, task: task.text })), { file });
     };
     const head = el("div", "agent-tasks-head");
-    head.append(el("span", "", tasks.length === 1 ? "1 task for a coding agent" : `${what} for a coding agent`), button("link-btn", "Copy", () => hooks.copy(describe(), what)));
+    head.append(el("span", "", tasks.length === 1 ? "1 task for a coding agent" : `${what} for a coding agent`), glyphButton("link-btn", "copy", "Copy", "Copy", () => hooks.copy(describe(), what)));
     if (places.length > 0) {
       const send = button("link-btn", "Send to T3 Code", () => {
         send.disabled = true;
@@ -361,7 +368,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
       const row = el("div", "agent-task");
       const go = button("agent-task-go", "", () => hooks.jump(task.node.id));
       go.append(el("span", "agent-task-text", task.text), el("small", "", task.path));
-      row.append(go, button("link-btn", "Done", () => finishTask(task.node.id)));
+      row.append(go, glyphButton("link-btn", "check", "Done", "Done", () => finishTask(task.node.id)));
       return row;
     });
     elements.tasks.replaceChildren(head, ...rows);

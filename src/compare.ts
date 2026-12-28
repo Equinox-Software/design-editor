@@ -127,6 +127,8 @@ const OTHERS: Array<[keyof DesignNode, string]> = [
   ["properties", "component properties"],
   ["props", "component values"],
   ["slot", "slot"],
+  ["task", "task"],
+  ["tracks", "requirements"],
 ];
 
 function differences(before: DesignNode, after: DesignNode, isScreen: boolean): string[] {

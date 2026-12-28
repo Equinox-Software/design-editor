@@ -1,5 +1,6 @@
 // Actions on reusable components, and the Components list in the Library.
 
+import { showGlyph } from "./glyphs.ts";
 import type { Editor } from "./state.ts";
 import type { DesignNode } from "./model.ts";
 import { findNode, walkNodes } from "./model.ts";
@@ -188,7 +189,10 @@ export function renderComponents(editor: Editor, container: HTMLElement, summary
         actions.appendChild(element);
       };
       button("Insert copy", "primary-btn", () => hooks.insert(name));
-      if (local) button("Go to", "ghost-btn", () => hooks.jump(master.id));
+      if (local) {
+        button("Go to", "ghost-btn", () => hooks.jump(master.id));
+        showGlyph(actions.lastElementChild as HTMLButtonElement, "target", "Go to the main version");
+      }
       card.append(frame, title, uses, actions);
       return card;
     }),

@@ -59,7 +59,6 @@ const MAX_FAILURES = 5;
 export async function followThread(id: string, step: (progress: ThreadProgress) => void, delay = POLL_DELAY): Promise<void> {
   for (let failures = 0; failures < MAX_FAILURES; ) {
     await new Promise((resolve) => setTimeout(resolve, delay));
-    if (document.hidden) continue;
     try {
       const progress = await apiRequest<ThreadProgress>(fetch, `api/agent/threads/${encodeURIComponent(id)}`);
       failures = 0;

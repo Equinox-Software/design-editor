@@ -797,6 +797,60 @@ select {
   line-height: 1;
 }
 
+.glyph {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Without specificity, so that a rule that hides one of them still wins. */
+:where(.with-glyph:is(.ghost-btn, .primary-btn, .link-btn, .dock-btn, .state-export)) {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}
+
+.with-glyph:is(.ghost-btn, .primary-btn) {
+  padding: 5px 7px;
+}
+
+.with-glyph.ghost-btn.small {
+  padding: 3px 5px;
+}
+
+.with-glyph.link-btn {
+  padding: 3px;
+}
+
+.with-glyph.link-btn .glyph,
+.with-glyph.small .glyph,
+.state-export .glyph {
+  width: 14px;
+  height: 14px;
+}
+
+.with-glyph.is-busy .glyph {
+  animation: glyph-turn 0.9s linear infinite;
+}
+
+@keyframes glyph-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .with-glyph.is-busy .glyph {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
 .icon-btn:hover {
   background: var(--surface-2);
 }
@@ -2800,18 +2854,45 @@ select {
 
 /* ---------- scrollbars ---------- */
 
-.panel-body::-webkit-scrollbar,
-#agent-messages::-webkit-scrollbar,
-#inspector::-webkit-scrollbar {
-  width: 10px;
+/* Thin and without a track; the transparent border keeps the thumb off the edge
+   while the whole width stays easy to grab. */
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
 }
 
-.panel-body::-webkit-scrollbar-thumb,
-#agent-messages::-webkit-scrollbar-thumb,
-#inspector::-webkit-scrollbar-thumb {
-  background: var(--scroll-thumb);
-  border-radius: 10px;
-  border: 3px solid var(--surface);
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 36px;
+  min-width: 36px;
+  border: 3px solid transparent;
+  border-radius: 8px;
+  background: var(--scroll-thumb) content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+  background: var(--border-strong) content-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+  border-width: 2px;
+  background: var(--muted) content-box;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
 }
 
 /* ---------- narrow screens ---------- */
@@ -6933,4 +7014,244 @@ a.track-key:hover {
   .track-group progress {
     display: none;
   }
+}
+
+/* ---------- git and versions ---------- */
+
+.project-git {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.project-git .codebase-label {
+  margin-right: 4px;
+}
+
+.project-git a.codebase-path {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.project-git a.codebase-path:hover {
+  text-decoration: underline;
+}
+
+.git-state {
+  flex: none;
+  margin-left: auto;
+  padding-left: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.git-state.waiting {
+  color: var(--accent);
+}
+
+.settings-row .project-git {
+  justify-content: flex-end;
+}
+
+.settings-row .project-git .codebase-label {
+  display: none;
+}
+
+.git-setup form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.git-setup .settings-row {
+  min-height: 0;
+  padding: 0;
+  font-size: 12.5px;
+}
+
+.git-setup .link-btn {
+  align-self: flex-start;
+  margin-top: -6px;
+  font-size: 12px;
+}
+
+.git-setup footer .danger {
+  margin-right: auto;
+}
+
+.git-setup [role="status"]:empty {
+  display: none;
+}
+
+#history-body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: auto;
+  padding: 12px 16px 16px;
+}
+
+#history-body > .ghost-btn {
+  align-self: center;
+  margin-top: 12px;
+}
+
+.history-save {
+  display: flex;
+  gap: 8px;
+}
+
+.history-save input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12.5px;
+}
+
+.history-date-head {
+  margin: 18px 0 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.history-day {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-version {
+  padding: 10px 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.history-version-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.history-version-head .history-time {
+  width: 40px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.history-note {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-author {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-what {
+  padding-left: 48px;
+}
+
+.history-changes {
+  margin: 4px 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.history-changes .link-btn {
+  padding-left: 0;
+  font-size: 12px;
+}
+
+.history-pictures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.history-picture {
+  margin: 0;
+}
+
+.history-picture .screen-picture {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.history-picture figcaption {
+  max-width: 150px;
+  margin-top: 3px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-more {
+  align-self: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+#history-body .empty-note .glyph {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: -3px;
+}
+
+@media (max-width: 600px) {
+  .history-what {
+    padding-left: 0;
+  }
+
+  .history-author {
+    visibility: hidden;
+  }
+}
+
+.agent-head > span {
+  margin-right: auto;
+}
+
+#agent-notify {
+  color: var(--muted);
+}
+
+#agent-notify[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+#theme-code .settings-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 6px 0;
+}
+
+.insp-row > .with-glyph.ghost-btn {
+  flex: 1;
 }

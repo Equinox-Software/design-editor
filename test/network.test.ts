@@ -3,7 +3,7 @@ import { buildServerNetworkInfo, isShareHostname, parseServerOptions, preferredS
 
 describe("server options", () => {
   test("defaults to localhost and reads HOST and PORT", () => {
-    expect(parseServerOptions([], {})).toEqual({ hostname: "localhost", port: 0, help: false });
+    expect(parseServerOptions([], {})).toEqual({ hostname: "localhost", port: null, help: false });
     expect(parseServerOptions([], { HOST: "0.0.0.0", PORT: "4321" })).toEqual({ hostname: "0.0.0.0", port: 4321, help: false });
   });
 

@@ -223,7 +223,7 @@ describe("screens", () => {
     editor.select([editor.doc.root[0].children[0].id]);
     renderInspector(editor, container);
     expect(container.textContent).toContain("Link");
-    expect(container.textContent).toContain("Pick target");
+    expect(container.querySelector('button[aria-label="Pick target"]')).not.toBeNull();
   });
 });
 

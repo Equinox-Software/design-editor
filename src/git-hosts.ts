@@ -1,0 +1,50 @@
+// What an address of a git repository tells about where it is kept. Pure data.
+
+export type GitHost = "github" | "gitlab" | "bitbucket" | "other";
+
+export const GIT_HOSTS: ReadonlyArray<{ id: GitHost; label: string; example: string; create: string | null }> = [
+  { id: "github", label: "GitHub", example: "https://github.com/your-name/designs.git", create: "https://github.com/new" },
+  { id: "gitlab", label: "GitLab", example: "https://gitlab.com/your-name/designs.git", create: "https://gitlab.com/projects/new#blank_project" },
+  { id: "bitbucket", label: "Bitbucket", example: "https://bitbucket.org/your-team/designs.git", create: "https://bitbucket.org/repo/create" },
+  { id: "other", label: "Other", example: "ssh://git@git.example.com/designs.git", create: null },
+];
+
+interface Address {
+  host: string;
+  path: string;
+}
+
+function readAddress(url: string): Address | null {
+  const short = /^(?:[\w.-]+@)?([\w.-]+\.[a-z]{2,}):(?!\/)(.+)$/i.exec(url);
+  const long = /^(?:https?|ssh):\/\/(?:[^@/]*@)?([\w.-]+)(?::\d+)?\/(.+)$/i.exec(url);
+  const [, host, path] = short ?? long ?? [];
+  return host && path ? { host: host.toLowerCase(), path: path.replace(/\.git\/?$|\/$/, "") } : null;
+}
+
+export function hostOf(url: string): GitHost {
+  const host = readAddress(url)?.host ?? "";
+  if (host === "github.com") return "github";
+  if (host === "bitbucket.org") return "bitbucket";
+  return /(?:^|\.)gitlab\./.test(host) ? "gitlab" : "other";
+}
+
+/** The page of the repository, where the host is known to have one under the same path. */
+export function webAddress(url: string): string | null {
+  const address = readAddress(url);
+  return address && hostOf(url) !== "other" ? `https://${address.host}/${address.path}` : null;
+}
+
+export function commitAddress(url: string, hash: string): string | null {
+  const web = webAddress(url);
+  const between = { github: "commit", gitlab: "-/commit", bitbucket: "commits", other: "" }[hostOf(url)];
+  return web && `${web}/${between}/${hash}`;
+}
+
+/** Short enough for a list: "github.com/your-name/designs". */
+export function shortAddress(url: string): string {
+  const address = readAddress(url);
+  return address ? `${address.host}/${address.path}` : url;
+}
+
+/** Hides a password in an address. */
+export const withoutPassword = (url: string): string => url.replace(/^(\w+:\/\/[^:@/]*):[^@/]*@/, "$1@");

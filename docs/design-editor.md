@@ -9,8 +9,8 @@ bun run dev
 ```
 
 `serve.ts` is a tiny Bun server: it bundles `src/main.ts` on the fly at
-`/app.js` and serves the static files. Open the printed URL (a random port
-unless `PORT` is set).
+`/app.js` and serves the static files. Open the printed URL (port 4780,
+or a free one when it is taken, unless `PORT` is set).
 
 The editor can also be served behind a reverse proxy under a path prefix such
 as `https://host/factory/editor/`. All browser-facing URLs are relative to the

@@ -154,9 +154,11 @@ interface WorkspaceMeta {
   look?: Look;
   /** Epics, projects, pages and queries its designs are tracked against. */
   tracking?: string[];
+  /** Where its versions are pushed; the address itself is kept by git. */
+  remote?: { branch: string; autoPush: boolean };
 }
 
-async function readMeta(dir: string): Promise<WorkspaceMeta> {
+export async function readMeta(dir: string): Promise<WorkspaceMeta> {
   try {
     const value = (await Bun.file(join(dir, WORKSPACE_FILE)).json()) as WorkspaceMeta;
     if (!value || typeof value !== "object") return { version: 1 };
@@ -170,6 +172,17 @@ async function readMeta(dir: string): Promise<WorkspaceMeta> {
 
 async function writeMeta(dir: string, meta: WorkspaceMeta): Promise<void> {
   await Bun.write(join(dir, WORKSPACE_FILE), `${JSON.stringify(meta, null, 2)}\n`);
+}
+
+export async function updateMeta(dir: string, values: Partial<WorkspaceMeta>): Promise<void> {
+  await writeMeta(dir, { ...(await readMeta(dir)), ...values });
+}
+
+/** The folder of a project that exists. */
+export async function projectFolder(root: string, name: string): Promise<string> {
+  const dir = projectDir(root, name);
+  if (!(await exists(dir))) throw new Error(`no project named "${name}"`);
+  return dir;
 }
 
 async function projectInfo(name: string, dir: string): Promise<ProjectInfo> {
@@ -251,10 +264,11 @@ export class ConflictError extends Error {
   }
 }
 
+const MAX_NOTE = 200;
 const saveQueues = new Map<string, Promise<unknown>>();
 
 /** Writes a file. With `base`, the version it was read as, a change made in between is not overwritten; null expects no file. */
-export async function writeProjectFile(root: string, name: string, relative: string, content: string, base?: string | null): Promise<HistoryEntry | null> {
+export async function writeProjectFile(root: string, name: string, relative: string, content: string, base?: string | null, note = ""): Promise<HistoryEntry | null> {
   guardWorkspacePath(relative);
   const dir = projectDir(root, name);
   const file = insideProject(dir, relative);
@@ -278,7 +292,7 @@ export async function writeProjectFile(root: string, name: string, relative: str
       if (saveQueues.get(file) === written) saveQueues.delete(file);
     });
   await written;
-  return commitWorkspace(dir, `Save ${relative}`);
+  return commitWorkspace(dir, note.replace(/\s+/g, " ").trim().slice(0, MAX_NOTE) || `Save ${relative}`);
 }
 
 /** The blank starter: one empty screen named after the project. */
@@ -474,28 +488,30 @@ export async function browseFolder(rawPath: string): Promise<BrowseResult> {
 // and bring an old version back. Versioning is best effort - a save must never
 // fail because git did.
 
-interface GitResult {
-  code: number;
+export interface GitResult {
+  /** Null when it was stopped for taking too long. */
+  code: number | null;
   stdout: string;
   stderr: string;
 }
 
-async function git(dir: string, args: string[]): Promise<GitResult> {
+export async function git(dir: string, args: string[], timeout?: number): Promise<GitResult> {
   const proc = Bun.spawn(["git", "--no-optional-locks", ...args], {
     cwd: dir,
     stdout: "pipe",
     stderr: "pipe",
-    env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+    env: { ...process.env, GIT_TERMINAL_PROMPT: "0", LC_ALL: "C" },
+    timeout,
   });
   const [stdout, stderr, code] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text(), proc.exited]);
-  return { code, stdout, stderr };
+  return { code: proc.signalCode ? null : code, stdout, stderr };
 }
 
 async function isRepo(dir: string): Promise<boolean> {
   return exists(join(dir, ".git"));
 }
 
-async function ensureRepo(dir: string): Promise<void> {
+export async function ensureRepo(dir: string): Promise<void> {
   if (await isRepo(dir)) return;
   let init = await git(dir, ["init", "-q", "-b", "main"]);
   if (init.code !== 0) init = await git(dir, ["init", "-q"]); // git before 2.28 has no -b
@@ -507,7 +523,7 @@ async function ensureRepo(dir: string): Promise<void> {
  * machine-local configuration, and restoring an old design version should not
  * silently drop it. `.git/info/exclude` is local, so imported repos stay clean.
  */
-async function ignoreWorkspaceMeta(dir: string): Promise<void> {
+export async function ignoreWorkspaceMeta(dir: string): Promise<void> {
   const exclude = join(dir, ".git", "info", "exclude");
   const current = await Bun.file(exclude).text().catch(() => "");
   if (current.split("\n").some((line) => line.trim() === WORKSPACE_FILE)) return;
@@ -526,19 +542,20 @@ function parseLogEntry(line: string): HistoryEntry {
 // otherwise fight over the index lock.
 const commitQueues = new Map<string, Promise<unknown>>();
 
-/** Commits every change in a workspace; resolves to the new commit or null. */
-export function commitWorkspace(dir: string, message: string): Promise<HistoryEntry | null> {
-  const previous = commitQueues.get(dir) ?? Promise.resolve();
-  const next = previous
-    .catch(() => {})
-    .then(() => commitNow(dir, message))
-    .catch(() => null);
+/** Runs git work on a workspace after what is already waiting for it. */
+export function inRepository<T>(dir: string, work: () => Promise<T>): Promise<T> {
+  const next = (commitQueues.get(dir) ?? Promise.resolve()).catch(() => {}).then(work);
   commitQueues.set(dir, next);
-  void next.finally(() => {
-    if (commitQueues.get(dir) === next) commitQueues.delete(dir);
-  });
+  void next
+    .catch(() => {})
+    .then(() => {
+      if (commitQueues.get(dir) === next) commitQueues.delete(dir);
+    });
   return next;
 }
+
+/** Commits every change in a workspace; resolves to the new commit or null. */
+export const commitWorkspace = (dir: string, message: string): Promise<HistoryEntry | null> => inRepository(dir, () => commitNow(dir, message)).catch(() => null);
 
 async function commitNow(dir: string, message: string): Promise<HistoryEntry | null> {
   await ensureRepo(dir);
@@ -555,10 +572,14 @@ async function commitNow(dir: string, message: string): Promise<HistoryEntry | n
   return head.code === 0 ? parseLogEntry(head.stdout.trim()) : null;
 }
 
+/** Agents and other programs write files without making a version of them. */
+export const commitOthersWork = (dir: string): Promise<HistoryEntry | null> => commitWorkspace(dir, "Edited outside of Slate");
+
 /** Recent commits of a workspace, newest first; empty when it has none. */
 export async function projectHistory(root: string, name: string, file: string | null = null, limit = 50): Promise<HistoryEntry[]> {
   const dir = projectDir(root, name);
   if (!(await exists(dir)) || !(await isRepo(dir))) return [];
+  await commitOthersWork(dir);
   const log = await git(dir, ["log", `-n${limit}`, `--format=${LOG_FORMAT}`, ...(file === null ? [] : ["--", `:(literal)${file}`])]);
   // An empty repository exits non-zero: there simply is no history yet.
   if (log.code !== 0) return [];
@@ -772,7 +793,7 @@ export async function jsonBody(request: Request): Promise<Record<string, unknown
  *   POST /api/projects                    create from a template
  *   POST /api/projects/import             clone a git repo, copy a folder or link a codebase
  *   GET  /api/projects/<name>/file        read one file (?path=relative); its version is in x-slate-version
- *   PUT  /api/projects/<name>/file        write one file; 409 if x-slate-base names another version
+ *   PUT  /api/projects/<name>/file        write one file (&note= what changed); 409 if x-slate-base names another version
  *   POST /api/projects/<name>/codebase    connect a codebase { path }
  *   DELETE /api/projects/<name>/codebase  disconnect it
  *   PUT  /api/projects/<name>/live        remember the running web app { url }
@@ -846,7 +867,7 @@ export async function handleProjectsRequest(request: Request, root: string = pro
         if (request.method === "PUT") {
           const text = await request.text();
           const base = request.headers.get("x-slate-base");
-          const version = await writeProjectFile(root, name, relative, text, base === null ? undefined : base === "none" ? null : base);
+          const version = await writeProjectFile(root, name, relative, text, base === null ? undefined : base === "none" ? null : base, url.searchParams.get("note") ?? "");
           return Response.json({ saved: true, project: name, path: relative, version, content: contentVersion(text) });
         }
       }

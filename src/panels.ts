@@ -2,6 +2,7 @@
 // Every function rebuilds its container from the editor state; main.ts skips
 // a panel while it contains the focused element so typing never gets lost.
 
+import { showGlyph, type Glyph } from "./glyphs.ts";
 import { trackingField } from "./tracking-view.ts";
 import type { Editor } from "./state.ts";
 import type { ComponentProperty, DesignNode, IconRef, ImageFit, JsonFormsElement, ResizeRule, SizingMode, StackAlign, StackJustify } from "./model.ts";
@@ -1033,8 +1034,7 @@ function renderLinkInspector(editor: Editor, container: HTMLElement, node: Desig
   const actions = el("div", "insp-row link-actions");
   const pick = el("button", "ghost-btn") as HTMLButtonElement;
   pick.type = "button";
-  pick.textContent = "Pick target";
-  pick.title = "Link mode: click a screen frame on the canvas";
+  showGlyph(pick, "pointer", "Pick target", "Pick the target: click a screen on the canvas (L)");
   pick.addEventListener("click", () => {
     editor.tool = "link";
     editor.emit();
@@ -1044,13 +1044,13 @@ function renderLinkInspector(editor: Editor, container: HTMLElement, node: Desig
   if (target) {
     const go = el("button", "ghost-btn") as HTMLButtonElement;
     go.type = "button";
-    go.textContent = "Go";
+    showGlyph(go, "target", "Go to the target");
     go.addEventListener("click", () => goToScreen(target, node.link?.state));
     actions.appendChild(go);
 
     const clear = el("button", "ghost-btn") as HTMLButtonElement;
     clear.type = "button";
-    clear.textContent = "Clear";
+    showGlyph(clear, "unlink", "Clear the link");
     clear.addEventListener("click", () =>
       editor.update((doc) => {
         const selected = findNode(doc.root, node.id);
@@ -1771,39 +1771,36 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
     }
     const sectionAlign = section(container, "Align");
     const grid = el("div", "insp-row three");
-    const modes: Array<["left" | "hcenter" | "right" | "top" | "vcenter" | "bottom", string]> = [
-      ["left", "Left"], ["hcenter", "Center"], ["right", "Right"],
-      ["top", "Top"], ["vcenter", "Middle"], ["bottom", "Bottom"],
+    const modes: Array<["left" | "hcenter" | "right" | "top" | "vcenter" | "bottom", Glyph, string]> = [
+      ["left", "align-left", "Align left"], ["hcenter", "center-x", "Center horizontally"], ["right", "align-right", "Align right"],
+      ["top", "align-top", "Align top"], ["vcenter", "center-y", "Center vertically"], ["bottom", "align-bottom", "Align bottom"],
     ];
-    for (const [mode, label] of modes) {
+    for (const [mode, icon, label] of modes) {
       const button = el("button", "ghost-btn") as HTMLButtonElement;
       button.type = "button";
-      button.textContent = label;
-      button.style.fontSize = "11.5px";
-      button.style.padding = "4px 6px";
+      showGlyph(button, icon, label);
       button.addEventListener("click", () => align(editor, mode));
       grid.appendChild(button);
     }
     sectionAlign.appendChild(grid);
-    const button = (label: string, title: string, onClick: () => void): HTMLButtonElement => {
+    const button = (icon: Glyph, label: string, title: string, onClick: () => void): HTMLButtonElement => {
       const element = el("button", "ghost-btn") as HTMLButtonElement;
       element.type = "button";
-      element.textContent = label;
-      element.title = title;
+      showGlyph(element, icon, label, title);
       element.addEventListener("click", onClick);
       return element;
     };
     if (ids.length > 2) {
       const spacing = el("div", "insp-row");
-      for (const [axis, label] of [["x", "Space ↔"], ["y", "Space ↕"]] as const) {
-        spacing.appendChild(button(label, "Equal gaps between the outermost layers", () => editor.update((doc) => distributeLayers(doc, ids, axis))));
+      for (const [axis, label] of [["x", "Space evenly, horizontally"], ["y", "Space evenly, vertically"]] as const) {
+        spacing.appendChild(button(`space-${axis}`, label, `${label}: equal gaps between the outermost layers`, () => editor.update((doc) => distributeLayers(doc, ids, axis))));
       }
       sectionAlign.appendChild(spacing);
     }
     const actions = el("div", "insp-actions");
-    actions.appendChild(button("Group", "Wrap the layers in a frame (Cmd+G)", () => groupSelection(editor)));
+    actions.appendChild(button("group", "Group", "Group: wrap the layers in a frame (Ctrl/Cmd+G)", () => groupSelection(editor)));
     const del = el("button", "ghost-btn") as HTMLButtonElement;
-    del.textContent = "Delete";
+    showGlyph(del, "trash", "Delete", "Delete (Del)");
     del.addEventListener("click", () => deleteSelection(editor));
     actions.appendChild(del);
     container.appendChild(actions);
@@ -1843,11 +1840,10 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
   geometry.append(row1, row2);
   if (centeringParent(editor.doc, node.id)) {
     const centerRow = el("div", "insp-row");
-    for (const [axis, label] of [["x", "Center ↔"], ["y", "Center ↕"]] as const) {
+    for (const [axis, label] of [["x", "Center horizontally"], ["y", "Center vertically"]] as const) {
       const button = el("button", "ghost-btn") as HTMLButtonElement;
       button.type = "button";
-      button.textContent = label;
-      button.title = `Center ${axis === "x" ? "horizontally" : "vertically"} in the parent frame`;
+      showGlyph(button, `center-${axis}`, label, `${label} in the parent frame`);
       button.addEventListener("click", () => editor.update((doc) => centerInParent(doc, node.id, axis)));
       centerRow.appendChild(button);
     }
@@ -2121,15 +2117,15 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
 
   const actions = el("div", "insp-actions");
   const duplicate = el("button", "ghost-btn") as HTMLButtonElement;
-  duplicate.textContent = "Duplicate";
+  showGlyph(duplicate, "duplicate", "Duplicate");
   duplicate.addEventListener("click", () => duplicateSelection(editor));
   const del = el("button", "ghost-btn") as HTMLButtonElement;
-  del.textContent = "Delete";
+  showGlyph(del, "trash", "Delete", "Delete (Del)");
   del.addEventListener("click", () => deleteSelection(editor));
   actions.append(duplicate, del);
   if (componentObstacle(editor.doc, node.id) === null) {
     const component = el("button", "ghost-btn") as HTMLButtonElement;
-    component.textContent = "Create component";
+    showGlyph(component, "component", "Create component");
     component.addEventListener("click", () => createComponent(editor));
     actions.append(component);
   }
@@ -2509,8 +2505,7 @@ export function renderScreens(
     meta.textContent = `${screen.states.length} ${screen.states.length === 1 ? "state" : "states"} · ${screen.outgoing.length} out · ${screen.incoming.length} in`;
     const exportAll = el("button", "ghost-btn screen-export") as HTMLButtonElement;
     exportAll.type = "button";
-    exportAll.textContent = "Export image";
-    exportAll.title = "Export every state side by side as one PNG";
+    showGlyph(exportAll, "image", "Export image", "Export every state side by side as one PNG");
     exportAll.addEventListener("click", () =>
       onExportImage(
         screen.states.flatMap((state) =>
@@ -2537,9 +2532,7 @@ export function renderScreens(
       chip.addEventListener("click", () => onJump(state.frameIds[0]));
       const exportState = el("button", "state-export") as HTMLButtonElement;
       exportState.type = "button";
-      exportState.textContent = "PNG";
-      exportState.title = `Export ${screen.id} · ${state.name} as an image`;
-      exportState.setAttribute("aria-label", `Export ${screen.id} ${state.name} as an image`);
+      showGlyph(exportState, "image", `Export ${screen.id} ${state.name} as an image`);
       exportState.addEventListener("click", () =>
         onExportImage(
           state.frameIds.map((frameId, index) => ({

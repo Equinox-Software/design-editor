@@ -72,12 +72,13 @@ export async function prepareAssets(options: { root?: string; out?: string } = {
   if (!bridge.success) throw new Error(`bridge build failed\n${bridge.logs.map(String).join("\n")}`);
   await Bun.write(join(assets, "bridge.js"), bridge.outputs[0]);
 
-  for (const file of ["index.html", "styles.css", "favicon.svg", "company-theme.example.json"]) {
+  for (const file of ["index.html", "styles.css", "favicon.svg", "sw.js", "manifest.webmanifest", "company-theme.example.json"]) {
     await cp(join(root, file), join(assets, file));
   }
   if (await Bun.file(join(root, "company-theme.json")).exists()) {
     await cp(join(root, "company-theme.json"), join(assets, "company-theme.json"));
   }
+  await cp(join(root, "icons"), join(assets, "icons"), { recursive: true });
   await cp(join(root, "data"), join(assets, "data"), { recursive: true });
   await cp(join(root, "samples"), join(assets, "samples"), { recursive: true });
 

@@ -5,6 +5,7 @@
 // creates a project from a template or imports one from git or a local folder.
 
 import { FRAMEWORKS, frameworkLabel, type Framework } from "./components.ts";
+import { showGlyph } from "./glyphs.ts";
 import { highlightHtml } from "./highlight.ts";
 import { isLook, LOOKS, type Look } from "./looks.ts";
 import { skeleton } from "./skeleton.ts";
@@ -119,6 +120,8 @@ export interface ProjectHooks {
     change: (options: { lang?: string; screen?: string }) => void;
   };
   openLive?: (url: string) => void;
+  /** The line about the repository a project is pushed to. */
+  gitRow?: (project: string) => HTMLElement;
   /** The look of a project was changed. */
   lookChanged?: (project: string, look: Look | null) => void;
   /** Shows how a file was in an older version, next to how it is now. */
@@ -171,8 +174,8 @@ export class SaveConflict extends Error {}
  * `base` is the version it was read as, null when the file must not exist yet,
  * and undefined to overwrite whatever is there.
  */
-export async function saveProjectFile(project: string, path: string, text: string, base?: string | null, request: typeof fetch = fetch): Promise<SaveResult> {
-  return apiRequest<SaveResult>(request, fileUrl(project, path), { method: "PUT", body: text, ...(base === undefined ? {} : { headers: { "x-slate-base": base ?? "none" } }) });
+export async function saveProjectFile(project: string, path: string, text: string, base?: string | null, note = "", request: typeof fetch = fetch): Promise<SaveResult> {
+  return apiRequest<SaveResult>(request, `${fileUrl(project, path)}${note ? `&note=${encodeURIComponent(note)}` : ""}`, { method: "PUT", body: text, ...(base === undefined ? {} : { headers: { "x-slate-base": base ?? "none" } }) });
 }
 
 export async function readProjectFile(project: string, path: string, request: typeof fetch = fetch): Promise<{ text: string; version: string | null }> {
@@ -283,7 +286,8 @@ function createFolderBrowser(request: typeof fetch, initial: string, onNavigate?
   const render = (): void => {
     element.replaceChildren();
     const bar = el("div", "folder-bar");
-    const up = el("button", "ghost-btn", "↑ Up");
+    const up = el("button", "ghost-btn");
+    showGlyph(up, "up", "Up", "One folder up");
     up.type = "button";
     up.disabled = !folder?.parent;
     up.addEventListener("click", () => {
@@ -383,7 +387,8 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       const body = el("pre", "history-diff");
       body.hidden = true;
       let loaded = false;
-      const diff = el("button", "link-btn", "Diff");
+      const diff = el("button", "link-btn");
+      showGlyph(diff, "diff", "Diff", "Show the changed lines");
       diff.type = "button";
       diff.setAttribute("aria-expanded", "false");
       diff.addEventListener("click", () => {
@@ -405,9 +410,9 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         );
       });
 
-      const restore = el("button", "link-btn danger", "Restore");
+      const restore = el("button", "link-btn danger");
       restore.type = "button";
-      restore.setAttribute("aria-label", `Restore version ${entry.short}`);
+      showGlyph(restore, "restore", `Restore version ${entry.short}`, "Restore: brings all files of this version back");
       restore.addEventListener("click", () => {
         if (!restore.classList.contains("armed")) {
           restore.classList.add("armed");
@@ -427,7 +432,8 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
           },
           (cause) => {
             restore.disabled = false;
-            restore.textContent = "Restore";
+            restore.classList.remove("armed");
+            showGlyph(restore, "restore", `Restore version ${entry.short}`);
             hooks.toast(`Could not restore: ${message(cause)}`);
           },
         );
@@ -435,9 +441,9 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
 
       const file = hooks.active();
       if (hooks.compareVersion && file?.project === name) {
-        const compare = el("button", "link-btn", "Compare");
+        const compare = el("button", "link-btn");
         compare.type = "button";
-        compare.title = `Show ${file.path} as it was then next to the open design`;
+        showGlyph(compare, "compare", "Compare", `Show ${file.path} as it was then next to the open design`);
         compare.addEventListener("click", () => {
           void apiRequest<string>(fetcher, projectUrl(name, `/history/${entry.hash}/file?path=${encodeURIComponent(file.path)}`)).then(
             (text) => hooks.compareVersion!(name, file.path, entry, text),
@@ -793,8 +799,9 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     if (project.liveUrl) {
       const address = el("code", "codebase-path", project.liveUrl);
       address.title = project.liveUrl;
-      const change = el("button", "link-btn", "Change");
+      const change = el("button", "link-btn");
       change.type = "button";
+      showGlyph(change, "pencil", "Change the address");
       change.addEventListener("click", edit);
       row.append(address, change);
     }
@@ -811,10 +818,12 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     const create = el("button", "primary-btn", "New project");
     create.type = "button";
     create.addEventListener("click", () => openWizard("new"));
-    const importProject = el("button", "ghost-btn", "Import project");
+    const importProject = el("button", "ghost-btn");
+    showGlyph(importProject, "import", "Import project");
     importProject.type = "button";
     importProject.addEventListener("click", () => openWizard("git"));
-    const refresh = el("button", "ghost-btn", "Refresh");
+    const refresh = el("button", "ghost-btn");
+    showGlyph(refresh, "refresh", "Refresh");
     refresh.type = "button";
     refresh.addEventListener("click", () => void reload());
     actions.append(create, importProject, refresh);
@@ -888,11 +897,13 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         path.title = connected.path;
         codebase.append(label, path);
         if (!connected.exists) codebase.appendChild(el("span", "codebase-missing", "missing"));
-        const change = el("button", "link-btn", "Change");
+        const change = el("button", "link-btn");
         change.type = "button";
+        showGlyph(change, "pencil", "Change", "Choose another folder");
         change.addEventListener("click", () => openCodebasePicker(project.name, connected.path));
-        const remove = el("button", "link-btn danger", "Disconnect");
+        const remove = el("button", "link-btn danger");
         remove.type = "button";
+        showGlyph(remove, "unlink", "Disconnect", "Disconnect the codebase");
         remove.addEventListener("click", () => void disconnectCodebase(project.name));
         codebase.append(change, remove);
       } else {
@@ -909,6 +920,8 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       }
       card.appendChild(renderLook(project));
       if (hooks.openLive) card.appendChild(renderLive(project));
+
+      if (hooks.gitRow) card.appendChild(hooks.gitRow(project.name));
 
       const versions = el("div", "project-history");
       const historyButton = el("button", "ghost-btn small", "History");

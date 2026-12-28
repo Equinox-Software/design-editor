@@ -1,0 +1,152 @@
+import { afterEach, beforeEach, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { exchange, handleRemoteRequest, type Exchange, type RemoteInfo } from "../git-remote.ts";
+import { createProject, git, projectHistory, readProjectFile, writeProjectFile } from "../project-server.ts";
+import { commitAddress, hostOf, shortAddress, webAddress, withoutPassword } from "../src/git-hosts.ts";
+
+setDefaultTimeout(60_000);
+
+describe("addresses", () => {
+  test.each([
+    ["https://github.com/acme/shop.git", "github", "https://github.com/acme/shop"],
+    ["git@github.com:acme/shop.git", "github", "https://github.com/acme/shop"],
+    ["https://someone@bitbucket.org/acme/shop.git", "bitbucket", "https://bitbucket.org/acme/shop"],
+    ["https://gitlab.example.com/a/b/shop", "gitlab", "https://gitlab.example.com/a/b/shop"],
+    ["ssh://git@git.example.com:7999/a/shop.git", "other", null],
+    ["C:\\repos\\shop.git", "other", null],
+  ])("%s", (url, host, web) => {
+    expect(hostOf(url)).toBe(host as never);
+    expect(webAddress(url)).toBe(web);
+  });
+
+  test("link to a version and stay short", () => {
+    expect(commitAddress("git@gitlab.com:acme/shop.git", "abc")).toBe("https://gitlab.com/acme/shop/-/commit/abc");
+    expect(shortAddress("ssh://git@git.example.com:7999/a/shop.git")).toBe("git.example.com/a/shop");
+  });
+
+  test("never show a password", () => {
+    expect(withoutPassword("https://me:secret@github.com/a/b.git")).toBe("https://me@github.com/a/b.git");
+  });
+});
+
+describe("pushing a project", () => {
+  let root = "";
+  let there = "";
+  const design = (fill: string, name = "Login"): string => `name "Shop"\n\nframe "${name}" 0 0 320 480 {\n  fill ${fill}\n}\n`;
+
+  const ask = async <T = RemoteInfo & { error?: string }>(name: string, method = "GET", body?: unknown, action = "", address = "127.0.0.1"): Promise<T> => {
+    const request = new Request(`http://localhost:5000/api/projects/${name}/remote${action}`, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
+    return (await (await handleRemoteRequest(request, { address, root }))!.json()) as T;
+  };
+
+  beforeEach(async () => {
+    root = await mkdtemp(join(tmpdir(), "slate-remote-"));
+    there = join(root, ".there.git");
+    await git(root, ["init", "-q", "--bare", "-b", "main", there]);
+    for (const name of ["here", "other"]) await createProject(root, { name });
+  });
+  afterEach(() => rm(root, { recursive: true, force: true }));
+
+  /** A second copy of the project, as somebody else has it. */
+  const copyOfOthers = async (): Promise<string> => {
+    const dir = join(root, "theirs");
+    await git(root, ["clone", "-q", there, dir]);
+    await ask("theirs", "PUT", { url: there, branch: "main" });
+    return dir;
+  };
+
+  test("starts without a repository", async () => {
+    expect(await ask("here")).toEqual({ url: null, suggested: null, branch: "main", autoPush: false, ahead: 0, behind: 0 });
+    expect((await ask("here", "POST", undefined, "/push")).error).toContain("No repository");
+  });
+
+  test("sends every version once", async () => {
+    expect(await ask("here", "PUT", { url: there, autoPush: true })).toMatchObject({ url: there, branch: "main", autoPush: true, ahead: 1 });
+    await writeProjectFile(root, "here", "a.slate", design("#ffffff"));
+    expect(await ask<Exchange>("here", "POST", undefined, "/push")).toMatchObject({ pushed: 2, pulled: 0, ahead: 0 });
+    expect(await ask<Exchange>("here", "POST", undefined, "/push")).toMatchObject({ pushed: 0 });
+    expect((await git(there, ["log", "--format=%s", "main"])).stdout.trim().split("\n")).toEqual(["Save a.slate", "Create workspace"]);
+  });
+
+  test("the workspace settings stay here", async () => {
+    await ask("here", "PUT", { url: there });
+    await ask("here", "POST", undefined, "/push");
+    expect((await git(there, ["ls-tree", "--name-only", "main"])).stdout).not.toContain(".slate-workspace.json");
+  });
+
+  test("brings in what others pushed before pushing", async () => {
+    await ask("here", "PUT", { url: there });
+    await writeProjectFile(root, "here", "a.slate", design("#ffffff"));
+    await ask("here", "POST", undefined, "/push");
+    await copyOfOthers();
+    await writeProjectFile(root, "theirs", "b.slate", design("#000000", "Theirs"));
+    expect(await ask<Exchange>("theirs", "POST", undefined, "/push")).toMatchObject({ pushed: 1 });
+    await writeProjectFile(root, "here", "a.slate", design("#ff0000"));
+    expect(await ask<Exchange>("here", "POST", undefined, "/push")).toMatchObject({ pulled: 1, pushed: 2, ahead: 0, behind: 0 });
+    expect(await readProjectFile(root, "here", "b.slate")).toContain("Theirs");
+    expect(await ask<Exchange>("theirs", "POST", undefined, "/pull")).toMatchObject({ pulled: 2, pushed: 0 });
+    expect((await readProjectFile(root, "theirs", "a.slate"))).toContain("#ff0000");
+  }, 30_000);
+
+  test("leaves the project alone when both changed the same place", async () => {
+    await ask("here", "PUT", { url: there });
+    await writeProjectFile(root, "here", "a.slate", design("#ffffff"));
+    await ask("here", "POST", undefined, "/push");
+    await copyOfOthers();
+    await writeProjectFile(root, "theirs", "a.slate", design("#000000"));
+    await ask("theirs", "POST", undefined, "/push");
+    await writeProjectFile(root, "here", "a.slate", design("#ff0000"));
+    expect((await ask("here", "POST", undefined, "/push")).error).toContain("a.slate was changed here and there");
+    expect(await readProjectFile(root, "here", "a.slate")).toBe(design("#ff0000"));
+    expect((await git(join(root, "here"), ["status", "--porcelain"])).stdout).toBe("");
+    expect(await writeProjectFile(root, "here", "a.slate", design("#00ff00"))).not.toBeNull();
+  }, 30_000);
+
+  test("does not mix with a branch that holds something else", async () => {
+    await ask("here", "PUT", { url: there });
+    await ask("here", "POST", undefined, "/push");
+    await writeProjectFile(root, "other", "x.slate", design("#123456"));
+    await ask("other", "PUT", { url: there });
+    expect((await ask("other", "POST", undefined, "/push")).error).toContain("already holds something else");
+    await ask("other", "PUT", { url: there, branch: "scratches/other" });
+    expect(await ask<Exchange>("other", "POST", undefined, "/push")).toMatchObject({ branch: "scratches/other", pushed: 2 });
+  });
+
+  test("suggests the repository a project came from, on a branch of its own", async () => {
+    await ask("here", "PUT", { url: there });
+    await ask("here", "POST", undefined, "/push");
+    await git(root, ["clone", "-q", there, join(root, "cloned")]);
+    expect(await ask("cloned")).toMatchObject({ url: null, suggested: there, branch: "slate-designs" });
+  });
+
+  test("refuses what is no address, a password in it, and odd branches", async () => {
+    for (const url of ["", "shop", "--upload-pack=x", "ext::sh -c x", "https://me:secret@github.com/a/b.git"]) expect((await ask("here", "PUT", { url })).error).toBeTruthy();
+    expect((await ask("here", "PUT", { url: there, branch: "--force" })).error).toContain("no name for a branch");
+    expect(await ask("here")).toMatchObject({ url: null, suggested: null });
+  });
+
+  test("a password in the address of an import stays hidden and in use", async () => {
+    const dir = join(root, "here");
+    await git(dir, ["remote", "add", "origin", "https://me:secret@example.com/a.git"]);
+    expect((await ask("here")).suggested).toBe("https://me@example.com/a.git");
+    expect(JSON.stringify(await ask("here", "PUT", { url: "https://me@example.com/a.git" }))).not.toContain("secret");
+    expect((await git(dir, ["config", "remote.origin.url"])).stdout).toContain("secret");
+  });
+
+  test("is only for this machine", async () => {
+    expect((await ask("here", "PUT", { url: there }, "", "192.168.0.7")).error).toContain("only be used from the machine");
+  });
+
+  test("forgets the repository", async () => {
+    await ask("here", "PUT", { url: there });
+    expect(await ask("here", "DELETE")).toMatchObject({ url: null, suggested: there });
+    await expect(exchange(join(root, "here"), true)).rejects.toThrow("No repository");
+  });
+
+  test("a save can say what changed", async () => {
+    await writeProjectFile(root, "here", "a.slate", design("#ffffff"), undefined, "Larger\n buttons ");
+    expect((await projectHistory(root, "here"))[0].subject).toBe("Larger buttons");
+  });
+});
