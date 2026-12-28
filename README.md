@@ -33,7 +33,10 @@ bun run build        # static export into dist/
 ```
 
 Open the printed URL. `bun run dev` bundles the TypeScript on the fly, so there
-is no build step while developing.
+is no build step while developing. To try Slate or a design on a phone or
+another device on the same Wi-Fi, start with `bun run dev --host` (or
+`HOST=0.0.0.0 bun run dev`), open the printed `Network:` URL, and use **Share on
+local network** to copy a review link on that address.
 
 GitHub Actions also packages desktop downloads: a Windows `.exe`, a Linux
 `.AppImage` (Fedora-friendly x86_64) and macOS `.dmg` files for arm64 and x64.

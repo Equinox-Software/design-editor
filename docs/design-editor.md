@@ -91,7 +91,10 @@ dark and company themes.
   URL hash, autosave to IndexedDB (migrating localStorage and falling back to
   it when needed). **Copy review link** adds
   `?view=review` to the share link: a read-only view with pan/zoom, preview,
-  comments and checks, without editing tools or saving.
+  comments and checks, without editing tools or saving. Start the dev server
+  with `--host` to share on your local network: **Share on local network** copies
+  a review link on the LAN address for testing on a phone, and share links
+  opened on localhost automatically use that address when available.
 - **History** (`◷` beside Undo/Redo) - labeled undo steps with a timeline you
   can jump through (past and redoable future), plus periodic recovery
   snapshots in browser storage with a Restore button.

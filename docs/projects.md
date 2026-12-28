@@ -145,6 +145,7 @@ stay usable either way.
 | `GET /api/projects/<name>/history/<hash>` | One commit with its files and patch. |
 | `POST /api/projects/<name>/history/<hash>/restore` | Bring that version back as a new commit. |
 | `GET /api/fs/browse?path=` | List folders for the folder picker. |
+| `GET /api/network` | The local URL and LAN `Network:` URLs, when started with `--host`. |
 
 Every path resolves inside the project folder, so a request cannot read or
 write outside it; `.git` and the workspace settings are not design files; and

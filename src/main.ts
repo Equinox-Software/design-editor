@@ -73,6 +73,8 @@ import { icons } from "./icons.ts";
 import { addRulerGuide, moveRulerGuide, removeRulerGuide } from "./measurements.ts";
 import { importSvgIntoDoc, parseSvgLayers } from "./svg-import.ts";
 import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./icon-browser.ts";
+import { isLoopbackHostname } from "./live-protocol.ts";
+import { preferredShareUrl, type ServerNetworkInfo } from "./network.ts";
 
 const $ = <T extends HTMLElement>(selector: string): T => {
   const node = document.querySelector(selector);
@@ -1756,18 +1758,54 @@ fileInput.addEventListener("change", async () => {
   }
   fileInput.value = "";
 });
+let networkInfoRequest: Promise<ServerNetworkInfo | null> | null = null;
+
+/** The local server's LAN addresses, when the page itself is opened on localhost. */
+function loadNetworkInfo(): Promise<ServerNetworkInfo | null> {
+  if (!isLoopbackHostname(location.hostname)) return Promise.resolve(null);
+  networkInfoRequest ??= fetch("api/network", { headers: { accept: "application/json" } })
+    .then(async (response) => (response.ok ? ((await response.json()) as ServerNetworkInfo) : null))
+    .catch(() => null);
+  return networkInfoRequest;
+}
+
 async function shareLink(review = false): Promise<void> {
   const encoded = base64UrlEncode(await gzip(serializeDesign(editor.doc)));
-  const url = new URL(location.href);
-  if (review) url.searchParams.set("view", "review");
-  else url.searchParams.delete("view");
-  url.hash = `design=${encoded}`;
-  history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  const info = await loadNetworkInfo();
+  const share = new URL(preferredShareUrl(location.href, info));
+  if (review) share.searchParams.set("view", "review");
+  else share.searchParams.delete("view");
+  share.hash = `design=${encoded}`;
+  // Keep the address bar on the address this tab was opened from.
+  const current = new URL(location.href);
+  if (review) current.searchParams.set("view", "review");
+  else current.searchParams.delete("view");
+  current.hash = `design=${encoded}`;
+  history.replaceState(null, "", `${current.pathname}${current.search}${current.hash}`);
   try {
-    await navigator.clipboard.writeText(url.href);
-    toast(review ? "Review link copied" : "Link copied");
+    await navigator.clipboard.writeText(share.href);
+    if (share.host !== location.host) toast(`${review ? "Review link" : "Link"} copied for your local network`);
+    else toast(review ? "Review link copied" : "Link copied");
   } catch {
     toast("Link is in the address bar");
+  }
+}
+
+async function shareOnLocalNetwork(): Promise<void> {
+  const encoded = base64UrlEncode(await gzip(serializeDesign(editor.doc)));
+  const info = await loadNetworkInfo();
+  if (isLoopbackHostname(location.hostname) && (!info || info.networkUrls.length === 0)) {
+    toast("Network sharing is off - start Slate with --host (or HOST=0.0.0.0)");
+    return;
+  }
+  const url = new URL(preferredShareUrl(location.href, info));
+  url.searchParams.set("view", "review");
+  url.hash = `design=${encoded}`;
+  try {
+    await navigator.clipboard.writeText(url.href);
+    toast(`Network review link copied (${url.host})`);
+  } catch {
+    toast("Could not copy the network link");
   }
 }
 
@@ -2257,6 +2295,7 @@ fileMenu.addEventListener("click", () => {
       { label: editor.file ? "Save to project" : "Save as .slate file", shortcut: keys("S"), run: saveFile },
       { label: "Copy share link", run: () => void shareLink() },
       { label: "Copy review link", run: () => void shareLink(true) },
+      { label: "Share on local network", run: () => void shareOnLocalNetwork() },
       "separator",
       { label: "Find and replace…", shortcut: keys("F"), run: () => findView.open() },
       { label: "Compare with the saved version", disabled: !editor.file?.version, run: () => void compareWithSaved() },
@@ -2348,6 +2387,7 @@ function collectCommands(): Command[] {
   add("Action", "Save", saveFile, keys("S"));
   add("Action", "Copy share link", () => void shareLink());
   add("Action", "Copy review link", () => void shareLink(true));
+  add("Action", "Share on local network", () => void shareOnLocalNetwork());
   add("Action", "Fit the design", fitDesign, "0");
   add("Action", "Zoom to selection", fitSelection, "2");
   add("Action", "Show or hide panels", togglePanels, "\\");

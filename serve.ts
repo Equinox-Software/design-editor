@@ -2,10 +2,12 @@
 // Run: bun run dev   (PORT=xxxx to pin a port)
 
 import { join, resolve, sep } from "node:path";
+import { networkInterfaces } from "node:os";
 import { handleDocsRequest } from "./docs-server.ts";
 import { handleLiveRequest } from "./live-server.ts";
 import { handleProjectsRequest } from "./project-server.ts";
 import { embeddedFile, isPackaged } from "./assets.ts";
+import { buildServerNetworkInfo, isShareHostname, parseServerOptions } from "./src/network.ts";
 
 const root = import.meta.dir;
 /** The files and folders the page may load; the rest of the repository stays private. */
@@ -50,9 +52,40 @@ function staticType(path: string, fallback?: string): string | undefined {
   return fallback;
 }
 
-const server = Bun.serve({
-  port: Number(process.env.PORT ?? 0),
-  async fetch(request) {
+const options = parseServerOptions(process.argv.slice(2), process.env);
+if (options.help) {
+  console.log([
+    "Usage: bun run dev [options]",
+    "",
+    "Options:",
+    "  --port <n>        Listen on this port (default: random, or PORT)",
+    "  --host [address]  Share on the local network (default address 0.0.0.0)",
+    "  --lan             Same as --host 0.0.0.0",
+    "  --help            Show this help",
+    "",
+    "Environment:",
+    "  PORT, HOST        Same as --port and --host",
+  ].join("\n"));
+  process.exit(0);
+}
+
+/** Non-internal IPv4 addresses on this machine, for the Network URLs. */
+function lanAddresses(): string[] {
+  const addresses: string[] = [];
+  for (const entries of Object.values(networkInterfaces())) {
+    for (const entry of entries ?? []) {
+      if (entry.family === "IPv4" && !entry.internal) addresses.push(entry.address);
+    }
+  }
+  return [...new Set(addresses)];
+}
+
+let listeningPort = options.port;
+let server: ReturnType<typeof Bun.serve>;
+server = Bun.serve({
+  hostname: options.hostname,
+  port: options.port,
+  async fetch(request): Promise<Response> {
     const url = new URL(request.url);
     const path = decodeURIComponent(url.pathname);
 
@@ -66,6 +99,12 @@ const server = Bun.serve({
           headers: { "content-type": "application/javascript; charset=utf-8" },
         });
       }
+    }
+
+    if (path === "/api/network") {
+      return Response.json(buildServerNetworkInfo(options.hostname, listeningPort, lanAddresses()), {
+        headers: { "cache-control": "no-store" },
+      });
     }
 
     const docs = await handleDocsRequest(path);
@@ -96,9 +135,20 @@ const server = Bun.serve({
   },
 });
 
-const url = `http://localhost:${server.port}/`;
-console.log(`Slate design editor on ${url}`);
+listeningPort = server.port ?? options.port;
+const networkInfo = buildServerNetworkInfo(options.hostname, listeningPort, lanAddresses());
+console.log("Slate design editor");
+console.log(`  Local:   ${networkInfo.localUrl}`);
+if (networkInfo.networkUrls.length > 0) {
+  for (const networkUrl of networkInfo.networkUrls) console.log(`  Network: ${networkUrl}`);
+  console.log("  Shared on your local network - anyone on this network can open the editor and its workspace.");
+} else if (isShareHostname(options.hostname)) {
+  console.log("  Network: no local network address found");
+} else {
+  console.log("  Network: off (run with --host to test on other devices)");
+}
 if (isPackaged() && process.env.SLATE_NO_OPEN !== "1") {
+  const url = networkInfo.localUrl;
   const command = process.platform === "darwin" ? ["open", url] : process.platform === "win32" ? ["cmd", "/c", "start", "", url] : ["xdg-open", url];
   try {
     Bun.spawn(command, { stdout: "ignore", stderr: "ignore" });

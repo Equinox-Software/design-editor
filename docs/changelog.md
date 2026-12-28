@@ -8,6 +8,12 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 
 ### Added
 
+- **Local network sharing** - start the dev server with `--host` (or
+  `HOST=0.0.0.0`) to expose Slate on your Wi-Fi; the terminal prints Local and
+  Network URLs, and the new **Share on local network** action copies a review
+  link on the network address with the current design embedded. Share and
+  review links opened on localhost automatically use the network address when it
+  is available.
 - **Visual identity** - Slate has a coherent editorial look across the app and
   README: a stacked-sheet mark with a cobalt frame and sun handle, a serif
   wordmark, warm paper / ink / cobalt / sun color roles, cobalt primary

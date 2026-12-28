@@ -6,6 +6,7 @@ TypeScript without dependencies.
 ```sh
 bun install
 bun run dev          # serve the editor, open the printed URL (PORT pins the port)
+bun run dev --host   # share on the local network and print the Network URL
 bun test             # unit tests, in a simulated browser where one is needed
 bun run typecheck
 bun run bench        # render benchmark: canvas, panels and a drag frame
@@ -16,6 +17,28 @@ bun run build        # static export into dist/
 developing; reload the page after a change. The canvas reconciles its DOM
 (layers keep their elements; only changed properties are written) and the panels
 cache on the document revision, so re-renders are cheap.
+
+## Sharing on your network
+
+To test on a phone or another device on the same Wi-Fi, start the server with
+`--host` (or set `HOST=0.0.0.0`):
+
+```sh
+bun run dev --host
+HOST=0.0.0.0 PORT=4500 bun run dev
+```
+
+The terminal prints the usual `Local:` URL and one `Network:` URL per local
+address. The editor also exposes `GET /api/network` with those addresses. From
+the editor, **Share on local network** (in the file menu and command search)
+copies a read-only review link on the network address with the current design
+embedded, so it opens on the phone right away; **Copy share link** and **Copy
+review link** also prefer the network address when the editor is open on
+localhost. Packaged desktop builds accept the same `--host` / `HOST` option.
+
+Binding to the network makes the editor, the local workspace API and the Live
+proxy reachable to other devices on that network, so use it on networks you
+trust. It stays off by default.
 
 ## Static export and deployment
 
