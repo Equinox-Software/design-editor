@@ -97,6 +97,8 @@ async function gunzip(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
   return await new Response(stream).text();
 }
 
+const reviewMode = new URLSearchParams(location.search).get("view") === "review";
+
 async function loadInitialDoc(): Promise<DesignDoc> {
   const hash = location.hash.slice(1);
   if (hash.startsWith("design=")) {
@@ -118,13 +120,15 @@ async function loadInitialDoc(): Promise<DesignDoc> {
 }
 
 const editor = new Editor(await loadInitialDoc());
+editor.readOnly = reviewMode;
 // A shared link opens somebody's design, not the project file that was open here.
-if (!location.hash.startsWith("#design=")) editor.file = storedFile(localStorage);
+if (!reviewMode && !location.hash.startsWith("#design=")) editor.file = storedFile(localStorage);
 
 // ------------------------------------------------------------ elements
 
 const stage = $<HTMLElement>("#stage");
 stage.dataset.view = "canvas";
+if (reviewMode) stage.classList.add("review");
 const viewport = $<HTMLElement>("#viewport");
 const refs: CanvasRefs = { viewport, world: $<HTMLElement>("#world"), overlay: $<HTMLElement>("#overlay") };
 const layersList = $<HTMLElement>("#layers-list");
@@ -206,6 +210,8 @@ const rustStatus = $<HTMLElement>("#rust-status");
 const projectsPanel = $<HTMLElement>("#projects-panel");
 const projectsBody = $<HTMLElement>("#projects-body");
 const projectsToggle = $<HTMLButtonElement>("#projects-toggle");
+const reviewCommentsButton = $<HTMLButtonElement>("#review-comments");
+const reviewEditButton = $<HTMLButtonElement>("#review-edit");
 const componentsPanel = $<HTMLElement>("#components-panel");
 const componentsBody = $<HTMLElement>("#components-body");
 const componentsSummary = $<HTMLElement>("#components-summary");
@@ -275,6 +281,7 @@ function render(): void {
     marquee: editor.marquee,
     editingId: editor.editingId,
     editingTitleId: editor.titleEditingId,
+    readOnly: editor.readOnly,
     comments: editor.comments,
     showComments: editor.showComments,
     guides: editor.guides,
@@ -472,6 +479,16 @@ fileNameInput.addEventListener("change", () => {
     doc.name = fileNameInput.value.trim().replace(/\.slate$/i, "") || "untitled";
   });
 });
+if (reviewMode) {
+  fileNameInput.readOnly = true;
+  fileNameInput.tabIndex = -1;
+  reviewCommentsButton.addEventListener("click", () => setCommentsOpen(commentsPanel.classList.contains("hidden")));
+  reviewEditButton.addEventListener("click", () => {
+    const url = new URL(location.href);
+    url.searchParams.delete("view");
+    location.href = url.href;
+  });
+}
 
 // ------------------------------------------------------------ preview
 
@@ -1585,12 +1602,16 @@ fileInput.addEventListener("change", async () => {
   }
   fileInput.value = "";
 });
-async function shareLink(): Promise<void> {
+async function shareLink(review = false): Promise<void> {
   const encoded = base64UrlEncode(await gzip(serializeDesign(editor.doc)));
-  history.replaceState(null, "", `#design=${encoded}`);
+  const url = new URL(location.href);
+  if (review) url.searchParams.set("view", "review");
+  else url.searchParams.delete("view");
+  url.hash = `design=${encoded}`;
+  history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   try {
-    await navigator.clipboard.writeText(location.href);
-    toast("Link copied");
+    await navigator.clipboard.writeText(url.href);
+    toast(review ? "Review link copied" : "Link copied");
   } catch {
     toast("Link is in the address bar");
   }
@@ -1704,6 +1725,8 @@ function setCommentsOpen(open: boolean): void {
   commentsPanel.classList.toggle("hidden", !open);
   commentsToggle.classList.toggle("active", open);
   commentsToggle.setAttribute("aria-expanded", String(open));
+  reviewCommentsButton.classList.toggle("active", open);
+  reviewCommentsButton.setAttribute("aria-pressed", String(open));
   if (open) editor.showComments = true;
   editor.emit();
 }
@@ -1834,6 +1857,7 @@ fileMenu.addEventListener("click", () => {
       "separator",
       { label: editor.file ? "Save to project" : "Save as .slate file", shortcut: keys("S"), run: saveFile },
       { label: "Copy share link", run: () => void shareLink() },
+      { label: "Copy review link", run: () => void shareLink(true) },
       "separator",
       { label: "Find and replace…", shortcut: keys("F"), run: () => findView.open() },
       { label: "Compare with the saved version", disabled: !editor.file?.version, run: () => void compareWithSaved() },
@@ -1924,6 +1948,7 @@ function collectCommands(): Command[] {
   add("Action", "Open file", () => fileInput.click(), keys("O"));
   add("Action", "Save", saveFile, keys("S"));
   add("Action", "Copy share link", () => void shareLink());
+  add("Action", "Copy review link", () => void shareLink(true));
   add("Action", "Fit the design", fitDesign, "0");
   add("Action", "Zoom to selection", fitSelection, "2");
   add("Action", "Show or hide panels", togglePanels, "\\");

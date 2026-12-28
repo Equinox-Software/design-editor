@@ -1412,7 +1412,7 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
 
   if (comments.length === 0) {
     const empty = el("div", "empty-note");
-    empty.textContent = "No comments. Pick the comment tool (C) and click the canvas.";
+    empty.textContent = editor.readOnly ? "No comments on this design." : "No comments. Pick the comment tool (C) and click the canvas.";
     container.appendChild(empty);
     return;
   }
@@ -1452,8 +1452,11 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
         if (at >= 0) doc.comments.splice(at, 1);
       });
     });
-    actions.append(resolve, remove);
-    item.append(meta, body, actions);
+    if (editor.readOnly) item.append(meta, body);
+    else {
+      actions.append(resolve, remove);
+      item.append(meta, body, actions);
+    }
     container.appendChild(item);
   });
 }

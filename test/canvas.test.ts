@@ -196,6 +196,15 @@ describe("renderCanvas", () => {
     expect(element.style.display).toBe("");
   });
 
+  test("review mode shows selection without editing handles", () => {
+    const design = sample();
+    const r = refs();
+    const layout = computeLayout(design);
+    renderCanvas(r, design, layout, view, options({ selection: [design.root[1].id], readOnly: true }));
+    expect(r.overlay.querySelectorAll(".sel-box")).toHaveLength(1);
+    expect(r.overlay.querySelectorAll(".handle")).toHaveLength(0);
+  });
+
   test("a token change repaints its users", () => {
     const design = sample();
     const r = refs();

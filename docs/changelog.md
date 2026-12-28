@@ -8,6 +8,9 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 
 ### Added
 
+- **Review-only share links** - **Copy review link** shares a read-only view
+  with pan/zoom, preview, comments and checks, and an **Open editor** button
+  that opens the design for editing.
 - **Desktop downloads** - Slate can be packaged as a Windows `.exe`, Linux
   `.AppImage` and macOS `.dmg`; GitHub Actions builds and attaches them to
   releases for `v*` tags. The launcher starts the local server and opens the

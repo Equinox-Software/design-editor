@@ -59,7 +59,9 @@ the page base the same way.
   browsing; an icon is a layer, placed with the tab or the icon tool (`I`) and
   edited in the inspector (see [Icons](icons.md)).
 - **Files** (`☰`) - save/open `.slate` files, open JSONForms JSON files, share via
-  URL hash, autosave to localStorage.
+  URL hash, autosave to localStorage. **Copy review link** adds
+  `?view=review` to the share link: a read-only view with pan/zoom, preview,
+  comments and checks, without editing tools or saving.
 - **Settings** (`⚙`) - cards for canvas, keyboard, project files and screens
   from code, with links to the documentation, changelog, keyboard shortcuts and
   theme panel. The code views (Slate, JSONForms, Rust) open from the icon at

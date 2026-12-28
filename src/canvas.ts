@@ -33,6 +33,8 @@ export interface RenderOptions {
   editingId: string | null;
   /** Frame whose title is being renamed in place - its title DOM is left alone. */
   editingTitleId?: string | null;
+  /** Review mode: selection boxes stay, editing handles do not. */
+  readOnly?: boolean;
   comments: Comment[];
   showComments: boolean;
   guides?: Guide[];
@@ -396,7 +398,7 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
   // Selection: one outlined box per node, handles only for a single selection.
   const selected = options.selection.map((id) => layout.get(id)).filter((entry): entry is LayoutEntry => Boolean(entry));
   for (const entry of selected) appendScreenBox(overlay, view, entry, "sel-box");
-  if (selected.length === 1 && !options.editingId) {
+  if (selected.length === 1 && !options.editingId && !options.readOnly) {
     const entry = selected[0];
     const s = worldToScreen(view, entry.x, entry.y);
     const w = entry.w * view.zoom;

@@ -909,6 +909,36 @@ select {
 }
 
 /* The canvas tools step aside while another view is open. */
+/* Review-only share links: viewing, panning, comments and checks only. */
+.review-btn {
+  display: none;
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+#stage.review .review-btn {
+  display: inline-flex;
+  align-items: center;
+}
+
+#stage.review :is(#projects-toggle, #file-menu, #tabs, #undo, #redo, #palette-open, #theme-toggle, #settings-open, #project-badge, #subtabs, #toolbar, #dock, #left-panel, #inspector, #code-open) {
+  display: none !important;
+}
+
+#stage.review #file-name {
+  width: auto;
+  max-width: 260px;
+  pointer-events: none;
+  background: transparent;
+  color: var(--text);
+}
+
+#stage.review #comments-panel {
+  top: var(--view-top);
+  bottom: auto;
+  max-height: calc(100% - var(--view-top) - 60px);
+}
+
 #stage:not([data-view="canvas"]) :is(#toolbar, #left-panel, #inspector, #dock) {
   display: none;
 }

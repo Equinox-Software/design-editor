@@ -246,6 +246,12 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     const p = screenPoint(event);
     const target = event.target as HTMLElement;
 
+    if (editor.readOnly) {
+      if (target.closest?.(".comment-pin")) return;
+      startPan(event);
+      return;
+    }
+
     const handleEl = target.closest?.(".handle") as HTMLElement | null;
     if (handleEl && editor.tool === "select" && handleEl.dataset.handle && handleEl.dataset.id) {
       startResize(event, handleEl.dataset.handle, handleEl.dataset.id);
@@ -515,6 +521,7 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
 
   viewport.addEventListener("contextmenu", (event) => {
     event.preventDefault();
+    if (editor.readOnly) return;
     const p = screenPoint(event);
     const world = screenToWorld(editor.view, p.x, p.y);
     const hit = pickLayer(editor, hitTest(layout(), editor.doc, world.x, world.y));
@@ -525,7 +532,7 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
 
   /** Whether canvas shortcuts apply: not while typing or while something covers the editor. */
   const ownsKeyboard = (target: EventTarget | null): boolean =>
-    !document.querySelector(COVERS) && !(target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable='true']");
+    !editor.readOnly && !document.querySelector(COVERS) && !(target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable='true']");
 
   for (const type of ["copy", "cut"] as const) {
     document.addEventListener(type, (event) => {
@@ -560,6 +567,31 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
   window.addEventListener("keydown", (event) => {
     if (document.querySelector(COVERS)) return;
     const target = event.target as HTMLElement;
+    if (editor.readOnly) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key === "p") {
+        event.preventDefault();
+        hooks.preview();
+      } else if (event.key === "0") {
+        event.preventDefault();
+        hooks.fit();
+      } else if (event.key === "2") {
+        event.preventDefault();
+        hooks.fitSelection();
+      } else if (key === "+" || key === "=") {
+        event.preventDefault();
+        hooks.zoomIn();
+      } else if (key === "-") {
+        event.preventDefault();
+        hooks.zoomOut();
+      } else if (key === "1") {
+        event.preventDefault();
+        editor.view.zoom = 1;
+        editor.emit();
+      }
+      return;
+    }
     const typing = Boolean(target.closest?.("input, textarea, select, [contenteditable='true']"));
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
