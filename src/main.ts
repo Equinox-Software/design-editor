@@ -58,6 +58,7 @@ import { attachLayerDrag } from "./layer-drag.ts";
 import { captureIntoDesign } from "./live-capture.ts";
 import { pageMockImage } from "./live-shot.ts";
 import { CODE_SCREENS, createSettingsView, loadSettings, parseScreen, saveSettings, type Settings } from "./settings.ts";
+import { createTrackingView } from "./tracking-view.ts";
 import { countOverrides, createComponent, detachCopy, dissolveComponent, insertCopy, insertKitComponent, renderComponents, resetCopy, selectedCopy } from "./component-view.ts";
 import { componentObstacle, mastersOf } from "./instances.ts";
 import { ask } from "./dialog.ts";
@@ -198,6 +199,7 @@ const checksSummary = $<HTMLElement>("#checks-summary");
 const screensPanel = $<HTMLElement>("#screens-panel");
 const screensBody = $<HTMLElement>("#screens-body");
 const screensSummary = $<HTMLElement>("#screens-summary");
+const requirementsPanel = $<HTMLElement>("#requirements-panel");
 const docsPanel = $<HTMLElement>("#docs-panel");
 const docsNav = $<HTMLElement>("#docs-nav");
 const docsArticle = $<HTMLElement>("#docs-article");
@@ -448,6 +450,7 @@ function render(): void {
     findView.render();
     if (!overviewPanel.classList.contains("hidden")) renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
     if (!screensPanel.classList.contains("hidden")) renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText, exportScreenImage);
+    if (!requirementsPanel.classList.contains("hidden") && !(containsFocus(requirementsPanel) && document.activeElement instanceof HTMLInputElement)) trackingView.render();
     if (!iconsPanel.classList.contains("hidden")) renderIconBrowser(editor, iconsBody, iconsSummary, { onPick: pickIcon });
   }
   if (editor.isPending()) syncInspectorGeometry(editor, inspector);
@@ -778,6 +781,10 @@ function openDocs(slug?: string): void {
   docsView.show(slug);
 }
 
+const trackingView = createTrackingView(editor, $<HTMLElement>("#requirements-body"), $<HTMLElement>("#requirements-summary"), {
+  toast,
+  jump: (id) => jumpToNode(id),
+});
 const settingsView = createSettingsView($<HTMLElement>("#settings-body"), () => settings, changeSettings, {
   project: () => {
     const name = editor.file?.project;
@@ -795,6 +802,7 @@ const settingsView = createSettingsView($<HTMLElement>("#settings-body"), () => 
   },
   agents: () => agents,
   copy: copyText,
+  openRequirements: () => setTab("requirements"),
 });
 let agents: AgentInfo | null = null;
 void agentInfo().then((found) => {
@@ -1121,7 +1129,9 @@ function useProjectLook(look: Look | null): void {
 async function followProjectLook(): Promise<void> {
   const project = editor.file?.project;
   const look = project ? await projectsView.lookOf(project) : null;
-  if (editor.file?.project === project) useProjectLook(look);
+  if (editor.file?.project !== project) return;
+  useProjectLook(look);
+  trackingView.projectOpened();
 }
 void followProjectLook();
 
@@ -1147,7 +1157,7 @@ projectsPanel.addEventListener("keydown", (event) => {
   projectsToggle.focus();
 });
 
-type Tab = "canvas" | "code" | "tokens" | "overview" | "checks" | "screens" | "live" | "jsonforms" | "rust" | "icons" | "components" | "settings" | "docs";
+type Tab = "canvas" | "code" | "tokens" | "overview" | "checks" | "screens" | "requirements" | "live" | "jsonforms" | "rust" | "icons" | "components" | "settings" | "docs";
 
 const mainTabs = [...document.querySelectorAll<HTMLButtonElement>("#tabs .tab")];
 const subtabs = $<HTMLElement>("#subtabs");
@@ -1186,6 +1196,7 @@ const setTab = (tab: Tab): void => {
   overviewPanel.classList.toggle("hidden", tab !== "overview");
   checksPanel.classList.toggle("hidden", tab !== "checks");
   screensPanel.classList.toggle("hidden", tab !== "screens");
+  requirementsPanel.classList.toggle("hidden", tab !== "requirements");
   livePanel.classList.toggle("hidden", tab !== "live");
   jsonformsPanel.classList.toggle("hidden", tab !== "jsonforms");
   rustPanel.classList.toggle("hidden", tab !== "rust");
@@ -1199,6 +1210,7 @@ const setTab = (tab: Tab): void => {
   if (tab === "overview") renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
   if (tab === "checks") showChecks();
   if (tab === "screens") renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText, exportScreenImage);
+  if (tab === "requirements") trackingView.show();
   if (tab === "live") liveView.show();
   if (tab === "icons") renderIconBrowser(editor, iconsBody, iconsSummary, { onPick: pickIcon });
   if (tab === "jsonforms") showJsonForms();

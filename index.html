@@ -62,7 +62,7 @@
           </div>
           <div class="island" id="tabs" role="tablist" aria-label="Editor views">
             <button class="tab" id="tab-canvas" data-tab="canvas" role="tab" type="button" aria-selected="true" aria-controls="viewport">Canvas</button>
-            <button class="tab" id="tab-screens" data-tab="screens" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="screens-panel">Screens</button>
+            <button class="tab" id="tab-flow" data-group="flow" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="screens-panel requirements-panel">Screens</button>
             <button class="tab" id="tab-library" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="components-panel tokens-panel icons-panel overview-panel">Library</button>
             <span class="tab-sep" role="presentation"></span>
             <button class="tab" id="tab-live" data-tab="live" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="live-panel">Live</button>
@@ -86,6 +86,8 @@
         </header>
 
         <div id="subtabs" class="island hidden" role="tablist" aria-label="Views of this group">
+          <button class="tab" id="tab-screens" data-tab="screens" data-group="flow" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="screens-panel">Screens</button>
+          <button class="tab" id="tab-requirements" data-tab="requirements" data-group="flow" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="requirements-panel">Requirements</button>
           <button class="tab" id="tab-components" data-tab="components" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="components-panel">Components</button>
           <button class="tab" id="tab-tokens" data-tab="tokens" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="tokens-panel">Tokens</button>
           <button class="tab" id="tab-icons" data-tab="icons" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="icons-panel">Icons</button>
@@ -230,6 +232,14 @@
             <span id="screens-summary" class="overview-summary"></span>
           </header>
           <div id="screens-body"></div>
+        </section>
+
+        <section id="requirements-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-requirements">
+          <header class="code-head">
+            <span>Requirements</span>
+            <span id="requirements-summary" class="overview-summary"></span>
+          </header>
+          <div id="requirements-body"></div>
         </section>
 
         <section id="live-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-live">

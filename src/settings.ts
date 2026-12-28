@@ -189,6 +189,7 @@ export interface SettingsSources {
   /** Coding agents this machine offers; null when the page is hosted elsewhere. */
   agents?: () => AgentInfo | null;
   copy?: (text: string, what: string) => void;
+  openRequirements?: () => void;
 }
 
 /** Ways to give a coding agent the MCP server of the editor. */
@@ -341,6 +342,18 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
         return line(`MCP for ${label}`, hint, copy);
       });
       grid.appendChild(card({ id: "agents", title: "Coding agents", description: "Agents that work on designs from outside the editor.", icon: ICONS.code }, [line("T3 Code", "Its agents can work on a design of a project: choose T3 Code in the agent panel.", status), ...copies]));
+    }
+    const opener = (text: string, open: () => void): HTMLElement => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ghost-btn small";
+      button.textContent = text;
+      button.addEventListener("click", open);
+      return button;
+    };
+    if (sources.openRequirements) {
+      const requirements = line("Epics, stories and requirements", "Connect your site and see which of them the design covers.", opener("Open requirements", sources.openRequirements));
+      grid.appendChild(card({ id: "requirements", title: "Jira and Confluence", description: "What the screens are built for.", icon: ICONS.files }, [requirements]));
     }
 
     const help = document.createElement("section");

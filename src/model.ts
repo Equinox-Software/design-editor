@@ -227,6 +227,8 @@ export interface DesignNode {
   formSchema?: unknown;
   /** What a coding agent should do with this layer. */
   task?: string;
+  /** Epics, stories and requirements this layer covers, see tracking.ts. */
+  tracks?: string[];
   /** The page or form in the connected codebase a screen was drawn from. */
   source?: string;
   /** DOM selector the layer was captured from in the Live tab. */

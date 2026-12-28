@@ -10,6 +10,7 @@ import type { Guide, SnapKinds } from "./snap.ts";
 import type { DropPlace } from "./structure.ts";
 import { inferActionLabel, type HistoryItem } from "./history.ts";
 import type { Measurement } from "./measurements.ts";
+import type { TrackedItem } from "./tracking.ts";
 import type { Look } from "./looks.ts";
 
 export type Tool = "select" | "hand" | "frame" | "rect" | "ellipse" | "text" | "icon" | "image" | "comment" | "link" | "tag";
@@ -57,6 +58,9 @@ export class Editor {
   /** How close, in screen pixels, a line has to come to be caught. */
   /** Layers tagged for the agent, numbered in this order. */
   tags: string[] = [];
+  /** Epics, stories and requirements of the project, as far as they were loaded. */
+  tracked: TrackedItem[] = [];
+  trackedRevision = 0;
   /** UI library whose component look the design is shown in. */
   look: Look = "design";
   snapDistance = 6;
@@ -307,6 +311,12 @@ export class Editor {
     if (this.selection.has(id)) this.selection.delete(id);
     else this.selection.add(id);
     if (this.cropId && !this.selection.has(this.cropId)) this.cropId = null;
+    this.emit();
+  }
+
+  setTracked(items: TrackedItem[]): void {
+    this.tracked = items;
+    this.trackedRevision += 1;
     this.emit();
   }
 

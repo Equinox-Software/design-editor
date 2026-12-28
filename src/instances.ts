@@ -15,7 +15,7 @@ export const OVERRIDABLE = ["text", "fill", "textColor", "visible", "icon", "ima
 export type Override = Partial<Pick<DesignNode, (typeof OVERRIDABLE)[number]>>;
 
 /** Properties of the copy itself, never taken from the main version. */
-const OWN = ["id", "name", "x", "y", "visible", "link", "screen", "resize", "hideOn", "instance", "part", "props", "task"] as const;
+const OWN = ["id", "name", "x", "y", "visible", "link", "screen", "resize", "hideOn", "instance", "part", "props", "task", "tracks"] as const;
 const OWN_SET: ReadonlySet<string> = new Set(OWN);
 
 const same = (a: unknown, b: unknown): boolean => a === b || JSON.stringify(a) === JSON.stringify(b);
@@ -211,8 +211,10 @@ export function rebuildInstance(master: DesignNode, instance: DesignNode, overri
     const known = parts.get(node.id);
     node.part = node.id;
     node.id = known?.id ?? nextId();
-    if (known?.task) node.task = known.task;
-    else delete node.task;
+    for (const key of ["task", "tracks"] as const) {
+      if (known?.[key]) Object.assign(node, { [key]: known[key] });
+      else delete node[key];
+    }
     delete node.master;
     delete node.instance;
   });

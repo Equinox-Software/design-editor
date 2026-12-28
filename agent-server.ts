@@ -17,8 +17,8 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { writeEditorContext, type EditorContext } from "./editor-context.ts";
 import { handleMessage } from "./mcp/slate-layout.ts";
-import { jsonBody, projectsRoot, readProject, sameOrigin } from "./project-server.ts";
-import { isLoopbackHostname } from "./src/live-protocol.ts";
+import { isLocalRequest } from "./local-requests.ts";
+import { jsonBody, projectsRoot, readProject } from "./project-server.ts";
 import { listThreads, readProgress, runT3, sendToThread, startThread, t3Binary, type T3Run } from "./t3.ts";
 
 export interface AgentServerOptions {
@@ -27,8 +27,6 @@ export interface AgentServerOptions {
   root?: string;
   run?: T3Run;
 }
-
-const LOOPBACK = /^(?:127\.\d+\.\d+\.\d+|::1|::ffff:127\.\d+\.\d+\.\d+)$/;
 
 const MCP_SCRIPT = join(import.meta.dir, "mcp", "slate-layout.ts");
 const FORMAT_DOCS = join(import.meta.dir, "docs", "design-editor.md");
@@ -78,8 +76,7 @@ export async function handleAgentRequest(request: Request, { address, root = pro
   const path = url.pathname;
   const isMcp = path === "/mcp";
   if (!isMcp && path !== "/api/agent" && !path.startsWith("/api/agent/")) return null;
-  const isLocal = address !== null && LOOPBACK.test(address) && isLoopbackHostname(url.hostname);
-  if (!isLocal || !sameOrigin(request)) return Response.json({ error: "coding agents can only be used from the machine the editor runs on" }, { status: 403 });
+  if (!isLocalRequest(request, address)) return Response.json({ error: "coding agents can only be used from the machine the editor runs on" }, { status: 403 });
 
   try {
     if (isMcp) return await handleMcp(request);

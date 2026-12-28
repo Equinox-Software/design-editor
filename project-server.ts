@@ -12,6 +12,7 @@ import { basename, dirname, join, resolve, sep } from "node:path";
 import { openCodebase, type CodeScreens } from "./codebase/scan.ts";
 import { serializeDesign } from "./src/format.ts";
 import { isFramework, type Framework } from "./src/components.ts";
+import { parseSource, sourceText } from "./src/tracking.ts";
 import { isLook, LOOKS, type Look } from "./src/looks.ts";
 import { embeddedText } from "./assets.ts";
 
@@ -43,6 +44,7 @@ export interface ProjectInfo {
   framework: Framework | null;
   /** UI library its designs are shown in the look of. */
   look: Look | null;
+  tracking: string[];
 }
 
 export interface HistoryEntry {
@@ -150,6 +152,8 @@ interface WorkspaceMeta {
   liveUrl?: string;
   framework?: Framework;
   look?: Look;
+  /** Epics, projects, pages and queries its designs are tracked against. */
+  tracking?: string[];
 }
 
 async function readMeta(dir: string): Promise<WorkspaceMeta> {
@@ -179,6 +183,7 @@ async function projectInfo(name: string, dir: string): Promise<ProjectInfo> {
     liveUrl: meta.liveUrl ?? null,
     framework: meta.framework ?? null,
     look: isLook(meta.look) ? meta.look : null,
+    tracking: (meta.tracking ?? []).filter((source) => typeof source === "string"),
   };
 }
 
@@ -670,6 +675,22 @@ export async function setLook(root: string, name: string, look: unknown): Promis
   return readProject(root, name);
 }
 
+/** Remembers what the designs of a workspace are tracked against: keys, links and queries. */
+export async function setTracking(root: string, name: string, sources: unknown): Promise<ProjectInfo> {
+  const dir = projectDir(root, name);
+  if (!(await exists(dir))) throw new Error(`no project named "${name}"`);
+  if (!Array.isArray(sources)) throw new Error("expected a list of sources");
+  const tracking = new Set<string>();
+  for (const entry of sources) {
+    const source = parseSource(String(entry));
+    if (!source) throw new Error(`"${entry}" is no epic, project, page or JQL query`);
+    tracking.add(sourceText(source));
+  }
+  const { tracking: _old, ...meta } = await readMeta(dir);
+  await writeMeta(dir, tracking.size === 0 ? meta : { ...meta, tracking: [...tracking] });
+  return readProject(root, name);
+}
+
 async function connectedCodebase(root: string, name: string): Promise<string> {
   const { codebase } = await readProject(root, name);
   if (!codebase) throw new Error(`"${name}" has no connected codebase`);
@@ -758,6 +779,7 @@ export async function jsonBody(request: Request): Promise<Record<string, unknown
  *   PUT  /api/projects/<name>/framework   choose the component framework { framework }
  *   PUT  /api/projects/<name>/look        choose the component look { look }, null for none
  *   GET  /api/projects/<name>/screens     screens of the codebase (?lang=, ?fresh=1)
+ *   PUT  /api/projects/<name>/tracking    what its designs are tracked against { sources }
  *   POST /api/projects/<name>/screens     draw some { ids, lang, name, width, height }
  *   GET  /api/projects/<name>/history     recent commits of the workspace (?path= of one file)
  *   GET  /api/projects/<name>/history/<hash>          one commit with its patch
@@ -847,6 +869,10 @@ export async function handleProjectsRequest(request: Request, root: string = pro
       }
       if (rest.length === 1 && rest[0] === "look" && request.method === "PUT") {
         return Response.json(await setLook(root, name, (await jsonBody(request)).look ?? null));
+      }
+
+      if (rest.length === 1 && rest[0] === "tracking" && request.method === "PUT") {
+        return Response.json(await setTracking(root, name, (await jsonBody(request)).sources));
       }
 
       if (rest.length === 1 && rest[0] === "screens") {

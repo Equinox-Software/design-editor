@@ -1,0 +1,129 @@
+// Which epics, stories and requirements a design covers. The design only keeps
+// references, `tracks "SHOP-12"`; titles and statuses come from Jira and
+// Confluence. Pure data, no DOM.
+
+import type { DesignDoc, DesignNode } from "./model.ts";
+import { walkNodes } from "./model.ts";
+import { DEFAULT_STATE, screenIdOf, screenStateOf } from "./flow.ts";
+
+/** "SHOP-12" in Jira, "page:123" or "page:123#R-1" in Confluence. */
+export type Reference = string;
+
+export interface TrackedItem {
+  ref: Reference;
+  kind: "epic" | "story" | "page" | "requirement";
+  /** What Jira calls it, such as "Story" or "Bug". */
+  type: string;
+  title: string;
+  status: string | null;
+  progress: "new" | "doing" | "done" | null;
+  url: string;
+  /** The epic of a story, the page of a requirement. */
+  parent: Reference | null;
+}
+
+export type Source = { kind: "issue" | "project" | "page" | "jql"; value: string };
+
+export const ISSUE_KEY = /^[A-Z][A-Z0-9_]+-\d+$/;
+const PROJECT_KEY = /^[A-Z][A-Z0-9_]+$/;
+
+export const isReference = (text: string): boolean => ISSUE_KEY.test(text) || /^page:\d+(?:#.+)?$/.test(text);
+
+/** Reads what somebody types or pastes: a key, a link to an issue or a page, or a JQL query. */
+export function parseSource(text: string): Source | null {
+  const value = text.trim();
+  if (/^https?:\/\//i.test(value)) {
+    const page = /\/pages\/(?:edit-v2\/)?(\d+)/.exec(value)?.[1] ?? /[?&]pageId=(\d+)/.exec(value)?.[1];
+    if (page) return { kind: "page", value: page };
+    const issue = /(?:\/browse\/|\/issues\/|[?&]selectedIssue=)([A-Z][A-Z0-9_]+-\d+)/.exec(value)?.[1];
+    if (issue) return { kind: "issue", value: issue };
+    const project = /\/projects\/([A-Z][A-Z0-9_]+)(?:[/?#]|$)/.exec(value)?.[1];
+    return project ? { kind: "project", value: project } : null;
+  }
+  const page = /^page:(\d+)$/.exec(value)?.[1];
+  if (page) return { kind: "page", value: page };
+  if (ISSUE_KEY.test(value.toUpperCase())) return { kind: "issue", value: value.toUpperCase() };
+  if (PROJECT_KEY.test(value)) return { kind: "project", value };
+  return /[=~<>]|\bin\s*\(/i.test(value) ? { kind: "jql", value } : null;
+}
+
+/** How a source is kept in the project. */
+export const sourceText = ({ kind, value }: Source): string => (kind === "page" ? `page:${value}` : value);
+
+const decode = (html: string): string =>
+  html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&#(x?)([\da-f]+);/gi, (_, hex: string, code: string) => String.fromCodePoint(Math.min(0x10ffff, parseInt(code, hex ? 16 : 10))))
+    .replace(/&(lt|gt|quot|apos|amp|auml|ouml|uuml|Auml|Ouml|Uuml|szlig|ndash|mdash|rsquo|lsquo|ldquo|rdquo|bdquo|hellip|rarr);/g, (_, name: string) => ENTITIES[name])
+    .replace(/\s+/g, " ")
+    .trim();
+const ENTITIES: Record<string, string> = { lt: "<", gt: ">", quot: '"', apos: "'", amp: "&", auml: "ä", ouml: "ö", uuml: "ü", Auml: "Ä", Ouml: "Ö", Uuml: "Ü", szlig: "ß", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”", bdquo: "„", hellip: "…", rarr: "→" };
+
+const REQUIREMENT_ID = /^[A-Za-z]{0,8}[-_. ]?\d+(?:[.-]\d+)*[a-z]?$/;
+
+/** The requirements of a Confluence page: table rows that start with a number such as "R-12", else its headings. */
+export function readRequirements(storage: string): Array<{ id: string; title: string }> {
+  const found = new Map<string, string>();
+  for (const [, row] of storage.matchAll(/<tr\b[^>]*>([^]*?)<\/tr>/g)) {
+    const cells = Array.from(row.matchAll(/<t[dh]\b[^>]*>([^]*?)<\/t[dh]>/g), ([, cell]) => decode(cell));
+    const title = cells.slice(1).find((cell) => cell !== "");
+    if (REQUIREMENT_ID.test(cells[0] ?? "") && title && !found.has(cells[0])) found.set(cells[0], title);
+  }
+  if (found.size === 0) {
+    for (const [, heading] of storage.matchAll(/<h[1-4]\b[^>]*>([^]*?)<\/h[1-4]>/g)) {
+      const title = decode(heading);
+      if (title && !found.has(title)) found.set(title, title);
+    }
+  }
+  return [...found].map(([id, title]) => ({ id, title }));
+}
+
+/** A layer that covers an item. */
+export interface Coverage {
+  id: string;
+  name: string;
+  screen: string;
+}
+
+/** Every reference in the design with the layers that carry it. */
+export function coverageOf(doc: DesignDoc): Map<Reference, Coverage[]> {
+  const found = new Map<Reference, Coverage[]>();
+  for (const frame of doc.root) {
+    const state = screenStateOf(frame);
+    const screen = `${screenIdOf(frame)}${state === DEFAULT_STATE ? "" : ` · ${state}`}`;
+    walkNodes([frame], (node) => {
+      for (const ref of node.tracks ?? []) found.set(ref, [...(found.get(ref) ?? []), { id: node.id, name: node === frame ? screen : `${screen} › ${node.name}`, screen }]);
+    });
+  }
+  return found;
+}
+
+export interface TrackedGroup {
+  /** The epic or page; null for items without one. */
+  head: TrackedItem | null;
+  items: TrackedItem[];
+  designed: number;
+}
+
+/** Items under their epic or page. An epic without stories stands for itself. */
+export function groupItems(items: TrackedItem[], coverage: ReadonlyMap<Reference, unknown>): TrackedGroup[] {
+  const heads = new Map(items.filter(({ kind }) => kind === "epic" || kind === "page").map((item) => [item.ref, item]));
+  const groups = new Map<Reference | null, TrackedItem[]>([...heads.keys()].map((ref) => [ref, []]));
+  for (const item of items) {
+    if (heads.has(item.ref)) continue;
+    const key = item.parent !== null && heads.has(item.parent) ? item.parent : null;
+    groups.set(key, [...(groups.get(key) ?? []), item]);
+  }
+  return [...groups].map(([ref, members]) => ({ head: ref === null ? null : heads.get(ref)!, items: members, designed: members.filter((item) => coverage.has(item.ref)).length }));
+}
+
+export function addReference(nodes: Iterable<DesignNode>, ref: Reference): void {
+  for (const node of nodes) if (!node.tracks?.includes(ref)) node.tracks = [...(node.tracks ?? []), ref];
+}
+
+export function removeReference(node: DesignNode, ref: Reference): void {
+  const rest = node.tracks?.filter((other) => other !== ref) ?? [];
+  if (rest.length > 0) node.tracks = rest;
+  else delete node.tracks;
+}

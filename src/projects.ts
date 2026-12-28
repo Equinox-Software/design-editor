@@ -33,6 +33,8 @@ export interface ProjectInfo {
   framework?: Framework | null;
   /** UI library its designs are shown in the look of. */
   look?: Look | null;
+  /** Epics, projects, pages and queries its designs are tracked against. */
+  tracking?: string[];
 }
 
 export interface CodeScreen {

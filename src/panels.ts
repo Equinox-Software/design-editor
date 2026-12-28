@@ -2,6 +2,7 @@
 // Every function rebuilds its container from the editor state; main.ts skips
 // a panel while it contains the focused element so typing never gets lost.
 
+import { trackingField } from "./tracking-view.ts";
 import type { Editor } from "./state.ts";
 import type { ComponentProperty, DesignNode, IconRef, ImageFit, JsonFormsElement, ResizeRule, SizingMode, StackAlign, StackJustify } from "./model.ts";
 import { DEVICES, findNode, findParent, IMAGE_URL, imageOf, RESIZE_X, RESIZE_Y, resolveColor, walkNodes } from "./model.ts";
@@ -1710,7 +1711,7 @@ function renderSizingInspector(editor: Editor, container: HTMLElement, node: Des
 }
 
 export function renderInspector(editor: Editor, container: HTMLElement, framework: Framework = "mui"): void {
-  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${editor.cropId ?? ""}:${icons.revision}:${framework}`)) return;
+  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${editor.cropId ?? ""}:${icons.revision}:${editor.trackedRevision}:${framework}`)) return;
   container.replaceChildren();
   const ids = editor.selectedIds();
 
@@ -2115,6 +2116,7 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
   renderResponsiveInspector(editor, container, node, framework);
   renderScreenInspector(editor, container, node);
   renderLinkInspector(editor, container, node);
+  section(container, "Requirements").appendChild(trackingField(editor, node.id));
   renderJsonFormsInspector(editor, container, node);
 
   const actions = el("div", "insp-actions");

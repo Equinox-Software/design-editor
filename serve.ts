@@ -4,6 +4,7 @@
 import { join, resolve, sep } from "node:path";
 import { networkInterfaces } from "node:os";
 import { handleAgentRequest } from "./agent-server.ts";
+import { handleAtlassianRequest } from "./atlassian.ts";
 import { handleDocsRequest } from "./docs-server.ts";
 import { handleLiveRequest } from "./live-server.ts";
 import { handleProjectsRequest } from "./project-server.ts";
@@ -114,8 +115,9 @@ server = Bun.serve({
     const live = await handleLiveRequest(request);
     if (live) return live;
 
-    const agent = await handleAgentRequest(request, { address: self.requestIP(request)?.address ?? null });
-    if (agent) return agent;
+    const address = self.requestIP(request)?.address ?? null;
+    const local = (await handleAgentRequest(request, { address })) ?? (await handleAtlassianRequest(request, { address }));
+    if (local) return local;
 
     const projects = await handleProjectsRequest(request);
     if (projects) return projects;

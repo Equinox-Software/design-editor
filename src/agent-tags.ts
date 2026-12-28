@@ -96,7 +96,7 @@ const MAX_SOURCE_LINES = 60;
 
 /** The layer in the .slate format, shortened, without tokens and pictures. */
 function sourceOf(doc: DesignDoc, node: DesignNode): string {
-  const text = serializeDesign({ name: "", tokens: {}, root: [{ ...node, task: undefined }] });
+  const text = serializeDesign({ name: "", tokens: {}, root: [{ ...node, task: undefined, tracks: undefined }] });
   const lines = text.slice(text.indexOf("\n") + 1).trim().split("\n").map((line) => (line.length > 200 ? `${line.slice(0, 200)}…` : line));
   return lines.length > MAX_SOURCE_LINES ? [...lines.slice(0, MAX_SOURCE_LINES), `… ${lines.length - MAX_SOURCE_LINES} more lines`].join("\n") : lines.join("\n");
 }
@@ -130,6 +130,8 @@ export function describeLayers(doc: DesignDoc, layout: ReadonlyMap<string, Layou
     ];
     if (component && component !== "screen") lines.push(`- Component: ${component}`);
     if (link) lines.push(`- Leads to: ${link.screen}${link.state ? `, state ${link.state}` : ""}`);
+    if (node.tracks) lines.push(`- Covers: ${node.tracks.join(", ")}`);
+    if (node !== frame && frame.tracks) lines.push(`- The screen covers: ${frame.tracks.join(", ")}`);
     if (frame.source) lines.push(`- Drawn from code: ${frame.source}`);
     lines.push("", "```", sourceOf(doc, node), "```");
     parts.push(lines.join("\n"));
