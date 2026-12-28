@@ -140,6 +140,10 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 
 ### Changed
 
+- **Checks view** - the accessibility and design audit now opens with a status
+  summary (errors, warnings and checked areas), groups findings by area with
+  short explanations and severity pills, adds a clear jump-to-layer action and
+  lists every checked area when the design is clean.
 - **Projects overview** - the Projects panel has a sticky action bar, a
   workspace summary with project and design counts, serif project names with
   monogram tiles, grouped file rows with a clear active highlight, tidy

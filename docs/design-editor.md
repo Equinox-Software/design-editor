@@ -44,10 +44,12 @@ dark and company themes.
 - **Search** - `Cmd+K` finds commands, screens and layers; a right click opens the
   menu for the selection.
 - **Checks** - the shield button in the bottom-left corner changes colour and
-  shows a count when the design has warnings or errors, and opens the list of
-  low contrast, cut-off text, small touch targets, clipped layers, layers that
-  break on a device, missing tokens and flow problems; click a finding to jump
-  to its layer.
+  shows a count when the design has warnings or errors, and opens the
+  accessibility and design audit: a status summary, findings grouped by area
+  (low contrast, cut-off text, small touch targets, clipped layers, layers that
+  break on a device, missing tokens, flow and libraries) with explanations, and
+  a click on a finding jumps to its layer. A clean design lists the areas that
+  were checked.
 - **Draw** - frames, rectangles, ellipses, text, icons and image placeholders
   (`F`, `R`, `O`, `T`, `I`, `M`); double-click text to edit, double-click empty
   canvas or a frame to add a text layer right there, or double-click a frame
