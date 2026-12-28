@@ -2,8 +2,7 @@
 // layer. Ids are not stored in files, so layers are matched by what they are:
 // identical ones first, then by type and name. Pure data, no DOM.
 
-import type { DesignDoc, DesignNode } from "./model.ts";
-import { cloneNode, findNode, findParent, removeNode, walkNodes } from "./model.ts";
+import { cloneNode, findNode, findParent, removeNode, textOfNode, walkNodes, type DesignDoc, type DesignNode } from "./model.ts";
 import { screenIdOf, screenStateOf } from "./flow.ts";
 
 export type ChangeKind = "added" | "removed" | "changed";
@@ -73,7 +72,7 @@ function matchLayers(before: DesignNode[], after: DesignNode[]): Matching {
   const matching: Matching = { pairs: [], removed: before, added: after };
   matchBy(matching, signature);
   matchBy(matching, contentOf);
-  matchBy(matching, (node) => `${node.type}|${node.name}|${node.text}`);
+  matchBy(matching, (node) => `${node.type}|${node.name}|${textOfNode(node)}`);
   matchBy(matching, (node) => `${node.type}|${node.name}`);
   matchBy(matching, (node) => `${node.type}|${node.x},${node.y}`);
   return matching;
@@ -97,6 +96,9 @@ const LABELS: Array<[keyof DesignNode, string]> = [
   ["fontSize", "font size"],
   ["fontWeight", "font weight"],
   ["align", "alignment"],
+  ["fontFamily", "font"],
+  ["lineHeight", "line height"],
+  ["letterSpacing", "letter spacing"],
   ["image", "picture"],
   ["master", "component"],
   ["instance", "copy of"],
@@ -112,12 +114,25 @@ const OTHERS: Array<[keyof DesignNode, string]> = [
   ["resize", "resizing"],
   ["hideOn", "hidden on"],
   ["component", "component type"],
+  ["sizing", "sizing"],
+  ["minW", "minimum width"],
+  ["maxW", "maximum width"],
+  ["minH", "minimum height"],
+  ["maxH", "maximum height"],
+  ["clip", "clipping"],
+  ["runs", "rich text"],
+  ["imageFit", "image fit"],
+  ["imageFocus", "image focus"],
+  ["imageCrop", "image crop"],
+  ["properties", "component properties"],
+  ["props", "component values"],
+  ["slot", "slot"],
 ];
 
 function differences(before: DesignNode, after: DesignNode, isScreen: boolean): string[] {
   const details: string[] = [];
   if (before.name !== after.name) details.push(`name ${quote(before.name)} → ${quote(after.name)}`);
-  if (before.text !== after.text) details.push(`text ${quote(before.text)} → ${quote(after.text)}`);
+  if (textOfNode(before) !== textOfNode(after)) details.push(`text ${quote(textOfNode(before))} → ${quote(textOfNode(after))}`);
   if (before.visible !== after.visible) details.push(after.visible ? "shown" : "hidden");
   if (before.w !== after.w || before.h !== after.h) details.push(`size ${before.w} × ${before.h} → ${after.w} × ${after.h}`);
   if (!isScreen && (before.x !== after.x || before.y !== after.y)) details.push(`position ${before.x}, ${before.y} → ${after.x}, ${after.y}`);

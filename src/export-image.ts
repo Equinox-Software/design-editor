@@ -3,10 +3,11 @@
 // PNG for download, the MCP server hands it to an agent as text.
 
 import type { DesignDoc, DesignNode } from "./model.ts";
-import { imageOf, resolveColor } from "./model.ts";
-import { computeLayout, type LayoutEntry } from "./layout.ts";
+import { imageOf, resolveColor, textOfNode } from "./model.ts";
+import { clipsContent, computeLayout, type LayoutEntry } from "./layout.ts";
 import { icons } from "./icons.ts";
 import { readFlow } from "./flow.ts";
+import { estimateTextWidth, wrapText } from "./text-metrics.ts";
 
 export interface MockFrameRef {
   /** Root frame to draw - a screen or one state of it. */
@@ -52,54 +53,7 @@ export function escapeXml(value: string): string {
   return value.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]!);
 }
 
-// ------------------------------------------------------------ text metrics
-
-/** Rough advance width of one character in em - good enough for a mock. */
-function charEm(ch: string): number {
-  if (ch === " ") return 0.3;
-  if ("iljtf.,:;!'|`".includes(ch)) return 0.3;
-  if ("mwMW@".includes(ch)) return 0.9;
-  if (ch >= "A" && ch <= "Z") return 0.66;
-  if (ch >= "0" && ch <= "9") return 0.56;
-  return 0.55;
-}
-
-/** Estimated rendered width of a line, in px. */
-export function estimateTextWidth(text: string, fontSize: number, fontWeight = 400): number {
-  let em = 0;
-  for (const ch of text) em += charEm(ch);
-  return em * fontSize * (fontWeight >= 600 ? 1.06 : 1);
-}
-
-export type TextWidth = (text: string, fontSize: number, fontWeight: number) => number;
-
-/**
- * Wraps like the canvas text layers do: explicit newlines kept, words broken
- * at spaces, over-long words broken anywhere.
- */
-export function wrapText(text: string, maxWidth: number, fontSize: number, fontWeight = 400, widthOf: TextWidth = estimateTextWidth): string[] {
-  const lines: string[] = [];
-  const fits = (line: string): boolean => maxWidth <= 0 || widthOf(line, fontSize, fontWeight) <= maxWidth;
-  for (const paragraph of text.split("\n")) {
-    let line = "";
-    for (const ch of paragraph) {
-      if (line !== "" && !fits(line + ch)) {
-        const space = line.lastIndexOf(" ");
-        if (space > 0 && ch !== " ") {
-          lines.push(line.slice(0, space));
-          line = line.slice(space + 1) + ch;
-        } else {
-          lines.push(line);
-          line = ch === " " ? "" : ch;
-        }
-      } else {
-        line += ch;
-      }
-    }
-    lines.push(line);
-  }
-  return lines;
-}
+export { estimateTextWidth, wrapText, type TextWidth } from "./text-metrics.ts";
 
 // ------------------------------------------------------------ node renderer
 
@@ -113,17 +67,59 @@ interface RenderContext {
 function renderText(node: DesignNode, entry: LayoutEntry, ox: number, oy: number, ctx: RenderContext): string {
   const x = entry.x - ox;
   const y = entry.y - oy;
-  const lines = wrapText(node.text, entry.w, node.fontSize, node.fontWeight);
+  const fullText = textOfNode(node);
+  const letterSpacing = node.letterSpacing ?? 0;
+  const measure = (text: string, size: number, weight: number): number => estimateTextWidth(text, size, weight, letterSpacing);
+  const lines = wrapText(fullText, entry.w, node.fontSize, node.fontWeight, measure);
   const anchor = node.align === "center" ? "middle" : node.align === "right" ? "end" : "start";
   const tx = node.align === "center" ? x + entry.w / 2 : node.align === "right" ? x + entry.w : x;
-  const lineHeight = node.fontSize * LINE_HEIGHT;
-  const tspans = lines
-    .map((line, index) => {
-      const ty = y + node.fontSize * 0.8 + index * lineHeight;
-      return `<tspan x="${fmt(tx)}" y="${fmt(ty)}">${escapeXml(line) || "&#160;"}</tspan>`;
-    })
-    .join("");
-  return `<text font-size="${fmt(node.fontSize)}" font-weight="${node.fontWeight}" fill="${escapeXml(resolveColor(ctx.doc, node.textColor))}" text-anchor="${anchor}" xml:space="preserve">${tspans}</text>`;
+  const lineHeight = node.fontSize * (node.lineHeight ?? LINE_HEIGHT);
+  const baseFill = escapeXml(resolveColor(ctx.doc, node.textColor));
+  const family = node.fontFamily ? ` font-family="${escapeXml(node.fontFamily)}"` : "";
+  const spacing = letterSpacing ? ` letter-spacing="${fmt(letterSpacing)}"` : "";
+  const runs = node.runs && node.runs.length > 0 ? node.runs : null;
+  if (!runs) {
+    const tspans = lines
+      .map((line, index) => {
+        const ty = y + node.fontSize * 0.8 + index * lineHeight;
+        return `<tspan x="${fmt(tx)}" y="${fmt(ty)}">${escapeXml(line) || "&#160;"}</tspan>`;
+      })
+      .join("");
+    return `<text font-size="${fmt(node.fontSize)}" font-weight="${node.fontWeight}" fill="${baseFill}"${family}${spacing} text-anchor="${anchor}" xml:space="preserve">${tspans}</text>`;
+  }
+  // Rich runs: map each character of the wrapped lines back to its run style.
+  const styles: Array<{ bold?: boolean; color?: string; link?: string; fontFamily?: string }> = [];
+  for (const run of runs) for (let index = 0; index < run.text.length; index += 1) styles.push(run);
+  let cursor = 0;
+  const tspans: string[] = [];
+  lines.forEach((line, lineIndex) => {
+    const ty = y + node.fontSize * 0.8 + lineIndex * lineHeight;
+    type Segment = { text: string; style: (typeof styles)[number] | undefined };
+    const segments: Segment[] = [];
+    for (const char of line) {
+      while (cursor < fullText.length && fullText[cursor] !== char && (fullText[cursor] === " " || fullText[cursor] === "\n")) cursor += 1;
+      const style = styles[Math.min(cursor, styles.length - 1)];
+      cursor += 1;
+      const last = segments.at(-1);
+      if (last && last.style === style) last.text += char;
+      else segments.push({ text: char, style });
+    }
+    if (segments.length === 0) {
+      tspans.push(`<tspan x="${fmt(tx)}" y="${fmt(ty)}">&#160;</tspan>`);
+      return;
+    }
+    for (const segment of segments) {
+      const style = segment.style;
+      const color = escapeXml(resolveColor(ctx.doc, style?.color ?? node.textColor));
+      const weight = style?.bold ? Math.max(600, Math.min(900, node.fontWeight + 200)) : node.fontWeight;
+      const segmentFamily = style?.fontFamily ? ` font-family="${escapeXml(style.fontFamily)}"` : "";
+      const attrs = `x="${fmt(tx)}" y="${fmt(ty)}" font-weight="${weight}" fill="${color}"${segmentFamily}`;
+      const content = `<tspan ${attrs}${style?.link ? ' text-decoration="underline"' : ""}>${escapeXml(segment.text)}</tspan>`;
+      const safeLink = style?.link && /^(https?:|mailto:|#|\/|\.{0,2}\/)/i.test(style.link);
+      tspans.push(safeLink ? `<a href="${escapeXml(style!.link!)}">${content}</a>` : content);
+    }
+  });
+  return `<text font-size="${fmt(node.fontSize)}" font-weight="${node.fontWeight}" fill="${baseFill}"${family}${spacing} text-anchor="${anchor}" xml:space="preserve">${tspans.join("")}</text>`;
 }
 
 function renderIcon(node: DesignNode, entry: LayoutEntry, ox: number, oy: number, ctx: RenderContext): string {
@@ -161,6 +157,25 @@ function shadowAttribute(node: DesignNode, ctx: RenderContext): string {
   return ` filter="url(#${id})"`;
 }
 
+function imageMarkup(node: DesignNode, image: string, x: number, y: number, w: number, h: number, ctx: RenderContext): string {
+  if (node.imageCrop) {
+    const { x: cx, y: cy, w: cw, h: ch } = node.imageCrop;
+    const clip = `clip-${ctx.clipCount++}`;
+    ctx.defs.push(`<clipPath id="${clip}"><rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}"/></clipPath>`);
+    const fullW = w / Math.max(0.001, cw);
+    const fullH = h / Math.max(0.001, ch);
+    const ix = x - cx * fullW;
+    const iy = y - cy * fullH;
+    return `<g clip-path="url(#${clip})"><image x="${fmt(ix)}" y="${fmt(iy)}" width="${fmt(fullW)}" height="${fmt(fullH)}" preserveAspectRatio="none" href="${image}"/></g>`;
+  }
+  const fit = node.imageFit ?? "contain";
+  const focus = node.imageFocus ?? { x: 0.5, y: 0.5 };
+  const ax = focus.x < 0.34 ? "xMin" : focus.x > 0.66 ? "xMax" : "xMid";
+  const ay = focus.y < 0.34 ? "YMin" : focus.y > 0.66 ? "YMax" : "YMid";
+  const aspect = fit === "fill" ? "none" : fit === "cover" ? `${ax}${ay} slice` : `${ax}${ay} meet`;
+  return `<image x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" preserveAspectRatio="${aspect}" href="${image}"/>`;
+}
+
 function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number): string {
   if (!node.visible) return "";
   const entry = ctx.layout.get(node.id);
@@ -183,9 +198,13 @@ function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number
       parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
       const children = node.children.map((child) => renderNode(child, ctx, entry.x, entry.y)).join("");
       if (children) {
-        const clip = `clip-${ctx.clipCount++}`;
-        ctx.defs.push(`<clipPath id="${clip}"><rect width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}"/></clipPath>`);
-        parts.push(`<g transform="translate(${fmt(x)}, ${fmt(y)})" clip-path="url(#${clip})">${children}</g>`);
+        if (clipsContent(node)) {
+          const clip = `clip-${ctx.clipCount++}`;
+          ctx.defs.push(`<clipPath id="${clip}"><rect width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}"/></clipPath>`);
+          parts.push(`<g transform="translate(${fmt(x)}, ${fmt(y)})" clip-path="url(#${clip})">${children}</g>`);
+        } else {
+          parts.push(`<g transform="translate(${fmt(x)}, ${fmt(y)})">${children}</g>`);
+        }
       }
       break;
     }
@@ -203,7 +222,7 @@ function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number
     case "image": {
       const image = imageOf(ctx.doc, node);
       if (fill !== "none" || stroke || !image) parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
-      if (image) parts.push(`<image x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" preserveAspectRatio="xMidYMid meet" href="${image}"/>`);
+      if (image) parts.push(imageMarkup(node, image, x, y, w, h, ctx));
       else {
         const size = Math.max(11, Math.min(14, w / 12, h / 8));
         parts.push(`<text x="${fmt(x + w / 2)}" y="${fmt(y + h / 2 + size * 0.35)}" font-size="${fmt(size)}" font-weight="500" fill="#8A8F9A" text-anchor="middle">Image</text>`);
@@ -213,7 +232,7 @@ function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number
     default: {
       const image = imageOf(ctx.doc, node);
       if (fill !== "none" || stroke || !image) parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
-      if (image) parts.push(`<image x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" preserveAspectRatio="xMidYMid meet" href="${image}"/>`);
+      if (image) parts.push(imageMarkup(node, image, x, y, w, h, ctx));
       break;
     }
   }

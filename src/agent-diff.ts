@@ -3,7 +3,7 @@
 // compare/merge primitives so partial application stays layer-precise.
 
 import type { DesignDoc, DesignNode } from "./model.ts";
-import { removeNode, walkNodes } from "./model.ts";
+import { removeNode, textOfNode, walkNodes } from "./model.ts";
 import { applyLayerChange, compareDesigns, takeScreen, type LayerChange, type ScreenChange, type TokenChange } from "./compare.ts";
 import { screenIdOf, screenStateOf } from "./flow.ts";
 
@@ -45,7 +45,7 @@ function nodeName(node: DesignNode): string {
 
 function describeNode(node: DesignNode): string[] {
   const details: string[] = [];
-  if (node.text.trim()) details.push(`text "${shorten(node.text.trim())}"`);
+  if (textOfNode(node).trim()) details.push(`text "${shorten(textOfNode(node).trim())}"`);
   if (node.fill !== "none" && node.fill) details.push(`fill ${node.fill}`);
   if (node.link?.screen) details.push(`links to ${node.link.screen}${node.link.state ? ` · ${node.link.state}` : ""}`);
   const layers = countLayers(node);

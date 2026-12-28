@@ -14,6 +14,9 @@ import { linkOf, rootFrameOf, screenIdOf } from "./flow.ts";
 import { icons } from "./icons.ts";
 import { componentOf } from "./components.ts";
 import { instanceAround } from "./instances.ts";
+import { spacingMeasurements } from "./measurements.ts";
+import { embedImage } from "./image-embed.ts";
+import { importSvgIntoDoc, parseSvgLayers } from "./svg-import.ts";
 
 export interface InteractionHooks {
   focusAgent(): void;
@@ -73,6 +76,14 @@ type Drag =
     }
   | { kind: "marquee"; startScreen: Point; union: string[] }
   | { kind: "pan"; startScreen: Point; startPan: Point }
+  | {
+      kind: "crop";
+      id: string;
+      handle: "nw" | "ne" | "se" | "sw";
+      startCrop: { x: number; y: number; w: number; h: number };
+      box: { x: number; y: number; w: number; h: number };
+      roots: Set<string>;
+    }
   | { kind: "create"; tool: Tool; startWorld: Point; rect: Rect | null };
 
 interface MovingLayer {
@@ -108,6 +119,105 @@ export function pickLayer(editor: Editor, hit: LayoutEntry | null, deep = false)
 
 /** What takes the keyboard away from the canvas while it is open. */
 const COVERS = ".wizard-backdrop, #preview:not(.hidden), dialog[open], #menu:not(.hidden)";
+
+export interface ImageImportResult {
+  ok: boolean;
+  message?: string;
+  fallback?: boolean;
+}
+
+function readFileDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ""));
+    reader.onerror = () => reject(new Error("Could not read that file."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function readFileText(file: File): Promise<string> {
+  if (typeof file.text === "function") return await file.text();
+  const buffer = await file.arrayBuffer();
+  return new TextDecoder().decode(buffer);
+}
+
+/** Adds a pasted, dropped or picked image or SVG file at a point of the canvas. */
+export async function importImageFile(editor: Editor, viewport: HTMLElement, file: File, at?: Point): Promise<ImageImportResult> {
+  if (editor.readOnly) return { ok: false, message: "This design is read-only" };
+  if (file.size > 4_000_000) return { ok: false, message: "That image is larger than 4 MB" };
+  const width = viewport.clientWidth || 800;
+  const height = viewport.clientHeight || 600;
+  const center = at ?? screenToWorld(editor.view, width / 2, height / 2);
+  const isSvg = file.type === "image/svg+xml" || /\.svg$/i.test(file.name);
+  try {
+    if (isSvg) {
+      const source = await readFileText(file);
+      if (!/<svg[\s>]/i.test(source)) return { ok: false, message: "That file is not an SVG." };
+      const base = file.name.replace(/\.[^.]+$/, "") || "SVG";
+      const parsed = parseSvgLayers(source, { name: base });
+      const x = Math.round(center.x - parsed.width / 2);
+      const y = Math.round(center.y - parsed.height / 2);
+      if (parsed.fallback || !parsed.frame) {
+        let ids: string[] = [];
+        editor.update((doc) => {
+          ids = importSvgIntoDoc(doc, source, { name: base, x, y, width: parsed.width, height: parsed.height }).ids;
+        });
+        if (ids.length > 0) editor.select(ids);
+        return { ok: true, fallback: true, message: "That SVG uses gradients, clip paths or other features Slate cannot edit yet - added it as an image" };
+      }
+      const frame = parsed.frame;
+      frame.x = x;
+      frame.y = y;
+      editor.update((doc) => {
+        doc.root.push(frame);
+        const place = dropPlace(doc, editor.layout(), [frame.id], center.x, center.y);
+        if (place.parentId !== null || place.index !== undefined) moveInto(doc, [frame.id], place);
+      });
+      editor.select([frame.id]);
+      return { ok: true, message: `Imported ${base} as editable layers` };
+    }
+    if (!file.type.startsWith("image/") && !/\.(png|jpe?g|gif|webp)$/i.test(file.name)) {
+      return { ok: false, message: "That file is not an image" };
+    }
+    const dataUrl = await readFileDataUrl(file);
+    if (!/^data:image\/(?:png|jpeg|gif|webp|svg\+xml);base64,/.test(dataUrl)) return { ok: false, message: "That file is not a supported image" };
+    let created = "";
+    editor.update((doc) => {
+      const name = embedImage(doc, file.name || "image.png", dataUrl);
+      const node = createNode("image", {
+        name: (file.name || "Image").replace(/\.[^.]+$/, "") || "Image",
+        x: Math.round(center.x - 120),
+        y: Math.round(center.y - 80),
+        w: 240,
+        h: 160,
+        image: name,
+      });
+      doc.root.push(node);
+      const place = dropPlace(doc, editor.layout(), [node.id], center.x, center.y);
+      if (place.parentId !== null || place.index !== undefined) moveInto(doc, [node.id], place);
+      created = node.id;
+    });
+    if (created) editor.select([created]);
+    return { ok: true };
+  } catch (cause) {
+    return { ok: false, message: cause instanceof Error ? cause.message : "Could not read that file." };
+  }
+}
+
+/** Imports several dropped files, each a little below and to the right of the last. */
+export async function importImageFiles(editor: Editor, viewport: HTMLElement, files: File[], at?: Point): Promise<ImageImportResult> {
+  let added = 0;
+  let fallback = false;
+  for (const file of files) {
+    const point = at ? { x: at.x + added * 18, y: at.y + added * 18 } : at;
+    const result = await importImageFile(editor, viewport, file, point);
+    if (!result.ok) return { ok: false, message: result.message ?? "Could not add that image" };
+    added += 1;
+    fallback ||= result.fallback === true;
+  }
+  if (added === 0) return { ok: false, message: "Those files are not images" };
+  return { ok: true, fallback, message: added > 1 ? `Added ${added} images` : fallback ? "That SVG uses features Slate cannot edit yet - added it as an image" : undefined };
+}
 
 export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks: InteractionHooks): void {
   let drag: Drag | null = null;
@@ -190,9 +300,11 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
   };
 
   const cancelDrag = (): void => {
-    if (drag?.kind === "move" || drag?.kind === "resize") editor.cancelHistory();
+    if (drag?.kind === "move" || drag?.kind === "resize" || drag?.kind === "crop") editor.cancelHistory();
     drag = null;
     editor.guides = [];
+    editor.measurements = [];
+    editor.dragReadout = null;
     editor.drop = null;
     editor.marquee = null;
     viewport.classList.remove("is-panning");
@@ -223,6 +335,21 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     viewport.classList.add("is-panning");
   };
 
+  const startCrop = (event: PointerEvent, id: string, handle: "nw" | "ne" | "se" | "sw"): void => {
+    const entry = layout().get(id);
+    if (!entry || entry.node.type !== "image") return;
+    const crop = entry.node.imageCrop ?? { x: 0, y: 0, w: 1, h: 1 };
+    editor.beginHistory();
+    drag = {
+      kind: "crop",
+      id,
+      handle,
+      startCrop: { ...crop },
+      box: { x: entry.x, y: entry.y, w: entry.w, h: entry.h },
+      roots: rootsOf([id]),
+    };
+  };
+
   viewport.addEventListener("pointerdown", (event) => {
     pointers.set(event.pointerId, screenPoint(event));
     if (pointers.size === 2) {
@@ -250,6 +377,17 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       if (target.closest?.(".comment-pin")) return;
       startPan(event);
       return;
+    }
+
+    const cropEl = target.closest?.(".crop-handle") as HTMLElement | null;
+    if (cropEl?.dataset.cropHandle && cropEl.dataset.id) {
+      event.preventDefault();
+      startCrop(event, cropEl.dataset.id, cropEl.dataset.cropHandle as "nw" | "ne" | "se" | "sw");
+      return;
+    }
+    if (editor.cropId) {
+      editor.cropId = null;
+      editor.emit();
     }
 
     const handleEl = target.closest?.(".handle") as HTMLElement | null;
@@ -387,6 +525,14 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
         node.x = Math.round(from.x + dx);
         node.y = Math.round(from.y + dy);
       }
+      if (drag.box) {
+        const movedBox = { ...drag.box, x: drag.box.x + dx, y: drag.box.y + dy };
+        editor.measurements = spacingMeasurements(movedBox, drag.targets);
+        const primary = drag.layers[0]?.node;
+        editor.dragReadout = drag.layers.length === 1 && primary
+          ? { x: primary.x, y: primary.y, w: primary.w, h: primary.h }
+          : { x: movedBox.x, y: movedBox.y, w: movedBox.w, h: movedBox.h };
+      }
       editor.drop = null;
       if (drag.parentId !== undefined && !event.ctrlKey && !event.metaKey) {
         const place = dropPlace(editor.doc, layout(), drag.layers.map(({ node }) => node.id), world.x, world.y);
@@ -414,6 +560,28 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
         if (drag.handle.includes("n")) node.y = top;
       }
       editor.guides = guides;
+      const worldBox = { x: origin.x + node.x, y: origin.y + node.y, w: node.w, h: node.h };
+      editor.measurements = spacingMeasurements(worldBox, drag.targets);
+      editor.dragReadout = { x: node.x, y: node.y, w: node.w, h: node.h };
+      editor.touchDoc(drag.roots);
+    } else if (drag.kind === "crop") {
+      const node = findNode(editor.doc.root, drag.id);
+      if (!node || node.type !== "image") return;
+      const clamp = (value: number): number => Math.max(0, Math.min(1, value));
+      const px = clamp((world.x - drag.box.x) / Math.max(1, drag.box.w));
+      const py = clamp((world.y - drag.box.y) / Math.max(1, drag.box.h));
+      const { startCrop } = drag;
+      const west = drag.handle.includes("w");
+      const north = drag.handle.includes("n");
+      const minSize = 0.02;
+      const anchorX = west ? startCrop.x + startCrop.w : startCrop.x;
+      const anchorY = north ? startCrop.y + startCrop.h : startCrop.y;
+      const left = west ? Math.max(0, Math.min(px, anchorX - minSize)) : anchorX;
+      const right = west ? anchorX : Math.min(1, Math.max(px, anchorX + minSize));
+      const top = north ? Math.max(0, Math.min(py, anchorY - minSize)) : anchorY;
+      const bottom = north ? anchorY : Math.min(1, Math.max(py, anchorY + minSize));
+      const round = (value: number): number => Math.round(value * 10000) / 10000;
+      node.imageCrop = { x: round(left), y: round(top), w: round(right - left), h: round(bottom - top) };
       editor.touchDoc(drag.roots);
     } else if (drag.kind === "marquee") {
       editor.marquee = {
@@ -447,6 +615,8 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     const finished = drag;
     drag = null;
     editor.guides = [];
+    editor.measurements = [];
+    editor.dragReadout = null;
     viewport.classList.remove("is-panning");
 
     if (finished.kind === "move") {
@@ -456,6 +626,14 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       if (finished.moved) finishMove(finished);
       else editor.commitHistory();
     } else if (finished.kind === "resize") {
+      editor.commitHistory();
+      editor.touchDoc();
+    } else if (finished.kind === "crop") {
+      const node = findNode(editor.doc.root, finished.id);
+      if (node?.imageCrop) {
+        const { x, y, w, h } = node.imageCrop;
+        if (x === 0 && y === 0 && w === 1 && h === 1) delete node.imageCrop;
+      }
       editor.commitHistory();
       editor.touchDoc();
     } else if (finished.kind === "marquee") {
@@ -507,6 +685,27 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     editor.emit();
   });
 
+  viewport.addEventListener("dragover", (event) => {
+    if (editor.readOnly) return;
+    const types = [...(event.dataTransfer?.types ?? [])];
+    if (!types.includes("Files")) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+  });
+  viewport.addEventListener("drop", (event) => {
+    if (editor.readOnly) return;
+    const files = [...(event.dataTransfer?.files ?? [])].filter((file) => file.type.startsWith("image/") || /\.(svg|png|jpe?g|gif|webp)$/i.test(file.name));
+    if (files.length === 0) return;
+    event.preventDefault();
+    const p = screenPoint(event);
+    const world = screenToWorld(editor.view, p.x, p.y);
+    void importImageFiles(editor, viewport, files, world).then((result) => {
+      if (result.ok) {
+        if (result.message) hooks.toast(result.message);
+      } else hooks.toast(result.message ?? "Could not add those images");
+    });
+  });
+
   viewport.addEventListener("wheel", (event) => {
     event.preventDefault();
     const p = screenPoint(event);
@@ -548,6 +747,16 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
   document.addEventListener("paste", (event) => {
     if (!ownsKeyboard(event.target)) return;
     event.preventDefault();
+    const items = [...(event.clipboardData?.items ?? [])];
+    const imageItem = items.find((item) => item.kind === "file" && item.type.startsWith("image/"));
+    const file = imageItem?.getAsFile() ?? [...(event.clipboardData?.files ?? [])].find((entry) => entry.type.startsWith("image/") || /\.svg$/i.test(entry.name));
+    if (file) {
+      void importImageFile(editor, viewport, file).then((result) => {
+        if (result.message) hooks.toast(result.message);
+        else if (!result.ok) hooks.toast("Could not paste that image");
+      });
+      return;
+    }
     if (!pasteIntoEditor(editor, viewport, event.clipboardData?.getData("text/plain") ?? "")) hooks.toast("Nothing to paste");
   });
 
@@ -842,6 +1051,7 @@ export function commitTextEdit(editor: Editor, id: string): void {
     const target = findNode(doc.root, id);
     if (!target) return;
     target.text = text;
+    delete target.runs;
     // In a copy the main version decides names and sizes.
     if (instanceAround(doc, id)) return;
     if (text.trim()) target.name = text.trim().slice(0, 40);

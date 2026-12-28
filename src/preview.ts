@@ -2,11 +2,11 @@
 // stage or several next to each other, links navigate, and the viewport and
 // the screen's state can be switched from the preview bar or the settings.
 
-import type { DesignDoc, DesignNode, NodeLink } from "./model.ts";
+import { textOfNode, type DesignDoc, type DesignNode, type NodeLink } from "./model.ts";
 import { computeLayout, type LayoutEntry } from "./layout.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas.ts";
 import { findScreenFrame, linkOf, readFlow, screenIdOf, screenStateOf } from "./flow.ts";
-import { wrapText } from "./export-image.ts";
+import { estimateTextWidth, wrapText } from "./text-metrics.ts";
 import { brokenLayers, CUSTOM_WIDTH, customViewport, DEVICE_VIEWPORTS, fitScreen, VIEWPORTS, type CountLines, type Size, type ViewportId, type ViewportPreset } from "./viewport.ts";
 
 // ------------------------------------------------------------ session
@@ -221,15 +221,20 @@ function sizeIn(frame: DesignNode, viewport: ViewportPreset): Size {
 /** Counts lines with the browser's own text metrics, so text wraps as it is drawn. */
 export function browserLineCounter(): CountLines {
   const context = document.createElement("canvas").getContext("2d");
-  if (!context) return (node, width) => wrapText(node.text, width, node.fontSize, node.fontWeight).length;
-  const family = getComputedStyle(document.body).fontFamily;
+  const fallback = (node: DesignNode, width: number): number =>
+    wrapText(textOfNode(node), width, node.fontSize, node.fontWeight, (text, size, weight) => estimateTextWidth(text, size, weight, node.letterSpacing ?? 0)).length;
+  if (!context) return fallback;
+  const defaultFamily = getComputedStyle(document.body).fontFamily;
   const known = new Map<string, number>();
   return (node, width) => {
-    const key = `${width}|${node.fontSize}|${node.fontWeight}|${node.text}`;
+    const content = textOfNode(node);
+    const family = node.fontFamily || defaultFamily;
+    const spacing = node.letterSpacing ?? 0;
+    const key = `${width}|${node.fontSize}|${node.fontWeight}|${family}|${spacing}|${content}`;
     let count = known.get(key);
     if (count === undefined) {
       context.font = `${node.fontWeight} ${node.fontSize}px ${family}`;
-      count = wrapText(node.text, width, node.fontSize, node.fontWeight, (text) => context.measureText(text).width).length;
+      count = wrapText(content, width, node.fontSize, node.fontWeight, (text) => context.measureText(text).width + Math.max(0, [...text].length - 1) * spacing).length;
       if (known.size > 5000) known.clear();
       known.set(key, count);
     }

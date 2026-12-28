@@ -2,12 +2,11 @@
 // contrast, cut-off text, tiny targets, layouts that break on a phone. Each
 // finding names the layer, so the panel can jump to it. Pure data, no DOM.
 
-import type { DesignDoc, DesignNode } from "./model.ts";
-import { allTokens, resolveColor } from "./model.ts";
+import { allTokens, resolveColor, textOfNode, type DesignDoc, type DesignNode } from "./model.ts";
 import { computeLayout, type LayoutEntry } from "./layout.ts";
 import { linkOf, readFlow, screenIdOf, screenStateOf } from "./flow.ts";
 import { luminance, parseHex } from "./theme.ts";
-import { wrapText } from "./export-image.ts";
+import { estimateTextWidth, wrapText } from "./text-metrics.ts";
 import { brokenLayers, fitScreen, VIEWPORTS, type CountLines } from "./viewport.ts";
 
 export type CheckKind = "Contrast" | "Text" | "Layout" | "Targets" | "Viewports" | "Tokens" | "Flow" | "Libraries";
@@ -24,7 +23,7 @@ const MIN_CONTRAST = 4.5;
 const MIN_CONTRAST_LARGE = 3;
 const MIN_TARGET = 24;
 const MIN_FONT_SIZE = 11;
-const LINE_HEIGHT = 1.3;
+const DEFAULT_LINE_HEIGHT = 1.3;
 
 /** Contrast ratio of two opaque hex colors, or null when one is not a plain hex color. */
 export function contrastRatio(a: string, b: string): number | null {
@@ -59,7 +58,8 @@ function backdropOf(doc: DesignDoc, layout: Map<string, LayoutEntry>, screen: De
 export function designChecks(doc: DesignDoc, lines?: CountLines): CheckFinding[] {
   const findings: CheckFinding[] = [];
   const layout = computeLayout(doc);
-  const countLines: CountLines = lines ?? ((node, width) => wrapText(node.text, width, node.fontSize, node.fontWeight).length);
+  const countLines: CountLines = lines ?? ((node, width) =>
+    wrapText(textOfNode(node), width, node.fontSize, node.fontWeight, (text, size, weight) => estimateTextWidth(text, size, weight, node.letterSpacing ?? 0)).length);
   const add = (kind: CheckKind, severity: CheckFinding["severity"], message: string, nodeId?: string): void => {
     findings.push({ kind, severity, message, ...(nodeId ? { nodeId } : {}) });
   };
@@ -77,7 +77,7 @@ export function designChecks(doc: DesignDoc, lines?: CountLines): CheckFinding[]
       for (const value of [node.fill, node.textColor, node.border?.color ?? ""]) {
         if (value.startsWith("@") && tokens[value.slice(1)] === undefined) add("Tokens", "error", `${name} uses the missing token ${value}`, node.id);
       }
-      if (node.type === "text" && node.text.trim()) {
+      if (node.type === "text" && textOfNode(node).trim()) {
         const large = node.fontSize >= 24 || (node.fontSize >= 18.66 && node.fontWeight >= 700);
         const backdrop = backdropOf(doc, layout, screen, node);
         const ratio = backdrop ? contrastRatio(resolveColor(doc, node.textColor), backdrop) : null;
@@ -86,7 +86,8 @@ export function designChecks(doc: DesignDoc, lines?: CountLines): CheckFinding[]
         }
         if (node.fontSize < MIN_FONT_SIZE) add("Text", "warning", `${name} is set in ${node.fontSize}px, hard to read below ${MIN_FONT_SIZE}px`, node.id);
         // Half a line of tolerance: the last line's descent may stick out unnoticed.
-        if (countLines(node, node.w) * node.fontSize * LINE_HEIGHT > node.h + (node.fontSize * LINE_HEIGHT) / 2) {
+        const lineHeight = node.fontSize * (node.lineHeight ?? DEFAULT_LINE_HEIGHT);
+        if (countLines(node, node.w) * lineHeight > node.h + lineHeight / 2) {
           add("Text", "error", `${name} does not fit its box, the end is cut off`, node.id);
         }
       }

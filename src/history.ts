@@ -21,6 +21,8 @@ const NODE_FIELDS: Array<keyof DesignNode> = [
   "type", "name", "x", "y", "w", "h", "fill", "radius", "opacity", "border", "shadow", "visible", "stack", "text",
   "fontSize", "fontWeight", "textColor", "align", "jsonforms", "icon", "image", "link", "screen", "resize", "hideOn",
   "component", "formSchema", "source", "selector", "liveUrl", "master", "instance", "part",
+  "sizing", "minW", "maxW", "minH", "maxH", "clip", "fontFamily", "lineHeight", "letterSpacing", "runs",
+  "imageFit", "imageFocus", "imageCrop", "properties", "props", "slot",
 ];
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -79,6 +81,7 @@ export function inferActionLabel(before: DesignDoc, after: DesignDoc): string {
   const tokensAfter = after.tokens ?? {};
   const tokenNames = [...new Set([...Object.keys(tokensBefore), ...Object.keys(tokensAfter)])].filter((name) => tokensBefore[name] !== tokensAfter[name]);
   const commentsChanged = !same(before.comments ?? [], after.comments ?? []);
+  const guidesChanged = !same(before.guides ?? [], after.guides ?? []);
   const nameChanged = before.name !== after.name;
   const usesChanged = !same(before.uses ?? [], after.uses ?? []);
   const jsonformsData = !same(before.jsonforms?.dataSchema, after.jsonforms?.dataSchema);
@@ -96,6 +99,7 @@ export function inferActionLabel(before: DesignDoc, after: DesignDoc): string {
     if (jsonformsData) return "Edited form schema";
     if (nameChanged) return "Renamed design";
     if (usesChanged) return "Changed libraries";
+    if (guidesChanged) return "Edited guides";
     if (commentsChanged) return "Edited comments";
     if (!same(before, after)) return "Edited design";
     return "Changed design";
@@ -141,23 +145,26 @@ export function inferActionLabel(before: DesignDoc, after: DesignDoc): string {
     if (only("w", "h")) return `Resized ${plural(changedNodes.length, "layer", "layers")}`;
     if (only("x", "y", "w", "h")) return `Resized ${plural(changedNodes.length, "layer", "layers")}`;
     if (only("fill")) return "Changed fill";
-    if (only("text")) return changedNodes.length === 1 ? "Edited text" : `Edited ${changedNodes.length} texts`;
+    if (only("text", "runs")) return changedNodes.length === 1 ? "Edited text" : `Edited ${changedNodes.length} texts`;
     if (only("name")) {
       if (changedNodes.length === 1) return `Renamed to "${right.map.get(changedNodes[0])!.node.name}"`;
       return `Renamed ${plural(changedNodes.length, "layer", "layers")}`;
     }
-    if (only("textColor", "fontSize", "fontWeight", "align")) return "Changed text style";
+    if (only("textColor", "fontSize", "fontWeight", "align", "fontFamily", "lineHeight", "letterSpacing")) return "Changed text style";
     if (only("radius", "opacity", "border", "shadow")) return "Changed style";
     if (only("link")) return "Changed link";
     if (only("visible")) return "Changed visibility";
     if (only("icon")) return "Changed icon";
     if (only("image")) return "Changed picture";
+    if (only("imageFit", "imageFocus", "imageCrop")) return "Changed picture fit";
+    if (only("sizing", "minW", "maxW", "minH", "maxH")) return "Changed sizing";
+    if (only("clip")) return "Changed clipping";
     if (only("stack")) return "Changed stack";
     if (only("screen")) return "Changed screen settings";
     if (only("resize", "hideOn")) return "Changed responsive rules";
     if (only("jsonforms", "formSchema")) return "Edited form";
     if (only("parent", "order")) return "Arranged layers";
-    if (only("master", "component")) return "Changed component";
+    if (only("master", "component", "properties", "props", "slot")) return "Changed component";
     return `Changed ${plural(changedNodes.length, "layer", "layers")}`;
   }
   if (added.length > 0 && removed.length > 0) {

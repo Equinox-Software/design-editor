@@ -3,7 +3,7 @@
 // calls back into frames and widgets. Pure data in, pure text out - no DOM.
 
 import { childPositions } from "./layout.ts";
-import { createDoc, createNode, resolveColor, type DesignDoc, type DesignNode, type StackLayout } from "./model.ts";
+import { createDoc, createNode, resolveColor, textOfNode, type DesignDoc, type DesignNode, type StackLayout } from "./model.ts";
 
 // ------------------------------------------------------------------- export
 
@@ -53,17 +53,23 @@ export function hexColor(value: string): [number, number, number] | null {
 const indent = (depth: number): string => "    ".repeat(depth);
 
 function textWidget(node: DesignNode): string {
-  const text = rustString(node.text || node.name);
-  if (node.fontSize >= 20) return `ui.heading(${text});`;
-  if (node.fontSize <= 12) return `ui.label(egui::RichText::new(${text}).small());`;
-  if (node.fontWeight >= 600) return `ui.label(egui::RichText::new(${text}).strong());`;
-  return `ui.label(${text});`;
+  const text = rustString(textOfNode(node) || node.name);
+  const notes: string[] = [];
+  if (node.fontFamily) notes.push(`font ${node.fontFamily}`);
+  if (node.lineHeight !== undefined && node.lineHeight !== 1.3) notes.push(`line-height ${node.lineHeight}`);
+  if (node.letterSpacing) notes.push(`letter-spacing ${node.letterSpacing}px`);
+  if (node.runs && node.runs.length > 1) notes.push("runs");
+  const suffix = notes.length > 0 ? ` // ${notes.join(", ")}` : "";
+  if (node.fontSize >= 20) return `ui.heading(${text});${suffix}`;
+  if (node.fontSize <= 12) return `ui.label(egui::RichText::new(${text}).small());${suffix}`;
+  if (node.fontWeight >= 600) return `ui.label(egui::RichText::new(${text}).strong());${suffix}`;
+  return `ui.label(${text});${suffix}`;
 }
 
 /** The label of a rectangle that stands for a button, or null when it is not one. */
 function buttonLabel(node: DesignNode): string | null {
   const texts = node.children.filter((child) => child.type === "text" && child.visible);
-  if (texts.length > 0) return texts.map((child) => child.text).join(" ").trim() || node.name;
+  if (texts.length > 0) return texts.map((child) => textOfNode(child)).join(" ").trim() || node.name;
   if (node.link) return node.name;
   return null;
 }
@@ -74,14 +80,27 @@ function renderNode(node: DesignNode, depth: number, lines: string[]): void {
 
   if (node.type === "frame") {
     const stack = node.stack;
+    const align = stack?.align ?? "start";
+    const justify = stack?.justify ?? "start";
+    const customLayout = align !== "start" || justify !== "start";
+    const cross = align === "center" ? "egui::Align::Center" : align === "end" || align === "stretch" ? "egui::Align::Max" : "egui::Align::Min";
     const open = /scroll/i.test(node.name)
       ? "egui::ScrollArea::vertical().show(ui, |ui| {"
       : stack?.dir === "row"
-        ? "ui.horizontal(|ui| {"
+        ? customLayout
+          ? `ui.with_layout(egui::Layout::left_to_right(${cross}), |ui| {`
+          : "ui.horizontal(|ui| {"
         : stack?.dir === "column"
-          ? "ui.vertical(|ui| {"
+          ? customLayout
+            ? `ui.with_layout(egui::Layout::top_down(${cross}), |ui| {`
+            : "ui.vertical(|ui| {"
           : "ui.group(|ui| {";
     lines.push(`${pad}${open}`);
+    const notes: string[] = [];
+    if (align !== "start") notes.push(`align ${align}`);
+    if (justify !== "start") notes.push(`justify ${justify}`);
+    if (stack && (stack.padTop !== undefined || stack.padRight !== undefined || stack.padBottom !== undefined || stack.padLeft !== undefined)) notes.push("uneven padding");
+    if (notes.length > 0) lines.push(`${indent(depth + 1)}// stack: ${notes.join(", ")}`);
     renderChildren(node, depth + 1, lines);
     lines.push(`${pad}});`);
     return;
@@ -89,7 +108,7 @@ function renderNode(node: DesignNode, depth: number, lines: string[]): void {
 
   if (node.type === "text") {
     if (node.link) {
-      lines.push(`${pad}if ui.link(${rustString(node.text || node.name)}).clicked() {`);
+      lines.push(`${pad}if ui.link(${rustString(textOfNode(node) || node.name)}).clicked() {`);
       lines.push(`${pad}    // TODO: navigate to ${node.link.screen}${node.link.state ? ` (${node.link.state})` : ""}`);
       lines.push(`${pad}}`);
       return;

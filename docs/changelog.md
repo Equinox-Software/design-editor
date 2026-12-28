@@ -8,6 +8,37 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 
 ### Added
 
+- **Stack layout controls** - per-axis fixed, fill and hug sizing, min/max
+  width and height, cross-axis alignment, main-axis justification, per-side
+  padding, row wrapping and a clip toggle on frames. The same rules drive the
+  canvas, preview, responsive viewports, checks, exports and editing tools, and
+  `.slate` files only store values that differ from the defaults.
+- **Typography and rich text** - text layers gain a font family, line height
+  and letter spacing, plus inline runs with bold, color, link and font family
+  styling. A rich-text editor in the inspector manages runs while plain text
+  stays the fast path for existing files; canvas, preview, image export and
+  CLI rendering all respect the new typography.
+- **Component properties, slots and variants** - main versions can expose
+  named text, image, color, boolean and size properties with defaults, options
+  and value maps. Copies edit their property values in the inspector while
+  keeping explicit layer overrides, size variants map names like small, medium
+  and large, and child frames can be marked as named slots. Properties, values
+  and slots round-trip through `.slate` files and follow main-version edits.
+- **Measurements, guides and multi-selection editing** - dragging and resizing
+  shows a live x/y/w/h readout and distance labels to nearby layers. Rulers on
+  the top and left edges place manual guides that can be dragged, double-clicked
+  to remove and saved with the design; selecting several layers lets you edit
+  their fill, radius, opacity and typography together.
+- **Image fit, crop and paste** - image layers support contain, cover and fill
+  fits, a focal point and a normalized crop rectangle with on-canvas crop
+  handles. Pictures can be pasted from the clipboard or dropped onto the
+  canvas, are embedded under unique names, and only non-default fit, focus and
+  crop values are written to `.slate`.
+- **SVG import as editable layers** - basic SVG primitives (rect, circle,
+  ellipse, line, polyline, polygon), simple path bounds, text and groups import
+  as editable frames, shapes and text layers from command search, drag and drop
+  or the inspector's convert action. Gradients, clip paths, filters and rotated
+  transforms fall back to a single embedded image layer.
 - **Higher-fidelity live capture** - captured layers remember their DOM
   selectors and the page URL; capturing the same page again updates matching
   layers in place while keeping ids and hand-added layers, and captures outer

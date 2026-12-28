@@ -3,12 +3,69 @@
 
 export type NodeType = "frame" | "rect" | "ellipse" | "text" | "icon" | "image";
 
+export type SizingMode = "fixed" | "fill" | "hug";
+export interface NodeSizing {
+  x?: SizingMode;
+  y?: SizingMode;
+}
+export type StackAlign = "start" | "center" | "end" | "stretch";
+export type StackJustify = "start" | "center" | "end" | "between";
 export interface StackLayout {
   dir: "row" | "column";
   gap: number;
   pad: number;
   /** Rows only: children that do not fit continue on the next line. */
   wrap?: boolean;
+  /** Cross-axis alignment of children. */
+  align?: StackAlign;
+  /** Main-axis distribution when children leave space over. */
+  justify?: StackJustify;
+  /** Per-side padding overrides on top of `pad`. */
+  padTop?: number;
+  padRight?: number;
+  padBottom?: number;
+  padLeft?: number;
+}
+
+export interface TextRun {
+  text: string;
+  bold?: boolean;
+  color?: string;
+  link?: string;
+  fontFamily?: string;
+}
+
+export type ImageFit = "contain" | "cover" | "fill";
+export interface ImageFocus {
+  x: number;
+  y: number;
+}
+export interface ImageCrop {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface ComponentProperty {
+  name: string;
+  type: "text" | "image" | "color" | "boolean" | "size";
+  /** Which layer of the main version the property sets, by part key. */
+  part?: string;
+  /** Which field on that layer it sets; defaults by type (text, image, fill, fontSize, visible). */
+  field?: string;
+  default?: string | number | boolean;
+  /** Allowed values for a size variant set. */
+  options?: string[];
+  /** Maps a size option or boolean to the value written to `field`. */
+  values?: Record<string, string | number | boolean>;
+}
+
+export interface RulerGuide {
+  id: string;
+  axis: "x" | "y";
+  /** World coordinate of the guide. */
+  at: number;
 }
 
 /** Screen sizes a layer can be hidden on. */
@@ -144,6 +201,29 @@ export interface DesignNode {
   screen?: ScreenMeta;
   /** How the layer follows its parent in other viewports. */
   resize?: ResizeRule;
+  /** Width/height sizing inside a stack; fixed is the default. */
+  sizing?: NodeSizing;
+  minW?: number;
+  maxW?: number;
+  minH?: number;
+  maxH?: number;
+  /** Whether children are clipped to this layer; frames clip by default. */
+  clip?: boolean;
+  /** Font family, line height multiplier and letter spacing in px. */
+  fontFamily?: string;
+  lineHeight?: number;
+  letterSpacing?: number;
+  /** Rich inline runs; `text` stays the flattened fast path. */
+  runs?: TextRun[];
+  imageFit?: ImageFit;
+  imageFocus?: ImageFocus;
+  imageCrop?: ImageCrop;
+  /** Component properties declared on a main version. */
+  properties?: ComponentProperty[];
+  /** Property values on a copy. */
+  props?: Record<string, string | number | boolean>;
+  /** Marks a child frame of a component as a named slot. */
+  slot?: string;
   /** Screen sizes the layer is left out on. */
   hideOn?: Device[];
   /** Component the layer stands for, overriding its recognition; "none" for no component. */
@@ -163,6 +243,11 @@ export interface DesignNode {
   /** Inside a copy: id of the main version's layer this one stands for. */
   part?: string;
   children: DesignNode[];
+}
+
+/** Flattens rich text runs, or returns the plain text. */
+export function textOfNode(node: Pick<DesignNode, "text" | "runs">): string {
+  return node.runs && node.runs.length > 0 ? node.runs.map((run) => run.text).join("") : node.text;
 }
 
 /** Tokens, components and pictures resolved from `use "..."` files. */
@@ -189,6 +274,8 @@ export interface DesignDoc {
   comments?: Comment[];
   /** Pictures the layers show, as data URLs by name. */
   images?: Record<string, string>;
+  /** Manually placed ruler guides in world coordinates. */
+  guides?: RulerGuide[];
   root: DesignNode[];
 }
 

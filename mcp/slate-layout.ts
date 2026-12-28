@@ -718,12 +718,16 @@ export function stackFrame(doc: DesignDoc, args: { id: string; direction: string
   if (direction === "none") {
     node.stack = null;
   } else {
-    node.stack = {
+    const previous = node.stack;
+    const stack = {
+      ...(previous ?? {}),
       dir: direction as "row" | "column",
-      gap: Math.max(0, args.gap ?? node.stack?.gap ?? 12),
-      pad: Math.max(0, args.pad ?? node.stack?.pad ?? 16),
-      ...(direction === "row" && node.stack?.wrap ? { wrap: true } : {}),
+      gap: Math.max(0, args.gap ?? previous?.gap ?? 12),
+      pad: Math.max(0, args.pad ?? previous?.pad ?? 16),
     };
+    if (direction === "column") delete stack.wrap;
+    else if (previous?.wrap) stack.wrap = true;
+    node.stack = stack;
   }
   const entry = computeLayout(doc).get(node.id)!;
   const first = node.children.map((child) => computeLayout(doc).get(child.id)).filter(Boolean)[0];

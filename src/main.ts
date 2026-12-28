@@ -13,6 +13,7 @@ import {
   groupSelection,
   pasteIntoEditor,
   pickLayer,
+  importImageFile,
   reorder,
   ungroupSelection,
   zoomAt,
@@ -69,6 +70,8 @@ import { welcomeDoc } from "./welcome.ts";
 import { createDesignStorage, indexedDbKeyValue, safeLocalStorage } from "./design-storage.ts";
 import { createRecoveryStore, type RecoverySnapshot } from "./recovery.ts";
 import { icons } from "./icons.ts";
+import { addRulerGuide, moveRulerGuide, removeRulerGuide } from "./measurements.ts";
+import { importSvgIntoDoc, parseSvgLayers } from "./svg-import.ts";
 import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./icon-browser.ts";
 
 const $ = <T extends HTMLElement>(selector: string): T => {
@@ -298,6 +301,102 @@ const preview = createPreview(
 const toastEl = $<HTMLElement>("#toast");
 const fileInput = $<HTMLInputElement>("#file-input");
 
+function viewportCenterWorld(): { x: number; y: number } {
+  const rect = viewport.getBoundingClientRect();
+  const width = viewport.clientWidth || rect.width || 800;
+  const height = viewport.clientHeight || rect.height || 600;
+  return screenToWorld(editor.view, width / 2, height / 2);
+}
+
+function viewportEventPoint(event: { clientX: number; clientY: number }): { x: number; y: number } {
+  const rect = viewport.getBoundingClientRect();
+  return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+}
+
+function importSvgSource(source: string, fileName: string, at?: { x: number; y: number }): void {
+  if (!/<svg[\s>]/i.test(source)) {
+    toast("That file is not an SVG");
+    return;
+  }
+  const base = fileName.replace(/\.[^.]+$/, "") || "SVG";
+  const parsed = parseSvgLayers(source, { name: base });
+  const point = at ?? viewportCenterWorld();
+  const x = Math.round(point.x - parsed.width / 2);
+  const y = Math.round(point.y - parsed.height / 2);
+  if (parsed.fallback || !parsed.frame) {
+    let ids: string[] = [];
+    editor.update((doc) => {
+      ids = importSvgIntoDoc(doc, source, { name: base, x, y, width: parsed.width, height: parsed.height }).ids;
+    });
+    if (ids.length > 0) editor.select(ids);
+    toast("That SVG uses gradients, clip paths or other features Slate cannot edit yet - added it as an image");
+    return;
+  }
+  const frame = parsed.frame;
+  frame.x = x;
+  frame.y = y;
+  editor.update((doc) => {
+    doc.root.push(frame);
+    const place = dropPlace(doc, editor.layout(), [frame.id], point.x, point.y);
+    if (place.parentId !== null || place.index !== undefined) moveInto(doc, [frame.id], place);
+  });
+  editor.select([frame.id]);
+  toast(`Imported ${base} as editable layers`);
+}
+
+const svgInput = document.createElement("input");
+svgInput.type = "file";
+svgInput.accept = ".svg,image/svg+xml";
+svgInput.className = "sr-only";
+svgInput.setAttribute("aria-label", "Import an SVG as layers");
+svgInput.addEventListener("change", async () => {
+  const file = svgInput.files?.[0];
+  if (!file) return;
+  try {
+    const source = typeof file.text === "function" ? await file.text() : new TextDecoder().decode(await file.arrayBuffer());
+    importSvgSource(source, file.name);
+  } catch (error) {
+    toast(`Could not read that SVG: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  svgInput.value = "";
+});
+document.body.appendChild(svgInput);
+
+function addGuideAtCenter(axis: "x" | "y"): void {
+  const center = viewportCenterWorld();
+  const at = axis === "x" ? center.x : center.y;
+  editor.update((doc) => {
+    addRulerGuide(doc, axis, Math.round(at));
+  }, axis === "x" ? "Add vertical guide" : "Add horizontal guide");
+}
+
+function bindRuler(element: HTMLElement, axis: "x" | "y"): void {
+  element.addEventListener("pointerdown", (event) => {
+    if (editor.readOnly || event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const start = viewportEventPoint(event);
+    const world = screenToWorld(editor.view, start.x, start.y);
+    const label = axis === "x" ? "Add vertical guide" : "Add horizontal guide";
+    editor.beginHistory(label);
+    const guide = addRulerGuide(editor.doc, axis, axis === "x" ? world.x : world.y);
+    editor.touchDoc();
+    const move = (moveEvent: PointerEvent): void => {
+      const p = viewportEventPoint(moveEvent);
+      const point = screenToWorld(editor.view, p.x, p.y);
+      if (moveRulerGuide(editor.doc, guide.id, axis === "x" ? point.x : point.y)) editor.touchDoc();
+    };
+    const up = (): void => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      editor.commitHistory(label);
+      editor.touchDoc();
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  });
+}
+
 const countLines = browserLineCounter();
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
@@ -325,6 +424,10 @@ function render(): void {
     comments: editor.comments,
     showComments: editor.showComments,
     guides: editor.guides,
+    measurements: editor.measurements,
+    dragReadout: editor.dragReadout,
+    rulerGuides: editor.doc.guides,
+    cropId: editor.cropId,
     drop: editor.drop,
     revision: editor.docRevision,
     changedRoots: editor.changedRoots,
@@ -2119,6 +2222,24 @@ const copySelection = (): void => {
   navigator.clipboard?.writeText(ownClipboard).catch(() => {});
 };
 const pasteSelection = async (): Promise<void> => {
+  try {
+    const clipboard = navigator.clipboard as unknown as { read?: () => Promise<Array<{ types: string[]; getType: (type: string) => Promise<Blob> }>> };
+    if (clipboard?.read) {
+      for (const entry of await clipboard.read()) {
+        const type = entry.types.find((candidate) => candidate.startsWith("image/"));
+        if (!type) continue;
+        const blob = await entry.getType(type);
+        const file = new File([blob], type === "image/svg+xml" ? "pasted.svg" : "pasted-image.png", { type });
+        const result = await importImageFile(editor, viewport, file);
+        if (result.ok) {
+          if (result.message) toast(result.message);
+          return;
+        }
+      }
+    }
+  } catch {
+    // Image clipboard access may be refused; fall back to text.
+  }
   const text = await (navigator.clipboard?.readText() ?? Promise.reject()).catch(() => ownClipboard);
   if (!pasteIntoEditor(editor, viewport, text)) toast("Nothing to paste");
 };
@@ -2236,6 +2357,10 @@ function collectCommands(): Command[] {
   add("Action", "Compare with the saved version", () => void compareWithSaved());
   add("Action", "Compare with the code", () => void compareWithCode());
   add("Action", "Create component", makeComponent, keys("K", true));
+  add("Action", "Import SVG as layers", () => svgInput.click());
+  add("Action", "Add vertical guide", () => addGuideAtCenter("x"));
+  add("Action", "Add horizontal guide", () => addGuideAtCenter("y"));
+  add("Action", "Clear guides", () => editor.update((doc) => { delete doc.guides; }, "Clear guides"));
   for (const name of mastersOf(editor.doc).keys()) add("Component", `Insert copy of ${name}`, () => insertAtCenter(name));
   for (const spec of componentsFor(activeFramework())) add("Component", `Add ${spec.label}`, () => insertComponent(spec.id));
   add("Action", "Open settings", () => setTab("settings"));
@@ -2267,6 +2392,62 @@ const openPalette = createPalette($<HTMLDialogElement>("#palette"), collectComma
 const paletteButton = $<HTMLButtonElement>("#palette-open");
 paletteButton.title = `Search commands and layers (${keys("K")})`;
 paletteButton.addEventListener("click", openPalette);
+
+window.addEventListener("editor:toast", (event) => {
+  const message = (event as CustomEvent<{ message?: string }>).detail?.message;
+  if (message) toast(message);
+});
+
+let lastGuideTap: { id: string; time: number; x: number; y: number } | null = null;
+refs.overlay.addEventListener("pointerdown", (event) => {
+  if (editor.readOnly || event.button !== 0) return;
+  const guideEl = (event.target as HTMLElement).closest?.(".ruler-guide") as HTMLElement | null;
+  const id = guideEl?.dataset.guideId;
+  if (!id) return;
+  const guide = editor.doc.guides?.find((entry) => entry.id === id);
+  if (!guide) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const tap = viewportEventPoint(event);
+  const now = performance.now();
+  const isDouble = lastGuideTap !== null && lastGuideTap.id === id && now - lastGuideTap.time < 350 && Math.hypot(tap.x - lastGuideTap.x, tap.y - lastGuideTap.y) < 6;
+  lastGuideTap = { id, time: now, x: tap.x, y: tap.y };
+  if (isDouble) {
+    lastGuideTap = null;
+    editor.update((doc) => {
+      removeRulerGuide(doc, id);
+    }, "Remove guide");
+    return;
+  }
+  const axis = guide.axis;
+  const label = axis === "x" ? "Move vertical guide" : "Move horizontal guide";
+  editor.beginHistory(label);
+  const move = (moveEvent: PointerEvent): void => {
+    const p = viewportEventPoint(moveEvent);
+    const point = screenToWorld(editor.view, p.x, p.y);
+    if (moveRulerGuide(editor.doc, id, axis === "x" ? point.x : point.y)) editor.touchDoc();
+  };
+  const up = (): void => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    editor.commitHistory(label);
+    editor.touchDoc();
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+});
+refs.overlay.addEventListener("dblclick", (event) => {
+  if (editor.readOnly) return;
+  const guideEl = (event.target as HTMLElement).closest?.(".ruler-guide") as HTMLElement | null;
+  const id = guideEl?.dataset.guideId;
+  if (!id) return;
+  event.preventDefault();
+  editor.update((doc) => {
+    removeRulerGuide(doc, id);
+  }, "Remove guide");
+});
+bindRuler($<HTMLElement>("#ruler-top"), "y");
+bindRuler($<HTMLElement>("#ruler-left"), "x");
 
 attachInteractions(editor, viewport, {
   focusAgent: () => {

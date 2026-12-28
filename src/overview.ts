@@ -2,7 +2,7 @@
 // element is used, as paths through the layer tree (screen / module / layer).
 
 import type { DesignDoc, DesignNode } from "./model.ts";
-import { resolveColor } from "./model.ts";
+import { resolveColor, textOfNode } from "./model.ts";
 import { controlInfo } from "./jsonforms.ts";
 
 export interface UsageLocation {
@@ -100,7 +100,7 @@ export function elementUsage(doc: DesignDoc): ElementGroup[] {
   const groups = new Map<string, ElementGroup>();
   walk(doc.root, [], (node, ancestors) => {
     if (node.type === "frame") return;
-    const label = node.type === "text" ? node.text : node.name;
+    const label = node.type === "text" ? textOfNode(node) : node.name;
     const key = `${node.type}:${label}`;
     let group = groups.get(key);
     if (!group) {

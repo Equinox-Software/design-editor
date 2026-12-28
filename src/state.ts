@@ -9,6 +9,7 @@ import { computeLayout, updateLayout, type LayoutEntry } from "./layout.ts";
 import type { Guide, SnapKinds } from "./snap.ts";
 import type { DropPlace } from "./structure.ts";
 import { inferActionLabel, type HistoryItem } from "./history.ts";
+import type { Measurement } from "./measurements.ts";
 
 export type Tool = "select" | "hand" | "frame" | "rect" | "ellipse" | "text" | "icon" | "image" | "comment" | "link";
 
@@ -47,6 +48,8 @@ export class Editor {
   editingId: string | null = null;
   /** Root frame whose title is being renamed on the canvas. */
   titleEditingId: string | null = null;
+  /** Image layer being cropped on the canvas. */
+  cropId: string | null = null;
   marquee: Rect | null = null;
   showComments = true;
   snap: SnapKinds = { centers: true, edges: true };
@@ -56,6 +59,10 @@ export class Editor {
   nudge = { small: 1, big: 10 };
   /** Alignment lines the current drag caught. */
   guides: Guide[] = [];
+  /** Spacing lines between dragged layers and their neighbors. */
+  measurements: Measurement[] = [];
+  /** Live x/y/w/h readout while dragging or resizing. */
+  dragReadout: { x: number; y: number; w: number; h: number } | null = null;
   /** Where the current drag would drop the layers, when that is another place in the tree. */
   drop: DropPlace | null = null;
   /** Bumped whenever the document content changes - panels cache on it. */
@@ -287,18 +294,21 @@ export class Editor {
 
   select(ids: string[]): void {
     this.selection = new Set(ids);
+    if (this.cropId && !this.selection.has(this.cropId)) this.cropId = null;
     this.emit();
   }
 
   toggleSelect(id: string): void {
     if (this.selection.has(id)) this.selection.delete(id);
     else this.selection.add(id);
+    if (this.cropId && !this.selection.has(this.cropId)) this.cropId = null;
     this.emit();
   }
 
   clearSelection(): void {
-    if (this.selection.size === 0) return;
+    if (this.selection.size === 0 && this.cropId === null) return;
     this.selection.clear();
+    this.cropId = null;
     this.emit();
   }
 
@@ -306,6 +316,7 @@ export class Editor {
     const ids = new Set<string>();
     walkNodes(this.doc.root, (node) => ids.add(node.id));
     for (const id of [...this.selection]) if (!ids.has(id)) this.selection.delete(id);
+    if (this.cropId && !ids.has(this.cropId)) this.cropId = null;
   }
 
   selectedIds(): string[] {

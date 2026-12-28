@@ -21,7 +21,9 @@ the page base the same way.
 ## What you can do
 
 - **Canvas** - pan (space+drag, middle mouse or the pan tool), zoom, marquee
-  select, drag and resize layers.
+  select, drag and resize layers. Dragging shows live x/y/w/h and distances to
+  nearby layers; drag from the top or left edge ruler to place manual guides
+  (drag them to move, double-click to remove).
 - **Structure** - drag layers into frames and around in stacks, group and ungroup,
   even out spacing, snap to edges and centers, copy and paste between designs.
 - **Search** - `Cmd+K` finds commands, screens and layers; a right click opens the
@@ -35,10 +37,20 @@ the page base the same way.
   (`F`, `R`, `O`, `T`, `I`, `M`); double-click text to edit, double-click empty
   canvas or a frame to add a text layer right there, or double-click a frame
   title to rename the screen in place. An image layer shows a placeholder until
-  a picture is chosen in the inspector.
+  a picture is chosen, pasted from the clipboard or dropped onto the canvas.
+- **Images and SVG** - image layers support contain, cover and fill fit, a
+  focal point and a crop rectangle edited on the canvas. SVGs can be imported as
+  editable layers from command search (`Import SVG as layers`), drag and drop or
+  the convert button on an embedded SVG image; unsupported features fall back
+  to one image layer.
 - **Layers** - a tree with nesting, filter, rename, show/hide.
-- **Inspector** - position, size, fill (hex or `@token`), radius, opacity, text
-  properties, stack layout and [responsive rules](screens.md#how-a-screen-adapts).
+- **Inspector** - position, size, per-axis fixed/fill/hug sizing, min/max
+  constraints, fill (hex or `@token`), radius, opacity, clipping, text
+  properties (font family, line height, letter spacing and rich-text runs),
+  stack layout (direction, gap, alignment, justification, wrapping, per-side
+  padding), image fit/focus/crop, component properties and slots, and
+  [responsive rules](screens.md#how-a-screen-adapts). With several layers
+  selected, fill, radius, opacity and typography can be edited together.
 - **Tokens** - named colors (`Library` tab); layers reference them with `@name`, so one change
   updates every user.
 - **Usage** (`Library` tab) - every color, component and element in use with the exact path
@@ -203,7 +215,13 @@ frame "Player" 40 40 360 640 {
 ```
 
 Layers can also carry `resize`, `hide-on` and `wrap` for other screen sizes (see
-[How a screen adapts](screens.md#how-a-screen-adapts)) and `component`.
+[How a screen adapts](screens.md#how-a-screen-adapts)) and `component`. Stacks
+can add `align`, `justify`, `pad-top/right/bottom/left`; layers can set `sizing`,
+`min-w/max-w/min-h/max-h`, `clip`/`unclip`, `font-family`, `line-height`,
+`letter-spacing`, `runs`, `image-fit`, `image-focus`, `image-crop`,
+`properties`, `props` and `slot`. Manual ruler guides live at the top level as
+`guide x <n>` or `guide y <n>`. Only values that differ from the defaults are
+written.
 
 Comments also live in the document: `comment <x> <y> [author "..."] [resolved]
 { ... }` holds a Markdown review note (mermaid diagrams included), serialized

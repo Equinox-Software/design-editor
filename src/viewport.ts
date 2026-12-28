@@ -6,9 +6,9 @@
 // wraps rows and text and lets the content decide the new height, then the
 // height that is left over in the viewport.
 
-import type { Device, DesignNode, ResizeRule } from "./model.ts";
-import { childPositions, wrapLines } from "./layout.ts";
-import { wrapText } from "./export-image.ts";
+import { textOfNode, type Device, type DesignNode, type ResizeRule } from "./model.ts";
+import { childPositions, hugHeight, hugWidth, sizeMode, stackPadding, wrapLines } from "./layout.ts";
+import { estimateTextWidth, wrapText } from "./text-metrics.ts";
 
 export type ViewportId = "design" | "phone" | "tablet" | "desktop" | "custom" | "all";
 
@@ -51,7 +51,8 @@ export function deviceOf(width: number): Device {
 /** Number of lines a text takes at a width. */
 export type CountLines = (node: DesignNode, width: number) => number;
 
-const estimateLines: CountLines = (node, width) => wrapText(node.text, width, node.fontSize, node.fontWeight).length;
+const estimateLines: CountLines = (node, width) =>
+  wrapText(textOfNode(node), width, node.fontSize, node.fontWeight, (text, size, weight) => estimateTextWidth(text, size, weight, node.letterSpacing ?? 0)).length;
 
 interface Context {
   /** Null when a layer only gets another size, whatever the screen. */
@@ -111,6 +112,12 @@ export function horizontalRule(parentWidth: number, child: DesignNode): NonNulla
   if (child.resize?.x) return child.resize.x;
   const before = child.x;
   const after = parentWidth - right(child);
+  const mode = child.sizing?.x;
+  if (mode === "fill") return "stretch";
+  if (mode === "hug" || mode === "fixed") {
+    if (Math.abs(before - after) <= CENTER_TOLERANCE) return "center";
+    return after < before ? "right" : "left";
+  }
   if (before <= 0 && after <= 0 && canStretch(child)) return "stretch";
   if (before < 0 || after < 0) return "left";
   if (canStretch(child) && child.w >= parentWidth * STRETCH_SHARE) return "stretch";
@@ -121,6 +128,13 @@ export function horizontalRule(parentWidth: number, child: DesignNode): NonNulla
 export function verticalRule(parentHeight: number, child: DesignNode): NonNullable<ResizeRule["y"]> {
   if (child.resize?.y) return child.resize.y;
   const after = parentHeight - bottom(child);
+  const mode = child.sizing?.y;
+  if (mode === "fill") return "stretch";
+  if (mode === "hug" || mode === "fixed") {
+    if (Math.abs(after) <= 1) return "bottom";
+    if (Math.abs(child.y - after) <= CENTER_TOLERANCE) return "center";
+    return "top";
+  }
   if (Math.abs(after) <= 1) return isBox(child) && child.y <= parentHeight / 2 ? "stretch" : "bottom";
   if (child.y < 0 || Math.abs(child.y - after) > CENTER_TOLERANCE) return "top";
   return isBox(child) && child.h >= parentHeight * STRETCH_SHARE ? "stretch" : "center";
@@ -203,35 +217,60 @@ function adaptText(node: DesignNode, w: number, { lines }: Context): DesignNode 
   const before = lines(node, node.w);
   const after = lines(node, w);
   if (after <= before) return { ...node, w };
-  const line = node.fontSize * LINE_HEIGHT;
+  const line = node.fontSize * (node.lineHeight ?? LINE_HEIGHT);
   const fitted = before * line <= node.h + 1;
   return { ...node, w, h: fitted ? Math.max(node.h, Math.ceil(after * line)) : node.h + Math.ceil((after - before) * line) };
 }
 
 function stackContentHeight(parent: DesignNode): number {
-  const { dir, gap, pad, wrap } = parent.stack!;
+  const { dir, gap, wrap } = parent.stack!;
+  const pad = stackPadding(parent.stack!);
   const visible = parent.children.filter((child) => child.visible);
-  if (visible.length === 0) return pad * 2;
-  if (dir === "column") return pad * 2 + sum(visible.map((child) => child.h)) + gap * (visible.length - 1);
-  const lines = wrap ? wrapLines(visible, parent.w - pad * 2, gap) : [visible];
-  return pad * 2 + sum(lines.map((line) => Math.max(...line.map((child) => child.h)))) + gap * (lines.length - 1);
+  if (visible.length === 0) return pad.top + pad.bottom;
+  if (dir === "column") return pad.top + pad.bottom + sum(visible.map((child) => child.h)) + gap * (visible.length - 1);
+  const lines = wrap ? wrapLines(visible, parent.w - pad.left - pad.right, gap) : [visible];
+  return pad.top + pad.bottom + sum(lines.map((line) => Math.max(...line.map((child) => child.h)))) + gap * (lines.length - 1);
 }
 
 function adaptStack(parent: DesignNode, w: number, context: Context): DesignNode {
-  const { dir, gap, pad } = parent.stack!;
-  const inner = parent.w - pad * 2;
-  const newInner = Math.max(1, w - pad * 2);
+  const { dir, gap, wrap: wasWrap } = parent.stack!;
+  const pad = stackPadding(parent.stack!);
+  const inner = parent.w - pad.left - pad.right;
+  const newInner = Math.max(1, w - pad.left - pad.right);
   const widths = new Map(parent.children.map((child) => [child, child.w]));
   const cap = (child: DesignNode): number => (canStretch(child) && child.w <= inner ? Math.min(child.w, newInner) : child.w);
-  let wrap = parent.stack!.wrap ?? false;
+  let wrap = wasWrap ?? false;
+  const explicit = parent.children.some((child) => child.sizing?.x || child.sizing?.y);
 
   if (dir === "column") {
     for (const child of parent.children) {
-      const stretches = child.resize?.x ? child.resize.x === "stretch" : canStretch(child) && child.w >= inner * STRETCH_SHARE;
-      widths.set(child, stretches ? Math.max(1, child.w + w - parent.w) : cap(child));
+      const mode = sizeMode(child, "x");
+      if (mode === "fill") widths.set(child, newInner);
+      else if (mode === "hug") widths.set(child, Math.min(newInner, Math.max(1, hugWidth(child))));
+      else if (parent.stack!.align === "stretch" && child.sizing?.x !== "hug") widths.set(child, newInner);
+      else if (child.sizing?.x === "fixed" && explicit) widths.set(child, child.w);
+      else {
+        const stretches = child.resize?.x ? child.resize.x === "stretch" : canStretch(child) && child.w >= inner * STRETCH_SHARE;
+        widths.set(child, stretches ? Math.max(1, child.w + w - parent.w) : cap(child));
+      }
     }
   } else if (wrap) {
-    for (const child of parent.children) widths.set(child, cap(child));
+    for (const child of parent.children) {
+      const mode = sizeMode(child, "x");
+      if (mode === "hug") widths.set(child, Math.min(newInner, Math.max(1, hugWidth(child))));
+      else if (child.sizing?.x === "fixed") widths.set(child, child.w);
+      else widths.set(child, cap(child));
+    }
+  } else if (explicit) {
+    const visible = parent.children.filter((child) => child.visible);
+    const flexible = visible.filter((child) => sizeMode(child, "x") === "fill");
+    const fixed = visible.filter((child) => sizeMode(child, "x") !== "fill");
+    const fixedWidth = sum(fixed.map((child) => (sizeMode(child, "x") === "hug" ? Math.min(newInner, Math.max(1, hugWidth(child))) : child.w)));
+    for (const child of visible) {
+      if (sizeMode(child, "x") === "fill") widths.set(child, Math.max(1, (newInner - gap * Math.max(0, visible.length - 1) - fixedWidth) / Math.max(1, flexible.length)));
+      else if (sizeMode(child, "x") === "hug") widths.set(child, Math.min(newInner, Math.max(1, hugWidth(child))));
+      else widths.set(child, child.w);
+    }
   } else {
     const visible = parent.children.filter((child) => child.visible);
     const used = sum(visible.map((child) => child.w)) + gap * Math.max(0, visible.length - 1);
@@ -258,14 +297,17 @@ function adaptStack(parent: DesignNode, w: number, context: Context): DesignNode
     }
   }
 
-  const wrapsNow = wrap && !parent.stack!.wrap;
+  const wrapsNow = wrap && !wasWrap;
   const adapted: DesignNode = {
     ...parent,
     w,
-    stack: wrap ? { dir, gap, pad, wrap } : parent.stack,
+    stack: wrap ? { ...parent.stack!, wrap } : parent.stack,
     children: parent.children.map((child) => {
-      const copy = adaptWidth(child, widths.get(child)!, context);
-      return wrapsNow && isBox(child) && !child.resize?.y && Math.abs(child.h - (parent.h - pad * 2)) <= 1 ? shrinkToContent(copy) : copy;
+      const target = widths.get(child)!;
+      const copy = adaptWidth(child, target, context);
+      if (wrapsNow && isBox(child) && !child.resize?.y && Math.abs(child.h - (parent.h - pad.top - pad.bottom)) <= 1) return shrinkToContent(copy);
+      if (sizeMode(child, "y") === "hug") return { ...copy, h: hugHeight(copy, copy.w) };
+      return copy;
     }),
   };
   const before = stackContentHeight(parent);
@@ -424,15 +466,26 @@ function adaptHeight(node: DesignNode, h: number): DesignNode {
 }
 
 function stretchStackHeights(parent: DesignNode, change: number): DesignNode[] {
-  const { dir, gap, pad, wrap } = parent.stack!;
-  const inner = parent.h - pad * 2;
+  const { dir, gap, wrap } = parent.stack!;
+  const pad = stackPadding(parent.stack!);
+  const inner = parent.h - pad.top - pad.bottom;
   const visible = parent.children.filter((child) => child.visible);
   if (dir === "row") {
     if (wrap) return parent.children;
     return parent.children.map((child) => {
+      const mode = sizeMode(child, "y");
+      if (mode === "fill" || (parent.stack!.align === "stretch" && mode !== "hug" && child.sizing?.y === undefined)) return adaptHeight(child, inner);
+      if (mode === "hug") return { ...child, h: hugHeight(child, child.w) };
+      if (child.sizing?.y === "fixed") return child;
       const stretches = child.resize?.y ? child.resize.y === "stretch" : isBox(child) && Math.abs(child.h - inner) <= 1;
       return stretches ? adaptHeight(child, Math.max(1, child.h + change)) : child;
     });
+  }
+  const fills = visible.filter((child) => sizeMode(child, "y") === "fill");
+  if (fills.length > 0) {
+    const fixedHeight = sum(visible.filter((child) => sizeMode(child, "y") !== "fill").map((child) => child.h));
+    const share = Math.max(1, (inner - gap * Math.max(0, visible.length - 1) - fixedHeight) / fills.length);
+    return parent.children.map((child) => (fills.includes(child) ? adaptHeight(child, share) : sizeMode(child, "y") === "hug" ? { ...child, h: hugHeight(child, child.w) } : child));
   }
   const chosen = visible.filter((child) => child.resize?.y === "stretch");
   const filled = Math.abs(sum(visible.map((child) => child.h)) + gap * (visible.length - 1) - inner) <= 1;

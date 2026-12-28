@@ -3,16 +3,18 @@
 // a panel while it contains the focused element so typing never gets lost.
 
 import type { Editor } from "./state.ts";
-import type { DesignNode, IconRef, JsonFormsElement, ResizeRule } from "./model.ts";
+import type { ComponentProperty, DesignNode, IconRef, ImageFit, JsonFormsElement, ResizeRule, SizingMode, StackAlign, StackJustify } from "./model.ts";
 import { DEVICES, findNode, findParent, IMAGE_URL, imageOf, RESIZE_X, RESIZE_Y, resolveColor, walkNodes } from "./model.ts";
-import { boundsOf, computeLayout, type LayoutEntry } from "./layout.ts";
+import { boundsOf, clipsContent, computeLayout, type LayoutEntry } from "./layout.ts";
 import { centeringParent, centerInParent } from "./snap.ts";
 import { distributeLayers } from "./structure.ts";
 import { componentOf, componentLabel, componentsFor, frameworkLabel, supportsComponent, type Framework } from "./components.ts";
 import { horizontalRule, verticalRule } from "./viewport.ts";
 import type { CheckFinding, CheckKind } from "./checks.ts";
 import type { ListedLayer } from "./layer-drop.ts";
-import { componentObstacle, mastersOf } from "./instances.ts";
+import { componentObstacle, mastersOf, partKeys, setInstanceProps } from "./instances.ts";
+import { decodeSvgDataUrl, parseSvgLayers } from "./svg-import.ts";
+import { embedImage } from "./image-embed.ts";
 import { countOverrides, createComponent, detachCopy, dissolveComponent, resetCopy, selectedCopy } from "./component-view.ts";
 import { deleteSelection, duplicateSelection, groupSelection } from "./interaction.ts";
 import { colorUsage, componentUsage, elementUsage, usageSummary } from "./overview.ts";
@@ -459,6 +461,50 @@ function numberField(label: string, value: number, onCommit: (value: number) => 
   return wrap;
 }
 
+function optionalNumberField(label: string, value: number | undefined, onCommit: (value: number | undefined) => void): HTMLElement {
+  const wrap = el("label", "field");
+  const span = el("span");
+  span.textContent = label;
+  const input = document.createElement("input");
+  input.type = "number";
+  input.placeholder = "auto";
+  input.value = value === undefined ? "" : String(Math.round(value * 100) / 100);
+  input.addEventListener("change", () => {
+    if (input.value.trim() === "") {
+      onCommit(undefined);
+      return;
+    }
+    const parsed = Number(input.value);
+    if (!Number.isNaN(parsed)) onCommit(parsed);
+  });
+  wrap.append(span, input);
+  return wrap;
+}
+
+function labeledSelect(label: string, options: Array<[string, string]>, value: string, onChange: (value: string) => void): HTMLElement {
+  const wrap = selectField(options, value, onChange);
+  const span = el("span");
+  span.textContent = label;
+  wrap.prepend(span);
+  wrap.querySelector("select")?.setAttribute("aria-label", label);
+  return wrap;
+}
+
+function stepInput(field: HTMLElement, step: string): HTMLElement {
+  const input = field.querySelector("input");
+  if (input) input.step = step;
+  return field;
+}
+
+function ghostButton(label: string, title: string, onClick: () => void): HTMLButtonElement {
+  const button = el("button", "ghost-btn") as HTMLButtonElement;
+  button.type = "button";
+  button.textContent = label;
+  button.title = title;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
 function colorField(editor: Editor, rawValue: string, onChange: (value: string) => void): HTMLElement {
   const wrap = el("label", "field");
   const swatch = document.createElement("input");
@@ -467,6 +513,7 @@ function colorField(editor: Editor, rawValue: string, onChange: (value: string) 
   swatch.setAttribute("aria-label", "Color");
   swatch.addEventListener("input", () => onChange(swatch.value));
   const text = document.createElement("input");
+  text.type = "text";
   text.value = rawValue;
   text.spellcheck = false;
   text.addEventListener("change", () => onChange(text.value.trim()));
@@ -1019,7 +1066,7 @@ function renderLinkInspector(editor: Editor, container: HTMLElement, node: Desig
   }
 }
 
-/** Picture of the selected image layer: upload, replace or remove a picture. */
+/** Picture of the selected image layer: upload, replace, fit, crop or convert. */
 function renderImageInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
   const box = section(container, "Image");
   const url = imageOf(editor.doc, node);
@@ -1030,8 +1077,7 @@ function renderImageInspector(editor: Editor, container: HTMLElement, node: Desi
     img.alt = node.name;
     preview.appendChild(img);
   } else {
-    const icon = document.createElement("span");
-    icon.className = "insp-image-empty";
+    const icon = el("span", "insp-image-empty");
     icon.innerHTML =
       '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.8 17l5.2-4.4 3.8 3.2 2.6-2.2 3 2.8"/></svg><span>No picture yet</span>';
     preview.appendChild(icon);
@@ -1051,23 +1097,107 @@ function renderImageInspector(editor: Editor, container: HTMLElement, node: Desi
   };
 
   const actions = el("div", "insp-actions");
-  const pick = el("button", "ghost-btn") as HTMLButtonElement;
-  pick.type = "button";
-  pick.textContent = url ? "Replace image…" : "Choose image…";
-  pick.addEventListener("click", () => input.click());
+  const pick = ghostButton(url ? "Replace image…" : "Choose image…", "Embed a picture in the design", () => input.click());
   actions.appendChild(pick);
   if (url) {
-    const clear = el("button", "ghost-btn") as HTMLButtonElement;
-    clear.type = "button";
-    clear.textContent = "Remove picture";
-    clear.addEventListener("click", () =>
-      updateSelected(editor, (target) => {
-        delete target.image;
-      }),
+    actions.appendChild(
+      ghostButton("Remove picture", "Remove the embedded picture", () =>
+        updateSelected(editor, (target) => {
+          delete target.image;
+        }),
+      ),
     );
-    actions.appendChild(clear);
   }
   box.append(input, actions, error);
+
+  box.appendChild(
+    labeledSelect("Fit", [["contain", "Contain"], ["cover", "Cover"], ["fill", "Stretch"]], node.imageFit ?? "contain", (value) =>
+      updateSelected(editor, (target) => {
+        if (value === "contain") delete target.imageFit;
+        else target.imageFit = value as ImageFit;
+      }),
+    ),
+  );
+  const focus = node.imageFocus ?? { x: 0.5, y: 0.5 };
+  const setFocus = (axis: "x" | "y", value: number): void => {
+    const next = { ...focus, [axis]: Math.max(0, Math.min(1, value)) };
+    updateSelected(editor, (target) => {
+      if (next.x === 0.5 && next.y === 0.5) delete target.imageFocus;
+      else target.imageFocus = next;
+    });
+  };
+  const focusRow = el("div", "insp-row");
+  focusRow.append(
+    stepInput(numberField("Focus X", focus.x, (value) => setFocus("x", value)), "0.05"),
+    stepInput(numberField("Focus Y", focus.y, (value) => setFocus("y", value)), "0.05"),
+  );
+  box.appendChild(focusRow);
+
+  const crop = node.imageCrop ?? { x: 0, y: 0, w: 1, h: 1 };
+  const setCrop = (axis: "x" | "y" | "w" | "h", value: number): void => {
+    const next = { ...crop, [axis]: value };
+    const x = Math.max(0, Math.min(1, next.x));
+    const y = Math.max(0, Math.min(1, next.y));
+    const w = Math.max(0.01, Math.min(1 - x, next.w));
+    const h = Math.max(0.01, Math.min(1 - y, next.h));
+    updateSelected(editor, (target) => {
+      if (x === 0 && y === 0 && w === 1 && h === 1) delete target.imageCrop;
+      else target.imageCrop = { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, w: Math.round(w * 1000) / 1000, h: Math.round(h * 1000) / 1000 };
+    });
+  };
+  const cropRow = el("div", "insp-row");
+  cropRow.append(
+    stepInput(numberField("Crop X", crop.x, (value) => setCrop("x", value)), "0.05"),
+    stepInput(numberField("Crop Y", crop.y, (value) => setCrop("y", value)), "0.05"),
+  );
+  const cropRow2 = el("div", "insp-row");
+  cropRow2.append(
+    stepInput(numberField("Crop W", crop.w, (value) => setCrop("w", value)), "0.05"),
+    stepInput(numberField("Crop H", crop.h, (value) => setCrop("h", value)), "0.05"),
+  );
+  box.append(cropRow, cropRow2);
+
+  if (url) {
+    const cropActions = el("div", "insp-actions");
+    cropActions.appendChild(
+      ghostButton(editor.cropId === node.id ? "Done cropping" : "Crop on canvas", "Drag the crop handles on the canvas", () => {
+        editor.cropId = editor.cropId === node.id ? null : node.id;
+        editor.emit();
+      }),
+    );
+    if (node.imageCrop) {
+      cropActions.appendChild(
+        ghostButton("Reset crop", "Show the whole picture again", () =>
+          updateSelected(editor, (target) => {
+            delete target.imageCrop;
+          }),
+        ),
+      );
+    }
+    box.appendChild(cropActions);
+  }
+
+  if (url && /^data:image\/svg\+xml/i.test(url)) {
+    const convert = ghostButton("Convert to editable layers", "Turn this SVG into frames, shapes and text", () => {
+      const source = decodeSvgDataUrl(url);
+      if (!source) return;
+      const parsed = parseSvgLayers(source, { name: node.name, x: node.x, y: node.y, width: node.w, height: node.h });
+      if (parsed.fallback || !parsed.frame) {
+        window.dispatchEvent(new CustomEvent("editor:toast", { detail: { message: parsed.reason ?? "This SVG cannot be split into layers yet" } }));
+        return;
+      }
+      const frame = parsed.frame;
+      editor.update((doc) => {
+        const parent = findParent(doc.root, node.id);
+        const siblings = parent ? parent.children : doc.root;
+        const index = siblings.findIndex((entry) => entry.id === node.id);
+        if (index >= 0) siblings.splice(index, 1, frame);
+        else siblings.push(frame);
+      });
+      editor.select([frame.id]);
+    });
+    box.appendChild(convert);
+  }
 
   input.addEventListener("change", () => {
     const file = input.files?.[0];
@@ -1088,14 +1218,9 @@ function renderImageInspector(editor: Editor, container: HTMLElement, node: Desi
       editor.update((doc) => {
         const target = findNode(doc.root, node.id);
         if (!target) return;
-        const images = { ...(doc.images ?? {}) };
-        const base = file.name.replace(/[^\w.-]+/g, "-").replace(/^-+|-+$/g, "") || "image";
-        let name = base;
-        for (let index = 2; images[name] !== undefined && images[name] !== value; index += 1) name = `${index}-${base}`;
-        images[name] = value;
-        doc.images = images;
+        const name = embedImage(doc, file.name, value);
         target.image = name;
-        if (!target.name || target.name === "Image") target.name = base.replace(/\.[^.]+$/, "");
+        if (!target.name || target.name === "Image") target.name = file.name.replace(/\.[^.]+$/, "");
       });
     };
     reader.onerror = () => fail("Could not read that image.");
@@ -1239,23 +1364,339 @@ function renderComponentInspector(editor: Editor, container: HTMLElement, node: 
     });
     button("Reset changes", () => resetCopy(editor, copy.id), count === 0 && copy.w === master?.w && copy.h === master?.h);
     button("Detach copy", () => detachCopy(editor, copy.id));
-  } else {
-    target.appendChild(
-      textField("Name", node.master!, (value) => {
-        const name = value.trim();
-        if (!name || name === node.master || mastersOf(editor.doc).has(name)) {
-          editor.emit();
-          return;
-        }
-        updateSelected(editor, (selected) => {
-          selected.master = name;
+    target.append(note, actions);
+    if (master?.properties?.length) renderCopyProperties(editor, container, copy, master);
+    return;
+  }
+
+  target.appendChild(
+    textField("Name", node.master!, (value) => {
+      const name = value.trim();
+      if (!name || name === node.master || mastersOf(editor.doc).has(name)) {
+        editor.emit();
+        return;
+      }
+      updateSelected(editor, (selected) => {
+        selected.master = name;
+      });
+    }),
+  );
+  note.textContent = "Every change here is made in all copies as well.";
+  button("Dissolve component", () => dissolveComponent(editor, node.master!));
+  target.append(note, actions);
+  renderMasterProperties(editor, container, node);
+}
+
+/** Named properties of a main version, with defaults and variant options. */
+function renderMasterProperties(editor: Editor, container: HTMLElement, master: DesignNode): void {
+  const box = section(container, "Properties");
+  const hint = el("p", "insp-note");
+  hint.textContent = "Copies can set these values without losing the link to the main version.";
+  box.appendChild(hint);
+  const properties = master.properties ?? [];
+  const keys = [...partKeys(master)].map(([key, part]) => [key, part] as const);
+  const partOptions: Array<[string, string]> = [["", "(main layer)"], ...keys.map(([key, part]) => [key, part.slot ? `${key} · slot ${part.slot}` : key] as [string, string])];
+
+  const update = (mutate: (list: ComponentProperty[], target: DesignNode) => void): void => {
+    editor.update((doc) => {
+      const target = findNode(doc.root, master.id);
+      if (!target) return;
+      const list = structuredClone(target.properties ?? []);
+      mutate(list, target);
+      if (list.length > 0) target.properties = list;
+      else delete target.properties;
+    });
+  };
+
+  const uniqueName = (base: string): string => {
+    const taken = new Set(properties.map((property) => property.name));
+    if (!taken.has(base)) return base;
+    for (let count = 2; ; count += 1) {
+      const name = `${base} ${count}`;
+      if (!taken.has(name)) return name;
+    }
+  };
+
+  properties.forEach((property, index) => {
+    const card = el("div", "prop-card");
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.value = property.name;
+    nameInput.title = "Property name";
+    nameInput.setAttribute("aria-label", "Property name");
+    nameInput.addEventListener("change", () => {
+      const next = nameInput.value.trim();
+      if (!next || (next !== property.name && properties.some((entry) => entry.name === next))) {
+        editor.emit();
+        return;
+      }
+      editor.update((doc) => {
+        const target = findNode(doc.root, master.id);
+        if (!target?.properties?.[index]) return;
+        const old = target.properties[index].name;
+        target.properties[index].name = next;
+        const instanceName = target.master;
+        walkNodes(doc.root, (entry) => {
+          if (entry.instance !== instanceName || !entry.props || !(old in entry.props)) return;
+          const props = { ...entry.props };
+          props[next] = props[old];
+          delete props[old];
+          entry.props = props;
         });
+      });
+    });
+    const typeSelect = document.createElement("select");
+    typeSelect.title = "Property type";
+    typeSelect.setAttribute("aria-label", "Property type");
+    for (const type of ["text", "image", "color", "boolean", "size"] as const) {
+      const option = document.createElement("option");
+      option.value = type;
+      option.textContent = type;
+      if (type === property.type) option.selected = true;
+      typeSelect.appendChild(option);
+    }
+    typeSelect.addEventListener("change", () =>
+      update((list) => {
+        list[index].type = typeSelect.value as ComponentProperty["type"];
       }),
     );
-    note.textContent = "Every change here is made in all copies as well.";
-    button("Dissolve component", () => dissolveComponent(editor, node.master!));
+    const partSelect = document.createElement("select");
+    partSelect.title = "Layer the property sets";
+    partSelect.setAttribute("aria-label", "Property part");
+    for (const [value, label] of partOptions) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      if (value === (property.part ?? "")) option.selected = true;
+      partSelect.appendChild(option);
+    }
+    // Keep a part that no longer exists selectable so it is not silently lost.
+    if (property.part && !partOptions.some(([value]) => value === property.part)) {
+      const option = document.createElement("option");
+      option.value = property.part;
+      option.textContent = `${property.part} (missing)`;
+      option.selected = true;
+      partSelect.appendChild(option);
+    }
+    partSelect.addEventListener("change", () =>
+      update((list) => {
+        if (partSelect.value) list[index].part = partSelect.value;
+        else delete list[index].part;
+      }),
+    );
+    card.append(nameInput, typeSelect, partSelect);
+
+    const fieldInput = document.createElement("input");
+    fieldInput.type = "text";
+    fieldInput.placeholder = "field (auto)";
+    fieldInput.value = property.field ?? "";
+    fieldInput.title = "Field on that layer";
+    fieldInput.setAttribute("aria-label", "Property field");
+    fieldInput.addEventListener("change", () =>
+      update((list) => {
+        const field = fieldInput.value.trim();
+        if (field) list[index].field = field;
+        else delete list[index].field;
+      }),
+    );
+    card.appendChild(fieldInput);
+
+    if (property.type === "boolean") {
+      card.appendChild(
+        checkboxField("Default", property.default === true, (value) =>
+          update((list) => {
+            list[index].default = value;
+          }),
+        ),
+      );
+    } else if (property.type === "color") {
+      card.appendChild(
+        colorField(editor, typeof property.default === "string" ? property.default : "#000000", (value) =>
+          update((list) => {
+            list[index].default = value;
+          }),
+        ),
+      );
+    } else {
+      const defaultInput = document.createElement("input");
+      defaultInput.type = "text";
+      defaultInput.placeholder = "default";
+      defaultInput.value = property.default === undefined ? "" : String(property.default);
+      defaultInput.title = "Default value";
+      defaultInput.setAttribute("aria-label", "Property default");
+      defaultInput.addEventListener("change", () => {
+        const raw = defaultInput.value.trim();
+        update((list) => {
+          if (raw === "") delete list[index].default;
+          else if (property.type === "size" && /^-?\d+(?:\.\d+)?$/.test(raw)) list[index].default = Number(raw);
+          else list[index].default = raw;
+        });
+      });
+      card.appendChild(defaultInput);
+    }
+
+    const optionsInput = document.createElement("input");
+    optionsInput.type = "text";
+    optionsInput.placeholder = "options: small, medium, large";
+    optionsInput.value = (property.options ?? []).join(", ");
+    optionsInput.title = "Variant options, separated by commas";
+    optionsInput.setAttribute("aria-label", "Property options");
+    optionsInput.addEventListener("change", () =>
+      update((list) => {
+        const options = optionsInput.value.split(",").map((entry) => entry.trim()).filter(Boolean);
+        if (options.length > 0) list[index].options = options;
+        else delete list[index].options;
+      }),
+    );
+    card.appendChild(optionsInput);
+
+    const valuesInput = document.createElement("input");
+    valuesInput.type = "text";
+    valuesInput.placeholder = 'values: {"small":12}';
+    valuesInput.value = property.values ? JSON.stringify(property.values) : "";
+    valuesInput.title = "Map options to layer values as JSON";
+    valuesInput.setAttribute("aria-label", "Property values");
+    valuesInput.addEventListener("change", () => {
+      const raw = valuesInput.value.trim();
+      if (raw === "") {
+        update((list) => {
+          delete list[index].values;
+        });
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw) as unknown;
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
+        const values: Record<string, string | number | boolean> = {};
+        for (const [key, value] of Object.entries(parsed)) {
+          if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") values[key] = value;
+        }
+        update((list) => {
+          list[index].values = values;
+        });
+      } catch {
+        editor.emit();
+      }
+    });
+    card.appendChild(valuesInput);
+
+    card.appendChild(
+      ghostButton("×", "Remove property", () =>
+        update((list) => {
+          list.splice(index, 1);
+        }),
+      ),
+    );
+    box.appendChild(card);
+  });
+
+  const add = el("div", "insp-actions");
+  add.appendChild(
+    ghostButton("Add property", "Expose a value copies can set", () => {
+      const firstText = keys.find(([, part]) => part.type === "text");
+      const firstImage = keys.find(([, part]) => part.image !== undefined);
+      const choice = (type: ComponentProperty["type"]): ComponentProperty => {
+        const partNode = type === "text" || type === "size" ? firstText?.[1] : type === "image" ? firstImage?.[1] : master;
+        if (type === "boolean") return { name: uniqueName("shown"), type, default: true };
+        if (type === "size") return { name: uniqueName("size"), type, ...(firstText ? { part: firstText[0] } : {}), default: partNode?.fontSize ?? 16, options: ["small", "medium", "large"] };
+        if (type === "color") return { name: uniqueName("color"), type, default: master.fill === "none" ? "#000000" : master.fill };
+        if (type === "image") return { name: uniqueName("picture"), type, ...(firstImage ? { part: firstImage[0] } : {}), default: partNode?.image ?? "" };
+        return { name: uniqueName("label"), type, ...(firstText ? { part: firstText[0] } : {}), default: partNode?.text ?? "" };
+      };
+      const nextType: ComponentProperty["type"] = firstText ? "text" : "color";
+      editor.update((doc) => {
+        const target = findNode(doc.root, master.id);
+        if (!target) return;
+        const list = [...(target.properties ?? [])];
+        list.push(choice(nextType));
+        target.properties = list;
+      });
+    }),
+  );
+  box.appendChild(add);
+}
+
+/** Controls for the property values of one copy. */
+function renderCopyProperties(editor: Editor, container: HTMLElement, copy: DesignNode, master: DesignNode): void {
+  const box = section(container, "Properties");
+  const updateProps = (name: string, value: string | number | boolean | undefined, fallback: string | number | boolean | undefined): void => {
+    editor.update((doc) => {
+      const target = findNode(doc.root, copy.id);
+      if (!target?.instance) return;
+      const freshMaster = mastersOf(doc).get(target.instance);
+      if (!freshMaster) return;
+      const props = { ...(target.props ?? {}) };
+      if (value === undefined || value === fallback) delete props[name];
+      else props[name] = value;
+      setInstanceProps(freshMaster, target, props);
+    });
+  };
+  for (const property of master.properties ?? []) {
+    const current = copy.props?.[property.name] ?? property.default;
+    if (property.type === "boolean") {
+      box.appendChild(
+        checkboxField(property.name, Boolean(current), (value) => updateProps(property.name, value, property.default)),
+      );
+    } else if (property.type === "color") {
+      const row = el("div", "insp-row");
+      const label = el("div", "insp-note");
+      label.style.gridColumn = "1 / -1";
+      label.style.margin = "0";
+      label.textContent = property.name;
+      row.appendChild(colorField(editor, typeof current === "string" ? current : "#000000", (value) => updateProps(property.name, value, property.default)));
+      box.append(label, row);
+    } else if (property.type === "size" && property.options && property.options.length > 0) {
+      box.appendChild(
+        labeledSelect(
+          property.name,
+          property.options.map((option) => [option, option] as [string, string]),
+          String(current ?? property.options[0]),
+          (value) => updateProps(property.name, value, property.default),
+        ),
+      );
+    } else if (property.type === "size") {
+      box.appendChild(
+        numberField(property.name, typeof current === "number" ? current : Number(current ?? 16), (value) => updateProps(property.name, value, property.default)),
+      );
+    } else {
+      const field = textField(property.name, current === undefined ? "" : String(current), (value) => updateProps(property.name, value, property.default), property.type === "image" ? "image name" : "");
+      box.appendChild(field);
+    }
   }
-  target.append(note, actions);
+}
+
+/** Marks a frame inside a main version as a named slot. */
+function renderSlotInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
+  if (node.type !== "frame") return;
+  let ancestor = findParent(editor.doc.root, node.id);
+  let inMaster = false;
+  while (ancestor) {
+    if (ancestor.master) {
+      inMaster = true;
+      break;
+    }
+    ancestor = findParent(editor.doc.root, ancestor.id);
+  }
+  if (!inMaster && node.slot === undefined) return;
+  const box = section(container, "Slot");
+  if (inMaster) {
+    box.appendChild(
+      textField("Slot name", node.slot ?? "", (value) =>
+        updateSelected(editor, (target) => {
+          const name = value.trim();
+          if (name) target.slot = name;
+          else delete target.slot;
+        }), "content"
+      ),
+    );
+    const hint = el("p", "insp-note");
+    hint.textContent = "Slot frames can be swapped for other content in copies.";
+    box.appendChild(hint);
+  } else {
+    const hint = el("p", "insp-note");
+    hint.textContent = `Slot "${node.slot}" from the main version.`;
+    box.appendChild(hint);
+  }
 }
 
 /** Shows the position and size of a layer while it is dragged, without rebuilding the inspector. */
@@ -1269,8 +1710,44 @@ export function syncInspectorGeometry(editor: Editor, container: HTMLElement): v
   }
 }
 
+function renderSizingInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
+  const sizingSection = section(container, "Sizing and constraints");
+  const setSizing = (axis: "x" | "y", value: SizingMode): void => {
+    updateSelected(editor, (target) => {
+      const sizing = { ...(target.sizing ?? {}) };
+      if (value === "fixed") delete sizing[axis];
+      else sizing[axis] = value;
+      if (sizing.x && sizing.x !== "fixed" || sizing.y && sizing.y !== "fixed") target.sizing = sizing;
+      else delete target.sizing;
+    });
+  };
+  const sizingRow = el("div", "insp-row");
+  sizingRow.append(
+    labeledSelect("Width", [["fixed", "Fixed"], ["fill", "Fill"], ["hug", "Hug"]], node.sizing?.x ?? "fixed", (value) => setSizing("x", value as SizingMode)),
+    labeledSelect("Height", [["fixed", "Fixed"], ["fill", "Fill"], ["hug", "Hug"]], node.sizing?.y ?? "fixed", (value) => setSizing("y", value as SizingMode)),
+  );
+  sizingSection.appendChild(sizingRow);
+  const setLimit = (key: "minW" | "maxW" | "minH" | "maxH", value: number | undefined): void => {
+    updateSelected(editor, (target) => {
+      if (value === undefined) delete target[key];
+      else target[key] = Math.max(0, value);
+    });
+  };
+  const widthLimits = el("div", "insp-row");
+  widthLimits.append(
+    optionalNumberField("Min W", node.minW, (value) => setLimit("minW", value)),
+    optionalNumberField("Max W", node.maxW, (value) => setLimit("maxW", value)),
+  );
+  const heightLimits = el("div", "insp-row");
+  heightLimits.append(
+    optionalNumberField("Min H", node.minH, (value) => setLimit("minH", value)),
+    optionalNumberField("Max H", node.maxH, (value) => setLimit("maxH", value)),
+  );
+  sizingSection.append(widthLimits, heightLimits);
+}
+
 export function renderInspector(editor: Editor, container: HTMLElement, framework: Framework = "mui"): void {
-  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${icons.revision}:${framework}`)) return;
+  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${editor.cropId ?? ""}:${icons.revision}:${framework}`)) return;
   container.replaceChildren();
   const ids = editor.selectedIds();
 
@@ -1291,6 +1768,41 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
     name.textContent = `${ids.length} layers`;
     title.appendChild(name);
     container.appendChild(title);
+    const selectedNodes = ids.map((id) => findNode(editor.doc.root, id)).filter((entry): entry is DesignNode => entry !== null);
+    if (selectedNodes.length > 0) {
+      const shared = section(container, "Shared");
+      const first = selectedNodes[0];
+      const appearance = el("div", "insp-row");
+      appearance.append(
+        colorField(editor, first.fill, (value) => updateSelected(editor, (target) => { target.fill = value; })),
+        numberField("R", first.radius, (value) => updateSelected(editor, (target) => { target.radius = Math.max(0, value); })),
+      );
+      shared.appendChild(appearance);
+      shared.appendChild(
+        numberField("Opacity", first.opacity, (value) => updateSelected(editor, (target) => { target.opacity = Math.min(1, Math.max(0, value)); })),
+      );
+      const texts = selectedNodes.filter((entry) => entry.type === "text");
+      if (texts.length > 0) {
+        const firstText = texts[0];
+        const typography = el("div", "insp-row");
+        typography.append(
+          numberField("Size", firstText.fontSize, (value) => updateSelected(editor, (target) => { if (target.type === "text") target.fontSize = Math.max(1, value); })),
+          numberField("Weight", firstText.fontWeight, (value) => updateSelected(editor, (target) => { if (target.type === "text") target.fontWeight = Math.min(900, Math.max(100, value)); })),
+        );
+        shared.appendChild(typography);
+        const spacing = el("div", "insp-row");
+        spacing.append(
+          stepInput(numberField("Line height", firstText.lineHeight ?? 1.3, (value) => updateSelected(editor, (target) => { if (target.type === "text" && value > 0) target.lineHeight = value; })), "0.1"),
+          numberField("Spacing", firstText.letterSpacing ?? 0, (value) => updateSelected(editor, (target) => { if (target.type === "text") target.letterSpacing = value; })),
+        );
+        shared.appendChild(spacing);
+        const textColorRow = el("div", "insp-row");
+        textColorRow.appendChild(
+          colorField(editor, firstText.textColor, (value) => updateSelected(editor, (target) => { if (target.type === "text") target.textColor = value; })),
+        );
+        shared.appendChild(textColorRow);
+      }
+    }
     const sectionAlign = section(container, "Align");
     const grid = el("div", "insp-row three");
     const modes: Array<["left" | "hcenter" | "right" | "top" | "vcenter" | "bottom", string]> = [
@@ -1409,6 +1921,130 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
       alignSeg.appendChild(button);
     }
     textSection.appendChild(alignSeg);
+    textSection.appendChild(
+      textField("Font", node.fontFamily ?? "", (value) =>
+        updateSelected(editor, (target) => {
+          const family = value.trim();
+          if (family) target.fontFamily = family;
+          else delete target.fontFamily;
+        }),
+        "Inter, sans-serif",
+      ),
+    );
+    const typographyRow = el("div", "insp-row");
+    typographyRow.append(
+      stepInput(numberField("Line height", node.lineHeight ?? 1.3, (value) =>
+        updateSelected(editor, (target) => {
+          if (!(value > 0)) return;
+          if (value === 1.3) delete target.lineHeight;
+          else target.lineHeight = value;
+        })), "0.1"),
+      numberField("Letter spacing", node.letterSpacing ?? 0, (value) =>
+        updateSelected(editor, (target) => {
+          if (value === 0) delete target.letterSpacing;
+          else target.letterSpacing = value;
+        })),
+    );
+    textSection.appendChild(typographyRow);
+
+    const syncRunText = (target: DesignNode): void => {
+      if (target.runs && target.runs.length > 0) target.text = target.runs.map((run) => run.text).join("");
+    };
+    if (node.runs && node.runs.length > 0) {
+      const runsBox = el("div", "runs-editor");
+      node.runs.forEach((run, index) => {
+        const row = el("div", "run-row");
+        const textInput = document.createElement("input");
+        textInput.type = "text";
+        textInput.value = run.text;
+        textInput.setAttribute("aria-label", "Run text");
+        textInput.addEventListener("change", () =>
+          updateSelected(editor, (target) => {
+            if (!target.runs?.[index]) return;
+            target.runs[index].text = textInput.value;
+            syncRunText(target);
+          }),
+        );
+        const boldLabel = el("label", "run-bold");
+        boldLabel.title = "Bold";
+        const boldInput = document.createElement("input");
+        boldInput.type = "checkbox";
+        boldInput.checked = run.bold === true;
+        boldInput.setAttribute("aria-label", "Bold run");
+        boldInput.addEventListener("change", () =>
+          updateSelected(editor, (target) => {
+            const entry = target.runs?.[index];
+            if (!entry) return;
+            if (boldInput.checked) entry.bold = true;
+            else delete entry.bold;
+          }),
+        );
+        boldLabel.append(boldInput, document.createTextNode("B"));
+        const runColor = document.createElement("input");
+        runColor.type = "color";
+        runColor.className = "run-color";
+        runColor.value = hexOr(resolveColor(editor.doc, run.color ?? node.textColor), "#000000");
+        runColor.title = "Run color";
+        runColor.setAttribute("aria-label", "Run color");
+        runColor.addEventListener("input", () =>
+          updateSelected(editor, (target) => {
+            if (target.runs?.[index]) target.runs[index].color = runColor.value;
+          }),
+        );
+        const linkInput = document.createElement("input");
+        linkInput.type = "text";
+        linkInput.placeholder = "Link";
+        linkInput.value = run.link ?? "";
+        linkInput.title = "Screen or URL the run links to";
+        linkInput.setAttribute("aria-label", "Run link");
+        linkInput.addEventListener("change", () =>
+          updateSelected(editor, (target) => {
+            const entry = target.runs?.[index];
+            if (!entry) return;
+            const link = linkInput.value.trim();
+            if (link) entry.link = link;
+            else delete entry.link;
+          }),
+        );
+        const remove = ghostButton("×", "Remove run", () =>
+          updateSelected(editor, (target) => {
+            if (!target.runs?.[index]) return;
+            target.runs.splice(index, 1);
+            if (target.runs.length === 0) {
+              target.text = "";
+              delete target.runs;
+            } else syncRunText(target);
+          }),
+        );
+        row.append(textInput, boldLabel, runColor, linkInput, remove);
+        runsBox.appendChild(row);
+      });
+      const runActions = el("div", "insp-row");
+      runActions.append(
+        ghostButton("Add run", "Add another run", () =>
+          updateSelected(editor, (target) => {
+            target.runs ??= [];
+            target.runs.push({ text: "Text" });
+            syncRunText(target);
+          }),
+        ),
+        ghostButton("Clear rich text", "Go back to one plain text", () =>
+          updateSelected(editor, (target) => {
+            delete target.runs;
+          }),
+        ),
+      );
+      runsBox.appendChild(runActions);
+      textSection.appendChild(runsBox);
+    } else {
+      textSection.appendChild(
+        ghostButton("Make rich text", "Style parts of this text differently", () =>
+          updateSelected(editor, (target) => {
+            target.runs = [{ text: target.text }];
+          }),
+        ),
+      );
+    }
   }
 
   if (node.type === "frame") {
@@ -1423,7 +2059,19 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
         editor.update((doc) => {
           const target = findNode(doc.root, node.id);
           if (!target) return;
-          target.stack = value === "none" ? null : { dir: value, gap: target.stack?.gap ?? 12, pad: target.stack?.pad ?? 16, ...(value === "row" && target.stack?.wrap ? { wrap: true } : {}) };
+          if (value === "none") {
+            target.stack = null;
+            return;
+          }
+          const previous = target.stack;
+          target.stack = {
+            ...(previous ?? { gap: 12, pad: 16 }),
+            dir: value,
+            gap: previous?.gap ?? 12,
+            pad: previous?.pad ?? 16,
+            ...(value === "column" ? { wrap: undefined } : {}),
+          };
+          if (target.stack && value === "column") delete target.stack.wrap;
         });
       });
       seg.appendChild(button);
@@ -1436,6 +2084,42 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
         numberField("Pad", node.stack.pad, (value) => updateSelected(editor, (target) => { if (target.stack) target.stack.pad = Math.max(0, value); })),
       );
       layoutSection.appendChild(stackRow);
+      const settingPad = (side: "padTop" | "padRight" | "padBottom" | "padLeft", value: number): void =>
+        updateSelected(editor, (target) => {
+          if (!target.stack) return;
+          const next = Math.max(0, value);
+          if (next === target.stack.pad) delete target.stack[side];
+          else target.stack[side] = next;
+        });
+      const padRow = el("div", "insp-row");
+      padRow.append(
+        numberField("Pad top", node.stack.padTop ?? node.stack.pad, (value) => settingPad("padTop", value)),
+        numberField("Pad right", node.stack.padRight ?? node.stack.pad, (value) => settingPad("padRight", value)),
+      );
+      const padRow2 = el("div", "insp-row");
+      padRow2.append(
+        numberField("Pad bottom", node.stack.padBottom ?? node.stack.pad, (value) => settingPad("padBottom", value)),
+        numberField("Pad left", node.stack.padLeft ?? node.stack.pad, (value) => settingPad("padLeft", value)),
+      );
+      layoutSection.append(padRow, padRow2);
+      const alignmentRow = el("div", "insp-row");
+      alignmentRow.append(
+        labeledSelect("Align", [["start", "Start"], ["center", "Center"], ["end", "End"], ["stretch", "Stretch"]], node.stack.align ?? "start", (value) =>
+          updateSelected(editor, (target) => {
+            if (!target.stack) return;
+            if (value === "start") delete target.stack.align;
+            else target.stack.align = value as StackAlign;
+          }),
+        ),
+        labeledSelect("Justify", [["start", "Start"], ["center", "Center"], ["end", "End"], ["between", "Space between"]], node.stack.justify ?? "start", (value) =>
+          updateSelected(editor, (target) => {
+            if (!target.stack) return;
+            if (value === "start") delete target.stack.justify;
+            else target.stack.justify = value as StackJustify;
+          }),
+        ),
+      );
+      layoutSection.appendChild(alignmentRow);
       if (node.stack.dir === "row") {
         layoutSection.appendChild(
           checkboxField("Wrap to the next line", node.stack.wrap === true, (value) =>
@@ -1448,11 +2132,21 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
         );
       }
     }
+    layoutSection.appendChild(
+      checkboxField("Clip content", clipsContent(node), (value) =>
+        updateSelected(editor, (target) => {
+          if (value === (target.type === "frame")) delete target.clip;
+          else target.clip = value;
+        }),
+      ),
+    );
   }
 
   renderComponentInspector(editor, container, node);
+  renderSlotInspector(editor, container, node);
   if (node.type === "icon") renderIconInspector(editor, container, node);
   if (node.type === "image") renderImageInspector(editor, container, node);
+  renderSizingInspector(editor, container, node);
   renderResponsiveInspector(editor, container, node, framework);
   renderScreenInspector(editor, container, node);
   renderLinkInspector(editor, container, node);

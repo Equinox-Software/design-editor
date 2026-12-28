@@ -2,7 +2,7 @@
 // available to any other agent surface). Everything works on a DesignDoc and
 // validates values the same way the editor's model does.
 
-import { createNode, findNode, findParent, insertNode, removeNode, type Border, type BoxShadow, type DesignDoc, type DesignNode, type IconRef, type NodeLink, type NodeType, type ScreenMeta, type StackLayout } from "./model.ts";
+import { createNode, findNode, findParent, insertNode, removeNode, type Border, type BoxShadow, type ComponentProperty, type DesignDoc, type DesignNode, type IconRef, type ImageFit, type NodeLink, type NodeType, type ScreenMeta, type SizingMode, type StackLayout, type TextRun } from "./model.ts";
 import { componentObstacle, freeComponentName } from "./instances.ts";
 import { createComponentLayer, COMPONENTS, type ComponentId } from "./components.ts";
 import { parseIconRef } from "./icons.ts";
@@ -65,7 +65,108 @@ function parseStack(value: unknown): StackLayout | null | undefined {
   const gap = numberValue(value.gap ?? 0, "stack.gap");
   const pad = numberValue(value.pad ?? 0, "stack.pad");
   if (gap < 0 || pad < 0) throw new Error("stack.gap and stack.pad must be at least 0");
-  return { dir, gap, pad, ...(value.wrap === true ? { wrap: true } : {}) };
+  const result: StackLayout = { dir, gap, pad, ...(value.wrap === true ? { wrap: true } : {}) };
+  if (value.align !== undefined) {
+    if (!["start", "center", "end", "stretch"].includes(String(value.align))) throw new Error("stack.align must be start, center, end or stretch");
+    result.align = value.align as StackLayout["align"];
+  }
+  if (value.justify !== undefined) {
+    if (!["start", "center", "end", "between"].includes(String(value.justify))) throw new Error("stack.justify must be start, center, end or between");
+    result.justify = value.justify as StackLayout["justify"];
+  }
+  for (const side of ["padTop", "padRight", "padBottom", "padLeft"] as const) {
+    if (value[side] === undefined || value[side] === null) continue;
+    const amount = numberValue(value[side], `stack.${side}`);
+    if (amount < 0) throw new Error(`stack.${side} must be at least 0`);
+    result[side] = amount;
+  }
+  return result;
+}
+
+const SIZING_MODES: readonly SizingMode[] = ["fixed", "fill", "hug"];
+
+function parseSizing(value: unknown): DesignNode["sizing"] | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  let x: SizingMode = "fixed";
+  let y: SizingMode = "fixed";
+  if (typeof value === "string") {
+    const parts = value.trim().split(/\s+/).filter(Boolean);
+    if (parts.length < 1 || parts.length > 2) throw new Error('sizing must be "fixed", "fill" or "hug", optionally twice');
+    for (const part of parts) if (!SIZING_MODES.includes(part as SizingMode)) throw new Error(`unknown sizing mode "${part}"`);
+    x = parts[0] as SizingMode;
+    y = (parts[1] ?? "fixed") as SizingMode;
+  } else if (isObject(value)) {
+    for (const [axis, raw] of [["x", value.x], ["y", value.y]] as const) {
+      if (raw === undefined || raw === null) continue;
+      if (!SIZING_MODES.includes(raw as SizingMode)) throw new Error(`unknown sizing mode "${String(raw)}"`);
+      if (axis === "x") x = raw as SizingMode;
+      else y = raw as SizingMode;
+    }
+  } else {
+    throw new Error("sizing must be a mode string or { x, y }");
+  }
+  const result: NonNullable<DesignNode["sizing"]> = {};
+  if (x !== "fixed") result.x = x;
+  if (y !== "fixed") result.y = y;
+  return result.x || result.y ? result : null;
+}
+
+function parseRuns(value: unknown): TextRun[] | null {
+  if (value === null) return null;
+  if (!Array.isArray(value)) throw new Error("runs must be a list of { text, bold?, color?, link? }");
+  const runs: TextRun[] = [];
+  for (const entry of value) {
+    if (!isObject(entry) || typeof entry.text !== "string") throw new Error("each run needs a text string");
+    runs.push({
+      text: entry.text,
+      ...(entry.bold === true ? { bold: true } : {}),
+      ...(typeof entry.color === "string" ? { color: entry.color } : {}),
+      ...(typeof entry.link === "string" ? { link: entry.link } : {}),
+      ...(typeof entry.fontFamily === "string" ? { fontFamily: entry.fontFamily } : {}),
+    });
+  }
+  return runs.length > 0 ? runs : null;
+}
+
+function parseImageCrop(value: unknown): DesignNode["imageCrop"] | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  let parts: number[] = [];
+  if (typeof value === "string") parts = value.trim().split(/\s+/).map(Number);
+  else if (isObject(value)) parts = [numberValue(value.x, "imageCrop.x"), numberValue(value.y, "imageCrop.y"), numberValue(value.w, "imageCrop.w"), numberValue(value.h, "imageCrop.h")];
+  else throw new Error("imageCrop must be { x, y, w, h } or null");
+  if (parts.length !== 4 || parts.some((part) => !Number.isFinite(part))) throw new Error("imageCrop needs four numbers x y w h");
+  const [x, y, w, h] = parts;
+  if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > 1.0001 || y + h > 1.0001) throw new Error("imageCrop must stay inside the image (0..1)");
+  return { x, y, w, h };
+}
+
+function parseComponentProperties(value: unknown): ComponentProperty[] | null {
+  if (value === null) return null;
+  if (!Array.isArray(value)) throw new Error("properties must be a list of component property objects");
+  const properties: ComponentProperty[] = [];
+  for (const entry of value) {
+    if (!isObject(entry) || typeof entry.name !== "string" || !entry.name) throw new Error("a component property needs a name");
+    if (!["text", "image", "color", "boolean", "size"].includes(String(entry.type))) throw new Error(`unknown component property type "${String(entry.type)}"`);
+    if (entry.options !== undefined && (!Array.isArray(entry.options) || !entry.options.every((option) => typeof option === "string"))) throw new Error("property options must be a list of strings");
+    properties.push({
+      name: entry.name,
+      type: entry.type as ComponentProperty["type"],
+      ...(typeof entry.part === "string" ? { part: entry.part } : {}),
+      ...(typeof entry.field === "string" ? { field: entry.field } : {}),
+      ...(typeof entry.default === "string" || typeof entry.default === "number" || typeof entry.default === "boolean" ? { default: entry.default } : {}),
+      ...(Array.isArray(entry.options) ? { options: entry.options as string[] } : {}),
+      ...(isObject(entry.values)
+        ? {
+            values: Object.fromEntries(
+              Object.entries(entry.values).filter(([, item]) => typeof item === "string" || typeof item === "number" || typeof item === "boolean"),
+            ) as Record<string, string | number | boolean>,
+          }
+        : {}),
+    });
+  }
+  return properties.length > 0 ? properties : null;
 }
 
 function parseLink(value: unknown): NodeLink | null | undefined {
@@ -179,6 +280,53 @@ export function applyNodePatch(node: DesignNode, input: Loose): AppliedPatch {
     if (patch.align !== "left" && patch.align !== "center" && patch.align !== "right") throw new Error('align must be "left", "center" or "right"');
     set("align", patch.align);
   }
+  if (patch.fontFamily !== undefined) {
+    if (patch.fontFamily === null || patch.fontFamily === "") remove("fontFamily");
+    else set("fontFamily", stringValue(patch.fontFamily, "fontFamily"));
+  }
+  if (patch.lineHeight !== undefined) {
+    if (patch.lineHeight === null) remove("lineHeight");
+    else {
+      const value = numberValue(patch.lineHeight, "lineHeight");
+      if (!(value > 0)) throw new Error("lineHeight must be positive");
+      set("lineHeight", value);
+    }
+  }
+  if (patch.letterSpacing !== undefined) {
+    if (patch.letterSpacing === null) remove("letterSpacing");
+    else set("letterSpacing", numberValue(patch.letterSpacing, "letterSpacing"));
+  }
+  if (patch.runs !== undefined) {
+    const runs = parseRuns(patch.runs);
+    if (runs === null) remove("runs");
+    else set("runs", runs);
+  }
+  if (patch.sizing !== undefined) {
+    const sizing = parseSizing(patch.sizing);
+    if (sizing === null) remove("sizing");
+    else if (sizing) set("sizing", sizing);
+  }
+  if (patch.minW !== undefined) {
+    if (patch.minW === null) remove("minW");
+    else set("minW", Math.max(0, numberValue(patch.minW, "minW")));
+  }
+  if (patch.maxW !== undefined) {
+    if (patch.maxW === null) remove("maxW");
+    else set("maxW", Math.max(0, numberValue(patch.maxW, "maxW")));
+  }
+  if (patch.minH !== undefined) {
+    if (patch.minH === null) remove("minH");
+    else set("minH", Math.max(0, numberValue(patch.minH, "minH")));
+  }
+  if (patch.maxH !== undefined) {
+    if (patch.maxH === null) remove("maxH");
+    else set("maxH", Math.max(0, numberValue(patch.maxH, "maxH")));
+  }
+  if (patch.clip !== undefined) {
+    if (patch.clip === null) remove("clip");
+    else if (typeof patch.clip !== "boolean") throw new Error("clip must be a boolean or null");
+    else set("clip", patch.clip);
+  }
   if (patch.border !== undefined) {
     const border = parseBorder(patch.border);
     if (border === null) {
@@ -215,6 +363,48 @@ export function applyNodePatch(node: DesignNode, input: Loose): AppliedPatch {
   if (patch.image !== undefined) {
     if (patch.image === null || patch.image === "") remove("image");
     else set("image", stringValue(patch.image, "image"));
+  }
+  if (patch.imageFit !== undefined) {
+    if (patch.imageFit === null || patch.imageFit === "contain") remove("imageFit");
+    else if (!["contain", "cover", "fill"].includes(String(patch.imageFit))) throw new Error('imageFit must be "contain", "cover" or "fill"');
+    else set("imageFit", patch.imageFit as ImageFit);
+  }
+  if (patch.imageFocus !== undefined) {
+    if (patch.imageFocus === null) remove("imageFocus");
+    else {
+      if (!isObject(patch.imageFocus)) throw new Error("imageFocus must be { x, y } in 0..1");
+      const x = numberValue(patch.imageFocus.x, "imageFocus.x");
+      const y = numberValue(patch.imageFocus.y, "imageFocus.y");
+      if (x < 0 || x > 1 || y < 0 || y > 1) throw new Error("imageFocus values must be between 0 and 1");
+      if (x === 0.5 && y === 0.5) remove("imageFocus");
+      else set("imageFocus", { x, y });
+    }
+  }
+  if (patch.imageCrop !== undefined) {
+    const crop = parseImageCrop(patch.imageCrop);
+    if (crop === null) remove("imageCrop");
+    else if (crop) set("imageCrop", crop);
+  }
+  if (patch.properties !== undefined) {
+    const properties = parseComponentProperties(patch.properties);
+    if (properties === null) remove("properties");
+    else if (properties) set("properties", properties);
+  }
+  if (patch.props !== undefined) {
+    if (patch.props === null) remove("props");
+    else {
+      if (!isObject(patch.props)) throw new Error("props must be an object of text, number or boolean values");
+      const props: Record<string, string | number | boolean> = {};
+      for (const [name, value] of Object.entries(patch.props)) {
+        if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") props[name] = value;
+      }
+      if (Object.keys(props).length > 0) set("props", props);
+      else remove("props");
+    }
+  }
+  if (patch.slot !== undefined) {
+    if (patch.slot === null || patch.slot === "") remove("slot");
+    else set("slot", stringValue(patch.slot, "slot"));
   }
   if (patch.screen !== undefined) {
     const screen = parseScreen(patch.screen);

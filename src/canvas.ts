@@ -6,14 +6,16 @@
 // That makes a render cheap enough to run on every pointer move.
 
 import type { Comment, DesignDoc, DesignNode } from "./model.ts";
-import { imageOf, resolveColor } from "./model.ts";
-import type { LayoutEntry, View } from "./layout.ts";
+import { imageOf, resolveColor, type TextRun } from "./model.ts";
+import { clipsContent, type LayoutEntry, type View } from "./layout.ts";
 import { controlInfo } from "./jsonforms.ts";
 import { linkOf, screenIdOf, screenStateOf } from "./flow.ts";
 import { iconKey, icons } from "./icons.ts";
 import { componentOf, emphasisOf } from "./components.ts";
 import type { Guide } from "./snap.ts";
 import type { DropPlace } from "./structure.ts";
+import type { Measurement } from "./measurements.ts";
+import type { RulerGuide } from "./model.ts";
 
 export { fitView } from "./layout.ts";
 export type { View } from "./layout.ts";
@@ -38,6 +40,11 @@ export interface RenderOptions {
   comments: Comment[];
   showComments: boolean;
   guides?: Guide[];
+  measurements?: Measurement[];
+  dragReadout?: { x: number; y: number; w: number; h: number } | null;
+  rulerGuides?: RulerGuide[];
+  /** Image layer whose crop rectangle is being edited on the canvas. */
+  cropId?: string | null;
   drop?: DropPlace | null;
   /** Identifies the document content; the layer tree is left alone while it stays the same. */
   revision?: number;
@@ -79,9 +86,19 @@ function applyBoxStyle(style: CSSStyleDeclaration, node: DesignNode, doc: Design
   const image = imageOf(doc, node);
   if (image) {
     style.backgroundImage = `url("${image}")`;
-    style.backgroundPosition = "center";
-    style.backgroundSize = "contain";
     style.backgroundRepeat = "no-repeat";
+    if (node.imageCrop) {
+      const { x, y, w, h } = node.imageCrop;
+      style.backgroundSize = `${100 / Math.max(0.01, w)}% ${100 / Math.max(0.01, h)}%`;
+      const px = w >= 1 ? 0 : (x / (1 - w)) * 100;
+      const py = h >= 1 ? 0 : (y / (1 - h)) * 100;
+      style.backgroundPosition = `${Math.max(0, Math.min(100, px))}% ${Math.max(0, Math.min(100, py))}%`;
+    } else {
+      const fit = node.imageFit ?? "contain";
+      const focus = node.imageFocus ?? { x: 0.5, y: 0.5 };
+      style.backgroundSize = fit === "fill" ? "100% 100%" : fit;
+      style.backgroundPosition = `${Math.max(0, Math.min(1, focus.x)) * 100}% ${Math.max(0, Math.min(1, focus.y)) * 100}%`;
+    }
   }
   const shadows: string[] = [];
   if (node.border) shadows.push(`inset 0 0 0 ${node.border.width}px ${resolveColor(doc, node.border.color)}`);
@@ -100,6 +117,8 @@ interface NodeView {
   content: HTMLElement;
   title: HTMLElement | null;
   text: Text | null;
+  /** Text runs currently in the wrapper, when they are not a plain Text node. */
+  runElements: HTMLElement[];
   /** Inline SVG of an icon layer. */
   icon: SVGSVGElement | null;
   /** Placeholder shown by an image layer without a picture. */
@@ -151,7 +170,7 @@ function createView(node: DesignNode): NodeView {
     wrapper.appendChild(title);
     content = el("div", "frame-content");
     content.style.position = "absolute";
-    content.style.overflow = "hidden";
+    content.style.overflow = clipsContent(node) ? "hidden" : "visible";
     wrapper.appendChild(content);
   } else {
     if (node.type === "text") {
@@ -180,7 +199,7 @@ function createView(node: DesignNode): NodeView {
   link.style.display = "none";
   wrapper.appendChild(link);
 
-  return { wrapper, content, title, text, icon, imagePlaceholder, link, box: "", textValue: "", titleValue: "", jfKey: "", linkValue: "", iconSignature: "" };
+  return { wrapper, content, title, text, runElements: [], icon, imagePlaceholder, link, box: "", textValue: "", titleValue: "", jfKey: "", linkValue: "", iconSignature: "" };
 }
 
 /** Everything that decides the wrapper's (and frame content's) box styles. */
@@ -200,10 +219,17 @@ function boxSignature(node: DesignNode, doc: DesignDoc, entry: LayoutEntry, pare
     node.visible ? 1 : 0,
     node.fontSize,
     node.fontWeight,
+    node.fontFamily ?? "",
+    node.lineHeight ?? 1.3,
+    node.letterSpacing ?? 0,
     textColor,
     node.align,
     node.image ?? "",
     node.image === undefined ? "" : (doc.images?.[node.image]?.length ?? 0),
+    node.imageFit ?? "contain",
+    node.imageFocus ? `${node.imageFocus.x},${node.imageFocus.y}` : "",
+    node.imageCrop ? `${node.imageCrop.x},${node.imageCrop.y},${node.imageCrop.w},${node.imageCrop.h}` : "",
+    node.type === "frame" && clipsContent(node) ? 1 : 0,
   ].join("|");
 }
 
@@ -222,11 +248,14 @@ function applyView(view: NodeView, node: DesignNode, doc: DesignDoc, entry: Layo
   if (node.type === "frame") {
     applyBoxStyle(content.style, node, doc, 0, 0, entry.w, entry.h);
     content.style.position = "absolute";
-    content.style.overflow = "hidden";
+    content.style.overflow = clipsContent(node) ? "hidden" : "visible";
   }
   if (node.type === "text") {
     wrapper.style.fontSize = `${node.fontSize}px`;
     wrapper.style.fontWeight = String(node.fontWeight);
+    wrapper.style.fontFamily = node.fontFamily ?? "";
+    wrapper.style.lineHeight = String(node.lineHeight ?? 1.3);
+    wrapper.style.letterSpacing = node.letterSpacing ? `${node.letterSpacing}px` : "";
     wrapper.style.color = resolveColor(doc, node.textColor);
     wrapper.style.textAlign = node.align;
   }
@@ -235,8 +264,49 @@ function applyView(view: NodeView, node: DesignNode, doc: DesignDoc, entry: Layo
   }
 }
 
-function updateText(view: NodeView, node: DesignNode, editing: boolean): void {
-  if (!view.text || editing || view.textValue === node.text) return;
+function runStyle(run: TextRun, node: DesignNode, doc: DesignDoc): Partial<CSSStyleDeclaration> {
+  return {
+    fontWeight: run.bold ? String(Math.max(600, Math.min(900, node.fontWeight + 200))) : "",
+    color: resolveColor(doc, run.color ?? node.textColor),
+    fontFamily: run.fontFamily ?? "",
+    textDecoration: run.link ? "underline" : "",
+  };
+}
+
+function updateText(view: NodeView, node: DesignNode, doc: DesignDoc, editing: boolean): void {
+  if (editing) return;
+  const runs = node.runs && node.runs.length > 0 ? node.runs : null;
+  if (runs) {
+    const signature = JSON.stringify(runs) + "|" + resolveColor(doc, node.textColor) + "|" + node.fontWeight;
+    if (view.textValue === signature) return;
+    view.textValue = signature;
+    view.text?.remove();
+    view.text = null;
+    for (const element of view.runElements) element.remove();
+    view.runElements = runs.map((run) => {
+      const span = document.createElement("span");
+      span.className = "text-run";
+      span.textContent = run.text;
+      const style = runStyle(run, node, doc);
+      if (style.fontWeight) span.style.fontWeight = style.fontWeight;
+      if (style.color) span.style.color = style.color;
+      if (style.fontFamily) span.style.fontFamily = style.fontFamily;
+      if (style.textDecoration) span.style.textDecoration = style.textDecoration;
+      if (run.link) span.title = run.link;
+      view.wrapper.insertBefore(span, view.link);
+      return span;
+    });
+    return;
+  }
+  if (view.runElements.length > 0) {
+    for (const element of view.runElements) element.remove();
+    view.runElements = [];
+    view.text = document.createTextNode(node.text);
+    view.wrapper.insertBefore(view.text, view.link);
+    view.textValue = node.text;
+    return;
+  }
+  if (!view.text || view.textValue === node.text) return;
   view.text.nodeValue = node.text;
   view.textValue = node.text;
 }
@@ -353,7 +423,7 @@ function renderNode(
   }
 
   applyView(view, node, doc, entry, parentX, parentY);
-  updateText(view, node, false);
+  updateText(view, node, doc, false);
   updateTitle(view, node, options.editingTitleId === node.id);
   updateBadge(view, node, dataSchema);
   updateImagePlaceholder(view, node, doc);
@@ -402,7 +472,7 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
   // Selection: one outlined box per node, handles only for a single selection.
   const selected = options.selection.map((id) => layout.get(id)).filter((entry): entry is LayoutEntry => Boolean(entry));
   for (const entry of selected) appendScreenBox(overlay, view, entry, "sel-box");
-  if (selected.length === 1 && !options.editingId && !options.readOnly) {
+  if (selected.length === 1 && !options.editingId && !options.readOnly && !options.cropId) {
     const entry = selected[0];
     const s = worldToScreen(view, entry.x, entry.y);
     const w = entry.w * view.zoom;
@@ -422,6 +492,28 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
     overlay.appendChild(label);
   }
 
+  // Image crop rectangle with its corner handles.
+  if (options.cropId && !options.readOnly) {
+    const entry = layout.get(options.cropId);
+    if (entry && entry.node.type === "image") {
+      const crop = entry.node.imageCrop ?? { x: 0, y: 0, w: 1, h: 1 };
+      const box = { x: entry.x + crop.x * entry.w, y: entry.y + crop.y * entry.h, w: crop.w * entry.w, h: crop.h * entry.h };
+      appendScreenBox(overlay, view, box, "image-crop-box");
+      const s = worldToScreen(view, box.x, box.y);
+      const w = box.w * view.zoom;
+      const h = box.h * view.zoom;
+      for (const handle of ["nw", "ne", "se", "sw"] as const) {
+        const hx = handle.includes("w") ? 0 : w;
+        const hy = handle.includes("n") ? 0 : h;
+        const dot = el("div", `crop-handle crop-handle-${handle}`);
+        Object.assign(dot.style, { left: `${s.x + hx}px`, top: `${s.y + hy}px` });
+        dot.dataset.cropHandle = handle;
+        dot.dataset.id = entry.node.id;
+        overlay.appendChild(dot);
+      }
+    }
+  }
+
   if (options.drop) {
     const { parentId, line } = options.drop;
     const target = parentId ? layout.get(parentId) : undefined;
@@ -436,6 +528,52 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
     const line = el("div", "center-guide");
     Object.assign(line.style, { left: `${from.x}px`, top: `${from.y}px`, width: vertical ? "1px" : length, height: vertical ? length : "1px" });
     overlay.appendChild(line);
+  }
+
+  // Manually placed ruler guides span the viewport.
+  for (const guide of options.rulerGuides ?? []) {
+    const line = el("div", `ruler-guide ${guide.axis === "x" ? "vertical" : "horizontal"}`);
+    line.dataset.guideId = guide.id;
+    line.title = "Drag to move, double-click to remove";
+    if (guide.axis === "x") {
+      const at = worldToScreen(view, guide.at, 0).x;
+      Object.assign(line.style, { left: `${at}px`, top: "0", width: "1px", height: "100%" });
+    } else {
+      const at = worldToScreen(view, 0, guide.at).y;
+      Object.assign(line.style, { left: "0", top: `${at}px`, width: "100%", height: "1px" });
+    }
+    overlay.appendChild(line);
+  }
+
+  // Spacing measurements while dragging.
+  for (const measurement of options.measurements ?? []) {
+    const horizontal = measurement.axis === "x";
+    const start = horizontal ? worldToScreen(view, measurement.from, measurement.at) : worldToScreen(view, measurement.at, measurement.from);
+    const end = horizontal ? worldToScreen(view, measurement.to, measurement.at) : worldToScreen(view, measurement.at, measurement.to);
+    const line = el("div", `measure-line ${measurement.axis}`);
+    if (horizontal) {
+      Object.assign(line.style, { left: `${Math.min(start.x, end.x)}px`, top: `${start.y}px`, width: `${Math.abs(end.x - start.x)}px`, height: "1px" });
+    } else {
+      Object.assign(line.style, { left: `${start.x}px`, top: `${Math.min(start.y, end.y)}px`, width: "1px", height: `${Math.abs(end.y - start.y)}px` });
+    }
+    overlay.appendChild(line);
+    const label = el("div", "measure-label");
+    label.textContent = `${measurement.label} px`;
+    Object.assign(label.style, { left: `${(start.x + end.x) / 2}px`, top: `${(start.y + end.y) / 2}px` });
+    overlay.appendChild(label);
+  }
+
+  // Live x/y/w/h readout near the dragged layer.
+  if (options.dragReadout) {
+    const first = selected[0];
+    const readout = el("div", "drag-readout");
+    const { x, y, w, h } = options.dragReadout;
+    readout.textContent = `${Math.round(x)}, ${Math.round(y)} · ${Math.round(w)} × ${Math.round(h)}`;
+    if (first) {
+      const at = worldToScreen(view, first.x, first.y);
+      Object.assign(readout.style, { left: `${at.x}px`, top: `${Math.max(4, at.y - 26)}px` });
+    }
+    overlay.appendChild(readout);
   }
 
   // Marquee rectangle.

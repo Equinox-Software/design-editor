@@ -4,9 +4,8 @@
 // readable placeholder. Pure data in, PNG bytes out - used by the CLI and MCP.
 
 import { deflateSync } from "node:zlib";
-import type { DesignDoc, DesignNode } from "./model.ts";
-import { imageOf, resolveColor } from "./model.ts";
-import type { LayoutEntry } from "./layout.ts";
+import { imageOf, resolveColor, textOfNode, type DesignDoc, type DesignNode } from "./model.ts";
+import { clipsContent, type LayoutEntry } from "./layout.ts";
 import { mockFramesFor, mockSheetLayout, wrapText, type MockFrameRef, type MockImageOptions } from "./export-image.ts";
 
 const FONT_BASE64 = "AAAAAAAAAAAAAAAICAgICAAIAAAAFBQUAAAAAAAAAAoAHhQ+FAQAAAgcOhgMCioeCAAAMiw0CA4VJgAAABwUHBouJB4AAAAICAgAAAAAAAAABAgIGBgYCAgEAAgIBAQEBAQICAAIHAgEAAAAAAAAAAgIHggIAAAAAAAAAAAAAAgYEAAAAAAAHAAAAAAAAAAAAAAACAAAAAIEBAgIEBAAAAAcEjI6MhIcAAAADBwMDAwMHgAAABwSBgQIEB4AAAAcEgYMAhIcAAAABAwUFD4EBAAAABwQHAICEhwAAAAcEBwyEhIcAAAAHgQEDAgICAAAABwSFhwyMhwAAAAcFjISHgIcAAAAAAAIAAAACAAAAAAACAAAAAgIGAAABhwwHAYAAAAAAAA+AD4AAAAAAAAwDAIMMAAAAAAcMgYECAAIAAAAHBIuNjY+IBwAAAwMFBQeIiIAAAAcEhYcEhIeAAAAHBIwMDASHAAAABwWEhISFhwAAAAeEBAeEBAeAAAAHhAQHhAQEAAAABwSMDYyEh4AAAASEhIeEhISAAAAHggICAgIHgAAAA4GBgYGFBwAAAASFBgYFBYSAAAAEBAQEBAQHgAAADI2Pj4qIiIAAAASEhoaFhYWAAAAHBIyMjISHAAAABwSEhwQEBAAAAAcEjIyMhIcDAYAHhISHBQWEgAAABwSEAwCMhwAAAA+CAgICAgIAAAAMjIyMjISHAAAACIyEhQUDAgAAAAjIiouPhYWAAAAMhQMCBwWMgAAACIWHAwICAgAAAAeBgQIGBA+AAAADAgICAgICAgMABAQCAgEBAIAAAAcBAQEBAQEBBwADBwUEgAAAAAAAAAAAAAAAAAAPggEAAAAAAAAAAAAAAAcBh42HgAAABAQHBISEhwAAAAAAB4QMBAeAAAAAgIeFjIWHgAAAAAAHBI+EBwAAAAOCB4ICAgIAAAAAAAeFjIWHgIcABAQHBISEhIAAAAIABgICAgeAAAABAAcBAQEBAQ4ABAQFhwYFBYAAAAYCAgICAgOAAAAAAA+KioqKgAAAAAAHBISEhIAAAAAABwSMhIcAAAAAAAcEhISHBAQAAAAHhYyFh4CAgAAAB4YEBAQAAAAAAAcEBwCHAAAAAAIHBgYGAwAAAAAABISEhIeAAAAAAAyFhQcDAAAAAAAIio+NhYAAAAAABYcDBwSAAAAAAAyEhQMCAgQAAAAHgQIEB4AAAAOCAgIGAgICA4ACAgICAgICAgIABgICAwECAgIGAAAABgGAAAAAAAAAAAAAAAAAAAAAAAACAAICAgICAAACB44OB4MAAAAHBIQPBAQPgAAAAAAHhISHgAAAAAyFAweCB4IAAAACAgICAAICAgIABwQHBIWDAIcAAAUAAAAAAAAAAAAHCI8MDwiHAAAABwEHBwAAAAAAAAAABoUFBoAAAAAAAAAHgICAAAAAAAAAAAAAAAAAAAcIjw8NCIcAAAAPgAAAAAAAAAAAAwUDAAAAAAAAAAACAgeCAAeAAAADAQIHAAAAAAAAAwMBBwAAAAAAAwIAAAAAAAAAAAAAAAyMjIyPjAwAB48HAwMDAwMAAAAAAAIAAAAAAAAAAAAAAAAABAQAAgICBwAAAAAAAAcEhYcAAAAAAAAAAAUHh4UAAAAADA0FDoOFhIAAAA0NBA+ChIWAAAAMhQcOg4eEgAAAAAADAAIGBASHAAMDBQUHiIiAAAADAwUFB4iIgAAAAwMFBQeIiIAAAAMDBQUHiIiAAAADAwUFB4iIgAABAwMFBQeIiIAAAAOHBQWHCQmAAAAHBIwMDASHAwMAB4QEB4QEB4AAAAeEBAeEBAeAAAAHhAQHhAQHgAAAB4QEB4QEB4AAAAeCAgICAgeAAAAHggICAgIHgAAAB4ICAgICB4AAAAeCAgICAgeAAAAHBYSOhIWHAAAABISGhoWFhYAAAAcEjIyMhIcAAAAHBIyMjISHAAAABwSMjIyEhwAAAAcEjIyMhIcAAAAHBIyMjISHAAAAAAAFAwUAAAAAAAeFjY6OhI8AAAAMjIyMjISHAAAADIyMjIyEhwAAAAyMjIyMhIcAAAAMjIyMjISHAAAACIWHAwICAgAAAAQHBISEhwQAAAAHBY0NDYyPgAAGAgAHAYeNh4AAAQIABwGHjYeAAAIFAAcBh42HgAAGBQAHAYeNh4AAAAUABwGHjYeAAAUDAAcBh42HgAAAAAAPgo+KD4AAAAAAB4QMBAeDAwYCAAcEj4QHAAABAgAHBI+EBwAAAwUABwSPhAcAAAAFAAcEj4QHAAACAgAGAgICB4AAAQIABgICAgeAAAMFAAYCAgIHgAAABwAGAgICB4AAAAMHAYeMjIcAAAYFAAcEhISEgAAGAgAHBIyEhwAAAQIABwSMhIcAAAMFAAcEjISHAAAGBQAHBIyEhwAAAAUABwSMhIcAAAAAAgAHgAIAAAAAAAAHjY6MhwAABgIABISEhIeAAAECAASEhISHgAADBQAEhISEh4AAAAUABISEhIeAAAECAAyEhQMCAgQABAQHBISEhwQEAAUADISFAwICBA=";
@@ -292,18 +291,24 @@ function drawBitmapLine(canvas: RasterCanvas, line: string, x: number, y: number
   return cursor - x;
 }
 
-function drawTextBlock(canvas: RasterCanvas, text: string, x: number, y: number, w: number, fontSize: number, fontWeight: number, color: Rgba, align: "left" | "center" | "right", alpha: number): void {
+function drawTextBlock(canvas: RasterCanvas, text: string, x: number, y: number, w: number, fontSize: number, fontWeight: number, color: Rgba, align: "left" | "center" | "right", alpha: number, lineHeight = 1.3, letterSpacing = 0): void {
   const lines = wrapText(text, Math.max(1, w), fontSize, fontWeight);
-  const lineHeight = fontSize * 1.3;
+  const lineBox = fontSize * lineHeight;
   const advance = fontSize * 0.6;
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
-    const lineWidth = line.length * advance;
+    const lineWidth = line.length * advance + Math.max(0, line.length - 1) * letterSpacing;
     let startX = x;
     if (align === "center") startX = x + (w - lineWidth) / 2;
     else if (align === "right") startX = x + w - lineWidth;
-    const top = y + index * lineHeight + (lineHeight - fontSize) / 2;
-    drawBitmapLine(canvas, line, startX, top, fontSize, color, alpha, fontWeight >= 600);
+    const top = y + index * lineBox + (lineBox - fontSize) / 2;
+    if (letterSpacing === 0) drawBitmapLine(canvas, line, startX, top, fontSize, color, alpha, fontWeight >= 600);
+    else {
+      let cursor = startX;
+      for (const char of line) {
+        cursor += drawBitmapLine(canvas, char, cursor, top, fontSize, color, alpha, fontWeight >= 600) + letterSpacing;
+      }
+    }
   }
 }
 
@@ -336,7 +341,7 @@ function drawNode(ctx: DrawContext, node: DesignNode, dx: number, dy: number, de
     if (borderColor && node.border) canvas.strokeEllipse(x + w / 2, y + h / 2, w / 2, h / 2, node.border.width, borderColor, opacity);
   } else if (node.type === "text") {
     const color = nodeColor(doc, node.textColor) ?? [26, 28, 34, 255];
-    drawTextBlock(canvas, node.text, x, y, w, node.fontSize, node.fontWeight, color, node.align, opacity);
+    drawTextBlock(canvas, textOfNode(node), x, y, w, node.fontSize, node.fontWeight, color, node.align, opacity, node.lineHeight ?? 1.3, node.letterSpacing ?? 0);
   } else if (node.type === "icon") {
     const color = nodeColor(doc, node.textColor) ?? [26, 28, 34, 255];
     canvas.strokeRoundedRect(x + w * 0.12, y + h * 0.12, w * 0.76, h * 0.76, Math.min(w, h) * 0.18, Math.max(1.5, Math.min(w, h) * 0.08), color, opacity);
@@ -359,7 +364,7 @@ function drawNode(ctx: DrawContext, node: DesignNode, dx: number, dy: number, de
   }
 
   if (node.children.length === 0) return;
-  if (node.type === "frame") {
+  if (node.type === "frame" && clipsContent(node)) {
     canvas.pushClip({ x, y, w, h, rx });
     for (const child of node.children) drawNode(ctx, child, dx, dy, depth + 1);
     canvas.popClip();

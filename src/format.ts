@@ -4,11 +4,15 @@
 // `type "name" x y w h {` and closes it with a lone `}`. Indentation is not
 // significant when parsing; the serializer always writes two spaces per depth.
 
-import { createNode, DEVICES, IMAGE_URL, newCommentId, walkNodes, RESIZE_X, RESIZE_Y, type BoxShadow, type Comment, type DesignDoc, type DesignNode, type IconRef, type JsonFormsElement, type LibraryData, type NodeLink, type NodeType } from "./model.ts";
+import { createNode, DEVICES, IMAGE_URL, newCommentId, walkNodes, RESIZE_X, RESIZE_Y, type BoxShadow, type Comment, type ComponentProperty, type DesignDoc, type DesignNode, type IconRef, type ImageFit, type JsonFormsElement, type LibraryData, type NodeLink, type NodeType, type SizingMode, type StackAlign, type StackJustify, type TextRun } from "./model.ts";
 import { isMuiVariant } from "./icons.ts";
 import { linkInstance, mastersOf, OVERRIDABLE, overridesOf, partKeys, rebuildInstance, type Override } from "./instances.ts";
 
 const NODE_TYPES: readonly NodeType[] = ["frame", "rect", "ellipse", "text", "icon", "image"];
+const SIZING_MODES: readonly SizingMode[] = ["fixed", "fill", "hug"];
+const STACK_ALIGNS: readonly StackAlign[] = ["start", "center", "end", "stretch"];
+const STACK_JUSTIFIES: readonly StackJustify[] = ["start", "center", "end", "between"];
+const IMAGE_FITS: readonly ImageFit[] = ["contain", "cover", "fill"];
 
 /** Signs, digits, an optional fraction and an optional exponent. */
 const NUMERIC = /^[+-]?(\d+(\.\d+)?|\.\d+)([eE][+-]?\d+)?$/;
@@ -178,20 +182,190 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
         if (dir !== "row" && dir !== "column") fail(lineNo, 'stack expects "row" or "column"');
         let gap: number | null = null;
         let pad: number | null = null;
+        let align: StackAlign | undefined;
+        let justify: StackJustify | undefined;
+        let padTop: number | undefined;
+        let padRight: number | undefined;
+        let padBottom: number | undefined;
+        let padLeft: number | undefined;
         while (parts.length > 0) {
           const prop = parts.shift();
           const value = parts.shift();
-          if ((prop !== "gap" && prop !== "pad") || value === undefined) {
-            fail(lineNo, `invalid stack property "${prop ?? ""}"`);
-          }
-          const parsed = parseNumber(value, lineNo);
-          if (prop === "gap") gap = parsed;
-          else pad = parsed;
+          if (!prop || value === undefined) fail(lineNo, `invalid stack property "${prop ?? ""}"`);
+          if (prop === "gap") gap = parseNumber(value, lineNo);
+          else if (prop === "pad") pad = parseNumber(value, lineNo);
+          else if (prop === "align") {
+            if (!isOneOf(STACK_ALIGNS, value)) fail(lineNo, `invalid stack align "${value}" - expected ${STACK_ALIGNS.join(", ")}`);
+            align = value;
+          } else if (prop === "justify") {
+            if (!isOneOf(STACK_JUSTIFIES, value)) fail(lineNo, `invalid stack justify "${value}" - expected ${STACK_JUSTIFIES.join(", ")}`);
+            justify = value;
+          } else if (prop === "pad-top") padTop = parseNumber(value, lineNo);
+          else if (prop === "pad-right") padRight = parseNumber(value, lineNo);
+          else if (prop === "pad-bottom") padBottom = parseNumber(value, lineNo);
+          else if (prop === "pad-left") padLeft = parseNumber(value, lineNo);
+          else fail(lineNo, `invalid stack property "${prop}"`);
         }
         if (gap === null || pad === null) fail(lineNo, "stack expects gap and pad");
-        node.stack = { dir, gap, pad };
+        node.stack = {
+          dir, gap, pad,
+          ...(align ? { align } : {}),
+          ...(justify ? { justify } : {}),
+          ...(padTop !== undefined ? { padTop } : {}),
+          ...(padRight !== undefined ? { padRight } : {}),
+          ...(padBottom !== undefined ? { padBottom } : {}),
+          ...(padLeft !== undefined ? { padLeft } : {}),
+        };
         return;
       }
+      case "sizing": {
+        const parts = rest.split(/\s+/).filter(Boolean);
+        if (parts.length < 1 || parts.length > 2) fail(lineNo, 'sizing expects "fixed|fill|hug [fixed|fill|hug]"');
+        for (const part of parts) if (!isOneOf(SIZING_MODES, part)) fail(lineNo, `invalid sizing mode "${part}" - expected ${SIZING_MODES.join(", ")}`);
+        const x = parts[0] as SizingMode;
+        const y = (parts[1] ?? "fixed") as SizingMode;
+        if (x === "fixed" && y === "fixed") delete node.sizing;
+        else node.sizing = { ...(x !== "fixed" ? { x } : {}), ...(y !== "fixed" ? { y } : {}) };
+        return;
+      }
+      case "min-w":
+        node.minW = Math.max(0, parseNumber(requireValue(), lineNo));
+        return;
+      case "max-w":
+        node.maxW = Math.max(0, parseNumber(requireValue(), lineNo));
+        return;
+      case "min-h":
+        node.minH = Math.max(0, parseNumber(requireValue(), lineNo));
+        return;
+      case "max-h":
+        node.maxH = Math.max(0, parseNumber(requireValue(), lineNo));
+        return;
+      case "clip":
+        node.clip = true;
+        return;
+      case "unclip":
+        node.clip = false;
+        return;
+      case "font-family": {
+        if (rest === "none") delete node.fontFamily;
+        else node.fontFamily = rest.startsWith('"') ? readQuoted(rest, 0, lineNo).value : rest;
+        return;
+      }
+      case "line-height": {
+        const value = parseNumber(requireValue(), lineNo);
+        if (!(value > 0)) fail(lineNo, "line-height must be positive");
+        node.lineHeight = value;
+        return;
+      }
+      case "letter-spacing":
+        node.letterSpacing = parseNumber(requireValue(), lineNo);
+        return;
+      case "runs": {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(rest);
+        } catch {
+          fail(lineNo, "runs expects a JSON array of text runs");
+        }
+        if (!Array.isArray(parsed)) fail(lineNo, "runs expects a JSON array of text runs");
+        const runs: TextRun[] = [];
+        for (const entry of parsed) {
+          if (entry === null || typeof entry !== "object" || typeof (entry as { text?: unknown }).text !== "string") {
+            fail(lineNo, "each run needs a text string");
+          }
+          const run = entry as TextRun;
+          runs.push({
+            text: run.text,
+            ...(run.bold === true ? { bold: true } : {}),
+            ...(typeof run.color === "string" ? { color: run.color } : {}),
+            ...(typeof run.link === "string" ? { link: run.link } : {}),
+            ...(typeof run.fontFamily === "string" ? { fontFamily: run.fontFamily } : {}),
+          });
+        }
+        if (runs.length === 0) delete node.runs;
+        else {
+          node.runs = runs;
+          node.text = runs.map((run) => run.text).join("");
+        }
+        return;
+      }
+      case "image-fit": {
+        if (!isOneOf(IMAGE_FITS, rest)) fail(lineNo, `invalid image fit "${rest}" - expected ${IMAGE_FITS.join(", ")}`);
+        if (rest === "contain") delete node.imageFit;
+        else node.imageFit = rest;
+        return;
+      }
+      case "image-focus": {
+        const parts = rest.split(/\s+/).filter(Boolean);
+        if (parts.length !== 2) fail(lineNo, "image-focus expects x y in 0..1");
+        const x = parseNumber(parts[0], lineNo);
+        const y = parseNumber(parts[1], lineNo);
+        if (x < 0 || x > 1 || y < 0 || y > 1) fail(lineNo, "image-focus values must be between 0 and 1");
+        if (x === 0.5 && y === 0.5) delete node.imageFocus;
+        else node.imageFocus = { x, y };
+        return;
+      }
+      case "image-crop": {
+        if (rest === "none") {
+          delete node.imageCrop;
+          return;
+        }
+        const parts = rest.split(/\s+/).filter(Boolean);
+        if (parts.length !== 4) fail(lineNo, "image-crop expects x y w h in 0..1, or none");
+        const [x, y, w, h] = parts.map((part) => parseNumber(part, lineNo));
+        if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > 1.0001 || y + h > 1.0001) fail(lineNo, "image-crop must stay inside the image (0..1)");
+        node.imageCrop = { x, y, w, h };
+        return;
+      }
+      case "properties": {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(rest);
+        } catch {
+          fail(lineNo, "properties expects a JSON array");
+        }
+        if (!Array.isArray(parsed)) fail(lineNo, "properties expects a JSON array");
+        const properties: ComponentProperty[] = [];
+        for (const entry of parsed) {
+          if (entry === null || typeof entry !== "object") fail(lineNo, "each component property must be an object");
+          const item = entry as Partial<ComponentProperty>;
+          if (typeof item.name !== "string" || !item.name) fail(lineNo, "a component property needs a name");
+          if (!["text", "image", "color", "boolean", "size"].includes(String(item.type))) fail(lineNo, `unknown component property type "${String(item.type)}"`);
+          if (item.options !== undefined && (!Array.isArray(item.options) || !item.options.every((option) => typeof option === "string"))) fail(lineNo, "property options must be a list of strings");
+          properties.push({
+            name: item.name,
+            type: item.type as ComponentProperty["type"],
+            ...(typeof item.part === "string" ? { part: item.part } : {}),
+            ...(typeof item.field === "string" ? { field: item.field } : {}),
+            ...(typeof item.default === "string" || typeof item.default === "number" || typeof item.default === "boolean" ? { default: item.default } : {}),
+            ...(Array.isArray(item.options) ? { options: item.options } : {}),
+            ...(item.values && typeof item.values === "object" && !Array.isArray(item.values) ? { values: item.values } : {}),
+          });
+        }
+        if (properties.length === 0) delete node.properties;
+        else node.properties = properties;
+        return;
+      }
+      case "props": {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(rest);
+        } catch {
+          fail(lineNo, "props expects a JSON object");
+        }
+        if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) fail(lineNo, "props expects a JSON object");
+        const props: Record<string, string | number | boolean> = {};
+        for (const [name, value] of Object.entries(parsed as Record<string, unknown>)) {
+          if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") fail(lineNo, `prop "${name}" must be a string, number or boolean`);
+          props[name] = value;
+        }
+        if (Object.keys(props).length === 0) delete node.props;
+        else node.props = props;
+        return;
+      }
+      case "slot":
+        node.slot = readQuoted(rest, 0, lineNo).value;
+        return;
       case "wrap":
         if (node.stack?.dir !== "row") fail(lineNo, 'wrap belongs after "stack row"');
         node.stack.wrap = true;
@@ -517,6 +691,13 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
       continue;
     }
 
+    if (line === "guide" || line.startsWith("guide ")) {
+      const parts = line.slice("guide".length).trim().split(/\s+/).filter(Boolean);
+      if (parts.length !== 2 || (parts[0] !== "x" && parts[0] !== "y")) fail(lineNo, 'guide expects x|y and a position, e.g. "guide x 240"');
+      (doc.guides ??= []).push({ id: `g${doc.guides?.length ?? 0}`, axis: parts[0], at: parseNumber(parts[1], lineNo) });
+      continue;
+    }
+
     fail(lineNo, `unexpected line "${line}"`);
   }
 
@@ -578,6 +759,18 @@ function overrideLines(changes: Override, node: DesignNode): string[] {
     else if (key === "radius" || key === "opacity") lines.push(`${key} ${formatNumber(node[key])}`);
     else if (key === "fontSize" || (key === "fontWeight" && !("fontSize" in changes))) lines.push(`size ${formatNumber(node.fontSize)} ${formatNumber(node.fontWeight)}`);
     else if (key === "align") lines.push(`align ${node.align}`);
+    else if (key === "fontFamily") lines.push(node.fontFamily ? `font-family "${escapeQuoted(node.fontFamily)}"` : "font-family none");
+    else if (key === "lineHeight") lines.push(`line-height ${formatNumber(node.lineHeight ?? 1.3)}`);
+    else if (key === "letterSpacing") lines.push(`letter-spacing ${formatNumber(node.letterSpacing ?? 0)}`);
+    else if (key === "runs") lines.push(`runs ${stableJson(node.runs ?? [])}`);
+    else if (key === "imageFit") lines.push(`image-fit ${node.imageFit ?? "contain"}`);
+    else if (key === "imageFocus") lines.push(`image-focus ${formatNumber(node.imageFocus?.x ?? 0.5)} ${formatNumber(node.imageFocus?.y ?? 0.5)}`);
+    else if (key === "imageCrop") lines.push(node.imageCrop ? `image-crop ${formatNumber(node.imageCrop.x)} ${formatNumber(node.imageCrop.y)} ${formatNumber(node.imageCrop.w)} ${formatNumber(node.imageCrop.h)}` : "image-crop none");
+    else if (key === "sizing") lines.push(`sizing ${node.sizing?.x ?? "fixed"} ${node.sizing?.y ?? "fixed"}`);
+    else if (key === "minW" || key === "maxW" || key === "minH" || key === "maxH") {
+      const current = node[key];
+      if (current !== undefined) lines.push(`${key === "minW" ? "min-w" : key === "maxW" ? "max-w" : key === "minH" ? "min-h" : "max-h"} ${formatNumber(current)}`);
+    } else if (key === "clip") lines.push(node.clip === false ? "unclip" : "clip");
   }
   return lines;
 }
@@ -590,6 +783,7 @@ function serializeInstance(node: DesignNode, master: DesignNode, depth: number, 
   lines.push(headerLine(node, depth), `${inner}instance "${escapeQuoted(node.instance!)}"`);
   if (!node.visible) lines.push(`${inner}hidden`);
   lines.push(...placementLines(node).map((line) => inner + line));
+  if (node.props && Object.keys(node.props).length > 0) lines.push(`${inner}props ${stableJson(node.props)}`);
   if (node.link) lines.push(inner + linkLine(node.link));
   const overrides = overridesOf(master, node);
   const parts = new Map<string, DesignNode>();
@@ -655,9 +849,27 @@ function serializeNode(node: DesignNode, depth: number, lines: string[], masters
   if (node.opacity !== defaults.opacity) push(`opacity ${formatNumber(node.opacity)}`);
   if (node.border) push(`border ${node.border.color} ${formatNumber(node.border.width)}`);
   if (node.stack) {
-    push(`stack ${node.stack.dir} gap ${formatNumber(node.stack.gap)} pad ${formatNumber(node.stack.pad)}`);
+    let line = `stack ${node.stack.dir} gap ${formatNumber(node.stack.gap)} pad ${formatNumber(node.stack.pad)}`;
+    if (node.stack.align && node.stack.align !== "start") line += ` align ${node.stack.align}`;
+    if (node.stack.justify && node.stack.justify !== "start") line += ` justify ${node.stack.justify}`;
+    if (node.stack.padTop !== undefined) line += ` pad-top ${formatNumber(node.stack.padTop)}`;
+    if (node.stack.padRight !== undefined) line += ` pad-right ${formatNumber(node.stack.padRight)}`;
+    if (node.stack.padBottom !== undefined) line += ` pad-bottom ${formatNumber(node.stack.padBottom)}`;
+    if (node.stack.padLeft !== undefined) line += ` pad-left ${formatNumber(node.stack.padLeft)}`;
+    push(line);
   }
   if (node.stack?.wrap && node.stack.dir === "row") push("wrap");
+  if (node.sizing && ((node.sizing.x && node.sizing.x !== "fixed") || (node.sizing.y && node.sizing.y !== "fixed"))) {
+    push(`sizing ${node.sizing.x ?? "fixed"} ${node.sizing.y ?? "fixed"}`);
+  }
+  if (node.minW !== undefined) push(`min-w ${formatNumber(node.minW)}`);
+  if (node.maxW !== undefined) push(`max-w ${formatNumber(node.maxW)}`);
+  if (node.minH !== undefined) push(`min-h ${formatNumber(node.minH)}`);
+  if (node.maxH !== undefined) push(`max-h ${formatNumber(node.maxH)}`);
+  if (node.clip !== undefined && node.clip !== (node.type === "frame")) push(node.clip ? "clip" : "unclip");
+  if (node.slot !== undefined) push(`slot "${escapeQuoted(node.slot)}"`);
+  if (node.properties && node.properties.length > 0) push(`properties ${stableJson(node.properties)}`);
+  if (node.props && Object.keys(node.props).length > 0) push(`props ${stableJson(node.props)}`);
   placementLines(node).forEach(push);
   if (node.component) push(`component ${node.component}`);
   if (!node.visible) push("hidden");
@@ -667,12 +879,19 @@ function serializeNode(node: DesignNode, depth: number, lines: string[], masters
   }
   if (node.textColor !== defaults.textColor) push(`color ${node.textColor}`);
   if (node.align !== defaults.align) push(`align ${node.align}`);
+  if (node.fontFamily) push(`font-family "${escapeQuoted(node.fontFamily)}"`);
+  if (node.lineHeight !== undefined && node.lineHeight !== 1.3) push(`line-height ${formatNumber(node.lineHeight)}`);
+  if (node.letterSpacing !== undefined && node.letterSpacing !== 0) push(`letter-spacing ${formatNumber(node.letterSpacing)}`);
+  if (node.runs && node.runs.length > 0) push(`runs ${stableJson(node.runs)}`);
   // A text node's content defaults to its name (the parser sets both from the
   // header), every other type defaults to the model's empty text.
   const baselineText = node.type === "text" ? node.name : defaults.text;
   if (node.text !== baselineText) push(`text "${escapeQuoted(node.text)}"`);
   if (node.icon) push(iconLine(node.icon));
   if (node.image !== undefined) push(`image "${escapeQuoted(node.image)}"`);
+  if (node.imageFit && node.imageFit !== "contain") push(`image-fit ${node.imageFit}`);
+  if (node.imageFocus && (node.imageFocus.x !== 0.5 || node.imageFocus.y !== 0.5)) push(`image-focus ${formatNumber(node.imageFocus.x)} ${formatNumber(node.imageFocus.y)}`);
+  if (node.imageCrop) push(`image-crop ${formatNumber(node.imageCrop.x)} ${formatNumber(node.imageCrop.y)} ${formatNumber(node.imageCrop.w)} ${formatNumber(node.imageCrop.h)}`);
   if (node.shadow) push(`shadow ${node.shadow.color} ${formatNumber(node.shadow.x)} ${formatNumber(node.shadow.y)} ${formatNumber(node.shadow.blur)} ${formatNumber(node.shadow.spread)}`);
   if (node.selector) push(`selector "${escapeQuoted(node.selector)}"`);
   if (node.liveUrl) push(`live-url "${escapeQuoted(node.liveUrl)}"`);
@@ -703,6 +922,10 @@ export function serializeDesign(doc: DesignDoc): string {
     lines.push("");
     for (const tokenName of tokenNames) lines.push(`token ${tokenName} ${doc.tokens[tokenName]}`);
   }
+  if (doc.guides?.length) {
+    lines.push("");
+    for (const guide of doc.guides) lines.push(`guide ${guide.axis} ${formatNumber(guide.at)}`);
+  }
 
   if (doc.jsonforms?.dataSchema !== undefined) {
     lines.push("");
@@ -714,7 +937,15 @@ export function serializeDesign(doc: DesignDoc): string {
   if (doc.jsonforms?.messages && Object.keys(doc.jsonforms.messages).length > 0) lines.push("", `jf-messages ${stableJson(doc.jsonforms.messages)}`);
 
   const used = new Set<string>();
-  walkNodes(doc.root, (node) => void (node.image !== undefined && used.add(node.image)));
+  walkNodes(doc.root, (node) => {
+    if (node.image !== undefined) used.add(node.image);
+    for (const property of node.properties ?? []) {
+      if (property.type === "image" && typeof property.default === "string") used.add(property.default);
+    }
+    for (const value of Object.values(node.props ?? {})) {
+      if (typeof value === "string" && doc.images?.[value] !== undefined) used.add(value);
+    }
+  });
   const images = Object.keys(doc.images ?? {}).filter((name) => used.has(name)).sort();
   if (images.length > 0) lines.push("", ...images.map((name) => `image-data "${escapeQuoted(name)}" ${doc.images![name]}`));
 

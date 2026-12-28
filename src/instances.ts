@@ -6,16 +6,16 @@
 // Every part of a copy names the layer of the main version it stands for
 // (`part`), so a change is recognized as the copy's own by comparing both.
 
-import type { DesignDoc, DesignNode } from "./model.ts";
+import type { ComponentProperty, DesignDoc, DesignNode } from "./model.ts";
 import { nextId, walkNodes } from "./model.ts";
 import { resizeNode } from "./viewport.ts";
 
 /** What a copy may set differently on any of its layers. */
-export const OVERRIDABLE = ["text", "fill", "textColor", "visible", "icon", "image", "link", "border", "radius", "opacity", "fontSize", "fontWeight", "align"] as const;
+export const OVERRIDABLE = ["text", "fill", "textColor", "visible", "icon", "image", "link", "border", "radius", "opacity", "fontSize", "fontWeight", "align", "fontFamily", "lineHeight", "letterSpacing", "runs", "imageFit", "imageFocus", "imageCrop", "sizing", "minW", "maxW", "minH", "maxH", "clip"] as const;
 export type Override = Partial<Pick<DesignNode, (typeof OVERRIDABLE)[number]>>;
 
 /** Properties of the copy itself, never taken from the main version. */
-const OWN = ["id", "name", "x", "y", "visible", "link", "screen", "resize", "hideOn", "instance", "part"] as const;
+const OWN = ["id", "name", "x", "y", "visible", "link", "screen", "resize", "hideOn", "instance", "part", "props"] as const;
 const OWN_SET: ReadonlySet<string> = new Set(OWN);
 
 const same = (a: unknown, b: unknown): boolean => a === b || JSON.stringify(a) === JSON.stringify(b);
@@ -83,16 +83,109 @@ function difference(from: DesignNode, to: DesignNode, isRoot: boolean): Override
   return changes as Override;
 }
 
+function propertyField(property: ComponentProperty): string {
+  if (property.field) return property.field;
+  if (property.type === "text") return "text";
+  if (property.type === "image") return "image";
+  if (property.type === "color") return "fill";
+  if (property.type === "boolean") return "visible";
+  return "fontSize";
+}
+
+const SIZE_PRESETS: Record<string, number> = {
+  xs: 10, small: 12, sm: 12, medium: 16, md: 16, large: 24, lg: 24, xl: 32,
+};
+
+function propertyValue(property: ComponentProperty, value: string | number | boolean): unknown {
+  if (property.type === "boolean") {
+    if (property.values) {
+      const mapped = property.values[value === true ? "true" : "false"] ?? property.values[String(value)];
+      if (mapped !== undefined) return mapped;
+    }
+    if (typeof value === "boolean") return value;
+    return value !== "false" && value !== "" && value !== 0;
+  }
+  if (property.type === "size") {
+    if (property.values && property.values[String(value)] !== undefined) return property.values[String(value)];
+    if (typeof value === "number") return value;
+    if (typeof value === "string" && /^-?\d+(?:\.\d+)?$/.test(value)) return Number(value);
+    if (typeof value === "string") {
+      const preset = SIZE_PRESETS[value.toLowerCase()];
+      if (preset !== undefined) return preset;
+    }
+    return value;
+  }
+  return typeof value === "string" ? value : String(value);
+}
+
+/** Keeps a property default in step when the layer it targets is edited on the main version. */
+function syncPropertyDefaults(beforeMaster: DesignNode, master: DesignNode): void {
+  const properties = master.properties;
+  if (!properties || properties.length === 0) return;
+  const oldKeys = partKeys(beforeMaster);
+  const newKeys = partKeys(master);
+  for (const property of properties) {
+    if (property.default === undefined) continue;
+    const oldTarget = !property.part || property.part === "" ? beforeMaster : oldKeys.get(property.part);
+    const newTarget = !property.part || property.part === "" ? master : newKeys.get(property.part);
+    if (!oldTarget || !newTarget) continue;
+    const field = propertyField(property);
+    const key = field === "width" ? "w" : field === "height" ? "h" : field;
+    const oldValue = (oldTarget as unknown as Record<string, unknown>)[key];
+    const newValue = (newTarget as unknown as Record<string, unknown>)[key];
+    if (oldValue === undefined || newValue === undefined || same(oldValue, newValue)) continue;
+    const resolved = propertyValue(property, property.default);
+    const matches = same(oldValue, resolved) || (typeof oldValue === "number" && typeof resolved === "number" && Math.abs(oldValue - resolved) < 1e-6);
+    if (matches && (typeof newValue === "string" || typeof newValue === "number" || typeof newValue === "boolean")) property.default = newValue;
+  }
+}
+
+function assignProperty(node: DesignNode, field: string, raw: unknown): void {
+  const target = node as unknown as Record<string, unknown>;
+  const key = field === "width" ? "w" : field === "height" ? "h" : field;
+  const numeric = new Set(["w", "h", "x", "y", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "opacity", "radius", "minW", "maxW", "minH", "maxH"]);
+  let value: unknown = raw;
+  if (numeric.has(key) && typeof raw === "string" && /^-?\d+(?:\.\d+)?$/.test(raw)) value = Number(raw);
+  if (key === "visible") value = Boolean(raw);
+  if (typeof value === "number" && !Number.isFinite(value)) return;
+  if (key === "w" || key === "h") value = Math.max(1, Number(value));
+  if (key === "fontSize" && typeof value === "number") value = Math.max(1, value);
+  if (key === "lineHeight" && typeof value === "number") value = Math.max(0.5, value);
+  if (key === "opacity" && typeof value === "number") value = Math.max(0, Math.min(1, value));
+  if (value === undefined) return;
+  target[key] = value;
+}
+
+/**
+ * A master with its declared property defaults and a copy's property values
+ * applied, without touching explicit per-layer overrides.
+ */
+export function applyComponentProperties(master: DesignNode, props?: Record<string, string | number | boolean>): DesignNode {
+  const copy = structuredClone(master);
+  const properties = master.properties;
+  if (!properties || properties.length === 0) return copy;
+  const keys = partKeys(copy);
+  for (const property of properties) {
+    const value = props && props[property.name] !== undefined ? props[property.name] : property.default;
+    if (value === undefined) continue;
+    const target = !property.part || property.part === "" ? copy : keys.get(property.part);
+    if (!target) continue;
+    assignProperty(target, propertyField(property), propertyValue(property, value));
+  }
+  return copy;
+}
+
 /** What a copy sets differently, by the id of the main version's layer. */
 export function overridesOf(master: DesignNode, instance: DesignNode): Map<string, Override> {
   const overrides = new Map<string, Override>();
+  const baseline = applyComponentProperties(master, instance.props);
   const add = (from: DesignNode, to: DesignNode, isRoot: boolean): void => {
     const changes = difference(from, to, isRoot);
     if (Object.keys(changes).length > 0) overrides.set(from.id, changes);
   };
-  add(master, instance, true);
+  add(baseline, instance, true);
   const parts = partsOf(instance);
-  walkNodes(master.children, (node) => {
+  walkNodes(baseline.children, (node) => {
     const part = parts.get(node.id);
     if (part) add(node, part, false);
   });
@@ -110,7 +203,7 @@ function assign(node: DesignNode, changes: Override | undefined): void {
 /** Makes a copy look like the main version again, except for its overrides and its size. */
 export function rebuildInstance(master: DesignNode, instance: DesignNode, overrides: Map<string, Override>, size: { w: number; h: number }): void {
   const parts = partsOf(instance);
-  const fresh = structuredClone(master);
+  const fresh = applyComponentProperties(master, instance.props);
   // Texts are set before the size, so a longer one can make the copy grow.
   walkNodes(fresh.children, (node) => assign(node, overrides.get(node.id)));
   const sized = size.w === fresh.w && size.h === fresh.h ? fresh : resizeNode(fresh, size.w, size.h, null);
@@ -122,8 +215,21 @@ export function rebuildInstance(master: DesignNode, instance: DesignNode, overri
   });
   const target = instance as unknown as Record<string, unknown>;
   for (const key of Object.keys(target)) if (!OWN_SET.has(key)) delete target[key];
-  for (const [key, value] of Object.entries(sized)) if (!OWN_SET.has(key) && key !== "master") target[key] = value;
+  for (const [key, value] of Object.entries(sized)) {
+    if (OWN_SET.has(key) || key === "master" || key === "properties" || key === "props") continue;
+    target[key] = value;
+  }
   assign(instance, overrides.get(master.id));
+  // Root visibility is the copy's own, unless a property on the root sets it.
+  for (const property of master.properties ?? []) {
+    if (property.part && property.part !== "") continue;
+    if (instance.props?.[property.name] === undefined) continue;
+    const field = propertyField(property);
+    const key = field === "width" ? "w" : field === "height" ? "h" : field;
+    if (OWN_SET.has(key) && key !== "props" && key !== "properties" && key !== "id" && key !== "instance" && key !== "part") {
+      assignProperty(instance, field, propertyValue(property, instance.props[property.name]));
+    }
+  }
 }
 
 /** Turns a layer that looks like the main version into a copy of it. */
@@ -199,6 +305,10 @@ export function followMasters(doc: DesignDoc, before: ComponentsBefore): FollowR
     if (!localMasters.has(name) || before.masters.get(name)?.id === node.id) localMasters.set(name, node);
   }
   for (const [name, node] of localMasters) masters.set(name, node);
+  for (const [name, node] of localMasters) {
+    const beforeMaster = before.masters.get(name);
+    if (beforeMaster && JSON.stringify(beforeMaster) !== JSON.stringify(node)) syncPropertyDefaults(beforeMaster, node);
+  }
   for (const node of all) {
     const master = localMasters.get(node.master!)!;
     if (master !== node) linkInstance(master, node);
@@ -286,15 +396,25 @@ export function componentObstacle(doc: DesignDoc, id: string): string | null {
 }
 
 export function createInstance(master: DesignNode, at: { x: number; y: number }): DesignNode {
-  const copy = structuredClone(master);
+  const copy = applyComponentProperties(master, undefined);
   walkNodes(copy.children, (node) => {
     node.part = node.id;
     node.id = nextId();
     delete node.master;
     delete node.instance;
   });
+  delete copy.properties;
+  delete copy.props;
   const { master: name, part: _part, screen: _screen, ...rest } = copy;
   return { ...rest, ...at, id: nextId(), instance: name };
+}
+
+/** Changes property values on a copy while keeping its explicit layer overrides. */
+export function setInstanceProps(master: DesignNode, instance: DesignNode, values: Record<string, string | number | boolean>): void {
+  const overrides = overridesOf(master, instance);
+  if (Object.keys(values).length === 0) delete instance.props;
+  else instance.props = { ...values };
+  rebuildInstance(master, instance, overrides, { w: instance.w, h: instance.h });
 }
 
 /** Undoes a copy's own changes, including its size. */
