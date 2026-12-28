@@ -11,7 +11,8 @@
     "mcp": "bun run mcp/slate-layout.ts",
     "bench": "bun run bench/render.bench.ts",
     "test": "bun test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "package": "bun run scripts/package.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",

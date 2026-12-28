@@ -12,6 +12,7 @@ import { basename, dirname, join, resolve, sep } from "node:path";
 import { openCodebase, type CodeScreens } from "./codebase/scan.ts";
 import { serializeDesign } from "./src/format.ts";
 import { isFramework, type Framework } from "./src/components.ts";
+import { embeddedText } from "./assets.ts";
 
 export interface ProjectFile {
   /** Path relative to the project folder, forward slashes. */
@@ -308,11 +309,26 @@ export async function listTemplates(root: string): Promise<ProjectTemplate[]> {
   return templates;
 }
 
+/** Text of a template: built-in samples come from the executable's assets when packaged. */
+async function templateText(template: ProjectTemplate | null): Promise<string | null> {
+  if (!template?.source) return null;
+  if (template.source.startsWith(SAMPLES_DIR + sep)) {
+    const relative = template.source.slice(SAMPLES_DIR.length + 1).replaceAll("\\", "/");
+    const embedded = await embeddedText(`samples/${relative}`);
+    if (embedded !== null) return embedded;
+  }
+  try {
+    const sample = Bun.file(template.source);
+    if (await sample.exists()) return await sample.text();
+  } catch {
+    // A missing template falls back to the blank starter.
+  }
+  return null;
+}
+
 /** Writes a template's design (the blank starter when it has none) as `file`. */
 async function writeDesign(dir: string, file: string, template: ProjectTemplate | null, name: string): Promise<void> {
-  const sample = template?.source ? Bun.file(template.source) : null;
-  if (sample && (await sample.exists())) await Bun.write(join(dir, file), sample);
-  else await Bun.write(join(dir, file), starterDesign(name));
+  await Bun.write(join(dir, file), (await templateText(template)) ?? starterDesign(name));
 }
 
 /** Adds a starter design from a template to an existing project; returns its path. */
@@ -335,8 +351,8 @@ export async function createProject(root: string, input: { name: string; templat
   // An unknown or missing template falls back to the blank starter.
   const template = templates.find((entry) => entry.id === (input.template ?? "blank")) ?? templates[0];
   await mkdir(dir, { recursive: true });
-  const sample = template.source ? Bun.file(template.source) : null;
-  const file = sample && (await sample.exists()) ? basename(template.source ?? "") : `${name}.slate`;
+  const sample = await templateText(template);
+  const file = sample !== null ? basename(template.source ?? "") : `${name}.slate`;
   await writeDesign(dir, file, template, name);
   await commitWorkspace(dir, "Create workspace");
   return readProject(root, name);

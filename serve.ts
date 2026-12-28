@@ -5,6 +5,7 @@ import { join, resolve, sep } from "node:path";
 import { handleDocsRequest } from "./docs-server.ts";
 import { handleLiveRequest } from "./live-server.ts";
 import { handleProjectsRequest } from "./project-server.ts";
+import { embeddedFile, isPackaged } from "./assets.ts";
 
 const root = import.meta.dir;
 /** The files and folders the page may load; the rest of the repository stays private. */
@@ -39,6 +40,16 @@ async function bundle(): Promise<Uint8Array<ArrayBuffer>> {
   return js;
 }
 
+function staticType(path: string, fallback?: string): string | undefined {
+  if (path.endsWith(".css")) return "text/css; charset=utf-8";
+  if (path.endsWith(".html")) return "text/html; charset=utf-8";
+  if (path.endsWith(".js")) return "application/javascript; charset=utf-8";
+  if (path.endsWith(".json")) return "application/json; charset=utf-8";
+  if (path.endsWith(".slate") || path.endsWith(".md") || path.endsWith(".txt")) return "text/plain; charset=utf-8";
+  if (path.endsWith(".svg")) return "image/svg+xml";
+  return fallback;
+}
+
 const server = Bun.serve({
   port: Number(process.env.PORT ?? 0),
   async fetch(request) {
@@ -46,6 +57,8 @@ const server = Bun.serve({
     const path = decodeURIComponent(url.pathname);
 
     if (path === "/app.js") {
+      const embedded = embeddedFile("app.js");
+      if (embedded) return new Response(embedded, { headers: { "content-type": "application/javascript; charset=utf-8" } });
       try {
         return new Response(await bundle(), { headers: { "content-type": "application/javascript; charset=utf-8", "content-encoding": "gzip" } });
       } catch (error) {
@@ -65,17 +78,31 @@ const server = Bun.serve({
     if (projects) return projects;
 
     const wanted = path === "/" ? "/index.html" : path;
+    const embedded = embeddedFile(wanted.slice(1));
+    if (embedded) {
+      const type = staticType(wanted, embedded.type);
+      return new Response(embedded, type ? { headers: { "content-type": type } } : undefined);
+    }
     const filePath = resolve(join(root, wanted.slice(1)));
     if (!PAGE_FILES.some((entry) => filePath === join(root, entry) || filePath.startsWith(join(root, entry) + sep))) {
       return new Response("Not found", { status: 404 });
     }
     const file = Bun.file(filePath);
     if (await file.exists()) {
-      const type = wanted.endsWith(".css") ? "text/css" : wanted.endsWith(".html") ? "text/html" : wanted.endsWith(".slate") ? "text/plain" : undefined;
-      return new Response(file, type ? { headers: { "content-type": `${type}; charset=utf-8` } } : undefined);
+      const type = staticType(wanted);
+      return new Response(file, type ? { headers: { "content-type": type } } : undefined);
     }
     return new Response("Not found", { status: 404 });
   },
 });
 
-console.log(`design editor on ${server.url}`);
+const url = `http://localhost:${server.port}/`;
+console.log(`Slate design editor on ${url}`);
+if (isPackaged() && process.env.SLATE_NO_OPEN !== "1") {
+  const command = process.platform === "darwin" ? ["open", url] : process.platform === "win32" ? ["cmd", "/c", "start", "", url] : ["xdg-open", url];
+  try {
+    Bun.spawn(command, { stdout: "ignore", stderr: "ignore" });
+  } catch {
+    // The printed URL still works when no browser opener is installed.
+  }
+}

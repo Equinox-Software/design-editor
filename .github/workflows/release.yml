@@ -1,0 +1,116 @@
+name: Desktop builds
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-builds-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  windows:
+    name: Windows x64 executable
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.x
+      - name: Build Slate.exe
+        run: bun run package --target=windows-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Slate-windows-x64
+          path: dist/package/Slate-windows-x64.exe
+          if-no-files-found: error
+
+  linux:
+    name: Linux x64 AppImage (Fedora)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.x
+      - name: Install appimagetool
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/appimagetool" \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x "$RUNNER_TEMP/appimagetool"
+      - name: Build Slate AppImage
+        env:
+          APPIMAGETOOL: ${{ runner.temp }}/appimagetool
+        run: bun run package --target=linux-x64
+      - name: Smoke test AppImage
+        run: |
+          rm -rf /tmp/slate-smoke
+          setsid env PORT=4317 SLATE_NO_OPEN=1 SLATE_PROJECTS=/tmp/slate-smoke APPIMAGE_EXTRACT_AND_RUN=1 \
+            ./dist/package/Slate-linux-x64.AppImage > /tmp/slate.log 2>&1 &
+          pid=$!
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4317/ >/dev/null 2>&1; then break; fi
+            sleep 0.5
+          done
+          cat /tmp/slate.log
+          curl -fsS http://127.0.0.1:4317/ -o /tmp/slate-index.html
+          grep -q "Slate design editor" /tmp/slate-index.html
+          curl -fsS http://127.0.0.1:4317/app.js -o /tmp/slate-app.js
+          grep -q "slate" /tmp/slate-app.js
+          curl -fsS http://127.0.0.1:4317/api/docs -o /tmp/slate-docs.json
+          grep -q '"slug":"README"' /tmp/slate-docs.json
+          curl -fsS -X POST http://127.0.0.1:4317/api/projects \
+            -H 'content-type: application/json' \
+            -d '{"name":"smoke","template":"shop-flow"}' -o /tmp/slate-project.json
+          grep -q 'shop-flow.slate' /tmp/slate-project.json
+          kill -- -"$pid" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Slate-linux-x64-AppImage
+          path: dist/package/Slate-linux-x64.AppImage
+          if-no-files-found: error
+
+  macos:
+    name: macOS DMGs (arm64 and x64)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.x
+      - name: Build Slate.app and DMGs
+        run: |
+          bun run package --target=darwin-arm64
+          bun run package --target=darwin-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Slate-macos-arm64-dmg
+          path: dist/package/Slate-macos-arm64.dmg
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Slate-macos-x64-dmg
+          path: dist/package/Slate-macos-x64.dmg
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true

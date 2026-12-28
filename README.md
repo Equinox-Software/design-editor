@@ -31,6 +31,12 @@ bun run build        # static export into dist/
 Open the printed URL. `bun run dev` bundles the TypeScript on the fly, so there
 is no build step while developing.
 
+GitHub Actions also packages desktop downloads: a Windows `.exe`, a Linux
+`.AppImage` (Fedora-friendly x86_64) and macOS `.dmg` files for arm64 and x64.
+They are attached to GitHub Releases for `v*` tags and available as workflow
+artifacts on every push to `main`. Local packaging commands are in
+[Development](docs/development.md#desktop-builds).
+
 ## Showcase
 
 | Screens, states & flow | Preview on every viewport |

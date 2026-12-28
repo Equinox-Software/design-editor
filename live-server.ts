@@ -5,6 +5,7 @@
 
 import { join } from "node:path";
 import { isLoopbackHostname } from "./src/live-protocol.ts";
+import { embeddedText } from "./assets.ts";
 
 export const PROXY_PATH = "/api/live/proxy";
 export const BRIDGE_PATH = "/api/live/bridge.js";
@@ -86,6 +87,11 @@ let bridgeBundle: { js: string; at: number } | null = null;
 
 async function bridgeScript(): Promise<string> {
   if (bridgeBundle && Date.now() - bridgeBundle.at < 500) return bridgeBundle.js;
+  const embedded = await embeddedText("bridge.js");
+  if (embedded !== null) {
+    bridgeBundle = { js: embedded, at: Date.now() };
+    return embedded;
+  }
   const build = await Bun.build({
     entrypoints: [join(import.meta.dir, "src", "live-bridge-entry.ts")],
     target: "browser",

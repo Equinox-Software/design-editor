@@ -8,6 +8,10 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 
 ### Added
 
+- **Desktop downloads** - Slate can be packaged as a Windows `.exe`, Linux
+  `.AppImage` and macOS `.dmg`; GitHub Actions builds and attaches them to
+  releases for `v*` tags. The launcher starts the local server and opens the
+  browser.
 - **Text on double click** - double-click empty canvas or a frame to add a text
   layer there and start typing.
 - **Autosave interval** - the settings choose how many seconds pass after an

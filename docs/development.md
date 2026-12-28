@@ -32,6 +32,30 @@ deploys `main` to Vercel when the repository variable `DEPLOY_TO_VERCEL` is
 are set. Create the Vercel project once with `vercel link`, then copy its
 `orgId` and `projectId` from `.vercel/project.json`.
 
+## Desktop builds
+
+The editor can be packaged as a self-contained local app for people who prefer
+not to run `bun run dev` themselves:
+
+```sh
+bun run package --target=linux-x64    # Slate-linux-x64.AppImage (needs appimagetool)
+bun run package --target=windows-x64  # Slate-windows-x64.exe (best built on Windows for its icon)
+bun run package --target=darwin-arm64 # Slate-macos-arm64.dmg (macOS only)
+bun run package --target=darwin-x64   # Slate-macos-x64.dmg (macOS only)
+```
+
+The build embeds the client bundle, icon data, docs, samples, live bridge and
+server into a single Bun executable. On launch it serves on a random localhost
+port and opens the default browser; set `SLATE_NO_OPEN=1` to skip opening the
+browser (useful for smoke tests) and `PORT` to pin a port. User data still lives
+in the usual projects root and the compiled binary uses the host's `git` for
+workspace versioning.
+
+`.github/workflows/release.yml` builds the Windows `.exe`, Linux `.AppImage`
+(x86_64, Fedora-friendly) and macOS arm64/x64 `.dmg` on every push to `main`,
+smoke-tests the AppImage, and publishes all four files as a GitHub Release when
+a `v*` tag is pushed. The package icons live in `packaging/`.
+
 ## The layout MCP
 
 `mcp/slate-layout.ts` exposes the layout engine over MCP, so a coding agent can
