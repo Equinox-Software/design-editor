@@ -85,7 +85,8 @@ describe("static export", () => {
     expect(bundle).toContain("Share on local network");
     expect(bundle).toContain("favicon.svg");
     expect(bundle).toContain("insp-empty-brand");
-    expect(bundle).toContain("Slate · workspace");
+    expect(bundle).toContain("settings-sidebar");
+    expect(bundle).toContain("Workspace settings");
   });
 
   test("requires a fresh source tree to rebuild cleanly", async () => {

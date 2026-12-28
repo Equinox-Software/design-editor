@@ -98,10 +98,13 @@ dark and company themes.
 - **History** (`◷` beside Undo/Redo) - labeled undo steps with a timeline you
   can jump through (past and redoable future), plus periodic recovery
   snapshots in browser storage with a Restore button.
-- **Settings** (`⚙`) - cards for canvas, keyboard, project files and screens
-  from code, with links to the documentation, changelog, keyboard shortcuts and
-  theme panel. The code views (Slate, JSONForms, Rust) open from the icon at
-  the bottom-left corner of the canvas.
+- **Settings** (`⚙`) - a grouped sidebar (Editor, Projects, Appearance, Help)
+  with one focused section at a time: canvas snapping and grid, keyboard nudge,
+  project files and autosave, screens from code, theme and screen sizes, and
+  links to the documentation, changelog and keyboard shortcuts. Navigate with
+  the mouse or arrow keys, reset a single section or all settings. The code
+  views (Slate, JSONForms, Rust) open from the icon at the bottom-left corner
+  of the canvas.
 - **Keyboard and touch** - tool keys, undo/redo, duplicate, nudge, zoom and the
   `?` for all [shortcuts](shortcuts.md); the tool bar and tab bar are arrow-navigable single Tab
   stops. On touch, one finger drags and two fingers pinch-zoom.

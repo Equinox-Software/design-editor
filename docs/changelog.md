@@ -140,9 +140,11 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 
 ### Changed
 
-- **Settings page** - redesigned into section cards with links to the
-  documentation, changelog, shortcuts and theme panel; Docs is no longer a main
-  tab.
+- **Settings** - the settings panel now uses a grouped sidebar (Editor,
+  Projects, Appearance, Help) with one focused section at a time, arrow-key
+  navigation, per-section reset and reset-all controls. Theme and screen sizes
+  live under Appearance, docs, changelog and shortcuts under Help, and Docs is
+  no longer a main tab.
 - **Code and checks in the corners** - the code views and checks moved to icon
   buttons in the bottom-left corner of the canvas; the checks shield turns amber
   for warnings and red with a count for errors.
