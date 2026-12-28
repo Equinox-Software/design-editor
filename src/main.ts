@@ -20,7 +20,7 @@ import {
 import { copyLayers } from "./clipboard.ts";
 import { boxOf } from "./snap.ts";
 import { dropPlace, moveInto } from "./structure.ts";
-import { designChecks } from "./checks.ts";
+import { designChecks, type CheckFinding } from "./checks.ts";
 import type { Command } from "./commands.ts";
 import { createMenu, type MenuItem } from "./menu.ts";
 import { createPalette } from "./palette.ts";
@@ -210,6 +210,8 @@ const componentsBody = $<HTMLElement>("#components-body");
 const componentsSummary = $<HTMLElement>("#components-summary");
 const settingsPanel = $<HTMLElement>("#settings-panel");
 const codeOpenButton = $<HTMLButtonElement>("#code-open");
+const checksOpenButton = $<HTMLButtonElement>("#checks-open");
+const checksBadge = checksOpenButton.querySelector<HTMLElement>(".checks-badge")!;
 const projectBadge = $<HTMLButtonElement>("#project-badge");
 const iconsPanel = $<HTMLElement>("#icons-panel");
 const iconsBody = $<HTMLElement>("#icons-body");
@@ -296,6 +298,7 @@ function render(): void {
   else if (!containsFocus(inspector)) renderInspector(editor, inspector, activeFramework());
   if (preview.isOpen() || !themePanel.classList.contains("hidden")) preview.render();
 
+  updateChecksButton();
   zoomLabel.textContent = `${Math.round(editor.view.zoom * 100)}%`;
   undoButton.disabled = !editor.canUndo();
   redoButton.disabled = !editor.canRedo();
@@ -313,8 +316,37 @@ function renderTool(): void {
   }
 }
 
+let checksRevision = -1;
+let checksCache: CheckFinding[] = [];
+
+function currentChecks(): CheckFinding[] {
+  if (checksRevision !== editor.docRevision) {
+    checksRevision = editor.docRevision;
+    checksCache = designChecks(editor.doc, countLines);
+  }
+  return checksCache;
+}
+
 function showChecks(): void {
-  renderChecks(editor, checksBody, checksSummary, () => designChecks(editor.doc, countLines), jumpToNode);
+  renderChecks(editor, checksBody, checksSummary, currentChecks, jumpToNode);
+}
+
+function plural(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
+/** Keeps the corner button's colour, symbol and count in step with the design checks. */
+function updateChecksButton(): void {
+  const findings = currentChecks();
+  const errors = findings.filter((finding) => finding.severity === "error").length;
+  const warnings = findings.length - errors;
+  const status = errors > 0 ? "errors" : warnings > 0 ? "warnings" : "ok";
+  checksOpenButton.dataset.status = status;
+  checksOpenButton.dataset.count = String(findings.length);
+  checksBadge.textContent = findings.length > 99 ? "99+" : String(findings.length);
+  const summary = errors === 0 && warnings === 0 ? "no problems" : `${plural(errors, "error", "errors")}, ${plural(warnings, "warning", "warnings")}`;
+  checksOpenButton.setAttribute("aria-label", `Checks: ${summary}`);
+  checksOpenButton.title = `Checks: ${summary}`;
 }
 
 let isStorageFull = false;
@@ -922,6 +954,8 @@ const setTab = (tab: Tab): void => {
   const group = groupedTabs.find((button) => button.dataset.tab === tab)?.dataset.group ?? (tab === "code" || tab === "jsonforms" || tab === "rust" ? "source" : undefined);
   codeOpenButton.classList.toggle("active", group === "source");
   codeOpenButton.setAttribute("aria-pressed", String(group === "source"));
+  checksOpenButton.classList.toggle("active", tab === "checks");
+  checksOpenButton.setAttribute("aria-pressed", String(tab === "checks"));
   if (group) {
     lastInGroup.set(group, tab);
     stage.dataset.group = group;
@@ -1077,6 +1111,8 @@ codeOpenButton.addEventListener("click", () => {
   if (stage.dataset.group === "source") setTab("canvas");
   else setTab(lastInGroup.get("source") ?? "code");
 });
+
+checksOpenButton.addEventListener("click", () => setTab(stage.dataset.view === "checks" ? "canvas" : "checks"));
 
 const activateTab = (button: HTMLButtonElement): void => {
   const { tab, group } = button.dataset;
@@ -1852,6 +1888,7 @@ function collectCommands(): Command[] {
   for (const name of mastersOf(editor.doc).keys()) add("Component", `Insert copy of ${name}`, () => insertAtCenter(name));
   for (const spec of componentsFor(activeFramework())) add("Component", `Add ${spec.label}`, () => insertComponent(spec.id));
   add("Action", "Open settings", () => setTab("settings"));
+  add("Action", "Open checks", () => setTab("checks"));
   add("Action", "Documentation", () => openDocs());
   add("Action", "Changelog", () => openDocs("changelog"));
   add("Action", "Theme and screen sizes", () => {

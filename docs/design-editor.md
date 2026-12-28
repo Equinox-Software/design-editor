@@ -26,9 +26,11 @@ the page base the same way.
   even out spacing, snap to edges and centers, copy and paste between designs.
 - **Search** - `Cmd+K` finds commands, screens and layers; a right click opens the
   menu for the selection.
-- **Checks** - the `Checks` tab lists low contrast, cut-off text, small touch
-  targets, clipped layers, layers that break on a device, missing tokens and flow
-  problems; click a finding to jump to its layer.
+- **Checks** - the shield button in the bottom-left corner changes colour and
+  shows a count when the design has warnings or errors, and opens the list of
+  low contrast, cut-off text, small touch targets, clipped layers, layers that
+  break on a device, missing tokens and flow problems; click a finding to jump
+  to its layer.
 - **Draw** - frames, rectangles, ellipses, text, icons and image placeholders
   (`F`, `R`, `O`, `T`, `I`, `M`); double-click text to edit, or double-click a
   frame title on the canvas to rename the screen in place. An image layer shows

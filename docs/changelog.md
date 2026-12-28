@@ -30,8 +30,9 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 - **Settings page** - redesigned into section cards with links to the
   documentation, changelog, shortcuts and theme panel; Docs is no longer a main
   tab.
-- **Code in the corner** - the code views moved to an icon button in the
-  bottom-left corner of the canvas.
+- **Code and checks in the corners** - the code views and checks moved to icon
+  buttons in the bottom-left corner of the canvas; the checks shield turns amber
+  for warnings and red with a count for errors.
 - **Adding components** - new and reusable components land inside the selected
   frame when there is one, and the same components are in command search.
 

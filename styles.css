@@ -966,7 +966,8 @@ select {
 
 /* ---------- toolbar ---------- */
 
-#code-open {
+#code-open,
+#checks-open {
   position: absolute;
   left: 12px;
   bottom: 12px;
@@ -980,7 +981,12 @@ select {
   z-index: 4;
 }
 
-#code-open svg {
+#checks-open {
+  left: 60px;
+}
+
+#code-open svg,
+#checks-open svg {
   width: 18px;
   height: 18px;
   fill: none;
@@ -990,7 +996,8 @@ select {
   stroke-linejoin: round;
 }
 
-#code-open:hover {
+#code-open:hover,
+#checks-open:hover {
   background: var(--surface-2);
 }
 
@@ -1000,8 +1007,71 @@ select {
   border-color: var(--text);
 }
 
+#checks-open .checks-alert {
+  display: none;
+}
+
+#checks-open[data-status="warnings"] {
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
+  background: color-mix(in srgb, var(--warning) 10%, var(--surface));
+}
+
+#checks-open[data-status="errors"] {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 60%, var(--border));
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+}
+
+#checks-open:is([data-status="warnings"], [data-status="errors"]) .checks-ok {
+  display: none;
+}
+
+#checks-open:is([data-status="warnings"], [data-status="errors"]) .checks-alert {
+  display: block;
+}
+
+#checks-open.active {
+  border-color: var(--text);
+  box-shadow: 0 0 0 1px var(--text);
+}
+
+.checks-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 2px solid var(--surface);
+  background: var(--danger);
+  color: #fff;
+  font: 650 10px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+#checks-open[data-status="warnings"] .checks-badge {
+  background: var(--warning);
+  color: #201a0c;
+}
+
+#checks-open[data-count="0"] .checks-badge {
+  display: none;
+}
+
 #stage:not([data-view="canvas"]):not([data-view="code"]):not([data-view="jsonforms"]):not([data-view="rust"]) #code-open {
   display: none;
+}
+
+#stage:not([data-view="canvas"]):not([data-view="checks"]):not([data-view="code"]):not([data-view="jsonforms"]):not([data-view="rust"]) #checks-open {
+  display: none;
+}
+
+#stage:not([data-view="canvas"]):not([data-view="code"]):not([data-view="jsonforms"]):not([data-view="rust"]) #checks-open {
+  left: 12px;
 }
 
 #toolbar {
@@ -1456,7 +1526,7 @@ select {
 
 #dock {
   position: absolute;
-  left: 60px;
+  left: 108px;
   bottom: 12px;
   display: flex;
   gap: 2px;
@@ -5716,7 +5786,7 @@ select {
   }
 
   #dock {
-    left: 54px;
+    left: 102px;
     right: 8px;
     bottom: 8px;
     overflow-x: auto;
@@ -5730,6 +5800,15 @@ select {
   #code-open {
     left: 8px;
     bottom: 8px;
+  }
+
+  #checks-open {
+    left: 56px;
+    bottom: 8px;
+  }
+
+  #stage:not([data-view="canvas"]):not([data-view="code"]):not([data-view="jsonforms"]):not([data-view="rust"]) #checks-open {
+    left: 8px;
   }
 
   .dock-btn {
