@@ -4,6 +4,24 @@ User-visible changes to the Slate design editor, newest first. One section per
 day with changes; internal work (refactors, tests, tooling, deployment) is left
 out. The same page is rendered by the editor's **Docs** tab.
 
+## 2026-12-28
+
+### Added
+
+- **Rename frame titles on the canvas** - double-click a frame title to rename
+  the screen in place.
+- **More components for each framework** - a project picks its framework
+  (`MUI`, `egui` or `daisyUI`) in the project settings, and the Components
+  library adds ready-made buttons, fields, selects, switches, sliders, cards,
+  dialogs, alerts, tabs, menus, tables and more that the framework offers.
+- **Framework switch warning** - changing to a framework that lacks components
+  used in the project first lists the layers that will not get its look.
+
+### Changed
+
+- **Adding components** - new and reusable components land inside the selected
+  frame when there is one, and the same components are in command search.
+
 ## 2026-12-24
 
 ### Added

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import type { HistoryEntry, ProjectInfo } from "../src/projects.ts";
+import type { HistoryEntry, ProjectHooks, ProjectInfo } from "../src/projects.ts";
 
 function setupDom(): void {
   const window = new Window();
@@ -54,6 +54,7 @@ function fakeFetch(calls: Call[], overrides: Record<string, () => Response> = {}
     if (url === "api/projects" && method === "GET") return Response.json(payload);
     if (url === "api/projects" && method === "POST") return Response.json({ name: "fresh", path: "/workspace/fresh", files: [{ path: "fresh.slate", name: "fresh.slate", size: 10, modified: 0 }] }, { status: 201 });
     if (url.startsWith("api/projects/import")) return Response.json({ name: "imported", path: "/workspace/imported", files: [] }, { status: 201 });
+    if (url === "api/projects/demo/framework" && method === "PUT") return Response.json({ ...PROJECT, framework: JSON.parse(body).framework });
     if (url === "api/projects/demo/history" && method === "GET") return Response.json({ entries: HISTORY });
     if (url.startsWith("api/projects/demo/history/") && method === "GET") return Response.json({ entry: HISTORY[0], files: [], patch: PATCH });
     if (url.endsWith("/restore") && method === "POST") return Response.json({ restored: HISTORY[1] });
@@ -80,7 +81,7 @@ interface Harness {
   wizard: () => HTMLElement | null;
 }
 
-async function setup(overrides: Record<string, () => Response> = {}): Promise<Harness> {
+async function setup(overrides: Record<string, () => Response> = {}, extraHooks: Partial<ProjectHooks> = {}): Promise<Harness> {
   const container = document.createElement("div") as unknown as HTMLElement;
   const calls: Call[] = [];
   const opened: Harness["opened"] = [];
@@ -91,6 +92,7 @@ async function setup(overrides: Record<string, () => Response> = {}): Promise<Ha
       openFile: (project, path, text) => opened.push({ project, path, text }),
       active: () => (opened.length > 0 ? { project: opened[opened.length - 1].project, path: opened[opened.length - 1].path } : null),
       toast: (message) => toasts.push(message),
+      ...extraHooks,
     },
     { request: fakeFetch(calls, overrides) },
   );
@@ -222,6 +224,39 @@ describe("projects view", () => {
     await flush();
     expect(h.calls.some((call) => call.method === "POST" && call.url === `api/projects/demo/history/${HISTORY[0].hash}/restore`)).toBe(true);
     expect(h.toasts.some((toast) => toast.includes("Restored aaa1111"))).toBe(true);
+  });
+
+  test("the project framework is chosen in the project settings", async () => {
+    const asked: Array<{ project: string; framework: string }> = [];
+    const h = await setup({}, {
+      confirmFrameworkChange: async (project, framework) => {
+        asked.push({ project: project.name, framework });
+        return true;
+      },
+    });
+    const card = [...h.container.querySelectorAll(".project-card")].find((item) => item.textContent?.includes("demo")) as HTMLElement;
+    const select = card.querySelector(".project-framework") as HTMLSelectElement;
+    expect(select.value).toBe("mui");
+    select.value = "egui";
+    select.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("change"));
+    await flush();
+
+    expect(asked).toEqual([{ project: "demo", framework: "egui" }]);
+    const put = h.calls.find((call) => call.method === "PUT" && call.url === "api/projects/demo/framework");
+    expect(put && JSON.parse(put.body)).toEqual({ framework: "egui" });
+    expect(h.toasts.some((toast) => toast.includes("egui"))).toBe(true);
+  });
+
+  test("cancelling the framework warning keeps the old framework", async () => {
+    const h = await setup({}, { confirmFrameworkChange: async () => false });
+    const card = [...h.container.querySelectorAll(".project-card")].find((item) => item.textContent?.includes("demo")) as HTMLElement;
+    const select = card.querySelector(".project-framework") as HTMLSelectElement;
+    select.value = "daisyui";
+    select.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("change"));
+    await flush();
+
+    expect(h.calls.some((call) => call.method === "PUT" && call.url === "api/projects/demo/framework")).toBe(false);
+    expect(select.value).toBe("mui");
   });
 
   test("a codebase is connected through the folder picker", async () => {

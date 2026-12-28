@@ -4,6 +4,8 @@
 // workspace's git history and the codebase it is connected to, and the wizard
 // creates a project from a template or imports one from git or a local folder.
 
+import { FRAMEWORKS, frameworkLabel, type Framework } from "./components.ts";
+
 export interface ProjectFile {
   path: string;
   name: string;
@@ -24,6 +26,8 @@ export interface ProjectInfo {
   files: ProjectFile[];
   codebase?: CodebaseInfo | null;
   liveUrl?: string | null;
+  /** Component framework of the project settings; null until chosen. */
+  framework?: Framework | null;
 }
 
 export interface CodeScreen {
@@ -110,6 +114,10 @@ export interface ProjectHooks {
   openLive?: (url: string) => void;
   /** Shows how a file was in an older version, next to how it is now. */
   compareVersion?: (project: string, path: string, entry: HistoryEntry, text: string) => void;
+  /** Called before the project framework changes; false keeps the old one. */
+  confirmFrameworkChange?: (project: ProjectInfo, framework: Framework) => Promise<boolean>;
+  /** Called after the project list was loaded or changed. */
+  onProjects?: (projects: ProjectInfo[]) => void;
 }
 
 export interface ProjectsView {
@@ -145,6 +153,15 @@ export async function saveProjectFile(project: string, path: string, text: strin
 export async function readProjectFile(project: string, path: string, request: typeof fetch = fetch): Promise<{ text: string; version: string | null }> {
   const response = await request(fileUrl(project, path));
   return { version: response.headers.get("x-slate-version"), text: await readResponse<string>(response) };
+}
+
+/** Saves the component framework chosen in the project settings. */
+export async function setProjectFramework(project: string, framework: Framework, request: typeof fetch = fetch): Promise<ProjectInfo> {
+  return apiRequest<ProjectInfo>(request, projectUrl(project, "/framework"), {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ framework }),
+  });
 }
 
 /** Draws screens of the connected codebase again. */
@@ -301,6 +318,26 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       hooks.openFile(project, path, text, version);
     } catch (cause) {
       hooks.toast(`Could not open ${project}/${path}: ${message(cause)}`);
+    }
+  };
+
+  const changeFramework = async (project: ProjectInfo, framework: Framework, select: HTMLSelectElement): Promise<void> => {
+    const previous = project.framework ?? "mui";
+    if (framework === previous) return;
+    const confirmed = hooks.confirmFrameworkChange ? await hooks.confirmFrameworkChange(project, framework) : true;
+    if (!confirmed) {
+      select.value = previous;
+      return;
+    }
+    select.disabled = true;
+    try {
+      await setProjectFramework(project.name, framework, fetcher);
+      hooks.toast(`Framework of ${project.name} set to ${frameworkLabel(framework)}`);
+      await reload();
+    } catch (cause) {
+      select.disabled = false;
+      select.value = previous;
+      hooks.toast(`Could not change the framework: ${message(cause)}`);
     }
   };
 
@@ -782,6 +819,22 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         card.appendChild(row);
       }
 
+      const settings = el("div", "project-settings");
+      settings.appendChild(el("span", "codebase-label", "Framework"));
+      const frameworkSelect = el("select", "project-framework") as HTMLSelectElement;
+      const currentFramework = project.framework ?? "mui";
+      frameworkSelect.setAttribute("aria-label", `Framework of ${project.name}`);
+      frameworkSelect.title = "Project settings: the component framework the designs are built for";
+      for (const entry of FRAMEWORKS) {
+        const option = el("option", undefined, entry.label);
+        option.value = entry.id;
+        option.selected = entry.id === currentFramework;
+        frameworkSelect.appendChild(option);
+      }
+      frameworkSelect.addEventListener("change", () => void changeFramework(project, frameworkSelect.value as Framework, frameworkSelect));
+      settings.append(frameworkSelect);
+      card.appendChild(settings);
+
       const codebase = el("div", "project-codebase");
       const connected = project.codebase;
       if (connected) {
@@ -852,6 +905,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     pending = (async () => {
       try {
         payload = await apiRequest<ProjectsPayload>(fetcher, "api/projects");
+        hooks.onProjects?.(payload.projects);
       } catch (cause) {
         error = message(cause);
       } finally {

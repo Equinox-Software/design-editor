@@ -40,6 +40,8 @@ export class Editor {
   tool: Tool = "select";
   hoverId: string | null = null;
   editingId: string | null = null;
+  /** Root frame whose title is being renamed on the canvas. */
+  titleEditingId: string | null = null;
   marquee: Rect | null = null;
   showComments = true;
   snap: SnapKinds = { centers: true, edges: true };

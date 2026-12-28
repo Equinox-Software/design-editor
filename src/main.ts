@@ -45,7 +45,7 @@ import {
 } from "./theme.ts";
 import { createDocsView } from "./docs.ts";
 import { createLiveView } from "./live.ts";
-import { createProjectsView, drawCodeScreens, readProjectFile, type CodeDesign } from "./projects.ts";
+import { createProjectsView, drawCodeScreens, readProjectFile, setProjectFramework, type CodeDesign, type ProjectInfo } from "./projects.ts";
 import { createFileSession, storedFile } from "./file-session.ts";
 import { createCompareView } from "./compare-view.ts";
 import { compareDesigns, placeBeside, takeScreen } from "./compare.ts";
@@ -53,14 +53,14 @@ import { createFindView } from "./find-view.ts";
 import { attachLayerDrag } from "./layer-drag.ts";
 import { screenFromCapture } from "./live-capture.ts";
 import { CODE_SCREENS, createSettingsView, loadSettings, parseScreen, saveSettings, type Settings } from "./settings.ts";
-import { countOverrides, createComponent, detachCopy, dissolveComponent, insertCopy, renderComponents, resetCopy, selectedCopy } from "./component-view.ts";
+import { countOverrides, createComponent, detachCopy, dissolveComponent, insertCopy, insertKitComponent, renderComponents, resetCopy, selectedCopy } from "./component-view.ts";
 import { componentObstacle, mastersOf } from "./instances.ts";
 import { ask } from "./dialog.ts";
 import { exportEgui, importEgui } from "./egui.ts";
 import { renderMarkdown } from "./markdown.ts";
 import { renderMermaid } from "./mermaid.ts";
 import { renderMockImage, type MockImage } from "./export-image.ts";
-import { LOOKS, type Look } from "./components.ts";
+import { componentsFor, componentLabel, frameworkLabel, isFramework, LOOKS, missingComponents, missingSummary, type ComponentId, type Framework, type Look } from "./components.ts";
 import { welcomeDoc } from "./welcome.ts";
 import { icons } from "./icons.ts";
 import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./icon-browser.ts";
@@ -246,6 +246,7 @@ function render(): void {
     hoverId: editor.hoverId,
     marquee: editor.marquee,
     editingId: editor.editingId,
+    editingTitleId: editor.titleEditingId,
     comments: editor.comments,
     showComments: editor.showComments,
     guides: editor.guides,
@@ -269,7 +270,7 @@ function render(): void {
     if (!iconsPanel.classList.contains("hidden")) renderIconBrowser(editor, iconsBody, iconsSummary, { onPick: pickIcon });
   }
   if (editor.isPending()) syncInspectorGeometry(editor, inspector);
-  else if (!containsFocus(inspector)) renderInspector(editor, inspector);
+  else if (!containsFocus(inspector)) renderInspector(editor, inspector, activeFramework());
   if (preview.isOpen() || !themePanel.classList.contains("hidden")) preview.render();
 
   zoomLabel.textContent = `${Math.round(editor.view.zoom * 100)}%`;
@@ -439,20 +440,109 @@ previewButton.addEventListener("click", openPreview);
 
 const LOOK_KEY = "slate.look";
 const lookSelects = [$<HTMLSelectElement>("#look-select"), $<HTMLSelectElement>("#preview-look")];
+const projectFrameworks = new Map<string, Framework>();
+let knownProjects: ProjectInfo[] = [];
+let currentLook: Look = "design";
+let shownFramework: Framework = "mui";
 
 /** Shows components as a UI library draws them; the document stays as designed. */
 function setLook(look: Look): void {
+  currentLook = look;
   if (look === "design") delete stage.dataset.look;
   else stage.dataset.look = look;
   for (const select of lookSelects) select.value = look;
   localStorage.setItem(LOOK_KEY, look);
 }
 
+/** The framework of the open project, or the last chosen look for other designs. */
+function activeFramework(): Framework {
+  const project = editor.file?.project;
+  if (project) return projectFrameworks.get(project) ?? "mui";
+  return isFramework(currentLook) ? currentLook : "mui";
+}
+
+function syncFrameworkLook(force = false): void {
+  const framework = activeFramework();
+  if (!force && framework === shownFramework) return;
+  shownFramework = framework;
+  setLook(framework);
+}
+
+/** Changes the framework of the open project, warning about components it lacks. */
+async function chooseLook(look: Look): Promise<void> {
+  const project = editor.file?.project;
+  if (!project || !isFramework(look)) {
+    setLook(look);
+    return;
+  }
+  const info: ProjectInfo = knownProjects.find((entry) => entry.name === project) ?? {
+    name: project,
+    path: "",
+    files: [],
+    codebase: null,
+    framework: projectFrameworks.get(project) ?? null,
+  };
+  const confirmed = await confirmFrameworkChange(info, look);
+  if (!confirmed) {
+    for (const select of lookSelects) select.value = currentLook;
+    return;
+  }
+  try {
+    await setProjectFramework(project, look);
+    projectFrameworks.set(project, look);
+    const known = knownProjects.find((entry) => entry.name === project);
+    if (known) known.framework = look;
+    shownFramework = look;
+    setLook(look);
+    toast(`Framework of ${project} set to ${frameworkLabel(look)}`);
+    if (!projectsPanel.classList.contains("hidden")) void projectsView.reload();
+  } catch (cause) {
+    for (const select of lookSelects) select.value = currentLook;
+    toast(`Could not change the framework: ${cause instanceof Error ? cause.message : String(cause)}`);
+  }
+}
+
+/** Warns when a framework lacks components the project's designs use. */
+async function confirmFrameworkChange(project: ProjectInfo, framework: Framework): Promise<boolean> {
+  const docs: DesignDoc[] = [];
+  const seen = new Set<string>();
+  for (const file of project.files) {
+    seen.add(file.path);
+    try {
+      if (editor.file?.project === project.name && editor.file.path === file.path) {
+        docs.push(editor.doc);
+        continue;
+      }
+      docs.push(parseDesign((await readProjectFile(project.name, file.path)).text));
+    } catch {
+      // A file that cannot be read does not block the switch.
+    }
+  }
+  if (editor.file?.project === project.name && !seen.has(editor.file.path)) docs.push(editor.doc);
+  const combined = new Map<ComponentId, string[]>();
+  for (const doc of docs) {
+    for (const missing of missingComponents(doc, framework)) {
+      combined.set(missing.component, [...(combined.get(missing.component) ?? []), ...missing.layers]);
+    }
+  }
+  const missing = [...combined].map(([component, layers]) => ({ component, layers }));
+  if (missing.length === 0) return true;
+  const count = missing.reduce((total, entry) => total + entry.layers.length, 0);
+  const answer = await ask(
+    `Switch to ${frameworkLabel(framework)}?`,
+    `${count} ${count === 1 ? "layer uses a component" : "layers use components"} that ${frameworkLabel(framework)} does not have: ${missingSummary(missing)}. They stay on the canvas, but ${frameworkLabel(framework)} has no look for them.`,
+    [{ id: "switch", label: `Switch to ${frameworkLabel(framework)}`, kind: "primary" }],
+  );
+  return answer === "switch";
+}
+
 for (const select of lookSelects) {
   select.append(...LOOKS.map((look) => new Option(look.label, look.id)));
-  select.addEventListener("change", () => setLook(select.value as Look));
+  select.addEventListener("change", () => void chooseLook(select.value as Look));
 }
-setLook(LOOKS.find((look) => look.id === localStorage.getItem(LOOK_KEY))?.id ?? "design");
+const savedLook = LOOKS.find((look) => look.id === localStorage.getItem(LOOK_KEY))?.id ?? "design";
+setLook(savedLook);
+shownFramework = isFramework(savedLook) ? savedLook : "mui";
 
 const AUTO_SAVE_DELAY = 1500;
 let settings = loadSettings(localStorage);
@@ -502,13 +592,32 @@ function showComponents(): void {
       setTab("canvas");
       insertAtCenter(name);
     },
+    add: insertComponent,
+    framework: activeFramework,
   });
 }
 
-function insertAtCenter(name: string): void {
+/** The middle of the selected frame, else the middle of the free canvas area. */
+function insertionPoint(): { x: number; y: number } {
+  const ids = editor.selectedIds();
+  if (ids.length === 1) {
+    const entry = editor.layout().get(ids[0]);
+    if (entry?.node.type === "frame") return { x: entry.x + entry.w / 2, y: entry.y + entry.h / 2 };
+  }
   const area = freeArea();
-  const center = screenToWorld(editor.view, area.x + area.w / 2, area.y + area.h / 2);
-  if (insertCopy(editor, name, center) === null) toast(`There is no component ${name}`);
+  return screenToWorld(editor.view, area.x + area.w / 2, area.y + area.h / 2);
+}
+
+function insertAtCenter(name: string): void {
+  const at = insertionPoint();
+  if (insertCopy(editor, name, at) === null) toast(`There is no component ${name}`);
+}
+
+function insertComponent(component: ComponentId): void {
+  const at = insertionPoint();
+  setTab("canvas");
+  insertKitComponent(editor, component, at);
+  toast(`${componentLabel(component)} added to the canvas`);
 }
 
 function makeComponent(): void {
@@ -584,6 +693,7 @@ function openCodeDesign(project: string, path: string, result: CodeDesign, mode:
   }
   if (mode === "open") {
     editor.replaceDoc(drawn, { file: { project, path, version: null, saved: null } });
+    syncFrameworkLook(true);
     session.check();
   } else {
     const added: DesignNode[] = [];
@@ -697,6 +807,7 @@ const projectsView = createProjectsView(projectsBody, {
     if (!(await mayLeaveDesign())) return;
     try {
       session.opened(project, path, text, version);
+      syncFrameworkLook(true);
       setTab("canvas");
       fitDesign();
       toast(`Opened ${project}/${path}`);
@@ -725,6 +836,13 @@ const projectsView = createProjectsView(projectsBody, {
     } catch (error) {
       toast(`Could not read that version: ${error instanceof Error ? error.message : String(error)}`);
     }
+  },
+  confirmFrameworkChange,
+  onProjects: (projects) => {
+    knownProjects = projects;
+    projectFrameworks.clear();
+    for (const project of projects) if (project.framework) projectFrameworks.set(project.name, project.framework);
+    syncFrameworkLook();
   },
 });
 
@@ -1686,12 +1804,13 @@ function collectCommands(): Command[] {
   add("Action", "Compare with the code", () => void compareWithCode());
   add("Action", "Create component", makeComponent, keys("K", true));
   for (const name of mastersOf(editor.doc).keys()) add("Component", `Insert copy of ${name}`, () => insertAtCenter(name));
+  for (const spec of componentsFor(activeFramework())) add("Component", `Add ${spec.label}`, () => insertComponent(spec.id));
   add("Action", "Open settings", () => setTab("settings"));
   add("Action", "Theme and screen sizes", () => {
     if (themePanel.classList.contains("hidden")) themeToggle.click();
   });
   add("Action", "Keyboard shortcuts", showShortcuts, "?");
-  for (const look of LOOKS) add("Component look", look.label, () => setLook(look.id));
+  for (const look of LOOKS) add("Component look", look.label, () => void chooseLook(look.id));
   for (const viewport of VIEWPORTS) add("Preview", `Preview on ${viewport.label.toLowerCase()}`, () => preview.pickViewport(viewport.id));
   add("Preview", "Compare all sizes", () => preview.pickViewport("all"));
   for (const frame of editor.doc.root) {

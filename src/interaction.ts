@@ -255,6 +255,17 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     const isDoubleClick = lastDown !== null && now - lastDown.time < 350 && Math.hypot(p.x - lastDown.x, p.y - lastDown.y) < 6;
     lastDown = { time: now, x: p.x, y: p.y };
 
+    // Frame titles are real DOM above the frame: a double click renames inline.
+    const titleEl = target.closest?.(".frame-title") as HTMLElement | null;
+    if (titleEl && editor.tool === "select") {
+      const frameId = titleEl.closest<HTMLElement>(".node")?.dataset.id;
+      if (frameId) {
+        if (!editor.selection.has(frameId)) editor.select([frameId]);
+        if (isDoubleClick) enterTitleEdit(editor, frameId);
+        return;
+      }
+    }
+
     if (editor.tool === "comment") {
       window.dispatchEvent(new CustomEvent("editor:comment-request", { detail: { worldX: world.x, worldY: world.y, screenX: p.x, screenY: p.y } }));
       return;
@@ -690,6 +701,70 @@ export function enterTextEdit(editor: Editor, id: string): void {
       element.blur();
     }
   });
+}
+
+/** Starts renaming a frame in place by double clicking its title on the canvas. */
+export function enterTitleEdit(editor: Editor, id: string): void {
+  const node = findNode(editor.doc.root, id);
+  if (!node || node.type !== "frame") return;
+  editor.titleEditingId = id;
+  editor.select([id]);
+  const element = document.querySelector(`#world [data-id="${id}"] > .frame-title`) as HTMLElement | null;
+  if (!element) {
+    editor.titleEditingId = null;
+    return;
+  }
+  const before = node.name;
+  element.contentEditable = "true";
+  element.classList.add("editing");
+  element.focus();
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  const selection = window.getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+  const onKeyDown = (event: KeyboardEvent): void => {
+    event.stopPropagation();
+    if (event.key === "Escape") {
+      event.preventDefault();
+      element.textContent = before;
+      element.blur();
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      element.blur();
+    }
+  };
+  element.addEventListener("keydown", onKeyDown);
+  element.addEventListener(
+    "blur",
+    () => {
+      element.removeEventListener("keydown", onKeyDown);
+      commitTitleEdit(editor, id);
+    },
+    { once: true },
+  );
+}
+
+/** Ends an inline frame title edit and stores the new name. */
+export function commitTitleEdit(editor: Editor, id: string): void {
+  const element = document.querySelector(`#world [data-id="${id}"] > .frame-title`) as HTMLElement | null;
+  if (editor.titleEditingId === id) editor.titleEditingId = null;
+  const node = findNode(editor.doc.root, id);
+  if (!element || !node) {
+    editor.emit();
+    return;
+  }
+  element.contentEditable = "false";
+  element.classList.remove("editing");
+  const name = (element.innerText ?? element.textContent ?? "").replace(/\s+/g, " ").trim();
+  if (name && name !== node.name) {
+    editor.update((doc) => {
+      const target = findNode(doc.root, id);
+      if (target) target.name = name;
+    });
+  } else {
+    editor.emit();
+  }
 }
 
 export function commitTextEdit(editor: Editor, id: string): void {

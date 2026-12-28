@@ -11,6 +11,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { openCodebase, type CodeScreens } from "./codebase/scan.ts";
 import { serializeDesign } from "./src/format.ts";
+import { isFramework, type Framework } from "./src/components.ts";
 
 export interface ProjectFile {
   /** Path relative to the project folder, forward slashes. */
@@ -36,6 +37,8 @@ export interface ProjectInfo {
   codebase: CodebaseInfo | null;
   /** Address of the running web app the workspace belongs to. */
   liveUrl: string | null;
+  /** Component framework selected in the project settings; null until chosen. */
+  framework: Framework | null;
 }
 
 export interface HistoryEntry {
@@ -141,12 +144,16 @@ interface WorkspaceMeta {
   version: 1;
   codebase?: { path: string; connectedAt: string };
   liveUrl?: string;
+  framework?: Framework;
 }
 
 async function readMeta(dir: string): Promise<WorkspaceMeta> {
   try {
     const value = (await Bun.file(join(dir, WORKSPACE_FILE)).json()) as WorkspaceMeta;
-    return value && typeof value === "object" ? { ...value, version: 1 } : { version: 1 };
+    if (!value || typeof value !== "object") return { version: 1 };
+    const meta: WorkspaceMeta = { ...value, version: 1 };
+    if (!isFramework(meta.framework)) delete meta.framework;
+    return meta;
   } catch {
     return { version: 1 };
   }
@@ -165,6 +172,7 @@ async function projectInfo(name: string, dir: string): Promise<ProjectInfo> {
     files,
     codebase: path ? { path, name: basename(path), connectedAt: meta.codebase?.connectedAt ?? "", exists: await exists(path) } : null,
     liveUrl: meta.liveUrl ?? null,
+    framework: meta.framework ?? null,
   };
 }
 
@@ -620,6 +628,17 @@ export async function setLiveUrl(root: string, name: string, address: string): P
   return readProject(root, name);
 }
 
+/** Remembers the component framework chosen in the project settings. */
+export async function setProjectFramework(root: string, name: string, framework: Framework): Promise<ProjectInfo> {
+  const dir = projectDir(root, name);
+  if (!(await exists(dir))) throw new Error(`no project named "${name}"`);
+  if (!isFramework(framework)) throw new Error(`unknown framework "${String(framework)}"`);
+  const meta = await readMeta(dir);
+  meta.framework = framework;
+  await writeMeta(dir, meta);
+  return readProject(root, name);
+}
+
 async function connectedCodebase(root: string, name: string): Promise<string> {
   const { codebase } = await readProject(root, name);
   if (!codebase) throw new Error(`"${name}" has no connected codebase`);
@@ -705,6 +724,7 @@ async function jsonBody(request: Request): Promise<Record<string, unknown>> {
  *   POST /api/projects/<name>/codebase    connect a codebase { path }
  *   DELETE /api/projects/<name>/codebase  disconnect it
  *   PUT  /api/projects/<name>/live        remember the running web app { url }
+ *   PUT  /api/projects/<name>/framework   choose the component framework { framework }
  *   GET  /api/projects/<name>/screens     screens of the codebase (?lang=, ?fresh=1)
  *   POST /api/projects/<name>/screens     draw some { ids, lang, name, width, height }
  *   GET  /api/projects/<name>/history     recent commits of the workspace (?path= of one file)
@@ -787,6 +807,11 @@ export async function handleProjectsRequest(request: Request, root: string = pro
 
       if (rest.length === 1 && rest[0] === "live" && request.method === "PUT") {
         return Response.json(await setLiveUrl(root, name, String((await jsonBody(request)).url ?? "")));
+      }
+
+      if (rest.length === 1 && rest[0] === "framework" && request.method === "PUT") {
+        const body = await jsonBody(request);
+        return Response.json(await setProjectFramework(root, name, body.framework as Framework));
       }
 
       if (rest.length === 1 && rest[0] === "screens") {

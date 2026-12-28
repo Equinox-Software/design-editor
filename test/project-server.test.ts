@@ -21,6 +21,7 @@ import {
   repoNameFromUrl,
   restoreCommit,
   sanitizeProjectName,
+  setProjectFramework,
   writeProjectFile,
 } from "../project-server.ts";
 import { parseDesign } from "../src/format.ts";
@@ -257,6 +258,28 @@ describe("workspace versioning", () => {
   });
 });
 
+describe("project settings", () => {
+  test("remembers the framework and refuses an unknown one", async () => {
+    const root = tempRoot();
+    await createProject(root, { name: "ui" });
+    expect((await readProject(root, "ui")).framework).toBeNull();
+
+    const updated = await setProjectFramework(root, "ui", "daisyui");
+    expect(updated.framework).toBe("daisyui");
+    expect((await readProject(root, "ui")).framework).toBe("daisyui");
+    expect((await listProjects(root))[0].framework).toBe("daisyui");
+    await expect(setProjectFramework(root, "ui", "vue" as never)).rejects.toThrow(/unknown framework/);
+  });
+
+  test("the framework is workspace settings, not a versioned UI change", async () => {
+    const root = tempRoot();
+    await createProject(root, { name: "api" });
+    const before = await projectHistory(root, "api");
+    await setProjectFramework(root, "api", "egui");
+    expect(await projectHistory(root, "api")).toHaveLength(before.length);
+  });
+});
+
 describe("codebase connection", () => {
   test("connects, lists and disconnects a codebase", async () => {
     const root = tempRoot();
@@ -351,6 +374,25 @@ describe("the HTTP API", () => {
 
     const disconnected = await call(root, "/api/projects/api/codebase", { method: "DELETE" });
     expect(((await disconnected.json()) as { codebase: null }).codebase).toBeNull();
+  });
+
+  test("saves the project framework over the API", async () => {
+    const root = tempRoot();
+    await createProject(root, { name: "api" });
+    const response = await call(root, "/api/projects/api/framework", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ framework: "egui" }),
+    });
+    expect(response.status).toBe(200);
+    expect(((await response.json()) as { framework: string }).framework).toBe("egui");
+
+    const bad = await call(root, "/api/projects/api/framework", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ framework: "angular" }),
+    });
+    expect(bad.status).toBe(400);
   });
 
   test("imports a local folder over the API", async () => {

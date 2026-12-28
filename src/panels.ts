@@ -8,7 +8,7 @@ import { DEVICES, findNode, findParent, RESIZE_X, RESIZE_Y, resolveColor, walkNo
 import { boundsOf, computeLayout, type LayoutEntry } from "./layout.ts";
 import { centeringParent, centerInParent } from "./snap.ts";
 import { distributeLayers } from "./structure.ts";
-import { COMPONENTS, componentOf } from "./components.ts";
+import { componentOf, componentLabel, componentsFor, frameworkLabel, supportsComponent, type Framework } from "./components.ts";
 import { horizontalRule, verticalRule } from "./viewport.ts";
 import type { CheckFinding, CheckKind } from "./checks.ts";
 import type { ListedLayer } from "./layer-drop.ts";
@@ -455,7 +455,7 @@ function align(editor: Editor, mode: "left" | "hcenter" | "right" | "top" | "vce
 // ---------------------------------------------------------------- responsive
 
 /** How the layer behaves at other viewport sizes, and which component it is. */
-function renderResponsiveInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
+function renderResponsiveInspector(editor: Editor, container: HTMLElement, node: DesignNode, framework: Framework): void {
   const parent = findParent(editor.doc.root, node.id);
   const box = section(container, "Responsive");
   if (parent) {
@@ -503,9 +503,12 @@ function renderResponsiveInspector(editor: Editor, container: HTMLElement, node:
   }
 
   const recognized = componentOf({ ...node, component: undefined }, parent === null);
-  const label = (component: string): string => component[0].toUpperCase() + component.slice(1);
+  const frameworkName = frameworkLabel(framework);
+  const autoLabel = recognized === null ? "none" : supportsComponent(framework, recognized) ? recognized : `${componentLabel(recognized)} (not in ${frameworkName})`;
+  const available = componentsFor(framework).map((spec) => [spec.id, spec.label] as [string, string]);
+  const current = node.component && node.component !== "none" && !supportsComponent(framework, node.component) ? [[node.component, `${componentLabel(node.component)} (not in ${frameworkName})`] as [string, string]] : [];
   const component = selectField(
-    [["", `Component: auto (${recognized ?? "none"})`], ...COMPONENTS.map((entry) => [entry, label(entry)] as [string, string]), ["none", "No component"]],
+    [["", `Component: auto (${autoLabel})`], ...available, ...current, ["none", "No component"]],
     node.component ?? "",
     (value) =>
       updateSelected(editor, (target) => {
@@ -513,9 +516,14 @@ function renderResponsiveInspector(editor: Editor, container: HTMLElement, node:
         else delete target.component;
       }),
   );
-  component.title = "What the layer is drawn as in the MUI, egui and daisyUI looks";
+  component.title = `What the layer is drawn as in the ${frameworkName} framework`;
   component.querySelector("select")!.setAttribute("aria-label", "Component");
   box.appendChild(component);
+  if (node.component && node.component !== "none" && !supportsComponent(framework, node.component)) {
+    const warning = el("small", "framework-missing");
+    warning.textContent = `${frameworkName} does not have a ${componentLabel(node.component).toLowerCase()} - pick a supported component or switch the project framework.`;
+    box.appendChild(warning);
+  }
 }
 
 // ---------------------------------------------------------------- checks
@@ -1099,8 +1107,8 @@ export function syncInspectorGeometry(editor: Editor, container: HTMLElement): v
   }
 }
 
-export function renderInspector(editor: Editor, container: HTMLElement): void {
-  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${icons.revision}`)) return;
+export function renderInspector(editor: Editor, container: HTMLElement, framework: Framework = "mui"): void {
+  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${icons.revision}:${framework}`)) return;
   container.replaceChildren();
   const ids = editor.selectedIds();
 
@@ -1282,7 +1290,7 @@ export function renderInspector(editor: Editor, container: HTMLElement): void {
 
   renderComponentInspector(editor, container, node);
   if (node.type === "icon") renderIconInspector(editor, container, node);
-  renderResponsiveInspector(editor, container, node);
+  renderResponsiveInspector(editor, container, node, framework);
   renderScreenInspector(editor, container, node);
   renderLinkInspector(editor, container, node);
   renderJsonFormsInspector(editor, container, node);

@@ -6,6 +6,7 @@ import { findNode, walkNodes } from "./model.ts";
 import { componentObstacle, createInstance, freeComponentName, instanceAround, instancesOf, mastersOf, overridesOf, resetInstance, unlinkInstance } from "./instances.ts";
 import { dropPlace, moveInto } from "./structure.ts";
 import { createScreenPicture } from "./screen-picture.ts";
+import { componentsFor, createComponentLayer, frameworkLabel, type ComponentId, type Framework } from "./components.ts";
 
 /** Makes the selected layer the main version of a new component; returns why not when it cannot be. */
 export function createComponent(editor: Editor): string | null {
@@ -33,6 +34,20 @@ export function insertCopy(editor: Editor, name: string, at: { x: number; y: num
   });
   editor.select([copy.id]);
   return copy.id;
+}
+
+/** Adds a ready-made framework component to the canvas around a point. */
+export function insertKitComponent(editor: Editor, component: ComponentId, at: { x: number; y: number }): string {
+  const node = createComponentLayer(component);
+  node.x = Math.round(at.x - node.w / 2);
+  node.y = Math.round(at.y - node.h / 2);
+  editor.update((doc) => {
+    doc.root.push(node);
+    const place = dropPlace(doc, editor.layout(), [node.id], at.x, at.y);
+    moveInto(doc, [node.id], place);
+  });
+  editor.select([node.id]);
+  return node.id;
 }
 
 /** Whether a layer lies inside the main version of a component, which cannot hold a copy of itself. */
@@ -81,24 +96,73 @@ export function countOverrides(editor: Editor, copy: DesignNode): number {
 export interface ComponentHooks {
   jump(id: string): void;
   insert(name: string): void;
+  /** Adds a framework component to the canvas. */
+  add(component: ComponentId): void;
+  /** The framework selected in the project settings. */
+  framework(): Framework;
 }
 
 const THUMBNAIL = { w: 220, h: 110 };
-const drawn = new WeakMap<HTMLElement, number>();
+const drawn = new WeakMap<HTMLElement, string>();
 
 export function renderComponents(editor: Editor, container: HTMLElement, summary: HTMLElement, hooks: ComponentHooks): void {
-  if (drawn.get(container) === editor.docRevision && container.childElementCount > 0) return;
-  drawn.set(container, editor.docRevision);
+  const framework = hooks.framework();
+  const key = `${editor.docRevision}:${framework}`;
+  if (drawn.get(container) === key && container.childElementCount > 0) return;
+  drawn.set(container, key);
   const masters = [...mastersOf(editor.doc)].sort(([a], [b]) => a.localeCompare(b));
-  summary.textContent = masters.length === 1 ? "1 component" : `${masters.length} components`;
+  const kit = componentsFor(framework);
+  summary.textContent = `${masters.length} reusable · ${kit.length} ${frameworkLabel(framework)} components`;
+
+  const sections: HTMLElement[] = [];
+
+  const library = document.createElement("section");
+  library.className = "kit-section";
+  const libraryHead = document.createElement("header");
+  libraryHead.className = "kit-head";
+  const libraryTitle = document.createElement("h3");
+  libraryTitle.textContent = "Add component";
+  const libraryNote = document.createElement("small");
+  libraryNote.textContent = `${frameworkLabel(framework)} · click to add to the canvas, or inside the selected frame`;
+  libraryHead.append(libraryTitle, libraryNote);
+  const grid = document.createElement("div");
+  grid.className = "kit-grid";
+  for (const spec of kit) {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "kit-item";
+    item.dataset.component = spec.id;
+    item.title = spec.description;
+    const name = document.createElement("strong");
+    name.textContent = spec.label;
+    const description = document.createElement("small");
+    description.textContent = spec.description;
+    item.append(name, description);
+    item.addEventListener("click", () => hooks.add(spec.id));
+    grid.appendChild(item);
+  }
+  library.append(libraryHead, grid);
+  sections.push(library);
+
+  const reusable = document.createElement("section");
+  reusable.className = "reusable-section";
+  const reusableHead = document.createElement("header");
+  reusableHead.className = "kit-head";
+  const reusableTitle = document.createElement("h3");
+  reusableTitle.textContent = "Reusable components";
+  const reusableNote = document.createElement("small");
+  reusableNote.textContent = "Main versions on this canvas; copies stay in sync";
+  reusableHead.append(reusableTitle, reusableNote);
+  reusable.appendChild(reusableHead);
+  const cards = document.createElement("div");
+  cards.className = "reusable-grid";
   if (masters.length === 0) {
     const note = document.createElement("p");
     note.className = "empty-note";
-    note.textContent = "No components yet. Select a layer on the canvas and choose “Create component” from its menu. Copies of it follow every later change.";
-    container.replaceChildren(note);
-    return;
+    note.textContent = "No reusable components yet. Select a layer on the canvas and choose “Create component” from its menu. Copies of it follow every later change.";
+    cards.appendChild(note);
   }
-  container.replaceChildren(
+  cards.append(
     ...masters.map(([name, master]) => {
       const card = document.createElement("article");
       card.className = "component-card";
@@ -128,4 +192,7 @@ export function renderComponents(editor: Editor, container: HTMLElement, summary
       return card;
     }),
   );
+  reusable.appendChild(cards);
+  sections.push(reusable);
+  container.replaceChildren(...sections);
 }

@@ -232,6 +232,22 @@ describe("renderCanvas", () => {
     expect(r.world.querySelector(`[data-id="${label.id}"]`)).toBe(editing);
     expect(editing.textContent).toBe("Hello");
   });
+  test("the frame title being edited is left in the DOM untouched", () => {
+    const design = sample();
+    const r = refs();
+    const frame = design.root[0];
+    renderCanvas(r, design, computeLayout(design), view, options());
+    const title = r.world.querySelector(`[data-id="${frame.id}"] > .frame-title`) as HTMLElement;
+    title.textContent = "Typing a new name";
+
+    frame.name = "Changed elsewhere";
+    renderCanvas(r, design, computeLayout(design), view, options({ editingTitleId: frame.id }));
+    expect(r.world.querySelector(`[data-id="${frame.id}"] > .frame-title`)).toBe(title);
+    expect(title.textContent).toBe("Typing a new name");
+
+    renderCanvas(r, design, computeLayout(design), view, options());
+    expect(title.textContent).toBe("Changed elsewhere");
+  });
 });
 
 describe("icon layers", () => {

@@ -31,6 +31,8 @@ export interface RenderOptions {
   marquee: Rect | null;
   /** Text node currently being edited by the user - its DOM is left alone. */
   editingId: string | null;
+  /** Frame whose title is being renamed in place - its title DOM is left alone. */
+  editingTitleId?: string | null;
   comments: Comment[];
   showComments: boolean;
   guides?: Guide[];
@@ -110,7 +112,7 @@ interface WorldState {
   views: Map<string, NodeView>;
   seen: Set<string>;
   /** What the tree was last drawn for. */
-  drawn: { doc: DesignDoc; revision: number; icons: number; editingId: string | null } | null;
+  drawn: { doc: DesignDoc; revision: number; icons: number; editingId: string | null; editingTitleId: string | null } | null;
 }
 
 const WORLDS = new WeakMap<HTMLElement, WorldState>();
@@ -238,8 +240,8 @@ function updateIcon(view: NodeView, node: DesignNode): void {
   view.icon.innerHTML = glyph.body;
 }
 
-function updateTitle(view: NodeView, node: DesignNode): void {
-  if (!view.title) return;
+function updateTitle(view: NodeView, node: DesignNode, editing: boolean): void {
+  if (!view.title || editing) return;
   const wanted = node.jsonforms ? "" : node.name;
   if (view.titleValue !== wanted) {
     view.title.textContent = wanted;
@@ -329,7 +331,7 @@ function renderNode(
 
   applyView(view, node, doc, entry, parentX, parentY);
   updateText(view, node, false);
-  updateTitle(view, node);
+  updateTitle(view, node, options.editingTitleId === node.id);
   updateBadge(view, node, dataSchema);
   updateComponent(view, node, doc, entry.parentId === null);
   if (node.type === "icon" && node.icon) {
@@ -444,8 +446,9 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
 function renderTree(world: HTMLElement, doc: DesignDoc, layout: Map<string, LayoutEntry>, options: RenderOptions): void {
   const state = worldState(world);
   const { revision, changedRoots, editingId } = options;
+  const editingTitleId = options.editingTitleId ?? null;
   const { drawn } = state;
-  const comparable = revision !== undefined && drawn?.doc === doc && drawn.icons === icons.revision && drawn.editingId === editingId;
+  const comparable = revision !== undefined && drawn?.doc === doc && drawn.icons === icons.revision && drawn.editingId === editingId && drawn.editingTitleId === editingTitleId;
   if (comparable && drawn.revision === revision) return;
   const untouched = comparable && changedRoots && drawn.revision + 1 === revision ? (node: DesignNode) => !changedRoots.has(node.id) : () => false;
 
@@ -457,7 +460,7 @@ function renderTree(world: HTMLElement, doc: DesignDoc, layout: Map<string, Layo
   });
   reconcileChildren(state.inner, roots);
   sweep(state);
-  state.drawn = revision === undefined ? null : { doc, revision, icons: icons.revision, editingId };
+  state.drawn = revision === undefined ? null : { doc, revision, icons: icons.revision, editingId, editingTitleId };
 
   // Screens are root frames: expose id, state and start for the canvas chrome.
   doc.root.forEach((node, index) => {

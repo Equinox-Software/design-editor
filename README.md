@@ -18,7 +18,8 @@ Then open the printed URL (a random port unless `PORT` is set).
 - **Canvas**: pan (space+drag, middle mouse or the pan tool), zoom (Cmd+scroll,
   pinch, the zoom controls), marquee select, drag, resize with handles.
 - **Draw**: frames, rectangles, ellipses and text (`F`, `R`, `O`, `T`). Double
-  click text to edit it in place.
+  click text to edit it in place, or double-click a frame title on the canvas
+  to rename the screen.
 - **Snapping**: a dragged layer catches the edges and centers of its parent frame
   and of the layers beside it (`Alt` or the settings turn it off); `Center ↔`
   and `Center ↕` in the inspector center it at once.
@@ -30,10 +31,12 @@ Then open the printed URL (a random port unless `PORT` is set).
 - **Checks**: the `Checks` tab lists low contrast, cut-off text, small touch
   targets, clipped layers, layers that break on a device, missing tokens and
   flow problems. Click a finding to jump to its layer.
-- **Component looks**: the select in the dock shows buttons, fields, cards and
-  other recognized layers the way MUI, egui or daisyUI draws them. It only
-  changes the view, not the design. See
-  [docs/design-editor.md](docs/design-editor.md#component-looks).
+- **Component looks and frameworks**: each project picks a framework (MUI,
+  egui or daisyUI) in its project settings, and the Library's Components tab
+  adds ready-made buttons, fields, cards and more for that framework. Switching
+  to a framework that lacks a component warns first. It only changes the look,
+  not the design. See
+  [docs/design-editor.md](docs/design-editor.md#component-looks-and-frameworks).
 - **Layers**: tree with nesting, filter, rename (double click), show/hide.
 - **Inspector**: position, size, fill (hex or `@token`), radius, opacity, text
   properties, responsive rules, and stack layout (row/column, gap, padding, wrap)

@@ -22,7 +22,10 @@ The `Projects` tab lists every project in the workspace with its `.slate`
 files. Click a file to open it in the editor; the project chip next to the file
 name in the top bar shows which project file the document belongs to.
 
-Each card also carries the workspace's **codebase** link and its **History**.
+Each card also carries its **project settings** - the **Framework** the
+designs are built for (`MUI (React)`, `egui (Rust)` or `daisyUI (Tailwind)`) -
+its **codebase** link and its **History**. Switching the framework warns when
+the project's designs use components that framework does not have.
 
 ## The wizard
 
@@ -109,6 +112,7 @@ stay usable either way.
 | `POST /api/projects/import` | `{ kind: "git", url, name?, template? }` or `{ kind: "folder", path, name?, template? }`. |
 | `GET /api/projects/<name>/file?path=` | Read one file. |
 | `PUT /api/projects/<name>/file?path=` | Write one file; returns the new version. |
+| `PUT /api/projects/<name>/framework` | Save the project's framework: `{ framework }`. |
 | `POST /api/projects/<name>/codebase` | Connect a codebase: `{ path }`. |
 | `DELETE /api/projects/<name>/codebase` | Disconnect it. |
 | `GET /api/projects/<name>/history` | Recent commits of the workspace. |

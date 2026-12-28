@@ -29,7 +29,7 @@ the page base the same way.
 - **Checks** - the `Checks` tab lists low contrast, cut-off text, small touch
   targets, clipped layers, layers that break on a device, missing tokens and flow
   problems; click a finding to jump to its layer.
-- **Draw** - frames, rectangles, ellipses and text; double-click text to edit.
+- **Draw** - frames, rectangles, ellipses and text; double-click text to edit, or double-click a frame title on the canvas to rename the screen in place.
 - **Layers** - a tree with nesting, filter, rename, show/hide.
 - **Inspector** - position, size, fill (hex or `@token`), radius, opacity, text
   properties, stack layout and [responsive rules](screens.md#how-a-screen-adapts).
@@ -128,22 +128,37 @@ written by a company. It is chosen in the settings (`⚙`).
   has not chosen a theme; the choice is saved in `localStorage` under
   `slate.theme`, and an inline script applies it before the first paint.
 
-## Component looks
+## Component looks and frameworks
 
-The select in the dock (and in the preview bar) shows the design in the look of
-a UI library: `MUI (React)`, `egui (Rust)` or `daisyUI (Tailwind)`. It restyles
-colors, corners, shadows and fonts to the library's default light theme; sizes
-and positions stay as designed, and the document is not changed. `As designed`
-switches it off.
+Every project chooses a **Framework** in its project settings on the Projects
+card: `MUI (React)`, `egui (Rust)` or `daisyUI (Tailwind)`. The canvas and
+preview show the design's components in that framework's look, restyling
+colors, corners, shadows and fonts to its default light theme; sizes and
+positions stay as designed, and the document is not changed. The select in the
+dock (and in the preview bar) switches the look directly; for a project file it
+changes the project's framework. `As designed` switches the look off without
+changing the project setting.
+
+The **Components** library lists the components the selected framework has -
+buttons, fields, selects, checkboxes, radios, switches, sliders, chips, cards,
+dialogs, alerts, tabs, menus, lists, avatars, progress bars, spinners, rails,
+dividers, tooltips, tables and skeletons, as far as the framework offers them.
+Click one to add a ready-made layer to the canvas or inside the selected frame;
+the inspector's component picker and command search offer the same set. If a
+design uses a component the chosen framework lacks (for example a table or an
+alert in an `egui` project), switching to that framework asks first and lists
+the missing components; the layers stay, but that framework has no look for
+them and the inspector marks them.
 
 Layers are recognized by name, size and content (`src/components.ts`): a layer
 named `... button`, a small box with one centered label, or a low linked box is
 a button; `... field`, `Search ...` or `Input` is a text field; `Chip`, `Card`,
-`Divider`, `Progress` and the parts of JSONForms controls work the same way.
-Dark or saturated fills become the library's primary color, light ones its
-neutral variant. If the guess is wrong, choose the component in the inspector's
-`Responsive` section, or write `component button` (or `component none`) in the file.
-Fonts are used only when they are installed; nothing is downloaded.
+`Dialog`, `Table`, `Divider`, `Progress` and the parts of JSONForms controls
+work the same way. Dark or saturated fills become the library's primary color,
+light ones its neutral variant. If the guess is wrong, choose the component in
+the inspector's `Responsive` section, or write `component button` (or
+`component none`) in the file. Fonts are used only when they are installed;
+nothing is downloaded.
 
 ## The .slate format
 
