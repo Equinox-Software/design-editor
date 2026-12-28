@@ -363,7 +363,7 @@ export function parseSvgLayers(source: string, options: SvgImportOptions = {}): 
     };
   };
 
-  const shared = (node: XmlNode, style: InheritedStyle, type: NodeType, name: string, fill: string, stroke: string): Partial<DesignNode> => {
+  const shared = (node: XmlNode, style: InheritedStyle, type: NodeType, name: string, fill: string, stroke: string, scale = 1): Partial<DesignNode> => {
     const opacity = round(Math.max(0, Math.min(1, style.opacity)));
     const color = fill !== "none" ? fill : "none";
     return {
@@ -372,7 +372,7 @@ export function parseSvgLayers(source: string, options: SvgImportOptions = {}): 
       fill: color,
       radius: 0,
       opacity,
-      border: stroke !== "none" && style.strokeWidth > 0 ? { color: stroke, width: round(style.strokeWidth) } : null,
+      border: stroke !== "none" && style.strokeWidth > 0 ? { color: stroke, width: round(style.strokeWidth * scale) } : null,
       text: "",
       ...(fill !== "none" && style.fillOpacity < 1 && /^#[0-9a-f]{6}$/i.test(fill)
         ? { fill: `${fill}${Math.round(style.fillOpacity * 255).toString(16).padStart(2, "0").toUpperCase()}` }
@@ -431,7 +431,7 @@ export function parseSvgLayers(source: string, options: SvgImportOptions = {}): 
         const topLeft = point(nextMatrix, x, y);
         const rx = parseNumber(node.attrs.rx ?? node.attrs.ry);
         const nodeRect = createNode("rect", {
-          ...shared(node, style, "rect", name, style.fill, style.stroke),
+          ...shared(node, style, "rect", name, style.fill, style.stroke, Math.max(Math.abs(nextMatrix.a), Math.abs(nextMatrix.d))),
           x: round(topLeft.x),
           y: round(topLeft.y),
           w: round(Math.max(1, rawWidth * Math.abs(nextMatrix.a))),
@@ -449,7 +449,7 @@ export function parseSvgLayers(source: string, options: SvgImportOptions = {}): 
         if (!(rx > 0) || !(ry > 0)) return [];
         const topLeft = point(nextMatrix, cx - rx, cy - ry);
         const shape = createNode("ellipse", {
-          ...shared(node, style, "ellipse", name, style.fill, style.stroke),
+          ...shared(node, style, "ellipse", name, style.fill, style.stroke, Math.max(Math.abs(nextMatrix.a), Math.abs(nextMatrix.d))),
           x: round(topLeft.x),
           y: round(topLeft.y),
           w: round(Math.max(1, 2 * rx * Math.abs(nextMatrix.a))),
@@ -495,6 +495,7 @@ export function parseSvgLayers(source: string, options: SvgImportOptions = {}): 
         const maxX = Math.max(...points.map((entry) => entry.x));
         const maxY = Math.max(...points.map((entry) => entry.y));
         const fill = tag === "polygon" ? style.fill : "none";
+        const scale = Math.max(Math.abs(nextMatrix.a), Math.abs(nextMatrix.d));
         return [createNode("rect", {
           name,
           x: round(minX),
@@ -503,7 +504,7 @@ export function parseSvgLayers(source: string, options: SvgImportOptions = {}): 
           h: round(Math.max(1, maxY - minY)),
           fill,
           radius: 0,
-          border: style.stroke !== "none" ? { color: style.stroke, width: round(Math.max(1, style.strokeWidth)) } : null,
+          border: style.stroke !== "none" && style.strokeWidth > 0 ? { color: style.stroke, width: round(Math.max(0.5, style.strokeWidth * scale)) } : null,
           opacity: round(style.opacity * (fill !== "none" ? style.fillOpacity : style.strokeOpacity)),
         })];
       }
@@ -512,7 +513,7 @@ export function parseSvgLayers(source: string, options: SvgImportOptions = {}): 
         if (!bounds) return [];
         const topLeft = point(nextMatrix, bounds.x, bounds.y);
         return [createNode("rect", {
-          ...shared(node, style, "rect", name, style.fill, style.stroke),
+          ...shared(node, style, "rect", name, style.fill, style.stroke, Math.max(Math.abs(nextMatrix.a), Math.abs(nextMatrix.d))),
           x: round(topLeft.x),
           y: round(topLeft.y),
           w: round(Math.max(1, bounds.w * Math.abs(nextMatrix.a))),
@@ -527,17 +528,18 @@ export function parseSvgLayers(source: string, options: SvgImportOptions = {}): 
         const y = parseNumber(node.attrs.y);
         const fontSize = style.fontSize * Math.max(Math.abs(nextMatrix.a), Math.abs(nextMatrix.d));
         const widthEstimate = estimateTextWidth(value, fontSize, style.fontWeight);
-        let left = x;
+        const anchorPoint = point(nextMatrix, x, y);
+        let left = anchorPoint.x;
         if (style.textAnchor === "middle") left -= widthEstimate / 2;
         else if (style.textAnchor === "end") left -= widthEstimate;
-        const topLeft = point(nextMatrix, left, y - style.fontSize * 0.8);
+        const top = anchorPoint.y - fontSize * 0.8;
         const color = style.fill === "none" ? style.stroke : style.fill;
         const align = style.textAnchor === "middle" ? "center" : style.textAnchor === "end" ? "right" : "left";
         return [createNode("text", {
           name: node.attrs.id || value.slice(0, 40),
           text: value,
-          x: round(topLeft.x),
-          y: round(topLeft.y),
+          x: round(left),
+          y: round(top),
           w: round(Math.max(1, widthEstimate)),
           h: round(Math.max(1, fontSize * 1.3)),
           fill: "none",

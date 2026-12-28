@@ -11,7 +11,7 @@ import { clipsContent, type LayoutEntry, type View } from "./layout.ts";
 import { controlInfo } from "./jsonforms.ts";
 import { linkOf, screenIdOf, screenStateOf } from "./flow.ts";
 import { iconKey, icons } from "./icons.ts";
-import { componentOf, emphasisOf } from "./components.ts";
+import { componentOf, emphasisOf, type Component } from "./components.ts";
 import type { Guide } from "./snap.ts";
 import type { DropPlace } from "./structure.ts";
 import type { Measurement } from "./measurements.ts";
@@ -132,6 +132,10 @@ interface NodeView {
   jfKey: string;
   linkValue: string;
   iconSignature: string;
+  componentSig: string;
+  componentValue: Component | null;
+  emphasisValue: "filled" | "outlined";
+  emphasisTokenKey: string;
 }
 
 interface WorldState {
@@ -199,38 +203,33 @@ function createView(node: DesignNode): NodeView {
   link.style.display = "none";
   wrapper.appendChild(link);
 
-  return { wrapper, content, title, text, runElements: [], icon, imagePlaceholder, link, box: "", textValue: "", titleValue: "", jfKey: "", linkValue: "", iconSignature: "" };
+  return {
+    wrapper, content, title, text, runElements: [], icon, imagePlaceholder, link, box: "", textValue: "", titleValue: "", jfKey: "", linkValue: "", iconSignature: "",
+    componentSig: "", componentValue: null, emphasisValue: "outlined", emphasisTokenKey: "",
+  };
 }
 
 /** Everything that decides the wrapper's (and frame content's) box styles. */
 function boxSignature(node: DesignNode, doc: DesignDoc, entry: LayoutEntry, parentX: number, parentY: number): string {
-  const fill = node.type === "text" ? "" : resolveColor(doc, node.fill);
-  const border = node.border ? `${resolveColor(doc, node.border.color)}:${node.border.width}` : "";
-  const textColor = node.type === "text" || node.type === "icon" ? resolveColor(doc, node.textColor) : "";
-  return [
-    entry.x - parentX,
-    entry.y - parentY,
-    entry.w,
-    entry.h,
-    node.radius,
-    node.opacity,
-    fill,
-    border,
-    node.visible ? 1 : 0,
-    node.fontSize,
-    node.fontWeight,
-    node.fontFamily ?? "",
-    node.lineHeight ?? 1.3,
-    node.letterSpacing ?? 0,
-    textColor,
-    node.align,
-    node.image ?? "",
-    node.image === undefined ? "" : (doc.images?.[node.image]?.length ?? 0),
-    node.imageFit ?? "contain",
-    node.imageFocus ? `${node.imageFocus.x},${node.imageFocus.y}` : "",
-    node.imageCrop ? `${node.imageCrop.x},${node.imageCrop.y},${node.imageCrop.w},${node.imageCrop.h}` : "",
-    node.type === "frame" && clipsContent(node) ? 1 : 0,
-  ].join("|");
+  const x = entry.x - parentX;
+  const y = entry.y - parentY;
+  let signature = `${x}|${y}|${entry.w}|${entry.h}|${node.radius}|${node.opacity}|${node.visible ? 1 : 0}`;
+  if (node.type === "text") {
+    signature += `|t|${resolveColor(doc, node.textColor)}|${node.fontSize}|${node.fontWeight}|${node.fontFamily ?? ""}|${node.lineHeight ?? 1.3}|${node.letterSpacing ?? 0}|${node.align}`;
+  } else if (node.type === "icon") {
+    signature += `|i|${resolveColor(doc, node.textColor)}`;
+  } else {
+    signature += `|f|${resolveColor(doc, node.fill)}`;
+  }
+  if (node.border) signature += `|b|${resolveColor(doc, node.border.color)}|${node.border.width}`;
+  if (node.shadow) signature += `|s|${node.shadow.x}|${node.shadow.y}|${node.shadow.blur}|${node.shadow.spread}|${resolveColor(doc, node.shadow.color)}`;
+  if (node.type === "frame") signature += `|c|${clipsContent(node) ? 1 : 0}`;
+  if (node.image !== undefined) {
+    signature += `|m|${node.image}|${doc.images?.[node.image]?.length ?? doc.library?.images?.[node.image]?.length ?? 0}`;
+    if (node.imageCrop) signature += `|mc|${node.imageCrop.x},${node.imageCrop.y},${node.imageCrop.w},${node.imageCrop.h}`;
+    else signature += `|mf|${node.imageFit ?? "contain"}|${node.imageFocus ? `${node.imageFocus.x},${node.imageFocus.y}` : ""}`;
+  }
+  return signature;
 }
 
 function applyView(view: NodeView, node: DesignNode, doc: DesignDoc, entry: LayoutEntry, parentX: number, parentY: number): void {
@@ -338,9 +337,11 @@ function updateTitle(view: NodeView, node: DesignNode, editing: boolean): void {
 function updateImagePlaceholder(view: NodeView, node: DesignNode, doc: DesignDoc): void {
   if (!view.imagePlaceholder) return;
   const hasImage = imageOf(doc, node) !== null;
-  view.imagePlaceholder.style.display = hasImage ? "none" : "";
-  if (hasImage) view.wrapper.dataset.hasImage = "true";
-  else delete view.wrapper.dataset.hasImage;
+  const display = hasImage ? "none" : "";
+  if (view.imagePlaceholder.style.display !== display) view.imagePlaceholder.style.display = display;
+  if (hasImage) {
+    if (view.wrapper.dataset.hasImage !== "true") view.wrapper.dataset.hasImage = "true";
+  } else if (view.wrapper.dataset.hasImage !== undefined) delete view.wrapper.dataset.hasImage;
 }
 
 function updateBadge(view: NodeView, node: DesignNode, dataSchema: unknown): void {
@@ -367,17 +368,47 @@ function updateBadge(view: NodeView, node: DesignNode, dataSchema: unknown): voi
 }
 
 /** Marks which component a layer stands for, so a component look can style it. */
-function updateComponent(view: NodeView, node: DesignNode, doc: DesignDoc, isRoot: boolean): void {
-  const component = componentOf(node, isRoot);
-  const { dataset } = view.wrapper;
+function updateComponent(view: NodeView, node: DesignNode, doc: DesignDoc, isRoot: boolean, tokenKey: string): void {
+  const dataset = view.wrapper.dataset;
+  if (!node.component && node.type !== "frame" && node.type !== "rect" && node.type !== "ellipse") {
+    if (view.componentSig === "plain") return;
+    view.componentSig = "plain";
+    view.componentValue = null;
+    delete dataset.component;
+    delete dataset.emphasis;
+    return;
+  }
+  let signature: string;
+  if (node.component) {
+    signature = `c:${node.component}|${node.type}|${node.name}|${node.w}|${node.h}|${node.fill}|${node.border !== null ? 1 : 0}|${node.link ? 1 : 0}|${isRoot ? 1 : 0}`;
+  } else {
+    let visible = 0;
+    let only = "";
+    for (const child of node.children) {
+      if (!child.visible) continue;
+      visible += 1;
+      if (visible === 1) only = child.type === "text" ? `text:${child.align}` : child.type;
+      if (visible > 1) break;
+    }
+    signature = `${isRoot ? 1 : 0}|${node.type}|${node.name}|${node.w}|${node.h}|${node.fill}|${node.border !== null ? 1 : 0}|${node.link ? 1 : 0}|${visible}|${only}`;
+  }
+  if (signature !== view.componentSig) {
+    view.componentSig = signature;
+    view.componentValue = componentOf(node, isRoot);
+    view.emphasisTokenKey = "";
+  }
+  const component = view.componentValue;
   if (!component) {
     delete dataset.component;
     delete dataset.emphasis;
     return;
   }
-  const emphasis = emphasisOf(doc, node);
+  if (view.emphasisTokenKey !== tokenKey) {
+    view.emphasisValue = emphasisOf(doc, node);
+    view.emphasisTokenKey = tokenKey;
+  }
   if (dataset.component !== component) dataset.component = component;
-  if (dataset.emphasis !== emphasis) dataset.emphasis = emphasis;
+  if (dataset.emphasis !== view.emphasisValue) dataset.emphasis = view.emphasisValue;
 }
 
 /** Puts `desired` in order, moving only what is out of place. */
@@ -403,6 +434,7 @@ function renderNode(
   parentX: number,
   parentY: number,
   options: RenderOptions,
+  tokenKey: string,
   outerSchema: unknown = doc.jsonforms?.dataSchema,
 ): HTMLElement {
   const dataSchema = node.formSchema ?? outerSchema;
@@ -423,17 +455,21 @@ function renderNode(
   }
 
   applyView(view, node, doc, entry, parentX, parentY);
-  updateText(view, node, doc, false);
-  updateTitle(view, node, options.editingTitleId === node.id);
-  updateBadge(view, node, dataSchema);
-  updateImagePlaceholder(view, node, doc);
-  updateComponent(view, node, doc, entry.parentId === null);
+  if (node.type === "text") updateText(view, node, doc, false);
+  if (node.type === "frame") updateTitle(view, node, options.editingTitleId === node.id);
+  if (node.jsonforms || node.link || view.jfKey || view.linkValue) updateBadge(view, node, dataSchema);
+  if (node.type === "image") updateImagePlaceholder(view, node, doc);
+  updateComponent(view, node, doc, entry.parentId === null, tokenKey);
   if (node.type === "icon" && node.icon) {
     icons.ensure([node.icon]);
     updateIcon(view, node);
   }
 
-  const children = node.children.map((child) => renderNode(child, doc, layout, state, entry.x, entry.y, options, dataSchema));
+  if (node.children.length === 0) {
+    if (view.content.firstChild) reconcileChildren(view.content, []);
+    return view.wrapper;
+  }
+  const children = node.children.map((child) => renderNode(child, doc, layout, state, entry.x, entry.y, options, tokenKey, dataSchema));
   reconcileChildren(view.content, children);
   return view.wrapper;
 }
@@ -461,6 +497,19 @@ function appendScreenBox(overlay: HTMLElement, view: View, box: Rect, className:
 
 function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view: View, options: RenderOptions): void {
   const { overlay } = refs;
+  const hasChrome = Boolean(
+    options.hoverId ||
+      options.selection.length > 0 ||
+      options.cropId ||
+      options.drop ||
+      options.guides?.length ||
+      options.rulerGuides?.length ||
+      options.measurements?.length ||
+      options.dragReadout ||
+      options.marquee ||
+      (options.showComments && options.comments.some((comment) => !comment.resolved)),
+  );
+  if (!hasChrome && overlay.childElementCount === 0) return;
   overlay.replaceChildren();
 
   // Hover outline.
@@ -614,9 +663,10 @@ function renderTree(world: HTMLElement, doc: DesignDoc, layout: Map<string, Layo
   if (comparable && drawn.revision === revision) return;
   const untouched = comparable && changedRoots && drawn.revision + 1 === revision ? (node: DesignNode) => !changedRoots.has(node.id) : () => false;
 
+  const tokenKey = JSON.stringify(doc.tokens) + (doc.library ? JSON.stringify(doc.library.tokens) : "");
   const roots = doc.root.map((node) => {
     const view = untouched(node) ? state.views.get(node.id) : undefined;
-    if (!view) return renderNode(node, doc, layout, state, 0, 0, options);
+    if (!view) return renderNode(node, doc, layout, state, 0, 0, options, tokenKey);
     markSubtree(node, state);
     return view.wrapper;
   });
@@ -628,10 +678,13 @@ function renderTree(world: HTMLElement, doc: DesignDoc, layout: Map<string, Layo
   doc.root.forEach((node, index) => {
     const wrapper = roots[index];
     if (!wrapper || node.type !== "frame") return;
-    wrapper.dataset.screen = screenIdOf(node);
-    wrapper.dataset.state = screenStateOf(node);
-    if (node.screen?.start) wrapper.dataset.start = "true";
-    else delete wrapper.dataset.start;
+    const screen = screenIdOf(node);
+    const state = screenStateOf(node);
+    if (wrapper.dataset.screen !== screen) wrapper.dataset.screen = screen;
+    if (wrapper.dataset.state !== state) wrapper.dataset.state = state;
+    if (node.screen?.start) {
+      if (wrapper.dataset.start !== "true") wrapper.dataset.start = "true";
+    } else if (wrapper.dataset.start !== undefined) delete wrapper.dataset.start;
   });
 }
 

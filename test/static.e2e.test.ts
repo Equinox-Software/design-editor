@@ -1,0 +1,107 @@
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { buildStatic } from "../build-static.ts";
+import { listDocs } from "../docs-server.ts";
+import { smokeServer } from "../scripts/smoke.ts";
+import { REPO_ROOT, serveStaticExport, type StaticHost } from "./e2e-utils.ts";
+
+setDefaultTimeout(60_000);
+
+let out = "";
+let host: StaticHost;
+let pages = 0;
+
+beforeAll(async () => {
+  out = await mkdtemp(join(tmpdir(), "slate-static-e2e-"));
+  const result = await buildStatic({ out, quiet: true });
+  pages = result.pages;
+  host = await serveStaticExport(out);
+});
+
+afterAll(async () => {
+  await host?.stop();
+  await rm(out, { recursive: true, force: true });
+});
+
+describe("static export", () => {
+  test("contains the full shell, bundle, icons, data and docs", async () => {
+    for (const file of ["index.html", "styles.css", "app.js", "favicon.svg", "vercel.json", "docs/index.json", "docs/assets/slate-lockup.svg", "data/mui-icons.json.gz"]) {
+      const info = await stat(join(out, file));
+      expect(info.size).toBeGreaterThan(0);
+    }
+    const bundle = await readFile(join(out, "app.js"), "utf8");
+    expect(bundle.length).toBeGreaterThan(20_000);
+    expect(bundle).not.toStartWith("console.error(");
+    const lines = bundle.split("\n").length;
+    expect(lines).toBeLessThan(200);
+  });
+
+  test("pre-renders every documentation page and the Vercel rewrites", async () => {
+    const entries = await listDocs(join(REPO_ROOT, "docs"));
+    expect(pages).toBe(entries.length);
+    const index = JSON.parse(await readFile(join(out, "docs/index.json"), "utf8")) as Array<{ slug: string; title: string }>;
+    expect(index).toEqual(entries);
+    for (const entry of index) {
+      const markdown = await readFile(join(out, "docs", `${entry.slug}.md`), "utf8");
+      expect(markdown.length).toBeGreaterThan(20);
+    }
+    const vercel = JSON.parse(await readFile(join(out, "vercel.json"), "utf8")) as { rewrites: Array<{ source: string; destination: string }> };
+    expect(vercel.rewrites).toEqual([
+      { source: "/api/docs", destination: "/docs/index.json" },
+      { source: "/api/docs/:slug", destination: "/docs/:slug.md" },
+    ]);
+  });
+
+  test("passes the static smoke contract", async () => {
+    const result = await smokeServer(host.url, { projects: false, server: false });
+    expect(result.checks.length).toBeGreaterThanOrEqual(7);
+  });
+
+  test("serves docs through the rewrite table", async () => {
+    const response = await fetch(new URL("api/docs/changelog", host.url));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("text/markdown");
+    expect(await response.text()).toContain("## 2026-12-28");
+    const index = await fetch(new URL("api/docs", host.url));
+    expect(index.headers.get("content-type")).toContain("application/json");
+    const docs = (await index.json()) as Array<{ slug: string }>;
+    expect(docs.some((entry) => entry.slug === "development")).toBe(true);
+  });
+
+  test("has no server-only APIs and blocks path escapes", async () => {
+    for (const path of ["api/projects", "api/network", "api/live/bridge.js", "api/fs/browse"]) {
+      const response = await fetch(new URL(path, host.url));
+      expect(response.status).toBe(404);
+    }
+    expect((await fetch(new URL("..%2Fpackage.json", host.url))).status).toBe(404);
+    expect((await fetch(new URL("docs/..%2Fpackage.json", host.url))).status).toBe(404);
+  });
+
+  test("the bundled client still has the identity and shared helpers", async () => {
+    const bundle = await readFile(join(out, "app.js"), "utf8");
+    expect(bundle).toContain("api/network");
+    expect(bundle).toContain("Share on local network");
+    expect(bundle).toContain("favicon.svg");
+    expect(bundle).toContain("insp-empty-brand");
+    expect(bundle).toContain("Slate · workspace");
+  });
+
+  test("requires a fresh source tree to rebuild cleanly", async () => {
+    const second = await mkdtemp(join(tmpdir(), "slate-static-e2e-2-"));
+    try {
+      const result = await buildStatic({ out: second, quiet: true });
+      expect(result.pages).toBe(pages);
+      for (const file of ["index.html", "app.js", "styles.css", "favicon.svg", "vercel.json", "docs/index.json"]) {
+        expect((await stat(join(second, file))).size).toBeGreaterThan(0);
+      }
+      // A stale file from an older export is removed by the clean rebuild.
+      await Bun.write(join(second, "stale.txt"), "old");
+      await buildStatic({ out: second, quiet: true });
+      await expect(stat(join(second, "stale.txt"))).rejects.toThrow();
+    } finally {
+      await rm(second, { recursive: true, force: true });
+    }
+  });
+});

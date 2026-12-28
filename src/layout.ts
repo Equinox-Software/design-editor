@@ -62,11 +62,19 @@ export function constrainSize(node: DesignNode, width: number, height: number): 
 }
 
 function clampWidth(node: DesignNode, width: number): number {
-  return constrainSize(node, width, node.h).w;
+  if (node.minW === undefined && node.maxW === undefined) return width;
+  let w = width;
+  if (node.minW !== undefined) w = Math.max(w, Math.max(0, node.minW));
+  if (node.maxW !== undefined) w = Math.min(w, Math.max(node.minW ?? 0, node.maxW));
+  return w;
 }
 
 function clampHeight(node: DesignNode, height: number): number {
-  return constrainSize(node, node.w, height).h;
+  if (node.minH === undefined && node.maxH === undefined) return height;
+  let h = height;
+  if (node.minH !== undefined) h = Math.max(h, Math.max(0, node.minH));
+  if (node.maxH !== undefined) h = Math.min(h, Math.max(node.minH ?? 0, node.maxH));
+  return h;
 }
 
 function nodeText(node: DesignNode): string {
@@ -352,39 +360,41 @@ function visitLayout(
   depth: number,
   rootId: string,
   entries: Map<string, LayoutEntry>,
-  resolved?: { w: number; h: number },
+  ids: string[],
+  resolvedW?: number,
+  resolvedH?: number,
 ): void {
-  let w = resolved?.w ?? node.w;
-  let h = resolved?.h ?? node.h;
-  if (resolved === undefined) {
+  let w = resolvedW ?? node.w;
+  let h = resolvedH ?? node.h;
+  if (resolvedW === undefined) {
     if (sizeMode(node, "x") === "hug") w = hugWidth(node);
     if (sizeMode(node, "y") === "hug") h = hugHeight(node, w);
+    const size = constrainSize(node, w, h);
+    w = size.w;
+    h = size.h;
   }
-  const size = constrainSize(node, w, h);
-  const entry: LayoutEntry = { node, parentId, rootId, depth, x, y, w: size.w, h: size.h };
+  const entry: LayoutEntry = { node, parentId, rootId, depth, x, y, w, h };
   entries.set(node.id, entry);
+  ids.push(node.id);
   if (node.children.length === 0) return;
   if (node.stack) {
-    const boxes = stackChildBoxes(node, entry.w, entry.h);
+    const boxes = stackChildBoxes(node, w, h);
     for (const child of node.children) {
-      const box = boxes.get(child.id) ?? { x: child.x, y: child.y, w: child.w, h: child.h };
-      visitLayout(child, entry.x + box.x, entry.y + box.y, node.id, depth + 1, rootId, entries, { w: box.w, h: box.h });
+      const box = boxes.get(child.id) ?? { x: child.x, y: child.y, w: clampWidth(child, child.w), h: clampHeight(child, child.h) };
+      visitLayout(child, x + box.x, y + box.y, node.id, depth + 1, rootId, entries, ids, box.w, box.h);
     }
     return;
   }
   for (const child of node.children) {
-    let cw = sizeMode(child, "x") === "hug" ? hugWidth(child) : clampWidth(child, child.w);
+    const cw = sizeMode(child, "x") === "hug" ? hugWidth(child) : clampWidth(child, child.w);
     const ch = sizeMode(child, "y") === "hug" ? hugHeight(child, cw) : clampHeight(child, child.h);
-    const constrained = constrainSize(child, cw, ch);
-    visitLayout(child, entry.x + child.x, entry.y + child.y, node.id, depth + 1, rootId, entries, { w: constrained.w, h: constrained.h });
+    visitLayout(child, x + child.x, y + child.y, node.id, depth + 1, rootId, entries, ids, cw, ch);
   }
 }
 
 function visitRoot(root: DesignNode, entries: Map<string, LayoutEntry>): string[] {
   const ids: string[] = [];
-  const before = new Map(entries);
-  visitLayout(root, root.x, root.y, null, 0, root.id, entries);
-  for (const id of entries.keys()) if (!before.has(id)) ids.push(id);
+  visitLayout(root, root.x, root.y, null, 0, root.id, entries, ids);
   return ids;
 }
 
@@ -421,32 +431,24 @@ export function updateLayout(doc: DesignDoc, previous: Map<string, LayoutEntry>,
       while (entry?.parentId) entry = previous.get(entry.parentId);
       rootId = entry?.node.id;
     }
-    if (!rootId || !currentRoots.has(rootId)) return computeLayout(doc);
+    if (!rootId) return computeLayout(doc);
+    // A removed root has no new entries to resolve; the regular pass below drops its old ones.
+    if (!currentRoots.has(rootId)) continue;
     changed.add(rootId);
   }
-  if (changed.size === 0) return new Map(doc.root.flatMap((root) => {
-    const list: Array<[string, LayoutEntry]> = [];
-    const walk = (node: DesignNode): void => {
-      const entry = previous.get(node.id);
-      if (entry) list.push([node.id, entry]);
-      for (const child of node.children) walk(child);
-    };
-    walk(root);
-    return list;
-  }));
   const previousGroups = LAYOUT_GROUPS.get(previous);
   if (previousGroups) {
     const entries = new Map(previous);
-    const keep = new Set(doc.root.map((root) => root.id).filter((id) => !changed.has(id)));
+    const keep = new Set<string>();
     for (const [rootId, ids] of previousGroups) {
-      if (keep.has(rootId)) continue;
+      if (!changed.has(rootId) && currentRoots.has(rootId)) {
+        keep.add(rootId);
+        continue;
+      }
       for (const id of ids) entries.delete(id);
     }
     const groups = new Map<string, string[]>();
-    for (const rootId of keep) {
-      const ids = previousGroups.get(rootId);
-      if (ids) groups.set(rootId, ids);
-    }
+    for (const rootId of keep) groups.set(rootId, previousGroups.get(rootId)!);
     for (const root of doc.root) {
       if (keep.has(root.id)) continue;
       groups.set(root.id, visitRoot(root, entries));

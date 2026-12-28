@@ -394,14 +394,19 @@ export function allTokens(doc: DesignDoc): Record<string, string> {
 
 /** Resolves "@token" chains against the document and library tokens; other values pass through. */
 export function resolveColor(doc: DesignDoc, value: string): string {
+  if (!value.startsWith("@")) return value;
   const tokens = allTokens(doc);
-  const seen = new Set<string>();
-  let current = value;
+  const name = value.slice(1);
+  const first = tokens[name];
+  if (first === undefined) return "#FF00AA"; // missing token - obviously wrong magenta
+  if (!first.startsWith("@")) return first;
+  const seen = new Set<string>([name]);
+  let current = first;
   while (current.startsWith("@")) {
-    const name = current.slice(1);
-    if (seen.has(name)) return "#FF00AA"; // a cycle - obviously wrong magenta
-    seen.add(name);
-    const next = tokens[name];
+    const nextName = current.slice(1);
+    if (seen.has(nextName)) return "#FF00AA"; // a cycle - obviously wrong magenta
+    seen.add(nextName);
+    const next = tokens[nextName];
     if (next === undefined) return "#FF00AA"; // missing token - obviously wrong magenta
     current = next;
   }

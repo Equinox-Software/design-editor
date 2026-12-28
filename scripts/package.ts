@@ -14,16 +14,16 @@ const VERSION = PKG.version;
 const ICON_PNG = join(ROOT, "packaging", "app-icon.png");
 const ICON_ICO = join(ROOT, "packaging", "app-icon.ico");
 
-type TargetId = "windows-x64" | "linux-x64" | "darwin-arm64" | "darwin-x64";
+export type TargetId = "windows-x64" | "linux-x64" | "darwin-arm64" | "darwin-x64";
 
-interface Target {
+export interface Target {
   id: TargetId;
   bun: string;
   binary: string;
   artifact: string;
 }
 
-const TARGETS: Record<TargetId, Target> = {
+export const TARGETS: Record<TargetId, Target> = {
   "windows-x64": { id: "windows-x64", bun: "bun-windows-x64", binary: "Slate.exe", artifact: "Slate-windows-x64.exe" },
   "linux-x64": { id: "linux-x64", bun: "bun-linux-x64", binary: "slate", artifact: "Slate-linux-x64.AppImage" },
   "darwin-arm64": { id: "darwin-arm64", bun: "bun-darwin-arm64", binary: "Slate", artifact: "Slate-macos-arm64.dmg" },
@@ -57,31 +57,33 @@ async function esc(value: string): Promise<string> {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-async function prepareAssets(): Promise<string> {
-  const assets = join(DIST, "assets");
+/** Builds and collects the files embedded into every desktop executable. */
+export async function prepareAssets(options: { root?: string; out?: string } = {}): Promise<string> {
+  const root = resolve(options.root ?? ROOT);
+  const assets = join(resolve(options.out ?? DIST), "assets");
   await rm(assets, { recursive: true, force: true });
   await mkdir(assets, { recursive: true });
 
-  const client = await Bun.build({ entrypoints: [join(ROOT, "src", "main.ts")], target: "browser", minify: true });
+  const client = await Bun.build({ entrypoints: [join(root, "src", "main.ts")], target: "browser", minify: true });
   if (!client.success) throw new Error(`client build failed\n${client.logs.map(String).join("\n")}`);
   await Bun.write(join(assets, "app.js"), client.outputs[0]);
 
-  const bridge = await Bun.build({ entrypoints: [join(ROOT, "src", "live-bridge-entry.ts")], target: "browser", format: "iife", minify: true });
+  const bridge = await Bun.build({ entrypoints: [join(root, "src", "live-bridge-entry.ts")], target: "browser", format: "iife", minify: true });
   if (!bridge.success) throw new Error(`bridge build failed\n${bridge.logs.map(String).join("\n")}`);
   await Bun.write(join(assets, "bridge.js"), bridge.outputs[0]);
 
   for (const file of ["index.html", "styles.css", "favicon.svg", "company-theme.example.json"]) {
-    await cp(join(ROOT, file), join(assets, file));
+    await cp(join(root, file), join(assets, file));
   }
-  if (await Bun.file(join(ROOT, "company-theme.json")).exists()) {
-    await cp(join(ROOT, "company-theme.json"), join(assets, "company-theme.json"));
+  if (await Bun.file(join(root, "company-theme.json")).exists()) {
+    await cp(join(root, "company-theme.json"), join(assets, "company-theme.json"));
   }
-  await cp(join(ROOT, "data"), join(assets, "data"), { recursive: true });
-  await cp(join(ROOT, "samples"), join(assets, "samples"), { recursive: true });
+  await cp(join(root, "data"), join(assets, "data"), { recursive: true });
+  await cp(join(root, "samples"), join(assets, "samples"), { recursive: true });
 
   await mkdir(join(assets, "docs"), { recursive: true });
-  for (const file of await readdir(join(ROOT, "docs"))) {
-    if (file.endsWith(".md")) await cp(join(ROOT, "docs", file), join(assets, "docs", file));
+  for (const file of await readdir(join(root, "docs"))) {
+    if (file.endsWith(".md")) await cp(join(root, "docs", file), join(assets, "docs", file));
   }
   return assets;
 }
@@ -254,7 +256,9 @@ async function main(): Promise<void> {
   console.log(`Built ${artifact}`);
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exit(1);
-});
+if (import.meta.main) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  });
+}

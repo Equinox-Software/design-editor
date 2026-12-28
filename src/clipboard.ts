@@ -23,15 +23,27 @@ function usedTokens(doc: DesignDoc, nodes: DesignNode[]): Record<string, string>
     add(node.fill);
     add(node.textColor);
     if (node.border) add(node.border.color);
+    for (const run of node.runs ?? []) if (run.color) add(run.color);
+    for (const property of node.properties ?? []) {
+      if (property.type === "color" && typeof property.default === "string") add(property.default);
+    }
+    for (const value of Object.values(node.props ?? {})) if (typeof value === "string") add(value);
   });
   return used;
 }
 
 function usedImages(doc: DesignDoc, nodes: DesignNode[]): Record<string, string> {
   const used: Record<string, string> = {};
-  walkNodes(nodes, ({ image }) => {
-    const url = image === undefined ? undefined : (doc.images?.[image] ?? doc.library?.images?.[image]);
-    if (image !== undefined && url !== undefined) used[image] = url;
+  const add = (name: string | undefined): void => {
+    const url = name === undefined ? undefined : (doc.images?.[name] ?? doc.library?.images?.[name]);
+    if (name !== undefined && url !== undefined) used[name] = url;
+  };
+  walkNodes(nodes, (node) => {
+    add(node.image);
+    for (const property of node.properties ?? []) {
+      if (property.type === "image" && typeof property.default === "string") add(property.default);
+    }
+    for (const value of Object.values(node.props ?? {})) if (typeof value === "string") add(value);
   });
   return used;
 }

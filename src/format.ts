@@ -248,6 +248,7 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
         return;
       case "font-family": {
         if (rest === "none") delete node.fontFamily;
+        else if (rest === "") fail(lineNo, 'expected a value after "font-family"');
         else node.fontFamily = rest.startsWith('"') ? readQuoted(rest, 0, lineNo).value : rest;
         return;
       }
@@ -748,6 +749,8 @@ function overrideLines(changes: Override, node: DesignNode): string[] {
   const lines: string[] = [];
   for (const key of OVERRIDABLE) {
     if (!(key in changes)) continue;
+    // Runs carry the text; the flattened `text` line would only repeat it.
+    if (key === "text" && "runs" in changes && node.runs && node.runs.length > 0) continue;
     if (key === "text") lines.push(`text "${escapeQuoted(node.text)}"`);
     else if (key === "fill") lines.push(`fill ${node.fill}`);
     else if (key === "textColor") lines.push(`color ${node.textColor}`);

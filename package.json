@@ -12,6 +12,8 @@
     "mcp": "bun run mcp/slate-layout.ts",
     "bench": "bun run bench/render.bench.ts",
     "test": "bun test",
+    "test:e2e": "bun test test/server.e2e.test.ts test/static.e2e.test.ts test/targets.e2e.test.ts",
+    "smoke": "bun run scripts/smoke.ts",
     "typecheck": "tsc --noEmit",
     "package": "bun run scripts/package.ts",
     "slate": "bun run slate.ts"

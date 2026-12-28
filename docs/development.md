@@ -7,7 +7,8 @@ TypeScript without dependencies.
 bun install
 bun run dev          # serve the editor, open the printed URL (PORT pins the port)
 bun run dev --host   # share on the local network and print the Network URL
-bun test             # unit tests, in a simulated browser where one is needed
+bun test             # unit, integration and e2e tests
+bun run test:e2e     # only the dev-server, static-export and target suites
 bun run typecheck
 bun run bench        # render benchmark: canvas, panels and a drag frame
 bun run build        # static export into dist/
@@ -39,6 +40,24 @@ localhost. Packaged desktop builds accept the same `--host` / `HOST` option.
 Binding to the network makes the editor, the local workspace API and the Live
 proxy reachable to other devices on that network, so use it on networks you
 trust. It stays off by default.
+
+## End-to-end tests and release smoke checks
+
+`test/server.e2e.test.ts` starts a real server against a temporary workspace
+and checks the page shell, bundle, docs, icons, network info, project
+create/save/conflict/history flow, path guards and the Live proxy.
+`test/static.e2e.test.ts` builds a static export into a temp folder and serves
+it through its `vercel.json` rewrites. `test/targets.e2e.test.ts` covers the
+desktop packaging assets and icons, the Android manifest/resources/WebView
+asset contract and the shared smoke launcher.
+
+`scripts/smoke.ts` is the common black-box check used by those tests and the
+release workflow: `bun run smoke -- http://localhost:4500/` checks a running
+instance, and `bun run smoke -- --exe dist/package/Slate-linux-x64.AppImage
+--host` starts a packaged executable, waits for its Local URL and runs the same
+checks. The release workflow runs it on the Windows `.exe`, the Linux
+`.AppImage`, and the macOS `.app` inside the built DMG, and verifies every
+required asset in the Android APK.
 
 ## Static export and deployment
 

@@ -64,9 +64,11 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
   step. Periodic recovery snapshots are kept in browser storage and can be
   restored from the same panel.
 - **Faster large files** - dragging reuses the cached layout of untouched
-  screen subtrees, the Layers panel renders only the rows around the scroll
-  position, and the icon grid appends new chunks and refreshes glyphs in place
-  instead of rebuilding thousands of cells.
+  screen subtrees, layout skips removed roots without a full rebuild, and the
+  canvas caches component recognition and box signatures so large documents
+  redraw roughly 2–3x faster. The Layers panel renders only the rows around the
+  scroll position, and the icon grid appends new chunks and refreshes glyphs in
+  place instead of rebuilding thousands of cells.
 - **Agent change previews** - the Agent chat shows a compact added / removed /
   changed layer diff before applying a suggestion; each change can be toggled
   on or off, Discard drops the suggestion, and Apply is one undoable step.
