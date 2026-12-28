@@ -28,6 +28,7 @@ await Bun.write(join(out, "index.html"), Bun.file(join(root, "index.html")));
 await Bun.write(join(out, "styles.css"), Bun.file(join(root, "styles.css")));
 // The icon catalogs are data, not code: the browser fetches them on demand.
 await cp(join(root, "data"), join(out, "data"), { recursive: true });
+await cp(join(root, "docs", "assets"), join(out, "docs", "assets"), { recursive: true });
 
 const entries = await listDocs();
 await Bun.write(join(out, "docs", "index.json"), `${JSON.stringify(entries, null, 2)}\n`);

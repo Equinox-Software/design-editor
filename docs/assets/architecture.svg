@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-label="Slate architecture">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a877f"/></marker></defs>
+<rect width="1200" height="660" rx="24" fill="#f7f5f0"/>
+<rect x="1" y="1" width="1198" height="658" rx="23" fill="none" stroke="#e2ded4"/>
+<text x="48" y="54" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="27" font-weight="700" fill="#1b1b1a">How Slate is put together</text>
+<text x="48" y="82" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" fill="#5f5d57">A pure TypeScript core in the browser, with an optional local Bun server for projects, live apps and agents</text>
+<rect x="40" y="108" width="760" height="500" rx="20" fill="#fbfaf7" stroke="#dcd8cf" stroke-width="1.5"/>
+<text x="62" y="139" font-family="Inter, system-ui, sans-serif" font-size="12.5" font-weight="700" letter-spacing="1.2" fill="#5f5d57">BROWSER</text>
+<text x="62" y="158" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#85827a">plain TypeScript DOM · no framework · no dependencies</text>
+<rect x="62" y="178" width="137" height="68" rx="14" fill="#f4f3ff" stroke="#d6d4f0" stroke-width="1.5"/>
+<text x="74" y="205" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">Canvas</text>
+<text x="74" y="224" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">canvas.ts</text>
+<rect x="208" y="178" width="137" height="68" rx="14" fill="#f4f3ff" stroke="#d6d4f0" stroke-width="1.5"/>
+<text x="220" y="205" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">Panels</text>
+<text x="220" y="224" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">panels.ts</text>
+<rect x="354" y="178" width="137" height="68" rx="14" fill="#f4f3ff" stroke="#d6d4f0" stroke-width="1.5"/>
+<text x="366" y="205" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">Screens</text>
+<text x="366" y="224" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">flow · preview.ts</text>
+<rect x="500" y="178" width="137" height="68" rx="14" fill="#f4f3ff" stroke="#d6d4f0" stroke-width="1.5"/>
+<text x="512" y="205" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">Live</text>
+<text x="512" y="224" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">live · bridge.ts</text>
+<rect x="646" y="178" width="137" height="68" rx="14" fill="#f4f3ff" stroke="#d6d4f0" stroke-width="1.5"/>
+<text x="658" y="205" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">Code</text>
+<text x="658" y="224" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">Slate · JSON · egui</text>
+<text x="62" y="160" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600" fill="#5f5d57">VIEWS &amp; INPUT</text>
+<rect x="62" y="288" width="232" height="76" rx="14" fill="#ffffff" stroke="#d8d4ca" stroke-width="1.5"/>
+<text x="74" y="315" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">Editor store</text>
+<text x="74" y="334" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">state.ts · selection · undo</text>
+<rect x="306" y="288" width="232" height="76" rx="14" fill="#ffffff" stroke="#d8d4ca" stroke-width="1.5"/>
+<text x="318" y="315" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">World layout</text>
+<text x="318" y="334" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">layout.ts · rects · stacks</text>
+<rect x="550" y="288" width="228" height="76" rx="14" fill="#ffffff" stroke="#d8d4ca" stroke-width="1.5"/>
+<text x="562" y="315" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">Document model</text>
+<text x="562" y="334" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">model.ts · tree · links</text>
+<text x="62" y="272" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600" fill="#5f5d57">EDITOR STATE</text>
+<path d="M 130 246 L 130 288" stroke="#8a877f" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<path d="M 250 246 L 250 288" stroke="#8a877f" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<path d="M 400 246 L 400 288" stroke="#8a877f" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<path d="M 530 246 L 530 288" stroke="#8a877f" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<path d="M 660 246 L 660 288" stroke="#8a877f" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="62" y="408" width="112" height="68" rx="14" fill="#eef7f2" stroke="#c9e0d5" stroke-width="1.5"/>
+<text x="74" y="435" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">Format</text>
+<text x="74" y="454" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">format.ts</text>
+<rect x="183" y="408" width="112" height="68" rx="14" fill="#eef7f2" stroke="#c9e0d5" stroke-width="1.5"/>
+<text x="195" y="435" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">Checks</text>
+<text x="195" y="454" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">checks.ts</text>
+<rect x="304" y="408" width="112" height="68" rx="14" fill="#eef7f2" stroke="#c9e0d5" stroke-width="1.5"/>
+<text x="316" y="435" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">Components</text>
+<text x="316" y="454" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">components.ts</text>
+<rect x="425" y="408" width="112" height="68" rx="14" fill="#eef7f2" stroke="#c9e0d5" stroke-width="1.5"/>
+<text x="437" y="435" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">Flow</text>
+<text x="437" y="454" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">flow.ts</text>
+<rect x="546" y="408" width="112" height="68" rx="14" fill="#eef7f2" stroke="#c9e0d5" stroke-width="1.5"/>
+<text x="558" y="435" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">Viewport</text>
+<text x="558" y="454" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">viewport.ts</text>
+<rect x="667" y="408" width="112" height="68" rx="14" fill="#eef7f2" stroke="#c9e0d5" stroke-width="1.5"/>
+<text x="679" y="435" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">Agent</text>
+<text x="679" y="454" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">agent.ts</text>
+<text x="62" y="392" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600" fill="#5f5d57">PURE CORE · NO DOM</text>
+<path d="M 400 364 L 400 408" stroke="#8a877f" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="62" y="518" width="716" height="62" rx="12" fill="#faf9f6" stroke="#e2ded4"/>
+<text x="80" y="544" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#3f57d4">.slate</text>
+<text x="128" y="544" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#2c2b27">plain-text design files — readable on disk, in code review and by agents</text>
+<text x="80" y="566" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#5f5d57">Autosave · project versions · share links · PNG/SVG exports · Mermaid flows</text>
+<rect x="830" y="108" width="330" height="500" rx="20" fill="#fbfaf7" stroke="#dcd8cf" stroke-width="1.5"/>
+<text x="852" y="139" font-family="Inter, system-ui, sans-serif" font-size="12.5" font-weight="700" letter-spacing="1.2" fill="#5f5d57">LOCAL BUN SERVER</text>
+<text x="852" y="158" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#85827a">optional · workspace &amp; integrations</text>
+<rect x="856" y="190" width="278" height="58" rx="14" fill="#ffffff" stroke="#d8d4ca" stroke-width="1.5"/>
+<text x="868" y="217" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">serve.ts</text>
+<text x="868" y="236" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">static editor · bundle</text>
+<rect x="856" y="262" width="278" height="58" rx="14" fill="#ffffff" stroke="#d8d4ca" stroke-width="1.5"/>
+<text x="868" y="289" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">project-server.ts</text>
+<text x="868" y="308" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">projects · git history</text>
+<rect x="856" y="334" width="278" height="58" rx="14" fill="#ffffff" stroke="#d8d4ca" stroke-width="1.5"/>
+<text x="868" y="361" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">codebase/ scanner</text>
+<text x="868" y="380" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">Tabris/Java · JSONForms</text>
+<rect x="856" y="406" width="278" height="58" rx="14" fill="#ffffff" stroke="#d8d4ca" stroke-width="1.5"/>
+<text x="868" y="433" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">live-server.ts</text>
+<text x="868" y="452" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">proxy · bridge</text>
+<rect x="856" y="478" width="278" height="58" rx="14" fill="#ffffff" stroke="#d8d4ca" stroke-width="1.5"/>
+<text x="868" y="505" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="650" fill="#1b1b1a">mcp/slate-layout.ts</text>
+<text x="868" y="524" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#5f5d57">tools for agents</text>
+<path d="M 800 200 L 856 220" stroke="#8a877f" stroke-width="1.8" fill="none" stroke-dasharray="5 5" marker-end="url(#arrow)"/>
+<path d="M 800 480 L 856 500" stroke="#8a877f" stroke-width="1.8" fill="none" stroke-dasharray="5 5" marker-end="url(#arrow)"/>
+<text x="856" y="575" font-family="Inter, system-ui, sans-serif" font-size="11" fill="#85827a">Everything is local; no database, no cloud.</text>
+</svg>

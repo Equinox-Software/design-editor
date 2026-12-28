@@ -1,135 +1,140 @@
 # Slate design editor
 
-A small visual design editor built around one idea: design lives next to
-code as a human-readable text file, on an infinite canvas, with layers, an
-inspector, tokens and an agent at your side.
+**Design lives next to code.** Slate is a small visual design editor whose
+designs are readable `.slate` text files on an infinite canvas - with layers,
+tokens, frameworks, prototypes and an agent at your side. Everything is
+dependency-free TypeScript running in the browser on Bun.
 
-Everything here is dependency-free TypeScript running in the browser:
+[Quick start](#quick-start) · [Showcase](#showcase) · [For designers](#for-designers) · [For developers](#for-developers) · [For AI agents](#for-ai-agents) · [Docs](#documentation)
+
+![Slate design editor - canvas, layers and inspector](docs/assets/screenshot-canvas.png)
+
+> **For designers:** draw screens, wire flows, preview on phone/tablet/desktop,
+> switch a project between MUI, egui and daisyUI looks, and catch contrast,
+> clipping and overflow issues before handoff.
+>
+> **For developers & agents:** every design is a deterministic text file, the
+> layout engine is a pure module, and the MCP server exposes layout, flow,
+> icons and JSONForms tools directly to coding agents.
+
+## Quick start
 
 ```sh
 bun install
-bun run dev
+bun run dev          # serves the editor (PORT=xxxx pins a port)
+bun test             # unit tests
+bun run typecheck
+bun run bench        # render benchmark
+bun run build        # static export into dist/
 ```
 
-Then open the printed URL (a random port unless `PORT` is set).
+Open the printed URL. `bun run dev` bundles the TypeScript on the fly, so there
+is no build step while developing.
 
-## What you can do
+## Showcase
 
-- **Canvas**: pan (space+drag, middle mouse or the pan tool), zoom (Cmd+scroll,
-  pinch, the zoom controls), marquee select, drag, resize with handles.
-- **Draw**: frames, rectangles, ellipses, text, icons and image placeholders
-  (`F`, `R`, `O`, `T`, `I`, `M`). Double click text to edit it in place, double
-  click empty canvas or a frame to add text there, or double-click a frame
-  title on the canvas to rename the screen. Image layers get their picture from
-  the inspector.
-- **Snapping**: a dragged layer catches the edges and centers of its parent frame
-  and of the layers beside it (`Alt` or the settings turn it off); `Center ↔`
-  and `Center ↕` in the inspector center it at once.
-- **Structure**: drag a layer into another frame or to a new place in a stack,
-  group and ungroup (`Cmd+G`), even out the space between layers, and copy, cut
-  and paste layers between designs.
-- **Search**: `Cmd+K` finds commands, screens and layers; a right click opens the
-  menu for the selection.
-- **Checks**: the `Checks` tab lists low contrast, cut-off text, small touch
-  targets, clipped layers, layers that break on a device, missing tokens and
+| Screens, states & flow | Preview on every viewport |
+| --- | --- |
+| ![Screens flow graph and cards](docs/assets/screenshot-screens.png) | ![Preview mode with phone viewport](docs/assets/screenshot-preview.png) |
+| **Component library & frameworks** | **JSONForms layouts & i18n** |
+| ![Components library with framework components](docs/assets/screenshot-components.png) | ![JSONForms layout and messages editor](docs/assets/screenshot-jsonforms.png) |
+
+**Settings, docs and resources** - one page for canvas defaults, keyboard,
+project files, autosave interval, screens from code, documentation, changelog
+and theme controls.
+
+![Settings page](docs/assets/screenshot-settings.png)
+
+## For designers
+
+- **Canvas & structure** - pan, zoom, marquee select, drag, resize, snapping to
+  edges and centers, stacks with gap/padding/wrap, group/ungroup, copy/paste,
+  and drag layers between frames.
+- **Draw anything** - frames, rectangles, ellipses, text, icons, image
+  placeholders (`F`, `R`, `O`, `T`, `I`, `M`). Double-click text or a frame
+  title to edit in place; double-click empty canvas or a frame to add text.
+- **Frameworks & components** - each project chooses a framework in its project
+  settings: **MUI (React)**, **egui (Rust)** or **daisyUI (Tailwind)**. The
+  Components library adds ready-made buttons, fields, selects, switches,
+  sliders, cards, dialogs, alerts, tabs, menus, lists, avatars, tables,
+  skeletons and more for that framework. Switching to a framework that lacks a
+  component warns first.
+- **Screens, states & links** - every root frame is a screen; root frames sharing
+  an id are states. The Screens tab draws the flow graph, lists states and
+  connections, flags dangling links and unreachable screens, exports Mermaid or
+  JSON, and exports screens/states as PNG sheets.
+- **Preview** - press `P` or `▶`: links navigate, and phone, tablet, desktop,
+  all side by side or any custom width are one click away.
+- **Checks** - the shield button in the bottom-left corner turns amber for
+  warnings, red with a count for errors, and lists low contrast, cut-off text,
+  small touch targets, clipped layers, missing tokens, broken viewports and
   flow problems. Click a finding to jump to its layer.
-- **Component looks and frameworks**: each project picks a framework (MUI,
-  egui or daisyUI) in its project settings, and the Library's Components tab
-  adds ready-made buttons, fields, cards and more for that framework. Switching
-  to a framework that lacks a component warns first. It only changes the look,
-  not the design. See
-  [docs/design-editor.md](docs/design-editor.md#component-looks-and-frameworks).
-- **Layers**: tree with nesting, filter, rename (double click), show/hide.
-- **Inspector**: position, size, fill (hex or `@token`), radius, opacity, text
-  properties, responsive rules, and stack layout (row/column, gap, padding, wrap)
-  for frames.
-- **JSONForms**: `Code` > `JSONForms` imports a JSONForms ui schema (with an
-  optional data schema) as a design, lists problems and exports the canvas
-  back to a ui schema. Controls are previewed as the MUI component the
-  JSONForms material renderers would use, and a layer's binding (type, scope,
-  label, options, rule) is edited in the inspector. See
-  [docs/jsonforms.md](docs/jsonforms.md).
-- **Rust · egui**: `Code` > `Rust` exports the design as an egui module
-  (tokens as `Color32` constants, one function per screen, stacks as
-  `ui.horizontal`/`ui.vertical`, text as headings/labels, buttons) and imports
-  egui builder code back onto the canvas. See [docs/egui.md](docs/egui.md).
-- **Theme**: light, dark or a custom company theme in the settings (`⚙` in the
-  top bar) - nine brand colors, edited as a grid or pasted as JSON. A
-  `company-theme.json` next to `index.html` is the default until someone picks
-  their own (see `company-theme.example.json`).
-- **Tokens**: named colors (`Library` tab); layers reference them with `@name`,
-  so changing a token updates every layer using it.
-- **Usage**: `Library` > `Usage` lists every color, component and element in
-  use with the exact screen/module path of each use - components are JSONForms
-  controls (by their MUI renderer) and nested frames (modules) - click a path
-  to jump to that layer on the canvas.
-- **Icons**: `Library` > `Icons` browses the complete MUI icon set (all five
-  themes) and every Iconify collection, toggling between the two, with search
-  and per-set browsing. An icon is a layer (`I` places the last pick), edited
-  in the inspector like any other layer. See
-  [docs/icons.md](docs/icons.md).
-- **Screens**: the `Screens` tab maps the app - every root frame is a screen,
-  frames sharing a screen id are states, and a layer's `link` is navigation.
-  It draws the flow graph, lists each screen's states and connections, flags
-  dangling links, unknown states and unreachable screens, and exports Mermaid
-  or JSON. A screen (or one state) can also be exported as a PNG image, with
-  the states drawn side by side under their titles. Screens and states can be
-  added right there. `L` links the selection by
-  clicking a target screen; the inspector edits screen id, state and start.
-  See [docs/screens.md](docs/screens.md).
-- **Preview**: `▶` (or `P`) runs the design as an app - links navigate, and the
-  screen's state and the viewport (phone, tablet, desktop, all three at once or any
-  width) can be switched from the preview bar or the settings panel. See [docs/screens.md](docs/screens.md).
-- **Live**: the `Live` tab opens a running web app by URL and edits its UI in
-  place. Local addresses are proxied through the editor server so their DOM is
-  reachable directly; any other origin joins through the bridge script. Pick an
-  element, change its styles, and copy the result back as CSS. See
-  [docs/live.md](docs/live.md).
-- **Agent**: `Cmd+J` opens the chat. It understands local commands like "add a
-  card", "duplicate", "3 variants", "radius to 16", "stack selection column
-  gap 12", "align center". Results are marked *To Review* until you resolve
-  them.
-- **Comments**: the comment tool (`C`) pins a note anywhere on the canvas. Notes
-  are full Markdown with mermaid diagrams (flowchart, sequence, pie), show a
-  live preview while typing, render in the comments panel, and are saved with
-  the design. See [docs/comments.md](docs/comments.md).
-- **Code view**: `Code` > `Slate` shows the live `.slate` source; edit it and hit
-  Apply to change the design from text.
-- **Files** (`☰`): Save downloads a `.slate` file (or writes back to the project file
-  that is open), Open reads one, Share copies a link that carries the whole
-  design in the URL hash. The current design is also auto-saved to
-  localStorage.
-- **Projects**: the `Projects` tab lists design workspaces from the workspace
-  root (`~/.local/share/slate/projects`, or `SLATE_PROJECTS`). The wizard
-  creates a project from a template or imports one from a git URL or a local
-  folder, and opening a project file makes Save write back to it. Every
-  workspace is versioned with git (History shows, diffs and restores saved
-  versions) and can be connected to the codebase its UI belongs to. See
-  [docs/projects.md](docs/projects.md).
-- **Settings and docs**: the settings page (`⚙`) holds the workspace defaults
-  and links to the documentation (Markdown pages in the repository's `docs/`
-  directory, served by `serve.ts`) and the [changelog](docs/changelog.md). The
-  code views open from the code icon at the bottom-left corner of the canvas.
+- **Tokens, themes & usage** - named colors (`@ink`, `@paper`), live token
+  updates, light/dark/company themes (`company-theme.json`), and a Usage view
+  showing where every color, component and element is used.
+- **Projects** - create from templates, import from git or a folder, connect a
+  codebase, save with `Cmd+S` / `Ctrl+S` (also while typing), see every save as
+  a git version, compare/restore history, and optionally autosave after a
+  configurable interval.
+- **Live editing & capture** - open a running web app in the Live tab, pick
+  elements, edit styles and copy the CSS back. Capture the page as editable
+  layers, take full-page or drawn-box PNG screenshots, or record a video with
+  press/hold/key interaction dots.
+- **Code & i18n** - edit the `.slate` source, import/export JSONForms layouts
+  with MUI previews and `${key}` translations, export `messages.json` (React)
+  or `messages.properties` (Java/Tabris), and export/import Rust egui code.
+- **Files & sharing** - open/save `.slate` files, open JSONForms JSON or
+  bundles, share a design via URL hash, and keep work in browser storage.
+- **Comments, icons & find** - Markdown review notes with Mermaid diagrams,
+  the full MUI and Iconify catalogs, find/replace, command search (`Cmd+K`) and
+  keyboard shortcuts (`?`).
+- **Every screen size** - desktop side panels, tablet/phone drawers, touch
+  pinch-zoom and larger touch targets.
 
-## Desktop, tablet and phone
+## For developers
 
-The editor fills the window at every size, with the chrome adapting:
+### How Slate fits together
 
-- **Desktop** - the layers tree and the inspector sit beside the canvas.
-- **Tablet** - both become slide-in drawers toggled from the dock (`Layers`,
-  `Inspector`), so the canvas keeps the width.
-- **Phone** - the top bar folds into two rows (the tab strip scrolls), the tool
-  bar sits above the dock, and panels fill the screen.
+![Slate architecture](docs/assets/architecture.svg)
 
-Touch works throughout: one finger drags, selects and draws, two fingers
-pinch-zoom and pan, and touch targets grow on coarse pointers.
+```mermaid
+flowchart LR
+  A[Canvas & inspector] --> B[".slate document (plain text)"]
+  B --> C[Screens, states & checks]
+  C --> D[Preview & PNG export]
+  C --> E[Code bridges: Slate · JSONForms · egui]
+  B --> F[Projects & git history]
+  F --> G[Codebase scanner: Tabris/Java · React forms]
+  G --> A
+  H[MCP layout tools] --> B
+  I[Live app bridge] --> A
+```
 
-## The .slate format
+### Where the code lives
 
-A line-based, human-readable design language (see `samples/` - `moonbox.slate`,
-`reisetipps.slate` (a Bodensee Guide built from the real reisetipps-sv theme),
-`search-form.slate`, a JSONForms MUI search form, `shop-flow.slate`, a linked
-shopping flow, and `icons.slate`, an icon sheet):
+![Lines of code by area](docs/assets/codebase-chart.svg)
+
+| Layer | Modules | Responsibility |
+| --- | --- | --- |
+| **Editor UI** | `index.html`, `styles.css`, `src/main.ts`, `src/panels.ts`, `src/canvas.ts`, `src/interaction.ts` | Markup, design-system CSS, wiring, reconciling DOM renderer, pointer/keyboard input, panels and inspector |
+| **State & model** | `src/model.ts`, `src/state.ts`, `src/layout.ts`, `src/snap.ts`, `src/structure.ts`, `src/clipboard.ts` | Document tree, selection/undo history, absolute layout with stacks, snapping, grouping and paste |
+| **Pure core** | `src/format.ts`, `src/checks.ts`, `src/flow.ts`, `src/components.ts`, `src/viewport.ts`, `src/agent.ts`, `src/find.ts`, `src/overview.ts` | `.slate` parse/serialize, design checks, screens/links analysis, framework component looks, responsive rules, local command agent |
+| **Code bridges** | `src/jsonforms.ts`, `src/form-layout.ts`, `src/egui.ts`, `src/export-image.ts`, `src/icons.ts`, `src/icon-browser.ts` | JSONForms UI schema ⇄ design + MUI previews, egui import/export, SVG/PNG mock sheets, icon catalogs |
+| **Preview & live** | `src/preview.ts`, `src/live.ts`, `src/live-bridge.ts`, `src/live-capture.ts`, `src/live-shot.ts`, `src/live-protocol.ts` | Device previews and navigation, live app proxy/bridge, in-place style editing, page capture and media capture |
+| **Docs & helpers** | `src/i18n.ts`, `src/settings.ts`, `src/projects.ts`, `src/file-session.ts`, `src/docs.ts`, `src/markdown.ts`, `src/mermaid.ts`, `src/theme.ts`, `src/skeleton.ts` | Message catalogs (`.properties` and React `messages.json`), browser settings, workspace client, docs/Markdown/Mermaid rendering, themes, loading skeletons |
+| **Server & workspace** | `serve.ts`, `project-server.ts`, `docs-server.ts`, `live-server.ts`, `build-static.ts` | On-the-fly bundling, static export, git-versioned projects, docs endpoint, loopback live proxy |
+| **Codebase scanner** | `codebase/scan.ts`, `codebase/java-project.ts`, `codebase/java.ts`, `codebase/java-ui.ts`, `codebase/swt-layout.ts` | Finds Tabris/Java pages and JSONForms forms, runs Java builders/templates and draws screens with translated texts |
+| **MCP & tooling** | `mcp/slate-layout.ts`, `tools/build-mui-icons.ts`, `bench/render.bench.ts` | Layout/flow/icons/JSONForms MCP tools for agents, icon catalog builder, render benchmark |
+
+The canvas reconciles its DOM: layers keep their elements between renders and
+only changed properties are written. Panels cache on the document revision, so
+re-renders are cheap. Pure modules are DOM-free and directly unit-tested.
+
+### The `.slate` format
+
+A line-based, human-readable design language. See `samples/` for
+`moonbox.slate`, `reisetipps.slate`, `search-form.slate`, `shop-flow.slate`,
+`icons.slate` and `egui-app.slate`:
 
 ```
 name "Moonbox"
@@ -153,50 +158,106 @@ frame "Player" 40 40 360 640 {
 }
 ```
 
-Nodes are `frame|rect|ellipse|text "name" [x y w h] { ... }` and nest. Inside the
-braces: `fill`, `radius`, `opacity`, `border <color> <width>`, `stack <row|column>
-gap <n> pad <n>`, `wrap`, `resize <x> <y>`, `hide-on <devices>`,
-`component <name>` (see [docs/screens.md](docs/screens.md#how-a-screen-adapts)
-and [docs/design-editor.md](docs/design-editor.md#component-looks)), `hidden`, `jf <json>` (a JSONForms ui schema element), and for
-text `size <px> [weight]`, `color`, `align`, `text "..."`. Root frames add
-`screen "id"`, `state "name"` and `start`; any layer can carry `link "Screen"
-[state "name"]` as its navigation target. `#` starts a comment line. At document
-level, `jf-data { ... }` holds the JSONForms data schema as a JSON block, and
-`comment <x> <y> [author "..."] [resolved] { ... }` holds a Markdown review note
-(see [docs/comments.md](docs/comments.md)). The parser (`src/format.ts`)
-reports errors with line numbers.
+Nodes are `frame|rect|ellipse|text|icon|image "name" [x y w h] { ... }` and nest.
+Inside braces: `fill`, `radius`, `opacity`, `border <color> <width>`,
+`stack <row|column> gap <n> pad <n>`, `wrap`, `resize <x> <y>`,
+`hide-on <devices>`, `component <name>`, `hidden`, `image "name"`,
+`jf <json>`, and for text `size <px> [weight]`, `color`, `align`,
+`text "..."`. Root frames add `screen "id"`, `state "name"` and `start`; any
+layer can carry `link "Screen" [state "name"]`. Document level: `jf-data { ... }`
+(JSONForms data schema), `jf-messages <json>` (i18n texts),
+`image-data "name" data:...` and `comment <x> <y> [author "..."] [resolved] { ... }`
+(Markdown review notes with Mermaid diagrams). `#` starts a comment line. The
+parser reports errors with line numbers.
+
+### Codebase scanning & i18n
+
+Connected projects can point at a local codebase. Slate finds Tabris/Java pages
+and JSONForms `uiSchema`/`schema` JSON files, executes the Java builders to
+draw real layouts, and reads translations from:
+
+- Java/Tabris resource bundles (`.properties`, NLS and `ResourceBundle`), and
+- React `messages.json` files - flat maps, nested objects and react-intl
+  `defaultMessage` descriptors, with locale suffixes or locale folders.
+
+The language is chosen in the project's **Screens in code** bar. JSONForms forms
+can also edit texts in the JSONForms tab and download them as `messages.json`
+(React) or `messages.properties` (Tabris/Java).
+
+### Live editing & media capture
+
+The Live tab opens a local app through the editor's loopback proxy (or another
+origin through the bridge script), applies inline `!important` style overrides
+and copies them back as CSS. **Capture ▾** offers full-page screenshot, drawn
+box screenshot, and video recording with an optional interaction-dot overlay
+for clicks, holds and key presses.
+
+## For AI agents
+
+This repository is intentionally agent-friendly: the state model is plain data,
+the layout/MCP layer is pure, and every design can be read and written without
+a browser.
+
+- **Read this first:** [`src/format.ts`](src/format.ts) (`.slate` grammar),
+  [`src/model.ts`](src/model.ts) (document types), [`src/layout.ts`](src/layout.ts)
+  (resolved rectangles), [`src/checks.ts`](src/checks.ts) (design findings).
+- **Use the MCP server:** [`mcp/slate-layout.ts`](mcp/slate-layout.ts) exposes
+  layout and authoring tools over stdio. Tools take a design inline (`design`)
+  or from a file (`path`); node ids are index paths (`0`, `0.1`, `0.2.1`) and
+  stay stable while the structure does.
+
+```json
+{
+  "mcp": {
+    "slate-layout": {
+      "type": "local",
+      "command": ["bun", "/path/to/design-editor/mcp/slate-layout.ts"]
+    }
+  }
+}
+```
+
+| MCP tool | What it does |
+| --- | --- |
+| `layout_compute` | Every node's resolved world rectangle in tree order (stacks resolved) |
+| `layout_node` | One node by id: local/world rect, style, text, children |
+| `layout_check` | Overflow, unknown `@tokens`, empty sizes, sibling overlaps |
+| `layout_place` | Move/resize a node and return the updated design |
+| `layout_stack` | Make a frame's children a row/column stack, or unstack |
+| `layout_fit` | The zoom/pan a viewport of a given size would get |
+| `flow_overview`, `flow_link`, `flow_screen`, `flow_export` | Read and edit screen states, links and flow exports |
+| `form_import`, `form_export`, `form_check` | JSONForms layouts and validation |
+| `mock_export` | Render screens as SVG mock sheets |
+
+- **Invariants:** `.slate` serialization is deterministic (sorted keys, stable
+  numbers); pure modules (`model`, `layout`, `format`, `flow`, `checks`,
+  `components`, `viewport`, `i18n`, `agent`) have no DOM dependencies; the
+  editor is dependency-free TypeScript served by Bun.
+- **Test/verify:** `bun test` (unit tests in `test/`), `bun run typecheck`,
+  `bun run build`, `bun run bench`.
+- **Read the docs as text:** every page in [`docs/`](docs/) is plain Markdown;
+  [`docs/README.md`](docs/README.md) is the index.
+
+## Documentation
+
+| Page | What it covers |
+| --- | --- |
+| [Design editor](docs/design-editor.md) | Canvas, views, themes, component looks, settings and the `.slate` format |
+| [Projects](docs/projects.md) | Workspaces, templates, git history, codebases, autosave and API |
+| [Screens, states and links](docs/screens.md) | Flow model, Screens tab, preview mode and viewport adaptation |
+| [Comments](docs/comments.md) | Markdown review notes and Mermaid comment syntax |
+| [JSONForms layouts](docs/jsonforms.md) | Import/export, MUI control inference, messages and i18n |
+| [egui apps](docs/egui.md) | Rust egui export and import |
+| [Icons](docs/icons.md) | Icon layers and the MUI/Iconify browser |
+| [Live UI editing](docs/live.md) | Running apps, bridge, CSS overrides and media capture |
+| [Keyboard shortcuts](docs/shortcuts.md) | Every shortcut |
+| [Development](docs/development.md) | Running, testing, building, deploying and MCP |
+| [Changelog](docs/changelog.md) | User-visible changes, newest first |
 
 ## Shortcuts
 
-Press `?` in the editor, or see [docs/shortcuts.md](docs/shortcuts.md).
-
-While editing text: `Enter` commits, `Shift+Enter` adds a line break and
-`Esc` cancels. The tool bar and the tab bar are single Tab stops - arrow keys
-move inside them.
-
-## Layout of the code
-
-- `src/model.ts` - document types and tree helpers (pure)
-- `src/layout.ts` - absolute layout of the tree incl. stack layouts (pure)
-- `src/format.ts` - `.slate` parser and serializer (pure)
-- `src/flow.ts` - screens, states, links, issues and the graph layout (pure)
-- `src/components.ts` - which UI component a layer stands for, for the looks (pure)
-- `src/snap.ts` - snapping to edges and centers (pure)
-- `src/structure.ts` - grouping, spacing and moving layers between frames (pure)
-- `src/clipboard.ts` - layers as text for copy and paste (pure)
-- `src/checks.ts` - design checks (pure)
-- `src/commands.ts`, `src/palette.ts`, `src/menu.ts` - command search, its dialog, menus
-- `src/viewport.ts` - viewport presets and how a screen adapts to them (pure)
-- `src/preview.ts` - preview mode: navigation, states and viewports
-- `src/theme.ts` - light/dark/custom app themes and the color math
-- `src/agent.ts` - the local agent command interpreter (pure)
-- `src/state.ts` - editor state, selection, snapshot undo/redo
-- `src/canvas.ts` - DOM renderer of the canvas and selection chrome
-- `src/interaction.ts` - pointer/keyboard handling, text editing
-- `src/panels.ts` - layers, tokens, inspector, comments
-- `src/markdown.ts`, `src/mermaid.ts` - Markdown rendering and Mermaid diagrams
-- `src/main.ts` - wiring, toolbar, tabs, share/save/open
-- `serve.ts` - Bun static server with on-the-fly bundling
-- `bench/render.bench.ts` - render benchmark (`bun run bench`)
-
-Tests for the pure modules live in `test/` (`bun test`).
+Press `?` in the editor for the full table. Highlights: `V` select, `H` pan,
+`F` frame, `R` rect, `O` ellipse, `T` text, `I` icon, `M` image, `C` comment,
+`P` preview, `Cmd/Ctrl+S` save (also while typing), `Cmd/Ctrl+K` command
+search, `Cmd/Ctrl+J` agent, `?` shortcuts. While editing text: `Enter` commits,
+`Shift+Enter` adds a line break and `Esc` cancels.

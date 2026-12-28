@@ -8,7 +8,7 @@ import { handleProjectsRequest } from "./project-server.ts";
 
 const root = import.meta.dir;
 /** The files and folders the page may load; the rest of the repository stays private. */
-const PAGE_FILES = ["index.html", "styles.css", "company-theme.json", "company-theme.example.json", "data", "samples"];
+const PAGE_FILES = ["index.html", "styles.css", "company-theme.json", "company-theme.example.json", "data", "samples", "docs/assets"];
 let cached: { js: Uint8Array<ArrayBuffer>; stamp: string } | null = null;
 
 /** Changes whenever a source file is added, removed or saved. */
