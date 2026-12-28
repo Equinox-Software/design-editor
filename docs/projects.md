@@ -110,8 +110,15 @@ without a configured git identity gets commits as `Slate`.
 of the codebase whose UI is being designed (picked with the same folder
 browser). The link is stored in `.slate-workspace.json` inside the workspace
 and shows on the card - with **Change** and **Disconnect** - so it is always
-clear which code a workspace's designs belong to. Drawn screens use the
-chosen language's texts from Java/Tabris `.properties` bundles and React
+clear which code a workspace's designs belong to. **Screens in code** lists
+Tabris pages and dialogs written in Java, JSONForms ui schemas, and exported
+React components in `.tsx`/`.jsx` files. A React component is sketched from its
+JSX: common MUI and daisyUI components (buttons, text fields, selects,
+toggles, cards, lists, tables, tabs, dialogs, alerts and more), props such as
+labels, placeholders and `helperText`, text, simple constants, conditionals
+and `t(...)`/`formatMessage` labels. Screens get `source` metadata
+(`file#Component`) so **Compare with code** redraws them too. Drawn screens use
+the chosen language's texts from Java/Tabris `.properties` bundles and React
 `messages.json` files in the codebase. The file is machine-local
 configuration, excluded from the workspace's git, so restoring a version never
 drops the link. A path that has moved away is marked `missing`; the designs
@@ -148,3 +155,6 @@ writes from another origin are refused.
   history is kept.
 - The editor commits but never pushes, and it does not run git hooks.
 - Files are handled as text (designs, JSON, Markdown).
+- React screens are sketched from JSX source, not executed: hooks, state,
+  data fetching and custom component internals are not evaluated, and custom
+  components are sketched from their children.

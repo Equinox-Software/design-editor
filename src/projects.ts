@@ -35,7 +35,7 @@ export interface CodeScreen {
   id: string;
   name: string;
   module: string;
-  kind: "page" | "form";
+  kind: "page" | "form" | "react";
   file: string;
 }
 
@@ -588,7 +588,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     }
     const { screens, languages } = state.found;
     if (screens.length === 0) {
-      holder.append(el("div", "projects-note", "No screens found. Slate reads Tabris pages and dialogs written in Java, and JSONForms ui schemas."), button("Look again", "ghost-btn small", () => void load(true)));
+      holder.append(el("div", "projects-note", "No screens found. Slate reads Tabris pages and dialogs written in Java, JSONForms ui schemas, and React components in TSX/JSX files."), button("Look again", "ghost-btn small", () => void load(true)));
       return;
     }
 

@@ -1,10 +1,12 @@
-// The screens of a connected codebase: Java pages and JSONForms forms, found
-// and drawn in place. Nothing is copied from the codebase or written to it.
+// The screens of a connected codebase: Java pages, JSONForms forms and React
+// components, found and drawn in place. Nothing is copied from the codebase or
+// written to it.
 
 import { readdir } from "node:fs/promises";
 import { closeSync, openSync, readFileSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { drawForm } from "../src/form-layout.ts";
+import { drawReactScreen, findReactScreens, type ReactScreen } from "./react.ts";
 import { parseUiSchema } from "../src/jsonforms.ts";
 import { createDoc, type DesignDoc, type DesignNode } from "../src/model.ts";
 import { JavaProject, PAGE_CLASS } from "./java-project.ts";
@@ -13,11 +15,11 @@ import { PHONE, type Picture, type ScreenSize } from "./java-ui.ts";
 import { DEFAULT_LOOK, drawPage, type AppLook, type StoredPicture } from "./swt-layout.ts";
 
 export interface CodeScreen {
-  /** Stable within the codebase: the class name of a page or the path of a ui schema. */
+  /** Stable within the codebase: class name, ui schema path, or file#Component. */
   id: string;
   name: string;
   module: string;
-  kind: "page" | "form";
+  kind: "page" | "form" | "react";
   /** Path of the source file, relative to the codebase. */
   file: string;
 }
@@ -29,6 +31,7 @@ export interface CodeScreens {
 }
 
 const SKIPPED = /(^|\/)(node_modules|build|target|dist|coverage|out|bin|\.[^/]+|tests?|__tests__|src\/test)\//;
+const SKIPPED_REACT_FILE = /\.(test|spec|stories|story)\.(tsx|jsx)$/i;
 const UI_SCHEMA = /(ui[-_]?schema|\.ui)\.json$/i;
 
 async function run(root: string, args: string[]): Promise<string | null> {
@@ -49,8 +52,8 @@ interface Listing {
   hasMenu: boolean;
 }
 
-const PATTERNS = ["*.java", "*.properties", "*.json", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.svg", "*/values/colors.xml"];
-const WANTED = /\.(java|properties|json|png|jpe?g|gif|svg)$|(^|\/)values\/colors\.xml$/;
+const PATTERNS = ["*.java", "*.properties", "*.json", "*.tsx", "*.jsx", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.svg", "*/values/colors.xml"];
+const WANTED = /\.(java|properties|json|tsx|jsx|png|jpe?g|gif|svg)$|(^|\/)values\/colors\.xml$/;
 const MENU_ENTRY = /getUIConfiguration\(\)\.addActionConfiguration/;
 
 async function withPages(root: string, paths: string[]): Promise<Pick<Listing, "candidates" | "hasMenu">> {
@@ -92,7 +95,7 @@ async function listFiles(root: string): Promise<Listing> {
     const paths = await walk(root);
     listing = { paths, ...(await withPages(root, paths)) };
   }
-  return { ...listing, paths: listing.paths.filter((path) => !SKIPPED.test(path)) };
+  return { ...listing, paths: listing.paths.filter((path) => !SKIPPED.test(path) && !SKIPPED_REACT_FILE.test(path)) };
 }
 
 const folderOf = (path: string): string => path.slice(0, Math.max(0, path.lastIndexOf("/")));
@@ -163,6 +166,7 @@ export class Codebase {
     private readonly java: JavaProject,
     private readonly forms: Form[],
     private readonly pages: CodeScreen[],
+    private readonly react: ReactScreen[],
     private readonly language: string,
     private readonly hasMenu: boolean,
   ) {}
@@ -185,7 +189,17 @@ export class Codebase {
       const folder = titleCase(id.split(".").at(-2) ?? "");
       return { id, name: count(named, named[index]) > 1 ? `${name} (${modules.get(id)!} ${folder})` : named[index], module: modules.get(id)!, kind: "page", file };
     });
-    return new Codebase(root, paths, java, findForms(paths), screens, language, hasMenu);
+    const reactFiles = paths.filter((path) => /\.(tsx|jsx)$/i.test(path));
+    const reactSources = await Promise.all(
+      reactFiles.map(async (file) => {
+        const full = join(root, file);
+        return { file, time: statSync(full).mtimeMs, source: await Bun.file(full).text() };
+      }),
+    );
+    const react = reactSources.flatMap(({ file, source }) => findReactScreens(file, source));
+    const codebase = new Codebase(root, paths, java, findForms(paths), screens, react, language, hasMenu);
+    for (const { file, time } of reactSources) codebase.read.set(file, time);
+    return codebase;
   }
 
   isStale(): boolean {
@@ -201,8 +215,9 @@ export class Codebase {
       if (language) languages.add(language);
     }
     const forms = this.forms.map(({ schema: _schema, ...screen }) => screen);
+    const react = this.react.map(({ tree: _tree, values: _values, framework: _framework, ...screen }) => screen);
     const order = (a: CodeScreen, b: CodeScreen): number => a.module.localeCompare(b.module) || a.name.localeCompare(b.name);
-    return { screens: [...this.pages, ...forms].sort(order), languages: [...languages].sort() };
+    return { screens: [...this.pages, ...forms, ...react].sort(order), languages: [...languages].sort() };
   }
 
   /** Colors of the app's own Android theme, by name. */
@@ -230,7 +245,7 @@ export class Codebase {
   }
 
   private storePicture(path: string, loader: string, images: Record<string, string>): StoredPicture | null {
-    const best = findPicture(this.paths, path, this.java.fileOf(loader));
+    const best = findPicture(this.paths, path, this.java.fileOf(loader) ?? loader);
     if (!best) return null;
     const bytes = readFileSync(join(this.root, best));
     if (bytes.length > MAX_PICTURE) return null;
@@ -263,7 +278,7 @@ export class Codebase {
     const messages: Record<string, string> = {};
     const images: Record<string, string> = {};
     const look = this.look(size, images);
-    const all = new Map<string, CodeScreen | Form>([...this.pages, ...this.forms].map((screen) => [screen.id, screen]));
+    const all = new Map<string, CodeScreen | Form>([...this.pages, ...this.forms, ...this.react].map((screen) => [screen.id, screen]));
     for (const id of ids) {
       const screen = all.get(id);
       if (!screen) {
@@ -271,7 +286,11 @@ export class Codebase {
         continue;
       }
       try {
-        const node = screen.kind === "page" ? drawPage(this.java.render(id, size), screen.name, look) : this.drawForm(screen as Form, messages);
+        const node = screen.kind === "page"
+          ? drawPage(this.java.render(id, size), screen.name, look)
+          : screen.kind === "form"
+            ? this.drawForm(screen as Form, messages)
+            : drawReactScreen(screen as ReactScreen, this.messagesFor(screen.file), size, (src) => this.reactPicture(src, screen.file, images));
         node.source = id;
         doc.root.push(node);
       } catch (error) {
@@ -293,6 +312,29 @@ export class Codebase {
     const node = drawForm(form.name, uiSchema, { dataSchema, messages });
     for (const [, key] of JSON.stringify([uiSchema, dataSchema]).matchAll(/\$\{([^}]+)\}/g)) if (messages[key] !== undefined) used[key] = messages[key];
     return node;
+  }
+
+  /** Stores a picture a React component names, relative to its source file or below the codebase root. */
+  private reactPicture(source: string, file: string, images: Record<string, string>): string | null {
+    if (!source || /^(?:data:|https?:|blob:)/i.test(source)) return null;
+    if (!/\.(png|jpe?g|gif|svg)$/i.test(source)) return null;
+    const parts = folderOf(file).split("/").filter(Boolean);
+    const raw = source.replace(/^\/+/, "");
+    if (!source.startsWith("/")) {
+      for (const segment of raw.split("/")) {
+        if (segment === "." || segment === "") continue;
+        if (segment === "..") parts.pop();
+        else parts.push(segment);
+      }
+    } else parts.splice(0, parts.length, ...raw.split("/").filter(Boolean));
+    const normalized = parts.join("/");
+    const best = this.paths.includes(normalized) ? normalized : findPicture(this.paths, normalized, file);
+    if (!best) return null;
+    try {
+      return this.storePicture(best, file, images)?.name ?? null;
+    } catch {
+      return null;
+    }
   }
 }
 

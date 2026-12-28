@@ -69,6 +69,69 @@ public class PlantPage extends GardenPage {
   "web/messages/messages.json": JSON.stringify({ plant: { name: "Plant name" } }),
   "web/messages/messages.de.json": JSON.stringify({ plant: { name: { defaultMessage: "Pflanzenname", description: "Name of the plant" } } }),
   "garden/img/leaf.png": PNG,
+  "web/src/pages/plants/PlantSearch.tsx": `import { Alert, Box, Button, Card, CardContent, CardHeader, Checkbox, FormControlLabel, List, ListItem, ListItemText, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from "@mui/material";
+import leaf from "../../../../garden/img/leaf.png";
+
+function InternalRow() {
+  return <Typography>Internal helper</Typography>;
+}
+
+export default function PlantSearch({ title = "Find plants" }: Props) {
+  const submit = "Search";
+  if (loading) return <Typography>Loading</Typography>;
+  return (
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 2, p: 2 }}>
+      <Typography variant="h4">{title}</Typography>
+      <Stack direction="row" spacing={1}>
+        <TextField label={t("plant.name")} placeholder="Plant name" fullWidth />
+        <Button variant="contained">{submit}</Button>
+      </Stack>
+      <img src={leaf} alt="Leaf" width={64} height={40} />
+      <FormControlLabel control={<Checkbox checked />} label="Hardy" />
+      <Card>
+        <CardHeader title="Family" subheader="Roses and daisies" />
+        <CardContent>
+          <List>
+            <ListItem><ListItemText primary="Roses" secondary="12 plants" /></ListItem>
+          </List>
+          {error && <Alert severity="error">Could not load</Alert>}
+        </CardContent>
+      </Card>
+      <Table>
+        <TableHead><TableRow><TableCell>Name</TableCell><TableCell>Count</TableCell></TableRow></TableHead>
+        <TableBody><TableRow><TableCell>Roses</TableCell><TableCell>12</TableCell></TableRow></TableBody>
+      </Table>
+    </Box>
+  );
+}
+
+function Hidden() { return <div />; }`,
+  "web/src/pages/plants/PlantSearch.test.tsx": `export function TestOnly() { return <div>Should not be listed</div>; }`,
+  "web/src/routes/garden/GardenOverview.jsx": `export function GardenOverview() {
+  return (
+    <div className="min-h-screen bg-base-200 p-4">
+      <div className="navbar bg-base-100">
+        <span className="text-xl font-bold">Garden</span>
+        <button className="btn btn-primary btn-sm">Add</button>
+      </div>
+      <div className="card bg-base-100 shadow-md">
+        <div className="card-body">
+          <h2 className="card-title">Watering</h2>
+          <label className="input input-bordered flex items-center gap-2">
+            <span>Search</span>
+            <input type="text" className="grow" placeholder="Plants" />
+          </label>
+          <label className="label cursor-pointer">
+            <span className="label-text">Weekly</span>
+            <input type="checkbox" className="toggle" />
+          </label>
+          <div className="alert alert-success"><span>All watered</span></div>
+          <div className="badge badge-primary">3</div>
+        </div>
+      </div>
+    </div>
+  );
+}`,
 };
 
 let root = "";
@@ -151,6 +214,76 @@ describe("reading a codebase", () => {
     const { utimesSync } = await import("node:fs");
     utimesSync(path, new Date(), new Date(Date.now() + 5000));
     expect(codebase.isStale()).toBe(true);
+  });
+});
+
+describe("react sources", () => {
+  const reactId = (name: string): string => `web/src/pages/plants/PlantSearch.tsx#${name}`;
+
+  test("React components are listed from TSX and JSX files, test files excluded", async () => {
+    const { screens } = (await Codebase.open(root, "en")).list();
+    const react = screens.filter((screen) => screen.kind === "react");
+    expect(react.map((screen) => [screen.id, screen.name, screen.module])).toEqual([
+      ["web/src/routes/garden/GardenOverview.jsx#GardenOverview", "GardenOverview", "Garden"],
+      [reactId("PlantSearch"), "PlantSearch", "Plants"],
+    ]);
+    expect(screens.some((screen) => screen.name === "InternalRow" || screen.name === "TestOnly" || screen.name === "Hidden")).toBe(false);
+  });
+
+  test("a React component is drawn from its JSX with props, translations and components", async () => {
+    const codebase = await Codebase.open(root, "de");
+    const { doc, failed } = await codebase.draw([reactId("PlantSearch")], "Plants", { w: 390, h: 844 });
+    expect(failed).toEqual([]);
+    const [screen] = doc.root;
+    expect(screen).toMatchObject({ w: 390, h: 844, source: reactId("PlantSearch") });
+    const texts = textsOf(screen);
+    for (const text of ["Find plants", "Pflanzenname", "Plant name", "Search", "Hardy", "Family", "Roses and daisies", "Roses", "12 plants", "Could not load", "Name", "Count", "12"]) {
+      expect(texts).toContain(text);
+    }
+    expect(texts).not.toContain("Internal helper");
+    expect(texts).not.toContain("Loading");
+    expect(texts).not.toContain("Should not be listed");
+    const components = new Set(layers(screen).flatMap((node) => (node.component ? [node.component] : [])));
+    for (const component of ["input", "button", "checkbox", "card", "alert", "table"]) expect(components.has(component)).toBe(true);
+    const image = layers(screen).find((node) => node.name === "Leaf");
+    expect(image).toMatchObject({ w: 64, h: 40 });
+    expect(image?.image).toBeDefined();
+    expect(doc.images?.[image!.image!]).toContain("data:image/png;base64,");
+    const read = parseDesign(serializeDesign(doc));
+    expect(read.root[0].source).toBe(reactId("PlantSearch"));
+    expect(serializeDesign(read)).toBe(serializeDesign(doc));
+  });
+
+  test("a daisyUI component is drawn from its classes and translation keys resolve", async () => {
+    const codebase = await Codebase.open(root, "en");
+    const id = "web/src/routes/garden/GardenOverview.jsx#GardenOverview";
+    const { doc, failed } = await codebase.draw([id], "Garden", { w: 390, h: 844 });
+    expect(failed).toEqual([]);
+    const texts = textsOf(doc.root[0]);
+    for (const text of ["Garden", "Add", "Watering", "Search", "Plants", "Weekly", "All watered", "3"]) expect(texts).toContain(text);
+    const nodes = layers(doc.root[0]);
+    expect(nodes.find((node) => node.component === "button" && node.name === "Add")?.fill).toBe("#570DF8");
+    expect(nodes.find((node) => node.component === "card")).toBeDefined();
+    expect(nodes.find((node) => node.component === "chip")?.name).toBe("3");
+    expect(nodes.find((node) => node.component === "switch" && node.name === "Weekly")).toBeDefined();
+    expect(nodes.find((node) => node.component === "alert")?.fill).toBe("#D4F2E8");
+  });
+
+  test("a changed React file makes the codebase stale", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "slate-react-"));
+    try {
+      const file = join(dir, "OrdersPage.tsx");
+      writeFileSync(file, "export default function OrdersPage() { return <div><h1>Orders</h1></div>; }");
+      const codebase = await Codebase.open(dir, "en");
+      await codebase.draw(["OrdersPage.tsx#OrdersPage"], "Orders");
+      expect(codebase.isStale()).toBe(false);
+      writeFileSync(file, "export default function OrdersPage() { return <div><h1>New orders</h1></div>; }");
+      const { utimesSync } = await import("node:fs");
+      utimesSync(file, new Date(), new Date(Date.now() + 5000));
+      expect(codebase.isStale()).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

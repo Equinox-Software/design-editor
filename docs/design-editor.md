@@ -224,3 +224,4 @@ before the layer tree - see [Comments](comments.md).
 | `src/agent.ts` | The local command agent. |
 | `src/markdown.ts`, `src/mermaid.ts`, `src/docs.ts` | Markdown and Mermaid rendering, the Docs view. |
 | `src/projects.ts`, `project-server.ts` | The Projects tab, its wizard and the workspace API. |
+| `codebase/scan.ts`, `codebase/react.ts`, `codebase/jsx.ts` | Screens from code: Java/Tabris pages, JSONForms forms and React TSX/JSX components. |

@@ -12,6 +12,12 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
   selectors and the page URL; capturing the same page again updates matching
   layers in place while keeping ids and hand-added layers, and captures outer
   box shadows and simple `::before`/`::after` text.
+- **React source adapter** - **Screens in code** now finds exported React
+  components in TSX/JSX files alongside Java/Tabris pages and JSONForms forms.
+  Each component is drawn as a sketch screen from its JSX: MUI and daisyUI
+  components, prop labels and placeholders, text, simple constants and
+  conditional content, with translations from `messages.json` catalogs and
+  `source` metadata for comparing with the code later.
 - **Cross-file design systems** - a `.slate` document can `use` a shared
   library file for tokens, reusable component masters and pictures; shared
   tokens and components work in the canvas, preview, checks and exports, and
