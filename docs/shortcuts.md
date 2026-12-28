@@ -68,7 +68,7 @@ Every shortcut of the design editor. Press `?` in the editor to open this page.
 | Key | Action |
 | --- | --- |
 | `Cmd+K` | Search commands, screens and layers |
-| `Cmd+S` | Save |
+| `Cmd+S`, `Ctrl+S` | Save, also while typing in a field |
 | `Cmd+O` | Open a file |
 | `Cmd+J` | Open the agent |
 | `?` | This page |

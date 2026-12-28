@@ -37,6 +37,8 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
   for warnings and red with a count for errors.
 - **Adding components** - new and reusable components land inside the selected
   frame when there is one, and the same components are in command search.
+- **Saving with Ctrl+S** - `Ctrl+S` saves from anywhere, including while
+  typing in a field, and never opens the browser's save dialog.
 - **Accessibility** - higher contrast text and controls in the light theme,
   labelled inputs, linked tabs and panels, a skip link to the canvas and reduced
   motion for loading animations.

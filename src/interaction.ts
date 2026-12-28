@@ -544,6 +544,19 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     if (!pasteIntoEditor(editor, viewport, event.clipboardData?.getData("text/plain") ?? "")) hooks.toast("Nothing to paste");
   });
 
+  // Save works everywhere, also while typing in a field and on Windows/Linux
+  // where Ctrl+S would otherwise open the browser's own save dialog.
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== "s") return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      hooks.save();
+    },
+    true,
+  );
+
   window.addEventListener("keydown", (event) => {
     if (document.querySelector(COVERS)) return;
     const target = event.target as HTMLElement;
@@ -589,9 +602,6 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     } else if (mod && key === "j") {
       event.preventDefault();
       hooks.focusAgent();
-    } else if (mod && key === "s") {
-      event.preventDefault();
-      hooks.save();
     } else if (mod && key === "o") {
       event.preventDefault();
       hooks.open();
