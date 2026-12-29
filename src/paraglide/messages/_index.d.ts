@@ -1514,6 +1514,83 @@ export const design_canvas: ((inputs?: Design_CanvasInputs, options?: { locale?:
 /**
 * | output |
 * | --- |
+* | "Add a device" |
+*
+*/
+export const device_add: ((inputs?: Device_AddInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Device_AddInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Add a device…" |
+*
+*/
+export const device_add_option: ((inputs?: Device_Add_OptionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Device_Add_OptionInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Height of {label}" |
+*
+*/
+export const device_height: ((inputs: Device_HeightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Device_HeightInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Name of the device" |
+*
+*/
+export const device_name: ((inputs?: Device_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Device_NameInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Another size" |
+*
+*/
+export const device_other_size: ((inputs?: Device_Other_SizeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Device_Other_SizeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "My device" |
+*
+*/
+export const device_own_name: ((inputs?: Device_Own_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Device_Own_NameInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Remove {label}" |
+*
+*/
+export const device_remove: ((inputs: Device_RemoveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Device_RemoveInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Back to the usual ones" |
+*
+*/
+export const device_reset: ((inputs?: Device_ResetInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Device_ResetInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Turn {label}" |
+*
+*/
+export const device_turn: ((inputs: Device_TurnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Device_TurnInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Swap width and height" |
+*
+*/
+export const device_turn_title: ((inputs?: Device_Turn_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Device_Turn_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Width of {label}" |
+*
+*/
+export const device_width: ((inputs: Device_WidthInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Device_WidthInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Cancel" |
 *
 */
@@ -2435,6 +2512,13 @@ export const live_to_canvas_title: ((inputs?: Live_To_Canvas_TitleInputs, option
 *
 */
 export const live_web_app: ((inputs?: Live_Web_AppInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Live_Web_AppInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "As designed" |
+*
+*/
+export const look_as_designed: ((inputs?: Look_As_DesignedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Look_As_DesignedInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -3698,24 +3782,10 @@ export const settings: ((inputs?: SettingsInputs, options?: { locale?: "en" | "d
 /**
 * | output |
 * | --- |
-* | "Agents that work on designs from outside the editor." |
-*
-*/
-export const settings_agents_desc: ((inputs?: Settings_Agents_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Agents_DescInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Coding agents" |
 *
 */
 export const settings_agents_title: ((inputs?: Settings_Agents_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Agents_TitleInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Its own window and icon." |
-*
-*/
-export const settings_app_desc: ((inputs?: Settings_App_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_App_DescInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -3737,13 +3807,6 @@ export const settings_app_install_hint: ((inputs?: Settings_App_Install_HintInpu
 *
 */
 export const settings_app_title: ((inputs?: Settings_App_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_App_TitleInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Light, dark and company themes, the preview and screens from code." |
-*
-*/
-export const settings_appearance_desc: ((inputs?: Settings_Appearance_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Appearance_DescInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -3782,7 +3845,7 @@ export const settings_big_nudge: ((inputs?: Settings_Big_NudgeInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "Snapping, guides and the dot grid while designing." |
+* | "What happens and what you see while designing." |
 *
 */
 export const settings_canvas_desc: ((inputs?: Settings_Canvas_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Canvas_DescInputs, { locale?: "en" | "de" }, {}>;
@@ -3810,28 +3873,49 @@ export const settings_code_language_hint: ((inputs?: Settings_Code_Language_Hint
 /**
 * | output |
 * | --- |
-* | "Copy {what}" |
+* | "Other programs that work with your designs." |
 *
 */
-export const settings_copy_what: ((inputs: Settings_Copy_WhatInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Copy_WhatInputs, { locale?: "en" | "de" }, {}>;
+export const settings_connections_desc: ((inputs?: Settings_Connections_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Connections_DescInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
-* | "The screens this browser designs for." |
+* | "Connections" |
 *
 */
-export const settings_devices_desc: ((inputs?: Settings_Devices_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Devices_DescInputs, { locale?: "en" | "de" }, {}>;
+export const settings_connections_title: ((inputs?: Settings_Connections_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Connections_TitleInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
-* | "For the preview, the checks and screens drawn from code." |
+* | "Copy command" |
+*
+*/
+export const settings_copy_command: ((inputs?: Settings_Copy_CommandInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Copy_CommandInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Copy message" |
+*
+*/
+export const settings_copy_message: ((inputs?: Settings_Copy_MessageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Copy_MessageInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Copy settings" |
+*
+*/
+export const settings_copy_settings: ((inputs?: Settings_Copy_SettingsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Copy_SettingsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "The sizes you design for, in the preview, the checks and screens drawn from code." |
 *
 */
 export const settings_devices_hint: ((inputs?: Settings_Devices_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Devices_HintInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
-* | "Sizes to design for" |
+* | "Name, width and height" |
 *
 */
 export const settings_devices_row: ((inputs?: Settings_Devices_RowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Devices_RowInputs, { locale?: "en" | "de" }, {}>;
@@ -3845,6 +3929,13 @@ export const settings_devices_title: ((inputs?: Settings_Devices_TitleInputs, op
 /**
 * | output |
 * | --- |
+* | "Display" |
+*
+*/
+export const settings_display: ((inputs?: Settings_DisplayInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_DisplayInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Dot grid" |
 *
 */
@@ -3852,24 +3943,52 @@ export const settings_dot_grid: ((inputs?: Settings_Dot_GridInputs, options?: { 
 /**
 * | output |
 * | --- |
-* | "Saving designs back to their project and noticing other versions." |
+* | "Bold" |
 *
 */
-export const settings_files_desc: ((inputs?: Settings_Files_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Files_DescInputs, { locale?: "en" | "de" }, {}>;
+export const settings_font_bold: ((inputs?: Settings_Font_BoldInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Font_BoldInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
-* | "Project files" |
+* | "Bold italic" |
 *
 */
-export const settings_files_title: ((inputs?: Settings_Files_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Files_TitleInputs, { locale?: "en" | "de" }, {}>;
+export const settings_font_bold_italic: ((inputs?: Settings_Font_Bold_ItalicInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Font_Bold_ItalicInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
-* | "The typeface of the editor, of pictures and of PDFs." |
+* | "Choose files…" |
+*
+*/
+export const settings_font_choose: ((inputs?: Settings_Font_ChooseInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Font_ChooseInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Use Inter" |
+*
+*/
+export const settings_font_default: ((inputs?: Settings_Font_DefaultInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Font_DefaultInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "For the editor, pictures and PDFs. Choose the .ttf or .otf files of all styles at once." |
 *
 */
 export const settings_font_desc: ((inputs?: Settings_Font_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Font_DescInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Italic" |
+*
+*/
+export const settings_font_italic: ((inputs?: Settings_Font_ItalicInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Font_ItalicInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Regular" |
+*
+*/
+export const settings_font_regular: ((inputs?: Settings_Font_RegularInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Font_RegularInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -3894,6 +4013,20 @@ export const settings_framework_hint: ((inputs?: Settings_Framework_HintInputs, 
 /**
 * | output |
 * | --- |
+* | "Language, colors and how Slate behaves on this computer." |
+*
+*/
+export const settings_general_desc: ((inputs?: Settings_General_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_General_DescInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "General" |
+*
+*/
+export const settings_general_title: ((inputs?: Settings_General_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_General_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Git repository" |
 *
 */
@@ -3908,38 +4041,10 @@ export const settings_git_repo_hint: ((inputs?: Settings_Git_Repo_HintInputs, op
 /**
 * | output |
 * | --- |
-* | "Appearance" |
-*
-*/
-export const settings_group_appearance: ((inputs?: Settings_Group_AppearanceInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Group_AppearanceInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Editor" |
-*
-*/
-export const settings_group_editor: ((inputs?: Settings_Group_EditorInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Group_EditorInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Help" |
 *
 */
 export const settings_group_help: ((inputs?: Settings_Group_HelpInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Group_HelpInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Projects" |
-*
-*/
-export const settings_group_projects: ((inputs?: Settings_Group_ProjectsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Group_ProjectsInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "What the screens are built for." |
-*
-*/
-export const settings_jira_desc: ((inputs?: Settings_Jira_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Jira_DescInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -3964,14 +4069,7 @@ export const settings_jira_title: ((inputs?: Settings_Jira_TitleInputs, options?
 /**
 * | output |
 * | --- |
-* | "How far the arrow keys move layers." |
-*
-*/
-export const settings_keyboard_desc: ((inputs?: Settings_Keyboard_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Keyboard_DescInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Keyboard" |
+* | "Arrow keys" |
 *
 */
 export const settings_keyboard_title: ((inputs?: Settings_Keyboard_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Keyboard_TitleInputs, { locale?: "en" | "de" }, {}>;
@@ -4048,6 +4146,13 @@ export const settings_link_labels_hint: ((inputs?: Settings_Link_Labels_HintInpu
 /**
 * | output |
 * | --- |
+* | "The highlights of the newest version" |
+*
+*/
+export const settings_link_news_hint: ((inputs?: Settings_Link_News_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Link_News_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Keyboard shortcuts" |
 *
 */
@@ -4059,13 +4164,6 @@ export const settings_link_shortcuts: ((inputs?: Settings_Link_ShortcutsInputs, 
 *
 */
 export const settings_link_shortcuts_hint: ((inputs?: Settings_Link_Shortcuts_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Link_Shortcuts_HintInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Colors, dark mode, preview sizes and screens from code" |
-*
-*/
-export const settings_link_theme_hint: ((inputs?: Settings_Link_Theme_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Link_Theme_HintInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4111,10 +4209,45 @@ export const settings_look_hint_project: ((inputs?: Settings_Look_Hint_ProjectIn
 /**
 * | output |
 * | --- |
+* | "A command to run once in a terminal." |
+*
+*/
+export const settings_mcp_claude_hint: ((inputs?: Settings_Mcp_Claude_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Mcp_Claude_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "MCP for {label}" |
 *
 */
 export const settings_mcp_for: ((inputs: Settings_Mcp_ForInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Mcp_ForInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "other agents" |
+*
+*/
+export const settings_mcp_other: ((inputs?: Settings_Mcp_OtherInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Mcp_OtherInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "The entry most MCP settings files expect." |
+*
+*/
+export const settings_mcp_other_hint: ((inputs?: Settings_Mcp_Other_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Mcp_Other_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "A message for any thread; its agent sets the server up for all agents." |
+*
+*/
+export const settings_mcp_t3_hint: ((inputs?: Settings_Mcp_T3_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Mcp_T3_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Sections of the settings" |
+*
+*/
+export const settings_nav: ((inputs?: Settings_NavInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_NavInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4132,20 +4265,6 @@ export const settings_notice_changes_hint: ((inputs?: Settings_Notice_Changes_Hi
 /**
 * | output |
 * | --- |
-* | "What you hear about while you look at something else." |
-*
-*/
-export const settings_notifications_desc: ((inputs?: Settings_Notifications_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Notifications_DescInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Notifications" |
-*
-*/
-export const settings_notifications_title: ((inputs?: Settings_Notifications_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Notifications_TitleInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "When an agent is done" |
 *
 */
@@ -4160,7 +4279,7 @@ export const settings_notify_agent_hint: ((inputs?: Settings_Notify_Agent_HintIn
 /**
 * | output |
 * | --- |
-* | "Arrow keys move by" |
+* | "Move layers by" |
 *
 */
 export const settings_nudge: ((inputs?: Settings_NudgeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_NudgeInputs, { locale?: "en" | "de" }, {}>;
@@ -4181,10 +4300,10 @@ export const settings_project_desc: ((inputs?: Settings_Project_DescInputs, opti
 /**
 * | output |
 * | --- |
-* | "Project {name}" |
+* | "Reset" |
 *
 */
-export const settings_project_title: ((inputs: Settings_Project_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Project_TitleInputs, { locale?: "en" | "de" }, {}>;
+export const settings_reset: ((inputs?: Settings_ResetInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_ResetInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4195,24 +4314,24 @@ export const settings_reset_all: ((inputs?: Settings_Reset_AllInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "Reset this section" |
+* | "The language, theme, font, devices and the settings of projects stay as they are." |
 *
 */
-export const settings_reset_section: ((inputs?: Settings_Reset_SectionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Reset_SectionInputs, { locale?: "en" | "de" }, {}>;
+export const settings_reset_all_note: ((inputs?: Settings_Reset_All_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Reset_All_NoteInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
-* | "Guides for every feature, what changed recently and the full shortcut list." |
+* | "Reset “{label}”" |
+*
+*/
+export const settings_reset_one: ((inputs: Settings_Reset_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Reset_OneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Learn Slate and see what changed." |
 *
 */
 export const settings_resources_desc: ((inputs?: Settings_Resources_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Resources_DescInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Documentation and shortcuts" |
-*
-*/
-export const settings_resources_title: ((inputs?: Settings_Resources_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Resources_TitleInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4220,6 +4339,41 @@ export const settings_resources_title: ((inputs?: Settings_Resources_TitleInputs
 *
 */
 export const settings_saved_note: ((inputs?: Settings_Saved_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Saved_NoteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "How designs get back into their project." |
+*
+*/
+export const settings_saving_desc: ((inputs?: Settings_Saving_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Saving_DescInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Saving" |
+*
+*/
+export const settings_saving_title: ((inputs?: Settings_Saving_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Saving_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Search settings" |
+*
+*/
+export const settings_search: ((inputs?: Settings_SearchInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_SearchInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Clear search" |
+*
+*/
+export const settings_search_clear: ((inputs?: Settings_Search_ClearInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Search_ClearInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No setting matches “{query}”." |
+*
+*/
+export const settings_search_none: ((inputs: Settings_Search_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Search_NoneInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4258,6 +4412,13 @@ export const settings_snap_edges_hint: ((inputs?: Settings_Snap_Edges_HintInputs
 /**
 * | output |
 * | --- |
+* | "Snapping" |
+*
+*/
+export const settings_snapping: ((inputs?: Settings_SnappingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_SnappingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "T3 Code" |
 *
 */
@@ -4286,17 +4447,17 @@ export const settings_t3_missing: ((inputs?: Settings_T3_MissingInputs, options?
 /**
 * | output |
 * | --- |
-* | "Workspace settings" |
+* | "Edit colors…" |
 *
 */
-export const settings_workspace: ((inputs?: Settings_WorkspaceInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_WorkspaceInputs, { locale?: "en" | "de" }, {}>;
+export const settings_theme_customize: ((inputs?: Settings_Theme_CustomizeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Theme_CustomizeInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
-* | "Workspace" |
+* | "Custom takes your own or your company's colors." |
 *
 */
-export const settings_workspace_prefix: ((inputs?: Settings_Workspace_PrefixInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Workspace_PrefixInputs, { locale?: "en" | "de" }, {}>;
+export const settings_theme_hint: ((inputs?: Settings_Theme_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Theme_HintInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -5263,6 +5424,17 @@ export type CustomInputs = {};
 export type DarkInputs = {};
 export type Data_SchemaInputs = {};
 export type Design_CanvasInputs = {};
+export type Device_AddInputs = {};
+export type Device_Add_OptionInputs = {};
+export type Device_HeightInputs = { label: NonNullable<unknown> };
+export type Device_NameInputs = {};
+export type Device_Other_SizeInputs = {};
+export type Device_Own_NameInputs = {};
+export type Device_RemoveInputs = { label: NonNullable<unknown> };
+export type Device_ResetInputs = {};
+export type Device_TurnInputs = { label: NonNullable<unknown> };
+export type Device_Turn_TitleInputs = {};
+export type Device_WidthInputs = { label: NonNullable<unknown> };
 export type Dialog_CancelInputs = {};
 export type Distribute_XInputs = {};
 export type Distribute_YInputs = {};
@@ -5395,6 +5567,7 @@ export type Live_StylesInputs = {};
 export type Live_To_CanvasInputs = {};
 export type Live_To_Canvas_TitleInputs = {};
 export type Live_Web_AppInputs = {};
+export type Look_As_DesignedInputs = {};
 export type MenuInputs = {};
 export type Menu_Accessibility_PreviewInputs = {};
 export type Menu_Bring_ForwardInputs = {};
@@ -5575,13 +5748,10 @@ export type Search_EverythingInputs = {};
 export type Selection_ToolbarInputs = {};
 export type SendInputs = {};
 export type SettingsInputs = {};
-export type Settings_Agents_DescInputs = {};
 export type Settings_Agents_TitleInputs = {};
-export type Settings_App_DescInputs = {};
 export type Settings_App_InstallInputs = {};
 export type Settings_App_Install_HintInputs = {};
 export type Settings_App_TitleInputs = {};
-export type Settings_Appearance_DescInputs = {};
 export type Settings_AutosaveInputs = {};
 export type Settings_Autosave_HintInputs = {};
 export type Settings_Autosave_IntervalInputs = {};
@@ -5591,29 +5761,34 @@ export type Settings_Canvas_DescInputs = {};
 export type Settings_Canvas_TitleInputs = {};
 export type Settings_Code_LanguageInputs = {};
 export type Settings_Code_Language_HintInputs = {};
-export type Settings_Copy_WhatInputs = { what: NonNullable<unknown> };
-export type Settings_Devices_DescInputs = {};
+export type Settings_Connections_DescInputs = {};
+export type Settings_Connections_TitleInputs = {};
+export type Settings_Copy_CommandInputs = {};
+export type Settings_Copy_MessageInputs = {};
+export type Settings_Copy_SettingsInputs = {};
 export type Settings_Devices_HintInputs = {};
 export type Settings_Devices_RowInputs = {};
 export type Settings_Devices_TitleInputs = {};
+export type Settings_DisplayInputs = {};
 export type Settings_Dot_GridInputs = {};
-export type Settings_Files_DescInputs = {};
-export type Settings_Files_TitleInputs = {};
+export type Settings_Font_BoldInputs = {};
+export type Settings_Font_Bold_ItalicInputs = {};
+export type Settings_Font_ChooseInputs = {};
+export type Settings_Font_DefaultInputs = {};
 export type Settings_Font_DescInputs = {};
+export type Settings_Font_ItalicInputs = {};
+export type Settings_Font_RegularInputs = {};
 export type Settings_Font_TitleInputs = {};
 export type Settings_FrameworkInputs = {};
 export type Settings_Framework_HintInputs = {};
+export type Settings_General_DescInputs = {};
+export type Settings_General_TitleInputs = {};
 export type Settings_Git_RepoInputs = {};
 export type Settings_Git_Repo_HintInputs = {};
-export type Settings_Group_AppearanceInputs = {};
-export type Settings_Group_EditorInputs = {};
 export type Settings_Group_HelpInputs = {};
-export type Settings_Group_ProjectsInputs = {};
-export type Settings_Jira_DescInputs = {};
 export type Settings_Jira_RowInputs = {};
 export type Settings_Jira_Row_HintInputs = {};
 export type Settings_Jira_TitleInputs = {};
-export type Settings_Keyboard_DescInputs = {};
 export type Settings_Keyboard_TitleInputs = {};
 export type Settings_LanguageInputs = {};
 export type Settings_Language_DeInputs = {};
@@ -5625,42 +5800,51 @@ export type Settings_Link_DocsInputs = {};
 export type Settings_Link_Docs_HintInputs = {};
 export type Settings_Link_LabelsInputs = {};
 export type Settings_Link_Labels_HintInputs = {};
+export type Settings_Link_News_HintInputs = {};
 export type Settings_Link_ShortcutsInputs = {};
 export type Settings_Link_Shortcuts_HintInputs = {};
-export type Settings_Link_Theme_HintInputs = {};
 export type Settings_Link_TourInputs = {};
 export type Settings_Link_Tour_HintInputs = {};
 export type Settings_LookInputs = {};
 export type Settings_Look_As_FrameworkInputs = {};
 export type Settings_Look_HintInputs = {};
 export type Settings_Look_Hint_ProjectInputs = {};
+export type Settings_Mcp_Claude_HintInputs = {};
 export type Settings_Mcp_ForInputs = { label: NonNullable<unknown> };
+export type Settings_Mcp_OtherInputs = {};
+export type Settings_Mcp_Other_HintInputs = {};
+export type Settings_Mcp_T3_HintInputs = {};
+export type Settings_NavInputs = {};
 export type Settings_Notice_ChangesInputs = {};
 export type Settings_Notice_Changes_HintInputs = {};
-export type Settings_Notifications_DescInputs = {};
-export type Settings_Notifications_TitleInputs = {};
 export type Settings_Notify_AgentInputs = {};
 export type Settings_Notify_Agent_HintInputs = {};
 export type Settings_NudgeInputs = {};
 export type Settings_Open_RequirementsInputs = {};
 export type Settings_Project_DescInputs = {};
-export type Settings_Project_TitleInputs = { name: NonNullable<unknown> };
+export type Settings_ResetInputs = {};
 export type Settings_Reset_AllInputs = {};
-export type Settings_Reset_SectionInputs = {};
+export type Settings_Reset_All_NoteInputs = {};
+export type Settings_Reset_OneInputs = { label: NonNullable<unknown> };
 export type Settings_Resources_DescInputs = {};
-export type Settings_Resources_TitleInputs = {};
 export type Settings_Saved_NoteInputs = {};
+export type Settings_Saving_DescInputs = {};
+export type Settings_Saving_TitleInputs = {};
+export type Settings_SearchInputs = {};
+export type Settings_Search_ClearInputs = {};
+export type Settings_Search_NoneInputs = { query: NonNullable<unknown> };
 export type Settings_Snap_CentersInputs = {};
 export type Settings_Snap_Centers_HintInputs = {};
 export type Settings_Snap_DistanceInputs = {};
 export type Settings_Snap_EdgesInputs = {};
 export type Settings_Snap_Edges_HintInputs = {};
+export type Settings_SnappingInputs = {};
 export type Settings_T3Inputs = {};
 export type Settings_T3_FoundInputs = {};
 export type Settings_T3_HintInputs = {};
 export type Settings_T3_MissingInputs = {};
-export type Settings_WorkspaceInputs = {};
-export type Settings_Workspace_PrefixInputs = {};
+export type Settings_Theme_CustomizeInputs = {};
+export type Settings_Theme_HintInputs = {};
 export type Share_As_DesignedInputs = {};
 export type Share_CommentsInputs = {};
 export type Share_CopyInputs = {};

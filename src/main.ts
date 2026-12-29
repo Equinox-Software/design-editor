@@ -146,6 +146,7 @@ const preferences = createPreferences(editor, stage, {
 const theme = createThemePanel(startTheme, {
   renderCode: (host) => settings.renderCode(host),
   opened: () => preview.render(),
+  changed: () => settings.render(),
   focusBehind: (toggle) => (preview.isOpen() ? $("#preview-close") : toggle).focus(),
 });
 const { preview, open: openPreview } = createPreviewMode(editor, () => theme, {
@@ -173,16 +174,22 @@ const fontChanged = (): void => {
 };
 
 const settings = createSettingsPanel(editor, views, preferences, looks, {
-  links: {
+  links: () => ({
     docs: () => openDocs(),
     changelog: () => openDocs("changelog"),
     shortcuts: () => openDocs("shortcuts"),
     tour: () => actions.welcomeTour(),
-    theme: () => {
+    whatsNew: newsAction() ?? undefined,
+  }),
+  theme: () => ({
+    mode: theme.mode(),
+    set: theme.setMode,
+    customize: () => {
       showCanvas();
+      if (theme.mode() !== "custom") theme.setMode("custom");
       theme.open();
     },
-  },
+  }),
   setProjectLook: (project, look) => void files.projects.setLook(project, look),
   frameworkSelect: (project) => files.projects.frameworkSelect(project),
   gitRow: (project) => files.git.row(project),

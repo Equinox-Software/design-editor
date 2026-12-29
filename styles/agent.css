@@ -47,11 +47,6 @@
   animation: loading-pulse 1.4s ease-in-out infinite;
 }
 
-.settings-value {
-  color: var(--muted);
-  font-size: 12px;
-}
-
 #agent-messages:empty {
   display: none;
 }

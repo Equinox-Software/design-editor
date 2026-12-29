@@ -5,8 +5,9 @@ import type { Look } from "../core/looks.ts";
 import type { Editor } from "../core/state.ts";
 import { agentInfo, type AgentInfo } from "../api/agents.ts";
 import { createDeviceList } from "../features/settings/device-settings.ts";
-import { createFontRow } from "../features/settings/font-settings.ts";
-import { createSettingsView, type ProjectSettings, type SettingsLinks, type SettingsView } from "../features/settings/settings.ts";
+import { createFontControl } from "../features/settings/font-settings.ts";
+import type { ProjectSettings, SettingsLinks, ThemeSettings } from "../features/settings/settings-sections.ts";
+import { createSettingsView, type SettingsView } from "../features/settings/settings-view.ts";
 import { installer, watchInstall } from "../platform/app-shell.ts";
 import { createLanguageSelect } from "./i18n.ts";
 import { copyText } from "./downloads.ts";
@@ -18,7 +19,8 @@ import { toast } from "./toast.ts";
 import type { Views } from "./views.ts";
 
 export interface SettingsPanelHooks {
-  links: SettingsLinks;
+  links(): SettingsLinks;
+  theme(): ThemeSettings;
   /** Saves the look of a project. */
   setProjectLook(project: string, look: Look | null): void;
   frameworkSelect(project: string): HTMLElement;
@@ -50,10 +52,11 @@ export function createSettingsPanel(editor: Editor, views: Views, preferences: P
     project,
     look: () => ({ value: looks.general(), set: looks.setGeneral }),
     links: hooks.links,
+    theme: hooks.theme,
     agents: () => agents,
     copy: copyText,
     install: installer,
-    font: () => createFontRow(hooks.fontChanged, toast),
+    font: () => createFontControl(hooks.fontChanged, toast),
     devices: () =>
       createDeviceList((list) => {
         setDevices(browserLocal, list);
@@ -80,7 +83,7 @@ export function createSettingsPanel(editor: Editor, views: Views, preferences: P
     panel,
     show() {
       view.render();
-      closeButton.focus();
+      view.focus();
     },
   });
 

@@ -44,7 +44,7 @@ runs on.
 
 ## Fonts
 
-The document uses the font chosen in the settings under `Font`: Inter, or your own
+The document uses the font chosen in the settings under `General` > `Font`: Inter, or your own
 `.ttf` or `.otf` files. Characters that no installed font has are left out, and the dialog
 lists them.
 

@@ -25,7 +25,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 - **Preview dark mode** - the preview bar and settings can switch the preview to a dark stage while keeping the editor's own theme; language, viewport, screen state and look controls stay beside it.
 - **Ruler guide polish** - guides show their coordinate label, snap to dragged layers, and keep their clear-all command.
 - **English and German** - the editor speaks both languages. It follows the browser until one is
-  picked in `Settings` > `Theme and screens`.
+  picked in `Settings` > `General`.
 - **Texts and translations** - `Library` > `Texts` shows every text with its key in every
   language, with import and export of `messages.json` for React and `messages.properties`
   with `Messages.java` for Tabris. The preview shows the design in any of its languages. See
@@ -55,6 +55,9 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### Changed
 
+- **Settings** - one page with a search instead of many small ones. The theme can be switched right
+  there, changed settings can be put back one by one, and resetting everything asks first. See
+  [Settings](design-editor.md#settings).
 - **What's new** - only offered when there is something to tell.
 - **Keyboard-only audit** - panels, dialogs, the welcome tour, feature hints and context menus are reachable and dismissible with Tab, Enter, arrows and Escape, with focus returned to the opener; the static shell buttons all carry accessible names.
 - **Screen map** - drawn with icons, states and labels instead of small pictures, in the

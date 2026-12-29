@@ -1,35 +1,24 @@
 // The font in the settings: the one that comes with Slate, or files of one's own.
 
+import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import type { Toast } from "../../ui/alert.ts";
+import { button, el } from "../../ui/dom.ts";
 import { ownFont, readFontFiles, setOwnFont, type FontFile, type FontRole } from "../../core/fonts.ts";
 
-const ROLE_NAMES: Record<FontRole, string> = { regular: "Regular", bold: "Bold", italic: "Italic", boldItalic: "Bold italic" };
+const ROLE_NAMES: Record<FontRole, () => string> = {
+  regular: m.settings_font_regular,
+  bold: m.settings_font_bold,
+  italic: m.settings_font_italic,
+  boldItalic: m.settings_font_bold_italic,
+};
 
-export function createFontRow(changed: () => void, toast: Toast): HTMLElement {
-  const row = document.createElement("div");
-  row.className = "settings-row";
+export function createFontControl(changed: () => void, toast: Toast): HTMLElement {
+  const box = el("div", "font-control");
   const render = (): void => {
     const files = ownFont();
-    const label = document.createElement("span");
-    label.className = "settings-label";
-    label.textContent = "Font of the editor and of exported PDFs";
-    const hint = document.createElement("small");
-    hint.textContent =
-      files.length > 0
-        ? files.map(({ role, name }) => `${ROLE_NAMES[role]}: ${name}`).join(", ")
-        : "Inter. To use your own, choose its .ttf or .otf files, all styles at once.";
-    label.append(hint);
-    const input = document.createElement("input");
+    const input = el("input");
     Object.assign(input, { type: "file", accept: ".ttf,.otf", multiple: true, hidden: true });
-    const actions = document.createElement("span");
-    actions.className = "font-actions";
-    const button = (text: string, run: () => void): void => {
-      const made = document.createElement("button");
-      Object.assign(made, { type: "button", className: "ghost-btn small", textContent: text });
-      made.addEventListener("click", run);
-      actions.append(made);
-    };
     const use = async (read: () => Promise<FontFile[]>): Promise<void> => {
       try {
         await setOwnFont(await read());
@@ -40,11 +29,12 @@ export function createFontRow(changed: () => void, toast: Toast): HTMLElement {
       render();
     };
     input.addEventListener("change", () => input.files?.length && void use(() => readFontFiles(input.files!)));
-    if (files.length > 0) button("Use Inter", () => void use(async () => []));
-    button("Choose files", () => input.click());
-    actions.append(input);
-    row.replaceChildren(label, actions);
+    const name = el("span", "font-name", files.length > 0 ? files[0].name : "Inter");
+    name.title = files.map((file) => `${ROLE_NAMES[file.role]()}: ${file.name}`).join("\n");
+    box.replaceChildren(name, input);
+    if (files.length > 0) box.append(button("ghost-btn small", m.settings_font_default(), () => void use(async () => [])));
+    box.append(button("ghost-btn small", m.settings_font_choose(), () => input.click()));
   };
   render();
-  return row;
+  return box;
 }

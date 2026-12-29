@@ -124,7 +124,7 @@ describe("static export", () => {
     expect(bundle).toContain("favicon.svg");
     expect(bundle).toContain("insp-empty-brand");
     expect(bundle).toContain("settings-sidebar");
-    expect(bundle).toContain("Workspace settings");
+    expect(bundle).toContain("Search settings");
   });
 
   test("requires a fresh source tree to rebuild cleanly", async () => {

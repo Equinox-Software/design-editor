@@ -218,6 +218,17 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} DarkInputs */
 /** @typedef {{}} Data_SchemaInputs */
 /** @typedef {{}} Design_CanvasInputs */
+/** @typedef {{}} Device_AddInputs */
+/** @typedef {{}} Device_Add_OptionInputs */
+/** @typedef {{ label: NonNullable<unknown> }} Device_HeightInputs */
+/** @typedef {{}} Device_NameInputs */
+/** @typedef {{}} Device_Other_SizeInputs */
+/** @typedef {{}} Device_Own_NameInputs */
+/** @typedef {{ label: NonNullable<unknown> }} Device_RemoveInputs */
+/** @typedef {{}} Device_ResetInputs */
+/** @typedef {{ label: NonNullable<unknown> }} Device_TurnInputs */
+/** @typedef {{}} Device_Turn_TitleInputs */
+/** @typedef {{ label: NonNullable<unknown> }} Device_WidthInputs */
 /** @typedef {{}} Dialog_CancelInputs */
 /** @typedef {{}} Distribute_XInputs */
 /** @typedef {{}} Distribute_YInputs */
@@ -350,6 +361,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Live_To_CanvasInputs */
 /** @typedef {{}} Live_To_Canvas_TitleInputs */
 /** @typedef {{}} Live_Web_AppInputs */
+/** @typedef {{}} Look_As_DesignedInputs */
 /** @typedef {{}} MenuInputs */
 /** @typedef {{}} Menu_Accessibility_PreviewInputs */
 /** @typedef {{}} Menu_Bring_ForwardInputs */
@@ -530,13 +542,10 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Selection_ToolbarInputs */
 /** @typedef {{}} SendInputs */
 /** @typedef {{}} SettingsInputs */
-/** @typedef {{}} Settings_Agents_DescInputs */
 /** @typedef {{}} Settings_Agents_TitleInputs */
-/** @typedef {{}} Settings_App_DescInputs */
 /** @typedef {{}} Settings_App_InstallInputs */
 /** @typedef {{}} Settings_App_Install_HintInputs */
 /** @typedef {{}} Settings_App_TitleInputs */
-/** @typedef {{}} Settings_Appearance_DescInputs */
 /** @typedef {{}} Settings_AutosaveInputs */
 /** @typedef {{}} Settings_Autosave_HintInputs */
 /** @typedef {{}} Settings_Autosave_IntervalInputs */
@@ -546,29 +555,34 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Settings_Canvas_TitleInputs */
 /** @typedef {{}} Settings_Code_LanguageInputs */
 /** @typedef {{}} Settings_Code_Language_HintInputs */
-/** @typedef {{ what: NonNullable<unknown> }} Settings_Copy_WhatInputs */
-/** @typedef {{}} Settings_Devices_DescInputs */
+/** @typedef {{}} Settings_Connections_DescInputs */
+/** @typedef {{}} Settings_Connections_TitleInputs */
+/** @typedef {{}} Settings_Copy_CommandInputs */
+/** @typedef {{}} Settings_Copy_MessageInputs */
+/** @typedef {{}} Settings_Copy_SettingsInputs */
 /** @typedef {{}} Settings_Devices_HintInputs */
 /** @typedef {{}} Settings_Devices_RowInputs */
 /** @typedef {{}} Settings_Devices_TitleInputs */
+/** @typedef {{}} Settings_DisplayInputs */
 /** @typedef {{}} Settings_Dot_GridInputs */
-/** @typedef {{}} Settings_Files_DescInputs */
-/** @typedef {{}} Settings_Files_TitleInputs */
+/** @typedef {{}} Settings_Font_BoldInputs */
+/** @typedef {{}} Settings_Font_Bold_ItalicInputs */
+/** @typedef {{}} Settings_Font_ChooseInputs */
+/** @typedef {{}} Settings_Font_DefaultInputs */
 /** @typedef {{}} Settings_Font_DescInputs */
+/** @typedef {{}} Settings_Font_ItalicInputs */
+/** @typedef {{}} Settings_Font_RegularInputs */
 /** @typedef {{}} Settings_Font_TitleInputs */
 /** @typedef {{}} Settings_FrameworkInputs */
 /** @typedef {{}} Settings_Framework_HintInputs */
+/** @typedef {{}} Settings_General_DescInputs */
+/** @typedef {{}} Settings_General_TitleInputs */
 /** @typedef {{}} Settings_Git_RepoInputs */
 /** @typedef {{}} Settings_Git_Repo_HintInputs */
-/** @typedef {{}} Settings_Group_AppearanceInputs */
-/** @typedef {{}} Settings_Group_EditorInputs */
 /** @typedef {{}} Settings_Group_HelpInputs */
-/** @typedef {{}} Settings_Group_ProjectsInputs */
-/** @typedef {{}} Settings_Jira_DescInputs */
 /** @typedef {{}} Settings_Jira_RowInputs */
 /** @typedef {{}} Settings_Jira_Row_HintInputs */
 /** @typedef {{}} Settings_Jira_TitleInputs */
-/** @typedef {{}} Settings_Keyboard_DescInputs */
 /** @typedef {{}} Settings_Keyboard_TitleInputs */
 /** @typedef {{}} Settings_LanguageInputs */
 /** @typedef {{}} Settings_Language_DeInputs */
@@ -580,42 +594,51 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Settings_Link_Docs_HintInputs */
 /** @typedef {{}} Settings_Link_LabelsInputs */
 /** @typedef {{}} Settings_Link_Labels_HintInputs */
+/** @typedef {{}} Settings_Link_News_HintInputs */
 /** @typedef {{}} Settings_Link_ShortcutsInputs */
 /** @typedef {{}} Settings_Link_Shortcuts_HintInputs */
-/** @typedef {{}} Settings_Link_Theme_HintInputs */
 /** @typedef {{}} Settings_Link_TourInputs */
 /** @typedef {{}} Settings_Link_Tour_HintInputs */
 /** @typedef {{}} Settings_LookInputs */
 /** @typedef {{}} Settings_Look_As_FrameworkInputs */
 /** @typedef {{}} Settings_Look_HintInputs */
 /** @typedef {{}} Settings_Look_Hint_ProjectInputs */
+/** @typedef {{}} Settings_Mcp_Claude_HintInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Settings_Mcp_ForInputs */
+/** @typedef {{}} Settings_Mcp_OtherInputs */
+/** @typedef {{}} Settings_Mcp_Other_HintInputs */
+/** @typedef {{}} Settings_Mcp_T3_HintInputs */
+/** @typedef {{}} Settings_NavInputs */
 /** @typedef {{}} Settings_Notice_ChangesInputs */
 /** @typedef {{}} Settings_Notice_Changes_HintInputs */
-/** @typedef {{}} Settings_Notifications_DescInputs */
-/** @typedef {{}} Settings_Notifications_TitleInputs */
 /** @typedef {{}} Settings_Notify_AgentInputs */
 /** @typedef {{}} Settings_Notify_Agent_HintInputs */
 /** @typedef {{}} Settings_NudgeInputs */
 /** @typedef {{}} Settings_Open_RequirementsInputs */
 /** @typedef {{}} Settings_Project_DescInputs */
-/** @typedef {{ name: NonNullable<unknown> }} Settings_Project_TitleInputs */
+/** @typedef {{}} Settings_ResetInputs */
 /** @typedef {{}} Settings_Reset_AllInputs */
-/** @typedef {{}} Settings_Reset_SectionInputs */
+/** @typedef {{}} Settings_Reset_All_NoteInputs */
+/** @typedef {{ label: NonNullable<unknown> }} Settings_Reset_OneInputs */
 /** @typedef {{}} Settings_Resources_DescInputs */
-/** @typedef {{}} Settings_Resources_TitleInputs */
 /** @typedef {{}} Settings_Saved_NoteInputs */
+/** @typedef {{}} Settings_Saving_DescInputs */
+/** @typedef {{}} Settings_Saving_TitleInputs */
+/** @typedef {{}} Settings_SearchInputs */
+/** @typedef {{}} Settings_Search_ClearInputs */
+/** @typedef {{ query: NonNullable<unknown> }} Settings_Search_NoneInputs */
 /** @typedef {{}} Settings_Snap_CentersInputs */
 /** @typedef {{}} Settings_Snap_Centers_HintInputs */
 /** @typedef {{}} Settings_Snap_DistanceInputs */
 /** @typedef {{}} Settings_Snap_EdgesInputs */
 /** @typedef {{}} Settings_Snap_Edges_HintInputs */
+/** @typedef {{}} Settings_SnappingInputs */
 /** @typedef {{}} Settings_T3Inputs */
 /** @typedef {{}} Settings_T3_FoundInputs */
 /** @typedef {{}} Settings_T3_HintInputs */
 /** @typedef {{}} Settings_T3_MissingInputs */
-/** @typedef {{}} Settings_WorkspaceInputs */
-/** @typedef {{}} Settings_Workspace_PrefixInputs */
+/** @typedef {{}} Settings_Theme_CustomizeInputs */
+/** @typedef {{}} Settings_Theme_HintInputs */
 /** @typedef {{}} Share_As_DesignedInputs */
 /** @typedef {{}} Share_CommentsInputs */
 /** @typedef {{}} Share_CopyInputs */
@@ -3752,6 +3775,160 @@ export const design_canvas = /** @type {((inputs?: Design_CanvasInputs, options?
 /**
 * | output |
 * | --- |
+* | "Add a device" |
+*
+* @param {Device_AddInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const device_add = /** @type {((inputs?: Device_AddInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Device_AddInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.device_add(inputs)
+	return __en.device_add(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add a device…" |
+*
+* @param {Device_Add_OptionInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const device_add_option = /** @type {((inputs?: Device_Add_OptionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Device_Add_OptionInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.device_add_option(inputs)
+	return __en.device_add_option(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Height of {label}" |
+*
+* @param {Device_HeightInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const device_height = /** @type {((inputs: Device_HeightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Device_HeightInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.device_height(inputs)
+	return __en.device_height(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Name of the device" |
+*
+* @param {Device_NameInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const device_name = /** @type {((inputs?: Device_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Device_NameInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.device_name(inputs)
+	return __en.device_name(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Another size" |
+*
+* @param {Device_Other_SizeInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const device_other_size = /** @type {((inputs?: Device_Other_SizeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Device_Other_SizeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.device_other_size(inputs)
+	return __en.device_other_size(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "My device" |
+*
+* @param {Device_Own_NameInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const device_own_name = /** @type {((inputs?: Device_Own_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Device_Own_NameInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.device_own_name(inputs)
+	return __en.device_own_name(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Remove {label}" |
+*
+* @param {Device_RemoveInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const device_remove = /** @type {((inputs: Device_RemoveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Device_RemoveInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.device_remove(inputs)
+	return __en.device_remove(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Back to the usual ones" |
+*
+* @param {Device_ResetInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const device_reset = /** @type {((inputs?: Device_ResetInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Device_ResetInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.device_reset(inputs)
+	return __en.device_reset(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Turn {label}" |
+*
+* @param {Device_TurnInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const device_turn = /** @type {((inputs: Device_TurnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Device_TurnInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.device_turn(inputs)
+	return __en.device_turn(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Swap width and height" |
+*
+* @param {Device_Turn_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const device_turn_title = /** @type {((inputs?: Device_Turn_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Device_Turn_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.device_turn_title(inputs)
+	return __en.device_turn_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Width of {label}" |
+*
+* @param {Device_WidthInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const device_width = /** @type {((inputs: Device_WidthInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Device_WidthInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.device_width(inputs)
+	return __en.device_width(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Cancel" |
 *
 * @param {Dialog_CancelInputs} inputs
@@ -5596,6 +5773,20 @@ export const live_web_app = /** @type {((inputs?: Live_Web_AppInputs, options?: 
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.live_web_app(inputs)
 	return __en.live_web_app(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "As designed" |
+*
+* @param {Look_As_DesignedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const look_as_designed = /** @type {((inputs?: Look_As_DesignedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Look_As_DesignedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.look_as_designed(inputs)
+	return __en.look_as_designed(inputs)
 });
 /**
 * | output |
@@ -8120,20 +8311,6 @@ export const settings = /** @type {((inputs?: SettingsInputs, options?: { locale
 /**
 * | output |
 * | --- |
-* | "Agents that work on designs from outside the editor." |
-*
-* @param {Settings_Agents_DescInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_agents_desc = /** @type {((inputs?: Settings_Agents_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Agents_DescInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_agents_desc(inputs)
-	return __en.settings_agents_desc(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Coding agents" |
 *
 * @param {Settings_Agents_TitleInputs} inputs
@@ -8144,20 +8321,6 @@ export const settings_agents_title = /** @type {((inputs?: Settings_Agents_Title
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.settings_agents_title(inputs)
 	return __en.settings_agents_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Its own window and icon." |
-*
-* @param {Settings_App_DescInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_app_desc = /** @type {((inputs?: Settings_App_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_App_DescInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_app_desc(inputs)
-	return __en.settings_app_desc(inputs)
 });
 /**
 * | output |
@@ -8200,20 +8363,6 @@ export const settings_app_title = /** @type {((inputs?: Settings_App_TitleInputs
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.settings_app_title(inputs)
 	return __en.settings_app_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Light, dark and company themes, the preview and screens from code." |
-*
-* @param {Settings_Appearance_DescInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_appearance_desc = /** @type {((inputs?: Settings_Appearance_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Appearance_DescInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_appearance_desc(inputs)
-	return __en.settings_appearance_desc(inputs)
 });
 /**
 * | output |
@@ -8288,7 +8437,7 @@ export const settings_big_nudge = /** @type {((inputs?: Settings_Big_NudgeInputs
 /**
 * | output |
 * | --- |
-* | "Snapping, guides and the dot grid while designing." |
+* | "What happens and what you see while designing." |
 *
 * @param {Settings_Canvas_DescInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -8344,35 +8493,77 @@ export const settings_code_language_hint = /** @type {((inputs?: Settings_Code_L
 /**
 * | output |
 * | --- |
-* | "Copy {what}" |
+* | "Other programs that work with your designs." |
 *
-* @param {Settings_Copy_WhatInputs} inputs
+* @param {Settings_Connections_DescInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
 * @returns {LocalizedString}
 */
-export const settings_copy_what = /** @type {((inputs: Settings_Copy_WhatInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Copy_WhatInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+export const settings_connections_desc = /** @type {((inputs?: Settings_Connections_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Connections_DescInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_copy_what(inputs)
-	return __en.settings_copy_what(inputs)
+	if (locale === "de") return __de.settings_connections_desc(inputs)
+	return __en.settings_connections_desc(inputs)
 });
 /**
 * | output |
 * | --- |
-* | "The screens this browser designs for." |
+* | "Connections" |
 *
-* @param {Settings_Devices_DescInputs} inputs
+* @param {Settings_Connections_TitleInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
 * @returns {LocalizedString}
 */
-export const settings_devices_desc = /** @type {((inputs?: Settings_Devices_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Devices_DescInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+export const settings_connections_title = /** @type {((inputs?: Settings_Connections_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Connections_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_devices_desc(inputs)
-	return __en.settings_devices_desc(inputs)
+	if (locale === "de") return __de.settings_connections_title(inputs)
+	return __en.settings_connections_title(inputs)
 });
 /**
 * | output |
 * | --- |
-* | "For the preview, the checks and screens drawn from code." |
+* | "Copy command" |
+*
+* @param {Settings_Copy_CommandInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_copy_command = /** @type {((inputs?: Settings_Copy_CommandInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Copy_CommandInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_copy_command(inputs)
+	return __en.settings_copy_command(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Copy message" |
+*
+* @param {Settings_Copy_MessageInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_copy_message = /** @type {((inputs?: Settings_Copy_MessageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Copy_MessageInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_copy_message(inputs)
+	return __en.settings_copy_message(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Copy settings" |
+*
+* @param {Settings_Copy_SettingsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_copy_settings = /** @type {((inputs?: Settings_Copy_SettingsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Copy_SettingsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_copy_settings(inputs)
+	return __en.settings_copy_settings(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The sizes you design for, in the preview, the checks and screens drawn from code." |
 *
 * @param {Settings_Devices_HintInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -8386,7 +8577,7 @@ export const settings_devices_hint = /** @type {((inputs?: Settings_Devices_Hint
 /**
 * | output |
 * | --- |
-* | "Sizes to design for" |
+* | "Name, width and height" |
 *
 * @param {Settings_Devices_RowInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -8414,6 +8605,20 @@ export const settings_devices_title = /** @type {((inputs?: Settings_Devices_Tit
 /**
 * | output |
 * | --- |
+* | "Display" |
+*
+* @param {Settings_DisplayInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_display = /** @type {((inputs?: Settings_DisplayInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_DisplayInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_display(inputs)
+	return __en.settings_display(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Dot grid" |
 *
 * @param {Settings_Dot_GridInputs} inputs
@@ -8428,35 +8633,63 @@ export const settings_dot_grid = /** @type {((inputs?: Settings_Dot_GridInputs, 
 /**
 * | output |
 * | --- |
-* | "Saving designs back to their project and noticing other versions." |
+* | "Bold" |
 *
-* @param {Settings_Files_DescInputs} inputs
+* @param {Settings_Font_BoldInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
 * @returns {LocalizedString}
 */
-export const settings_files_desc = /** @type {((inputs?: Settings_Files_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Files_DescInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+export const settings_font_bold = /** @type {((inputs?: Settings_Font_BoldInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Font_BoldInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_files_desc(inputs)
-	return __en.settings_files_desc(inputs)
+	if (locale === "de") return __de.settings_font_bold(inputs)
+	return __en.settings_font_bold(inputs)
 });
 /**
 * | output |
 * | --- |
-* | "Project files" |
+* | "Bold italic" |
 *
-* @param {Settings_Files_TitleInputs} inputs
+* @param {Settings_Font_Bold_ItalicInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
 * @returns {LocalizedString}
 */
-export const settings_files_title = /** @type {((inputs?: Settings_Files_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Files_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+export const settings_font_bold_italic = /** @type {((inputs?: Settings_Font_Bold_ItalicInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Font_Bold_ItalicInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_files_title(inputs)
-	return __en.settings_files_title(inputs)
+	if (locale === "de") return __de.settings_font_bold_italic(inputs)
+	return __en.settings_font_bold_italic(inputs)
 });
 /**
 * | output |
 * | --- |
-* | "The typeface of the editor, of pictures and of PDFs." |
+* | "Choose files…" |
+*
+* @param {Settings_Font_ChooseInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_font_choose = /** @type {((inputs?: Settings_Font_ChooseInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Font_ChooseInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_font_choose(inputs)
+	return __en.settings_font_choose(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Use Inter" |
+*
+* @param {Settings_Font_DefaultInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_font_default = /** @type {((inputs?: Settings_Font_DefaultInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Font_DefaultInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_font_default(inputs)
+	return __en.settings_font_default(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "For the editor, pictures and PDFs. Choose the .ttf or .otf files of all styles at once." |
 *
 * @param {Settings_Font_DescInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -8466,6 +8699,34 @@ export const settings_font_desc = /** @type {((inputs?: Settings_Font_DescInputs
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.settings_font_desc(inputs)
 	return __en.settings_font_desc(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Italic" |
+*
+* @param {Settings_Font_ItalicInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_font_italic = /** @type {((inputs?: Settings_Font_ItalicInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Font_ItalicInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_font_italic(inputs)
+	return __en.settings_font_italic(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Regular" |
+*
+* @param {Settings_Font_RegularInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_font_regular = /** @type {((inputs?: Settings_Font_RegularInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Font_RegularInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_font_regular(inputs)
+	return __en.settings_font_regular(inputs)
 });
 /**
 * | output |
@@ -8512,6 +8773,34 @@ export const settings_framework_hint = /** @type {((inputs?: Settings_Framework_
 /**
 * | output |
 * | --- |
+* | "Language, colors and how Slate behaves on this computer." |
+*
+* @param {Settings_General_DescInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_general_desc = /** @type {((inputs?: Settings_General_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_General_DescInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_general_desc(inputs)
+	return __en.settings_general_desc(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "General" |
+*
+* @param {Settings_General_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_general_title = /** @type {((inputs?: Settings_General_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_General_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_general_title(inputs)
+	return __en.settings_general_title(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Git repository" |
 *
 * @param {Settings_Git_RepoInputs} inputs
@@ -8540,34 +8829,6 @@ export const settings_git_repo_hint = /** @type {((inputs?: Settings_Git_Repo_Hi
 /**
 * | output |
 * | --- |
-* | "Appearance" |
-*
-* @param {Settings_Group_AppearanceInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_group_appearance = /** @type {((inputs?: Settings_Group_AppearanceInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Group_AppearanceInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_group_appearance(inputs)
-	return __en.settings_group_appearance(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Editor" |
-*
-* @param {Settings_Group_EditorInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_group_editor = /** @type {((inputs?: Settings_Group_EditorInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Group_EditorInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_group_editor(inputs)
-	return __en.settings_group_editor(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Help" |
 *
 * @param {Settings_Group_HelpInputs} inputs
@@ -8578,34 +8839,6 @@ export const settings_group_help = /** @type {((inputs?: Settings_Group_HelpInpu
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.settings_group_help(inputs)
 	return __en.settings_group_help(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Projects" |
-*
-* @param {Settings_Group_ProjectsInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_group_projects = /** @type {((inputs?: Settings_Group_ProjectsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Group_ProjectsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_group_projects(inputs)
-	return __en.settings_group_projects(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "What the screens are built for." |
-*
-* @param {Settings_Jira_DescInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_jira_desc = /** @type {((inputs?: Settings_Jira_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Jira_DescInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_jira_desc(inputs)
-	return __en.settings_jira_desc(inputs)
 });
 /**
 * | output |
@@ -8652,21 +8885,7 @@ export const settings_jira_title = /** @type {((inputs?: Settings_Jira_TitleInpu
 /**
 * | output |
 * | --- |
-* | "How far the arrow keys move layers." |
-*
-* @param {Settings_Keyboard_DescInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_keyboard_desc = /** @type {((inputs?: Settings_Keyboard_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Keyboard_DescInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_keyboard_desc(inputs)
-	return __en.settings_keyboard_desc(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Keyboard" |
+* | "Arrow keys" |
 *
 * @param {Settings_Keyboard_TitleInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -8820,6 +9039,20 @@ export const settings_link_labels_hint = /** @type {((inputs?: Settings_Link_Lab
 /**
 * | output |
 * | --- |
+* | "The highlights of the newest version" |
+*
+* @param {Settings_Link_News_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_link_news_hint = /** @type {((inputs?: Settings_Link_News_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Link_News_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_link_news_hint(inputs)
+	return __en.settings_link_news_hint(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Keyboard shortcuts" |
 *
 * @param {Settings_Link_ShortcutsInputs} inputs
@@ -8844,20 +9077,6 @@ export const settings_link_shortcuts_hint = /** @type {((inputs?: Settings_Link_
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.settings_link_shortcuts_hint(inputs)
 	return __en.settings_link_shortcuts_hint(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Colors, dark mode, preview sizes and screens from code" |
-*
-* @param {Settings_Link_Theme_HintInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_link_theme_hint = /** @type {((inputs?: Settings_Link_Theme_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Link_Theme_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_link_theme_hint(inputs)
-	return __en.settings_link_theme_hint(inputs)
 });
 /**
 * | output |
@@ -8946,6 +9165,20 @@ export const settings_look_hint_project = /** @type {((inputs?: Settings_Look_Hi
 /**
 * | output |
 * | --- |
+* | "A command to run once in a terminal." |
+*
+* @param {Settings_Mcp_Claude_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_mcp_claude_hint = /** @type {((inputs?: Settings_Mcp_Claude_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Mcp_Claude_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_mcp_claude_hint(inputs)
+	return __en.settings_mcp_claude_hint(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "MCP for {label}" |
 *
 * @param {Settings_Mcp_ForInputs} inputs
@@ -8956,6 +9189,62 @@ export const settings_mcp_for = /** @type {((inputs: Settings_Mcp_ForInputs, opt
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.settings_mcp_for(inputs)
 	return __en.settings_mcp_for(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "other agents" |
+*
+* @param {Settings_Mcp_OtherInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_mcp_other = /** @type {((inputs?: Settings_Mcp_OtherInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Mcp_OtherInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_mcp_other(inputs)
+	return __en.settings_mcp_other(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The entry most MCP settings files expect." |
+*
+* @param {Settings_Mcp_Other_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_mcp_other_hint = /** @type {((inputs?: Settings_Mcp_Other_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Mcp_Other_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_mcp_other_hint(inputs)
+	return __en.settings_mcp_other_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "A message for any thread; its agent sets the server up for all agents." |
+*
+* @param {Settings_Mcp_T3_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_mcp_t3_hint = /** @type {((inputs?: Settings_Mcp_T3_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Mcp_T3_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_mcp_t3_hint(inputs)
+	return __en.settings_mcp_t3_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Sections of the settings" |
+*
+* @param {Settings_NavInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_nav = /** @type {((inputs?: Settings_NavInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_NavInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_nav(inputs)
+	return __en.settings_nav(inputs)
 });
 /**
 * | output |
@@ -8988,34 +9277,6 @@ export const settings_notice_changes_hint = /** @type {((inputs?: Settings_Notic
 /**
 * | output |
 * | --- |
-* | "What you hear about while you look at something else." |
-*
-* @param {Settings_Notifications_DescInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_notifications_desc = /** @type {((inputs?: Settings_Notifications_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Notifications_DescInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_notifications_desc(inputs)
-	return __en.settings_notifications_desc(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Notifications" |
-*
-* @param {Settings_Notifications_TitleInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_notifications_title = /** @type {((inputs?: Settings_Notifications_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Notifications_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_notifications_title(inputs)
-	return __en.settings_notifications_title(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "When an agent is done" |
 *
 * @param {Settings_Notify_AgentInputs} inputs
@@ -9044,7 +9305,7 @@ export const settings_notify_agent_hint = /** @type {((inputs?: Settings_Notify_
 /**
 * | output |
 * | --- |
-* | "Arrow keys move by" |
+* | "Move layers by" |
 *
 * @param {Settings_NudgeInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -9086,16 +9347,16 @@ export const settings_project_desc = /** @type {((inputs?: Settings_Project_Desc
 /**
 * | output |
 * | --- |
-* | "Project {name}" |
+* | "Reset" |
 *
-* @param {Settings_Project_TitleInputs} inputs
+* @param {Settings_ResetInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
 * @returns {LocalizedString}
 */
-export const settings_project_title = /** @type {((inputs: Settings_Project_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Project_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+export const settings_reset = /** @type {((inputs?: Settings_ResetInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_ResetInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_project_title(inputs)
-	return __en.settings_project_title(inputs)
+	if (locale === "de") return __de.settings_reset(inputs)
+	return __en.settings_reset(inputs)
 });
 /**
 * | output |
@@ -9114,21 +9375,35 @@ export const settings_reset_all = /** @type {((inputs?: Settings_Reset_AllInputs
 /**
 * | output |
 * | --- |
-* | "Reset this section" |
+* | "The language, theme, font, devices and the settings of projects stay as they are." |
 *
-* @param {Settings_Reset_SectionInputs} inputs
+* @param {Settings_Reset_All_NoteInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
 * @returns {LocalizedString}
 */
-export const settings_reset_section = /** @type {((inputs?: Settings_Reset_SectionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Reset_SectionInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+export const settings_reset_all_note = /** @type {((inputs?: Settings_Reset_All_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Reset_All_NoteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_reset_section(inputs)
-	return __en.settings_reset_section(inputs)
+	if (locale === "de") return __de.settings_reset_all_note(inputs)
+	return __en.settings_reset_all_note(inputs)
 });
 /**
 * | output |
 * | --- |
-* | "Guides for every feature, what changed recently and the full shortcut list." |
+* | "Reset “{label}”" |
+*
+* @param {Settings_Reset_OneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_reset_one = /** @type {((inputs: Settings_Reset_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Reset_OneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_reset_one(inputs)
+	return __en.settings_reset_one(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Learn Slate and see what changed." |
 *
 * @param {Settings_Resources_DescInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -9138,20 +9413,6 @@ export const settings_resources_desc = /** @type {((inputs?: Settings_Resources_
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.settings_resources_desc(inputs)
 	return __en.settings_resources_desc(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Documentation and shortcuts" |
-*
-* @param {Settings_Resources_TitleInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_resources_title = /** @type {((inputs?: Settings_Resources_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Resources_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_resources_title(inputs)
-	return __en.settings_resources_title(inputs)
 });
 /**
 * | output |
@@ -9166,6 +9427,76 @@ export const settings_saved_note = /** @type {((inputs?: Settings_Saved_NoteInpu
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.settings_saved_note(inputs)
 	return __en.settings_saved_note(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "How designs get back into their project." |
+*
+* @param {Settings_Saving_DescInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_saving_desc = /** @type {((inputs?: Settings_Saving_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Saving_DescInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_saving_desc(inputs)
+	return __en.settings_saving_desc(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Saving" |
+*
+* @param {Settings_Saving_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_saving_title = /** @type {((inputs?: Settings_Saving_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Saving_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_saving_title(inputs)
+	return __en.settings_saving_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Search settings" |
+*
+* @param {Settings_SearchInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_search = /** @type {((inputs?: Settings_SearchInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_SearchInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_search(inputs)
+	return __en.settings_search(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Clear search" |
+*
+* @param {Settings_Search_ClearInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_search_clear = /** @type {((inputs?: Settings_Search_ClearInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Search_ClearInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_search_clear(inputs)
+	return __en.settings_search_clear(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No setting matches “{query}”." |
+*
+* @param {Settings_Search_NoneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_search_none = /** @type {((inputs: Settings_Search_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Search_NoneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_search_none(inputs)
+	return __en.settings_search_none(inputs)
 });
 /**
 * | output |
@@ -9240,6 +9571,20 @@ export const settings_snap_edges_hint = /** @type {((inputs?: Settings_Snap_Edge
 /**
 * | output |
 * | --- |
+* | "Snapping" |
+*
+* @param {Settings_SnappingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_snapping = /** @type {((inputs?: Settings_SnappingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_SnappingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_snapping(inputs)
+	return __en.settings_snapping(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "T3 Code" |
 *
 * @param {Settings_T3Inputs} inputs
@@ -9296,30 +9641,30 @@ export const settings_t3_missing = /** @type {((inputs?: Settings_T3_MissingInpu
 /**
 * | output |
 * | --- |
-* | "Workspace settings" |
+* | "Edit colors…" |
 *
-* @param {Settings_WorkspaceInputs} inputs
+* @param {Settings_Theme_CustomizeInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
 * @returns {LocalizedString}
 */
-export const settings_workspace = /** @type {((inputs?: Settings_WorkspaceInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_WorkspaceInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+export const settings_theme_customize = /** @type {((inputs?: Settings_Theme_CustomizeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Theme_CustomizeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_workspace(inputs)
-	return __en.settings_workspace(inputs)
+	if (locale === "de") return __de.settings_theme_customize(inputs)
+	return __en.settings_theme_customize(inputs)
 });
 /**
 * | output |
 * | --- |
-* | "Workspace" |
+* | "Custom takes your own or your company's colors." |
 *
-* @param {Settings_Workspace_PrefixInputs} inputs
+* @param {Settings_Theme_HintInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
 * @returns {LocalizedString}
 */
-export const settings_workspace_prefix = /** @type {((inputs?: Settings_Workspace_PrefixInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Workspace_PrefixInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+export const settings_theme_hint = /** @type {((inputs?: Settings_Theme_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Theme_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_workspace_prefix(inputs)
-	return __en.settings_workspace_prefix(inputs)
+	if (locale === "de") return __de.settings_theme_hint(inputs)
+	return __en.settings_theme_hint(inputs)
 });
 /**
 * | output |

@@ -50,6 +50,8 @@ export interface ThemePanelHooks {
   /** Fills the part of the panel that shows the settings for code previews. */
   renderCode(host: HTMLElement): void;
   opened(): void;
+  /** The theme is another one now. */
+  changed(): void;
   /** Where the focus goes after Escape. */
   focusBehind(toggle: HTMLButtonElement): void;
 }
@@ -59,6 +61,8 @@ export interface ThemePanel {
   isOpen(): boolean;
   open(): void;
   close(): void;
+  mode(): ThemeMode;
+  setMode(mode: ThemeMode): void;
 }
 
 export function createThemePanel(start: StartTheme, hooks: ThemePanelHooks): ThemePanel {
@@ -75,6 +79,7 @@ export function createThemePanel(start: StartTheme, hooks: ThemePanelHooks): The
     themeState = defaultTheme(event.matches);
     applyTheme(document.documentElement, themeState);
     syncThemePanel();
+    hooks.changed();
   });
 
   const themeColorInputs = new Map<string, HTMLInputElement>();
@@ -117,25 +122,25 @@ export function createThemePanel(start: StartTheme, hooks: ThemePanelHooks): The
     applyTheme(document.documentElement, themeState);
     saveTheme(browserLocal, themeState);
     syncThemePanel();
+    hooks.changed();
   }
 
-  for (const button of themeModes.querySelectorAll<HTMLButtonElement>("button")) {
-    button.addEventListener("click", () => {
-      const mode = button.dataset.mode as ThemeMode;
-      themeState = { ...themeState, mode };
-      if (mode === "custom" && Object.keys(themeState.colors).length === 0) {
-        // Start the custom theme from whatever is on screen right now.
-        const computed = getComputedStyle(document.documentElement);
-        const colors: Record<string, string> = {};
-        for (const spec of THEME_COLORS) {
-          const value = computed.getPropertyValue(`--${spec.key}`).trim();
-          if (/^#[0-9a-f]{6}$/i.test(value)) colors[spec.key] = value;
-        }
-        themeState = { ...themeState, colors };
+  const setMode = (mode: ThemeMode): void => {
+    themeState = { ...themeState, mode };
+    if (mode === "custom" && Object.keys(themeState.colors).length === 0) {
+      // Start the custom theme from whatever is on screen right now.
+      const computed = getComputedStyle(document.documentElement);
+      const colors: Record<string, string> = {};
+      for (const spec of THEME_COLORS) {
+        const value = computed.getPropertyValue(`--${spec.key}`).trim();
+        if (/^#[0-9a-f]{6}$/i.test(value)) colors[spec.key] = value;
       }
-      commitTheme();
-    });
-  }
+      themeState = { ...themeState, colors };
+    }
+    commitTheme();
+  };
+  for (const button of themeModes.querySelectorAll<HTMLButtonElement>("button"))
+    button.addEventListener("click", () => setMode(button.dataset.mode as ThemeMode));
 
   const close = (): void => {
     themePanel.classList.add("hidden");
@@ -193,5 +198,5 @@ export function createThemePanel(start: StartTheme, hooks: ThemePanelHooks): The
   applyTheme(document.documentElement, themeState);
   syncThemePanel();
 
-  return { element: themePanel, isOpen: () => isShown(themePanel), open, close };
+  return { element: themePanel, isOpen: () => isShown(themePanel), open, close, mode: () => themeState.mode, setMode };
 }

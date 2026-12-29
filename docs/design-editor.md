@@ -181,10 +181,21 @@ its reason, and have their own undo, find and replace, and `Prettify`. The keys 
 
 ## Settings
 
-The settings hold snapping, the grid, arrow key steps, notifications, automatic saving and its
-interval, the devices, the font and coding agents, with links to the documentation, the
-changelog, the shortcuts and the theme panel. The look and git repository of
-the open project come first. They are stored in the browser, per address.
+The settings are one page; the list beside it jumps to a section, and the search finds a
+setting by its name or description.
+
+| Section          | What it holds                                                             |
+| ---------------- | ------------------------------------------------------------------------- |
+| The open project | Its framework, component look and git repository, kept with the project   |
+| General          | Language, theme, font, notifications and installing Slate as an app       |
+| Canvas           | Snapping, the grid, link labels, the component look and arrow key steps   |
+| Saving           | Automatic saving, its interval and noticing changes by others             |
+| Devices          | The sizes to design for                                                   |
+| Connections      | Jira and Confluence, T3 Code and the MCP server for coding agents         |
+| Help             | Documentation, shortcuts, the welcome tour, what is new and the changelog |
+
+A changed setting shows a button that puts its default back. Everything outside the project is
+stored in the browser, per address.
 
 **Font** takes your own `.ttf` or `.otf` files for the editor and the PDF. They stay in the browser.
 

@@ -57,9 +57,8 @@ artifacts on every push to `main`. Local packaging commands are in
 | **Component library & frameworks**                                                     | **JSONForms layouts & i18n**                                                  |
 | ![Components library with framework components](docs/assets/screenshot-components.png) | ![JSONForms layout and messages editor](docs/assets/screenshot-jsonforms.png) |
 
-**Settings, docs and resources** - one page for canvas defaults, keyboard,
-project files, autosave interval, devices, fonts, coding agents, documentation,
-changelog and theme controls.
+**Settings** - one searchable page for the open project, language, theme, font,
+canvas, saving, devices, connections and help.
 
 ![Settings page](docs/assets/screenshot-settings.png)
 

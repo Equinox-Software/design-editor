@@ -216,6 +216,17 @@
 /** @typedef {{}} DarkInputs */
 /** @typedef {{}} Data_SchemaInputs */
 /** @typedef {{}} Design_CanvasInputs */
+/** @typedef {{}} Device_AddInputs */
+/** @typedef {{}} Device_Add_OptionInputs */
+/** @typedef {{ label: NonNullable<unknown> }} Device_HeightInputs */
+/** @typedef {{}} Device_NameInputs */
+/** @typedef {{}} Device_Other_SizeInputs */
+/** @typedef {{}} Device_Own_NameInputs */
+/** @typedef {{ label: NonNullable<unknown> }} Device_RemoveInputs */
+/** @typedef {{}} Device_ResetInputs */
+/** @typedef {{ label: NonNullable<unknown> }} Device_TurnInputs */
+/** @typedef {{}} Device_Turn_TitleInputs */
+/** @typedef {{ label: NonNullable<unknown> }} Device_WidthInputs */
 /** @typedef {{}} Dialog_CancelInputs */
 /** @typedef {{}} Distribute_XInputs */
 /** @typedef {{}} Distribute_YInputs */
@@ -348,6 +359,7 @@
 /** @typedef {{}} Live_To_CanvasInputs */
 /** @typedef {{}} Live_To_Canvas_TitleInputs */
 /** @typedef {{}} Live_Web_AppInputs */
+/** @typedef {{}} Look_As_DesignedInputs */
 /** @typedef {{}} MenuInputs */
 /** @typedef {{}} Menu_Accessibility_PreviewInputs */
 /** @typedef {{}} Menu_Bring_ForwardInputs */
@@ -528,13 +540,10 @@
 /** @typedef {{}} Selection_ToolbarInputs */
 /** @typedef {{}} SendInputs */
 /** @typedef {{}} SettingsInputs */
-/** @typedef {{}} Settings_Agents_DescInputs */
 /** @typedef {{}} Settings_Agents_TitleInputs */
-/** @typedef {{}} Settings_App_DescInputs */
 /** @typedef {{}} Settings_App_InstallInputs */
 /** @typedef {{}} Settings_App_Install_HintInputs */
 /** @typedef {{}} Settings_App_TitleInputs */
-/** @typedef {{}} Settings_Appearance_DescInputs */
 /** @typedef {{}} Settings_AutosaveInputs */
 /** @typedef {{}} Settings_Autosave_HintInputs */
 /** @typedef {{}} Settings_Autosave_IntervalInputs */
@@ -544,29 +553,34 @@
 /** @typedef {{}} Settings_Canvas_TitleInputs */
 /** @typedef {{}} Settings_Code_LanguageInputs */
 /** @typedef {{}} Settings_Code_Language_HintInputs */
-/** @typedef {{ what: NonNullable<unknown> }} Settings_Copy_WhatInputs */
-/** @typedef {{}} Settings_Devices_DescInputs */
+/** @typedef {{}} Settings_Connections_DescInputs */
+/** @typedef {{}} Settings_Connections_TitleInputs */
+/** @typedef {{}} Settings_Copy_CommandInputs */
+/** @typedef {{}} Settings_Copy_MessageInputs */
+/** @typedef {{}} Settings_Copy_SettingsInputs */
 /** @typedef {{}} Settings_Devices_HintInputs */
 /** @typedef {{}} Settings_Devices_RowInputs */
 /** @typedef {{}} Settings_Devices_TitleInputs */
+/** @typedef {{}} Settings_DisplayInputs */
 /** @typedef {{}} Settings_Dot_GridInputs */
-/** @typedef {{}} Settings_Files_DescInputs */
-/** @typedef {{}} Settings_Files_TitleInputs */
+/** @typedef {{}} Settings_Font_BoldInputs */
+/** @typedef {{}} Settings_Font_Bold_ItalicInputs */
+/** @typedef {{}} Settings_Font_ChooseInputs */
+/** @typedef {{}} Settings_Font_DefaultInputs */
 /** @typedef {{}} Settings_Font_DescInputs */
+/** @typedef {{}} Settings_Font_ItalicInputs */
+/** @typedef {{}} Settings_Font_RegularInputs */
 /** @typedef {{}} Settings_Font_TitleInputs */
 /** @typedef {{}} Settings_FrameworkInputs */
 /** @typedef {{}} Settings_Framework_HintInputs */
+/** @typedef {{}} Settings_General_DescInputs */
+/** @typedef {{}} Settings_General_TitleInputs */
 /** @typedef {{}} Settings_Git_RepoInputs */
 /** @typedef {{}} Settings_Git_Repo_HintInputs */
-/** @typedef {{}} Settings_Group_AppearanceInputs */
-/** @typedef {{}} Settings_Group_EditorInputs */
 /** @typedef {{}} Settings_Group_HelpInputs */
-/** @typedef {{}} Settings_Group_ProjectsInputs */
-/** @typedef {{}} Settings_Jira_DescInputs */
 /** @typedef {{}} Settings_Jira_RowInputs */
 /** @typedef {{}} Settings_Jira_Row_HintInputs */
 /** @typedef {{}} Settings_Jira_TitleInputs */
-/** @typedef {{}} Settings_Keyboard_DescInputs */
 /** @typedef {{}} Settings_Keyboard_TitleInputs */
 /** @typedef {{}} Settings_LanguageInputs */
 /** @typedef {{}} Settings_Language_DeInputs */
@@ -578,42 +592,51 @@
 /** @typedef {{}} Settings_Link_Docs_HintInputs */
 /** @typedef {{}} Settings_Link_LabelsInputs */
 /** @typedef {{}} Settings_Link_Labels_HintInputs */
+/** @typedef {{}} Settings_Link_News_HintInputs */
 /** @typedef {{}} Settings_Link_ShortcutsInputs */
 /** @typedef {{}} Settings_Link_Shortcuts_HintInputs */
-/** @typedef {{}} Settings_Link_Theme_HintInputs */
 /** @typedef {{}} Settings_Link_TourInputs */
 /** @typedef {{}} Settings_Link_Tour_HintInputs */
 /** @typedef {{}} Settings_LookInputs */
 /** @typedef {{}} Settings_Look_As_FrameworkInputs */
 /** @typedef {{}} Settings_Look_HintInputs */
 /** @typedef {{}} Settings_Look_Hint_ProjectInputs */
+/** @typedef {{}} Settings_Mcp_Claude_HintInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Settings_Mcp_ForInputs */
+/** @typedef {{}} Settings_Mcp_OtherInputs */
+/** @typedef {{}} Settings_Mcp_Other_HintInputs */
+/** @typedef {{}} Settings_Mcp_T3_HintInputs */
+/** @typedef {{}} Settings_NavInputs */
 /** @typedef {{}} Settings_Notice_ChangesInputs */
 /** @typedef {{}} Settings_Notice_Changes_HintInputs */
-/** @typedef {{}} Settings_Notifications_DescInputs */
-/** @typedef {{}} Settings_Notifications_TitleInputs */
 /** @typedef {{}} Settings_Notify_AgentInputs */
 /** @typedef {{}} Settings_Notify_Agent_HintInputs */
 /** @typedef {{}} Settings_NudgeInputs */
 /** @typedef {{}} Settings_Open_RequirementsInputs */
 /** @typedef {{}} Settings_Project_DescInputs */
-/** @typedef {{ name: NonNullable<unknown> }} Settings_Project_TitleInputs */
+/** @typedef {{}} Settings_ResetInputs */
 /** @typedef {{}} Settings_Reset_AllInputs */
-/** @typedef {{}} Settings_Reset_SectionInputs */
+/** @typedef {{}} Settings_Reset_All_NoteInputs */
+/** @typedef {{ label: NonNullable<unknown> }} Settings_Reset_OneInputs */
 /** @typedef {{}} Settings_Resources_DescInputs */
-/** @typedef {{}} Settings_Resources_TitleInputs */
 /** @typedef {{}} Settings_Saved_NoteInputs */
+/** @typedef {{}} Settings_Saving_DescInputs */
+/** @typedef {{}} Settings_Saving_TitleInputs */
+/** @typedef {{}} Settings_SearchInputs */
+/** @typedef {{}} Settings_Search_ClearInputs */
+/** @typedef {{ query: NonNullable<unknown> }} Settings_Search_NoneInputs */
 /** @typedef {{}} Settings_Snap_CentersInputs */
 /** @typedef {{}} Settings_Snap_Centers_HintInputs */
 /** @typedef {{}} Settings_Snap_DistanceInputs */
 /** @typedef {{}} Settings_Snap_EdgesInputs */
 /** @typedef {{}} Settings_Snap_Edges_HintInputs */
+/** @typedef {{}} Settings_SnappingInputs */
 /** @typedef {{}} Settings_T3Inputs */
 /** @typedef {{}} Settings_T3_FoundInputs */
 /** @typedef {{}} Settings_T3_HintInputs */
 /** @typedef {{}} Settings_T3_MissingInputs */
-/** @typedef {{}} Settings_WorkspaceInputs */
-/** @typedef {{}} Settings_Workspace_PrefixInputs */
+/** @typedef {{}} Settings_Theme_CustomizeInputs */
+/** @typedef {{}} Settings_Theme_HintInputs */
 /** @typedef {{}} Share_As_DesignedInputs */
 /** @typedef {{}} Share_CommentsInputs */
 /** @typedef {{}} Share_CopyInputs */
@@ -1587,6 +1610,50 @@ export const design_canvas = /** @type {(inputs: Design_CanvasInputs) => Localiz
 	return /** @type {LocalizedString} */ (`Design-Canvas`)
 };
 
+export const device_add = /** @type {(inputs: Device_AddInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gerät hinzufügen`)
+};
+
+export const device_add_option = /** @type {(inputs: Device_Add_OptionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gerät hinzufügen…`)
+};
+
+export const device_height = /** @type {(inputs: Device_HeightInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Höhe von ${i?.label}`)
+};
+
+export const device_name = /** @type {(inputs: Device_NameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Name des Geräts`)
+};
+
+export const device_other_size = /** @type {(inputs: Device_Other_SizeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Andere Größe`)
+};
+
+export const device_own_name = /** @type {(inputs: Device_Own_NameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Mein Gerät`)
+};
+
+export const device_remove = /** @type {(inputs: Device_RemoveInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.label} entfernen`)
+};
+
+export const device_reset = /** @type {(inputs: Device_ResetInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zurück zu den üblichen`)
+};
+
+export const device_turn = /** @type {(inputs: Device_TurnInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.label} drehen`)
+};
+
+export const device_turn_title = /** @type {(inputs: Device_Turn_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Breite und Höhe tauschen`)
+};
+
+export const device_width = /** @type {(inputs: Device_WidthInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Breite von ${i?.label}`)
+};
+
 export const dialog_cancel = /** @type {(inputs: Dialog_CancelInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Abbrechen`)
 };
@@ -2113,6 +2180,10 @@ export const live_to_canvas_title = /** @type {(inputs: Live_To_Canvas_TitleInpu
 
 export const live_web_app = /** @type {(inputs: Live_Web_AppInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Live-Web-App`)
+};
+
+export const look_as_designed = /** @type {(inputs: Look_As_DesignedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wie gestaltet`)
 };
 
 export const menu = /** @type {(inputs: MenuInputs) => LocalizedString} */ () => {
@@ -2835,16 +2906,8 @@ export const settings = /** @type {(inputs: SettingsInputs) => LocalizedString} 
 	return /** @type {LocalizedString} */ (`Einstellungen`)
 };
 
-export const settings_agents_desc = /** @type {(inputs: Settings_Agents_DescInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Agenten, die von außerhalb des Editors an Designs arbeiten.`)
-};
-
 export const settings_agents_title = /** @type {(inputs: Settings_Agents_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Coding-Agenten`)
-};
-
-export const settings_app_desc = /** @type {(inputs: Settings_App_DescInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Eigenes Fenster und eigenes Symbol.`)
 };
 
 export const settings_app_install = /** @type {(inputs: Settings_App_InstallInputs) => LocalizedString} */ () => {
@@ -2857,10 +2920,6 @@ export const settings_app_install_hint = /** @type {(inputs: Settings_App_Instal
 
 export const settings_app_title = /** @type {(inputs: Settings_App_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Slate als App`)
-};
-
-export const settings_appearance_desc = /** @type {(inputs: Settings_Appearance_DescInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Helle, dunkle und Firmen-Designs, die Vorschau und Bildschirme aus Code.`)
 };
 
 export const settings_autosave = /** @type {(inputs: Settings_AutosaveInputs) => LocalizedString} */ () => {
@@ -2884,7 +2943,7 @@ export const settings_big_nudge = /** @type {(inputs: Settings_Big_NudgeInputs) 
 };
 
 export const settings_canvas_desc = /** @type {(inputs: Settings_Canvas_DescInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Fangen, Hilfslinien und Punktraster beim Gestalten.`)
+	return /** @type {LocalizedString} */ (`Was beim Gestalten passiert und was du siehst.`)
 };
 
 export const settings_canvas_title = /** @type {(inputs: Settings_Canvas_TitleInputs) => LocalizedString} */ () => {
@@ -2899,40 +2958,72 @@ export const settings_code_language_hint = /** @type {(inputs: Settings_Code_Lan
 	return /** @type {LocalizedString} */ (`Wird verwendet, wenn der Code diese Sprache hat, sonst die Standardtexte. Seiten werden für das unter Vorschau gewählte Gerät gezeichnet.`)
 };
 
-export const settings_copy_what = /** @type {(inputs: Settings_Copy_WhatInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`${i?.what} kopieren`)
+export const settings_connections_desc = /** @type {(inputs: Settings_Connections_DescInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Andere Programme, die mit deinen Designs arbeiten.`)
 };
 
-export const settings_devices_desc = /** @type {(inputs: Settings_Devices_DescInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Die Bildschirme, für die dieser Browser gestaltet.`)
+export const settings_connections_title = /** @type {(inputs: Settings_Connections_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Verbindungen`)
+};
+
+export const settings_copy_command = /** @type {(inputs: Settings_Copy_CommandInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Befehl kopieren`)
+};
+
+export const settings_copy_message = /** @type {(inputs: Settings_Copy_MessageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nachricht kopieren`)
+};
+
+export const settings_copy_settings = /** @type {(inputs: Settings_Copy_SettingsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Einstellungen kopieren`)
 };
 
 export const settings_devices_hint = /** @type {(inputs: Settings_Devices_HintInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Für die Vorschau, die Prüfungen und Bildschirme aus Code.`)
+	return /** @type {LocalizedString} */ (`Die Größen, für die du gestaltest: in der Vorschau, den Prüfungen und Bildschirmen aus dem Code.`)
 };
 
 export const settings_devices_row = /** @type {(inputs: Settings_Devices_RowInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Größen zum Gestalten`)
+	return /** @type {LocalizedString} */ (`Name, Breite und Höhe`)
 };
 
 export const settings_devices_title = /** @type {(inputs: Settings_Devices_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Geräte`)
 };
 
+export const settings_display = /** @type {(inputs: Settings_DisplayInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anzeige`)
+};
+
 export const settings_dot_grid = /** @type {(inputs: Settings_Dot_GridInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Punktraster`)
 };
 
-export const settings_files_desc = /** @type {(inputs: Settings_Files_DescInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Designs zurück in ihr Projekt speichern und andere Versionen erkennen.`)
+export const settings_font_bold = /** @type {(inputs: Settings_Font_BoldInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fett`)
 };
 
-export const settings_files_title = /** @type {(inputs: Settings_Files_TitleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Projektdateien`)
+export const settings_font_bold_italic = /** @type {(inputs: Settings_Font_Bold_ItalicInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fett kursiv`)
+};
+
+export const settings_font_choose = /** @type {(inputs: Settings_Font_ChooseInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dateien wählen…`)
+};
+
+export const settings_font_default = /** @type {(inputs: Settings_Font_DefaultInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Inter verwenden`)
 };
 
 export const settings_font_desc = /** @type {(inputs: Settings_Font_DescInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Die Schriftart des Editors, der Bilder und der PDFs.`)
+	return /** @type {LocalizedString} */ (`Für den Editor, Bilder und PDFs. Wähle die .ttf- oder .otf-Dateien aller Schnitte auf einmal.`)
+};
+
+export const settings_font_italic = /** @type {(inputs: Settings_Font_ItalicInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kursiv`)
+};
+
+export const settings_font_regular = /** @type {(inputs: Settings_Font_RegularInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Normal`)
 };
 
 export const settings_font_title = /** @type {(inputs: Settings_Font_TitleInputs) => LocalizedString} */ () => {
@@ -2947,6 +3038,14 @@ export const settings_framework_hint = /** @type {(inputs: Settings_Framework_Hi
 	return /** @type {LocalizedString} */ (`Womit die App gebaut ist. Bibliothek und Inspektor bieten nur die Komponenten an, die es dort gibt.`)
 };
 
+export const settings_general_desc = /** @type {(inputs: Settings_General_DescInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sprache, Farben und wie sich Slate auf diesem Computer verhält.`)
+};
+
+export const settings_general_title = /** @type {(inputs: Settings_General_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Allgemein`)
+};
+
 export const settings_git_repo = /** @type {(inputs: Settings_Git_RepoInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Git-Repository`)
 };
@@ -2955,24 +3054,8 @@ export const settings_git_repo_hint = /** @type {(inputs: Settings_Git_Repo_Hint
 	return /** @type {LocalizedString} */ (`Überträgt gespeicherte Versionen zu GitHub, GitLab, Bitbucket oder einem anderen Git-Server.`)
 };
 
-export const settings_group_appearance = /** @type {(inputs: Settings_Group_AppearanceInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Darstellung`)
-};
-
-export const settings_group_editor = /** @type {(inputs: Settings_Group_EditorInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Editor`)
-};
-
 export const settings_group_help = /** @type {(inputs: Settings_Group_HelpInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Hilfe`)
-};
-
-export const settings_group_projects = /** @type {(inputs: Settings_Group_ProjectsInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Projekte`)
-};
-
-export const settings_jira_desc = /** @type {(inputs: Settings_Jira_DescInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Wofür die Bildschirme gebaut sind.`)
 };
 
 export const settings_jira_row = /** @type {(inputs: Settings_Jira_RowInputs) => LocalizedString} */ () => {
@@ -2987,12 +3070,8 @@ export const settings_jira_title = /** @type {(inputs: Settings_Jira_TitleInputs
 	return /** @type {LocalizedString} */ (`Jira und Confluence`)
 };
 
-export const settings_keyboard_desc = /** @type {(inputs: Settings_Keyboard_DescInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Wie weit die Pfeiltasten Ebenen verschieben.`)
-};
-
 export const settings_keyboard_title = /** @type {(inputs: Settings_Keyboard_TitleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Tastatur`)
+	return /** @type {LocalizedString} */ (`Pfeiltasten`)
 };
 
 export const settings_language = /** @type {(inputs: Settings_LanguageInputs) => LocalizedString} */ () => {
@@ -3035,16 +3114,16 @@ export const settings_link_labels_hint = /** @type {(inputs: Settings_Link_Label
 	return /** @type {LocalizedString} */ (`Zeigt bei verlinkten Ebenen an, zu welchem Bildschirm sie führen.`)
 };
 
+export const settings_link_news_hint = /** @type {(inputs: Settings_Link_News_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Das Wichtigste der neuesten Version`)
+};
+
 export const settings_link_shortcuts = /** @type {(inputs: Settings_Link_ShortcutsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Tastenkürzel`)
 };
 
 export const settings_link_shortcuts_hint = /** @type {(inputs: Settings_Link_Shortcuts_HintInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Alle Tasten in einer Tabelle`)
-};
-
-export const settings_link_theme_hint = /** @type {(inputs: Settings_Link_Theme_HintInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Farben, Dunkelmodus, Vorschaugrößen und Bildschirme aus Code`)
 };
 
 export const settings_link_tour = /** @type {(inputs: Settings_Link_TourInputs) => LocalizedString} */ () => {
@@ -3071,8 +3150,28 @@ export const settings_look_hint_project = /** @type {(inputs: Settings_Look_Hint
 	return /** @type {LocalizedString} */ (`Für Designs, deren Projekt keinen eigenen Stil hat.`)
 };
 
+export const settings_mcp_claude_hint = /** @type {(inputs: Settings_Mcp_Claude_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ein Befehl, der einmal im Terminal ausgeführt wird.`)
+};
+
 export const settings_mcp_for = /** @type {(inputs: Settings_Mcp_ForInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`MCP für ${i?.label}`)
+};
+
+export const settings_mcp_other = /** @type {(inputs: Settings_Mcp_OtherInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`andere Agenten`)
+};
+
+export const settings_mcp_other_hint = /** @type {(inputs: Settings_Mcp_Other_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Der Eintrag, den die meisten MCP-Einstellungsdateien erwarten.`)
+};
+
+export const settings_mcp_t3_hint = /** @type {(inputs: Settings_Mcp_T3_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Eine Nachricht für einen beliebigen Thread; dessen Agent richtet den Server für alle Agenten ein.`)
+};
+
+export const settings_nav = /** @type {(inputs: Settings_NavInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bereiche der Einstellungen`)
 };
 
 export const settings_notice_changes = /** @type {(inputs: Settings_Notice_ChangesInputs) => LocalizedString} */ () => {
@@ -3081,14 +3180,6 @@ export const settings_notice_changes = /** @type {(inputs: Settings_Notice_Chang
 
 export const settings_notice_changes_hint = /** @type {(inputs: Settings_Notice_Changes_HintInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Sucht nach einer neueren Version der geöffneten Datei, wenn du zu diesem Fenster zurückkehrst.`)
-};
-
-export const settings_notifications_desc = /** @type {(inputs: Settings_Notifications_DescInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Worüber du informiert wirst, während du etwas anderes betrachtest.`)
-};
-
-export const settings_notifications_title = /** @type {(inputs: Settings_Notifications_TitleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Benachrichtigungen`)
 };
 
 export const settings_notify_agent = /** @type {(inputs: Settings_Notify_AgentInputs) => LocalizedString} */ () => {
@@ -3100,7 +3191,7 @@ export const settings_notify_agent_hint = /** @type {(inputs: Settings_Notify_Ag
 };
 
 export const settings_nudge = /** @type {(inputs: Settings_NudgeInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Pfeiltasten bewegen um`)
+	return /** @type {LocalizedString} */ (`Ebenen verschieben um`)
 };
 
 export const settings_open_requirements = /** @type {(inputs: Settings_Open_RequirementsInputs) => LocalizedString} */ () => {
@@ -3111,28 +3202,48 @@ export const settings_project_desc = /** @type {(inputs: Settings_Project_DescIn
 	return /** @type {LocalizedString} */ (`Wird beim Projekt für alle aufbewahrt, die es öffnen.`)
 };
 
-export const settings_project_title = /** @type {(inputs: Settings_Project_TitleInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`Projekt ${i?.name}`)
+export const settings_reset = /** @type {(inputs: Settings_ResetInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zurücksetzen`)
 };
 
 export const settings_reset_all = /** @type {(inputs: Settings_Reset_AllInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Alle Einstellungen zurücksetzen`)
 };
 
-export const settings_reset_section = /** @type {(inputs: Settings_Reset_SectionInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Diesen Abschnitt zurücksetzen`)
+export const settings_reset_all_note = /** @type {(inputs: Settings_Reset_All_NoteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sprache, Farben, Schriftart, Geräte und die Einstellungen von Projekten bleiben, wie sie sind.`)
+};
+
+export const settings_reset_one = /** @type {(inputs: Settings_Reset_OneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`„${i?.label}“ zurücksetzen`)
 };
 
 export const settings_resources_desc = /** @type {(inputs: Settings_Resources_DescInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Anleitungen für jede Funktion, Neuigkeiten und alle Tastenkürzel.`)
-};
-
-export const settings_resources_title = /** @type {(inputs: Settings_Resources_TitleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Dokumentation und Tastenkürzel`)
+	return /** @type {LocalizedString} */ (`Slate kennenlernen und sehen, was sich geändert hat.`)
 };
 
 export const settings_saved_note = /** @type {(inputs: Settings_Saved_NoteInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Änderungen werden automatisch in diesem Browser gespeichert.`)
+};
+
+export const settings_saving_desc = /** @type {(inputs: Settings_Saving_DescInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wie Designs zurück in ihr Projekt kommen.`)
+};
+
+export const settings_saving_title = /** @type {(inputs: Settings_Saving_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Speichern`)
+};
+
+export const settings_search = /** @type {(inputs: Settings_SearchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Einstellung suchen`)
+};
+
+export const settings_search_clear = /** @type {(inputs: Settings_Search_ClearInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Suche leeren`)
+};
+
+export const settings_search_none = /** @type {(inputs: Settings_Search_NoneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Keine Einstellung passt zu „${i?.query}“.`)
 };
 
 export const settings_snap_centers = /** @type {(inputs: Settings_Snap_CentersInputs) => LocalizedString} */ () => {
@@ -3155,6 +3266,10 @@ export const settings_snap_edges_hint = /** @type {(inputs: Settings_Snap_Edges_
 	return /** @type {LocalizedString} */ (`Kanten des Rahmens und der Ebenen daneben.`)
 };
 
+export const settings_snapping = /** @type {(inputs: Settings_SnappingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fangen`)
+};
+
 export const settings_t3 = /** @type {(inputs: Settings_T3Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`T3 Code`)
 };
@@ -3171,12 +3286,12 @@ export const settings_t3_missing = /** @type {(inputs: Settings_T3_MissingInputs
 	return /** @type {LocalizedString} */ (`Nicht installiert`)
 };
 
-export const settings_workspace = /** @type {(inputs: Settings_WorkspaceInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Arbeitseinstellungen`)
+export const settings_theme_customize = /** @type {(inputs: Settings_Theme_CustomizeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Farben bearbeiten…`)
 };
 
-export const settings_workspace_prefix = /** @type {(inputs: Settings_Workspace_PrefixInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Arbeitsbereich`)
+export const settings_theme_hint = /** @type {(inputs: Settings_Theme_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Eigene nimmt deine Farben oder die deiner Firma.`)
 };
 
 export const share_as_designed = /** @type {(inputs: Share_As_DesignedInputs) => LocalizedString} */ () => {

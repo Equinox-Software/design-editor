@@ -1,241 +1,213 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { DEFAULT_SETTINGS, createSettingsView, type Settings } from "../../src/features/settings/settings.ts";
+import type { SettingsSources } from "../../src/features/settings/settings-sections.ts";
+import { createSettingsView } from "../../src/features/settings/settings-view.ts";
+import { DEFAULT_SETTINGS, type Settings } from "../../src/features/settings/settings.ts";
 
 const window = new Window();
-(globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
-(globalThis as unknown as { window: unknown }).window = window;
-(globalThis as unknown as { Event: unknown }).Event = window.Event;
-const doc = window.document as unknown as Document;
+Object.assign(globalThis, { document: window.document, window, Event: window.Event, CSS: window.CSS });
 
-function setup(
-  initial: Partial<Settings> = {},
-  hooks: { docs?: () => void; changelog?: () => void; shortcuts?: () => void; theme?: () => void; tour?: () => void } = {},
-) {
+function setup(initial: Partial<Settings> = {}, sources: SettingsSources = {}) {
   let current: Settings = { ...DEFAULT_SETTINGS, ...initial };
-  const changes: Settings[] = [];
-  for (const previous of [...doc.querySelectorAll("#test-settings")]) previous.remove();
-  const container = doc.createElement("div");
-  container.id = "test-settings";
-  doc.body.appendChild(container);
+  document.body.replaceChildren();
+  const container = document.createElement("div");
+  document.body.append(container);
   const view = createSettingsView(
     container,
     () => current,
-    (next) => {
-      current = next;
-      changes.push(next);
-    },
-    {
-      links: {
-        docs: hooks.docs ?? (() => {}),
-        changelog: hooks.changelog ?? (() => {}),
-        shortcuts: hooks.shortcuts,
-        theme: hooks.theme,
-        tour: hooks.tour,
-      },
-    },
+    (next) => void (current = next),
+    sources,
   );
   view.render();
-  const nav = () => [...container.querySelectorAll<HTMLButtonElement>(".settings-nav-btn")];
-  const select = (target: string): void => {
-    nav()
-      .find((button) => button.dataset.target === target)!
-      .click();
+  const all = <T extends HTMLElement>(selector: string): T[] => [...container.querySelectorAll<T>(selector)];
+  const field = (label: string): HTMLInputElement => container.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
+  const undo = (label: string): HTMLButtonElement => container.querySelector<HTMLButtonElement>(`button[aria-label="Reset “${label}”"]`)!;
+  const button = (text: string): HTMLButtonElement => all<HTMLButtonElement>("button").find((entry) => entry.textContent === text)!;
+  const search = (text: string): void => {
+    const input = container.querySelector<HTMLInputElement>(".settings-search")!;
+    input.value = text;
+    input.dispatchEvent(new Event("input"));
   };
-  const section = (): HTMLElement => container.querySelector<HTMLElement>(".settings-card[data-section]")!;
-  const field = (label: string): HTMLElement =>
-    [...container.querySelectorAll<HTMLElement>(".field, .settings-row")].find((entry) => entry.textContent?.includes(label))!;
-  const row = (label: string): HTMLElement =>
-    [...container.querySelectorAll<HTMLElement>(".settings-row")].find((entry) => entry.querySelector(".settings-label")?.firstChild?.textContent === label)!;
-  return { container, view, nav, select, section, row, field, get: () => current, changes };
+  return {
+    container,
+    view,
+    field,
+    undo,
+    button,
+    search,
+    nav: () => all<HTMLButtonElement>(".settings-nav-btn"),
+    sections: () => all(".settings-section").map((section) => section.dataset.section),
+    names: () => all(".settings-name").map((name) => name.textContent),
+    get: () => current,
+  };
 }
 
-describe("settings view structure", () => {
-  test("renders grouped navigation and shows one section at a time", () => {
-    const { container, nav, section } = setup();
-    expect([...container.querySelectorAll(".settings-nav-group-label")].map((entry) => entry.textContent)).toEqual([
-      "Editor",
-      "Projects",
-      "Appearance",
-      "Help",
-    ]);
-    expect(nav().map((button) => [button.dataset.target, button.querySelector(".settings-nav-label")?.textContent])).toEqual([
-      ["canvas", "Canvas"],
-      ["keyboard", "Keyboard"],
-      ["notifications", "Notifications"],
-      ["files", "Project files"],
-      ["appearance", "Theme and screens"],
-      ["resources", "Documentation and shortcuts"],
-    ]);
-    expect(nav()[0].getAttribute("aria-current")).toBe("page");
-    expect(nav().filter((button) => button.hasAttribute("aria-current"))).toHaveLength(1);
-    expect(section().dataset.section).toBe("canvas");
-    expect(container.querySelectorAll(".settings-section-card")).toHaveLength(1);
-    expect(container.querySelector(".settings-heading-copy h2")?.textContent).toBe("Canvas");
-    expect(container.querySelectorAll(".settings-row")).toHaveLength(5);
-    expect(container.querySelector(".settings-brand")?.textContent).toContain("Slate");
-    expect(container.querySelector(".settings-brand")?.textContent).toContain("Workspace settings");
-    expect(nav()[0].querySelector(".settings-nav-meta")?.textContent).toBe("5");
-    expect(
-      nav()
-        .find((button) => button.dataset.target === "appearance")
-        ?.querySelector(".settings-nav-meta"),
-    ).toBeNull();
-    expect(
-      nav()
-        .find((button) => button.dataset.target === "resources")
-        ?.getAttribute("title"),
-    ).toBe("Documentation and shortcuts");
+const press = (target: Element, key: string): boolean =>
+  target.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }) as unknown as Event);
+
+function choose(input: HTMLInputElement, value: string | boolean): void {
+  if (typeof value === "boolean") input.checked = value;
+  else input.value = value;
+  input.dispatchEvent(new Event("change"));
+}
+
+describe("the settings page", () => {
+  test("shows all sections at once, listed beside them in the same order", () => {
+    const { sections, nav } = setup({}, { links: () => ({ docs() {} }) });
+    expect(sections()).toEqual(["general", "canvas", "saving", "help"]);
+    expect(nav().map((entry) => entry.dataset.target)).toEqual(sections());
+    expect(nav().map((entry) => entry.hasAttribute("aria-current"))).toEqual([true, false, false, false]);
   });
 
-  test("switching sections swaps content, updates aria-current and keeps focus on the nav", () => {
-    const { container, select, section, nav } = setup();
-    select("keyboard");
-    expect(section().dataset.section).toBe("keyboard");
-    expect(container.querySelector(".settings-heading-copy h2")?.textContent).toBe("Keyboard");
-    expect(container.querySelectorAll(".settings-row")).toHaveLength(2);
-    expect(
-      nav()
-        .find((button) => button.dataset.target === "keyboard")
-        ?.getAttribute("aria-current"),
-    ).toBe("page");
-    expect(
-      nav()
-        .find((button) => button.dataset.target === "canvas")
-        ?.hasAttribute("aria-current"),
-    ).toBe(false);
-    expect(doc.activeElement).toBe(nav().find((button) => button.dataset.target === "keyboard"));
-    // Section choice survives a re-render when the settings panel opens again.
-    const { view, section: current } = { view: null as unknown, section };
-    void view;
-    expect(current().dataset.section).toBe("keyboard");
+  test("the project of the open design comes first, under its name", () => {
+    const { sections, nav, names } = setup({}, { project: () => ({ name: "shop", look: null, setLook() {} }) });
+    expect(sections()[0]).toBe("project");
+    expect(nav()[0].textContent).toBe("shop");
+    expect(names()[0]).toBe("Component look");
   });
 
-  test("arrow keys move between navigation entries", () => {
-    const { nav, select } = setup();
-    select("canvas");
-    const canvas = nav().find((button) => button.dataset.target === "canvas")!;
-    canvas.focus();
-    // Dispatch on the focused button so the nav listener receives it.
-    canvas.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
-    expect(doc.activeElement).toBe(nav().find((button) => button.dataset.target === "keyboard"));
-    nav()
-      .find((button) => button.dataset.target === "keyboard")!
-      .dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }));
-    expect(doc.activeElement).toBe(nav().find((button) => button.dataset.target === "canvas"));
-    canvas.focus();
-    canvas.dispatchEvent(new window.KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true }));
-    expect(doc.activeElement).toBe(nav().at(-1)!);
-    nav()
-      .at(-1)!
-      .dispatchEvent(new window.KeyboardEvent("keydown", { key: "Home", bubbles: true, cancelable: true }));
-    expect(doc.activeElement).toBe(nav()[0]);
+  test("a project opened later is marked too, as long as the page was not scrolled", () => {
+    let project: ReturnType<NonNullable<SettingsSources["project"]>> = null;
+    const { view, nav } = setup({}, { project: () => project });
+    project = { name: "shop", look: null, setLook() {} };
+    view.render();
+    expect(nav()[0].getAttribute("aria-current")).toBe("true");
+    expect(nav()[0].textContent).toBe("shop");
   });
 
-  test("controls update settings and section reset only touches its own keys", () => {
-    const { container, select, row, get } = setup();
-    select("keyboard");
-    const nudge = row("Arrow keys move by").querySelector<HTMLInputElement>('input[type="number"]')!;
-    nudge.value = "5";
-    nudge.dispatchEvent(new window.Event("change"));
-    expect(get().nudge).toBe(5);
-    // Values clamp to their limits.
-    nudge.value = "9999";
-    nudge.dispatchEvent(new window.Event("change"));
+  test("choosing a section marks it and keeps the focus in the list", () => {
+    const { nav } = setup();
+    nav()[1].focus();
+    nav()[1].click();
+    expect(nav().findIndex((entry) => entry.getAttribute("aria-current") === "true")).toBe(1);
+    expect(document.activeElement).toBe(nav()[1]);
+  });
+
+  test("arrow keys move through the list and around its ends", () => {
+    const { nav } = setup();
+    nav()[0].focus();
+    press(nav()[0], "ArrowDown");
+    expect(document.activeElement).toBe(nav()[1]);
+    press(nav()[1], "End");
+    expect(document.activeElement).toBe(nav().at(-1)!);
+    press(nav().at(-1)!, "ArrowDown");
+    expect(document.activeElement).toBe(nav()[0]);
+    press(nav()[0], "ArrowUp");
+    expect(document.activeElement).toBe(nav().at(-1)!);
+  });
+});
+
+describe("the search", () => {
+  test("keeps only what matches in names, hints and section titles", () => {
+    const { search, names, sections, nav } = setup();
+    search("snap edges");
+    expect(names()).toContain("Snap to edges");
+    expect(sections()).toEqual(["canvas"]);
+    expect(nav()).toHaveLength(1);
+    search("saving");
+    expect(names()).toContain("Save automatically");
+  });
+
+  test("says when nothing matches, and brings everything back", () => {
+    const { search, container, sections, button } = setup();
+    search("zzz");
+    expect(container.querySelector(".settings-empty")?.textContent).toContain("No setting matches “zzz”.");
+    button("Clear search").click();
+    expect(sections()).toHaveLength(3);
+  });
+
+  test("Escape empties the search first and closes the page only after that", () => {
+    const { search, container } = setup();
+    let closes = 0;
+    container.addEventListener("keydown", () => void (closes += 1));
+    const input = container.querySelector<HTMLInputElement>(".settings-search")!;
+    search("grid");
+    press(input, "Escape");
+    expect([input.value, closes]).toEqual(["", 0]);
+    press(input, "Escape");
+    expect(closes).toBe(1);
+  });
+});
+
+describe("changing settings", () => {
+  test("numbers stay within their limits, and a changed one can be put back", () => {
+    const { field, undo, get } = setup();
+    expect(undo("Move layers by").hidden).toBe(true);
+    choose(field("Move layers by"), "9999");
     expect(get().nudge).toBe(100);
-    select("canvas");
-    const grid = row("Dot grid").querySelector<HTMLInputElement>('input[type="checkbox"]')!;
-    grid.checked = false;
-    grid.dispatchEvent(new window.Event("change"));
-    expect(get().showGrid).toBe(false);
-    select("keyboard");
-    const resetSection = [...container.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "Reset this section")!;
-    expect(resetSection.disabled).toBe(false);
-    resetSection.click();
+    expect(field("Move layers by").value).toBe("100");
+    expect(undo("Move layers by").hidden).toBe(false);
+    undo("Move layers by").click();
     expect(get().nudge).toBe(DEFAULT_SETTINGS.nudge);
-    expect(get().bigNudge).toBe(DEFAULT_SETTINGS.bigNudge);
-    expect(get().showGrid).toBe(false); // canvas settings stay changed
-    expect([...container.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "Reset this section")!.disabled).toBe(true);
+    expect(undo("Move layers by").hidden).toBe(true);
+    expect(document.activeElement).toBe(field("Move layers by"));
   });
 
-  test("the autosave interval can only be set while autosave is on", () => {
-    const { select, row } = setup();
-    select("files");
-    const interval = row("Autosave interval").querySelector<HTMLInputElement>("input")!;
-    expect(interval.disabled).toBe(true);
-    const autoSave = row("Save automatically").querySelector<HTMLInputElement>("input")!;
-    autoSave.checked = true;
-    autoSave.dispatchEvent(new window.Event("change") as unknown as Event);
-    expect(interval.disabled).toBe(false);
+  test("what has no effect right now is switched off", () => {
+    const { field } = setup();
+    expect(field("Autosave interval").disabled).toBe(true);
+    choose(field("Save automatically"), true);
+    expect(field("Autosave interval").disabled).toBe(false);
+    choose(field("Snap to centers"), false);
+    expect(field("Snap distance").disabled).toBe(false);
+    choose(field("Snap to edges"), false);
+    expect(field("Snap distance").disabled).toBe(true);
   });
 
-  test("reset all settings restores every section and keeps the active section", () => {
-    const { container, select, row, section, get, changes } = setup({ snapCenters: false, autoSave: true, codeLanguage: "fr" });
-    select("files");
-    expect(row("Save automatically").querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(true);
-    const all = [...container.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "Reset all settings")!;
-    all.click();
+  test("everything is reset only after a question", async () => {
+    const { button, get } = setup({ showGrid: false, autoSave: true });
+    const answer = async (label: string): Promise<void> => {
+      button("Reset all settings").click();
+      const dialog = document.querySelector("dialog")!;
+      [...dialog.querySelectorAll("button")].find((entry) => entry.textContent === label)!.click();
+      await Bun.sleep(0);
+    };
+    await answer("Cancel");
+    expect(get().showGrid).toBe(false);
+    await answer("Reset");
     expect(get()).toEqual(DEFAULT_SETTINGS);
-    expect(changes).toHaveLength(1);
-    expect(section().dataset.section).toBe("files");
-    expect(row("Save automatically").querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(false);
+    expect(button("Reset all settings").disabled).toBe(true);
+  });
+
+  test("drawing again keeps the search and the focus", () => {
+    const { view, field, search, names } = setup();
+    search("grid");
+    field("Dot grid").focus();
+    view.render();
+    expect(document.activeElement).toBe(field("Dot grid"));
+    expect(names()).toEqual(["Dot grid"]);
   });
 
   test("the language of screens from code is set in the theme panel", () => {
     const { view, get } = setup({ codeLanguage: "en" });
-    const panel = doc.createElement("div");
+    const panel = document.createElement("div");
     view.renderCode(panel);
-    const language = panel.querySelector<HTMLSelectElement>("select")!;
+    const language = panel.querySelector("select")!;
     expect(language.value).toBe("en");
     language.value = "fr";
-    language.dispatchEvent(new window.Event("change") as unknown as Event);
+    language.dispatchEvent(new Event("change"));
     expect(get().codeLanguage).toBe("fr");
   });
+});
 
-  test("appearance and resources expose the expected links and actions", () => {
-    let docs = 0;
-    let changelog = 0;
-    let shortcuts = 0;
-    let theme = 0;
-    const { container, select } = setup(
-      {},
-      {
-        docs: () => void (docs += 1),
-        changelog: () => void (changelog += 1),
-        shortcuts: () => void (shortcuts += 1),
-        theme: () => void (theme += 1),
-      },
-    );
-    select("appearance");
-    const themeLink = container.querySelector<HTMLButtonElement>('.settings-link[data-link="theme"]')!;
-    expect(themeLink.querySelector("strong")?.textContent).toBe("Theme and screens");
-    themeLink.click();
-    expect(theme).toBe(1);
-    select("resources");
-    expect(container.querySelector('.settings-link[data-link="theme"]')).toBeNull();
-    expect(container.querySelectorAll(".settings-link").length).toBe(3);
-    container.querySelector<HTMLButtonElement>('.settings-link[data-link="docs"]')!.click();
-    container.querySelector<HTMLButtonElement>('.settings-link[data-link="changelog"]')!.click();
-    container.querySelector<HTMLButtonElement>('.settings-link[data-link="shortcuts"]')!.click();
-    expect([docs, changelog, shortcuts]).toEqual([1, 1, 1]);
+describe("parts from elsewhere", () => {
+  test("the theme is switched right on the page", () => {
+    const chosen: string[] = [];
+    const { button } = setup({}, { theme: () => ({ mode: "light", set: (mode) => void chosen.push(mode), customize: () => void chosen.push("colors") }) });
+    expect(button("Light").getAttribute("aria-pressed")).toBe("true");
+    button("Dark").click();
+    button("Edit colors…").click();
+    expect(chosen).toEqual(["dark", "colors"]);
   });
 
-  test("the welcome tour link reopens the tour when provided", () => {
-    let tours = 0;
-    const { container, select } = setup({}, { tour: () => void (tours += 1) });
-    select("resources");
-    const tourLink = container.querySelector<HTMLButtonElement>('.settings-link[data-link="tour"]')!;
-    expect(tourLink.querySelector("strong")?.textContent).toBe("Welcome tour");
-    tourLink.click();
-    expect(tours).toBe(1);
-    expect(container.querySelectorAll(".settings-link")).toHaveLength(3);
-  });
-
-  test("sections without optional links render without empty buttons", () => {
-    const { container, select } = setup();
-    select("resources");
-    expect(container.querySelectorAll(".settings-link")).toHaveLength(2);
-    select("appearance");
-    expect(container.querySelectorAll(".settings-link")).toHaveLength(0);
+  test("help lists only what there is, so no news means no line for them", () => {
+    let opened = "";
+    const links = { docs: () => void (opened = "docs"), changelog: () => void (opened = "changelog") };
+    const without = setup({}, { links: () => links });
+    expect(without.names().slice(-2)).toEqual(["Documentation", "Changelog"]);
+    without.container.querySelector<HTMLButtonElement>('[data-link="changelog"]')!.click();
+    expect(opened).toBe("changelog");
+    const withNews = setup({}, { links: () => ({ ...links, whatsNew() {} }) });
+    expect(withNews.names()).toContain("What's new");
   });
 });
