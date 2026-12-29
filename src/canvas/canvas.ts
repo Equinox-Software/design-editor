@@ -652,6 +652,7 @@ export function renderCanvas(refs: CanvasRefs, doc: DesignDoc, layout: Map<strin
   viewport.style.backgroundPosition = `${view.panX}px ${view.panY}px`;
 
   renderTree(refs.world, doc, layout, options);
+  refs.world.style.setProperty("--zoom", String(view.zoom));
   refs.world.style.transform = `translate(${view.panX}px, ${view.panY}px) scale(${view.zoom})`;
   renderOverlay(refs, layout, view, options);
 }

@@ -70,7 +70,7 @@ describe("styles.css contract", () => {
     const defined = new Set([...css.matchAll(/--([A-Za-z0-9_-]+)\s*:/g)].map((match) => match[1]));
     for (const name of THEME_VARS) defined.add(name.slice(2));
     // These are written inline by the renderer or components at runtime.
-    const runtime = new Set(["drop-indent"]);
+    const runtime = new Set(["drop-indent", "zoom"]);
     expect([...used].filter((name) => !defined.has(name) && !runtime.has(name))).toEqual([]);
   });
 

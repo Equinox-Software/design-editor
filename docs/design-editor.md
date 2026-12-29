@@ -69,7 +69,7 @@ dark and company themes.
 - **Draw** - frames, rectangles, ellipses, text, icons and image placeholders
   (`F`, `R`, `O`, `T`, `I`, `M`); double-click text to edit, double-click empty
   canvas, a frame or a shape to add a text layer right there, or double-click a frame
-  title to rename the screen in place. An image layer shows a placeholder until
+  title to rename the screen in place (titles keep their size at every zoom). An image layer shows a placeholder until
   a picture is chosen, pasted from the clipboard or dropped onto the canvas.
 - **Images and SVG** - image layers support contain, cover and fill fit, a
   focal point and a crop rectangle edited on the canvas. SVGs can be imported as

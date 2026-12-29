@@ -33,6 +33,8 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
   editor and in the PDF, and large enough to read.
 - **Switching the framework** - the warning lists the used components the new framework does not
   have, on which layers they are, and what the Library no longer offers.
+- **Frame titles** - keep their size at every zoom, so they can be read and double-clicked to
+  rename a screen when the canvas is zoomed out.
 - **Checks button** - a tick, a warning triangle or an error octagon with the count.
 - **Autosave** - saves once per interval while there are unsaved changes, instead of waiting for
   a pause in the editing. The interval is 30 seconds unless changed.

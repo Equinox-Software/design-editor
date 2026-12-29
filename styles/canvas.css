@@ -103,9 +103,13 @@
 
 .frame-title {
   position: absolute;
-  top: -21px;
+  bottom: 100%;
   left: 0;
-  max-width: 100%;
+  /* Keeps its size on the screen at every zoom, and stays as wide as its frame there. */
+  max-width: calc(100% * var(--zoom, 1));
+  transform: scale(calc(1 / var(--zoom, 1)));
+  transform-origin: 0 100%;
+  margin-bottom: calc(4px / var(--zoom, 1));
   padding: 1px 4px;
   font-size: 11px;
   color: var(--muted);
@@ -124,6 +128,7 @@
   cursor: text;
   user-select: text;
   overflow: visible;
+  max-width: none;
   text-overflow: clip;
   z-index: 2;
 }
