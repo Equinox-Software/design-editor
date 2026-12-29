@@ -222,6 +222,7 @@ export function renderIconInspector(editor: Editor, container: HTMLElement, node
   if (mui) {
     box.appendChild(
       selectField(
+        "Icon style",
         MUI_VARIANTS.map((variant) => [variant, MUI_VARIANT_LABELS[variant]] as [string, string]),
         mui.variant,
         (value) => {

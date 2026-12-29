@@ -45,8 +45,8 @@ export function renderLinkInspector(editor: Editor, container: HTMLElement, node
     const row = el("div", "insp-row");
     const statesOf = (id: string): string[] => screens.find((screen) => screen.id === id)?.states.map((state) => state.name) ?? [];
     row.append(
-      selectField(options, target, (value) => (value ? set({ screen: value, state: outcome?.state && statesOf(value).includes(outcome.state) ? outcome.state : undefined }) : change((all) => all.filter((_, other) => other !== index)))),
-      selectField([["", "any state"], ...statesOf(target).map((state) => [state, state] as [string, string])], outcome?.state ?? "", (value) => outcome && set({ state: value || undefined })),
+      selectField("Leads to", options, target, (value) => (value ? set({ screen: value, state: outcome?.state && statesOf(value).includes(outcome.state) ? outcome.state : undefined }) : change((all) => all.filter((_, other) => other !== index)))),
+      selectField("State it leads to", [["", "any state"], ...statesOf(target).map((state) => [state, state] as [string, string])], outcome?.state ?? "", (value) => outcome && set({ state: value || undefined })),
     );
     group.append(row);
     if (!outcome) return group;

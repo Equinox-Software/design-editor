@@ -26,9 +26,8 @@ export function renderResponsiveInspector(editor: Editor, container: HTMLElement
       : { x: `Auto (${horizontalRule(parent.w, { ...node, resize: undefined })})`, y: `Auto (${verticalRule(parent.h, { ...node, resize: undefined })})` };
     const row = el("div", "insp-row");
     for (const [axis, rules, label] of [["x", RESIZE_X, "Horizontal"], ["y", RESIZE_Y, "Vertical"]] as const) {
-      const field = selectField([["", auto[axis]], ...rules.map((rule) => [rule, rule[0].toUpperCase() + rule.slice(1)] as [string, string])], node.resize?.[axis] ?? "", (value) => setRule(axis, value));
+      const field = selectField(`${label} resizing`, [["", auto[axis]], ...rules.map((rule) => [rule, rule[0].toUpperCase() + rule.slice(1)] as [string, string])], node.resize?.[axis] ?? "", (value) => setRule(axis, value));
       field.title = `${label}: what the layer does when its parent gets another size`;
-      field.querySelector("select")!.setAttribute("aria-label", `${label} resizing`);
       row.appendChild(field);
     }
     box.appendChild(row);
@@ -62,6 +61,7 @@ export function renderResponsiveInspector(editor: Editor, container: HTMLElement
   const available = componentsFor(framework).map((spec) => [spec.id, spec.label] as [string, string]);
   const current = node.component && node.component !== "none" && !supportsComponent(framework, node.component) ? [[node.component, `${componentLabel(node.component)} (not in ${frameworkName})`] as [string, string]] : [];
   const component = selectField(
+    "Component",
     [["", `Component: auto (${autoLabel})`], ...available, ...current, ["none", "No component"]],
     node.component ?? "",
     (value) =>
@@ -71,7 +71,6 @@ export function renderResponsiveInspector(editor: Editor, container: HTMLElement
       }),
   );
   component.title = `What the layer is drawn as in the ${frameworkName} framework`;
-  component.querySelector("select")!.setAttribute("aria-label", "Component");
   box.appendChild(component);
   if (node.component && node.component !== "none" && !supportsComponent(framework, node.component)) {
     const warning = el("small", "framework-missing");

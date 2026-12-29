@@ -59,11 +59,10 @@ export function optionalNumberField(label: string, value: number | undefined, on
 }
 
 export function labeledSelect(label: string, options: Array<[string, string]>, value: string, onChange: (value: string) => void): HTMLElement {
-  const wrap = selectField(options, value, onChange);
+  const wrap = selectField(label, options, value, onChange);
   const span = el("span");
   span.textContent = label;
   wrap.prepend(span);
-  wrap.querySelector("select")?.setAttribute("aria-label", label);
   return wrap;
 }
 
@@ -98,9 +97,11 @@ export function colorField(editor: Editor, rawValue: string, onChange: (value: s
   return wrap;
 }
 
-export function selectField(options: Array<[string, string]>, value: string, onChange: (value: string) => void): HTMLElement {
+/** A choice without a visible label; `name` is what a screen reader calls it. */
+export function selectField(name: string, options: Array<[string, string]>, value: string, onChange: (value: string) => void): HTMLElement {
   const wrap = el("label", "field");
   const select = document.createElement("select");
+  select.setAttribute("aria-label", name);
   for (const [optionValue, label] of options) {
     const option = document.createElement("option");
     option.value = optionValue;
