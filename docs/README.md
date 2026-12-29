@@ -7,7 +7,7 @@ The README is the quick start; these pages explain the parts in depth.
 | [The design editor](design-editor.md) | The canvas, the views, themes, component looks and settings. |
 | [Projects](projects.md) | Projects, templates, version history, pushing to a git provider, components and screens from code. |
 | [Screens, states and links](screens.md) | An app's screens, states, conditions and user stories, the screen map and the preview. |
-| [Requirements](requirements.md) | Epics, stories and pages from Jira and Confluence, and which of them a design covers. |
+| [Requirements](requirements.md) | What a design has to do, written in it or from Jira and Confluence, and which layers cover it. |
 | [Export as PDF](pdf-export.md) | The design as a document, and the LaTeX it needs. |
 | [Agents](agents.md) | The built-in agent, tags and tasks, T3 Code and the MCP server. |
 | [Comments](comments.md) | Markdown review notes pinned to the layout, Mermaid diagrams and the comment syntax. |

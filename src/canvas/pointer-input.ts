@@ -1,8 +1,9 @@
 // Mouse, pen and touch on the canvas: selecting, dragging, panning and zooming.
 
 import { linkOf } from "../core/flow.ts";
-import type { DesignNode } from "../core/model.ts";
+import { type DesignNode, findNode } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
+import { toggleReference } from "../core/tracking.ts";
 import { zoomAt } from "./actions.ts";
 import { screenToWorld } from "./canvas.ts";
 import { startMarquee } from "./drags/area.ts";
@@ -118,6 +119,17 @@ export function attachPointerInput(editor: Editor, viewport: HTMLElement, hooks:
     return true;
   };
 
+  /** Says of the pressed layer, or of the screen whose title is pressed, that it covers a requirement, or no longer. */
+  const linkLayer = (event: PointerEvent, world: Point): void => {
+    const titled = (event.target as HTMLElement).closest?.(".frame-title")?.closest<HTMLElement>(".node")?.dataset.id;
+    const id = titled ?? pickLayer(editor, layerAt(editor, world), event.ctrlKey || event.metaKey)?.node.id;
+    if (id === undefined) return;
+    editor.update((doc) => {
+      const node = findNode(doc.root, id);
+      if (node) toggleReference([node], editor.linking!);
+    });
+  };
+
   /** Edits a text, follows a link, or writes into an empty place; false when there is nothing of that. */
   const pressTwice = ({ world }: Press): boolean => {
     const node = layerAt(editor, world)?.node;
@@ -173,6 +185,10 @@ export function attachPointerInput(editor: Editor, viewport: HTMLElement, hooks:
     if (event.button !== 0) return;
     if (editor.readOnly) {
       if (!(event.target as HTMLElement).closest?.(".comment-pin")) drag = startPan(editor, viewport, screen);
+      return;
+    }
+    if (editor.linking !== null) {
+      linkLayer(event, world);
       return;
     }
     if (pressHandle(event, world)) return;

@@ -1,11 +1,53 @@
-# Requirements from Jira and Confluence
+# Requirements
 
-A design can say which epics, user stories and requirements it covers. The
+A design can say which requirements, epics and user stories it covers. The
 `Screens` > `Requirements` tab shows what is designed and what is still missing.
+Requirements are written in the design itself or come from Jira and Confluence.
 
-## Connecting
+## Writing requirements
 
-1. Open the `Requirements` tab and enter the address of your Atlassian Cloud site,
+Type what the design has to do into the line at the top of the tab and press `Enter`. The
+cursor stays there for the next one. Paste a list to add one requirement per line: bullets,
+numbers and check boxes are left out, and a Markdown heading (`## Checkout`) names the group of
+the lines below it.
+
+Click a title to change it. `Details` holds what has to be true for the requirement to count as
+done, and its group. Deleting a requirement also removes its links.
+
+They are saved in the design, so they need neither a project nor a server:
+
+```
+requirement "R-1" title "Pay with a saved card" under "Checkout" details "The card form opens in place"
+```
+
+## Linking them to layers
+
+- **On the canvas** - `Link on canvas` shows the canvas. Click every layer, or the title of
+  every screen, that covers the requirement; a second click takes the link away. `Esc` or
+  `Done` leads back to the list.
+- **From a layer** - search the requirements in the inspector, or choose `Link a requirement…`
+  in the menu of the layer. What nothing covers yet comes first. A text that is not found
+  becomes a new requirement, and a key of Jira is linked as it is.
+- **From the list** - `Link selection` links the selected layers, and `New screen` adds a screen
+  for the requirement.
+
+A badge on the canvas shows what a layer or screen covers. The preview and exported pictures
+leave it out. The design keeps the reference only:
+
+```
+frame "Checkout" 0 0 375 812 {
+  tracks "R-1"
+  tracks "SHOP-12"
+}
+```
+
+A layer can have several `tracks` lines, and so can a [user story](screens.md#user-stories).
+References are passed on to agents, with the title and the details of your own requirements, and
+appear in the [PDF](pdf-export.md).
+
+## Jira and Confluence
+
+1. Unfold `Connect Jira and Confluence` in the `Requirements` tab and enter the address of your Atlassian Cloud site,
    your email and an API token. The panel links to the page where Atlassian creates one.
 2. Add what the project is about: an epic (`SHOP-12`), a whole project (`SHOP`), a
    Confluence page (its address) or a JQL query.
@@ -15,19 +57,5 @@ machine the editor runs on (`SLATE_ATLASSIAN_FILE` names another file). It is ne
 in a project, and only Atlassian sites ever get it. `Disconnect` deletes it. The
 connection can only be used from the machine the editor runs on.
 
-## Tracking
-
-Connect a layer or a whole screen to a requirement in the inspector or in the tab. The
-design keeps the reference only; titles and statuses come from Jira and Confluence:
-
-```
-frame "Checkout" 0 0 375 812 {
-  tracks "SHOP-12"
-}
-```
-
-A layer can have several `tracks` lines, and so can a [user story](screens.md#user-stories).
-References are passed on to agents and appear in the [PDF](pdf-export.md).
-
-Titles from Jira can contain names of customers or colleagues. Keep that in mind before
-you share an exported document.
+Titles and statuses always come from Jira and Confluence. Titles from Jira can contain names of
+customers or colleagues. Keep that in mind before you share an exported document.

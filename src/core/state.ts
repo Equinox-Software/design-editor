@@ -10,7 +10,8 @@ import type { Guide, SnapKinds } from "./snap.ts";
 import type { DropPlace } from "./structure.ts";
 import { inferActionLabel, type HistoryItem } from "./history.ts";
 import type { Measurement } from "./measurements.ts";
-import type { TrackedItem } from "./tracking.ts";
+import { ownItems } from "./requirements.ts";
+import type { Reference, TrackedItem } from "./tracking.ts";
 import type { Look } from "./looks.ts";
 
 export type Tool = "select" | "hand" | "frame" | "rect" | "ellipse" | "text" | "icon" | "image" | "comment" | "link" | "tag";
@@ -61,6 +62,8 @@ export class Editor {
   /** Epics, stories and requirements of the project, as far as they were loaded. */
   tracked: TrackedItem[] = [];
   trackedRevision = 0;
+  /** Requirement that clicks on the canvas link to layers. */
+  linking: Reference | null = null;
   /** UI library whose component look the design is shown in. */
   look: Look = "design";
   snapDistance = 6;
@@ -311,6 +314,17 @@ export class Editor {
     if (this.selection.has(id)) this.selection.delete(id);
     else this.selection.add(id);
     if (this.cropId && !this.selection.has(this.cropId)) this.cropId = null;
+    this.emit();
+  }
+
+  /** The requirements of the design and those loaded from elsewhere. */
+  requirements(): TrackedItem[] {
+    return [...ownItems(this.doc), ...this.tracked];
+  }
+
+  setLinking(ref: Reference | null): void {
+    this.linking = ref;
+    if (ref !== null) this.tool = "select";
     this.emit();
   }
 

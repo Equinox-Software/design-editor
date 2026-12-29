@@ -297,7 +297,7 @@ comment line. Inside the braces:
 | `hidden` | Not shown. |
 | `screen "id"`, `state "name"`, `start` | Makes a root frame a [screen](screens.md). |
 | `link "Screen" [state "..."] [when "..."]`, `or ...` | Where a click leads, and [under which condition](screens.md#conditions). |
-| `tracks "KEY"` | The [requirement](requirements.md) it covers. |
+| `tracks "KEY"` | The [requirement](requirements.md) it covers, such as `R-1` or `SHOP-12`. |
 | `task "..."` | Work left for an [agent](agents.md). |
 | `master "name"`, `instance "name"`, `set "part" ...` | A [component](#components), a copy of it, and what the copy changes. |
 | `properties`, `props`, `slot` | The properties of a component, their values on a copy, and its named slots. |
@@ -306,7 +306,8 @@ comment line. Inside the braces:
 
 A document also holds `token` lines, the JSONForms data schema (`jf-data { ... }`) and
 `story` blocks (see [User stories](screens.md#user-stories)). `use "file"`
-shares the tokens and components of another file, and `guide x <n>` or `guide y <n>` is a ruler
+shares the tokens and components of another file,
+`requirement "R-1" title "..." under "group" details "..."` is a [requirement](requirements.md), and `guide x <n>` or `guide y <n>` is a ruler
 guide. Only values that differ from the defaults are written. Unknown properties are skipped,
 and the code view marks them.
 

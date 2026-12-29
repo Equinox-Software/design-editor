@@ -45,6 +45,8 @@
 
 .track-field input,
 .track-add input,
+.track-compose input,
+.track-details :is(input, textarea),
 .track-search,
 .track-field-box input {
   min-width: 0;
@@ -249,7 +251,196 @@ a.track-key:hover {
   border-color: var(--danger);
 }
 
+.track-heading {
+  margin: 4px 0 -4px;
+  font-size: 13px;
+}
+
+.track-compose {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.track-compose input {
+  flex: 1 1 280px;
+  padding: 7px 10px;
+}
+
+.track-compose .track-compose-group {
+  flex: 0 1 170px;
+}
+
+.track-title-field {
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+}
+
+.track-title-field:is(:hover, :focus) {
+  border-color: var(--border);
+  background: var(--surface-2);
+}
+
+.track-details {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+  padding-left: 78px;
+}
+
+.track-details textarea {
+  flex: 1 1 280px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.track-details input {
+  flex: 0 1 170px;
+}
+
+.track-connect-box summary {
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.track-connect-box[open] summary {
+  margin-bottom: 10px;
+}
+
+/* The search of the inspector */
+
+.track-field-box {
+  position: relative;
+}
+
+.track-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.track-chips:empty {
+  display: none;
+}
+
+.track-options {
+  width: 100%;
+  max-height: 220px;
+  margin: 0;
+  padding: 4px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  list-style: none;
+}
+
+.track-options li {
+  display: flex;
+  gap: 6px;
+  padding: 5px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.track-options .track-key {
+  min-width: 34px;
+}
+
+.track-options .track-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-options .covered .track-title {
+  color: var(--muted);
+}
+
+.track-options li:is(:hover, [aria-selected="true"]) {
+  background: var(--accent-soft);
+}
+
+/* On the canvas */
+
+.track-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--brand-sun);
+  color: #1b1b1a;
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 14px;
+  text-align: left;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* A screen carries it beside its title, in the same size at every zoom. */
+#world > * > .node > .track-badge {
+  top: auto;
+  bottom: 100%;
+  margin-bottom: calc(5px / var(--zoom, 1));
+  transform: scale(calc(1 / var(--zoom, 1)));
+  transform-origin: 100% 100%;
+}
+
+#viewport.is-linking,
+#viewport.is-linking * {
+  cursor: crosshair;
+}
+
+.linking-bar {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(680px, calc(100% - 32px));
+  padding: 8px 8px 8px 14px;
+  font-size: 12.5px;
+  transform: translateX(-50%);
+}
+
+.linking-count {
+  margin-left: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.linking-bar .primary-btn {
+  flex: none;
+}
+
+/* It takes the place of the tools, which do nothing meanwhile. */
+#stage:has(.linking-bar:not(.hidden)) #toolbar {
+  visibility: hidden;
+}
+
+#stage:not([data-view="canvas"]) .linking-bar {
+  display: none;
+}
+
 @media (max-width: 600px) {
+  .track-details {
+    padding-left: 0;
+  }
+
   .track-places {
     padding-left: 0;
   }

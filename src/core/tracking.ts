@@ -135,8 +135,14 @@ export function addReference(nodes: Iterable<DesignNode>, ref: Reference): void 
   for (const node of nodes) if (!node.tracks?.includes(ref)) node.tracks = [...(node.tracks ?? []), ref];
 }
 
-export function removeReference(node: DesignNode, ref: Reference): void {
-  const rest = node.tracks?.filter((other) => other !== ref) ?? [];
-  if (rest.length > 0) node.tracks = rest;
-  else delete node.tracks;
+export function removeReference(from: Pick<DesignNode, "tracks">, ref: Reference): void {
+  const rest = from.tracks?.filter((other) => other !== ref) ?? [];
+  if (rest.length > 0) from.tracks = rest;
+  else delete from.tracks;
+}
+
+/** Adds a reference, or takes it away when all of the layers have it. */
+export function toggleReference(nodes: readonly DesignNode[], ref: Reference): void {
+  if (nodes.every((node) => node.tracks?.includes(ref))) nodes.forEach((node) => removeReference(node, ref));
+  else addReference(nodes, ref);
 }

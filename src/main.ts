@@ -20,6 +20,7 @@ import { createHistoryPanel } from "./app/history-panel.ts";
 import { attachHover } from "./app/hover.ts";
 import { createInsertion } from "./app/insertion.ts";
 import { createJsonFormsView } from "./app/jsonforms-view.ts";
+import { createLinking } from "./app/linking.ts";
 import { createLiveView } from "./app/live-view.ts";
 import { createLooks } from "./app/look.ts";
 import { createMenus } from "./app/menus.ts";
@@ -145,7 +146,8 @@ const live = createLiveView(editor, (id) => {
   jump(id);
   camera.fitSelection();
 });
-const tracking = createTrackingView(editor, $("#requirements-body"), $("#requirements-summary"), { toast, jump, play: (story) => preview.playStory(story), record: (story) => preview.recordStory(story) });
+const linking = createLinking(editor, stage, viewport, views);
+const tracking = createTrackingView(editor, $("#requirements-body"), $("#requirements-summary"), { toast, jump, linkOnCanvas: linking.start, play: (story) => preview.playStory(story), record: (story) => preview.recordStory(story) });
 const comparisons = createComparisons(editor);
 const codeOptions = () => ({ lang: preferences.get().codeLanguage, ...preview.deviceSize() });
 
@@ -253,6 +255,7 @@ const actions: Actions = {
   copy: clipboard.copySelection,
   paste: () => void clipboard.pasteSelection(),
   tagForAgent: agent.tagSelection,
+  linkRequirement: sidePanels.linkRequirement,
   makeComponent: insertion.makeComponent,
   insertCopy: insertion.copy,
   insertComponent: insertion.component,
@@ -331,6 +334,7 @@ function render(): void {
     changedRoots: editor.changedRoots,
     look: editor.look,
   });
+  linking.render();
   renderTool();
   sidePanels.render();
   // What shows the whole document waits for the end of a drag.

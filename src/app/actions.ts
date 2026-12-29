@@ -27,6 +27,8 @@ export interface Actions {
   copy(): void;
   paste(): void;
   tagForAgent(): void;
+  /** Opens the search for requirements the selection covers. */
+  linkRequirement(): void;
   makeComponent(): void;
   insertCopy(name: string): void;
   insertComponent(component: ComponentId): void;

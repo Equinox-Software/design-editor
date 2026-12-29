@@ -12,6 +12,7 @@ import { layerPath } from "../core/agent-tags.ts";
 import { computeLayout } from "../core/layout.ts";
 import { renderMockImage, type MockImage, type TextWidth } from "./export-image.ts";
 import type { Look } from "../core/looks.ts";
+import { ownItems } from "../core/requirements.ts";
 import type { TrackedItem } from "../core/tracking.ts";
 
 export interface ReportOptions {
@@ -182,10 +183,10 @@ export function buildReport(doc: DesignDoc, options: ReportOptions, context: Rep
     notes.set(key, [...(notes.get(key) ?? []), { number: index + 1, author: comment.author, text: comment.text, isResolved: comment.resolved, x: comment.x, y: comment.y }]);
   });
 
-  const tracked = new Map(context.tracked?.map((item) => [item.ref, item]));
+  const tracked = new Map([...ownItems(doc), ...(context.tracked ?? [])].map((item) => [item.ref, item]));
   const coverOf = (ref: string): ReportCover => {
     const item = tracked.get(ref);
-    return { key: item?.kind === "requirement" ? item.type : ref, title: item?.title ?? "", status: item?.status ?? "", url: item?.url ?? null };
+    return { key: item?.kind === "requirement" ? item.type : ref, title: item?.title ?? "", status: item?.status ?? "", url: item?.url || null };
   };
   const flow = readFlow(doc);
   const byId = new Map(frames.map((frame) => [frame.id, frame]));

@@ -5,7 +5,7 @@ import { linkInstance, mastersOf, overridesOf, partKeys, rebuildInstance } from 
 import { type DesignDoc, type DesignNode, IMAGE_URL, type LibraryData } from "../model.ts";
 import { parseComment, parseDataSchema, parseStory, parseTranslations } from "./blocks.ts";
 import { parseNodeHeader, parseProperty, type PartLines } from "./properties.ts";
-import { parseNumber, readQuoted } from "./text.ts";
+import { parseNumber, readQuoted, readRequirement } from "./text.ts";
 import { fail, isNodeType } from "./words.ts";
 
 /** Parses a whole .slate document. Throws on malformed input, naming the line. */
@@ -69,6 +69,13 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
 
     if (current === null && (line === "comment" || line.startsWith("comment "))) {
       index = parseComment(doc, lines, index);
+      continue;
+    }
+
+    if (current === null && line.startsWith("requirement ")) {
+      const requirement = readRequirement(line.slice("requirement ".length).trim(), lineNo);
+      if (doc.requirements?.some(({ id }) => id === requirement.id)) fail(lineNo, `there is already a requirement "${requirement.id}"`);
+      (doc.requirements ??= []).push(requirement);
       continue;
     }
 

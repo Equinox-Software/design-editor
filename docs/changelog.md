@@ -17,6 +17,9 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
   stepper, an accordion, a date picker, a rating, a hero and an egui window. The Library shows
   the ones the project's framework has, drawn in its look, in groups and with a search. See
   [Component looks and frameworks](design-editor.md#component-looks-and-frameworks).
+- **Requirements in the design** - write requirements right in the `Requirements` tab, or paste a
+  whole list, without Jira. Link them by clicking layers on the canvas, or search them in the
+  inspector; badges show what each layer covers. See [Requirements](requirements.md).
 - **Accessibility and translation checks** - links without a name or with a vague one, the
   same link text for different targets, pictures without a description, fields without a
   label, low contrast of linked icons, missing translations and translations that do not fit.

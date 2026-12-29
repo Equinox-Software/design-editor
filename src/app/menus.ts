@@ -59,6 +59,7 @@ function canvasItems(editor: Editor, actions: Actions): MenuItem[] {
     ...componentItems(editor, actions),
     "separator",
     { label: "Tag for the agent", shortcut: "A", disabled: none, run: actions.tagForAgent },
+    { label: "Link a requirement…", disabled: none, run: actions.linkRequirement },
     "separator",
     { label: "Zoom to selection", shortcut: "2", disabled: none, run: actions.fitSelection },
     { label: "Preview", shortcut: "P", run: actions.preview },

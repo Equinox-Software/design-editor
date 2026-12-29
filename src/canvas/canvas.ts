@@ -120,6 +120,9 @@ interface NodeView {
   titleValue: string;
   jfKey: string;
   linkValue: string;
+  /** What the layer covers; made for the layers that cover something. */
+  tracks: HTMLElement | null;
+  tracksValue: string;
   iconSignature: string;
 }
 
@@ -189,7 +192,7 @@ function createView(node: DesignNode): NodeView {
   wrapper.appendChild(link);
 
   return {
-    wrapper, content, title, text, runElements: [], icon, imagePlaceholder, link, box: "", textValue: "", titleValue: "", jfKey: "", linkValue: "", iconSignature: "",
+    wrapper, content, title, text, runElements: [], icon, imagePlaceholder, link, box: "", textValue: "", titleValue: "", jfKey: "", linkValue: "", tracks: null, tracksValue: "", iconSignature: "",
   };
 }
 
@@ -338,6 +341,19 @@ function updateImagePlaceholder(view: NodeView, node: DesignNode, doc: DesignDoc
   } else if (view.wrapper.dataset.hasImage !== undefined) delete view.wrapper.dataset.hasImage;
 }
 
+function updateTracks(view: NodeView, node: DesignNode): void {
+  const [first, ...more] = node.tracks ?? [];
+  const wanted = first === undefined ? "" : `${first}${more.length > 0 ? ` +${more.length}` : ""}`;
+  if (wanted === view.tracksValue) return;
+  view.tracksValue = wanted;
+  if (!view.tracks) {
+    view.tracks = el("span", "track-badge");
+    view.wrapper.append(view.tracks);
+  }
+  view.tracks.textContent = wanted;
+  view.tracks.style.display = wanted ? "" : "none";
+}
+
 function updateBadge(view: NodeView, node: DesignNode, dataSchema: unknown): void {
   const meta = node.jsonforms;
   const key = meta ? `${meta.type}|${typeof meta.scope === "string" ? meta.scope : ""}|${JSON.stringify(meta.options ?? {})}` : "";
@@ -409,6 +425,7 @@ function renderNode(
   if (node.type === "text") updateText(view, dressed.node, doc, false);
   if (node.type === "frame") updateTitle(view, node, options.editingTitleId === node.id);
   if (node.jsonforms || node.link || view.jfKey || view.linkValue) updateBadge(view, node, dataSchema);
+  if (node.tracks || view.tracksValue) updateTracks(view, node);
   if (node.type === "image") updateImagePlaceholder(view, node, doc);
   if (node.type === "icon" && node.icon) {
     icons.ensure([node.icon]);

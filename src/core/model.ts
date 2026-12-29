@@ -146,6 +146,16 @@ export interface StoryStep {
   expect?: string;
 }
 
+/** Something the design has to do, written in the design itself. */
+export interface Requirement {
+  /** "R-1"; layers refer to it with `tracks`. */
+  id: string;
+  title: string;
+  group?: string;
+  /** What has to be true for it to count as done. */
+  details?: string;
+}
+
 export interface Story {
   /** Unique within a session only, like the ids of layers. */
   id: string;
@@ -307,6 +317,7 @@ export interface DesignDoc {
   /** Review notes pinned to the layout, saved with it. */
   comments?: Comment[];
   /** Ways through the screens, see stories.ts. */
+  requirements?: Requirement[];
   stories?: Story[];
   /** Texts in other languages, see translations.ts. */
   i18n?: Translations;

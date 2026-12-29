@@ -2,6 +2,7 @@
 // layers for a coding agent, and the description a coding agent gets of them.
 // Pure data, no DOM.
 
+import { findRequirement } from "./requirements.ts";
 import type { DesignDoc, DesignNode } from "./model.ts";
 import { findNode, walkNodes } from "./model.ts";
 import { DEFAULT_STATE, linkOf, rootFrameOf, screenIdOf, screenStateOf } from "./flow.ts";
@@ -107,6 +108,12 @@ export interface DescribedLayer {
   task?: string;
 }
 
+/** The agent can look up a key of Jira, but a requirement of the design is told in full. */
+function explainReference(doc: DesignDoc, ref: string): string {
+  const own = findRequirement(doc, ref);
+  return own ? `${ref} "${own.title}"${own.details ? ` (${own.details.replace(/\s+/g, " ")})` : ""}` : ref;
+}
+
 /** Explains layers to a coding agent that sees the files, but not the canvas. */
 export function describeLayers(doc: DesignDoc, layout: ReadonlyMap<string, LayoutEntry>, layers: DescribedLayer[], context: { file?: string; prompt?: string } = {}): string {
   const parts: string[] = [];
@@ -130,8 +137,8 @@ export function describeLayers(doc: DesignDoc, layout: ReadonlyMap<string, Layou
     ];
     if (component && component !== "screen") lines.push(`- Component: ${component}`);
     if (link) lines.push(`- Leads to: ${link.screen}${link.state ? `, state ${link.state}` : ""}`);
-    if (node.tracks) lines.push(`- Covers: ${node.tracks.join(", ")}`);
-    if (node !== frame && frame.tracks) lines.push(`- The screen covers: ${frame.tracks.join(", ")}`);
+    if (node.tracks) lines.push(`- Covers: ${node.tracks.map((ref) => explainReference(doc, ref)).join(", ")}`);
+    if (node !== frame && frame.tracks) lines.push(`- The screen covers: ${frame.tracks.map((ref) => explainReference(doc, ref)).join(", ")}`);
     if (frame.source) lines.push(`- Drawn from code: ${frame.source}`);
     lines.push("", "```", sourceOf(doc, node), "```");
     parts.push(lines.join("\n"));

@@ -136,6 +136,7 @@
 /* The preview shows the app, without the canvas labels and badges. */
 .preview-world .frame-title,
 .preview-world .link-badge,
+.preview-world .track-badge,
 .preview-world .node[data-jf]::after {
   display: none !important;
 }

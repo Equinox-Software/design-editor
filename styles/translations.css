@@ -295,6 +295,6 @@
   background-image: none;
 }
 
-#stage.no-links .link-badge {
+#stage.no-links :is(.link-badge, .track-badge) {
   display: none;
 }

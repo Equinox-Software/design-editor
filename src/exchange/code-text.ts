@@ -549,7 +549,7 @@ export function suggestSlate(text: string, caret: number): Suggestions | null {
     const isInside = first[1] !== "";
     if (isInside && [...slateLines(text.slice(0, caret))].at(-1)?.part === "story") return { from: caret - first[2].length, items: matching(Object.entries(STORY_WORDS).map(([label, { hint }]) => ({ label, hint })), first[2]) };
     const layers = LAYERS.map((label) => ({ label, insert: `${label} "`, hint: "layer" }));
-    const words = isInside ? [...Object.entries(SLATE_PROPERTIES).map(([label, { hint }]) => ({ label, hint })), ...layers.filter(({ label }) => !Object.hasOwn(SLATE_PROPERTIES, label))] : [...layers, { label: "story", insert: 'story "', hint: "what somebody wants to get done" }, { label: "token", hint: "a color with a name" }, { label: "name", hint: "of the design" }, { label: "use", hint: '"file" to share tokens and components from' }, { label: "guide", hint: "x or y and a position" }];
+    const words = isInside ? [...Object.entries(SLATE_PROPERTIES).map(([label, { hint }]) => ({ label, hint })), ...layers.filter(({ label }) => !Object.hasOwn(SLATE_PROPERTIES, label))] : [...layers, { label: "story", insert: 'story "', hint: "what somebody wants to get done" }, { label: "requirement", insert: 'requirement "R-', hint: "what the design has to do" }, { label: "token", hint: "a color with a name" }, { label: "name", hint: "of the design" }, { label: "use", hint: '"file" to share tokens and components from' }, { label: "guide", hint: "x or y and a position" }];
     return { from: caret - first[2].length, items: matching(words, first[2]) };
   }
   const value = /^\s*(?:set\s+"(?:[^"\\]|\\.)*"\s+)?([a-z-]+)\s+(?:.*\s)?([\w-]*)$/.exec(line);

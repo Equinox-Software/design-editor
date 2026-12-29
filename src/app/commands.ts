@@ -40,6 +40,7 @@ function editorCommands(editor: Editor, actions: Actions, views: Views): Command
     action("Add horizontal guide", () => actions.addGuide("y")),
     action("Clear guides", actions.clearGuides),
     action("Tag layers for the agent", actions.tagForAgent, "A"),
+    action("Link a requirement to the selection", actions.linkRequirement),
     action("Open settings", () => views.open("settings")),
     action("Open checks", () => views.open("checks")),
     action("Open texts and translations", () => views.open("texts")),

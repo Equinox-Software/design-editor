@@ -200,7 +200,7 @@ Inside braces: `fill`, `radius`, `opacity`, `border <color> <width>`,
 `text "..."`. Root frames add `screen "id"`, `state "name"` and `start`; any
 layer can carry `link "Screen" [state "name"] [when "condition"]` with `or` lines for
 other outcomes, `tracks "KEY"` for a requirement and `task "..."` for an agent.
-Document level: `story "name" { ... }` (user stories), `jf-data { ... }`
+Document level: `requirement "R-1" title "..."`, `story "name" { ... }` (user stories), `jf-data { ... }`
 (JSONForms data schema), `jf-messages <json>` (i18n texts),
 `image-data "name" data:...` and `comment <x> <y> [author "..."] [resolved] { ... }`
 (Markdown review notes with Mermaid diagrams). `#` starts a comment line. The
@@ -295,7 +295,7 @@ a browser.
 | [Design editor](docs/design-editor.md) | Canvas, views, themes, component looks, settings and the `.slate` format |
 | [Projects](docs/projects.md) | Workspaces, templates, git history, pushing, codebases, autosave and API |
 | [Screens, states and links](docs/screens.md) | Flow model, conditions, user stories, screen map, preview mode and viewport adaptation |
-| [Requirements](docs/requirements.md) | Epics, stories and pages from Jira and Confluence, and which of them a design covers |
+| [Requirements](docs/requirements.md) | What a design has to do, written in it or from Jira and Confluence, and which layers cover it |
 | [Export as PDF](docs/pdf-export.md) | The design as a document, and the LaTeX it needs |
 | [Agents](docs/agents.md) | The built-in agent, tags and tasks, T3 Code and the MCP server |
 | [Comments](docs/comments.md) | Markdown review notes and Mermaid comment syntax |

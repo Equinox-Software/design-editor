@@ -1,6 +1,6 @@
 // Reads and writes single values of a .slate line.
 
-import type { NodeLink, Story } from "../model.ts";
+import type { NodeLink, Requirement, Story } from "../model.ts";
 import { fail, NUMERIC } from "./words.ts";
 
 /**
@@ -91,6 +91,17 @@ export const storyLines = (story: Story): string[] => {
     ...story.steps.map((step) => [...line("step", step.screen), ...line("state", step.state), ...line("do", step.action), ...line("expect", step.expect)].join(" ")),
   ];
 };
+
+/** Reads what follows the word `requirement`. */
+export function readRequirement(source: string, lineNo: number): Requirement {
+  const read = readFields(source, ["title", "under", "details"], lineNo);
+  if (!read?.fields.title) fail(lineNo, 'requirement expects requirement "R-1" title "Pay with a saved card" under "Checkout" details "…"');
+  const { title, under, details } = read.fields;
+  return { id: read.main, title, ...(under ? { group: under } : {}), ...(details ? { details } : {}) };
+}
+
+export const requirementLine = ({ id, title, group, details }: Requirement): string =>
+  [["requirement", id], ["title", title], ["under", group], ["details", details]].flatMap(([word, value]) => (value ? [`${word} "${escapeQuoted(value)}"`] : [])).join(" ");
 
 /** Inverse of `readQuoted` for serialization. */
 export function escapeQuoted(value: string): string {

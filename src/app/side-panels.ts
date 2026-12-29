@@ -4,6 +4,7 @@ import { attachLayerDrag } from "../canvas/layer-drag.ts";
 import type { Framework } from "../core/components.ts";
 import type { Editor } from "../core/state.ts";
 import { expandLayer, listedLayers, renderLayers, setLayerFilter } from "../features/layers/layers.ts";
+import { openTrackingField } from "../features/inspector/tracking-field.ts";
 import { renderInspector, syncInspectorGeometry } from "../features/inspector/inspector.ts";
 import { $, containsFocus } from "./page.ts";
 import { readLocal, writeLocal } from "./storage.ts";
@@ -15,6 +16,8 @@ export interface SidePanels {
   render(): void;
   areShown(): boolean;
   toggle(): void;
+  /** Opens the search for requirements to link to the selection. */
+  linkRequirement(): void;
 }
 
 export function createSidePanels(editor: Editor, stage: HTMLElement, framework: () => Framework): SidePanels {
@@ -45,5 +48,9 @@ export function createSidePanels(editor: Editor, stage: HTMLElement, framework: 
     },
     areShown,
     toggle: () => show(!areShown()),
+    linkRequirement() {
+      show(true);
+      openTrackingField(inspector);
+    },
   };
 }

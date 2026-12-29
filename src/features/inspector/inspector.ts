@@ -94,7 +94,7 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
   renderResponsiveInspector(editor, container, node, framework);
   renderScreenInspector(editor, container, node);
   renderLinkInspector(editor, container, node);
-  section(container, "Requirements").appendChild(trackingField(editor, node.id));
+  section(container, "Requirements").appendChild(trackingField(editor, [node.id]));
   renderJsonFormsInspector(editor, container, node);
 
   const actions = el("div", "insp-actions");

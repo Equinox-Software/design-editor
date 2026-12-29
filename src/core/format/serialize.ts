@@ -2,7 +2,7 @@
 
 import { mastersOf, OVERRIDABLE, type Override, overridesOf, partKeys } from "../instances.ts";
 import { createNode, type DesignDoc, type DesignNode, DEVICES, type IconRef, type NodeLink, type NodeType, walkNodes } from "../model.ts";
-import { escapeQuoted, formatNumber, sortJson, stableJson, storyLines } from "./text.ts";
+import { escapeQuoted, formatNumber, requirementLine, sortJson, stableJson, storyLines } from "./text.ts";
 
 /** The property lines that turn a component's layer into a copy's one. */
 function overrideLines(changes: Override, node: DesignNode): string[] {
@@ -241,6 +241,8 @@ export function serializeDesign(doc: DesignDoc): string {
       lines.push("}");
     });
   }
+
+  if (doc.requirements?.length) lines.push("", ...doc.requirements.map(requirementLine));
 
   for (const story of doc.stories ?? []) lines.push("", `story "${escapeQuoted(story.name)}" {`, ...storyLines(story).map((line) => `  ${line}`), "}");
 

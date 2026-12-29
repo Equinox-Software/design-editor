@@ -8,6 +8,7 @@ import { el } from "../../ui/dom.ts";
 import { colorField, glyphAction, numberField, section, stepInput } from "../../ui/fields.ts";
 import type { Glyph } from "../../ui/glyphs.ts";
 import { align, updateSelected } from "./selection.ts";
+import { trackingField } from "./tracking-field.ts";
 
 /** What several selected layers can share, and how to arrange them. */
 export function renderSelectionInspector(editor: Editor, container: HTMLElement, ids: string[]): void {
@@ -19,6 +20,7 @@ export function renderSelectionInspector(editor: Editor, container: HTMLElement,
   const selectedNodes = ids.map((id) => findNode(editor.doc.root, id)).filter((entry): entry is DesignNode => entry !== null);
   if (selectedNodes.length > 0) renderShared(editor, container, selectedNodes);
   renderArrange(editor, container, ids);
+  section(container, "Requirements").appendChild(trackingField(editor, ids));
   const actions = el("div", "insp-actions");
   actions.append(
     glyphAction("group", "Group", "Group: wrap the layers in a frame (Ctrl/Cmd+G)", () => groupSelection(editor)),
