@@ -3,25 +3,12 @@
 import type { CheckFinding, CheckKind } from "../../core/checks.ts";
 import { m } from "../../paraglide/messages.js";
 import type { Editor } from "../../core/state.ts";
-import { levelIcon } from "../../ui/alert.ts";
-import { el } from "../../ui/dom.ts";
+import { button, el } from "../../ui/dom.ts";
 import { stale, staleContent } from "../../ui/stale.ts";
+import { type FindingActions, issueCard, issuesOf, offersFor } from "./findings.ts";
 
 type CheckIconName =
-  | "contrast"
-  | "text"
-  | "layout"
-  | "targets"
-  | "viewports"
-  | "tokens"
-  | "flow"
-  | "libraries"
-  | "accessibility"
-  | "translations"
-  | "ok"
-  | "warning"
-  | "error"
-  | "arrow";
+  "contrast" | "text" | "layout" | "targets" | "viewports" | "tokens" | "flow" | "libraries" | "accessibility" | "translations" | "ok" | "warning" | "error";
 
 const CHECK_ICON_PATHS: Record<CheckIconName, string[]> = {
   contrast: ["M8 2.3a5.7 5.7 0 1 0 0 11.4A5.7 5.7 0 0 0 8 2.3z", "M8 2.6v10.8", "M5 8h2.1", "M5.7 6.1h1.4", "M5.7 9.9h1.4"],
@@ -37,7 +24,6 @@ const CHECK_ICON_PATHS: Record<CheckIconName, string[]> = {
   ok: ["M8 1.9a6.1 6.1 0 1 0 0 12.2A6.1 6.1 0 0 0 8 1.9z", "M5.3 8.3l1.9 1.9 3.6-3.9"],
   warning: ["M8 2.2 14.6 13.7H1.4z", "M8 6.4v3.3", "M8 11.6h.1"],
   error: ["M5.4 1.8h5.2l3.6 3.6v5.2l-3.6 3.6H5.4l-3.6-3.6V5.4z", "M8 4.9v3.9", "M8 11.1h.1"],
-  arrow: ["M3.5 8h9", "M9 4.5L12.5 8 9 11.5"],
 };
 
 const CHECK_GROUPS: Record<CheckKind, { icon: CheckIconName; description: () => string }> = {
@@ -87,6 +73,7 @@ function renderCheckOverview(status: "ok" | "warnings" | "errors", errors: numbe
   const body = el("div", "checks-overview-body");
   const title = document.createElement("h2");
   title.className = "checks-overview-title";
+  title.tabIndex = -1;
   title.textContent = status === "errors" ? m.checks_needs_attention() : status === "warnings" ? m.checks_worth_look() : m.checks_all_clear();
   const copy = el("p", "checks-overview-copy");
   if (status === "ok") {
@@ -125,7 +112,7 @@ function renderCheckedAreas(): HTMLElement {
     icon.appendChild(checkIcon(info.icon));
     const text = el("span", "checks-covered-text");
     const name = document.createElement("strong");
-    name.textContent = kind;
+    name.textContent = checkKindLabel(kind);
     const description = document.createElement("small");
     description.textContent = info.description();
     text.append(name, description);
@@ -136,25 +123,69 @@ function renderCheckedAreas(): HTMLElement {
   return box;
 }
 
-const checkHandlers = new WeakMap<HTMLElement, (id: string) => void>();
-const checkFixHandlers = new WeakMap<HTMLElement, (finding: CheckFinding) => void>();
+/** Moving a layer is a matter of taste, so it is never done to many at once. */
+const NEVER_IN_BULK: ReadonlySet<CheckKind> = new Set(["Layout"]);
 
-/** Renders the design checks as an audit overview, grouped by kind; a click jumps to the layer. */
-export function renderChecks(
-  editor: Editor,
-  container: HTMLElement,
-  summary: HTMLElement,
-  check: () => CheckFinding[],
-  onJump: (id: string) => void,
-  onFix?: (finding: CheckFinding) => void,
-): void {
-  checkHandlers.set(container, onJump);
-  if (onFix) checkFixHandlers.set(container, onFix);
-  else checkFixHandlers.delete(container);
+function renderGroup(editor: Editor, kind: CheckKind, findings: readonly CheckFinding[], actions: FindingActions): HTMLElement {
+  const info = CHECK_GROUPS[kind];
+  const box = el("section", "check-group");
+  box.dataset.kind = kind;
+  const titleId = `check-group-${kind.toLowerCase()}`;
+  box.setAttribute("aria-labelledby", titleId);
+  const icon = el("span", "check-group-icon");
+  icon.append(checkIcon(info.icon));
+  const title = el("h3", "check-group-title");
+  title.id = titleId;
+  const count = el("span", "check-group-count", String(findings.length));
+  count.setAttribute("aria-label", `${findings.length} ${findings.length === 1 ? m.checks_finding_one() : m.checks_finding_many()}`);
+  title.append(el("span", "check-group-name", checkKindLabel(kind)), " ", count);
+  const heading = el("div", "check-group-heading");
+  heading.append(title, el("p", "check-group-copy", info.description()));
+  const head = el("header", "check-group-head");
+  head.append(icon, heading);
+
+  const issues = issuesOf(findings);
+  const { fix } = actions;
+  const fixable = issues.flatMap((issue) =>
+    offersFor(editor.doc, issue)
+      .slice(0, 1)
+      .map((offer) => ({ offer, count: issue.length })),
+  );
+  if (fix && fixable.length > 1 && !NEVER_IN_BULK.has(kind)) {
+    const fixed = fixable.reduce((sum, { count: found }) => sum + found, 0);
+    head.append(
+      button("btn btn-outline btn-xs check-fix-all", m.checks_fix_all(), () =>
+        fix(
+          fixable.flatMap(({ offer }) => offer.fixes),
+          m.checks_fix_all_done({ count: fixed }),
+        ),
+      ),
+    );
+  }
+  const list = el("ul", "check-list");
+  list.append(...issues.map((issue) => issueCard(editor.doc, issue, actions)));
+  box.append(head, list);
+  return box;
+}
+
+/** After a fix the keyboard goes on with what is now in the same place. */
+function keepPlace(container: HTMLElement, run: () => void): void {
+  const buttons = (): HTMLElement[] => [...container.querySelectorAll<HTMLElement>(".check-fix, .check-fix-all")];
+  const index = buttons().indexOf(document.activeElement as HTMLElement);
+  const { scrollTop } = container;
+  run();
+  container.scrollTop = scrollTop;
+  if (index === -1 || container.contains(document.activeElement)) return;
+  const left = buttons();
+  const next = left[Math.min(index, left.length - 1)] ?? container.querySelector<HTMLElement>(".checks-overview-title");
+  next?.focus({ preventScroll: true });
+}
+
+/** Renders the design checks: an overview, then the findings grouped by kind with what to do about them. */
+export function renderChecks(editor: Editor, container: HTMLElement, summary: HTMLElement, check: () => CheckFinding[], actions: FindingActions = {}): void {
   if (!stale(container, String(editor.docRevision), editor)) return;
   const findings = check();
   if (!staleContent(container, JSON.stringify(findings), editor)) return;
-  container.replaceChildren();
   const errors = findings.filter((finding) => finding.severity === "error").length;
   const warnings = findings.length - errors;
   summary.textContent = m.checks_detail_summary({
@@ -164,81 +195,19 @@ export function renderChecks(
     warningWord: warnings === 1 ? m.checks_warning_one() : m.checks_warning_many(),
   });
   const kinds = new Map<CheckKind, CheckFinding[]>();
-  for (const finding of findings) {
-    const group = kinds.get(finding.kind);
-    if (group) group.push(finding);
-    else kinds.set(finding.kind, [finding]);
-  }
+  for (const finding of findings) kinds.set(finding.kind, [...(kinds.get(finding.kind) ?? []), finding]);
   const status = errors > 0 ? "errors" : warnings > 0 ? "warnings" : "ok";
   const areas = findings.length === 0 ? Object.keys(CHECK_GROUPS).length : kinds.size;
+  const { fix } = actions;
+  const kept: FindingActions = { ...actions, ...(fix ? { fix: (fixes, label) => keepPlace(container, () => fix(fixes, label)) } : {}) };
   const page = el("div", "checks-page");
-  page.appendChild(renderCheckOverview(status, errors, warnings, areas));
+  page.append(renderCheckOverview(status, errors, warnings, areas));
   if (findings.length === 0) {
-    page.appendChild(renderCheckedAreas());
+    page.append(renderCheckedAreas());
   } else {
     const groups = el("div", "check-groups");
-    for (const [kind, group] of kinds) {
-      const info = CHECK_GROUPS[kind];
-      const box = el("section", "check-group");
-      box.dataset.kind = kind;
-      const titleId = `check-group-${kind.toLowerCase()}`;
-      box.setAttribute("aria-labelledby", titleId);
-      const head = el("header", "check-group-head");
-      const icon = el("span", "check-group-icon");
-      icon.appendChild(checkIcon(info.icon));
-      const heading = el("div", "check-group-heading");
-      const title = document.createElement("h3");
-      title.className = "check-group-title";
-      title.id = titleId;
-      const name = el("span", "check-group-name");
-      name.textContent = checkKindLabel(kind);
-      const count = el("span", "check-group-count");
-      count.textContent = String(group.length);
-      count.setAttribute("aria-label", `${group.length} ${group.length === 1 ? "finding" : "findings"}`);
-      title.append(name, document.createTextNode(" "), count);
-      const description = el("p", "check-group-copy");
-      description.textContent = info.description();
-      heading.append(title, description);
-      head.append(icon, heading);
-      box.appendChild(head);
-      const list = el("ul", "check-list");
-      for (const finding of group) {
-        const row = el("button", `check-row ${finding.severity}`);
-        row.type = "button";
-        const badge = el("span", `check-severity ${finding.severity}`);
-        const icon = levelIcon(finding.severity);
-        icon.setAttribute("aria-label", finding.severity === "error" ? m.checks_error() : m.checks_warning());
-        badge.append(icon);
-        const message = el("span", "check-message");
-        message.textContent = finding.message;
-        row.append(badge, message);
-        const { nodeId } = finding;
-        if (nodeId) {
-          row.title = "Jump to layer";
-          const jump = el("span", "check-jump");
-          jump.appendChild(checkIcon("arrow"));
-          row.appendChild(jump);
-          row.addEventListener("click", () => onJump(nodeId));
-        } else {
-          row.disabled = true;
-        }
-        const item = el("li", "check-item");
-        item.appendChild(row);
-        const fix = finding.fix && finding.nodeId ? checkFixHandlers.get(container) : undefined;
-        if (finding.fix && finding.nodeId && fix) {
-          const button = el("button", "btn btn-outline btn-xs check-fix", m.checks_fix());
-          button.type = "button";
-          button.title = finding.fix.label;
-          button.setAttribute("aria-label", m.checks_fix_aria({ label: finding.fix.label }));
-          button.addEventListener("click", () => checkFixHandlers.get(container)?.(finding));
-          item.appendChild(button);
-        }
-        list.appendChild(item);
-      }
-      box.appendChild(list);
-      groups.appendChild(box);
-    }
-    page.appendChild(groups);
+    groups.append(...[...kinds].map(([kind, group]) => renderGroup(editor, kind, group, kept)));
+    page.append(groups);
   }
-  container.appendChild(page);
+  container.replaceChildren(page);
 }

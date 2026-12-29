@@ -121,6 +121,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} ChecksInputs */
 /** @typedef {{}} Checks_All_ClearInputs */
 /** @typedef {{}} Checks_All_Clear_CopyInputs */
+/** @typedef {{}} Checks_ApplyInputs */
 /** @typedef {{}} Checks_Area_ManyInputs */
 /** @typedef {{}} Checks_Area_OneInputs */
 /** @typedef {{}} Checks_Checked_AreasInputs */
@@ -131,6 +132,8 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Checks_Finding_ManyInputs */
 /** @typedef {{}} Checks_Finding_OneInputs */
 /** @typedef {{}} Checks_FixInputs */
+/** @typedef {{}} Checks_Fix_AllInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Checks_Fix_All_DoneInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Checks_Fix_AriaInputs */
 /** @typedef {{ parts: NonNullable<unknown>, areas: NonNullable<unknown>, areaWord: NonNullable<unknown> }} Checks_Found_CopyInputs */
 /** @typedef {{}} Checks_Group_AccessibilityInputs */
@@ -143,6 +146,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Checks_Group_TokensInputs */
 /** @typedef {{}} Checks_Group_TranslationsInputs */
 /** @typedef {{}} Checks_Group_ViewportsInputs */
+/** @typedef {{}} Checks_IssuesInputs */
 /** @typedef {{}} Checks_Kind_AccessibilityInputs */
 /** @typedef {{}} Checks_Kind_ContrastInputs */
 /** @typedef {{}} Checks_Kind_FlowInputs */
@@ -153,8 +157,51 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Checks_Kind_TokensInputs */
 /** @typedef {{}} Checks_Kind_TranslationsInputs */
 /** @typedef {{}} Checks_Kind_ViewportsInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Checks_More_LayersInputs */
+/** @typedef {{}} Checks_Name_ExampleInputs */
+/** @typedef {{}} Checks_Name_LayerInputs */
 /** @typedef {{}} Checks_Needs_AttentionInputs */
+/** @typedef {{ color: NonNullable<unknown> }} Checks_Offer_BackdropInputs */
+/** @typedef {{ color: NonNullable<unknown> }} Checks_Offer_ColorInputs */
+/** @typedef {{ color: NonNullable<unknown>, count: NonNullable<unknown> }} Checks_Offer_Color_ManyInputs */
+/** @typedef {{ height: NonNullable<unknown> }} Checks_Offer_HeightInputs */
+/** @typedef {{}} Checks_Offer_MoveInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Checks_Offer_RenameInputs */
+/** @typedef {{ size: NonNullable<unknown> }} Checks_Offer_SizeInputs */
+/** @typedef {{ width: NonNullable<unknown>, height: NonNullable<unknown> }} Checks_Offer_TargetInputs */
+/** @typedef {{ token: NonNullable<unknown>, color: NonNullable<unknown> }} Checks_Offer_TokenInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Checks_Offer_Token_LayersInputs */
+/** @typedef {{ ratio: NonNullable<unknown>, needed: NonNullable<unknown> }} Checks_RatioInputs */
+/** @typedef {{}} Checks_Rule_Field_LabelInputs */
+/** @typedef {{}} Checks_Rule_Field_Label_HowInputs */
+/** @typedef {{}} Checks_Rule_Icon_ContrastInputs */
+/** @typedef {{}} Checks_Rule_Icon_Contrast_HowInputs */
+/** @typedef {{}} Checks_Rule_Layer_CutInputs */
+/** @typedef {{}} Checks_Rule_Layer_Cut_HowInputs */
+/** @typedef {{}} Checks_Rule_Layer_OutsideInputs */
+/** @typedef {{}} Checks_Rule_Layer_Outside_HowInputs */
+/** @typedef {{}} Checks_Rule_Link_NameInputs */
+/** @typedef {{}} Checks_Rule_Link_Name_HowInputs */
+/** @typedef {{}} Checks_Rule_Link_SameInputs */
+/** @typedef {{}} Checks_Rule_Link_Same_HowInputs */
+/** @typedef {{}} Checks_Rule_Link_VagueInputs */
+/** @typedef {{}} Checks_Rule_Link_Vague_HowInputs */
+/** @typedef {{}} Checks_Rule_Picture_NameInputs */
+/** @typedef {{}} Checks_Rule_Picture_Name_HowInputs */
+/** @typedef {{}} Checks_Rule_Target_SmallInputs */
+/** @typedef {{}} Checks_Rule_Target_Small_HowInputs */
+/** @typedef {{}} Checks_Rule_Text_ContrastInputs */
+/** @typedef {{}} Checks_Rule_Text_Contrast_HowInputs */
+/** @typedef {{}} Checks_Rule_Text_CutInputs */
+/** @typedef {{}} Checks_Rule_Text_Cut_HowInputs */
+/** @typedef {{}} Checks_Rule_Text_Cut_TranslatedInputs */
+/** @typedef {{}} Checks_Rule_Text_Cut_Translated_HowInputs */
+/** @typedef {{}} Checks_Rule_Text_SmallInputs */
+/** @typedef {{}} Checks_Rule_Text_Small_HowInputs */
+/** @typedef {{}} Checks_Rule_Token_MissingInputs */
+/** @typedef {{}} Checks_Rule_Token_Missing_HowInputs */
 /** @typedef {{}} Checks_RunsInputs */
+/** @typedef {{}} Checks_Show_LayerInputs */
 /** @typedef {{}} Checks_WarningInputs */
 /** @typedef {{}} Checks_Warning_ManyInputs */
 /** @typedef {{}} Checks_Warning_OneInputs */
@@ -2452,6 +2499,20 @@ export const checks_all_clear_copy = /** @type {((inputs?: Checks_All_Clear_Copy
 /**
 * | output |
 * | --- |
+* | "Apply" |
+*
+* @param {Checks_ApplyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_apply = /** @type {((inputs?: Checks_ApplyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_ApplyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_apply(inputs)
+	return __en.checks_apply(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "areas" |
 *
 * @param {Checks_Area_ManyInputs} inputs
@@ -2592,6 +2653,34 @@ export const checks_fix = /** @type {((inputs?: Checks_FixInputs, options?: { lo
 /**
 * | output |
 * | --- |
+* | "Fix all" |
+*
+* @param {Checks_Fix_AllInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_fix_all = /** @type {((inputs?: Checks_Fix_AllInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Fix_AllInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_fix_all(inputs)
+	return __en.checks_fix_all(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Fixed {count} findings" |
+*
+* @param {Checks_Fix_All_DoneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_fix_all_done = /** @type {((inputs: Checks_Fix_All_DoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Fix_All_DoneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_fix_all_done(inputs)
+	return __en.checks_fix_all_done(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Fix: {label}" |
 *
 * @param {Checks_Fix_AriaInputs} inputs
@@ -2606,7 +2695,7 @@ export const checks_fix_aria = /** @type {((inputs: Checks_Fix_AriaInputs, optio
 /**
 * | output |
 * | --- |
-* | "{parts} across {areas} {areaWord}. Click a finding to jump to its layer." |
+* | "{parts} across {areas} {areaWord}. Click a layer to see it on the canvas." |
 *
 * @param {Checks_Found_CopyInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -2760,6 +2849,20 @@ export const checks_group_viewports = /** @type {((inputs?: Checks_Group_Viewpor
 /**
 * | output |
 * | --- |
+* | "To improve" |
+*
+* @param {Checks_IssuesInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_issues = /** @type {((inputs?: Checks_IssuesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_IssuesInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_issues(inputs)
+	return __en.checks_issues(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Accessibility" |
 *
 * @param {Checks_Kind_AccessibilityInputs} inputs
@@ -2900,6 +3003,48 @@ export const checks_kind_viewports = /** @type {((inputs?: Checks_Kind_Viewports
 /**
 * | output |
 * | --- |
+* | "{count} more" |
+*
+* @param {Checks_More_LayersInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_more_layers = /** @type {((inputs: Checks_More_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_More_LayersInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_more_layers(inputs)
+	return __en.checks_more_layers(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "What does it show or do?" |
+*
+* @param {Checks_Name_ExampleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_name_example = /** @type {((inputs?: Checks_Name_ExampleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Name_ExampleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_name_example(inputs)
+	return __en.checks_name_example(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Name of the layer" |
+*
+* @param {Checks_Name_LayerInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_name_layer = /** @type {((inputs?: Checks_Name_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Name_LayerInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_name_layer(inputs)
+	return __en.checks_name_layer(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Needs attention" |
 *
 * @param {Checks_Needs_AttentionInputs} inputs
@@ -2914,6 +3059,552 @@ export const checks_needs_attention = /** @type {((inputs?: Checks_Needs_Attenti
 /**
 * | output |
 * | --- |
+* | "Change the color behind it to {color}" |
+*
+* @param {Checks_Offer_BackdropInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_offer_backdrop = /** @type {((inputs: Checks_Offer_BackdropInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Offer_BackdropInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_offer_backdrop(inputs)
+	return __en.checks_offer_backdrop(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Use {color}" |
+*
+* @param {Checks_Offer_ColorInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_offer_color = /** @type {((inputs: Checks_Offer_ColorInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Offer_ColorInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_offer_color(inputs)
+	return __en.checks_offer_color(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Use {color} on these {count} layers" |
+*
+* @param {Checks_Offer_Color_ManyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_offer_color_many = /** @type {((inputs: Checks_Offer_Color_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Offer_Color_ManyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_offer_color_many(inputs)
+	return __en.checks_offer_color_many(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Make the box {height}px high" |
+*
+* @param {Checks_Offer_HeightInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_offer_height = /** @type {((inputs: Checks_Offer_HeightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Offer_HeightInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_offer_height(inputs)
+	return __en.checks_offer_height(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Move it inside the frame" |
+*
+* @param {Checks_Offer_MoveInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_offer_move = /** @type {((inputs?: Checks_Offer_MoveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Offer_MoveInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_offer_move(inputs)
+	return __en.checks_offer_move(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Name it “{name}”" |
+*
+* @param {Checks_Offer_RenameInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_offer_rename = /** @type {((inputs: Checks_Offer_RenameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Offer_RenameInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_offer_rename(inputs)
+	return __en.checks_offer_rename(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Set the text to {size}px" |
+*
+* @param {Checks_Offer_SizeInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_offer_size = /** @type {((inputs: Checks_Offer_SizeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Offer_SizeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_offer_size(inputs)
+	return __en.checks_offer_size(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Resize to {width} × {height}" |
+*
+* @param {Checks_Offer_TargetInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_offer_target = /** @type {((inputs: Checks_Offer_TargetInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Offer_TargetInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_offer_target(inputs)
+	return __en.checks_offer_target(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Change {token} to {color}" |
+*
+* @param {Checks_Offer_TokenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_offer_token = /** @type {((inputs: Checks_Offer_TokenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Offer_TokenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_offer_token(inputs)
+	return __en.checks_offer_token(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Fixes {count} layers at once" |
+*
+* @param {Checks_Offer_Token_LayersInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_offer_token_layers = /** @type {((inputs: Checks_Offer_Token_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Offer_Token_LayersInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_offer_token_layers(inputs)
+	return __en.checks_offer_token_layers(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{ratio}:1, needs {needed}:1" |
+*
+* @param {Checks_RatioInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_ratio = /** @type {((inputs: Checks_RatioInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_RatioInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_ratio(inputs)
+	return __en.checks_ratio(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Field without a label" |
+*
+* @param {Checks_Rule_Field_LabelInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_field_label = /** @type {((inputs?: Checks_Rule_Field_LabelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Field_LabelInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_field_label(inputs)
+	return __en.checks_rule_field_label(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Nobody can tell what to enter. Put a text above it, or name the layer after its content." |
+*
+* @param {Checks_Rule_Field_Label_HowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_field_label_how = /** @type {((inputs?: Checks_Rule_Field_Label_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Field_Label_HowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_field_label_how(inputs)
+	return __en.checks_rule_field_label_how(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Icon is hard to see" |
+*
+* @param {Checks_Rule_Icon_ContrastInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_icon_contrast = /** @type {((inputs?: Checks_Rule_Icon_ContrastInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Icon_ContrastInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_icon_contrast(inputs)
+	return __en.checks_rule_icon_contrast(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "It leads somewhere, so it has to stand out from the color behind it." |
+*
+* @param {Checks_Rule_Icon_Contrast_HowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_icon_contrast_how = /** @type {((inputs?: Checks_Rule_Icon_Contrast_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Icon_Contrast_HowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_icon_contrast_how(inputs)
+	return __en.checks_rule_icon_contrast_how(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Layer is cut off by its frame" |
+*
+* @param {Checks_Rule_Layer_CutInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_layer_cut = /** @type {((inputs?: Checks_Rule_Layer_CutInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Layer_CutInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_layer_cut(inputs)
+	return __en.checks_rule_layer_cut(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Fine for decoration. Anything to read or tap should be inside." |
+*
+* @param {Checks_Rule_Layer_Cut_HowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_layer_cut_how = /** @type {((inputs?: Checks_Rule_Layer_Cut_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Layer_Cut_HowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_layer_cut_how(inputs)
+	return __en.checks_rule_layer_cut_how(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Layer is outside its frame" |
+*
+* @param {Checks_Rule_Layer_OutsideInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_layer_outside = /** @type {((inputs?: Checks_Rule_Layer_OutsideInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Layer_OutsideInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_layer_outside(inputs)
+	return __en.checks_rule_layer_outside(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Nobody can see it there." |
+*
+* @param {Checks_Rule_Layer_Outside_HowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_layer_outside_how = /** @type {((inputs?: Checks_Rule_Layer_Outside_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Layer_Outside_HowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_layer_outside_how(inputs)
+	return __en.checks_rule_layer_outside_how(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Link without a name" |
+*
+* @param {Checks_Rule_Link_NameInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_link_name = /** @type {((inputs?: Checks_Rule_Link_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Link_NameInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_link_name(inputs)
+	return __en.checks_rule_link_name(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "A screen reader has nothing to read out. Name the layer after what it does." |
+*
+* @param {Checks_Rule_Link_Name_HowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_link_name_how = /** @type {((inputs?: Checks_Rule_Link_Name_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Link_Name_HowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_link_name_how(inputs)
+	return __en.checks_rule_link_name_how(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Same text, different target" |
+*
+* @param {Checks_Rule_Link_SameInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_link_same = /** @type {((inputs?: Checks_Rule_Link_SameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Link_SameInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_link_same(inputs)
+	return __en.checks_rule_link_same(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Another link on this screen says the same and leads elsewhere. Tell them apart in their text." |
+*
+* @param {Checks_Rule_Link_Same_HowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_link_same_how = /** @type {((inputs?: Checks_Rule_Link_Same_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Link_Same_HowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_link_same_how(inputs)
+	return __en.checks_rule_link_same_how(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Link does not say where it leads" |
+*
+* @param {Checks_Rule_Link_VagueInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_link_vague = /** @type {((inputs?: Checks_Rule_Link_VagueInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Link_VagueInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_link_vague(inputs)
+	return __en.checks_rule_link_vague(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Heard on its own, the text means nothing. Write what opens, such as “Open the cart”." |
+*
+* @param {Checks_Rule_Link_Vague_HowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_link_vague_how = /** @type {((inputs?: Checks_Rule_Link_Vague_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Link_Vague_HowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_link_vague_how(inputs)
+	return __en.checks_rule_link_vague_how(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Picture without a description" |
+*
+* @param {Checks_Rule_Picture_NameInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_picture_name = /** @type {((inputs?: Checks_Rule_Picture_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Picture_NameInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_picture_name(inputs)
+	return __en.checks_rule_picture_name(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Name the layer after what the picture shows, for people who cannot see it." |
+*
+* @param {Checks_Rule_Picture_Name_HowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_picture_name_how = /** @type {((inputs?: Checks_Rule_Picture_Name_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Picture_Name_HowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_picture_name_how(inputs)
+	return __en.checks_rule_picture_name_how(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Too small to tap" |
+*
+* @param {Checks_Rule_Target_SmallInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_target_small = /** @type {((inputs?: Checks_Rule_Target_SmallInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Target_SmallInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_target_small(inputs)
+	return __en.checks_rule_target_small(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Fingers need at least 24 × 24 pixels." |
+*
+* @param {Checks_Rule_Target_Small_HowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_target_small_how = /** @type {((inputs?: Checks_Rule_Target_Small_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Target_Small_HowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_target_small_how(inputs)
+	return __en.checks_rule_target_small_how(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Text is hard to read" |
+*
+* @param {Checks_Rule_Text_ContrastInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_text_contrast = /** @type {((inputs?: Checks_Rule_Text_ContrastInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Text_ContrastInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_text_contrast(inputs)
+	return __en.checks_rule_text_contrast(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Its color is too close to the color behind it." |
+*
+* @param {Checks_Rule_Text_Contrast_HowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_text_contrast_how = /** @type {((inputs?: Checks_Rule_Text_Contrast_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Text_Contrast_HowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_text_contrast_how(inputs)
+	return __en.checks_rule_text_contrast_how(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Text is cut off" |
+*
+* @param {Checks_Rule_Text_CutInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_text_cut = /** @type {((inputs?: Checks_Rule_Text_CutInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Text_CutInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_text_cut(inputs)
+	return __en.checks_rule_text_cut(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The box is too low for its text. Make it higher, wider, or shorten the text." |
+*
+* @param {Checks_Rule_Text_Cut_HowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_text_cut_how = /** @type {((inputs?: Checks_Rule_Text_Cut_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Text_Cut_HowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_text_cut_how(inputs)
+	return __en.checks_rule_text_cut_how(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Translation is cut off" |
+*
+* @param {Checks_Rule_Text_Cut_TranslatedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_text_cut_translated = /** @type {((inputs?: Checks_Rule_Text_Cut_TranslatedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Text_Cut_TranslatedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_text_cut_translated(inputs)
+	return __en.checks_rule_text_cut_translated(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "It is longer than the original and does not fit the box." |
+*
+* @param {Checks_Rule_Text_Cut_Translated_HowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_text_cut_translated_how = /** @type {((inputs?: Checks_Rule_Text_Cut_Translated_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Text_Cut_Translated_HowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_text_cut_translated_how(inputs)
+	return __en.checks_rule_text_cut_translated_how(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Text is very small" |
+*
+* @param {Checks_Rule_Text_SmallInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_text_small = /** @type {((inputs?: Checks_Rule_Text_SmallInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Text_SmallInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_text_small(inputs)
+	return __en.checks_rule_text_small(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Below 11px it is hard to read on most screens." |
+*
+* @param {Checks_Rule_Text_Small_HowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_text_small_how = /** @type {((inputs?: Checks_Rule_Text_Small_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Text_Small_HowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_text_small_how(inputs)
+	return __en.checks_rule_text_small_how(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Token does not exist" |
+*
+* @param {Checks_Rule_Token_MissingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_token_missing = /** @type {((inputs?: Checks_Rule_Token_MissingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Token_MissingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_token_missing(inputs)
+	return __en.checks_rule_token_missing(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add it in the Library, or choose another color for the layer." |
+*
+* @param {Checks_Rule_Token_Missing_HowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_rule_token_missing_how = /** @type {((inputs?: Checks_Rule_Token_Missing_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Rule_Token_Missing_HowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_rule_token_missing_how(inputs)
+	return __en.checks_rule_token_missing_how(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Slate runs these checks on every change." |
 *
 * @param {Checks_RunsInputs} inputs
@@ -2924,6 +3615,20 @@ export const checks_runs = /** @type {((inputs?: Checks_RunsInputs, options?: { 
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.checks_runs(inputs)
 	return __en.checks_runs(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Show the layer" |
+*
+* @param {Checks_Show_LayerInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const checks_show_layer = /** @type {((inputs?: Checks_Show_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Show_LayerInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.checks_show_layer(inputs)
+	return __en.checks_show_layer(inputs)
 });
 /**
 * | output |

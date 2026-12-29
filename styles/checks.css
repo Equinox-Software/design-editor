@@ -187,85 +187,187 @@
 
 .check-item {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  padding: 3px 10px 3px 4px;
-  border-top: 1px solid var(--hairline);
-}
-
-.check-row {
-  flex: 1;
-  min-width: 0;
-}
-
-.check-fix {
-  flex: none;
-}
-
-.check-row {
-  display: flex;
   align-items: flex-start;
   gap: 10px;
-  width: 100%;
   min-width: 0;
-  padding: 8px 10px;
-  border: none;
-  border-radius: 8px;
-  background: none;
-  color: var(--text);
-  text-align: left;
-  font-size: 12.5px;
-  line-height: 1.45;
-}
-
-.check-row:hover:not(:disabled),
-.check-row:focus-visible {
-  background: var(--surface-2);
-}
-
-.check-row:disabled {
-  cursor: default;
-}
-
-.check-row:disabled .check-message {
-  color: var(--muted);
+  padding: 12px 14px;
+  border-top: 1px solid var(--hairline);
 }
 
 .check-severity {
   flex: none;
   display: grid;
+  margin-top: 1px;
+}
+
+.check-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.check-body p {
+  margin: 0;
 }
 
 .check-message {
-  flex: 1;
-  min-width: 0;
   color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
-.check-jump {
+.check-value,
+.check-contrast code {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.check-criterion {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.check-body .check-how {
+  max-width: 68ch;
+  margin-top: -6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.check-contrast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 11.5px;
+}
+
+.check-ratio {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The two colors as they meet in the design. */
+.check-sample {
   flex: none;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  margin: -1px -2px 0 0;
+  width: 34px;
+  height: 24px;
+  border: 1px solid var(--hairline);
   border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.check-layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.check-layer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  max-width: 260px;
+  min-height: 24px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.check-layer small,
+.check-layer.more {
   color: var(--muted);
-  opacity: 0.6;
+  font-size: 11px;
 }
 
-.check-jump .checks-icon {
-  width: 14px;
-  height: 14px;
-}
-
-.check-row:hover:not(:disabled) .check-jump,
-.check-row:focus-visible .check-jump {
+.check-layer:hover {
+  border-color: var(--accent);
   color: var(--accent);
-  background: var(--accent-soft);
-  opacity: 1;
+}
+
+.check-offer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 560px;
+  padding: 6px 6px 6px 8px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 12px;
+}
+
+.check-offer + .check-offer {
+  margin-top: -4px;
+}
+
+.check-offer-words {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.check-offer-words small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.check-fix,
+.check-fix-all {
+  flex: none;
+}
+
+.check-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 420px;
+}
+
+.check-name input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* In the edit card there is room for one column only. */
+.insp-issues .check-item {
+  padding: 10px 12px;
+  gap: 8px;
+}
+
+.insp-issues .check-item:first-child {
+  border-top: none;
+}
+
+.insp-issues .check-body {
+  gap: 6px;
+}
+
+.insp-issues .check-how {
+  margin-top: -4px;
 }
 
 .checks-covered {
@@ -373,10 +475,5 @@
 
   .checks-covered-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .check-row {
-    gap: 8px;
-    padding: 9px 8px;
   }
 }

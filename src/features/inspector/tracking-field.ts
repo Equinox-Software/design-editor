@@ -153,6 +153,8 @@ export function trackingField(editor: Editor, ids: readonly string[]): HTMLEleme
 /** Puts the cursor into the search for requirements and shows what there is. */
 export function openTrackingField(inspector: HTMLElement): void {
   const field = inspector.querySelector<HTMLInputElement>(".track-pick");
+  const section = field?.closest("details");
+  if (section) section.open = true;
   field?.scrollIntoView({ block: "center" });
   field?.focus();
   field?.click();

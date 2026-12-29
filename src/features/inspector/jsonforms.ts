@@ -36,7 +36,7 @@ function jsonField(label: string, value: string, onCommit: (value: unknown) => v
 
 /** Binding editor for the selected layer: type, scope, label, options, rule. */
 export function renderJsonFormsInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
-  const box = section(container, "JSONForms");
+  const box = section(container, "JSONForms", { open: node.jsonforms !== undefined, hint: node.jsonforms?.type });
   const { dataSchema, messages } = formContext(editor.doc, node.id);
   const meta = node.jsonforms;
 

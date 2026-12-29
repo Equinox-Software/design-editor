@@ -4,44 +4,38 @@ import { clipsContent } from "../../core/layout.ts";
 import { type DesignNode, findNode, type StackAlign, type StackJustify } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
 import { el } from "../../ui/dom.ts";
-import { checkboxField, labeledSelect, numberField, section } from "../../ui/fields.ts";
+import { checkboxField, inRange, labeledSelect, numberField, section, segmented } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";
+
+const distanceField = (label: string, value: number, onCommit: (value: number) => void): HTMLElement => inRange(numberField(label, value, onCommit), 0);
 
 /** Whether a frame places its layers in a row or column, and how. */
 export function renderLayoutInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
   const layoutSection = section(container, "Layout");
-  const seg = el("div", "seg");
-  for (const [value, label] of [
-    ["none", "Free"],
-    ["row", "Row"],
-    ["column", "Column"],
-  ] as const) {
-    const active = value === "none" ? !node.stack : node.stack?.dir === value;
-    const button = el("button", active ? "active" : "");
-    button.type = "button";
-    button.textContent = label;
-    button.addEventListener("click", () => {
-      editor.update((doc) => {
-        const target = findNode(doc.root, node.id);
-        if (!target) return;
-        if (value === "none") {
-          target.stack = null;
-          return;
-        }
-        const previous = target.stack;
-        target.stack = {
-          ...(previous ?? { gap: 12, pad: 16 }),
-          dir: value,
-          gap: previous?.gap ?? 12,
-          pad: previous?.pad ?? 16,
-          ...(value === "column" ? { wrap: undefined } : {}),
-        };
-        if (target.stack && value === "column") delete target.stack.wrap;
-      });
+  const setDirection = (value: "none" | "row" | "column"): void =>
+    editor.update((doc) => {
+      const target = findNode(doc.root, node.id);
+      if (!target) return;
+      if (value === "none") {
+        target.stack = null;
+        return;
+      }
+      const previous = target.stack;
+      target.stack = { ...previous, dir: value, gap: previous?.gap ?? 12, pad: previous?.pad ?? 16 };
+      if (value === "column") delete target.stack.wrap;
     });
-    seg.appendChild(button);
-  }
-  layoutSection.appendChild(seg);
+  layoutSection.append(
+    segmented(
+      "Direction",
+      [
+        { value: "none", label: "Free" },
+        { value: "row", label: "Row" },
+        { value: "column", label: "Column" },
+      ],
+      node.stack?.dir ?? "none",
+      setDirection,
+    ),
+  );
   if (node.stack) renderStack(editor, layoutSection, node.stack);
   layoutSection.appendChild(
     checkboxField("Clip content", clipsContent(node), (value) =>
@@ -56,12 +50,12 @@ export function renderLayoutInspector(editor: Editor, container: HTMLElement, no
 function renderStack(editor: Editor, layoutSection: HTMLElement, stack: NonNullable<DesignNode["stack"]>): void {
   const stackRow = el("div", "insp-row");
   stackRow.append(
-    numberField("Gap", stack.gap, (value) =>
+    distanceField("Gap", stack.gap, (value) =>
       updateSelected(editor, (target) => {
         if (target.stack) target.stack.gap = Math.max(0, value);
       }),
     ),
-    numberField("Pad", stack.pad, (value) =>
+    distanceField("Pad", stack.pad, (value) =>
       updateSelected(editor, (target) => {
         if (target.stack) target.stack.pad = Math.max(0, value);
       }),
@@ -77,13 +71,13 @@ function renderStack(editor: Editor, layoutSection: HTMLElement, stack: NonNulla
     });
   const padRow = el("div", "insp-row");
   padRow.append(
-    numberField("Pad top", stack.padTop ?? stack.pad, (value) => settingPad("padTop", value)),
-    numberField("Pad right", stack.padRight ?? stack.pad, (value) => settingPad("padRight", value)),
+    distanceField("Pad top", stack.padTop ?? stack.pad, (value) => settingPad("padTop", value)),
+    distanceField("Pad right", stack.padRight ?? stack.pad, (value) => settingPad("padRight", value)),
   );
   const padRow2 = el("div", "insp-row");
   padRow2.append(
-    numberField("Pad bottom", stack.padBottom ?? stack.pad, (value) => settingPad("padBottom", value)),
-    numberField("Pad left", stack.padLeft ?? stack.pad, (value) => settingPad("padLeft", value)),
+    distanceField("Pad bottom", stack.padBottom ?? stack.pad, (value) => settingPad("padBottom", value)),
+    distanceField("Pad left", stack.padLeft ?? stack.pad, (value) => settingPad("padLeft", value)),
   );
   layoutSection.append(padRow, padRow2);
   const alignmentRow = el("div", "insp-row");

@@ -119,6 +119,7 @@
 /** @typedef {{}} ChecksInputs */
 /** @typedef {{}} Checks_All_ClearInputs */
 /** @typedef {{}} Checks_All_Clear_CopyInputs */
+/** @typedef {{}} Checks_ApplyInputs */
 /** @typedef {{}} Checks_Area_ManyInputs */
 /** @typedef {{}} Checks_Area_OneInputs */
 /** @typedef {{}} Checks_Checked_AreasInputs */
@@ -129,6 +130,8 @@
 /** @typedef {{}} Checks_Finding_ManyInputs */
 /** @typedef {{}} Checks_Finding_OneInputs */
 /** @typedef {{}} Checks_FixInputs */
+/** @typedef {{}} Checks_Fix_AllInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Checks_Fix_All_DoneInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Checks_Fix_AriaInputs */
 /** @typedef {{ parts: NonNullable<unknown>, areas: NonNullable<unknown>, areaWord: NonNullable<unknown> }} Checks_Found_CopyInputs */
 /** @typedef {{}} Checks_Group_AccessibilityInputs */
@@ -141,6 +144,7 @@
 /** @typedef {{}} Checks_Group_TokensInputs */
 /** @typedef {{}} Checks_Group_TranslationsInputs */
 /** @typedef {{}} Checks_Group_ViewportsInputs */
+/** @typedef {{}} Checks_IssuesInputs */
 /** @typedef {{}} Checks_Kind_AccessibilityInputs */
 /** @typedef {{}} Checks_Kind_ContrastInputs */
 /** @typedef {{}} Checks_Kind_FlowInputs */
@@ -151,8 +155,51 @@
 /** @typedef {{}} Checks_Kind_TokensInputs */
 /** @typedef {{}} Checks_Kind_TranslationsInputs */
 /** @typedef {{}} Checks_Kind_ViewportsInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Checks_More_LayersInputs */
+/** @typedef {{}} Checks_Name_ExampleInputs */
+/** @typedef {{}} Checks_Name_LayerInputs */
 /** @typedef {{}} Checks_Needs_AttentionInputs */
+/** @typedef {{ color: NonNullable<unknown> }} Checks_Offer_BackdropInputs */
+/** @typedef {{ color: NonNullable<unknown> }} Checks_Offer_ColorInputs */
+/** @typedef {{ color: NonNullable<unknown>, count: NonNullable<unknown> }} Checks_Offer_Color_ManyInputs */
+/** @typedef {{ height: NonNullable<unknown> }} Checks_Offer_HeightInputs */
+/** @typedef {{}} Checks_Offer_MoveInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Checks_Offer_RenameInputs */
+/** @typedef {{ size: NonNullable<unknown> }} Checks_Offer_SizeInputs */
+/** @typedef {{ width: NonNullable<unknown>, height: NonNullable<unknown> }} Checks_Offer_TargetInputs */
+/** @typedef {{ token: NonNullable<unknown>, color: NonNullable<unknown> }} Checks_Offer_TokenInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Checks_Offer_Token_LayersInputs */
+/** @typedef {{ ratio: NonNullable<unknown>, needed: NonNullable<unknown> }} Checks_RatioInputs */
+/** @typedef {{}} Checks_Rule_Field_LabelInputs */
+/** @typedef {{}} Checks_Rule_Field_Label_HowInputs */
+/** @typedef {{}} Checks_Rule_Icon_ContrastInputs */
+/** @typedef {{}} Checks_Rule_Icon_Contrast_HowInputs */
+/** @typedef {{}} Checks_Rule_Layer_CutInputs */
+/** @typedef {{}} Checks_Rule_Layer_Cut_HowInputs */
+/** @typedef {{}} Checks_Rule_Layer_OutsideInputs */
+/** @typedef {{}} Checks_Rule_Layer_Outside_HowInputs */
+/** @typedef {{}} Checks_Rule_Link_NameInputs */
+/** @typedef {{}} Checks_Rule_Link_Name_HowInputs */
+/** @typedef {{}} Checks_Rule_Link_SameInputs */
+/** @typedef {{}} Checks_Rule_Link_Same_HowInputs */
+/** @typedef {{}} Checks_Rule_Link_VagueInputs */
+/** @typedef {{}} Checks_Rule_Link_Vague_HowInputs */
+/** @typedef {{}} Checks_Rule_Picture_NameInputs */
+/** @typedef {{}} Checks_Rule_Picture_Name_HowInputs */
+/** @typedef {{}} Checks_Rule_Target_SmallInputs */
+/** @typedef {{}} Checks_Rule_Target_Small_HowInputs */
+/** @typedef {{}} Checks_Rule_Text_ContrastInputs */
+/** @typedef {{}} Checks_Rule_Text_Contrast_HowInputs */
+/** @typedef {{}} Checks_Rule_Text_CutInputs */
+/** @typedef {{}} Checks_Rule_Text_Cut_HowInputs */
+/** @typedef {{}} Checks_Rule_Text_Cut_TranslatedInputs */
+/** @typedef {{}} Checks_Rule_Text_Cut_Translated_HowInputs */
+/** @typedef {{}} Checks_Rule_Text_SmallInputs */
+/** @typedef {{}} Checks_Rule_Text_Small_HowInputs */
+/** @typedef {{}} Checks_Rule_Token_MissingInputs */
+/** @typedef {{}} Checks_Rule_Token_Missing_HowInputs */
 /** @typedef {{}} Checks_RunsInputs */
+/** @typedef {{}} Checks_Show_LayerInputs */
 /** @typedef {{}} Checks_WarningInputs */
 /** @typedef {{}} Checks_Warning_ManyInputs */
 /** @typedef {{}} Checks_Warning_OneInputs */
@@ -1257,6 +1304,10 @@ export const checks_all_clear_copy = /** @type {(inputs: Checks_All_Clear_CopyIn
 	return /** @type {LocalizedString} */ (`No findings - contrast, text, sizes, links and viewports look fine.`)
 };
 
+export const checks_apply = /** @type {(inputs: Checks_ApplyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Apply`)
+};
+
 export const checks_area_many = /** @type {(inputs: Checks_Area_ManyInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`areas`)
 };
@@ -1297,12 +1348,20 @@ export const checks_fix = /** @type {(inputs: Checks_FixInputs) => LocalizedStri
 	return /** @type {LocalizedString} */ (`Fix`)
 };
 
+export const checks_fix_all = /** @type {(inputs: Checks_Fix_AllInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fix all`)
+};
+
+export const checks_fix_all_done = /** @type {(inputs: Checks_Fix_All_DoneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Fixed ${i?.count} findings`)
+};
+
 export const checks_fix_aria = /** @type {(inputs: Checks_Fix_AriaInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Fix: ${i?.label}`)
 };
 
 export const checks_found_copy = /** @type {(inputs: Checks_Found_CopyInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`${i?.parts} across ${i?.areas} ${i?.areaWord}. Click a finding to jump to its layer.`)
+	return /** @type {LocalizedString} */ (`${i?.parts} across ${i?.areas} ${i?.areaWord}. Click a layer to see it on the canvas.`)
 };
 
 export const checks_group_accessibility = /** @type {(inputs: Checks_Group_AccessibilityInputs) => LocalizedString} */ () => {
@@ -1345,6 +1404,10 @@ export const checks_group_viewports = /** @type {(inputs: Checks_Group_Viewports
 	return /** @type {LocalizedString} */ (`Screens that hold together at phone, tablet and desktop sizes.`)
 };
 
+export const checks_issues = /** @type {(inputs: Checks_IssuesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`To improve`)
+};
+
 export const checks_kind_accessibility = /** @type {(inputs: Checks_Kind_AccessibilityInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Accessibility`)
 };
@@ -1385,12 +1448,184 @@ export const checks_kind_viewports = /** @type {(inputs: Checks_Kind_ViewportsIn
 	return /** @type {LocalizedString} */ (`Viewports`)
 };
 
+export const checks_more_layers = /** @type {(inputs: Checks_More_LayersInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} more`)
+};
+
+export const checks_name_example = /** @type {(inputs: Checks_Name_ExampleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`What does it show or do?`)
+};
+
+export const checks_name_layer = /** @type {(inputs: Checks_Name_LayerInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Name of the layer`)
+};
+
 export const checks_needs_attention = /** @type {(inputs: Checks_Needs_AttentionInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Needs attention`)
 };
 
+export const checks_offer_backdrop = /** @type {(inputs: Checks_Offer_BackdropInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Change the color behind it to ${i?.color}`)
+};
+
+export const checks_offer_color = /** @type {(inputs: Checks_Offer_ColorInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Use ${i?.color}`)
+};
+
+export const checks_offer_color_many = /** @type {(inputs: Checks_Offer_Color_ManyInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Use ${i?.color} on these ${i?.count} layers`)
+};
+
+export const checks_offer_height = /** @type {(inputs: Checks_Offer_HeightInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Make the box ${i?.height}px high`)
+};
+
+export const checks_offer_move = /** @type {(inputs: Checks_Offer_MoveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Move it inside the frame`)
+};
+
+export const checks_offer_rename = /** @type {(inputs: Checks_Offer_RenameInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Name it “${i?.name}”`)
+};
+
+export const checks_offer_size = /** @type {(inputs: Checks_Offer_SizeInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Set the text to ${i?.size}px`)
+};
+
+export const checks_offer_target = /** @type {(inputs: Checks_Offer_TargetInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Resize to ${i?.width} × ${i?.height}`)
+};
+
+export const checks_offer_token = /** @type {(inputs: Checks_Offer_TokenInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Change ${i?.token} to ${i?.color}`)
+};
+
+export const checks_offer_token_layers = /** @type {(inputs: Checks_Offer_Token_LayersInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Fixes ${i?.count} layers at once`)
+};
+
+export const checks_ratio = /** @type {(inputs: Checks_RatioInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.ratio}:1, needs ${i?.needed}:1`)
+};
+
+export const checks_rule_field_label = /** @type {(inputs: Checks_Rule_Field_LabelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Field without a label`)
+};
+
+export const checks_rule_field_label_how = /** @type {(inputs: Checks_Rule_Field_Label_HowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nobody can tell what to enter. Put a text above it, or name the layer after its content.`)
+};
+
+export const checks_rule_icon_contrast = /** @type {(inputs: Checks_Rule_Icon_ContrastInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Icon is hard to see`)
+};
+
+export const checks_rule_icon_contrast_how = /** @type {(inputs: Checks_Rule_Icon_Contrast_HowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`It leads somewhere, so it has to stand out from the color behind it.`)
+};
+
+export const checks_rule_layer_cut = /** @type {(inputs: Checks_Rule_Layer_CutInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Layer is cut off by its frame`)
+};
+
+export const checks_rule_layer_cut_how = /** @type {(inputs: Checks_Rule_Layer_Cut_HowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fine for decoration. Anything to read or tap should be inside.`)
+};
+
+export const checks_rule_layer_outside = /** @type {(inputs: Checks_Rule_Layer_OutsideInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Layer is outside its frame`)
+};
+
+export const checks_rule_layer_outside_how = /** @type {(inputs: Checks_Rule_Layer_Outside_HowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nobody can see it there.`)
+};
+
+export const checks_rule_link_name = /** @type {(inputs: Checks_Rule_Link_NameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Link without a name`)
+};
+
+export const checks_rule_link_name_how = /** @type {(inputs: Checks_Rule_Link_Name_HowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`A screen reader has nothing to read out. Name the layer after what it does.`)
+};
+
+export const checks_rule_link_same = /** @type {(inputs: Checks_Rule_Link_SameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Same text, different target`)
+};
+
+export const checks_rule_link_same_how = /** @type {(inputs: Checks_Rule_Link_Same_HowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Another link on this screen says the same and leads elsewhere. Tell them apart in their text.`)
+};
+
+export const checks_rule_link_vague = /** @type {(inputs: Checks_Rule_Link_VagueInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Link does not say where it leads`)
+};
+
+export const checks_rule_link_vague_how = /** @type {(inputs: Checks_Rule_Link_Vague_HowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Heard on its own, the text means nothing. Write what opens, such as “Open the cart”.`)
+};
+
+export const checks_rule_picture_name = /** @type {(inputs: Checks_Rule_Picture_NameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Picture without a description`)
+};
+
+export const checks_rule_picture_name_how = /** @type {(inputs: Checks_Rule_Picture_Name_HowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Name the layer after what the picture shows, for people who cannot see it.`)
+};
+
+export const checks_rule_target_small = /** @type {(inputs: Checks_Rule_Target_SmallInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Too small to tap`)
+};
+
+export const checks_rule_target_small_how = /** @type {(inputs: Checks_Rule_Target_Small_HowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fingers need at least 24 × 24 pixels.`)
+};
+
+export const checks_rule_text_contrast = /** @type {(inputs: Checks_Rule_Text_ContrastInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Text is hard to read`)
+};
+
+export const checks_rule_text_contrast_how = /** @type {(inputs: Checks_Rule_Text_Contrast_HowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Its color is too close to the color behind it.`)
+};
+
+export const checks_rule_text_cut = /** @type {(inputs: Checks_Rule_Text_CutInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Text is cut off`)
+};
+
+export const checks_rule_text_cut_how = /** @type {(inputs: Checks_Rule_Text_Cut_HowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`The box is too low for its text. Make it higher, wider, or shorten the text.`)
+};
+
+export const checks_rule_text_cut_translated = /** @type {(inputs: Checks_Rule_Text_Cut_TranslatedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Translation is cut off`)
+};
+
+export const checks_rule_text_cut_translated_how = /** @type {(inputs: Checks_Rule_Text_Cut_Translated_HowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`It is longer than the original and does not fit the box.`)
+};
+
+export const checks_rule_text_small = /** @type {(inputs: Checks_Rule_Text_SmallInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Text is very small`)
+};
+
+export const checks_rule_text_small_how = /** @type {(inputs: Checks_Rule_Text_Small_HowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Below 11px it is hard to read on most screens.`)
+};
+
+export const checks_rule_token_missing = /** @type {(inputs: Checks_Rule_Token_MissingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Token does not exist`)
+};
+
+export const checks_rule_token_missing_how = /** @type {(inputs: Checks_Rule_Token_Missing_HowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Add it in the Library, or choose another color for the layer.`)
+};
+
 export const checks_runs = /** @type {(inputs: Checks_RunsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Slate runs these checks on every change.`)
+};
+
+export const checks_show_layer = /** @type {(inputs: Checks_Show_LayerInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Show the layer`)
 };
 
 export const checks_warning = /** @type {(inputs: Checks_WarningInputs) => LocalizedString} */ () => {

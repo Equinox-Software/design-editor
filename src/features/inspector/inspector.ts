@@ -10,8 +10,10 @@ import { centeringParent, centerInParent } from "../../core/snap.ts";
 import type { Editor } from "../../core/state.ts";
 import { brandMarkSrc } from "../../ui/brand.ts";
 import { el } from "../../ui/dom.ts";
-import { colorField, glyphAction, numberField, section } from "../../ui/fields.ts";
-import { glyphButton } from "../../ui/glyphs.ts";
+import { colorField, inRange, numberField, opacityField, section } from "../../ui/fields.ts";
+import { glyph, type Glyph, glyphButton } from "../../ui/glyphs.ts";
+import { keepingFocus } from "../../ui/keep-focus.ts";
+import { SCRUB_END, SCRUB_START } from "../../ui/number-input.ts";
 import { selectionKey, stale } from "../../ui/stale.ts";
 import { renderComponentInspector, renderSlotInspector } from "./component.ts";
 import { renderIconInspector, renderImageInspector } from "./images.ts";
@@ -38,145 +40,164 @@ export function syncInspectorGeometry(editor: Editor, container: HTMLElement): v
   }
 }
 
-export function renderInspector(editor: Editor, container: HTMLElement, framework: Framework = "mui"): void {
+/**
+ * Lets the labels of number fields be dragged, with the whole drag as one
+ * step, and Escape take back what was typed. Called once for the panel.
+ */
+export function attachInspector(editor: Editor, container: HTMLElement): void {
+  container.addEventListener("change", ({ target }) => {
+    if (target instanceof HTMLInputElement) target.defaultValue = target.value;
+  });
+  container.addEventListener("keydown", (event) => {
+    const { target } = event;
+    if (event.key !== "Escape" || !(target instanceof HTMLInputElement) || target.value === target.defaultValue) return;
+    event.stopPropagation();
+    target.value = target.defaultValue;
+    target.select();
+  });
+  container.addEventListener(SCRUB_START, (event) => {
+    if (editor.isPending()) return;
+    event.preventDefault();
+    editor.beginHistory();
+  });
+  container.addEventListener(SCRUB_END, () => {
+    if (!editor.isPending()) return;
+    editor.commitHistory();
+    editor.touchDoc();
+  });
+}
+
+export interface InspectorOptions {
+  framework?: Framework;
+  /** What to improve about the layer, shown above its settings. */
+  issues?: (id: string) => HTMLElement | null;
+}
+
+export function renderInspector(editor: Editor, container: HTMLElement, { framework = "mui", issues }: InspectorOptions = {}): void {
   const ids = editor.selectedIds();
   const node = ids.length === 1 ? (editor.layout().get(ids[0])?.node ?? findNode(editor.doc.root, ids[0])) : null;
   const iconRevision = node?.type === "icon" ? icons.revision : 0;
   if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${editor.cropId ?? ""}:${iconRevision}:${editor.trackedRevision}:${framework}`, editor))
     return;
-  container.replaceChildren();
-
-  if (ids.length === 0) {
-    container.appendChild(emptyHint());
-    return;
-  }
-
-  if (ids.length > 1) {
-    renderSelectionInspector(editor, container, ids);
-    return;
-  }
-
-  if (!node) return;
-
-  const title = el("div", "insp-title");
-  const nameInput = document.createElement("input");
-  nameInput.value = node.name;
-  nameInput.setAttribute("aria-label", "Layer name");
-  nameInput.addEventListener("change", () => {
-    editor.update((doc) => {
-      const target = findNode(doc.root, node.id);
-      if (target) target.name = nameInput.value.trim() || target.name;
-    });
+  const { scrollTop } = container;
+  const isSame = container.dataset.shows === selectionKey(editor);
+  container.dataset.shows = selectionKey(editor);
+  keepingFocus(container, () => {
+    container.replaceChildren();
+    if (ids.length === 0) container.append(emptyHint());
+    else if (ids.length > 1) renderSelectionInspector(editor, container, ids);
+    else if (node) renderLayer(editor, container, node, framework, issues);
   });
-  const kind = el("span", "kind");
-  kind.textContent = node.type;
-  const lock = glyphButton(
-    "btn btn-outline btn-xs insp-lock",
-    node.locked ? "unlock" : "lock",
-    node.locked ? "Unlock layer" : "Lock layer",
-    node.locked ? "Unlock layer" : "Lock layer",
-    () =>
-      editor.update((doc) => {
-        const target = findNode(doc.root, node.id);
-        if (!target) return;
-        if (target.locked) delete target.locked;
-        else target.locked = true;
-      }, "Changed lock"),
-  );
-  title.append(nameInput, kind, lock);
-  container.appendChild(title);
+  container.scrollTop = isSame ? scrollTop : 0;
+}
 
+function renderLayer(editor: Editor, container: HTMLElement, node: DesignNode, framework: Framework, issues: InspectorOptions["issues"]): void {
+  container.append(renderTitle(editor, node));
+  const toImprove = issues?.(node.id);
+  if (toImprove) container.append(toImprove);
   renderGeometry(editor, container, node);
-
-  const appearance = section(container, "Appearance");
-  const fillRow = el("div", "insp-row");
-  fillRow.append(
-    colorField(editor, node.fill, (value) =>
-      updateSelected(editor, (target) => {
-        target.fill = value;
-      }),
-    ),
-    numberField("R", node.radius, (value) =>
-      updateSelected(editor, (target) => {
-        target.radius = Math.max(0, value);
-      }),
-    ),
-  );
-  appearance.append(fillRow);
-  const appearanceRow = el("div", "insp-row");
-  appearanceRow.append(
-    numberField("Opacity", node.opacity, (value) =>
-      updateSelected(editor, (target) => {
-        target.opacity = Math.min(1, Math.max(0, value));
-      }),
-    ),
-  );
-  appearance.append(appearanceRow);
-
   if (node.type === "text") renderTextInspector(editor, container, node);
-  if (node.type === "frame") renderLayoutInspector(editor, container, node);
-  renderComponentInspector(editor, container, node);
-  renderSlotInspector(editor, container, node);
   if (node.type === "icon") renderIconInspector(editor, container, node);
   if (node.type === "image") renderImageInspector(editor, container, node);
-  renderSizingInspector(editor, container, node);
-  renderResponsiveInspector(editor, container, node, framework);
+  if (node.type === "frame") renderLayoutInspector(editor, container, node);
+  renderAppearance(editor, container, node);
+  renderComponentInspector(editor, container, node);
+  renderSlotInspector(editor, container, node);
   renderScreenInspector(editor, container, node);
   renderLinkInspector(editor, container, node);
-  section(container, "Requirements").appendChild(trackingField(editor, [node.id]));
+  renderSizingInspector(editor, container, node);
+  renderResponsiveInspector(editor, container, node, framework);
+  const covered = node.tracks?.length ?? 0;
+  section(container, "Requirements", { open: covered > 0, hint: covered > 0 ? String(covered) : "" }).append(trackingField(editor, [node.id]));
   renderJsonFormsInspector(editor, container, node);
+}
 
-  const actions = el("div", "insp-actions");
-  actions.append(
-    glyphAction("duplicate", "Duplicate", "Duplicate", () => duplicateSelection(editor)),
-    glyphAction("trash", "Delete", "Delete (Del)", () => deleteSelection(editor)),
+/** The name of the layer, and what can be done with all of it. */
+function renderTitle(editor: Editor, node: DesignNode): HTMLElement {
+  const title = el("div", "insp-title");
+  const kind = glyph(node.type === "image" ? "image" : `layer-${node.type}`);
+  kind.removeAttribute("aria-hidden");
+  kind.setAttribute("role", "img");
+  kind.setAttribute("aria-label", node.type);
+  const name = el("input", "insp-name");
+  name.defaultValue = node.name;
+  name.title = node.name;
+  name.setAttribute("aria-label", "Layer name");
+  name.addEventListener("change", () => {
+    editor.update((doc) => {
+      const target = findNode(doc.root, node.id);
+      if (target) target.name = name.value.trim() || target.name;
+    });
+  });
+  const action = (icon: Glyph, label: string, run: () => void, hint = label): HTMLButtonElement => glyphButton("btn btn-ghost btn-xs", icon, label, hint, run);
+  const lock = action(node.locked ? "lock" : "unlock", node.locked ? "Unlock layer" : "Lock layer", () =>
+    editor.update((doc) => {
+      const target = findNode(doc.root, node.id);
+      if (!target) return;
+      if (target.locked) delete target.locked;
+      else target.locked = true;
+    }, "Changed lock"),
   );
-  if (componentObstacle(editor.doc, node.id) === null)
-    actions.append(glyphAction("component", "Create component", "Create component", () => createComponent(editor)));
-  container.appendChild(actions);
+  lock.setAttribute("aria-pressed", String(node.locked === true));
+  title.append(kind, name, lock);
+  if (componentObstacle(editor.doc, node.id) === null) title.append(action("component", "Create component", () => createComponent(editor)));
+  title.append(
+    action("duplicate", "Duplicate", () => duplicateSelection(editor)),
+    action("trash", "Delete", () => deleteSelection(editor), "Delete (Del)"),
+  );
+  return title;
+}
+
+function renderAppearance(editor: Editor, container: HTMLElement, node: DesignNode): void {
+  const appearance = section(container, "Appearance");
+  const fill = colorField(editor, node.fill, (value) =>
+    updateSelected(editor, (target) => {
+      target.fill = value;
+    }),
+  );
+  fill.prepend(el("span", "", "Fill"));
+  const row = el("div", "insp-row");
+  row.append(
+    inRange(
+      numberField("Radius", node.radius, (value) =>
+        updateSelected(editor, (target) => {
+          target.radius = Math.max(0, value);
+        }),
+      ),
+      0,
+    ),
+    opacityField(node.opacity, (value) =>
+      updateSelected(editor, (target) => {
+        target.opacity = value;
+      }),
+    ),
+  );
+  appearance.append(fill, row);
 }
 
 /** Position and size, and centering in the parent frame. */
 function renderGeometry(editor: Editor, container: HTMLElement, node: DesignNode): void {
   const geometry = section(container, "Position and size");
-  const row1 = el("div", "insp-row");
-  row1.append(
-    numberField("X", node.x, (value) =>
+  const grid = el("div", "insp-row insp-geometry");
+  const field = (key: "x" | "y" | "w" | "h", least?: number): HTMLElement => {
+    const label = key.toUpperCase();
+    const made = numberField(label, node[key], (value) =>
       updateSelected(editor, (target) => {
-        target.x = value;
+        target[key] = least === undefined ? value : Math.max(least, value);
       }),
-    ),
-    numberField("Y", node.y, (value) =>
-      updateSelected(editor, (target) => {
-        target.y = value;
-      }),
-    ),
-  );
-  const row2 = el("div", "insp-row");
-  row2.append(
-    numberField("W", node.w, (value) =>
-      updateSelected(editor, (target) => {
-        target.w = Math.max(1, value);
-      }),
-    ),
-    numberField("H", node.h, (value) =>
-      updateSelected(editor, (target) => {
-        target.h = Math.max(1, value);
-      }),
-    ),
-  );
-  for (const field of [...row1.children, ...row2.children] as HTMLElement[]) field.dataset.geometry = field.textContent ?? "";
-  geometry.append(row1, row2);
-  if (centeringParent(editor.doc, node.id)) {
-    const centerRow = el("div", "insp-row");
-    for (const [axis, label] of [
-      ["x", "Center horizontally"],
-      ["y", "Center vertically"],
-    ] as const) {
-      centerRow.append(glyphAction(`center-${axis}`, label, `${label} in the parent frame`, () => editor.update((doc) => centerInParent(doc, node.id, axis))));
-    }
-    geometry.appendChild(centerRow);
-  }
+    );
+    made.dataset.geometry = label;
+    return least === undefined ? made : inRange(made, least);
+  };
+  const center = (axis: "x" | "y", label: string): HTMLElement =>
+    glyphButton("btn btn-ghost btn-xs", `center-${axis}`, label, `${label} in the parent frame`, () =>
+      editor.update((doc) => centerInParent(doc, node.id, axis)),
+    );
+  const canCenter = centeringParent(editor.doc, node.id) !== null;
+  grid.classList.toggle("with-centering", canCenter);
+  grid.append(field("x"), field("y"), ...(canCenter ? [center("x", "Center horizontally")] : []));
+  grid.append(field("w", 1), field("h", 1), ...(canCenter ? [center("y", "Center vertically")] : []));
+  geometry.append(grid);
 }
 
 function emptyHint(): HTMLElement {

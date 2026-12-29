@@ -54,7 +54,6 @@ import { loadDevices } from "./core/devices.ts";
 import { focusRings, focusStops } from "./core/accessibility-preview.ts";
 import { addScreen } from "./core/flow.ts";
 import { loadOwnFont } from "./core/fonts.ts";
-import { applyCheckFix } from "./core/checks.ts";
 import { icons } from "./core/icons.ts";
 import type { IconRef } from "./core/model.ts";
 import { createComponentsView } from "./features/components/component-view.ts";
@@ -63,6 +62,7 @@ import { openDocumentDialog } from "./features/document/document-view.ts";
 import { createFindView } from "./features/find/find-view.ts";
 import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./features/icons/icon-browser.ts";
 import { renderChecks } from "./features/checks/checks-panel.ts";
+import { applyFixes, type LayerFix, layerIssues } from "./features/checks/findings.ts";
 import { renderOverview } from "./features/overview/overview.ts";
 import { renderScreens } from "./features/screens/screens.ts";
 import { hideOtherSelection, setSelectionLocked, showAllLayersAction, unlockAllLayers } from "./canvas/actions.ts";
@@ -114,7 +114,20 @@ const accessibility = createAccessibilityPreview(editor, stage, jump);
 const rulers = createRulers(editor, camera, canvas.overlay);
 const renderTool = createToolbar(editor, viewport);
 const renderTopBar = createTopBar(editor, camera);
-const sidePanels = createSidePanels(editor, stage, looks.framework);
+const fixFindings = (fixes: readonly LayerFix[], label: string): void => {
+  let isFixed = false;
+  editor.update((doc) => {
+    isFixed = applyFixes(doc, fixes);
+  }, label);
+  if (isFixed) toast(label, "success");
+};
+const issuesOfLayer = (id: string): HTMLElement | null =>
+  layerIssues(
+    editor.doc,
+    checks.findings().filter((finding) => finding.nodeId === id),
+    fixFindings,
+  );
+const sidePanels = createSidePanels(editor, stage, () => ({ framework: looks.framework(), issues: issuesOfLayer }));
 const largeFile = createLargeFileNotice(
   editor,
   stage,
@@ -276,19 +289,7 @@ views.add(
   {
     id: "checks",
     panel: $("#checks-panel"),
-    render: () =>
-      renderChecks(editor, $("#checks-body"), $("#checks-summary"), checks.findings, jump, (finding) => {
-        if (!finding.nodeId || !finding.fix) return;
-        let applied = false;
-        const label = finding.fix.label;
-        editor.update((doc) => {
-          applied = applyCheckFix(doc, finding.nodeId!, finding.fix!);
-        }, label);
-        if (applied) {
-          toast(label, "success");
-          jump(finding.nodeId);
-        }
-      }),
+    render: () => renderChecks(editor, $("#checks-body"), $("#checks-summary"), checks.findings, { jump, ...(editor.readOnly ? {} : { fix: fixFindings }) }),
   },
   { id: "texts", panel: $("#texts-panel"), render: () => texts.render() },
   { id: "icons", panel: $("#icons-panel"), render: () => renderIconBrowser(editor, $("#icons-body"), $("#icons-summary"), { onPick: pickIcon }) },

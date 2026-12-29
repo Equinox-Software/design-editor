@@ -1,16 +1,23 @@
 // Changes to all selected layers at once.
 
 import { boundsOf, computeLayout, type LayoutEntry } from "../../core/layout.ts";
-import { type DesignNode, findNode } from "../../core/model.ts";
+import { type DesignDoc, type DesignNode, findNode } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
 
+/** Changes every selected layer: as one step, or as part of the drag that is going on. */
 export function updateSelected(editor: Editor, mutate: (node: DesignNode) => void): void {
-  editor.update((doc) => {
+  const change = (doc: DesignDoc): void => {
     for (const id of editor.selectedIds()) {
       const node = findNode(doc.root, id);
       if (node) mutate(node);
     }
-  });
+  };
+  if (!editor.isPending()) {
+    editor.update(change);
+    return;
+  }
+  change(editor.doc);
+  editor.touchDoc();
 }
 
 /** Aligning a multi-selection: match edges of every node's world rect. */

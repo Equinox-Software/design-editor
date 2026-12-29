@@ -517,13 +517,7 @@ describe("checks panel", () => {
     const editor = makeEditor();
     const container = div();
     const summary = div();
-    renderChecks(
-      editor,
-      container,
-      summary,
-      () => [],
-      () => {},
-    );
+    renderChecks(editor, container, summary, () => []);
     expect(summary.textContent).toBe("0 errors, 0 warnings");
     const overview = container.querySelector<HTMLElement>(".checks-overview")!;
     expect(overview).toBeTruthy();
@@ -556,13 +550,7 @@ describe("checks panel", () => {
       { kind: "Contrast", severity: "warning", message: 'Home: "Hint" is low contrast', nodeId: "n2" },
       { kind: "Flow", severity: "warning", message: "No start screen - mark one with `start`" },
     ];
-    renderChecks(
-      editor,
-      container,
-      summary,
-      () => findings,
-      (id) => jumped.push(id),
-    );
+    renderChecks(editor, container, summary, () => findings, { jump: (id) => jumped.push(id) });
     expect(summary.textContent).toBe("1 error, 2 warnings");
     const overview = container.querySelector<HTMLElement>(".checks-overview")!;
     expect(overview.dataset.status).toBe("errors");
@@ -574,20 +562,13 @@ describe("checks panel", () => {
     expect(groups[0].querySelector(".check-group-title")?.textContent).toBe("Contrast 2");
     expect(groups[0].querySelector(".check-group-count")?.getAttribute("aria-label")).toBe("2 findings");
     expect(groups[0].querySelector(".check-group-copy")?.textContent).toContain("WCAG 2.2 AA");
-    const rows = [...groups[0].querySelectorAll<HTMLButtonElement>(".check-row")];
-    expect(rows).toHaveLength(2);
-    expect(rows[0].className).toBe("check-row error");
+    const rows = [...groups[0].querySelectorAll<HTMLElement>(".check-item")];
+    expect(rows.map((row) => row.className)).toEqual(["check-item error", "check-item warning"]);
     expect(rows.map((row) => row.querySelector(".check-severity svg")?.getAttribute("aria-label"))).toEqual(["Error", "Warning"]);
     expect(rows[0].querySelector(".check-message")?.textContent).toContain("contrast of 1.50:1");
-    expect(rows[0].getAttribute("title")).toBe("Jump to layer");
-    expect(rows[0].querySelector(".check-jump svg")).toBeTruthy();
-    rows[0].click();
-    rows[1].click();
+    for (const row of rows) row.querySelector<HTMLButtonElement>(".check-layer")!.click();
     expect(jumped).toEqual(["n1", "n2"]);
-
-    const flowRow = groups[1].querySelector<HTMLButtonElement>(".check-row")!;
-    expect(flowRow.disabled).toBe(true);
-    expect(flowRow.querySelector(".check-jump")).toBeNull();
+    expect(groups[1].querySelector(".check-layer")).toBeNull();
     expect(groups[1].querySelector(".check-group-copy")?.textContent).toContain("Links");
     expect(container.querySelector(".checks-covered")).toBeNull();
   });
@@ -597,13 +578,7 @@ describe("checks panel", () => {
     const container = div();
     const summary = div();
     const findings: CheckFinding[] = [{ kind: "Targets", severity: "warning", message: 'Home: "Dot" is 12 x 12, too small to tap', nodeId: "dot" }];
-    renderChecks(
-      editor,
-      container,
-      summary,
-      () => findings,
-      () => {},
-    );
+    renderChecks(editor, container, summary, () => findings);
     expect(summary.textContent).toBe("0 errors, 1 warning");
     const overview = container.querySelector<HTMLElement>(".checks-overview")!;
     expect(overview.dataset.status).toBe("warnings");
@@ -617,19 +592,12 @@ describe("checks panel", () => {
     const editor = makeEditor();
     const container = div();
     const findings: CheckFinding[] = kinds.map((kind) => ({ kind, severity: "warning", message: `${kind} finding`, nodeId: "n1" }));
-    renderChecks(
-      editor,
-      container,
-      div(),
-      () => findings,
-      () => {},
-    );
+    renderChecks(editor, container, div(), () => findings);
     const groups = [...container.querySelectorAll<HTMLElement>(".check-group")];
     expect(groups.map((group) => group.dataset.kind)).toEqual(kinds);
     for (const group of groups) {
       expect(group.querySelector(".check-group-icon svg")).toBeTruthy();
       expect(group.querySelector(".check-group-copy")?.textContent?.length).toBeGreaterThan(15);
-      expect(group.querySelector(".check-jump svg")).toBeTruthy();
     }
   });
 });

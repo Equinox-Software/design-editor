@@ -74,9 +74,9 @@ describe("multi-selection shared inspector", () => {
     fillInput.value = "#FF0000";
     fillInput.dispatchEvent(new window.Event("change"));
     refresh(editor, container);
-    changeInput(fieldByLabel(container, "R")!, "12");
+    changeInput(fieldByLabel(container, "Radius")!, "12");
     refresh(editor, container);
-    changeInput(fieldByLabel(container, "Opacity")!, "0.5");
+    changeInput(fieldByLabel(container, "Opacity")!, "50");
     refresh(editor, container);
     changeInput(fieldByLabel(container, "Size")!, "20");
     refresh(editor, container);

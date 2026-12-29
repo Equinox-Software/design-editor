@@ -3,49 +3,13 @@
 import { type DesignNode, resolveColor } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
 import { el } from "../../ui/dom.ts";
-import { colorField, ghostButton, hexOr, numberField, section, stepInput, textField } from "../../ui/fields.ts";
+import { colorField, ghostButton, hexOr, inRange, numberField, section, segmented, selectField, stepInput, textField } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";
 
 /** Font, color and alignment of the selected text. */
 export function renderTextInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
   const textSection = section(container, "Text");
-  const textRow = el("div", "insp-row");
-  textRow.append(
-    numberField("Size", node.fontSize, (value) =>
-      updateSelected(editor, (target) => {
-        target.fontSize = Math.max(1, value);
-      }),
-    ),
-    numberField("Weight", node.fontWeight, (value) =>
-      updateSelected(editor, (target) => {
-        target.fontWeight = Math.min(900, Math.max(100, value));
-      }),
-    ),
-  );
-  textSection.appendChild(textRow);
-  const colorRow = el("div", "insp-row");
-  colorRow.appendChild(
-    colorField(editor, node.textColor, (value) =>
-      updateSelected(editor, (target) => {
-        target.textColor = value;
-      }),
-    ),
-  );
-  textSection.appendChild(colorRow);
-  const alignSeg = el("div", "seg");
-  for (const option of ["left", "center", "right"] as const) {
-    const button = el("button", option === node.align ? "active" : "");
-    button.type = "button";
-    button.textContent = option;
-    button.addEventListener("click", () =>
-      updateSelected(editor, (target) => {
-        target.align = option;
-      }),
-    );
-    alignSeg.appendChild(button);
-  }
-  textSection.appendChild(alignSeg);
-  textSection.appendChild(
+  textSection.append(
     textField(
       "Font",
       node.fontFamily ?? "",
@@ -58,27 +22,89 @@ export function renderTextInspector(editor: Editor, container: HTMLElement, node
       "Inter, sans-serif",
     ),
   );
-  const typographyRow = el("div", "insp-row");
-  typographyRow.append(
-    stepInput(
-      numberField("Line height", node.lineHeight ?? 1.3, (value) =>
+  const size = el("div", "insp-row");
+  size.append(
+    inRange(
+      numberField("Size", node.fontSize, (value) =>
         updateSelected(editor, (target) => {
-          if (!(value > 0)) return;
-          if (value === 1.3) delete target.lineHeight;
-          else target.lineHeight = value;
+          target.fontSize = Math.max(1, value);
+        }),
+      ),
+      1,
+    ),
+    weightField(node.fontWeight, (weight) =>
+      updateSelected(editor, (target) => {
+        target.fontWeight = weight;
+      }),
+    ),
+  );
+  const spacing = el("div", "insp-row");
+  spacing.append(
+    stepInput(
+      inRange(
+        numberField("Line height", node.lineHeight ?? 1.3, (value) =>
+          updateSelected(editor, (target) => {
+            if (!(value > 0)) return;
+            if (value === 1.3) delete target.lineHeight;
+            else target.lineHeight = value;
+          }),
+        ),
+        0.5,
+      ),
+      "0.1",
+    ),
+    stepInput(
+      numberField("Letter spacing", node.letterSpacing ?? 0, (value) =>
+        updateSelected(editor, (target) => {
+          if (value === 0) delete target.letterSpacing;
+          else target.letterSpacing = value;
         }),
       ),
       "0.1",
     ),
-    numberField("Letter spacing", node.letterSpacing ?? 0, (value) =>
+  );
+  const look = el("div", "insp-row");
+  look.append(
+    colorField(editor, node.textColor, (value) =>
       updateSelected(editor, (target) => {
-        if (value === 0) delete target.letterSpacing;
-        else target.letterSpacing = value;
+        target.textColor = value;
       }),
     ),
+    segmented(
+      "Text alignment",
+      [
+        { value: "left", label: "Align left", icon: "text-left" },
+        { value: "center", label: "Align center", icon: "text-center" },
+        { value: "right", label: "Align right", icon: "text-right" },
+      ],
+      node.align,
+      (value) =>
+        updateSelected(editor, (target) => {
+          target.align = value;
+        }),
+    ),
   );
-  textSection.appendChild(typographyRow);
+  textSection.append(size, spacing, look);
   textSection.appendChild(node.runs?.length ? runsEditor(editor, node) : richTextButton(editor));
+}
+
+const WEIGHTS: ReadonlyArray<[number, string]> = [
+  [100, "Thin"],
+  [200, "Extra light"],
+  [300, "Light"],
+  [400, "Regular"],
+  [500, "Medium"],
+  [600, "Semibold"],
+  [700, "Bold"],
+  [800, "Extra bold"],
+  [900, "Black"],
+];
+
+/** The weights by name; one in between shows as its number. */
+function weightField(weight: number, onChange: (weight: number) => void): HTMLElement {
+  const named = WEIGHTS.map(([value, name]) => [String(value), name] as [string, string]);
+  if (!WEIGHTS.some(([value]) => value === weight)) named.unshift([String(weight), String(weight)]);
+  return selectField("Weight", named, String(weight), (value) => onChange(Number(value)));
 }
 
 function richTextButton(editor: Editor): HTMLElement {

@@ -13,9 +13,9 @@ export function goToScreen(screen: string, state?: string): void {
 
 /** Where the selected layer leads, under which conditions, with a canvas picker. */
 export function renderLinkInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
-  const box = section(container, "Link");
   const { screens } = flowOf(editor);
   const outcomes = linksOf(node);
+  const box = section(container, "Link", { hint: outcomes.map(({ screen }) => screen).join(", ") });
 
   const change = (run: (outcomes: Outcome[]) => Outcome[]): void =>
     editor.update((doc) => {

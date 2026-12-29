@@ -1,12 +1,13 @@
 // Labelled inputs, as the inspector and other panels show them.
 
-import { contrastRatio } from "../core/checks.ts";
+import { contrastRatio } from "../core/contrast.ts";
 import { m } from "../paraglide/messages.js";
 import { allTokens, resolveColor, walkNodes } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { safeLocalStorage, type StorageLike } from "../platform/design-storage.ts";
 import { button, el } from "./dom.ts";
-import { glyphButton, showGlyph, type Glyph } from "./glyphs.ts";
+import { glyph, glyphButton, showGlyph, type Glyph } from "./glyphs.ts";
+import { makeAdjustable } from "./number-input.ts";
 
 export function iconButton(className: string, label: string, glyph: string): HTMLButtonElement {
   const button = el("button", className);
@@ -27,11 +28,14 @@ export function numberField(label: string, value: number, onCommit: (value: numb
   span.textContent = label;
   const input = document.createElement("input");
   input.type = "number";
-  input.value = String(Math.round(value * 100) / 100);
-  input.addEventListener("change", () => {
+  input.defaultValue = String(Math.round(value * 100) / 100);
+  const commit = (): void => {
     const parsed = Number(input.value);
-    if (!Number.isNaN(parsed)) onCommit(parsed);
-  });
+    if (input.value.trim() !== "" && !Number.isNaN(parsed)) onCommit(parsed);
+    else input.value = input.defaultValue;
+  };
+  input.addEventListener("change", commit);
+  makeAdjustable(span, input, commit);
   wrap.append(span, input);
   if (suffix) {
     const unit = el("span");
@@ -48,15 +52,18 @@ export function optionalNumberField(label: string, value: number | undefined, on
   const input = document.createElement("input");
   input.type = "number";
   input.placeholder = "auto";
-  input.value = value === undefined ? "" : String(Math.round(value * 100) / 100);
-  input.addEventListener("change", () => {
+  input.min = "0";
+  input.defaultValue = value === undefined ? "" : String(Math.round(value * 100) / 100);
+  const commit = (): void => {
     if (input.value.trim() === "") {
       onCommit(undefined);
       return;
     }
     const parsed = Number(input.value);
     if (!Number.isNaN(parsed)) onCommit(parsed);
-  });
+  };
+  input.addEventListener("change", commit);
+  makeAdjustable(span, input, commit);
   wrap.append(span, input);
   return wrap;
 }
@@ -73,6 +80,43 @@ export function stepInput(field: HTMLElement, step: string): HTMLElement {
   const input = field.querySelector("input");
   if (input) input.step = step;
   return field;
+}
+
+/** The values a number field takes when it is dragged or stepped. */
+export function inRange(field: HTMLElement, min: number, max?: number): HTMLElement {
+  const input = field.querySelector("input");
+  if (input) input.min = String(min);
+  if (input && max !== undefined) input.max = String(max);
+  return field;
+}
+
+/** An opacity between 0 and 1, shown in percent. */
+export function opacityField(value: number, onCommit: (value: number) => void): HTMLElement {
+  return inRange(
+    numberField("Opacity", value * 100, (percent) => onCommit(Math.min(1, Math.max(0, percent / 100))), "%"),
+    0,
+    100,
+  );
+}
+
+export interface Choice<T extends string> {
+  value: T;
+  label: string;
+  icon?: Glyph;
+}
+
+/** A few choices side by side, as words or as icons. */
+export function segmented<T extends string>(name: string, choices: ReadonlyArray<Choice<T>>, value: T, onChange: (value: T) => void): HTMLElement {
+  const seg = el("div", "seg");
+  seg.setAttribute("role", "group");
+  seg.setAttribute("aria-label", name);
+  for (const choice of choices) {
+    const option = button(choice.value === value ? "active" : "", choice.icon ? "" : choice.label, () => onChange(choice.value));
+    if (choice.icon) showGlyph(option, choice.icon, choice.label);
+    option.setAttribute("aria-pressed", String(choice.value === value));
+    seg.append(option);
+  }
+  return seg;
 }
 
 export function ghostButton(label: string, title: string, onClick: () => void): HTMLButtonElement {
@@ -147,13 +191,14 @@ function colorSwatch(value: string, label: string, editor: Editor, onPick: (valu
 
 export function colorField(editor: Editor, rawValue: string, onChange: (value: string) => void): HTMLElement {
   const wrap = el("div", "field color-field");
+  wrap.classList.toggle("no-color", rawValue === "none");
   const swatch = document.createElement("input");
   swatch.type = "color";
   swatch.value = hexOr(resolveColor(editor.doc, rawValue), "#000000");
   swatch.setAttribute("aria-label", "Color");
   const text = document.createElement("input");
   text.type = "text";
-  text.value = rawValue;
+  text.defaultValue = rawValue;
   text.spellcheck = false;
   text.setAttribute("aria-label", "Color value or token");
   const toggle = glyphButton("color-toggle", "chevron", "Show colors and tokens", "Show colors and tokens", () => {});
@@ -165,6 +210,7 @@ export function colorField(editor: Editor, rawValue: string, onChange: (value: s
     if (!next) return;
     swatch.value = hexOr(resolveColor(editor.doc, next), swatch.value || "#000000");
     text.value = next;
+    wrap.classList.toggle("no-color", next === "none");
     rememberColor(next);
     onChange(next);
     fillPopover();
@@ -232,15 +278,46 @@ export function selectField(name: string, options: Array<[string, string]>, valu
   return wrap;
 }
 
-export function section(container: HTMLElement, title?: string): HTMLElement {
-  const box = el("div", "insp-section");
-  if (title) {
-    const head = el("div", "insp-section-title");
-    head.textContent = title;
-    box.appendChild(head);
+const SECTIONS_KEY = "slate.inspector.sections";
+let openSections: Record<string, boolean> | null = null;
+
+function sectionStates(storage: StorageLike | null = safeLocalStorage()): Record<string, boolean> {
+  if (openSections) return openSections;
+  try {
+    openSections = (JSON.parse(storage?.getItem(SECTIONS_KEY) ?? "null") as Record<string, boolean> | null) ?? {};
+  } catch {
+    openSections = {};
   }
-  container.appendChild(box);
-  return box;
+  return openSections;
+}
+
+function rememberSection(title: string, isOpen: boolean): void {
+  const states = { ...sectionStates(), [title]: isOpen };
+  openSections = states;
+  try {
+    safeLocalStorage()?.setItem(SECTIONS_KEY, JSON.stringify(states));
+  } catch {
+    // It stays as it is until the page is closed.
+  }
+}
+
+/**
+ * A part of the inspector that can be folded away; it stays the way it was
+ * left. `hint` tells what is set in it while it is closed.
+ */
+export function section(container: HTMLElement, title: string, options: { open?: boolean; hint?: string } = {}): HTMLElement {
+  const box = el("details", "insp-section");
+  box.dataset.section = title;
+  box.open = sectionStates()[title] ?? options.open ?? true;
+  const head = el("summary", "insp-section-head");
+  head.append(el("span", "insp-section-title", title));
+  if (options.hint) head.append(el("span", "insp-section-hint", options.hint));
+  head.append(glyph("chevron"));
+  head.addEventListener("click", () => rememberSection(title, !box.open));
+  const body = el("div", "insp-section-body");
+  box.append(head, body);
+  container.append(box);
+  return body;
 }
 
 export function textField(label: string, value: string, onCommit: (value: string) => void, placeholder = ""): HTMLElement {
@@ -248,7 +325,7 @@ export function textField(label: string, value: string, onCommit: (value: string
   const span = el("span");
   span.textContent = label;
   const input = document.createElement("input");
-  input.value = value;
+  input.defaultValue = value;
   input.placeholder = placeholder;
   input.spellcheck = false;
   input.addEventListener("change", () => onCommit(input.value));

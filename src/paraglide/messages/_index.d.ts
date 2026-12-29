@@ -835,6 +835,13 @@ export const checks_all_clear_copy: ((inputs?: Checks_All_Clear_CopyInputs, opti
 /**
 * | output |
 * | --- |
+* | "Apply" |
+*
+*/
+export const checks_apply: ((inputs?: Checks_ApplyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_ApplyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "areas" |
 *
 */
@@ -905,6 +912,20 @@ export const checks_fix: ((inputs?: Checks_FixInputs, options?: { locale?: "en" 
 /**
 * | output |
 * | --- |
+* | "Fix all" |
+*
+*/
+export const checks_fix_all: ((inputs?: Checks_Fix_AllInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Fix_AllInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Fixed {count} findings" |
+*
+*/
+export const checks_fix_all_done: ((inputs: Checks_Fix_All_DoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Fix_All_DoneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Fix: {label}" |
 *
 */
@@ -912,7 +933,7 @@ export const checks_fix_aria: ((inputs: Checks_Fix_AriaInputs, options?: { local
 /**
 * | output |
 * | --- |
-* | "{parts} across {areas} {areaWord}. Click a finding to jump to its layer." |
+* | "{parts} across {areas} {areaWord}. Click a layer to see it on the canvas." |
 *
 */
 export const checks_found_copy: ((inputs: Checks_Found_CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Found_CopyInputs, { locale?: "en" | "de" }, {}>;
@@ -989,6 +1010,13 @@ export const checks_group_viewports: ((inputs?: Checks_Group_ViewportsInputs, op
 /**
 * | output |
 * | --- |
+* | "To improve" |
+*
+*/
+export const checks_issues: ((inputs?: Checks_IssuesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_IssuesInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Accessibility" |
 *
 */
@@ -1059,6 +1087,27 @@ export const checks_kind_viewports: ((inputs?: Checks_Kind_ViewportsInputs, opti
 /**
 * | output |
 * | --- |
+* | "{count} more" |
+*
+*/
+export const checks_more_layers: ((inputs: Checks_More_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_More_LayersInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "What does it show or do?" |
+*
+*/
+export const checks_name_example: ((inputs?: Checks_Name_ExampleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Name_ExampleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Name of the layer" |
+*
+*/
+export const checks_name_layer: ((inputs?: Checks_Name_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Name_LayerInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Needs attention" |
 *
 */
@@ -1066,10 +1115,290 @@ export const checks_needs_attention: ((inputs?: Checks_Needs_AttentionInputs, op
 /**
 * | output |
 * | --- |
+* | "Change the color behind it to {color}" |
+*
+*/
+export const checks_offer_backdrop: ((inputs: Checks_Offer_BackdropInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Offer_BackdropInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Use {color}" |
+*
+*/
+export const checks_offer_color: ((inputs: Checks_Offer_ColorInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Offer_ColorInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Use {color} on these {count} layers" |
+*
+*/
+export const checks_offer_color_many: ((inputs: Checks_Offer_Color_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Offer_Color_ManyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Make the box {height}px high" |
+*
+*/
+export const checks_offer_height: ((inputs: Checks_Offer_HeightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Offer_HeightInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Move it inside the frame" |
+*
+*/
+export const checks_offer_move: ((inputs?: Checks_Offer_MoveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Offer_MoveInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Name it “{name}”" |
+*
+*/
+export const checks_offer_rename: ((inputs: Checks_Offer_RenameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Offer_RenameInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Set the text to {size}px" |
+*
+*/
+export const checks_offer_size: ((inputs: Checks_Offer_SizeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Offer_SizeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Resize to {width} × {height}" |
+*
+*/
+export const checks_offer_target: ((inputs: Checks_Offer_TargetInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Offer_TargetInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Change {token} to {color}" |
+*
+*/
+export const checks_offer_token: ((inputs: Checks_Offer_TokenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Offer_TokenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Fixes {count} layers at once" |
+*
+*/
+export const checks_offer_token_layers: ((inputs: Checks_Offer_Token_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Offer_Token_LayersInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{ratio}:1, needs {needed}:1" |
+*
+*/
+export const checks_ratio: ((inputs: Checks_RatioInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_RatioInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Field without a label" |
+*
+*/
+export const checks_rule_field_label: ((inputs?: Checks_Rule_Field_LabelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Field_LabelInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Nobody can tell what to enter. Put a text above it, or name the layer after its content." |
+*
+*/
+export const checks_rule_field_label_how: ((inputs?: Checks_Rule_Field_Label_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Field_Label_HowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Icon is hard to see" |
+*
+*/
+export const checks_rule_icon_contrast: ((inputs?: Checks_Rule_Icon_ContrastInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Icon_ContrastInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "It leads somewhere, so it has to stand out from the color behind it." |
+*
+*/
+export const checks_rule_icon_contrast_how: ((inputs?: Checks_Rule_Icon_Contrast_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Icon_Contrast_HowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Layer is cut off by its frame" |
+*
+*/
+export const checks_rule_layer_cut: ((inputs?: Checks_Rule_Layer_CutInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Layer_CutInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Fine for decoration. Anything to read or tap should be inside." |
+*
+*/
+export const checks_rule_layer_cut_how: ((inputs?: Checks_Rule_Layer_Cut_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Layer_Cut_HowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Layer is outside its frame" |
+*
+*/
+export const checks_rule_layer_outside: ((inputs?: Checks_Rule_Layer_OutsideInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Layer_OutsideInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Nobody can see it there." |
+*
+*/
+export const checks_rule_layer_outside_how: ((inputs?: Checks_Rule_Layer_Outside_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Layer_Outside_HowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Link without a name" |
+*
+*/
+export const checks_rule_link_name: ((inputs?: Checks_Rule_Link_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Link_NameInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "A screen reader has nothing to read out. Name the layer after what it does." |
+*
+*/
+export const checks_rule_link_name_how: ((inputs?: Checks_Rule_Link_Name_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Link_Name_HowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Same text, different target" |
+*
+*/
+export const checks_rule_link_same: ((inputs?: Checks_Rule_Link_SameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Link_SameInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Another link on this screen says the same and leads elsewhere. Tell them apart in their text." |
+*
+*/
+export const checks_rule_link_same_how: ((inputs?: Checks_Rule_Link_Same_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Link_Same_HowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Link does not say where it leads" |
+*
+*/
+export const checks_rule_link_vague: ((inputs?: Checks_Rule_Link_VagueInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Link_VagueInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Heard on its own, the text means nothing. Write what opens, such as “Open the cart”." |
+*
+*/
+export const checks_rule_link_vague_how: ((inputs?: Checks_Rule_Link_Vague_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Link_Vague_HowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Picture without a description" |
+*
+*/
+export const checks_rule_picture_name: ((inputs?: Checks_Rule_Picture_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Picture_NameInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Name the layer after what the picture shows, for people who cannot see it." |
+*
+*/
+export const checks_rule_picture_name_how: ((inputs?: Checks_Rule_Picture_Name_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Picture_Name_HowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Too small to tap" |
+*
+*/
+export const checks_rule_target_small: ((inputs?: Checks_Rule_Target_SmallInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Target_SmallInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Fingers need at least 24 × 24 pixels." |
+*
+*/
+export const checks_rule_target_small_how: ((inputs?: Checks_Rule_Target_Small_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Target_Small_HowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Text is hard to read" |
+*
+*/
+export const checks_rule_text_contrast: ((inputs?: Checks_Rule_Text_ContrastInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Text_ContrastInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Its color is too close to the color behind it." |
+*
+*/
+export const checks_rule_text_contrast_how: ((inputs?: Checks_Rule_Text_Contrast_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Text_Contrast_HowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Text is cut off" |
+*
+*/
+export const checks_rule_text_cut: ((inputs?: Checks_Rule_Text_CutInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Text_CutInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "The box is too low for its text. Make it higher, wider, or shorten the text." |
+*
+*/
+export const checks_rule_text_cut_how: ((inputs?: Checks_Rule_Text_Cut_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Text_Cut_HowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Translation is cut off" |
+*
+*/
+export const checks_rule_text_cut_translated: ((inputs?: Checks_Rule_Text_Cut_TranslatedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Text_Cut_TranslatedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "It is longer than the original and does not fit the box." |
+*
+*/
+export const checks_rule_text_cut_translated_how: ((inputs?: Checks_Rule_Text_Cut_Translated_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Text_Cut_Translated_HowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Text is very small" |
+*
+*/
+export const checks_rule_text_small: ((inputs?: Checks_Rule_Text_SmallInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Text_SmallInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Below 11px it is hard to read on most screens." |
+*
+*/
+export const checks_rule_text_small_how: ((inputs?: Checks_Rule_Text_Small_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Text_Small_HowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Token does not exist" |
+*
+*/
+export const checks_rule_token_missing: ((inputs?: Checks_Rule_Token_MissingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Token_MissingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Add it in the Library, or choose another color for the layer." |
+*
+*/
+export const checks_rule_token_missing_how: ((inputs?: Checks_Rule_Token_Missing_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Token_Missing_HowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Slate runs these checks on every change." |
 *
 */
 export const checks_runs: ((inputs?: Checks_RunsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_RunsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Show the layer" |
+*
+*/
+export const checks_show_layer: ((inputs?: Checks_Show_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Show_LayerInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -5572,6 +5901,7 @@ export type ChangesInputs = {};
 export type ChecksInputs = {};
 export type Checks_All_ClearInputs = {};
 export type Checks_All_Clear_CopyInputs = {};
+export type Checks_ApplyInputs = {};
 export type Checks_Area_ManyInputs = {};
 export type Checks_Area_OneInputs = {};
 export type Checks_Checked_AreasInputs = {};
@@ -5582,6 +5912,8 @@ export type Checks_Error_OneInputs = {};
 export type Checks_Finding_ManyInputs = {};
 export type Checks_Finding_OneInputs = {};
 export type Checks_FixInputs = {};
+export type Checks_Fix_AllInputs = {};
+export type Checks_Fix_All_DoneInputs = { count: NonNullable<unknown> };
 export type Checks_Fix_AriaInputs = { label: NonNullable<unknown> };
 export type Checks_Found_CopyInputs = { parts: NonNullable<unknown>, areas: NonNullable<unknown>, areaWord: NonNullable<unknown> };
 export type Checks_Group_AccessibilityInputs = {};
@@ -5594,6 +5926,7 @@ export type Checks_Group_TextInputs = {};
 export type Checks_Group_TokensInputs = {};
 export type Checks_Group_TranslationsInputs = {};
 export type Checks_Group_ViewportsInputs = {};
+export type Checks_IssuesInputs = {};
 export type Checks_Kind_AccessibilityInputs = {};
 export type Checks_Kind_ContrastInputs = {};
 export type Checks_Kind_FlowInputs = {};
@@ -5604,8 +5937,51 @@ export type Checks_Kind_TextInputs = {};
 export type Checks_Kind_TokensInputs = {};
 export type Checks_Kind_TranslationsInputs = {};
 export type Checks_Kind_ViewportsInputs = {};
+export type Checks_More_LayersInputs = { count: NonNullable<unknown> };
+export type Checks_Name_ExampleInputs = {};
+export type Checks_Name_LayerInputs = {};
 export type Checks_Needs_AttentionInputs = {};
+export type Checks_Offer_BackdropInputs = { color: NonNullable<unknown> };
+export type Checks_Offer_ColorInputs = { color: NonNullable<unknown> };
+export type Checks_Offer_Color_ManyInputs = { color: NonNullable<unknown>, count: NonNullable<unknown> };
+export type Checks_Offer_HeightInputs = { height: NonNullable<unknown> };
+export type Checks_Offer_MoveInputs = {};
+export type Checks_Offer_RenameInputs = { name: NonNullable<unknown> };
+export type Checks_Offer_SizeInputs = { size: NonNullable<unknown> };
+export type Checks_Offer_TargetInputs = { width: NonNullable<unknown>, height: NonNullable<unknown> };
+export type Checks_Offer_TokenInputs = { token: NonNullable<unknown>, color: NonNullable<unknown> };
+export type Checks_Offer_Token_LayersInputs = { count: NonNullable<unknown> };
+export type Checks_RatioInputs = { ratio: NonNullable<unknown>, needed: NonNullable<unknown> };
+export type Checks_Rule_Field_LabelInputs = {};
+export type Checks_Rule_Field_Label_HowInputs = {};
+export type Checks_Rule_Icon_ContrastInputs = {};
+export type Checks_Rule_Icon_Contrast_HowInputs = {};
+export type Checks_Rule_Layer_CutInputs = {};
+export type Checks_Rule_Layer_Cut_HowInputs = {};
+export type Checks_Rule_Layer_OutsideInputs = {};
+export type Checks_Rule_Layer_Outside_HowInputs = {};
+export type Checks_Rule_Link_NameInputs = {};
+export type Checks_Rule_Link_Name_HowInputs = {};
+export type Checks_Rule_Link_SameInputs = {};
+export type Checks_Rule_Link_Same_HowInputs = {};
+export type Checks_Rule_Link_VagueInputs = {};
+export type Checks_Rule_Link_Vague_HowInputs = {};
+export type Checks_Rule_Picture_NameInputs = {};
+export type Checks_Rule_Picture_Name_HowInputs = {};
+export type Checks_Rule_Target_SmallInputs = {};
+export type Checks_Rule_Target_Small_HowInputs = {};
+export type Checks_Rule_Text_ContrastInputs = {};
+export type Checks_Rule_Text_Contrast_HowInputs = {};
+export type Checks_Rule_Text_CutInputs = {};
+export type Checks_Rule_Text_Cut_HowInputs = {};
+export type Checks_Rule_Text_Cut_TranslatedInputs = {};
+export type Checks_Rule_Text_Cut_Translated_HowInputs = {};
+export type Checks_Rule_Text_SmallInputs = {};
+export type Checks_Rule_Text_Small_HowInputs = {};
+export type Checks_Rule_Token_MissingInputs = {};
+export type Checks_Rule_Token_Missing_HowInputs = {};
 export type Checks_RunsInputs = {};
+export type Checks_Show_LayerInputs = {};
 export type Checks_WarningInputs = {};
 export type Checks_Warning_ManyInputs = {};
 export type Checks_Warning_OneInputs = {};

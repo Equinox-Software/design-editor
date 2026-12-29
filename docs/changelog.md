@@ -56,6 +56,15 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### Changed
 
+- **Edit card** - the name, lock, copy and delete stay in sight at the top, and the settings are in
+  sections that can be folded away and stay the way they were left. Drag the label of a number to
+  change it, or use the arrow keys, with Shift in steps of ten. Changes show at once, and the
+  keyboard stays in its field.
+- **Checks explain and recommend** - problems with the same cause are one card that says what is
+  wrong, on which layers, and what to do. Colors are repaired with the closest readable shade or
+  token instead of black or white, and changing one token can fix all its texts at once. Links,
+  pictures and fields without a name can be named right there, `Fix all` clears a whole area,
+  and the selected layer shows its own problems in the edit card.
 - **Calmer interface** - the bars share one height, small headings are written normally, and the
   layers, inspector, checks, tokens and project panels show less at once. A view without content
   says what belongs there and offers the first step.

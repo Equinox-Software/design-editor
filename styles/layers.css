@@ -26,6 +26,7 @@
 }
 
 .layer-row {
+  user-select: none;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -112,8 +113,9 @@
 
 .layer-eye {
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
+  margin-left: -5px;
   border: none;
   background: transparent;
   padding: 2px;
@@ -133,8 +135,9 @@
 
 .layer-lock {
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
+  margin-left: -5px;
   border: none;
   background: transparent;
   padding: 2px;

@@ -4,53 +4,125 @@
   position: absolute;
   right: 12px;
   top: var(--view-top);
-  width: 252px;
+  width: 268px;
   max-height: calc(100% - var(--view-top) - 12px);
   overflow: auto;
 }
 
+/* Stays in sight, so the name and the actions are there at every place of the card. */
 .insp-title {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px 6px;
-  font-size: 12.5px;
+  gap: 2px;
+  padding: 8px 8px 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
 }
 
-.insp-title .kind {
+.insp-title > .glyph {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+}
+
+.insp-title .btn {
+  flex: none;
   color: var(--muted);
-  font-size: 11px;
 }
 
-.insp-title input {
-  border: none;
-  background: transparent;
-  font-size: 12.5px;
-  font-weight: 550;
-  padding: 3px 5px;
-  border-radius: 5px;
-  width: 140px;
+.insp-title .btn:hover,
+.insp-title .btn[aria-pressed="true"] {
+  color: var(--text);
+}
+
+.insp-name {
+  flex: 1;
   min-width: 0;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
 }
 
-.insp-title input:hover,
-.insp-title input:focus {
+input.insp-name:hover,
+input.insp-name:focus {
   background: var(--surface-2);
 }
 
-.insp-section {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px 12px;
+.insp-section + .insp-section {
   border-top: 1px solid var(--border);
 }
 
+.insp-section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.insp-section-head::-webkit-details-marker {
+  display: none;
+}
+
+.insp-section-head:focus-visible {
+  outline-offset: -3px;
+}
+
 .insp-section-title {
+  flex: none;
   color: var(--text);
   font-size: 11.5px;
   font-weight: 600;
+}
+
+.insp-section-hint {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insp-section[open] > .insp-section-head .insp-section-hint {
+  display: none;
+}
+
+.insp-section-head .glyph {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-left: auto;
+  color: var(--muted);
+  opacity: 0.6;
+  rotate: -90deg;
+  transition: rotate 0.16s var(--ease-out);
+}
+
+.insp-section[open] > .insp-section-head .glyph {
+  rotate: 0deg;
+}
+
+.insp-section-head:hover .glyph {
+  opacity: 1;
+}
+
+.insp-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 12px 12px;
 }
 
 .insp-row {
@@ -62,6 +134,15 @@
 .insp-row.three {
   grid-template-columns: 1fr 1fr 1fr;
 }
+.insp-geometry.with-centering {
+  grid-template-columns: 1fr 1fr 24px;
+}
+
+.insp-tools {
+  display: flex;
+  gap: 4px;
+}
+
 .insp-row.link-actions {
   grid-template-columns: auto 1fr 1fr;
 }
@@ -72,7 +153,8 @@
   gap: 5px;
   background: var(--surface-2);
   border-radius: 6px;
-  padding: 4px 7px;
+  min-height: 28px;
+  padding: 3px 8px;
   font-size: 12px;
   min-width: 0;
 }
@@ -122,6 +204,35 @@
   border-radius: 4px;
 }
 
+.field input[type="number"] {
+  appearance: textfield;
+  font-variant-numeric: tabular-nums;
+}
+
+.field input[type="number"]::-webkit-inner-spin-button {
+  display: none;
+}
+
+/* The label of a number is a handle to drag it. */
+.field > .scrub {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  margin: -3px 0 -3px -8px;
+  padding-left: 8px;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.field:hover > .scrub {
+  color: var(--text);
+}
+
+.no-color input[type="color"]::-webkit-color-swatch {
+  background: linear-gradient(to top right, var(--surface) 44%, var(--danger) 46%, var(--danger) 54%, var(--surface) 56%) !important;
+}
+
 .field select {
   border: none;
   background-color: transparent;
@@ -140,6 +251,9 @@
 
 .seg button {
   flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: none;
   background: transparent;
   padding: 3px 4px;
@@ -170,6 +284,11 @@
   flex: 1 1 auto;
   white-space: nowrap;
   padding-inline: 6px;
+}
+
+.seg button .glyph {
+  width: 14px;
+  height: 14px;
 }
 
 .insp-image-preview {
@@ -267,6 +386,11 @@
 
 .color-toggle {
   flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -2px -7px -2px -3px;
   border: none;
   background: transparent;
   color: var(--muted);
@@ -345,13 +469,8 @@
   line-height: 1.35;
 }
 
-/* ---------- layer lock in the inspector ---------- */
+/* ---------- what to improve about the layer ---------- */
 
-.insp-title .insp-lock {
-  flex: none;
-}
-
-.insp-title .insp-lock .glyph {
-  width: 14px;
-  height: 14px;
+.insp-issues {
+  border-bottom: 1px solid var(--border);
 }

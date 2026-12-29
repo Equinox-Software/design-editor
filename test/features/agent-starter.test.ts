@@ -36,7 +36,6 @@ describe("starter prompts", () => {
     const doc = assistDoc();
     const result = runAgent("fix contrast issues", doc, []);
     expect(result.changedIds).toEqual(["dim"]);
-    expect(findNode(result.doc.root, "dim")!.textColor).toBe("#000000");
     expect(designChecks(result.doc).some((finding) => finding.kind === "Contrast" && finding.nodeId === "dim")).toBe(false);
     expect(result.doc).not.toBe(doc);
     const clean = runAgent("fix contrast issues", result.doc, []);

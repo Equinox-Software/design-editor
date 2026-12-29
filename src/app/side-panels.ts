@@ -1,11 +1,11 @@
 // The layers and the inspector beside the canvas, which can be put away together.
 
 import { attachLayerDrag } from "../canvas/layer-drag.ts";
-import type { Framework } from "../core/components.ts";
 import type { Editor } from "../core/state.ts";
 import { expandLayer, listedLayers, renderLayers, setLayerFilter } from "../features/layers/layers.ts";
 import { openTrackingField } from "../features/inspector/tracking-field.ts";
-import { renderInspector, syncInspectorGeometry } from "../features/inspector/inspector.ts";
+import { attachInspector, type InspectorOptions, renderInspector, syncInspectorGeometry } from "../features/inspector/inspector.ts";
+import { isEntering } from "../ui/keep-focus.ts";
 import { $, containsFocus } from "./page.ts";
 import { readLocal, writeLocal } from "./storage.ts";
 import { toast } from "./toast.ts";
@@ -20,7 +20,7 @@ export interface SidePanels {
   linkRequirement(): void;
 }
 
-export function createSidePanels(editor: Editor, stage: HTMLElement, framework: () => Framework): SidePanels {
+export function createSidePanels(editor: Editor, stage: HTMLElement, options: () => InspectorOptions): SidePanels {
   const layers = $("#layers-list");
   const filter = $<HTMLInputElement>("#layers-filter");
   const inspector = $("#inspector");
@@ -36,6 +36,23 @@ export function createSidePanels(editor: Editor, stage: HTMLElement, framework: 
   filter.addEventListener("input", () => setLayerFilter(editor, layers, filter.value));
   attachLayerDrag(editor, layers, { rows: () => listedLayers(editor, layers), expand: (id) => expandLayer(editor, id), toast });
 
+  attachInspector(editor, inspector);
+  /** Waits until the focus has moved on, as after Tab, and until what is being entered is done. */
+  let isWaiting = false;
+  const drawInspector = (): void => {
+    if (!containsFocus(inspector)) {
+      renderInspector(editor, inspector, options());
+      return;
+    }
+    if (isWaiting) return;
+    isWaiting = true;
+    setTimeout(() => {
+      isWaiting = false;
+      if (!editor.isPending() && !isEntering(inspector)) renderInspector(editor, inspector, options());
+    });
+  };
+  inspector.addEventListener("focusout", drawInspector);
+
   return {
     /** During a drag only the position fields follow; what shows the whole document waits for the release. */
     render() {
@@ -44,7 +61,7 @@ export function createSidePanels(editor: Editor, stage: HTMLElement, framework: 
         return;
       }
       if (!containsFocus(layers)) renderLayers(editor, layers);
-      if (!containsFocus(inspector)) renderInspector(editor, inspector, framework());
+      drawInspector();
     },
     areShown,
     toggle: () => show(!areShown()),

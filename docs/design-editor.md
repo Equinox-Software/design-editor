@@ -67,9 +67,11 @@ dark and company themes.
   accessibility and design audit: a status summary, findings grouped by area
   (low contrast, links, pictures and fields a screen reader cannot name, missing or too long
   translations, cut-off text, small touch targets, clipped layers, layers that
-  break on a device, missing tokens, flow and libraries) with explanations, and
-  a click on a finding jumps to its layer. Findings with an obvious repair
-  (contrast, tiny text, cut-off text, small tap targets) get a Fix button. A
+  break on a device, missing tokens, flow and libraries) with explanations and what
+  to do. Problems with the same cause are one card; a click on a layer shows it on the canvas.
+  `Fix` applies the recommended change, such as the closest readable shade, or a change of the
+  token that repairs all its texts at once, and `Fix all` does so for a whole area. The
+  problems of the selected layer also show in the inspector. A
   clean design lists the areas that were checked. **Accessibility preview**
   (menu and command palette) outlines every interactive layer on the canvas
   with numbered focus rings in layer order and opens a panel with each stop's

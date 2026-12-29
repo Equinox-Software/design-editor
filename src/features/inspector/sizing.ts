@@ -7,7 +7,10 @@ import { labeledSelect, optionalNumberField, section } from "../../ui/fields.ts"
 import { updateSelected } from "./selection.ts";
 
 export function renderSizingInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
-  const sizingSection = section(container, "Sizing and constraints");
+  const modes = [node.sizing?.x ?? "fixed", node.sizing?.y ?? "fixed"];
+  const limits = [node.minW, node.maxW, node.minH, node.maxH].some((limit) => limit !== undefined);
+  const isSet = node.sizing !== undefined || limits;
+  const sizingSection = section(container, "Sizing and constraints", { open: isSet, hint: isSet ? modes.join(" × ") : "" });
   const setSizing = (axis: "x" | "y", value: SizingMode): void => {
     updateSelected(editor, (target) => {
       const sizing = { ...(target.sizing ?? {}) };

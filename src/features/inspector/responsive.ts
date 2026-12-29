@@ -11,7 +11,11 @@ import { updateSelected } from "./selection.ts";
 /** How the layer behaves at other viewport sizes, and which component it is. */
 export function renderResponsiveInspector(editor: Editor, container: HTMLElement, node: DesignNode, framework: Framework): void {
   const parent = findParent(editor.doc.root, node.id);
-  const box = section(container, "Responsive");
+  const isMissing = node.component !== undefined && node.component !== "none" && !supportsComponent(framework, node.component);
+  const hint = [node.hideOn?.length ? `not on ${node.hideOn.join(", ")}` : "", node.component ? componentLabel(node.component) : ""]
+    .filter(Boolean)
+    .join(" · ");
+  const box = section(container, "Responsive", { open: isMissing || node.resize !== undefined || hint !== "", hint });
   if (parent) {
     const setRule = (axis: "x" | "y", value: string): void =>
       updateSelected(editor, (target) => {

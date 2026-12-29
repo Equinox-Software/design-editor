@@ -4,10 +4,10 @@
 
 import { allTokens, findNode, resolveColor, textOfNode, type DesignDoc, type DesignNode } from "./model.ts";
 import { computeLayout, type LayoutEntry } from "./layout.ts";
-import { barriersOn } from "./accessibility.ts";
+import { barriersOn, type BarrierRule } from "./accessibility.ts";
 import { languageName, messagesIn, missingTexts, targetLanguages, textRows } from "./translations.ts";
 import { linkOf, readFlow, screenIdOf, screenStateOf } from "./flow.ts";
-import { luminance, parseHex } from "./theme.ts";
+import { colorDistance, contrastRatio, readableColors, readableShade, readableToken, type ColorPair } from "./contrast.ts";
 import { wrapTextSpaced } from "./text-metrics.ts";
 import { devices } from "./devices.ts";
 import { brokenLayers, fitScreen, viewports, widthFits, type CountLines } from "./viewport.ts";
@@ -19,15 +19,48 @@ export type CheckFix =
   | { kind: "font-size"; label: string; size: number }
   | { kind: "fit-height"; label: string; height: number }
   | { kind: "target-size"; label: string; width: number; height: number }
-  | { kind: "text-color"; label: string; color: string };
+  | { kind: "text-color"; label: string; color: string }
+  /** Changes the layer behind the text or icon. */
+  | { kind: "backdrop-color"; label: string; layerId: string; color: string }
+  /** Changes the token itself, and with it every layer that uses it. */
+  | { kind: "token-color"; label: string; token: string; color: string; layers: number }
+  | { kind: "rename"; label: string; name: string }
+  | { kind: "move"; label: string; x: number; y: number };
+
+/** What exactly is wrong; the panel explains it and says what to do. */
+export type CheckRule =
+  | "text-contrast"
+  | "icon-contrast"
+  | BarrierRule
+  | "text-small"
+  | "text-cut"
+  | "text-cut-translated"
+  | "target-small"
+  | "layer-outside"
+  | "layer-cut"
+  | "token-missing";
 
 export interface CheckFinding {
   kind: CheckKind;
   severity: "error" | "warning";
   message: string;
   nodeId?: string;
+  /** The change to prefer; it stays within the layer. */
   fix?: CheckFix;
+  /** Other changes that resolve it too. */
+  alternatives?: CheckFix[];
+  rule?: CheckRule;
+  /** Name of the layer, and of the screen it is on. */
+  layer?: string;
+  screen?: string;
+  /** What was found there, such as a size or the name of a token. */
+  value?: string;
+  /** Set when a color cannot be read: the two colors as the design writes them, and resolved. */
+  contrast?: ColorPair & { ratio: number; shown: { color: string; backdrop: string } };
 }
+
+/** What a finding has beside its message. */
+type Details = Pick<CheckFinding, "rule" | "layer" | "screen" | "value" | "fix" | "alternatives" | "contrast">;
 
 /** WCAG 2.2 AA: contrast 4.5 (3 for large text) and targets of 24 by 24. */
 const MIN_CONTRAST = 4.5;
@@ -36,27 +69,15 @@ const MIN_CONTRAST_ICON = 3;
 const MIN_TARGET = 24;
 const MIN_FONT_SIZE = 11;
 const DEFAULT_LINE_HEIGHT = 1.3;
+/** White text on a color stays white: the color behind it changes instead, when that is so much less of a change. */
+const MUCH_CLOSER = 0.3;
 
-/** Contrast ratio of two opaque hex colors, or null when one is not a plain hex color. */
-export function contrastRatio(a: string, b: string): number | null {
-  const [first, second] = [parseHex(a), parseHex(b)];
-  if (!first || !second) return null;
-  const [light, dark] = [luminance(first), luminance(second)].sort((x, y) => y - x);
-  return (light + 0.05) / (dark + 0.05);
-}
-
-/** Color behind a layer: the last filled box drawn before it that covers its center. */
-function backdropOf(
-  doc: DesignDoc,
-  layout: Map<string, LayoutEntry>,
-  screen: DesignNode,
-  target: DesignNode,
-  resolve: (value: string) => string,
-): string | null {
+/** What is behind a layer: the last filled box drawn before it that covers its center. */
+function backdropOf(layout: Map<string, LayoutEntry>, screen: DesignNode, target: DesignNode): DesignNode | null {
   const at = layout.get(target.id)!;
   const x = at.x + at.w / 2;
   const y = at.y + at.h / 2;
-  let color: string | null = null;
+  let behind: DesignNode | null = null;
   let done = false;
   const visit = (node: DesignNode): void => {
     if (done || node === target) {
@@ -66,11 +87,39 @@ function backdropOf(
     const entry = layout.get(node.id)!;
     const covers = x >= entry.x && x <= entry.x + entry.w && y >= entry.y && y <= entry.y + entry.h;
     if (!node.visible || (node.type === "frame" && !covers)) return;
-    if (covers && node.type !== "text" && node.type !== "icon" && node.fill !== "none") color = resolve(node.fill);
+    if (covers && node.type !== "text" && node.type !== "icon" && node.fill !== "none") behind = node;
     node.children.forEach(visit);
   };
   visit(screen);
-  return color;
+  return behind;
+}
+
+/** Where a layer has to go to be seen whole; nothing when it is too large or its frame places it. */
+function moveInside(node: DesignNode, entry: LayoutEntry, parent: DesignNode, box: LayoutEntry): CheckFix | undefined {
+  if (parent.stack || entry.w > box.w || entry.h > box.h) return undefined;
+  const x = Math.round(node.x + Math.min(Math.max(entry.x, box.x), box.x + box.w - entry.w) - entry.x);
+  const y = Math.round(node.y + Math.min(Math.max(entry.y, box.y), box.y + box.h - entry.h) - entry.y);
+  return { kind: "move", label: `Move it inside ${parent.name}`, x, y };
+}
+
+/** Where several layers share an unreadable token, changing the token resolves them together. */
+function recommendTokens(
+  doc: DesignDoc,
+  pairs: readonly ColorPair[],
+  unreadable: ReadonlyArray<{ finding: CheckFinding; pair: ColorPair }>,
+  resolve: (value: string) => string,
+): void {
+  const isOwn = (value: string): boolean => value.startsWith("@") && Object.hasOwn(doc.tokens, value.slice(1));
+  const tokenOf = ({ finding, pair }: (typeof unreadable)[number]): string => (finding.fix?.kind === "backdrop-color" ? pair.backdrop : pair.color);
+  for (const reference of new Set(unreadable.map(tokenOf).filter(isOwn))) {
+    const token = reference.slice(1);
+    const better = readableToken(token, pairs, resolve);
+    if (!better) continue;
+    const { color, fixed } = better;
+    const fix: CheckFix = { kind: "token-color", label: `Change the token @${token} to ${color}`, token, color, layers: fixed.size };
+    for (const { finding } of unreadable.filter((entry) => tokenOf(entry) === reference && fixed.has(entry.pair)))
+      finding.alternatives = [fix, ...(finding.alternatives ?? [])];
+  }
 }
 
 export function designChecks(doc: DesignDoc, lines?: CountLines, layout: Map<string, LayoutEntry> = computeLayout(doc)): CheckFinding[] {
@@ -115,75 +164,106 @@ export function designChecks(doc: DesignDoc, lines?: CountLines, layout: Map<str
     }
     return ratio;
   };
-  const add = (kind: CheckKind, severity: CheckFinding["severity"], message: string, nodeId?: string, fix?: CheckFix): void => {
-    findings.push({ kind, severity, message, ...(nodeId ? { nodeId } : {}), ...(fix ? { fix } : {}) });
+  const add = (kind: CheckKind, severity: CheckFinding["severity"], message: string, nodeId?: string, details: Details = {}): void => {
+    findings.push({ kind, severity, message, ...(nodeId ? { nodeId } : {}), ...details });
   };
-  const readableColor = (backdrop: string, minimum: number): string => {
-    const black = contrastRatio("#000000", backdrop) ?? 0;
-    const white = contrastRatio("#FFFFFF", backdrop) ?? 0;
-    const [first, second] = black >= white ? ["#000000", "#FFFFFF"] : ["#FFFFFF", "#000000"];
-    return (contrastRatio(first, backdrop) ?? 0) >= minimum ? first : second;
-  };
+  /** Every text and linked icon with the color behind it, readable or not. */
+  const pairs: ColorPair[] = [];
+  const unreadable: Array<{ finding: CheckFinding; pair: ColorPair }> = [];
 
   for (const error of doc.library?.errors ?? []) add("Libraries", "warning", error);
   const tokens = allTokens(doc);
+  const plainTokens = Object.fromEntries(Object.keys(tokens).map((name) => [name, resolve(`@${name}`)]));
   for (const screen of doc.root) {
     if (!screen.visible) continue;
     const screenState = screenStateOf(screen);
     const where = screen.type === "frame" ? `${screenIdOf(screen)}${screenState === "default" ? "" : ` · ${screenState}`}` : "Canvas";
+    const checkContrast = (node: DesignNode, needed: number, rule: "text-contrast" | "icon-contrast"): void => {
+      const behind = backdropOf(layout, screen, node);
+      if (!behind) return;
+      const backdrop = behind.fill;
+      const pair: ColorPair = { color: node.textColor, backdrop, needed };
+      const shown = { color: resolve(node.textColor), backdrop: resolve(backdrop) };
+      const ratio = pairContrast(shown.color, shown.backdrop);
+      if (ratio === null) return;
+      pairs.push(pair);
+      if (ratio >= needed) return;
+      const colors = readableColors(shown.color, shown.backdrop, needed, plainTokens);
+      const [fix, ...alternatives] = colors.map((color): CheckFix => ({
+        kind: "text-color",
+        label: `Use ${color} for ${rule === "icon-contrast" ? "a readable icon" : "readable text"}`,
+        color,
+      }));
+      const shade = readableShade(shown.backdrop, shown.color, needed);
+      const behindFix: CheckFix = { kind: "backdrop-color", label: `Change the color of ${behind.name} to ${shade}`, layerId: behind.id, color: shade };
+      const isBehindBetter = colorDistance(shown.color, resolve(colors[0])) > colorDistance(shown.backdrop, shade) + MUCH_CLOSER;
+      const fixes = isBehindBetter ? { fix: behindFix, alternatives: [fix, ...alternatives] } : { fix, alternatives };
+      const what = rule === "icon-contrast" ? "is an icon with" : "has";
+      add(
+        "Contrast",
+        rule === "text-contrast" && ratio < 2 ? "error" : "warning",
+        `${where}: "${node.name}" ${what} a contrast of ${ratio.toFixed(2)}:1, needs ${needed}:1`,
+        node.id,
+        { rule, layer: node.name, screen: where, ...fixes, contrast: { ...pair, ratio, shown } },
+      );
+      unreadable.push({ finding: findings.at(-1)!, pair });
+    };
     const visit = (node: DesignNode, parent: DesignNode | null, isLinked: boolean): void => {
       if (!node.visible) return;
       const entry = layout.get(node.id)!;
       const nameOf = (): string => `${where}: "${node.name}"`;
+      const about = (rule: CheckRule, fix?: CheckFix, value?: string): Details => ({
+        rule,
+        layer: node.name,
+        screen: where,
+        ...(value ? { value } : {}),
+        ...(fix ? { fix } : {}),
+      });
       const fill = node.fill;
-      if (fill.charCodeAt(0) === 64 && tokens[fill.slice(1)] === undefined) add("Tokens", "error", `${nameOf()} uses the missing token ${fill}`, node.id);
+      if (fill.charCodeAt(0) === 64 && tokens[fill.slice(1)] === undefined)
+        add("Tokens", "error", `${nameOf()} uses the missing token ${fill}`, node.id, about("token-missing", undefined, fill));
       const textColor = node.textColor;
       if (textColor.charCodeAt(0) === 64 && tokens[textColor.slice(1)] === undefined)
-        add("Tokens", "error", `${nameOf()} uses the missing token ${textColor}`, node.id);
+        add("Tokens", "error", `${nameOf()} uses the missing token ${textColor}`, node.id, about("token-missing", undefined, textColor));
       const borderColor = node.border?.color ?? "";
       if (borderColor && borderColor.charCodeAt(0) === 64 && tokens[borderColor.slice(1)] === undefined)
-        add("Tokens", "error", `${nameOf()} uses the missing token ${borderColor}`, node.id);
+        add("Tokens", "error", `${nameOf()} uses the missing token ${borderColor}`, node.id, about("token-missing", undefined, borderColor));
       if (node.type === "text" && textOfNode(node).trim()) {
         const large = node.fontSize >= 24 || (node.fontSize >= 18.66 && node.fontWeight >= 700);
-        const backdrop = backdropOf(doc, layout, screen, node, resolve);
-        const ratio = backdrop ? pairContrast(resolve(node.textColor), backdrop) : null;
-        if (ratio !== null && ratio < (large ? MIN_CONTRAST_LARGE : MIN_CONTRAST)) {
-          const needed = large ? MIN_CONTRAST_LARGE : MIN_CONTRAST;
-          const color = readableColor(backdrop!, needed);
-          add("Contrast", ratio < 2 ? "error" : "warning", `${nameOf()} has a contrast of ${ratio.toFixed(2)}:1, needs ${needed}:1`, node.id, {
-            kind: "text-color",
-            label: `Use ${color} for readable text`,
-            color,
-          });
-        }
+        checkContrast(node, large ? MIN_CONTRAST_LARGE : MIN_CONTRAST, "text-contrast");
         if (node.fontSize < MIN_FONT_SIZE)
-          add("Text", "warning", `${nameOf()} is set in ${node.fontSize}px, hard to read below ${MIN_FONT_SIZE}px`, node.id, {
-            kind: "font-size",
-            label: `Set text to ${MIN_FONT_SIZE + 1}px`,
-            size: MIN_FONT_SIZE + 1,
-          });
+          add(
+            "Text",
+            "warning",
+            `${nameOf()} is set in ${node.fontSize}px, hard to read below ${MIN_FONT_SIZE}px`,
+            node.id,
+            about(
+              "text-small",
+              {
+                kind: "font-size",
+                label: `Set text to ${MIN_FONT_SIZE + 1}px`,
+                size: MIN_FONT_SIZE + 1,
+              },
+              `${node.fontSize}px`,
+            ),
+          );
         if (!fits(node)) {
           const lineHeight = node.fontSize * (node.lineHeight ?? DEFAULT_LINE_HEIGHT);
           const height = Math.ceil(countLines(node, node.w) * lineHeight);
-          add("Text", "error", `${nameOf()} does not fit its box, the end is cut off`, node.id, {
-            kind: "fit-height",
-            label: `Fit the box height to ${height}px`,
-            height,
-          });
+          add(
+            "Text",
+            "error",
+            `${nameOf()} does not fit its box, the end is cut off`,
+            node.id,
+            about("text-cut", {
+              kind: "fit-height",
+              label: `Fit the box height to ${height}px`,
+              height,
+            }),
+          );
         }
       }
-      if (node.type === "icon" && (isLinked || linkOf(node))) {
-        const backdrop = backdropOf(doc, layout, screen, node, resolve);
-        const ratio = backdrop ? pairContrast(resolve(node.textColor), backdrop) : null;
-        if (ratio !== null && ratio < MIN_CONTRAST_ICON) {
-          const color = readableColor(backdrop!, MIN_CONTRAST_ICON);
-          add("Contrast", "warning", `${nameOf()} is an icon with a contrast of ${ratio.toFixed(2)}:1, needs ${MIN_CONTRAST_ICON}:1`, node.id, {
-            kind: "text-color",
-            label: `Use ${color} for a readable icon`,
-            color,
-          });
-        }
-      }
+      if (node.type === "icon" && (isLinked || linkOf(node))) checkContrast(node, MIN_CONTRAST_ICON, "icon-contrast");
       if (linkOf(node) && (entry.w < MIN_TARGET || entry.h < MIN_TARGET)) {
         const width = Math.max(node.w, MIN_TARGET);
         const height = Math.max(node.h, MIN_TARGET);
@@ -192,20 +272,37 @@ export function designChecks(doc: DesignDoc, lines?: CountLines, layout: Map<str
           "warning",
           `${nameOf()} is ${Math.round(entry.w)} × ${Math.round(entry.h)}, too small to tap (at least ${MIN_TARGET} × ${MIN_TARGET})`,
           node.id,
-          { kind: "target-size", label: `Resize to ${width} × ${height}px`, width, height },
+          about(
+            "target-small",
+            { kind: "target-size", label: `Resize to ${width} × ${height}px`, width, height },
+            `${Math.round(entry.w)} × ${Math.round(entry.h)}`,
+          ),
         );
       }
       if (parent?.type === "frame") {
         const box = layout.get(parent.id)!;
         const outside = entry.x >= box.x + box.w || entry.y >= box.y + box.h || entry.x + entry.w <= box.x || entry.y + entry.h <= box.y;
         const cut = entry.x < box.x - 1 || entry.y < box.y - 1 || entry.x + entry.w > box.x + box.w + 1 || entry.y + entry.h > box.y + box.h + 1;
-        if (outside) add("Layout", "error", `${nameOf()} lies outside ${parent.name} and is not visible`, node.id);
-        else if (cut) add("Layout", "warning", `${nameOf()} is cut off by ${parent.name}`, node.id);
+        if (outside)
+          add(
+            "Layout",
+            "error",
+            `${nameOf()} lies outside ${parent.name} and is not visible`,
+            node.id,
+            about("layer-outside", moveInside(node, entry, parent, box)),
+          );
+        else if (cut) add("Layout", "warning", `${nameOf()} is cut off by ${parent.name}`, node.id, about("layer-cut", moveInside(node, entry, parent, box)));
       }
       for (const child of node.children) visit(child, node, isLinked || linkOf(node) !== null);
     };
     visit(screen, null, false);
-    for (const { node, message } of barriersOn(screen, layout)) add("Accessibility", "warning", `${where}: "${node.name}" ${message}`, node.id);
+    for (const { node, message, rule, name } of barriersOn(screen, layout))
+      add("Accessibility", "warning", `${where}: "${node.name}" ${message}`, node.id, {
+        rule,
+        layer: node.name,
+        screen: where,
+        ...(name ? { fix: { kind: "rename", label: `Name it "${name}"`, name } } : {}),
+      });
 
     if (screen.type !== "frame") continue;
     const beforeFits = widthFits(screen);
@@ -215,6 +312,8 @@ export function designChecks(doc: DesignDoc, lines?: CountLines, layout: Map<str
       if (broken.length > 0) add("Viewports", "warning", `${where} does not fit ${viewport.label.toLowerCase()}: ${broken.join(", ")}`, screen.id);
     }
   }
+
+  recommendTokens(doc, pairs, unreadable, resolve);
 
   const languages = targetLanguages(doc);
   const rows = languages.length > 0 ? textRows(doc) : [];
@@ -237,9 +336,14 @@ export function designChecks(doc: DesignDoc, lines?: CountLines, layout: Map<str
         const translatedLines = baseLines({ ...node, text, runs: undefined }, node.w);
         const height = Math.ceil(translatedLines * node.fontSize * (node.lineHeight ?? DEFAULT_LINE_HEIGHT));
         add("Translations", "warning", `${row.screen}: "${node.name}" does not fit its box in ${languageName(language)}: "${text}"`, id, {
-          kind: "fit-height",
-          label: `Fit the box height to ${height}px`,
-          height,
+          rule: "text-cut-translated",
+          layer: node.name,
+          screen: row.screen,
+          fix: {
+            kind: "fit-height",
+            label: `Fit the box height to ${height}px`,
+            height,
+          },
         });
       }
     }
@@ -254,8 +358,18 @@ export function designChecks(doc: DesignDoc, lines?: CountLines, layout: Map<str
 
 /** Applies a one-click fix to the node it belongs to; false when the layer is gone or unchanged. */
 export function applyCheckFix(doc: DesignDoc, nodeId: string, fix: CheckFix): boolean {
-  const node = findNode(doc.root, nodeId);
+  if (fix.kind === "token-color") {
+    if (!Object.hasOwn(doc.tokens, fix.token) || doc.tokens[fix.token] === fix.color) return false;
+    doc.tokens[fix.token] = fix.color;
+    return true;
+  }
+  const node = findNode(doc.root, fix.kind === "backdrop-color" ? fix.layerId : nodeId);
   if (!node) return false;
+  if (fix.kind === "backdrop-color") {
+    if (node.fill === fix.color) return false;
+    node.fill = fix.color;
+    return true;
+  }
   if (fix.kind === "font-size") {
     if (node.fontSize >= fix.size) return false;
     node.fontSize = fix.size;
@@ -272,6 +386,17 @@ export function applyCheckFix(doc: DesignDoc, nodeId: string, fix: CheckFix): bo
     if (width === node.w && height === node.h) return false;
     node.w = width;
     node.h = height;
+    return true;
+  }
+  if (fix.kind === "rename") {
+    if (node.name === fix.name) return false;
+    node.name = fix.name;
+    return true;
+  }
+  if (fix.kind === "move") {
+    if (node.x === fix.x && node.y === fix.y) return false;
+    node.x = fix.x;
+    node.y = fix.y;
     return true;
   }
   if (node.textColor === fix.color) return false;
@@ -300,6 +425,7 @@ export function formatChecks(findings: readonly CheckFinding[], options: { json?
     const label = finding.severity === "error" ? "ERROR" : "WARNING";
     const id = options.ids && finding.nodeId ? ` (${finding.nodeId})` : "";
     lines.push(`${label} [${finding.kind}] ${finding.message}${id}`);
+    if (finding.fix) lines.push(`  Fix: ${finding.fix.label}`);
   }
   return lines.join("\n");
 }

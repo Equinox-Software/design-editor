@@ -5,54 +5,55 @@ import { type DesignNode, findNode } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
 import { distributeLayers } from "../../core/structure.ts";
 import { el } from "../../ui/dom.ts";
-import { colorField, glyphAction, numberField, section, stepInput } from "../../ui/fields.ts";
-import type { Glyph } from "../../ui/glyphs.ts";
+import { colorField, glyphAction, inRange, numberField, opacityField, section, stepInput } from "../../ui/fields.ts";
+import { glyph, type Glyph, glyphButton } from "../../ui/glyphs.ts";
 import { align, updateSelected } from "./selection.ts";
 import { trackingField } from "./tracking-field.ts";
 
 /** What several selected layers can share, and how to arrange them. */
 export function renderSelectionInspector(editor: Editor, container: HTMLElement, ids: string[]): void {
   const title = el("div", "insp-title");
-  const name = el("span");
+  const name = el("span", "insp-name");
   name.textContent = `${ids.length} layers`;
-  title.appendChild(name);
+  title.append(
+    glyph("layers"),
+    name,
+    glyphButton("btn btn-ghost btn-xs", "group", "Group", "Group: wrap the layers in a frame (Ctrl/Cmd+G)", () => groupSelection(editor)),
+    glyphButton("btn btn-ghost btn-xs", "trash", "Delete", "Delete (Del)", () => deleteSelection(editor)),
+  );
   container.appendChild(title);
   const selectedNodes = ids.map((id) => findNode(editor.doc.root, id)).filter((entry): entry is DesignNode => entry !== null);
   if (selectedNodes.length > 0) renderShared(editor, container, selectedNodes);
   renderArrange(editor, container, ids);
-  section(container, "Requirements").appendChild(trackingField(editor, ids));
-  const actions = el("div", "insp-actions");
-  actions.append(
-    glyphAction("group", "Group", "Group: wrap the layers in a frame (Ctrl/Cmd+G)", () => groupSelection(editor)),
-    glyphAction("trash", "Delete", "Delete (Del)", () => deleteSelection(editor)),
-  );
-  container.appendChild(actions);
+  section(container, "Requirements", { open: false }).appendChild(trackingField(editor, ids));
 }
 
 function renderShared(editor: Editor, container: HTMLElement, selectedNodes: DesignNode[]): void {
   const shared = section(container, "Shared");
   const first = selectedNodes[0];
+  const fill = colorField(editor, first.fill, (value) =>
+    updateSelected(editor, (target) => {
+      target.fill = value;
+    }),
+  );
+  fill.prepend(el("span", "", "Fill"));
   const appearance = el("div", "insp-row");
   appearance.append(
-    colorField(editor, first.fill, (value) =>
-      updateSelected(editor, (target) => {
-        target.fill = value;
-      }),
+    inRange(
+      numberField("Radius", first.radius, (value) =>
+        updateSelected(editor, (target) => {
+          target.radius = Math.max(0, value);
+        }),
+      ),
+      0,
     ),
-    numberField("R", first.radius, (value) =>
+    opacityField(first.opacity, (value) =>
       updateSelected(editor, (target) => {
-        target.radius = Math.max(0, value);
-      }),
-    ),
-  );
-  shared.appendChild(appearance);
-  shared.appendChild(
-    numberField("Opacity", first.opacity, (value) =>
-      updateSelected(editor, (target) => {
-        target.opacity = Math.min(1, Math.max(0, value));
+        target.opacity = value;
       }),
     ),
   );
+  shared.append(fill, appearance);
   const texts = selectedNodes.filter((entry) => entry.type === "text");
   if (texts.length > 0) {
     const firstText = texts[0];
@@ -101,7 +102,7 @@ function renderShared(editor: Editor, container: HTMLElement, selectedNodes: Des
 
 function renderArrange(editor: Editor, container: HTMLElement, ids: string[]): void {
   const sectionAlign = section(container, "Align");
-  const grid = el("div", "insp-row three");
+  const grid = el("div", "insp-tools");
   const modes: Array<["left" | "hcenter" | "right" | "top" | "vcenter" | "bottom", Glyph, string]> = [
     ["left", "align-left", "Align left"],
     ["hcenter", "center-x", "Center horizontally"],
@@ -115,7 +116,7 @@ function renderArrange(editor: Editor, container: HTMLElement, ids: string[]): v
   }
   sectionAlign.appendChild(grid);
   if (ids.length > 2) {
-    const spacing = el("div", "insp-row");
+    const spacing = el("div", "insp-tools");
     for (const [axis, label] of [
       ["x", "Space evenly, horizontally"],
       ["y", "Space evenly, vertically"],

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { designChecks, contrastRatio } from "../../src/core/checks.ts";
+import { designChecks } from "../../src/core/checks.ts";
+import { contrastRatio } from "../../src/core/contrast.ts";
 import { searchCommands } from "../../src/ui/commands.ts";
 import { componentOf } from "../../src/core/components.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";

@@ -314,7 +314,7 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
       (finding) => finding.kind === "Contrast" && finding.nodeId && finding.fix && (allowed.size === 0 || allowed.has(finding.nodeId)),
     );
     const changed = new Set<string>();
-    for (const finding of findings) if (applyCheckFix(work, finding.nodeId!, finding.fix!)) changed.add(finding.nodeId!);
+    for (const { nodeId, fix } of findings) if (applyCheckFix(work, nodeId!, fix!)) changed.add(fix!.kind === "backdrop-color" ? fix!.layerId : nodeId!);
     if (changed.size === 0)
       return unchanged(
         doc,

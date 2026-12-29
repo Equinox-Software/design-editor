@@ -90,6 +90,14 @@ readers. The main action of a view and the answers of a dialog keep their words.
 A view or panel without content shows `emptyState` from `src/ui/empty.ts`: an icon, what belongs
 there, and the action that adds it.
 
+A part of the edit card is a `section` from `src/ui/fields.ts`; close it by default when nothing is
+set in it, with a `hint` that says what is. Its number fields change by dragging their label, which
+`attachInspector` turns into one undo step, so change layers with `updateSelected`.
+
+A design check in `src/core/checks.ts` names its `rule`; the title and advice for it are in
+`src/features/checks/findings.ts`. Give it a `fix` that changes as little as possible, and
+`alternatives` where there is a choice.
+
 Motion is in `styles/motion.css` and `styles/markers.css`. Elements come and go with transitions,
 `@starting-style` and `allow-discrete`, so toggling `hidden` or closing a dialog is enough. Use
 `removeAfterExit` from `src/ui/leave.ts` for an element that leaves the page for good. Movement
