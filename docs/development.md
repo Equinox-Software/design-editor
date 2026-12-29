@@ -17,7 +17,9 @@ bun run build        # static export into dist/
 `serve.ts` bundles the TypeScript on the fly, so there is no build step while
 developing; reload the page after a change. The canvas reconciles its DOM
 (layers keep their elements; only changed properties are written) and the panels
-cache on the document revision, so re-renders are cheap.
+cache on the document revision, so re-renders are cheap. New to the codebase?
+The [Performance](performance.md) guide explains the render loop, the cache
+rules and the benchmark workflow step by step.
 
 ## Sharing on your network
 
@@ -139,9 +141,16 @@ and wrapping run in linear time, checks reuse layout and text results, the
 Layers panel renders a window of rows around its scroll position for trees with
 hundreds of layers, the icon grid appends new chunks and updates glyphs in
 place, and panels cache both on the document revision and on their rendered
-content. Run `bun run bench` to compare layout, canvas and panel costs on
-growing documents before and after a change; `--samples=N`, `--filter=NAME` and
+content.
+
+Run `bun run bench` to compare layout, canvas and panel costs on growing
+documents before and after a change. `--samples=N`, `--filter=NAME` and
 `--json` support mean ± SD comparisons across alternating runs.
+
+The full [Performance](performance.md) guide is written for people new to the
+codebase: it explains the render loop in plain language, lists what each part
+of the editor caches, walks through an A/B benchmark with example commands,
+and gives a checklist for adding a safe optimization without stale results.
 
 ## The layout MCP
 

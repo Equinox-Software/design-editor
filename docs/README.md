@@ -13,6 +13,7 @@ The README is the quick start; these pages explain the parts in depth.
 | [Icons](icons.md) | Icon layers, the icon sets and the icon browser. |
 | [Live UI editing](live.md) | Opening a running web app by URL, editing its styles in place and capturing pages. |
 | [Keyboard shortcuts](shortcuts.md) | Every shortcut. |
+| [Performance](performance.md) | How Slate stays fast on large designs, and how to measure and improve it. |
 | [Development](development.md) | Running, testing, building and deploying the editor. |
 | [Changelog](changelog.md) | User-visible changes, newest first. |
 
