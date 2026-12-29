@@ -80,3 +80,11 @@ describe("architecture", () => {
     expect(findCycle(await readImports())).toBeNull();
   });
 });
+
+test("no style asks what is somewhere in the stage", async () => {
+  // Every change of a layer would make the browser look through the whole stage again, in each frame of a drag.
+  const wrong: string[] = [];
+  for await (const file of new Bun.Glob("styles/*.css").scan({ cwd: root }))
+    if ((await Bun.file(join(root, file)).text()).includes("#stage:has(")) wrong.push(file);
+  expect(wrong).toEqual([]);
+});

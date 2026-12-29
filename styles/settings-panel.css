@@ -12,7 +12,8 @@
   max-height: calc(100% - 80px);
   display: flex;
   flex-direction: column;
-  z-index: 11;
+  /* It drives the preview, so it floats above it. */
+  z-index: 41;
   overflow: hidden;
 }
 

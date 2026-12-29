@@ -9,11 +9,6 @@
   z-index: 40;
 }
 
-/* The settings panel drives the preview, so it floats above it. */
-#stage:has(#preview:not(.hidden)) #theme-panel {
-  z-index: 41;
-}
-
 .preview-bar {
   display: flex;
   align-items: center;
@@ -111,7 +106,7 @@
 }
 
 @media (min-width: 901px) {
-  #stage:has(#theme-panel:not(.hidden)) #preview-stage {
+  #theme-panel:not(.hidden) ~ #preview #preview-stage {
     padding-right: 336px;
   }
 }

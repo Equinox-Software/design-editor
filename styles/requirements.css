@@ -405,7 +405,7 @@ a.track-key:hover {
 }
 
 /* It takes the place of the tools, which do nothing meanwhile. */
-#stage:has(.linking-bar:not(.hidden)) #toolbar {
+#viewport.is-linking ~ #toolbar {
   visibility: hidden;
 }
 

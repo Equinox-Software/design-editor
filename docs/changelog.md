@@ -120,6 +120,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### Fixed
 
+- Dragging layers is smoother: the browser no longer checks the whole page again in every frame.
 - The color field of the inspector stays in one line, and its picker shows the colors without
   their names on top of each other.
 - A context menu near the bottom of the window is no longer cut off.
