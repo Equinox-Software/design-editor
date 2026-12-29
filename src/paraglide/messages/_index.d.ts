@@ -114,10 +114,66 @@ export const agent_accept: ((inputs?: Agent_AcceptInputs, options?: { locale?: "
 /**
 * | output |
 * | --- |
+* | "Accept {name}" |
+*
+*/
+export const agent_apply_aria: ((inputs: Agent_Apply_AriaInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Apply_AriaInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "At layer" |
+*
+*/
+export const agent_attach_tag: ((inputs?: Agent_Attach_TagInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Attach_TagInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Built-in agent" |
 *
 */
 export const agent_builtin: ((inputs?: Agent_BuiltinInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_BuiltinInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "I cannot do this myself, so I left it as a task on {target}. It is saved in the design for your coding agent." |
+*
+*/
+export const agent_cannot_do: ((inputs: Agent_Cannot_DoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Cannot_DoInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Done" |
+*
+*/
+export const agent_done_status: ((inputs?: Agent_Done_StatusInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Done_StatusInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Acts on your selection" |
+*
+*/
+export const agent_hint_selection: ((inputs?: Agent_Hint_SelectionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Hint_SelectionInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "With your selection" |
+*
+*/
+export const agent_hint_selection_t3: ((inputs?: Agent_Hint_Selection_T3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Hint_Selection_T3Inputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Acts on the tagged layers" |
+*
+*/
+export const agent_hint_tagged: ((inputs?: Agent_Hint_TaggedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Hint_TaggedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "With the tagged layers" |
+*
+*/
+export const agent_hint_tagged_t3: ((inputs?: Agent_Hint_Tagged_T3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Hint_Tagged_T3Inputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -233,6 +289,13 @@ export const agent_message: ((inputs?: Agent_MessageInputs, options?: { locale?:
 /**
 * | output |
 * | --- |
+* | "Open in T3 Code" |
+*
+*/
+export const agent_open_t3: ((inputs?: Agent_Open_T3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Open_T3Inputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Tag layers" |
 *
 */
@@ -244,6 +307,34 @@ export const agent_pick: ((inputs?: Agent_PickInputs, options?: { locale?: "en" 
 *
 */
 export const agent_pick_title: ((inputs?: Agent_Pick_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Pick_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Applied {count} agent changes" |
+*
+*/
+export const agent_preview_applied_many: ((inputs: Agent_Preview_Applied_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Preview_Applied_ManyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Applied agent change" |
+*
+*/
+export const agent_preview_applied_one: ((inputs?: Agent_Preview_Applied_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Preview_Applied_OneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Applied {changes}, skipped {count}" |
+*
+*/
+export const agent_preview_applied_skipped: ((inputs: Agent_Preview_Applied_SkippedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Preview_Applied_SkippedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Applied {changes} - Undo reverts it" |
+*
+*/
+export const agent_preview_applied_undo: ((inputs: Agent_Preview_Applied_UndoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Preview_Applied_UndoInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -289,10 +380,24 @@ export const agent_preview_done: ((inputs?: Agent_Preview_DoneInputs, options?: 
 /**
 * | output |
 * | --- |
+* | "Those changes no longer fit the design" |
+*
+*/
+export const agent_preview_no_longer_fit: ((inputs?: Agent_Preview_No_Longer_FitInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Preview_No_Longer_FitInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Preview before applying" |
 *
 */
 export const agent_preview_note: ((inputs?: Agent_Preview_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Preview_NoteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Nothing to apply" |
+*
+*/
+export const agent_preview_nothing_to_apply: ((inputs?: Agent_Preview_Nothing_To_ApplyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Preview_Nothing_To_ApplyInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -324,6 +429,13 @@ export const agent_reject: ((inputs?: Agent_RejectInputs, options?: { locale?: "
 /**
 * | output |
 * | --- |
+* | "Reject {name}" |
+*
+*/
+export const agent_reject_aria: ((inputs: Agent_Reject_AriaInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Reject_AriaInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Save as task" |
 *
 */
@@ -331,10 +443,24 @@ export const agent_save_task: ((inputs?: Agent_Save_TaskInputs, options?: { loca
 /**
 * | output |
 * | --- |
+* | "Saved as a task on {target}." |
+*
+*/
+export const agent_saved_on: ((inputs: Agent_Saved_OnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Saved_OnInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Saved task" |
 *
 */
 export const agent_saved_task_title: ((inputs?: Agent_Saved_Task_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Saved_Task_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Starter prompt: {label}" |
+*
+*/
+export const agent_starter_aria: ((inputs: Agent_Starter_AriaInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Starter_AriaInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -454,6 +580,97 @@ export const agent_task_send: ((inputs?: Agent_Task_SendInputs, options?: { loca
 *
 */
 export const agent_task_title: ((inputs?: Agent_Task_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Task_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Task" |
+*
+*/
+export const agent_task_word: ((inputs?: Agent_Task_WordInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Task_WordInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Tasks" |
+*
+*/
+export const agent_tasks_word: ((inputs?: Agent_Tasks_WordInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Tasks_WordInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Finished." |
+*
+*/
+export const agent_thread_finished: ((inputs?: Agent_Thread_FinishedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Thread_FinishedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Go on in T3 Code" |
+*
+*/
+export const agent_thread_go_on: ((inputs?: Agent_Thread_Go_OnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Thread_Go_OnInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "New thread in {label}" |
+*
+*/
+export const agent_thread_new: ((inputs: Agent_Thread_NewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Thread_NewInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "New T3 Code thread" |
+*
+*/
+export const agent_thread_new_group: ((inputs?: Agent_Thread_New_GroupInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Thread_New_GroupInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "T3 Code stopped: {error}" |
+*
+*/
+export const agent_thread_stopped: ((inputs: Agent_Thread_StoppedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Thread_StoppedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "The agent has a question. Answer it here or in T3 Code." |
+*
+*/
+export const agent_thread_waiting: ((inputs?: Agent_Thread_WaitingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Thread_WaitingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Working on it in T3 Code…" |
+*
+*/
+export const agent_thread_working: ((inputs?: Agent_Thread_WorkingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Thread_WorkingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{name} is not tagged" |
+*
+*/
+export const agent_untag_unknown: ((inputs: Agent_Untag_UnknownInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Untag_UnknownInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Waiting for you" |
+*
+*/
+export const agent_waiting_status: ((inputs?: Agent_Waiting_StatusInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Waiting_StatusInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Working" |
+*
+*/
+export const agent_working_status: ((inputs?: Agent_Working_StatusInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Working_StatusInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Write what the coding agent should do first" |
+*
+*/
+export const agent_write_first: ((inputs?: Agent_Write_FirstInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Agent_Write_FirstInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -5077,7 +5294,15 @@ export type Add_FrameInputs = {};
 export type Add_TokenInputs = {};
 export type AgentInputs = {};
 export type Agent_AcceptInputs = {};
+export type Agent_Apply_AriaInputs = { name: NonNullable<unknown> };
+export type Agent_Attach_TagInputs = {};
 export type Agent_BuiltinInputs = {};
+export type Agent_Cannot_DoInputs = { target: NonNullable<unknown> };
+export type Agent_Done_StatusInputs = {};
+export type Agent_Hint_SelectionInputs = {};
+export type Agent_Hint_Selection_T3Inputs = {};
+export type Agent_Hint_TaggedInputs = {};
+export type Agent_Hint_Tagged_T3Inputs = {};
 export type Agent_History_AppliedInputs = {};
 export type Agent_History_ChangedInputs = {};
 export type Agent_History_MissingInputs = {};
@@ -5094,21 +5319,31 @@ export type Agent_History_UndoInputs = {};
 export type Agent_Include_CommentsInputs = {};
 export type Agent_Input_PlaceholderInputs = {};
 export type Agent_MessageInputs = {};
+export type Agent_Open_T3Inputs = {};
 export type Agent_PickInputs = {};
 export type Agent_Pick_TitleInputs = {};
+export type Agent_Preview_Applied_ManyInputs = { count: NonNullable<unknown> };
+export type Agent_Preview_Applied_OneInputs = {};
+export type Agent_Preview_Applied_SkippedInputs = { changes: NonNullable<unknown>, count: NonNullable<unknown> };
+export type Agent_Preview_Applied_UndoInputs = { changes: NonNullable<unknown> };
 export type Agent_Preview_ApplyInputs = { count: NonNullable<unknown> };
 export type Agent_Preview_Apply_OfInputs = { count: NonNullable<unknown>, total: NonNullable<unknown> };
 export type Agent_Preview_Apply_TitleInputs = {};
 export type Agent_Preview_DiscardInputs = {};
 export type Agent_Preview_DiscardedInputs = {};
 export type Agent_Preview_DoneInputs = {};
+export type Agent_Preview_No_Longer_FitInputs = {};
 export type Agent_Preview_NoteInputs = {};
+export type Agent_Preview_Nothing_To_ApplyInputs = {};
 export type Agent_Preview_ResolveInputs = {};
 export type Agent_Preview_ResolvedInputs = {};
 export type Agent_Preview_To_ReviewInputs = {};
 export type Agent_RejectInputs = {};
+export type Agent_Reject_AriaInputs = { name: NonNullable<unknown> };
 export type Agent_Save_TaskInputs = {};
+export type Agent_Saved_OnInputs = { target: NonNullable<unknown> };
 export type Agent_Saved_Task_TitleInputs = {};
+export type Agent_Starter_AriaInputs = { label: NonNullable<unknown> };
 export type Agent_Starter_ContrastInputs = {};
 export type Agent_Starter_Contrast_TitleInputs = {};
 export type Agent_Starter_EmptyInputs = {};
@@ -5126,6 +5361,19 @@ export type Agent_Task_History_HeadingInputs = {};
 export type Agent_Task_Saved_ReplyInputs = { target: NonNullable<unknown> };
 export type Agent_Task_SendInputs = {};
 export type Agent_Task_TitleInputs = {};
+export type Agent_Task_WordInputs = {};
+export type Agent_Tasks_WordInputs = {};
+export type Agent_Thread_FinishedInputs = {};
+export type Agent_Thread_Go_OnInputs = {};
+export type Agent_Thread_NewInputs = { label: NonNullable<unknown> };
+export type Agent_Thread_New_GroupInputs = {};
+export type Agent_Thread_StoppedInputs = { error: NonNullable<unknown> };
+export type Agent_Thread_WaitingInputs = {};
+export type Agent_Thread_WorkingInputs = {};
+export type Agent_Untag_UnknownInputs = { name: NonNullable<unknown> };
+export type Agent_Waiting_StatusInputs = {};
+export type Agent_Working_StatusInputs = {};
+export type Agent_Write_FirstInputs = {};
 export type Align_BottomInputs = {};
 export type Align_HcenterInputs = {};
 export type Align_LeftInputs = {};

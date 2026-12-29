@@ -2,6 +2,7 @@
 // interpreter over the design document. No LLM and no network.
 
 import { applyCheckFix, designChecks } from "../../core/checks.ts";
+import { m } from "../../paraglide/messages.js";
 import type { DesignDoc, DesignNode } from "../../core/model.ts";
 import { cloneNode, createNode, findNode, findParent, insertNode, removeNode, textOfNode, walkNodes } from "../../core/model.ts";
 import { addScreen, addScreenState, rootFrameOf, screenIdOf } from "../../core/flow.ts";
@@ -32,27 +33,43 @@ export interface StarterPrompt {
 export const STARTER_PROMPTS: readonly StarterPrompt[] = [
   {
     id: "responsive",
-    label: "Make this screen responsive",
+    get label() {
+      return m.agent_starter_responsive();
+    },
     prompt: "make this screen responsive",
-    title: "Adds explicit resize rules to the layers of the selected or first screen",
+    get title() {
+      return m.agent_starter_responsive_title();
+    },
   },
   {
     id: "contrast",
-    label: "Fix contrast issues",
+    get label() {
+      return m.agent_starter_contrast();
+    },
     prompt: "fix contrast issues",
-    title: "Raises low-contrast text and icons to readable colors",
+    get title() {
+      return m.agent_starter_contrast_title();
+    },
   },
   {
     id: "rename",
-    label: "Rename layers meaningfully",
+    get label() {
+      return m.agent_starter_rename();
+    },
     prompt: "rename layers meaningfully",
-    title: "Gives generic layer names readable labels from their content",
+    get title() {
+      return m.agent_starter_rename_title();
+    },
   },
   {
     id: "empty",
-    label: "Create a matching empty state",
+    get label() {
+      return m.agent_starter_empty();
+    },
     prompt: "create a matching empty state",
-    title: "Adds a centered empty-state card to the selected or first screen",
+    get title() {
+      return m.agent_starter_empty_title();
+    },
   },
 ];
 

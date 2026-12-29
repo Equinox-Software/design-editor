@@ -5,6 +5,7 @@ import { errorMessage } from "../../shared/text.ts";
 import type { Editor } from "../../core/state.ts";
 import { agentInfo, agentPlaces, continueThread, followThread, startThread, type AgentPlace, type ThreadInfo, type ThreadProgress } from "../../api/agents.ts";
 import type { Level, Toast } from "../../ui/alert.ts";
+import { m } from "../../paraglide/messages.js";
 import { el } from "../../ui/dom.ts";
 import type { AgentChat, ChatMessage, TagLabel } from "./agent-chat.ts";
 
@@ -52,16 +53,16 @@ export function createAgentThreads(editor: Editor, select: HTMLSelectElement, ch
     };
     const threads = places.flatMap((place) => place.threads);
     const groups = [
-      { label: "New T3 Code thread", options: places.map(({ place, label }) => option(`new:${place}`, `New thread in ${label}`)) },
+      { label: m.agent_thread_new_group(), options: places.map(({ place, label }) => option(`new:${place}`, m.agent_thread_new({ label }))) },
       {
-        label: "Go on in T3 Code",
+        label: m.agent_thread_go_on(),
         options: [...new Map(threads.map((thread) => [thread.id, thread])).values()].map((thread) =>
           option(`thread:${thread.id}`, `${thread.title}${thread.isWorking ? " (working)" : ""}`),
         ),
       },
     ].filter(({ options }) => options.length > 0);
     select.replaceChildren(
-      option(BUILT_IN, "Built-in agent"),
+      option(BUILT_IN, m.agent_builtin()),
       ...groups.map(({ label, options }) => {
         const group = el("optgroup");
         group.label = label;
@@ -112,15 +113,15 @@ export function createAgentThreads(editor: Editor, select: HTMLSelectElement, ch
       select.value = `thread:${thread.id}`;
       host.changed();
     }
-    const answer: ChatMessage = { role: "agent", text: "Working on it in T3 Code…", thread };
+    const answer: ChatMessage = { role: "agent", text: m.agent_thread_working(), thread };
     chat.add(answer);
     const step = (progress: ThreadProgress): void => {
       Object.assign(thread, { title: progress.title, link: progress.link ?? thread.link, isWorking: progress.isWorking, isWaiting: progress.isWaiting });
       showPlaces();
       if (progress.reply) answer.text = progress.reply;
-      else if (progress.error) answer.text = `T3 Code stopped: ${progress.error}`;
-      else if (progress.isWaiting) answer.text = "The agent has a question. Answer it here or in T3 Code.";
-      else if (!progress.isWorking) answer.text = "Finished.";
+      else if (progress.error) answer.text = m.agent_thread_stopped({ error: progress.error });
+      else if (progress.isWaiting) answer.text = m.agent_thread_waiting();
+      else if (!progress.isWorking) answer.text = m.agent_thread_finished();
       chat.render();
       if (!progress.isWorking) {
         const what = progress.error ? "stopped" : progress.isWaiting ? "has a question" : "is done";

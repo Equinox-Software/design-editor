@@ -16,7 +16,15 @@
 /** @typedef {{}} Add_TokenInputs */
 /** @typedef {{}} AgentInputs */
 /** @typedef {{}} Agent_AcceptInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Agent_Apply_AriaInputs */
+/** @typedef {{}} Agent_Attach_TagInputs */
 /** @typedef {{}} Agent_BuiltinInputs */
+/** @typedef {{ target: NonNullable<unknown> }} Agent_Cannot_DoInputs */
+/** @typedef {{}} Agent_Done_StatusInputs */
+/** @typedef {{}} Agent_Hint_SelectionInputs */
+/** @typedef {{}} Agent_Hint_Selection_T3Inputs */
+/** @typedef {{}} Agent_Hint_TaggedInputs */
+/** @typedef {{}} Agent_Hint_Tagged_T3Inputs */
 /** @typedef {{}} Agent_History_AppliedInputs */
 /** @typedef {{}} Agent_History_ChangedInputs */
 /** @typedef {{}} Agent_History_MissingInputs */
@@ -33,21 +41,31 @@
 /** @typedef {{}} Agent_Include_CommentsInputs */
 /** @typedef {{}} Agent_Input_PlaceholderInputs */
 /** @typedef {{}} Agent_MessageInputs */
+/** @typedef {{}} Agent_Open_T3Inputs */
 /** @typedef {{}} Agent_PickInputs */
 /** @typedef {{}} Agent_Pick_TitleInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Agent_Preview_Applied_ManyInputs */
+/** @typedef {{}} Agent_Preview_Applied_OneInputs */
+/** @typedef {{ changes: NonNullable<unknown>, count: NonNullable<unknown> }} Agent_Preview_Applied_SkippedInputs */
+/** @typedef {{ changes: NonNullable<unknown> }} Agent_Preview_Applied_UndoInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Agent_Preview_ApplyInputs */
 /** @typedef {{ count: NonNullable<unknown>, total: NonNullable<unknown> }} Agent_Preview_Apply_OfInputs */
 /** @typedef {{}} Agent_Preview_Apply_TitleInputs */
 /** @typedef {{}} Agent_Preview_DiscardInputs */
 /** @typedef {{}} Agent_Preview_DiscardedInputs */
 /** @typedef {{}} Agent_Preview_DoneInputs */
+/** @typedef {{}} Agent_Preview_No_Longer_FitInputs */
 /** @typedef {{}} Agent_Preview_NoteInputs */
+/** @typedef {{}} Agent_Preview_Nothing_To_ApplyInputs */
 /** @typedef {{}} Agent_Preview_ResolveInputs */
 /** @typedef {{}} Agent_Preview_ResolvedInputs */
 /** @typedef {{}} Agent_Preview_To_ReviewInputs */
 /** @typedef {{}} Agent_RejectInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Agent_Reject_AriaInputs */
 /** @typedef {{}} Agent_Save_TaskInputs */
+/** @typedef {{ target: NonNullable<unknown> }} Agent_Saved_OnInputs */
 /** @typedef {{}} Agent_Saved_Task_TitleInputs */
+/** @typedef {{ label: NonNullable<unknown> }} Agent_Starter_AriaInputs */
 /** @typedef {{}} Agent_Starter_ContrastInputs */
 /** @typedef {{}} Agent_Starter_Contrast_TitleInputs */
 /** @typedef {{}} Agent_Starter_EmptyInputs */
@@ -65,6 +83,19 @@
 /** @typedef {{ target: NonNullable<unknown> }} Agent_Task_Saved_ReplyInputs */
 /** @typedef {{}} Agent_Task_SendInputs */
 /** @typedef {{}} Agent_Task_TitleInputs */
+/** @typedef {{}} Agent_Task_WordInputs */
+/** @typedef {{}} Agent_Tasks_WordInputs */
+/** @typedef {{}} Agent_Thread_FinishedInputs */
+/** @typedef {{}} Agent_Thread_Go_OnInputs */
+/** @typedef {{ label: NonNullable<unknown> }} Agent_Thread_NewInputs */
+/** @typedef {{}} Agent_Thread_New_GroupInputs */
+/** @typedef {{ error: NonNullable<unknown> }} Agent_Thread_StoppedInputs */
+/** @typedef {{}} Agent_Thread_WaitingInputs */
+/** @typedef {{}} Agent_Thread_WorkingInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Agent_Untag_UnknownInputs */
+/** @typedef {{}} Agent_Waiting_StatusInputs */
+/** @typedef {{}} Agent_Working_StatusInputs */
+/** @typedef {{}} Agent_Write_FirstInputs */
 /** @typedef {{}} Align_BottomInputs */
 /** @typedef {{}} Align_HcenterInputs */
 /** @typedef {{}} Align_LeftInputs */
@@ -789,8 +820,40 @@ export const agent_accept = /** @type {(inputs: Agent_AcceptInputs) => Localized
 	return /** @type {LocalizedString} */ (`Accept`)
 };
 
+export const agent_apply_aria = /** @type {(inputs: Agent_Apply_AriaInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Accept ${i?.name}`)
+};
+
+export const agent_attach_tag = /** @type {(inputs: Agent_Attach_TagInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`At layer`)
+};
+
 export const agent_builtin = /** @type {(inputs: Agent_BuiltinInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Built-in agent`)
+};
+
+export const agent_cannot_do = /** @type {(inputs: Agent_Cannot_DoInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`I cannot do this myself, so I left it as a task on ${i?.target}. It is saved in the design for your coding agent.`)
+};
+
+export const agent_done_status = /** @type {(inputs: Agent_Done_StatusInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Done`)
+};
+
+export const agent_hint_selection = /** @type {(inputs: Agent_Hint_SelectionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Acts on your selection`)
+};
+
+export const agent_hint_selection_t3 = /** @type {(inputs: Agent_Hint_Selection_T3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`With your selection`)
+};
+
+export const agent_hint_tagged = /** @type {(inputs: Agent_Hint_TaggedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Acts on the tagged layers`)
+};
+
+export const agent_hint_tagged_t3 = /** @type {(inputs: Agent_Hint_Tagged_T3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`With the tagged layers`)
 };
 
 export const agent_history_applied = /** @type {(inputs: Agent_History_AppliedInputs) => LocalizedString} */ () => {
@@ -857,12 +920,32 @@ export const agent_message = /** @type {(inputs: Agent_MessageInputs) => Localiz
 	return /** @type {LocalizedString} */ (`Message to the agent`)
 };
 
+export const agent_open_t3 = /** @type {(inputs: Agent_Open_T3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Open in T3 Code`)
+};
+
 export const agent_pick = /** @type {(inputs: Agent_PickInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Tag layers`)
 };
 
 export const agent_pick_title = /** @type {(inputs: Agent_Pick_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Click layers on the canvas to tag them (A)`)
+};
+
+export const agent_preview_applied_many = /** @type {(inputs: Agent_Preview_Applied_ManyInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Applied ${i?.count} agent changes`)
+};
+
+export const agent_preview_applied_one = /** @type {(inputs: Agent_Preview_Applied_OneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Applied agent change`)
+};
+
+export const agent_preview_applied_skipped = /** @type {(inputs: Agent_Preview_Applied_SkippedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Applied ${i?.changes}, skipped ${i?.count}`)
+};
+
+export const agent_preview_applied_undo = /** @type {(inputs: Agent_Preview_Applied_UndoInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Applied ${i?.changes} - Undo reverts it`)
 };
 
 export const agent_preview_apply = /** @type {(inputs: Agent_Preview_ApplyInputs) => LocalizedString} */ (i) => {
@@ -889,8 +972,16 @@ export const agent_preview_done = /** @type {(inputs: Agent_Preview_DoneInputs) 
 	return /** @type {LocalizedString} */ (`Done`)
 };
 
+export const agent_preview_no_longer_fit = /** @type {(inputs: Agent_Preview_No_Longer_FitInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Those changes no longer fit the design`)
+};
+
 export const agent_preview_note = /** @type {(inputs: Agent_Preview_NoteInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Preview before applying`)
+};
+
+export const agent_preview_nothing_to_apply = /** @type {(inputs: Agent_Preview_Nothing_To_ApplyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nothing to apply`)
 };
 
 export const agent_preview_resolve = /** @type {(inputs: Agent_Preview_ResolveInputs) => LocalizedString} */ () => {
@@ -909,12 +1000,24 @@ export const agent_reject = /** @type {(inputs: Agent_RejectInputs) => Localized
 	return /** @type {LocalizedString} */ (`Reject`)
 };
 
+export const agent_reject_aria = /** @type {(inputs: Agent_Reject_AriaInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Reject ${i?.name}`)
+};
+
 export const agent_save_task = /** @type {(inputs: Agent_Save_TaskInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Save as task`)
 };
 
+export const agent_saved_on = /** @type {(inputs: Agent_Saved_OnInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Saved as a task on ${i?.target}.`)
+};
+
 export const agent_saved_task_title = /** @type {(inputs: Agent_Saved_Task_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Saved task`)
+};
+
+export const agent_starter_aria = /** @type {(inputs: Agent_Starter_AriaInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Starter prompt: ${i?.label}`)
 };
 
 export const agent_starter_contrast = /** @type {(inputs: Agent_Starter_ContrastInputs) => LocalizedString} */ () => {
@@ -983,6 +1086,58 @@ export const agent_task_send = /** @type {(inputs: Agent_Task_SendInputs) => Loc
 
 export const agent_task_title = /** @type {(inputs: Agent_Task_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Saves the instruction on the layers, for a coding agent`)
+};
+
+export const agent_task_word = /** @type {(inputs: Agent_Task_WordInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Task`)
+};
+
+export const agent_tasks_word = /** @type {(inputs: Agent_Tasks_WordInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Tasks`)
+};
+
+export const agent_thread_finished = /** @type {(inputs: Agent_Thread_FinishedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Finished.`)
+};
+
+export const agent_thread_go_on = /** @type {(inputs: Agent_Thread_Go_OnInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Go on in T3 Code`)
+};
+
+export const agent_thread_new = /** @type {(inputs: Agent_Thread_NewInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`New thread in ${i?.label}`)
+};
+
+export const agent_thread_new_group = /** @type {(inputs: Agent_Thread_New_GroupInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`New T3 Code thread`)
+};
+
+export const agent_thread_stopped = /** @type {(inputs: Agent_Thread_StoppedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`T3 Code stopped: ${i?.error}`)
+};
+
+export const agent_thread_waiting = /** @type {(inputs: Agent_Thread_WaitingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`The agent has a question. Answer it here or in T3 Code.`)
+};
+
+export const agent_thread_working = /** @type {(inputs: Agent_Thread_WorkingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Working on it in T3 Code…`)
+};
+
+export const agent_untag_unknown = /** @type {(inputs: Agent_Untag_UnknownInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} is not tagged`)
+};
+
+export const agent_waiting_status = /** @type {(inputs: Agent_Waiting_StatusInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Waiting for you`)
+};
+
+export const agent_working_status = /** @type {(inputs: Agent_Working_StatusInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Working`)
+};
+
+export const agent_write_first = /** @type {(inputs: Agent_Write_FirstInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Write what the coding agent should do first`)
 };
 
 export const align_bottom = /** @type {(inputs: Align_BottomInputs) => LocalizedString} */ () => {
