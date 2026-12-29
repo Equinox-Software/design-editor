@@ -2,6 +2,7 @@
 // stage or several next to each other, links navigate, and the viewport and
 // the screen's state can be switched from the preview bar or the settings.
 
+import { el } from "../ui/dom.ts";
 import { levelIcon, type Toast } from "../ui/alert.ts";
 import { languageName, sourceLanguage, targetLanguages, translated } from "../core/translations.ts";
 import { textOfNode, type DesignDoc, type DesignNode } from "../core/model.ts";
@@ -104,13 +105,6 @@ export function linkAt(doc: DesignDoc, layout: Map<string, LayoutEntry>, x: numb
 }
 
 // ------------------------------------------------------------ controls
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = text;
-  return node;
-}
 
 function segment(label: string): HTMLElement {
   const group = el("div", "seg");

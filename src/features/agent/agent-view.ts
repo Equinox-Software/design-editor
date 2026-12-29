@@ -1,13 +1,15 @@
 // The agent panel: the layers tagged for the next instruction, the chat with
 // the built-in agent or a coding agent in T3 Code, and the tasks left on layers.
 
+import { errorMessage } from "../../shared/text.ts";
+import { button, el } from "../../ui/dom.ts";
 import type { Level, Toast } from "../../ui/alert.ts";
 import type { Editor } from "../../core/state.ts";
 import { findNode, type DesignDoc } from "../../core/model.ts";
 import { runAgent } from "./agent.ts";
 import { applyAgentChanges, diffDocuments, type AgentChange } from "./agent-diff.ts";
 import { describeLayers, resolveMentions, tasksOf } from "../../core/agent-tags.ts";
-import { agentInfo, agentPlaces, continueThread, followThread, startThread, type AgentPlace, type ThreadInfo, type ThreadProgress } from "./coding-agents.ts";
+import { agentInfo, agentPlaces, continueThread, followThread, startThread, type AgentPlace, type ThreadInfo, type ThreadProgress } from "../../api/agents.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
 import { renderMarkdown } from "../../exchange/markdown.ts";
 
@@ -73,20 +75,6 @@ export interface AgentView {
   /** Tags the selected layers and opens the panel; without a selection the next clicks tag. */
   tagSelection(): void;
   render(): void;
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text?: string): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-function button(className: string, text: string, run: () => void): HTMLButtonElement {
-  const node = el("button", className, text);
-  node.type = "button";
-  node.addEventListener("click", run);
-  return node;
 }
 
 export function createAgentView(editor: Editor, elements: AgentElements, hooks: AgentHooks): AgentView {
@@ -168,7 +156,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
       if (known) await continueThread(known.id, instruction);
       thread = known ? Object.assign(known, { isWorking: true, isWaiting: false }) : await startThread(target.replace(/^new:/, ""), instruction);
     } catch (cause) {
-      hooks.toast(`T3 Code: ${cause instanceof Error ? cause.message : String(cause)}`, "error");
+      hooks.toast(`T3 Code: ${errorMessage(cause)}`, "error");
       return false;
     }
     if (said) messages.push({ role: "user", ...said });
@@ -199,7 +187,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     };
     void followThread(thread.id, step).catch((cause: unknown) => {
       thread.isWorking = false;
-      answer.text = cause instanceof Error ? cause.message : String(cause);
+      answer.text = errorMessage(cause);
       renderMessages();
     });
     return true;

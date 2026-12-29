@@ -1,6 +1,8 @@
 // The dialog that exports the design as a PDF document: what goes in, beside the
 // pages as LaTeX on the editor's server typeset them.
 
+import { errorMessage } from "../../shared/text.ts";
+import { el } from "../../ui/dom.ts";
 import { say, type Toast } from "../../ui/alert.ts";
 import type { Editor } from "../../core/state.ts";
 import { estimateTextWidth, type TextWidth } from "../../exchange/export-image.ts";
@@ -27,13 +29,6 @@ const PARTS: ReadonlyArray<{ key: "stories" | "flow" | "tasks" | "tokens"; label
   { key: "tasks", label: "Tasks" },
   { key: "tokens", label: "Colors" },
 ];
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text?: string): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
 
 function readChoice(): Choice {
   try {
@@ -187,7 +182,7 @@ export function openDocumentDialog(editor: Editor, toast: Toast): void {
     const control = (running = new AbortController());
     timer = window.setTimeout(() => {
       typeset(control.signal).catch((cause: unknown) => {
-        if (!control.signal.aborted) show(`Could not typeset the document: ${cause instanceof Error ? cause.message : String(cause)}`, true);
+        if (!control.signal.aborted) show(`Could not typeset the document: ${errorMessage(cause)}`, true);
       });
     }, TYPESET_DELAY);
   };

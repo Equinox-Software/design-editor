@@ -1,6 +1,8 @@
 // The Translations view: every text of the design with its key and its text in
 // each language, and the message files of the app, read and written.
 
+import { errorMessage } from "../../shared/text.ts";
+import { button, el } from "../../ui/dom.ts";
 import type { Toast } from "../../ui/alert.ts";
 import { safeLocalStorage } from "../../platform/design-storage.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
@@ -28,20 +30,6 @@ const FORMATS: ReadonlyArray<{ id: MessageFormat; label: string; files: string }
   { id: "react", label: "React", files: "messages.json, and messages_de.json for German" },
   { id: "tabris", label: "Tabris", files: "messages.properties, messages_en.properties for English, and Messages.java" },
 ];
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text?: string): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-function button(className: string, text: string, run: () => void): HTMLButtonElement {
-  const node = el("button", className, text);
-  node.type = "button";
-  node.addEventListener("click", run);
-  return node;
-}
 
 export function createTranslationsView(editor: Editor, container: HTMLElement, summary: HTMLElement, hooks: TranslationsHooks): TranslationsView {
   let search = "";
@@ -286,7 +274,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     picker.addEventListener("change", () => {
       const files = [...(picker.files ?? [])];
       picker.value = "";
-      if (files.length > 0) importFiles(files, fallbackOf).catch((cause: unknown) => hooks.toast(`Could not read the files: ${cause instanceof Error ? cause.message : String(cause)}`, "error"));
+      if (files.length > 0) importFiles(files, fallbackOf).catch((cause: unknown) => hooks.toast(`Could not read the files: ${errorMessage(cause)}`, "error"));
     });
     row.append(text, picker, button("ghost-btn", "Import files…", () => picker.click()));
     card.append(row);

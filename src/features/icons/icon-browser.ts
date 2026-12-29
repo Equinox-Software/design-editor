@@ -3,6 +3,7 @@
 // asynchronously; every load bumps the catalog revision, which is part of this
 // view's cache key, so the grid fills in as data arrives.
 
+import { el } from "../../ui/dom.ts";
 import { alertBox } from "../../ui/alert.ts";
 import type { IconRef } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
@@ -65,12 +66,6 @@ export function showIconInBrowser(ref: IconRef): void {
   state.query = mui?.name ?? ref.name;
   if (mui) state.variant = mui.variant;
   state.limit = PAGE;
-}
-
-function el(tag: string, className?: string): HTMLElement {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  return node;
 }
 
 function svgFor(ref: IconRef, catalog: IconCatalog): SVGElement {

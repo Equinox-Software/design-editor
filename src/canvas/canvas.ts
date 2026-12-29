@@ -5,6 +5,7 @@
 // across renders, and only the properties that actually changed are written.
 // That makes a render cheap enough to run on every pointer move.
 
+import { el } from "../ui/dom.ts";
 import type { Comment, DesignDoc, DesignNode } from "../core/model.ts";
 import { imageOf, resolveColor, type TextRun } from "../core/model.ts";
 import { type Bounds, clipsContent, type LayoutEntry, type View } from "../core/layout.ts";
@@ -61,12 +62,6 @@ export function worldToScreen(view: View, x: number, y: number): { x: number; y:
 
 export function screenToWorld(view: View, x: number, y: number): { x: number; y: number } {
   return { x: (x - view.panX) / view.zoom, y: (y - view.panY) / view.zoom };
-}
-
-function el(tag: string, className?: string): HTMLElement {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  return node;
 }
 
 function applyBoxStyle(style: CSSStyleDeclaration, node: DesignNode, doc: DesignDoc, x: number, y: number, w: number, h: number, shadow: Shadow[] = []): void {

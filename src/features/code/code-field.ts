@@ -3,11 +3,12 @@
 // text and, below that, marks for mistakes, matches and brackets.
 // Only the lines on screen are drawn, so a design of any size stays quick.
 
+import { el } from "../../ui/dom.ts";
 import { levelIcon } from "../../ui/alert.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
 import { deletePair, findMatches, indentLines, matchingBrackets, moveLines, newLine, replaceMatches, replacementFor, toggleComment, typeCharacter, type Edit, type FindOptions, type Problem, type Selection, type Suggestions } from "../../exchange/code-text.ts";
 import { START, tokenizeLine, tokensToHtml, type Language, type LineState } from "../../exchange/highlight.ts";
-import { escapeHtml } from "../../exchange/markdown.ts";
+import { escapeHtml } from "../../shared/text.ts";
 
 export interface CodeFieldOptions {
   language: Language;
@@ -49,13 +50,6 @@ const MAX_HISTORY_SIZE = 30_000_000;
 
 const isMac = typeof navigator !== "undefined" && /Mac|iP(hone|ad)/.test(navigator.platform);
 const keys = (key: string): string => `${isMac ? "⌘" : "Ctrl+"}${key}`;
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text?: string): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
 
 function button(className: string, text: string, title: string, run: () => void): HTMLButtonElement {
   const node = el("button", className, text);

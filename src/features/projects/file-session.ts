@@ -1,6 +1,7 @@
 // The project file a design belongs to: whether it has unsaved changes, saving
 // without overwriting somebody else's work, and noticing newer versions.
 
+import { errorMessage } from "../../shared/text.ts";
 import type { Toast } from "../../ui/alert.ts";
 import type { Editor, OpenFile } from "../../core/state.ts";
 import { parseDesign } from "../../core/format/parse.ts";
@@ -8,7 +9,8 @@ import { serializeDesign } from "../../core/format/serialize.ts";
 import { parseWithLibraries } from "../../core/library.ts";
 import type { DesignDoc } from "../../core/model.ts";
 import { ask } from "../../ui/dialog.ts";
-import { readProjectFile, SaveConflict, saveProjectFile } from "./projects.ts";
+import { SaveConflict } from "../../api/http.ts";
+import { readProjectFile, saveProjectFile } from "../../api/projects.ts";
 import { safeLocalStorage } from "../../platform/design-storage.ts";
 
 /** A short stand-in for a design's text, to notice changes without keeping a copy of it. */
@@ -55,8 +57,6 @@ export interface FileSession {
   /** Looks for a newer version on the server. */
   refresh(): Promise<void>;
 }
-
-const message = (cause: unknown): string => (cause instanceof Error ? cause.message : String(cause));
 
 export function createFileSession(editor: Editor, hooks: FileSessionHooks): FileSession {
   const local = safeLocalStorage();
@@ -147,7 +147,7 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
         throw cause;
       })
       .catch((cause: unknown) => {
-        hooks.toast(`Could not save: ${message(cause)}`, "error");
+        hooks.toast(`Could not save: ${errorMessage(cause)}`, "error");
         return false;
       })
       .finally(() => {

@@ -1,6 +1,7 @@
 // Shows two versions of a design next to each other, over each other with a
 // slider, or as their difference, with a list of what changed.
 
+import { el } from "../../ui/dom.ts";
 import type { DesignDoc } from "../../core/model.ts";
 import { compareDesigns, type Comparison, type LayerChange, type ScreenChange } from "../../core/compare.ts";
 import { createScreenPicture } from "../../canvas/screen-picture.ts";
@@ -27,13 +28,6 @@ const MODES: Array<{ id: Mode; label: string }> = [
 ];
 const KIND_LABELS = { added: "New", removed: "Removed", changed: "Changed", same: "Unchanged" } as const;
 const KIND_ORDER = ["changed", "added", "removed", "same"] as const;
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = text;
-  return node;
-}
 
 const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? "" : "s"}`;
 

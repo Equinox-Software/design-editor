@@ -1,5 +1,6 @@
 // The find and replace panel over the canvas.
 
+import { el } from "../../ui/dom.ts";
 import type { Toast } from "../../ui/alert.ts";
 import type { Editor } from "../../core/state.ts";
 import { resolveColor } from "../../core/model.ts";
@@ -20,13 +21,6 @@ const KINDS: Array<{ id: FindKind; label: string; find: string; replace: string 
 ];
 const FIELD_LABELS: Record<FindMatch["field"], string> = { text: "Text", name: "Name", fill: "Fill", textColor: "Text color", border: "Border", fontSize: "Font size", token: "Color token", label: "Form label" };
 const MAX_ROWS = 300;
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = text;
-  return node;
-}
 
 export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast: Toast; jump(id: string): void }): FindView {
   let kind: FindKind = "text";

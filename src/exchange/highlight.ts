@@ -1,7 +1,7 @@
 // Splits code into colored pieces, one line at a time, so an editor only has
 // to look at the lines on screen. Pure text, no DOM.
 
-import { escapeHtml } from "./markdown.ts";
+import { escapeHtml } from "../shared/text.ts";
 
 export type Language = "slate" | "json" | "rust" | "script" | "shell" | "diff";
 export type TokenKind = "" | "key" | "keyword" | "string" | "number" | "color" | "name" | "comment" | "added" | "removed";

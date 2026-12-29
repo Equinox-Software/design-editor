@@ -1,6 +1,8 @@
 // The History tab: every saved version of the open design by day, with what
 // changed in it in words and pictures, to compare or to bring back.
 
+import { errorMessage } from "../../shared/text.ts";
+import { el } from "../../ui/dom.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 import { alertBox, type Toast } from "../../ui/alert.ts";
 import type { Editor } from "../../core/state.ts";
@@ -10,7 +12,7 @@ import { parseDesign } from "../../core/format/parse.ts";
 import { serializeDesign } from "../../core/format/serialize.ts";
 import { commitAddress } from "../../shared/git-hosts.ts";
 import { glyph, glyphButton } from "../../ui/glyphs.ts";
-import { apiRequest, type HistoryEntry } from "../projects/projects.ts";
+import { type HistoryEntry, listVersions, readFileAt } from "../../api/projects.ts";
 import { createScreenPicture } from "../../canvas/screen-picture.ts";
 
 export interface HistoryHooks {
@@ -35,15 +37,6 @@ const PICTURE_HEIGHT = 92;
 const PAGE = 15;
 /** How many versions the server lists. */
 const MAX_ENTRIES = 50;
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text?: string): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-const message = (cause: unknown): string => (cause instanceof Error ? cause.message : String(cause));
 
 const layerLine = ({ kind, path, details }: LayerChange): string => (kind === "added" ? `${path} added` : kind === "removed" ? `${path} removed` : `${path}: ${details.join(", ")}`);
 
@@ -89,7 +82,7 @@ export function createHistoryView(editor: Editor, container: HTMLElement, summar
     const key = `${project}\n${path}\n${entry.hash}`;
     let doc = docs.get(key);
     if (!doc) {
-      doc = apiRequest<string>(request, `api/projects/${encodeURIComponent(project)}/history/${entry.hash}/file?path=${encodeURIComponent(path)}`).then(parseDesign).catch(() => null);
+      doc = readFileAt(project, entry.hash, path, request).then(parseDesign).catch(() => null);
       docs.set(key, doc);
       // Large designs add up; the last few are enough to go on comparing neighbours.
       if (docs.size > 6) docs.delete(docs.keys().next().value!);
@@ -263,13 +256,13 @@ export function createHistoryView(editor: Editor, container: HTMLElement, summar
     failure = "";
     if (!file) return;
     try {
-      const [history, url] = await Promise.all([apiRequest<{ entries: HistoryEntry[] }>(request, `api/projects/${encodeURIComponent(file.project)}/history?path=${encodeURIComponent(file.path)}`), hooks.remote(file.project)]);
+      const [versions, url] = await Promise.all([listVersions(file.project, file.path, request), hooks.remote(file.project)]);
       if (loadedFor !== key) return;
-      entries = history.entries;
+      entries = versions;
       remote = url;
     } catch (cause) {
       if (loadedFor !== key) return;
-      failure = `Could not load the versions: ${message(cause)}`;
+      failure = `Could not load the versions: ${errorMessage(cause)}`;
     }
     render(true);
   };

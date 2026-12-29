@@ -1,6 +1,8 @@
 // The Requirements tab: epics with their stories and pages with their
 // requirements, each with the screens that cover it, and what has none yet.
 
+import { errorMessage } from "../../shared/text.ts";
+import { el } from "../../ui/dom.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 import { alertBox, type Toast } from "../../ui/alert.ts";
 import type { Editor } from "../../core/state.ts";
@@ -8,7 +10,8 @@ import { findNode } from "../../core/model.ts";
 import { addScreen } from "../../core/flow.ts";
 import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
 import { createStoryView } from "./story-view.ts";
-import { apiRequest, type ProjectInfo } from "../projects/projects.ts";
+import { apiRequest, sendJson } from "../../api/http.ts";
+import { listProjects, setProjectTracking } from "../../api/projects.ts";
 import { addReference, coverageOf, groupItems, isReference, parseSource, removeReference, sourceText, type Coverage, type Reference, type TrackedGroup, type TrackedItem } from "../../core/tracking.ts";
 
 export interface TrackingHooks {
@@ -34,15 +37,7 @@ interface Connection {
 
 type Filter = "all" | "open" | "designed";
 
-const JSON_HEADERS = { "content-type": "application/json" };
 const TOKEN_PAGE = "https://id.atlassian.com/manage-profile/security/api-tokens";
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text?: string): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
 
 function button(className: string, text: string, run: () => void, title = ""): HTMLButtonElement {
   const node = el("button", className, text);
@@ -59,8 +54,6 @@ function input(name: string, label: string, type = "text", placeholder = ""): { 
   field.append(el("span", "", label), control);
   return { field, control };
 }
-
-const message = (cause: unknown): string => (cause instanceof Error ? cause.message : String(cause));
 
 /** Screens keep short names; the whole title stays in Jira. */
 const screenName = (title: string): string => (title.length > 48 ? `${title.slice(0, 47).trimEnd()}…` : title);
@@ -90,7 +83,7 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
       connection = await apiRequest<Connection>(fetch, "api/atlassian");
       problem = "";
       if (name) {
-        const { projects } = await apiRequest<{ projects: ProjectInfo[] }>(fetch, "api/projects");
+        const { projects } = await listProjects();
         sources = projects.find((entry) => entry.name === name)?.tracking ?? [];
       }
       const refs = [...coverageOf(editor.doc).keys()];
@@ -105,7 +98,7 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
       }
       loadedFor = name;
     } catch (cause) {
-      problem = message(cause);
+      problem = errorMessage(cause);
     } finally {
       isLoading = false;
       render(true);
@@ -117,7 +110,7 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
       connection = await apiRequest<Connection>(fetch, "api/atlassian", init);
       await load();
     } catch (cause) {
-      hooks.toast(message(cause), "error");
+      hooks.toast(errorMessage(cause), "error");
     }
   };
 
@@ -125,11 +118,11 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
     const name = project();
     if (!name) return;
     try {
-      const saved = await apiRequest<ProjectInfo>(fetch, `api/projects/${encodeURIComponent(name)}/tracking`, { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ sources: next }) });
+      const saved = await setProjectTracking(name, next);
       sources = saved.tracking ?? [];
       await load();
     } catch (cause) {
-      hooks.toast(message(cause), "error");
+      hooks.toast(errorMessage(cause), "error");
     }
   };
 
@@ -149,8 +142,8 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       submit.disabled = true;
-      const body = JSON.stringify({ site: site.control.value, email: email.control.value, token: token.control.value });
-      void connect({ method: "PUT", headers: JSON_HEADERS, body }).finally(() => (submit.disabled = false));
+      const account = { site: site.control.value, email: email.control.value, token: token.control.value };
+      void connect(sendJson("PUT", account)).finally(() => (submit.disabled = false));
     });
     return form;
   };

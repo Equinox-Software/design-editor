@@ -8,19 +8,12 @@
 // Mermaid blocks are handed to an optional renderer; without one they stay a
 // normal code block.
 
+import { escapeHtml } from "../shared/text.ts";
 import { highlightHtml, languageNamed } from "./highlight.ts";
 
 export interface MarkdownOptions {
   /** Renders a ```mermaid block. Return null to show the source instead. */
   mermaid?: (source: string) => string | null;
-}
-
-export function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }
 
 // Only links and images to real pages: http(s), mailto, absolute or relative

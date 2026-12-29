@@ -1,6 +1,7 @@
 // The user stories of a design, on top of the Requirements tab: who wants what,
 // and the screens on the way as pictures, with what to do and to expect on each.
 
+import { el } from "../../ui/dom.ts";
 import { alertBox, type Toast } from "../../ui/alert.ts";
 import type { DesignDoc, DesignNode, Story, StoryStep } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
@@ -28,13 +29,6 @@ export interface StoryView {
 
 const PICTURE_WIDTH = 132;
 const PICTURE_HEIGHT = 200;
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text?: string): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
 
 export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
   const element = el("section", "stories");

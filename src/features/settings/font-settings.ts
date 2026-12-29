@@ -1,5 +1,6 @@
 // The font in the settings: the one that comes with Slate, or files of one's own.
 
+import { errorMessage } from "../../shared/text.ts";
 import type { Toast } from "../../ui/alert.ts";
 import { ownFont, readFontFiles, setOwnFont, type FontFile, type FontRole } from "../../core/fonts.ts";
 
@@ -31,7 +32,7 @@ export function createFontRow(changed: () => void, toast: Toast): HTMLElement {
         await setOwnFont(await read());
         changed();
       } catch (cause) {
-        toast(cause instanceof Error ? cause.message : String(cause), "error");
+        toast(errorMessage(cause), "error");
       }
       render();
     };

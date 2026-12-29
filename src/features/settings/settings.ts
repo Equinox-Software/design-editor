@@ -1,9 +1,9 @@
 // The editor's own settings, kept in the browser. Themes are not settings: they
 // belong to the look of the page (theme.ts). Devices have a list of their own (devices.ts).
 
-import type { AgentInfo } from "../agent/coding-agents.ts";
+import type { AgentInfo } from "../../api/agents.ts";
 import type { Look } from "../../core/looks.ts";
-import { lookSelect } from "../projects/projects.ts";
+import { lookSelect } from "../../ui/look-select.ts";
 import { brandMarkSrc } from "../../ui/brand.ts";
 
 export interface Settings {

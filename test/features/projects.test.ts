@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import type { HistoryEntry, ProjectHooks, ProjectInfo } from "../../src/features/projects/projects.ts";
+import type { HistoryEntry, ProjectInfo } from "../../src/api/projects.ts";
+import type { ProjectHooks } from "../../src/features/projects/context.ts";
 
 function setupDom(): void {
   const window = new Window();
@@ -9,7 +10,9 @@ function setupDom(): void {
   (globalThis as unknown as { Event: unknown }).Event = window.Event;
 }
 setupDom();
-const { createProjectsView, formatRelativeDate, formatSize, saveProjectFile } = await import("../../src/features/projects/projects.ts");
+const { createProjectsView } = await import("../../src/features/projects/projects.ts");
+const { saveProjectFile } = await import("../../src/api/projects.ts");
+const { formatRelativeDate, formatSize } = await import("../../src/ui/readable.ts");
 
 const PROJECT: ProjectInfo = {
   name: "demo",

@@ -2,6 +2,7 @@
 // Every function rebuilds its container from the editor state; main.ts skips
 // a panel while it contains the focused element so typing never gets lost.
 
+import { el } from "../../ui/dom.ts";
 import { safeLocalStorage } from "../../platform/design-storage.ts";
 import { levelIcon } from "../../ui/alert.ts";
 import { showGlyph, type Glyph } from "../../ui/glyphs.ts";
@@ -50,12 +51,6 @@ function stale(container: HTMLElement, key: string): boolean {
 
 function selectionKey(editor: Editor): string {
   return editor.selectedIds().join(",");
-}
-
-function el(tag: string, className?: string): HTMLElement {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  return node;
 }
 
 function iconButton(className: string, label: string, glyph: string): HTMLButtonElement {
