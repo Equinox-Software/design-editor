@@ -1,12 +1,10 @@
 // Files of this computer: opening them, and saving designs that belong to no project.
 
+import { isFormFile, readDesignFile } from "../core/design-file.ts";
 import { addScreen } from "../core/flow.ts";
 import { serializeDesign } from "../core/format/serialize.ts";
-import { parseWithLibraries } from "../core/library.ts";
 import { createDoc } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
-import { importJsonForms } from "../core/jsonforms/nodes.ts";
-import { readJsonFormsBundle } from "../core/jsonforms/bundle.ts";
 import type { FileSession } from "../features/projects/file-session.ts";
 import { openLaunchedFiles } from "../platform/app-shell.ts";
 import { keys, showsShortcuts } from "../ui/shortcut-label.ts";
@@ -22,6 +20,8 @@ export interface Files {
   save(): void;
   /** Asks for a file to open. */
   pick(): void;
+  /** Opens a file in place of the current design. */
+  open(file: File): Promise<void>;
   create(): void;
 }
 
@@ -31,26 +31,8 @@ export function createFiles(editor: Editor, session: FileSession, camera: Camera
 
   async function openLocalFile(file: File): Promise<void> {
     try {
-      const text = await file.text();
-      if (/\.json$/i.test(file.name)) {
-        const bundle = readJsonFormsBundle(JSON.parse(text) as unknown);
-        if (!bundle) throw new Error("no ui schema in that JSON - expected one, or a { uiSchema, dataSchema } bundle");
-        editor.replaceDoc(
-          importJsonForms(
-            bundle.uiSchema,
-            bundle.dataSchema,
-            file.name.replace(/(\.(ui|jsonforms|module))?\.json$/i, "") || "JSONForms",
-            bundle.messages,
-            bundle.formatVersion,
-          ),
-          {
-            file: null,
-            label: "Opened form",
-          },
-        );
-      } else {
-        editor.replaceDoc(await parseWithLibraries(text, null, async () => null), { file: null, label: "Opened file" });
-      }
+      const doc = await readDesignFile(file.name, await file.text());
+      editor.replaceDoc(doc, { file: null, label: isFormFile(file.name) ? "Opened form" : "Opened file" });
       views.open("canvas");
       camera.fitDesign();
       toast(`Opened ${file.name}`);
@@ -85,6 +67,7 @@ export function createFiles(editor: Editor, session: FileSession, camera: Camera
       downloadText(`${name}.slate`, serializeDesign(editor.doc), "text/plain");
     },
     pick: () => fileInput.click(),
+    open: openLocalFile,
     create: newDesign,
   };
 }

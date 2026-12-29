@@ -1,10 +1,11 @@
 // Picks a folder on the computer the server runs on.
 
 import { type FolderListing, listFolders } from "../../api/projects.ts";
+import { safeLocalStorage } from "../../platform/design-storage.ts";
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox } from "../../ui/alert.ts";
-import { el } from "../../ui/dom.ts";
-import { showGlyph } from "../../ui/glyphs.ts";
+import { button, el } from "../../ui/dom.ts";
+import { glyph, glyphButton } from "../../ui/glyphs.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 
 export interface FolderBrowser {
@@ -13,33 +14,50 @@ export interface FolderBrowser {
   path: () => string | null;
 }
 
-/** Picks a folder of the server: a path bar, an up button and the folder list. */
+const LAST_FOLDER_KEY = "slate.last-folder";
+/** Longer lists get a field to search them. */
+const FILTER_FROM = 9;
+
+const isHidden = (name: string): boolean => name.startsWith(".");
+
+/** Picks a folder of the server, beginning where somebody last looked unless told otherwise. */
 export function createFolderBrowser(request: typeof fetch, initial: string, onNavigate?: (path: string) => void): FolderBrowser {
   const element = el("div", "folder-browser");
+  const storage = safeLocalStorage();
+  const remembered = storage?.getItem(LAST_FOLDER_KEY) ?? "";
   let folder: FolderListing | null = null;
   let error: string | null = null;
+  let isHiddenShown = false;
 
-  const browse = async (path: string): Promise<void> => {
-    error = null;
+  const list = async (path: string): Promise<FolderListing> => {
     try {
-      folder = await listFolders(path, request);
+      return await listFolders(path || remembered, request);
+    } catch (cause) {
+      // The remembered folder may be gone by now.
+      if (path || !remembered) throw cause;
+      return listFolders("", request);
+    }
+  };
+
+  const browse = async (path: string, isFirst = false): Promise<void> => {
+    error = null;
+    const hadFocus = element.contains(document.activeElement);
+    try {
+      folder = await list(path);
+      if (!isFirst) storage?.setItem(LAST_FOLDER_KEY, folder.path);
       onNavigate?.(folder.path);
     } catch (cause) {
       error = errorMessage(cause);
     }
     render();
+    if (hadFocus) element.querySelector<HTMLElement>(".folder-filter, .folder-row, .folder-path")?.focus();
   };
 
-  const render = (): void => {
-    element.replaceChildren();
-    const bar = el("div", "folder-bar");
-    const up = el("button", "btn btn-outline btn-sm");
-    showGlyph(up, "up", "Up", "One folder up");
-    up.type = "button";
-    up.disabled = !folder?.parent;
-    up.addEventListener("click", () => {
+  const drawBar = (): HTMLElement => {
+    const up = glyphButton("btn btn-outline btn-sm", "up", "Up", "One folder up", () => {
       if (folder?.parent) void browse(folder.parent);
     });
+    up.disabled = !folder?.parent;
     const path = el("input", "input input-sm folder-path");
     path.value = folder?.path ?? "";
     path.spellcheck = false;
@@ -49,28 +67,58 @@ export function createFolderBrowser(request: typeof fetch, initial: string, onNa
       event.preventDefault();
       void browse(path.value);
     });
+    const bar = el("div", "folder-bar");
     bar.append(up, path);
-    element.appendChild(bar);
-
-    if (error) {
-      element.appendChild(alertBox("error", error));
-      return;
-    }
-    if (!folder) {
-      element.appendChild(skeleton("folders"));
-      return;
-    }
-    const dirs = el("div", "folder-list");
-    if (folder.dirs.length === 0) dirs.appendChild(el("div", "projects-note", "No subfolders - use this folder."));
-    for (const dir of folder.dirs) {
-      const row = el("button", "folder-row", dir.name);
-      row.type = "button";
-      row.addEventListener("click", () => void browse(dir.path));
-      dirs.appendChild(row);
-    }
-    element.appendChild(dirs);
+    return bar;
   };
 
-  void browse(initial);
-  return { element, path: () => folder?.path ?? null };
+  const drawFolders = ({ dirs, designs }: FolderListing): HTMLElement[] => {
+    const rows = el("div", "folder-list");
+    const shown = dirs.filter(({ name }) => isHiddenShown || !isHidden(name));
+    const fill = (query: string): void => {
+      const found = shown.filter(({ name }) => name.toLowerCase().includes(query.trim().toLowerCase()));
+      rows.replaceChildren(
+        ...found.map((dir) => {
+          const row = button("folder-row", "", () => void browse(dir.path));
+          row.append(glyph("folder"), el("span", "", dir.name));
+          return row;
+        }),
+      );
+      if (found.length === 0) rows.append(el("div", "projects-note", shown.length === 0 ? "No subfolders - use this folder." : "No folder with that name."));
+    };
+    fill("");
+
+    const foot = el("div", "folder-foot");
+    foot.append(el("span", "", designs > 0 ? `${designs} ${designs === 1 ? "design" : "designs"} in this folder` : ""));
+    const hidden = dirs.filter(({ name }) => isHidden(name)).length;
+    if (hidden > 0) {
+      const toggle = button("text-link", isHiddenShown ? "Hide hidden folders" : `Show ${hidden} hidden`, () => {
+        isHiddenShown = !isHiddenShown;
+        render();
+      });
+      foot.append(toggle);
+    }
+    if (shown.length < FILTER_FROM) return [rows, foot];
+    const filter = el("input", "input input-sm folder-filter");
+    Object.assign(filter, { type: "search", placeholder: "Search this folder", spellcheck: false });
+    filter.setAttribute("aria-label", "Search this folder");
+    filter.addEventListener("input", () => fill(filter.value));
+    filter.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      rows.querySelector<HTMLButtonElement>(".folder-row")?.click();
+    });
+    return [filter, rows, foot];
+  };
+
+  const render = (): void => {
+    element.replaceChildren(drawBar());
+    if (error) element.append(alertBox("error", error));
+    else if (folder) element.append(...drawFolders(folder));
+    else element.append(skeleton("folders"));
+  };
+
+  render();
+  void browse(initial, true);
+  return { element, path: () => (error ? null : (folder?.path ?? null)) };
 }

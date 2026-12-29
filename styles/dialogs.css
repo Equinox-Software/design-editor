@@ -79,6 +79,11 @@
   color: var(--muted);
 }
 
+.ask .ask-name {
+  width: 100%;
+  margin: 6px 0 14px;
+}
+
 .ask footer {
   display: flex;
   justify-content: flex-end;

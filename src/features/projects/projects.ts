@@ -8,11 +8,14 @@ import { alertBox } from "../../ui/alert.ts";
 import { whileBusy } from "../../ui/busy.ts";
 import { brandMarkSrc } from "../../ui/brand.ts";
 import { button, el } from "../../ui/dom.ts";
-import { glyph, glyphButton, showGlyph } from "../../ui/glyphs.ts";
+import { glyph, glyphButton } from "../../ui/glyphs.ts";
+import { createMenu, type Menu } from "../../ui/menu.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 import { createCodeScreenList } from "./code-screens.ts";
 import type { ProjectHooks, ProjectsContext } from "./context.ts";
-import { type CardParts, designCount, drawProjectCard, frameworkSelect } from "./project-card.ts";
+import { acceptFiles } from "./design-files.ts";
+import { createProjectActions } from "./project-actions.ts";
+import { type CardParts, designCount, drawProjectCard, frameworkSelect, inOrder, matching } from "./project-card.ts";
 import { icon } from "./project-icons.ts";
 import { createVersionList } from "./version-list.ts";
 import { createWizard, type WizardMode } from "./wizard.ts";
@@ -23,7 +26,7 @@ export interface ProjectsView {
   /** Fetches the workspace and re-renders the list. */
   reload(): Promise<void>;
   /** Opens the new/import wizard. */
-  openWizard(mode?: WizardMode): void;
+  openWizard(mode?: WizardMode, files?: File[]): void;
   /** The look chosen for a project; null when there is none. */
   lookOf(project: string): Promise<Look | null>;
   setLook(project: string, look: Look | null): Promise<void>;
@@ -35,6 +38,9 @@ export interface ProjectsOptions {
   /** Fetch implementation; injectable so tests can fake the server. */
   request?: typeof fetch;
 }
+
+/** With this many projects there is a field to search them. */
+const SEARCH_FROM = 4;
 
 const isFileProtocol = (): boolean => typeof location !== "undefined" && location.protocol === "file:";
 
@@ -90,10 +96,23 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     return pending;
   };
 
-  const context: ProjectsContext = { request, hooks, reload, openFile };
+  const isTaken = (name: string): boolean => {
+    const folder = name.trim().replace(/\s+/g, "-").toLowerCase();
+    return payload?.projects.some((project) => project.name.toLowerCase() === folder) ?? false;
+  };
+  const context: ProjectsContext = { request, hooks, reload, openFile, isTaken };
+  let menu: Menu | null = null;
+  const cardMenu = (): Menu => {
+    if (menu) return menu;
+    const root = el("div", "island menu hidden");
+    document.body.append(root);
+    return (menu = createMenu(root));
+  };
   const parts: CardParts = {
     versions: createVersionList(context),
-    unfolded: new Set(),
+    actions: createProjectActions(context),
+    menu: { open: (items, x, y) => cardMenu().open(items, x, y), close: () => menu?.close(), isOpen: () => menu?.isOpen() ?? false },
+    shown: { settings: new Set(), history: new Set(), designs: new Set() },
     screens: hooks.code ? createCodeScreenList(context, hooks.code) : null,
     setLook,
   };
@@ -103,8 +122,9 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
   });
 
   const drawToolbar = (): HTMLElement => {
-    const importProject = button("btn btn-outline btn-sm", "", () => wizard.open("git"));
-    showGlyph(importProject, "import", "Import project");
+    const importProject = button("btn btn-outline btn-sm", "", () => wizard.open("files"));
+    importProject.append(glyph("import"), "Import");
+    importProject.title = "Import files, a git repository, a folder or the code of an app";
     const refresh = button("btn btn-ghost btn-square btn-sm projects-refresh", "", () => void reload());
     refresh.title = "Refresh projects";
     refresh.setAttribute("aria-label", "Refresh projects");
@@ -131,20 +151,33 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       ];
     if (!payload) return [];
     const { projects } = payload;
-    return [drawSummary(payload), projects.length > 0 ? drawList(projects) : drawEmpty()];
+    if (projects.length === 0) return [drawSummary(payload), drawEmpty()];
+    fillList();
+    return [drawSummary(payload), ...(projects.length >= SEARCH_FROM ? [search] : []), list];
   };
 
-  const drawList = (projects: ProjectInfo[]): HTMLElement => {
-    const list = el("div", "projects-list");
-    list.append(...projects.map((project) => drawProjectCard(context, project, parts)));
-    return list;
+  const list = el("div", "projects-list");
+  const search = el("input", "input input-sm projects-search");
+  Object.assign(search, { type: "search", placeholder: "Search projects and designs", spellcheck: false });
+  search.setAttribute("aria-label", "Search projects and designs");
+  search.addEventListener("input", () => fillList());
+
+  const fillList = (): void => {
+    const projects = payload?.projects ?? [];
+    const query = projects.length >= SEARCH_FROM ? search.value : "";
+    const found = inOrder(projects, hooks.active()?.project).flatMap((project) => matching(project, query) ?? []);
+    list.replaceChildren(...found.map((project) => drawProjectCard(context, project, parts)));
+    if (found.length === 0) list.append(el("p", "empty-note", "No project or design has that in its name."));
   };
 
   const render = (): void => {
     const content = el("div", "projects-content");
     content.append(...drawContent());
+    const hadFocus = document.activeElement === search;
     container.replaceChildren(...(isFileProtocol() ? [] : [drawToolbar()]), content);
+    if (hadFocus) search.focus();
   };
+  if (!isFileProtocol()) acceptFiles(container, (files) => wizard.open("files", files));
 
   const loaded = async (): Promise<ProjectsPayload | null> => {
     if (!payload) await reload();
@@ -174,8 +207,6 @@ function drawSummary({ root, projects }: ProjectsPayload): HTMLElement {
     el("span", "projects-stat-sep", "·"),
     el("span", "projects-design-count", designCount(projects.reduce((total, project) => total + project.files.length, 0))),
   );
-  const top = el("div", "projects-summary-top");
-  top.append(el("span", "projects-eyebrow", "Workspace"), stats);
   const path = el("code", "projects-root");
   path.append(el("bdi", "", root));
   path.title = root;
@@ -183,7 +214,8 @@ function drawSummary({ root, projects }: ProjectsPayload): HTMLElement {
   row.append(icon("folder", "projects-icon projects-path-icon"), path);
   const summary = el("section", "projects-summary");
   summary.setAttribute("aria-label", "Workspace");
-  summary.append(top, row);
+  row.append(stats);
+  summary.append(row);
   return summary;
 }
 
@@ -194,7 +226,7 @@ function drawEmpty(): HTMLElement {
   empty.append(
     mark,
     el("strong", "projects-empty-title", "No projects yet"),
-    el("p", "projects-empty-copy", "Create one from a template, or connect the code of an app to design with its real screens."),
+    el("p", "projects-empty-copy", "Create one from a template, drop design files here, or import a repository, a folder or the code of an app."),
   );
   return empty;
 }

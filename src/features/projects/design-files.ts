@@ -1,0 +1,117 @@
+// Picks designs from the computer, by choosing files or dropping them.
+
+import type { NewDesign } from "../../api/projects.ts";
+import { DESIGN_FILES, designNameOf, isDesignFile, readDesignFile } from "../../core/design-file.ts";
+import { serializeDesign } from "../../core/format/serialize.ts";
+import { errorMessage } from "../../shared/text.ts";
+import { alertBox } from "../../ui/alert.ts";
+import { button, el } from "../../ui/dom.ts";
+import { glyph, glyphButton } from "../../ui/glyphs.ts";
+
+export interface ReadDesigns {
+  designs: NewDesign[];
+  /** What was wrong with the files that could not be read. */
+  problems: string[];
+}
+
+/** Reads design files; forms and app modules become designs too. */
+export async function readDesigns(files: Iterable<File>): Promise<ReadDesigns> {
+  const designs: NewDesign[] = [];
+  const problems: string[] = [];
+  for (const file of files) {
+    if (!isDesignFile(file.name)) {
+      problems.push(`${file.name} is neither a .slate design nor form JSON`);
+      continue;
+    }
+    try {
+      const text = await file.text();
+      const doc = await readDesignFile(file.name, text);
+      const isSlate = /\.slate$/i.test(file.name);
+      designs.push({ path: `${designNameOf(file.name) || "design"}.slate`, text: isSlate ? text : serializeDesign(doc) });
+    } catch (cause) {
+      problems.push(`${file.name}: ${errorMessage(cause)}`);
+    }
+  }
+  return { designs, problems };
+}
+
+/** Takes files dropped on an element, and marks it while they are held over it. */
+export function acceptFiles(element: HTMLElement, take: (files: File[]) => void): void {
+  let depth = 0;
+  const mark = (isOver: boolean): void => {
+    if (!isOver) depth = 0;
+    element.classList.toggle("drop-target", isOver);
+  };
+  const hasFiles = (event: DragEvent): boolean => event.dataTransfer?.types.includes("Files") ?? false;
+  element.addEventListener("dragenter", (event) => {
+    if (!hasFiles(event)) return;
+    depth += 1;
+    mark(true);
+  });
+  element.addEventListener("dragleave", (event) => {
+    if (hasFiles(event) && --depth <= 0) mark(false);
+  });
+  element.addEventListener("dragover", (event) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer!.dropEffect = "copy";
+  });
+  element.addEventListener("drop", (event) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    mark(false);
+    take([...event.dataTransfer!.files]);
+  });
+}
+
+/** Opens the file chooser of the browser. */
+export function chooseFiles(take: (files: File[]) => void): void {
+  const input = el("input");
+  Object.assign(input, { type: "file", accept: DESIGN_FILES, multiple: true });
+  input.addEventListener("change", () => take([...(input.files ?? [])]));
+  input.click();
+}
+
+export interface FilePicker {
+  element: HTMLElement;
+  designs(): NewDesign[];
+  add(files: File[]): Promise<void>;
+}
+
+export function createFilePicker(onAdd: (designs: NewDesign[]) => void): FilePicker {
+  const element = el("div", "file-picker");
+  const list = el("ul", "picked-files");
+  const problems = el("div", "picked-problems");
+  let picked: NewDesign[] = [];
+
+  const add = async (files: File[]): Promise<void> => {
+    const read = await readDesigns(files);
+    const added = new Set(read.designs.map(({ path }) => path));
+    picked = [...picked.filter(({ path }) => !added.has(path)), ...read.designs];
+    problems.replaceChildren(...read.problems.map((problem) => alertBox("warning", problem)));
+    draw();
+    if (picked.length > 0) onAdd(picked);
+  };
+
+  const draw = (): void => {
+    list.replaceChildren(
+      ...picked.map((design) => {
+        const row = el("li", "picked-file");
+        const remove = glyphButton("btn btn-ghost btn-xs", "close", `Leave out ${design.path}`, "Leave out", () => {
+          picked = picked.filter((other) => other !== design);
+          draw();
+        });
+        row.append(glyph("layer-frame"), el("span", "", design.path), remove);
+        return row;
+      }),
+    );
+  };
+
+  const zone = button("drop-zone", "", () => chooseFiles((files) => void add(files)));
+  zone.append(glyph("upload"), el("strong", "", "Drop files here or choose them"), el("span", "", ".slate designs, JSONForms layouts and app modules (.json)"));
+  acceptFiles(zone, (files) => void add(files));
+  element.append(zone, list, problems);
+  return { element, designs: () => picked, add };
+}

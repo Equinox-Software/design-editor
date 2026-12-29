@@ -1,5 +1,6 @@
 // Copying, pasting and dropping files on the canvas.
 
+import { isDesignFile } from "../core/design-file.ts";
 import { copyLayers } from "../core/clipboard.ts";
 import type { Editor } from "../core/state.ts";
 import type { Toast } from "../ui/alert.ts";
@@ -10,7 +11,7 @@ import { pointerPlace } from "./pointer.ts";
 
 const isImage = (file: File): boolean => file.type.startsWith("image/") || /\.(svg|png|jpe?g|gif|webp)$/i.test(file.name);
 
-export function attachClipboardInput(editor: Editor, viewport: HTMLElement, toast: Toast): void {
+export function attachClipboardInput(editor: Editor, viewport: HTMLElement, toast: Toast, openDesign: (file: File) => void): void {
   viewport.addEventListener("dragover", (event) => {
     if (editor.readOnly || !event.dataTransfer?.types.includes("Files")) return;
     event.preventDefault();
@@ -18,9 +19,16 @@ export function attachClipboardInput(editor: Editor, viewport: HTMLElement, toas
   });
   viewport.addEventListener("drop", (event) => {
     if (editor.readOnly) return;
-    const files = [...(event.dataTransfer?.files ?? [])].filter(isImage);
-    if (files.length === 0) return;
+    const dropped = [...(event.dataTransfer?.files ?? [])];
+    if (dropped.length === 0) return;
     event.preventDefault();
+    const files = dropped.filter(isImage);
+    if (files.length === 0) {
+      const design = dropped.find(({ name }) => isDesignFile(name));
+      if (design) openDesign(design);
+      else toast("Drop pictures, .slate designs or form JSON files here", "warning");
+      return;
+    }
     void importImageFiles(editor, viewport, files, pointerPlace(editor, viewport, event).world).then(({ ok, message }) => {
       if (!ok) toast(message ?? "Could not add those images", "error");
       else if (message) toast(message);

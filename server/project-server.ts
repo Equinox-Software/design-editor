@@ -7,6 +7,17 @@ import type { Framework } from "../src/core/components.ts";
 import { codebaseScreens, connectCodebase, disconnectCodebase, drawCodebaseScreens, languageOf } from "../workspace/codebase.ts";
 import { browseFolder, createProject, importCodebaseProject, importFolderProject, importGitProject } from "../workspace/create.ts";
 import { listProjects, listTemplates, type ProjectInfo, projectsRoot, readProjectFile } from "../workspace/files.ts";
+import {
+  addBlankDesign,
+  addDesigns,
+  copyDesign,
+  importDesigns,
+  type NewDesign,
+  removeDesign,
+  removeProject,
+  renameDesign,
+  renameProject,
+} from "../workspace/manage.ts";
 import { ConflictError, contentVersion, writeProjectFile } from "../workspace/save.ts";
 import { setLiveUrl, setLook, setProjectFramework, setTracking } from "../workspace/settings.ts";
 import { projectCommit, projectFileAt, projectHistory, restoreCommit } from "../workspace/versions.ts";
@@ -31,6 +42,14 @@ const TEXT = { "content-type": "text/plain; charset=utf-8" };
 const textOf = (value: unknown): string => String(value ?? "");
 const optional = (value: unknown): string | undefined => (typeof value === "string" && value.trim() ? value : undefined);
 
+function designsOf(value: unknown): NewDesign[] {
+  if (!Array.isArray(value)) throw new Error("designs must be a list");
+  return (value as Array<Partial<NewDesign> | null>).map((design) => {
+    if (typeof design?.path !== "string" || typeof design.text !== "string") throw new Error("a design needs a path and a text");
+    return { path: design.path, text: design.text };
+  });
+}
+
 async function importProject(root: string, body: Body): Promise<ProjectInfo> {
   const name = optional(body.name);
   const template = optional(body.template);
@@ -42,8 +61,10 @@ async function importProject(root: string, body: Body): Promise<ProjectInfo> {
       return importFolderProject(root, { path, name, template });
     case "codebase":
       return importCodebaseProject(root, { path, name, liveUrl: optional(body.liveUrl) });
+    case "files":
+      return importDesigns(root, { name: textOf(body.name), designs: designsOf(body.designs) });
     default:
-      throw new Error('import kind must be "git", "folder" or "codebase"');
+      throw new Error('import kind must be "git", "folder", "codebase" or "files"');
   }
 }
 
@@ -74,12 +95,29 @@ const ROUTES: Record<string, Handler> = {
     const { name, template } = await body();
     return Response.json(await createProject(root, { name: textOf(name), template: template === undefined ? undefined : String(template) }), { status: 201 });
   },
-  // Clones a git repository, copies a folder or links a codebase.
+  // Clones a git repository, copies a folder, links a codebase or takes the designs sent along.
   "POST /api/projects/import": async ({ root, body }) => Response.json(await importProject(root, await body()), { status: 201 }),
 
   // One file (?path=relative); &note= says what changed. Answers 409 when somebody else saved it.
   "GET /api/projects/:project/file": readFile,
   "PUT /api/projects/:project/file": writeFile,
+  // Goes to the versions of the project, from where it can be restored.
+  "DELETE /api/projects/:project/file": async ({ root, project, query }) => {
+    await removeDesign(root, project, textOf(query.get("path")));
+    return { removed: true };
+  },
+  "PUT /api/projects/:project/file/name": async ({ root, project, query, body }) => ({
+    path: await renameDesign(root, project, textOf(query.get("path")), textOf((await body()).path)),
+  }),
+  "POST /api/projects/:project/file/copy": async ({ root, project, query }) => ({ path: await copyDesign(root, project, textOf(query.get("path"))) }),
+  // Adds the `designs` of the body, or a blank one called `name`. Never replaces a file.
+  "POST /api/projects/:project/files": async ({ root, project, body }) => {
+    const { name, designs } = await body();
+    return { paths: designs === undefined ? await addBlankDesign(root, project, textOf(name)) : await addDesigns(root, project, designsOf(designs)) };
+  },
+
+  "PUT /api/projects/:project/name": async ({ root, project, body }) => renameProject(root, project, textOf((await body()).name)),
+  "DELETE /api/projects/:project": async ({ root, project }) => ({ trash: await removeProject(root, project) }),
 
   "POST /api/projects/:project/codebase": async ({ root, project, body }) => connectCodebase(root, project, textOf((await body()).path)),
   "DELETE /api/projects/:project/codebase": ({ root, project }) => disconnectCodebase(root, project),

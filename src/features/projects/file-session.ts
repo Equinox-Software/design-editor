@@ -51,6 +51,12 @@ export interface FileSessionHooks {
   compare(title: string, before: { label: string; doc: DesignDoc }, after: { label: string; doc: DesignDoc }): void;
 }
 
+/** A file of a project, or all of them without a path. */
+export interface Place {
+  project: string;
+  path?: string;
+}
+
 export interface FileSession {
   isDirty(): boolean;
   /** Calls the listener whenever the file or its dirty state changes. */
@@ -61,6 +67,8 @@ export interface FileSession {
   opened(project: string, path: string, text: string, version: string | null): Promise<void>;
   /** Saves to the project, with a note about the change; false when there is no project file or it did not work. */
   save(note?: string, isQuiet?: boolean): Promise<boolean>;
+  /** A project, or one of its files, has another name now, or is gone. */
+  moved(from: Place, to: Place | null): void;
   /** Looks for a newer version on the server. */
   refresh(): Promise<void>;
 }
@@ -166,6 +174,14 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
     return busy;
   };
 
+  const moved: FileSession["moved"] = (from, to) => {
+    editor.mapFiles((file) => {
+      if (file.project !== from.project || (from.path !== undefined && file.path !== from.path)) return file;
+      return to && { ...file, project: to.project, path: to.path ?? file.path };
+    });
+    check();
+  };
+
   const refresh = async (): Promise<void> => {
     const { file } = editor;
     if (!file?.version || busy) return;
@@ -189,6 +205,7 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
     check,
     opened,
     save,
+    moved,
     refresh,
   };
 }

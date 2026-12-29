@@ -154,6 +154,13 @@ export class Editor {
     this.redoStack = [];
   }
 
+  /** Changes which file the design belongs to, now and in every step of the history. */
+  mapFiles(change: (file: OpenFile) => OpenFile | null): void {
+    const mapped = (file: OpenFile | null): OpenFile | null => file && change(file);
+    this.file = mapped(this.file);
+    for (const step of [...this.undoStack, ...this.redoStack]) step.file = mapped(step.file);
+  }
+
   /** Puts the document back to where the pending step began. */
   cancelHistory(): void {
     if (this.pendingSnapshot === null) return;

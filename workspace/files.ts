@@ -143,17 +143,6 @@ export function sanitizeProjectName(raw: string): string {
   return name;
 }
 
-/** The name of a repository URL: the last path (or ssh) segment without .git. */
-export function repoNameFromUrl(url: string): string {
-  const trimmed = url.trim().replace(/\/+$/, "");
-  const segment =
-    trimmed
-      .split(/[/\\:]/)
-      .filter(Boolean)
-      .pop() ?? "";
-  return segment.replace(/\.git$/i, "");
-}
-
 /** A single path segment, safe to join onto the workspace root. */
 function segment(name: string): string {
   if (!name || name === "." || name === ".." || /[/\\\0]/.test(name)) throw new Error(`invalid project name "${name}"`);
@@ -184,6 +173,9 @@ export async function exists(path: string): Promise<boolean> {
 
 /** Workspace settings live next to the designs, in one small JSON file. */
 export const WORKSPACE_FILE = ".slate-workspace.json";
+
+/** Removed projects wait here, inside the workspace root, until somebody deletes them for good. */
+export const TRASH_DIR = ".trash";
 
 interface WorkspaceMeta {
   version: 1;

@@ -11,6 +11,11 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
   pages, navigation, searches, tables, buttons and dialogs. Every page becomes a linked screen to
   edit and preview, and the module exports in the same format. See
   [JSONForms layouts](jsonforms.md#server-driven-modules).
+- **Keeping projects in order** - add, rename, duplicate and delete designs, rename and remove projects, and
+  search them in the list. Deleted designs come back from the history, removed projects wait in `.trash`.
+  See [Projects](projects.md#keeping-order).
+- **Import files** - drop designs, form layouts or app modules on the list of projects, on a project or on the
+  canvas. The import dialog says what each source is for, and its folder picker can be searched.
 - **Build without Bun** - `npm run build:npm` makes the single-file editor with only Node.js
   installed. The README says how to open it from a bookmark.
 - **Example project for the introduction** - the first-run tour opens an example project to try things in, unless there is a design of your own already; `Replay introduction` in the settings opens it again and restarts the tour.
@@ -62,6 +67,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### Changed
 
+- **Projects list** - the open project comes first, and the settings and the history of a project are folded away.
 - **More room for the views** - Screens, Library, Checks and the code use the whole width of the window. The
   tabs, the counts and the buttons of a view share one row, and equal connections of a screen are one line.
 - **Edit card** - the name, lock, copy and delete stay in sight at the top, and the settings are in

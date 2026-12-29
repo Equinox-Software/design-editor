@@ -5,16 +5,8 @@ import { basename, join } from "node:path";
 import { browseFolder, createProject, importFolderProject, importGitProject } from "../../workspace/create.ts";
 import { connectCodebase, disconnectCodebase } from "../../workspace/codebase.ts";
 import { handleProjectsRequest } from "../../server/project-server.ts";
-import {
-  listProjects,
-  listSlateFiles,
-  listTemplates,
-  PROJECT_TEMPLATES,
-  readProject,
-  readProjectFile,
-  repoNameFromUrl,
-  sanitizeProjectName,
-} from "../../workspace/files.ts";
+import { listProjects, listSlateFiles, listTemplates, PROJECT_TEMPLATES, readProject, readProjectFile, sanitizeProjectName } from "../../workspace/files.ts";
+import { repoNameFromUrl } from "../../src/shared/git-hosts.ts";
 import { projectCommit, projectHistory, restoreCommit } from "../../workspace/versions.ts";
 import { setProjectFramework } from "../../workspace/settings.ts";
 import { writeProjectFile } from "../../workspace/save.ts";

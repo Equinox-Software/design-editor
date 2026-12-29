@@ -18,10 +18,25 @@ If `C:\dev\slate` does not exist yet when the editor starts on Windows, projects
 `~\.local\share\slate\projects` are moved there.
 
 Every folder in the root is one project. The folder icon at the top left lists them
-with their `.slate` files; a click opens one. The name beside it shows which project file is
-open.
+with their designs, the open project first and then the ones changed last; a click opens a design.
+The name beside the icon shows which project file is open. From four projects on, a field searches
+the names of projects and designs.
 
-Each card carries its **project settings** - the **framework** the designs are built for
+## Keeping order
+
+- `+` on a project makes a **new design** in it. Slashes in the name make folders: `checkout/payment`.
+- The menu of a project (`…`) also **adds files**, or the open design while that belongs to no project,
+  and **renames** or **removes** the project. Files can be dropped on a project too.
+- The menu of a design **renames**, **duplicates** or **deletes** it. Each of these is a version, so a
+  deleted design comes back from the `History` of the project.
+- A removed project is not deleted: its folder moves to `.trash` in the workspace root. Move it back to
+  have it again, or delete it there for good.
+
+The open design follows when it or its project gets another name.
+
+## Project settings
+
+`Settings` on a card holds its **project settings** - the **framework** the designs are built for
 (`MUI (React)`, `egui (Rust)` or `daisyUI (Tailwind)`), its [look](design-editor.md#component-looks-and-frameworks),
 the git repository it is pushed to and its **codebase** link - and its **History**. Switching the
 framework warns when the project's designs use components that framework does not have.
@@ -36,26 +51,27 @@ sheets (icon sheet), plus a blank design. Each card has a short description.
 Leaving Blank is fine: a workspace without a chosen template starts from one
 empty Home screen. The new design opens right away.
 
-**From code** creates a project that is connected to a codebase right away (see
-[Connecting a codebase](#connecting-a-codebase)).
+**Import** makes a project of something that is there already:
 
-An existing project comes in two ways:
-
-- **From git** - paste an HTTPS, SSH or `git@` repository URL (or a local
+- **Files** - drop `.slate` designs, JSONForms layouts or app modules (`.json`), or choose them. Dropping
+  them anywhere on the list of projects opens the import with them.
+- **Git** - paste an HTTPS, SSH or `git@` repository URL (or a local
   repository path). The repository is shallow-cloned into the workspace and
   its first `.slate` design opens. Private repos use the machine's git
   credentials (`~/.gitconfig`, credential helper, SSH keys).
-- **Copy folder** - browse the filesystem (the `↑ Up` button and the editable
-  path field move around), pick a folder and it is copied into the workspace -
-  skipping junk like `.git`, `node_modules`, `dist` or `.venv`.
+- **Folder** - pick a folder and it is copied into the workspace -
+  skipping junk like `.git`, `node_modules`, `dist` or `.venv`. The picker starts where it was last, can
+  be searched, and leaves out hidden folders until you ask for them.
+- **App code** - connects a new project to a codebase, which stays where it is (see
+  [Connecting a codebase](#connecting-a-codebase)).
 
-Both also take an optional **Starter design**: pick a template and
+**More options** has the look of the project and, for a repository or a folder, a **Starter design**: pick a template and
 its design is added to the imported workspace (as its own file), so a cloned
 code repository without `.slate` files still starts with something to design
 in. The default adds nothing.
 
-The project's folder name comes from the name field; it defaults to the
-repository or folder name and is sanitized to one safe path segment.
+The project's folder name comes from the name field, which follows the file, repository or folder until
+you type one. It is sanitized to one safe path segment.
 
 ## Templates
 
@@ -155,26 +171,31 @@ A project can also keep the address of its running app, for the [`Live` tab](liv
 
 `serve.ts` exposes the workspace over HTTP (see `server/project-server.ts`):
 
-| Route                                                | What it does                                                                                 |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `GET /api/projects`                                  | Workspace root, templates (with descriptions) and every project with its files and codebase. |
-| `POST /api/projects`                                 | Create a project: `{ name, template }`.                                                      |
-| `POST /api/projects/import`                          | `{ kind: "git", url, name?, template? }` or `{ kind: "folder", path, name?, template? }`.    |
-| `GET /api/projects/<name>/file?path=`                | Read one file.                                                                               |
-| `PUT /api/projects/<name>/file?path=`                | Write one file; returns the new version, or 409 when it was changed in the meantime.         |
-| `PUT /api/projects/<name>/framework`                 | Save the project's framework: `{ framework }`.                                               |
-| `POST /api/projects/<name>/codebase`                 | Connect a codebase: `{ path }`.                                                              |
-| `DELETE /api/projects/<name>/codebase`               | Disconnect it.                                                                               |
-| `GET`, `POST /api/projects/<name>/screens`           | List the screens in the code, and draw some of them.                                         |
-| `PUT /api/projects/<name>/live`, `look`, `tracking`  | The address of the running app, the component look, the sources of requirements.             |
-| `GET /api/projects/<name>/history`                   | Recent commits of the workspace.                                                             |
-| `GET /api/projects/<name>/history/<hash>/file?path=` | A file as it was in that version.                                                            |
-| `GET /api/projects/<name>/history/<hash>`            | One commit with its files and patch.                                                         |
-| `POST /api/projects/<name>/history/<hash>/restore`   | Bring that version back as a new commit.                                                     |
-| `GET`, `PUT`, `DELETE /api/projects/<name>/remote`   | Where the project is pushed to.                                                              |
-| `POST /api/projects/<name>/remote/push`, `pull`      | Exchange versions with it.                                                                   |
-| `GET /api/fs/browse?path=`                           | List folders for the folder picker.                                                          |
-| `GET /api/network`                                   | The local URL and LAN `Network:` URLs, when started with `--host`.                           |
+| Route                                                          | What it does                                                                                                                                                                                                    |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/projects`                                            | Workspace root, templates (with descriptions) and every project with its files and codebase.                                                                                                                    |
+| `POST /api/projects`                                           | Create a project: `{ name, template }`.                                                                                                                                                                         |
+| `POST /api/projects/import`                                    | `{ kind: "git", url }`, `{ kind: "folder", path }` or `{ kind: "codebase", path, liveUrl? }`, each with `name?` and all but the last with `template?`; or `{ kind: "files", name, designs: [{ path, text }] }`. |
+| `PUT /api/projects/<name>/name`, `DELETE /api/projects/<name>` | Rename a project: `{ name }`, or move it to `.trash`.                                                                                                                                                           |
+| `POST /api/projects/<name>/files`                              | Add a blank design `{ name }`, or `{ designs: [{ path, text }] }`; never replaces a file.                                                                                                                       |
+| `PUT /api/projects/<name>/file/name?path=`                     | Rename a design: `{ path }`.                                                                                                                                                                                    |
+| `POST /api/projects/<name>/file/copy?path=`                    | Duplicate a design.                                                                                                                                                                                             |
+| `DELETE /api/projects/<name>/file?path=`                       | Delete a design; it stays in the history.                                                                                                                                                                       |
+| `GET /api/projects/<name>/file?path=`                          | Read one file.                                                                                                                                                                                                  |
+| `PUT /api/projects/<name>/file?path=`                          | Write one file; returns the new version, or 409 when it was changed in the meantime.                                                                                                                            |
+| `PUT /api/projects/<name>/framework`                           | Save the project's framework: `{ framework }`.                                                                                                                                                                  |
+| `POST /api/projects/<name>/codebase`                           | Connect a codebase: `{ path }`.                                                                                                                                                                                 |
+| `DELETE /api/projects/<name>/codebase`                         | Disconnect it.                                                                                                                                                                                                  |
+| `GET`, `POST /api/projects/<name>/screens`                     | List the screens in the code, and draw some of them.                                                                                                                                                            |
+| `PUT /api/projects/<name>/live`, `look`, `tracking`            | The address of the running app, the component look, the sources of requirements.                                                                                                                                |
+| `GET /api/projects/<name>/history`                             | Recent commits of the workspace.                                                                                                                                                                                |
+| `GET /api/projects/<name>/history/<hash>/file?path=`           | A file as it was in that version.                                                                                                                                                                               |
+| `GET /api/projects/<name>/history/<hash>`                      | One commit with its files and patch.                                                                                                                                                                            |
+| `POST /api/projects/<name>/history/<hash>/restore`             | Bring that version back as a new commit.                                                                                                                                                                        |
+| `GET`, `PUT`, `DELETE /api/projects/<name>/remote`             | Where the project is pushed to.                                                                                                                                                                                 |
+| `POST /api/projects/<name>/remote/push`, `pull`                | Exchange versions with it.                                                                                                                                                                                      |
+| `GET /api/fs/browse?path=`                                     | List folders for the folder picker.                                                                                                                                                                             |
+| `GET /api/network`                                             | The local URL and LAN `Network:` URLs, when started with `--host`.                                                                                                                                              |
 
 Every path resolves inside the project folder, so a request cannot read or
 write outside it; `.git` and the workspace settings are not design files; and

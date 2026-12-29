@@ -3,12 +3,12 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding-top: 2px;
-  border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
 }
 
-.project-details > * + * {
-  border-top: 1px solid color-mix(in srgb, var(--border) 48%, transparent);
+/* The settings and the versions stay folded away until somebody wants them. */
+.project-folds {
+  display: flex;
+  gap: 4px;
 }
 
 .project-settings,
@@ -74,20 +74,10 @@
   gap: 1px;
 }
 
-.project-history {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  padding: 4px 0 2px;
-}
-
 .history-toggle {
   display: inline-flex;
   align-items: center;
-  align-self: flex-start;
   gap: 6px;
-  margin-left: -4px;
   padding: 4px 7px;
   border: none;
   border-radius: 7px;
@@ -108,10 +98,10 @@
   color: var(--accent);
 }
 
-.history-toggle-icon {
+.history-toggle .glyph {
   flex: none;
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
 }
 
 .framework-missing {
@@ -134,7 +124,7 @@
   background: var(--surface);
 }
 
-.project-history .history-list {
+.history-holder .history-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -144,17 +134,17 @@
   overflow: visible;
 }
 
-.project-history .history-entry {
+.history-holder .history-entry {
   min-width: 0;
 }
 
-.project-history .history-entry + .history-entry {
+.history-holder .history-entry + .history-entry {
   margin-top: 2px;
   padding-top: 5px;
   border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
 }
 
-.project-history .history-row {
+.history-holder .history-row {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -171,11 +161,11 @@
   cursor: default;
 }
 
-.project-history .history-row:hover {
+.history-holder .history-row:hover {
   background: transparent;
 }
 
-.project-history .history-main {
+.history-holder .history-main {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -183,7 +173,7 @@
   min-width: 0;
 }
 
-.project-history .history-hash {
+.history-holder .history-hash {
   flex: none;
   padding: 1px 5px;
   border-radius: 4px;
@@ -194,7 +184,7 @@
   line-height: 1.5;
 }
 
-.project-history .history-subject {
+.history-holder .history-subject {
   flex: 1 1 110px;
   min-width: 0;
   overflow: hidden;
@@ -204,14 +194,14 @@
   font-weight: 500;
 }
 
-.project-history .history-date {
+.history-holder .history-date {
   flex: none;
   color: var(--muted);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
-.project-history .history-actions {
+.history-holder .history-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;

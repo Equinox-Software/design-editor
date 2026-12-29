@@ -416,6 +416,7 @@ attachInteractions(editor, viewport, {
   tag: actions.tagForAgent,
   save: actions.save,
   open: actions.openFile,
+  openDesign: (file) => void localFiles.open(file),
   shortcuts: () => openDocs("shortcuts"),
   preview: actions.preview,
   fit: actions.fitDesign,

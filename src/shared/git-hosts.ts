@@ -48,3 +48,13 @@ export function shortAddress(url: string): string {
 
 /** Hides a password in an address. */
 export const withoutPassword = (url: string): string => url.replace(/^(\w+:\/\/[^:@/]*):[^@/]*@/, "$1@");
+
+/** The name of a repository: the last part of its address without .git. */
+export function repoNameFromUrl(url: string): string {
+  const parts = url
+    .trim()
+    .replace(/\/+$/, "")
+    .split(/[/\\:]/)
+    .filter(Boolean);
+  return (parts.pop() ?? "").replace(/\.git$/i, "");
+}

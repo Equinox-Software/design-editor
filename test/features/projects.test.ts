@@ -72,7 +72,8 @@ function fakeFetch(calls: Call[], overrides: Record<string, () => Response> = {}
       return Response.json({ saved: true, project: "demo", path: "screens/home.slate", version: HISTORY[0] });
     if (url.startsWith("api/projects/demo/file")) return new Response('name "Home"');
     if (url.startsWith("api/projects/fresh/file")) return new Response('name "Fresh"');
-    if (url.startsWith("api/fs/browse")) return Response.json({ path: "/home/user", parent: "/home", dirs: [{ name: "designs", path: "/home/user/designs" }] });
+    if (url.startsWith("api/fs/browse"))
+      return Response.json({ path: "/home/user", parent: "/home", dirs: [{ name: "designs", path: "/home/user/designs" }], designs: 1 });
     return new Response("not found", { status: 404 });
   }) as typeof fetch;
 }
@@ -127,7 +128,7 @@ describe("projects view", () => {
     const h = await setup();
     expect(h.container.textContent).toContain("demo");
     expect(h.container.textContent).toContain("2 projects");
-    expect(h.container.textContent).toContain("screens/home.slate");
+    expect(h.container.textContent).toContain("screens/home");
 
     click([...h.container.querySelectorAll(".project-file")][0]);
     await flush();
@@ -355,7 +356,6 @@ describe("projects view", () => {
   test("the overview summarises the workspace and marks the open design", async () => {
     const h = await setup({}, { active: () => ({ project: "demo", path: "screens/home.slate" }) });
     const summary = h.container.querySelector(".projects-summary")!;
-    expect(summary.querySelector(".projects-eyebrow")?.textContent).toBe("Workspace");
     expect(summary.querySelector(".projects-count")?.textContent).toBe("2 projects");
     expect(summary.querySelector(".projects-design-count")?.textContent).toBe("1 design");
     expect(summary.querySelector(".projects-root")?.textContent).toBe("/workspace");
@@ -366,19 +366,20 @@ describe("projects view", () => {
     const demo = cards[0];
     expect(demo.classList.contains("active")).toBe(true);
     expect(demo.querySelector(".project-avatar")?.textContent).toBe("D");
-    expect(demo.querySelector(".project-meta")?.textContent).toBe("1 design · 2.0 KB");
+    expect(demo.querySelector(".project-meta")?.textContent).toBe("1 design");
     expect(demo.querySelector(".project-open-chip")?.textContent).toBe("Open");
     const file = demo.querySelector<HTMLButtonElement>(".project-file")!;
     expect(file.classList.contains("active")).toBe(true);
     expect(file.getAttribute("aria-current")).toBe("true");
     expect(file.querySelector(".project-file-icon")).toBeTruthy();
-    expect(file.querySelector(".project-file-size")?.textContent).toBe("2.0 KB");
+    expect(file.textContent).toBe("screens/home");
+    expect(file.title).toBe("/workspace/demo/screens/home.slate · 2.0 KB");
     expect(demo.querySelector(".project-details .project-settings")).toBeTruthy();
 
     const linked = cards[1];
     expect(linked.classList.contains("active")).toBe(false);
     expect(linked.querySelector(".project-avatar")?.textContent).toBe("L");
-    expect(linked.querySelector(".project-empty")?.textContent).toBe("No .slate designs in this project.");
+    expect(linked.querySelector(".project-empty")?.textContent).toBe("No designs yet. Drop files here or start a new one.");
     expect(linked.querySelector(".project-codebase .codebase-label")?.textContent).toBe("Codebase");
     expect(linked.querySelector(".project-codebase .codebase-path")?.textContent).toBe("/code/app");
     expect([...linked.querySelectorAll(".project-row-actions button")].map((entry) => entry.getAttribute("aria-label"))).toEqual(["Change", "Disconnect"]);
@@ -390,7 +391,7 @@ describe("projects view", () => {
     expect(h.container.querySelector(".projects-design-count")?.textContent).toBe("0 designs");
     expect(h.container.querySelector(".projects-list")).toBeNull();
     expect(h.container.querySelector(".projects-empty-title")?.textContent).toBe("No projects yet");
-    expect(h.container.querySelector(".projects-empty-copy")?.textContent).toContain("connect the code of an app");
+    expect(h.container.querySelector(".projects-empty-copy")?.textContent).toContain("drop design files here");
     expect(h.container.querySelector(".projects-empty-mark")?.getAttribute("src")).toBe("./favicon.svg");
   });
 
@@ -469,6 +470,159 @@ describe("projects view", () => {
     expect(entry.querySelector(".history-main .history-date")?.textContent).toBe("just now");
     expect([...entry.querySelectorAll(".history-actions button")].map((item) => item.getAttribute("aria-label"))).toEqual(["Diff", "Restore version aaa1111"]);
     expect(h.container.querySelector(".projects-summary .projects-count")?.textContent).toBe("2 projects");
+  });
+});
+
+describe("managing projects", () => {
+  beforeEach(() => {
+    document.body.replaceChildren();
+  });
+
+  const menuItem = (label: string): HTMLButtonElement | undefined =>
+    [...document.querySelectorAll<HTMLButtonElement>(".menu button")].find((entry) => entry.querySelector("span")?.textContent === label);
+  const openDialog = (): HTMLElement => document.querySelector("dialog.ask") as HTMLElement;
+  const answerName = async (name: string): Promise<void> => {
+    openDialog().querySelector("input")!.value = name;
+    openDialog()
+      .querySelector("form")!
+      .dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("submit") as unknown as Event);
+    await flush();
+  };
+  const pick = async (h: Harness, more: string, label: string): Promise<void> => {
+    click(h.container.querySelector(`[aria-label="More for ${more}"]`));
+    click(menuItem(label));
+    await flush();
+  };
+
+  test("a design is renamed, and the open one follows", async () => {
+    const moves: unknown[] = [];
+    const h = await setup(
+      { "PUT api/projects/demo/file/name": () => Response.json({ path: "screens/start.slate" }) },
+      { moved: (from, to) => moves.push([from, to]) },
+    );
+    await pick(h, "screens/home", "Rename…");
+    expect(openDialog().querySelector("input")!.value).toBe("screens/home");
+    await answerName("screens/start");
+    const put = h.calls.find((call) => call.method === "PUT")!;
+    expect([put.url, JSON.parse(put.body)]).toEqual(["api/projects/demo/file/name?path=screens%2Fhome.slate", { path: "screens/start" }]);
+    expect(moves).toEqual([
+      [
+        { project: "demo", path: "screens/home.slate" },
+        { project: "demo", path: "screens/start.slate" },
+      ],
+    ]);
+  });
+
+  test("a project cannot take the name of another one", async () => {
+    const h = await setup();
+    await pick(h, "demo", "Rename…");
+    await answerName("Linked");
+    expect(openDialog().querySelector("input")!.validationMessage).toContain("already a project");
+    expect(h.calls.some((call) => call.method === "PUT")).toBe(false);
+  });
+
+  test("removing a project asks first and says where it went", async () => {
+    const moves: unknown[] = [];
+    const h = await setup(
+      { "DELETE api/projects/linked": () => Response.json({ trash: "/workspace/.trash/linked" }) },
+      { moved: (from, to) => moves.push([from, to]) },
+    );
+    await pick(h, "linked", "Remove…");
+    expect(openDialog().textContent).toContain("The connected code stays as it is.");
+    expect(h.calls.some((call) => call.method === "DELETE")).toBe(false);
+    click(button(openDialog(), "Remove"));
+    await flush();
+    expect(moves).toEqual([[{ project: "linked" }, null]]);
+    expect(h.toasts).toContain("Removed linked. It is kept in /workspace/.trash/linked");
+  });
+
+  test("the open design can be added only while it belongs to no project", async () => {
+    const h = await setup(
+      { "POST api/projects/demo/files": () => Response.json({ paths: ["Sketch.slate"] }) },
+      { looseDesign: () => ({ name: "Sketch", text: 'name "Sketch"' }) },
+    );
+    await pick(h, "demo", "Add the open design");
+    const post = h.calls.find((call) => call.url === "api/projects/demo/files")!;
+    expect(JSON.parse(post.body)).toEqual({ designs: [{ path: "Sketch", text: 'name "Sketch"' }] });
+    expect(h.opened[0]?.path).toBe("Sketch.slate");
+
+    const other = await setup({}, { looseDesign: () => null });
+    click(other.container.querySelector('[aria-label="More for demo"]'));
+    expect([...document.querySelectorAll(".menu:not(.hidden) button span")].map((entry) => entry.textContent)).not.toContain("Add the open design");
+  });
+
+  test("many projects are searched by their name and by their designs", async () => {
+    const projects = ["alpha", "beta", "gamma", "delta"].map((name, index) => ({
+      ...PROJECT,
+      name,
+      files: [1, 2].map((part) => ({ path: `${name}-${part}.slate`, name: `${name}-${part}.slate`, size: 1, modified: index * 1000 + 1 })),
+    }));
+    const h = await setup(
+      { "GET api/projects": () => Response.json({ root: "/workspace", templates: [], projects }) },
+      { active: () => ({ project: "beta", path: "x" }) },
+    );
+    const names = (): Array<string | null> => [...h.container.querySelectorAll(".project-name")].map((entry) => entry.textContent);
+    expect(names()).toEqual(["beta", "delta", "gamma", "alpha"]);
+    const search = h.container.querySelector<HTMLInputElement>(".projects-search")!;
+    const find = (query: string): void => {
+      search.value = query;
+      search.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("input") as unknown as Event);
+    };
+    find("gamma-2");
+    expect([names(), h.container.querySelectorAll(".project-file").length]).toEqual([["gamma"], 1]);
+    find("nothing");
+    expect(h.container.querySelector(".projects-list")?.textContent).toBe("No project or design has that in its name.");
+  });
+
+  test("a long list of designs is cut until somebody asks for the rest", async () => {
+    const files = Array.from({ length: 12 }, (_, index) => ({ path: `s${index}.slate`, name: `s${index}.slate`, size: 1, modified: 1 }));
+    const h = await setup(
+      { "GET api/projects": () => Response.json({ root: "/workspace", templates: [], projects: [{ ...PROJECT, files }] }) },
+      { active: () => ({ project: "demo", path: "s9.slate" }) },
+    );
+    expect(h.container.querySelectorAll(".project-file")).toHaveLength(7);
+    click(button(h.container, "Show all 12"));
+    expect(h.container.querySelectorAll(".project-file")).toHaveLength(12);
+  });
+
+  test("dropped files become a project named after the first one", async () => {
+    const h = await setup();
+    const form = JSON.stringify({ type: "VerticalLayout", elements: [{ type: "Label", text: "Hi" }] });
+    h.view.openWizard("files", [new File([form], "order.ui.json"), new File(['name "B"\n'], "b.slate"), new File(["x"], "photo.txt.exe")]);
+    await flush();
+    const dialog = h.wizard()!.querySelector(".wizard") as HTMLElement;
+    expect([...dialog.querySelectorAll(".picked-file > span")].map((entry) => entry.textContent)).toEqual(["order.slate", "b.slate"]);
+    expect(dialog.querySelector(".picked-problems")?.textContent).toContain("photo.txt.exe is neither");
+    expect(dialog.querySelector<HTMLInputElement>("#wizard-files-name")!.value).toBe("order");
+    dialog.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("submit") as unknown as Event);
+    await flush();
+    const body = JSON.parse(h.calls.find((call) => call.url === "api/projects/import")!.body) as {
+      kind: string;
+      name: string;
+      designs: Array<{ path: string; text: string }>;
+    };
+    expect([body.kind, body.name, body.designs.map(({ path }) => path)]).toEqual(["files", "order", ["order.slate", "b.slate"]]);
+    expect(body.designs[0].text).toContain('name "order"');
+  });
+
+  test("a suggested name follows its source, a typed one stays", async () => {
+    const h = await setup();
+    h.view.openWizard("git");
+    const dialog = h.wizard()!.querySelector(".wizard") as HTMLElement;
+    const type = (id: string, value: string): void => {
+      const input = dialog.querySelector<HTMLInputElement>(id)!;
+      input.value = value;
+      input.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("input") as unknown as Event);
+    };
+    type("#wizard-git-url", "https://example.com/team/demo.git");
+    expect(dialog.querySelector<HTMLInputElement>("#wizard-git-name")!.value).toBe("demo");
+    expect(dialog.querySelector(".wizard-status")?.textContent).toContain("already a project");
+    click(dialog.querySelector("[data-mode=files]"));
+    expect(dialog.querySelector<HTMLInputElement>("#wizard-files-name")!.value).toBe("");
+    type("#wizard-files-name", "mine");
+    click(dialog.querySelector("[data-mode=git]"));
+    type("#wizard-git-url", "https://example.com/team/other.git");
+    expect(dialog.querySelector<HTMLInputElement>("#wizard-git-name")!.value).toBe("mine");
   });
 });
 

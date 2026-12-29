@@ -170,6 +170,27 @@ describe("opening and saving project files", () => {
     expect(server.requests.some((entry) => entry.key === "shop/tokens.slate")).toBe(true);
   });
 
+  test("a renamed file is followed, also by undo, and a removed one is let go", async () => {
+    const server = mockServer({ "demo/a.slate": { text: 'name "A"\n', version: "v1" } });
+    globalThis.fetch = server.fetchImpl;
+    const editor = new Editor(createDoc("start"));
+    const session = createFileSession(editor, { toast: () => {}, changed: () => {}, saved: () => {}, compare: () => {} });
+    await session.opened("demo", "a.slate", 'name "A"\n', "v1");
+    editor.update((design) => (design.name = "changed"));
+
+    session.moved({ project: "other" }, { project: "wrong" });
+    session.moved({ project: "demo", path: "a.slate" }, { project: "demo", path: "b.slate" });
+    session.moved({ project: "demo" }, { project: "shop" });
+    expect(editor.file).toMatchObject({ project: "shop", path: "b.slate", version: "v1" });
+    expect(storedFile(storage)).toMatchObject({ project: "shop", path: "b.slate" });
+    expect(session.isDirty()).toBe(true);
+    editor.undo();
+    expect(editor.file).toMatchObject({ project: "shop", path: "b.slate" });
+
+    session.moved({ project: "shop" }, null);
+    expect([editor.file, storedFile(storage), session.isDirty()]).toEqual([null, null, false]);
+  });
+
   test("edits make the session dirty and notify the UI", async () => {
     const server = mockServer({ "shop/home.slate": { text: 'name "Home"\n', version: "v1" } });
     const editor = editorWith();

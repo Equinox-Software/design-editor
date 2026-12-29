@@ -4,6 +4,7 @@ import type { CodeDesign, CodeOptions, HistoryEntry, ProjectInfo } from "../../a
 import type { Framework } from "../../core/components.ts";
 import type { Look } from "../../core/looks.ts";
 import type { Toast } from "../../ui/alert.ts";
+import type { Place } from "./file-session.ts";
 
 export interface ProjectHooks {
   /** A project file was opened: the editor should show it. */
@@ -11,6 +12,10 @@ export interface ProjectHooks {
   /** The file currently open, highlighted in the list. */
   active: () => { project: string; path: string } | null;
   toast: Toast;
+  /** The open design while it belongs to no project. */
+  looseDesign?: () => { name: string; text: string } | null;
+  /** A project or a design has another name now, or is gone. */
+  moved?: (from: Place, to: Place | null) => void;
   /** Screens were drawn from code: a new design for `path`, or more screens for the open one. */
   openCode?: (project: string, path: string, result: CodeDesign, mode: "open" | "add") => void;
   code?: {
@@ -38,4 +43,6 @@ export interface ProjectsContext {
   /** Fetches the projects again and draws the panel. */
   reload(): Promise<void>;
   openFile(project: string, path: string): Promise<void>;
+  /** Whether a project of that name is there already. */
+  isTaken(name: string): boolean;
 }

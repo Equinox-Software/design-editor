@@ -10,13 +10,13 @@ import {
   projectDir,
   type ProjectInfo,
   readProject,
-  repoNameFromUrl,
   sanitizeProjectName,
   SKIP_DIRS,
   templateText,
   updateMeta,
   writeMeta,
 } from "./files.ts";
+import { repoNameFromUrl } from "../src/shared/git-hosts.ts";
 import { commitWorkspace } from "./git.ts";
 import { writeDesign } from "./save.ts";
 import { folderAt, webAddress } from "./settings.ts";
@@ -135,6 +135,8 @@ export interface BrowseResult {
   path: string;
   parent: string | null;
   dirs: Array<{ name: string; path: string }>;
+  /** How many designs are right in this folder. */
+  designs: number;
 }
 
 /** A folder listing for the wizard's local-folder picker. */
@@ -145,5 +147,6 @@ export async function browseFolder(rawPath: string): Promise<BrowseResult> {
     .filter((entry) => entry.isDirectory() && !SKIP_DIRS.has(entry.name))
     .map((entry) => ({ name: entry.name, path: join(target, entry.name) }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  return { path: target, parent: dirname(target) === target ? null : dirname(target), dirs };
+  const designs = entries.filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith(".slate")).length;
+  return { path: target, parent: dirname(target) === target ? null : dirname(target), dirs, designs };
 }

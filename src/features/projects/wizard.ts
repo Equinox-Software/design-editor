@@ -1,18 +1,21 @@
-// Creates a project from a template, or imports one from git, a folder of
-// designs or the code of an app.
+// Creates a project from a template, or imports one from files, git, a folder
+// or the code of an app.
 
-import { createProject, importProject, type ProjectInfo, type ProjectTemplate, setProjectLook } from "../../api/projects.ts";
+import { createProject, importProject, type NewDesign, type ProjectInfo, type ProjectTemplate, setProjectLook } from "../../api/projects.ts";
 import type { Look } from "../../core/looks.ts";
 import { errorMessage } from "../../shared/text.ts";
 import { say } from "../../ui/alert.ts";
 import { button, el } from "../../ui/dom.ts";
 import { lookSelect } from "../../ui/look-select.ts";
 import type { ProjectsContext } from "./context.ts";
+import { createFilePicker, type FilePicker } from "./design-files.ts";
+import { designLabel } from "./project-actions.ts";
 import { createFolderBrowser, type FolderBrowser } from "./folder-browser.ts";
-import { glyphButton } from "../../ui/glyphs.ts";
+import { repoNameFromUrl } from "../../shared/git-hosts.ts";
+import { glyph, type Glyph, glyphButton } from "../../ui/glyphs.ts";
 import { removeAfterExit } from "../../ui/leave.ts";
 
-export type WizardMode = "new" | "codebase" | "git" | "folder";
+export type WizardMode = "new" | "files" | "git" | "folder" | "codebase";
 
 export interface WizardHooks {
   templates(): ProjectTemplate[];
@@ -21,14 +24,18 @@ export interface WizardHooks {
 }
 
 export interface Wizard {
-  open(mode?: WizardMode): void;
+  /** Opens the dialog, with files to import when they were dropped somewhere. */
+  open(mode?: WizardMode, files?: File[]): void;
 }
 
-const MODES: Array<{ id: WizardMode; label: string; submit: string }> = [
-  { id: "new", label: "New project", submit: "Create project" },
-  { id: "codebase", label: "From code", submit: "Connect code" },
-  { id: "git", label: "From git", submit: "Clone project" },
-  { id: "folder", label: "Copy folder", submit: "Import folder" },
+const NEW = { title: "New project", submit: "Create project" };
+
+/** Where a project can come from. */
+const SOURCES: Array<{ id: Exclude<WizardMode, "new">; label: string; hint: string; icon: Glyph; submit: string }> = [
+  { id: "files", label: "Files", hint: "Designs and form JSON", icon: "upload", submit: "Import files" },
+  { id: "git", label: "Git", hint: "Clone a repository", icon: "git", submit: "Clone project" },
+  { id: "folder", label: "Folder", hint: "Copy it into the workspace", icon: "folder", submit: "Import folder" },
+  { id: "codebase", label: "App code", hint: "Design with its screens", icon: "code", submit: "Connect code" },
 ];
 
 const BLANK: ProjectTemplate = { id: "blank", label: "Blank design", description: "", category: "starter" };
@@ -93,6 +100,9 @@ function templateIcon(category: TemplateCategory): HTMLElement {
 /** The input fields of one mode, and what it does with them. */
 interface Page {
   fields: HTMLElement[];
+  /** Fields most people leave as they are. */
+  more?: HTMLElement[];
+  name: HTMLInputElement;
   focus(): void;
   submit(say: (text: string) => void): Promise<ProjectInfo>;
 }
@@ -111,30 +121,59 @@ function textInput(settings: { id?: string; name?: string; value?: string; place
 
 const nameInput = (id: string, value = "", placeholder = "Project name"): HTMLInputElement => textInput({ id, name: "name", value, placeholder });
 
+/** A name that follows what is chosen, until somebody types one. */
+function followingName(id: string, choices: Choices): { name: HTMLInputElement; suggest(value: string): void } {
+  const name = nameInput(id, choices.typedName || choices.suggestedName);
+  name.addEventListener("input", () => (choices.typedName = name.value));
+  return {
+    name,
+    suggest(value) {
+      choices.suggestedName = value;
+      if (choices.typedName) return;
+      name.value = value;
+      choices.named();
+    },
+  };
+}
+
 export function createWizard(context: ProjectsContext, { templates, connected }: WizardHooks): Wizard {
-  const { request, hooks, reload, openFile } = context;
+  const { request, hooks, reload, openFile, isTaken } = context;
   let close: (() => void) | null = null;
 
-  const open = (initial: WizardMode = "new"): void => {
+  const open = (initial: WizardMode = "new", files: File[] = []): void => {
     close?.();
     let mode = initial;
     let isBusy = false;
     let look: Look | null = null;
-    let page: Page;
-    const choices: Choices = { template: "blank", starter: "", browser: null };
+    let page: Page | undefined;
+    const choices: Choices = {
+      template: "blank",
+      starter: "",
+      browser: null,
+      picker: null,
+      typedName: "",
+      suggestedName: "",
+      suggest: () => {},
+      named: () => checkName(),
+    };
+    const isImport = initial !== "new";
+    const title = isImport ? "Import a project" : NEW.title;
 
     const head = el("header", "wizard-head");
     const cross = glyphButton("btn btn-ghost btn-sm", "close", "Close", "Close", () => close?.());
     cross.setAttribute("aria-label", "Close");
-    head.append(el("h2", "wizard-title", "Project"), cross);
+    head.append(el("h2", "wizard-title", title), cross);
 
-    const modes = el("div", "wizard-modes seg");
-    for (const { id, label } of MODES) {
-      const choose = button("seg-btn", label, () => {
+    const modes = el("div", "wizard-sources");
+    modes.setAttribute("role", "group");
+    modes.setAttribute("aria-label", "Import from");
+    for (const { id, label, hint, icon } of isImport ? SOURCES : []) {
+      const choose = button("source-card", "", () => {
         if (isBusy || mode === id) return;
         mode = id;
         draw();
       });
+      choose.append(glyph(icon), el("strong", "", label), el("span", "", hint));
       choose.dataset.mode = id;
       modes.append(choose);
     }
@@ -153,24 +192,33 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
     const dialog = el("form", "wizard");
     dialog.setAttribute("role", "dialog");
     dialog.setAttribute("aria-modal", "true");
-    dialog.setAttribute("aria-label", "Project wizard");
-    dialog.append(head, modes, body, foot);
+    dialog.setAttribute("aria-label", title);
+    dialog.append(head, ...(isImport ? [modes] : []), body, foot);
 
     const draw = (): void => {
       for (const choose of modes.querySelectorAll("button")) {
-        choose.classList.toggle("active", choose.dataset.mode === mode);
+        choose.setAttribute("aria-pressed", String(choose.dataset.mode === mode));
         choose.disabled = isBusy;
       }
-      submit.textContent = MODES.find(({ id }) => id === mode)!.submit;
+      submit.textContent = SOURCES.find(({ id }) => id === mode)?.submit ?? NEW.submit;
+      say(status, "");
       page = PAGES[mode](request, templates(), choices);
-      body.replaceChildren(
-        ...page.fields,
-        field(
-          "Look (optional)",
-          lookSelect(look, (chosen) => (look = chosen)),
-        ),
+      const more = el("details", "wizard-more");
+      const lookField = field(
+        "Look",
+        lookSelect(look, (chosen) => (look = chosen)),
       );
+      more.append(el("summary", "", "More options"), ...(page.more ?? []), lookField);
+      body.replaceChildren(...page.fields, more);
+      page.name.addEventListener("input", checkName);
+      checkName();
       window.setTimeout(page.focus, 0);
+    };
+
+    const checkName = (): void => {
+      if (!page?.name.isConnected) return;
+      const taken = isTaken(page.name.value);
+      say(status, taken ? "There is already a project with that name" : "", taken ? "warning" : null);
     };
 
     const create = async (): Promise<void> => {
@@ -178,7 +226,7 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
       submit.disabled = true;
       say(status, "");
       try {
-        const project = await page.submit((text) => say(status, text, "busy"));
+        const project = await page!.submit((text) => say(status, text, "busy"));
         if (look) await setProjectLook(project.name, look, request);
         hooks.toast(`Created ${project.name}`, "success");
         close?.();
@@ -213,6 +261,7 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
       close = null;
     };
     draw();
+    if (files.length > 0) void choices.picker?.add(files);
   };
 
   return { open };
@@ -224,6 +273,14 @@ interface Choices {
   /** Template of the design an imported project starts with; empty for none. */
   starter: string;
   browser: FolderBrowser | null;
+  picker: FilePicker | null;
+  /** What somebody typed as the name; empty while the name follows what is chosen. */
+  typedName: string;
+  suggestedName: string;
+  /** Tells the name field of the shown page what was chosen. */
+  suggest(value: string): void;
+  /** Called after the name was changed to what was suggested. */
+  named(): void;
 }
 
 type DrawPage = (request: typeof fetch, templates: ProjectTemplate[], choices: Choices) => Page;
@@ -235,6 +292,7 @@ const PAGES: Record<WizardMode, DrawPage> = {
     const name = nameInput("wizard-new-name");
     return {
       fields: [field("Project name", name), templateCards(templates, choices)],
+      name,
       focus: () => name.focus(),
       submit(say) {
         say("Creating…");
@@ -243,15 +301,42 @@ const PAGES: Record<WizardMode, DrawPage> = {
     };
   },
 
+  files(request, _templates, choices) {
+    const { name, suggest } = followingName("wizard-files-name", choices);
+    choices.suggest = suggest;
+    const nameAfter = ([first]: NewDesign[]): void => choices.suggest(first ? designLabel(first.path) : "");
+    const picker = (choices.picker ??= createFilePicker(nameAfter));
+    nameAfter(picker.designs());
+    return {
+      fields: [picker.element, field("Project name", name)],
+      name,
+      focus: () => picker.element.querySelector<HTMLButtonElement>(".drop-zone")?.focus(),
+      async submit(say) {
+        const designs = picker.designs();
+        if (designs.length === 0) throw new Error("Choose at least one file first.");
+        say("Importing…");
+        return importProject({ kind: "files", name: name.value.trim(), designs }, request);
+      },
+    };
+  },
+
   git(request, templates, choices) {
     const address = textInput({ id: "wizard-git-url", placeholder: "https://github.com/owner/repo.git" });
-    const name = nameInput("", "", "Optional - the repository's name");
+    const { name, suggest } = followingName("wizard-git-name", choices);
+    suggest("");
+    address.addEventListener("input", () => suggest(repoNameFromUrl(address.value)));
     return {
-      fields: [field("Repository URL", address), field("Project name", name), ...starterField(templates, choices)],
+      fields: [
+        field("Repository address", address),
+        el("p", "wizard-hint", "HTTPS, SSH or a folder on this computer. Git signs in the way it does in a terminal."),
+        field("Project name", name),
+      ],
+      more: starterField(templates, choices),
+      name,
       focus: () => address.focus(),
       async submit(say) {
         const url = address.value.trim();
-        if (!url) throw new Error("Paste a repository URL first.");
+        if (!url) throw new Error("Paste the address of a repository first.");
         say("Cloning…");
         return importProject({ kind: "git", url, name: name.value.trim() || undefined, template: choices.starter || undefined }, request);
       },
@@ -270,8 +355,9 @@ const PAGES: Record<WizardMode, DrawPage> = {
         ),
         browser.element,
         field("Project name", name),
-        field("Address of the running web app (optional)", live),
       ],
+      more: [field("Address of the running web app", live)],
+      name,
       focus,
       async submit(say) {
         const path = pickedPath(browser);
@@ -284,12 +370,9 @@ const PAGES: Record<WizardMode, DrawPage> = {
   folder(request, templates, choices) {
     const { browser, name, focus } = folderFields(request, choices);
     return {
-      fields: [
-        el("p", "wizard-hint", "Copies a folder of designs into the workspace."),
-        browser.element,
-        field("Project name", name),
-        ...starterField(templates, choices),
-      ],
+      fields: [el("p", "wizard-hint", "Copies a folder of designs into the workspace."), browser.element, field("Project name", name)],
+      more: starterField(templates, choices),
+      name,
       focus,
       async submit(say) {
         const path = pickedPath(browser);
@@ -308,13 +391,13 @@ function pickedPath(browser: FolderBrowser): string {
 
 /** The folder to take, and a name that follows it. */
 function folderFields(request: typeof fetch, choices: Choices): { browser: FolderBrowser; name: HTMLInputElement; focus(): void } {
-  const browser = (choices.browser ??= createFolderBrowser(request, "", (path) => {
-    const input = browser.element.parentElement?.querySelector<HTMLInputElement>("#wizard-folder-name");
-    if (input) input.value = folderName(path);
-  }));
+  const { name, suggest } = followingName("wizard-folder-name", choices);
+  choices.suggest = suggest;
+  const browser = (choices.browser ??= createFolderBrowser(request, "", (path) => choices.suggest(folderName(path))));
+  suggest(folderName(browser.path() ?? ""));
   return {
     browser,
-    name: nameInput("wizard-folder-name", folderName(browser.path() ?? "")),
+    name,
     focus: () => browser.element.querySelector<HTMLButtonElement>(".folder-row")?.focus(),
   };
 }
@@ -407,5 +490,5 @@ function starterField(templates: ProjectTemplate[], choices: Choices): HTMLEleme
   }
   select.value = choices.starter;
   select.addEventListener("change", () => (choices.starter = select.value));
-  return [field("Starter design (optional)", select)];
+  return [field("Starter design", select)];
 }

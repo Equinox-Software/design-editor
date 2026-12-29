@@ -43,3 +43,55 @@ export function ask<T extends string>(title: string, content: string | HTMLEleme
     dialog.showModal();
   });
 }
+
+/** Asks for a name; resolves to null when it was closed. `check` returns what is wrong with a name, or null. */
+export function askName(
+  title: string,
+  label: string,
+  value: string,
+  submit: string,
+  check: (name: string) => string | null = () => null,
+): Promise<string | null> {
+  const dialog = document.createElement("dialog");
+  dialog.className = "ask";
+  dialog.setAttribute("aria-label", title);
+  const heading = document.createElement("h2");
+  heading.textContent = title;
+  const input = document.createElement("input");
+  Object.assign(input, { className: "input ask-name", value, spellcheck: false, autofocus: true });
+  input.setAttribute("aria-label", label);
+  input.addEventListener("input", () => input.setCustomValidity(""));
+  const cancel = document.createElement("button");
+  Object.assign(cancel, { type: "button", className: "btn btn-outline btn-sm", textContent: m.dialog_cancel() });
+  const confirm = document.createElement("button");
+  Object.assign(confirm, { type: "submit", className: "btn btn-primary btn-sm", textContent: submit });
+  const foot = document.createElement("footer");
+  foot.append(cancel, confirm);
+  const form = document.createElement("form");
+  form.append(heading, input, foot);
+  dialog.append(form);
+  return new Promise((resolve) => {
+    let chosen: string | null = null;
+    cancel.addEventListener("click", () => dialog.close());
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = input.value.trim();
+      const problem = name ? check(name) : `${label} is missing`;
+      if (problem) {
+        input.setCustomValidity(problem);
+        input.reportValidity();
+        return;
+      }
+      chosen = name;
+      dialog.close();
+    });
+    dialog.addEventListener("keydown", (event) => event.stopPropagation());
+    dialog.addEventListener("close", () => {
+      removeAfterExit(dialog);
+      resolve(chosen);
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+    input.select();
+  });
+}

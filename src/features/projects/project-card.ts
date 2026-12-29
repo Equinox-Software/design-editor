@@ -1,92 +1,184 @@
 // One project in the list: its designs, settings, code and versions.
 
-import { disconnectCodebase, type ProjectInfo, setProjectFramework, setProjectLiveUrl } from "../../api/projects.ts";
+import { disconnectCodebase, type ProjectFile, type ProjectInfo, setProjectFramework, setProjectLiveUrl } from "../../api/projects.ts";
 import { type Framework, frameworkLabel, FRAMEWORKS } from "../../core/components.ts";
 import type { Look } from "../../core/looks.ts";
 import { errorMessage } from "../../shared/text.ts";
 import { button, el } from "../../ui/dom.ts";
-import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
+import { glyph, glyphButton, showGlyph } from "../../ui/glyphs.ts";
 import { lookSelect } from "../../ui/look-select.ts";
-import { formatSize } from "../../ui/readable.ts";
+import type { Menu, MenuItem } from "../../ui/menu.ts";
+import { formatRelativeDate, formatSize } from "../../ui/readable.ts";
 import type { CodeScreenList } from "./code-screens.ts";
 import { openCodebasePicker } from "./codebase-picker.ts";
 import type { ProjectsContext } from "./context.ts";
+import { acceptFiles } from "./design-files.ts";
+import { designLabel, type ProjectActions } from "./project-actions.ts";
 import { icon } from "./project-icons.ts";
 import type { VersionList } from "./version-list.ts";
 
 export interface CardParts {
   versions: VersionList;
-  /** Projects whose versions are unfolded. */
-  unfolded: Set<string>;
+  actions: ProjectActions;
+  menu: Menu;
+  /** Projects whose settings, versions or whole list of designs are shown. */
+  shown: Record<"settings" | "history" | "designs", Set<string>>;
   screens: CodeScreenList | null;
   setLook(project: string, look: Look | null): Promise<void>;
 }
+
+/** Longer lists of designs are cut until somebody asks for the rest. */
+const MOST_DESIGNS = 6;
 
 export const designCount = (count: number): string => `${count} ${count === 1 ? "design" : "designs"}`;
 
 const initialOf = (name: string): string => (name.match(/[A-Za-z0-9]/)?.[0] ?? name.trim().charAt(0) ?? "#").toUpperCase();
 
-export function drawProjectCard(context: ProjectsContext, project: ProjectInfo, { versions, unfolded, screens, setLook }: CardParts): HTMLElement {
-  const { hooks } = context;
-  const card = el("section", "project-card");
-  const isActive = hooks.active()?.project === project.name;
-  card.classList.toggle("active", isActive);
-  card.append(drawHead(project, isActive), drawFiles(context, project));
-  if (hooks.gitRow) card.append(hooks.gitRow(project.name));
+const lastChange = ({ files }: ProjectInfo): number => Math.max(0, ...files.map(({ modified }) => modified));
 
-  const details = el("div", "project-details");
-  details.append(drawFramework(context, project), drawCodebase(context, project));
-  if (project.codebase?.exists && screens) {
+const whenChanged = (time: number): string => (time > 0 ? formatRelativeDate(new Date(time).toISOString()) : "");
+
+/** The open project first, then the ones changed last. */
+export function inOrder(projects: ProjectInfo[], active: string | undefined): ProjectInfo[] {
+  const isActive = ({ name }: ProjectInfo): number => Number(name === active);
+  return [...projects].sort((a, b) => isActive(b) - isActive(a) || lastChange(b) - lastChange(a) || a.name.localeCompare(b.name));
+}
+
+/** The designs of a project that fit a search; all of them when its name does, null when nothing does. */
+export function matching(project: ProjectInfo, query: string): ProjectInfo | null {
+  const wanted = query.trim().toLowerCase();
+  if (!wanted || project.name.toLowerCase().includes(wanted)) return project;
+  const files = project.files.filter(({ path }) => path.toLowerCase().includes(wanted));
+  return files.length > 0 ? { ...project, files } : null;
+}
+
+export function drawProjectCard(context: ProjectsContext, project: ProjectInfo, parts: CardParts): HTMLElement {
+  const card = el("section", "project-card");
+  card.setAttribute("aria-label", project.name);
+  const isActive = context.hooks.active()?.project === project.name;
+  card.classList.toggle("active", isActive);
+  acceptFiles(card, (files) => void parts.actions.addFiles(project, files));
+  card.append(drawHead(project, isActive, parts), drawFiles(context, project, parts));
+  if (project.codebase?.exists && parts.screens) {
     const holder = el("div", "project-code");
-    screens.fill(holder, project);
-    details.append(holder);
+    parts.screens.fill(holder, project);
+    card.append(holder);
   }
+  card.append(...drawFolds(context, card, project, parts));
+  return card;
+}
+
+function menuButton(menu: Menu, label: string, items: () => MenuItem[]): HTMLButtonElement {
+  const open = glyphButton("btn btn-ghost btn-xs project-more", "more", label, label, () => {
+    const { left, bottom } = open.getBoundingClientRect();
+    menu.open(items(), left, bottom + 4);
+  });
+  open.setAttribute("aria-haspopup", "menu");
+  return open;
+}
+
+function drawHead(project: ProjectInfo, isActive: boolean, { actions, menu }: CardParts): HTMLElement {
+  const avatar = el("span", "project-avatar", initialOf(project.name));
+  avatar.setAttribute("aria-hidden", "true");
+  const changed = whenChanged(lastChange(project));
+  const count = designCount(project.files.length);
+  const name = el("span", "project-name", project.name);
+  name.title = project.path;
+  const heading = el("div", "project-heading");
+  heading.append(name, el("span", "project-meta", changed ? `${count} · ${changed}` : count));
+  const head = el("header", "project-head");
+  head.append(avatar, heading);
+  if (isActive) head.append(el("span", "project-open-chip", "Open"));
+  head.append(
+    glyphButton("btn btn-ghost btn-xs", "plus", `New design in ${project.name}`, "New design", () => void actions.newDesign(project)),
+    menuButton(menu, `More for ${project.name}`, () => actions.projectItems(project)),
+  );
+  return head;
+}
+
+function drawFiles(context: ProjectsContext, project: ProjectInfo, parts: CardParts): HTMLElement {
+  if (project.files.length === 0) {
+    const empty = el("div", "project-empty", "No designs yet. Drop files here or ");
+    empty.append(
+      button("text-link", "start a new one", () => void parts.actions.newDesign(project)),
+      ".",
+    );
+    return empty;
+  }
+  const files = el("div", "project-files");
+  const active = context.hooks.active();
+  const isCut = project.files.length > MOST_DESIGNS + 1 && !parts.shown.designs.has(project.name);
+  const isOpen = (file: ProjectFile): boolean => active?.project === project.name && active.path === file.path;
+  const shown = isCut ? project.files.filter((file, index) => index < MOST_DESIGNS || isOpen(file)) : project.files;
+  files.append(...shown.map((file) => drawFile(context, project, file, isOpen(file), parts)));
+  if (isCut) {
+    const more = button("project-files-more", `Show all ${project.files.length}`, () => {
+      parts.shown.designs.add(project.name);
+      files.replaceWith(drawFiles(context, project, parts));
+    });
+    files.append(more);
+  }
+  return files;
+}
+
+function drawFile({ openFile }: ProjectsContext, project: ProjectInfo, file: ProjectFile, isActive: boolean, { actions, menu }: CardParts): HTMLElement {
+  const open = button("project-file", "", () => {
+    open.setAttribute("aria-busy", "true");
+    void openFile(project.name, file.path).finally(() => open.removeAttribute("aria-busy"));
+  });
+  open.classList.toggle("active", isActive);
+  if (isActive) open.setAttribute("aria-current", "true");
+  const label = designLabel(file.path);
+  const folderEnd = label.lastIndexOf("/") + 1;
+  const name = el("span", "project-file-name");
+  if (folderEnd > 0) name.append(el("span", "project-file-folder", label.slice(0, folderEnd)));
+  name.append(label.slice(folderEnd));
+  open.append(icon("file", "projects-icon project-file-icon"), name, el("span", "project-file-time", whenChanged(file.modified)));
+  open.title = `${project.path}/${file.path} · ${formatSize(file.size)}`;
+  const row = el("div", "project-file-row");
+  row.append(
+    open,
+    menuButton(menu, `More for ${label}`, () => actions.designItems(project, file)),
+  );
+  return row;
+}
+
+/** The settings and the versions, which are out of the way until somebody wants them. */
+function drawFolds(context: ProjectsContext, card: HTMLElement, project: ProjectInfo, { shown, versions, setLook }: CardParts): HTMLElement[] {
+  const { hooks } = context;
+  const settings = el("div", "project-details");
+  if (hooks.gitRow) settings.append(hooks.gitRow(project.name));
   const look = el("label", "project-look");
   look.append(
     el("span", "codebase-label", "Look"),
     lookSelect(project.look ?? null, (chosen) => void setLook(project.name, chosen)),
   );
-  details.append(look);
-  if (hooks.openLive) details.append(drawLiveApp(context, project));
-  details.append(drawVersions(card, project.name, versions, unfolded));
-  card.append(details);
-  return card;
-}
+  settings.append(drawFramework(context, project), look, drawCodebase(context, project));
+  if (hooks.openLive) settings.append(drawLiveApp(context, project));
+  const history = el("div", "history-holder");
 
-function drawHead(project: ProjectInfo, isActive: boolean): HTMLElement {
-  const avatar = el("span", "project-avatar", initialOf(project.name));
-  avatar.setAttribute("aria-hidden", "true");
-  const size = project.files.reduce((total, file) => total + file.size, 0);
-  const count = designCount(project.files.length);
-  const heading = el("div", "project-heading");
-  heading.append(el("span", "project-name", project.name), el("span", "project-meta", size > 0 ? `${count} · ${formatSize(size)}` : count));
-  const head = el("header", "project-head");
-  head.append(avatar, heading);
-  if (isActive) head.append(el("span", "project-open-chip", "Open"));
-  return head;
-}
-
-function drawFiles({ hooks, openFile }: ProjectsContext, project: ProjectInfo): HTMLElement {
-  if (project.files.length === 0) return el("div", "project-empty", "No .slate designs in this project.");
-  const active = hooks.active();
-  const files = el("div", "project-files");
-  for (const file of project.files) {
-    const row = button("project-file", "", () => {
-      row.setAttribute("aria-busy", "true");
-      void openFile(project.name, file.path).finally(() => row.removeAttribute("aria-busy"));
+  const toggle = (label: string, name: Parameters<typeof glyph>[0], open: Set<string>, content: HTMLElement, show?: () => void): HTMLElement => {
+    const apply = (): void => {
+      const isOpen = open.has(project.name);
+      content.classList.toggle("hidden", !isOpen);
+      fold.setAttribute("aria-expanded", String(isOpen));
+      card.classList.toggle("history-open", shown.history.has(project.name));
+      if (isOpen) show?.();
+    };
+    const fold = button("history-toggle", "", () => {
+      if (!open.delete(project.name)) open.add(project.name);
+      apply();
     });
-    const isActive = active?.project === project.name && active.path === file.path;
-    row.classList.toggle("active", isActive);
-    if (isActive) row.setAttribute("aria-current", "true");
-    row.append(
-      icon("file", "projects-icon project-file-icon"),
-      el("span", "project-file-name", file.path),
-      el("span", "project-file-size", formatSize(file.size)),
-    );
-    row.title = `${project.path}/${file.path}`;
-    files.append(row);
-  }
-  return files;
+    fold.append(glyph(name), el("span", "history-toggle-label", label));
+    apply();
+    return fold;
+  };
+  const toggles = el("div", "project-folds");
+  toggles.append(
+    toggle("Settings", "settings", shown.settings, settings),
+    toggle("History", "history", shown.history, history, () => versions.fill(history, project.name)),
+  );
+  return [toggles, settings, history];
 }
 
 /** Chooses the framework of a project, after a warning about components the new one lacks. */
@@ -213,28 +305,4 @@ function drawLiveApp({ request, hooks, reload }: ProjectsContext, { name, liveUr
   const row = el("div", "project-live");
   row.append(el("span", "codebase-label", "Live app"), body);
   return row;
-}
-
-function drawVersions(card: HTMLElement, project: string, versions: VersionList, unfolded: Set<string>): HTMLElement {
-  const section = el("div", "project-history");
-  const holder = el("div", "history-holder");
-  const show = (): void => {
-    const isOpen = unfolded.has(project);
-    card.classList.toggle("history-open", isOpen);
-    toggle.setAttribute("aria-expanded", String(isOpen));
-    if (!isOpen) {
-      holder.remove();
-      return;
-    }
-    section.append(holder);
-    versions.fill(holder, project);
-  };
-  const toggle = button("history-toggle", "", () => {
-    if (!unfolded.delete(project)) unfolded.add(project);
-    show();
-  });
-  toggle.append(icon("history", "projects-icon history-toggle-icon"), el("span", "history-toggle-label", "History"));
-  section.append(toggle);
-  show();
-  return section;
 }

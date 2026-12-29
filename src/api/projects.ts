@@ -51,6 +51,8 @@ export interface FolderListing {
   path: string;
   parent: string | null;
   dirs: Array<{ name: string; path: string }>;
+  /** How many designs are right in this folder. */
+  designs: number;
 }
 
 export interface CodeScreen {
@@ -101,8 +103,15 @@ export interface SaveResult {
   content: string;
 }
 
+export interface NewDesign {
+  /** Where it should go in the project; the server adds a number when that place is taken. */
+  path: string;
+  text: string;
+}
+
 /** What a new project is made of. */
 export type ProjectSource =
+  | { kind: "files"; name: string; designs: NewDesign[] }
   | { kind: "git"; url: string; name?: string; template?: string }
   | { kind: "folder"; path: string; name?: string; template?: string }
   | { kind: "codebase"; path: string; name?: string; liveUrl?: string };
@@ -142,6 +151,31 @@ export async function readProjectFile(project: string, path: string, request: ty
   const response = await request(fileUrl(project, path));
   return { version: response.headers.get("x-slate-version"), text: await readResponse<string>(response) };
 }
+
+export const addDesigns = async (project: string, designs: NewDesign[], request: typeof fetch = fetch): Promise<string[]> =>
+  (await apiRequest<{ paths: string[] }>(request, projectUrl(project, "/files"), sendJson("POST", { designs }))).paths;
+
+export const addBlankDesign = async (project: string, name: string, request: typeof fetch = fetch): Promise<string> =>
+  (await apiRequest<{ paths: string[] }>(request, projectUrl(project, "/files"), sendJson("POST", { name }))).paths[0];
+
+const designUrl = (project: string, action: string, path: string): string => projectUrl(project, `/file${action}?path=${encodeURIComponent(path)}`);
+
+/** Renames or moves a design; resolves to its new path. */
+export const renameDesign = async (project: string, path: string, to: string, request: typeof fetch = fetch): Promise<string> =>
+  (await apiRequest<{ path: string }>(request, designUrl(project, "/name", path), sendJson("PUT", { path: to }))).path;
+
+export const copyDesign = async (project: string, path: string, request: typeof fetch = fetch): Promise<string> =>
+  (await apiRequest<{ path: string }>(request, designUrl(project, "/copy", path), { method: "POST" })).path;
+
+export const removeDesign = (project: string, path: string, request: typeof fetch = fetch): Promise<unknown> =>
+  apiRequest(request, designUrl(project, "", path), { method: "DELETE" });
+
+export const renameProject = (project: string, name: string, request: typeof fetch = fetch): Promise<ProjectInfo> =>
+  apiRequest(request, projectUrl(project, "/name"), sendJson("PUT", { name }));
+
+/** Moves a project to the trash of the workspace; resolves to its folder there. */
+export const removeProject = async (project: string, request: typeof fetch = fetch): Promise<string> =>
+  (await apiRequest<{ trash: string }>(request, projectUrl(project), { method: "DELETE" })).trash;
 
 export const setProjectFramework = (project: string, framework: Framework, request: typeof fetch = fetch): Promise<ProjectInfo> =>
   apiRequest(request, projectUrl(project, "/framework"), sendJson("PUT", { framework }));

@@ -1,6 +1,7 @@
 // The project file the design was opened from: saving it, its versions and the list of all projects.
 
 import type { Look } from "../core/looks.ts";
+import { serializeDesign } from "../core/format/serialize.ts";
 import type { Editor } from "../core/state.ts";
 import { loadExampleProject } from "../features/projects/example.ts";
 import { createFileSession, type FileSession } from "../features/projects/file-session.ts";
@@ -99,6 +100,8 @@ export function createProjectFiles(
   const projects = createProjectsView($("#projects-body"), {
     toast,
     active: () => editor.file,
+    looseDesign: () => (editor.file ? null : { name: editor.doc.name, text: serializeDesign(editor.doc) }),
+    moved: session.moved,
     gitRow: git.row,
     code: hooks.code,
     openLive: hooks.openLive,
