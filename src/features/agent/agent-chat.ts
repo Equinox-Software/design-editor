@@ -1,6 +1,7 @@
 // The chat of the agent panel, with the changes an agent suggests.
 
 import { findNode, type DesignDoc } from "../../core/model.ts";
+import { m } from "../../paraglide/messages.js";
 import type { Editor } from "../../core/state.ts";
 import type { ThreadInfo } from "../../api/agents.ts";
 import { renderMarkdown } from "../../exchange/markdown.ts";
@@ -68,11 +69,11 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: Ag
     const before = structuredClone(editor.doc);
     const { doc, applied, skipped } = applyAgentChanges(preview.base, preview.after, preview.selected, editor.doc);
     if (applied === 0) {
-      host.toast(skipped.length > 0 ? "Those changes no longer fit the design" : "Nothing to apply", "warning");
+      host.toast(skipped.length > 0 ? m.agent_preview_no_longer_fit() : m.agent_preview_nothing_to_apply(), "warning");
       return;
     }
     const changes = `${applied} ${applied === 1 ? "change" : "changes"}`;
-    editor.replaceDoc(doc, { label: applied === 1 ? "Applied agent change" : `Applied ${applied} agent changes` });
+    editor.replaceDoc(doc, { label: applied === 1 ? m.agent_preview_applied_one() : m.agent_preview_applied_many({ count: applied }) });
     const survivors = preview.changedIds.filter((id) => findNode(editor.doc.root, id));
     const appliedIds = preview.changes
       .filter((change) => preview.selected.has(change.id))
@@ -86,7 +87,7 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: Ag
     host.applied?.({ prompt: preview.prompt ?? message.text, before, after, changedIds: selectedIds });
     render();
     host.toast(
-      skipped.length > 0 ? `Applied ${changes}, skipped ${skipped.length}` : `Applied ${changes} - Undo reverts it`,
+      skipped.length > 0 ? m.agent_preview_applied_skipped({ changes, count: skipped.length }) : m.agent_preview_applied_undo({ changes }),
       skipped.length > 0 ? "warning" : "success",
     );
   };
@@ -113,19 +114,19 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: Ag
     if (change.path && change.path !== change.name) head.append(el("span", "diff-path", change.path));
     main.append(head, el("span", "diff-details", change.details.join(" · ")));
     const choices = el("span", "diff-choices");
-    const accept = button("diff-choice accept", "Accept", () => {
+    const accept = button("diff-choice accept", m.agent_accept(), () => {
       preview.selected.add(change.id);
       render();
     });
     accept.setAttribute("aria-pressed", String(selected));
-    accept.setAttribute("aria-label", `Accept ${change.name}`);
+    accept.setAttribute("aria-label", m.agent_apply_aria({ name: change.name }));
     accept.disabled = locked;
-    const reject = button("diff-choice reject", "Reject", () => {
+    const reject = button("diff-choice reject", m.agent_reject(), () => {
       preview.selected.delete(change.id);
       render();
     });
     reject.setAttribute("aria-pressed", String(!selected));
-    reject.setAttribute("aria-label", `Reject ${change.name}`);
+    reject.setAttribute("aria-label", m.agent_reject_aria({ name: change.name }));
     reject.disabled = locked;
     choices.append(accept, reject);
     row.append(box, main, choices);
@@ -135,7 +136,7 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: Ag
   const renderPreview = (bubble: HTMLElement, message: ChatMessage, preview: AgentPreview): void => {
     if (preview.state === "discarded") {
       const meta = el("div", "msg-meta");
-      meta.append(el("span", "", "Discarded"));
+      meta.append(el("span", "", m.agent_preview_discarded()));
       bubble.append(meta);
       return;
     }
@@ -145,17 +146,19 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: Ag
     bubble.append(diff);
     if (preview.state === "applied") return;
     const count = preview.selected.size;
-    const apply = button("btn btn-primary btn-xs", count === preview.changes.length ? `Apply ${count}` : `Apply ${count} of ${preview.changes.length}`, () =>
-      applyPreview(message, preview),
+    const apply = button(
+      "btn btn-primary btn-xs",
+      count === preview.changes.length ? m.agent_preview_apply({ count }) : m.agent_preview_apply_of({ count, total: preview.changes.length }),
+      () => applyPreview(message, preview),
     );
     apply.disabled = count === 0;
-    apply.title = "Applies the chosen changes as one undoable step";
-    const discard = button("btn btn-outline btn-xs", "Discard", () => {
+    apply.title = m.agent_preview_apply_title();
+    const discard = button("btn btn-outline btn-xs", m.agent_preview_discard(), () => {
       preview.state = "discarded";
       render();
     });
     const actions = el("div", "diff-actions");
-    actions.append(apply, discard, el("span", "hint", "Preview before applying"));
+    actions.append(apply, discard, el("span", "hint", m.agent_preview_note()));
     bubble.append(actions);
   };
 
@@ -170,12 +173,12 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: Ag
             el(
               "span",
               message.thread.isWorking ? "agent-working" : "",
-              message.thread.isWorking ? "Working" : message.thread.isWaiting ? "Waiting for you" : "Done",
+              message.thread.isWorking ? m.agent_working_status() : message.thread.isWaiting ? m.agent_waiting_status() : m.agent_done_status(),
             ),
           );
           if (message.thread.link) {
             const link = el("a", "btn btn-link btn-xs");
-            showGlyph(link, "open", "Open in T3 Code");
+            showGlyph(link, "open", m.agent_open_t3());
             Object.assign(link, { href: message.thread.link, target: "_blank", rel: "noreferrer" });
             meta.append(link);
           }
@@ -190,11 +193,11 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: Ag
         if (message.status) {
           const meta = el("div", "msg-meta");
           const isOpenReview = message.status === "review";
-          const resolve = button(`review-btn${isOpenReview ? "" : " done"}`, isOpenReview ? "Resolve" : "Done", () => {
+          const resolve = button(`review-btn${isOpenReview ? "" : " done"}`, isOpenReview ? m.agent_preview_resolve() : m.agent_preview_done(), () => {
             message.status = isOpenReview ? "resolved" : "review";
             render();
           });
-          meta.append(el("span", "", isOpenReview ? "To review" : "Resolved"), resolve);
+          meta.append(el("span", "", isOpenReview ? m.agent_preview_to_review() : m.agent_preview_resolved()), resolve);
           bubble.append(meta);
         }
         return bubble;

@@ -2,6 +2,7 @@
 // the built-in agent or a coding agent in T3 Code, starter prompts, the tasks
 // left on layers and a session history of what was changed.
 
+import { m } from "../../paraglide/messages.js";
 import { button, el } from "../../ui/dom.ts";
 import type { Editor } from "../../core/state.ts";
 import { findNode } from "../../core/model.ts";
@@ -74,7 +75,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     historyShown = key;
     historyHost.replaceChildren();
     const head = el("div", "agent-history-head");
-    head.append(el("span", "", "Task history"), el("small", "", `${entries.length} this session`));
+    head.append(el("span", "", m.agent_task_history_heading()), el("small", "", m.agent_history_session({ count: entries.length })));
     const list = el("div", "agent-history-list");
     for (const entry of entries) {
       const row = el("div", `agent-history-item${entry.status === "reverted" ? " reverted" : ""}`);
@@ -85,35 +86,35 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
       const summary = el("span", "agent-history-summary");
       const bits = entry.changes.slice(0, 3).map((change) => `${change.kind} ${change.name}`);
       if (entry.changes.length > 3) bits.push(`+${entry.changes.length - 3}`);
-      summary.textContent = bits.join(" · ") || (entry.kind === "task" ? "Saved as a task" : "Changed the design");
+      summary.textContent = bits.join(" · ") || (entry.kind === "task" ? m.agent_history_saved_task() : m.agent_history_changed());
       const meta = el("small", "agent-history-meta");
-      meta.textContent = `${entry.status === "reverted" ? "Reverted" : entry.kind === "task" ? "Task saved" : "Applied"} · ${clock(entry.time)}`;
+      meta.textContent = `${entry.status === "reverted" ? m.agent_history_reverted() : entry.kind === "task" ? m.agent_history_task_saved() : m.agent_history_applied()} · ${clock(entry.time)}`;
       copy.append(title, summary, meta);
       const actions = el("div", "agent-history-actions");
       const existing = () => entry.changedIds.filter((id) => findNode(editor.doc.root, id));
-      const layersLabel = entry.changedIds.length === 1 ? "Show layer" : "Show layers";
+      const layersLabel = entry.changedIds.length === 1 ? m.agent_history_show_layer() : m.agent_history_show_layers();
       const showLayers = glyphButton("btn btn-outline btn-xs", "layers", layersLabel, layersLabel, () => {
         const survivors = existing();
         if (survivors.length === 0) {
-          hooks.toast("Those layers are not in the design any more", "warning");
+          hooks.toast(m.agent_history_missing(), "warning");
           return;
         }
         editor.select(survivors);
         hooks.jump(survivors[0]);
       });
       showLayers.disabled = existing().length === 0;
-      const undo = glyphButton("btn btn-outline btn-xs", "undo", "Undo", "Undo these changes", () => {
+      const undo = glyphButton("btn btn-outline btn-xs", "undo", m.agent_history_undo(), m.agent_history_undo(), () => {
         const result = history.revert(entry.id, editor.doc);
         if (!result || result.applied === 0) {
-          hooks.toast("Those changes are no longer in the design", "warning");
+          hooks.toast(m.agent_history_no_fit(), "warning");
           return;
         }
         historyShown = "";
-        editor.replaceDoc(result.doc, { label: `Undid agent: ${entry.title}` });
+        editor.replaceDoc(result.doc, { label: m.agent_history_undid_label({ title: entry.title }) });
         const survivors = existing();
         if (survivors.length > 0) editor.select(survivors);
         renderHistory();
-        hooks.toast(`Undid ${entry.title}`, "success");
+        hooks.toast(m.agent_history_undid({ title: entry.title }), "success");
       });
       undo.disabled = entry.status === "reverted";
       actions.append(showLayers, undo);
@@ -182,9 +183,18 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     );
     const count = editor.tags.length;
     elements.tags.classList.toggle("hidden", count === 0);
-    const about = count > 0 ? "the tagged layers" : editor.selection.size > 0 ? "your selection" : "";
-    elements.hint.textContent = about && (usesT3() ? `With ${about}` : `Acts on ${about}`);
-    input.placeholder = usesT3() ? "What should T3 Code do?" : "Ask the agent to change the design";
+    const tagged = count > 0;
+    const selected = editor.selection.size > 0;
+    elements.hint.textContent = tagged
+      ? usesT3()
+        ? m.agent_hint_tagged_t3()
+        : m.agent_hint_tagged()
+      : selected
+        ? usesT3()
+          ? m.agent_hint_selection_t3()
+          : m.agent_hint_selection()
+        : "";
+    input.placeholder = usesT3() ? "What should T3 Code do?" : m.agent_input_placeholder();
     elements.pick.classList.toggle("active", editor.tool === "tag");
     elements.pick.setAttribute("aria-pressed", String(editor.tool === "tag"));
     elements.task.disabled = count === 0 && editor.selection.size === 0;
@@ -207,7 +217,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     if (!text) return null;
     const mentions = resolveMentions(editor.doc, text, editor.tags);
     if (mentions.unknown.length > 0) {
-      hooks.toast(`${mentions.unknown.join(", ")} is not tagged`, "warning");
+      hooks.toast(m.agent_untag_unknown({ name: mentions.unknown.join(", ") }), "warning");
       return null;
     }
     input.value = "";
@@ -236,7 +246,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     const text = input.value.trim();
     if (!text) return;
     const { unknown, named } = resolveMentions(editor.doc, text, editor.tags);
-    if (unknown.length > 0) return hooks.toast(`${unknown.join(", ")} is not tagged`, "warning");
+    if (unknown.length > 0) return hooks.toast(m.agent_untag_unknown({ name: unknown.join(", ") }), "warning");
     const ids = editor.tags.length > 0 ? editor.tags : editor.selectedIds();
     const file = editor.file ? `${editor.file.project}/${editor.file.path}` : undefined;
     const message = describeLayers(
@@ -263,9 +273,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     const result = runAgent(prompt, editor.doc, ids);
     if (result.isUnknown && editor.tags.length > 0) {
       saveTask(ids, named);
-      say(
-        `I cannot do this myself, so I left it as a task on ${ids.length === 1 ? "the layer" : `${ids.length} layers`}. It is saved in the design for your coding agent.`,
-      );
+      say(m.agent_cannot_do({ target: ids.length === 1 ? "the layer" : `${ids.length} layers` }));
       return;
     }
     const isChanged = JSON.stringify(result.doc) !== JSON.stringify(base);
@@ -308,9 +316,10 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
   }
   promptHost.replaceChildren(
     ...STARTER_PROMPTS.map((prompt) => {
-      const chip = button("starter-prompt", prompt.label, () => runStarter(prompt.prompt), prompt.title);
+      const label = prompt.label;
+      const chip = button("starter-prompt", label, () => runStarter(prompt.prompt), prompt.title);
       chip.dataset.prompt = prompt.id;
-      chip.setAttribute("aria-label", `Starter prompt: ${prompt.label}`);
+      chip.setAttribute("aria-label", m.agent_starter_aria({ label }));
       return chip;
     }),
   );
@@ -322,14 +331,14 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
 
   elements.task.addEventListener("click", () => {
     if (!input.value.trim()) {
-      hooks.toast("Write what the coding agent should do first", "warning");
+      hooks.toast(m.agent_write_first(), "warning");
       input.focus();
       return;
     }
     const request = take();
     if (!request) return;
     saveTask(request.ids, request.named);
-    say(`Saved as a task on ${request.ids.length === 1 ? "the layer" : `${request.ids.length} layers`}.`);
+    say(m.agent_saved_on({ target: request.ids.length === 1 ? "the layer" : `${request.ids.length} layers` }));
   });
 
   input.addEventListener("keydown", (event) => {

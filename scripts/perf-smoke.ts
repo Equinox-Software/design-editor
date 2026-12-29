@@ -240,7 +240,7 @@ const MEASURE_PAGE = `(async () => {
   };
   await until(() => document.readyState === "complete");
   await until(() => document.querySelector("#viewport .node"));
-  for (const button of document.querySelectorAll("dialog.tour .tour-skip, dialog.whats-new .whats-new-got, dialog.whats-new .whats-new-actions .primary-btn")) button.click();
+  for (const button of document.querySelectorAll("dialog.tour .tour-skip, dialog.whats-new .whats-new-got, dialog.whats-new .whats-new-actions .btn-primary")) button.click();
   await raf();
   await raf();
   const nav = performance.getEntriesByType("navigation")[0];

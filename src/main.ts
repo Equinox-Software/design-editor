@@ -67,7 +67,9 @@ import { renderOverview } from "./features/overview/overview.ts";
 import { renderScreens } from "./features/screens/screens.ts";
 import { hideOtherSelection, setSelectionLocked, showAllLayersAction, unlockAllLayers } from "./canvas/actions.ts";
 import { renderTokens } from "./features/tokens/tokens.ts";
-import { maybeShowTour, showTour } from "./features/tour/tour.ts";
+import { welcomeDoc } from "./features/projects/welcome.ts";
+import { shouldShowTour, showTour } from "./features/tour/tour.ts";
+import { serializeDesign } from "./core/format/serialize.ts";
 import { createTrackingView } from "./features/tracking/tracking-view.ts";
 import { createTranslationsView } from "./features/translations/translations-view.ts";
 import { registerApp } from "./platform/app-shell.ts";
@@ -246,6 +248,17 @@ const codeScreens = createCodeScreens(editor, camera, views, { options: codeOpti
 const localFiles = createFiles(editor, session, camera, views);
 const agent = createAgentPanel(editor, session, preferences, jump);
 
+async function replayIntro(): Promise<void> {
+  if (await files.openExample()) showTour({ storage: browserLocal });
+}
+
+/** The first start: a design somebody already has stays open instead of the example. */
+async function introduce(): Promise<void> {
+  const isEmpty = !editor.file && serializeDesign(editor.doc) === serializeDesign(welcomeDoc());
+  const example = isEmpty && (await files.openExample());
+  showTour({ storage: browserLocal, example, onDone: () => void tools.firstStart() });
+}
+
 // ------------------------------------------------------------ views
 
 const texts = createTranslationsView(editor, $("#texts-body"), $("#texts-summary"), { toast, jump, preview: (language) => preview.openIn(language) });
@@ -380,7 +393,7 @@ const actions: Actions = {
   clearGuides: rulers.clearGuides,
   openTheme: () => theme.open(),
   docs: openDocs,
-  welcomeTour: () => void showTour({ storage: browserLocal }),
+  welcomeTour: () => void replayIntro(),
   get whatsNew() {
     return newsAction();
   },
@@ -497,8 +510,9 @@ installTooltips(document, window);
 render();
 camera.fitDesign();
 registerApp();
-const tour = isReview ? null : maybeShowTour({ storage: browserLocal, onDone: () => void tools.firstStart() });
-if (!tour) void tools.firstStart();
+const isFirstRun = !isReview && shouldShowTour(browserLocal);
+if (isFirstRun) void introduce();
+else void tools.firstStart();
 const sharedParams = new URLSearchParams(location.search);
 const sharedViewport = sharedParams.get("viewport");
 if (sharedViewport) preview.setViewport(sharedViewport);
@@ -506,6 +520,6 @@ if (sharedParams.get("play") === "1") preview.open();
 if (!isReview) {
   void readNews().then((found) => {
     news = found;
-    if (news) greetWithNews(news, { ...whatsNewOptions, firstRun: tour !== null });
+    if (news) greetWithNews(news, { ...whatsNewOptions, firstRun: isFirstRun });
   });
 }

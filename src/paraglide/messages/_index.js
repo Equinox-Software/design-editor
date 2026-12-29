@@ -18,7 +18,15 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Add_TokenInputs */
 /** @typedef {{}} AgentInputs */
 /** @typedef {{}} Agent_AcceptInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Agent_Apply_AriaInputs */
+/** @typedef {{}} Agent_Attach_TagInputs */
 /** @typedef {{}} Agent_BuiltinInputs */
+/** @typedef {{ target: NonNullable<unknown> }} Agent_Cannot_DoInputs */
+/** @typedef {{}} Agent_Done_StatusInputs */
+/** @typedef {{}} Agent_Hint_SelectionInputs */
+/** @typedef {{}} Agent_Hint_Selection_T3Inputs */
+/** @typedef {{}} Agent_Hint_TaggedInputs */
+/** @typedef {{}} Agent_Hint_Tagged_T3Inputs */
 /** @typedef {{}} Agent_History_AppliedInputs */
 /** @typedef {{}} Agent_History_ChangedInputs */
 /** @typedef {{}} Agent_History_MissingInputs */
@@ -35,21 +43,31 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Agent_Include_CommentsInputs */
 /** @typedef {{}} Agent_Input_PlaceholderInputs */
 /** @typedef {{}} Agent_MessageInputs */
+/** @typedef {{}} Agent_Open_T3Inputs */
 /** @typedef {{}} Agent_PickInputs */
 /** @typedef {{}} Agent_Pick_TitleInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Agent_Preview_Applied_ManyInputs */
+/** @typedef {{}} Agent_Preview_Applied_OneInputs */
+/** @typedef {{ changes: NonNullable<unknown>, count: NonNullable<unknown> }} Agent_Preview_Applied_SkippedInputs */
+/** @typedef {{ changes: NonNullable<unknown> }} Agent_Preview_Applied_UndoInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Agent_Preview_ApplyInputs */
 /** @typedef {{ count: NonNullable<unknown>, total: NonNullable<unknown> }} Agent_Preview_Apply_OfInputs */
 /** @typedef {{}} Agent_Preview_Apply_TitleInputs */
 /** @typedef {{}} Agent_Preview_DiscardInputs */
 /** @typedef {{}} Agent_Preview_DiscardedInputs */
 /** @typedef {{}} Agent_Preview_DoneInputs */
+/** @typedef {{}} Agent_Preview_No_Longer_FitInputs */
 /** @typedef {{}} Agent_Preview_NoteInputs */
+/** @typedef {{}} Agent_Preview_Nothing_To_ApplyInputs */
 /** @typedef {{}} Agent_Preview_ResolveInputs */
 /** @typedef {{}} Agent_Preview_ResolvedInputs */
 /** @typedef {{}} Agent_Preview_To_ReviewInputs */
 /** @typedef {{}} Agent_RejectInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Agent_Reject_AriaInputs */
 /** @typedef {{}} Agent_Save_TaskInputs */
+/** @typedef {{ target: NonNullable<unknown> }} Agent_Saved_OnInputs */
 /** @typedef {{}} Agent_Saved_Task_TitleInputs */
+/** @typedef {{ label: NonNullable<unknown> }} Agent_Starter_AriaInputs */
 /** @typedef {{}} Agent_Starter_ContrastInputs */
 /** @typedef {{}} Agent_Starter_Contrast_TitleInputs */
 /** @typedef {{}} Agent_Starter_EmptyInputs */
@@ -67,6 +85,19 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ target: NonNullable<unknown> }} Agent_Task_Saved_ReplyInputs */
 /** @typedef {{}} Agent_Task_SendInputs */
 /** @typedef {{}} Agent_Task_TitleInputs */
+/** @typedef {{}} Agent_Task_WordInputs */
+/** @typedef {{}} Agent_Tasks_WordInputs */
+/** @typedef {{}} Agent_Thread_FinishedInputs */
+/** @typedef {{}} Agent_Thread_Go_OnInputs */
+/** @typedef {{ label: NonNullable<unknown> }} Agent_Thread_NewInputs */
+/** @typedef {{}} Agent_Thread_New_GroupInputs */
+/** @typedef {{ error: NonNullable<unknown> }} Agent_Thread_StoppedInputs */
+/** @typedef {{}} Agent_Thread_WaitingInputs */
+/** @typedef {{}} Agent_Thread_WorkingInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Agent_Untag_UnknownInputs */
+/** @typedef {{}} Agent_Waiting_StatusInputs */
+/** @typedef {{}} Agent_Working_StatusInputs */
+/** @typedef {{}} Agent_Write_FirstInputs */
 /** @typedef {{}} Align_BottomInputs */
 /** @typedef {{}} Align_HcenterInputs */
 /** @typedef {{}} Align_LeftInputs */
@@ -331,6 +362,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ count: NonNullable<unknown> }} Inspector_Layers_CountInputs */
 /** @typedef {{}} Inspector_Position_SizeInputs */
 /** @typedef {{}} Inspector_RequirementsInputs */
+/** @typedef {{}} Intro_Example_OpenedInputs */
 /** @typedef {{}} LanguageInputs */
 /** @typedef {{}} Language_DeInputs */
 /** @typedef {{}} Language_EnInputs */
@@ -714,6 +746,8 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Tour_Copy_LayersInputs */
 /** @typedef {{}} Tour_Copy_NavigateInputs */
 /** @typedef {{}} Tour_Copy_WelcomeInputs */
+/** @typedef {{}} Tour_Example_LabelInputs */
+/** @typedef {{}} Tour_Example_NoteInputs */
 /** @typedef {{}} Tour_NextInputs */
 /** @typedef {{ step: NonNullable<unknown>, total: NonNullable<unknown> }} Tour_ProgressInputs */
 /** @typedef {{}} Tour_SkipInputs */
@@ -975,6 +1009,34 @@ export const agent_accept = /** @type {((inputs?: Agent_AcceptInputs, options?: 
 /**
 * | output |
 * | --- |
+* | "Accept {name}" |
+*
+* @param {Agent_Apply_AriaInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_apply_aria = /** @type {((inputs: Agent_Apply_AriaInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Apply_AriaInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_apply_aria(inputs)
+	return __en.agent_apply_aria(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "At layer" |
+*
+* @param {Agent_Attach_TagInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_attach_tag = /** @type {((inputs?: Agent_Attach_TagInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Attach_TagInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_attach_tag(inputs)
+	return __en.agent_attach_tag(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Built-in agent" |
 *
 * @param {Agent_BuiltinInputs} inputs
@@ -985,6 +1047,90 @@ export const agent_builtin = /** @type {((inputs?: Agent_BuiltinInputs, options?
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.agent_builtin(inputs)
 	return __en.agent_builtin(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "I cannot do this myself, so I left it as a task on {target}. It is saved in the design for your coding agent." |
+*
+* @param {Agent_Cannot_DoInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_cannot_do = /** @type {((inputs: Agent_Cannot_DoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Cannot_DoInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_cannot_do(inputs)
+	return __en.agent_cannot_do(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Done" |
+*
+* @param {Agent_Done_StatusInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_done_status = /** @type {((inputs?: Agent_Done_StatusInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Done_StatusInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_done_status(inputs)
+	return __en.agent_done_status(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Acts on your selection" |
+*
+* @param {Agent_Hint_SelectionInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_hint_selection = /** @type {((inputs?: Agent_Hint_SelectionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Hint_SelectionInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_hint_selection(inputs)
+	return __en.agent_hint_selection(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "With your selection" |
+*
+* @param {Agent_Hint_Selection_T3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_hint_selection_t3 = /** @type {((inputs?: Agent_Hint_Selection_T3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Hint_Selection_T3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_hint_selection_t3(inputs)
+	return __en.agent_hint_selection_t3(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Acts on the tagged layers" |
+*
+* @param {Agent_Hint_TaggedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_hint_tagged = /** @type {((inputs?: Agent_Hint_TaggedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Hint_TaggedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_hint_tagged(inputs)
+	return __en.agent_hint_tagged(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "With the tagged layers" |
+*
+* @param {Agent_Hint_Tagged_T3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_hint_tagged_t3 = /** @type {((inputs?: Agent_Hint_Tagged_T3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Hint_Tagged_T3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_hint_tagged_t3(inputs)
+	return __en.agent_hint_tagged_t3(inputs)
 });
 /**
 * | output |
@@ -1213,6 +1359,20 @@ export const agent_message = /** @type {((inputs?: Agent_MessageInputs, options?
 /**
 * | output |
 * | --- |
+* | "Open in T3 Code" |
+*
+* @param {Agent_Open_T3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_open_t3 = /** @type {((inputs?: Agent_Open_T3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Open_T3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_open_t3(inputs)
+	return __en.agent_open_t3(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Tag layers" |
 *
 * @param {Agent_PickInputs} inputs
@@ -1237,6 +1397,62 @@ export const agent_pick_title = /** @type {((inputs?: Agent_Pick_TitleInputs, op
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.agent_pick_title(inputs)
 	return __en.agent_pick_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Applied {count} agent changes" |
+*
+* @param {Agent_Preview_Applied_ManyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_preview_applied_many = /** @type {((inputs: Agent_Preview_Applied_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Preview_Applied_ManyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_preview_applied_many(inputs)
+	return __en.agent_preview_applied_many(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Applied agent change" |
+*
+* @param {Agent_Preview_Applied_OneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_preview_applied_one = /** @type {((inputs?: Agent_Preview_Applied_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Preview_Applied_OneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_preview_applied_one(inputs)
+	return __en.agent_preview_applied_one(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Applied {changes}, skipped {count}" |
+*
+* @param {Agent_Preview_Applied_SkippedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_preview_applied_skipped = /** @type {((inputs: Agent_Preview_Applied_SkippedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Preview_Applied_SkippedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_preview_applied_skipped(inputs)
+	return __en.agent_preview_applied_skipped(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Applied {changes} - Undo reverts it" |
+*
+* @param {Agent_Preview_Applied_UndoInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_preview_applied_undo = /** @type {((inputs: Agent_Preview_Applied_UndoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Preview_Applied_UndoInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_preview_applied_undo(inputs)
+	return __en.agent_preview_applied_undo(inputs)
 });
 /**
 * | output |
@@ -1325,6 +1541,20 @@ export const agent_preview_done = /** @type {((inputs?: Agent_Preview_DoneInputs
 /**
 * | output |
 * | --- |
+* | "Those changes no longer fit the design" |
+*
+* @param {Agent_Preview_No_Longer_FitInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_preview_no_longer_fit = /** @type {((inputs?: Agent_Preview_No_Longer_FitInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Preview_No_Longer_FitInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_preview_no_longer_fit(inputs)
+	return __en.agent_preview_no_longer_fit(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Preview before applying" |
 *
 * @param {Agent_Preview_NoteInputs} inputs
@@ -1335,6 +1565,20 @@ export const agent_preview_note = /** @type {((inputs?: Agent_Preview_NoteInputs
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.agent_preview_note(inputs)
 	return __en.agent_preview_note(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Nothing to apply" |
+*
+* @param {Agent_Preview_Nothing_To_ApplyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_preview_nothing_to_apply = /** @type {((inputs?: Agent_Preview_Nothing_To_ApplyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Preview_Nothing_To_ApplyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_preview_nothing_to_apply(inputs)
+	return __en.agent_preview_nothing_to_apply(inputs)
 });
 /**
 * | output |
@@ -1395,6 +1639,20 @@ export const agent_reject = /** @type {((inputs?: Agent_RejectInputs, options?: 
 /**
 * | output |
 * | --- |
+* | "Reject {name}" |
+*
+* @param {Agent_Reject_AriaInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_reject_aria = /** @type {((inputs: Agent_Reject_AriaInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Reject_AriaInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_reject_aria(inputs)
+	return __en.agent_reject_aria(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Save as task" |
 *
 * @param {Agent_Save_TaskInputs} inputs
@@ -1409,6 +1667,20 @@ export const agent_save_task = /** @type {((inputs?: Agent_Save_TaskInputs, opti
 /**
 * | output |
 * | --- |
+* | "Saved as a task on {target}." |
+*
+* @param {Agent_Saved_OnInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_saved_on = /** @type {((inputs: Agent_Saved_OnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Saved_OnInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_saved_on(inputs)
+	return __en.agent_saved_on(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Saved task" |
 *
 * @param {Agent_Saved_Task_TitleInputs} inputs
@@ -1419,6 +1691,20 @@ export const agent_saved_task_title = /** @type {((inputs?: Agent_Saved_Task_Tit
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.agent_saved_task_title(inputs)
 	return __en.agent_saved_task_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Starter prompt: {label}" |
+*
+* @param {Agent_Starter_AriaInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_starter_aria = /** @type {((inputs: Agent_Starter_AriaInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Starter_AriaInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_starter_aria(inputs)
+	return __en.agent_starter_aria(inputs)
 });
 /**
 * | output |
@@ -1657,6 +1943,188 @@ export const agent_task_title = /** @type {((inputs?: Agent_Task_TitleInputs, op
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.agent_task_title(inputs)
 	return __en.agent_task_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Task" |
+*
+* @param {Agent_Task_WordInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_task_word = /** @type {((inputs?: Agent_Task_WordInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Task_WordInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_task_word(inputs)
+	return __en.agent_task_word(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Tasks" |
+*
+* @param {Agent_Tasks_WordInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_tasks_word = /** @type {((inputs?: Agent_Tasks_WordInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Tasks_WordInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_tasks_word(inputs)
+	return __en.agent_tasks_word(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Finished." |
+*
+* @param {Agent_Thread_FinishedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_thread_finished = /** @type {((inputs?: Agent_Thread_FinishedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Thread_FinishedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_thread_finished(inputs)
+	return __en.agent_thread_finished(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Go on in T3 Code" |
+*
+* @param {Agent_Thread_Go_OnInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_thread_go_on = /** @type {((inputs?: Agent_Thread_Go_OnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Thread_Go_OnInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_thread_go_on(inputs)
+	return __en.agent_thread_go_on(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "New thread in {label}" |
+*
+* @param {Agent_Thread_NewInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_thread_new = /** @type {((inputs: Agent_Thread_NewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Thread_NewInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_thread_new(inputs)
+	return __en.agent_thread_new(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "New T3 Code thread" |
+*
+* @param {Agent_Thread_New_GroupInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_thread_new_group = /** @type {((inputs?: Agent_Thread_New_GroupInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Thread_New_GroupInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_thread_new_group(inputs)
+	return __en.agent_thread_new_group(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "T3 Code stopped: {error}" |
+*
+* @param {Agent_Thread_StoppedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_thread_stopped = /** @type {((inputs: Agent_Thread_StoppedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Thread_StoppedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_thread_stopped(inputs)
+	return __en.agent_thread_stopped(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The agent has a question. Answer it here or in T3 Code." |
+*
+* @param {Agent_Thread_WaitingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_thread_waiting = /** @type {((inputs?: Agent_Thread_WaitingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Thread_WaitingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_thread_waiting(inputs)
+	return __en.agent_thread_waiting(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Working on it in T3 Code…" |
+*
+* @param {Agent_Thread_WorkingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_thread_working = /** @type {((inputs?: Agent_Thread_WorkingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Thread_WorkingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_thread_working(inputs)
+	return __en.agent_thread_working(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{name} is not tagged" |
+*
+* @param {Agent_Untag_UnknownInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_untag_unknown = /** @type {((inputs: Agent_Untag_UnknownInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Untag_UnknownInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_untag_unknown(inputs)
+	return __en.agent_untag_unknown(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Waiting for you" |
+*
+* @param {Agent_Waiting_StatusInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_waiting_status = /** @type {((inputs?: Agent_Waiting_StatusInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Waiting_StatusInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_waiting_status(inputs)
+	return __en.agent_waiting_status(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Working" |
+*
+* @param {Agent_Working_StatusInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_working_status = /** @type {((inputs?: Agent_Working_StatusInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Working_StatusInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_working_status(inputs)
+	return __en.agent_working_status(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Write what the coding agent should do first" |
+*
+* @param {Agent_Write_FirstInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const agent_write_first = /** @type {((inputs?: Agent_Write_FirstInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Agent_Write_FirstInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.agent_write_first(inputs)
+	return __en.agent_write_first(inputs)
 });
 /**
 * | output |
@@ -5353,6 +5821,20 @@ export const inspector_requirements = /** @type {((inputs?: Inspector_Requiremen
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.inspector_requirements(inputs)
 	return __en.inspector_requirements(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Opened an example project for the introduction" |
+*
+* @param {Intro_Example_OpenedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const intro_example_opened = /** @type {((inputs?: Intro_Example_OpenedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Intro_Example_OpenedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.intro_example_opened(inputs)
+	return __en.intro_example_opened(inputs)
 });
 /**
 * | output |
@@ -9081,7 +9563,7 @@ export const settings_link_shortcuts_hint = /** @type {((inputs?: Settings_Link_
 /**
 * | output |
 * | --- |
-* | "Welcome tour" |
+* | "Replay introduction" |
 *
 * @param {Settings_Link_TourInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -9095,7 +9577,7 @@ export const settings_link_tour = /** @type {((inputs?: Settings_Link_TourInputs
 /**
 * | output |
 * | --- |
-* | "A short tour of the canvas, layers and inspector" |
+* | "Open the example project and show the tour again" |
 *
 * @param {Settings_Link_Tour_HintInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -10705,7 +11187,7 @@ export const tour_copy_navigate = /** @type {((inputs?: Tour_Copy_NavigateInputs
 /**
 * | output |
 * | --- |
-* | "Slate turns your interface into readable .slate files that live beside your code. Here is a quick look around - it takes about 20 seconds." |
+* | "You are looking at an example project so you can try Slate right away. Slate turns your interface into readable .slate files that live beside your code. Here..." |
 *
 * @param {Tour_Copy_WelcomeInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -10715,6 +11197,34 @@ export const tour_copy_welcome = /** @type {((inputs?: Tour_Copy_WelcomeInputs, 
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.tour_copy_welcome(inputs)
 	return __en.tour_copy_welcome(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Example project" |
+*
+* @param {Tour_Example_LabelInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const tour_example_label = /** @type {((inputs?: Tour_Example_LabelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tour_Example_LabelInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.tour_example_label(inputs)
+	return __en.tour_example_label(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "You are trying Slate with an example project. Explore it freely — create your own project whenever you are ready." |
+*
+* @param {Tour_Example_NoteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const tour_example_note = /** @type {((inputs?: Tour_Example_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tour_Example_NoteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.tour_example_note(inputs)
+	return __en.tour_example_note(inputs)
 });
 /**
 * | output |
@@ -10845,7 +11355,7 @@ export const tour_tip_rect = /** @type {((inputs?: Tour_Tip_RectInputs, options?
 /**
 * | output |
 * | --- |
-* | "Reopen this tour from Settings → Documentation and shortcuts" |
+* | "Replay this tour from Settings → Help" |
 *
 * @param {Tour_Tip_ReopenInputs} inputs
 * @param {{ locale?: "en" | "de" }} options

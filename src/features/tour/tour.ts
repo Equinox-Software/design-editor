@@ -81,6 +81,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
 export interface TourOptions {
   /** Storage for remembering that the tour was seen. Null disables persistence. */
   storage?: Pick<StorageLike, "getItem" | "setItem"> | null;
+  /** Notes that the tour runs with an example project. Defaults to true. */
+  example?: boolean;
   /** Called after the dialog closes, with whether the user skipped or finished it. */
   onDone?: (reason: "skipped" | "done") => void;
 }
@@ -171,7 +173,18 @@ export function showTour(options: TourOptions = {}): TourHandle {
   copy.className = "tour-copy m-0 max-w-[56ch] text-[13px] leading-relaxed text-slate-muted";
   const tips = document.createElement("ul");
   tips.className = "tour-tips mt-1.5 flex list-none flex-col gap-1.5 p-0";
-  body.append(visual, heading, copy, tips);
+  body.append(visual, heading, copy);
+  if (options.example !== false) {
+    const example = document.createElement("p");
+    example.className =
+      "tour-example-note m-0 flex items-start gap-2 rounded-lg border border-primary/20 bg-primary/10 px-3 py-2 text-[12px] leading-snug text-slate-text";
+    const label = document.createElement("strong");
+    label.className = "shrink-0 font-semibold";
+    label.textContent = m.tour_example_label();
+    example.append(label, document.createTextNode(m.tour_example_note()));
+    body.append(example);
+  }
+  body.append(tips);
 
   const foot = document.createElement("footer");
   foot.className = "tour-foot flex flex-col gap-3 px-6 pt-1 pb-5";

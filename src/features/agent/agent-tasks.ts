@@ -2,6 +2,7 @@
 
 import { describeLayers, tasksOf } from "../../core/agent-tags.ts";
 import { findNode } from "../../core/model.ts";
+import { m } from "../../paraglide/messages.js";
 import type { Editor } from "../../core/state.ts";
 import { button, el } from "../../ui/dom.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
@@ -25,7 +26,7 @@ export function createTaskList(editor: Editor, container: HTMLElement, host: Tas
     const tasks = tasksOf(editor.doc);
     container.classList.toggle("hidden", tasks.length === 0);
     if (tasks.length === 0) return;
-    const what = tasks.length === 1 ? "Task" : `${tasks.length} tasks`;
+    const what = tasks.length === 1 ? m.agent_task_word() : `${tasks.length} ${m.agent_tasks_word().toLowerCase()}`;
     const describe = (): string => {
       const file = editor.file ? `${editor.file.project}/${editor.file.path}` : undefined;
       return describeLayers(
@@ -37,11 +38,11 @@ export function createTaskList(editor: Editor, container: HTMLElement, host: Tas
     };
     const head = el("div", "agent-tasks-head");
     head.append(
-      el("span", "", tasks.length === 1 ? "1 task for a coding agent" : `${what} for a coding agent`),
-      glyphButton("btn btn-link btn-xs", "copy", "Copy", "Copy", () => host.copy(describe(), what)),
+      el("span", "", tasks.length === 1 ? m.agent_task_count_one() : m.agent_task_count({ count: tasks.length })),
+      glyphButton("btn btn-link btn-xs", "copy", m.copy(), m.copy(), () => host.copy(describe(), what)),
     );
     if (host.canSend()) {
-      const send = glyphButton("btn btn-link btn-xs", "send", "Send to T3 Code", "Send to T3 Code", () => {
+      const send = glyphButton("btn btn-link btn-xs", "send", m.agent_task_send(), m.agent_task_send(), () => {
         send.disabled = true;
         void host.send(`Do ${tasks.length === 1 ? "this task" : "these tasks"} of the design.\n\n${describe()}`, what).finally(() => (send.disabled = false));
       });
@@ -53,7 +54,7 @@ export function createTaskList(editor: Editor, container: HTMLElement, host: Tas
       go.append(el("span", "agent-task-text", task.text), el("small", "", task.path));
       row.append(
         go,
-        glyphButton("btn btn-link btn-xs", "check", "Done", "Done", () => finishTask(task.node.id)),
+        glyphButton("btn btn-link btn-xs", "check", m.agent_task_done(), m.agent_task_done(), () => finishTask(task.node.id)),
       );
       return row;
     });

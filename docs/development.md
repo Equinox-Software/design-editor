@@ -8,9 +8,9 @@ needed to build the stylesheet of the controls.
 bun install
 bun run dev          # serve the editor on http://localhost:4780 (PORT sets another port)
 bun run dev --host   # share on the local network and print the Network URL
-bun run css:build    # generate the styles of the welcome tour
+bun run css:build    # generate the styles of the controls from the classes in use
 bun run i18n:build   # turn messages/*.json into the texts of the editor
-bun run css:watch    # the same after every change
+bun run css:watch    # generate the styles after every change
 bun test             # unit, integration and e2e tests
 bun run test:e2e     # only the dev-server, static-export and target suites
 bun run typecheck
@@ -28,6 +28,15 @@ developing; reload the page after a change. The canvas reconciles its DOM
 cache on the document revision, so re-renders are cheap. New to the codebase?
 The [Performance](performance.md) guide explains the render loop, the cache
 rules and the benchmark workflow step by step.
+
+## Interface languages
+
+The interface is translated with Paraglide (`@inlang/paraglide-js`) in `messages/en.json`
+and `messages/de.json`, which need the same keys and placeholders. Run `bun run i18n:build`
+after changing them and commit the result in `src/paraglide/`, so that tests and builds work
+in a fresh checkout. `src/app/i18n.ts` keeps the choice made in the settings and reloads the
+page. `src/core/` stays free of translations, so the CLI and the MCP server work without a
+page.
 
 ## Architecture
 

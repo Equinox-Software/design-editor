@@ -7,6 +7,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### New
 
+- **Example project for the introduction** - the first-run tour opens an example project to try things in, unless there is a design of your own already; `Replay introduction` in the settings opens it again and restarts the tour.
 - **Accessibility preview** - numbers every link, button, field and control in layer order on the canvas and lists them in a panel with their role, spoken label and naming issues; step through stops with Previous/Next.
 - **Agent change previews and task history** - every suggested change can be accepted or rejected on its own, starter prompts run common requests in one click (responsive screen, fix contrast, rename layers, matching empty state), and a session task history shows what changed with Show layers and Undo.
 - **Large design safeguards** - from 1,200 layers on, a dismissible notice suggests hiding panels or filtering Layers, and autosave waits for drags to finish before serializing.
