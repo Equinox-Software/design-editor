@@ -35,13 +35,24 @@ export function createFiles(editor: Editor, session: FileSession, camera: Camera
       if (/\.json$/i.test(file.name)) {
         const bundle = readJsonFormsBundle(JSON.parse(text) as unknown);
         if (!bundle) throw new Error("no ui schema in that JSON - expected one, or a { uiSchema, dataSchema } bundle");
-        editor.replaceDoc(importJsonForms(bundle.uiSchema, bundle.dataSchema, editor.doc.name || "JSONForms", bundle.messages), {
-          file: null,
-          label: "Opened form",
-        });
+        editor.replaceDoc(
+          importJsonForms(
+            bundle.uiSchema,
+            bundle.dataSchema,
+            file.name.replace(/(\.(ui|jsonforms|module))?\.json$/i, "") || "JSONForms",
+            bundle.messages,
+            bundle.formatVersion,
+          ),
+          {
+            file: null,
+            label: "Opened form",
+          },
+        );
       } else {
         editor.replaceDoc(await parseWithLibraries(text, null, async () => null), { file: null, label: "Opened file" });
       }
+      views.open("canvas");
+      camera.fitDesign();
       toast(`Opened ${file.name}`);
     } catch (error) {
       toast(`Could not open: ${errorMessage(error)}`, "error");

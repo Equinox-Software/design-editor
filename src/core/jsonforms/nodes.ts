@@ -3,8 +3,9 @@
 import { wrapLines } from "../layout.ts";
 import { createDoc, createNode, type DesignDoc, type DesignNode, type JsonFormsElement } from "../model.ts";
 import { drawFormControl, isFormControl } from "./form-layout.ts";
-import { controlInfo, type ControlKind, isLayoutElement, type Messages, readElements, stripElements, translate } from "./controls.ts";
+import { controlInfo, type ControlKind, isLayoutElement, isModulePage, type Messages, readElements, stripElements, translate } from "./controls.ts";
 import { isObject } from "./schema.ts";
+import { importUiModule, isUiModule } from "./ui-module.ts";
 
 function textNode(name: string, text: string, x: number, y: number, w: number, h: number, style: Partial<DesignNode> = {}): DesignNode {
   return createNode("text", { name, text, x, y, w, h, fill: "none", ...style });
@@ -26,7 +27,7 @@ const hasLabelNode = (type: string): boolean => type.endsWith("Group") || type =
 
 /** Keeps a Group/Category's decorative label in sync with its metadata. */
 export function refreshLabelNode(node: DesignNode, messages?: Messages): void {
-  if (!node.jsonforms || !hasLabelNode(node.jsonforms.type)) return;
+  if (!node.jsonforms || !hasLabelNode(node.jsonforms.type) || isModulePage(node.jsonforms)) return;
   const label = typeof node.jsonforms.label === "string" ? translate(node.jsonforms.label, messages) : "";
   const bar = node.children.find((child) => child.name === "Header" && !child.jsonforms);
   if (bar) {
@@ -245,10 +246,12 @@ function buildNode(element: JsonFormsElement, dataSchema?: unknown, messages?: M
 
 /**
  * Builds a design from a JSONForms ui schema (an element or an array of them).
+ * The pages of a server-driven module become screens.
  * The data schema is kept on the document so controls can be previewed and
  * scopes checked later.
  */
-export function importJsonForms(uiSchema: unknown, dataSchema?: unknown, name = "JSONForms", messages?: Messages): DesignDoc {
+export function importJsonForms(uiSchema: unknown, dataSchema?: unknown, name = "JSONForms", messages?: Messages, formatVersion?: number): DesignDoc {
+  if (isUiModule(uiSchema)) return importUiModule(uiSchema, dataSchema, name, messages, formatVersion);
   const elements = (Array.isArray(uiSchema) ? uiSchema : [uiSchema]).filter(
     (element): element is JsonFormsElement => isObject(element) && typeof element.type === "string",
   );

@@ -1,8 +1,10 @@
 // The JSONForms element the selected layer stands for.
 
-import { controlInfo, formContext, isLayoutElement } from "../../core/jsonforms/controls.ts";
+import { contentOf, controlInfo, formContext, isLayoutElement } from "../../core/jsonforms/controls.ts";
 import { createElementNode, refreshControlNode, refreshLabelNode, resizeAncestors } from "../../core/jsonforms/nodes.ts";
+import { drawElement } from "../../core/jsonforms/form-layout.ts";
 import { propertyScopes } from "../../core/jsonforms/schema.ts";
+import { adoptCanvasEdits, bindPage, redrawModuleElement, refreshUiModule } from "../../core/jsonforms/ui-module.ts";
 import { type DesignNode, findNode, type JsonFormsElement } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
 import { el } from "../../ui/dom.ts";
@@ -10,6 +12,8 @@ import { section, selectField, textField } from "../../ui/fields.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
 
 const JF_TYPES = ["Control", "VerticalLayout", "HorizontalLayout", "Group", "Categorization", "Category", "Label"];
+/** Element types only server-driven modules have. */
+const MODULE_TYPES = ["Button", "Modal", "Icon", "Image"];
 
 /** An input that edits a JSON value; parse/validation errors show inline. */
 function jsonField(label: string, value: string, onCommit: (value: unknown) => void, placeholder = ""): HTMLElement {
@@ -34,10 +38,21 @@ function jsonField(label: string, value: string, onCommit: (value: unknown) => v
   return wrap;
 }
 
+/** What a new element of a module starts with. */
+function newModulePart(type: string): Partial<JsonFormsElement> {
+  if (type === "Control") return { label: "Field" };
+  if (type === "Button") return { label: "Button", options: { id: "button", icon: "LaunchIcon", route: "" } };
+  if (type === "Modal") return { label: "Dialog" };
+  if (type === "Label") return { text: "Label" };
+  return {};
+}
+
 /** Binding editor for the selected layer: type, scope, label, options, rule. */
 export function renderJsonFormsInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
   const box = section(container, "JSONForms", { open: node.jsonforms !== undefined, hint: node.jsonforms?.type });
-  const { dataSchema, messages } = formContext(editor.doc, node.id);
+  const context = formContext(editor.doc, node.id);
+  const { dataSchema, messages } = context;
+  const isModule = editor.doc.jsonforms?.module !== undefined;
   const meta = node.jsonforms;
 
   const apply = (mutate: (target: JsonFormsElement) => void): void => {
@@ -45,14 +60,19 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
       const target = findNode(doc.root, node.id);
       if (!target?.jsonforms) return;
       const wasControl = target.jsonforms.type === "Control";
+      adoptCanvasEdits(doc);
       mutate(target.jsonforms);
       if (target.jsonforms.type !== "Control" && wasControl) target.children = [];
       refreshLabelNode(target, messages);
-      if (target.jsonforms.type === "Control") refreshControlNode(target, dataSchema, messages);
+      if (isModule) {
+        redrawModuleElement(target, context);
+        resizeAncestors(doc, target.id);
+        refreshUiModule(doc);
+      } else if (target.jsonforms.type === "Control") refreshControlNode(target, dataSchema, messages);
     });
   };
 
-  const allowed = node.type === "text" ? ["Label"] : JF_TYPES.filter((type) => type !== "Label");
+  const allowed = node.type === "text" ? ["Label"] : [...JF_TYPES.filter((type) => type !== "Label"), ...(isModule ? MODULE_TYPES : [])];
   if (meta && !allowed.includes(meta.type)) allowed.push(meta.type);
 
   if (!meta) {
@@ -66,6 +86,13 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
           editor.update((doc) => {
             const target = findNode(doc.root, node.id);
             if (!target) return;
+            if (isModule) {
+              adoptCanvasEdits(doc);
+              if (value === "Category" && doc.root.includes(target)) bindPage(doc, target);
+              else target.jsonforms = { type: value, label: target.name };
+              refreshUiModule(doc);
+              return;
+            }
             target.jsonforms = value === "Control" ? { type: "Control", scope: "" } : { type: value };
             if (value === "Control") refreshControlNode(target, dataSchema, messages);
             else refreshLabelNode(target);
@@ -126,7 +153,7 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
     box.appendChild(note);
   }
 
-  if (meta.type === "Control" || meta.type === "Group" || meta.type === "Category" || meta.type === "Label") {
+  if (meta.type === "Control" || meta.type === "Group" || meta.type === "Category" || meta.type === "Label" || MODULE_TYPES.includes(meta.type)) {
     const value = meta.type === "Label" ? String(meta.text ?? "") : typeof meta.label === "string" ? meta.label : "";
     box.appendChild(
       textField(meta.type === "Label" ? "Text" : "Label", value, (next) =>
@@ -185,6 +212,12 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
       ["VerticalLayout", "+ Column"],
       ["Group", "+ Group"],
       ["Label", "+ Label"],
+      ...(isModule
+        ? ([
+            ["Button", "+ Button"],
+            ["Modal", "+ Dialog"],
+          ] as Array<[string, string]>)
+        : []),
     ];
     for (const [type, label] of entries) {
       const button = el("button", "btn btn-outline btn-sm");
@@ -192,13 +225,18 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
       button.textContent = label;
       button.addEventListener("click", () => {
         editor.update((doc) => {
-          const parent = findNode(doc.root, node.id);
-          if (!parent) return;
-          const child = createElementNode(type === "Control" ? { type: "Control", scope: "" } : { type }, dataSchema);
+          const layout = findNode(doc.root, node.id);
+          if (!layout) return;
+          const parent = contentOf(layout);
+          const element: JsonFormsElement = type === "Control" ? { type: "Control", scope: "" } : { type };
+          const child = isModule
+            ? drawElement({ ...element, ...newModulePart(type) }, parent.w - (parent.stack?.pad ?? 0) * 2, context)
+            : createElementNode(element, dataSchema);
           child.x = parent.stack?.pad ?? 0;
           child.y = parent.stack?.pad ?? 0;
           parent.children.push(child);
           resizeAncestors(doc, parent.id);
+          refreshUiModule(doc);
         });
       });
       palette.appendChild(button);

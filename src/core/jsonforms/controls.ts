@@ -44,20 +44,23 @@ export function translate(text: string, messages: Messages = {}): string {
 export interface FormContext {
   dataSchema?: unknown;
   messages?: Messages;
+  /** Values are only shown, as everywhere in a server-driven module except its searches. */
+  isReadonly?: boolean;
 }
 
 /** The data schema and texts that apply to a layer: those of the form it is in, else the document's. */
 export function formContext(doc: DesignDoc, id: string): FormContext {
-  const visit = (nodes: DesignNode[], schema: unknown): { schema: unknown } | null => {
+  const visit = (nodes: DesignNode[], schema: unknown, isReadonly: boolean): FormContext | null => {
     for (const node of nodes) {
       const own = node.formSchema ?? schema;
-      if (node.id === id) return { schema: own };
-      const below = visit(node.children, own);
+      const isShownOnly = isReadonly && node.jsonforms?.options?.variant !== "search";
+      if (node.id === id) return { dataSchema: own, isReadonly: isShownOnly };
+      const below = visit(node.children, own, isShownOnly);
       if (below) return below;
     }
     return null;
   };
-  return { dataSchema: visit(doc.root, doc.jsonforms?.dataSchema)?.schema, messages: doc.jsonforms?.messages };
+  return { ...visit(doc.root, doc.jsonforms?.dataSchema, doc.jsonforms?.module !== undefined), messages: doc.jsonforms?.messages };
 }
 
 /**
@@ -154,13 +157,23 @@ export function uiSchemaValues(dataSchema: string): Record<string, Array<{ label
     // While the data schema is being written there are no scopes to offer.
   }
   return {
-    type: [...LAYOUT_TYPES, "Control", "Label"].map((label) => ({ label })),
+    type: [...LAYOUT_TYPES, "Control", "Label", "Button", "Icon", "Image"].map((label) => ({ label })),
     scope: scopes,
     effect: ["SHOW", "HIDE", "ENABLE", "DISABLE"].map((label) => ({ label })),
   };
 }
 
-export const LAYOUT_TYPES = new Set(["VerticalLayout", "HorizontalLayout", "Group", "Categorization", "Category"]);
+export const LAYOUT_TYPES = new Set(["VerticalLayout", "HorizontalLayout", "Group", "Categorization", "Category", "Modal"]);
+
+/** Unbound layers that hold the elements of a dialog or a page beside its decoration. */
+export const CONTENT_LAYERS = { dialog: "Dialog", page: "Content" };
+
+/** The layer the elements of a layout are in, mostly the layout itself. */
+export const contentOf = (node: DesignNode): DesignNode =>
+  node.children.find((child) => !child.jsonforms && Object.values(CONTENT_LAYERS).includes(child.name)) ?? node;
+
+/** Whether the element is a page of a server-driven module. */
+export const isModulePage = (element: JsonFormsElement | undefined): boolean => element?.type === "Category" && typeof element.options?.route === "string";
 
 /** Layout-like elements carry their children in `elements`. */
 export function isLayoutElement(element: JsonFormsElement): boolean {

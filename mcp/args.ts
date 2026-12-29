@@ -1,7 +1,6 @@
 // Reads and checks the arguments of a tool call.
 
-import type { JsonFormsElement } from "../src/core/model.ts";
-import { parseDataSchema, parseUiSchema } from "../src/core/jsonforms/bundle.ts";
+import { type JsonFormsBundle, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "../src/core/jsonforms/bundle.ts";
 
 /** MCP arguments may arrive as parsed JSON or as a JSON string. */
 function jsonArg(value: unknown): unknown {
@@ -10,12 +9,15 @@ function jsonArg(value: unknown): unknown {
   return value;
 }
 
-export function uiSchemaArg(value: unknown): JsonFormsElement {
-  const parsed = jsonArg(value);
-  return parseUiSchema(typeof parsed === "string" ? parsed : JSON.stringify(parsed));
+/** A ui schema and its data schema, or a whole bundle or module given as the ui schema. */
+export function formArgs(uiSchema: unknown, dataSchema: unknown): JsonFormsBundle {
+  const value = jsonArg(uiSchema);
+  const isBundle = value !== null && typeof value === "object" && !("type" in value);
+  const bundle = (isBundle && readJsonFormsBundle(value)) || { uiSchema: parseUiSchema(typeof value === "string" ? value : JSON.stringify(value)) };
+  return { ...bundle, dataSchema: dataSchemaArg(dataSchema) ?? bundle.dataSchema };
 }
 
-export function dataSchemaArg(value: unknown): unknown {
+function dataSchemaArg(value: unknown): unknown {
   const parsed = jsonArg(value);
   if (parsed === undefined) return undefined;
   return parseDataSchema(typeof parsed === "string" ? parsed : JSON.stringify(parsed));

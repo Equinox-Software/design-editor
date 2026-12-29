@@ -3,7 +3,7 @@
 import { LANGUAGE } from "../i18n.ts";
 import { linkInstance, mastersOf, overridesOf, partKeys, rebuildInstance } from "../instances.ts";
 import { type DesignDoc, type DesignNode, IMAGE_URL, type LibraryData } from "../model.ts";
-import { parseComment, parseDataSchema, parseStory, parseTranslations } from "./blocks.ts";
+import { parseComment, parseDataSchema, parseStory, parseTranslations, parseUiModule } from "./blocks.ts";
 import { parseNodeHeader, parseProperty, type PartLines } from "./properties.ts";
 import { parseNumber, readQuoted, readRequirement } from "./text.ts";
 import { fail, isNodeType } from "./words.ts";
@@ -38,6 +38,11 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
       } catch {
         fail(lineNo, "jf-messages expects valid JSON");
       }
+      continue;
+    }
+
+    if (current === null && line.startsWith("jf-module ")) {
+      doc.jsonforms = { ...doc.jsonforms, module: parseUiModule(line.slice("jf-module ".length), lineNo) };
       continue;
     }
 

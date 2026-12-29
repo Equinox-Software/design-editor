@@ -113,12 +113,21 @@ export interface JsonFormsElement {
   [key: string]: unknown;
 }
 
+/** What a server-driven module holds besides its data schema and pages. */
+export interface UiModuleMeta {
+  formatVersion: number;
+  /** The element around the pages, without them. */
+  navigation: JsonFormsElement;
+}
+
 /** Document-level JSONForms state that is not part of the visual tree. */
 export interface JsonFormsDocument {
   /** JSON schema of the form data: drives control inference and validation. */
   dataSchema?: unknown;
   /** Texts for the `${key}` labels of the forms. */
   messages?: Record<string, string>;
+  /** Set when the design is a server-driven module, whose pages are the screens. */
+  module?: UiModuleMeta;
 }
 
 /**

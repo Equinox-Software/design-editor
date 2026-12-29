@@ -1,6 +1,6 @@
 // Reads what stands beside the layers: data schemas, comments and user stories.
 
-import { type Comment, type CommentReply, type DesignDoc, newCommentId, nextId, type Story } from "../model.ts";
+import { type Comment, type CommentReply, type DesignDoc, newCommentId, nextId, type Story, type UiModuleMeta } from "../model.ts";
 import { LANGUAGE } from "../i18n.ts";
 import { braceDepth, parseNumber, readQuoted, readStoryLine } from "./text.ts";
 import { fail } from "./words.ts";
@@ -42,6 +42,20 @@ export function parseDataSchema(doc: DesignDoc, lines: readonly string[], index:
     fail(lineNo, "jf-data expects valid JSON");
   }
   return index;
+}
+
+/** Reads what a server-driven module holds besides its data schema and pages. */
+export function parseUiModule(json: string, lineNo: number): UiModuleMeta {
+  let value: Partial<UiModuleMeta> | null = null;
+  try {
+    value = JSON.parse(json) as Partial<UiModuleMeta> | null;
+  } catch {
+    fail(lineNo, "jf-module expects valid JSON");
+  }
+  if (typeof value?.formatVersion !== "number" || typeof value.navigation?.type !== "string") {
+    fail(lineNo, 'jf-module expects a formatVersion and the navigation, e.g. {"formatVersion":1,"navigation":{"type":"Categorization"}}');
+  }
+  return value as UiModuleMeta;
 }
 
 /** Reads a comment, whose text is raw Markdown up to a lone `}`; returns the line it ends on. */

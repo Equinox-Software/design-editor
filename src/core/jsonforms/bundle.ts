@@ -3,14 +3,19 @@
 import type { DesignDoc, JsonFormsElement } from "../model.ts";
 import { isLayoutElement, LAYOUT_TYPES, type Messages, readElements } from "./controls.ts";
 import { boundElements } from "./nodes.ts";
+import { moduleIssues } from "./module-checks.ts";
 import { isObject, resolveRef, resolveScope } from "./schema.ts";
+import { isUiModule, modulePages } from "./ui-module.ts";
 
 /**
  * The ui schema the design stands for. Unbound layers are decoration and are
  * skipped; several bound roots are wrapped in a VerticalLayout.
- * Returns null when no layer is bound.
+ * Returns null when no layer is bound. A server-driven module consists of its
+ * pages only; other screens beside them are left out.
  */
 export function exportJsonForms(doc: DesignDoc): JsonFormsElement | null {
+  const pages = modulePages(doc);
+  if (pages) return { ...doc.jsonforms!.module!.navigation, elements: pages.flatMap(boundElements) };
   const elements = doc.root.flatMap(boundElements);
   if (elements.length === 0) return null;
   if (elements.length === 1) return elements[0];
@@ -42,6 +47,11 @@ function requiredScopes(schema: unknown, prefix = "#", seen = new Set<unknown>()
   return out;
 }
 
+/** Whether a service delivers the resource of a scope, so nobody has to enter it. */
+function isLoaded(dataSchema: unknown, scope: string): boolean {
+  return resolveScope(dataSchema, scope.split("/").slice(0, 3).join("/"))?.links !== undefined;
+}
+
 /**
  * Checks a ui schema (and, when given, the data schema): unresolvable scopes,
  * duplicate controls, required properties nobody renders, empty layouts,
@@ -54,19 +64,25 @@ export function jsonformsIssues(uiSchema: JsonFormsElement | null, dataSchema?: 
     return issues;
   }
 
-  const places = new Map<string, string[]>();
+  const places = new Map<string, { scope: string; paths: string[] }>();
   const covered = new Set<string>();
 
-  const visit = (element: JsonFormsElement, path: string): void => {
+  const isModule = isUiModule(uiSchema);
+
+  /** The fields of a module are entered in its searches, everywhere else it may show them repeatedly. */
+  const visit = (element: JsonFormsElement, path: string, form: string | null): void => {
     const here = path ? `${path} / ${element.label || element.type}` : element.label || element.type;
 
     if (element.type === "Control") {
       if (!element.scope) {
         issues.push({ severity: "error", message: "Control has no scope", path: here });
       } else {
-        const list = places.get(element.scope) ?? [];
-        list.push(here);
-        places.set(element.scope, list);
+        if (form !== null) {
+          const key = `${form}|${element.scope}`;
+          const place = places.get(key) ?? { scope: element.scope, paths: [] };
+          place.paths.push(here);
+          places.set(key, place);
+        }
         covered.add(element.scope);
         if (dataSchema !== undefined && !resolveScope(dataSchema, element.scope)) {
           issues.push({ severity: "error", message: `Scope ${element.scope} does not exist in the data schema`, path: here });
@@ -95,21 +111,23 @@ export function jsonformsIssues(uiSchema: JsonFormsElement | null, dataSchema?: 
           }
         }
       }
-      for (const child of children) visit(child, here);
+      for (const child of children) visit(child, here, isModule && element.options?.variant === "search" ? here : form);
     } else if (children.length > 0) {
       issues.push({ severity: "warning", message: `${element.type} has nested elements - JSONForms does not render them`, path: here });
     }
   };
 
-  visit(uiSchema, "");
+  visit(uiSchema, "", isModule ? null : "");
+  if (isModule) issues.push(...moduleIssues(uiSchema, dataSchema));
 
-  for (const [scope, list] of places) {
-    if (list.length > 1) issues.push({ severity: "warning", message: `Scope ${scope} is bound ${list.length} times`, path: list.join(", ") });
+  for (const { scope, paths } of places.values()) {
+    if (paths.length > 1) issues.push({ severity: "warning", message: `Scope ${scope} is bound ${paths.length} times`, path: paths.join(", ") });
   }
 
   if (dataSchema !== undefined) {
     for (const scope of requiredScopes(dataSchema)) {
-      if (!covered.has(scope)) issues.push({ severity: "warning", message: `Required property ${scope} has no control`, path: "" });
+      if (!covered.has(scope) && !(isModule && isLoaded(dataSchema, scope)))
+        issues.push({ severity: "warning", message: `Required property ${scope} has no control`, path: "" });
     }
   }
 
@@ -147,6 +165,16 @@ export interface JsonFormsBundle {
   uiSchema: JsonFormsElement;
   dataSchema?: unknown;
   messages?: Messages;
+  /** Only server-driven modules have one. */
+  formatVersion?: number;
+}
+
+/** A server-driven module the way its service publishes it. */
+export interface UiModuleFile {
+  formatVersion: number;
+  schema: unknown;
+  uischema: JsonFormsElement;
+  messages?: Messages;
 }
 
 /**
@@ -162,6 +190,7 @@ export function readJsonFormsBundle(value: unknown): JsonFormsBundle | null {
     uiSchema: toUiSchema(ui),
     dataSchema: value.dataSchema ?? value.schema ?? value.data,
   };
+  if (typeof value.formatVersion === "number") bundle.formatVersion = value.formatVersion;
   if (isObject(value.messages)) {
     const messages: Messages = {};
     for (const [key, text] of Object.entries(value.messages)) if (typeof text === "string") messages[key] = text;
@@ -172,18 +201,15 @@ export function readJsonFormsBundle(value: unknown): JsonFormsBundle | null {
 
 /**
  * The complete form for a file: the exported ui schema plus the data schema
- * kept on the document. Null when nothing is bound, like exportJsonForms.
+ * kept on the document, or the module it is. Null when nothing is bound, like exportJsonForms.
  */
-export function exportJsonFormsBundle(doc: DesignDoc): JsonFormsBundle | null {
+export function exportJsonFormsBundle(doc: DesignDoc): JsonFormsBundle | UiModuleFile | null {
   const uiSchema = exportJsonForms(doc);
   if (!uiSchema) return null;
-  const dataSchema = doc.jsonforms?.dataSchema;
-  const messages = doc.jsonforms?.messages;
-  return {
-    uiSchema,
-    ...(dataSchema === undefined ? {} : { dataSchema }),
-    ...(messages && Object.keys(messages).length > 0 ? { messages } : {}),
-  };
+  const { dataSchema, messages, module } = doc.jsonforms ?? {};
+  const texts = messages && Object.keys(messages).length > 0 ? { messages } : {};
+  if (module) return { formatVersion: module.formatVersion, schema: dataSchema ?? {}, uischema: uiSchema, ...texts };
+  return { uiSchema, ...(dataSchema === undefined ? {} : { dataSchema }), ...texts };
 }
 
 /** Parses a data schema; empty text means "none". */

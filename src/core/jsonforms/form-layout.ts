@@ -2,9 +2,11 @@
 // full-width fields with a label inside and a line below, rows that share the
 // width, groups with a heading. Pure data, no DOM.
 
-import { createNode, type DesignNode, type JsonFormsElement } from "../model.ts";
-import { controlInfo, isLayoutElement, readElements, stripElements, translate, type FormContext } from "./controls.ts";
-import { humanize, resolveScope } from "./schema.ts";
+import { createNode, type DesignNode, type JsonFormsElement, walkNodes } from "../model.ts";
+import { CONTENT_LAYERS, controlInfo, isLayoutElement, readElements, stripElements, translate, type FormContext } from "./controls.ts";
+import { COLORS, line, type Options, optionsOf, plainFrame, text } from "./form-parts.ts";
+import { drawButton, drawCollection, drawIcon, drawImage, drawSearchButton } from "./module-parts.ts";
+import { humanize, isObject, resolveScope } from "./schema.ts";
 import { wrapLines } from "../layout.ts";
 
 const PAGE_PADDING = 24;
@@ -18,21 +20,6 @@ const READONLY_HEIGHT = 44;
 /** Width of the form area on a desktop page. */
 export const FORM_WIDTH = 1270;
 
-const COLORS = { ink: "#1B1B1A", label: "#666666", line: "#949494", bar: "#EEEEEE", rule: "#E0E0E0", accent: "#00456C" };
-
-type Options = Record<string, unknown>;
-const isObject = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
-const optionsOf = (element: JsonFormsElement): Options => (isObject(element.options) ? element.options : {});
-
-const text = (name: string, content: string, x: number, y: number, w: number, size: number, style: Partial<DesignNode> = {}): DesignNode =>
-  createNode("text", { name, text: content, x, y, w: Math.max(1, w), h: Math.ceil(size * 1.3), fontSize: size, textColor: COLORS.ink, ...style });
-
-const line = (name: string, y: number, w: number, color: string): DesignNode =>
-  createNode("rect", { name, x: 0, y, w, h: 1, fill: color, radius: 0, resize: { x: "stretch" } });
-
-const plainFrame = (name: string, w: number, partial: Partial<DesignNode> = {}): DesignNode =>
-  createNode("frame", { name, x: 0, y: 0, w, h: 0, fill: "none", radius: 0, ...partial });
-
 // ------------------------------------------------------------ controls
 
 const PART_NAMES = new Set(["Underline", "Value", "Choice"]);
@@ -45,12 +32,17 @@ export function isFormControl(node: DesignNode): boolean {
 const GLYPHS: Partial<Record<string, string>> = { select: "▾", autocomplete: "▾", date: "▦" };
 
 /** Fills a control's layer for a width; its height follows from the kind. */
-export function drawFormControl(node: DesignNode, width: number, { dataSchema, messages }: FormContext, isEnabled = true): void {
+export function drawFormControl(
+  node: DesignNode,
+  width: number,
+  { dataSchema, messages, isReadonly: isShownOnly = false }: FormContext,
+  isEnabled = true,
+): void {
   const element = node.jsonforms!;
   const options = optionsOf(element);
   const info = controlInfo(element, dataSchema, messages);
   const schema = resolveScope(dataSchema, element.scope);
-  const isReadonly = options.readonly === true || options.readOnly === true || schema?.readOnly === true;
+  const isReadonly = isShownOnly || options.readonly === true || options.readOnly === true || schema?.readOnly === true;
   const label = info.label && info.required ? `${info.label}*` : info.label;
   const preset = schema?.default;
   const value = preset === undefined || typeof preset === "object" ? "" : translate(choiceTitle(schema, preset) ?? String(preset), messages);
@@ -103,6 +95,9 @@ export function drawFormControl(node: DesignNode, width: number, { dataSchema, m
       x += optionWidth;
     }
     height = y + 28;
+  } else if (info.kind === "array" && Array.isArray(options.columns)) {
+    height = drawCollection(children, element, width, { dataSchema, messages });
+    height = drawDetail(children, element, width, height, { dataSchema, messages });
   } else if (info.kind === "array") {
     height = drawTable(children, label, schema, width, messages);
   } else if (isReadonly) {
@@ -135,6 +130,21 @@ function choiceTitle(schema: Record<string, unknown> | undefined, value: unknown
   const variants = Array.isArray(schema?.oneOf) ? schema.oneOf : [];
   const match = variants.find((variant) => isObject(variant) && variant.const === value) as Record<string, unknown> | undefined;
   return typeof match?.title === "string" ? match.title : undefined;
+}
+
+/** What a table shows below itself for the selected row. Its scopes are relative to the row. */
+function drawDetail(children: DesignNode[], table: JsonFormsElement, width: number, y: number, { dataSchema, messages }: FormContext): number {
+  const { detail } = optionsOf(table);
+  if (!isObject(detail) || typeof detail.type !== "string") return y;
+  const definitions = isObject(dataSchema) ? dataSchema.$defs : undefined;
+  const row = { ...resolveScope(dataSchema, `${table.scope}/items`), $defs: definitions };
+  const form = drawElement(detail as JsonFormsElement, width - 32, { dataSchema: row, messages, isReadonly: true });
+  // It is part of the options of the table, so its layers must not count as elements of the form.
+  walkNodes([form], (node) => delete node.jsonforms);
+  const paper = plainFrame("Row detail", width, { y: y + 12, h: form.h + 32, fill: "#FFFFFF", radius: 4, border: { color: COLORS.rule, width: 1 } });
+  paper.children.push({ ...form, x: 16, y: 16 });
+  children.push(paper);
+  return y + 12 + paper.h;
 }
 
 const MAX_COLUMNS = 10;
@@ -239,15 +249,18 @@ function stackHeight(node: DesignNode): number {
 function gridSpans(element: JsonFormsElement, children: JsonFormsElement[]): number[] {
   const own = optionsOf(element).childWidths;
   const widths = Array.isArray(own) ? own : [];
+  const { lg, md, sm, xs } = optionsOf(element);
+  const common = [lg, md, sm, xs].find((entry) => typeof entry === "number");
   const share = Math.max(1, Math.round(GRID_COLUMNS / Math.max(1, children.length)));
   return children.map((child, index) => {
     const sizes = { ...(isObject(widths[index]) ? widths[index] : {}), ...optionsOf(child) } as Options;
-    const size = [sizes.lg, sizes.md, sizes.sm].find((entry) => typeof entry === "number") ?? (typeof widths[index] === "number" ? widths[index] : undefined);
-    return Math.min(GRID_COLUMNS, Math.max(1, Number(size ?? share)));
+    const size =
+      [sizes.lg, sizes.md, sizes.sm, sizes.xs].find((entry) => typeof entry === "number") ?? (typeof widths[index] === "number" ? widths[index] : undefined);
+    return Math.min(GRID_COLUMNS, Math.max(1, Number(size ?? common ?? share)));
   });
 }
 
-function drawElement(element: JsonFormsElement, width: number, context: FormContext, isParentEnabled = true): DesignNode {
+export function drawElement(element: JsonFormsElement, width: number, context: FormContext, isParentEnabled = true): DesignNode {
   const { isShown, isEnabled } = initialState(element, context.dataSchema);
   const node = drawShown(element, width, context, isParentEnabled && isEnabled);
   if (!isShown) node.visible = false;
@@ -258,7 +271,7 @@ function drawShown(element: JsonFormsElement, width: number, context: FormContex
   const jsonforms = stripElements(element);
   if (/^control$/i.test(element.type)) {
     const node = plainFrame(controlInfo(element, context.dataSchema, context.messages).label || "Control", width, { jsonforms, resize: { x: "stretch" } });
-    if (element.scope) drawFormControl(node, width, context, isEnabled);
+    if (element.scope || element.label) drawFormControl(node, width, context, isEnabled);
     else node.h = FIELD_HEIGHT;
     return node;
   }
@@ -266,13 +279,19 @@ function drawShown(element: JsonFormsElement, width: number, context: FormContex
     const content = translate(typeof element.text === "string" ? element.text : typeof element.label === "string" ? element.label : "", context.messages);
     return text(content || "Label", content, 0, 0, width, 16, { fontWeight: 600, jsonforms, resize: { x: "stretch" } });
   }
+  if (element.type === "Button") return drawButton(element, context.messages);
+  if (element.type === "Icon") return drawIcon(element, context.messages);
+  if (element.type === "Image") return drawImage(element, context.messages);
   const children = readElements(element);
+  if (element.type === "Modal") return drawModal(element, children, width, context, isEnabled);
   if (!isLayoutElement(element) && children.length === 0) {
     const node = plainFrame(element.type, width, { h: FIELD_HEIGHT, border: { color: COLORS.rule, width: 1 }, jsonforms, resize: { x: "stretch" } });
     node.children.push(text("Type", humanize(element.type), 12, 14, width - 24, 14, { textColor: COLORS.label }));
     return node;
   }
 
+  const isSearch = optionsOf(element).variant === "search";
+  if (isSearch) context = { ...context, isReadonly: false };
   const label = typeof element.label === "string" ? translate(element.label, context.messages) : "";
   const isGrid = element.type === "AdvancedHorizontalLayout";
   const isRow = isGrid || element.type === "HorizontalLayout";
@@ -285,6 +304,7 @@ function drawShown(element: JsonFormsElement, width: number, context: FormContex
   if (!isRow) {
     if (label) node.children.push(heading(label, width, optionsOf(element).showHeaderBackground === true));
     node.children.push(...children.map((child) => drawElement(child, width, context, isEnabled)));
+    if (isSearch) node.children.push(drawSearchButton());
   } else {
     const shown = children.filter((child) => initialState(child, context.dataSchema).isShown);
     const spans = isGrid ? gridSpans(element, children) : children.map(() => GRID_COLUMNS / Math.max(1, shown.length));
@@ -293,6 +313,24 @@ function drawShown(element: JsonFormsElement, width: number, context: FormContex
       drawElement(child, Math.max(40, Math.floor((total * spans[index]) / GRID_COLUMNS) - gap), context, isEnabled),
     );
   }
+  node.h = stackHeight(node);
+  return node;
+}
+
+/** The button of a dialog with the content of the dialog below, where it can be edited. */
+function drawModal(element: JsonFormsElement, children: JsonFormsElement[], width: number, context: FormContext, isEnabled: boolean): DesignNode {
+  const { jsonforms, ...button } = drawButton(stripElements(element), context.messages, "text");
+  const inner = Math.min(width, 420) - 32;
+  const card = plainFrame(CONTENT_LAYERS.dialog, inner + 32, {
+    fill: "#FFFFFF",
+    radius: 4,
+    border: { color: COLORS.rule, width: 1 },
+    stack: { dir: "column", gap: ROW_GAP, pad: 16 },
+  });
+  card.children = children.map((child) => drawElement(child, inner, context, isEnabled));
+  card.h = stackHeight(card) + 32;
+  const node = plainFrame(button.name, inner + 32, { jsonforms, stack: { dir: "column", gap: 8, pad: 0 } });
+  node.children = [button, card];
   node.h = stackHeight(node);
   return node;
 }

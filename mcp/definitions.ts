@@ -107,11 +107,14 @@ export const TOOLS = [
   {
     name: "form_import",
     description:
-      "Turn a JSONForms ui schema (plus an optional data schema) into a .slate design: layouts become stack frames, controls become MUI-flavoured previews. Returns the design source and any issues. Use it to start a JSONForms design or to convert an existing ui schema - especially for MUI search forms.",
+      "Turn a JSONForms ui schema (plus an optional data schema) into a .slate design: layouts become stack frames, controls become MUI-flavoured previews. Returns the design source and any issues. Use it to start a JSONForms design or to convert an existing ui schema - especially for MUI search forms. A server-driven module (a Categorization with the option variant navigation) becomes one linked screen per page.",
     inputSchema: {
       type: "object",
       properties: {
-        uiSchema: { type: "object", description: "The JSONForms ui schema (one element or an array), as JSON or a JSON string." },
+        uiSchema: {
+          type: "object",
+          description: "The JSONForms ui schema (one element or an array), or a whole { formatVersion, schema, uischema } module, as JSON or a JSON string.",
+        },
         dataSchema: { type: "object", description: "Optional JSON schema of the form data - drives control inference and scope checks." },
         name: { type: "string", description: "Design name (default JSONForms)." },
       },
@@ -127,7 +130,7 @@ export const TOOLS = [
   {
     name: "form_check",
     description:
-      "Check a JSONForms ui schema against an optional data schema: unknown scopes, controls without a scope, duplicate bindings, required properties without a control, empty layouts, bad Categorization children and rule conditions that do not resolve.",
+      "Check a JSONForms ui schema against an optional data schema: unknown scopes, controls without a scope, duplicate bindings, required properties without a control, empty layouts, bad Categorization children and rule conditions that do not resolve. For server-driven modules also routes without a page, columns and placeholders without a field, and resources without a link.",
     inputSchema: {
       type: "object",
       properties: {

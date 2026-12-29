@@ -226,6 +226,8 @@ export function serializeDesign(doc: DesignDoc): string {
     lines.push("}");
   }
 
+  if (doc.jsonforms?.module) lines.push("", `jf-module ${stableJson(doc.jsonforms.module)}`);
+
   if (doc.jsonforms?.messages && Object.keys(doc.jsonforms.messages).length > 0) lines.push("", `jf-messages ${stableJson(doc.jsonforms.messages)}`);
 
   if (doc.i18n) {

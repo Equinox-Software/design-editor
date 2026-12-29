@@ -4,7 +4,7 @@ import { serializeDesign } from "../src/core/format/serialize.ts";
 import type { DesignDoc, JsonFormsElement } from "../src/core/model.ts";
 import { exportJsonForms, jsonformsIssues } from "../src/core/jsonforms/bundle.ts";
 import { importJsonForms } from "../src/core/jsonforms/nodes.ts";
-import { dataSchemaArg, uiSchemaArg } from "./args.ts";
+import { formArgs } from "./args.ts";
 
 function countElements(element: JsonFormsElement): { elements: number; controls: number } {
   const children = Array.isArray(element.elements) ? (element.elements as JsonFormsElement[]) : [];
@@ -25,9 +25,8 @@ function issueLines(ui: JsonFormsElement, data: unknown): string[] {
 }
 
 export function importForm(uiSchema: unknown, dataSchema?: unknown, name?: string): string {
-  const ui = uiSchemaArg(uiSchema);
-  const data = dataSchemaArg(dataSchema);
-  const doc = importJsonForms(ui, data, name || "JSONForms");
+  const { uiSchema: ui, dataSchema: data, messages, formatVersion } = formArgs(uiSchema, dataSchema);
+  const doc = importJsonForms(ui, data, name || "JSONForms", messages, formatVersion);
   const count = countElements(ui);
   return [`imported ${count.elements} element(s), ${count.controls} control(s)`, ...issueLines(ui, data), "", serializeDesign(doc)].join("\n");
 }
@@ -45,7 +44,6 @@ export function exportForm(doc: DesignDoc): string {
 }
 
 export function checkForm(uiSchema: unknown, dataSchema?: unknown): string {
-  const ui = uiSchemaArg(uiSchema);
-  const data = dataSchemaArg(dataSchema);
+  const { uiSchema: ui, dataSchema: data } = formArgs(uiSchema, dataSchema);
   return issueLines(ui, data).join("\n");
 }

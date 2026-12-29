@@ -5,6 +5,7 @@
 import { LANGUAGE, messagesToJson, messagesToProperties, type Messages } from "./i18n.ts";
 import { formContext } from "./jsonforms/controls.ts";
 import { refreshControlNode, refreshLabelNode } from "./jsonforms/nodes.ts";
+import { redrawModuleElement, refreshUiModule } from "./jsonforms/ui-module.ts";
 import { textOfNode, walkNodes, type DesignDoc, type DesignNode } from "./model.ts";
 import { screenIdOf } from "./flow.ts";
 
@@ -215,10 +216,12 @@ export function translated(doc: DesignDoc, language: string): DesignDoc {
   copy.jsonforms = { ...doc.jsonforms, messages: { ...doc.jsonforms.messages, ...texts } };
   for (const node of nodes.values()) {
     if (!node.jsonforms) continue;
-    const { dataSchema, messages } = formContext(copy, node.id);
-    refreshLabelNode(node, messages);
-    refreshControlNode(node, dataSchema, messages);
+    const context = formContext(copy, node.id);
+    refreshLabelNode(node, context.messages);
+    if (copy.jsonforms.module) redrawModuleElement(node, context);
+    else refreshControlNode(node, context.dataSchema, context.messages);
   }
+  refreshUiModule(copy);
   return copy;
 }
 

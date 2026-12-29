@@ -1,0 +1,431 @@
+{
+  "formatVersion": 1,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "criteria": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "oneOf": [
+              {
+                "const": "r",
+                "title": "Red"
+              },
+              {
+                "const": "b",
+                "title": "Blue"
+              }
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "results": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/Item"
+        },
+        "links": [
+          {
+            "rel": "collection",
+            "href": "/api/items/search"
+          }
+        ]
+      },
+      "item": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "oneOf": [
+              {
+                "const": "r",
+                "title": "Red"
+              },
+              {
+                "const": "b",
+                "title": "Blue"
+              }
+            ]
+          },
+          "price": {
+            "type": "number"
+          },
+          "createdOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "links": [
+          {
+            "rel": "self",
+            "href": "/api/items/{id}"
+          }
+        ]
+      },
+      "history": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "changedOn": {
+              "type": "string",
+              "format": "date"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "links": [
+          {
+            "rel": "collection",
+            "href": "/api/items/{id}/history",
+            "hrefSchema": {
+              "type": "object",
+              "properties": {
+                "archived": {
+                  "type": "boolean",
+                  "title": "Show archived"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "$defs": {
+      "Item": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "oneOf": [
+              {
+                "const": "r",
+                "title": "Red"
+              },
+              {
+                "const": "b",
+                "title": "Blue"
+              }
+            ]
+          },
+          "price": {
+            "type": "number"
+          },
+          "createdOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "uischema": {
+    "type": "Categorization",
+    "options": {
+      "variant": "navigation"
+    },
+    "elements": [
+      {
+        "type": "Category",
+        "label": "Search",
+        "options": {
+          "id": "search",
+          "route": "search",
+          "icon": "SearchIcon"
+        },
+        "elements": [
+          {
+            "type": "VerticalLayout",
+            "options": {
+              "variant": "search",
+              "resultRoute": "results",
+              "emptyMessage": "Enter a criterion"
+            },
+            "elements": [
+              {
+                "type": "Group",
+                "label": "Item",
+                "elements": [
+                  {
+                    "type": "AdvancedHorizontalLayout",
+                    "options": {
+                      "xs": 12,
+                      "sm": 6,
+                      "md": 4
+                    },
+                    "elements": [
+                      {
+                        "type": "Control",
+                        "scope": "#/properties/criteria/properties/name",
+                        "label": "Name"
+                      },
+                      {
+                        "type": "Control",
+                        "scope": "#/properties/criteria/properties/color",
+                        "label": "Color"
+                      },
+                      {
+                        "type": "Control",
+                        "scope": "#/properties/criteria/properties/active",
+                        "label": "Active"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Category",
+        "label": "Results",
+        "options": {
+          "id": "results",
+          "route": "results",
+          "icon": "FactCheckIcon"
+        },
+        "elements": [
+          {
+            "type": "Control",
+            "scope": "#/properties/results",
+            "options": {
+              "columns": [
+                {
+                  "accessor": "id",
+                  "label": "No.",
+                  "renderer": {
+                    "rendererId": "number",
+                    "digitPadding": 5
+                  }
+                },
+                {
+                  "accessor": "name",
+                  "label": "Name"
+                },
+                {
+                  "accessor": "color",
+                  "label": "Color"
+                },
+                {
+                  "accessor": "price",
+                  "label": "Price",
+                  "renderer": "currency"
+                },
+                {
+                  "accessor": "createdOn",
+                  "label": "Created on",
+                  "renderer": "date"
+                },
+                {
+                  "accessor": "active",
+                  "label": "Active",
+                  "renderer": "checkbox"
+                }
+              ],
+              "emptyMessage": "No items found",
+              "singleResultRoute": "item/{id}",
+              "actions": [
+                {
+                  "type": "Button",
+                  "label": "Open item",
+                  "options": {
+                    "id": "open",
+                    "icon": "LaunchIcon",
+                    "route": "item/{id}"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "type": "Category",
+        "label": "Item",
+        "options": {
+          "id": "item",
+          "route": "item/{id}",
+          "icon": "ChairIcon"
+        },
+        "elements": [
+          {
+            "type": "Label",
+            "text": "{item.id} {item.name}"
+          },
+          {
+            "type": "VerticalLayout",
+            "options": {
+              "emptyMessage": "Item not found"
+            },
+            "elements": [
+              {
+                "type": "Group",
+                "label": "Details",
+                "elements": [
+                  {
+                    "type": "AdvancedHorizontalLayout",
+                    "options": {
+                      "xs": 12,
+                      "sm": 6,
+                      "md": 4
+                    },
+                    "elements": [
+                      {
+                        "type": "Control",
+                        "scope": "#/properties/item/properties/name",
+                        "label": "Name",
+                        "options": {
+                          "readonly": true
+                        }
+                      },
+                      {
+                        "type": "Control",
+                        "scope": "#/properties/item/properties/color",
+                        "label": "Color",
+                        "options": {
+                          "readonly": true
+                        }
+                      },
+                      {
+                        "type": "Control",
+                        "scope": "#/properties/item/properties/price",
+                        "label": "Price",
+                        "options": {
+                          "readonly": true
+                        }
+                      },
+                      {
+                        "type": "Control",
+                        "scope": "#/properties/item/properties/createdOn",
+                        "label": "Created on",
+                        "options": {
+                          "readonly": true
+                        }
+                      },
+                      {
+                        "type": "Control",
+                        "scope": "#/properties/item/properties/active",
+                        "label": "Active",
+                        "options": {
+                          "readonly": true
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "HorizontalLayout",
+                "elements": [
+                  {
+                    "type": "Button",
+                    "label": "Show history",
+                    "options": {
+                      "id": "openHistory",
+                      "icon": "HistoryIcon",
+                      "route": "item/{id}/history"
+                    }
+                  },
+                  {
+                    "type": "Modal",
+                    "label": "Pictures",
+                    "options": {
+                      "icon": "ImageIcon"
+                    },
+                    "elements": [
+                      {
+                        "type": "Image",
+                        "label": "Picture",
+                        "options": {
+                          "href": "/api/items/{id}/picture"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Category",
+        "label": "History",
+        "options": {
+          "id": "history",
+          "route": "item/{id}/history",
+          "icon": "HistoryIcon"
+        },
+        "elements": [
+          {
+            "type": "Label",
+            "text": "{item.id} {item.name}"
+          },
+          {
+            "type": "Control",
+            "scope": "#/properties/history",
+            "options": {
+              "columns": [
+                {
+                  "accessor": "changedOn",
+                  "label": "Changed on",
+                  "renderer": "date"
+                },
+                {
+                  "accessor": "text",
+                  "label": "Change"
+                }
+              ],
+              "emptyMessage": "No changes",
+              "detail": {
+                "type": "Group",
+                "label": "Change",
+                "elements": [
+                  {
+                    "type": "Control",
+                    "scope": "#/properties/text",
+                    "label": "Description",
+                    "options": {
+                      "readonly": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

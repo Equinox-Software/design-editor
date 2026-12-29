@@ -369,7 +369,7 @@ async function commandConvert(args: string[], io: CliIo, cwd: string): Promise<n
     let messages = bundle.messages;
     if (options.values.has("messages")) messages = await readMessagesFile(cwd, options.values.get("messages")!);
     const name = options.values.get("name") ?? (basename(input).replace(/(?:\.ui)?\.json$/i, "") || "JSONForms");
-    const doc = importJsonForms(bundle.uiSchema as JsonFormsElement, data, name, messages);
+    const doc = importJsonForms(bundle.uiSchema as JsonFormsElement, data, name, messages, bundle.formatVersion);
     await outputText(io, cwd, out, serializeDesign(doc));
     return 0;
   }

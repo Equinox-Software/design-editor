@@ -64,6 +64,8 @@ export interface FlowEdge {
   nodeName: string;
   /** Screen / ... / layer names. */
   path: string[];
+  /** Whether the layer is in the menu of a server-driven module. */
+  isMenu?: boolean;
 }
 
 export interface FlowScreen {
@@ -89,6 +91,24 @@ export interface FlowReport {
   issues: FlowIssue[];
   /** The entry screen id, when exactly one is marked (or the first one). */
   start: string | null;
+}
+
+/** Name of the layer with the menu a server-driven module repeats on every page. */
+export const NAVIGATION_LAYER = "Navigation";
+
+/**
+ * A menu that is on every page connects everything with everything. Its links
+ * only tell something about screens that no other layer leads to, once each.
+ */
+function withoutMenuNoise(edges: FlowEdge[], start: string | null): Set<FlowEdge> {
+  const shown = new Set(edges.filter((edge) => !edge.isMenu));
+  const reached = new Set([start, ...[...shown].map(({ to }) => to)]);
+  for (const edge of edges) {
+    if (reached.has(edge.to)) continue;
+    reached.add(edge.to);
+    shown.add(edge);
+  }
+  return shown;
 }
 
 /**
@@ -122,6 +142,7 @@ export function readFlow(doc: DesignDoc): FlowReport {
     state.frameIds.push(frame.id);
   }
 
+  const isModule = doc.jsonforms?.module !== undefined;
   const edges: FlowEdge[] = [];
   const looseLinks: DesignNode[] = [];
   const undecided: DesignNode[] = [];
@@ -144,6 +165,7 @@ export function readFlow(doc: DesignDoc): FlowReport {
         nodeId: node.id,
         nodeName: node.name,
         path: [...trail, node.name],
+        ...(isModule && trail[1] === NAVIGATION_LAYER ? { isMenu: true } : {}),
       };
       edges.push(edge);
       screen.outgoing.push(edge);
@@ -237,7 +259,12 @@ export function readFlow(doc: DesignDoc): FlowReport {
     }
   }
 
-  return { screens: [...screens.values()], edges, issues, start };
+  const shown = withoutMenuNoise(edges, start);
+  for (const screen of screens.values()) {
+    screen.outgoing = screen.outgoing.filter((edge) => shown.has(edge));
+    screen.incoming = screen.incoming.filter((edge) => shown.has(edge));
+  }
+  return { screens: [...screens.values()], edges: edges.filter((edge) => shown.has(edge)), issues, start };
 }
 
 /** The frame showing a screen (in a given state, or its first state). */

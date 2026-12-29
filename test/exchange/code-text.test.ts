@@ -261,7 +261,7 @@ describe("suggestions", () => {
       const { text, selection } = parse(marked);
       return suggestJson(text, selection.start, values)?.items.map(({ label }) => label);
     };
-    expect(json('{ "type": "Con|')).toEqual(["Control"]);
+    expect(json('{ "type": "Con|')).toEqual(["Control", "Icon"]);
     expect(json('"scope": "|"')).toEqual(["#/properties/name", "#/properties/home", "#/properties/home/properties/city"]);
     expect(json('"label": "|"')).toBeUndefined();
     expect(uiSchemaValues("{").scope).toEqual([]);

@@ -4,7 +4,15 @@ import type { JsonFormsElement } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { checkJson, formatJson, suggestJson } from "../exchange/code-text.ts";
 import { DATA_SCHEMA_VALUES, uiSchemaValues } from "../core/jsonforms/controls.ts";
-import { exportJsonForms, exportJsonFormsBundle, jsonformsIssues, parseDataSchema, parseUiSchema } from "../core/jsonforms/bundle.ts";
+import {
+  exportJsonForms,
+  exportJsonFormsBundle,
+  type JsonFormsBundle,
+  jsonformsIssues,
+  parseDataSchema,
+  parseUiSchema,
+  readJsonFormsBundle,
+} from "../core/jsonforms/bundle.ts";
 import { importJsonForms } from "../core/jsonforms/nodes.ts";
 import { createCodeField } from "../features/code/code-field.ts";
 import { alertBox, levelIcon, say } from "../ui/alert.ts";
@@ -64,7 +72,14 @@ export function createJsonFormsView(editor: Editor, showCanvas: () => void): Vie
     }
   }
 
-  function readSchemas(): { ui: JsonFormsElement | null; data: unknown; messages: Record<string, string> } {
+  /** A whole module or bundle pasted as the UI schema brings its data schema along. */
+  function readUiSchema(): JsonFormsBundle {
+    const value = JSON.parse(jfUiInput.value) as unknown;
+    const isBundle = value !== null && typeof value === "object" && !("type" in value);
+    return (isBundle && readJsonFormsBundle(value)) || { uiSchema: parseUiSchema(jfUiInput.value) };
+  }
+
+  function readSchemas(): { ui: JsonFormsElement | null; data: unknown; messages: Record<string, string>; formatVersion?: number } {
     let data: unknown;
     try {
       requireJson(jfDataInput.value);
@@ -73,10 +88,14 @@ export function createJsonFormsView(editor: Editor, showCanvas: () => void): Vie
       throw new Error(`Data schema: ${errorMessage(error)}`, { cause: error });
     }
     let ui: JsonFormsElement | null = null;
+    let formatVersion = editor.doc.jsonforms?.module?.formatVersion;
     if (jfUiInput.value.trim()) {
       try {
         requireJson(jfUiInput.value);
-        ui = parseUiSchema(jfUiInput.value);
+        const bundle = readUiSchema();
+        ui = bundle.uiSchema;
+        data = bundle.dataSchema ?? data;
+        formatVersion = bundle.formatVersion ?? formatVersion;
       } catch (error) {
         throw new Error(`UI schema: ${errorMessage(error)}`, { cause: error });
       }
@@ -90,7 +109,7 @@ export function createJsonFormsView(editor: Editor, showCanvas: () => void): Vie
         throw new Error(`Messages: ${errorMessage(error)}`, { cause: error });
       }
     }
-    return { ui, data, messages };
+    return { ui, data, messages, formatVersion };
   }
 
   function updateJsonFormsStatus(): void {
@@ -125,9 +144,9 @@ export function createJsonFormsView(editor: Editor, showCanvas: () => void): Vie
 
   $<HTMLButtonElement>("#jf-import").addEventListener("click", () => {
     try {
-      const { ui, data, messages } = readSchemas();
+      const { ui, data, messages, formatVersion } = readSchemas();
       if (!ui) throw new Error("Paste a UI schema first");
-      editor.replaceDoc(importJsonForms(ui, data, editor.doc.name || "JSONForms", messages), { label: "Imported form" });
+      editor.replaceDoc(importJsonForms(ui, data, editor.doc.name || "JSONForms", messages, formatVersion), { label: "Imported form" });
       showCanvas();
       toast("Imported the JSONForms layout", "success");
     } catch (error) {

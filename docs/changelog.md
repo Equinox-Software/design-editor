@@ -7,6 +7,10 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### New
 
+- **Server-driven modules** - open the definition of an app module a service publishes, with its
+  pages, navigation, searches, tables, buttons and dialogs. Every page becomes a linked screen to
+  edit and preview, and the module exports in the same format. See
+  [JSONForms layouts](jsonforms.md#server-driven-modules).
 - **Build without Bun** - `npm run build:npm` makes the single-file editor with only Node.js
   installed. The README says how to open it from a bookmark.
 - **Example project for the introduction** - the first-run tour opens an example project to try things in, unless there is a design of your own already; `Replay introduction` in the settings opens it again and restarts the tour.
@@ -122,6 +126,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 - The rulers lie beside the panels, where they can be seen and grabbed, instead of behind them.
 - Phones and tablets no longer show keyboard shortcuts.
+- An opened form file names the design after itself, and the canvas shows all of it.
 - Dragging layers is smoother: the browser no longer checks the whole page again in every frame.
 - The color field of the inspector stays in one line, and its picker shows the colors without
   their names on top of each other.

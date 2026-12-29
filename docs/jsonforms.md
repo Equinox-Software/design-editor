@@ -58,6 +58,39 @@ a connected codebase, Slate reads both React `messages.json` files and Java
 language chosen in the project's **Screens in code** bar. Other languages are
 translated under [Texts](translations.md).
 
+## Server-driven modules
+
+A service can publish a whole app module as one JSONForms document, with its pages and
+navigation as well as its forms:
+
+```json
+{ "formatVersion": 1, "schema": { ... }, "uischema": { "type": "Categorization", "options": { "variant": "navigation" }, "elements": [ ... ] } }
+```
+
+**Open** such a file, or paste it into the **UI schema** field and import it. Every page
+(a `Category` with an `id`, `route` and `icon`) becomes a screen with the navigation on the
+left. `samples/items-module.json` is an example.
+
+| Element                                          | On the canvas                                                      |
+| ------------------------------------------------ | ------------------------------------------------------------------ |
+| `VerticalLayout` with `variant: "search"`        | Form with a search button that leads to its `resultRoute`          |
+| `Control` of an array with `columns`             | Table with sample rows, its `actions`, switches and row `detail`   |
+| `Button` with a `route`                          | Button linked to the page of that route                            |
+| `Modal`                                          | Button with the content of the dialog below it, ready to be edited |
+| `Icon`, `Image`, `Label` with `{resource.field}` | MUI icon, picture placeholder, headline                            |
+
+- **Routes are links.** The preview follows them, and the Screens tab draws them. The
+  navigation connects every page with every other, so the map shows its links only to pages
+  that nothing else leads to.
+- **Edit it like any design.** The **JSONForms** section adds fields, buttons and dialogs. Renaming
+  a screen renames its page, and linking a button to another page changes its route. A new
+  screen becomes a page when you bind it as `Category`. Links of row actions and
+  searches follow the routes in their options, so change those there.
+- **Export** with **Download bundle** or `slate convert module.slate`. The file has the same
+  format as the one the service publishes. Screens that are not bound as a page, and further states of a page, are left out.
+- **Checks** also find routes without a page, duplicate ids and routes, columns and
+  placeholders without a field, and resources that have no link they are loaded from.
+
 ## What the MUI renderers will show
 
 The preview follows the testers of JSONForms' MUI renderer set: the data
