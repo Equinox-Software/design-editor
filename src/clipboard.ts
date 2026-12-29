@@ -88,7 +88,8 @@ export function pasteLayers(doc: DesignDoc, text: string, { selection, center }:
   const nodes = source.root.map(cloneNode);
 
   const selected = selection.length === 1 ? findNode(doc.root, selection[0]) : null;
-  const isCopySource = selected !== null && nodes.some((node) => node.name === selected.name && node.type === selected.type && node.w === selected.w && node.h === selected.h);
+  const isCopySource =
+    selected !== null && nodes.some((node) => node.name === selected.name && node.type === selected.type && node.w === selected.w && node.h === selected.h);
   const parentId = selected ? (selected.type === "frame" && !isCopySource ? selected.id : (layout.get(selected.id)?.parentId ?? null)) : null;
   const parent = parentId ? layout.get(parentId)! : null;
 

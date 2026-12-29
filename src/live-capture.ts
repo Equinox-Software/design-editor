@@ -112,7 +112,13 @@ export function parseShadow(value: string): BoxShadow | null {
   const numbers = [...rest.matchAll(/-?[\d.]+(?:px)?/g)].map((match) => Number.parseFloat(match[0])).filter(Number.isFinite);
   if (numbers.length < 2) return null;
   const [x, y, blur = 0, spread = 0] = numbers;
-  const colorHex = color.alpha < 1 ? `${color.hex}${Math.round(Math.max(0, Math.min(1, color.alpha)) * 255).toString(16).padStart(2, "0").toUpperCase()}` : color.hex;
+  const colorHex =
+    color.alpha < 1
+      ? `${color.hex}${Math.round(Math.max(0, Math.min(1, color.alpha)) * 255)
+          .toString(16)
+          .padStart(2, "0")
+          .toUpperCase()}`
+      : color.hex;
   return { x, y, blur, spread, color: colorHex };
 }
 
@@ -122,7 +128,14 @@ export function parseShadow(value: string): BoxShadow | null {
 export function readColor(value: string): { hex: string; alpha: number } | null {
   const parts = value.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+)(%?))?\s*\)$/);
   if (!parts) return /^#[0-9a-f]{6}$/i.test(value) ? { hex: value.toUpperCase(), alpha: 1 } : null;
-  const hex = `#${parts.slice(1, 4).map((part) => Math.min(255, Math.round(Number(part))).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+  const hex = `#${parts
+    .slice(1, 4)
+    .map((part) =>
+      Math.min(255, Math.round(Number(part)))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`.toUpperCase();
   return { hex, alpha: parts[4] === undefined ? 1 : Number(parts[4]) / (parts[5] ? 100 : 1) };
 }
 
@@ -157,7 +170,10 @@ function pictureOf(element: Element, win: Window): string | undefined {
       const bytes = new TextEncoder().encode(new XMLSerializer().serializeToString(copy));
       return `data:image/svg+xml;base64,${btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""))}`;
     }
-    const size = tag === "IMG" ? { w: (element as HTMLImageElement).naturalWidth, h: (element as HTMLImageElement).naturalHeight } : { w: (element as HTMLCanvasElement).width, h: (element as HTMLCanvasElement).height };
+    const size =
+      tag === "IMG"
+        ? { w: (element as HTMLImageElement).naturalWidth, h: (element as HTMLImageElement).naturalHeight }
+        : { w: (element as HTMLCanvasElement).width, h: (element as HTMLCanvasElement).height };
     const box = element.getBoundingClientRect();
     const scale = Math.min(1, (box.width * 2) / size.w);
     const canvas = win.document.createElement("canvas");
@@ -180,7 +196,12 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
   let count = 0;
   let isCut = false;
 
-  const place = (box: DOMRect, origin: { x: number; y: number }): Pick<CapturedLayer, "x" | "y" | "w" | "h"> => ({ x: box.left - origin.x, y: box.top - origin.y, w: box.width, h: box.height });
+  const place = (box: DOMRect, origin: { x: number; y: number }): Pick<CapturedLayer, "x" | "y" | "w" | "h"> => ({
+    x: box.left - origin.x,
+    y: box.top - origin.y,
+    w: box.width,
+    h: box.height,
+  });
 
   const visit = (element: Element, origin: { x: number; y: number }, below: string, clip: DOMRect | null): CapturedLayer[] => {
     if (SKIPPED.has(element.tagName.toUpperCase()) || ignore(element)) return [];
@@ -203,7 +224,16 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
       if (!isShown || box.width < 1 || box.height < 1) return [];
       count += 1;
       const url = pictureOf(element, win);
-      return [{ ...base, kind: "image", name: tag === "SVG" ? "Icon" : (element.getAttribute("alt") || "Picture"), ...(url ? { url } : { fill: "#E3E6EC", ...(tag === "IMG" ? { source: (element as HTMLImageElement).currentSrc || (element as HTMLImageElement).src } : {}) }) }];
+      return [
+        {
+          ...base,
+          kind: "image",
+          name: tag === "SVG" ? "Icon" : element.getAttribute("alt") || "Picture",
+          ...(url
+            ? { url }
+            : { fill: "#E3E6EC", ...(tag === "IMG" ? { source: (element as HTMLImageElement).currentSrc || (element as HTMLImageElement).src } : {}) }),
+        },
+      ];
     }
 
     const back = readColor(style.backgroundColor);
@@ -222,7 +252,13 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
     const children: CapturedLayer[] = [];
 
     let textIndex = 0;
-    const addText = (text: string, rect: { left: number; top: number; width: number; height: number }, color = style.color, selector?: string, paint: CSSStyleDeclaration = style): void => {
+    const addText = (
+      text: string,
+      rect: { left: number; top: number; width: number; height: number },
+      color = style.color,
+      selector?: string,
+      paint: CSSStyleDeclaration = style,
+    ): void => {
       const value = text.replace(/\s+/g, " ").trim();
       const ink = readColor(color);
       if (!value || !isShown || rect.width < 1 || !ink || ink.alpha === 0) return;
@@ -231,9 +267,18 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
       const align = /center/.test(paint.textAlign) ? "center" : /right|end/.test(paint.textAlign) ? "right" : "left";
       textIndex += 1;
       children.push({
-        kind: "text", name: value.slice(0, 40), x: rect.left - inner.x, y: rect.top - inner.y, w: rect.width, h: rect.height,
+        kind: "text",
+        name: value.slice(0, 40),
+        x: rect.left - inner.x,
+        y: rect.top - inner.y,
+        w: rect.width,
+        h: rect.height,
         selector: selector ?? `${elementSelector}::text${textIndex}`,
-        text: transformed, fontSize: Number.parseFloat(paint.fontSize) || 16, fontWeight: Number(paint.fontWeight) || 400, color: mixed(ink, behind), align,
+        text: transformed,
+        fontSize: Number.parseFloat(paint.fontSize) || 16,
+        fontWeight: Number(paint.fontWeight) || 400,
+        color: mixed(ink, behind),
+        align,
       });
     };
 
@@ -257,13 +302,30 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
       const field = element as HTMLInputElement;
       if (tag === "INPUT" && /^(checkbox|radio)$/.test(field.type)) {
         if (!isShown || Number(style.opacity) === 0) return [];
-        return [{ ...base, kind: "box", fill: field.checked ? "#1976D2" : "#FFFFFF", border: { color: "#767676", width: 1 }, radius: field.type === "radio" ? box.width / 2 : 2 }];
+        return [
+          {
+            ...base,
+            kind: "box",
+            fill: field.checked ? "#1976D2" : "#FFFFFF",
+            border: { color: "#767676", width: 1 },
+            radius: field.type === "radio" ? box.width / 2 : 2,
+          },
+        ];
       }
-      const text = tag === "SELECT" ? ((element as HTMLSelectElement).selectedOptions[0]?.text ?? "") : field.type === "password" ? "•".repeat(field.value.length) : field.value;
+      const text =
+        tag === "SELECT"
+          ? ((element as HTMLSelectElement).selectedOptions[0]?.text ?? "")
+          : field.type === "password"
+            ? "•".repeat(field.value.length)
+            : field.value;
       const left = box.left + Number.parseFloat(style.paddingLeft || "0") + sides[3].width;
       const size = (Number.parseFloat(style.fontSize) || 16) * 1.3;
       const top = tag === "TEXTAREA" ? box.top + Number.parseFloat(style.paddingTop || "0") : box.top + (box.height - size) / 2;
-      addText(text || field.placeholder || "", { left, top, width: Math.max(1, box.right - left - 4), height: size }, text ? style.color : "rgb(117, 117, 117)");
+      addText(
+        text || field.placeholder || "",
+        { left, top, width: Math.max(1, box.right - left - 4), height: size },
+        text ? style.color : "rgb(117, 117, 117)",
+      );
     } else {
       for (const node of element.childNodes) {
         if (node.nodeType === 3 && node.textContent?.trim()) {
@@ -281,7 +343,15 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
         count += 1;
         const isRow = side === "Top" || side === "Bottom";
         const at = { x: side === "Right" ? box.right - thickness : box.left, y: side === "Bottom" ? box.bottom - thickness : box.top };
-        children.push({ kind: "box", name: "Line", x: at.x - inner.x, y: at.y - inner.y, w: isRow ? box.width : thickness, h: isRow ? thickness : box.height, fill: mixed(color!, behind) });
+        children.push({
+          kind: "box",
+          name: "Line",
+          x: at.x - inner.x,
+          y: at.y - inner.y,
+          w: isRow ? box.width : thickness,
+          h: isRow ? thickness : box.height,
+          fill: mixed(color!, behind),
+        });
       }
     }
     if (!isBox || box.width < 1 || box.height < 1) return children;
@@ -317,7 +387,11 @@ export async function loadPictures(page: unknown, load: (address: string) => Pro
       visit(layer.children);
       const { source } = layer;
       if (layer.kind !== "image" || layer.url || typeof source !== "string") continue;
-      if (!known.has(source)) known.set(source, load(source).catch(() => null));
+      if (!known.has(source))
+        known.set(
+          source,
+          load(source).catch(() => null),
+        );
       jobs.push(
         known.get(source)!.then((url) => {
           if (!url || url.length > MAX_PICTURE || !IMAGE_URL.test(url)) return;
@@ -331,7 +405,8 @@ export async function loadPictures(page: unknown, load: (address: string) => Pro
   await Promise.all(jobs);
 }
 
-const number = (value: unknown, min: number, max: number, fallback = 0): number => (typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback);
+const number = (value: unknown, min: number, max: number, fallback = 0): number =>
+  typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 const string = (value: unknown, fallback: string, max = 5000): string => (typeof value === "string" ? value.slice(0, max) : fallback);
 const hex = (value: unknown, fallback: string): string => (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback);
 
@@ -360,7 +435,12 @@ export function screenFromCapture(data: unknown, doc: DesignDoc): CapturedScreen
   const build = (raw: unknown): DesignNode[] => {
     const layer = raw as Partial<CapturedLayer> | null;
     if (!layer || typeof layer !== "object" || (count += 1) > MAX_LAYERS * 2) return [];
-    const box = { x: Math.round(number(layer.x, -20000, 20000)), y: Math.round(number(layer.y, -20000, 20000)), w: Math.max(1, Math.round(number(layer.w, 0, 20000))), h: Math.max(1, Math.round(number(layer.h, 0, 20000))) };
+    const box = {
+      x: Math.round(number(layer.x, -20000, 20000)),
+      y: Math.round(number(layer.y, -20000, 20000)),
+      w: Math.max(1, Math.round(number(layer.w, 0, 20000))),
+      h: Math.max(1, Math.round(number(layer.h, 0, 20000))),
+    };
     const selector = string(layer.selector, "", 300).trim();
     const shadow = sanitizeShadow(layer.shadow);
     const base = {
@@ -377,10 +457,24 @@ export function screenFromCapture(data: unknown, doc: DesignDoc): CapturedScreen
       const align = layer.align === "center" || layer.align === "right" ? layer.align : "left";
       const extra = isLine ? Math.ceil(box.w * 0.08) + 2 : 0;
       const x = box.x - (align === "center" ? Math.floor(extra / 2) : align === "right" ? extra : 0);
-      return [createNode("text", { ...base, x, w: box.w + extra, text: string(layer.text, ""), fontSize, fontWeight: number(layer.fontWeight, 100, 900, 400), textColor: hex(layer.color, "#1A1C22"), align })];
+      return [
+        createNode("text", {
+          ...base,
+          x,
+          w: box.w + extra,
+          text: string(layer.text, ""),
+          fontSize,
+          fontWeight: number(layer.fontWeight, 100, 900, 400),
+          textColor: hex(layer.color, "#1A1C22"),
+          align,
+        }),
+      ];
     }
     const children = Array.isArray(layer.children) ? layer.children.flatMap(build) : [];
-    const border = layer.border && typeof layer.border === "object" ? { color: hex(layer.border.color, "#C4C4C4"), width: Math.max(1, Math.round(number(layer.border.width, 0, 100, 1))) } : null;
+    const border =
+      layer.border && typeof layer.border === "object"
+        ? { color: hex(layer.border.color, "#C4C4C4"), width: Math.max(1, Math.round(number(layer.border.width, 0, 100, 1))) }
+        : null;
     const look = { ...base, fill: hex(layer.fill, "none"), radius: Math.round(number(layer.radius, 0, 2000)), border };
     const url = layer.kind === "image" && typeof layer.url === "string" && layer.url.length <= MAX_PICTURE && IMAGE_URL.test(layer.url) ? layer.url : null;
     if (url) return [createNode("rect", { ...look, image: imageName(url) })];
@@ -472,9 +566,7 @@ export function captureIntoDesign(doc: DesignDoc, data: unknown): CaptureResult 
     });
     for (const name of remap.keys()) delete images[name];
   }
-  const existing = screen.liveUrl
-    ? (doc.root.find((node) => node.type === "frame" && node.liveUrl === screen.liveUrl) ?? null)
-    : null;
+  const existing = screen.liveUrl ? (doc.root.find((node) => node.type === "frame" && node.liveUrl === screen.liveUrl) ?? null) : null;
   if (existing) {
     syncCaptured(existing, screen, true);
     if (Object.keys(images).length > 0) doc.images = { ...(doc.images ?? {}), ...images };

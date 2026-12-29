@@ -29,7 +29,9 @@ describe("renderMermaid", () => {
   });
 
   test("renders a sequence diagram with notes and blocks", () => {
-    const svg = renderMermaid("sequenceDiagram\n  participant A as Alice\n  actor B as Bob\n  A->>B: Hello\n  B-->>A: Hi\n  Note over A,B: A note\n  loop Daily\n    A->>B: ping\n  end")!;
+    const svg = renderMermaid(
+      "sequenceDiagram\n  participant A as Alice\n  actor B as Bob\n  A->>B: Hello\n  B-->>A: Hi\n  Note over A,B: A note\n  loop Daily\n    A->>B: ping\n  end",
+    )!;
     expect(svg).toContain(">Alice</tspan>");
     expect(svg).toContain(">Bob</tspan>");
     expect(svg).toContain(">Hello</tspan>");

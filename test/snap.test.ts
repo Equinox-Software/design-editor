@@ -15,7 +15,10 @@ test("catches a center within the threshold only, per axis", () => {
 });
 
 test("prefers the closest of several centers", () => {
-  const boxes = [{ x: 0, y: 0, w: 100, h: 10 }, { x: 4, y: 0, w: 100, h: 10 }];
+  const boxes = [
+    { x: 0, y: 0, w: 100, h: 10 },
+    { x: 4, y: 0, w: 100, h: 10 },
+  ];
   expect(snapBox({ x: 43, y: 500, w: 20, h: 20 }, boxes, 6, CENTERS).dx).toBe(1);
 });
 

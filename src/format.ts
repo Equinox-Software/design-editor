@@ -4,7 +4,30 @@
 // `type "name" x y w h {` and closes it with a lone `}`. Indentation is not
 // significant when parsing; the serializer always writes two spaces per depth.
 
-import { createNode, DEVICES, IMAGE_URL, newCommentId, walkNodes, RESIZE_X, RESIZE_Y, type BoxShadow, type Comment, type ComponentProperty, type DesignDoc, type DesignNode, type IconRef, type ImageFit, type JsonFormsElement, type LibraryData, type NodeLink, type NodeType, type SizingMode, type StackAlign, type StackJustify, type TextRun } from "./model.ts";
+import {
+  createNode,
+  DEVICES,
+  IMAGE_URL,
+  newCommentId,
+  walkNodes,
+  RESIZE_X,
+  RESIZE_Y,
+  type BoxShadow,
+  type Comment,
+  type ComponentProperty,
+  type DesignDoc,
+  type DesignNode,
+  type IconRef,
+  type ImageFit,
+  type JsonFormsElement,
+  type LibraryData,
+  type NodeLink,
+  type NodeType,
+  type SizingMode,
+  type StackAlign,
+  type StackJustify,
+  type TextRun,
+} from "./model.ts";
 import { isMuiVariant } from "./icons.ts";
 import { linkInstance, mastersOf, OVERRIDABLE, overridesOf, partKeys, rebuildInstance, type Override } from "./instances.ts";
 
@@ -208,7 +231,9 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
         }
         if (gap === null || pad === null) fail(lineNo, "stack expects gap and pad");
         node.stack = {
-          dir, gap, pad,
+          dir,
+          gap,
+          pad,
           ...(align ? { align } : {}),
           ...(justify ? { justify } : {}),
           ...(padTop !== undefined ? { padTop } : {}),
@@ -331,8 +356,10 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
           if (entry === null || typeof entry !== "object") fail(lineNo, "each component property must be an object");
           const item = entry as Partial<ComponentProperty>;
           if (typeof item.name !== "string" || !item.name) fail(lineNo, "a component property needs a name");
-          if (!["text", "image", "color", "boolean", "size"].includes(String(item.type))) fail(lineNo, `unknown component property type "${String(item.type)}"`);
-          if (item.options !== undefined && (!Array.isArray(item.options) || !item.options.every((option) => typeof option === "string"))) fail(lineNo, "property options must be a list of strings");
+          if (!["text", "image", "color", "boolean", "size"].includes(String(item.type)))
+            fail(lineNo, `unknown component property type "${String(item.type)}"`);
+          if (item.options !== undefined && (!Array.isArray(item.options) || !item.options.every((option) => typeof option === "string")))
+            fail(lineNo, "property options must be a list of strings");
           properties.push({
             name: item.name,
             type: item.type as ComponentProperty["type"],
@@ -357,7 +384,8 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
         if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) fail(lineNo, "props expects a JSON object");
         const props: Record<string, string | number | boolean> = {};
         for (const [name, value] of Object.entries(parsed as Record<string, unknown>)) {
-          if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") fail(lineNo, `prop "${name}" must be a string, number or boolean`);
+          if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean")
+            fail(lineNo, `prop "${name}" must be a string, number or boolean`);
           props[name] = value;
         }
         if (Object.keys(props).length === 0) delete node.props;
@@ -413,7 +441,13 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
         }
         const [color, x, y, blur, spread, ...extra] = rest.split(/\s+/).filter(Boolean);
         if (!color || !x || !y || !blur || extra.length > 0) fail(lineNo, 'shadow expects "<color> <x> <y> <blur> [spread]"');
-        const shadow: BoxShadow = { color, x: parseNumber(x, lineNo), y: parseNumber(y, lineNo), blur: parseNumber(blur, lineNo), spread: spread === undefined ? 0 : parseNumber(spread, lineNo) };
+        const shadow: BoxShadow = {
+          color,
+          x: parseNumber(x, lineNo),
+          y: parseNumber(y, lineNo),
+          blur: parseNumber(blur, lineNo),
+          spread: spread === undefined ? 0 : parseNumber(spread, lineNo),
+        };
         node.shadow = shadow;
         return;
       }
@@ -474,6 +508,7 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
           return;
         }
         fail(lineNo, 'icon expects "icon mui Home [variant]" or "icon iconify <set> <name>"');
+        return;
       }
       case "jf": {
         let parsed: unknown;
@@ -708,7 +743,11 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
 }
 
 /** Draws the copies of components, which the file only describes by their differences. */
-function fillInstances(doc: DesignDoc, partLines: Map<DesignNode, Array<{ key: string; line: string; lineNo: number }>>, parseProperty: (node: DesignNode, line: string, lineNo: number) => void): void {
+function fillInstances(
+  doc: DesignDoc,
+  partLines: Map<DesignNode, Array<{ key: string; line: string; lineNo: number }>>,
+  parseProperty: (node: DesignNode, line: string, lineNo: number) => void,
+): void {
   const masters = mastersOf(doc);
   if (masters.size === 0) return;
   const done = new Set<DesignNode>();
@@ -760,7 +799,8 @@ function overrideLines(changes: Override, node: DesignNode): string[] {
     else if (key === "link") lines.push(node.link ? linkLine(node.link) : "link none");
     else if (key === "border") lines.push(node.border ? `border ${node.border.color} ${formatNumber(node.border.width)}` : "border none");
     else if (key === "radius" || key === "opacity") lines.push(`${key} ${formatNumber(node[key])}`);
-    else if (key === "fontSize" || (key === "fontWeight" && !("fontSize" in changes))) lines.push(`size ${formatNumber(node.fontSize)} ${formatNumber(node.fontWeight)}`);
+    else if (key === "fontSize" || (key === "fontWeight" && !("fontSize" in changes)))
+      lines.push(`size ${formatNumber(node.fontSize)} ${formatNumber(node.fontWeight)}`);
     else if (key === "align") lines.push(`align ${node.align}`);
     else if (key === "fontFamily") lines.push(node.fontFamily ? `font-family "${escapeQuoted(node.fontFamily)}"` : "font-family none");
     else if (key === "lineHeight") lines.push(`line-height ${formatNumber(node.lineHeight ?? 1.3)}`);
@@ -768,17 +808,24 @@ function overrideLines(changes: Override, node: DesignNode): string[] {
     else if (key === "runs") lines.push(`runs ${stableJson(node.runs ?? [])}`);
     else if (key === "imageFit") lines.push(`image-fit ${node.imageFit ?? "contain"}`);
     else if (key === "imageFocus") lines.push(`image-focus ${formatNumber(node.imageFocus?.x ?? 0.5)} ${formatNumber(node.imageFocus?.y ?? 0.5)}`);
-    else if (key === "imageCrop") lines.push(node.imageCrop ? `image-crop ${formatNumber(node.imageCrop.x)} ${formatNumber(node.imageCrop.y)} ${formatNumber(node.imageCrop.w)} ${formatNumber(node.imageCrop.h)}` : "image-crop none");
+    else if (key === "imageCrop")
+      lines.push(
+        node.imageCrop
+          ? `image-crop ${formatNumber(node.imageCrop.x)} ${formatNumber(node.imageCrop.y)} ${formatNumber(node.imageCrop.w)} ${formatNumber(node.imageCrop.h)}`
+          : "image-crop none",
+      );
     else if (key === "sizing") lines.push(`sizing ${node.sizing?.x ?? "fixed"} ${node.sizing?.y ?? "fixed"}`);
     else if (key === "minW" || key === "maxW" || key === "minH" || key === "maxH") {
       const current = node[key];
-      if (current !== undefined) lines.push(`${key === "minW" ? "min-w" : key === "maxW" ? "max-w" : key === "minH" ? "min-h" : "max-h"} ${formatNumber(current)}`);
+      if (current !== undefined)
+        lines.push(`${key === "minW" ? "min-w" : key === "maxW" ? "max-w" : key === "minH" ? "min-h" : "max-h"} ${formatNumber(current)}`);
     } else if (key === "clip") lines.push(node.clip === false ? "unclip" : "clip");
   }
   return lines;
 }
 
-const iconLine = (icon: IconRef): string => (icon.library === "mui" ? `icon mui ${icon.name}${icon.variant ? ` ${icon.variant}` : ""}` : `icon iconify ${icon.set} ${icon.name}`);
+const iconLine = (icon: IconRef): string =>
+  icon.library === "mui" ? `icon mui ${icon.name}${icon.variant ? ` ${icon.variant}` : ""}` : `icon iconify ${icon.set} ${icon.name}`;
 const linkLine = (link: NodeLink): string => `link "${escapeQuoted(link.screen)}"${link.state !== undefined ? ` state "${escapeQuoted(link.state)}"` : ""}`;
 
 function serializeInstance(node: DesignNode, master: DesignNode, depth: number, lines: string[]): void {
@@ -893,9 +940,14 @@ function serializeNode(node: DesignNode, depth: number, lines: string[], masters
   if (node.icon) push(iconLine(node.icon));
   if (node.image !== undefined) push(`image "${escapeQuoted(node.image)}"`);
   if (node.imageFit && node.imageFit !== "contain") push(`image-fit ${node.imageFit}`);
-  if (node.imageFocus && (node.imageFocus.x !== 0.5 || node.imageFocus.y !== 0.5)) push(`image-focus ${formatNumber(node.imageFocus.x)} ${formatNumber(node.imageFocus.y)}`);
-  if (node.imageCrop) push(`image-crop ${formatNumber(node.imageCrop.x)} ${formatNumber(node.imageCrop.y)} ${formatNumber(node.imageCrop.w)} ${formatNumber(node.imageCrop.h)}`);
-  if (node.shadow) push(`shadow ${node.shadow.color} ${formatNumber(node.shadow.x)} ${formatNumber(node.shadow.y)} ${formatNumber(node.shadow.blur)} ${formatNumber(node.shadow.spread)}`);
+  if (node.imageFocus && (node.imageFocus.x !== 0.5 || node.imageFocus.y !== 0.5))
+    push(`image-focus ${formatNumber(node.imageFocus.x)} ${formatNumber(node.imageFocus.y)}`);
+  if (node.imageCrop)
+    push(`image-crop ${formatNumber(node.imageCrop.x)} ${formatNumber(node.imageCrop.y)} ${formatNumber(node.imageCrop.w)} ${formatNumber(node.imageCrop.h)}`);
+  if (node.shadow)
+    push(
+      `shadow ${node.shadow.color} ${formatNumber(node.shadow.x)} ${formatNumber(node.shadow.y)} ${formatNumber(node.shadow.blur)} ${formatNumber(node.shadow.spread)}`,
+    );
   if (node.selector) push(`selector "${escapeQuoted(node.selector)}"`);
   if (node.liveUrl) push(`live-url "${escapeQuoted(node.liveUrl)}"`);
   if (node.formSchema !== undefined) push(`jf-schema ${stableJson(node.formSchema)}`);
@@ -949,7 +1001,9 @@ export function serializeDesign(doc: DesignDoc): string {
       if (typeof value === "string" && doc.images?.[value] !== undefined) used.add(value);
     }
   });
-  const images = Object.keys(doc.images ?? {}).filter((name) => used.has(name)).sort();
+  const images = Object.keys(doc.images ?? {})
+    .filter((name) => used.has(name))
+    .sort();
   if (images.length > 0) lines.push("", ...images.map((name) => `image-data "${escapeQuoted(name)}" ${doc.images![name]}`));
 
   const comments = doc.comments ?? [];

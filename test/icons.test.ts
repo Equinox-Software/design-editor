@@ -1,14 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import {
-  IconCatalog,
-  iconKey,
-  iconLabel,
-  parseIconRef,
-  parseMuiData,
-  sanitizeIconBody,
-  type IconCatalogOptions,
-} from "../src/icons.ts";
+import { IconCatalog, iconKey, iconLabel, parseIconRef, parseMuiData, sanitizeIconBody, type IconCatalogOptions } from "../src/icons.ts";
 
 const MUI_DATA = join(import.meta.dir, "..", "data", "mui-icons.json.gz");
 

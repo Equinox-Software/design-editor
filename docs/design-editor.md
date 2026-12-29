@@ -77,7 +77,7 @@ dark and company themes.
   "radius to 16", "stack selection column gap 12"). Suggestions show a compact
   added / removed / changed layer preview first: toggle individual changes and
   apply or discard; an applied suggestion is one undo step and stays marked
-  *To Review* until resolved.
+  _To Review_ until resolved.
 - **Code view** - the live `.slate` source; edit it and apply.
 - **JSONForms** - `Code` > `JSONForms` imports a JSONForms ui schema (plus a
   data schema) as a design, checks it and exports it back; the canvas previews
@@ -139,8 +139,8 @@ links in settings and has a back button to settings):
    - `GET /api/docs` - JSON list of `{ slug, title }` (title = first `#`
      heading), README first.
    - `GET /api/docs/<slug>` - the Markdown of `docs/<slug>.md`.
-   Slugs are restricted to `[a-z0-9-]`, so the endpoints can only read files
-   inside `docs/`.
+     Slugs are restricted to `[a-z0-9-]`, so the endpoints can only read files
+     inside `docs/`.
 2. `src/markdown.ts` renders Markdown - headings, paragraphs, fenced and
    indented code, nested lists with task items, tables with alignment,
    blockquotes, rules, links, images, autolinks and inline emphasis - always
@@ -181,6 +181,7 @@ written by a company. It is chosen in the settings (`⚙`).
 
   Omitted colors fall back to the base preset, which is picked from the
   background's luminance.
+
 - A company default ships as `company-theme.json` next to `index.html` (see
   `company-theme.example.json`). It applies only when the user
   has not chosen a theme; the choice is saved in `localStorage` under
@@ -262,25 +263,25 @@ before the layer tree - see [Comments](comments.md).
 
 ## Source layout
 
-| File | Responsibility |
-| --- | --- |
-| `index.html`, `styles.css` | Markup and the design system (islands over the canvas). |
-| `serve.ts` | Static server, bundling after a source change, docs endpoints. |
-| `src/main.ts` | Boots the editor, wires panels and tabs. |
-| `src/state.ts` | The `Editor` store: document, selection, undo/redo. |
-| `src/model.ts`, `src/format.ts` | Design document model and `.slate` parse/serialize. |
-| `src/jsonforms.ts` | JSONForms ui schema ⇄ design, MUI inference and form checks. |
-| `src/egui.ts` | egui (Rust) code ⇄ design. |
-| `src/canvas.ts`, `src/interaction.ts`, `src/layout.ts` | Rendering, input handling, layout. |
-| `src/components.ts`, `src/snap.ts` | Component looks, snapping. |
-| `src/structure.ts`, `src/clipboard.ts` | Grouping, spacing, moving between frames, copy and paste. |
-| `src/checks.ts` | The design checks. |
-| `src/commands.ts`, `src/palette.ts`, `src/menu.ts` | Command search and menus. |
-| `src/viewport.ts`, `src/preview.ts` | Preview mode and its viewports. |
-| `src/panels.ts` | Layers, inspector, tokens, comments and overview panels. |
-| `src/agent.ts` | The local command agent. |
-| `src/markdown.ts`, `src/mermaid.ts`, `src/docs.ts` | Markdown and Mermaid rendering, the Docs view. |
-| `src/projects.ts`, `project-server.ts` | The Projects tab, its wizard and the workspace API. |
-| `codebase/scan.ts`, `codebase/react.ts`, `codebase/jsx.ts` | Screens from code: Java/Tabris pages, JSONForms forms and React TSX/JSX components. |
+| File                                                              | Responsibility                                                                                                                |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`, `styles.css`                                        | Markup and the design system (islands over the canvas).                                                                       |
+| `serve.ts`                                                        | Static server, bundling after a source change, docs endpoints.                                                                |
+| `src/main.ts`                                                     | Boots the editor, wires panels and tabs.                                                                                      |
+| `src/state.ts`                                                    | The `Editor` store: document, selection, undo/redo.                                                                           |
+| `src/model.ts`, `src/format.ts`                                   | Design document model and `.slate` parse/serialize.                                                                           |
+| `src/jsonforms.ts`                                                | JSONForms ui schema ⇄ design, MUI inference and form checks.                                                                  |
+| `src/egui.ts`                                                     | egui (Rust) code ⇄ design.                                                                                                    |
+| `src/canvas.ts`, `src/interaction.ts`, `src/layout.ts`            | Rendering, input handling, layout.                                                                                            |
+| `src/components.ts`, `src/snap.ts`                                | Component looks, snapping.                                                                                                    |
+| `src/structure.ts`, `src/clipboard.ts`                            | Grouping, spacing, moving between frames, copy and paste.                                                                     |
+| `src/checks.ts`                                                   | The design checks.                                                                                                            |
+| `src/commands.ts`, `src/palette.ts`, `src/menu.ts`                | Command search and menus.                                                                                                     |
+| `src/viewport.ts`, `src/preview.ts`                               | Preview mode and its viewports.                                                                                               |
+| `src/panels.ts`                                                   | Layers, inspector, tokens, comments and overview panels.                                                                      |
+| `src/agent.ts`                                                    | The local command agent.                                                                                                      |
+| `src/markdown.ts`, `src/mermaid.ts`, `src/docs.ts`                | Markdown and Mermaid rendering, the Docs view.                                                                                |
+| `src/projects.ts`, `project-server.ts`                            | The Projects tab, its wizard and the workspace API.                                                                           |
+| `codebase/scan.ts`, `codebase/react.ts`, `codebase/jsx.ts`        | Screens from code: Java/Tabris pages, JSONForms forms and React TSX/JSX components.                                           |
 | `src/agent-diff.ts`, `src/edit.ts`, `src/cli.ts`, `src/raster.ts` | Agent change previews and partial apply, pure MCP editing operations, the `slate` CLI and the dependency-free PNG rasterizer. |
-| `src/design-storage.ts`, `src/recovery.ts`, `src/history.ts` | IndexedDB design storage with localStorage fallback/migration, recovery snapshots and labeled undo history. |
+| `src/design-storage.ts`, `src/recovery.ts`, `src/history.ts`      | IndexedDB design storage with localStorage fallback/migration, recovery snapshots and labeled undo history.                   |

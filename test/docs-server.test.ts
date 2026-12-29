@@ -25,7 +25,7 @@ describe("docs-server", () => {
     expect(await listDocs(root)).toEqual([
       { slug: "README", title: "Software factory documentation" },
       { slug: "alpha", title: "alpha" },
-      { slug: "zeta", title: "Zeta page" }
+      { slug: "zeta", title: "Zeta page" },
     ]);
   });
 

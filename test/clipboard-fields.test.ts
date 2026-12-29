@@ -40,7 +40,13 @@ describe("clipboard with the new layer fields", () => {
         w: 100,
         h: 30,
       }),
-      createNode("image", { name: "Shot", image: "photo.png", imageFit: "cover", imageFocus: { x: 0.2, y: 0.8 }, imageCrop: { x: 0.1, y: 0.1, w: 0.5, h: 0.5 } }),
+      createNode("image", {
+        name: "Shot",
+        image: "photo.png",
+        imageFit: "cover",
+        imageFocus: { x: 0.2, y: 0.8 },
+        imageCrop: { x: 0.1, y: 0.1, w: 0.5, h: 0.5 },
+      }),
     );
     doc.root.push(frame);
 
@@ -52,7 +58,7 @@ describe("clipboard with the new layer fields", () => {
     expect(text).toContain("max-h 300");
     expect(text).toContain("unclip");
     expect(text).toContain('slot "content"');
-    expect(text).toContain("font-family \"Georgia\"");
+    expect(text).toContain('font-family "Georgia"');
     expect(text).toContain("line-height 1.6");
     expect(text).toContain("letter-spacing 1.5");
     expect(text).toContain("runs ");
@@ -61,8 +67,8 @@ describe("clipboard with the new layer fields", () => {
     expect(text).toContain("image-crop 0.1 0.1 0.5 0.5");
     expect(text).toContain("properties ");
     expect(text).toContain("props ");
-    expect(text).toContain('token accent #3355ff');
-    expect(text).toContain('token ink #111111');
+    expect(text).toContain("token accent #3355ff");
+    expect(text).toContain("token ink #111111");
     expect(text).toContain('image-data "photo.png"');
 
     const other = createDoc("Other");

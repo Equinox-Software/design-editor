@@ -54,18 +54,20 @@ function staticType(path: string, fallback?: string): string | undefined {
 
 const options = parseServerOptions(process.argv.slice(2), process.env);
 if (options.help) {
-  console.log([
-    "Usage: bun run dev [options]",
-    "",
-    "Options:",
-    "  --port <n>        Listen on this port (default: random, or PORT)",
-    "  --host [address]  Share on the local network (default address 0.0.0.0)",
-    "  --lan             Same as --host 0.0.0.0",
-    "  --help            Show this help",
-    "",
-    "Environment:",
-    "  PORT, HOST        Same as --port and --host",
-  ].join("\n"));
+  console.log(
+    [
+      "Usage: bun run dev [options]",
+      "",
+      "Options:",
+      "  --port <n>        Listen on this port (default: random, or PORT)",
+      "  --host [address]  Share on the local network (default address 0.0.0.0)",
+      "  --lan             Same as --host 0.0.0.0",
+      "  --help            Show this help",
+      "",
+      "Environment:",
+      "  PORT, HOST        Same as --port and --host",
+    ].join("\n"),
+  );
   process.exit(0);
 }
 
@@ -81,8 +83,7 @@ function lanAddresses(): string[] {
 }
 
 let listeningPort = options.port;
-let server: ReturnType<typeof Bun.serve>;
-server = Bun.serve({
+const server = Bun.serve({
   hostname: options.hostname,
   port: options.port,
   async fetch(request): Promise<Response> {

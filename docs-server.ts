@@ -42,9 +42,7 @@ export async function listDocs(root: string = DOCS_DIR): Promise<DocEntry[]> {
     const title = docTitle(await Bun.file(join(root, file)).text(), slug);
     entries.push({ slug, title });
   }
-  return entries.sort((a, b) =>
-    a.slug === "README" ? -1 : b.slug === "README" ? 1 : a.slug.localeCompare(b.slug)
-  );
+  return entries.sort((a, b) => (a.slug === "README" ? -1 : b.slug === "README" ? 1 : a.slug.localeCompare(b.slug)));
 }
 
 /** Markdown of one page, or null for an unknown or unsafe slug. */
@@ -59,10 +57,7 @@ export async function readDoc(slug: string, root: string = DOCS_DIR): Promise<st
 }
 
 /** Handles the docs API paths; returns null when the path is not ours. */
-export async function handleDocsRequest(
-  pathname: string,
-  root: string = DOCS_DIR
-): Promise<Response | null> {
+export async function handleDocsRequest(pathname: string, root: string = DOCS_DIR): Promise<Response | null> {
   if (pathname === "/api/docs") return Response.json(await listDocs(root));
 
   const match = pathname.match(/^\/api\/docs\/([^/]+)$/);

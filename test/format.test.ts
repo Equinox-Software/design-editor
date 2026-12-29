@@ -229,9 +229,7 @@ frame "Card" 0 0 100 50 {
     });
 
     test("bad stack line", () => {
-      expect(() => parseDesign('frame "A" {\n  stack diagonal gap 4 pad 8\n}\n')).toThrow(
-        /^line 2: stack expects "row" or "column"$/,
-      );
+      expect(() => parseDesign('frame "A" {\n  stack diagonal gap 4 pad 8\n}\n')).toThrow(/^line 2: stack expects "row" or "column"$/);
       expect(() => parseDesign('frame "A" {\n  stack row gap 4\n}\n')).toThrow(/^line 2: stack expects gap and pad$/);
     });
 
@@ -248,7 +246,7 @@ frame "Card" 0 0 100 50 {
     });
 
     test("unexpected top-level line", () => {
-      expect(() => parseDesign('fill #fff\n')).toThrow(/^line 1: unexpected line "fill #fff"$/);
+      expect(() => parseDesign("fill #fff\n")).toThrow(/^line 1: unexpected line "fill #fff"$/);
     });
   });
 });
@@ -434,9 +432,7 @@ frame "Filters" 0 0 480 120 {
 
   test("reports bad metadata with line numbers", () => {
     expect(() => parseDesign('name "X"\nframe "F" 0 0 10 10 {\n  jf nope\n}\n')).toThrow(/line 3: jf expects JSON/);
-    expect(() => parseDesign('name "X"\nframe "F" 0 0 10 10 {\n  jf {"type":1}\n}\n')).toThrow(
-      /line 3: jf expects a JSON object with a string "type"/,
-    );
+    expect(() => parseDesign('name "X"\nframe "F" 0 0 10 10 {\n  jf {"type":1}\n}\n')).toThrow(/line 3: jf expects a JSON object with a string "type"/);
     expect(() => parseDesign('name "X"\nframe "F" 0 0 10 10 {\n  jf [1,2]\n}\n')).toThrow(/line 3: jf expects a JSON object/);
     expect(() => parseDesign('name "X"\njf-data {\n  {"type":"object"}\n')).toThrow(/line 2: unclosed jf-data block/);
     expect(() => parseDesign('name "X"\njf-data { oops }\n')).toThrow(/line 2: jf-data expects valid JSON/);
@@ -533,7 +529,7 @@ icon "Plain" 0 0 24 24 {
   test("serializes the reference after the text property", () => {
     const source = serializeDesign(parseDesign(SOURCE));
     expect(source).toContain('icon "Home" 10 10 24 24 {\n  color @ink\n  icon mui Home filled\n');
-    expect(source).toContain('  icon iconify mdi cart\n');
+    expect(source).toContain("  icon iconify mdi cart\n");
   });
 
   test("round-trips through the format", () => {
@@ -551,8 +547,7 @@ icon "Plain" 0 0 24 24 {
 });
 
 describe("layout comments", () => {
-  const stripCommentIds = (doc: DesignDoc): unknown[] =>
-    (doc.comments ?? []).map(({ id: _id, ...rest }) => rest);
+  const stripCommentIds = (doc: DesignDoc): unknown[] => (doc.comments ?? []).map(({ id: _id, ...rest }) => rest);
 
   const SOURCE = `name "Review"
 
@@ -614,8 +609,8 @@ comment 240 160 author "Nina" resolved {
   test("reports malformed comment blocks with line numbers", () => {
     expect(() => parseDesign("comment 10 20 {\n  no end\n")).toThrow(/line 1: unclosed comment block/);
     expect(() => parseDesign("comment 10 {\n}\n")).toThrow(/line 1: comment expects a position/);
-    expect(() => parseDesign('comment 10 20 weird {\n}\n')).toThrow(/line 1: unexpected "weird"/);
+    expect(() => parseDesign("comment 10 20 weird {\n}\n")).toThrow(/line 1: unexpected "weird"/);
     expect(() => parseDesign("comment 10 20\n")).toThrow(/line 1: expected "\{"/);
-    expect(() => parseDesign('comment 10 20 author {\n}\n')).toThrow(/line 1: expected a quoted string/);
+    expect(() => parseDesign("comment 10 20 author {\n}\n")).toThrow(/line 1: expected a quoted string/);
   });
 });

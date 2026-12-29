@@ -38,7 +38,12 @@ export const DEFAULT_SETTINGS: Settings = {
   codeScreen: "390x844",
 };
 
-const LIMITS: Partial<Record<keyof Settings, [min: number, max: number]>> = { snapDistance: [1, 40], nudge: [1, 100], bigNudge: [1, 500], autoSaveInterval: [1, 300] };
+const LIMITS: Partial<Record<keyof Settings, [min: number, max: number]>> = {
+  snapDistance: [1, 40],
+  nudge: [1, 100],
+  bigNudge: [1, 500],
+  autoSaveInterval: [1, 300],
+};
 
 export const CODE_SCREENS: Array<{ id: string; label: string }> = [
   { id: "390x844", label: "Phone, 390 × 844" },
@@ -97,7 +102,10 @@ type NumberKey = { [K in keyof Settings]: Settings[K] extends number ? K : never
 interface Row {
   label: string;
   hint?: string;
-  control: { kind: "switch"; key: BooleanKey } | { kind: "number"; key: NumberKey; unit: string } | { kind: "choice"; key: "codeLanguage" | "codeScreen"; options: Array<{ id: string; label: string }> };
+  control:
+    | { kind: "switch"; key: BooleanKey }
+    | { kind: "number"; key: NumberKey; unit: string }
+    | { kind: "choice"; key: "codeLanguage" | "codeScreen"; options: Array<{ id: string; label: string }> };
 }
 
 type SectionGroup = "Editor" | "Projects" | "Appearance" | "Help";
@@ -156,9 +164,21 @@ const PAGE: Section[] = [
     description: "Saving designs back to their project and noticing other versions.",
     icon: ICONS.files,
     rows: [
-      { label: "Save automatically", hint: "Saves a design of a project after each change. Every save is a version you can go back to.", control: { kind: "switch", key: "autoSave" } },
-      { label: "Autosave interval", hint: "Seconds to wait after an edit before saving automatically.", control: { kind: "number", key: "autoSaveInterval", unit: "s" } },
-      { label: "Notice changes by others", hint: "Looks for a newer version of the open file when you come back to this window.", control: { kind: "switch", key: "checkFile" } },
+      {
+        label: "Save automatically",
+        hint: "Saves a design of a project after each change. Every save is a version you can go back to.",
+        control: { kind: "switch", key: "autoSave" },
+      },
+      {
+        label: "Autosave interval",
+        hint: "Seconds to wait after an edit before saving automatically.",
+        control: { kind: "number", key: "autoSaveInterval", unit: "s" },
+      },
+      {
+        label: "Notice changes by others",
+        hint: "Looks for a newer version of the open file when you come back to this window.",
+        control: { kind: "switch", key: "checkFile" },
+      },
     ],
   },
   {
@@ -168,8 +188,25 @@ const PAGE: Section[] = [
     description: "How pages and forms of a connected codebase become screens.",
     icon: ICONS.code,
     rows: [
-      { label: "Texts in", hint: "Used when the codebase has this language, else its default texts.", control: { kind: "choice", key: "codeLanguage", options: [{ id: "de", label: "German" }, { id: "en", label: "English" }, { id: "fr", label: "French" }, { id: "nl", label: "Dutch" }] } },
-      { label: "Drawn for", hint: "App pages adapt to this size. Forms keep their own width.", control: { kind: "choice", key: "codeScreen", options: CODE_SCREENS } },
+      {
+        label: "Texts in",
+        hint: "Used when the codebase has this language, else its default texts.",
+        control: {
+          kind: "choice",
+          key: "codeLanguage",
+          options: [
+            { id: "de", label: "German" },
+            { id: "en", label: "English" },
+            { id: "fr", label: "French" },
+            { id: "nl", label: "Dutch" },
+          ],
+        },
+      },
+      {
+        label: "Drawn for",
+        hint: "App pages adapt to this size. Forms keep their own width.",
+        control: { kind: "choice", key: "codeScreen", options: CODE_SCREENS },
+      },
     ],
   },
   {
@@ -402,7 +439,13 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
       card = document.createElement("section");
       card.className = "settings-card settings-card-single";
       card.dataset.section = entry.id;
-      const themeButton = linkButton("theme", "Theme and screen sizes", "Open the theme panel to pick Light, Dark, a company palette and preview viewport sizes.", ICONS.appearance, links?.theme);
+      const themeButton = linkButton(
+        "theme",
+        "Theme and screen sizes",
+        "Open the theme panel to pick Light, Dark, a company palette and preview viewport sizes.",
+        ICONS.appearance,
+        links?.theme,
+      );
       if (themeButton) {
         const linkGrid = document.createElement("div");
         linkGrid.className = "settings-links single";
@@ -416,8 +459,20 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
       const linkGrid = document.createElement("div");
       linkGrid.className = "settings-links";
       const linksToAdd = [
-        linkButton("tour", "Welcome tour", "A short tour of the canvas, layers and inspector", '<path d="M8 1.7l1.9 4.4 4.4 1.9-4.4 1.9L8 14.3l-1.9-4.4L1.7 8l4.4-1.9z"/>', links?.tour),
-        linkButton("docs", "Documentation", "All guides in the Docs view", '<path d="M3 2.5h6l4 4v7H3z"/><path d="M9 2.5v4h4M5.5 8.5h5M5.5 11h3.5"/>', links?.docs),
+        linkButton(
+          "tour",
+          "Welcome tour",
+          "A short tour of the canvas, layers and inspector",
+          '<path d="M8 1.7l1.9 4.4 4.4 1.9-4.4 1.9L8 14.3l-1.9-4.4L1.7 8l4.4-1.9z"/>',
+          links?.tour,
+        ),
+        linkButton(
+          "docs",
+          "Documentation",
+          "All guides in the Docs view",
+          '<path d="M3 2.5h6l4 4v7H3z"/><path d="M9 2.5v4h4M5.5 8.5h5M5.5 11h3.5"/>',
+          links?.docs,
+        ),
         linkButton("changelog", "Changelog", "What changed and when", '<path d="M8 3.5v9M3.5 8h9"/><circle cx="8" cy="8" r="5.5"/>', links?.changelog),
         linkButton("shortcuts", "Keyboard shortcuts", "Every key in one table", ICONS.keyboard, links?.shortcuts),
       ];

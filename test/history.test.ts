@@ -30,17 +30,63 @@ describe("action labels", () => {
       change(after);
       return inferActionLabel(base, after);
     };
-    expect(edit((doc) => { doc.root[0].children[0].fill = "#ff0000"; })).toBe("Changed fill");
-    expect(edit((doc) => { doc.root[0].children[0].x += 20; doc.root[0].children[1].y += 10; })).toBe("Moved 2 layers");
-    expect(edit((doc) => { doc.root[0].children[0].w += 20; })).toBe("Resized 1 layer");
-    expect(edit((doc) => { doc.root[0].children[1].text = "Hi"; })).toBe("Edited text");
-    expect(edit((doc) => { doc.root[0].children[0].name = "Primary"; })).toBe('Renamed to "Primary"');
-    expect(edit((doc) => { doc.root.push(createNode("rect", { name: "Card" })); })).toBe('Added "Card"');
-    expect(edit((doc) => { doc.root.push(createNode("frame", { name: "Settings" })); })).toBe('Added screen "Settings"');
-    expect(edit((doc) => { doc.root[0].children = []; })).toBe("Deleted 2 layers");
-    expect(edit((doc) => { doc.root[0].children.pop(); })).toBe('Deleted "Title"');
-    expect(edit((doc) => { doc.tokens.accent = "#3366FF"; })).toBe("Added token accent");
-    expect(edit((doc) => { doc.tokens.accent = "#3366FF"; doc.comments = [{ id: "c1", x: 1, y: 2, text: "note", author: "me", resolved: false }]; })).toBe("Added token accent");
+    expect(
+      edit((doc) => {
+        doc.root[0].children[0].fill = "#ff0000";
+      }),
+    ).toBe("Changed fill");
+    expect(
+      edit((doc) => {
+        doc.root[0].children[0].x += 20;
+        doc.root[0].children[1].y += 10;
+      }),
+    ).toBe("Moved 2 layers");
+    expect(
+      edit((doc) => {
+        doc.root[0].children[0].w += 20;
+      }),
+    ).toBe("Resized 1 layer");
+    expect(
+      edit((doc) => {
+        doc.root[0].children[1].text = "Hi";
+      }),
+    ).toBe("Edited text");
+    expect(
+      edit((doc) => {
+        doc.root[0].children[0].name = "Primary";
+      }),
+    ).toBe('Renamed to "Primary"');
+    expect(
+      edit((doc) => {
+        doc.root.push(createNode("rect", { name: "Card" }));
+      }),
+    ).toBe('Added "Card"');
+    expect(
+      edit((doc) => {
+        doc.root.push(createNode("frame", { name: "Settings" }));
+      }),
+    ).toBe('Added screen "Settings"');
+    expect(
+      edit((doc) => {
+        doc.root[0].children = [];
+      }),
+    ).toBe("Deleted 2 layers");
+    expect(
+      edit((doc) => {
+        doc.root[0].children.pop();
+      }),
+    ).toBe('Deleted "Title"');
+    expect(
+      edit((doc) => {
+        doc.tokens.accent = "#3366FF";
+      }),
+    ).toBe("Added token accent");
+    expect(
+      edit((doc) => {
+        doc.tokens.accent = "#3366FF";
+        doc.comments = [{ id: "c1", x: 1, y: 2, text: "note", author: "me", resolved: false }];
+      }),
+    ).toBe("Added token accent");
     expect(inferActionLabel(base, structuredClone(base))).toBe("Changed design");
   });
 
@@ -76,8 +122,12 @@ describe("Editor history timeline", () => {
     expect(state.history()).toEqual([{ index: 0, label: "Start", time: null, current: true }]);
     expect(state.historyIndex()).toBe(0);
 
-    state.update((doc) => { doc.root[0].children[0].fill = "#ff0000"; });
-    state.update((doc) => { doc.root[0].children[0].x += 10; }, "Nudged the button");
+    state.update((doc) => {
+      doc.root[0].children[0].fill = "#ff0000";
+    });
+    state.update((doc) => {
+      doc.root[0].children[0].x += 10;
+    }, "Nudged the button");
     const timeline = state.history();
     expect(timeline.map((item) => item.label)).toEqual(["Start", "Changed fill", "Nudged the button"]);
     expect(timeline[2]).toMatchObject({ index: 2, current: true });
@@ -87,7 +137,9 @@ describe("Editor history timeline", () => {
     state.undo();
     expect(state.historyIndex()).toBe(1);
     expect(state.history().map((item) => [item.label, item.current])).toEqual([
-      ["Start", false], ["Changed fill", true], ["Nudged the button", false],
+      ["Start", false],
+      ["Changed fill", true],
+      ["Nudged the button", false],
     ]);
     expect(state.history()[2]).toMatchObject({ index: 2, current: false });
 
@@ -96,7 +148,9 @@ describe("Editor history timeline", () => {
     expect(state.doc.root[0].children[0]).toMatchObject({ x: 20, fill: "#ff0000" });
 
     let emits = 0;
-    state.onChange(() => { emits += 1; });
+    state.onChange(() => {
+      emits += 1;
+    });
     expect(state.jumpToHistory(0)).toBe(true);
     expect(emits).toBe(1);
     expect(state.doc.root[0].children[0]).toMatchObject({ x: 10, fill: "#4F6BF0" });

@@ -216,7 +216,11 @@ export async function importImageFiles(editor: Editor, viewport: HTMLElement, fi
     fallback ||= result.fallback === true;
   }
   if (added === 0) return { ok: false, message: "Those files are not images" };
-  return { ok: true, fallback, message: added > 1 ? `Added ${added} images` : fallback ? "That SVG uses features Slate cannot edit yet - added it as an image" : undefined };
+  return {
+    ok: true,
+    fallback,
+    message: added > 1 ? `Added ${added} images` : fallback ? "That SVG uses features Slate cannot edit yet - added it as an image" : undefined,
+  };
 }
 
 export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks: InteractionHooks): void {
@@ -278,7 +282,12 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       const stacked = finished.parentId ? findNode(editor.doc.root, finished.parentId)?.stack : null;
       if (stacked || !finished.moved) for (const { node, stored } of finished.layers) Object.assign(node, stored);
     }
-    if (drop) moveInto(editor.doc, finished.layers.map(({ node }) => node.id), drop);
+    if (drop)
+      moveInto(
+        editor.doc,
+        finished.layers.map(({ node }) => node.id),
+        drop,
+      );
     editor.commitHistory();
     editor.touchDoc();
   };
@@ -426,7 +435,10 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     }
     if (editor.tool === "icon") {
       const ref = icons.lastIcon();
-      place(createNode("icon", { x: Math.round(world.x), y: Math.round(world.y), icon: ref, name: ref.library === "mui" ? ref.name : `${ref.set}:${ref.name}` }), world);
+      place(
+        createNode("icon", { x: Math.round(world.x), y: Math.round(world.y), icon: ref, name: ref.library === "mui" ? ref.name : `${ref.set}:${ref.name}` }),
+        world,
+      );
       return;
     }
     if (editor.tool === "image") {
@@ -469,7 +481,13 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
         hooks.navigate(link.screen, link.state);
         return;
       }
-      if (isDoubleClick && editor.tool === "select" && hit.node.type === "frame" && !hit.node.jsonforms && (!hit.node.component || hit.node.component === "none")) {
+      if (
+        isDoubleClick &&
+        editor.tool === "select" &&
+        hit.node.type === "frame" &&
+        !hit.node.jsonforms &&
+        (!hit.node.component || hit.node.component === "none")
+      ) {
         addTextAt(world);
         return;
       }
@@ -529,13 +547,20 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
         const movedBox = { ...drag.box, x: drag.box.x + dx, y: drag.box.y + dy };
         editor.measurements = spacingMeasurements(movedBox, drag.targets);
         const primary = drag.layers[0]?.node;
-        editor.dragReadout = drag.layers.length === 1 && primary
-          ? { x: primary.x, y: primary.y, w: primary.w, h: primary.h }
-          : { x: movedBox.x, y: movedBox.y, w: movedBox.w, h: movedBox.h };
+        editor.dragReadout =
+          drag.layers.length === 1 && primary
+            ? { x: primary.x, y: primary.y, w: primary.w, h: primary.h }
+            : { x: movedBox.x, y: movedBox.y, w: movedBox.w, h: movedBox.h };
       }
       editor.drop = null;
       if (drag.parentId !== undefined && !event.ctrlKey && !event.metaKey) {
-        const place = dropPlace(editor.doc, layout(), drag.layers.map(({ node }) => node.id), world.x, world.y);
+        const place = dropPlace(
+          editor.doc,
+          layout(),
+          drag.layers.map(({ node }) => node.id),
+          world.x,
+          world.y,
+        );
         if (place.parentId !== drag.parentId || place.index !== undefined) editor.drop = place;
       }
       editor.touchDoc(drag.roots);
@@ -652,10 +677,7 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
       const hits: string[] = [];
       for (const entry of layout().values()) {
         const intersects =
-          entry.x < worldRect.x + worldRect.w &&
-          entry.x + entry.w > worldRect.x &&
-          entry.y < worldRect.y + worldRect.h &&
-          entry.y + entry.h > worldRect.y;
+          entry.x < worldRect.x + worldRect.w && entry.x + entry.w > worldRect.x && entry.y < worldRect.y + worldRect.h && entry.y + entry.h > worldRect.y;
         if (intersects) hits.push(entry.node.id);
       }
       editor.select([...new Set([...finished.union, ...topMostIds(editor.doc, hits)])]);
@@ -664,7 +686,8 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     } else if (finished.kind === "create") {
       editor.marquee = null;
       editor.tool = "select";
-      const rect = finished.rect && finished.rect.w > 6 && finished.rect.h > 6 ? finished.rect : { x: finished.startWorld.x, y: finished.startWorld.y, w: 240, h: 160 };
+      const rect =
+        finished.rect && finished.rect.w > 6 && finished.rect.h > 6 ? finished.rect : { x: finished.startWorld.x, y: finished.startWorld.y, w: 240, h: 160 };
       const shape = createNode(finished.tool === "frame" ? "frame" : finished.tool === "ellipse" ? "ellipse" : "rect", {
         x: Math.round(rect.x),
         y: Math.round(rect.y),
@@ -706,17 +729,21 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     });
   });
 
-  viewport.addEventListener("wheel", (event) => {
-    event.preventDefault();
-    const p = screenPoint(event);
-    if (event.ctrlKey || event.metaKey) {
-      zoomAt(editor, Math.exp(-event.deltaY * 0.0025), p.x, p.y);
-    } else {
-      editor.view.panX -= event.deltaX;
-      editor.view.panY -= event.deltaY;
-      editor.emit();
-    }
-  }, { passive: false });
+  viewport.addEventListener(
+    "wheel",
+    (event) => {
+      event.preventDefault();
+      const p = screenPoint(event);
+      if (event.ctrlKey || event.metaKey) {
+        zoomAt(editor, Math.exp(-event.deltaY * 0.0025), p.x, p.y);
+      } else {
+        editor.view.panX -= event.deltaX;
+        editor.view.panY -= event.deltaY;
+        editor.emit();
+      }
+    },
+    { passive: false },
+  );
 
   viewport.addEventListener("contextmenu", (event) => {
     event.preventDefault();
@@ -749,7 +776,8 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     event.preventDefault();
     const items = [...(event.clipboardData?.items ?? [])];
     const imageItem = items.find((item) => item.kind === "file" && item.type.startsWith("image/"));
-    const file = imageItem?.getAsFile() ?? [...(event.clipboardData?.files ?? [])].find((entry) => entry.type.startsWith("image/") || /\.svg$/i.test(entry.name));
+    const file =
+      imageItem?.getAsFile() ?? [...(event.clipboardData?.files ?? [])].find((entry) => entry.type.startsWith("image/") || /\.svg$/i.test(entry.name));
     if (file) {
       void importImageFile(editor, viewport, file).then((result) => {
         if (result.message) hooks.toast(result.message);

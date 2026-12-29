@@ -120,7 +120,17 @@ function applyBoxPaint(style: CSSStyleDeclaration, node: DesignNode, resolve: Co
   style.boxShadow = shadows.join(", ");
 }
 
-function applyBoxStyle(style: CSSStyleDeclaration, node: DesignNode, resolve: ColorResolver, x: number, y: number, w: number, h: number, image: string | null, clearImage = false): void {
+function applyBoxStyle(
+  style: CSSStyleDeclaration,
+  node: DesignNode,
+  resolve: ColorResolver,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  image: string | null,
+  clearImage = false,
+): void {
   style.left = `${x}px`;
   style.top = `${y}px`;
   style.width = `${w}px`;
@@ -276,21 +286,74 @@ function createView(node: DesignNode): NodeView {
   wrapper.appendChild(link);
 
   return {
-    wrapper, content, title, text, runElements: [], icon, imagePlaceholder, link,
-    left: NaN, top: NaN, width: NaN, height: NaN,
-    contentWidth: NaN, contentHeight: NaN, contentPaintVersion: -1, contentClip: null,
-    paintVersion: 0, paintMain: null, paintRadius: NaN, paintOpacity: NaN,
-    paintFontSize: NaN, paintFontWeight: NaN, paintFontFamily: "", paintLineHeight: NaN, paintLetterSpacing: NaN, paintAlign: "",
-    paintBorder: null, paintShadow: null,
-    paintClip: null, paintImageDetails: null, hidden: false,
-    textValue: "", titleValue: "", titleDisplay: "", jfKey: "", linkValue: "",
-    iconKeyValue: "", iconBody: "", iconWidth: 0, iconHeight: 0,
-    imageName: undefined, imageRaw: undefined, imageUrl: null, paintedImage: null,
-    componentKind: "", componentExplicit: null, componentType: "", componentName: "", componentW: NaN, componentH: NaN,
-    componentFill: "", componentBorder: false, componentLink: false, componentRoot: false, componentVisible: -1, componentOnly: "",
-    componentValue: null, emphasisValue: "outlined", emphasisTokenKey: "",
-    domComponent: null, domEmphasis: null, domScreen: null, domScreenState: null, domStart: null,
-    placeholderDisplay: "", domHasImage: null, childElements: [], seen: 0,
+    wrapper,
+    content,
+    title,
+    text,
+    runElements: [],
+    icon,
+    imagePlaceholder,
+    link,
+    left: NaN,
+    top: NaN,
+    width: NaN,
+    height: NaN,
+    contentWidth: NaN,
+    contentHeight: NaN,
+    contentPaintVersion: -1,
+    contentClip: null,
+    paintVersion: 0,
+    paintMain: null,
+    paintRadius: NaN,
+    paintOpacity: NaN,
+    paintFontSize: NaN,
+    paintFontWeight: NaN,
+    paintFontFamily: "",
+    paintLineHeight: NaN,
+    paintLetterSpacing: NaN,
+    paintAlign: "",
+    paintBorder: null,
+    paintShadow: null,
+    paintClip: null,
+    paintImageDetails: null,
+    hidden: false,
+    textValue: "",
+    titleValue: "",
+    titleDisplay: "",
+    jfKey: "",
+    linkValue: "",
+    iconKeyValue: "",
+    iconBody: "",
+    iconWidth: 0,
+    iconHeight: 0,
+    imageName: undefined,
+    imageRaw: undefined,
+    imageUrl: null,
+    paintedImage: null,
+    componentKind: "",
+    componentExplicit: null,
+    componentType: "",
+    componentName: "",
+    componentW: NaN,
+    componentH: NaN,
+    componentFill: "",
+    componentBorder: false,
+    componentLink: false,
+    componentRoot: false,
+    componentVisible: -1,
+    componentOnly: "",
+    componentValue: null,
+    emphasisValue: "outlined",
+    emphasisTokenKey: "",
+    domComponent: null,
+    domEmphasis: null,
+    domScreen: null,
+    domScreenState: null,
+    domStart: null,
+    placeholderDisplay: "",
+    domHasImage: null,
+    childElements: [],
+    seen: 0,
   };
 }
 
@@ -329,7 +392,8 @@ function applyView(view: NodeView, node: DesignNode, doc: DesignDoc, entry: Layo
   const fontFamily = node.fontFamily ?? "";
   const lineHeight = node.lineHeight ?? 1.3;
   const letterSpacing = node.letterSpacing ?? 0;
-  const textChanged = node.type === "text" &&
+  const textChanged =
+    node.type === "text" &&
     (view.paintFontSize !== node.fontSize ||
       view.paintFontWeight !== node.fontWeight ||
       view.paintFontFamily !== fontFamily ||
@@ -337,9 +401,7 @@ function applyView(view: NodeView, node: DesignNode, doc: DesignDoc, entry: Layo
       view.paintLetterSpacing !== letterSpacing ||
       view.paintAlign !== node.align);
   const border = node.border ? `${node.border.width}|${resolve(node.border.color)}` : "";
-  const shadow = node.shadow
-    ? `${node.shadow.x}|${node.shadow.y}|${node.shadow.blur}|${node.shadow.spread}|${resolve(node.shadow.color)}`
-    : "";
+  const shadow = node.shadow ? `${node.shadow.x}|${node.shadow.y}|${node.shadow.blur}|${node.shadow.spread}|${resolve(node.shadow.color)}` : "";
   const clip = node.type === "frame" && clipsContent(node);
   let imageDetails = "";
   if (node.image !== undefined) {
@@ -424,12 +486,7 @@ function applyView(view: NodeView, node: DesignNode, doc: DesignDoc, entry: Layo
     }
   }
   if (node.type === "frame") {
-    if (
-      view.contentWidth !== entry.w ||
-      view.contentHeight !== entry.h ||
-      view.contentPaintVersion !== view.paintVersion ||
-      view.contentClip !== clip
-    ) {
+    if (view.contentWidth !== entry.w || view.contentHeight !== entry.h || view.contentPaintVersion !== view.paintVersion || view.contentClip !== clip) {
       view.contentWidth = entry.w;
       view.contentHeight = entry.h;
       view.contentPaintVersion = view.paintVersion;
@@ -759,15 +816,15 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
   }
   const hasChrome = Boolean(
     options.hoverId ||
-      options.selection.length > 0 ||
-      options.cropId ||
-      options.drop ||
-      options.guides?.length ||
-      options.rulerGuides?.length ||
-      options.measurements?.length ||
-      options.dragReadout ||
-      options.marquee ||
-      (options.showComments && options.comments.some((comment) => !comment.resolved)),
+    options.selection.length > 0 ||
+    options.cropId ||
+    options.drop ||
+    options.guides?.length ||
+    options.rulerGuides?.length ||
+    options.measurements?.length ||
+    options.dragReadout ||
+    options.marquee ||
+    (options.showComments && options.comments.some((comment) => !comment.resolved)),
   );
   if (!hasChrome) {
     if (overlay.childElementCount === 0 && slots.size === 0) return;
@@ -988,7 +1045,8 @@ function renderTree(world: HTMLElement, doc: DesignDoc, layout: Map<string, Layo
   const { revision, changedRoots, editingId } = options;
   const editingTitleId = options.editingTitleId ?? null;
   const { drawn } = state;
-  const comparable = revision !== undefined && drawn?.doc === doc && drawn.icons === icons.revision && drawn.editingId === editingId && drawn.editingTitleId === editingTitleId;
+  const comparable =
+    revision !== undefined && drawn?.doc === doc && drawn.icons === icons.revision && drawn.editingId === editingId && drawn.editingTitleId === editingTitleId;
   if (comparable && drawn.revision === revision) return;
   const untouched = comparable && changedRoots && drawn.revision + 1 === revision ? (node: DesignNode) => !changedRoots.has(node.id) : () => false;
 

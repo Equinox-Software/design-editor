@@ -2,7 +2,26 @@
 // available to any other agent surface). Everything works on a DesignDoc and
 // validates values the same way the editor's model does.
 
-import { createNode, findNode, findParent, insertNode, removeNode, type Border, type BoxShadow, type ComponentProperty, type DesignDoc, type DesignNode, type IconRef, type ImageFit, type NodeLink, type NodeType, type ScreenMeta, type SizingMode, type StackLayout, type TextRun } from "./model.ts";
+import {
+  createNode,
+  findNode,
+  findParent,
+  insertNode,
+  removeNode,
+  type Border,
+  type BoxShadow,
+  type ComponentProperty,
+  type DesignDoc,
+  type DesignNode,
+  type IconRef,
+  type ImageFit,
+  type NodeLink,
+  type NodeType,
+  type ScreenMeta,
+  type SizingMode,
+  type StackLayout,
+  type TextRun,
+} from "./model.ts";
 import { componentObstacle, freeComponentName } from "./instances.ts";
 import { createComponentLayer, COMPONENTS, type ComponentId } from "./components.ts";
 import { parseIconRef } from "./icons.ts";
@@ -97,7 +116,10 @@ function parseSizing(value: unknown): DesignNode["sizing"] | null | undefined {
     x = parts[0] as SizingMode;
     y = (parts[1] ?? "fixed") as SizingMode;
   } else if (isObject(value)) {
-    for (const [axis, raw] of [["x", value.x], ["y", value.y]] as const) {
+    for (const [axis, raw] of [
+      ["x", value.x],
+      ["y", value.y],
+    ] as const) {
       if (raw === undefined || raw === null) continue;
       if (!SIZING_MODES.includes(raw as SizingMode)) throw new Error(`unknown sizing mode "${String(raw)}"`);
       if (axis === "x") x = raw as SizingMode;
@@ -132,9 +154,15 @@ function parseRuns(value: unknown): TextRun[] | null {
 function parseImageCrop(value: unknown): DesignNode["imageCrop"] | null | undefined {
   if (value === undefined) return undefined;
   if (value === null) return null;
-  let parts: number[] = [];
+  let parts: number[];
   if (typeof value === "string") parts = value.trim().split(/\s+/).map(Number);
-  else if (isObject(value)) parts = [numberValue(value.x, "imageCrop.x"), numberValue(value.y, "imageCrop.y"), numberValue(value.w, "imageCrop.w"), numberValue(value.h, "imageCrop.h")];
+  else if (isObject(value))
+    parts = [
+      numberValue(value.x, "imageCrop.x"),
+      numberValue(value.y, "imageCrop.y"),
+      numberValue(value.w, "imageCrop.w"),
+      numberValue(value.h, "imageCrop.h"),
+    ];
   else throw new Error("imageCrop must be { x, y, w, h } or null");
   if (parts.length !== 4 || parts.some((part) => !Number.isFinite(part))) throw new Error("imageCrop needs four numbers x y w h");
   const [x, y, w, h] = parts;
@@ -149,7 +177,8 @@ function parseComponentProperties(value: unknown): ComponentProperty[] | null {
   for (const entry of value) {
     if (!isObject(entry) || typeof entry.name !== "string" || !entry.name) throw new Error("a component property needs a name");
     if (!["text", "image", "color", "boolean", "size"].includes(String(entry.type))) throw new Error(`unknown component property type "${String(entry.type)}"`);
-    if (entry.options !== undefined && (!Array.isArray(entry.options) || !entry.options.every((option) => typeof option === "string"))) throw new Error("property options must be a list of strings");
+    if (entry.options !== undefined && (!Array.isArray(entry.options) || !entry.options.every((option) => typeof option === "string")))
+      throw new Error("property options must be a list of strings");
     properties.push({
       name: entry.name,
       type: entry.type as ComponentProperty["type"],
@@ -425,7 +454,11 @@ export function applyNodePatch(node: DesignNode, input: Loose): AppliedPatch {
   }
   if (patch.hideOn !== undefined) {
     if (patch.hideOn === null) remove("hideOn");
-    else if (Array.isArray(patch.hideOn)) set("hideOn", patch.hideOn.filter((entry): entry is "phone" | "tablet" | "desktop" => entry === "phone" || entry === "tablet" || entry === "desktop"));
+    else if (Array.isArray(patch.hideOn))
+      set(
+        "hideOn",
+        patch.hideOn.filter((entry): entry is "phone" | "tablet" | "desktop" => entry === "phone" || entry === "tablet" || entry === "desktop"),
+      );
   }
   if (patch.source !== undefined) {
     if (patch.source === null) remove("source");
@@ -450,11 +483,12 @@ export interface AddedNode {
 /** Adds a layer from a spec to the root or inside a parent frame. */
 export function addNode(doc: DesignDoc, spec: Loose): AddedNode {
   const rawType = spec.type ?? spec.kind;
-  const componentId = typeof spec.component === "string" && COMPONENT_IDS.has(spec.component) && (rawType === undefined || !NODE_TYPES.includes(String(rawType) as NodeType))
-    ? (spec.component as ComponentId)
-    : typeof rawType === "string" && COMPONENT_IDS.has(rawType) && !NODE_TYPES.includes(rawType as NodeType)
-      ? (rawType as ComponentId)
-      : null;
+  const componentId =
+    typeof spec.component === "string" && COMPONENT_IDS.has(spec.component) && (rawType === undefined || !NODE_TYPES.includes(String(rawType) as NodeType))
+      ? (spec.component as ComponentId)
+      : typeof rawType === "string" && COMPONENT_IDS.has(rawType) && !NODE_TYPES.includes(rawType as NodeType)
+        ? (rawType as ComponentId)
+        : null;
   let node: DesignNode;
   if (componentId) {
     node = createComponentLayer(componentId);
@@ -495,7 +529,7 @@ export function updateNode(doc: DesignDoc, id: string, patch: Loose): UpdatedNod
   const oldParent = findParent(doc.root, id);
   const { changed, hasParent, parentId, hasIndex, index } = applyNodePatch(node, patch);
   if (hasParent || hasIndex) {
-    const targetParent = hasParent ? parentId ?? null : oldParent ? oldParent.id : null;
+    const targetParent = hasParent ? (parentId ?? null) : oldParent ? oldParent.id : null;
     if (targetParent !== null && !findNode(doc.root, targetParent)) throw new Error(`no node with id ${targetParent}`);
     if (targetParent === id || (targetParent !== null && findNode(node.children, targetParent))) {
       throw new Error("a layer cannot be moved into itself or one of its children");
@@ -556,11 +590,12 @@ export interface ComponentResult {
 
 /** Turns an existing layer (or a spec inside a parent) into a reusable component master. */
 export function createComponent(doc: DesignDoc, args: Loose): ComponentResult {
-  let node: DesignNode | null = null;
+  let node: DesignNode;
   const idRaw = args.id ?? args.node;
   if (typeof idRaw === "string" && idRaw.trim()) {
-    node = findNode(doc.root, idRaw.trim());
-    if (!node) throw new Error(`no node with id ${idRaw}`);
+    const found = findNode(doc.root, idRaw.trim());
+    if (!found) throw new Error(`no node with id ${idRaw}`);
+    node = found;
   } else if (isObject(args.spec) || args.type !== undefined) {
     const spec: Loose = isObject(args.spec) ? { ...args.spec } : { ...args };
     if (args.parent !== undefined) spec.parent = args.parent;

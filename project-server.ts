@@ -74,7 +74,12 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
   { id: "shop-flow", label: "Shop flow", description: "Login, catalog and cart as linked screens.", source: join(SAMPLES_DIR, "shop-flow.slate") },
   { id: "icon-sheet", label: "Icon sheet", description: "A sheet of icon layers to browse the catalogs.", source: join(SAMPLES_DIR, "icons.slate") },
   { id: "reisetipps", label: "Reisetipps guide", description: "A travel guide layout with cards and images.", source: join(SAMPLES_DIR, "reisetipps.slate") },
-  { id: "egui-app", label: "Rust egui app", description: "A desktop app window: top bar, sidebar and a page - ready for the Rust tab.", source: join(SAMPLES_DIR, "egui-app.slate") },
+  {
+    id: "egui-app",
+    label: "Rust egui app",
+    description: "A desktop app window: top bar, sidebar and a page - ready for the Rust tab.",
+    source: join(SAMPLES_DIR, "egui-app.slate"),
+  },
 ];
 
 /** Directories never worth importing, listing or searching. */
@@ -106,7 +111,11 @@ export function sanitizeProjectName(raw: string): string {
 /** The name of a repository URL: the last path (or ssh) segment without .git. */
 export function repoNameFromUrl(url: string): string {
   const trimmed = url.trim().replace(/\/+$/, "");
-  const segment = trimmed.split(/[/\\:]/).filter(Boolean).pop() ?? "";
+  const segment =
+    trimmed
+      .split(/[/\\:]/)
+      .filter(Boolean)
+      .pop() ?? "";
   return segment.replace(/\.git$/i, "");
 }
 
@@ -499,7 +508,9 @@ async function ensureRepo(dir: string): Promise<void> {
  */
 async function ignoreWorkspaceMeta(dir: string): Promise<void> {
   const exclude = join(dir, ".git", "info", "exclude");
-  const current = await Bun.file(exclude).text().catch(() => "");
+  const current = await Bun.file(exclude)
+    .text()
+    .catch(() => "");
   if (current.split("\n").some((line) => line.trim() === WORKSPACE_FILE)) return;
   await mkdir(dirname(exclude), { recursive: true });
   await Bun.write(exclude, `${current}${current && !current.endsWith("\n") ? "\n" : ""}${WORKSPACE_FILE}\n`);
@@ -794,7 +805,10 @@ export async function handleProjectsRequest(request: Request, root: string = pro
       return Response.json(project, { status: 201 });
     }
 
-    const parts = path.split("/").filter(Boolean).map((part) => decodeURIComponent(part));
+    const parts = path
+      .split("/")
+      .filter(Boolean)
+      .map((part) => decodeURIComponent(part));
     if (parts[0] === "api" && parts[1] === "projects" && parts[2]) {
       const name = parts[2];
       const rest = parts.slice(3);
@@ -803,7 +817,9 @@ export async function handleProjectsRequest(request: Request, root: string = pro
         const relative = url.searchParams.get("path") ?? "";
         if (request.method === "GET") {
           const text = await readProjectFile(root, name, relative);
-          return new Response(text, { headers: { "content-type": "text/plain; charset=utf-8", "x-slate-version": contentVersion(text), "cache-control": "no-store" } });
+          return new Response(text, {
+            headers: { "content-type": "text/plain; charset=utf-8", "x-slate-version": contentVersion(text), "cache-control": "no-store" },
+          });
         }
         if (request.method === "PUT") {
           const text = await request.text();
@@ -841,7 +857,9 @@ export async function handleProjectsRequest(request: Request, root: string = pro
         return Response.json({ entries: await projectHistory(root, name, url.searchParams.get("path")) });
       }
       if (rest.length === 3 && rest[0] === "history" && rest[2] === "file" && request.method === "GET") {
-        return new Response(await projectFileAt(root, name, rest[1], url.searchParams.get("path") ?? ""), { headers: { "content-type": "text/plain; charset=utf-8" } });
+        return new Response(await projectFileAt(root, name, rest[1], url.searchParams.get("path") ?? ""), {
+          headers: { "content-type": "text/plain; charset=utf-8" },
+        });
       }
       if (rest.length === 2 && rest[0] === "history" && request.method === "GET") {
         return Response.json(await projectCommit(root, name, rest[1]));

@@ -16,10 +16,7 @@ export const FRAMEWORKS: ReadonlyArray<{ id: Framework; label: string }> = [
   { id: "daisyui", label: "daisyUI (Tailwind)" },
 ];
 
-export const LOOKS: ReadonlyArray<{ id: Look; label: string }> = [
-  { id: "design", label: "As designed" },
-  ...FRAMEWORKS,
-];
+export const LOOKS: ReadonlyArray<{ id: Look; label: string }> = [{ id: "design", label: "As designed" }, ...FRAMEWORKS];
 
 export function isFramework(value: unknown): value is Framework {
   return FRAMEWORKS.some((framework) => framework.id === value);
@@ -249,7 +246,10 @@ export function createComponentLayer(component: ComponentId): DesignNode {
         border: { color: "#C4C7CF", width: 1 },
         radius: 8,
         component: "select",
-        children: [text("Value", "Choose…", 12, 12, 160, 20, { textColor: "#6B6F7A" }), text("Chevron", "▾", 172, 12, 16, 20, { align: "center", textColor: "#6B6F7A" })],
+        children: [
+          text("Value", "Choose…", 12, 12, 160, 20, { textColor: "#6B6F7A" }),
+          text("Chevron", "▾", 172, 12, 16, 20, { align: "center", textColor: "#6B6F7A" }),
+        ],
       });
     case "checkbox":
       return box("frame", "Checkbox", 0, 0, 160, 24, {
@@ -361,7 +361,11 @@ export function createComponentLayer(component: ComponentId): DesignNode {
         border: { color: "#E2E4EA", width: 1 },
         radius: 8,
         component: "menu",
-        children: [text("Item one", "Item one", 12, 12, 176, 20), text("Item two", "Item two", 12, 56, 176, 20), text("Item three", "Item three", 12, 100, 176, 20)],
+        children: [
+          text("Item one", "Item one", 12, 12, 176, 20),
+          text("Item two", "Item two", 12, 56, 176, 20),
+          text("Item three", "Item three", 12, 100, 176, 20),
+        ],
       });
     case "list":
       return box("frame", "List", 0, 0, 260, 104, {

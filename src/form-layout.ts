@@ -58,10 +58,31 @@ export function drawFormControl(node: DesignNode, width: number, { dataSchema, m
 
   if (info.kind === "checkbox" || info.kind === "switch") {
     if (info.kind === "checkbox") {
-      children.push(createNode("rect", { name: "Box", x: 3, y: 15, w: 18, h: 18, radius: 2, fill: preset === true ? COLORS.accent : "#FFFFFF", border: { color: preset === true ? COLORS.accent : COLORS.label, width: 2 } }));
+      children.push(
+        createNode("rect", {
+          name: "Box",
+          x: 3,
+          y: 15,
+          w: 18,
+          h: 18,
+          radius: 2,
+          fill: preset === true ? COLORS.accent : "#FFFFFF",
+          border: { color: preset === true ? COLORS.accent : COLORS.label, width: 2 },
+        }),
+      );
     } else {
       const track = createNode("rect", { name: "Track", x: 0, y: 17, w: 34, h: 14, radius: 7, fill: preset === true ? "#7FA2B5" : "#9E9E9E" });
-      track.children.push(createNode("ellipse", { name: "Knob", x: preset === true ? 17 : -3, y: -3, w: 20, h: 20, fill: preset === true ? COLORS.accent : "#FAFAFA", border: { color: COLORS.rule, width: 1 } }));
+      track.children.push(
+        createNode("ellipse", {
+          name: "Knob",
+          x: preset === true ? 17 : -3,
+          y: -3,
+          w: 20,
+          h: 20,
+          fill: preset === true ? COLORS.accent : "#FAFAFA",
+          border: { color: COLORS.rule, width: 1 },
+        }),
+      );
       children.push(track);
     }
     const left = info.kind === "checkbox" ? 32 : 46;
@@ -92,11 +113,15 @@ export function drawFormControl(node: DesignNode, width: number, { dataSchema, m
     const inner = glyph ? width - 28 : width;
     height = info.kind === "textarea" ? 94 : FIELD_HEIGHT;
     if (value) {
-      children.push(text("Label", label, 0, 0, inner, 12, { textColor: COLORS.label, resize: { x: "stretch" } }), text("Value", value, 0, 20, inner, 16, { resize: { x: "stretch" } }));
+      children.push(
+        text("Label", label, 0, 0, inner, 12, { textColor: COLORS.label, resize: { x: "stretch" } }),
+        text("Value", value, 0, 20, inner, 16, { resize: { x: "stretch" } }),
+      );
     } else {
       children.push(text("Label", label, 0, 20, inner, 16, { textColor: COLORS.label, resize: { x: "stretch" } }));
     }
-    if (glyph) children.push(text("Glyph", glyph, width - 26, 17, 20, 20, { textColor: COLORS.label, align: "right", resize: { x: "right" }, visible: isEnabled }));
+    if (glyph)
+      children.push(text("Glyph", glyph, width - 26, 17, 20, 20, { textColor: COLORS.label, align: "right", resize: { x: "right" }, visible: isEnabled }));
     children.push({ ...line("Underline", height - 1, width, COLORS.line), visible: isEnabled });
   }
 
@@ -113,7 +138,13 @@ function choiceTitle(schema: Record<string, unknown> | undefined, value: unknown
 
 const MAX_COLUMNS = 10;
 
-function drawTable(children: DesignNode[], label: string, schema: Record<string, unknown> | undefined, width: number, messages: FormContext["messages"]): number {
+function drawTable(
+  children: DesignNode[],
+  label: string,
+  schema: Record<string, unknown> | undefined,
+  width: number,
+  messages: FormContext["messages"],
+): number {
   let y = 0;
   if (label) {
     children.push(text("Label", label, 0, 0, width, 16, { fontWeight: 600 }));
@@ -126,7 +157,9 @@ function drawTable(children: DesignNode[], label: string, schema: Record<string,
   const head = createNode("rect", { name: "Table header", x: 0, y, w: width, h: 40, radius: 0, fill: COLORS.bar });
   titles.forEach((title, index) => head.children.push(text("Column", title, Math.round(index * cell) + 8, 11, Math.floor(cell) - 16, 13, { fontWeight: 600 })));
   const row = createNode("rect", { name: "Row", x: 0, y: y + 40, w: width, h: 44, radius: 0, fill: "#FFFFFF" });
-  (titles.length > 0 ? titles : [""]).forEach((_title, index) => row.children.push(text("Cell", "-", Math.round(index * cell) + 8, 13, Math.max(1, Math.floor(cell) - 16), 13)));
+  (titles.length > 0 ? titles : [""]).forEach((_title, index) =>
+    row.children.push(text("Cell", "-", Math.round(index * cell) + 8, 13, Math.max(1, Math.floor(cell) - 16), 13)),
+  );
   children.push(head, row, line("Underline", y + 84, width, COLORS.rule));
   return y + 85;
 }
@@ -155,7 +188,8 @@ export function accepts(schema: unknown, value: unknown): boolean {
   if (Array.isArray(value) && typeof schema.minItems === "number" && value.length < schema.minItems) return false;
   if (isObject(value)) {
     if (all("required").some((key) => value[String(key)] === undefined)) return false;
-    for (const [key, part] of Object.entries(isObject(schema.properties) ? schema.properties : {})) if (value[key] !== undefined && !accepts(part, value[key])) return false;
+    for (const [key, part] of Object.entries(isObject(schema.properties) ? schema.properties : {}))
+      if (value[key] !== undefined && !accepts(part, value[key])) return false;
   }
   return true;
 }
@@ -183,7 +217,10 @@ function initialState(element: JsonFormsElement, dataSchema: unknown): { isShown
   if (!condition || condition.schema === undefined) return { isShown: true, isEnabled: true };
   const scoped = condition.scope === "#" ? (dataSchema as Record<string, unknown> | undefined) : resolveScope(dataSchema, condition.scope);
   const holds = accepts(condition.schema, initialData(scoped));
-  return { isShown: effect === "SHOW" ? holds : effect === "HIDE" ? !holds : true, isEnabled: effect === "ENABLE" ? holds : effect === "DISABLE" ? !holds : true };
+  return {
+    isShown: effect === "SHOW" ? holds : effect === "HIDE" ? !holds : true,
+    isEnabled: effect === "ENABLE" ? holds : effect === "DISABLE" ? !holds : true,
+  };
 }
 
 // ------------------------------------------------------------ layouts
@@ -239,7 +276,11 @@ function drawShown(element: JsonFormsElement, width: number, context: FormContex
   const isGrid = element.type === "AdvancedHorizontalLayout";
   const isRow = isGrid || element.type === "HorizontalLayout";
   const gap = isGrid ? GRID_GAP : isRow ? ROW_GAP : COLUMN_GAP;
-  const node = plainFrame(label || element.type, width, { jsonforms, stack: { dir: isRow ? "row" : "column", gap, pad: 0, ...(isRow ? { wrap: true } : {}) }, resize: { x: "stretch" } });
+  const node = plainFrame(label || element.type, width, {
+    jsonforms,
+    stack: { dir: isRow ? "row" : "column", gap, pad: 0, ...(isRow ? { wrap: true } : {}) },
+    resize: { x: "stretch" },
+  });
   if (!isRow) {
     if (label) node.children.push(heading(label, width, optionsOf(element).showHeaderBackground === true));
     node.children.push(...children.map((child) => drawElement(child, width, context, isEnabled)));
@@ -247,7 +288,9 @@ function drawShown(element: JsonFormsElement, width: number, context: FormContex
     const shown = children.filter((child) => initialState(child, context.dataSchema).isShown);
     const spans = isGrid ? gridSpans(element, children) : children.map(() => GRID_COLUMNS / Math.max(1, shown.length));
     const total = width + gap;
-    node.children = children.map((child, index) => drawElement(child, Math.max(40, Math.floor((total * spans[index]) / GRID_COLUMNS) - gap), context, isEnabled));
+    node.children = children.map((child, index) =>
+      drawElement(child, Math.max(40, Math.floor((total * spans[index]) / GRID_COLUMNS) - gap), context, isEnabled),
+    );
   }
   node.h = stackHeight(node);
   return node;

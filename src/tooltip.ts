@@ -94,7 +94,7 @@ export function installTooltips(doc: Document = document, win: Window = window, 
     try {
       keyboard = target.matches(":focus-visible");
     } catch {
-      keyboard = true;
+      // Keep the default when the browser cannot answer :focus-visible.
     }
     if (!keyboard) return;
     if (timer) win.clearTimeout(timer);

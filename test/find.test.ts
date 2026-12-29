@@ -38,7 +38,14 @@ describe("find and replace", () => {
     const doc = setup();
     const matches = findMatches(doc, { kind: "color", find: "#4F6bf0" });
     expect(matches).toHaveLength(2);
-    expect(replaceMatches(doc, { kind: "color", find: "#4f6bf0" }, "@ink", matches.find((match) => match.field === "fill"))).toBe(1);
+    expect(
+      replaceMatches(
+        doc,
+        { kind: "color", find: "#4f6bf0" },
+        "@ink",
+        matches.find((match) => match.field === "fill"),
+      ),
+    ).toBe(1);
     expect(doc.root[0].children[2].fill).toBe("@ink");
     expect(doc.root[0].children[1].textColor.toLowerCase()).toBe("#4f6bf0");
   });

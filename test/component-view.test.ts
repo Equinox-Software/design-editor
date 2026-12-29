@@ -6,7 +6,15 @@ import { Editor } from "../src/state.ts";
 
 function setup() {
   const doc = createDoc("Shop");
-  const button = createNode("frame", { name: "Button", x: 20, y: 20, w: 100, h: 40, fill: "#112233", children: [createNode("text", { name: "Label", text: "OK", w: 80, h: 20 })] });
+  const button = createNode("frame", {
+    name: "Button",
+    x: 20,
+    y: 20,
+    w: 100,
+    h: 40,
+    fill: "#112233",
+    children: [createNode("text", { name: "Label", text: "OK", w: 80, h: 20 })],
+  });
   const home = createNode("frame", { name: "Home", w: 400, h: 600, children: [button] });
   const cart = createNode("frame", { name: "Cart", x: 500, w: 400, h: 600 });
   doc.root.push(home, cart);

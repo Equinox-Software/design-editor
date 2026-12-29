@@ -1,0 +1,12 @@
+# Bun's built-in formatter and linter. Keep Slate's existing two-space,
+# double-quote, semicolon house style so formatting stays focused.
+[fmt]
+printWidth = 160
+tabWidth = 2
+useTabs = false
+semi = true
+singleQuote = false
+trailingComma = "all"
+arrowParens = "always"
+
+[lint]

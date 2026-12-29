@@ -14,11 +14,7 @@ export interface MarkdownOptions {
 }
 
 export function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 // Only links and images to real pages: http(s), mailto, absolute or relative
@@ -72,7 +68,7 @@ function renderInline(text: string): string {
   });
 
   source = source.replace(/<((?:https?:\/\/|mailto:)[^>\s]+)>/g, (_match, url: string) =>
-    keep(`<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">${escapeHtml(url)}</a>`)
+    keep(`<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">${escapeHtml(url)}</a>`),
   );
 
   // Backslash escapes keep the next character literal through the emphasis pass.
@@ -82,10 +78,10 @@ function renderInline(text: string): string {
 
   // Images before links, both only for safe URLs; unsafe ones degrade to their text.
   html = html.replace(/!\[([^\]]*)\]\(([^()\s]+)\)/g, (match, alt: string, url: string) =>
-    safeUrl(url) ? keep(`<img src="${url}" alt="${alt}" loading="lazy" />`) : match
+    safeUrl(url) ? keep(`<img src="${url}" alt="${alt}" loading="lazy" />`) : match,
   );
   html = html.replace(/\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, (match, label: string, url: string) =>
-    safeUrl(url) ? `<a href="${url}" target="_blank" rel="noreferrer">${label}</a>` : label
+    safeUrl(url) ? `<a href="${url}" target="_blank" rel="noreferrer">${label}</a>` : label,
   );
 
   html = html.replace(/\*\*\*([^*\n]+)\*\*\*/g, "<strong><em>$1</em></strong>");
@@ -95,6 +91,7 @@ function renderInline(text: string): string {
   html = html.replace(/(^|[^_\w])_([^_\n]+)_(?![\w])/g, "$1<em>$2</em>");
   html = html.replace(/~~([^~\n]+)~~/g, "<del>$1</del>");
 
+  // eslint-disable-next-line no-control-regex -- NUL is the private placeholder marker.
   return html.replace(/\u0000(\d+)\u0000/g, (_match, index: string) => kept[Number(index)]);
 }
 
@@ -115,7 +112,10 @@ function renderLines(lines: string[]): string {
 // ------------------------------------------------------------ blocks
 
 function languageOf(info: string): string {
-  return info.trim().split(/\s+/)[0].replace(/[^\w-]/g, "");
+  return info
+    .trim()
+    .split(/\s+/)[0]
+    .replace(/[^\w-]/g, "");
 }
 
 function codeBlock(code: string, language: string): string {
@@ -141,12 +141,7 @@ function cellAlign(separator: string): "left" | "center" | "right" | null {
 }
 
 function isTableStart(lines: string[], index: number): boolean {
-  return (
-    lines[index].includes("|") &&
-    index + 1 < lines.length &&
-    TABLE_SEPARATOR.test(lines[index + 1]) &&
-    lines[index + 1].includes("-")
-  );
+  return lines[index].includes("|") && index + 1 < lines.length && TABLE_SEPARATOR.test(lines[index + 1]) && lines[index + 1].includes("-");
 }
 
 function isBlockStart(lines: string[], index: number): boolean {
@@ -294,9 +289,7 @@ function renderBlocks(lines: string[], options: MarkdownOptions): string {
         return `<${tag}${align ? ` class="align-${align}"` : ""}>${renderInline(text)}</${tag}>`;
       };
       const head = header.map((text, column) => cell("th", text, column)).join("");
-      const body = rows
-        .map((row) => `<tr>${row.map((text, column) => cell("td", text, column)).join("")}</tr>`)
-        .join("");
+      const body = rows.map((row) => `<tr>${row.map((text, column) => cell("td", text, column)).join("")}</tr>`).join("");
       out.push(`<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`);
       continue;
     }
@@ -311,13 +304,7 @@ function renderBlocks(lines: string[], options: MarkdownOptions): string {
     // Paragraph, possibly ending in a setext heading underline.
     const paragraph: string[] = [line];
     i++;
-    while (
-      i < lines.length &&
-      lines[i].trim() !== "" &&
-      !isBlockStart(lines, i) &&
-      !/^=+\s*$/.test(lines[i]) &&
-      !/^-+\s*$/.test(lines[i])
-    ) {
+    while (i < lines.length && lines[i].trim() !== "" && !isBlockStart(lines, i) && !/^=+\s*$/.test(lines[i]) && !/^-+\s*$/.test(lines[i])) {
       paragraph.push(lines[i++]);
     }
     if (i < lines.length && /^=+\s*$/.test(lines[i])) {

@@ -9,7 +9,11 @@ import { createNode, walkNodes, type DesignNode } from "../src/model.ts";
 import { parseDesign, serializeDesign } from "../src/format.ts";
 
 // 40 x 30, only the header is read.
-const PNG = Buffer.concat([Buffer.from("89504e470d0a1a0a0000000d49484452", "hex"), Buffer.from([0, 0, 0, 40, 0, 0, 0, 30]), Buffer.from("08060000000000000000", "hex")]);
+const PNG = Buffer.concat([
+  Buffer.from("89504e470d0a1a0a0000000d49484452", "hex"),
+  Buffer.from([0, 0, 0, 40, 0, 0, 0, 30]),
+  Buffer.from("08060000000000000000", "hex"),
+]);
 
 const FILES: Record<string, string | Buffer> = {
   "garden/src/com/example/garden/GardenPage.java": `package com.example.garden;
@@ -56,7 +60,13 @@ public class PlantPage extends GardenPage {
   "web/forms/plants/search_uiSchema.json": JSON.stringify({
     type: "VerticalLayout",
     elements: [
-      { type: "HorizontalLayout", elements: [{ type: "Control", scope: "#/properties/name", label: "${plant.name}" }, { type: "Control", scope: "#/properties/hardy" }] },
+      {
+        type: "HorizontalLayout",
+        elements: [
+          { type: "Control", scope: "#/properties/name", label: "${plant.name}" },
+          { type: "Control", scope: "#/properties/hardy" },
+        ],
+      },
       { type: "Control", scope: "#/properties/family" },
     ],
   }),
@@ -237,7 +247,21 @@ describe("react sources", () => {
     const [screen] = doc.root;
     expect(screen).toMatchObject({ w: 390, h: 844, source: reactId("PlantSearch") });
     const texts = textsOf(screen);
-    for (const text of ["Find plants", "Pflanzenname", "Plant name", "Search", "Hardy", "Family", "Roses and daisies", "Roses", "12 plants", "Could not load", "Name", "Count", "12"]) {
+    for (const text of [
+      "Find plants",
+      "Pflanzenname",
+      "Plant name",
+      "Search",
+      "Hardy",
+      "Family",
+      "Roses and daisies",
+      "Roses",
+      "12 plants",
+      "Could not load",
+      "Name",
+      "Count",
+      "12",
+    ]) {
       expect(texts).toContain(text);
     }
     expect(texts).not.toContain("Internal helper");

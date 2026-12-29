@@ -41,7 +41,7 @@ describe("Tailwind and daisyUI styling", () => {
     expect(css).toContain("--color-primary: var(--accent)");
     expect(css).toContain(".btn-primary");
     expect(css).toContain(".card");
-    expect(css).toContain(":root[data-theme=\"dark\"]");
+    expect(css).toContain(':root[data-theme="dark"]');
     expect(css).toContain("prefers-reduced-motion");
   });
 

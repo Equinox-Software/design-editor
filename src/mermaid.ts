@@ -32,9 +32,7 @@ function textWidth(lines: string[], charWidth = 6.9): number {
 /** Centered multi-line text; y is the middle of the block. */
 function drawText(lines: string[], x: number, y: number, cls: string, lineHeight = 16, anchor = "middle"): string {
   const top = y - ((lines.length - 1) * lineHeight) / 2;
-  const spans = lines
-    .map((line, index) => `<tspan x="${x}" y="${top + index * lineHeight}">${escapeXml(line)}</tspan>`)
-    .join("");
+  const spans = lines.map((line, index) => `<tspan x="${x}" y="${top + index * lineHeight}">${escapeXml(line)}</tspan>`).join("");
   return `<text class="${cls}" text-anchor="${anchor}" dominant-baseline="middle">${spans}</text>`;
 }
 
@@ -185,7 +183,9 @@ function parseFlowchart(lines: string[]): { nodes: FlowNode[]; edges: FlowEdge[]
     while ((match = FLOW_EDGE.exec(cleaned))) {
       const refsText = cleaned.slice(cursor, match.index).trim();
       if (refsText) {
-        const refs = splitRefs(refsText).map(parseNodeRef).filter((ref): ref is NodeRef => ref !== null);
+        const refs = splitRefs(refsText)
+          .map(parseNodeRef)
+          .filter((ref): ref is NodeRef => ref !== null);
         if (refs.length > 0) tokens.push({ kind: "refs", refs });
       }
       cursor = FLOW_EDGE.lastIndex;
@@ -203,7 +203,9 @@ function parseFlowchart(lines: string[]): { nodes: FlowNode[]; edges: FlowEdge[]
     }
     const tail = cleaned.slice(cursor).trim();
     if (tail) {
-      const refs = splitRefs(tail).map(parseNodeRef).filter((ref): ref is NodeRef => ref !== null);
+      const refs = splitRefs(tail)
+        .map(parseNodeRef)
+        .filter((ref): ref is NodeRef => ref !== null);
       if (refs.length > 0) tokens.push({ kind: "refs", refs });
     }
 
@@ -315,9 +317,7 @@ function layoutFlowchart(nodes: FlowNode[], edges: FlowEdge[], direction: string
           .filter((other): other is FlowNode => other !== undefined && other.rank !== node.rank);
         score.set(
           node,
-          related.length === 0
-            ? positions.get(node.id)!
-            : related.reduce((sum, other) => sum + (positions.get(other.id) ?? 0), 0) / related.length
+          related.length === 0 ? positions.get(node.id)! : related.reduce((sum, other) => sum + (positions.get(other.id) ?? 0), 0) / related.length,
         );
       }
       list.sort((a, b) => (score.get(a) ?? 0) - (score.get(b) ?? 0) || a.order - b.order);
@@ -446,7 +446,7 @@ function renderFlowchart(source: string): string | null {
       const my = (from.y + from.h / 2 + to.y + to.h / 2) / 2;
       const width = textWidth(labelLines(edge.label)) + 12;
       edgeParts.push(
-        `<g class="mm-edge-label"><rect x="${round(mx - width / 2)}" y="${round(my - 9)}" width="${round(width)}" height="18" rx="4" />${drawText(labelLines(edge.label), mx, my, "mm-edge-text", 14)}</g>`
+        `<g class="mm-edge-label"><rect x="${round(mx - width / 2)}" y="${round(my - 9)}" width="${round(width)}" height="18" rx="4" />${drawText(labelLines(edge.label), mx, my, "mm-edge-text", 14)}</g>`,
       );
     }
   }
@@ -498,7 +498,10 @@ function parseSequence(source: string): { participants: Map<string, string>; ite
     }
     const note = line.match(/^[Nn]ote\s+(over|left of|right of)\s+([^:]+):\s*(.*)$/);
     if (note) {
-      const ids = note[2].split(",").map((id) => id.trim()).filter(Boolean);
+      const ids = note[2]
+        .split(",")
+        .map((id) => id.trim())
+        .filter(Boolean);
       for (const id of ids) register(ensure(id));
       items.push({
         kind: "note",
@@ -616,7 +619,7 @@ function renderSequence(source: string): string | null {
     const sections = frame.sections.map(
       (entry) =>
         `<line class="mm-frame-divider" x1="${round(frameLeft)}" y1="${round(entry.y + offsetY)}" x2="${round(frameLeft + frameWidth)}" y2="${round(entry.y + offsetY)}" />` +
-        `<text class="mm-frame-label" x="${round(frameLeft + 6)}" y="${round(entry.y + offsetY + 12)}">${escapeXml(entry.label)}</text>`
+        `<text class="mm-frame-label" x="${round(frameLeft + 6)}" y="${round(entry.y + offsetY + 12)}">${escapeXml(entry.label)}</text>`,
     );
     return (
       `<g class="mm-frame"><rect x="${round(frameLeft)}" y="${round(top)}" width="${round(frameWidth)}" height="${round(bottom - top)}" rx="4" />` +
@@ -659,12 +662,12 @@ function renderSequence(source: string): string | null {
       if (item.from === item.to) {
         parts.push(
           `<path class="mm-message${item.dashed ? " mm-dashed" : ""}" d="M ${round(x1)} ${round(lineY - 8)} h 26 v 14 h -26" marker-end="${marker}" />` +
-            drawText(label, x1 + 32, lineY - 6, "mm-message-label", 14, "start")
+            drawText(label, x1 + 32, lineY - 6, "mm-message-label", 14, "start"),
         );
       } else {
         parts.push(
           `<line class="mm-message${item.dashed ? " mm-dashed" : ""}" x1="${round(x1)}" y1="${round(lineY)}" x2="${round(x2)}" y2="${round(lineY)}" marker-end="${marker}" />` +
-            drawText(label, (x1 + x2) / 2, lineY - 8, "mm-message-label", 14)
+            drawText(label, (x1 + x2) / 2, lineY - 8, "mm-message-label", 14),
         );
       }
     } else if (item.kind === "note") {
@@ -684,7 +687,7 @@ function renderSequence(source: string): string | null {
       parts.push(
         `<g class="mm-note"><rect x="${round(x1)}" y="${round(item.y + offsetY)}" width="${round(x2 - x1)}" height="${round(item.h)}" rx="3" />` +
           drawText(labelLines(item.text), (x1 + x2) / 2, item.y + offsetY + item.h / 2, "mm-note-label", 15) +
-          `</g>`
+          `</g>`,
       );
     }
   }
@@ -744,7 +747,7 @@ function renderPie(source: string): string | null {
       const y2 = cy + radius * Math.sin(angle + sweep);
       const large = sweep > Math.PI ? 1 : 0;
       parts.push(
-        `<path class="mm-pie-slice" style="fill: ${color}" d="M ${cx} ${round(cy)} L ${round(x1)} ${round(y1)} A ${radius} ${radius} 0 ${large} 1 ${round(x2)} ${round(y2)} Z" />`
+        `<path class="mm-pie-slice" style="fill: ${color}" d="M ${cx} ${round(cy)} L ${round(x1)} ${round(y1)} A ${radius} ${radius} 0 ${large} 1 ${round(x2)} ${round(y2)} Z" />`,
       );
     }
     angle += sweep;
@@ -752,7 +755,7 @@ function renderPie(source: string): string | null {
     legend.push(
       `<g class="mm-legend"><rect x="${legendX}" y="${top + index * 22}" width="11" height="11" rx="2" style="fill: ${color}" />` +
         `<text class="mm-legend-label" x="${legendX + 17}" y="${top + index * 22 + 9}">${escapeXml(slice.label)}</text>` +
-        `<text class="mm-legend-value" x="${width - 12}" y="${top + index * 22 + 9}" text-anchor="end">${percent}%</text></g>`
+        `<text class="mm-legend-value" x="${width - 12}" y="${top + index * 22 + 9}" text-anchor="end">${percent}%</text></g>`,
     );
   });
 
@@ -764,7 +767,10 @@ function renderPie(source: string): string | null {
 
 /** Renders Mermaid source to SVG, or null when the diagram type is unsupported. */
 export function renderMermaid(source: string): string | null {
-  const first = source.split("\n").map((line) => line.trim()).find((line) => line !== "" && !line.startsWith("%%"));
+  const first = source
+    .split("\n")
+    .map((line) => line.trim())
+    .find((line) => line !== "" && !line.startsWith("%%"));
   if (!first) return null;
   const kind = first.split(/\s+/)[0].toLowerCase();
   if (kind === "flowchart" || kind === "graph") return renderFlowchart(source);

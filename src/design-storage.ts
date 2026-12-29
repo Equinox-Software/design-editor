@@ -119,9 +119,7 @@ export interface DesignStorage {
 
 export function createDesignStorage(options: DesignStorageOptions = {}): DesignStorage {
   const local = options.local === undefined ? safeLocalStorage() : options.local;
-  const backend = options.backend === undefined
-    ? indexedDbKeyValue(typeof indexedDB === "undefined" ? undefined : indexedDB)
-    : options.backend;
+  const backend = options.backend === undefined ? indexedDbKeyValue(typeof indexedDB === "undefined" ? undefined : indexedDB) : options.backend;
   const key = options.key ?? "doc";
   const fallbackKey = options.fallbackKey ?? "slate.doc";
 

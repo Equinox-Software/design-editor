@@ -149,7 +149,11 @@ export class SaveConflict extends Error {}
  * and undefined to overwrite whatever is there.
  */
 export async function saveProjectFile(project: string, path: string, text: string, base?: string | null, request: typeof fetch = fetch): Promise<SaveResult> {
-  return apiRequest<SaveResult>(request, fileUrl(project, path), { method: "PUT", body: text, ...(base === undefined ? {} : { headers: { "x-slate-base": base ?? "none" } }) });
+  return apiRequest<SaveResult>(request, fileUrl(project, path), {
+    method: "PUT",
+    body: text,
+    ...(base === undefined ? {} : { headers: { "x-slate-base": base ?? "none" } }),
+  });
 }
 
 export async function readProjectFile(project: string, path: string, request: typeof fetch = fetch): Promise<{ text: string; version: string | null }> {
@@ -167,7 +171,13 @@ export async function setProjectFramework(project: string, framework: Framework,
 }
 
 /** Draws screens of the connected codebase again. */
-export async function drawCodeScreens(project: string, ids: string[], { lang, width, height }: CodeOptions, name: string, request: typeof fetch = fetch): Promise<CodeDesign> {
+export async function drawCodeScreens(
+  project: string,
+  ids: string[],
+  { lang, width, height }: CodeOptions,
+  name: string,
+  request: typeof fetch = fetch,
+): Promise<CodeDesign> {
   return apiRequest<CodeDesign>(request, projectUrl(project, "/screens"), {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -574,7 +584,11 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
   const codeStates = new Map<string, CodeState>();
   const codeState = (name: string): CodeState => {
     let state = codeStates.get(name);
-    if (!state) codeStates.set(name, (state = { isOpen: false, isLoading: false, found: null, error: null, filter: "", picked: new Set(), openModules: new Set(), holder: null }));
+    if (!state)
+      codeStates.set(
+        name,
+        (state = { isOpen: false, isLoading: false, found: null, error: null, filter: "", picked: new Set(), openModules: new Set(), holder: null }),
+      );
     return state;
   };
 
@@ -611,7 +625,11 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     if (state.found) toggle.appendChild(el("small", "", String(state.found.screens.length)));
     holder.replaceChildren(toggle);
     if (!state.isOpen) return;
-    if (state.error) holder.append(el("div", "projects-note error", state.error), button("Try again", "ghost-btn small", () => void load(true)));
+    if (state.error)
+      holder.append(
+        el("div", "projects-note error", state.error),
+        button("Try again", "ghost-btn small", () => void load(true)),
+      );
     if (!state.found) {
       if (state.isLoading) holder.append(skeleton("code-screens"));
       else if (!state.error) void load(false);
@@ -619,7 +637,14 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     }
     const { screens, languages } = state.found;
     if (screens.length === 0) {
-      holder.append(el("div", "projects-note", "No screens found. Slate reads Tabris pages and dialogs written in Java, JSONForms ui schemas, and React components in TSX/JSX files."), button("Look again", "ghost-btn small", () => void load(true)));
+      holder.append(
+        el(
+          "div",
+          "projects-note",
+          "No screens found. Slate reads Tabris pages and dialogs written in Java, JSONForms ui schemas, and React components in TSX/JSX files.",
+        ),
+        button("Look again", "ghost-btn small", () => void load(true)),
+      );
       return;
     }
 
@@ -642,11 +667,21 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     const allLanguages = [...new Set([...languages, "en", lang])].sort();
     const bar = el("div", "code-options");
     bar.append(
-      choice("Language of the texts", lang, allLanguages.map((id) => [id, names.of(id) ?? id]), (value) => {
-        hooks.code!.change({ lang: value });
-        void load(false);
-      }),
-      choice("Screen size for app pages", `${width}x${height}`, hooks.code!.screens.map(({ id, label }) => [id, label]), (value) => hooks.code!.change({ screen: value })),
+      choice(
+        "Language of the texts",
+        lang,
+        allLanguages.map((id) => [id, names.of(id) ?? id]),
+        (value) => {
+          hooks.code!.change({ lang: value });
+          void load(false);
+        },
+      ),
+      choice(
+        "Screen size for app pages",
+        `${width}x${height}`,
+        hooks.code!.screens.map(({ id, label }) => [id, label]),
+        (value) => hooks.code!.change({ screen: value }),
+      ),
       button("↻", "icon-btn", () => void load(true)),
     );
     bar.lastElementChild!.setAttribute("aria-label", "Look for new screens");
@@ -672,7 +707,10 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       const add = button("Add to canvas", "ghost-btn small", () => void draw(ids(), "add"));
       add.disabled = count === 0;
       add.title = "Adds the chosen screens to the open design";
-      foot.replaceChildren(button(count === 0 ? `Open all ${screens.length}` : `Open ${count}`, "primary-btn small", () => void draw(ids(), "open")), add);
+      foot.replaceChildren(
+        button(count === 0 ? `Open all ${screens.length}` : `Open ${count}`, "primary-btn small", () => void draw(ids(), "open")),
+        add,
+      );
       if (count > 0) {
         foot.appendChild(
           button("Clear", "link-btn", () => {
@@ -731,7 +769,10 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
             });
             label.append(box, el("span", "", screen.name));
             label.title = screen.file;
-            row.append(label, button("Open", "link-btn", () => void draw([screen.id], "open")));
+            row.append(
+              label,
+              button("Open", "link-btn", () => void draw([screen.id], "open")),
+            );
             group.append(row);
           }
           return group;
@@ -837,7 +878,11 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         mark.appendChild(icon("folder", "projects-icon projects-offline-icon"));
         const copy = el("div", "projects-offline-body");
         const title = el("strong", "projects-offline-title", "Projects need the local server");
-        const text = el("p", "projects-offline-text", "This single-file copy works on its own. Workspace projects, versions and codebases need the Slate server - run ");
+        const text = el(
+          "p",
+          "projects-offline-text",
+          "This single-file copy works on its own. Workspace projects, versions and codebases need the Slate server - run ",
+        );
         text.append(el("code", "projects-offline-command", "bun run dev"), " and open the editor there.");
         copy.append(title, text);
         box.append(mark, copy);
@@ -1253,14 +1298,21 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
             project = await apiRequest<ProjectInfo>(fetcher, "api/projects/import", {
               method: "POST",
               headers: { "content-type": "application/json" },
-              body: JSON.stringify(mode === "codebase" ? { kind: "codebase", path, name: name || undefined, liveUrl: liveUrl || undefined } : { kind: "folder", path, name: name || undefined, template: importTemplate || undefined }),
+              body: JSON.stringify(
+                mode === "codebase"
+                  ? { kind: "codebase", path, name: name || undefined, liveUrl: liveUrl || undefined }
+                  : { kind: "folder", path, name: name || undefined, template: importTemplate || undefined },
+              ),
             });
           }
           hooks.toast(`Created ${project.name}`);
           closeWizard?.();
           if (mode === "codebase") {
             codeState(project.name).isOpen = true;
-            codeStates.get(project.name)!.found = await apiRequest<CodeScreens>(fetcher, projectUrl(project.name, `/screens?lang=${hooks.code?.options().lang ?? "en"}`)).catch(() => null);
+            codeStates.get(project.name)!.found = await apiRequest<CodeScreens>(
+              fetcher,
+              projectUrl(project.name, `/screens?lang=${hooks.code?.options().lang ?? "en"}`),
+            ).catch(() => null);
           }
           await reload();
           const first = project.files[0];

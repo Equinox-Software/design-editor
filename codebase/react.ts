@@ -71,9 +71,17 @@ function pascalCase(text: string): string {
 
 export function detectSourceFramework(source: string): SourceFramework {
   if (/from\s+["']@mui\/|from\s+["']@material-ui\/|require\(\s*["']@mui\//.test(source)) return "mui";
-  const classes = [...source.matchAll(/className\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*[`'"]([^`'"]*))/g)].map((match) => match[1] ?? match[2] ?? match[3] ?? "").join(" ");
-  if (/\b(btn|card-body|navbar|hero|drawer|modal-box|alert-\w+|input-bordered|select-bordered|textarea-bordered|tab-active|stats|join-item|checkbox-primary|toggle-primary|radio-primary)\b/.test(classes)) return "daisyui";
-  if (/\b(btn|card|badge|alert|tabs|table)\b/.test(classes) && /\b(primary|secondary|base-100|base-200|base-300|neutral|ghost|outline|accent)\b/.test(classes)) return "daisyui";
+  const classes = [...source.matchAll(/className\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*[`'"]([^`'"]*))/g)]
+    .map((match) => match[1] ?? match[2] ?? match[3] ?? "")
+    .join(" ");
+  if (
+    /\b(btn|card-body|navbar|hero|drawer|modal-box|alert-\w+|input-bordered|select-bordered|textarea-bordered|tab-active|stats|join-item|checkbox-primary|toggle-primary|radio-primary)\b/.test(
+      classes,
+    )
+  )
+    return "daisyui";
+  if (/\b(btn|card|badge|alert|tabs|table)\b/.test(classes) && /\b(primary|secondary|base-100|base-200|base-300|neutral|ghost|outline|accent)\b/.test(classes))
+    return "daisyui";
   return "base";
 }
 
@@ -168,7 +176,7 @@ function constValues(body: string): Record<string, JsxValue> {
   const values: Record<string, JsxValue> = {};
   for (const match of body.matchAll(/\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::[^=\n]+)?=([^;\n]+)/g)) {
     const raw = match[2].trim().replace(/\s+as\s+const$/, "");
-    if (!raw || raw.startsWith("(") && raw.includes("=>")) continue;
+    if (!raw || (raw.startsWith("(") && raw.includes("=>"))) continue;
     if (raw.includes("=>") || raw.startsWith("function")) continue;
     const value = classifyValue(raw);
     if (value.kind !== "raw" && value.kind !== "ident") values[match[1]] = value;
@@ -245,24 +253,69 @@ interface Theme {
 
 const THEMES: Record<SourceFramework, Theme> = {
   mui: {
-    framework: "mui", primary: "#1976D2", secondary: "#9C27B0", onPrimary: "#FFFFFF", background: "#FAFAFA",
-    surface: "#FFFFFF", subtle: "#F5F5F5", text: "#1B1B1A", muted: "#666666", border: "#C4C4C4",
-    error: "#D32F2F", warning: "#ED6C02", success: "#2E7D32", info: "#0288D1",
-    buttonRadius: 4, cardRadius: 4, fieldRadius: 4, buttonHeight: 40, fieldHeight: 56,
+    framework: "mui",
+    primary: "#1976D2",
+    secondary: "#9C27B0",
+    onPrimary: "#FFFFFF",
+    background: "#FAFAFA",
+    surface: "#FFFFFF",
+    subtle: "#F5F5F5",
+    text: "#1B1B1A",
+    muted: "#666666",
+    border: "#C4C4C4",
+    error: "#D32F2F",
+    warning: "#ED6C02",
+    success: "#2E7D32",
+    info: "#0288D1",
+    buttonRadius: 4,
+    cardRadius: 4,
+    fieldRadius: 4,
+    buttonHeight: 40,
+    fieldHeight: 56,
     cardShadow: { x: 0, y: 2, blur: 8, spread: 0, color: "#0000001F" },
   },
   daisyui: {
-    framework: "daisyui", primary: "#570DF8", secondary: "#F000B8", onPrimary: "#FFFFFF", background: "#F2F2F2",
-    surface: "#FFFFFF", subtle: "#E5E6E6", text: "#1F2937", muted: "#6B7280", border: "#D5D5D5",
-    error: "#EF4444", warning: "#F59E0B", success: "#10B981", info: "#0EA5E9",
-    buttonRadius: 8, cardRadius: 16, fieldRadius: 8, buttonHeight: 40, fieldHeight: 48,
+    framework: "daisyui",
+    primary: "#570DF8",
+    secondary: "#F000B8",
+    onPrimary: "#FFFFFF",
+    background: "#F2F2F2",
+    surface: "#FFFFFF",
+    subtle: "#E5E6E6",
+    text: "#1F2937",
+    muted: "#6B7280",
+    border: "#D5D5D5",
+    error: "#EF4444",
+    warning: "#F59E0B",
+    success: "#10B981",
+    info: "#0EA5E9",
+    buttonRadius: 8,
+    cardRadius: 16,
+    fieldRadius: 8,
+    buttonHeight: 40,
+    fieldHeight: 48,
     cardShadow: { x: 0, y: 4, blur: 12, spread: 0, color: "#0000001A" },
   },
   base: {
-    framework: "base", primary: "#2563EB", secondary: "#7C3AED", onPrimary: "#FFFFFF", background: "#F8FAFC",
-    surface: "#FFFFFF", subtle: "#EEF2F6", text: "#0F172A", muted: "#64748B", border: "#CBD5E1",
-    error: "#DC2626", warning: "#D97706", success: "#16A34A", info: "#0284C7",
-    buttonRadius: 8, cardRadius: 10, fieldRadius: 8, buttonHeight: 40, fieldHeight: 48,
+    framework: "base",
+    primary: "#2563EB",
+    secondary: "#7C3AED",
+    onPrimary: "#FFFFFF",
+    background: "#F8FAFC",
+    surface: "#FFFFFF",
+    subtle: "#EEF2F6",
+    text: "#0F172A",
+    muted: "#64748B",
+    border: "#CBD5E1",
+    error: "#DC2626",
+    warning: "#D97706",
+    success: "#16A34A",
+    info: "#0284C7",
+    buttonRadius: 8,
+    cardRadius: 10,
+    fieldRadius: 8,
+    buttonHeight: 40,
+    fieldHeight: 48,
     cardShadow: { x: 0, y: 2, blur: 8, spread: 0, color: "#00000014" },
   },
 };
@@ -347,8 +400,32 @@ export function valueToString(value: JsxValue | undefined, ctx: RenderContext, f
 }
 
 const RESERVED_TEXT = new Set([
-  "children", "props", "state", "rest", "items", "data", "index", "key", "id", "ref", "event", "e", "loading", "error",
-  "isLoading", "isOpen", "open", "closed", "disabled", "hidden", "visible", "value", "onClick", "onChange", "className", "style",
+  "children",
+  "props",
+  "state",
+  "rest",
+  "items",
+  "data",
+  "index",
+  "key",
+  "id",
+  "ref",
+  "event",
+  "e",
+  "loading",
+  "error",
+  "isLoading",
+  "isOpen",
+  "open",
+  "closed",
+  "disabled",
+  "hidden",
+  "visible",
+  "value",
+  "onClick",
+  "onChange",
+  "className",
+  "style",
 ]);
 
 function messageText(key: string, fallback: string | undefined, ctx: RenderContext): string {
@@ -418,14 +495,37 @@ function attrPrimitive(value: JsxValue | undefined): string | number | boolean |
 }
 
 const NAMED_COLORS: Record<string, string> = {
-  white: "#FFFFFF", black: "#000000", transparent: "none", red: "#EF4444", green: "#22C55E", blue: "#3B82F6",
-  yellow: "#EAB308", orange: "#F97316", purple: "#A855F7", pink: "#EC4899", gray: "#6B7280", grey: "#6B7280",
-  slate: "#64748B", indigo: "#6366F1", teal: "#14B8A6", cyan: "#06B6D4", amber: "#F59E0B", lime: "#84CC16",
+  white: "#FFFFFF",
+  black: "#000000",
+  transparent: "none",
+  red: "#EF4444",
+  green: "#22C55E",
+  blue: "#3B82F6",
+  yellow: "#EAB308",
+  orange: "#F97316",
+  purple: "#A855F7",
+  pink: "#EC4899",
+  gray: "#6B7280",
+  grey: "#6B7280",
+  slate: "#64748B",
+  indigo: "#6366F1",
+  teal: "#14B8A6",
+  cyan: "#06B6D4",
+  amber: "#F59E0B",
+  lime: "#84CC16",
 };
 
 const GRAY_COLORS: Record<string, string> = {
-  "50": "#F9FAFB", "100": "#F3F4F6", "200": "#E5E7EB", "300": "#D1D5DB", "400": "#9CA3AF",
-  "500": "#6B7280", "600": "#4B5563", "700": "#374151", "800": "#1F2937", "900": "#111827",
+  "50": "#F9FAFB",
+  "100": "#F3F4F6",
+  "200": "#E5E7EB",
+  "300": "#D1D5DB",
+  "400": "#9CA3AF",
+  "500": "#6B7280",
+  "600": "#4B5563",
+  "700": "#374151",
+  "800": "#1F2937",
+  "900": "#111827",
 };
 
 export function resolveThemeColor(token: string | undefined, ctx: RenderContext): string | undefined {
@@ -437,20 +537,38 @@ export function resolveThemeColor(token: string | undefined, ctx: RenderContext)
   if (raw === "transparent") return "none";
   const theme = ctx.theme;
   const map: Record<string, string> = {
-    primary: theme.primary, "primary.main": theme.primary, "primary.contrastText": theme.onPrimary,
-    secondary: theme.secondary, "secondary.main": theme.secondary,
-    error: theme.error, danger: theme.error, "error.main": theme.error,
-    warning: theme.warning, "warning.main": theme.warning,
-    success: theme.success, "success.main": theme.success,
-    info: theme.info, "info.main": theme.info,
+    primary: theme.primary,
+    "primary.main": theme.primary,
+    "primary.contrastText": theme.onPrimary,
+    secondary: theme.secondary,
+    "secondary.main": theme.secondary,
+    error: theme.error,
+    danger: theme.error,
+    "error.main": theme.error,
+    warning: theme.warning,
+    "warning.main": theme.warning,
+    success: theme.success,
+    "success.main": theme.success,
+    info: theme.info,
+    "info.main": theme.info,
     neutral: theme.text,
-    "text.primary": theme.text, "text.secondary": theme.muted, "text.disabled": theme.border,
-    "background.paper": theme.surface, "background.default": theme.background,
-    divider: theme.border, base: theme.surface,
-    "base-100": theme.surface, "base-200": theme.subtle, "base-300": theme.border, "base-content": theme.text,
-    accent: theme.secondary, "accent-content": theme.onPrimary,
-    "primary-content": theme.onPrimary, "secondary-content": theme.onPrimary,
-    "neutral-content": theme.onPrimary, "error-content": theme.onPrimary,
+    "text.primary": theme.text,
+    "text.secondary": theme.muted,
+    "text.disabled": theme.border,
+    "background.paper": theme.surface,
+    "background.default": theme.background,
+    divider: theme.border,
+    base: theme.surface,
+    "base-100": theme.surface,
+    "base-200": theme.subtle,
+    "base-300": theme.border,
+    "base-content": theme.text,
+    accent: theme.secondary,
+    "accent-content": theme.onPrimary,
+    "primary-content": theme.onPrimary,
+    "secondary-content": theme.onPrimary,
+    "neutral-content": theme.onPrimary,
+    "error-content": theme.onPrimary,
   };
   if (map[raw]) return map[raw];
   if (NAMED_COLORS[raw.toLowerCase()]) {
@@ -507,7 +625,12 @@ function parseShadow(token: string | undefined, ctx: RenderContext): BoxShadow |
   const numbers = [...text.matchAll(/(-?\d+(?:\.\d+)?)px/g)].map((match) => Number(match[1]));
   if (numbers.length >= 2) {
     const [x, y, blur = 0, spread = 0] = numbers;
-    const colorToken = text.replace(/(-?\d+(?:\.\d+)?)px/g, "").replace(/\b(?:solid|inset)\b/g, "").trim().split(/\s+/).find(Boolean);
+    const colorToken = text
+      .replace(/(-?\d+(?:\.\d+)?)px/g, "")
+      .replace(/\b(?:solid|inset)\b/g, "")
+      .trim()
+      .split(/\s+/)
+      .find(Boolean);
     const color = resolveThemeColor(colorToken, ctx) ?? ctx.theme.cardShadow.color;
     return { x, y, blur, spread, color: color === "none" ? "#00000000" : color };
   }
@@ -521,7 +644,12 @@ function parseBorder(text: string | undefined, ctx: RenderContext): Border | nul
   if (value === "none" || value === "0" || value === "0px") return null;
   const widthMatch = value.match(/(\d+(?:\.\d+)?)px/);
   const width = widthMatch ? Number(widthMatch[1]) : 1;
-  const colorToken = value.replace(/\d+(?:\.\d+)?px/g, "").replace(/\b(?:solid|dashed|dotted|double)\b/g, "").trim().split(/\s+/).find(Boolean);
+  const colorToken = value
+    .replace(/\d+(?:\.\d+)?px/g, "")
+    .replace(/\b(?:solid|dashed|dotted|double)\b/g, "")
+    .trim()
+    .split(/\s+/)
+    .find(Boolean);
   const color = resolveThemeColor(colorToken, ctx) ?? ctx.theme.border;
   return { color: color === "none" ? ctx.theme.border : color, width };
 }
@@ -595,9 +723,16 @@ function applyMapValue(style: BoxStyle, key: string, rawValue: string | number |
       else if (value === "block" || value === "inline-block" || value === "inline") style.dir ??= "column";
       break;
     }
-    case "flexDirection": style.dir = directionValue(rawValue) ?? style.dir; break;
-    case "flexWrap": style.wrap = rawValue === "wrap" || rawValue === "wrap-reverse"; break;
-    case "flexFlow": if (String(rawValue).includes("row")) style.dir = "row"; if (String(rawValue).includes("column")) style.dir = "column"; break;
+    case "flexDirection":
+      style.dir = directionValue(rawValue) ?? style.dir;
+      break;
+    case "flexWrap":
+      style.wrap = rawValue === "wrap" || rawValue === "wrap-reverse";
+      break;
+    case "flexFlow":
+      if (String(rawValue).includes("row")) style.dir = "row";
+      if (String(rawValue).includes("column")) style.dir = "column";
+      break;
     case "gap":
     case "columnGap":
     case "rowGap": {
@@ -700,19 +835,26 @@ function applyMapValue(style: BoxStyle, key: string, rawValue: string | number |
       }
       break;
     }
-    case "alignItems": style.align = alignValue(rawValue) ?? style.align; break;
+    case "alignItems":
+      style.align = alignValue(rawValue) ?? style.align;
+      break;
     case "alignSelf": {
       if (rawValue === "center") style.align = "center";
       break;
     }
-    case "justifyContent": style.justify = justifyValue(rawValue) ?? style.justify; break;
+    case "justifyContent":
+      style.justify = justifyValue(rawValue) ?? style.justify;
+      break;
     case "opacity": {
       const value = typeof rawValue === "number" ? rawValue : Number(rawValue);
       if (Number.isFinite(value)) style.opacity = value;
       break;
     }
-    case "overflow": if (rawValue === "hidden") style.wrap = style.wrap; break;
-    case "hidden": if (rawValue === true) style.hidden = true; break;
+    case "overflow":
+      break;
+    case "hidden":
+      if (rawValue === true) style.hidden = true;
+      break;
     default:
       break;
   }
@@ -720,9 +862,33 @@ function applyMapValue(style: BoxStyle, key: string, rawValue: string | number |
 
 function applyDirectProps(style: BoxStyle, element: JsxElement, ctx: RenderContext): void {
   const keys = [
-    "display", "flexDirection", "flexWrap", "gap", "columnGap", "rowGap", "p", "px", "py", "pt", "pb", "pl", "pr",
-    "bgcolor", "color", "borderRadius", "fontSize", "fontWeight", "textAlign", "width", "height", "flex", "flexGrow",
-    "alignItems", "justifyContent", "gridTemplateColumns", "opacity",
+    "display",
+    "flexDirection",
+    "flexWrap",
+    "gap",
+    "columnGap",
+    "rowGap",
+    "p",
+    "px",
+    "py",
+    "pt",
+    "pb",
+    "pl",
+    "pr",
+    "bgcolor",
+    "color",
+    "borderRadius",
+    "fontSize",
+    "fontWeight",
+    "textAlign",
+    "width",
+    "height",
+    "flex",
+    "flexGrow",
+    "alignItems",
+    "justifyContent",
+    "gridTemplateColumns",
+    "opacity",
   ];
   for (const key of keys) {
     const value = attrPrimitive(element.attrs[key]);
@@ -959,27 +1125,183 @@ function elementText(element: JsxElement, ctx: RenderContext): string {
 }
 
 const RESERVED_COMPONENT_TAGS = new Set([
-  "List", "Menu", "Link", "Image", "Avatar", "Alert", "Chip", "Tab", "Tabs", "Card", "Paper", "Button", "IconButton", "Fab",
-  "Switch", "Checkbox", "Radio", "Slider", "Dialog", "Drawer", "AppBar", "Toolbar", "Badge", "Divider", "Skeleton", "TextField",
-  "Select", "MenuItem", "ListItem", "ListItemText", "ListItemIcon", "ListItemAvatar", "FormControl", "FormControlLabel", "FormLabel",
-  "InputLabel", "Grid", "Stack", "Box", "Container", "Table", "TableRow", "TableCell", "TableHead", "TableBody", "TableContainer",
-  "Accordion", "AccordionSummary", "AccordionDetails", "CardHeader", "CardContent", "CardActions", "CardMedia", "LinearProgress",
-  "CircularProgress", "Snackbar", "Tooltip", "Breadcrumbs", "BottomNavigation", "Stepper", "DialogTitle", "DialogContent",
-  "DialogActions", "DialogContentText", "Typography", "AlertTitle", "Autocomplete", "NativeSelect", "OutlinedInput", "FilledInput",
-  "Input", "InputBase", "TextareaAutosize", "FormattedMessage", "FormHelperText", "ListSubheader",
+  "List",
+  "Menu",
+  "Link",
+  "Image",
+  "Avatar",
+  "Alert",
+  "Chip",
+  "Tab",
+  "Tabs",
+  "Card",
+  "Paper",
+  "Button",
+  "IconButton",
+  "Fab",
+  "Switch",
+  "Checkbox",
+  "Radio",
+  "Slider",
+  "Dialog",
+  "Drawer",
+  "AppBar",
+  "Toolbar",
+  "Badge",
+  "Divider",
+  "Skeleton",
+  "TextField",
+  "Select",
+  "MenuItem",
+  "ListItem",
+  "ListItemText",
+  "ListItemIcon",
+  "ListItemAvatar",
+  "FormControl",
+  "FormControlLabel",
+  "FormLabel",
+  "InputLabel",
+  "Grid",
+  "Stack",
+  "Box",
+  "Container",
+  "Table",
+  "TableRow",
+  "TableCell",
+  "TableHead",
+  "TableBody",
+  "TableContainer",
+  "Accordion",
+  "AccordionSummary",
+  "AccordionDetails",
+  "CardHeader",
+  "CardContent",
+  "CardActions",
+  "CardMedia",
+  "LinearProgress",
+  "CircularProgress",
+  "Snackbar",
+  "Tooltip",
+  "Breadcrumbs",
+  "BottomNavigation",
+  "Stepper",
+  "DialogTitle",
+  "DialogContent",
+  "DialogActions",
+  "DialogContentText",
+  "Typography",
+  "AlertTitle",
+  "Autocomplete",
+  "NativeSelect",
+  "OutlinedInput",
+  "FilledInput",
+  "Input",
+  "InputBase",
+  "TextareaAutosize",
+  "FormattedMessage",
+  "FormHelperText",
+  "ListSubheader",
 ]);
 
 const KNOWN_ICONS = new Set([
-  "Search", "Menu", "Close", "Add", "Remove", "Edit", "Delete", "Save", "Settings", "Home", "Person", "AccountCircle",
-  "ShoppingCart", "Favorite", "Star", "Check", "CheckCircle", "Error", "Warning", "Info", "ArrowBack", "ArrowForward",
-  "ArrowDropDown", "ArrowDropUp", "ExpandMore", "ExpandLess", "MoreVert", "MoreHoriz", "Email", "Phone", "Lock",
-  "Visibility", "VisibilityOff", "CalendarToday", "Image", "Notifications", "Dashboard", "List", "GridView", "FilterList",
-  "Download", "Upload", "Share", "Refresh", "PlayArrow", "Pause", "Done", "Clear", "LocationOn", "Map", "Folder",
-  "Description", "Build", "Logout", "Login", "Help", "Language", "DarkMode", "LightMode", "KeyboardArrowRight",
-  "KeyboardArrowLeft", "KeyboardArrowDown", "KeyboardArrowUp", "ChevronRight", "ChevronLeft", "Send", "Print", "StarBorder",
-  "FavoriteBorder", "DeleteOutline", "EditOutlined", "SearchOutlined", "AddCircle", "RemoveCircle", "Cancel", "Face",
-  "Business", "School", "Work", "Event", "Schedule", "AccessTime", "AttachMoney", "CreditCard", "Receipt", "LocalShipping",
-  "Inventory", "Category", "Label", "Tag", "Flag", "Bookmark", "Comment", "Chat", "Call", "VideoCall", "Mic", "AttachFile",
+  "Search",
+  "Menu",
+  "Close",
+  "Add",
+  "Remove",
+  "Edit",
+  "Delete",
+  "Save",
+  "Settings",
+  "Home",
+  "Person",
+  "AccountCircle",
+  "ShoppingCart",
+  "Favorite",
+  "Star",
+  "Check",
+  "CheckCircle",
+  "Error",
+  "Warning",
+  "Info",
+  "ArrowBack",
+  "ArrowForward",
+  "ArrowDropDown",
+  "ArrowDropUp",
+  "ExpandMore",
+  "ExpandLess",
+  "MoreVert",
+  "MoreHoriz",
+  "Email",
+  "Phone",
+  "Lock",
+  "Visibility",
+  "VisibilityOff",
+  "CalendarToday",
+  "Image",
+  "Notifications",
+  "Dashboard",
+  "List",
+  "GridView",
+  "FilterList",
+  "Download",
+  "Upload",
+  "Share",
+  "Refresh",
+  "PlayArrow",
+  "Pause",
+  "Done",
+  "Clear",
+  "LocationOn",
+  "Map",
+  "Folder",
+  "Description",
+  "Build",
+  "Logout",
+  "Login",
+  "Help",
+  "Language",
+  "DarkMode",
+  "LightMode",
+  "KeyboardArrowRight",
+  "KeyboardArrowLeft",
+  "KeyboardArrowDown",
+  "KeyboardArrowUp",
+  "ChevronRight",
+  "ChevronLeft",
+  "Send",
+  "Print",
+  "StarBorder",
+  "FavoriteBorder",
+  "DeleteOutline",
+  "EditOutlined",
+  "SearchOutlined",
+  "AddCircle",
+  "RemoveCircle",
+  "Cancel",
+  "Face",
+  "Business",
+  "School",
+  "Work",
+  "Event",
+  "Schedule",
+  "AccessTime",
+  "AttachMoney",
+  "CreditCard",
+  "Receipt",
+  "LocalShipping",
+  "Inventory",
+  "Category",
+  "Label",
+  "Tag",
+  "Flag",
+  "Bookmark",
+  "Comment",
+  "Chat",
+  "Call",
+  "VideoCall",
+  "Mic",
+  "AttachFile",
 ]);
 
 function iconNameFor(element: JsxElement): string | null {
@@ -1021,7 +1343,15 @@ function lineHeight(fontSize: number): number {
   return Math.ceil(fontSize * 1.3);
 }
 
-function makeText(value: string, width: number, fontSize: number, fontWeight: number, color: string, align: "left" | "center" | "right", name?: string): DesignNode {
+function makeText(
+  value: string,
+  width: number,
+  fontSize: number,
+  fontWeight: number,
+  color: string,
+  align: "left" | "center" | "right",
+  name?: string,
+): DesignNode {
   const w = Math.max(1, Math.round(width));
   return createNode("text", {
     name: (name ?? value).slice(0, 48) || "Text",
@@ -1040,21 +1370,70 @@ function makeText(value: string, width: number, fontSize: number, fontWeight: nu
 }
 
 const HTML_TEXT: Record<string, [number, number]> = {
-  h1: [32, 700], h2: [28, 700], h3: [24, 600], h4: [20, 600], h5: [18, 600], h6: [16, 600],
-  p: [16, 400], span: [16, 400], label: [14, 500], strong: [16, 700], b: [16, 700], em: [16, 400], i: [16, 400],
-  small: [12, 400], code: [13, 400], pre: [13, 400], a: [16, 500], legend: [16, 600], summary: [16, 600], dt: [14, 600],
-  dd: [14, 400], figcaption: [13, 400], time: [13, 400], mark: [16, 400], blockquote: [16, 400], q: [16, 400],
-  abbr: [16, 400], cite: [16, 400], kbd: [13, 400], samp: [13, 400], sub: [12, 400], sup: [12, 400], caption: [13, 400],
+  h1: [32, 700],
+  h2: [28, 700],
+  h3: [24, 600],
+  h4: [20, 600],
+  h5: [18, 600],
+  h6: [16, 600],
+  p: [16, 400],
+  span: [16, 400],
+  label: [14, 500],
+  strong: [16, 700],
+  b: [16, 700],
+  em: [16, 400],
+  i: [16, 400],
+  small: [12, 400],
+  code: [13, 400],
+  pre: [13, 400],
+  a: [16, 500],
+  legend: [16, 600],
+  summary: [16, 600],
+  dt: [14, 600],
+  dd: [14, 400],
+  figcaption: [13, 400],
+  time: [13, 400],
+  mark: [16, 400],
+  blockquote: [16, 400],
+  q: [16, 400],
+  abbr: [16, 400],
+  cite: [16, 400],
+  kbd: [13, 400],
+  samp: [13, 400],
+  sub: [12, 400],
+  sup: [12, 400],
+  caption: [13, 400],
 };
 
 const MUI_VARIANTS: Record<string, [number, number]> = {
-  h1: [34, 700], h2: [30, 700], h3: [26, 600], h4: [22, 600], h5: [18, 600], h6: [16, 600],
-  subtitle1: [16, 500], subtitle2: [14, 600], body1: [16, 400], body2: [14, 400], caption: [12, 400],
-  overline: [12, 600], button: [14, 600], inherit: [16, 400],
+  h1: [34, 700],
+  h2: [30, 700],
+  h3: [26, 600],
+  h4: [22, 600],
+  h5: [18, 600],
+  h6: [16, 600],
+  subtitle1: [16, 500],
+  subtitle2: [14, 600],
+  body1: [16, 400],
+  body2: [14, 400],
+  caption: [12, 400],
+  overline: [12, 600],
+  button: [14, 600],
+  inherit: [16, 400],
 };
 
 function isTextTag(tag: string): boolean {
-  return tag === "Typography" || tag === "FormattedMessage" || tag === "Link" || tag === "DialogContentText" || tag === "FormLabel" || tag === "InputLabel" || tag === "FormHelperText" || tag === "ListSubheader" || tag in HTML_TEXT;
+  return (
+    tag === "Typography" ||
+    tag === "FormattedMessage" ||
+    tag === "Link" ||
+    tag === "DialogContentText" ||
+    tag === "FormLabel" ||
+    tag === "InputLabel" ||
+    tag === "FormHelperText" ||
+    tag === "ListSubheader" ||
+    tag in HTML_TEXT
+  );
 }
 
 interface TextInfo {
@@ -1072,7 +1451,7 @@ function textInfoFor(element: JsxElement, ctx: RenderContext): TextInfo | null {
   if (!isTextTag(tag)) return null;
   const style = boxStyleOf(element, ctx);
   if (style.hidden) return null;
-  let value = "";
+  let value: string;
   let fontSize = ctx.fontSize ?? 16;
   let fontWeight = ctx.fontWeight ?? 400;
   let color = ctx.color ?? ctx.theme.text;
@@ -1150,10 +1529,11 @@ function elementIconName(element: JsxElement): string | null {
   const direct = iconNameFor(element);
   if (direct) return direct;
   if (element.tag === "Icon" || element.tag === "SvgIcon") {
-    for (const child of element.children) if (child.kind === "element") {
-      const name = iconNameFor(child);
-      if (name) return name;
-    }
+    for (const child of element.children)
+      if (child.kind === "element") {
+        const name = iconNameFor(child);
+        if (name) return name;
+      }
   }
   return null;
 }
@@ -1205,14 +1585,17 @@ function buttonMetrics(element: JsxElement, ctx: RenderContext): ButtonInfo {
   const tag = element.tag;
   const kind: ButtonInfo["kind"] = tag === "IconButton" ? "icon" : tag === "Fab" ? "fab" : "button";
   const style = boxStyleOf(element, ctx, { dir: "row", gap: 0, align: "center", justify: "center" });
-  const label = elementText(element, ctx).trim() || (element.tag === "input" ? stringAttrText(element, ctx, "value") ?? "" : "");
+  const label = elementText(element, ctx).trim() || (element.tag === "input" ? (stringAttrText(element, ctx, "value") ?? "") : "");
   const visibleLabel = kind === "icon" ? "" : label;
   const icon = attrIconName(element, "startIcon", "endIcon") ?? firstChildIcon(element);
   const classes = new Set(style.classes);
   const colorAttr = stringAttr(element, "color");
   const classAccent = classColorIntent(style, ctx);
   const daisyDefault = ctx.framework === "daisyui" && classes.has("btn");
-  const colorIntent = Boolean(colorAttr) || Boolean(classAccent) || [...classes].some((token) => /^btn-(primary|secondary|accent|neutral|error|warning|success|info)$/.test(token));
+  const colorIntent =
+    Boolean(colorAttr) ||
+    Boolean(classAccent) ||
+    [...classes].some((token) => /^btn-(primary|secondary|accent|neutral|error|warning|success|info)$/.test(token));
   const accent = resolveThemeColor(colorAttr, ctx) ?? classAccent ?? ctx.theme.primary;
   let variant: ButtonInfo["variant"];
   const variantAttr = stringAttr(element, "variant");
@@ -1230,8 +1613,6 @@ function buttonMetrics(element: JsxElement, ctx: RenderContext): ButtonInfo {
   else if (kind === "fab") height = style.height ?? 48;
   else if (classes.has("btn-sm") || sizeAttr === "small") height = style.height ?? 32;
   else if (classes.has("btn-lg") || sizeAttr === "large") height = style.height ?? 48;
-  else if (sizeAttr === "small") height = style.height ?? 32;
-  else if (sizeAttr === "large") height = style.height ?? 48;
 
   let fill = style.fill;
   let border = style.border;
@@ -1270,12 +1651,29 @@ function buttonMetrics(element: JsxElement, ctx: RenderContext): ButtonInfo {
   const paddingX = style.pad[3] > 0 ? style.pad[3] : sizeAttr === "small" || classes.has("btn-sm") ? 12 : 16;
   const labelWidth = visibleLabel ? textWidthOf(visibleLabel, fontSize, fontWeight) : 0;
   const iconSize = kind === "icon" ? Math.min(24, height - 16) : 18;
-  const natural = kind === "icon" || kind === "fab" ? height : Math.max(classes.has("btn") ? 48 : 0, labelWidth + paddingX * 2 + (icon && visibleLabel ? iconSize + 6 : 0), visibleLabel ? 64 : 0);
+  const natural =
+    kind === "icon" || kind === "fab"
+      ? height
+      : Math.max(classes.has("btn") ? 48 : 0, labelWidth + paddingX * 2 + (icon && visibleLabel ? iconSize + 6 : 0), visibleLabel ? 64 : 0);
   const fullWidth = style.fullWidth;
   const width = fullWidth ? Number.POSITIVE_INFINITY : Math.min(natural || 24, ctx.screenWidth);
   return {
-    kind, label: visibleLabel, icon, variant, fill, border, textColor, radius: Number.isFinite(radius) ? radius : ctx.theme.buttonRadius,
-    height, fontSize, fontWeight, fullWidth, width, paddingX, style, component: "button",
+    kind,
+    label: visibleLabel,
+    icon,
+    variant,
+    fill,
+    border,
+    textColor,
+    radius: Number.isFinite(radius) ? radius : ctx.theme.buttonRadius,
+    height,
+    fontSize,
+    fontWeight,
+    fullWidth,
+    width,
+    paddingX,
+    style,
+    component: "button",
   };
 }
 
@@ -1293,7 +1691,10 @@ function backgroundTint(color: string, amount: number): string {
   if (!hex) return color;
   const channels = [0, 2, 4].map((offset) => Number.parseInt(hex[1].slice(offset, offset + 2), 16));
   const blended = channels.map((channel) => Math.round(channel + (255 - channel) * (1 - amount)));
-  return `#${blended.map((channel) => channel.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  return `#${blended
+    .map((channel) => channel.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase()}`;
 }
 
 function renderButton(element: JsxElement, width: number, ctx: RenderContext): DesignNode {
@@ -1302,7 +1703,9 @@ function renderButton(element: JsxElement, width: number, ctx: RenderContext): D
   const h = Math.max(1, Math.round(info.height));
   const children: DesignNode[] = [];
   const iconSize = info.kind === "icon" ? Math.min(24, h - 16) : 18;
-  const labelHeight = info.label ? textHeightOf(info.label, Math.max(10, w - info.paddingX * 2 - (info.icon ? iconSize + 6 : 0)), info.fontSize, info.fontWeight) : 0;
+  const labelHeight = info.label
+    ? textHeightOf(info.label, Math.max(10, w - info.paddingX * 2 - (info.icon ? iconSize + 6 : 0)), info.fontSize, info.fontWeight)
+    : 0;
   if (info.label) {
     const left = info.icon ? info.paddingX + iconSize + 6 : info.paddingX;
     const labelWidth = Math.max(10, w - left - info.paddingX);
@@ -1316,7 +1719,8 @@ function renderButton(element: JsxElement, width: number, ctx: RenderContext): D
     const y = Math.round((h - iconSize) / 2);
     children.push(iconNode(humanize(info.icon), info.icon, iconSize, info.textColor, x, y));
   }
-  const name = info.label || stringAttrText(element, ctx, "aria-label", "title") || (info.icon ? humanize(info.icon) : info.kind === "icon" ? "Icon button" : "Button");
+  const name =
+    info.label || stringAttrText(element, ctx, "aria-label", "title") || (info.icon ? humanize(info.icon) : info.kind === "icon" ? "Icon button" : "Button");
   const node = createNode("frame", {
     name,
     x: 0,
@@ -1339,8 +1743,21 @@ function renderButton(element: JsxElement, width: number, ctx: RenderContext): D
 type FieldKind = "input" | "textarea" | "select";
 
 const FIELD_TAGS = new Set([
-  "TextField", "OutlinedInput", "FilledInput", "Input", "InputBase", "TextareaAutosize", "Select", "NativeSelect", "Autocomplete",
-  "input", "textarea", "select", "InputLabel", "FormHelperText", "FormLabel",
+  "TextField",
+  "OutlinedInput",
+  "FilledInput",
+  "Input",
+  "InputBase",
+  "TextareaAutosize",
+  "Select",
+  "NativeSelect",
+  "Autocomplete",
+  "input",
+  "textarea",
+  "select",
+  "InputLabel",
+  "FormHelperText",
+  "FormLabel",
 ]);
 
 function fieldKindOf(element: JsxElement): FieldKind | null {
@@ -1349,7 +1766,8 @@ function fieldKindOf(element: JsxElement): FieldKind | null {
   const type = stringAttr(element, "type");
   if (primaryIsCheckbox(element, type, classes)) return null;
   if (tag === "textarea" || tag === "TextareaAutosize" || classes.includes("textarea") || boolAttr(element, "multiline")) return "textarea";
-  if (tag === "select" || tag === "Select" || tag === "NativeSelect" || tag === "Autocomplete" || classes.includes("select") || boolAttr(element, "select")) return "select";
+  if (tag === "select" || tag === "Select" || tag === "NativeSelect" || tag === "Autocomplete" || classes.includes("select") || boolAttr(element, "select"))
+    return "select";
   if (tag === "input" && type === "range") return null;
   if (FIELD_TAGS.has(tag) || classes.includes("input")) {
     if (tag === "InputLabel" || tag === "FormHelperText" || tag === "FormLabel") return null;
@@ -1360,7 +1778,8 @@ function fieldKindOf(element: JsxElement): FieldKind | null {
 
 function primaryIsCheckbox(element: JsxElement, type: string | undefined, classes: string[]): boolean {
   if (type === "checkbox" || type === "radio") return element.tag === "input";
-  if (element.tag === "input" && (classes.includes("checkbox") || classes.includes("toggle") || classes.includes("radio") || classes.includes("range"))) return true;
+  if (element.tag === "input" && (classes.includes("checkbox") || classes.includes("toggle") || classes.includes("radio") || classes.includes("range")))
+    return true;
   return false;
 }
 
@@ -1445,7 +1864,7 @@ function renderField(element: JsxElement, width: number, ctx: RenderContext): De
     children.push(placeholderNode);
   } else if (label) {
     const centered = multiline ? 14 : Math.round((fieldHeight - lineHeight(16)) / 2);
-    const labelNode = makeText(label, adjustTextWidth, 16, 400, variant === "outlined" ? ctx.theme.muted : style.color ?? ctx.theme.text, "left");
+    const labelNode = makeText(label, adjustTextWidth, 16, 400, variant === "outlined" ? ctx.theme.muted : (style.color ?? ctx.theme.text), "left");
     labelNode.x = 12;
     labelNode.y = centered;
     children.push(labelNode);
@@ -1534,9 +1953,7 @@ function toggleControl(kind: "checkbox" | "switch" | "radio", checked: boolean, 
       radius: 999,
       border: { color: checked ? ctx.theme.primary : ctx.theme.border, width: 2 },
       ...(withComponent ? { component: "radio" } : {}),
-      children: checked
-        ? [createNode("ellipse", { name: "Dot", x: 4, y: 4, w: 8, h: 8, fill: ctx.theme.primary, radius: 0 })]
-        : [],
+      children: checked ? [createNode("ellipse", { name: "Dot", x: 4, y: 4, w: 8, h: 8, fill: ctx.theme.primary, radius: 0 })] : [],
     });
     return control;
   }
@@ -1563,7 +1980,8 @@ function toggleKindOf(element: JsxElement): "checkbox" | "switch" | "radio" | nu
   if (tag === "input") {
     const type = stringAttr(element, "type");
     const classes = stringAttr(element, "className", "class")?.split(/\s+/) ?? [];
-    if (type === "checkbox" || classes.includes("checkbox") || classes.includes("toggle")) return classes.includes("toggle") || classes.includes("switch") ? "switch" : "checkbox";
+    if (type === "checkbox" || classes.includes("checkbox") || classes.includes("toggle"))
+      return classes.includes("toggle") || classes.includes("switch") ? "switch" : "checkbox";
     if (type === "radio" || classes.includes("radio")) return "radio";
   }
   if (tag === "label" || tag === "span") {
@@ -1672,8 +2090,24 @@ function renderSlider(element: JsxElement, width: number, ctx: RenderContext): D
     fill: ctx.theme.subtle,
     radius: 2,
     children: [
-      createNode("rect", { name: "Fill", x: 0, y: 0, w: Math.max(1, Math.round((w * percent) / 100)), h: 4, fill: style.color ?? ctx.theme.primary, radius: 2 }),
-      createNode("ellipse", { name: "Knob", x: Math.max(0, Math.round((w * percent) / 100) - 8), y: -6, w: 16, h: 16, fill: style.color ?? ctx.theme.primary, radius: 0 }),
+      createNode("rect", {
+        name: "Fill",
+        x: 0,
+        y: 0,
+        w: Math.max(1, Math.round((w * percent) / 100)),
+        h: 4,
+        fill: style.color ?? ctx.theme.primary,
+        radius: 2,
+      }),
+      createNode("ellipse", {
+        name: "Knob",
+        x: Math.max(0, Math.round((w * percent) / 100) - 8),
+        y: -6,
+        w: 16,
+        h: 16,
+        fill: style.color ?? ctx.theme.primary,
+        radius: 0,
+      }),
     ],
   });
   if (label) {
@@ -1706,7 +2140,18 @@ function renderChip(element: JsxElement, width: number, ctx: RenderContext): Des
     children[0].x = 10;
     children[0].y = Math.round((24 - children[0].h) / 2);
   }
-  const node = createNode("frame", { name: label || "Chip", x: 0, y: 0, w, h: style.height ?? 24, fill, radius: style.radius ?? 999, border: style.border ?? null, component: "chip", children });
+  const node = createNode("frame", {
+    name: label || "Chip",
+    x: 0,
+    y: 0,
+    w,
+    h: style.height ?? 24,
+    fill,
+    radius: style.radius ?? 999,
+    border: style.border ?? null,
+    component: "chip",
+    children,
+  });
   if (style.opacity !== undefined) node.opacity = style.opacity;
   return node;
 }
@@ -1728,10 +2173,32 @@ function renderAvatar(element: JsxElement, width: number, ctx: RenderContext): D
     const label = makeText(text.slice(0, 2).toUpperCase() || "?", w, 14, 600, ctx.theme.surface, "center", "Avatar");
     label.x = 0;
     label.y = Math.round((size - label.h) / 2);
-    return createNode("frame", { name: "Avatar", x: 0, y: 0, w, h: size, fill: style.fill ?? ctx.theme.muted, radius: 999, border: style.border ?? null, component: "avatar", children: [label] });
+    return createNode("frame", {
+      name: "Avatar",
+      x: 0,
+      y: 0,
+      w,
+      h: size,
+      fill: style.fill ?? ctx.theme.muted,
+      radius: 999,
+      border: style.border ?? null,
+      component: "avatar",
+      children: [label],
+    });
   }
   const icon = iconNode("Avatar", "Person", Math.round(size * 0.55), ctx.theme.muted, Math.round((w - size * 0.55) / 2), Math.round((size - size * 0.55) / 2));
-  const node = createNode("frame", { name: "Avatar", x: 0, y: 0, w, h: size, fill: style.fill ?? ctx.theme.subtle, radius: 999, border: style.border ?? null, component: "avatar", children: [icon] });
+  const node = createNode("frame", {
+    name: "Avatar",
+    x: 0,
+    y: 0,
+    w,
+    h: size,
+    fill: style.fill ?? ctx.theme.subtle,
+    radius: 999,
+    border: style.border ?? null,
+    component: "avatar",
+    children: [icon],
+  });
   if (style.opacity !== undefined) node.opacity = style.opacity;
   return node;
 }
@@ -1751,7 +2218,17 @@ function renderImage(element: JsxElement, width: number, ctx: RenderContext, def
   }
   const iconSize = Math.min(40, Math.max(16, Math.min(w, h) * 0.35));
   const icon = iconNode("Image", "Image", Math.round(iconSize), "#A9B3BD", Math.round((w - iconSize) / 2), Math.round((h - iconSize) / 2));
-  const node = createNode("frame", { name: alt, x: 0, y: 0, w, h, fill: style.fill ?? ctx.theme.subtle, radius: style.radius ?? 4, border: style.border ?? null, children: h >= 32 && w >= 32 ? [icon] : [] });
+  const node = createNode("frame", {
+    name: alt,
+    x: 0,
+    y: 0,
+    w,
+    h,
+    fill: style.fill ?? ctx.theme.subtle,
+    radius: style.radius ?? 4,
+    border: style.border ?? null,
+    children: h >= 32 && w >= 32 ? [icon] : [],
+  });
   if (style.opacity !== undefined) node.opacity = style.opacity;
   return node;
 }
@@ -1762,9 +2239,17 @@ function renderProgress(element: JsxElement, width: number, ctx: RenderContext):
   const value = attrPrimitive(element.attrs.value);
   const percent = typeof value === "number" ? Math.max(0, Math.min(100, value)) : 60;
   const fill = style.color ?? ctx.theme.primary;
-  const node = createNode("frame", { name: "Progress", x: 0, y: 0, w, h: style.height ?? 6, fill: style.fill ?? ctx.theme.subtle, radius: 3, component: "progress", children: [
-    createNode("rect", { name: "Value", x: 0, y: 0, w: Math.max(2, Math.round((w * percent) / 100)), h: style.height ?? 6, fill, radius: 3 }),
-  ] });
+  const node = createNode("frame", {
+    name: "Progress",
+    x: 0,
+    y: 0,
+    w,
+    h: style.height ?? 6,
+    fill: style.fill ?? ctx.theme.subtle,
+    radius: 3,
+    component: "progress",
+    children: [createNode("rect", { name: "Value", x: 0, y: 0, w: Math.max(2, Math.round((w * percent) / 100)), h: style.height ?? 6, fill, radius: 3 })],
+  });
   if (style.opacity !== undefined) node.opacity = style.opacity;
   return node;
 }
@@ -1772,9 +2257,28 @@ function renderProgress(element: JsxElement, width: number, ctx: RenderContext):
 function renderSpinner(element: JsxElement, width: number, ctx: RenderContext): DesignNode {
   const style = boxStyleOf(element, ctx);
   const size = Math.min(Math.max(20, style.height ?? 28), width, 64);
-  const node = createNode("frame", { name: "Loading", x: 0, y: 0, w: size, h: size, fill: "none", radius: 0, component: "spinner", children: [
-    createNode("ellipse", { name: "Spinner", x: 2, y: 2, w: size - 4, h: size - 4, fill: "none", radius: 0, border: { color: style.color ?? ctx.theme.primary, width: 3 } }),
-  ] });
+  const node = createNode("frame", {
+    name: "Loading",
+    x: 0,
+    y: 0,
+    w: size,
+    h: size,
+    fill: "none",
+    radius: 0,
+    component: "spinner",
+    children: [
+      createNode("ellipse", {
+        name: "Spinner",
+        x: 2,
+        y: 2,
+        w: size - 4,
+        h: size - 4,
+        fill: "none",
+        radius: 0,
+        border: { color: style.color ?? ctx.theme.primary, width: 3 },
+      }),
+    ],
+  });
   if (style.opacity !== undefined) node.opacity = style.opacity;
   return node;
 }
@@ -1785,7 +2289,16 @@ function renderSkeleton(element: JsxElement, width: number, ctx: RenderContext):
   const circular = variant === "circular";
   const w = circular ? Math.min(width, 40) : style.width !== undefined ? Math.min(width, style.width) : width;
   const h = style.height ?? (circular ? 40 : variant === "text" ? 16 : 48);
-  const node = createNode(circular ? "ellipse" : "rect", { name: "Skeleton", x: 0, y: 0, w: Math.max(1, Math.round(w)), h: Math.round(h), fill: style.fill ?? ctx.theme.subtle, radius: circular ? 0 : 4, component: "skeleton" });
+  const node = createNode(circular ? "ellipse" : "rect", {
+    name: "Skeleton",
+    x: 0,
+    y: 0,
+    w: Math.max(1, Math.round(w)),
+    h: Math.round(h),
+    fill: style.fill ?? ctx.theme.subtle,
+    radius: circular ? 0 : 4,
+    component: "skeleton",
+  });
   if (style.opacity !== undefined) node.opacity = style.opacity;
   return node;
 }
@@ -1794,8 +2307,27 @@ function renderDivider(element: JsxElement, width: number, ctx: RenderContext): 
   const style = boxStyleOf(element, ctx);
   const vertical = stringAttr(element, "orientation") === "vertical";
   const color = style.border?.color ?? style.fill ?? ctx.theme.border;
-  if (vertical) return createNode("rect", { name: "Divider", x: 0, y: 0, w: style.border?.width ?? 1, h: Math.max(8, style.height ?? 24), fill: color === "none" ? ctx.theme.border : color, radius: 0, component: "divider" });
-  return createNode("rect", { name: "Divider", x: 0, y: 0, w: Math.max(1, Math.round(width)), h: style.border?.width ?? 1, fill: color === "none" ? ctx.theme.border : color, radius: 0, component: "divider" });
+  if (vertical)
+    return createNode("rect", {
+      name: "Divider",
+      x: 0,
+      y: 0,
+      w: style.border?.width ?? 1,
+      h: Math.max(8, style.height ?? 24),
+      fill: color === "none" ? ctx.theme.border : color,
+      radius: 0,
+      component: "divider",
+    });
+  return createNode("rect", {
+    name: "Divider",
+    x: 0,
+    y: 0,
+    w: Math.max(1, Math.round(width)),
+    h: style.border?.width ?? 1,
+    fill: color === "none" ? ctx.theme.border : color,
+    radius: 0,
+    component: "divider",
+  });
 }
 
 // ------------------------------------------------------------ layout
@@ -1811,7 +2343,11 @@ function isWhitespaceChild(child: JsxChild): boolean {
   if (child.kind === "expr") {
     if (child.value.kind === "jsx") return false;
     if (child.value.kind === "raw") return !child.value.text.trim();
-    const text = valueToString(child.value, { values: {}, messages: {}, theme: THEMES.base, framework: "base", inTableHead: false, screenWidth: 390, depth: 0 }, true);
+    const text = valueToString(
+      child.value,
+      { values: {}, messages: {}, theme: THEMES.base, framework: "base", inTableHead: false, screenWidth: 390, depth: 0 },
+      true,
+    );
     return !text?.trim();
   }
   return false;
@@ -1887,7 +2423,28 @@ function naturalWidthOfElement(element: JsxElement, ctx: RenderContext, provided
   if (tag === "Slider" || (tag === "input" && (stringAttr(element, "type") === "range" || style.classes.includes("range")))) return null;
   if (tag === "ListItemIcon" || tag === "ListItemAvatar") return tag === "ListItemAvatar" ? 40 : 24;
   if (tag === "CardMedia" || tag === "img") return null;
-  if (["form", "section", "main", "header", "footer", "nav", "article", "aside", "ul", "ol", "fieldset", "FormControl", "FormGroup", "RadioGroup", "TextField", "Select", "Autocomplete"].includes(tag)) return null;
+  if (
+    [
+      "form",
+      "section",
+      "main",
+      "header",
+      "footer",
+      "nav",
+      "article",
+      "aside",
+      "ul",
+      "ol",
+      "fieldset",
+      "FormControl",
+      "FormGroup",
+      "RadioGroup",
+      "TextField",
+      "Select",
+      "Autocomplete",
+    ].includes(tag)
+  )
+    return null;
   if (element.fragment) {
     if (element.children.length === 1) {
       const only = element.children[0];
@@ -1920,8 +2477,21 @@ function naturalWidthOfChild(child: JsxChild, ctx: RenderContext): number | null
 }
 
 const COMPACT_TAGS = new Set([
-  "Button", "LoadingButton", "IconButton", "Fab", "ToggleButton", "Chip", "Avatar", "Checkbox", "Switch", "Radio",
-  "FormControlLabel", "Tab", "ListItemIcon", "ListItemAvatar", "CircularProgress",
+  "Button",
+  "LoadingButton",
+  "IconButton",
+  "Fab",
+  "ToggleButton",
+  "Chip",
+  "Avatar",
+  "Checkbox",
+  "Switch",
+  "Radio",
+  "FormControlLabel",
+  "Tab",
+  "ListItemIcon",
+  "ListItemAvatar",
+  "CircularProgress",
 ]);
 
 function isCompactElement(element: JsxElement, ctx: RenderContext, style: BoxStyle): boolean {
@@ -2028,7 +2598,15 @@ function planRowItem(child: JsxChild, innerWidth: number, ctx: RenderContext): R
   return { child, fixed: natural };
 }
 
-function layoutRow(items: JsxChild[], innerWidth: number, ctx: RenderContext, style: BoxStyle, defaultGap: number, defaultAlign?: BoxStyle["align"], defaultJustify?: BoxStyle["justify"]): LayoutResult {
+function layoutRow(
+  items: JsxChild[],
+  innerWidth: number,
+  ctx: RenderContext,
+  style: BoxStyle,
+  defaultGap: number,
+  defaultAlign?: BoxStyle["align"],
+  defaultJustify?: BoxStyle["justify"],
+): LayoutResult {
   const plans = items.map((item) => planRowItem(item, innerWidth, ctx)).filter((plan): plan is RowPlan => plan !== null);
   if (plans.length === 0) return { children: [], height: 0, width: innerWidth };
   const gap = style.gap ?? defaultGap;
@@ -2037,9 +2615,10 @@ function layoutRow(items: JsxChild[], innerWidth: number, ctx: RenderContext, st
   const flexPlans = plans.filter((plan) => plan.weight !== undefined && plan.weight > 0);
   if (fixedTotal > available) {
     const scale = available / fixedTotal;
-    for (const plan of plans) if (plan.fixed !== undefined) {
-      plan.fixed = Math.max(1, plan.fixed * scale);
-    }
+    for (const plan of plans)
+      if (plan.fixed !== undefined) {
+        plan.fixed = Math.max(1, plan.fixed * scale);
+      }
     fixedTotal = plans.reduce((sum, plan) => sum + (plan.fixed ?? 0), 0);
   }
   const remaining = Math.max(0, available - fixedTotal);
@@ -2071,7 +2650,13 @@ function layoutRow(items: JsxChild[], innerWidth: number, ctx: RenderContext, st
   return { children: rendered, height, width: innerWidth };
 }
 
-const BREAKPOINTS: Array<[string, number]> = [["xs", 0], ["sm", 600], ["md", 900], ["lg", 1200], ["xl", 1536]];
+const BREAKPOINTS: Array<[string, number]> = [
+  ["xs", 0],
+  ["sm", 600],
+  ["md", 900],
+  ["lg", 1200],
+  ["xl", 1536],
+];
 
 function gridSpanOf(element: JsxElement, columns: number, ctx: RenderContext, defaultSpan: number): number {
   const style = boxStyleOf(element, ctx);
@@ -2117,7 +2702,16 @@ function gridSpanOf(element: JsxElement, columns: number, ctx: RenderContext, de
   return Math.max(1, Math.min(columns, Math.round(span)));
 }
 
-function layoutGrid(items: JsxChild[], innerWidth: number, ctx: RenderContext, style: BoxStyle, columns: number, defaultSpan: number, defaultGap: number, defaultAlign?: BoxStyle["align"]): LayoutResult {
+function layoutGrid(
+  items: JsxChild[],
+  innerWidth: number,
+  ctx: RenderContext,
+  style: BoxStyle,
+  columns: number,
+  defaultSpan: number,
+  defaultGap: number,
+  defaultAlign?: BoxStyle["align"],
+): LayoutResult {
   const gap = style.gap ?? defaultGap;
   const cols = Math.max(1, Math.round(columns));
   const colWidth = Math.max(1, (innerWidth - gap * (cols - 1)) / cols);
@@ -2219,19 +2813,28 @@ function renderContainer(element: JsxElement, width: number, ctx: RenderContext,
     layout = layoutGrid(items, innerWidth, childCtx, style, columns, options.defaultSpan ?? (isMuiGrid ? columns : 1), gap, options.align);
   } else {
     const dir = style.dir ?? options.dir ?? "column";
-    layout = dir === "row"
-      ? layoutRow(items, innerWidth, childCtx, style, gap, options.align, options.justify)
-      : layoutColumn(items, innerWidth, childCtx, style, gap);
+    layout =
+      dir === "row"
+        ? layoutRow(items, innerWidth, childCtx, style, gap, options.align, options.justify)
+        : layoutColumn(items, innerWidth, childCtx, style, gap);
   }
   const naturalHeight = pad[0] + layout.height + pad[2];
   const minHeight = options.minHeight ?? 0;
-  let height = style.height !== undefined ? Math.max(style.height, naturalHeight) : Math.max(naturalHeight, minHeight);
+  const height = style.height !== undefined ? Math.max(style.height, naturalHeight) : Math.max(naturalHeight, minHeight);
   const extraTop = height > naturalHeight ? Math.floor((height - naturalHeight) / 2) : 0;
   const fill = style.fill ?? options.fill ?? "none";
-  const border = style.border !== undefined ? style.border : options.border ?? null;
-  const shadow = style.shadow !== undefined ? style.shadow : options.shadow ?? null;
+  const border = style.border !== undefined ? style.border : (options.border ?? null);
+  const shadow = style.shadow !== undefined ? style.shadow : (options.shadow ?? null);
   const radius = style.radius ?? options.radius ?? 0;
-  const hasVisual = (fill !== "none" && fill !== undefined) || Boolean(border) || Boolean(shadow) || radius > 0 || style.height !== undefined || pad.some((value) => value > 0) || Boolean(options.component) || minHeight > 0;
+  const hasVisual =
+    (fill !== "none" && fill !== undefined) ||
+    Boolean(border) ||
+    Boolean(shadow) ||
+    radius > 0 ||
+    style.height !== undefined ||
+    pad.some((value) => value > 0) ||
+    Boolean(options.component) ||
+    minHeight > 0;
   if (layout.children.length === 0 && !hasVisual) return null;
   for (const child of layout.children) {
     child.x += pad[3];
@@ -2468,7 +3071,17 @@ function semanticContainer(element: JsxElement, ctx: RenderContext): ContainerOp
   if (classes.includes("card-title")) return { name: "Card title", dir: "column", gap: 0, pad: 0, childContext: { fontSize: 18, fontWeight: 600 } };
   if (classes.includes("card-actions") || tag === "CardActions") return { name: "Card actions", dir: "row", gap: 8, pad: [8, 16, 16, 16], align: "center" };
   if (classes.includes("modal-box")) {
-    return { name: "Dialog", dir: "column", gap: 12, pad: 24, fill: theme.surface, radius: 16, shadow: { x: 0, y: 8, blur: 24, spread: 0, color: "#00000029" }, border: null, component: "dialog" };
+    return {
+      name: "Dialog",
+      dir: "column",
+      gap: 12,
+      pad: 24,
+      fill: theme.surface,
+      radius: 16,
+      shadow: { x: 0, y: 8, blur: 24, spread: 0, color: "#00000029" },
+      border: null,
+      component: "dialog",
+    };
   }
   if (classes.includes("alert") || tag === "Alert") return alertOptions(element, ctx);
   if (classes.includes("navbar")) return { name: "Navbar", dir: "row", gap: 12, pad: [8, 16, 8, 16], align: "center", minHeight: 64 };
@@ -2478,7 +3091,8 @@ function semanticContainer(element: JsxElement, ctx: RenderContext): ContainerOp
       ? { name: "Menu", dir: "column", gap: 0, pad: 8, fill: theme.surface, radius: theme.cardRadius, shadow: theme.cardShadow, component: "menu" }
       : { name: "Menu", dir: "column", gap: 4, pad: 0 };
   }
-  if (classes.includes("menu-title")) return { name: "Menu title", dir: "column", gap: 0, pad: [8, 12, 4, 12], childContext: { fontSize: 12, fontWeight: 600, color: theme.muted } };
+  if (classes.includes("menu-title"))
+    return { name: "Menu title", dir: "column", gap: 0, pad: [8, 12, 4, 12], childContext: { fontSize: 12, fontWeight: 600, color: theme.muted } };
   if (classes.includes("table")) return { name: "Table", dir: "column", gap: 0, component: "table" };
   if (classes.includes("tabs")) {
     return null;
@@ -2500,7 +3114,17 @@ function semanticContainer(element: JsxElement, ctx: RenderContext): ContainerOp
     }
     case "Dialog":
     case "dialog":
-      return { name: "Dialog", dir: "column", gap: 0, pad: 0, fill: theme.surface, radius: 8, shadow: { x: 0, y: 8, blur: 24, spread: 0, color: "#00000029" }, border: null, component: "dialog" };
+      return {
+        name: "Dialog",
+        dir: "column",
+        gap: 0,
+        pad: 0,
+        fill: theme.surface,
+        radius: 8,
+        shadow: { x: 0, y: 8, blur: 24, spread: 0, color: "#00000029" },
+        border: null,
+        component: "dialog",
+      };
     case "DialogTitle":
       return { name: "Dialog title", dir: "column", gap: 4, pad: [20, 24, 8, 24], childContext: { fontSize: 20, fontWeight: 600 } };
     case "DialogContent":
@@ -2651,7 +3275,11 @@ function renderElement(element: JsxElement, width: number, ctx: RenderContext): 
   const classes = classListOf(element, ctx);
   const buttonClass = classes.includes("btn") || classes.some((token) => token.startsWith("btn-"));
   const inputButton = tag === "input" && ["submit", "button", "reset"].includes(stringAttr(element, "type") ?? "");
-  const isButton = ["Button", "LoadingButton", "IconButton", "Fab", "ToggleButton"].includes(tag) || tag === "button" || inputButton || (buttonClass && ["a", "div", "span", "label", "input"].includes(tag));
+  const isButton =
+    ["Button", "LoadingButton", "IconButton", "Fab", "ToggleButton"].includes(tag) ||
+    tag === "button" ||
+    inputButton ||
+    (buttonClass && ["a", "div", "span", "label", "input"].includes(tag));
   if (isButton) return renderButton(element, width, ctx);
 
   if (fieldKindOf(element) !== null) return renderField(element, width, ctx);
@@ -2660,18 +3288,27 @@ function renderElement(element: JsxElement, width: number, ctx: RenderContext): 
   if (tag === "FormControlLabel") return renderFormControlLabel(element, width, ctx);
   if (tag === "Chip" || classes.includes("badge")) return renderChip(element, width, ctx);
   if (tag === "Avatar") return renderAvatar(element, width, ctx);
-  if (tag === "CardMedia") return renderImage(element, width, ctx, typeof attrPrimitive(element.attrs.height) === "number" ? (attrPrimitive(element.attrs.height) as number) : 140);
+  if (tag === "CardMedia")
+    return renderImage(element, width, ctx, typeof attrPrimitive(element.attrs.height) === "number" ? (attrPrimitive(element.attrs.height) as number) : 140);
   if (tag === "img") return renderImage(element, width, ctx);
   if (tag === "LinearProgress" || tag === "progress" || classes.includes("progress")) return renderProgress(element, width, ctx);
   if (tag === "CircularProgress" || classes.includes("loading")) return renderSpinner(element, width, ctx);
   if (tag === "Skeleton" || classes.includes("skeleton")) return renderSkeleton(element, width, ctx);
-  if (tag === "Divider" || tag === "hr" || (classes.includes("divider") && element.children.every((child) => child.kind !== "element"))) return renderDivider(element, width, ctx);
+  if (tag === "Divider" || tag === "hr" || (classes.includes("divider") && element.children.every((child) => child.kind !== "element")))
+    return renderDivider(element, width, ctx);
   if (tag === "Tabs" || classes.includes("tabs")) return renderTabs(element, width, ctx);
   if (tag === "Tab" || classes.includes("tab")) return renderTab(element, width, ctx);
   if (tag === "CardHeader") return renderCardHeader(element, width, ctx);
   if (tag === "ListItemText") return renderListItemText(element, width, ctx);
   if (tag === "TableRow" || tag === "tr") return renderTableRow(element, width, ctx);
-  if (tag === "TableHead" || tag === "thead") return renderContainer(element, width, ctx, { name: "Table head", dir: "column", gap: 0, fill: ctx.inTableHead ? undefined : ctx.theme.subtle, childContext: { inTableHead: true } });
+  if (tag === "TableHead" || tag === "thead")
+    return renderContainer(element, width, ctx, {
+      name: "Table head",
+      dir: "column",
+      gap: 0,
+      fill: ctx.inTableHead ? undefined : ctx.theme.subtle,
+      childContext: { inTableHead: true },
+    });
 
   const semantic = semanticContainer(element, ctx);
   if (semantic) return renderContainer(element, width, ctx, semantic);
@@ -2697,7 +3334,12 @@ function renderElement(element: JsxElement, width: number, ctx: RenderContext): 
   return renderContainer(element, width, ctx, { name: element.tag ? humanize(element.tag) : "Group", dir: "column", gap: 8 });
 }
 
-function drawReactScreen(screen: ReactScreen, messages: Messages, size: { w: number; h: number }, imageResolver?: (source: string) => string | null): DesignNode {
+function drawReactScreen(
+  screen: ReactScreen,
+  messages: Messages,
+  size: { w: number; h: number },
+  imageResolver?: (source: string) => string | null,
+): DesignNode {
   const theme = THEMES[screen.framework];
   const ctx: RenderContext = {
     messages,

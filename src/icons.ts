@@ -86,8 +86,22 @@ export function parseIconRef(text: string): IconRef | null {
 // ------------------------------------------------------------ markup safety
 
 const ALLOWED_TAGS = new Set([
-  "path", "circle", "rect", "ellipse", "line", "polyline", "polygon", "g", "defs",
-  "mask", "clipPath", "linearGradient", "radialGradient", "stop", "use", "title",
+  "path",
+  "circle",
+  "rect",
+  "ellipse",
+  "line",
+  "polyline",
+  "polygon",
+  "g",
+  "defs",
+  "mask",
+  "clipPath",
+  "linearGradient",
+  "radialGradient",
+  "stop",
+  "use",
+  "title",
 ]);
 
 /** Keeps only harmless SVG shape markup in an icon's children. */
@@ -380,7 +394,7 @@ export class IconCatalog {
       const cached = this.muiGlyphCache.get(cacheKey);
       if (cached !== undefined) return cached;
       const variants = this.mui?.icons[ref.name];
-      const body = variants ? variants[variant] ?? variants.filled ?? Object.values(variants)[0] : undefined;
+      const body = variants ? (variants[variant] ?? variants.filled ?? Object.values(variants)[0]) : undefined;
       const glyph = body ? { body, width: 24, height: 24 } : null;
       this.muiGlyphCache.set(cacheKey, glyph);
       return glyph;
@@ -423,7 +437,9 @@ export class IconCatalog {
         const chunks: string[][] = [];
         for (let index = 0; index < missing.length; index += 50) chunks.push(missing.slice(index, index + 50));
         for (const chunk of chunks) {
-          const value = (await this.json(`${this.iconifyApi}/${encodeURIComponent(set)}.json?icons=${chunk.map(encodeURIComponent).join(",")}`)) as IconifyResponse;
+          const value = (await this.json(
+            `${this.iconifyApi}/${encodeURIComponent(set)}.json?icons=${chunk.map(encodeURIComponent).join(",")}`,
+          )) as IconifyResponse;
           const width = value.width ?? 24;
           const height = value.height ?? width;
           for (const name of chunk) {

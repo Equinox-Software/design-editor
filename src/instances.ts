@@ -11,7 +11,34 @@ import { nextId, walkNodes } from "./model.ts";
 import { resizeNode } from "./viewport.ts";
 
 /** What a copy may set differently on any of its layers. */
-export const OVERRIDABLE = ["text", "fill", "textColor", "visible", "icon", "image", "link", "border", "radius", "opacity", "fontSize", "fontWeight", "align", "fontFamily", "lineHeight", "letterSpacing", "runs", "imageFit", "imageFocus", "imageCrop", "sizing", "minW", "maxW", "minH", "maxH", "clip"] as const;
+export const OVERRIDABLE = [
+  "text",
+  "fill",
+  "textColor",
+  "visible",
+  "icon",
+  "image",
+  "link",
+  "border",
+  "radius",
+  "opacity",
+  "fontSize",
+  "fontWeight",
+  "align",
+  "fontFamily",
+  "lineHeight",
+  "letterSpacing",
+  "runs",
+  "imageFit",
+  "imageFocus",
+  "imageCrop",
+  "sizing",
+  "minW",
+  "maxW",
+  "minH",
+  "maxH",
+  "clip",
+] as const;
 export type Override = Partial<Pick<DesignNode, (typeof OVERRIDABLE)[number]>>;
 
 /** Properties of the copy itself, never taken from the main version. */
@@ -93,7 +120,14 @@ function propertyField(property: ComponentProperty): string {
 }
 
 const SIZE_PRESETS: Record<string, number> = {
-  xs: 10, small: 12, sm: 12, medium: 16, md: 16, large: 24, lg: 24, xl: 32,
+  xs: 10,
+  small: 12,
+  sm: 12,
+  medium: 16,
+  md: 16,
+  large: 24,
+  lg: 24,
+  xl: 32,
 };
 
 function propertyValue(property: ComponentProperty, value: string | number | boolean): unknown {

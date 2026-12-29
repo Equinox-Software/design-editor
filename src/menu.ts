@@ -69,9 +69,13 @@ export function createMenu(root: HTMLElement): Menu {
       close();
     }
   });
-  window.addEventListener("pointerdown", (event) => {
-    if (!root.contains(event.target as Node)) close();
-  }, { capture: true });
+  window.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (!root.contains(event.target as Node)) close();
+    },
+    { capture: true },
+  );
   window.addEventListener("blur", close);
 
   return { open, close, isOpen };

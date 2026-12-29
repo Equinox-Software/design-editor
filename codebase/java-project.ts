@@ -32,7 +32,9 @@ export function mergeBundles(paths: string[], language: string, read: (path: str
 /** The path of a source below its root folder, e.g. "com/acme/Page" for "app/src/main/java/com/acme/Page.java". */
 const classPath = (file: string): string => {
   // A package may itself have a folder named like a root, so the start of a domain name decides first.
-  const marker = file.match(/(?:^|\/)(?:java|src|resources)\/(?=(?:com|org|net|io|eu|de|at|ch|fr|nl|it|es|pl|uk|dev|app|info|biz|gov|edu)\/)/) ?? file.match(/(?:^|\/)(?:java|src|resources)\/(?!.*\/(?:java|src|resources)\/)/);
+  const marker =
+    file.match(/(?:^|\/)(?:java|src|resources)\/(?=(?:com|org|net|io|eu|de|at|ch|fr|nl|it|es|pl|uk|dev|app|info|biz|gov|edu)\/)/) ??
+    file.match(/(?:^|\/)(?:java|src|resources)\/(?!.*\/(?:java|src|resources)\/)/);
   return (marker ? file.slice(marker.index! + marker[0].length) : file).replace(/\.(java|properties)$/, "");
 };
 

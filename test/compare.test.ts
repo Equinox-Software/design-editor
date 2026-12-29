@@ -10,7 +10,15 @@ function shop(): DesignDoc {
   const doc = createDoc("Shop");
   doc.tokens = { ink: "#111111" };
   doc.root.push(
-    createNode("frame", { name: "Home", w: 300, h: 500, children: [createNode("text", { name: "Title", text: "Shop", w: 100, h: 20 }), createNode("frame", { name: "Bar", y: 60, w: 300, h: 50, children: [createNode("rect", { name: "Button", w: 80, h: 30, fill: "@ink" })] })] }),
+    createNode("frame", {
+      name: "Home",
+      w: 300,
+      h: 500,
+      children: [
+        createNode("text", { name: "Title", text: "Shop", w: 100, h: 20 }),
+        createNode("frame", { name: "Bar", y: 60, w: 300, h: 50, children: [createNode("rect", { name: "Button", w: 80, h: 30, fill: "@ink" })] }),
+      ],
+    }),
     createNode("frame", { name: "Cart", x: 400, w: 300, h: 500 }),
   );
   return doc;
@@ -47,7 +55,11 @@ describe("comparing designs", () => {
     after.root.splice(1, 1, createNode("frame", { name: "Checkout", w: 300, h: 500 }));
     after.tokens.ink = "#222222";
     const comparison = compareDesigns(shop(), after);
-    expect(comparison.screens.map((screen) => [screen.name, screen.kind]).sort()).toEqual([["Cart", "removed"], ["Checkout", "added"], ["Home", expect.any(String)]]);
+    expect(comparison.screens.map((screen) => [screen.name, screen.kind]).sort()).toEqual([
+      ["Cart", "removed"],
+      ["Checkout", "added"],
+      ["Home", expect.any(String)],
+    ]);
     expect(comparison.tokens).toEqual([{ name: "ink", before: "#111111", after: "#222222" }]);
     expect(summaryOf(comparison)).toContain("1 color token");
   });
@@ -85,7 +97,6 @@ describe("taking a screen over", () => {
     expect(taken.x).toBeGreaterThanOrEqual(700);
   });
 });
-
 
 describe("taking a layer over", () => {
   test("a changed layer is replaced in place and keeps its id", () => {

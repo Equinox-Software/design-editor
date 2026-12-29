@@ -23,10 +23,16 @@ describe("computeLayout", () => {
     const b = createNode("rect", { name: "B", w: 30, h: 10 });
     const row = createNode("frame", { name: "Row", x: 0, y: 0, w: 100, h: 20, children: [a, b] });
     row.stack = { dir: "row", gap: 10, pad: 4 };
-    expect([...childPositions(row).values()]).toEqual([{ x: 4, y: 4 }, { x: 34, y: 4 }]);
+    expect([...childPositions(row).values()]).toEqual([
+      { x: 4, y: 4 },
+      { x: 34, y: 4 },
+    ]);
 
     row.stack = { dir: "column", gap: 6, pad: 2 };
-    expect([...childPositions(row).values()]).toEqual([{ x: 2, y: 2 }, { x: 2, y: 18 }]);
+    expect([...childPositions(row).values()]).toEqual([
+      { x: 2, y: 2 },
+      { x: 2, y: 18 },
+    ]);
   });
 
   test("invisible children take no stack space", () => {
@@ -52,8 +58,22 @@ describe("computeLayout", () => {
 
 describe("incremental layout", () => {
   function twoRoots() {
-    const a = createNode("frame", { name: "A", x: 0, y: 0, w: 100, h: 100, children: [createNode("text", { name: "A1", text: "a", x: 5, y: 6, w: 40, h: 10 })] });
-    const b = createNode("frame", { name: "B", x: 200, y: 0, w: 100, h: 100, children: [createNode("text", { name: "B1", text: "b", x: 7, y: 8, w: 40, h: 10 })] });
+    const a = createNode("frame", {
+      name: "A",
+      x: 0,
+      y: 0,
+      w: 100,
+      h: 100,
+      children: [createNode("text", { name: "A1", text: "a", x: 5, y: 6, w: 40, h: 10 })],
+    });
+    const b = createNode("frame", {
+      name: "B",
+      x: 200,
+      y: 0,
+      w: 100,
+      h: 100,
+      children: [createNode("text", { name: "B1", text: "b", x: 7, y: 8, w: 40, h: 10 })],
+    });
     return { doc: docWith(a, b), a, b };
   }
 
@@ -95,10 +115,7 @@ describe("incremental layout", () => {
 describe("boundsOf", () => {
   test("is null for nothing and the union box otherwise", () => {
     expect(boundsOf([])).toBeNull();
-    const doc = docWith(
-      createNode("rect", { name: "A", x: 10, y: 10, w: 30, h: 20 }),
-      createNode("rect", { name: "B", x: 50, y: 0, w: 10, h: 5 }),
-    );
+    const doc = docWith(createNode("rect", { name: "A", x: 10, y: 10, w: 30, h: 20 }), createNode("rect", { name: "B", x: 50, y: 0, w: 10, h: 5 }));
     const layout = computeLayout(doc);
     expect(boundsOf([...layout.values()])).toEqual({ x: 10, y: 0, w: 50, h: 30 });
   });

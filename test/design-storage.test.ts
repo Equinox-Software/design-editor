@@ -4,12 +4,16 @@ import { createDesignStorage, type AsyncKeyValue, type StorageLike } from "../sr
 class MemoryLocal implements StorageLike {
   items = new Map<string, string>();
   failSet = false;
-  getItem(key: string): string | null { return this.items.get(key) ?? null; }
+  getItem(key: string): string | null {
+    return this.items.get(key) ?? null;
+  }
   setItem(key: string, value: string): void {
     if (this.failSet) throw new Error("quota exceeded");
     this.items.set(key, value);
   }
-  removeItem(key: string): void { this.items.delete(key); }
+  removeItem(key: string): void {
+    this.items.delete(key);
+  }
 }
 
 function memoryBackend() {
@@ -26,8 +30,12 @@ function memoryBackend() {
       if (backend.failSet) throw new Error("quota exceeded");
       items.set(key, value);
     },
-    async delete(key) { items.delete(key); },
-    async keys() { return [...items.keys()]; },
+    async delete(key) {
+      items.delete(key);
+    },
+    async keys() {
+      return [...items.keys()];
+    },
   };
   return backend;
 }

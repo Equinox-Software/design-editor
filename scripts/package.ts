@@ -121,15 +121,7 @@ async function packageLinux(target: Target, binary: string): Promise<string> {
   await chmod(join(binDir, "slate"), 0o755);
 
   const appRun = join(appDir, "AppRun");
-  await Bun.write(
-    appRun,
-    [
-      "#!/bin/sh",
-      'HERE="$(dirname "$(readlink -f "$0")")"',
-      'exec "$HERE/usr/bin/slate" "$@"',
-      "",
-    ].join("\n"),
-  );
+  await Bun.write(appRun, ["#!/bin/sh", 'HERE="$(dirname "$(readlink -f "$0")")"', 'exec "$HERE/usr/bin/slate" "$@"', ""].join("\n"));
   await chmod(appRun, 0o755);
 
   await Bun.write(

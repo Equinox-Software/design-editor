@@ -4,7 +4,18 @@
 import { createNode, type DesignNode } from "../src/model.ts";
 import { estimateTextWidth as textWidth, wrapText } from "../src/export-image.ts";
 import { humanize } from "../src/jsonforms.ts";
-import { BUTTON_HEIGHT, FIELD_HEIGHT, PHONE, SWT, type GridData, type GridLayout, type PageResult, type Picture, type ScreenSize, type Widget } from "./java-ui.ts";
+import {
+  BUTTON_HEIGHT,
+  FIELD_HEIGHT,
+  PHONE,
+  SWT,
+  type GridData,
+  type GridLayout,
+  type PageResult,
+  type Picture,
+  type ScreenSize,
+  type Widget,
+} from "./java-ui.ts";
 
 const TITLE_BAR = 64;
 const BUTTON_INSET = 6;
@@ -17,7 +28,15 @@ const LINE = 1.3;
 const POINT = 8 / 7;
 
 const COLORS = {
-  accent: "#039BE5", ink: "#000000", barInk: "#1C1C1C", muted: "#757575", line: "#C6C6C6", outline: "#8C8C8C", image: "#E4E8EC", page: "#FFFFFF", shade: "#8C8C8C",
+  accent: "#039BE5",
+  ink: "#000000",
+  barInk: "#1C1C1C",
+  muted: "#757575",
+  line: "#C6C6C6",
+  outline: "#8C8C8C",
+  image: "#E4E8EC",
+  page: "#FFFFFF",
+  shade: "#8C8C8C",
 };
 
 interface Size {
@@ -30,10 +49,32 @@ interface Box extends Size {
 }
 
 const DEFAULT_DATA: GridData = {
-  t: "gridData", hAlign: SWT.BEGINNING, vAlign: SWT.CENTER, hGrab: false, vGrab: false, hSpan: 1, vSpan: 1, width: -1, height: -1, indent: 0, vIndent: 0, exclude: false,
+  t: "gridData",
+  hAlign: SWT.BEGINNING,
+  vAlign: SWT.CENTER,
+  hGrab: false,
+  vGrab: false,
+  hSpan: 1,
+  vSpan: 1,
+  width: -1,
+  height: -1,
+  indent: 0,
+  vIndent: 0,
+  exclude: false,
 };
 const PLAIN: GridLayout = {
-  t: "layout", kind: "grid", columns: 1, equal: false, left: 0, right: 0, top: 0, bottom: 0, hGap: 5, vGap: 5, vertical: false, topControl: null,
+  t: "layout",
+  kind: "grid",
+  columns: 1,
+  equal: false,
+  left: 0,
+  right: 0,
+  top: 0,
+  bottom: 0,
+  hGap: 5,
+  vGap: 5,
+  vertical: false,
+  topControl: null,
 };
 
 const dataOf = (widget: Widget): GridData => widget.gridData ?? DEFAULT_DATA;
@@ -57,11 +98,24 @@ function shownChildren(widget: Widget): Widget[] {
 
 // ------------------------------------------------------------ measuring
 
-const textOf = (widget: Widget): string => widget.text.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
+const textOf = (widget: Widget): string =>
+  widget.text
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&");
 const weightOf = (widget: Widget): number => (widget.bold ? 700 : 400);
 const sizeOf = (widget: Widget): number => Math.round(widget.fontSize * POINT);
 const lineOf = (widget: Widget): number => Math.ceil(sizeOf(widget) * LINE);
-const widthOfText = (widget: Widget): number => Math.ceil(Math.max(0, ...textOf(widget).split("\n").map((line) => textWidth(line, sizeOf(widget), weightOf(widget))))) + 2;
+const widthOfText = (widget: Widget): number =>
+  Math.ceil(
+    Math.max(
+      0,
+      ...textOf(widget)
+        .split("\n")
+        .map((line) => textWidth(line, sizeOf(widget), weightOf(widget))),
+    ),
+  ) + 2;
 
 function textHeight(widget: Widget, width: number): number {
   const text = textOf(widget);
@@ -142,7 +196,8 @@ function cellsOf(children: Widget[], layout: GridLayout): { cells: Cell[]; rows:
   for (const widget of children) {
     const data = dataOf(widget);
     const span = Math.max(1, Math.min(layout.columns, data.hSpan));
-    const free = (): boolean => column + span <= layout.columns && Array.from({ length: span }, (_, index) => `${row}:${column + index}`).every((key) => !taken.has(key));
+    const free = (): boolean =>
+      column + span <= layout.columns && Array.from({ length: span }, (_, index) => `${row}:${column + index}`).every((key) => !taken.has(key));
     while (!free()) {
       column += 1;
       if (column + span > layout.columns) {
@@ -150,7 +205,8 @@ function cellsOf(children: Widget[], layout: GridLayout): { cells: Cell[]; rows:
         row += 1;
       }
     }
-    for (let down = 0; down < Math.max(1, data.vSpan); down += 1) for (let across = 0; across < span; across += 1) taken.add(`${row + down}:${column + across}`);
+    for (let down = 0; down < Math.max(1, data.vSpan); down += 1)
+      for (let across = 0; across < span; across += 1) taken.add(`${row + down}:${column + across}`);
     cells.push({ widget, data, column, row, span });
     rows = Math.max(rows, row + Math.max(1, data.vSpan));
     column += span;
@@ -306,11 +362,29 @@ export const DEFAULT_LOOK = { bar: "#C6C6C6", button: "#646464", hasMenu: false,
 const round = (value: number): number => Math.round(value);
 
 function text(value: string, box: Box, style: Partial<DesignNode>): DesignNode {
-  return createNode("text", { name: value || "Text", text: value, x: round(box.x), y: round(box.y), w: round(box.w), h: round(box.h), fill: "none", radius: 0, ...style });
+  return createNode("text", {
+    name: value || "Text",
+    text: value,
+    x: round(box.x),
+    y: round(box.y),
+    w: round(box.w),
+    h: round(box.h),
+    fill: "none",
+    radius: 0,
+    ...style,
+  });
 }
 
 function icon(name: string, box: Box, textColor: string): DesignNode {
-  return createNode("icon", { name: humanize(name), x: round(box.x), y: round(box.y), w: box.w, h: box.h, icon: { library: "mui", name, variant: "filled" }, textColor });
+  return createNode("icon", {
+    name: humanize(name),
+    x: round(box.x),
+    y: round(box.y),
+    w: box.w,
+    h: box.h,
+    icon: { library: "mui", name, variant: "filled" },
+    textColor,
+  });
 }
 
 function nameOf(widget: Widget): string {
@@ -346,7 +420,8 @@ function drawKind(widget: Widget, at: Box, look: AppLook): DesignNode | null {
   switch (widget.kind) {
     case "label": {
       if (has(widget, SWT.SEPARATOR) && !value) return createNode("rect", { name: "Separator", ...at, fill: COLORS.line, radius: 0, component: "divider" });
-      if (!value) return widget.picture ? picture(name, at, widget.picture, look) : fill === "none" ? null : createNode("rect", { name, ...at, fill, radius: 0 });
+      if (!value)
+        return widget.picture ? picture(name, at, widget.picture, look) : fill === "none" ? null : createNode("rect", { name, ...at, fill, radius: 0 });
       const h = Math.min(at.h, textHeight(widget, at.w));
       const label = text(value, { ...at, y: at.y + (at.h - h) / 2, h }, { name: value, textColor: color, align: alignOf(widget), ...font });
       if (fill === "none") return label;
@@ -372,12 +447,27 @@ function drawKind(widget: Widget, at: Box, look: AppLook): DesignNode | null {
 function drawToggle(widget: Widget, name: string, at: Box): DesignNode {
   const isRadio = has(widget, SWT.RADIO);
   const h = textHeight(widget, at.w - TOGGLE);
-  const mark = { x: 0, y: round((at.h - 20) / 2), w: 20, h: 20, fill: widget.selected ? COLORS.accent : "#FFFFFF", border: { color: widget.selected ? COLORS.accent : COLORS.outline, width: 2 } };
+  const mark = {
+    x: 0,
+    y: round((at.h - 20) / 2),
+    w: 20,
+    h: 20,
+    fill: widget.selected ? COLORS.accent : "#FFFFFF",
+    border: { color: widget.selected ? COLORS.accent : COLORS.outline, width: 2 },
+  };
   return createNode("frame", {
-    name, ...at, fill: widget.background ?? "none", radius: 0, component: isRadio ? "radio" : "checkbox",
+    name,
+    ...at,
+    fill: widget.background ?? "none",
+    radius: 0,
+    component: isRadio ? "radio" : "checkbox",
     children: [
       createNode(isRadio ? "ellipse" : "rect", { name: isRadio ? "Radio" : "Box", radius: isRadio ? 0 : 3, ...mark }),
-      text(textOf(widget), { x: TOGGLE, y: (at.h - h) / 2, w: at.w - TOGGLE, h }, { textColor: widget.foreground ?? COLORS.ink, fontSize: sizeOf(widget), fontWeight: weightOf(widget) }),
+      text(
+        textOf(widget),
+        { x: TOGGLE, y: (at.h - h) / 2, w: at.w - TOGGLE, h },
+        { textColor: widget.foreground ?? COLORS.ink, fontSize: sizeOf(widget), fontWeight: weightOf(widget) },
+      ),
     ],
   });
 }
@@ -388,7 +478,11 @@ function drawButton(widget: Widget, name: string, at: Box, look: AppLook): Desig
   const face = { x: at.x, y: at.y + BUTTON_INSET, w: at.w, h: Math.max(12, at.h - 2 * BUTTON_INSET) };
   const h = Math.min(face.h, textHeight(widget, face.w - 24));
   const label = value
-    ? text(value, { x: 12, y: (face.h - h) / 2, w: face.w - 24, h }, { textColor: widget.foreground ?? "#FFFFFF", align: "center", fontSize: sizeOf(widget), fontWeight: weightOf(widget) })
+    ? text(
+        value,
+        { x: 12, y: (face.h - h) / 2, w: face.w - 24, h },
+        { textColor: widget.foreground ?? "#FFFFFF", align: "center", fontSize: sizeOf(widget), fontWeight: weightOf(widget) },
+      )
     : picture("Icon", { x: round((face.w - 24) / 2), y: round((face.h - 24) / 2), w: 24, h: 24 }, widget.picture, look);
   return createNode("frame", { name: value || name, ...face, fill: widget.background ?? look.button, radius: 4, component: "button", children: [label] });
 }
@@ -403,13 +497,27 @@ function drawField(widget: Widget, name: string, at: Box): DesignNode {
   const children: DesignNode[] = [];
   if (shown) {
     const w = Math.max(10, at.w - pad - (glyph ? 36 : pad));
-    children.push(text(shown, { x: pad, y, w, h }, { textColor: value ? (widget.foreground ?? COLORS.ink) : COLORS.muted, align: alignOf(widget), fontSize: sizeOf(widget), fontWeight: weightOf(widget) }));
+    children.push(
+      text(
+        shown,
+        { x: pad, y, w, h },
+        { textColor: value ? (widget.foreground ?? COLORS.ink) : COLORS.muted, align: alignOf(widget), fontSize: sizeOf(widget), fontWeight: weightOf(widget) },
+      ),
+    );
   }
   if (glyph) {
     const size = glyph === "ArrowDropDown" ? 24 : 20;
     children.push(icon(glyph, { x: at.w - size - 8, y: (at.h - size) / 2, w: size, h: size }, COLORS.muted));
   }
-  return createNode("frame", { name: widget.message || name, ...at, fill: widget.background ?? "#FFFFFF", radius: 4, border: { color: COLORS.outline, width: 1 }, component: "input", children });
+  return createNode("frame", {
+    name: widget.message || name,
+    ...at,
+    fill: widget.background ?? "#FFFFFF",
+    radius: 4,
+    border: { color: COLORS.outline, width: 1 },
+    component: "input",
+    children,
+  });
 }
 
 /** The real picture where the code names one, else a gray box in its place. */
@@ -418,7 +526,16 @@ function picture(name: string, box: Box, source: Picture | null, look: AppLook):
   if (stored) return createNode("rect", { name, x: box.x, y: box.y, w: box.w, h: box.h, fill: "none", radius: 0, image: stored.name });
   const size = Math.min(48, box.w * 0.4, box.h * 0.4);
   const children = size < 16 ? [] : [icon("Image", { x: (box.w - size) / 2, y: (box.h - size) / 2, w: round(size), h: round(size) }, "#A9B3BD")];
-  return createNode(children.length > 0 ? "frame" : "rect", { name, x: box.x, y: box.y, w: box.w, h: box.h, fill: COLORS.image, radius: Math.min(4, box.h / 4), children });
+  return createNode(children.length > 0 ? "frame" : "rect", {
+    name,
+    x: box.x,
+    y: box.y,
+    w: box.w,
+    h: box.h,
+    fill: COLORS.image,
+    radius: Math.min(4, box.h / 4),
+    children,
+  });
 }
 
 /** The rows of a viewer come from its label provider at run time. */
@@ -427,7 +544,13 @@ function drawList(name: string, at: Box): DesignNode {
   const count = Math.max(1, Math.min(4, Math.floor(at.h / row)));
   const children = Array.from({ length: count }, (_, index) =>
     createNode("frame", {
-      name: "Row", x: 0, y: index * row, w: at.w, h: row, fill: "none", radius: 0,
+      name: "Row",
+      x: 0,
+      y: index * row,
+      w: at.w,
+      h: row,
+      fill: "none",
+      radius: 0,
       children: [
         createNode("rect", { name: "Title", x: 12, y: 14, w: round(at.w * 0.5), h: 10, fill: COLORS.image, radius: 3 }),
         createNode("rect", { name: "Detail", x: 12, y: 32, w: round(at.w * 0.32), h: 8, fill: "#ECEFF2", radius: 3 }),
@@ -451,9 +574,16 @@ function drawComposite(widget: Widget, name: string, at: Box, look: AppLook): De
     const outline = fill !== "none" && isInset(only, at) ? { border: { color: fill, width: only.x }, x: at.x, y: at.y, w: at.w, h: at.h, radius } : null;
     if (outline && only.type === "frame") {
       const inset = only.x;
-      return { ...only, ...outline, name, ...(widget.links.length > 0 ? linkOf(widget, look) : {}), children: only.children.map((child) => ({ ...child, x: child.x + inset, y: child.y + inset })) };
+      return {
+        ...only,
+        ...outline,
+        name,
+        ...(widget.links.length > 0 ? linkOf(widget, look) : {}),
+        children: only.children.map((child) => ({ ...child, x: child.x + inset, y: child.y + inset })),
+      };
     }
-    if ((fill === "none" || (coversAll && only.fill !== "none" && only.radius === 0 && radius === 0)) && widget.links.length === 0) return { ...only, x: only.x + at.x, y: only.y + at.y };
+    if ((fill === "none" || (coversAll && only.fill !== "none" && only.radius === 0 && radius === 0)) && widget.links.length === 0)
+      return { ...only, x: only.x + at.x, y: only.y + at.y };
   }
   return createNode("frame", { name, ...at, fill, radius, children });
 }
@@ -465,7 +595,13 @@ const linkOf = (widget: Widget, look: AppLook): Partial<DesignNode> => {
 
 /** Filled boxes that leave a thin even edge of their parent are how the code draws outlines. */
 const isInset = (inner: DesignNode, outer: Box): boolean =>
-  inner.x > 0 && inner.x <= 3 && inner.y === inner.x && inner.w === outer.w - 2 * inner.x && inner.h === outer.h - 2 * inner.y && inner.fill !== "none" && inner.border === null;
+  inner.x > 0 &&
+  inner.x <= 3 &&
+  inner.y === inner.x &&
+  inner.w === outer.w - 2 * inner.x &&
+  inner.h === outer.h - 2 * inner.y &&
+  inner.fill !== "none" &&
+  inner.border === null;
 
 function drawTitleBar(result: PageResult, title: string, look: AppLook): DesignNode {
   const { w } = look.screen;
@@ -499,7 +635,14 @@ export function drawPage(result: PageResult, name: string, look: AppLook): Desig
   const content = [...boxes].flatMap(([child, box]) => draw(child, { ...box, y: box.y + top }, look) ?? []);
   const title = result.title || humanize(name.replace(/Page(Impl)?$/, ""));
   const background = result.isPopup ? COLORS.shade : (result.root.background ?? COLORS.page);
-  return createNode("frame", { name, w: screen.w, h: top + body, fill: background, radius: 0, children: result.isPopup ? content : [drawTitleBar(result, title, look), ...content] });
+  return createNode("frame", {
+    name,
+    w: screen.w,
+    h: top + body,
+    fill: background,
+    radius: 0,
+    children: result.isPopup ? content : [drawTitleBar(result, title, look), ...content],
+  });
 }
 
 /** The size a widget asks for while the code still builds it. */

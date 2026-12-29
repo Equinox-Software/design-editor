@@ -129,7 +129,7 @@ describe("import from egui", () => {
     expect(page.w).toBeGreaterThan(100);
     expect(page.h).toBeGreaterThan(100);
     // Root frames are placed side by side, not on top of each other.
-    const two = importEgui("pub fn a(ui: &mut egui::Ui) { ui.label(\"A\"); }\npub fn b(ui: &mut egui::Ui) { ui.label(\"B\"); }");
+    const two = importEgui('pub fn a(ui: &mut egui::Ui) { ui.label("A"); }\npub fn b(ui: &mut egui::Ui) { ui.label("B"); }');
     expect(two.root).toHaveLength(2);
     expect(two.root[1].x).toBeGreaterThan(two.root[0].x + two.root[0].w);
   });
@@ -142,7 +142,9 @@ describe("import from egui", () => {
       ui.horizontal(|ui| {
           ui.label("Only this survives");
     `);
-    const texts = nodes(doc.root).filter((node) => node.type === "text").map((node) => node.text);
+    const texts = nodes(doc.root)
+      .filter((node) => node.type === "text")
+      .map((node) => node.text);
     expect(texts).toEqual(["Only this survives"]);
     expect(importEgui("").root).toEqual([]);
   });
@@ -153,7 +155,9 @@ describe("round trip", () => {
     const back = importEgui(exportEgui(sampleDoc()), "Shop");
     expect(back.root).toHaveLength(1);
     expect(back.root[0].name).toBe("Home screen");
-    const texts = nodes(back.root).filter((node) => node.type === "text").map((node) => node.text);
+    const texts = nodes(back.root)
+      .filter((node) => node.type === "text")
+      .map((node) => node.text);
     expect(texts).toContain("Welcome");
     expect(texts).toContain("Buy now");
     expect(texts).toContain("Settings");

@@ -36,9 +36,7 @@ describe("agent change previews", () => {
   test("changed properties and removed layers get readable details", () => {
     const doc = sampleDoc();
     const filled = runAgent("fill #ff0000", doc, ["btn1"]);
-    expect(diffDocuments(doc, filled.doc)).toEqual([
-      expect.objectContaining({ kind: "changed", name: "Button", details: ["fill #4F6BF0 → #ff0000"] }),
-    ]);
+    expect(diffDocuments(doc, filled.doc)).toEqual([expect.objectContaining({ kind: "changed", name: "Button", details: ["fill #4F6BF0 → #ff0000"] })]);
     const removed = runAgent("delete", doc, ["btn1"]);
     const changes = diffDocuments(doc, removed.doc);
     expect(changes).toHaveLength(1);
@@ -61,7 +59,11 @@ describe("agent change previews", () => {
     expect(findNode(onlyTitle.doc.root, "btn1")?.link).toBeUndefined();
     expect(findNode(onlyTitle.doc.root, "title1")?.link).toEqual({ screen: "Home" });
 
-    const all = applyAgentChanges(doc, result.doc, changes.map((change) => change.id));
+    const all = applyAgentChanges(
+      doc,
+      result.doc,
+      changes.map((change) => change.id),
+    );
     expect(serializeDesign(all.doc)).toBe(serializeDesign(result.doc));
   });
 
@@ -106,7 +108,11 @@ describe("agent change previews", () => {
     const changed = applyAgentChanges(doc, after, [tokenChanges[1].id]).doc;
     expect(changed.tokens.primary).toBe("#112233");
     expect(changed.tokens.accent).toBeUndefined();
-    const both = applyAgentChanges(doc, after, tokenChanges.map((change) => change.id)).doc;
+    const both = applyAgentChanges(
+      doc,
+      after,
+      tokenChanges.map((change) => change.id),
+    ).doc;
     expect(both.tokens).toEqual(after.tokens);
   });
 

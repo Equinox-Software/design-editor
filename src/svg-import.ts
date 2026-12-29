@@ -49,16 +49,43 @@ interface InheritedStyle {
 }
 
 const UNSUPPORTED_TAGS = new Set([
-  "linearGradient", "radialGradient", "clipPath", "mask", "filter", "pattern", "use", "image", "foreignObject",
-  "symbol", "marker", "textPath",
+  "linearGradient",
+  "radialGradient",
+  "clipPath",
+  "mask",
+  "filter",
+  "pattern",
+  "use",
+  "image",
+  "foreignObject",
+  "symbol",
+  "marker",
+  "textPath",
 ]);
 const SKIPPED_TAGS = new Set(["defs", "title", "desc", "style", "metadata", "script", "noscript"]);
 
 const NAMED_COLORS: Record<string, string> = {
-  black: "#000000", white: "#FFFFFF", red: "#FF0000", green: "#008000", blue: "#0000FF", yellow: "#FFFF00",
-  orange: "#FFA500", purple: "#800080", gray: "#808080", grey: "#808080", silver: "#C0C0C0", navy: "#000080",
-  teal: "#008080", maroon: "#800000", olive: "#808000", lime: "#00FF00", aqua: "#00FFFF", cyan: "#00FFFF",
-  fuchsia: "#FF00FF", magenta: "#FF00FF", transparent: "none",
+  black: "#000000",
+  white: "#FFFFFF",
+  red: "#FF0000",
+  green: "#008000",
+  blue: "#0000FF",
+  yellow: "#FFFF00",
+  orange: "#FFA500",
+  purple: "#800080",
+  gray: "#808080",
+  grey: "#808080",
+  silver: "#C0C0C0",
+  navy: "#000080",
+  teal: "#008080",
+  maroon: "#800000",
+  olive: "#808000",
+  lime: "#00FF00",
+  aqua: "#00FFFF",
+  cyan: "#00FFFF",
+  fuchsia: "#FF00FF",
+  magenta: "#FF00FF",
+  transparent: "none",
 };
 
 function round(value: number): number {
@@ -66,15 +93,14 @@ function round(value: number): number {
 }
 
 function decodeEntities(text: string): string {
-  return text
-    .replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]+);/gi, (whole, name: string) => {
-      if (name[0] === "#") {
-        const code = name[1].toLowerCase() === "x" ? Number.parseInt(name.slice(2), 16) : Number.parseInt(name.slice(1), 10);
-        return Number.isFinite(code) ? String.fromCodePoint(code) : whole;
-      }
-      const map: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0" };
-      return map[name.toLowerCase()] ?? whole;
-    });
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]+);/gi, (whole, name: string) => {
+    if (name[0] === "#") {
+      const code = name[1].toLowerCase() === "x" ? Number.parseInt(name.slice(2), 16) : Number.parseInt(name.slice(1), 10);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : whole;
+    }
+    const map: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0" };
+    return map[name.toLowerCase()] ?? whole;
+  });
 }
 
 function parseAttributes(text: string): Record<string, string> {
@@ -170,7 +196,10 @@ function parseTransform(attr: string | undefined, parent: Matrix): Matrix | null
   let matched = "";
   for (const match of cleaned.matchAll(pattern)) {
     matched += match[0];
-    const numbers = match[2].split(/[\s,]+/).filter(Boolean).map(Number);
+    const numbers = match[2]
+      .split(/[\s,]+/)
+      .filter(Boolean)
+      .map(Number);
     if (numbers.some((value) => !Number.isFinite(value))) return null;
     if (match[1] === "translate") {
       const tx = numbers[0] ?? 0;
@@ -196,7 +225,11 @@ function point(matrix: Matrix, x: number, y: number): { x: number; y: number } {
 }
 
 function textContent(node: XmlNode): string {
-  return node.children.map((child) => (typeof child === "string" ? child : child.tag === "tspan" ? textContent(child) : "")).join("").replace(/\s+/g, " ").trim();
+  return node.children
+    .map((child) => (typeof child === "string" ? child : child.tag === "tspan" ? textContent(child) : ""))
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function pathBounds(d: string): { x: number; y: number; w: number; h: number } | null {
@@ -254,18 +287,40 @@ function pathBounds(d: string): { x: number; y: number; w: number; h: number } |
       cy = relative ? cy + y : y;
       include(cx, cy);
     } else if (upper === "C") {
-      const x1 = next(), y1 = next(), x2 = next(), y2 = next(), x = next(), y = next();
-      for (const [px, py] of [[x1, y1], [x2, y2], [x, y]]) include(relative ? cx + px : px, relative ? cy + py : py);
+      const x1 = next(),
+        y1 = next(),
+        x2 = next(),
+        y2 = next(),
+        x = next(),
+        y = next();
+      for (const [px, py] of [
+        [x1, y1],
+        [x2, y2],
+        [x, y],
+      ])
+        include(relative ? cx + px : px, relative ? cy + py : py);
       cx = relative ? cx + x : x;
       cy = relative ? cy + y : y;
     } else if (upper === "S" || upper === "Q") {
-      const x1 = next(), y1 = next(), x = next(), y = next();
-      for (const [px, py] of [[x1, y1], [x, y]]) include(relative ? cx + px : px, relative ? cy + py : py);
+      const x1 = next(),
+        y1 = next(),
+        x = next(),
+        y = next();
+      for (const [px, py] of [
+        [x1, y1],
+        [x, y],
+      ])
+        include(relative ? cx + px : px, relative ? cy + py : py);
       cx = relative ? cx + x : x;
       cy = relative ? cy + y : y;
     } else if (upper === "A") {
-      next(); next(); next(); next(); next();
-      const x = next(), y = next();
+      next();
+      next();
+      next();
+      next();
+      next();
+      const x = next(),
+        y = next();
       const px = relative ? cx + x : x;
       const py = relative ? cy + y : y;
       include(px, py);
@@ -306,7 +361,11 @@ export function decodeSvgDataUrl(url: string): string | null {
 export function parseSvgLayers(source: string, options: SvgImportOptions = {}): ParsedSvg {
   const svgTag = /<svg\b(?:"[^"]*"|'[^']*'|[^>])*>/i.exec(source)?.[0];
   const rootAttrs = svgTag ? parseAttributes(svgTag.replace(/^<svg/i, "").replace(/\/?>$/, "")) : {};
-  const rootViewBox = rootAttrs.viewBox?.trim().split(/[\s,]+/).map(Number) ?? [];
+  const rootViewBox =
+    rootAttrs.viewBox
+      ?.trim()
+      .split(/[\s,]+/)
+      .map(Number) ?? [];
   const rootWidth = parseLength(rootAttrs.width) ?? (rootViewBox.length === 4 && rootViewBox[2] > 0 ? rootViewBox[2] : null);
   const rootHeight = parseLength(rootAttrs.height) ?? (rootViewBox.length === 4 && rootViewBox[3] > 0 ? rootViewBox[3] : null);
   const fallbackWidth = options.width ?? (rootWidth && rootWidth > 0 ? rootWidth : 160);
@@ -321,7 +380,11 @@ export function parseSvgLayers(source: string, options: SvgImportOptions = {}): 
   const svg = parseXml(source);
   if (!svg) return fallback("could not read the SVG");
 
-  const viewBox = svg.attrs.viewBox?.trim().split(/[\s,]+/).map(Number) ?? [];
+  const viewBox =
+    svg.attrs.viewBox
+      ?.trim()
+      .split(/[\s,]+/)
+      .map(Number) ?? [];
   const hasViewBox = viewBox.length === 4 && viewBox.every(Number.isFinite) && viewBox[2] > 0 && viewBox[3] > 0;
   const sourceWidth = parseLength(svg.attrs.width) ?? (hasViewBox ? viewBox[2] : 100);
   const sourceHeight = parseLength(svg.attrs.height) ?? (hasViewBox ? viewBox[3] : 100);
@@ -337,8 +400,15 @@ export function parseSvgLayers(source: string, options: SvgImportOptions = {}): 
   let failed = false;
 
   const baseStyle: InheritedStyle = {
-    fill: "#000000", stroke: "none", strokeWidth: 1, opacity: 1, fillOpacity: 1, strokeOpacity: 1,
-    fontSize: 16, fontWeight: 400, textAnchor: "start",
+    fill: "#000000",
+    stroke: "none",
+    strokeWidth: 1,
+    opacity: 1,
+    fillOpacity: 1,
+    strokeOpacity: 1,
+    fontSize: 16,
+    fontWeight: 400,
+    textAnchor: "start",
   };
 
   const styleFor = (node: XmlNode, parent: InheritedStyle): InheritedStyle => {
@@ -350,8 +420,8 @@ export function parseSvgLayers(source: string, options: SvgImportOptions = {}): 
     const fontWeight = Number(read("font-weight"));
     const anchor = read("text-anchor");
     return {
-      fill: fill !== undefined ? parseColor(fill, parent) ?? "none" : parent.fill,
-      stroke: stroke !== undefined ? parseColor(stroke, parent) ?? "none" : parent.stroke,
+      fill: fill !== undefined ? (parseColor(fill, parent) ?? "none") : parent.fill,
+      stroke: stroke !== undefined ? (parseColor(stroke, parent) ?? "none") : parent.stroke,
       strokeWidth: read("stroke-width") !== undefined ? Math.max(0, parseNumber(read("stroke-width"), 1)) : parent.strokeWidth,
       opacity: parent.opacity * (read("opacity") !== undefined ? Math.max(0, Math.min(1, parseNumber(read("opacity"), 1))) : 1),
       fillOpacity: parent.fillOpacity * (read("fill-opacity") !== undefined ? Math.max(0, Math.min(1, parseNumber(read("fill-opacity"), 1))) : 1),
@@ -375,7 +445,12 @@ export function parseSvgLayers(source: string, options: SvgImportOptions = {}): 
       border: stroke !== "none" && style.strokeWidth > 0 ? { color: stroke, width: round(style.strokeWidth * scale) } : null,
       text: "",
       ...(fill !== "none" && style.fillOpacity < 1 && /^#[0-9a-f]{6}$/i.test(fill)
-        ? { fill: `${fill}${Math.round(style.fillOpacity * 255).toString(16).padStart(2, "0").toUpperCase()}` }
+        ? {
+            fill: `${fill}${Math.round(style.fillOpacity * 255)
+              .toString(16)
+              .padStart(2, "0")
+              .toUpperCase()}`,
+          }
         : {}),
     };
   };
@@ -470,23 +545,31 @@ export function parseSvgLayers(source: string, options: SvgImportOptions = {}): 
         const w = round(horizontal ? Math.abs(to.x - from.x) : thickness);
         const h = round(vertical ? Math.abs(to.y - from.y) : thickness);
         if (horizontal || vertical) {
-          return [createNode("rect", { name, x, y, w: Math.max(1, w), h: Math.max(1, h), fill: stroke, radius: 0, border: null, opacity: round(style.opacity) })];
+          return [
+            createNode("rect", { name, x, y, w: Math.max(1, w), h: Math.max(1, h), fill: stroke, radius: 0, border: null, opacity: round(style.opacity) }),
+          ];
         }
-        return [createNode("rect", {
-          name,
-          x: round(Math.min(from.x, to.x)),
-          y: round(Math.min(from.y, to.y)),
-          w: round(Math.max(thickness, Math.abs(to.x - from.x))),
-          h: round(Math.max(thickness, Math.abs(to.y - from.y))),
-          fill: "none",
-          radius: 0,
-          border: { color: stroke, width: round(thickness) },
-          opacity: round(style.opacity),
-        })];
+        return [
+          createNode("rect", {
+            name,
+            x: round(Math.min(from.x, to.x)),
+            y: round(Math.min(from.y, to.y)),
+            w: round(Math.max(thickness, Math.abs(to.x - from.x))),
+            h: round(Math.max(thickness, Math.abs(to.y - from.y))),
+            fill: "none",
+            radius: 0,
+            border: { color: stroke, width: round(thickness) },
+            opacity: round(style.opacity),
+          }),
+        ];
       }
       case "polyline":
       case "polygon": {
-        const numbers = (node.attrs.points ?? "").trim().split(/[\s,]+/).filter(Boolean).map(Number);
+        const numbers = (node.attrs.points ?? "")
+          .trim()
+          .split(/[\s,]+/)
+          .filter(Boolean)
+          .map(Number);
         if (numbers.length < 4) return [];
         const points: Array<{ x: number; y: number }> = [];
         for (let index = 0; index + 1 < numbers.length; index += 2) points.push(point(nextMatrix, numbers[index], numbers[index + 1]));
@@ -496,30 +579,34 @@ export function parseSvgLayers(source: string, options: SvgImportOptions = {}): 
         const maxY = Math.max(...points.map((entry) => entry.y));
         const fill = tag === "polygon" ? style.fill : "none";
         const scale = Math.max(Math.abs(nextMatrix.a), Math.abs(nextMatrix.d));
-        return [createNode("rect", {
-          name,
-          x: round(minX),
-          y: round(minY),
-          w: round(Math.max(1, maxX - minX)),
-          h: round(Math.max(1, maxY - minY)),
-          fill,
-          radius: 0,
-          border: style.stroke !== "none" && style.strokeWidth > 0 ? { color: style.stroke, width: round(Math.max(0.5, style.strokeWidth * scale)) } : null,
-          opacity: round(style.opacity * (fill !== "none" ? style.fillOpacity : style.strokeOpacity)),
-        })];
+        return [
+          createNode("rect", {
+            name,
+            x: round(minX),
+            y: round(minY),
+            w: round(Math.max(1, maxX - minX)),
+            h: round(Math.max(1, maxY - minY)),
+            fill,
+            radius: 0,
+            border: style.stroke !== "none" && style.strokeWidth > 0 ? { color: style.stroke, width: round(Math.max(0.5, style.strokeWidth * scale)) } : null,
+            opacity: round(style.opacity * (fill !== "none" ? style.fillOpacity : style.strokeOpacity)),
+          }),
+        ];
       }
       case "path": {
         const bounds = pathBounds(node.attrs.d ?? "");
         if (!bounds) return [];
         const topLeft = point(nextMatrix, bounds.x, bounds.y);
-        return [createNode("rect", {
-          ...shared(node, style, "rect", name, style.fill, style.stroke, Math.max(Math.abs(nextMatrix.a), Math.abs(nextMatrix.d))),
-          x: round(topLeft.x),
-          y: round(topLeft.y),
-          w: round(Math.max(1, bounds.w * Math.abs(nextMatrix.a))),
-          h: round(Math.max(1, bounds.h * Math.abs(nextMatrix.d))),
-          radius: 0,
-        })];
+        return [
+          createNode("rect", {
+            ...shared(node, style, "rect", name, style.fill, style.stroke, Math.max(Math.abs(nextMatrix.a), Math.abs(nextMatrix.d))),
+            x: round(topLeft.x),
+            y: round(topLeft.y),
+            w: round(Math.max(1, bounds.w * Math.abs(nextMatrix.a))),
+            h: round(Math.max(1, bounds.h * Math.abs(nextMatrix.d))),
+            radius: 0,
+          }),
+        ];
       }
       case "text": {
         const value = textContent(node);
@@ -535,22 +622,24 @@ export function parseSvgLayers(source: string, options: SvgImportOptions = {}): 
         const top = anchorPoint.y - fontSize * 0.8;
         const color = style.fill === "none" ? style.stroke : style.fill;
         const align = style.textAnchor === "middle" ? "center" : style.textAnchor === "end" ? "right" : "left";
-        return [createNode("text", {
-          name: node.attrs.id || value.slice(0, 40),
-          text: value,
-          x: round(left),
-          y: round(top),
-          w: round(Math.max(1, widthEstimate)),
-          h: round(Math.max(1, fontSize * 1.3)),
-          fill: "none",
-          radius: 0,
-          opacity: round(style.opacity),
-          fontSize: round(fontSize),
-          fontWeight: style.fontWeight,
-          textColor: color,
-          align,
-          ...(style.fontFamily ? { fontFamily: style.fontFamily } : {}),
-        })];
+        return [
+          createNode("text", {
+            name: node.attrs.id || value.slice(0, 40),
+            text: value,
+            x: round(left),
+            y: round(top),
+            w: round(Math.max(1, widthEstimate)),
+            h: round(Math.max(1, fontSize * 1.3)),
+            fill: "none",
+            radius: 0,
+            opacity: round(style.opacity),
+            fontSize: round(fontSize),
+            fontWeight: style.fontWeight,
+            textColor: color,
+            align,
+            ...(style.fontFamily ? { fontFamily: style.fontFamily } : {}),
+          }),
+        ];
       }
       default: {
         if (node.children.length === 0) return [];

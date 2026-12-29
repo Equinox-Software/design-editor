@@ -17,7 +17,16 @@ const KINDS: Array<{ id: FindKind; label: string; find: string; replace: string 
   { id: "color", label: "Colors", find: "#4f6bf0 or @token", replace: "New color or @token" },
   { id: "fontSize", label: "Font size", find: "16", replace: "New size" },
 ];
-const FIELD_LABELS: Record<FindMatch["field"], string> = { text: "Text", name: "Name", fill: "Fill", textColor: "Text color", border: "Border", fontSize: "Font size", token: "Color token", label: "Form label" };
+const FIELD_LABELS: Record<FindMatch["field"], string> = {
+  text: "Text",
+  name: "Name",
+  fill: "Fill",
+  textColor: "Text color",
+  border: "Border",
+  fontSize: "Font size",
+  token: "Color token",
+  label: "Form label",
+};
 const MAX_ROWS = 300;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] {
@@ -104,19 +113,22 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
       if (node.border) count(node.border.color);
     }
     colors.replaceChildren(
-      ...[...counts].sort((a, b) => b[1] - a[1]).slice(0, 24).map(([value, uses]) => {
-        const swatch = el("button", "find-swatch");
-        swatch.type = "button";
-        swatch.title = `${value}, used ${uses} times`;
-        swatch.setAttribute("aria-label", swatch.title);
-        swatch.setAttribute("aria-pressed", String(normalColor(find.value) === value));
-        swatch.style.background = resolveColor(editor.doc, value);
-        swatch.addEventListener("click", () => {
-          find.value = value;
-          render();
-        });
-        return swatch;
-      }),
+      ...[...counts]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 24)
+        .map(([value, uses]) => {
+          const swatch = el("button", "find-swatch");
+          swatch.type = "button";
+          swatch.title = `${value}, used ${uses} times`;
+          swatch.setAttribute("aria-label", swatch.title);
+          swatch.setAttribute("aria-pressed", String(normalColor(find.value) === value));
+          swatch.style.background = resolveColor(editor.doc, value);
+          swatch.addEventListener("click", () => {
+            find.value = value;
+            render();
+          });
+          return swatch;
+        }),
     );
   };
 
@@ -143,7 +155,14 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
         const row = el("div", "find-row");
         const go = el("button", "find-match");
         go.type = "button";
-        go.append(el("span", "", match.field === "text" || match.field === "name" || match.field === "label" ? match.value : `${FIELD_LABELS[match.field]} ${match.value}`), el("small", "", match.path));
+        go.append(
+          el(
+            "span",
+            "",
+            match.field === "text" || match.field === "name" || match.field === "label" ? match.value : `${FIELD_LABELS[match.field]} ${match.value}`,
+          ),
+          el("small", "", match.path),
+        );
         go.disabled = match.id === null;
         go.addEventListener("click", () => match.id && hooks.jump(match.id));
         const one = el("button", "ghost-btn small", "Replace");

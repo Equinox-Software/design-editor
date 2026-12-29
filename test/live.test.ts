@@ -1,13 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import {
-  LIVE_CHANNEL,
-  isLiveCommand,
-  isLiveEvent,
-  isLoopbackHostname,
-  overridesToCss,
-  type LiveOverride,
-} from "../src/live-protocol.ts";
+import { LIVE_CHANNEL, isLiveCommand, isLiveEvent, isLoopbackHostname, overridesToCss, type LiveOverride } from "../src/live-protocol.ts";
 import { installLiveBridge, isAllowedBridgeParent, selectorFor } from "../src/live-bridge.ts";
 import { normalizeLiveUrl, toHexColor } from "../src/live.ts";
 import { handleLiveRequest, proxyTarget, rewriteLiveHtml } from "../live-server.ts";
@@ -215,16 +208,13 @@ describe("live proxy", () => {
     const server = Bun.serve({
       port: 0,
       fetch: () =>
-        new Response(
-          `<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'"></head><body>hello</body></html>`,
-          { headers: { "content-type": "text/html", "x-frame-options": "DENY" } },
-        ),
+        new Response(`<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'"></head><body>hello</body></html>`, {
+          headers: { "content-type": "text/html", "x-frame-options": "DENY" },
+        }),
     });
     try {
       const target = `http://127.0.0.1:${server.port}/`;
-      const response = await handleLiveRequest(
-        new Request(`http://localhost:4477/api/live/proxy?url=${encodeURIComponent(target)}`),
-      );
+      const response = await handleLiveRequest(new Request(`http://localhost:4477/api/live/proxy?url=${encodeURIComponent(target)}`));
       expect(response?.status).toBe(200);
       const html = await response!.text();
       expect(html).toContain(`<base href="${target}">`);
@@ -236,9 +226,7 @@ describe("live proxy", () => {
   });
 
   test("external URLs are refused", async () => {
-    const response = await handleLiveRequest(
-      new Request("http://localhost:4477/api/live/proxy?url=http%3A%2F%2Fexample.com%2F"),
-    );
+    const response = await handleLiveRequest(new Request("http://localhost:4477/api/live/proxy?url=http%3A%2F%2Fexample.com%2F"));
     expect(response?.status).toBe(400);
   });
 

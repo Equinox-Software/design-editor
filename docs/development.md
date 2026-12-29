@@ -13,12 +13,17 @@ bun run css:watch    # recompile the stylesheet while editing classes or CSS
 bun test             # unit, integration and e2e tests
 bun run test:e2e     # only the dev-server, static-export and target suites
 bun run typecheck
+bun lint             # Bun's built-in linter
+bun fmt              # Bun's built-in formatter (configured in bunfig.toml)
+bun run fmt:check    # check formatting without writing
 bun run bench        # mean render timings across canvas, layout, checks and panels
 bun run build        # compile CSS and write the static export into dist/
 ```
 
-`serve.ts` bundles the TypeScript on the fly, so there is no build step while
-developing; reload the page after a change. The canvas reconciles its DOM
+The formatter and linter are Bun's own tools (`bun fmt` and `bun lint`), with
+Slate's two-space, double-quote, semicolon style in `bunfig.toml`; no Prettier
+or ESLint install is needed. `serve.ts` bundles the TypeScript on the fly, so
+there is no build step while developing; reload the page after a change. The canvas reconciles its DOM
 (layers keep their elements; only changed properties are written) and the panels
 cache on the document revision, so re-renders are cheap. New to the codebase?
 The [Performance](performance.md) guide explains the render loop, the cache
@@ -190,22 +195,22 @@ and gives a checklist for adding a safe optimization without stale results.
 MCP, so a coding agent can inspect, change, check and render a `.slate` file
 without brittle text edits:
 
-| Tool | What it does |
-| --- | --- |
-| `layout_compute` | every node's resolved world rectangle, in tree order (stacks resolved) |
-| `layout_node` | one node by id: local/world rect, style, text, children |
-| `layout_check` | overflow beyond a frame, unknown `@tokens`, empty sizes, sibling overlaps |
-| `layout_place` | move/resize a node, returns the updated design |
-| `layout_stack` | make a frame's children a row/column stack (or unstack) |
-| `layout_fit` | the zoom/pan a viewport of a given size would get |
-| `node_add` | add a layer or ready-made component to the canvas or inside a frame |
-| `node_update` | change a layer's style, text, link, stack, position or parent |
-| `node_delete` | remove a layer and its subtree |
-| `token_set` | set, change or remove a color token |
-| `component_create` | mark a layer (or create one) as a reusable component master |
-| `checks_run` | run the editor's design checks, as text or JSON |
-| `render_png` | render a screen, state or sheet as PNG (MCP image content) |
-| `i18n_export` | export JSONForms messages as `messages.json` or `.properties` |
+| Tool               | What it does                                                              |
+| ------------------ | ------------------------------------------------------------------------- |
+| `layout_compute`   | every node's resolved world rectangle, in tree order (stacks resolved)    |
+| `layout_node`      | one node by id: local/world rect, style, text, children                   |
+| `layout_check`     | overflow beyond a frame, unknown `@tokens`, empty sizes, sibling overlaps |
+| `layout_place`     | move/resize a node, returns the updated design                            |
+| `layout_stack`     | make a frame's children a row/column stack (or unstack)                   |
+| `layout_fit`       | the zoom/pan a viewport of a given size would get                         |
+| `node_add`         | add a layer or ready-made component to the canvas or inside a frame       |
+| `node_update`      | change a layer's style, text, link, stack, position or parent             |
+| `node_delete`      | remove a layer and its subtree                                            |
+| `token_set`        | set, change or remove a color token                                       |
+| `component_create` | mark a layer (or create one) as a reusable component master               |
+| `checks_run`       | run the editor's design checks, as text or JSON                           |
+| `render_png`       | render a screen, state or sheet as PNG (MCP image content)                |
+| `i18n_export`      | export JSONForms messages as `messages.json` or `.properties`             |
 
 Further tools read the screen flow, the icons and JSONForms layouts. Node ids
 are index paths (`0`, `0.1`, `0.1.2`) and stay stable while the structure does.

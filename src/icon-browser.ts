@@ -5,15 +5,7 @@
 
 import type { IconLibrary, IconRef } from "./model.ts";
 import type { Editor } from "./state.ts";
-import {
-  iconLabel,
-  icons,
-  isMuiVariant,
-  MUI_VARIANTS,
-  MUI_VARIANT_LABELS,
-  type IconCatalog,
-  type MuiVariant,
-} from "./icons.ts";
+import { iconLabel, icons, isMuiVariant, MUI_VARIANTS, MUI_VARIANT_LABELS, type IconCatalog, type MuiVariant } from "./icons.ts";
 import { skeleton } from "./skeleton.ts";
 import { safeLocalStorage } from "./design-storage.ts";
 
@@ -135,7 +127,10 @@ function renderToolbar(editor: Editor, toolbar: HTMLElement, catalog: IconCatalo
   toolbar.replaceChildren();
 
   const library = el("div", "seg");
-  for (const [value, label] of [["mui", "MUI icons"], ["iconify", "Iconify"]] as const) {
+  for (const [value, label] of [
+    ["mui", "MUI icons"],
+    ["iconify", "Iconify"],
+  ] as const) {
     const button = el("button", state.library === value ? "active" : "") as HTMLButtonElement;
     button.type = "button";
     button.textContent = label;
@@ -303,7 +298,13 @@ function renderMuiGrid(editor: Editor, content: HTMLElement, summary: HTMLElemen
     content.replaceChildren();
     parts.grid = null;
     summary.textContent = "MUI";
-    if (failure) content.appendChild(errorNote("MUI icons", failure, () => { catalog.clearFailure("mui"); void catalog.loadMui(); }));
+    if (failure)
+      content.appendChild(
+        errorNote("MUI icons", failure, () => {
+          catalog.clearFailure("mui");
+          void catalog.loadMui();
+        }),
+      );
     if (!failure) content.appendChild(skeleton("icons", "Loading the MUI icon set…"));
     return;
   }
@@ -353,7 +354,13 @@ function renderCollections(
     content.replaceChildren();
     parts.sets = null;
     summary.textContent = "Iconify";
-    if (failure) content.appendChild(errorNote("Iconify", failure, () => { catalog.clearFailure("iconify"); void catalog.loadCollections(); }));
+    if (failure)
+      content.appendChild(
+        errorNote("Iconify", failure, () => {
+          catalog.clearFailure("iconify");
+          void catalog.loadCollections();
+        }),
+      );
     else content.appendChild(skeleton("icon-sets", "Loading the Iconify collections…"));
     return;
   }
@@ -374,7 +381,12 @@ function renderCollections(
   content.replaceChildren();
   parts.grid = null;
   if (failure) {
-    content.appendChild(errorNote("Iconify", failure, () => { catalog.clearFailure("iconify"); void catalog.loadCollections(); }));
+    content.appendChild(
+      errorNote("Iconify", failure, () => {
+        catalog.clearFailure("iconify");
+        void catalog.loadCollections();
+      }),
+    );
   }
   const list = el("div", "icon-set-grid");
   const cards: SetCardState[] = [];
@@ -410,7 +422,14 @@ function renderCollections(
   catalog.ensure(allRefs);
 }
 
-function renderCollectionIcons(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog, parts: BrowserParts): void {
+function renderCollectionIcons(
+  editor: Editor,
+  content: HTMLElement,
+  summary: HTMLElement,
+  hooks: IconBrowserHooks,
+  catalog: IconCatalog,
+  parts: BrowserParts,
+): void {
   const failure = catalog.failure(state.collection);
   const names = catalog.collectionNames(state.collection);
   if (!names) {
@@ -432,7 +451,16 @@ function renderCollectionIcons(editor: Editor, content: HTMLElement, summary: HT
   const query = state.query.trim().toLowerCase();
   const filtered = query ? names.filter((name) => name.includes(query)) : names;
   summary.textContent = `${filtered.length} icons in ${state.collection}`;
-  syncIconGrid(editor, content, parts, `iconify|${state.collection}|${query}|${filtered.length}`, filtered, (name) => ({ library: "iconify", set: state.collection, name }), hooks, catalog);
+  syncIconGrid(
+    editor,
+    content,
+    parts,
+    `iconify|${state.collection}|${query}|${filtered.length}`,
+    filtered,
+    (name) => ({ library: "iconify", set: state.collection, name }),
+    hooks,
+    catalog,
+  );
   if (failure) {
     content.appendChild(
       errorNote(state.collection, failure, () => {
@@ -443,14 +471,7 @@ function renderCollectionIcons(editor: Editor, content: HTMLElement, summary: HT
   }
 }
 
-function renderSearch(
-  editor: Editor,
-  content: HTMLElement,
-  summary: HTMLElement,
-  hooks: IconBrowserHooks,
-  catalog: IconCatalog,
-  parts: BrowserParts,
-): void {
+function renderSearch(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog, parts: BrowserParts): void {
   const results = catalog.search(state.query, PAGE);
   const failure = catalog.searchFailure(state.query, PAGE);
   if (!results) {

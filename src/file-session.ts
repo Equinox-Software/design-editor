@@ -28,7 +28,12 @@ export function storedFile(storage: Pick<Storage, "getItem">): OpenFile | null {
   try {
     const value = JSON.parse(storage.getItem(FILE_KEY) ?? "null") as Partial<OpenFile> | null;
     if (typeof value?.project !== "string" || typeof value.path !== "string") return null;
-    return { project: value.project, path: value.path, version: typeof value.version === "string" ? value.version : null, saved: typeof value.saved === "string" ? value.saved : null };
+    return {
+      project: value.project,
+      path: value.path,
+      version: typeof value.version === "string" ? value.version : null,
+      saved: typeof value.saved === "string" ? value.saved : null,
+    };
   } catch {
     return null;
   }
@@ -123,7 +128,8 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
         ...(dirty || isSaving ? [{ id: "mine" as const, label: "Overwrite with mine", kind: "danger" as const }] : []),
       ],
     );
-    if (answer === "compare") hooks.compare("Your design and the newer file", { label: "Newer file", doc: parseDesign(current.text) }, { label: "Your design", doc: editor.doc });
+    if (answer === "compare")
+      hooks.compare("Your design and the newer file", { label: "Newer file", doc: parseDesign(current.text) }, { label: "Your design", doc: editor.doc });
     if (answer === "theirs") {
       await opened(file.project, file.path, current.text, current.version);
       hooks.toast("Opened the newer version - undo brings yours back");

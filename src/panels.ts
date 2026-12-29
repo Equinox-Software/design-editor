@@ -4,7 +4,18 @@
 
 import type { Editor } from "./state.ts";
 import { brandMarkSrc } from "./brand.ts";
-import type { ComponentProperty, DesignDoc, DesignNode, IconRef, ImageFit, JsonFormsElement, ResizeRule, SizingMode, StackAlign, StackJustify } from "./model.ts";
+import type {
+  ComponentProperty,
+  DesignDoc,
+  DesignNode,
+  IconRef,
+  ImageFit,
+  JsonFormsElement,
+  ResizeRule,
+  SizingMode,
+  StackAlign,
+  StackJustify,
+} from "./model.ts";
 import { DEVICES, findNode, findParent, IMAGE_URL, imageOf, RESIZE_X, RESIZE_Y, resolveColor, walkNodes } from "./model.ts";
 import { boundsOf, clipsContent, computeLayout, type LayoutEntry } from "./layout.ts";
 import { centerInParent } from "./snap.ts";
@@ -251,7 +262,9 @@ export function listedLayers(editor: Editor, container: HTMLElement): ListedLaye
   const depths = new Map<string, number>();
   walkNodes(editor.doc.root, (node, _parent, depth) => depths.set(node.id, depth));
   const ids = [...container.querySelectorAll<HTMLElement>(".layer-row")].map((row) => row.dataset.id!);
-  return ids.filter((id) => depths.has(id)).map((id, index, all) => ({ id, depth: depths.get(id)!, isOpen: index + 1 < all.length && depths.get(all[index + 1])! > depths.get(id)! }));
+  return ids
+    .filter((id) => depths.has(id))
+    .map((id, index, all) => ({ id, depth: depths.get(id)!, isOpen: index + 1 < all.length && depths.get(all[index + 1])! > depths.get(id)! }));
 }
 
 export function expandLayer(editor: Editor, id: string): void {
@@ -283,7 +296,12 @@ function layerDescriptors(editor: Editor, filter: string): LayerDescriptor[] {
 
 function layerWindow(container: HTMLElement, total: number): { start: number; end: number; key: string } {
   if (total <= LAYER_WINDOW_THRESHOLD) return { start: 0, end: total, key: "all" };
-  const height = container.clientHeight > 0 ? container.clientHeight : (typeof window !== "undefined" && window.innerHeight > 0 ? Math.min(LAYER_DEFAULT_HEIGHT, window.innerHeight) : LAYER_DEFAULT_HEIGHT);
+  const height =
+    container.clientHeight > 0
+      ? container.clientHeight
+      : typeof window !== "undefined" && window.innerHeight > 0
+        ? Math.min(LAYER_DEFAULT_HEIGHT, window.innerHeight)
+        : LAYER_DEFAULT_HEIGHT;
   const scrollTop = Math.max(0, container.scrollTop || 0);
   const start = Math.max(0, Math.floor(scrollTop / LAYER_ROW_HEIGHT) - LAYER_OVERSCAN);
   const end = Math.min(total, Math.ceil((scrollTop + height) / LAYER_ROW_HEIGHT) + LAYER_OVERSCAN);
@@ -623,7 +641,10 @@ function updateSelected(editor: Editor, mutate: (node: DesignNode) => void): voi
 /** Aligning a multi-selection: match edges of every node's world rect. */
 function align(editor: Editor, mode: "left" | "hcenter" | "right" | "top" | "vcenter" | "bottom"): void {
   const layout = computeLayout(editor.doc);
-  const entries = editor.selectedIds().map((id) => layout.get(id)).filter((entry): entry is LayoutEntry => entry !== undefined);
+  const entries = editor
+    .selectedIds()
+    .map((id) => layout.get(id))
+    .filter((entry): entry is LayoutEntry => entry !== undefined);
   const bounds = boundsOf(entries);
   if (!bounds) return;
   editor.update((doc) => {
@@ -659,8 +680,15 @@ function renderResponsiveInspector(editor: Editor, container: HTMLElement, node:
       ? { x: "Auto", y: "Auto" }
       : { x: `Auto (${horizontalRule(parent.w, { ...node, resize: undefined })})`, y: `Auto (${verticalRule(parent.h, { ...node, resize: undefined })})` };
     const row = el("div", "insp-row");
-    for (const [axis, rules, label] of [["x", RESIZE_X, "Horizontal"], ["y", RESIZE_Y, "Vertical"]] as const) {
-      const field = selectField([["", auto[axis]], ...rules.map((rule) => [rule, rule[0].toUpperCase() + rule.slice(1)] as [string, string])], node.resize?.[axis] ?? "", (value) => setRule(axis, value));
+    for (const [axis, rules, label] of [
+      ["x", RESIZE_X, "Horizontal"],
+      ["y", RESIZE_Y, "Vertical"],
+    ] as const) {
+      const field = selectField(
+        [["", auto[axis]], ...rules.map((rule) => [rule, rule[0].toUpperCase() + rule.slice(1)] as [string, string])],
+        node.resize?.[axis] ?? "",
+        (value) => setRule(axis, value),
+      );
       field.title = `${label}: what the layer does when its parent gets another size`;
       selectOf(field)!.setAttribute("aria-label", `${label} resizing`);
       row.appendChild(field);
@@ -692,17 +720,18 @@ function renderResponsiveInspector(editor: Editor, container: HTMLElement, node:
 
   const recognized = componentOf(node.component ? { ...node, component: undefined } : node, parent === null);
   const frameworkName = frameworkLabel(framework);
-  const autoLabel = recognized === null ? "none" : supportsComponent(framework, recognized) ? recognized : `${componentLabel(recognized)} (not in ${frameworkName})`;
+  const autoLabel =
+    recognized === null ? "none" : supportsComponent(framework, recognized) ? recognized : `${componentLabel(recognized)} (not in ${frameworkName})`;
   const available = componentsFor(framework).map((spec) => [spec.id, spec.label] as [string, string]);
-  const current = node.component && node.component !== "none" && !supportsComponent(framework, node.component) ? [[node.component, `${componentLabel(node.component)} (not in ${frameworkName})`] as [string, string]] : [];
-  const component = selectField(
-    [["", `Component: auto (${autoLabel})`], ...available, ...current, ["none", "No component"]],
-    node.component ?? "",
-    (value) =>
-      updateSelected(editor, (target) => {
-        if (value) target.component = value;
-        else delete target.component;
-      }),
+  const current =
+    node.component && node.component !== "none" && !supportsComponent(framework, node.component)
+      ? [[node.component, `${componentLabel(node.component)} (not in ${frameworkName})`] as [string, string]]
+      : [];
+  const component = selectField([["", `Component: auto (${autoLabel})`], ...available, ...current, ["none", "No component"]], node.component ?? "", (value) =>
+    updateSelected(editor, (target) => {
+      if (value) target.component = value;
+      else delete target.component;
+    }),
   );
   component.title = `What the layer is drawn as in the ${frameworkName} framework`;
   selectOf(component)!.setAttribute("aria-label", "Component");
@@ -717,18 +746,7 @@ function renderResponsiveInspector(editor: Editor, container: HTMLElement, node:
 // ---------------------------------------------------------------- checks
 
 type CheckIconName =
-  | "contrast"
-  | "text"
-  | "layout"
-  | "targets"
-  | "viewports"
-  | "tokens"
-  | "flow"
-  | "libraries"
-  | "shieldCheck"
-  | "shieldAlert"
-  | "shieldCross"
-  | "arrow";
+  "contrast" | "text" | "layout" | "targets" | "viewports" | "tokens" | "flow" | "libraries" | "shieldCheck" | "shieldAlert" | "shieldCross" | "arrow";
 
 const CHECK_ICON_PATHS: Record<CheckIconName, string[]> = {
   contrast: ["M8 2.3a5.7 5.7 0 1 0 0 11.4A5.7 5.7 0 0 0 8 2.3z", "M8 2.6v10.8", "M5 8h2.1", "M5.7 6.1h1.4", "M5.7 9.9h1.4"],
@@ -986,15 +1004,19 @@ function renderJsonFormsInspector(editor: Editor, container: HTMLElement, node: 
   if (!meta) {
     const row = el("div", "insp-row");
     row.appendChild(
-      selectField(allowed.map((type) => [type, type] as [string, string]), allowed[0], (value) => {
-        editor.update((doc) => {
-          const target = findNode(doc.root, node.id);
-          if (!target) return;
-          target.jsonforms = value === "Control" ? { type: "Control", scope: "" } : { type: value };
-          if (value === "Control") refreshControlNode(target, dataSchema, messages);
-          else refreshLabelNode(target);
-        });
-      }),
+      selectField(
+        allowed.map((type) => [type, type] as [string, string]),
+        allowed[0],
+        (value) => {
+          editor.update((doc) => {
+            const target = findNode(doc.root, node.id);
+            if (!target) return;
+            target.jsonforms = value === "Control" ? { type: "Control", scope: "" } : { type: value };
+            if (value === "Control") refreshControlNode(target, dataSchema, messages);
+            else refreshLabelNode(target);
+          });
+        },
+      ),
     );
     box.appendChild(row);
     const note = el("div", "jf-insp-note");
@@ -1005,11 +1027,14 @@ function renderJsonFormsInspector(editor: Editor, container: HTMLElement, node: 
 
   const typeRow = el("div", "insp-row");
   typeRow.appendChild(
-    selectField(allowed.map((type) => [type, type] as [string, string]), meta.type, (value) =>
-      apply((target) => {
-        target.type = value;
-        if (value === "Control" && typeof target.scope !== "string") target.scope = "";
-      }),
+    selectField(
+      allowed.map((type) => [type, type] as [string, string]),
+      meta.type,
+      (value) =>
+        apply((target) => {
+          target.type = value;
+          if (value === "Control" && typeof target.scope !== "string") target.scope = "";
+        }),
     ),
   );
   box.appendChild(typeRow);
@@ -1241,14 +1266,19 @@ function renderLinkInspector(editor: Editor, container: HTMLElement, node: Desig
           return;
         }
         const state = selected.link?.state;
-        const known = readFlow(doc).screens.find((screen) => screen.id === value)?.states.some((entry) => entry.name === state);
+        const known = readFlow(doc)
+          .screens.find((screen) => screen.id === value)
+          ?.states.some((entry) => entry.name === state);
         selected.link = state && known ? { screen: value, state } : { screen: value };
       }),
     ),
   );
 
   const targetScreen = screens.find((screen) => screen.id === target);
-  const stateOptions: Array<[string, string]> = [["", "any state"], ...(targetScreen?.states.map((state) => [state.name, state.name] as [string, string]) ?? [])];
+  const stateOptions: Array<[string, string]> = [
+    ["", "any state"],
+    ...(targetScreen?.states.map((state) => [state.name, state.name] as [string, string]) ?? []),
+  ];
   row.appendChild(
     selectField(stateOptions, node.link?.state ?? "", (value) =>
       editor.update((doc) => {
@@ -1343,11 +1373,19 @@ function renderImageInspector(editor: Editor, container: HTMLElement, node: Desi
   box.append(input, actions, error);
 
   box.appendChild(
-    labeledSelect("Fit", [["contain", "Contain"], ["cover", "Cover"], ["fill", "Stretch"]], node.imageFit ?? "contain", (value) =>
-      updateSelected(editor, (target) => {
-        if (value === "contain") delete target.imageFit;
-        else target.imageFit = value as ImageFit;
-      }),
+    labeledSelect(
+      "Fit",
+      [
+        ["contain", "Contain"],
+        ["cover", "Cover"],
+        ["fill", "Stretch"],
+      ],
+      node.imageFit ?? "contain",
+      (value) =>
+        updateSelected(editor, (target) => {
+          if (value === "contain") delete target.imageFit;
+          else target.imageFit = value as ImageFit;
+        }),
     ),
   );
   const focus = node.imageFocus ?? { x: 0.5, y: 0.5 };
@@ -1360,8 +1398,14 @@ function renderImageInspector(editor: Editor, container: HTMLElement, node: Desi
   };
   const focusRow = el("div", "insp-row");
   focusRow.append(
-    stepInput(numberField("Focus X", focus.x, (value) => setFocus("x", value)), "0.05"),
-    stepInput(numberField("Focus Y", focus.y, (value) => setFocus("y", value)), "0.05"),
+    stepInput(
+      numberField("Focus X", focus.x, (value) => setFocus("x", value)),
+      "0.05",
+    ),
+    stepInput(
+      numberField("Focus Y", focus.y, (value) => setFocus("y", value)),
+      "0.05",
+    ),
   );
   box.appendChild(focusRow);
 
@@ -1374,18 +1418,31 @@ function renderImageInspector(editor: Editor, container: HTMLElement, node: Desi
     const h = Math.max(0.01, Math.min(1 - y, next.h));
     updateSelected(editor, (target) => {
       if (x === 0 && y === 0 && w === 1 && h === 1) delete target.imageCrop;
-      else target.imageCrop = { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, w: Math.round(w * 1000) / 1000, h: Math.round(h * 1000) / 1000 };
+      else
+        target.imageCrop = { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, w: Math.round(w * 1000) / 1000, h: Math.round(h * 1000) / 1000 };
     });
   };
   const cropRow = el("div", "insp-row");
   cropRow.append(
-    stepInput(numberField("Crop X", crop.x, (value) => setCrop("x", value)), "0.05"),
-    stepInput(numberField("Crop Y", crop.y, (value) => setCrop("y", value)), "0.05"),
+    stepInput(
+      numberField("Crop X", crop.x, (value) => setCrop("x", value)),
+      "0.05",
+    ),
+    stepInput(
+      numberField("Crop Y", crop.y, (value) => setCrop("y", value)),
+      "0.05",
+    ),
   );
   const cropRow2 = el("div", "insp-row");
   cropRow2.append(
-    stepInput(numberField("Crop W", crop.w, (value) => setCrop("w", value)), "0.05"),
-    stepInput(numberField("Crop H", crop.h, (value) => setCrop("h", value)), "0.05"),
+    stepInput(
+      numberField("Crop W", crop.w, (value) => setCrop("w", value)),
+      "0.05",
+    ),
+    stepInput(
+      numberField("Crop H", crop.h, (value) => setCrop("h", value)),
+      "0.05",
+    ),
   );
   box.append(cropRow, cropRow2);
 
@@ -1488,7 +1545,10 @@ function renderIconInspector(editor: Editor, container: HTMLElement, node: Desig
   box.appendChild(previewRow);
 
   const librarySeg = el("div", "seg");
-  for (const [value, label] of [["mui", "MUI"], ["iconify", "Iconify"]] as const) {
+  for (const [value, label] of [
+    ["mui", "MUI"],
+    ["iconify", "Iconify"],
+  ] as const) {
     const button = el("button", ref.library === value ? "active" : "") as HTMLButtonElement;
     button.type = "button";
     button.textContent = label;
@@ -1626,7 +1686,10 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
   box.appendChild(hint);
   const properties = master.properties ?? [];
   const keys = [...partKeys(master)].map(([key, part]) => [key, part] as const);
-  const partOptions: Array<[string, string]> = [["", "(main layer)"], ...keys.map(([key, part]) => [key, part.slot ? `${key} · slot ${part.slot}` : key] as [string, string])];
+  const partOptions: Array<[string, string]> = [
+    ["", "(main layer)"],
+    ...keys.map(([key, part]) => [key, part.slot ? `${key} · slot ${part.slot}` : key] as [string, string]),
+  ];
 
   const update = (mutate: (list: ComponentProperty[], target: DesignNode) => void): void => {
     editor.update((doc) => {
@@ -1774,7 +1837,10 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
     optionsInput.setAttribute("aria-label", "Property options");
     optionsInput.addEventListener("change", () =>
       update((list) => {
-        const options = optionsInput.value.split(",").map((entry) => entry.trim()).filter(Boolean);
+        const options = optionsInput.value
+          .split(",")
+          .map((entry) => entry.trim())
+          .filter(Boolean);
         if (options.length > 0) list[index].options = options;
         else delete list[index].options;
       }),
@@ -1829,7 +1895,14 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
       const choice = (type: ComponentProperty["type"]): ComponentProperty => {
         const partNode = type === "text" || type === "size" ? firstText?.[1] : type === "image" ? firstImage?.[1] : master;
         if (type === "boolean") return { name: uniqueName("shown"), type, default: true };
-        if (type === "size") return { name: uniqueName("size"), type, ...(firstText ? { part: firstText[0] } : {}), default: partNode?.fontSize ?? 16, options: ["small", "medium", "large"] };
+        if (type === "size")
+          return {
+            name: uniqueName("size"),
+            type,
+            ...(firstText ? { part: firstText[0] } : {}),
+            default: partNode?.fontSize ?? 16,
+            options: ["small", "medium", "large"],
+          };
         if (type === "color") return { name: uniqueName("color"), type, default: master.fill === "none" ? "#000000" : master.fill };
         if (type === "image") return { name: uniqueName("picture"), type, ...(firstImage ? { part: firstImage[0] } : {}), default: partNode?.image ?? "" };
         return { name: uniqueName("label"), type, ...(firstText ? { part: firstText[0] } : {}), default: partNode?.text ?? "" };
@@ -1865,9 +1938,7 @@ function renderCopyProperties(editor: Editor, container: HTMLElement, copy: Desi
   for (const property of master.properties ?? []) {
     const current = copy.props?.[property.name] ?? property.default;
     if (property.type === "boolean") {
-      box.appendChild(
-        checkboxField(property.name, Boolean(current), (value) => updateProps(property.name, value, property.default)),
-      );
+      box.appendChild(checkboxField(property.name, Boolean(current), (value) => updateProps(property.name, value, property.default)));
     } else if (property.type === "color") {
       const row = el("div", "insp-row");
       const label = el("div", "insp-note");
@@ -1887,10 +1958,17 @@ function renderCopyProperties(editor: Editor, container: HTMLElement, copy: Desi
       );
     } else if (property.type === "size") {
       box.appendChild(
-        numberField(property.name, typeof current === "number" ? current : Number(current ?? 16), (value) => updateProps(property.name, value, property.default)),
+        numberField(property.name, typeof current === "number" ? current : Number(current ?? 16), (value) =>
+          updateProps(property.name, value, property.default),
+        ),
       );
     } else {
-      const field = textField(property.name, current === undefined ? "" : String(current), (value) => updateProps(property.name, value, property.default), property.type === "image" ? "image name" : "");
+      const field = textField(
+        property.name,
+        current === undefined ? "" : String(current),
+        (value) => updateProps(property.name, value, property.default),
+        property.type === "image" ? "image name" : "",
+      );
       box.appendChild(field);
     }
   }
@@ -1904,12 +1982,16 @@ function renderSlotInspector(editor: Editor, container: HTMLElement, node: Desig
   const box = section(container, "Slot");
   if (inMaster) {
     box.appendChild(
-      textField("Slot name", node.slot ?? "", (value) =>
-        updateSelected(editor, (target) => {
-          const name = value.trim();
-          if (name) target.slot = name;
-          else delete target.slot;
-        }), "content"
+      textField(
+        "Slot name",
+        node.slot ?? "",
+        (value) =>
+          updateSelected(editor, (target) => {
+            const name = value.trim();
+            if (name) target.slot = name;
+            else delete target.slot;
+          }),
+        "content",
       ),
     );
     const hint = el("p", "insp-note");
@@ -1946,14 +2028,32 @@ function renderSizingInspector(editor: Editor, container: HTMLElement, node: Des
       const sizing = { ...(target.sizing ?? {}) };
       if (value === "fixed") delete sizing[axis];
       else sizing[axis] = value;
-      if (sizing.x && sizing.x !== "fixed" || sizing.y && sizing.y !== "fixed") target.sizing = sizing;
+      if ((sizing.x && sizing.x !== "fixed") || (sizing.y && sizing.y !== "fixed")) target.sizing = sizing;
       else delete target.sizing;
     });
   };
   const sizingRow = el("div", "insp-row");
   sizingRow.append(
-    labeledSelect("Width", [["fixed", "Fixed"], ["fill", "Fill"], ["hug", "Hug"]], node.sizing?.x ?? "fixed", (value) => setSizing("x", value as SizingMode)),
-    labeledSelect("Height", [["fixed", "Fixed"], ["fill", "Fill"], ["hug", "Hug"]], node.sizing?.y ?? "fixed", (value) => setSizing("y", value as SizingMode)),
+    labeledSelect(
+      "Width",
+      [
+        ["fixed", "Fixed"],
+        ["fill", "Fill"],
+        ["hug", "Hug"],
+      ],
+      node.sizing?.x ?? "fixed",
+      (value) => setSizing("x", value as SizingMode),
+    ),
+    labeledSelect(
+      "Height",
+      [
+        ["fixed", "Fixed"],
+        ["fill", "Fill"],
+        ["hug", "Hug"],
+      ],
+      node.sizing?.y ?? "fixed",
+      (value) => setSizing("y", value as SizingMode),
+    ),
   );
   sizingSection.appendChild(sizingRow);
   const setLimit = (key: "minW" | "maxW" | "minH" | "maxH", value: number | undefined): void => {
@@ -1979,7 +2079,7 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
   const ids = editor.selectedIds();
   const layout = editor.layout();
   const singleEntry = ids.length === 1 ? layout.get(ids[0]) : undefined;
-  const singleNode = ids.length === 1 ? singleEntry?.node ?? findNode(editor.doc.root, ids[0]) : null;
+  const singleNode = ids.length === 1 ? (singleEntry?.node ?? findNode(editor.doc.root, ids[0])) : null;
   const iconRevision = singleNode?.type === "icon" ? icons.revision : 0;
   if (!staleFor(container, editor, `${editor.docRevision}:${selectionKey(editor)}:${editor.cropId ?? ""}:${iconRevision}:${framework}`)) return;
   container.replaceChildren();
@@ -2011,31 +2111,66 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
       const first = selectedNodes[0];
       const appearance = el("div", "insp-row");
       appearance.append(
-        colorField(editor, first.fill, (value) => updateSelected(editor, (target) => { target.fill = value; })),
-        numberField("R", first.radius, (value) => updateSelected(editor, (target) => { target.radius = Math.max(0, value); })),
+        colorField(editor, first.fill, (value) =>
+          updateSelected(editor, (target) => {
+            target.fill = value;
+          }),
+        ),
+        numberField("R", first.radius, (value) =>
+          updateSelected(editor, (target) => {
+            target.radius = Math.max(0, value);
+          }),
+        ),
       );
       shared.appendChild(appearance);
       shared.appendChild(
-        numberField("Opacity", first.opacity, (value) => updateSelected(editor, (target) => { target.opacity = Math.min(1, Math.max(0, value)); })),
+        numberField("Opacity", first.opacity, (value) =>
+          updateSelected(editor, (target) => {
+            target.opacity = Math.min(1, Math.max(0, value));
+          }),
+        ),
       );
       const texts = selectedNodes.filter((entry) => entry.type === "text");
       if (texts.length > 0) {
         const firstText = texts[0];
         const typography = el("div", "insp-row");
         typography.append(
-          numberField("Size", firstText.fontSize, (value) => updateSelected(editor, (target) => { if (target.type === "text") target.fontSize = Math.max(1, value); })),
-          numberField("Weight", firstText.fontWeight, (value) => updateSelected(editor, (target) => { if (target.type === "text") target.fontWeight = Math.min(900, Math.max(100, value)); })),
+          numberField("Size", firstText.fontSize, (value) =>
+            updateSelected(editor, (target) => {
+              if (target.type === "text") target.fontSize = Math.max(1, value);
+            }),
+          ),
+          numberField("Weight", firstText.fontWeight, (value) =>
+            updateSelected(editor, (target) => {
+              if (target.type === "text") target.fontWeight = Math.min(900, Math.max(100, value));
+            }),
+          ),
         );
         shared.appendChild(typography);
         const spacing = el("div", "insp-row");
         spacing.append(
-          stepInput(numberField("Line height", firstText.lineHeight ?? 1.3, (value) => updateSelected(editor, (target) => { if (target.type === "text" && value > 0) target.lineHeight = value; })), "0.1"),
-          numberField("Spacing", firstText.letterSpacing ?? 0, (value) => updateSelected(editor, (target) => { if (target.type === "text") target.letterSpacing = value; })),
+          stepInput(
+            numberField("Line height", firstText.lineHeight ?? 1.3, (value) =>
+              updateSelected(editor, (target) => {
+                if (target.type === "text" && value > 0) target.lineHeight = value;
+              }),
+            ),
+            "0.1",
+          ),
+          numberField("Spacing", firstText.letterSpacing ?? 0, (value) =>
+            updateSelected(editor, (target) => {
+              if (target.type === "text") target.letterSpacing = value;
+            }),
+          ),
         );
         shared.appendChild(spacing);
         const textColorRow = el("div", "insp-row");
         textColorRow.appendChild(
-          colorField(editor, firstText.textColor, (value) => updateSelected(editor, (target) => { if (target.type === "text") target.textColor = value; })),
+          colorField(editor, firstText.textColor, (value) =>
+            updateSelected(editor, (target) => {
+              if (target.type === "text") target.textColor = value;
+            }),
+          ),
         );
         shared.appendChild(textColorRow);
       }
@@ -2043,8 +2178,12 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
     const sectionAlign = section(container, "Align");
     const grid = el("div", "insp-row three");
     const modes: Array<["left" | "hcenter" | "right" | "top" | "vcenter" | "bottom", string]> = [
-      ["left", "Left"], ["hcenter", "Center"], ["right", "Right"],
-      ["top", "Top"], ["vcenter", "Middle"], ["bottom", "Bottom"],
+      ["left", "Left"],
+      ["hcenter", "Center"],
+      ["right", "Right"],
+      ["top", "Top"],
+      ["vcenter", "Middle"],
+      ["bottom", "Bottom"],
     ];
     for (const [mode, label] of modes) {
       const button = el("button", "ghost-btn") as HTMLButtonElement;
@@ -2066,7 +2205,10 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
     };
     if (ids.length > 2) {
       const spacing = el("div", "insp-row");
-      for (const [axis, label] of [["x", "Space ↔"], ["y", "Space ↕"]] as const) {
+      for (const [axis, label] of [
+        ["x", "Space ↔"],
+        ["y", "Space ↕"],
+      ] as const) {
         spacing.appendChild(button(label, "Equal gaps between the outermost layers", () => editor.update((doc) => distributeLayers(doc, ids, axis))));
       }
       sectionAlign.appendChild(spacing);
@@ -2105,7 +2247,11 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
     }
   }
   const parent = ancestors[0] ?? null;
-  const copy = [...ancestors].reverse().concat(node).find((candidate) => Boolean(candidate.instance)) ?? null;
+  const copy =
+    [...ancestors]
+      .reverse()
+      .concat(node)
+      .find((candidate) => Boolean(candidate.instance)) ?? null;
 
   const title = el("div", "insp-title");
   const nameInput = document.createElement("input");
@@ -2124,18 +2270,37 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
 
   const geometry = section(container, "Position and size");
   const row1 = el("div", "insp-row");
-  const xField = numberField("X", node.x, (value) => updateSelected(editor, (target) => { target.x = value; }));
-  const yField = numberField("Y", node.y, (value) => updateSelected(editor, (target) => { target.y = value; }));
+  const xField = numberField("X", node.x, (value) =>
+    updateSelected(editor, (target) => {
+      target.x = value;
+    }),
+  );
+  const yField = numberField("Y", node.y, (value) =>
+    updateSelected(editor, (target) => {
+      target.y = value;
+    }),
+  );
   row1.append(xField, yField);
   const row2 = el("div", "insp-row");
-  const wField = numberField("W", node.w, (value) => updateSelected(editor, (target) => { target.w = Math.max(1, value); }));
-  const hField = numberField("H", node.h, (value) => updateSelected(editor, (target) => { target.h = Math.max(1, value); }));
+  const wField = numberField("W", node.w, (value) =>
+    updateSelected(editor, (target) => {
+      target.w = Math.max(1, value);
+    }),
+  );
+  const hField = numberField("H", node.h, (value) =>
+    updateSelected(editor, (target) => {
+      target.h = Math.max(1, value);
+    }),
+  );
   row2.append(wField, hField);
   geometryInputs.set(container, { x: inputOf(xField), y: inputOf(yField), w: inputOf(wField), h: inputOf(hField) });
   geometry.append(row1, row2);
   if (parent && !parent.stack) {
     const centerRow = el("div", "insp-row");
-    for (const [axis, label] of [["x", "Center ↔"], ["y", "Center ↕"]] as const) {
+    for (const [axis, label] of [
+      ["x", "Center ↔"],
+      ["y", "Center ↕"],
+    ] as const) {
       const button = el("button", "ghost-btn") as HTMLButtonElement;
       button.type = "button";
       button.textContent = label;
@@ -2149,13 +2314,25 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
   const appearance = section(container, "Appearance");
   const fillRow = el("div", "insp-row");
   fillRow.append(
-    colorField(editor, node.fill, (value) => updateSelected(editor, (target) => { target.fill = value; })),
-    numberField("R", node.radius, (value) => updateSelected(editor, (target) => { target.radius = Math.max(0, value); })),
+    colorField(editor, node.fill, (value) =>
+      updateSelected(editor, (target) => {
+        target.fill = value;
+      }),
+    ),
+    numberField("R", node.radius, (value) =>
+      updateSelected(editor, (target) => {
+        target.radius = Math.max(0, value);
+      }),
+    ),
   );
   appearance.append(fillRow);
   const appearanceRow = el("div", "insp-row");
   appearanceRow.append(
-    numberField("Opacity", node.opacity, (value) => updateSelected(editor, (target) => { target.opacity = Math.min(1, Math.max(0, value)); })),
+    numberField("Opacity", node.opacity, (value) =>
+      updateSelected(editor, (target) => {
+        target.opacity = Math.min(1, Math.max(0, value));
+      }),
+    ),
   );
   appearance.append(appearanceRow);
 
@@ -2163,45 +2340,71 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
     const textSection = section(container, "Text");
     const textRow = el("div", "insp-row");
     textRow.append(
-      numberField("Size", node.fontSize, (value) => updateSelected(editor, (target) => { target.fontSize = Math.max(1, value); })),
-      numberField("Weight", node.fontWeight, (value) => updateSelected(editor, (target) => { target.fontWeight = Math.min(900, Math.max(100, value)); })),
+      numberField("Size", node.fontSize, (value) =>
+        updateSelected(editor, (target) => {
+          target.fontSize = Math.max(1, value);
+        }),
+      ),
+      numberField("Weight", node.fontWeight, (value) =>
+        updateSelected(editor, (target) => {
+          target.fontWeight = Math.min(900, Math.max(100, value));
+        }),
+      ),
     );
     textSection.appendChild(textRow);
     const colorRow = el("div", "insp-row");
-    colorRow.appendChild(colorField(editor, node.textColor, (value) => updateSelected(editor, (target) => { target.textColor = value; })));
+    colorRow.appendChild(
+      colorField(editor, node.textColor, (value) =>
+        updateSelected(editor, (target) => {
+          target.textColor = value;
+        }),
+      ),
+    );
     textSection.appendChild(colorRow);
     const alignSeg = el("div", "seg");
     for (const option of ["left", "center", "right"] as const) {
       const button = el("button", option === node.align ? "active" : "") as HTMLButtonElement;
       button.type = "button";
       button.textContent = option;
-      button.addEventListener("click", () => updateSelected(editor, (target) => { target.align = option; }));
+      button.addEventListener("click", () =>
+        updateSelected(editor, (target) => {
+          target.align = option;
+        }),
+      );
       alignSeg.appendChild(button);
     }
     textSection.appendChild(alignSeg);
     textSection.appendChild(
-      textField("Font", node.fontFamily ?? "", (value) =>
-        updateSelected(editor, (target) => {
-          const family = value.trim();
-          if (family) target.fontFamily = family;
-          else delete target.fontFamily;
-        }),
+      textField(
+        "Font",
+        node.fontFamily ?? "",
+        (value) =>
+          updateSelected(editor, (target) => {
+            const family = value.trim();
+            if (family) target.fontFamily = family;
+            else delete target.fontFamily;
+          }),
         "Inter, sans-serif",
       ),
     );
     const typographyRow = el("div", "insp-row");
     typographyRow.append(
-      stepInput(numberField("Line height", node.lineHeight ?? 1.3, (value) =>
-        updateSelected(editor, (target) => {
-          if (!(value > 0)) return;
-          if (value === 1.3) delete target.lineHeight;
-          else target.lineHeight = value;
-        })), "0.1"),
+      stepInput(
+        numberField("Line height", node.lineHeight ?? 1.3, (value) =>
+          updateSelected(editor, (target) => {
+            if (!(value > 0)) return;
+            if (value === 1.3) delete target.lineHeight;
+            else target.lineHeight = value;
+          }),
+        ),
+        "0.1",
+      ),
       numberField("Letter spacing", node.letterSpacing ?? 0, (value) =>
         updateSelected(editor, (target) => {
           if (value === 0) delete target.letterSpacing;
           else target.letterSpacing = value;
-        })),
+        }),
+      ),
     );
     textSection.appendChild(typographyRow);
 
@@ -2308,7 +2511,11 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
   if (node.type === "frame") {
     const layoutSection = section(container, "Layout");
     const seg = el("div", "seg");
-    for (const [value, label] of [["none", "Free"], ["row", "Row"], ["column", "Column"]] as const) {
+    for (const [value, label] of [
+      ["none", "Free"],
+      ["row", "Row"],
+      ["column", "Column"],
+    ] as const) {
       const active = value === "none" ? !node.stack : node.stack?.dir === value;
       const button = el("button", active ? "active" : "") as HTMLButtonElement;
       button.type = "button";
@@ -2338,8 +2545,16 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
     if (node.stack) {
       const stackRow = el("div", "insp-row");
       stackRow.append(
-        numberField("Gap", node.stack.gap, (value) => updateSelected(editor, (target) => { if (target.stack) target.stack.gap = Math.max(0, value); })),
-        numberField("Pad", node.stack.pad, (value) => updateSelected(editor, (target) => { if (target.stack) target.stack.pad = Math.max(0, value); })),
+        numberField("Gap", node.stack.gap, (value) =>
+          updateSelected(editor, (target) => {
+            if (target.stack) target.stack.gap = Math.max(0, value);
+          }),
+        ),
+        numberField("Pad", node.stack.pad, (value) =>
+          updateSelected(editor, (target) => {
+            if (target.stack) target.stack.pad = Math.max(0, value);
+          }),
+        ),
       );
       layoutSection.appendChild(stackRow);
       const settingPad = (side: "padTop" | "padRight" | "padBottom" | "padLeft", value: number): void =>
@@ -2362,19 +2577,37 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
       layoutSection.append(padRow, padRow2);
       const alignmentRow = el("div", "insp-row");
       alignmentRow.append(
-        labeledSelect("Align", [["start", "Start"], ["center", "Center"], ["end", "End"], ["stretch", "Stretch"]], node.stack.align ?? "start", (value) =>
-          updateSelected(editor, (target) => {
-            if (!target.stack) return;
-            if (value === "start") delete target.stack.align;
-            else target.stack.align = value as StackAlign;
-          }),
+        labeledSelect(
+          "Align",
+          [
+            ["start", "Start"],
+            ["center", "Center"],
+            ["end", "End"],
+            ["stretch", "Stretch"],
+          ],
+          node.stack.align ?? "start",
+          (value) =>
+            updateSelected(editor, (target) => {
+              if (!target.stack) return;
+              if (value === "start") delete target.stack.align;
+              else target.stack.align = value as StackAlign;
+            }),
         ),
-        labeledSelect("Justify", [["start", "Start"], ["center", "Center"], ["end", "End"], ["between", "Space between"]], node.stack.justify ?? "start", (value) =>
-          updateSelected(editor, (target) => {
-            if (!target.stack) return;
-            if (value === "start") delete target.stack.justify;
-            else target.stack.justify = value as StackJustify;
-          }),
+        labeledSelect(
+          "Justify",
+          [
+            ["start", "Start"],
+            ["center", "Center"],
+            ["end", "End"],
+            ["between", "Space between"],
+          ],
+          node.stack.justify ?? "start",
+          (value) =>
+            updateSelected(editor, (target) => {
+              if (!target.stack) return;
+              if (value === "start") delete target.stack.justify;
+              else target.stack.justify = value as StackJustify;
+            }),
         ),
       );
       layoutSection.appendChild(alignmentRow);
@@ -2715,11 +2948,14 @@ function addForm(className: string, placeholder: string, buttonLabel: string, on
   return form;
 }
 
-const screenCallbacks = new WeakMap<HTMLElement, {
-  onJump: (id: string) => void;
-  onCopy: (text: string, label: string) => void;
-  onExportImage: (frames: Array<{ frameId: string; title?: string }>, name: string) => void;
-}>();
+const screenCallbacks = new WeakMap<
+  HTMLElement,
+  {
+    onJump: (id: string) => void;
+    onCopy: (text: string, label: string) => void;
+    onExportImage: (frames: Array<{ frameId: string; title?: string }>, name: string) => void;
+  }
+>();
 
 /** The app's screens: flow graph, states per screen, connections and issues. */
 export function renderScreens(
@@ -2790,7 +3026,15 @@ export function renderScreens(
     "aria-label": "Screen flow",
   });
   const defs = svgEl("defs");
-  const marker = svgEl("marker", { id: "flow-arrow", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto-start-reverse" });
+  const marker = svgEl("marker", {
+    id: "flow-arrow",
+    viewBox: "0 0 10 10",
+    refX: "9",
+    refY: "5",
+    markerWidth: "6",
+    markerHeight: "6",
+    orient: "auto-start-reverse",
+  });
   marker.appendChild(svgEl("path", { d: "M 0 0 L 10 5 L 0 10 z", class: "flow-arrow-head" }));
   defs.appendChild(marker);
   svg.appendChild(defs);
@@ -2858,9 +3102,7 @@ export function renderScreens(
         screen.states.flatMap((state) =>
           state.frameIds.map((frameId, index) => ({
             frameId,
-            title: screen.states.length > 1 || state.frameIds.length > 1
-              ? state.frameIds.length > 1 ? `${state.name} ${index + 1}` : state.name
-              : undefined,
+            title: screen.states.length > 1 || state.frameIds.length > 1 ? (state.frameIds.length > 1 ? `${state.name} ${index + 1}` : state.name) : undefined,
           })),
         ),
         screen.id,
@@ -2886,9 +3128,7 @@ export function renderScreens(
         exportFrames(
           state.frameIds.map((frameId, index) => ({
             frameId,
-            title: screen.states.length > 1 || state.frameIds.length > 1
-              ? state.frameIds.length > 1 ? `${state.name} ${index + 1}` : state.name
-              : undefined,
+            title: screen.states.length > 1 || state.frameIds.length > 1 ? (state.frameIds.length > 1 ? `${state.name} ${index + 1}` : state.name) : undefined,
           })),
           `${screen.id} ${state.name}`,
         ),
@@ -2912,9 +3152,7 @@ export function renderScreens(
 
     const links = el("div", "screen-links");
     for (const edge of screen.outgoing) {
-      links.appendChild(
-        connectionRow("→", `${edge.to}${edge.toState ? ` · ${edge.toState}` : ""}`, edge.nodeName, () => jump(edge.nodeId)),
-      );
+      links.appendChild(connectionRow("→", `${edge.to}${edge.toState ? ` · ${edge.toState}` : ""}`, edge.nodeName, () => jump(edge.nodeId)));
     }
     for (const edge of screen.incoming) {
       links.appendChild(connectionRow("←", edge.from, edge.nodeName, () => jump(edge.nodeId)));

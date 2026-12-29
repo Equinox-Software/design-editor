@@ -14,10 +14,10 @@ afterAll(() => {
 const PAGES: Record<string, string> = {
   "/api/docs": JSON.stringify([
     { slug: "README", title: "Home" },
-    { slug: "factory", title: "Factory" }
+    { slug: "factory", title: "Factory" },
   ]),
   "/api/docs/README": "# Home\n\nHello **world**",
-  "/api/docs/factory": "# Factory\n\nBody"
+  "/api/docs/factory": "# Factory\n\nBody",
 };
 
 function stubFetch(pages: Record<string, string>): void {
@@ -31,7 +31,7 @@ function elements(): { nav: HTMLElement; article: HTMLElement; summary: HTMLElem
   return {
     nav: document.createElement("nav"),
     article: document.createElement("article"),
-    summary: document.createElement("span")
+    summary: document.createElement("span"),
   };
 }
 
@@ -130,10 +130,10 @@ describe("docs cross-links", () => {
     stubFetch({
       "/api/docs": JSON.stringify([
         { slug: "one", title: "One" },
-        { slug: "two", title: "Two" }
+        { slug: "two", title: "Two" },
       ]),
       "/api/docs/one": "# One\n\nSee [Two](two.md)",
-      "/api/docs/two": "# Two\n\nBody"
+      "/api/docs/two": "# Two\n\nBody",
     });
     const { nav, article, summary } = elements();
     createDocsView(nav, article, summary).show();

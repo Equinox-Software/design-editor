@@ -119,7 +119,13 @@ function stackSlot(parent: DesignNode, layout: Map<string, LayoutEntry>, moving:
   const next = entries[index];
   const previous = entries[index - 1];
   const beside = next ?? previous;
-  if (!beside) return { index, line: isRow ? { x: frame.x + pad, y: frame.y + pad, w: 0, h: Math.max(0, frame.h - pad * 2) } : { x: frame.x + pad, y: frame.y + pad, w: Math.max(0, frame.w - pad * 2), h: 0 } };
+  if (!beside)
+    return {
+      index,
+      line: isRow
+        ? { x: frame.x + pad, y: frame.y + pad, w: 0, h: Math.max(0, frame.h - pad * 2) }
+        : { x: frame.x + pad, y: frame.y + pad, w: Math.max(0, frame.w - pad * 2), h: 0 },
+    };
   if (isRow) return { index, line: { x: next ? next.x - gap / 2 : previous.x + previous.w + gap / 2, y: beside.y, w: 0, h: beside.h } };
   return { index, line: { x: beside.x, y: next ? next.y - gap / 2 : previous.y + previous.h + gap / 2, w: beside.w, h: 0 } };
 }

@@ -110,7 +110,8 @@ export function showTour(options: TourOptions = {}): TourHandle {
   }
   const storage = storageFor(options);
   const dialog = document.createElement("dialog");
-  dialog.className = "tour m-auto w-[min(480px,calc(100vw-32px))] max-h-[calc(100dvh-32px)] overflow-auto overscroll-contain rounded-2xl border border-slate-border bg-slate-surface p-0 text-slate-text shadow-xl";
+  dialog.className =
+    "tour m-auto w-[min(480px,calc(100vw-32px))] max-h-[calc(100dvh-32px)] overflow-auto overscroll-contain rounded-2xl border border-slate-border bg-slate-surface p-0 text-slate-text shadow-xl";
   dialog.setAttribute("aria-labelledby", "tour-title");
   dialog.setAttribute("closedby", "any");
 

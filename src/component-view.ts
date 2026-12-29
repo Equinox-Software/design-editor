@@ -3,7 +3,17 @@
 import type { Editor } from "./state.ts";
 import type { DesignNode } from "./model.ts";
 import { findNode, walkNodes } from "./model.ts";
-import { componentObstacle, createInstance, freeComponentName, instanceAround, instancesOf, mastersOf, overridesOf, resetInstance, unlinkInstance } from "./instances.ts";
+import {
+  componentObstacle,
+  createInstance,
+  freeComponentName,
+  instanceAround,
+  instancesOf,
+  mastersOf,
+  overridesOf,
+  resetInstance,
+  unlinkInstance,
+} from "./instances.ts";
 import { dropPlace, moveInto } from "./structure.ts";
 import { createScreenPicture } from "./screen-picture.ts";
 import { componentsFor, createComponentLayer, frameworkLabel, type ComponentId, type Framework } from "./components.ts";
@@ -159,7 +169,8 @@ export function renderComponents(editor: Editor, container: HTMLElement, summary
   if (masters.length === 0) {
     const note = document.createElement("p");
     note.className = "empty-note";
-    note.textContent = "No reusable components yet. Select a layer on the canvas and choose “Create component” from its menu. Copies of it follow every later change.";
+    note.textContent =
+      "No reusable components yet. Select a layer on the canvas and choose “Create component” from its menu. Copies of it follow every later change.";
     cards.appendChild(note);
   }
   cards.append(

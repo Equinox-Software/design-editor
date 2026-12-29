@@ -124,9 +124,34 @@ function tokenize(source: string): Token[] {
   return tokens;
 }
 
-const MODIFIERS = new Set(["public", "protected", "private", "static", "final", "abstract", "synchronized", "native", "transient", "volatile", "strictfp", "default", "sealed"]);
+const MODIFIERS = new Set([
+  "public",
+  "protected",
+  "private",
+  "static",
+  "final",
+  "abstract",
+  "synchronized",
+  "native",
+  "transient",
+  "volatile",
+  "strictfp",
+  "default",
+  "sealed",
+]);
 const PRIMITIVES = new Set(["int", "long", "short", "byte", "char", "boolean", "float", "double", "void"]);
-const LEVELS: string[][] = [["||"], ["&&"], ["|"], ["^"], ["&"], ["==", "!="], ["<", ">", "<=", ">=", "instanceof"], ["<<", ">>", ">>>"], ["+", "-"], ["*", "/", "%"]];
+const LEVELS: string[][] = [
+  ["||"],
+  ["&&"],
+  ["|"],
+  ["^"],
+  ["&"],
+  ["==", "!="],
+  ["<", ">", "<=", ">=", "instanceof"],
+  ["<<", ">>", ">>>"],
+  ["+", "-"],
+  ["*", "/", "%"],
+];
 const ASSIGNS = new Set(["=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<="]);
 
 class Parser {

@@ -129,7 +129,10 @@ export function isMessageFile(path: string): boolean {
   const normalized = path.replaceAll("\\", "/");
   const base = normalized.slice(normalized.lastIndexOf("/") + 1);
   if (/\.properties$/i.test(base)) {
-    const folder = normalized.slice(0, normalized.lastIndexOf("/")).split("/").some((part) => MESSAGE_FOLDER.test(part));
+    const folder = normalized
+      .slice(0, normalized.lastIndexOf("/"))
+      .split("/")
+      .some((part) => MESSAGE_FOLDER.test(part));
     return folder || /^(messages|translations?|labels)(?:[._-][\w-]+)?\.properties$/i.test(base);
   }
   return /^(messages|translations?)(?:[._-][\w-]+)?\.json$/i.test(base);

@@ -51,8 +51,7 @@ export function deviceOf(width: number): Device {
 /** Number of lines a text takes at a width. */
 export type CountLines = (node: DesignNode, width: number) => number;
 
-const estimateLines: CountLines = (node, width) =>
-  wrapTextSpaced(textOfNode(node), width, node.fontSize, node.fontWeight, node.letterSpacing ?? 0).length;
+const estimateLines: CountLines = (node, width) => wrapTextSpaced(textOfNode(node), width, node.fontSize, node.fontWeight, node.letterSpacing ?? 0).length;
 
 interface Context {
   /** Null when a layer only gets another size, whatever the screen. */
@@ -282,7 +281,8 @@ function adaptStack(parent: DesignNode, w: number, context: Context): DesignNode
     const fixed = visible.filter((child) => sizeMode(child, "x") !== "fill");
     const fixedWidth = sum(fixed.map((child) => (sizeMode(child, "x") === "hug" ? Math.min(newInner, Math.max(1, hugWidth(child))) : child.w)));
     for (const child of visible) {
-      if (sizeMode(child, "x") === "fill") widths.set(child, Math.max(1, (newInner - gap * Math.max(0, visible.length - 1) - fixedWidth) / Math.max(1, flexible.length)));
+      if (sizeMode(child, "x") === "fill")
+        widths.set(child, Math.max(1, (newInner - gap * Math.max(0, visible.length - 1) - fixedWidth) / Math.max(1, flexible.length)));
       else if (sizeMode(child, "x") === "hug") widths.set(child, Math.min(newInner, Math.max(1, hugWidth(child))));
       else widths.set(child, child.w);
     }
@@ -381,14 +381,14 @@ function adaptSingle(parent: DesignNode, child: DesignNode, w: number, context: 
 
 /** Boxes drawn side by side that together fill much of the parent. */
 function columnRows(parent: DesignNode): DesignNode[][] {
-  const free = parent.children.filter((child) => child.visible && isBox(child) && !child.resize?.x && child.w >= 80 && child.x >= 0 && right(child) <= parent.w + 0.5);
+  const free = parent.children.filter(
+    (child) => child.visible && isBox(child) && !child.resize?.x && child.w >= 80 && child.x >= 0 && right(child) <= parent.w + 0.5,
+  );
   const rows: DesignNode[][] = [];
   const taken = new Set<DesignNode>();
   for (const seed of free) {
     if (taken.has(seed)) continue;
-    const row = free
-      .filter((child) => !taken.has(child) && overlapY(seed, child) >= Math.min(seed.h, child.h) / 2)
-      .sort((a, b) => a.x - b.x);
+    const row = free.filter((child) => !taken.has(child) && overlapY(seed, child) >= Math.min(seed.h, child.h) / 2).sort((a, b) => a.x - b.x);
     const separate = row.every((child, index) => index === 0 || child.x >= right(row[index - 1]) - 1);
     if (row.length < 2 || !separate || sum(row.map((child) => child.w)) < parent.w * COLUMNS_SHARE) continue;
     for (const child of row) taken.add(child);
@@ -463,7 +463,7 @@ function flow(blocks: Block[]): Array<Block & { to: Box; dy: number }> {
       const gap = from.y - bottom(above.from);
       if (gap >= -1 && overlapX(from, above.from) > 0) to.y = Math.max(to.y, bottom(above.to) + Math.min(gap, KEPT_GAP));
     }
-    for (let hit: Block & { to: Box } | undefined; (hit = placed.find((other) => overlaps(to, other.to) && !overlaps(from, other.from))); ) {
+    for (let hit: (Block & { to: Box }) | undefined; (hit = placed.find((other) => overlaps(to, other.to) && !overlaps(from, other.from)));) {
       to.y = bottom(hit.to) + 8;
     }
     placed.push({ ...block, to, dy: to.y - start });
@@ -500,7 +500,9 @@ function stretchStackHeights(parent: DesignNode, change: number): DesignNode[] {
   if (fills.length > 0) {
     const fixedHeight = sum(visible.filter((child) => sizeMode(child, "y") !== "fill").map((child) => child.h));
     const share = Math.max(1, (inner - gap * Math.max(0, visible.length - 1) - fixedHeight) / fills.length);
-    return parent.children.map((child) => (fills.includes(child) ? adaptHeight(child, share) : sizeMode(child, "y") === "hug" ? { ...child, h: hugHeight(child, child.w) } : child));
+    return parent.children.map((child) =>
+      fills.includes(child) ? adaptHeight(child, share) : sizeMode(child, "y") === "hug" ? { ...child, h: hugHeight(child, child.w) } : child,
+    );
   }
   const chosen = visible.filter((child) => child.resize?.y === "stretch");
   const filled = Math.abs(sum(visible.map((child) => child.h)) + gap * (visible.length - 1) - inner) <= 1;
@@ -561,7 +563,11 @@ export function widthFits(root: DesignNode): Map<string, { fits: boolean; name: 
 }
 
 /** Names of layers that fit their parent as drawn but stick out of it in the adapted copy. */
-export function brokenLayers(original: DesignNode, adapted: DesignNode, before: ReadonlyMap<string, { fits: boolean; name: string }> = widthFits(original)): string[] {
+export function brokenLayers(
+  original: DesignNode,
+  adapted: DesignNode,
+  before: ReadonlyMap<string, { fits: boolean; name: string }> = widthFits(original),
+): string[] {
   const broken: string[] = [];
   const visit = (parent: DesignNode): void => {
     if (!parent.stack) {

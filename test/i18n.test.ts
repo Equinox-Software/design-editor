@@ -1,13 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-  isMessageFile,
-  mergeMessageFiles,
-  messagesLanguage,
-  messagesToJson,
-  messagesToProperties,
-  parseMessagesJson,
-  parseProperties,
-} from "../src/i18n.ts";
+import { isMessageFile, mergeMessageFiles, messagesLanguage, messagesToJson, messagesToProperties, parseMessagesJson, parseProperties } from "../src/i18n.ts";
 
 describe("message catalogs", () => {
   test("reads flat, nested and react-intl messages.json files", () => {

@@ -262,7 +262,15 @@ describe("renderCanvas", () => {
 describe("icon layers", () => {
   test("renders the MUI glyph and swaps it when the variant changes", () => {
     const design = createDoc("icons");
-    const node = createNode("icon", { name: "Home", icon: { library: "mui", name: "Home", variant: "filled" }, x: 10, y: 10, w: 32, h: 32, textColor: "#ff0000" });
+    const node = createNode("icon", {
+      name: "Home",
+      icon: { library: "mui", name: "Home", variant: "filled" },
+      x: 10,
+      y: 10,
+      w: 32,
+      h: 32,
+      textColor: "#ff0000",
+    });
     design.root.push(node);
     const r = refs();
     renderCanvas(r, design, computeLayout(design), view, options());

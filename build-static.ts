@@ -111,9 +111,7 @@ export async function buildStatic(options: StaticBuildOptions = {}): Promise<Sta
   await Bun.write(join(out, "index.html"), single);
 
   if (!options.quiet) {
-    console.log(
-      `static editor in ${out}: self-contained index.html, app.js, styles.css, ${entries.length} docs pages, vercel.json`
-    );
+    console.log(`static editor in ${out}: self-contained index.html, app.js, styles.css, ${entries.length} docs pages, vercel.json`);
   }
   return { out, pages: entries.length };
 }

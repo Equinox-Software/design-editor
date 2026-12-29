@@ -52,15 +52,21 @@ function fakeFetch(calls: Call[], overrides: Record<string, () => Response> = {}
     const override = overrides[`${method} ${url.split("?")[0]}`];
     if (override) return override();
     if (url === "api/projects" && method === "GET") return Response.json(payload);
-    if (url === "api/projects" && method === "POST") return Response.json({ name: "fresh", path: "/workspace/fresh", files: [{ path: "fresh.slate", name: "fresh.slate", size: 10, modified: 0 }] }, { status: 201 });
+    if (url === "api/projects" && method === "POST")
+      return Response.json(
+        { name: "fresh", path: "/workspace/fresh", files: [{ path: "fresh.slate", name: "fresh.slate", size: 10, modified: 0 }] },
+        { status: 201 },
+      );
     if (url.startsWith("api/projects/import")) return Response.json({ name: "imported", path: "/workspace/imported", files: [] }, { status: 201 });
     if (url === "api/projects/demo/framework" && method === "PUT") return Response.json({ ...PROJECT, framework: JSON.parse(body).framework });
     if (url === "api/projects/demo/history" && method === "GET") return Response.json({ entries: HISTORY });
     if (url.startsWith("api/projects/demo/history/") && method === "GET") return Response.json({ entry: HISTORY[0], files: [], patch: PATCH });
     if (url.endsWith("/restore") && method === "POST") return Response.json({ restored: HISTORY[1] });
-    if (url === "api/projects/demo/codebase" && method === "POST") return Response.json({ ...PROJECT, codebase: { path: "/home/user", name: "user", connectedAt: "", exists: true } });
+    if (url === "api/projects/demo/codebase" && method === "POST")
+      return Response.json({ ...PROJECT, codebase: { path: "/home/user", name: "user", connectedAt: "", exists: true } });
     if (url === "api/projects/linked/codebase" && method === "DELETE") return Response.json({ ...LINKED, codebase: null });
-    if (url.startsWith("api/projects/demo/file") && method === "PUT") return Response.json({ saved: true, project: "demo", path: "screens/home.slate", version: HISTORY[0] });
+    if (url.startsWith("api/projects/demo/file") && method === "PUT")
+      return Response.json({ saved: true, project: "demo", path: "screens/home.slate", version: HISTORY[0] });
     if (url.startsWith("api/projects/demo/file")) return new Response('name "Home"');
     if (url.startsWith("api/projects/fresh/file")) return new Response('name "Fresh"');
     if (url.startsWith("api/fs/browse")) return Response.json({ path: "/home/user", parent: "/home", dirs: [{ name: "designs", path: "/home/user/designs" }] });
@@ -230,11 +236,7 @@ describe("projects view", () => {
     const container = document.createElement("div") as unknown as HTMLElement;
     let finish: ((response: Response) => void) | null = null;
     const request = (async () => new Promise<Response>((resolve) => (finish = resolve))) as unknown as typeof fetch;
-    const view = createProjectsView(
-      container,
-      { openFile: () => {}, active: () => null, toast: () => {} },
-      { request },
-    );
+    const view = createProjectsView(container, { openFile: () => {}, active: () => null, toast: () => {} }, { request });
     const loading = view.reload();
     expect(container.querySelector(".skeleton-projects")).toBeTruthy();
     expect(container.querySelectorAll(".skeleton-card").length).toBe(3);
@@ -248,12 +250,15 @@ describe("projects view", () => {
 
   test("the project framework is chosen in the project settings", async () => {
     const asked: Array<{ project: string; framework: string }> = [];
-    const h = await setup({}, {
-      confirmFrameworkChange: async (project, framework) => {
-        asked.push({ project: project.name, framework });
-        return true;
+    const h = await setup(
+      {},
+      {
+        confirmFrameworkChange: async (project, framework) => {
+          asked.push({ project: project.name, framework });
+          return true;
+        },
       },
-    });
+    );
     const card = [...h.container.querySelectorAll(".project-card")].find((item) => item.textContent?.includes("demo")) as HTMLElement;
     const select = card.querySelector(".project-framework") as HTMLSelectElement;
     expect(select.value).toBe("mui");

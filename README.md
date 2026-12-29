@@ -49,10 +49,10 @@ artifacts on every push to `main`. Local packaging commands are in
 
 ## Showcase
 
-| Screens, states & flow | Preview on every viewport |
-| --- | --- |
-| ![Screens flow graph and cards](docs/assets/screenshot-screens.png) | ![Preview mode with phone viewport](docs/assets/screenshot-preview.png) |
-| **Component library & frameworks** | **JSONForms layouts & i18n** |
+| Screens, states & flow                                                                 | Preview on every viewport                                                     |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| ![Screens flow graph and cards](docs/assets/screenshot-screens.png)                    | ![Preview mode with phone viewport](docs/assets/screenshot-preview.png)       |
+| **Component library & frameworks**                                                     | **JSONForms layouts & i18n**                                                  |
 | ![Components library with framework components](docs/assets/screenshot-components.png) | ![JSONForms layout and messages editor](docs/assets/screenshot-jsonforms.png) |
 
 **Settings, docs and resources** - one page for canvas defaults, keyboard,
@@ -130,17 +130,17 @@ flowchart LR
 
 ![Lines of code by area](docs/assets/codebase-chart.svg)
 
-| Layer | Modules | Responsibility |
-| --- | --- | --- |
-| **Editor UI** | `index.html`, `styles.css`, `src/main.ts`, `src/panels.ts`, `src/canvas.ts`, `src/interaction.ts` | Markup, design-system CSS, wiring, reconciling DOM renderer, pointer/keyboard input, panels and inspector |
-| **State & model** | `src/model.ts`, `src/state.ts`, `src/layout.ts`, `src/snap.ts`, `src/structure.ts`, `src/clipboard.ts` | Document tree, selection/undo history, absolute layout with stacks, snapping, grouping and paste |
-| **Pure core** | `src/format.ts`, `src/checks.ts`, `src/flow.ts`, `src/components.ts`, `src/viewport.ts`, `src/agent.ts`, `src/agent-diff.ts`, `src/find.ts`, `src/overview.ts` | `.slate` parse/serialize, design checks, screens/links analysis, framework component looks, responsive rules, local command agent and change previews |
-| **Code bridges** | `src/jsonforms.ts`, `src/form-layout.ts`, `src/egui.ts`, `src/export-image.ts`, `src/icons.ts`, `src/icon-browser.ts` | JSONForms UI schema ⇄ design + MUI previews, egui import/export, SVG/PNG mock sheets, icon catalogs |
-| **Preview & live** | `src/preview.ts`, `src/live.ts`, `src/live-bridge.ts`, `src/live-capture.ts`, `src/live-shot.ts`, `src/live-protocol.ts` | Device previews and navigation, live app proxy/bridge, in-place style editing, page capture and media capture |
-| **Docs & helpers** | `src/i18n.ts`, `src/settings.ts`, `src/projects.ts`, `src/file-session.ts`, `src/docs.ts`, `src/markdown.ts`, `src/mermaid.ts`, `src/theme.ts`, `src/skeleton.ts` | Message catalogs (`.properties` and React `messages.json`), browser settings, workspace client, docs/Markdown/Mermaid rendering, themes, loading skeletons |
-| **Server & workspace** | `serve.ts`, `project-server.ts`, `docs-server.ts`, `live-server.ts`, `build-static.ts` | On-the-fly bundling, static export, git-versioned projects, docs endpoint, loopback live proxy |
-| **Codebase scanner** | `codebase/scan.ts`, `codebase/java-project.ts`, `codebase/java.ts`, `codebase/java-ui.ts`, `codebase/swt-layout.ts` | Finds Tabris/Java pages and JSONForms forms, runs Java builders/templates and draws screens with translated texts |
-| **MCP & tooling** | `mcp/slate-layout.ts`, `src/cli.ts`, `src/edit.ts`, `src/raster.ts`, `tools/build-mui-icons.ts`, `bench/render.bench.ts` | Editing/flow/JSONForms/PNG MCP tools, the `slate` CLI, pure editing ops, PNG rasterizer, icon catalog builder, render benchmark |
+| Layer                  | Modules                                                                                                                                                           | Responsibility                                                                                                                                             |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Editor UI**          | `index.html`, `styles.css`, `src/main.ts`, `src/panels.ts`, `src/canvas.ts`, `src/interaction.ts`                                                                 | Markup, design-system CSS, wiring, reconciling DOM renderer, pointer/keyboard input, panels and inspector                                                  |
+| **State & model**      | `src/model.ts`, `src/state.ts`, `src/layout.ts`, `src/snap.ts`, `src/structure.ts`, `src/clipboard.ts`                                                            | Document tree, selection/undo history, absolute layout with stacks, snapping, grouping and paste                                                           |
+| **Pure core**          | `src/format.ts`, `src/checks.ts`, `src/flow.ts`, `src/components.ts`, `src/viewport.ts`, `src/agent.ts`, `src/agent-diff.ts`, `src/find.ts`, `src/overview.ts`    | `.slate` parse/serialize, design checks, screens/links analysis, framework component looks, responsive rules, local command agent and change previews      |
+| **Code bridges**       | `src/jsonforms.ts`, `src/form-layout.ts`, `src/egui.ts`, `src/export-image.ts`, `src/icons.ts`, `src/icon-browser.ts`                                             | JSONForms UI schema ⇄ design + MUI previews, egui import/export, SVG/PNG mock sheets, icon catalogs                                                        |
+| **Preview & live**     | `src/preview.ts`, `src/live.ts`, `src/live-bridge.ts`, `src/live-capture.ts`, `src/live-shot.ts`, `src/live-protocol.ts`                                          | Device previews and navigation, live app proxy/bridge, in-place style editing, page capture and media capture                                              |
+| **Docs & helpers**     | `src/i18n.ts`, `src/settings.ts`, `src/projects.ts`, `src/file-session.ts`, `src/docs.ts`, `src/markdown.ts`, `src/mermaid.ts`, `src/theme.ts`, `src/skeleton.ts` | Message catalogs (`.properties` and React `messages.json`), browser settings, workspace client, docs/Markdown/Mermaid rendering, themes, loading skeletons |
+| **Server & workspace** | `serve.ts`, `project-server.ts`, `docs-server.ts`, `live-server.ts`, `build-static.ts`                                                                            | On-the-fly bundling, static export, git-versioned projects, docs endpoint, loopback live proxy                                                             |
+| **Codebase scanner**   | `codebase/scan.ts`, `codebase/java-project.ts`, `codebase/java.ts`, `codebase/java-ui.ts`, `codebase/swt-layout.ts`                                               | Finds Tabris/Java pages and JSONForms forms, runs Java builders/templates and draws screens with translated texts                                          |
+| **MCP & tooling**      | `mcp/slate-layout.ts`, `src/cli.ts`, `src/edit.ts`, `src/raster.ts`, `tools/build-mui-icons.ts`, `bench/render.bench.ts`                                          | Editing/flow/JSONForms/PNG MCP tools, the `slate` CLI, pure editing ops, PNG rasterizer, icon catalog builder, render benchmark                            |
 
 The canvas reconciles its DOM: layers keep their elements between renders and
 only changed properties are written. Panels cache on the document revision, so
@@ -235,22 +235,22 @@ a browser.
 }
 ```
 
-| MCP tool | What it does |
-| --- | --- |
-| `layout_compute` | Every node's resolved world rectangle in tree order (stacks resolved) |
-| `layout_node` | One node by id: local/world rect, style, text, children |
-| `layout_check` | Overflow, unknown `@tokens`, empty sizes, sibling overlaps |
-| `layout_place` | Move/resize a node and return the updated design |
-| `layout_stack` | Make a frame's children a row/column stack, or unstack |
-| `layout_fit` | The zoom/pan a viewport of a given size would get |
-| `flow_overview`, `flow_link`, `flow_screen`, `flow_export` | Read and edit screen states, links and flow exports |
-| `form_import`, `form_export`, `form_check` | JSONForms layouts and validation |
-| `mock_export` | Render screens as SVG mock sheets |
-| `node_add`, `node_update`, `node_delete` | Add, edit and delete layers in the design |
-| `token_set`, `component_create` | Set tokens and make reusable components |
-| `checks_run` | Run the editor's design checks (text or JSON) |
-| `render_png` | Render a screen/state as PNG image content (or to a file) |
-| `i18n_export` | Export form messages as `messages.json` or `.properties` |
+| MCP tool                                                   | What it does                                                          |
+| ---------------------------------------------------------- | --------------------------------------------------------------------- |
+| `layout_compute`                                           | Every node's resolved world rectangle in tree order (stacks resolved) |
+| `layout_node`                                              | One node by id: local/world rect, style, text, children               |
+| `layout_check`                                             | Overflow, unknown `@tokens`, empty sizes, sibling overlaps            |
+| `layout_place`                                             | Move/resize a node and return the updated design                      |
+| `layout_stack`                                             | Make a frame's children a row/column stack, or unstack                |
+| `layout_fit`                                               | The zoom/pan a viewport of a given size would get                     |
+| `flow_overview`, `flow_link`, `flow_screen`, `flow_export` | Read and edit screen states, links and flow exports                   |
+| `form_import`, `form_export`, `form_check`                 | JSONForms layouts and validation                                      |
+| `mock_export`                                              | Render screens as SVG mock sheets                                     |
+| `node_add`, `node_update`, `node_delete`                   | Add, edit and delete layers in the design                             |
+| `token_set`, `component_create`                            | Set tokens and make reusable components                               |
+| `checks_run`                                               | Run the editor's design checks (text or JSON)                         |
+| `render_png`                                               | Render a screen/state as PNG image content (or to a file)             |
+| `i18n_export`                                              | Export form messages as `messages.json` or `.properties`              |
 
 - **Invariants:** `.slate` serialization is deterministic (sorted keys, stable
   numbers); pure modules (`model`, `layout`, `format`, `flow`, `checks`,
@@ -263,19 +263,19 @@ a browser.
 
 ## Documentation
 
-| Page | What it covers |
-| --- | --- |
-| [Design editor](docs/design-editor.md) | Canvas, views, themes, component looks, settings and the `.slate` format |
-| [Projects](docs/projects.md) | Workspaces, templates, git history, codebases, autosave and API |
-| [Screens, states and links](docs/screens.md) | Flow model, Screens tab, preview mode and viewport adaptation |
-| [Comments](docs/comments.md) | Markdown review notes and Mermaid comment syntax |
-| [JSONForms layouts](docs/jsonforms.md) | Import/export, MUI control inference, messages and i18n |
-| [egui apps](docs/egui.md) | Rust egui export and import |
-| [Icons](docs/icons.md) | Icon layers and the MUI/Iconify browser |
-| [Live UI editing](docs/live.md) | Running apps, bridge, CSS overrides and media capture |
-| [Keyboard shortcuts](docs/shortcuts.md) | Every shortcut |
-| [Development](docs/development.md) | Running, testing, building, deploying and MCP |
-| [Changelog](docs/changelog.md) | User-visible changes, newest first |
+| Page                                         | What it covers                                                           |
+| -------------------------------------------- | ------------------------------------------------------------------------ |
+| [Design editor](docs/design-editor.md)       | Canvas, views, themes, component looks, settings and the `.slate` format |
+| [Projects](docs/projects.md)                 | Workspaces, templates, git history, codebases, autosave and API          |
+| [Screens, states and links](docs/screens.md) | Flow model, Screens tab, preview mode and viewport adaptation            |
+| [Comments](docs/comments.md)                 | Markdown review notes and Mermaid comment syntax                         |
+| [JSONForms layouts](docs/jsonforms.md)       | Import/export, MUI control inference, messages and i18n                  |
+| [egui apps](docs/egui.md)                    | Rust egui export and import                                              |
+| [Icons](docs/icons.md)                       | Icon layers and the MUI/Iconify browser                                  |
+| [Live UI editing](docs/live.md)              | Running apps, bridge, CSS overrides and media capture                    |
+| [Keyboard shortcuts](docs/shortcuts.md)      | Every shortcut                                                           |
+| [Development](docs/development.md)           | Running, testing, building, deploying and MCP                            |
+| [Changelog](docs/changelog.md)               | User-visible changes, newest first                                       |
 
 ## Shortcuts
 

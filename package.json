@@ -17,6 +17,9 @@
     "test:e2e": "bun test test/server.e2e.test.ts test/static.e2e.test.ts test/targets.e2e.test.ts",
     "smoke": "bun run scripts/smoke.ts",
     "typecheck": "tsc --noEmit",
+    "lint": "bun --smol lint --no-script",
+    "fmt": "bun --smol fmt --no-script --ignore-pattern styles.css --ignore-pattern src/legacy.css --ignore-pattern bun.lock",
+    "fmt:check": "bun --smol fmt --no-script --check --ignore-pattern styles.css --ignore-pattern src/legacy.css --ignore-pattern bun.lock",
     "package": "bun run scripts/package.ts",
     "slate": "bun run slate.ts"
   },

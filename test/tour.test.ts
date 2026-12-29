@@ -1,15 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import {
-  TOUR_STEPS,
-  TOUR_STORAGE_KEY,
-  markTourSeen,
-  maybeShowTour,
-  shouldShowTour,
-  showTour,
-  tourSeen,
-  type TourHandle,
-} from "../src/tour.ts";
+import { TOUR_STEPS, TOUR_STORAGE_KEY, markTourSeen, maybeShowTour, shouldShowTour, showTour, tourSeen, type TourHandle } from "../src/tour.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
 const doc = window.document as unknown as Document;

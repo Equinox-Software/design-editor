@@ -136,21 +136,21 @@ stay usable either way.
 
 `serve.ts` exposes the workspace over HTTP (see `project-server.ts`):
 
-| Route | What it does |
-| --- | --- |
-| `GET /api/projects` | Workspace root, templates (with descriptions) and every project with its files and codebase. |
-| `POST /api/projects` | Create a project: `{ name, template }`. |
-| `POST /api/projects/import` | `{ kind: "git", url, name?, template? }` or `{ kind: "folder", path, name?, template? }`. |
-| `GET /api/projects/<name>/file?path=` | Read one file. |
-| `PUT /api/projects/<name>/file?path=` | Write one file; returns the new version. |
-| `PUT /api/projects/<name>/framework` | Save the project's framework: `{ framework }`. |
-| `POST /api/projects/<name>/codebase` | Connect a codebase: `{ path }`. |
-| `DELETE /api/projects/<name>/codebase` | Disconnect it. |
-| `GET /api/projects/<name>/history` | Recent commits of the workspace. |
-| `GET /api/projects/<name>/history/<hash>` | One commit with its files and patch. |
-| `POST /api/projects/<name>/history/<hash>/restore` | Bring that version back as a new commit. |
-| `GET /api/fs/browse?path=` | List folders for the folder picker. |
-| `GET /api/network` | The local URL and LAN `Network:` URLs, when started with `--host`. |
+| Route                                              | What it does                                                                                 |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `GET /api/projects`                                | Workspace root, templates (with descriptions) and every project with its files and codebase. |
+| `POST /api/projects`                               | Create a project: `{ name, template }`.                                                      |
+| `POST /api/projects/import`                        | `{ kind: "git", url, name?, template? }` or `{ kind: "folder", path, name?, template? }`.    |
+| `GET /api/projects/<name>/file?path=`              | Read one file.                                                                               |
+| `PUT /api/projects/<name>/file?path=`              | Write one file; returns the new version.                                                     |
+| `PUT /api/projects/<name>/framework`               | Save the project's framework: `{ framework }`.                                               |
+| `POST /api/projects/<name>/codebase`               | Connect a codebase: `{ path }`.                                                              |
+| `DELETE /api/projects/<name>/codebase`             | Disconnect it.                                                                               |
+| `GET /api/projects/<name>/history`                 | Recent commits of the workspace.                                                             |
+| `GET /api/projects/<name>/history/<hash>`          | One commit with its files and patch.                                                         |
+| `POST /api/projects/<name>/history/<hash>/restore` | Bring that version back as a new commit.                                                     |
+| `GET /api/fs/browse?path=`                         | List folders for the folder picker.                                                          |
+| `GET /api/network`                                 | The local URL and LAN `Network:` URLs, when started with `--host`.                           |
 
 Every path resolves inside the project folder, so a request cannot read or
 write outside it; `.git` and the workspace settings are not design files; and

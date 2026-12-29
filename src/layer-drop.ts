@@ -59,16 +59,25 @@ export function layerDropAt(doc: DesignDoc, rows: ListedLayer[], rowIndex: numbe
   const node = row && findNode(doc.root, row.id);
   if (!node) return null;
   const dragged = new Set(moving);
-  const indexIn = (siblings: DesignNode[], id: string): number => siblings.filter((other) => !dragged.has(other.id) || other.id === id).findIndex((other) => other.id === id);
+  const indexIn = (siblings: DesignNode[], id: string): number =>
+    siblings.filter((other) => !dragged.has(other.id) || other.id === id).findIndex((other) => other.id === id);
   const check = (drop: LayerDrop): LayerDrop | null => (canDropInto(doc, moving, drop.parentId) ? drop : null);
 
   const canHold = node.type === "frame" && !dragged.has(node.id) && canDropInto(doc, moving, node.id);
-  if (canHold && at > EDGE && at < 1 - EDGE) return { parentId: node.id, index: remaining(node.children, dragged), rowId: row.id, side: "inside", depth: row.depth + 1 };
-  if (at >= 0.5 && row.isOpen && canHold) return { parentId: node.id, index: remaining(node.children, dragged), rowId: row.id, side: "below", depth: row.depth + 1 };
+  if (canHold && at > EDGE && at < 1 - EDGE)
+    return { parentId: node.id, index: remaining(node.children, dragged), rowId: row.id, side: "inside", depth: row.depth + 1 };
+  if (at >= 0.5 && row.isOpen && canHold)
+    return { parentId: node.id, index: remaining(node.children, dragged), rowId: row.id, side: "below", depth: row.depth + 1 };
 
   if (at < 0.5) {
     const parent = findParent(doc.root, node.id);
-    return check({ parentId: parent?.id ?? null, index: indexIn(siblingsOf(doc, node.id), node.id) + (dragged.has(node.id) ? 0 : 1), rowId: row.id, side: "above", depth: row.depth });
+    return check({
+      parentId: parent?.id ?? null,
+      index: indexIn(siblingsOf(doc, node.id), node.id) + (dragged.has(node.id) ? 0 : 1),
+      rowId: row.id,
+      side: "above",
+      depth: row.depth,
+    });
   }
   let target = node;
   let level = row.depth;

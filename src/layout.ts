@@ -96,13 +96,17 @@ export function hugWidth(node: DesignNode): number {
       const mode = sizeMode(child, "x");
       return mode === "hug" ? hugWidth(child) : mode === "fill" ? child.w : clampWidth(child, child.w);
     });
-    const inner = node.stack.dir === "row" && !node.stack.wrap
-      ? widths.reduce((total, width) => total + width, 0) + node.stack.gap * (children.length - 1)
-      : Math.max(...widths);
+    const inner =
+      node.stack.dir === "row" && !node.stack.wrap
+        ? widths.reduce((total, width) => total + width, 0) + node.stack.gap * (children.length - 1)
+        : Math.max(...widths);
     return clampWidth(node, Math.max(1, inner + pad.left + pad.right));
   }
   if (node.type === "frame" && node.children.length > 0) {
-    const right = Math.max(...node.children.filter((child) => child.visible).map((child) => child.x + (sizeMode(child, "x") === "hug" ? hugWidth(child) : child.w)), 1);
+    const right = Math.max(
+      ...node.children.filter((child) => child.visible).map((child) => child.x + (sizeMode(child, "x") === "hug" ? hugWidth(child) : child.w)),
+      1,
+    );
     return clampWidth(node, right);
   }
   return clampWidth(node, node.w);
@@ -144,10 +148,15 @@ export function hugHeight(node: DesignNode, width: number): number {
     children.forEach((child, index) => {
       const width = widths[index];
       if (current.length > 0 && stack.wrap && used + stack.gap + width > innerW + 0.5) {
-        lines.push({ indexes: current, height: Math.max(...current.map((at) => {
-          const mode = sizeMode(children[at], "y");
-          return mode === "hug" ? hugHeight(children[at], widths[at]) : clampHeight(children[at], children[at].h);
-        })) });
+        lines.push({
+          indexes: current,
+          height: Math.max(
+            ...current.map((at) => {
+              const mode = sizeMode(children[at], "y");
+              return mode === "hug" ? hugHeight(children[at], widths[at]) : clampHeight(children[at], children[at].h);
+            }),
+          ),
+        });
         current = [];
         used = 0;
       }
@@ -156,16 +165,24 @@ export function hugHeight(node: DesignNode, width: number): number {
       used += width;
     });
     if (current.length > 0) {
-      lines.push({ indexes: current, height: Math.max(...current.map((at) => {
-        const mode = sizeMode(children[at], "y");
-        return mode === "hug" ? hugHeight(children[at], widths[at]) : clampHeight(children[at], children[at].h);
-      })) });
+      lines.push({
+        indexes: current,
+        height: Math.max(
+          ...current.map((at) => {
+            const mode = sizeMode(children[at], "y");
+            return mode === "hug" ? hugHeight(children[at], widths[at]) : clampHeight(children[at], children[at].h);
+          }),
+        ),
+      });
     }
     const total = lines.reduce((sum, line) => sum + line.height, 0) + stack.gap * Math.max(0, lines.length - 1);
     return clampHeight(node, pad.top + pad.bottom + total);
   }
   if (node.type === "frame" && node.children.length > 0) {
-    const bottom = Math.max(...node.children.filter((child) => child.visible).map((child) => child.y + (sizeMode(child, "y") === "hug" ? hugHeight(child, child.w) : child.h)), 1);
+    const bottom = Math.max(
+      ...node.children.filter((child) => child.visible).map((child) => child.y + (sizeMode(child, "y") === "hug" ? hugHeight(child, child.w) : child.h)),
+      1,
+    );
     return clampHeight(node, bottom);
   }
   return clampHeight(node, node.h);
@@ -204,7 +221,8 @@ export function stackChildBoxes(parent: DesignNode, width: number, height: numbe
   const innerW = Math.max(1, width - pad.left - pad.right);
   const innerH = Math.max(1, height - pad.top - pad.bottom);
   const visible = parent.children.filter((child) => child.visible);
-  for (const child of parent.children) if (!child.visible) boxes.set(child.id, { x: pad.left, y: pad.top, w: clampWidth(child, child.w), h: clampHeight(child, child.h) });
+  for (const child of parent.children)
+    if (!child.visible) boxes.set(child.id, { x: pad.left, y: pad.top, w: clampWidth(child, child.w), h: clampHeight(child, child.h) });
   if (visible.length === 0) return boxes;
   const align = stack.align ?? "start";
   const justify = stack.justify ?? "start";
@@ -289,7 +307,11 @@ export function stackChildBoxes(parent: DesignNode, width: number, height: numbe
       const widths = indexes.map((index) => {
         const child = visible[index];
         if (sizeMode(child, "x") !== "fill") return baseWidths[index];
-        return Math.max(1, (innerW - gap * (indexes.length - 1) - indexes.reduce((sum, at) => sum + (sizeMode(visible[at], "x") === "fill" ? 0 : baseWidths[at]), 0)) / Math.max(1, indexes.filter((at) => sizeMode(visible[at], "x") === "fill").length));
+        return Math.max(
+          1,
+          (innerW - gap * (indexes.length - 1) - indexes.reduce((sum, at) => sum + (sizeMode(visible[at], "x") === "fill" ? 0 : baseWidths[at]), 0)) /
+            Math.max(1, indexes.filter((at) => sizeMode(visible[at], "x") === "fill").length),
+        );
       });
       const heights = indexes.map((index, at) => {
         const child = visible[index];
@@ -458,11 +480,13 @@ export function updateLayout(doc: DesignDoc, previous: Map<string, LayoutEntry>,
   }
   const grouped = new Map<string, Array<[string, LayoutEntry]>>();
   for (const [id, entry] of previous) {
-    const rootId = entry.rootId ?? (() => {
-      let current: LayoutEntry | undefined = entry;
-      while (current?.parentId) current = previous.get(current.parentId);
-      return current?.node.id;
-    })();
+    const rootId =
+      entry.rootId ??
+      (() => {
+        let current: LayoutEntry | undefined = entry;
+        while (current?.parentId) current = previous.get(current.parentId);
+        return current?.node.id;
+      })();
     if (!rootId) continue;
     const list = grouped.get(rootId);
     if (list) list.push([id, entry]);

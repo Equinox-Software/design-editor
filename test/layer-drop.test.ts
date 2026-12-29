@@ -21,7 +21,14 @@ function setup() {
   list(doc.root, 0);
   const id = (name: string): string => rows.map((row) => findNode(doc.root, row.id)!).find((node) => node.name === name)!.id;
   const drop = (moving: string, over: string, at: number, depth = 9) => {
-    const place = layerDropAt(doc, rows, rows.findIndex((row) => row.id === id(over)), at, depth, [id(moving)]);
+    const place = layerDropAt(
+      doc,
+      rows,
+      rows.findIndex((row) => row.id === id(over)),
+      at,
+      depth,
+      [id(moving)],
+    );
     if (place) moveInto(doc, [id(moving)], { parentId: place.parentId, index: place.index });
     return place;
   };

@@ -162,9 +162,7 @@ export type IconLibrary = "mui" | "iconify";
  * (`Home`) plus one of the five themes; Iconify icons by collection prefix
  * (`mdi`) and icon name (`home`).
  */
-export type IconRef =
-  | { library: "mui"; name: string; variant?: string }
-  | { library: "iconify"; set: string; name: string };
+export type IconRef = { library: "mui"; name: string; variant?: string } | { library: "iconify"; set: string; name: string };
 
 /** One element on the canvas. Children of a frame are positioned relative to it. */
 export interface DesignNode {
@@ -303,7 +301,8 @@ export function createNode(type: NodeType, partial: Partial<DesignNode> = {}): D
   const defaults: DesignNode = {
     id: nextId(),
     type,
-    name: type === "frame" ? "Frame" : type === "text" ? "Text" : type === "rect" ? "Rectangle" : type === "icon" ? "Icon" : type === "image" ? "Image" : "Ellipse",
+    name:
+      type === "frame" ? "Frame" : type === "text" ? "Text" : type === "rect" ? "Rectangle" : type === "icon" ? "Icon" : type === "image" ? "Image" : "Ellipse",
     x: 0,
     y: 0,
     w: type === "text" ? 200 : type === "icon" ? 24 : 240,
@@ -329,7 +328,12 @@ export function createDoc(name = "Untitled"): DesignDoc {
 }
 
 /** Depth-first walk over the whole tree, parents before children. */
-export function walkNodes(nodes: DesignNode[], fn: (node: DesignNode, parent: DesignNode | null, depth: number) => void, parent: DesignNode | null = null, depth = 0): void {
+export function walkNodes(
+  nodes: DesignNode[],
+  fn: (node: DesignNode, parent: DesignNode | null, depth: number) => void,
+  parent: DesignNode | null = null,
+  depth = 0,
+): void {
   for (const node of nodes) {
     fn(node, parent, depth);
     walkNodes(node.children, fn, node, depth + 1);

@@ -14,7 +14,16 @@ export function welcomeDoc(): DesignDoc {
     sun: "#f2b84b",
   };
 
-  const text = (name: string, x: number, y: number, w: number, size: number, weight: number, color: string, extra: Partial<ReturnType<typeof createNode>> = {}) =>
+  const text = (
+    name: string,
+    x: number,
+    y: number,
+    w: number,
+    size: number,
+    weight: number,
+    color: string,
+    extra: Partial<ReturnType<typeof createNode>> = {},
+  ) =>
     createNode("text", {
       name,
       text: name,
@@ -117,9 +126,7 @@ export function welcomeDoc(): DesignDoc {
     stack: { dir: "column", gap: 8, pad: 16 },
     children: [
       text("Colors", 0, 0, 178, 13, 500, "@muted"),
-      ...tokenNames.map((name) =>
-        createNode("rect", { name, w: 178, h: 28, radius: 8, fill: `@${name}`, border: { color: "#00000018", width: 1 } }),
-      ),
+      ...tokenNames.map((name) => createNode("rect", { name, w: 178, h: 28, radius: 8, fill: `@${name}`, border: { color: "#00000018", width: 1 } })),
     ],
   });
 

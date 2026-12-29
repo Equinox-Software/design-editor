@@ -42,7 +42,9 @@ export function attachLayerDrag(editor: Editor, list: HTMLElement, hooks: LayerD
 
   const update = (): void => {
     const box = list.getBoundingClientRect();
-    const under = document.elementFromPoint(box.left + box.width / 2, Math.min(box.bottom - 2, Math.max(box.top + 2, last.y)))?.closest<HTMLElement>(".layer-row");
+    const under = document
+      .elementFromPoint(box.left + box.width / 2, Math.min(box.bottom - 2, Math.max(box.top + 2, last.y)))
+      ?.closest<HTMLElement>(".layer-row");
     const rows = hooks.rows();
     const index = under && list.contains(under) ? rows.findIndex((row) => row.id === under.dataset.id) : -1;
     drop = null;

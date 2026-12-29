@@ -1,16 +1,7 @@
 // Shimmering layout placeholders for views whose content loads asynchronously.
 // Each kind mirrors the shape of the real content so the layout does not jump.
 
-export type SkeletonKind =
-  | "projects"
-  | "history"
-  | "folders"
-  | "code-screens"
-  | "diff"
-  | "docs"
-  | "docs-nav"
-  | "icons"
-  | "icon-sets";
+export type SkeletonKind = "projects" | "history" | "folders" | "code-screens" | "diff" | "docs" | "docs-nav" | "icons" | "icon-sets";
 
 function make(tag: string, className?: string): HTMLElement {
   const node = document.createElement(tag);
@@ -107,7 +98,14 @@ function diff(): HTMLElement {
   const root = wrapper("diff", "Loading diff…");
   const body = make("div", "skeleton-diff");
   body.setAttribute("aria-hidden", "true");
-  for (const [width, indent] of [["38%", 0], ["60%", 12], ["72%", 12], ["48%", 12], ["30%", 0], ["58%", 0]] as const) {
+  for (const [width, indent] of [
+    ["38%", 0],
+    ["60%", 12],
+    ["72%", 12],
+    ["48%", 12],
+    ["30%", 0],
+    ["58%", 0],
+  ] as const) {
     const line = block(width, 9);
     line.style.marginLeft = indent ? `${indent}px` : "";
     body.appendChild(line);

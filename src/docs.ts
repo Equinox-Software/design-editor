@@ -115,7 +115,7 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
       nav.replaceChildren();
       note(
         `Could not load the documentation index: ${error instanceof Error ? error.message : String(error)}. Start the editor with "bun run design" so serve.ts can provide /api/docs.`,
-        "docs-error"
+        "docs-error",
       );
     }
   };
@@ -129,6 +129,6 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
       }
       requested = slug ?? requested;
       if (!pending) pending = load().finally(() => (pending = null));
-    }
+    },
   };
 }

@@ -102,7 +102,8 @@ export function createCompareView(): CompareView {
     const isOver = isPair && mode !== "beside";
     stage.dataset.mode = isOver ? mode : "beside";
     slider.classList.toggle("hidden", !isPair || mode !== "slider");
-    if (stage.children.length !== shown.length || shown.some(({ pane }, index) => stage.children[index] !== pane)) stage.replaceChildren(...shown.map(({ pane }) => pane));
+    if (stage.children.length !== shown.length || shown.some(({ pane }, index) => stage.children[index] !== pane))
+      stage.replaceChildren(...shown.map(({ pane }) => pane));
     const width = Math.max(...shown.map(({ side }) => current![side]!.w));
     const columns = isPair && !isOver ? 2 : 1;
     const scale = Math.min(1, Math.max(0.1, (stage.clientWidth - 48 - 24 * (columns - 1)) / columns / width));
@@ -116,7 +117,12 @@ export function createCompareView(): CompareView {
           const entry = layer && layout.get(layer.id);
           if (!entry) return [];
           const mark = el("span", `compare-mark ${change.kind}${change === picked ? " picked" : ""}`);
-          Object.assign(mark.style, { left: `${entry.x * scale}px`, top: `${entry.y * scale}px`, width: `${entry.w * scale}px`, height: `${entry.h * scale}px` });
+          Object.assign(mark.style, {
+            left: `${entry.x * scale}px`,
+            top: `${entry.y * scale}px`,
+            width: `${entry.w * scale}px`,
+            height: `${entry.h * scale}px`,
+          });
           return [mark];
         }),
       );
@@ -145,7 +151,10 @@ export function createCompareView(): CompareView {
         const row = el("button", `compare-change ${change.kind}`);
         row.type = "button";
         row.setAttribute("aria-pressed", String(change === picked));
-        row.append(el("strong", "", change.path), ...(change.details.length > 0 ? change.details : [KIND_LABELS[change.kind]]).map((detail) => el("span", "", detail)));
+        row.append(
+          el("strong", "", change.path),
+          ...(change.details.length > 0 ? change.details : [KIND_LABELS[change.kind]]).map((detail) => el("span", "", detail)),
+        );
         row.addEventListener("click", () => {
           picked = picked === change ? null : change;
           for (const other of changes.querySelectorAll(".compare-change")) other.setAttribute("aria-pressed", String(other === row && picked !== null));

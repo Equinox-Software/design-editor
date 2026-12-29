@@ -7,7 +7,18 @@ import { computeLayout, type LayoutEntry } from "./layout.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas.ts";
 import { findScreenFrame, linkOf, readFlow, screenIdOf, screenStateOf } from "./flow.ts";
 import { wrapText, wrapTextSpaced } from "./text-metrics.ts";
-import { brokenLayers, CUSTOM_WIDTH, customViewport, DEVICE_VIEWPORTS, fitScreen, VIEWPORTS, type CountLines, type Size, type ViewportId, type ViewportPreset } from "./viewport.ts";
+import {
+  brokenLayers,
+  CUSTOM_WIDTH,
+  customViewport,
+  DEVICE_VIEWPORTS,
+  fitScreen,
+  VIEWPORTS,
+  type CountLines,
+  type Size,
+  type ViewportId,
+  type ViewportPreset,
+} from "./viewport.ts";
 
 // ------------------------------------------------------------ session
 
@@ -234,7 +245,13 @@ export function browserLineCounter(): CountLines {
     let count = known.get(key);
     if (count === undefined) {
       context.font = `${node.fontWeight} ${node.fontSize}px ${family}`;
-      count = wrapText(content, width, node.fontSize, node.fontWeight, (text) => context.measureText(text).width + Math.max(0, [...text].length - 1) * spacing).length;
+      count = wrapText(
+        content,
+        width,
+        node.fontSize,
+        node.fontWeight,
+        (text) => context.measureText(text).width + Math.max(0, [...text].length - 1) * spacing,
+      ).length;
       if (known.size > 5000) known.clear();
       known.set(key, count);
     }
@@ -289,14 +306,20 @@ function createDeviceView(follow: (link: NodeLink) => void, lines: CountLines): 
 
     const pageDoc: DesignDoc = { ...doc, root: [screen] };
     const layout = computeLayout(pageDoc);
-    renderCanvas(refs, pageDoc, layout, { zoom: scale, panX: 0, panY: 0 }, {
-      selection: [],
-      hoverId: null,
-      marquee: null,
-      editingId: null,
-      comments: [],
-      showComments: false,
-    });
+    renderCanvas(
+      refs,
+      pageDoc,
+      layout,
+      { zoom: scale, panX: 0, panY: 0 },
+      {
+        selection: [],
+        hoverId: null,
+        marquee: null,
+        editingId: null,
+        comments: [],
+        showComments: false,
+      },
+    );
     for (const layer of world.querySelectorAll<HTMLElement>("[data-link]")) {
       layer.tabIndex = 0;
       layer.setAttribute("role", "link");

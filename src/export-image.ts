@@ -134,7 +134,7 @@ function shadowAttribute(node: DesignNode, ctx: RenderContext): string {
   if (!node.shadow) return "";
   const { x, y, blur, spread: _spread, color } = node.shadow;
   const resolved = resolveColor(ctx.doc, color);
-  let rgb = resolved;
+  let rgb: string;
   let alpha = 1;
   const hex = resolved.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/i);
   if (hex) {
@@ -186,9 +186,7 @@ function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number
   const h = entry.h;
   const rx = Math.min(node.radius, w / 2, h / 2);
   const fill = resolveColor(ctx.doc, node.fill);
-  const stroke = node.border
-    ? ` stroke="${escapeXml(resolveColor(ctx.doc, node.border.color))}" stroke-width="${fmt(node.border.width)}"`
-    : "";
+  const stroke = node.border ? ` stroke="${escapeXml(resolveColor(ctx.doc, node.border.color))}" stroke-width="${fmt(node.border.width)}"` : "";
   const parts: string[] = [];
   const shadow = shadowAttribute(node, ctx);
 
@@ -220,17 +218,21 @@ function renderNode(node: DesignNode, ctx: RenderContext, ox: number, oy: number
     }
     case "image": {
       const image = imageOf(ctx.doc, node);
-      if (fill !== "none" || stroke || !image) parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
+      if (fill !== "none" || stroke || !image)
+        parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
       if (image) parts.push(imageMarkup(node, image, x, y, w, h, ctx));
       else {
         const size = Math.max(11, Math.min(14, w / 12, h / 8));
-        parts.push(`<text x="${fmt(x + w / 2)}" y="${fmt(y + h / 2 + size * 0.35)}" font-size="${fmt(size)}" font-weight="500" fill="#8A8F9A" text-anchor="middle">Image</text>`);
+        parts.push(
+          `<text x="${fmt(x + w / 2)}" y="${fmt(y + h / 2 + size * 0.35)}" font-size="${fmt(size)}" font-weight="500" fill="#8A8F9A" text-anchor="middle">Image</text>`,
+        );
       }
       break;
     }
     default: {
       const image = imageOf(ctx.doc, node);
-      if (fill !== "none" || stroke || !image) parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
+      if (fill !== "none" || stroke || !image)
+        parts.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
       if (image) parts.push(imageMarkup(node, image, x, y, w, h, ctx));
       break;
     }
@@ -323,10 +325,9 @@ export function mockFramesFor(doc: DesignDoc, options: MockScreenOptions = {}, d
       .flatMap((state) =>
         state.frameIds.map((frameId, index) => ({
           frameId,
-          title:
-            !titles
-              ? undefined
-              : `${screens.length > 1 || screen.states.length > 1 ? `${screen.id} · ` : ""}${state.name}${state.frameIds.length > 1 ? ` ${index + 1}` : ""}`,
+          title: !titles
+            ? undefined
+            : `${screens.length > 1 || screen.states.length > 1 ? `${screen.id} · ` : ""}${state.name}${state.frameIds.length > 1 ? ` ${index + 1}` : ""}`,
         })),
       ),
   );
@@ -347,7 +348,9 @@ export function renderMockImage(doc: DesignDoc, frames: MockFrameRef[], options:
       ? `<text x="0" y="${fmt(sheet.titleFontSize)}" font-size="${fmt(sheet.titleFontSize)}" font-weight="600" fill="${escapeXml(sheet.titleColor)}">${escapeXml(column.title)}</text>`
       : "";
     const frame = renderNode(column.entry.node, ctx, column.entry.x, column.entry.y);
-    groups.push(`<g transform="translate(${fmt(cursor)}, ${fmt(sheet.padding)})">${title}<g transform="translate(0, ${fmt(column.titleHeight)})">${frame}</g></g>`);
+    groups.push(
+      `<g transform="translate(${fmt(cursor)}, ${fmt(sheet.padding)})">${title}<g transform="translate(0, ${fmt(column.titleHeight)})">${frame}</g></g>`,
+    );
     cursor += column.width + sheet.gap;
   }
 
@@ -361,4 +364,3 @@ export function renderMockImage(doc: DesignDoc, frames: MockFrameRef[], options:
 
   return { svg, width: sheet.width, height: sheet.height, frameCount: columns.length };
 }
-

@@ -421,7 +421,7 @@ function parseObjectField(raw: string): string | null {
 function extractMessage(text: string): JsxValue | null {
   const call = text.match(/^(?:\$?t|translate)\(\s*/);
   if (call) {
-    let cursor = call[0].length;
+    const cursor = call[0].length;
     const quote = text[cursor];
     if (quote !== '"' && quote !== "'") return null;
     const end = skipString(text, cursor);
@@ -853,7 +853,6 @@ export function parseJsxChildren(raw: string): JsxChild[] {
 
 export { parseObject };
 
-
 // ------------------------------------------------------------ component discovery
 
 export interface JsxComponentSource {
@@ -975,7 +974,12 @@ function expressionEnd(source: string, start: number): number {
       let next = cursor + 1;
       while (next < source.length && /[ \t]/.test(source[next])) next += 1;
       const after = source.slice(next, next + 2);
-      const continuesBefore = "?:&|+-.,([{=".includes(before) || source.slice(Math.max(start, cursor - 2), cursor).trimEnd().endsWith("=>");
+      const continuesBefore =
+        "?:&|+-.,([{=".includes(before) ||
+        source
+          .slice(Math.max(start, cursor - 2), cursor)
+          .trimEnd()
+          .endsWith("=>");
       const continuesAfter = /^(\.|\?|:|&&|\|\||\+|-|\)|\]|\}|,)/.test(after);
       if (!continuesBefore && !continuesAfter) return cursor;
     }
@@ -1061,7 +1065,7 @@ function unwrapComponent(source: string, start: number): number {
 }
 
 function parseArrowComponent(source: string, rhsStart: number): { params: string; body: string; expression: boolean } | null {
-  let cursor = unwrapComponent(source, rhsStart);
+  const cursor = unwrapComponent(source, rhsStart);
   if (/^function\b/.test(source.slice(cursor))) {
     const head = /^(?:async\s+)?function\b\s*(?:[A-Za-z_$][\w$]*)?\s*(?:<[^>()\n]*>)?\s*\(/.exec(source.slice(cursor));
     if (!head) return null;
@@ -1074,8 +1078,8 @@ function parseArrowComponent(source: string, rhsStart: number): { params: string
     if (bodyClose === -1) return null;
     return { params: source.slice(paramOpen + 1, paramClose), body: source.slice(bodyOpen + 1, bodyClose), expression: false };
   }
-  let params = "";
-  let afterParams = -1;
+  let params: string;
+  let afterParams: number;
   if (source[cursor] === "(") {
     const close = matchingClose(source, cursor);
     if (close === -1) return null;
@@ -1139,7 +1143,14 @@ export function findJsxComponents(sourceInput: string, fallbackName = "Component
     const bodyClose = matchingClose(source, bodyOpen);
     if (bodyClose === -1) continue;
     const exported = Boolean(match[3]) || exportedNames.has(match[4]);
-    push({ position: declarationPos, name: match[4], params: source.slice(paramOpen + 1, paramClose), body: source.slice(bodyOpen + 1, bodyClose), expression: false, exported });
+    push({
+      position: declarationPos,
+      name: match[4],
+      params: source.slice(paramOpen + 1, paramClose),
+      body: source.slice(bodyOpen + 1, bodyClose),
+      expression: false,
+      exported,
+    });
   }
 
   const anonymousPattern = /(^|\n)([ \t]*)export\s+default\s+(?:async\s+)?function\s*(?:<[^>()\n]*>)?\s*\(/g;
@@ -1153,7 +1164,14 @@ export function findJsxComponents(sourceInput: string, fallbackName = "Component
     if (bodyOpen === -1) continue;
     const bodyClose = matchingClose(source, bodyOpen);
     if (bodyClose === -1) continue;
-    push({ position: declarationPos, name: fallbackName, params: source.slice(paramOpen + 1, paramClose), body: source.slice(bodyOpen + 1, bodyClose), expression: false, exported: true });
+    push({
+      position: declarationPos,
+      name: fallbackName,
+      params: source.slice(paramOpen + 1, paramClose),
+      body: source.slice(bodyOpen + 1, bodyClose),
+      expression: false,
+      exported: true,
+    });
   }
 
   const constPattern = /(^|\n)([ \t]*)(export\s+)?(?:default\s+)?(?:const|let|var)\s+([A-Z][A-Za-z0-9_$]*)\s*(?::[^=\n]+)?=\s*/g;
@@ -1172,7 +1190,14 @@ export function findJsxComponents(sourceInput: string, fallbackName = "Component
   for (const declaration of declarations) {
     const tree = declaration.expression ? parseExpressionChildren(declaration.body) : bestTree(returnTrees(declaration.body));
     if (treeWeight(tree) === 0) continue;
-    components.push({ name: declaration.name, params: declaration.params, body: declaration.body, expression: declaration.expression, exported: declaration.exported, tree });
+    components.push({
+      name: declaration.name,
+      params: declaration.params,
+      body: declaration.body,
+      expression: declaration.expression,
+      exported: declaration.exported,
+      tree,
+    });
   }
   return components;
 }

@@ -29,24 +29,25 @@ import { parseDesign, serializeDesign } from "./format.ts";
 import { parseWithLibraries } from "./library.ts";
 import { runAgent } from "./agent.ts";
 import { applyAgentChanges, diffDocuments, type AgentChange } from "./agent-diff.ts";
-import { expandLayer, listedLayers, renderChecks, renderComments, renderInspector, renderLayers, renderOverview, renderScreens, renderTokens, setLayerFilter, syncInspectorGeometry } from "./panels.ts";
+import {
+  expandLayer,
+  listedLayers,
+  renderChecks,
+  renderComments,
+  renderInspector,
+  renderLayers,
+  renderOverview,
+  renderScreens,
+  renderTokens,
+  setLayerFilter,
+  syncInspectorGeometry,
+} from "./panels.ts";
 import { exportJsonForms, exportJsonFormsBundle, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "./jsonforms.ts";
 import { messagesToJson, messagesToProperties, parseMessagesJson } from "./i18n.ts";
 import { addScreen, findScreenFrame, rootFrameOf, screenIdOf, screenStateOf } from "./flow.ts";
 import { browserLineCounter, createPreview } from "./preview.ts";
 import { VIEWPORTS } from "./viewport.ts";
-import {
-  applyTheme,
-  defaultTheme,
-  isDark,
-  loadTheme,
-  parseThemeJson,
-  saveTheme,
-  themeJson,
-  THEME_COLORS,
-  type ThemeMode,
-  type ThemeState,
-} from "./theme.ts";
+import { applyTheme, defaultTheme, isDark, loadTheme, parseThemeJson, saveTheme, themeJson, THEME_COLORS, type ThemeMode, type ThemeState } from "./theme.ts";
 import { createDocsView } from "./docs.ts";
 import { createLiveView } from "./live.ts";
 import { createProjectsView, drawCodeScreens, readProjectFile, setProjectFramework, type CodeDesign, type ProjectInfo } from "./projects.ts";
@@ -58,14 +59,35 @@ import { attachLayerDrag } from "./layer-drag.ts";
 import { captureIntoDesign } from "./live-capture.ts";
 import { pageMockImage } from "./live-shot.ts";
 import { CODE_SCREENS, createSettingsView, loadSettings, parseScreen, saveSettings, type Settings } from "./settings.ts";
-import { countOverrides, createComponent, detachCopy, dissolveComponent, insertCopy, insertKitComponent, renderComponents, resetCopy, selectedCopy } from "./component-view.ts";
+import {
+  countOverrides,
+  createComponent,
+  detachCopy,
+  dissolveComponent,
+  insertCopy,
+  insertKitComponent,
+  renderComponents,
+  resetCopy,
+  selectedCopy,
+} from "./component-view.ts";
 import { componentObstacle, mastersOf } from "./instances.ts";
 import { ask } from "./dialog.ts";
 import { exportEgui, importEgui } from "./egui.ts";
 import { renderMarkdown } from "./markdown.ts";
 import { renderMermaid } from "./mermaid.ts";
 import { renderMockImage, type MockImage } from "./export-image.ts";
-import { componentsFor, componentLabel, frameworkLabel, isFramework, LOOKS, missingComponents, missingSummary, type ComponentId, type Framework, type Look } from "./components.ts";
+import {
+  componentsFor,
+  componentLabel,
+  frameworkLabel,
+  isFramework,
+  LOOKS,
+  missingComponents,
+  missingSummary,
+  type ComponentId,
+  type Framework,
+  type Look,
+} from "./components.ts";
 import { welcomeDoc } from "./welcome.ts";
 import { createDesignStorage, indexedDbKeyValue, safeLocalStorage } from "./design-storage.ts";
 import { createRecoveryStore, type RecoverySnapshot } from "./recovery.ts";
@@ -389,9 +411,12 @@ document.body.appendChild(svgInput);
 function addGuideAtCenter(axis: "x" | "y"): void {
   const center = viewportCenterWorld();
   const at = axis === "x" ? center.x : center.y;
-  editor.update((doc) => {
-    addRulerGuide(doc, axis, Math.round(at));
-  }, axis === "x" ? "Add vertical guide" : "Add horizontal guide");
+  editor.update(
+    (doc) => {
+      addRulerGuide(doc, axis, Math.round(at));
+    },
+    axis === "x" ? "Add vertical guide" : "Add horizontal guide",
+  );
 }
 
 function bindRuler(element: HTMLElement, axis: "x" | "y"): void {
@@ -572,11 +597,9 @@ editor.onChange(() => {
     keepInBrowser(text);
     session.check(text);
     const active = editor.history().find((item) => item.current)?.label;
-    void recoveryStore
-      .record(text, { name: editor.doc.name, label: active && active !== "Start" ? active : "Autosave" })
-      .then((saved) => {
-        if (saved && !historyPanel.classList.contains("hidden")) void loadRecoveryList();
-      });
+    void recoveryStore.record(text, { name: editor.doc.name, label: active && active !== "Start" ? active : "Autosave" }).then((saved) => {
+      if (saved && !historyPanel.classList.contains("hidden")) void loadRecoveryList();
+    });
     window.clearTimeout(autoSaveTimer);
     if (settings.autoSave && session.isDirty()) autoSaveTimer = window.setTimeout(() => void session.save(), settings.autoSaveInterval * 1000);
   }, 400);
@@ -866,7 +889,8 @@ const layersFilter = $<HTMLInputElement>("#layers-filter");
 layersFilter.addEventListener("input", () => setLayerFilter(editor, layersList, layersFilter.value));
 attachLayerDrag(editor, layersList, { rows: () => listedLayers(editor, layersList), expand: (id) => expandLayer(editor, id), toast });
 
-editor.onRestored = (copies) => toast(`${copies === 1 ? "A copy keeps" : `${copies} copies keep`} the layout of the main version - detach the copy to change it`);
+editor.onRestored = (copies) =>
+  toast(`${copies === 1 ? "A copy keeps" : `${copies} copies keep`} the layout of the main version - detach the copy to change it`);
 
 // ------------------------------------------------------------ components
 
@@ -982,7 +1006,12 @@ async function compareWithSaved(): Promise<void> {
 const codeOptions = (): { lang: string; width: number; height: number } => ({ lang: settings.codeLanguage, ...parseScreen(settings.codeScreen) });
 
 const reportFailed = ({ failed }: CodeDesign): string =>
-  failed.length === 0 ? "" : `, ${failed.length} could not be drawn: ${failed.slice(0, 3).map((entry) => entry.name).join(", ")}${failed.length > 3 ? "…" : ""}`;
+  failed.length === 0
+    ? ""
+    : `, ${failed.length} could not be drawn: ${failed
+        .slice(0, 3)
+        .map((entry) => entry.name)
+        .join(", ")}${failed.length > 3 ? "…" : ""}`;
 
 function openCodeDesign(project: string, path: string, result: CodeDesign, mode: "open" | "add"): void {
   const drawn = parseDesign(result.design);
@@ -1024,7 +1053,15 @@ async function compareWithCode(): Promise<void> {
     // Screens that never came from code are no difference.
     const mine = { ...editor.doc, root: editor.doc.root.filter((node) => node.source) };
     if (compareDesigns(mine, code).screens.every((screen) => screen.kind === "same")) toast("The design matches the code");
-    else compareWithOpen(`Changes in the code${reportFailed(result)}`, { label: "Code now", doc: { ...code, tokens: { ...editor.doc.tokens, ...code.tokens }, root: [...code.root, ...editor.doc.root.filter((node) => !node.source)] } }, true);
+    else
+      compareWithOpen(
+        `Changes in the code${reportFailed(result)}`,
+        {
+          label: "Code now",
+          doc: { ...code, tokens: { ...editor.doc.tokens, ...code.tokens }, root: [...code.root, ...editor.doc.root.filter((node) => !node.source)] },
+        },
+        true,
+      );
   } catch (error) {
     toast(`Could not draw the screens: ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -1078,7 +1115,11 @@ function showFile(): void {
   projectBadge.classList.toggle("hidden", !file);
   projectBadge.classList.toggle("unsaved", session.isDirty());
   projectBadge.textContent = file ? `${file.project} / ${file.path}` : "";
-  projectBadge.title = !file ? "" : session.isDirty() ? `Unsaved changes in ${file.path}. Click to compare with the saved version.` : `${file.path} is saved. Click for its project.`;
+  projectBadge.title = !file
+    ? ""
+    : session.isDirty()
+      ? `Unsaved changes in ${file.path}. Click to compare with the saved version.`
+      : `${file.path} is saved. Click for its project.`;
   document.title = `${session.isDirty() ? "• " : ""}${editor.doc.name || "Untitled"} · Slate`;
 }
 session.check();
@@ -1183,7 +1224,8 @@ const setTab = (tab: Tab): void => {
   // The drawers belong to the canvas; another view puts them away.
   if (tab !== "canvas") closeDrawers();
   stage.dataset.view = tab;
-  const group = groupedTabs.find((button) => button.dataset.tab === tab)?.dataset.group ?? (tab === "code" || tab === "jsonforms" || tab === "rust" ? "source" : undefined);
+  const group =
+    groupedTabs.find((button) => button.dataset.tab === tab)?.dataset.group ?? (tab === "code" || tab === "jsonforms" || tab === "rust" ? "source" : undefined);
   codeOpenButton.classList.toggle("active", group === "source");
   codeOpenButton.setAttribute("aria-pressed", String(group === "source"));
   checksOpenButton.classList.toggle("active", tab === "checks");
@@ -1422,14 +1464,14 @@ function readSchemas(): { ui: JsonFormsElement | null; data: unknown; messages: 
   try {
     data = parseDataSchema(jfDataInput.value);
   } catch (error) {
-    throw new Error(`Data schema: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Data schema: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
   let ui: JsonFormsElement | null = null;
   if (jfUiInput.value.trim()) {
     try {
       ui = parseUiSchema(jfUiInput.value);
     } catch (error) {
-      throw new Error(`UI schema: ${error instanceof Error ? error.message : String(error)}`);
+      throw new Error(`UI schema: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
     }
   }
   let messages: Record<string, string> = {};
@@ -1437,7 +1479,7 @@ function readSchemas(): { ui: JsonFormsElement | null; data: unknown; messages: 
     try {
       messages = parseMessagesJson(jfMessagesInput.value);
     } catch (error) {
-      throw new Error(`Messages: ${error instanceof Error ? error.message : String(error)}`);
+      throw new Error(`Messages: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
     }
   }
   return { ui, data, messages };
@@ -1791,7 +1833,10 @@ fileInput.addEventListener("change", async () => {
     if (/\.json$/i.test(file.name)) {
       const bundle = readJsonFormsBundle(JSON.parse(text) as unknown);
       if (!bundle) throw new Error("no ui schema in that JSON - expected one, or a { uiSchema, dataSchema } bundle");
-      editor.replaceDoc(importJsonForms(bundle.uiSchema, bundle.dataSchema, editor.doc.name || "JSONForms", bundle.messages), { file: null, label: "Opened form" });
+      editor.replaceDoc(importJsonForms(bundle.uiSchema, bundle.dataSchema, editor.doc.name || "JSONForms", bundle.messages), {
+        file: null,
+        label: "Opened form",
+      });
     } else {
       editor.replaceDoc(await parseWithLibraries(text, null, async () => null), { file: null, label: "Opened file" });
     }
@@ -1927,7 +1972,11 @@ function applyPreview(message: ChatMessage): void {
   preview.applied = true;
   message.status = "review";
   renderMessages();
-  toast(result.skipped.length > 0 ? `Applied ${result.applied} change${result.applied === 1 ? "" : "s"}, skipped ${result.skipped.length}` : `Applied ${result.applied} change${result.applied === 1 ? "" : "s"} - Undo reverts it`);
+  toast(
+    result.skipped.length > 0
+      ? `Applied ${result.applied} change${result.applied === 1 ? "" : "s"}, skipped ${result.skipped.length}`
+      : `Applied ${result.applied} change${result.applied === 1 ? "" : "s"} - Undo reverts it`,
+  );
 }
 
 function renderPreview(bubble: HTMLElement, message: ChatMessage): void {
@@ -1960,7 +2009,8 @@ function renderPreview(bubble: HTMLElement, message: ChatMessage): void {
     const name = document.createElement("strong");
     name.textContent = change.name;
     head.append(kind, name);
-    if (change.path && change.path !== change.name) head.append(Object.assign(document.createElement("span"), { className: "diff-path", textContent: change.path }));
+    if (change.path && change.path !== change.name)
+      head.append(Object.assign(document.createElement("span"), { className: "diff-path", textContent: change.path }));
     const details = document.createElement("span");
     details.className = "diff-details";
     details.textContent = change.details.join(" · ");
@@ -2244,9 +2294,7 @@ refs.overlay.addEventListener("click", (event) => {
   const pin = (event.target as HTMLElement).closest<HTMLElement>(".comment-pin");
   if (!pin) return;
   if (commentsPanel.classList.contains("hidden")) setCommentsOpen(true);
-  const item = pin.dataset.commentId
-    ? commentsPanel.querySelector<HTMLElement>(`[data-comment-id="${CSS.escape(pin.dataset.commentId)}"]`)
-    : null;
+  const item = pin.dataset.commentId ? commentsPanel.querySelector<HTMLElement>(`[data-comment-id="${CSS.escape(pin.dataset.commentId)}"]`) : null;
   if (!item) return;
   item.scrollIntoView({ block: "nearest" });
   item.classList.add("flash");
@@ -2274,12 +2322,8 @@ function closeDrawers(): void {
   $<HTMLButtonElement>("#inspector-toggle").classList.remove("active");
 }
 
-$<HTMLButtonElement>("#layers-toggle").addEventListener("click", (event) =>
-  toggleDrawer(leftPanel, inspector, event.currentTarget as HTMLButtonElement),
-);
-$<HTMLButtonElement>("#inspector-toggle").addEventListener("click", (event) =>
-  toggleDrawer(inspector, leftPanel, event.currentTarget as HTMLButtonElement),
-);
+$<HTMLButtonElement>("#layers-toggle").addEventListener("click", (event) => toggleDrawer(leftPanel, inspector, event.currentTarget as HTMLButtonElement));
+$<HTMLButtonElement>("#inspector-toggle").addEventListener("click", (event) => toggleDrawer(inspector, leftPanel, event.currentTarget as HTMLButtonElement));
 // A tap on the canvas puts the drawers away, like a real modal would.
 viewport.addEventListener("pointerdown", closeDrawers);
 window.addEventListener("keydown", (event) => {
@@ -2444,7 +2488,11 @@ function collectCommands(): Command[] {
   add("Action", "Import SVG as layers", () => svgInput.click());
   add("Action", "Add vertical guide", () => addGuideAtCenter("x"));
   add("Action", "Add horizontal guide", () => addGuideAtCenter("y"));
-  add("Action", "Clear guides", () => editor.update((doc) => { delete doc.guides; }, "Clear guides"));
+  add("Action", "Clear guides", () =>
+    editor.update((doc) => {
+      delete doc.guides;
+    }, "Clear guides"),
+  );
   for (const name of mastersOf(editor.doc).keys()) add("Component", `Insert copy of ${name}`, () => insertAtCenter(name));
   for (const spec of componentsFor(activeFramework())) add("Component", `Add ${spec.label}`, () => insertComponent(spec.id));
   add("Action", "Open settings", () => setTab("settings"));
@@ -2495,7 +2543,8 @@ refs.overlay.addEventListener("pointerdown", (event) => {
   event.stopPropagation();
   const tap = viewportEventPoint(event);
   const now = performance.now();
-  const isDouble = lastGuideTap !== null && lastGuideTap.id === id && now - lastGuideTap.time < 350 && Math.hypot(tap.x - lastGuideTap.x, tap.y - lastGuideTap.y) < 6;
+  const isDouble =
+    lastGuideTap !== null && lastGuideTap.id === id && now - lastGuideTap.time < 350 && Math.hypot(tap.x - lastGuideTap.x, tap.y - lastGuideTap.y) < 6;
   lastGuideTap = { id, time: now, x: tap.x, y: tap.y };
   if (isDouble) {
     lastGuideTap = null;

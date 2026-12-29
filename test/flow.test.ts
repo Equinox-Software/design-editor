@@ -1,16 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createDoc, createNode } from "../src/model.ts";
-import {
-  findScreenFrame,
-  flowSummary,
-  flowToJson,
-  flowToMermaid,
-  layoutFlow,
-  readFlow,
-  screenIdOf,
-  screenOfNode,
-  screenStateOf,
-} from "../src/flow.ts";
+import { findScreenFrame, flowSummary, flowToJson, flowToMermaid, layoutFlow, readFlow, screenIdOf, screenOfNode, screenStateOf } from "../src/flow.ts";
 
 function screen(name: string, extra: Parameters<typeof createNode>[1] = {}, children: ReturnType<typeof createNode>[] = []) {
   return createNode("frame", { name, ...extra, children });
@@ -79,12 +69,7 @@ describe("readFlow", () => {
 
   test("reports dangling links as errors and unknown states as warnings", () => {
     const doc = createDoc();
-    doc.root.push(
-      screen("Start", { screen: { start: true } }, [
-        layer("Lost", { screen: "Nowhere" }),
-        layer("Bad state", { screen: "Start", state: "nope" }),
-      ]),
-    );
+    doc.root.push(screen("Start", { screen: { start: true } }, [layer("Lost", { screen: "Nowhere" }), layer("Bad state", { screen: "Start", state: "nope" })]));
     const report = readFlow(doc);
     const errors = report.issues.filter((issue) => issue.severity === "error");
     const warnings = report.issues.filter((issue) => issue.severity === "warning");
@@ -95,11 +80,17 @@ describe("readFlow", () => {
   test("reports missing and duplicated starts", () => {
     const doc = createDoc();
     doc.root.push(screen("A"), screen("B"));
-    expect(readFlow(doc).issues.map((issue) => issue.message).join("\n")).toContain("No start screen");
+    expect(
+      readFlow(doc)
+        .issues.map((issue) => issue.message)
+        .join("\n"),
+    ).toContain("No start screen");
 
     doc.root[0].screen = { start: true };
     doc.root[1].screen = { start: true };
-    const issues = readFlow(doc).issues.map((issue) => issue.message).join("\n");
+    const issues = readFlow(doc)
+      .issues.map((issue) => issue.message)
+      .join("\n");
     expect(issues).toContain("2 screens are marked as the start");
   });
 
@@ -109,7 +100,7 @@ describe("readFlow", () => {
     doc.root[0].children.push(layer("Go", { screen: "Reached" }));
     const report = readFlow(doc);
     const messages = report.issues.map((issue) => issue.message);
-    expect(messages.some((message) => message.includes('"Reached"') )).toBe(false);
+    expect(messages.some((message) => message.includes('"Reached"'))).toBe(false);
     expect(messages.join("\n")).toContain('Screen "Island" is unreachable');
   });
 

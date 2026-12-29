@@ -88,11 +88,7 @@ export interface LiveClient {
 }
 
 /** Drives the bridge installed straight into a same-origin page. */
-export function createDirectClient(
-  win: Window,
-  handlers: LiveClientHandlers,
-  linkProxy?: (href: string) => string | null,
-): LiveClient {
+export function createDirectClient(win: Window, handlers: LiveClientHandlers, linkProxy?: (href: string) => string | null): LiveClient {
   const bridge = installLiveBridge(win, {
     linkProxy,
     handlers: {
@@ -601,7 +597,8 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   });
   document.addEventListener("pointerdown", (event) => {
     const target = event.target as Node;
-    if (!elements.capturePopover.classList.contains("hidden") && !elements.capturePopover.contains(target) && !elements.captureMenu.contains(target)) setCaptureOpen(false);
+    if (!elements.capturePopover.classList.contains("hidden") && !elements.capturePopover.contains(target) && !elements.captureMenu.contains(target))
+      setCaptureOpen(false);
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;

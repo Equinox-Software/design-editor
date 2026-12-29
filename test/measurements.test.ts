@@ -47,7 +47,10 @@ describe("ruler guides", () => {
     const a = addRulerGuide(design, "x", 40.26);
     const b = addRulerGuide(design, "y", 90);
     expect(a.id).not.toBe(b.id);
-    expect(design.guides).toEqual([{ id: a.id, axis: "x", at: 40.3 }, { id: b.id, axis: "y", at: 90 }]);
+    expect(design.guides).toEqual([
+      { id: a.id, axis: "x", at: 40.3 },
+      { id: b.id, axis: "y", at: 90 },
+    ]);
     expect(moveRulerGuide(design, a.id, 55.5)).toBe(true);
     expect(moveRulerGuide(design, "missing", 1)).toBe(false);
     expect(design.guides?.[0].at).toBe(55.5);
@@ -64,17 +67,26 @@ describe("ruler guides", () => {
     design.root.push(box);
     const refs = () => ({ viewport: doc.createElement("div"), world: doc.createElement("div"), overlay: doc.createElement("div") });
     const r = refs();
-    renderCanvas(r, design, computeLayout(design), { zoom: 1, panX: 0, panY: 0 }, {
-      selection: [box.id],
-      hoverId: null,
-      marquee: null,
-      editingId: null,
-      comments: [],
-      showComments: false,
-      rulerGuides: [{ id: "g1", axis: "x", at: 50 }, { id: "g2", axis: "y", at: 80 }],
-      measurements: [{ axis: "x", at: 50, from: 100, to: 130, label: "30" }],
-      dragReadout: { x: 10, y: 20, w: 30, h: 40 },
-    });
+    renderCanvas(
+      r,
+      design,
+      computeLayout(design),
+      { zoom: 1, panX: 0, panY: 0 },
+      {
+        selection: [box.id],
+        hoverId: null,
+        marquee: null,
+        editingId: null,
+        comments: [],
+        showComments: false,
+        rulerGuides: [
+          { id: "g1", axis: "x", at: 50 },
+          { id: "g2", axis: "y", at: 80 },
+        ],
+        measurements: [{ axis: "x", at: 50, from: 100, to: 130, label: "30" }],
+        dragReadout: { x: 10, y: 20, w: 30, h: 40 },
+      },
+    );
     expect(r.overlay.querySelectorAll(".ruler-guide")).toHaveLength(2);
     expect(r.overlay.querySelector<HTMLElement>(".ruler-guide.vertical")?.dataset.guideId).toBe("g1");
     expect(r.overlay.querySelector<HTMLElement>(".ruler-guide.vertical")?.style.left).toBe("50px");

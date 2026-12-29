@@ -209,7 +209,29 @@ interface Factory {
   of: GridData | GridLayout;
 }
 
-type Value = string | number | boolean | null | undefined | Unknown | Obj | ClassRef | Lambda | Bundle | NativeWidget | Color | Font | Factory | Builder | Member | Area | Picture | PageAction | GridData | GridLayout | Value[];
+type Value =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | Unknown
+  | Obj
+  | ClassRef
+  | Lambda
+  | Bundle
+  | NativeWidget
+  | Color
+  | Font
+  | Factory
+  | Builder
+  | Member
+  | Area
+  | Picture
+  | PageAction
+  | GridData
+  | GridLayout
+  | Value[];
 
 class Scope {
   readonly names = new Map<string, Value>();
@@ -220,7 +242,8 @@ class Scope {
   ) {}
 
   owner(name: string): Scope | null {
-    for (let scope: Scope | null = this; scope; scope = scope.parent) if (scope.names.has(name)) return scope;
+    if (this.names.has(name)) return this;
+    for (let scope: Scope | null = this.parent; scope; scope = scope.parent) if (scope.names.has(name)) return scope;
     return null;
   }
 }
@@ -242,45 +265,203 @@ function widgetOf(value: Value): Widget | null {
 // ------------------------------------------------------------ SWT
 
 export const SWT: Record<string, number> = {
-  NONE: 0, NORMAL: 0, DEFAULT: -1, BOLD: 1, ITALIC: 2, PUSH: 8, CHECK: 32, RADIO: 16, TOGGLE: 2, MULTI: 2, SINGLE: 4, READ_ONLY: 8, WRAP: 64,
-  BORDER: 2048, CENTER: 16777216, LEFT: 16384, LEAD: 16384, RIGHT: 131072, TRAIL: 131072, FILL: 4, TOP: 128, UP: 128, BOTTOM: 1024, DOWN: 1024,
-  BEGINNING: 1, END: 16777224, V_SCROLL: 512, H_SCROLL: 256, HORIZONTAL: 256, VERTICAL: 512, PASSWORD: 4194304, SEARCH: 128, SEPARATOR: 2, FLAT: 8388608,
-  DROP_DOWN: 4, NO_FOCUS: 524288, MouseDown: 3, MouseUp: 4, MouseDoubleClick: 8, Selection: 13, DefaultSelection: 14, Resize: 11,
-  COLOR_WHITE: 1, COLOR_BLACK: 2, COLOR_RED: 3, COLOR_DARK_RED: 4, COLOR_GREEN: 5, COLOR_DARK_GREEN: 6, COLOR_YELLOW: 7, COLOR_DARK_YELLOW: 8,
-  COLOR_BLUE: 9, COLOR_DARK_BLUE: 10, COLOR_MAGENTA: 11, COLOR_DARK_MAGENTA: 12, COLOR_CYAN: 13, COLOR_DARK_CYAN: 14, COLOR_GRAY: 15, COLOR_DARK_GRAY: 16,
-  COLOR_WIDGET_DARK_SHADOW: 17, COLOR_WIDGET_NORMAL_SHADOW: 18, COLOR_WIDGET_LIGHT_SHADOW: 19, COLOR_WIDGET_HIGHLIGHT_SHADOW: 20,
-  COLOR_WIDGET_FOREGROUND: 21, COLOR_WIDGET_BACKGROUND: 22, COLOR_WIDGET_BORDER: 23, COLOR_LIST_FOREGROUND: 24, COLOR_LIST_BACKGROUND: 25,
+  NONE: 0,
+  NORMAL: 0,
+  DEFAULT: -1,
+  BOLD: 1,
+  ITALIC: 2,
+  PUSH: 8,
+  CHECK: 32,
+  RADIO: 16,
+  TOGGLE: 2,
+  MULTI: 2,
+  SINGLE: 4,
+  READ_ONLY: 8,
+  WRAP: 64,
+  BORDER: 2048,
+  CENTER: 16777216,
+  LEFT: 16384,
+  LEAD: 16384,
+  RIGHT: 131072,
+  TRAIL: 131072,
+  FILL: 4,
+  TOP: 128,
+  UP: 128,
+  BOTTOM: 1024,
+  DOWN: 1024,
+  BEGINNING: 1,
+  END: 16777224,
+  V_SCROLL: 512,
+  H_SCROLL: 256,
+  HORIZONTAL: 256,
+  VERTICAL: 512,
+  PASSWORD: 4194304,
+  SEARCH: 128,
+  SEPARATOR: 2,
+  FLAT: 8388608,
+  DROP_DOWN: 4,
+  NO_FOCUS: 524288,
+  MouseDown: 3,
+  MouseUp: 4,
+  MouseDoubleClick: 8,
+  Selection: 13,
+  DefaultSelection: 14,
+  Resize: 11,
+  COLOR_WHITE: 1,
+  COLOR_BLACK: 2,
+  COLOR_RED: 3,
+  COLOR_DARK_RED: 4,
+  COLOR_GREEN: 5,
+  COLOR_DARK_GREEN: 6,
+  COLOR_YELLOW: 7,
+  COLOR_DARK_YELLOW: 8,
+  COLOR_BLUE: 9,
+  COLOR_DARK_BLUE: 10,
+  COLOR_MAGENTA: 11,
+  COLOR_DARK_MAGENTA: 12,
+  COLOR_CYAN: 13,
+  COLOR_DARK_CYAN: 14,
+  COLOR_GRAY: 15,
+  COLOR_DARK_GRAY: 16,
+  COLOR_WIDGET_DARK_SHADOW: 17,
+  COLOR_WIDGET_NORMAL_SHADOW: 18,
+  COLOR_WIDGET_LIGHT_SHADOW: 19,
+  COLOR_WIDGET_HIGHLIGHT_SHADOW: 20,
+  COLOR_WIDGET_FOREGROUND: 21,
+  COLOR_WIDGET_BACKGROUND: 22,
+  COLOR_WIDGET_BORDER: 23,
+  COLOR_LIST_FOREGROUND: 24,
+  COLOR_LIST_BACKGROUND: 25,
 };
-const SYSTEM_COLORS = ["", "#FFFFFF", "#000000", "#FF0000", "#800000", "#00FF00", "#008000", "#FFFF00", "#808000", "#0000FF", "#000080", "#FF00FF", "#800080", "#00FFFF", "#008080", "#C0C0C0", "#808080", "#696969", "#A0A0A0", "#E3E3E3", "#FFFFFF", "#000000", "#F0F0F0", "#646464", "#000000", "#FFFFFF"];
+const SYSTEM_COLORS = [
+  "",
+  "#FFFFFF",
+  "#000000",
+  "#FF0000",
+  "#800000",
+  "#00FF00",
+  "#008000",
+  "#FFFF00",
+  "#808000",
+  "#0000FF",
+  "#000080",
+  "#FF00FF",
+  "#800080",
+  "#00FFFF",
+  "#008080",
+  "#C0C0C0",
+  "#808080",
+  "#696969",
+  "#A0A0A0",
+  "#E3E3E3",
+  "#FFFFFF",
+  "#000000",
+  "#F0F0F0",
+  "#646464",
+  "#000000",
+  "#FFFFFF",
+];
 const TAP_EVENTS = new Set([SWT.MouseDown, SWT.MouseUp, SWT.MouseDoubleClick, SWT.Selection, SWT.DefaultSelection]);
 
 const WIDGETS: Record<string, WidgetKind> = {
-  Composite: "composite", ScrollingComposite: "composite", ScrolledComposite: "composite", RefreshComposite: "composite", Group: "composite", Shell: "composite",
-  Label: "label", CLabel: "label", Link: "label", Button: "button", Text: "text", StyledText: "text", Spinner: "text", Combo: "combo", CCombo: "combo", ComboViewer: "combo",
-  ImageView: "image", Swiper: "image", Swipe: "image", VideoView: "image", Browser: "image", Canvas: "canvas", ClientCanvas: "canvas",
-  Tree: "list", TreeViewer: "list", Table: "list", TableViewer: "list", List: "list", ListViewer: "list", DateTime: "date", ProgressBar: "progress", Scale: "progress", Slider: "progress",
+  Composite: "composite",
+  ScrollingComposite: "composite",
+  ScrolledComposite: "composite",
+  RefreshComposite: "composite",
+  Group: "composite",
+  Shell: "composite",
+  Label: "label",
+  CLabel: "label",
+  Link: "label",
+  Button: "button",
+  Text: "text",
+  StyledText: "text",
+  Spinner: "text",
+  Combo: "combo",
+  CCombo: "combo",
+  ComboViewer: "combo",
+  ImageView: "image",
+  Swiper: "image",
+  Swipe: "image",
+  VideoView: "image",
+  Browser: "image",
+  Canvas: "canvas",
+  ClientCanvas: "canvas",
+  Tree: "list",
+  TreeViewer: "list",
+  Table: "list",
+  TableViewer: "list",
+  List: "list",
+  ListViewer: "list",
+  DateTime: "date",
+  ProgressBar: "progress",
+  Scale: "progress",
+  Slider: "progress",
 };
 
 /** Classes whose objects carry data or behaviour, never widgets. */
-const OPAQUE = /(BO|BOImpl|Model|Service|ServiceImpl|DTO|Dto|Handler|Controller|Strategy|Converter|Manager|PD|Action|Helper|Navigator|Dialog|Popup|Scanner|ScannerImpl|LoadingIndicator|Exception)$|^(To|Type)[A-Z]/;
+const OPAQUE =
+  /(BO|BOImpl|Model|Service|ServiceImpl|DTO|Dto|Handler|Controller|Strategy|Converter|Manager|PD|Action|Helper|Navigator|Dialog|Popup|Scanner|ScannerImpl|LoadingIndicator|Exception)$|^(To|Type)[A-Z]/;
 const PHONE_NAME = /^(SMART)?PHONE$/;
 const SIZE_GETTER = /^(getSize|getBounds|getClientArea|computeSize)$/;
 /** Getters that only unwrap what they are called on. */
-const UNWRAPS = /^(getValue|get|toString|orElse|intValue|trim|concat|stripTrailingZeros|toPlainString|toUpperCase|toLowerCase|getInstance|getModel|name|formatted)$/;
+const UNWRAPS =
+  /^(getValue|get|toString|orElse|intValue|trim|concat|stripTrailingZeros|toPlainString|toUpperCase|toLowerCase|getInstance|getModel|name|formatted)$/;
 
 const gridData = (fill: boolean): GridData => ({
-  t: "gridData", hAlign: fill ? SWT.FILL : SWT.BEGINNING, vAlign: fill ? SWT.FILL : SWT.CENTER, hGrab: false, vGrab: false,
-  hSpan: 1, vSpan: 1, width: -1, height: -1, indent: 0, vIndent: 0, exclude: false,
+  t: "gridData",
+  hAlign: fill ? SWT.FILL : SWT.BEGINNING,
+  vAlign: fill ? SWT.FILL : SWT.CENTER,
+  hGrab: false,
+  vGrab: false,
+  hSpan: 1,
+  vSpan: 1,
+  width: -1,
+  height: -1,
+  indent: 0,
+  vIndent: 0,
+  exclude: false,
 });
 const layoutOf = (kind: GridLayout["kind"], margin: number, gap = 5): GridLayout => ({
-  t: "layout", kind, columns: 1, equal: false, left: margin, right: margin, top: margin, bottom: margin, hGap: gap, vGap: gap, vertical: false, topControl: null,
+  t: "layout",
+  kind,
+  columns: 1,
+  equal: false,
+  left: margin,
+  right: margin,
+  top: margin,
+  bottom: margin,
+  hGap: gap,
+  vGap: gap,
+  vertical: false,
+  topControl: null,
 });
 
 function createWidget(kind: WidgetKind, type: string, parent: Widget | null, wanted: number): Widget {
   const isPush = kind === "button" && (wanted & (SWT.CHECK | SWT.RADIO | SWT.TOGGLE | SWT.PUSH)) === 0;
   const widget: Widget = {
-    kind, type, name: "", style: isPush ? wanted | SWT.PUSH : wanted, text: "", dynamic: false, message: "", picture: null, background: null, radius: 0, foreground: null, fontSize: 14, bold: false,
-    gridData: null, layout: null, children: [], parent, visible: true, enabled: true, selected: false, hasScrollbar: false, links: [],
+    kind,
+    type,
+    name: "",
+    style: isPush ? wanted | SWT.PUSH : wanted,
+    text: "",
+    dynamic: false,
+    message: "",
+    picture: null,
+    background: null,
+    radius: 0,
+    foreground: null,
+    fontSize: 14,
+    bold: false,
+    gridData: null,
+    layout: null,
+    children: [],
+    parent,
+    visible: true,
+    enabled: true,
+    selected: false,
+    hasScrollbar: false,
+    links: [],
   };
   parent?.children.push(widget);
   return widget;
@@ -300,7 +481,16 @@ const pictureNamed = (label: string): Picture => {
   return /^\w+$/.test(name) ? { t: "picture", file: { path: `${name}.png`, loader: "" }, paint: null } : UNKNOWN_PICTURE;
 };
 
-const hex = (parts: number[]): string => `#${parts.slice(0, 3).map((part) => Math.max(0, Math.min(255, Math.round(part))).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+const hex = (parts: number[]): string =>
+  `#${parts
+    .slice(0, 3)
+    .map((part) =>
+      Math.max(0, Math.min(255, Math.round(part)))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")
+    .toUpperCase()}`;
 
 /** "getArticleId" → "Article id". */
 const readable = (label: string): string => humanize(label.replace(/^(get|is|has|create|to)(?=[A-Z])/, ""));
@@ -450,7 +640,11 @@ export class JavaUi {
     for (const constant of cls.decl.constants) {
       const value = values.get(constant.name) as Obj;
       this.guard(() => {
-        this.construct(value, cls, constant.args.map((arg) => this.eval(arg, scope)));
+        this.construct(
+          value,
+          cls,
+          constant.args.map((arg) => this.eval(arg, scope)),
+        );
         return undefined;
       });
     }
@@ -488,7 +682,8 @@ export class JavaUi {
   // ---------------------------------------------------------- objects
 
   private instantiate(cls: ClassInfo, args: Value[], scope: Scope | null = null): Value {
-    if (cls.decl.kind === "interface" || this.lineage(cls).base === "Shell" || (!this.widgetKind(cls) && OPAQUE.test(cls.decl.name))) return new Unknown(cls.decl.name);
+    if (cls.decl.kind === "interface" || this.lineage(cls).base === "Shell" || (!this.widgetKind(cls) && OPAQUE.test(cls.decl.name)))
+      return new Unknown(cls.decl.name);
     const object = new Obj(cls, null, scope);
     this.construct(object, cls, args);
     return object;
@@ -499,7 +694,8 @@ export class JavaUi {
     const scope = new Scope(object, cls, object.scope);
     if (body) this.bind(scope, body, args);
     const [first, ...rest] = body?.body ?? [];
-    const explicit = first?.k === "expr" && first.expr.k === "call" && first.expr.target === null && ["this", "super"].includes(first.expr.name) ? first.expr : null;
+    const explicit =
+      first?.k === "expr" && first.expr.k === "call" && first.expr.target === null && ["this", "super"].includes(first.expr.name) ? first.expr : null;
     if (explicit?.name === "this") {
       const others = cls.decl.constructors.filter((entry) => entry !== body);
       const values = explicit.args.map((arg) => this.eval(arg, scope));
@@ -515,7 +711,12 @@ export class JavaUi {
     const forParent = explicit ? explicit.args.map((arg) => this.eval(arg, scope)) : object.cls === cls && !body ? args : [];
     if (parent) this.construct(object, parent, forParent);
     else if (cls.decl.parent) this.constructNative(object, cls.decl.parent, forParent);
-    for (const field of own) if (field.init) object.fields.set(field.name, this.guard(() => this.eval(field.init!, scope)));
+    for (const field of own)
+      if (field.init)
+        object.fields.set(
+          field.name,
+          this.guard(() => this.eval(field.init!, scope)),
+        );
     this.run(explicit ? rest : (body?.body ?? []), scope);
   }
 
@@ -669,7 +870,8 @@ export class JavaUi {
       return !(value instanceof Unknown) && this.eval(label, scope) === value;
     };
     let start = expr.cases.findIndex((entry) => entry.labels?.some(matches));
-    if (start < 0 && value instanceof Unknown) start = expr.cases.findIndex((entry) => entry.labels?.some((label) => label.k === "name" && PHONE_NAME.test(label.name)));
+    if (start < 0 && value instanceof Unknown)
+      start = expr.cases.findIndex((entry) => entry.labels?.some((label) => label.k === "name" && PHONE_NAME.test(label.name)));
     if (start < 0 && value instanceof Unknown) start = expr.cases.findIndex((entry) => entry.body.length > 0 && !leaves(entry.body));
     if (start < 0) start = expr.cases.findIndex((entry) => entry.labels === null);
     if (start < 0) return null;
@@ -784,7 +986,8 @@ export class JavaUi {
       }
       if (target.name === "SWT") return SWT[name] ?? new Unknown(name);
       if (/^String(Utils)?$/.test(target.name)) return name === "SPACE" ? " " : "";
-      if (/^(NumberUtils|Integer|BigDecimal|BigInteger|Long)$/.test(target.name)) return name.includes("ZERO") ? 0 : name.includes("ONE") ? 1 : new Unknown(name);
+      if (/^(NumberUtils|Integer|BigDecimal|BigInteger|Long)$/.test(target.name))
+        return name.includes("ZERO") ? 0 : name.includes("ONE") ? 1 : new Unknown(name);
       if (target.name === "Boolean") return name === "TRUE";
       return /^[A-Z][a-z]/.test(name) ? new ClassRef(name, null) : new Unknown(name);
     }
@@ -996,7 +1199,8 @@ export class JavaUi {
       if (/^(forEach|ifPresent)$/.test(name)) this.callLambda(args[0], [new Unknown(target.label)]);
       if (SIZE_GETTER.test(name)) return { t: "area", ...this.screen };
       if (UNWRAPS.test(name)) return target;
-      if (name === "format" && target.label === "DecimalFormat" && typeof args[0] === "number") return args[0].toLocaleString(this.sources.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (name === "format" && target.label === "DecimalFormat" && typeof args[0] === "number")
+        return args[0].toLocaleString(this.sources.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       return new Unknown(name);
     }
     if (target === null || target === undefined) return new Unknown(name);
@@ -1039,7 +1243,8 @@ export class JavaUi {
     if (target.info) {
       const bundle = name === "get" ? this.bundleOf(target.info) : null;
       if (bundle) return bundle;
-      if (target.info.decl.kind === "enum" && name === "values") return [...this.statics(target.info).values()].filter((value) => value instanceof Obj && value.constant !== null);
+      if (target.info.decl.kind === "enum" && name === "values")
+        return [...this.statics(target.info).values()].filter((value) => value instanceof Obj && value.constant !== null);
       if (/^get(Declared)?Field$/.test(name) && typeof args[0] === "string") return { t: "member", name: args[0] };
       const found = this.findMethod(target.info, name, args.length);
       const result = found ? this.invoke(found.cls, this.overload(found, args), null, args) : new Unknown(name);
@@ -1074,7 +1279,11 @@ export class JavaUi {
       case "Integer":
       case "BigDecimal":
       case "Double":
-        return typeof args[0] === "number" ? args[0] : typeof args[0] === "string" && args[0] !== "" && !Number.isNaN(Number(args[0])) ? Number(args[0]) : new Unknown(name);
+        return typeof args[0] === "number"
+          ? args[0]
+          : typeof args[0] === "string" && args[0] !== "" && !Number.isNaN(Number(args[0]))
+            ? Number(args[0])
+            : new Unknown(name);
       case "Boolean":
         return name === "valueOf" ? (args[0] ?? false) : new Unknown(name);
       case "Objects":
@@ -1120,7 +1329,13 @@ export class JavaUi {
         widget.message = shown(value);
         return undefined;
       case "setImage":
-        widget.picture = isTagged(value, "picture") ? value : value === null ? null : value instanceof Unknown ? this.sized(pictureNamed(value.label)) : UNKNOWN_PICTURE;
+        widget.picture = isTagged(value, "picture")
+          ? value
+          : value === null
+            ? null
+            : value instanceof Unknown
+              ? this.sized(pictureNamed(value.label))
+              : UNKNOWN_PICTURE;
         return undefined;
       case "setBackgroundImage":
         if (isTagged(value, "picture") && value.paint) Object.assign(widget, { background: value.paint.color, radius: value.paint.radius });
@@ -1301,7 +1516,12 @@ export class JavaUi {
       }
       for (const part of Object.values(node)) follow(part, cls, depth);
     };
-    if (listener instanceof Lambda) follow(listener.method === null ? listener.body : { k: "ref", target: listener.body, name: listener.method }, listener.scope.self?.cls ?? listener.scope.cls, 0);
+    if (listener instanceof Lambda)
+      follow(
+        listener.method === null ? listener.body : { k: "ref", target: listener.body, name: listener.method },
+        listener.scope.self?.cls ?? listener.scope.cls,
+        0,
+      );
     else for (const method of listener.cls.decl.methods) follow(method.body, listener.cls, 0);
     widget.links.push(...found);
   }
@@ -1349,7 +1569,11 @@ export class JavaUi {
     const popup = new Obj(cls);
     const [first] = cls.decl.constructors;
     try {
-      this.construct(popup, cls, (first?.params ?? []).map((param) => new Unknown(param.name)));
+      this.construct(
+        popup,
+        cls,
+        (first?.params ?? []).map((param) => new Unknown(param.name)),
+      );
       for (const resizer of this.resizers) this.guard(() => this.callLambda(resizer, [new Unknown("event")]));
     } catch (error) {
       if (!(error instanceof LimitReached)) throw error;
@@ -1449,22 +1673,38 @@ function operate(op: string, left: Value, right: Value): Value {
     return new Unknown("");
   }
   switch (op) {
-    case "+": return left + right;
-    case "-": return left - right;
-    case "*": return left * right;
-    case "/": return right === 0 ? 0 : Number.isInteger(left) && Number.isInteger(right) ? Math.trunc(left / right) : left / right;
-    case "%": return right === 0 ? 0 : left % right;
-    case "|": return left | right;
-    case "&": return left & right;
-    case "^": return left ^ right;
-    case "<<": return left << right;
-    case ">>": return left >> right;
-    case ">>>": return left >>> right;
-    case "<": return left < right;
-    case ">": return left > right;
-    case "<=": return left <= right;
-    case ">=": return left >= right;
-    default: return new Unknown("");
+    case "+":
+      return left + right;
+    case "-":
+      return left - right;
+    case "*":
+      return left * right;
+    case "/":
+      return right === 0 ? 0 : Number.isInteger(left) && Number.isInteger(right) ? Math.trunc(left / right) : left / right;
+    case "%":
+      return right === 0 ? 0 : left % right;
+    case "|":
+      return left | right;
+    case "&":
+      return left & right;
+    case "^":
+      return left ^ right;
+    case "<<":
+      return left << right;
+    case ">>":
+      return left >> right;
+    case ">>>":
+      return left >>> right;
+    case "<":
+      return left < right;
+    case ">":
+      return left > right;
+    case "<=":
+      return left <= right;
+    case ">=":
+      return left >= right;
+    default:
+      return new Unknown("");
   }
 }
 
@@ -1484,18 +1724,27 @@ function stringUtils(name: string, args: Value[]): Value {
   if (first instanceof Unknown) return /^(is|equals|contains)/.test(name) ? new Unknown("") : first;
   const text = first === null || first === undefined ? "" : shown(first);
   switch (name) {
-    case "isEmpty": return text === "";
-    case "isBlank": return text.trim() === "";
-    case "isNotEmpty": return text !== "";
-    case "isNotBlank": return text.trim() !== "";
-    case "equals": return second instanceof Unknown ? second : text === shown(second);
+    case "isEmpty":
+      return text === "";
+    case "isBlank":
+      return text.trim() === "";
+    case "isNotEmpty":
+      return text !== "";
+    case "isNotBlank":
+      return text.trim() !== "";
+    case "equals":
+      return second instanceof Unknown ? second : text === shown(second);
     case "defaultString":
     case "trimToEmpty":
-    case "trim": return text;
+    case "trim":
+      return text;
     case "defaultIfBlank":
-    case "defaultIfEmpty": return text || second;
-    case "capitalize": return text.charAt(0).toUpperCase() + text.slice(1);
-    default: return new Unknown(name);
+    case "defaultIfEmpty":
+      return text || second;
+    case "capitalize":
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    default:
+      return new Unknown(name);
   }
 }
 
@@ -1503,19 +1752,32 @@ function stringCall(text: string, name: string, args: Value[]): Value {
   const [first] = args;
   switch (name) {
     case "concat":
-    case "append": return text + (first instanceof Unknown ? "…" : shown(first));
-    case "isEmpty": return text === "";
-    case "isBlank": return text.trim() === "";
-    case "length": return text.length;
-    case "equals": return first instanceof Unknown ? new Unknown("") : text === first;
-    case "trim": return text.trim();
-    case "toUpperCase": return text.toUpperCase();
-    case "toLowerCase": return text.toLowerCase();
-    case "replace": return typeof first === "string" ? text.replaceAll(first, shown(args[1])) : text;
-    case "contains": return typeof first === "string" ? text.includes(first) : new Unknown("");
-    case "startsWith": return typeof first === "string" ? text.startsWith(first) : new Unknown("");
-    case "formatted": return formatText([text, ...args]);
-    default: return /^(toString|intern|strip)$/.test(name) ? text : new Unknown(name);
+    case "append":
+      return text + (first instanceof Unknown ? "…" : shown(first));
+    case "isEmpty":
+      return text === "";
+    case "isBlank":
+      return text.trim() === "";
+    case "length":
+      return text.length;
+    case "equals":
+      return first instanceof Unknown ? new Unknown("") : text === first;
+    case "trim":
+      return text.trim();
+    case "toUpperCase":
+      return text.toUpperCase();
+    case "toLowerCase":
+      return text.toLowerCase();
+    case "replace":
+      return typeof first === "string" ? text.replaceAll(first, shown(args[1])) : text;
+    case "contains":
+      return typeof first === "string" ? text.includes(first) : new Unknown("");
+    case "startsWith":
+      return typeof first === "string" ? text.startsWith(first) : new Unknown("");
+    case "formatted":
+      return formatText([text, ...args]);
+    default:
+      return /^(toString|intern|strip)$/.test(name) ? text : new Unknown(name);
   }
 }
 
@@ -1545,9 +1807,19 @@ function numberCall(value: number, name: string, args: Value[]): Value {
 }
 
 const GRID_DATA_FIELDS: Record<string, keyof GridData> = {
-  horizontalAlignment: "hAlign", verticalAlignment: "vAlign", grabExcessHorizontalSpace: "hGrab", grabExcessVerticalSpace: "vGrab",
-  horizontalSpan: "hSpan", verticalSpan: "vSpan", widthHint: "width", heightHint: "height", minimumWidth: "width", minimumHeight: "height",
-  horizontalIndent: "indent", verticalIndent: "vIndent", exclude: "exclude",
+  horizontalAlignment: "hAlign",
+  verticalAlignment: "vAlign",
+  grabExcessHorizontalSpace: "hGrab",
+  grabExcessVerticalSpace: "vGrab",
+  horizontalSpan: "hSpan",
+  verticalSpan: "vSpan",
+  widthHint: "width",
+  heightHint: "height",
+  minimumWidth: "width",
+  minimumHeight: "height",
+  horizontalIndent: "indent",
+  verticalIndent: "vIndent",
+  exclude: "exclude",
 };
 
 function setGridData(data: GridData, name: string, value: Value): void {
@@ -1594,7 +1866,8 @@ function factoryCall(factory: Factory, name: string, args: Value[]): Value {
   } else if (name === "numColumns") of.columns = Math.max(1, number(a, 1));
   else if (name === "equalWidth") of.equal = a === true;
   else if (name === "margins") Object.assign(of, { left: number(a, 0), right: number(a, 0), top: number(b, 0), bottom: number(b, 0) });
-  else if (name === "extendedMargins") Object.assign(of, { left: of.left + number(a, 0), right: of.right + number(b, 0), top: of.top + number(c, 0), bottom: of.bottom + number(d, 0) });
+  else if (name === "extendedMargins")
+    Object.assign(of, { left: of.left + number(a, 0), right: of.right + number(b, 0), top: of.top + number(c, 0), bottom: of.bottom + number(d, 0) });
   else if (name === "spacing") Object.assign(of, { hGap: number(a, of.hGap), vGap: number(b, of.vGap) });
   return factory;
 }

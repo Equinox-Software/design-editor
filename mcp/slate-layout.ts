@@ -26,7 +26,11 @@ import { designChecks, formatChecks } from "../src/checks.ts";
 import { base64Png, renderScreenPng } from "../src/raster.ts";
 
 const DESIGN_INPUT = {
-  design: { type: "string", description: "The .slate design source to work on. Pass this or `path`. Node ids are index paths in the tree (0, 0.1, 0.1.2) and stay stable while the structure does." },
+  design: {
+    type: "string",
+    description:
+      "The .slate design source to work on. Pass this or `path`. Node ids are index paths in the tree (0, 0.1, 0.1.2) and stay stable while the structure does.",
+  },
   path: { type: "string", description: "Path to a .slate file instead of inline `design`." },
 };
 
@@ -166,14 +170,14 @@ const TOOLS = [
   {
     name: "flow_screen",
     description:
-      "Set the screen id, state or start flag of a root frame and get the updated design back. Frames sharing a screen id are states of the same screen; an empty screen or state resets to the frame name and \"default\". Setting start clears the flag on other screens.",
+      'Set the screen id, state or start flag of a root frame and get the updated design back. Frames sharing a screen id are states of the same screen; an empty screen or state resets to the frame name and "default". Setting start clears the flag on other screens.',
     inputSchema: {
       type: "object",
       properties: {
         ...DESIGN_INPUT,
         id: { type: "string", description: "Root frame node id." },
         screen: { type: "string", description: "Screen id (empty resets to the frame name)." },
-        state: { type: "string", description: "State name (empty or \"default\" resets it)." },
+        state: { type: "string", description: 'State name (empty or "default" resets it).' },
         start: { type: "boolean", description: "Mark as the app's start screen (or unmark)." },
       },
       required: ["id"],
@@ -293,7 +297,8 @@ const TOOLS = [
   },
   {
     name: "token_set",
-    description: "Set, change or remove (value null or remove true) a color token on the document and return the updated design. Layers can reference it as @name.",
+    description:
+      "Set, change or remove (value null or remove true) a color token on the document and return the updated design. Layers can reference it as @name.",
     inputSchema: {
       type: "object",
       properties: {
@@ -413,12 +418,7 @@ export function importForm(uiSchema: unknown, dataSchema?: unknown, name?: strin
   const data = dataSchemaArg(dataSchema);
   const doc = importJsonForms(ui, data, name || "JSONForms");
   const count = countElements(ui);
-  return [
-    `imported ${count.elements} element(s), ${count.controls} control(s)`,
-    ...issueLines(ui, data),
-    "",
-    serializeDesign(doc),
-  ].join("\n");
+  return [`imported ${count.elements} element(s), ${count.controls} control(s)`, ...issueLines(ui, data), "", serializeDesign(doc)].join("\n");
 }
 
 export function exportForm(doc: DesignDoc): string {
@@ -450,9 +450,7 @@ export function flowOverview(doc: DesignDoc): string {
   ];
   for (const screen of report.screens) {
     const states = screen.states.map((state) => `${state.name}${state.frameIds.length > 1 ? ` x${state.frameIds.length}` : ""}`).join(", ");
-    lines.push(
-      `- ${screen.id}${screen.start ? " (start)" : ""}: states ${states}; ${screen.outgoing.length} out, ${screen.incoming.length} in`,
-    );
+    lines.push(`- ${screen.id}${screen.start ? " (start)" : ""}: states ${states}; ${screen.outgoing.length} out, ${screen.incoming.length} in`);
     for (const edge of screen.outgoing) {
       lines.push(`    -> ${edge.to}${edge.toState ? ` state ${edge.toState}` : ""}  from ${edge.path.slice(1).join(" / ")}`);
     }
@@ -637,8 +635,7 @@ function pathOf(doc: DesignDoc, id: string): string {
   return parts.join(" / ");
 }
 
-const intersects = (a: LayoutEntry, b: LayoutEntry): boolean =>
-  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const intersects = (a: LayoutEntry, b: LayoutEntry): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 export function checkDesign(doc: DesignDoc): string {
   const layout = computeLayout(doc);
@@ -664,11 +661,17 @@ export function checkDesign(doc: DesignDoc): string {
         entry.x + entry.w <= parentEntry.x + parentEntry.w &&
         entry.y + entry.h <= parentEntry.y + parentEntry.h;
       if (!inside) {
-        problems.push(`${where} (#${node.id}) overflows its frame ${parent.name}: ${rectText(entry)} vs ${rectText(parentEntry)} - frames clip, so it gets cut off`);
+        problems.push(
+          `${where} (#${node.id}) overflows its frame ${parent.name}: ${rectText(entry)} vs ${rectText(parentEntry)} - frames clip, so it gets cut off`,
+        );
       }
     }
 
-    for (const [property, value] of [["fill", node.fill], ["textColor", node.textColor], ["border", node.border?.color ?? ""]] as const) {
+    for (const [property, value] of [
+      ["fill", node.fill],
+      ["textColor", node.textColor],
+      ["border", node.border?.color ?? ""],
+    ] as const) {
       if (value.startsWith("@") && doc.tokens[value.slice(1)] === undefined) {
         problems.push(`${where} (#${node.id}) uses unknown token ${value} in ${property} - it renders magenta`);
       }
@@ -702,11 +705,9 @@ export function placeNode(doc: DesignDoc, args: { id: string; x?: number; y?: nu
   if (args.width !== undefined) node.w = Math.max(1, args.width);
   if (args.height !== undefined) node.h = Math.max(1, args.height);
   const entry = computeLayout(doc).get(node.id)!;
-  return [
-    `${node.name} is now ${rectText(entry)} (local ${round(node.x)}, ${round(node.y)} ${round(node.w)}×${round(node.h)})`,
-    "",
-    serializeDesign(doc),
-  ].join("\n");
+  return [`${node.name} is now ${rectText(entry)} (local ${round(node.x)}, ${round(node.y)} ${round(node.w)}×${round(node.h)})`, "", serializeDesign(doc)].join(
+    "\n",
+  );
 }
 
 export function stackFrame(doc: DesignDoc, args: { id: string; direction: string; gap?: number; pad?: number }): string {
@@ -748,7 +749,9 @@ export function fitDocument(doc: DesignDoc, width: number, height: number): stri
   const box = boundsOf([...layout.values()]);
   return [
     `viewport ${width}×${height}: zoom ${round(view.zoom)}, pan (${round(view.panX)}, ${round(view.panY)})`,
-    box ? `design bounds ${round(box.w)}×${round(box.h)} - at zoom ${round(view.zoom)} that is ${round(box.w * view.zoom)}×${round(box.h * view.zoom)} on screen` : "empty design",
+    box
+      ? `design bounds ${round(box.w)}×${round(box.h)} - at zoom ${round(view.zoom)} that is ${round(box.w * view.zoom)}×${round(box.h * view.zoom)} on screen`
+      : "empty design",
   ].join("\n");
 }
 
@@ -782,7 +785,9 @@ export async function callWithContent(name: string, args: Record<string, unknown
     });
     const out = typeof args.out === "string" && args.out.trim() ? expandHome(args.out.trim()) : null;
     if (out) await Bun.write(out, result.png);
-    const target = [args.screen ? `screen "${String(args.screen)}"` : "all screens", args.state ? `state "${String(args.state)}"` : ""].filter(Boolean).join(" · ");
+    const target = [args.screen ? `screen "${String(args.screen)}"` : "all screens", args.state ? `state "${String(args.state)}"` : ""]
+      .filter(Boolean)
+      .join(" · ");
     const text = `rendered ${target} · ${result.width}×${result.height} px · ${result.frameCount} frame(s)${out ? ` · ${out}` : ""}`;
     return { text, image: { data: base64Png(result.png), mimeType: "image/png" } };
   }
@@ -848,10 +853,14 @@ export async function call(name: string, args: Record<string, unknown>): Promise
     case "node_add": {
       const doc = await loadDesign(args);
       const { node, parentId } = addNode(doc, args);
-      const parentName = parentId ? findNode(doc.root, parentId)?.name ?? parentId : null;
+      const parentName = parentId ? (findNode(doc.root, parentId)?.name ?? parentId) : null;
       assignPathIds(doc);
       const where = parentName ? `inside ${parentName}` : "on the canvas";
-      return [`Added ${node.type} "${node.name}" #${node.id} ${where} at ${round(node.x)}, ${round(node.y)} ${round(node.w)}×${round(node.h)}`, "", serializeDesign(doc)].join("\n");
+      return [
+        `Added ${node.type} "${node.name}" #${node.id} ${where} at ${round(node.x)}, ${round(node.y)} ${round(node.w)}×${round(node.h)}`,
+        "",
+        serializeDesign(doc),
+      ].join("\n");
     }
     case "node_update": {
       const doc = await loadDesign(args);
@@ -874,11 +883,12 @@ export async function call(name: string, args: Record<string, unknown>): Promise
     case "token_set": {
       const doc = await loadDesign(args);
       const result = setToken(doc, args.name, args.value, boolArg(args.remove, false));
-      const message = result.value === null
-        ? result.removed
-          ? `Removed token ${result.name}`
-          : `Token ${result.name} was not set`
-        : `Token ${result.name} = ${result.value}`;
+      const message =
+        result.value === null
+          ? result.removed
+            ? `Removed token ${result.name}`
+            : `Token ${result.name} was not set`
+          : `Token ${result.name} = ${result.value}`;
       return [message, "", serializeDesign(doc)].join("\n");
     }
     case "component_create": {
