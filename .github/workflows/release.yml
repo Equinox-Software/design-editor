@@ -18,7 +18,7 @@ jobs:
     name: Windows x64 executable
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.x
@@ -26,7 +26,7 @@ jobs:
         run: bun run package --target=windows-x64
       - name: Smoke test Slate.exe
         run: bun run scripts/smoke.ts --exe dist/package/Slate-windows-x64.exe --host
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Slate-windows-x64
           path: dist/package/Slate-windows-x64.exe
@@ -36,7 +36,7 @@ jobs:
     name: Linux x64 AppImage (Fedora)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.x
@@ -51,7 +51,7 @@ jobs:
         run: bun run package --target=linux-x64
       - name: Smoke test AppImage
         run: bun run scripts/smoke.ts --exe dist/package/Slate-linux-x64.AppImage --host
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Slate-linux-x64-AppImage
           path: dist/package/Slate-linux-x64.AppImage
@@ -61,7 +61,7 @@ jobs:
     name: macOS DMGs (arm64 and x64)
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.x
@@ -83,12 +83,12 @@ jobs:
           done
           trap 'hdiutil detach "$mount" || true' EXIT
           bun run scripts/smoke.ts --exe "$mount/Slate.app/Contents/MacOS/Slate" --host
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Slate-macos-arm64-dmg
           path: dist/package/Slate-macos-arm64.dmg
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Slate-macos-x64-dmg
           path: dist/package/Slate-macos-x64.dmg
@@ -98,7 +98,7 @@ jobs:
     name: Android APK
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.x
@@ -125,7 +125,7 @@ jobs:
           done
           unzip -p "$apk" assets/docs/index.json | grep -qE '"slug": *"README"'
           cp "$apk" Slate-android.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Slate-android-apk
           path: Slate-android.apk
@@ -139,12 +139,12 @@ jobs:
     needs: [windows, linux, macos, android]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: release-assets
           merge-multiple: true
       - name: Upload release assets
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: release-assets/*
           generate_release_notes: true
