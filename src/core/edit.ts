@@ -135,7 +135,7 @@ function parseRuns(value: unknown): TextRun[] | null {
 function parseImageCrop(value: unknown): DesignNode["imageCrop"] | null | undefined {
   if (value === undefined) return undefined;
   if (value === null) return null;
-  let parts: number[] = [];
+  let parts: number[];
   if (typeof value === "string") parts = value.trim().split(/\s+/).map(Number);
   else if (isObject(value)) parts = [numberValue(value.x, "imageCrop.x"), numberValue(value.y, "imageCrop.y"), numberValue(value.w, "imageCrop.w"), numberValue(value.h, "imageCrop.h")];
   else throw new Error("imageCrop must be { x, y, w, h } or null");
@@ -568,7 +568,7 @@ export interface ComponentResult {
 
 /** Turns an existing layer (or a spec inside a parent) into a reusable component master. */
 export function createComponent(doc: DesignDoc, args: Loose): ComponentResult {
-  let node: DesignNode | null = null;
+  let node: DesignNode | null;
   const idRaw = args.id ?? args.node;
   if (typeof idRaw === "string" && idRaw.trim()) {
     node = findNode(doc.root, idRaw.trim());

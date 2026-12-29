@@ -285,7 +285,6 @@ function applyMapValue(style: BoxStyle, key: string, rawValue: string | number |
       if (Number.isFinite(value)) style.opacity = value;
       break;
     }
-    case "overflow": if (rawValue === "hidden") style.wrap = style.wrap; break;
     case "hidden": if (rawValue === true) style.hidden = true; break;
     default:
       break;

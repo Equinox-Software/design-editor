@@ -210,7 +210,7 @@ function unwrapComponent(source: string, start: number): number {
 }
 
 function parseArrowComponent(source: string, rhsStart: number): { params: string; body: string; expression: boolean } | null {
-  let cursor = unwrapComponent(source, rhsStart);
+  const cursor = unwrapComponent(source, rhsStart);
   if (/^function\b/.test(source.slice(cursor))) {
     const head = /^(?:async\s+)?function\b\s*(?:[A-Za-z_$][\w$]*)?\s*(?:<[^>()\n]*>)?\s*\(/.exec(source.slice(cursor));
     if (!head) return null;
@@ -223,8 +223,8 @@ function parseArrowComponent(source: string, rhsStart: number): { params: string
     if (bodyClose === -1) return null;
     return { params: source.slice(paramOpen + 1, paramClose), body: source.slice(bodyOpen + 1, bodyClose), expression: false };
   }
-  let params = "";
-  let afterParams = -1;
+  let params: string;
+  let afterParams: number;
   if (source[cursor] === "(") {
     const close = matchingClose(source, cursor);
     if (close === -1) return null;

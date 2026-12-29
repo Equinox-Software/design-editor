@@ -13,6 +13,9 @@ bun run css:watch    # the same after every change
 bun test             # unit, integration and e2e tests
 bun run test:e2e     # only the dev-server, static-export and target suites
 bun run typecheck
+bun run lint         # find problems with the linter built into Bun
+bun run fmt          # format everything as set up in bunfig.toml
+bun run fmt:check    # only list the files that need formatting
 bun run bench        # mean render timings across canvas, layout, checks and panels
 bun run build        # static export into dist/
 ```
@@ -139,7 +142,8 @@ keep their usual paths. Projects, screens from code and the Live tab's proxy
 need the server and are not part of the static export, and neither are agents,
 requirements and the PDF export.
 
-`.github/workflows/ci.yml` typechecks, tests and builds every push. It also
+`.github/workflows/ci.yml` typechecks, lints, checks the formatting, tests and
+builds every push. It also
 deploys `main` to Vercel when the repository variable `DEPLOY_TO_VERCEL` is
 `true` and the secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`
 are set. Create the Vercel project once with `vercel link`, then copy its

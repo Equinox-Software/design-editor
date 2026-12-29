@@ -77,7 +77,7 @@ export function createJsonFormsView(editor: Editor, showCanvas: () => void): Vie
         requireJson(jfMessagesInput.value);
         messages = parseMessagesJson(jfMessagesInput.value);
       } catch (error) {
-        throw new Error(`Messages: ${errorMessage(error)}`);
+        throw new Error(`Messages: ${errorMessage(error)}`, { cause: error });
       }
     }
     return { ui, data, messages };

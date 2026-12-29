@@ -90,7 +90,7 @@ export function installTooltips(doc: Document = document, win: Window = window, 
   const onFocusIn = (event: Event): void => {
     const target = targetFrom(event);
     if (!target) return;
-    let keyboard = true;
+    let keyboard: boolean;
     try {
       keyboard = target.matches(":focus-visible");
     } catch {

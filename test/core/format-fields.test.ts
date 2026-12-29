@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { createInstance, instanceAround, instancesOf } from "../../src/core/instances.ts";
-import { createDoc, createNode, findNode, type DesignNode } from "../../src/core/model.ts";
+import { createDoc, createNode, findNode } from "../../src/core/model.ts";
 
 const PICTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z0i8AAAAASUVORK5CYII=";
 const parseFail = (source: string, pattern: RegExp): void => {

@@ -94,8 +94,6 @@ export function buttonMetrics(element: JsxElement, ctx: RenderContext): ButtonIn
   else if (kind === "fab") height = style.height ?? 48;
   else if (classes.has("btn-sm") || sizeAttr === "small") height = style.height ?? 32;
   else if (classes.has("btn-lg") || sizeAttr === "large") height = style.height ?? 48;
-  else if (sizeAttr === "small") height = style.height ?? 32;
-  else if (sizeAttr === "large") height = style.height ?? 48;
 
   let fill = style.fill;
   let border = style.border;

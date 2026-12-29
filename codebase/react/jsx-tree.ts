@@ -85,7 +85,7 @@ function parseObjectField(raw: string): string | null {
 function extractMessage(text: string): JsxValue | null {
   const call = text.match(/^(?:\$?t|translate)\(\s*/);
   if (call) {
-    let cursor = call[0].length;
+    const cursor = call[0].length;
     const quote = text[cursor];
     if (quote !== '"' && quote !== "'") return null;
     const end = skipString(text, cursor);

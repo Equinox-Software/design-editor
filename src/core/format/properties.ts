@@ -362,7 +362,7 @@ export function parseProperty(node: DesignNode, line: string, lineNo: number, pa
         node.icon = { set: parts[1], name: parts[2] };
         return;
       }
-      fail(lineNo, 'icon expects "icon iconify <set> <name>" or "icon mui Home [variant]"');
+      return fail(lineNo, 'icon expects "icon iconify <set> <name>" or "icon mui Home [variant]"');
     }
     case "jf": {
       let parsed: unknown;

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { allTokens, createDoc, imageOf, resolveColor } from "../../src/core/model.ts";
+import { allTokens, imageOf, resolveColor } from "../../src/core/model.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { mastersOf } from "../../src/core/instances.ts";
@@ -22,19 +22,6 @@ frame "Button" 0 0 120 40 {
   }
   rect "Logo" 4 4 16 16 {
     image "logo.png"
-  }
-}
-`;
-
-const SYSTEM = `name "Nested"
-
-token size #22
-
-frame "Badge" 0 0 80 24 {
-  master "Badge"
-  fill @accent
-  text "Label" 0 2 80 20 {
-    text "Badge"
   }
 }
 `;

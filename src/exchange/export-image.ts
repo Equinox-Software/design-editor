@@ -158,7 +158,7 @@ function define(ctx: RenderContext, kind: string, markup: (id: string) => string
 
 function dropShadow(ctx: RenderContext, { x, y, blur, color }: BoxShadow): string {
   const resolved = resolveColor(ctx.doc, color);
-  let rgb = resolved;
+  let rgb: string;
   let alpha = 1;
   const hex = resolved.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/i);
   if (hex) {

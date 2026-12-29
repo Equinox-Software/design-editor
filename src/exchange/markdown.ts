@@ -90,6 +90,7 @@ function renderInline(text: string): string {
   html = html.replace(/(^|[^_\w])_([^_\n]+)_(?![\w])/g, "$1<em>$2</em>");
   html = html.replace(/~~([^~\n]+)~~/g, "<del>$1</del>");
 
+  // eslint-disable-next-line no-control-regex -- NUL marks the places of kept snippets.
   return html.replace(/\u0000(\d+)\u0000/g, (_match, index: string) => kept[Number(index)]);
 }
 

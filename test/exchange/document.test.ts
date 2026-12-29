@@ -139,7 +139,7 @@ describe("the map of the screens", () => {
     const near = placeOnMap(manyScreens(40), "S20", room)!;
     expect(near.areas.map((area) => area.screen).sort()).toEqual(["S19", "S20", "S21"]);
     expect(near.svg).toContain('class="map-card map-screen current"');
-    expect(placeOnMap(map(DESIGN.replace(/    link "Done".*\n    or .*\n/, "")), "Done", room)).toBeNull();
+    expect(placeOnMap(map(DESIGN.replace(/ {4}link "Done".*\n {4}or .*\n/, "")), "Done", room)).toBeNull();
   });
 
   test("counts neighbors there is no room for", () => {

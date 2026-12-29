@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { createDoc, createNode, findNode, walkNodes, type DesignDoc } from "../../src/core/model.ts";
+import { createDoc, createNode, findNode, type DesignDoc } from "../../src/core/model.ts";
 import { Editor } from "../../src/core/state.ts";
 import { linkOf } from "../../src/core/flow.ts";
 import { pickLayer } from "../../src/canvas/pick-layer.ts";

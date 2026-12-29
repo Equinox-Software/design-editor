@@ -85,7 +85,7 @@ export function textInfoFor(element: JsxElement, ctx: RenderContext): TextInfo |
   if (!isTextTag(tag)) return null;
   const style = boxStyleOf(element, ctx);
   if (style.hidden) return null;
-  let value = "";
+  let value: string;
   let fontSize = ctx.fontSize ?? 16;
   let fontWeight = ctx.fontWeight ?? 400;
   let color = ctx.color ?? ctx.theme.text;

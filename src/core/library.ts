@@ -48,7 +48,7 @@ async function loadLibrary(path: string, read: LibraryRead, stack: Set<string>, 
     errors.push(`Library "${path}" uses itself recursively`);
     return emptyLibrary();
   }
-  let source: string | null = null;
+  let source: string | null;
   try {
     source = await read(path);
   } catch (cause) {

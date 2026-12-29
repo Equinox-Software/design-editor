@@ -280,7 +280,7 @@ export function renderContainer(element: JsxElement, width: number, ctx: RenderC
   }
   const naturalHeight = pad[0] + layout.height + pad[2];
   const minHeight = options.minHeight ?? 0;
-  let height = style.height !== undefined ? Math.max(style.height, naturalHeight) : Math.max(naturalHeight, minHeight);
+  const height = style.height !== undefined ? Math.max(style.height, naturalHeight) : Math.max(naturalHeight, minHeight);
   const extraTop = height > naturalHeight ? Math.floor((height - naturalHeight) / 2) : 0;
   const fill = style.fill ?? options.fill ?? "none";
   const border = style.border !== undefined ? style.border : options.border ?? null;

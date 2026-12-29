@@ -60,6 +60,7 @@ const SPECIAL: Record<string, string> = {
 
 export const tex = (text: string): string =>
   String(text)
+    // eslint-disable-next-line no-control-regex -- TeX stops at control characters.
     .replace(/[\u0000-\u0008\u000b-\u001f\u007f\ufffe\uffff]/g, "")
     .replace(/[\\{}$&#%_^~]/g, (char) => SPECIAL[char])
     .replace(/\s+/g, " ");

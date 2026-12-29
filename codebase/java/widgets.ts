@@ -216,8 +216,7 @@ export class Scope {
   ) {}
 
   owner(name: string): Scope | null {
-    for (let scope: Scope | null = this; scope; scope = scope.parent) if (scope.names.has(name)) return scope;
-    return null;
+    return this.names.has(name) ? this : (this.parent?.owner(name) ?? null);
   }
 }
 

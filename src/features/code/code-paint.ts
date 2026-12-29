@@ -59,7 +59,7 @@ export function createCodePaint(element: HTMLTextAreaElement, language: Language
 
   let lines: string[] = [""];
   /** Where each line starts in the text. */
-  let starts: number[] = [0];
+  const starts: number[] = [0];
   /** What each line starts inside of, as far as it is known. */
   let states: LineState[] = [START];
   let request = 0;

@@ -128,7 +128,7 @@ async function readJsonFile(cwd: string, path: string): Promise<unknown> {
   try {
     return JSON.parse(text) as unknown;
   } catch (error) {
-    throw new Error(`"${path}" is not valid JSON: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`"${path}" is not valid JSON: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
 }
 
@@ -347,7 +347,7 @@ async function commandConvert(args: string[], io: CliIo, cwd: string): Promise<n
   try {
     parsed = JSON.parse(text) as unknown;
   } catch (error) {
-    throw new Error(`"${input}" is not valid JSON: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`"${input}" is not valid JSON: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
   const formBundle = readJsonFormsBundle(parsed);
   const looksForm = mode === "form" || formBundle !== null || looksLikeUiSchema(parsed);
