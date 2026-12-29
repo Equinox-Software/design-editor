@@ -6,13 +6,14 @@ import { readdir } from "node:fs/promises";
 import { closeSync, openSync, readFileSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { drawForm } from "../src/exchange/form-layout.ts";
-import { drawReactScreen, findReactScreens, type ReactScreen } from "./react.ts";
+import { drawReactScreen } from "./react/elements.ts";
+import { findReactScreens, type ReactScreen } from "./react/find.ts";
 import { parseUiSchema } from "../src/exchange/jsonforms.ts";
 import { createDoc, type DesignDoc, type DesignNode } from "../src/core/model.ts";
-import { JavaProject, PAGE_CLASS } from "./java-project.ts";
+import { JavaProject, PAGE_CLASS } from "./java/java-project.ts";
 import { isMessageFile, mergeMessageFiles, messagesLanguage, type Messages } from "../src/core/i18n.ts";
-import { PHONE, type Picture, type ScreenSize } from "./java-ui.ts";
-import { DEFAULT_LOOK, drawPage, type AppLook, type StoredPicture } from "./swt-layout.ts";
+import { PHONE, type Picture, type ScreenSize } from "./java/widgets.ts";
+import { DEFAULT_LOOK, drawPage, type AppLook, type StoredPicture } from "./java/swt-layout.ts";
 
 export interface CodeScreen {
   /** Stable within the codebase: class name, ui schema path, or file#Component. */

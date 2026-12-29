@@ -1,11 +1,11 @@
 // Turns the widgets of a page into a design: SWT's grid layout decides the
 // sizes, and every widget becomes the layers a phone would show for it.
 
-import { createNode, type DesignNode } from "../src/core/model.ts";
-import { estimateTextWidth as textWidth, wrapText } from "../src/exchange/export-image.ts";
-import { humanize } from "../src/exchange/jsonforms.ts";
-import { muiIcon } from "../src/core/mui-icons.ts";
-import { BUTTON_HEIGHT, FIELD_HEIGHT, PHONE, SWT, type GridData, type GridLayout, type PageResult, type Picture, type ScreenSize, type Widget } from "./java-ui.ts";
+import { createNode, type DesignNode } from "../../src/core/model.ts";
+import { estimateTextWidth as textWidth, wrapText } from "../../src/exchange/export-image.ts";
+import { humanize } from "../../src/exchange/jsonforms.ts";
+import { muiIcon } from "../../src/core/mui-icons.ts";
+import { BUTTON_HEIGHT, FIELD_HEIGHT, PHONE, SWT, type GridData, type GridLayout, type PageResult, type Picture, type ScreenSize, type Widget } from "./widgets.ts";
 
 const TITLE_BAR = 64;
 const BUTTON_INSET = 6;
