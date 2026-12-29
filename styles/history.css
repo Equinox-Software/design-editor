@@ -120,8 +120,3 @@
   justify-content: space-between;
   gap: 6px;
 }
-
-.history-subhead-row .btn-outline {
-  padding: 2px 5px;
-  font-size: 10px;
-}

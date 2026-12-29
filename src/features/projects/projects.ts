@@ -215,4 +215,5 @@ function drawOffline(): HTMLElement {
   copy.append(el("strong", "projects-offline-title", "Projects need the local server"), text);
   const box = el("div", "projects-offline");
   box.append(mark, copy);
-  r
+  return box;
+}

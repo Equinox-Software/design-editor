@@ -1,9 +1,12 @@
 /* One file for each area of the editor. The order counts: of two rules that are
-   equally specific, the one further down wins. */
+   equally specific, the one further down wins. Slate's own styles lie between
+   the components of daisyUI, which they adapt, and the utilities of Tailwind. */
 
 @layer theme, base, utilities.daisyui, utilities.slate, utilities;
 @import "./styles/tailwind.generated.css";
+@import "./styles/reset.css" layer(base);
 @import "./styles/base.css" layer(utilities.slate);
+@import "./styles/controls.css" layer(utilities.slate);
 @import "./styles/brand.css" layer(utilities.slate);
 @import "./styles/canvas.css" layer(utilities.slate);
 @import "./styles/islands.css" layer(utilities.slate);

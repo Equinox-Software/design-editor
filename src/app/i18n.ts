@@ -20,7 +20,7 @@ export function switchLanguage(locale: string): void {
 }
 
 /** A language picker for the settings panel. */
-export function createLanguageSelect(className = "language-select"): HTMLSelectElement {
+export function createLanguageSelect(className = "select select-sm"): HTMLSelectElement {
   const select = document.createElement("select");
   select.className = className;
   select.setAttribute("aria-label", m.language());

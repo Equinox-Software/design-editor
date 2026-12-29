@@ -219,4 +219,7 @@ export function createStylePanel(
       renderSelection();
       elements.overrides.replaceChildren();
       elements.copyCss.disabled = true;
-      e
+      elements.resetAll.disabled = true;
+    },
+  };
+}

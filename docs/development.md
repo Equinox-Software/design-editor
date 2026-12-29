@@ -2,7 +2,7 @@
 
 The editor needs [Bun](https://bun.sh) 1.5 and nothing else: the client is
 TypeScript without dependencies in the browser. Tailwind CSS and daisyUI are only
-needed to change the welcome tour.
+needed to build the stylesheet of the controls.
 
 ```sh
 bun install
@@ -60,16 +60,31 @@ from one folder to the next in the same way:
 | `cli/`       | The `slate` command.                                                                                        |
 
 `styles.css` lists the stylesheets in `styles/`, one for each area. The server and
-the builds join them into one file, in the cascade layer `slate`.
+the builds join them into one file.
 
-The welcome tour is written with Tailwind CSS and daisyUI classes. Their styles
-come from `styles/tailwind.css`, which maps the colors, fonts and corners of both to
-Slate's variables, so they follow light, dark and company themes. After changing the
-classes in `src/features/tour/`, run `bun run css:build` and commit
-`styles/tailwind.generated.css`; a test fails when it is out of date. Only the classes and
-daisyUI components of the tour are generated, since others would restyle parts of the
-editor that use the same names, such as `menu` or `alert`. To use Tailwind in another
-feature, add its folder as `@source` and its daisyUI components to `include`.
+Buttons, fields, switches and messages are [daisyUI](https://daisyui.com/components/)
+components, written with its class names:
+
+| Control                   | Classes                                      |
+| ------------------------- | -------------------------------------------- |
+| Main action               | `btn btn-primary btn-sm`                     |
+| Other action              | `btn btn-outline btn-sm`                     |
+| Action in a row or a card | `btn btn-link btn-xs`, `btn-error` to delete |
+| Icon in a bar             | `btn btn-ghost btn-square btn-sm`            |
+| Text field, choice        | `input input-sm`, `select select-sm`         |
+| Switch                    | `toggle toggle-sm`                           |
+
+Actions that stand beside others show an icon: `glyphButton` in `src/ui/glyphs.ts`, or
+`data-glyph` in `index.html`. Their label becomes the tooltip and the name for screen
+readers. The main action of a view and the answers of a dialog keep their words.
+
+`styles/tailwind.css` maps the colors, fonts and corners of Tailwind and daisyUI to Slate's
+variables, so they follow light, dark and company themes, and `styles/controls.css` has the
+rest of the look. The cascade layers go from the components of daisyUI (`utilities.daisyui`)
+to Slate's stylesheets (`utilities.slate`) to the utilities of Tailwind, each winning over the
+one before. After using a class for the first time, run `bun run css:build` and commit
+`styles/tailwind.generated.css`; a test fails when it is out of date. A daisyUI component
+has to be in `include` too. `menu`, `tab`, `skeleton` and `loading` are Slate's own classes.
 
 Where a change goes:
 

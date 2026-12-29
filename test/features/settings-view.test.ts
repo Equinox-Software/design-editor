@@ -22,7 +22,8 @@ function setup(initial: Partial<Settings> = {}, sources: SettingsSources = {}) {
   const all = <T extends HTMLElement>(selector: string): T[] => [...container.querySelectorAll<T>(selector)];
   const field = (label: string): HTMLInputElement => container.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
   const undo = (label: string): HTMLButtonElement => container.querySelector<HTMLButtonElement>(`button[aria-label="Reset “${label}”"]`)!;
-  const button = (text: string): HTMLButtonElement => all<HTMLButtonElement>("button").find((entry) => entry.textContent === text)!;
+  const button = (text: string): HTMLButtonElement =>
+    all<HTMLButtonElement>("button").find((entry) => (entry.getAttribute("aria-label") ?? entry.textContent) === text)!;
   const search = (text: string): void => {
     const input = container.querySelector<HTMLInputElement>(".settings-search")!;
     input.value = text;

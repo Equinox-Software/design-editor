@@ -146,7 +146,7 @@ function renderToolbar(editor: Editor, toolbar: HTMLElement, catalog: IconCatalo
 
   const search = document.createElement("input");
   search.type = "search";
-  search.className = "icons-search";
+  search.className = "input input-sm icons-search";
   search.placeholder = state.collection === MUI_SET ? "Search MUI icons" : state.collection ? `Search ${state.collection}` : "Search all sets";
   search.setAttribute("aria-label", "Search icons");
   search.value = state.query;

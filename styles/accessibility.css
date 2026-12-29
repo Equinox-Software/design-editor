@@ -262,12 +262,6 @@
   gap: 4px;
 }
 
-.large-file-actions .btn-outline {
-  padding: 3px 6px;
-  font-size: 10.5px;
-  white-space: nowrap;
-}
-
 #stage:not([data-view="canvas"]) .large-file-notice {
   display: none;
 }

@@ -73,4 +73,5 @@ export function createDeviceList(change: (list: readonly DeviceSize[]) => void):
     box.replaceChildren(...rows, foot);
   };
   render();
-  ret
+  return box;
+}

@@ -405,4 +405,5 @@ function starterField(templates: ProjectTemplate[], choices: Choices): HTMLEleme
   }
   select.value = choices.starter;
   select.addEventListener("change", () => (choices.starter = select.value));
-  retur
+  return [field("Starter design (optional)", select)];
+}

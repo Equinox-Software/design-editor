@@ -124,11 +124,6 @@
   min-width: 0;
 }
 
-.project-live-form .btn-outline,
-.project-live-form .btn-link {
-  flex: none;
-}
-
 .code-toggle {
   display: flex;
   align-items: center;
@@ -178,23 +173,8 @@
   gap: 6px;
 }
 
-.code-options select,
-.code-filter {
-  min-width: 0;
-  padding: 4px 7px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 12px;
-}
-
 .code-options select {
   flex: 1 1 0;
-}
-
-.code-options .btn-ghost {
-  flex: none;
 }
 
 .code-list {
@@ -264,17 +244,6 @@
 .code-foot .projects-note {
   flex: 1 1 100%;
   padding: 0;
-}
-
-.btn-primary.btn-xs {
-  padding: 3px 8px;
-  font-size: 11px;
-}
-
-.btn-primary:disabled,
-.btn-outline:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 
 .wizard-hint {

@@ -302,4 +302,5 @@ export function renderScreens(
   }
   markOpenScreen(editor, container);
   const open = mapWrap.querySelector(".current");
-  if (open) mapWrap.scrollLeft += open.getBoundingClientRect().left - mapWrap.getBoundingClientRect().left - ma
+  if (open) mapWrap.scrollLeft += open.getBoundingClientRect().left - mapWrap.getBoundingClientRect().left - mapWrap.clientWidth / 2;
+}

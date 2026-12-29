@@ -49,7 +49,7 @@ texts and pictures, outer box shadows and simple `::before`/`::after` text).
 Captured layers keep their DOM selector and the screen remembers its URL, so
 capturing the same page again updates the matching layers in place - keeping
 their ids and any layers you added by hand - instead of adding a duplicate
-screen. **Capture ▾** offers media captures of the running app:
+screen. **Capture** (the camera) offers media captures of the running app:
 
 - **Full page screenshot** - the whole page as a PNG, from the top to the
   bottom of its content.

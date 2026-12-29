@@ -250,8 +250,8 @@
 }
 
 .agent-actions .btn-outline.active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  --btn-bg: var(--accent-soft);
+  --btn-border: var(--accent);
   color: var(--accent);
 }
 
@@ -503,13 +503,4 @@
   display: flex;
   flex: none;
   gap: 3px;
-}
-
-.agent-history-actions .btn-outline {
-  padding: 2px 5px;
-  font-size: 10px;
-}
-
-.agent-history-actions .btn-outline:disabled {
-  opacity: 0.45;
 }

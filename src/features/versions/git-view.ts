@@ -109,7 +109,13 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     address.title = `${value.url}, branch ${value.branch}`;
     const isBusy = busy.has(project);
     const state = isBusy ? "Working…" : value.ahead > 0 ? `${value.ahead} to push` : value.behind > 0 ? `${value.behind} to get` : "Up to date";
-    const push = glyphButton("btn btn-link btn-xs", "upload", "Push", `Push the versions of ${project} to ${value.branch}`, () => void exchange(project, "push"));
+    const push = glyphButton(
+      "btn btn-link btn-xs",
+      "upload",
+      "Push",
+      `Push the versions of ${project} to ${value.branch}`,
+      () => void exchange(project, "push"),
+    );
     const pull = glyphButton("btn btn-link btn-xs", "pull", "Get changes", "Get what others pushed", () => void exchange(project, "pull"));
     for (const button of [push, pull]) button.disabled = isBusy;
     row.replaceChildren(

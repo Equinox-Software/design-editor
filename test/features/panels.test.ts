@@ -343,7 +343,7 @@ describe("screens", () => {
     editor.select([editor.doc.root[0].id]);
     renderInspector(editor, container);
     const input = container.querySelector('input[aria-label="New state name"]') as HTMLInputElement;
-    const add = [...container.querySelectorAll("button")].find((button) => button.textContent === "Add state") as HTMLButtonElement;
+    const add = [...container.querySelectorAll("button")].find((button) => button.getAttribute("aria-label") === "Add state") as HTMLButtonElement;
     input.value = "error";
     add.click();
     expect(editor.doc.root).toHaveLength(3);
@@ -423,7 +423,7 @@ describe("icons", () => {
       detail = (event as CustomEvent).detail;
     };
     (globalThis as unknown as { window: Window }).window.addEventListener("editor:open-icons", listener);
-    const browse = [...container.querySelectorAll("button")].find((button) => button.textContent === "Browse all icons") as HTMLButtonElement;
+    const browse = [...container.querySelectorAll("button")].find((button) => button.getAttribute("aria-label") === "Browse all icons") as HTMLButtonElement;
     browse.click();
     expect(detail).toEqual({ ref: { set: "ic", name: "baseline-home" } });
   });
@@ -461,16 +461,16 @@ describe("comments panel", () => {
     const container = div();
 
     renderComments(editor, container);
-    (container.querySelector(".resolve-btn") as HTMLButtonElement).click();
+    (container.querySelector(".comment-resolve") as HTMLButtonElement).click();
     expect(editor.doc.comments?.[0].resolved).toBe(true);
     expect(editor.canUndo()).toBe(true);
 
     renderComments(editor, container);
-    (container.querySelector(".resolve-btn") as HTMLButtonElement).click();
+    (container.querySelector(".comment-resolve") as HTMLButtonElement).click();
     expect(editor.doc.comments?.[0].resolved).toBe(false);
 
     renderComments(editor, container);
-    (container.querySelector(".resolve-btn.danger") as HTMLButtonElement).click();
+    (container.querySelector(".comment-delete") as HTMLButtonElement).click();
     expect(editor.doc.comments).toEqual([]);
 
     editor.undo();

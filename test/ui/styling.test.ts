@@ -9,7 +9,7 @@ const generatedPath = join(root, "styles", "tailwind.generated.css");
 const lines = (text: string): string => text.replaceAll("\r\n", "\n").trim();
 
 describe("Tailwind and daisyUI", () => {
-  test("the generated styles of the tour are up to date", async () => {
+  test("the generated styles are up to date", async () => {
     const folder = await mkdtemp(join(tmpdir(), "slate-css-"));
     try {
       const out = join(folder, "out.css");
@@ -23,22 +23,31 @@ describe("Tailwind and daisyUI", () => {
 
   test("follow the colors of Slate's themes", async () => {
     const css = await readFile(generatedPath, "utf8");
-    for (const color of ["--color-base-100: var(--surface)", "--color-primary: var(--accent)", ".btn-primary", ".bg-slate-surface", ".text-slate-muted"])
+    for (const color of [
+      "--color-base-100: var(--surface)",
+      "--color-primary: var(--accent)",
+      ".btn-primary",
+      ".toggle-sm",
+      ".input-sm",
+      ".select-sm",
+      ".alert-soft",
+      ".bg-slate-surface",
+      ".text-slate-muted",
+    ])
       expect(css).toContain(color);
   });
 
-  test("leave the editor's own classes alone", async () => {
+  test("leave the classes alone that Slate defines itself", async () => {
     const css = await readFile(generatedPath, "utf8");
-    for (const name of ["menu", "alert", "skeleton", "tab", "input", "select", "toggle", "loading"]) expect(css).not.toMatch(new RegExp(`\\.${name}[ ,:{]`));
-    expect(css).not.toContain("::placeholder");
+    for (const name of ["menu", "skeleton", "tab", "loading"]) expect(css).not.toMatch(new RegExp(`\\.${name}[ ,:{]`));
   });
 });
 
 describe("the joined stylesheet", () => {
-  test("puts Slate's own styles between the themes and the utilities", async () => {
+  test("puts Slate's own styles between daisyUI and the utilities", async () => {
     const css = await readStylesheet(join(root, "styles.css"));
-    expect(css).toContain("@layer theme, base, slate, utilities;");
-    expect(css).toContain("@layer slate {");
+    expect(css).toContain("@layer theme, base, utilities.daisyui, utilities.slate, utilities;");
+    expect(css).toContain("@layer utilities.slate {");
     expect(css).not.toMatch(/^@import/m);
   });
 });

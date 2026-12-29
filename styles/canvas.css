@@ -173,11 +173,6 @@
 
 .look-select {
   max-width: 170px;
-  padding: 3px 6px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface);
-  font-size: 12px;
 }
 
 /* ---------- overlay chrome ---------- */

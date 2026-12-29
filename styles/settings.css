@@ -29,6 +29,7 @@
 }
 
 .settings-search-box .glyph {
+  z-index: 1;
   position: absolute;
   top: 50%;
   left: 10px;
@@ -212,21 +213,11 @@ h3 + .settings-card {
 .settings-control > input[type="number"] {
   width: auto;
   max-width: 210px;
-  padding: 6px 8px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 12.5px;
 }
 
 .settings-control > input[type="number"] {
   width: 68px;
   text-align: right;
-}
-
-.settings-control > input:disabled {
-  opacity: 0.55;
 }
 
 .settings-unit {
@@ -331,11 +322,6 @@ h3 + .settings-card {
   margin-top: 28px;
   color: var(--muted);
   font-size: 12px;
-}
-
-.settings-footer .btn-outline:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 
 @media (max-width: 720px) {

@@ -60,23 +60,9 @@
 
 .icons-search {
   flex: 1;
-  min-width: 150px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-2);
-  padding: 6px 10px;
-  outline: none;
-}
-
-.icons-search:focus-visible {
-  border-color: var(--accent);
 }
 
 .icons-set-select {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-2);
-  padding: 6px 8px;
   max-width: 240px;
 }
 

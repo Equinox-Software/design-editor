@@ -2,18 +2,15 @@
 
 .alert {
   --level: var(--info);
-  display: flex;
-  align-items: flex-start;
+  --alert-color: var(--level);
+  align-items: start;
   gap: 9px;
   margin: 0;
   padding: 8px 12px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--level) 11%, var(--surface));
   color: color-mix(in srgb, var(--level) 45%, var(--text));
   font-family: var(--font);
   font-size: 12.5px;
   line-height: 1.45;
-  text-align: left;
   white-space: normal;
 }
 
@@ -51,18 +48,13 @@
   overflow-wrap: anywhere;
 }
 
-.alert > button {
-  flex: none;
+.alert > .btn {
   margin: -2px -4px -2px 0;
 }
 
 .alert > .alert-close {
-  width: 22px;
-  height: 22px;
-  margin: -2px -4px -2px 4px;
-  padding: 3px;
+  --size: 1.5rem;
   color: inherit;
-  opacity: 0.7;
 }
 
 /* Messages in a row of buttons stay as low as the row. */
@@ -119,7 +111,7 @@
 
 #toast .alert {
   pointer-events: auto;
-  border: 1px solid color-mix(in srgb, var(--level) 30%, var(--surface));
+  border-color: color-mix(in srgb, var(--level) 30%, var(--surface));
   box-shadow: var(--shadow-island);
   animation: toast-in 0.18s ease-out;
 }

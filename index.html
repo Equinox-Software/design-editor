@@ -64,7 +64,15 @@
                 <path d="M1.8 12.6V3.6c0-.5.4-.9.9-.9h3.4l1.5 1.7h5.7c.5 0 .9.4.9.9v7.3c0 .5-.4.9-.9.9H2.7a.9.9 0 0 1-.9-.9z" />
               </svg>
             </button>
-            <button id="file-menu" class="btn btn-ghost btn-square btn-sm" type="button" title="Menu" aria-label="Menu" aria-haspopup="menu" data-glyph="menu"></button>
+            <button
+              id="file-menu"
+              class="btn btn-ghost btn-square btn-sm"
+              type="button"
+              title="Menu"
+              aria-label="Menu"
+              aria-haspopup="menu"
+              data-glyph="menu"
+            ></button>
             <input id="file-name" value="moonbox" aria-label="File name" spellcheck="false" />
             <button id="project-badge" class="project-badge hidden" type="button" aria-label="Project file"></button>
             <button id="save-status" class="save-status" type="button" data-tone="ok" title="Saved locally">Saved locally</button>
@@ -119,13 +127,28 @@
               data-glyph="history"
             ></button>
             <span class="zoom-group">
-              <button id="zoom-out" class="btn btn-ghost btn-square btn-sm" type="button" title="Zoom out (-)" aria-label="Zoom out" data-glyph="minus"></button>
+              <button
+                id="zoom-out"
+                class="btn btn-ghost btn-square btn-sm"
+                type="button"
+                title="Zoom out (-)"
+                aria-label="Zoom out"
+                data-glyph="minus"
+              ></button>
               <button id="zoom-label" class="zoom-label" type="button" title="Zoom to 100%">100%</button>
               <button id="zoom-in" class="btn btn-ghost btn-square btn-sm" type="button" title="Zoom in (+)" aria-label="Zoom in" data-glyph="plus"></button>
             </span>
-            <button id="palette-open" class="btn btn-ghost btn-square btn-sm" type="button" aria-label="Search commands and layers" data-glyph="search"></button>
+            <button
+              id="palette-open"
+              class="btn btn-ghost btn-square btn-sm"
+              type="button"
+              aria-label="Search commands and layers"
+              data-glyph="search"
+            ></button>
             <button id="review-comments" class="btn btn-outline btn-sm review-btn" type="button" aria-pressed="false">Comments</button>
-            <button id="review-edit" class="btn btn-outline btn-sm review-btn" type="button" title="Open a copy of this design in the editor">Open editor</button>
+            <button id="review-edit" class="btn btn-outline btn-sm review-btn" type="button" title="Open a copy of this design in the editor">
+              Open editor
+            </button>
             <button id="preview-open" class="btn btn-primary btn-sm" title="Preview (P)" aria-label="Preview" data-glyph="play"></button>
             <button
               id="theme-toggle"
@@ -526,9 +549,26 @@
                 aria-label="Pick"
                 data-glyph="pointer"
               ></button>
-              <button id="live-capture" data-glyph="import" class="btn btn-outline btn-sm" type="button" title="Turns the page as it is now into an editable screen" disabled>To canvas</button>
+              <button
+                id="live-capture"
+                data-glyph="import"
+                class="btn btn-outline btn-sm"
+                type="button"
+                title="Turns the page as it is now into an editable screen"
+                disabled
+              >
+                To canvas
+              </button>
               <div class="live-capture-wrap">
-                <button id="live-capture-menu" data-glyph="camera" class="btn btn-outline btn-sm" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="live-capture-popover">
+                <button
+                  id="live-capture-menu"
+                  data-glyph="camera"
+                  class="btn btn-outline btn-sm"
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-controls="live-capture-popover"
+                >
                   Capture ▾
                 </button>
                 <div id="live-capture-popover" class="island live-capture-popover hidden" role="menu" aria-label="Capture options">
@@ -687,10 +727,24 @@
         <section id="preview" class="hidden" role="region" aria-label="Preview">
           <header class="preview-bar">
             <button id="preview-back" class="btn btn-outline btn-sm" type="button" aria-label="Back" data-glyph="back"></button>
-            <button id="preview-restart" class="btn btn-outline btn-sm" type="button" title="Go to the start screen" aria-label="Restart" data-glyph="restart"></button>
+            <button
+              id="preview-restart"
+              class="btn btn-outline btn-sm"
+              type="button"
+              title="Go to the start screen"
+              aria-label="Restart"
+              data-glyph="restart"
+            ></button>
             <div id="preview-controls" class="preview-controls"></div>
             <span id="preview-info" class="preview-info" aria-live="polite"></span>
-            <button id="preview-close" class="btn btn-primary btn-sm" type="button" title="Close the preview (Esc)" aria-label="Close" data-glyph="close"></button>
+            <button
+              id="preview-close"
+              class="btn btn-primary btn-sm"
+              type="button"
+              title="Close the preview (Esc)"
+              aria-label="Close"
+              data-glyph="close"
+            ></button>
           </header>
           <div id="preview-story" class="preview-story hidden" role="status"></div>
           <div id="preview-stage"></div>

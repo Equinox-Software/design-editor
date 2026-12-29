@@ -55,6 +55,10 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### Changed
 
+- **Icon buttons** - secondary actions such as copy, download, import, link and undo are icons
+  with a tooltip instead of long texts. Main actions and the answers of dialogs keep their words.
+- **One look for all controls** - buttons, fields, switches and messages have the same sizes,
+  corners and states everywhere, in the light, dark and company themes.
 - **Settings** - one page with a search instead of many small ones. The theme can be switched right
   there, changed settings can be put back one by one, and resetting everything asks first. See
   [Settings](design-editor.md#settings).

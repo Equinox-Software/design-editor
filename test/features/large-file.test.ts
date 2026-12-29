@@ -66,7 +66,7 @@ describe("large design notice", () => {
     expect(element.classList.contains("hidden")).toBe(false);
     [...element.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "Filter layers")!.click();
     expect(focused).toBe(1);
-    [...element.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "Dismiss")!.click();
+    [...element.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.getAttribute("aria-label") === "Dismiss")!.click();
     expect(element.classList.contains("hidden")).toBe(true);
     notice.render();
     expect(element.classList.contains("hidden")).toBe(true);

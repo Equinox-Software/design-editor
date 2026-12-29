@@ -33,5 +33,10 @@ export function createFontControl(changed: () => void, toast: Toast): HTMLElemen
     const name = el("span", "font-name", files.length > 0 ? files[0].name : "Inter");
     name.title = files.map((file) => `${ROLE_NAMES[file.role]()}: ${file.name}`).join("\n");
     box.replaceChildren(name, input);
-    if (files.length > 0) box.append(glyphButton("btn btn-outline btn-xs", "restore", m.settings_font_default(), m.settings_font_default(), () => void use(async () => [])));
-    box.append(glyphButton("btn btn-outline btn-xs", "upload", m.settings_font_choose(), m.settings_font_choose(), () => input.cl
+    if (files.length > 0)
+      box.append(glyphButton("btn btn-outline btn-xs", "restore", m.settings_font_default(), m.settings_font_default(), () => void use(async () => [])));
+    box.append(glyphButton("btn btn-outline btn-xs", "upload", m.settings_font_choose(), m.settings_font_choose(), () => input.click()));
+  };
+  render();
+  return box;
+}

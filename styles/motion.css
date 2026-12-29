@@ -74,14 +74,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :where(
-    .btn-ghost,
-    .btn-outline,
-    .btn-primary,
+    .btn,
     .tab,
     .tool-btn,
     .dock-btn,
     .seg button,
-    .btn-link,
     .settings-nav-btn,
     .settings-link,
     .folder-row,
@@ -105,21 +102,9 @@
       scale 0.1s ease-out;
   }
 
-  :where(
-      .btn-ghost,
-      .btn-outline,
-      .btn-primary,
-      .tab,
-      .tool-btn,
-      .dock-btn,
-      .seg button,
-      .btn-link,
-      .settings-nav-btn,
-      .settings-link,
-      .folder-row,
-      .history-toggle,
-      .projects-refresh
-    ):not(:disabled):active {
+  :where(.btn, .tab, .tool-btn, .dock-btn, .seg button, .settings-nav-btn, .settings-link, .folder-row, .history-toggle, .projects-refresh):not(
+      :disabled
+    ):active {
     scale: 0.97;
   }
 

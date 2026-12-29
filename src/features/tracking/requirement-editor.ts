@@ -27,10 +27,10 @@ export function createRequirementEditor(editor: Editor, redraw: () => void, quie
   groups.id = GROUPS;
 
   const composer = el("form", "track-compose");
-  const text = el("input", "input");
+  const text = el("input", "input input-sm");
   Object.assign(text, { type: "text", placeholder: "What does the design have to do? Paste a list to add many", autocomplete: "off" });
   text.setAttribute("aria-label", "New requirement");
-  const group = el("input", "input track-compose-group");
+  const group = el("input", "input input-sm track-compose-group");
   Object.assign(group, { type: "text", placeholder: "Group (optional)", autocomplete: "off" });
   group.setAttribute("aria-label", "Group of the new requirement");
   group.setAttribute("list", GROUPS);
@@ -82,7 +82,12 @@ export function createRequirementEditor(editor: Editor, redraw: () => void, quie
         redraw();
       });
       fold.setAttribute("aria-expanded", String(isUnfolded));
-      const remove = button("btn btn-ghost btn-square btn-sm", "", () => editor.update((doc) => removeRequirement(doc, id)), "Delete this requirement and its links");
+      const remove = button(
+        "btn btn-ghost btn-square btn-sm",
+        "",
+        () => editor.update((doc) => removeRequirement(doc, id)),
+        "Delete this requirement and its links",
+      );
       showGlyph(remove, "trash");
       remove.setAttribute("aria-label", `Delete ${id}`);
       return [fold, remove];

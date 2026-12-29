@@ -12,7 +12,7 @@ describe("messages", () => {
   test("have the color and the icon of their level", () => {
     for (const level of alerts.LEVELS) {
       const box = alerts.alertBox(level, "<b>Hi</b>");
-      expect(box.className).toBe(`alert alert-${level}`);
+      expect(box.className).toBe(`alert alert-soft alert-${level}`);
       expect(box.querySelector(".level-icon")!.getAttribute("role")).toBe("img");
       expect(box.querySelector(".alert-text")!.innerHTML).toBe("&lt;b&gt;Hi&lt;/b&gt;");
     }

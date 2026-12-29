@@ -5,7 +5,6 @@ import type { Look } from "../../core/looks.ts";
 import type { ThemeMode } from "../../core/theme.ts";
 import { m } from "../../paraglide/messages.js";
 import { button, el } from "../../ui/dom.ts";
-import type { Glyph } from "../../ui/glyphs.ts";
 import { lookSelect } from "../../ui/look-select.ts";
 import type { BooleanKey, NumberKey } from "./settings.ts";
 import { glyphButton, type Glyph } from "../../ui/glyphs.ts";
@@ -130,7 +129,7 @@ function generalSection({ language, theme, font, install }: SettingsSources): Se
   if (font) look.push(element(m.settings_font_title(), m.settings_font_desc(), font()));
   const system: Row[] = [{ label: m.settings_notify_agent(), hint: m.settings_notify_agent_hint(), control: { kind: "switch", key: "notifyAgent" } }];
   const installApp = install?.();
-  if (installApp) system.push(element(m.settings_app_title(), m.settings_app_install_hint(), smallButton(m.settings_app_install(), installApp)));
+  if (installApp) system.push(element(m.settings_app_title(), m.settings_app_install_hint(), iconButton("download", m.settings_app_install(), installApp)));
   return {
     id: "general",
     title: m.settings_general_title(),
@@ -301,4 +300,8 @@ export function codeRow(): Row {
         { id: "de", label: m.settings_language_de() },
         { id: "en", label: m.settings_language_en() },
         { id: "fr", label: m.language_fr() },
-       
+        { id: "nl", label: m.language_nl() },
+      ],
+    },
+  };
+}

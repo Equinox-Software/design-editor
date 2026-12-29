@@ -28,9 +28,8 @@
     opacity: 0.8;
   }
 
-  .btn-ghost {
-    min-width: 34px;
-    min-height: 34px;
+  .btn-square {
+    --size: 2.125rem;
   }
 
   .handle {

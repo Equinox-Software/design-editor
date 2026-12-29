@@ -41,15 +41,8 @@
 
 .kit-search {
   flex: 1;
-  min-width: 160px;
   max-width: 260px;
   margin-left: auto;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: 12.5px;
 }
 
 .kit-group h4 {
@@ -179,17 +172,6 @@
 
 .insp-add input {
   flex: 1;
-  min-width: 0;
-  padding: 4px 7px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface-2);
-  font-size: 12px;
-}
-
-.insp-add button {
-  flex: none;
-  padding-block: 3px;
 }
 
 .insp-buttons {

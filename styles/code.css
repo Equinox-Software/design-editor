@@ -193,18 +193,8 @@
 
 .code-find input {
   flex: 1 1 130px;
-  min-width: 90px;
   max-width: 240px;
-  padding: 3px 7px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
   font-family: var(--mono);
-  font-size: 12px;
-}
-
-.code-find input.invalid {
-  border-color: var(--danger);
 }
 
 .code-find .active {

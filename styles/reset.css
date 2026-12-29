@@ -1,0 +1,14 @@
+/* What the form controls take over from the text around them. */
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}

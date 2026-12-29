@@ -66,4 +66,5 @@ export function openCodebasePicker({ request, hooks, reload }: ProjectsContext, 
   document.body.appendChild(dialog);
   if (typeof dialog.showModal === "function") dialog.showModal();
   else dialog.setAttribute("open", "");
-  window.setTimeout(() => dialog.querySelector<HT
+  window.setTimeout(() => dialog.querySelector<HTMLInputElement>(".folder-path")?.focus(), 0);
+}

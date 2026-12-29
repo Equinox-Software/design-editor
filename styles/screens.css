@@ -19,15 +19,6 @@
   gap: 6px;
 }
 
-.add-form input {
-  min-width: 0;
-  padding: 4px 8px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
-  font-size: 12px;
-}
-
 .add-screen {
   margin-right: auto;
 }
@@ -39,19 +30,8 @@
   font-size: 10.5px;
 }
 
-.add-state .btn-outline {
-  padding: 1px 7px;
-  font-size: 10.5px;
-}
-
-.screen-export {
-  padding: 2px 8px;
-  font-size: 11px;
-  white-space: nowrap;
-}
-
 /* Big enough to hit, WCAG 2.2 AA. */
-:is(.state-chip, .state-export, .screen-link, .screen-title, .add-state input, .add-state .btn-outline) {
+:is(.state-chip, .state-export, .screen-link, .screen-title, .add-state input) {
   min-height: 24px;
 }
 

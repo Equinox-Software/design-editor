@@ -154,7 +154,10 @@ function drawCodebase(context: ProjectsContext, { name, codebase }: ProjectInfo)
     actions.append(change, disconnect);
     value.append(actions);
   } else {
-    value.append(el("span", "codebase-none", "None connected"), glyphButton("btn btn-link btn-xs", "link", "Connect codebase", "Connect codebase", () => openCodebasePicker(context, name, "")));
+    value.append(
+      el("span", "codebase-none", "None connected"),
+      glyphButton("btn btn-link btn-xs", "link", "Connect codebase", "Connect codebase", () => openCodebasePicker(context, name, "")),
+    );
   }
   const row = el("div", "project-codebase");
   row.append(el("span", "codebase-label", "Codebase"), value);
@@ -202,7 +205,10 @@ function drawLiveApp({ request, hooks, reload }: ProjectsContext, { name, liveUr
       change,
     );
   } else {
-    body.append(el("span", "codebase-none", "No address yet"), glyphButton("btn btn-link btn-xs", "plus", "Add live app address", "Add live app address", edit));
+    body.append(
+      el("span", "codebase-none", "No address yet"),
+      glyphButton("btn btn-link btn-xs", "plus", "Add live app address", "Add live app address", edit),
+    );
   }
   const row = el("div", "project-live");
   row.append(el("span", "codebase-label", "Live app"), body);
@@ -230,4 +236,5 @@ function drawVersions(card: HTMLElement, project: string, versions: VersionList,
   toggle.append(icon("history", "projects-icon history-toggle-icon"), el("span", "history-toggle-label", "History"));
   section.append(toggle);
   show();
-  retur
+  return section;
+}

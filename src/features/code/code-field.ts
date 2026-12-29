@@ -194,7 +194,8 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
     redoButton,
     glyphButton("btn btn-ghost btn-square btn-sm", "search", "Find", `Find and replace (${keys("F")})`, () => find.open(false)),
   );
-  if (options.format) tools.append(glyphButton("btn btn-ghost btn-square btn-sm", "prettify", "Prettify", "Prettify: indent and space the text evenly (Shift+Alt+F)", prettify));
+  if (options.format)
+    tools.append(glyphButton("btn btn-ghost btn-square btn-sm", "prettify", "Prettify", "Prettify: indent and space the text evenly (Shift+Alt+F)", prettify));
   tools.append(status);
   holder.append(tools, find.bar, paint.area);
 

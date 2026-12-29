@@ -1,0 +1,84 @@
+/* ---------- controls ---------- */
+
+/* Buttons, fields, switches and messages are daisyUI components. The variables
+   below give them Slate's look. --border is a color in Slate and a width in
+   daisyUI, so in here the color of a border is --color-base-300. */
+:is(.btn, .badge, .kbd, .card, .toggle, .alert, .input, .select, .textarea) {
+  --border: 1px;
+  --fx-noise: none;
+}
+
+.btn {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Big enough to hit, WCAG 2.2 AA. */
+.btn-xs {
+  --size: 1.5rem;
+}
+
+.btn-outline:not(.btn-error) {
+  --btn-border: var(--color-base-300);
+}
+
+.btn:is(.btn-outline, .btn-ghost):not(.btn-error, :disabled):hover {
+  --btn-bg: var(--color-base-200);
+}
+
+.btn-outline:not(.btn-error, :disabled):hover {
+  --btn-border: var(--border-strong);
+}
+
+.btn-primary:not(:disabled):hover {
+  --btn-bg: color-mix(in srgb, var(--accent) 86%, var(--text));
+}
+
+.btn-link {
+  text-decoration-line: none;
+}
+
+.btn-link:not(:disabled):is(:hover, :focus-visible) {
+  --btn-bg: var(--accent-soft);
+}
+
+.btn-link.btn-error:not(:disabled):is(:hover, .armed) {
+  --btn-bg: var(--danger);
+  color: var(--color-error-content);
+}
+
+/* A button that cannot be used still says why in its tooltip. */
+.btn:disabled {
+  color: color-mix(in srgb, var(--text) 45%, transparent);
+  cursor: default;
+  pointer-events: auto;
+}
+
+:is(.input, .select, .textarea) {
+  width: auto;
+  min-width: 0;
+}
+
+:is(.input, .select, .textarea):not(:focus) {
+  --input-color: var(--color-base-300);
+}
+
+:is(.input, .select, .textarea):focus {
+  --input-color: var(--accent);
+  outline-offset: 0;
+  outline-width: 1px;
+}
+
+:is(.input, .select, .textarea).invalid {
+  --input-color: var(--danger);
+}
+
+.textarea {
+  min-height: 0;
+}
+
+.toggle:checked {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--on-accent);
+}

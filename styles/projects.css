@@ -26,19 +26,6 @@
 
 .projects-actions .btn-primary {
   flex: 1;
-  min-width: 0;
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.projects-actions .btn-outline {
-  flex: none;
-  padding: 6px 9px;
-  border-radius: 8px;
-  font-size: 11.5px;
-  white-space: nowrap;
 }
 
 .projects-refresh {

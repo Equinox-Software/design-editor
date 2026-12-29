@@ -25,4 +25,6 @@ export function showBridgeHint(hint: HTMLElement, copyText: (text: string, label
   warning.className = "hint";
   warning.textContent = "If the page stays blank it may refuse to be embedded (X-Frame-Options).";
   actions.append(copy, warning);
-  hint.append(title, note, code
+  hint.append(title, note, code, actions);
+  hint.classList.remove("hidden");
+}

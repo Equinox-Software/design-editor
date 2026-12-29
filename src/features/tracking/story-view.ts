@@ -42,7 +42,7 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
     });
 
   const field = (value: string, label: string, placeholder: string, run: (value: string) => void, isLong = false): HTMLElement => {
-    const input = el(isLong ? "textarea" : "input");
+    const input = el(isLong ? "textarea" : "input", isLong ? "textarea textarea-sm" : "input input-sm");
     Object.assign(input, { value, placeholder });
     if (input instanceof HTMLTextAreaElement) input.rows = 2;
     input.setAttribute("aria-label", label);
@@ -100,7 +100,9 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
       el("b", "story-number", String(index + 1)),
       left,
       right,
-      glyphButton("btn btn-ghost btn-square btn-sm", "trash", `Remove step ${index + 1}`, "Remove this step", () => change(story, ({ steps }) => void steps.splice(index, 1))),
+      glyphButton("btn btn-ghost btn-square btn-sm", "trash", `Remove step ${index + 1}`, "Remove this step", () =>
+        change(story, ({ steps }) => void steps.splice(index, 1)),
+      ),
     );
     card.append(
       head,

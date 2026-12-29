@@ -168,6 +168,6 @@ describe("icon browser", () => {
     await broken.loadCollection("ic");
     renderIconBrowser(editor, container, summary, { onPick: () => {} }, broken);
     expect(container.querySelector(".alert-error")?.textContent).toContain("500");
-    expect(byText(container, "Retry")).not.toBeUndefined();
+    expect(container.querySelector("[aria-label=Retry]")).not.toBeNull();
   });
 });

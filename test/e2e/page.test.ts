@@ -7,11 +7,11 @@ const page = await Bun.file(join(root, "index.html")).text();
 
 describe("the page", () => {
   test("every icon button has an icon that exists and a name", () => {
-    const buttons = page.match(/<button[^>]*data-glyph="[^"]*"[^>]*>/g)!;
+    const buttons = page.match(/<button[^>]*data-glyph="[^"]*"[^>]*>[^<]*/g)!;
     expect(buttons.length).toBeGreaterThan(20);
     for (const button of buttons) {
       expect(isGlyph(/data-glyph="([^"]*)"/.exec(button)![1])).toBe(true);
-      expect(button).toMatch(/aria-label="[^"]+"/);
+      expect(button).toMatch(/aria-label="[^"]+"|>\s*\S/);
     }
   });
 

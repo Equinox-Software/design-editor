@@ -65,9 +65,6 @@
 .insp-row.link-actions {
   grid-template-columns: auto 1fr 1fr;
 }
-.link-actions .btn-outline {
-  white-space: nowrap;
-}
 
 .field {
   display: flex;

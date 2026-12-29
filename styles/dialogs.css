@@ -86,10 +86,6 @@
   gap: 8px;
 }
 
-.btn-outline.btn-error {
-  color: var(--danger);
-}
-
 .compare {
   width: calc(100vw - 48px);
   height: calc(100dvh - 48px);

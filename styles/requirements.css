@@ -43,21 +43,6 @@
   font-size: 11.5px;
 }
 
-.track-field input,
-.track-add input,
-.track-compose input,
-.track-details :is(input, textarea),
-.track-search,
-.track-field-box input {
-  min-width: 0;
-  padding: 5px 8px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: 12px;
-}
-
 .track-sources,
 .track-tools {
   display: flex;
@@ -215,10 +200,6 @@ a.track-key:hover {
   gap: 8px;
 }
 
-.track-actions .btn-link {
-  white-space: nowrap;
-}
-
 .track-places {
   display: flex;
   flex: 1 0 100%;
@@ -247,10 +228,6 @@ a.track-key:hover {
   width: 100%;
 }
 
-.track-field-box input.invalid {
-  border-color: var(--danger);
-}
-
 .track-heading {
   margin: 4px 0 -4px;
   font-size: 13px;
@@ -264,7 +241,6 @@ a.track-key:hover {
 
 .track-compose input {
   flex: 1 1 280px;
-  padding: 7px 10px;
 }
 
 .track-compose .track-compose-group {
@@ -421,10 +397,6 @@ a.track-key:hover {
   margin-left: 10px;
   color: var(--muted);
   white-space: nowrap;
-}
-
-.linking-bar .btn-primary {
-  flex: none;
 }
 
 /* It takes the place of the tools, which do nothing meanwhile. */

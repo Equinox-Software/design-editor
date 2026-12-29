@@ -344,4 +344,5 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     container.replaceChildren(languagesBox, tools(), tableBox, filesCard());
     renderTable();
   };
-  return {
+  return { render };
+}

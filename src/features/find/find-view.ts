@@ -172,7 +172,13 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
         go.disabled = match.id === null;
         go.addEventListener("click", () => match.id && hooks.jump(match.id));
         const isFixed = isInCopy(editor.doc, match);
-        const one = glyphButton("btn btn-outline btn-xs", "replace", "Replace", isFixed ? "Names inside a copy follow the main version" : "Replace this one", () => replace(match));
+        const one = glyphButton(
+          "btn btn-outline btn-xs",
+          "replace",
+          "Replace",
+          isFixed ? "Names inside a copy follow the main version" : "Replace this one",
+          () => replace(match),
+        );
         one.disabled = isFixed;
         row.append(go, one);
         return row;

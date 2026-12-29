@@ -91,11 +91,17 @@ export function createLargeFileNotice(editor: Editor, host: HTMLElement, hooks: 
       hooks.focusLayers();
       notice.classList.add("hidden");
     });
-    const dismiss = glyphButton("btn btn-outline btn-xs", "close", m.large_design_dismiss(), m.large_design_dismiss_title({ name: editor.doc.name || m.untitled() }), () => {
-      dismissed.add(editor.doc.name);
-      writeDismissed(storage, dismissed);
-      notice.classList.add("hidden");
-    });
+    const dismiss = glyphButton(
+      "btn btn-outline btn-xs",
+      "close",
+      m.large_design_dismiss(),
+      m.large_design_dismiss_title({ name: editor.doc.name || m.untitled() }),
+      () => {
+        dismissed.add(editor.doc.name);
+        writeDismissed(storage, dismissed);
+        notice.classList.add("hidden");
+      },
+    );
     actions.append(hide, filter, dismiss);
     notice.append(mark, copy, actions);
   };

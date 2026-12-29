@@ -23,7 +23,3 @@
 .link-actions {
   flex-wrap: nowrap;
 }
-
-.link-actions .btn-outline {
-  min-width: 0;
-}

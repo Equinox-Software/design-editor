@@ -7,13 +7,6 @@
   margin-bottom: 22px;
 }
 
-.story-head .btn-outline {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-
 .story-head {
   display: flex;
   align-items: center;
@@ -56,15 +49,6 @@
 .link-when input,
 .device-row input {
   width: 100%;
-  min-width: 0;
-  padding: 5px 8px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 12px;
-  resize: none;
 }
 
 .story-strip {
@@ -97,11 +81,6 @@
   display: flex;
   align-items: center;
   gap: 2px;
-}
-
-.story-card-head .btn-ghost {
-  width: 24px;
-  height: 24px;
 }
 
 .story-number {
@@ -189,8 +168,4 @@
   display: flex;
   flex: none;
   gap: 6px;
-}
-
-.btn-outline.btn-xs {
-  white-space: nowrap;
 }

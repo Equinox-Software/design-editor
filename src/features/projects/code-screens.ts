@@ -177,7 +177,13 @@ function drawChooser({ request, hooks }: ProjectsContext, code: CodeHooks, proje
   const drawFoot = (): void => {
     const count = state.picked.size;
     const ids = (): string[] => screens.filter((screen) => count === 0 || state.picked.has(screen.id)).map((screen) => screen.id);
-    const add = glyphButton("btn btn-outline btn-xs", "import", "Add to canvas", "Add the chosen screens to the open design", () => void drawDesign(ids(), "add"));
+    const add = glyphButton(
+      "btn btn-outline btn-xs",
+      "import",
+      "Add to canvas",
+      "Add the chosen screens to the open design",
+      () => void drawDesign(ids(), "add"),
+    );
     add.disabled = count === 0;
     foot.replaceChildren(
       button("btn btn-primary btn-xs", count === 0 ? `Open all ${screens.length}` : `Open ${count}`, () => void drawDesign(ids(), "open")),
@@ -270,4 +276,8 @@ function drawModule(
       label,
       glyphButton("btn btn-link btn-xs", "open", "Open", `Open ${screen.name}`, () => on.open(screen.id)),
     );
-    group.a
+    group.append(row);
+  }
+  showChosen();
+  return group;
+}

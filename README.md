@@ -225,7 +225,7 @@ can also edit texts in the JSONForms tab and download them as `messages.json`
 
 The Live tab opens a local app through the editor's loopback proxy (or another
 origin through the bridge script), applies inline `!important` style overrides
-and copies them back as CSS. **Capture ▾** offers full-page screenshot, drawn
+and copies them back as CSS. **Capture** offers full-page screenshot, drawn
 box screenshot, and video recording with an optional interaction-dot overlay
 for clicks, holds and key presses.
 

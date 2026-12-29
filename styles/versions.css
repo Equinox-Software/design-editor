@@ -87,13 +87,6 @@
 
 .history-save input {
   flex: 1;
-  min-width: 0;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: 12.5px;
 }
 
 .history-date-head {
@@ -161,7 +154,6 @@
 
 .history-changes .btn-link {
   padding-left: 0;
-  font-size: 12px;
 }
 
 .history-pictures {
@@ -232,8 +224,4 @@
   align-items: stretch;
   gap: 5px;
   padding: 6px 0;
-}
-
-.insp-row > .with-glyph.btn-outline {
-  flex: 1;
 }

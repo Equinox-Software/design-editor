@@ -1,34 +1,26 @@
-/* Tailwind CSS and daisyUI for the welcome tour. `bun run css:build` turns this
- * file into tailwind.generated.css, which is the one the editor loads.
+/* Tailwind CSS and daisyUI, the base of the editor's controls. `bun run css:build`
+ * turns this file into tailwind.generated.css, which is the one the editor loads.
  *
- * Slate's own stylesheets use some of the same class names and set the elements
- * up themselves. So only the tour is searched for classes, only the daisyUI
- * components it uses are included, and Tailwind's reset is left out. The themes
- * follow Slate's variables, which keeps company themes working.
+ * Only the daisyUI components in `include` exist. Slate has its own `menu`,
+ * `tab`, `skeleton` and `loading`, and sets the elements up itself, so
+ * Tailwind's reset is left out. The themes follow Slate's variables, which keeps
+ * company themes working; styles/controls.css has the rest of the look.
  */
 
 @layer theme, base, utilities.daisyui, utilities.slate, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 
-@source "../src/features/tour";
+@source "../index.html";
+@source "../src/app";
+@source "../src/canvas";
+@source "../src/features";
+@source "../src/ui";
 
 @plugin "daisyui" {
   themes: false;
   logs: false;
-  include: button, card, badge, kbd;
-}
-
-/* daisyUI reads a width from --border, which is a color in Slate, and a grain
- * from --fx-noise that only its own themes bring along. */
-@layer utilities {
-  .btn,
-  .badge,
-  .kbd,
-  .card {
-    --border: 1px;
-    --fx-noise: none;
-  }
+  include: button, card, badge, kbd, toggle, input, select, textarea, alert;
 }
 
 @plugin "daisyui/theme" {
@@ -59,8 +51,8 @@
   --radius-selector: 0.5rem;
   --radius-field: 0.5rem;
   --radius-box: 0.75rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
+  --size-selector: 0.21875rem;
+  --size-field: 0.21875rem;
   --border: 1px;
   --depth: 0;
   --noise: 0;
@@ -94,8 +86,8 @@
   --radius-selector: 0.5rem;
   --radius-field: 0.5rem;
   --radius-box: 0.75rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
+  --size-selector: 0.21875rem;
+  --size-field: 0.21875rem;
   --border: 1px;
   --depth: 0;
   --noise: 0;
