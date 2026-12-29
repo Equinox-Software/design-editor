@@ -9,7 +9,8 @@ import {
   type LiveOverride,
 } from "../../src/shared/live-protocol.ts";
 import { installLiveBridge, isAllowedBridgeParent, selectorFor } from "../../src/features/live/live-bridge.ts";
-import { normalizeLiveUrl, toHexColor } from "../../src/features/live/live.ts";
+import { toHexColor } from "../../src/features/live/live-styles.ts";
+import { normalizeLiveUrl } from "../../src/features/live/live-url.ts";
 import { handleLiveRequest, proxyTarget, rewriteLiveHtml } from "../../server/live-server.ts";
 
 function setupWindow(html: string): Window {

@@ -80,7 +80,9 @@ before you save, share or export the design.
 
 ## Where the code lives
 
-- `src/features/live/live.ts` - the tab: URL handling, connection, controls.
+- `src/features/live/live.ts` - the tab: opening a page and connecting to it.
+- `live-client.ts` next to it talks to the page, `live-styles.ts` shows its
+  styles, `live-box.ts` and `live-recorder.ts` take a part of it or a video.
 - `src/features/live/live-bridge.ts` - the in-page bridge: overlays, picking
   and overrides; `live-bridge-entry.ts` is the served script.
 - `src/features/live/live-capture.ts` - turns a page into layers.
