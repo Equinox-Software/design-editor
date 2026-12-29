@@ -6,12 +6,16 @@ The editor works on one design at a time; a project is where those designs
 live together, where their versions are kept, and where the codebase the UI
 belongs to is connected.
 
-Projects sit in a workspace root on the machine running `serve.ts`:
+Projects sit side by side in one folder, the workspace root, on the machine running `serve.ts`:
 
 ```
-~/.local/share/slate/projects      # default
-$SLATE_PROJECTS                   # override
+C:\dev\slate                       # default on Windows
+~/.local/share/slate/projects      # default on macOS and Linux
+$SLATE_PROJECTS                    # override
 ```
+
+If `C:\dev\slate` does not exist yet when the editor starts on Windows, projects in
+`~\.local\share\slate\projects` are moved there.
 
 Every folder in the root is one project. The folder icon at the top left lists them
 with their `.slate` files; a click opens one. The name beside it shows which project file is
@@ -57,7 +61,7 @@ The built-in templates ship with the editor. To add your own, put `.slate`
 files in a `.templates` folder inside the workspace root:
 
 ```
-~/.local/share/slate/projects/.templates/brand-kit.slate
+<workspace root>/.templates/brand-kit.slate
 ```
 
 Every `.slate` there (subfolders allowed) appears in the wizard as a template

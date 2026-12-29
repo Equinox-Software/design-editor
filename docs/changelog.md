@@ -47,6 +47,8 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 - **Checks button** - a tick, a warning triangle or an error octagon with the count.
 - **Autosave** - saves once per interval while there are unsaved changes, instead of waiting for
   a pause in the editing. The interval is 30 seconds unless changed.
+- **Projects folder** - projects are kept in `C:\dev\slate` on Windows, one folder each. Projects from
+  the old folder are moved there on the next start. See [Projects](projects.md).
 - **Loading** - the history, the requirements and the page of the Live tab show shimmering
   boxes while they load, and the boxes can be seen on cards.
 - **Recording** - records only the page of the Live tab where the browser can, stops with

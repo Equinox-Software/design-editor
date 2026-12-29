@@ -1,5 +1,6 @@
 // Shared helpers for the end-to-end tests (not a test file itself).
 
+import { tmpdir } from "node:os";
 import { join, resolve, sep } from "node:path";
 
 export const REPO_ROOT = resolve(import.meta.dir, "../..");
@@ -18,7 +19,7 @@ export async function spawnServe(
 ): Promise<RunningServe> {
   const proc = Bun.spawn([process.execPath, join(REPO_ROOT, "serve.ts"), ...args], {
     cwd: options.cwd ?? REPO_ROOT,
-    env: { ...process.env, SLATE_NO_OPEN: "1", ...options.env },
+    env: { ...process.env, SLATE_NO_OPEN: "1", SLATE_PROJECTS: join(tmpdir(), "slate-e2e-projects"), ...options.env },
     stdout: "pipe",
     stderr: "pipe",
   });

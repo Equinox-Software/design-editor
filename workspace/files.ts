@@ -75,10 +75,14 @@ export function expandHome(path: string): string {
   return /^~[/\\]/.test(trimmed) ? join(homedir(), trimmed.slice(2)) : trimmed;
 }
 
+/** Where projects live on systems other than Windows. */
+export const sharedProjectsRoot = (): string => resolve(homedir(), ".local/share/slate/projects");
+
 /** Where projects live unless SLATE_PROJECTS points somewhere else. */
-export function projectsRoot(env: Record<string, string | undefined> = process.env): string {
+export function projectsRoot(env: Record<string, string | undefined> = process.env, platform: string = process.platform): string {
   const configured = env.SLATE_PROJECTS?.trim();
-  return resolve(configured ? expandHome(configured) : join(homedir(), ".local/share/slate/projects"));
+  if (configured) return resolve(expandHome(configured));
+  return platform === "win32" ? resolve("C:/dev/slate") : sharedProjectsRoot();
 }
 
 /** A folder name for a project: no separators, no leading dots or dashes. */
