@@ -262,8 +262,7 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
     create.addEventListener("click", () => add("New story"));
     head.append(el("h3", "", "User stories"), create);
     const parts: HTMLElement[] = [head, ...stories.map(storyBox)];
-    if (stories.length === 0)
-      parts.push(el("p", "track-note", "Write down what somebody wants to get done, then record the way there by clicking through the preview."));
+    if (stories.length === 0) parts.push(el("p", "track-note", "Name a goal, then record the way there in the preview."));
     const strips = [...element.querySelectorAll(".story-strip")].map((strip) => strip.scrollLeft);
     element.replaceChildren(...parts);
     element.querySelectorAll(".story-strip").forEach((strip, index) => (strip.scrollLeft = strips[index] ?? 0));

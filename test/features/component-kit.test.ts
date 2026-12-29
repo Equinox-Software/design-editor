@@ -19,7 +19,7 @@ test("the kit follows the framework, finds by name and says what is not there", 
   let framework: Framework = "mui";
   const added: ComponentId[] = [];
   const body = el();
-  const draw = createComponentsView(new Editor(createDoc()), body, el(), {
+  const draw = createComponentsView(new Editor(createDoc()), body, {
     jump() {},
     insert() {},
     add: (id) => void added.push(id),

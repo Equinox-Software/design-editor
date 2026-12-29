@@ -136,7 +136,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
   const sync = (rows = textRows(editor.doc)): void => {
     const targets = targetLanguages(editor.doc);
     const open = targets.reduce((count, language) => count + missingTexts(editor.doc, language, rows).length, 0);
-    summary.textContent = `${rows.length} ${rows.length === 1 ? "text" : "texts"}${targets.length > 0 ? ` · ${open === 0 ? "all translated" : `${open} missing`}` : ""}`;
+    summary.textContent = open > 0 ? `${open} missing` : "";
     renderLanguages(rows);
   };
 

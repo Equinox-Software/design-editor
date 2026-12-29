@@ -15,7 +15,7 @@ import { createCodeScreenList } from "./code-screens.ts";
 import type { ProjectHooks, ProjectsContext } from "./context.ts";
 import { acceptFiles } from "./design-files.ts";
 import { createProjectActions } from "./project-actions.ts";
-import { type CardParts, designCount, drawProjectCard, frameworkSelect, inOrder, matching } from "./project-card.ts";
+import { type CardParts, drawProjectCard, frameworkSelect, inOrder, matching } from "./project-card.ts";
 import { icon } from "./project-icons.ts";
 import { createVersionList } from "./version-list.ts";
 import { createWizard, type WizardMode } from "./wizard.ts";
@@ -200,13 +200,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
   };
 }
 
-function drawSummary({ root, projects }: ProjectsPayload): HTMLElement {
-  const stats = el("div", "projects-stats");
-  stats.append(
-    el("span", "projects-count", `${projects.length} ${projects.length === 1 ? "project" : "projects"}`),
-    el("span", "projects-stat-sep", "·"),
-    el("span", "projects-design-count", designCount(projects.reduce((total, project) => total + project.files.length, 0))),
-  );
+function drawSummary({ root }: ProjectsPayload): HTMLElement {
   const path = el("code", "projects-root");
   path.append(el("bdi", "", root));
   path.title = root;
@@ -214,7 +208,6 @@ function drawSummary({ root, projects }: ProjectsPayload): HTMLElement {
   row.append(icon("folder", "projects-icon projects-path-icon"), path);
   const summary = el("section", "projects-summary");
   summary.setAttribute("aria-label", "Workspace");
-  row.append(stats);
   summary.append(row);
   return summary;
 }
@@ -223,11 +216,7 @@ function drawEmpty(): HTMLElement {
   const mark = el("img", "brand-mark projects-empty-mark");
   Object.assign(mark, { src: brandMarkSrc(), alt: "", width: 36, height: 36 });
   const empty = el("div", "projects-empty");
-  empty.append(
-    mark,
-    el("strong", "projects-empty-title", "No projects yet"),
-    el("p", "projects-empty-copy", "Create one from a template, drop design files here, or import a repository, a folder or the code of an app."),
-  );
+  empty.append(mark, el("strong", "projects-empty-title", "No projects yet"), el("p", "projects-empty-copy", "Create one, or drop design files here."));
   return empty;
 }
 

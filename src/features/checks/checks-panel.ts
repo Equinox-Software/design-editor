@@ -65,7 +65,7 @@ function checkIcon(name: CheckIconName, className = "checks-icon"): SVGSVGElemen
   return svg;
 }
 
-function renderCheckOverview(status: "ok" | "warnings" | "errors", errors: number, warnings: number, areas: number): HTMLElement {
+function renderCheckOverview(status: "ok" | "warnings" | "errors", errors: number, warnings: number): HTMLElement {
   const card = el("section", "checks-overview");
   card.dataset.status = status;
   const mark = el("span", "checks-overview-mark");
@@ -75,20 +75,12 @@ function renderCheckOverview(status: "ok" | "warnings" | "errors", errors: numbe
   title.className = "checks-overview-title";
   title.tabIndex = -1;
   title.textContent = status === "errors" ? m.checks_needs_attention() : status === "warnings" ? m.checks_worth_look() : m.checks_all_clear();
-  const copy = el("p", "checks-overview-copy");
-  if (status === "ok") {
-    copy.textContent = m.checks_all_clear_copy();
-  } else {
-    const parts: string[] = [];
-    if (errors > 0) parts.push(`${errors} ${errors === 1 ? m.checks_error_one() : m.checks_error_many()}`);
-    if (warnings > 0) parts.push(`${warnings} ${warnings === 1 ? m.checks_warning_one() : m.checks_warning_many()}`);
-    copy.textContent = m.checks_found_copy({
-      parts: parts.join(", "),
-      areas,
-      areaWord: areas === 1 ? m.checks_area_one() : m.checks_area_many(),
-    });
-  }
-  body.append(title, copy);
+  body.append(title);
+  const found = [
+    ...(errors > 0 ? [`${errors} ${errors === 1 ? m.checks_error_one() : m.checks_error_many()}`] : []),
+    ...(warnings > 0 ? [`${warnings} ${warnings === 1 ? m.checks_warning_one() : m.checks_warning_many()}`] : []),
+  ];
+  if (found.length > 0) body.append(el("p", "checks-overview-copy", found.join(", ")));
   card.append(mark, body);
   return card;
 }
@@ -101,9 +93,7 @@ function renderCheckedAreas(): HTMLElement {
   title.className = "checks-covered-title";
   title.id = "checks-covered-title";
   title.textContent = m.checks_checked_areas();
-  const copy = el("span", "checks-covered-copy");
-  copy.textContent = m.checks_runs();
-  head.append(title, copy);
+  head.append(title);
   const grid = el("div", "checks-covered-grid");
   for (const kind of Object.keys(CHECK_GROUPS) as CheckKind[]) {
     const info = CHECK_GROUPS[kind];
@@ -140,7 +130,7 @@ function renderGroup(editor: Editor, kind: CheckKind, findings: readonly CheckFi
   count.setAttribute("aria-label", `${findings.length} ${findings.length === 1 ? m.checks_finding_one() : m.checks_finding_many()}`);
   title.append(el("span", "check-group-name", checkKindLabel(kind)), " ", count);
   const heading = el("div", "check-group-heading");
-  heading.append(title, el("p", "check-group-copy", info.description()));
+  heading.append(title);
   const head = el("header", "check-group-head");
   head.append(icon, heading);
 
@@ -182,26 +172,19 @@ function keepPlace(container: HTMLElement, run: () => void): void {
 }
 
 /** Renders the design checks: an overview, then the findings grouped by kind with what to do about them. */
-export function renderChecks(editor: Editor, container: HTMLElement, summary: HTMLElement, check: () => CheckFinding[], actions: FindingActions = {}): void {
+export function renderChecks(editor: Editor, container: HTMLElement, check: () => CheckFinding[], actions: FindingActions = {}): void {
   if (!stale(container, String(editor.docRevision), editor)) return;
   const findings = check();
   if (!staleContent(container, JSON.stringify(findings), editor)) return;
   const errors = findings.filter((finding) => finding.severity === "error").length;
   const warnings = findings.length - errors;
-  summary.textContent = m.checks_detail_summary({
-    errors,
-    errorWord: errors === 1 ? m.checks_error_one() : m.checks_error_many(),
-    warnings,
-    warningWord: warnings === 1 ? m.checks_warning_one() : m.checks_warning_many(),
-  });
   const kinds = new Map<CheckKind, CheckFinding[]>();
   for (const finding of findings) kinds.set(finding.kind, [...(kinds.get(finding.kind) ?? []), finding]);
   const status = errors > 0 ? "errors" : warnings > 0 ? "warnings" : "ok";
-  const areas = findings.length === 0 ? Object.keys(CHECK_GROUPS).length : kinds.size;
   const { fix } = actions;
   const kept: FindingActions = { ...actions, ...(fix ? { fix: (fixes, label) => keepPlace(container, () => fix(fixes, label)) } : {}) };
   const page = el("div", "checks-page");
-  page.append(renderCheckOverview(status, errors, warnings, areas));
+  page.append(renderCheckOverview(status, errors, warnings));
   if (findings.length === 0) {
     page.append(renderCheckedAreas());
   } else {

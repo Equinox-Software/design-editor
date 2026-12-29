@@ -66,7 +66,7 @@ const dayOf = (date: string): string => {
   return day.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 };
 
-export function createHistoryView(editor: Editor, container: HTMLElement, summary: HTMLElement, hooks: HistoryHooks): HistoryView {
+export function createHistoryView(editor: Editor, container: HTMLElement, hooks: HistoryHooks): HistoryView {
   const request = hooks.request ?? fetch;
   let entries: HistoryEntry[] | null = null;
   let limit = PAGE;
@@ -220,11 +220,9 @@ export function createHistoryView(editor: Editor, container: HTMLElement, summar
     if (drawnLook !== editor.look) changes.clear();
     drawnLook = editor.look;
     if (!editor.file) {
-      summary.textContent = "";
       container.replaceChildren(emptyState("history", "No versions kept", "Save this design in a project to keep every version of it."));
       return;
     }
-    summary.textContent = entries ? `${entries.length} ${entries.length === 1 ? "version" : "versions"} of ${editor.file.path}` : "";
     const parts: HTMLElement[] = [saveForm()];
     if (failure) parts.push(alertBox("error", failure));
     else if (!entries) parts.push(skeleton("versions"));

@@ -101,7 +101,8 @@ export function createSettingsView(
     box.setAttribute("aria-labelledby", `settings-${id}`);
     const heading = el("h2", "", title);
     heading.id = `settings-${id}`;
-    box.append(heading, el("p", "settings-intro", description));
+    box.append(heading);
+    if (description) box.append(el("p", "settings-intro", description));
     for (const card of cards) {
       if (card.title) box.append(el("h3", "", card.title));
       const list = el("div", "settings-card");

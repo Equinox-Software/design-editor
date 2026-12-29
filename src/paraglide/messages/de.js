@@ -5,7 +5,6 @@
 /** @typedef {{}} Accessibility_IssueInputs */
 /** @typedef {{}} Accessibility_IssuesInputs */
 /** @typedef {{}} Accessibility_NextInputs */
-/** @typedef {{}} Accessibility_NoteInputs */
 /** @typedef {{}} Accessibility_PrevInputs */
 /** @typedef {{}} Accessibility_PreviewInputs */
 /** @typedef {{}} Accessibility_StopInputs */
@@ -118,12 +117,8 @@
 /** @typedef {{}} ChangesInputs */
 /** @typedef {{}} ChecksInputs */
 /** @typedef {{}} Checks_All_ClearInputs */
-/** @typedef {{}} Checks_All_Clear_CopyInputs */
 /** @typedef {{}} Checks_ApplyInputs */
-/** @typedef {{}} Checks_Area_ManyInputs */
-/** @typedef {{}} Checks_Area_OneInputs */
 /** @typedef {{}} Checks_Checked_AreasInputs */
-/** @typedef {{ errors: NonNullable<unknown>, errorWord: NonNullable<unknown>, warnings: NonNullable<unknown>, warningWord: NonNullable<unknown> }} Checks_Detail_SummaryInputs */
 /** @typedef {{}} Checks_ErrorInputs */
 /** @typedef {{}} Checks_Error_ManyInputs */
 /** @typedef {{}} Checks_Error_OneInputs */
@@ -133,7 +128,6 @@
 /** @typedef {{}} Checks_Fix_AllInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Checks_Fix_All_DoneInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Checks_Fix_AriaInputs */
-/** @typedef {{ parts: NonNullable<unknown>, areas: NonNullable<unknown>, areaWord: NonNullable<unknown> }} Checks_Found_CopyInputs */
 /** @typedef {{}} Checks_Group_AccessibilityInputs */
 /** @typedef {{}} Checks_Group_ContrastInputs */
 /** @typedef {{}} Checks_Group_FlowInputs */
@@ -198,7 +192,6 @@
 /** @typedef {{}} Checks_Rule_Text_Small_HowInputs */
 /** @typedef {{}} Checks_Rule_Token_MissingInputs */
 /** @typedef {{}} Checks_Rule_Token_Missing_HowInputs */
-/** @typedef {{}} Checks_RunsInputs */
 /** @typedef {{}} Checks_Show_LayerInputs */
 /** @typedef {{}} Checks_WarningInputs */
 /** @typedef {{}} Checks_Warning_ManyInputs */
@@ -631,11 +624,9 @@
 /** @typedef {{}} Settings_Autosave_Interval_HintInputs */
 /** @typedef {{ key: NonNullable<unknown> }} Settings_Autosave_KeyInputs */
 /** @typedef {{}} Settings_Big_NudgeInputs */
-/** @typedef {{}} Settings_Canvas_DescInputs */
 /** @typedef {{}} Settings_Canvas_TitleInputs */
 /** @typedef {{}} Settings_Code_LanguageInputs */
 /** @typedef {{}} Settings_Code_Language_HintInputs */
-/** @typedef {{}} Settings_Connections_DescInputs */
 /** @typedef {{}} Settings_Connections_TitleInputs */
 /** @typedef {{}} Settings_Copy_CommandInputs */
 /** @typedef {{}} Settings_Copy_MessageInputs */
@@ -655,7 +646,6 @@
 /** @typedef {{}} Settings_Font_TitleInputs */
 /** @typedef {{}} Settings_FrameworkInputs */
 /** @typedef {{}} Settings_Framework_HintInputs */
-/** @typedef {{}} Settings_General_DescInputs */
 /** @typedef {{}} Settings_General_TitleInputs */
 /** @typedef {{}} Settings_Git_RepoInputs */
 /** @typedef {{}} Settings_Git_Repo_HintInputs */
@@ -667,18 +657,12 @@
 /** @typedef {{}} Settings_LanguageInputs */
 /** @typedef {{}} Settings_Language_DeInputs */
 /** @typedef {{}} Settings_Language_EnInputs */
-/** @typedef {{}} Settings_Language_HintInputs */
 /** @typedef {{}} Settings_Link_ChangelogInputs */
-/** @typedef {{}} Settings_Link_Changelog_HintInputs */
 /** @typedef {{}} Settings_Link_DocsInputs */
-/** @typedef {{}} Settings_Link_Docs_HintInputs */
 /** @typedef {{}} Settings_Link_LabelsInputs */
 /** @typedef {{}} Settings_Link_Labels_HintInputs */
-/** @typedef {{}} Settings_Link_News_HintInputs */
 /** @typedef {{}} Settings_Link_ShortcutsInputs */
-/** @typedef {{}} Settings_Link_Shortcuts_HintInputs */
 /** @typedef {{}} Settings_Link_TourInputs */
-/** @typedef {{}} Settings_Link_Tour_HintInputs */
 /** @typedef {{}} Settings_LookInputs */
 /** @typedef {{}} Settings_Look_As_FrameworkInputs */
 /** @typedef {{}} Settings_Look_HintInputs */
@@ -700,9 +684,7 @@
 /** @typedef {{}} Settings_Reset_AllInputs */
 /** @typedef {{}} Settings_Reset_All_NoteInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Settings_Reset_OneInputs */
-/** @typedef {{}} Settings_Resources_DescInputs */
 /** @typedef {{}} Settings_Saved_NoteInputs */
-/** @typedef {{}} Settings_Saving_DescInputs */
 /** @typedef {{}} Settings_Saving_TitleInputs */
 /** @typedef {{}} Settings_SearchInputs */
 /** @typedef {{}} Settings_Search_ClearInputs */
@@ -848,10 +830,6 @@ export const accessibility_issues = /** @type {(inputs: Accessibility_IssuesInpu
 
 export const accessibility_next = /** @type {(inputs: Accessibility_NextInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Nächstes Ziel`)
-};
-
-export const accessibility_note = /** @type {(inputs: Accessibility_NoteInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Die Tab-Reihenfolge folgt der Ebenenreihenfolge. Klicke ein Ziel an, um seine Ebene auf der Leinwand auszuwählen.`)
 };
 
 export const accessibility_prev = /** @type {(inputs: Accessibility_PrevInputs) => LocalizedString} */ () => {
@@ -1302,28 +1280,12 @@ export const checks_all_clear = /** @type {(inputs: Checks_All_ClearInputs) => L
 	return /** @type {LocalizedString} */ (`Alles in Ordnung`)
 };
 
-export const checks_all_clear_copy = /** @type {(inputs: Checks_All_Clear_CopyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Keine Befunde – Kontrast, Text, Größen, Links und Ansichten sehen gut aus.`)
-};
-
 export const checks_apply = /** @type {(inputs: Checks_ApplyInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Anwenden`)
 };
 
-export const checks_area_many = /** @type {(inputs: Checks_Area_ManyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Bereichen`)
-};
-
-export const checks_area_one = /** @type {(inputs: Checks_Area_OneInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Bereich`)
-};
-
 export const checks_checked_areas = /** @type {(inputs: Checks_Checked_AreasInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Geprüfte Bereiche`)
-};
-
-export const checks_detail_summary = /** @type {(inputs: Checks_Detail_SummaryInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`${i?.errors} ${i?.errorWord}, ${i?.warnings} ${i?.warningWord}`)
 };
 
 export const checks_error = /** @type {(inputs: Checks_ErrorInputs) => LocalizedString} */ () => {
@@ -1360,10 +1322,6 @@ export const checks_fix_all_done = /** @type {(inputs: Checks_Fix_All_DoneInputs
 
 export const checks_fix_aria = /** @type {(inputs: Checks_Fix_AriaInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Beheben: ${i?.label}`)
-};
-
-export const checks_found_copy = /** @type {(inputs: Checks_Found_CopyInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`${i?.parts} in ${i?.areas} ${i?.areaWord}. Klicke eine Ebene an, um sie auf der Zeichenfläche zu sehen.`)
 };
 
 export const checks_group_accessibility = /** @type {(inputs: Checks_Group_AccessibilityInputs) => LocalizedString} */ () => {
@@ -1620,10 +1578,6 @@ export const checks_rule_token_missing = /** @type {(inputs: Checks_Rule_Token_M
 
 export const checks_rule_token_missing_how = /** @type {(inputs: Checks_Rule_Token_Missing_HowInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Lege es in der Bibliothek an oder wähle eine andere Farbe für die Ebene.`)
-};
-
-export const checks_runs = /** @type {(inputs: Checks_RunsInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Slate prüft dies bei jeder Änderung.`)
 };
 
 export const checks_show_layer = /** @type {(inputs: Checks_Show_LayerInputs) => LocalizedString} */ () => {
@@ -3354,10 +3308,6 @@ export const settings_big_nudge = /** @type {(inputs: Settings_Big_NudgeInputs) 
 	return /** @type {LocalizedString} */ (`Mit Umschalt`)
 };
 
-export const settings_canvas_desc = /** @type {(inputs: Settings_Canvas_DescInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Was beim Gestalten passiert und was du siehst.`)
-};
-
 export const settings_canvas_title = /** @type {(inputs: Settings_Canvas_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Leinwand`)
 };
@@ -3368,10 +3318,6 @@ export const settings_code_language = /** @type {(inputs: Settings_Code_Language
 
 export const settings_code_language_hint = /** @type {(inputs: Settings_Code_Language_HintInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Wird verwendet, wenn der Code diese Sprache hat, sonst die Standardtexte. Seiten werden für das unter Vorschau gewählte Gerät gezeichnet.`)
-};
-
-export const settings_connections_desc = /** @type {(inputs: Settings_Connections_DescInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Andere Programme, die mit deinen Designs arbeiten.`)
 };
 
 export const settings_connections_title = /** @type {(inputs: Settings_Connections_TitleInputs) => LocalizedString} */ () => {
@@ -3450,10 +3396,6 @@ export const settings_framework_hint = /** @type {(inputs: Settings_Framework_Hi
 	return /** @type {LocalizedString} */ (`Womit die App gebaut ist. Bibliothek und Inspektor bieten nur die Komponenten an, die es dort gibt.`)
 };
 
-export const settings_general_desc = /** @type {(inputs: Settings_General_DescInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Sprache, Farben und wie sich Slate auf diesem Computer verhält.`)
-};
-
 export const settings_general_title = /** @type {(inputs: Settings_General_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Allgemein`)
 };
@@ -3498,24 +3440,12 @@ export const settings_language_en = /** @type {(inputs: Settings_Language_EnInpu
 	return /** @type {LocalizedString} */ (`Englisch`)
 };
 
-export const settings_language_hint = /** @type {(inputs: Settings_Language_HintInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Sprache der Oberfläche des Editors.`)
-};
-
 export const settings_link_changelog = /** @type {(inputs: Settings_Link_ChangelogInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Änderungsprotokoll`)
 };
 
-export const settings_link_changelog_hint = /** @type {(inputs: Settings_Link_Changelog_HintInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Was sich wann geändert hat`)
-};
-
 export const settings_link_docs = /** @type {(inputs: Settings_Link_DocsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Dokumentation`)
-};
-
-export const settings_link_docs_hint = /** @type {(inputs: Settings_Link_Docs_HintInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Alle Anleitungen in der Doku-Ansicht`)
 };
 
 export const settings_link_labels = /** @type {(inputs: Settings_Link_LabelsInputs) => LocalizedString} */ () => {
@@ -3526,24 +3456,12 @@ export const settings_link_labels_hint = /** @type {(inputs: Settings_Link_Label
 	return /** @type {LocalizedString} */ (`Zeigt bei verlinkten Ebenen an, zu welchem Bildschirm sie führen.`)
 };
 
-export const settings_link_news_hint = /** @type {(inputs: Settings_Link_News_HintInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Das Wichtigste der neuesten Version`)
-};
-
 export const settings_link_shortcuts = /** @type {(inputs: Settings_Link_ShortcutsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Tastenkürzel`)
 };
 
-export const settings_link_shortcuts_hint = /** @type {(inputs: Settings_Link_Shortcuts_HintInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Alle Tasten in einer Tabelle`)
-};
-
 export const settings_link_tour = /** @type {(inputs: Settings_Link_TourInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Einführung erneut starten`)
-};
-
-export const settings_link_tour_hint = /** @type {(inputs: Settings_Link_Tour_HintInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Öffnet das Beispielprojekt und zeigt die Tour erneut`)
 };
 
 export const settings_look = /** @type {(inputs: Settings_LookInputs) => LocalizedString} */ () => {
@@ -3630,16 +3548,8 @@ export const settings_reset_one = /** @type {(inputs: Settings_Reset_OneInputs) 
 	return /** @type {LocalizedString} */ (`„${i?.label}“ zurücksetzen`)
 };
 
-export const settings_resources_desc = /** @type {(inputs: Settings_Resources_DescInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Slate kennenlernen und sehen, was sich geändert hat.`)
-};
-
 export const settings_saved_note = /** @type {(inputs: Settings_Saved_NoteInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Änderungen werden automatisch in diesem Browser gespeichert.`)
-};
-
-export const settings_saving_desc = /** @type {(inputs: Settings_Saving_DescInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Wie Designs zurück in ihr Projekt kommen.`)
 };
 
 export const settings_saving_title = /** @type {(inputs: Settings_Saving_TitleInputs) => LocalizedString} */ () => {

@@ -27,11 +27,10 @@ function stubFetch(pages: Record<string, string>): void {
   }) as typeof fetch;
 }
 
-function elements(): { nav: HTMLElement; article: HTMLElement; summary: HTMLElement } {
+function elements(): { nav: HTMLElement; article: HTMLElement } {
   return {
     nav: document.createElement("nav"),
     article: document.createElement("article"),
-    summary: document.createElement("span"),
   };
 }
 
@@ -51,8 +50,8 @@ describe("docs URL resolution", () => {
 describe("docs view", () => {
   test("loads the index and the first page", async () => {
     stubFetch(PAGES);
-    const { nav, article, summary } = elements();
-    createDocsView(nav, article, summary).show();
+    const { nav, article } = elements();
+    createDocsView(nav, article).show();
     await flush();
 
     expect([...nav.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["Home", "Factory"]);
@@ -60,13 +59,12 @@ describe("docs view", () => {
     expect(nav.querySelector("button.active")?.getAttribute("aria-current")).toBe("page");
     expect(article.querySelector("h1")?.textContent).toBe("Home");
     expect(article.querySelector("strong")?.textContent).toBe("world");
-    expect(summary.textContent).toBe("2 pages");
   });
 
   test("shows layout skeletons while the index and pages load", async () => {
     stubFetch(PAGES);
-    const { nav, article, summary } = elements();
-    createDocsView(nav, article, summary).show();
+    const { nav, article } = elements();
+    createDocsView(nav, article).show();
     expect(nav.querySelector(".skeleton-docs-nav")).toBeTruthy();
     expect(article.querySelector(".skeleton-docs")).toBeTruthy();
     await flush();
@@ -77,8 +75,8 @@ describe("docs view", () => {
 
   test("opens another page on click", async () => {
     stubFetch(PAGES);
-    const { nav, article, summary } = elements();
-    createDocsView(nav, article, summary).show();
+    const { nav, article } = elements();
+    createDocsView(nav, article).show();
     await flush();
 
     nav.querySelectorAll("button")[1].click();
@@ -90,8 +88,8 @@ describe("docs view", () => {
 
   test("opens a named page, before and after the index is loaded", async () => {
     stubFetch(PAGES);
-    const { nav, article, summary } = elements();
-    const view = createDocsView(nav, article, summary);
+    const { nav, article } = elements();
+    const view = createDocsView(nav, article);
     view.show();
     view.show("factory");
     await flush();
@@ -105,8 +103,8 @@ describe("docs view", () => {
     globalThis.fetch = (async () => {
       throw new Error("offline");
     }) as typeof fetch;
-    const { nav, article, summary } = elements();
-    createDocsView(nav, article, summary).show();
+    const { nav, article } = elements();
+    createDocsView(nav, article).show();
     await flush();
 
     expect(nav.querySelectorAll("button")).toHaveLength(0);
@@ -115,13 +113,12 @@ describe("docs view", () => {
 
   test("shows an empty state when no pages exist", async () => {
     stubFetch({ "/api/docs": JSON.stringify([]) });
-    const { nav, article, summary } = elements();
-    createDocsView(nav, article, summary).show();
+    const { nav, article } = elements();
+    createDocsView(nav, article).show();
     await flush();
 
     expect(nav.querySelectorAll("button")).toHaveLength(0);
     expect(article.textContent).toContain("No documentation yet");
-    expect(summary.textContent).toBe("");
   });
 });
 
@@ -135,8 +132,8 @@ describe("docs cross-links", () => {
       "/api/docs/one": "# One\n\nSee [Two](two.md)",
       "/api/docs/two": "# Two\n\nBody",
     });
-    const { nav, article, summary } = elements();
-    createDocsView(nav, article, summary).show();
+    const { nav, article } = elements();
+    createDocsView(nav, article).show();
     await flush();
 
     (article.querySelector("a") as HTMLAnchorElement).click();
@@ -168,11 +165,10 @@ describe("docs embedded in a single-file build", () => {
       throw new Error("offline");
     }) as typeof fetch;
     try {
-      const { nav, article, summary } = elements();
-      const view = createDocsView(nav, article, summary);
+      const { nav, article } = elements();
+      const view = createDocsView(nav, article);
       view.show();
       await flush();
-      expect(summary.textContent).toBe("2 pages");
       expect([...nav.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["Home", "Factory"]);
       expect(article.querySelector("h1")?.textContent).toBe("Home");
       expect(article.querySelector("strong")?.textContent).toBe("embedded");
@@ -200,7 +196,7 @@ describe("docs embedded in a single-file build", () => {
     }) as typeof fetch;
     try {
       const { nav, article } = elements();
-      const view = createDocsView(nav, article, elements().summary);
+      const view = createDocsView(nav, article);
       view.show();
       await flush();
       view.show("missing");

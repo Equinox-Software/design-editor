@@ -326,11 +326,7 @@ const PAGES: Record<WizardMode, DrawPage> = {
     suggest("");
     address.addEventListener("input", () => suggest(repoNameFromUrl(address.value)));
     return {
-      fields: [
-        field("Repository address", address),
-        el("p", "wizard-hint", "HTTPS, SSH or a folder on this computer. Git signs in the way it does in a terminal."),
-        field("Project name", name),
-      ],
+      fields: [field("Repository address", address), el("p", "wizard-hint", "HTTPS, SSH or a folder on this computer."), field("Project name", name)],
       more: starterField(templates, choices),
       name,
       focus: () => address.focus(),
@@ -347,15 +343,7 @@ const PAGES: Record<WizardMode, DrawPage> = {
     const { browser, name, focus } = folderFields(request, choices);
     const live = textInput({ id: "wizard-live-url", placeholder: "http://localhost:3000" });
     return {
-      fields: [
-        el(
-          "p",
-          "wizard-hint",
-          "Pick the folder of an app. Nothing in it is copied or changed: Slate reads its screens (Java pages and JSONForms) and keeps the designs in a workspace of its own.",
-        ),
-        browser.element,
-        field("Project name", name),
-      ],
+      fields: [el("p", "wizard-hint", "Slate only reads the app. Nothing in its folder is changed."), browser.element, field("Project name", name)],
       more: [field("Address of the running web app", live)],
       name,
       focus,
@@ -370,7 +358,7 @@ const PAGES: Record<WizardMode, DrawPage> = {
   folder(request, templates, choices) {
     const { browser, name, focus } = folderFields(request, choices);
     return {
-      fields: [el("p", "wizard-hint", "Copies a folder of designs into the workspace."), browser.element, field("Project name", name)],
+      fields: [browser.element, field("Project name", name)],
       more: starterField(templates, choices),
       name,
       focus,
@@ -411,8 +399,7 @@ function templateCards(templates: ProjectTemplate[], choices: Choices): HTMLElem
   search.placeholder = "Search templates";
   search.spellcheck = false;
   search.setAttribute("aria-label", "Search templates");
-  const count = el("span", "template-count");
-  searchRow.append(search, count);
+  searchRow.append(search);
 
   const gallery = el("div", "template-gallery-groups");
   gallery.id = "wizard-template";
@@ -461,7 +448,6 @@ function templateCards(templates: ProjectTemplate[], choices: Choices): HTMLElem
       shown += groupShown;
     }
     empty.classList.toggle("hidden", shown > 0);
-    count.textContent = query ? `${shown} of ${templates.length}` : `${templates.length} ${templates.length === 1 ? "template" : "templates"}`;
   };
   search.addEventListener("input", applyFilter);
   showChosen();

@@ -62,27 +62,6 @@
   padding: 0 2px;
 }
 
-.projects-stats {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--muted);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  margin-left: auto;
-  flex: none;
-  white-space: nowrap;
-}
-
-.projects-count {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.projects-stat-sep {
-  opacity: 0.55;
-}
-
 .projects-path-row {
   display: flex;
   align-items: center;

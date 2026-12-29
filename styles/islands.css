@@ -148,6 +148,15 @@
   flex: none;
 }
 
+/* Messages give way before the tabs and the buttons do. */
+#subtabs ~ .overview-summary {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* The chosen tab says the same as the title of the view. */
 #subtabs:not(.hidden) + span:not([id]) {
   display: none;

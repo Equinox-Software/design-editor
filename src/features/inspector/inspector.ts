@@ -8,7 +8,6 @@ import { componentObstacle } from "../../core/instances.ts";
 import { type DesignNode, findNode } from "../../core/model.ts";
 import { centeringParent, centerInParent } from "../../core/snap.ts";
 import type { Editor } from "../../core/state.ts";
-import { brandMarkSrc } from "../../ui/brand.ts";
 import { el } from "../../ui/dom.ts";
 import { colorField, inRange, numberField, opacityField, section } from "../../ui/fields.ts";
 import { glyph, type Glyph, glyphButton } from "../../ui/glyphs.ts";
@@ -203,11 +202,8 @@ function renderGeometry(editor: Editor, container: HTMLElement, node: DesignNode
 
 function emptyHint(): HTMLElement {
   const empty = el("div", "insp-empty");
-  const brandSrc = brandMarkSrc().replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   empty.innerHTML =
-    `<div class="insp-empty-brand"><img src="${brandSrc}" alt="" width="24" height="24" /><strong>Slate</strong></div>` +
-    '<p class="insp-empty-tagline">Design lives next to code</p>' +
-    '<p class="insp-empty-hint">Select a layer on the canvas to edit its layout, type and style.</p>' +
+    '<p class="insp-empty-hint">Select a layer to edit it.</p>' +
     (showsShortcuts()
       ? '<div class="insp-empty-keys"><kbd>V</kbd> select &nbsp; <kbd>R</kbd> rectangle &nbsp; <kbd>T</kbd> text<br />' +
         "<kbd>Space</kbd>+drag to pan &nbsp; <kbd>Ctrl</kbd>+scroll to zoom<br />" +

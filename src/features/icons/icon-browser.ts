@@ -285,7 +285,7 @@ interface SetGridState {
   cards: SetCard[];
 }
 
-function renderCollections(editor: Editor, content: HTMLElement, summary: HTMLElement, catalog: IconCatalog, parts: BrowserParts): void {
+function renderCollections(editor: Editor, content: HTMLElement, catalog: IconCatalog, parts: BrowserParts): void {
   const failure = catalog.failure("iconify");
   if (!failure) void catalog.loadCollections();
   const retryNote = (message: string): HTMLElement =>
@@ -296,11 +296,9 @@ function renderCollections(editor: Editor, content: HTMLElement, summary: HTMLEl
   const collections = catalog.collections();
   if (collections.length === 0) {
     parts.sets = null;
-    summary.textContent = "Iconify";
     content.replaceChildren(failure ? retryNote(failure) : skeleton("icon-sets", "Loading the Iconify collections…"));
     return;
   }
-  summary.textContent = `${collections.length} Iconify collections`;
   const key = JSON.stringify([collections.map(({ prefix, name, total, samples }) => [prefix, name, total, samples]), failure !== null]);
   if (parts.sets?.key !== key || parts.sets.grid.parentElement !== content) {
     const isMui = (collection: IconifyCollection): number => (collection.prefix === MUI_SET ? 0 : 1);
@@ -320,12 +318,12 @@ function renderCollections(editor: Editor, content: HTMLElement, summary: HTMLEl
 function collectionCard(editor: Editor, collection: IconifyCollection, catalog: IconCatalog): SetCard {
   const card = el("button", "icon-set-card");
   card.type = "button";
-  card.title = `${collection.name} - ${collection.total} icons`;
+  card.title = collection.name;
 
   const head = el("span", "icon-set-name");
   head.textContent = collection.prefix === MUI_SET ? MUI_TITLE : collection.name;
   const meta = el("span", "icon-set-meta");
-  meta.textContent = `${collection.total} icons · ${collection.prefix}`;
+  meta.textContent = collection.prefix;
 
   const samples = el("span", "icon-set-samples");
   const refs: IconRef[] = (collection.samples ?? []).slice(0, 5).map((name) => ({ set: collection.prefix, name }));
@@ -343,7 +341,7 @@ function collectionCard(editor: Editor, collection: IconifyCollection, catalog: 
 }
 
 /** The set's icons that match the search; MUI icons by their MUI name, in the chosen style. */
-function matchingRefs(names: string[], catalog: IconCatalog): { refs: IconRef[]; total: number } {
+function matchingRefs(names: string[], catalog: IconCatalog): IconRef[] {
   const query = state.query
     .trim()
     .toLowerCase()
@@ -351,22 +349,14 @@ function matchingRefs(names: string[], catalog: IconCatalog): { refs: IconRef[];
   if (state.collection === MUI_SET) {
     const all = catalog.muiNames() ?? [];
     const wanted = query.replaceAll("-", "");
-    return { refs: all.filter((name) => name.toLowerCase().includes(wanted)).map((name) => muiIcon(name, state.variant)), total: all.length };
+    return all.filter((name) => name.toLowerCase().includes(wanted)).map((name) => muiIcon(name, state.variant));
   }
-  return { refs: names.filter((name) => name.includes(query)).map((name) => ({ set: state.collection, name })), total: names.length };
+  return names.filter((name) => name.includes(query)).map((name) => ({ set: state.collection, name }));
 }
 
-function renderCollectionIcons(
-  editor: Editor,
-  content: HTMLElement,
-  summary: HTMLElement,
-  hooks: IconBrowserHooks,
-  catalog: IconCatalog,
-  parts: BrowserParts,
-): void {
+function renderCollectionIcons(editor: Editor, content: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog, parts: BrowserParts): void {
   const title = state.collection === MUI_SET ? "MUI icons" : state.collection;
   const showInstead = (element: HTMLElement): void => {
-    summary.textContent = title;
     content.replaceChildren(element);
     parts.grid = null;
   };
@@ -385,8 +375,7 @@ function renderCollectionIcons(
     showInstead(skeleton("icons", `Loading ${title}…`));
     return;
   }
-  const { refs, total } = matchingRefs(names, catalog);
-  summary.textContent = `${refs.length} of ${total} ${state.collection === MUI_SET ? "MUI icons" : `icons in ${state.collection}`}`;
+  const refs = matchingRefs(names, catalog);
   syncIconGrid(editor, content, parts, `${state.collection}|${state.variant}|${state.query}`, refs, hooks, catalog);
   content.querySelector(".icons-search-all")?.remove();
   if (refs.length <= FEW_RESULTS && state.query.trim()) content.appendChild(searchEverywhereButton(editor));
@@ -404,11 +393,10 @@ function searchEverywhereButton(editor: Editor): HTMLButtonElement {
   return button;
 }
 
-function renderSearch(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog, parts: BrowserParts): void {
+function renderSearch(editor: Editor, content: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog, parts: BrowserParts): void {
   const results = catalog.search(state.query, PAGE);
   if (!results) {
     const failure = catalog.searchFailure(state.query, PAGE);
-    summary.textContent = failure ? "Iconify search" : "Searching Iconify…";
     parts.grid = null;
     content.replaceChildren(
       failure
@@ -421,7 +409,6 @@ function renderSearch(editor: Editor, content: HTMLElement, summary: HTMLElement
     return;
   }
   const refs = results.map(parseIconId).filter((ref): ref is IconRef => ref !== null);
-  summary.textContent = `${results.length} Iconify results for "${state.query}"`;
   syncIconGrid(editor, content, parts, `search|${state.query}`, refs, hooks, catalog);
 }
 
@@ -443,7 +430,7 @@ const PARTS = new WeakMap<HTMLElement, BrowserParts>();
 const BROWSER_HOOKS = new WeakMap<HTMLElement, IconBrowserHooks>();
 
 /** The Icons tab: set picker, search and the icon grid. */
-export function renderIconBrowser(editor: Editor, container: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog = icons): void {
+export function renderIconBrowser(editor: Editor, container: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog = icons): void {
   let parts = PARTS.get(container);
   if (!parts || parts.ownerEditor !== editor || parts.ownerCatalog !== catalog) {
     container.replaceChildren();
@@ -483,9 +470,9 @@ export function renderIconBrowser(editor: Editor, container: HTMLElement, summar
   if (current.contentKey === contentKey) return;
   current.contentKey = contentKey;
 
-  if (state.collection) renderCollectionIcons(editor, current.content, summary, current.hooks, catalog, current);
-  else if (state.query.trim()) renderSearch(editor, current.content, summary, current.hooks, catalog, current);
-  else renderCollections(editor, current.content, summary, catalog, current);
+  if (state.collection) renderCollectionIcons(editor, current.content, current.hooks, catalog, current);
+  else if (state.query.trim()) renderSearch(editor, current.content, current.hooks, catalog, current);
+  else renderCollections(editor, current.content, catalog, current);
 }
 
 /** Only for tests: resets the Browser's state. */

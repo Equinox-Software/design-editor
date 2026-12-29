@@ -67,7 +67,7 @@ function input(name: string, label: string, type = "text", placeholder = ""): { 
 /** Screens keep short names; the whole title stays in Jira. */
 const screenName = (title: string): string => (title.length > 48 ? `${title.slice(0, 47).trimEnd()}…` : title);
 
-export function createTrackingView(editor: Editor, container: HTMLElement, summary: HTMLElement, hooks: TrackingHooks): TrackingView {
+export function createTrackingView(editor: Editor, container: HTMLElement, hooks: TrackingHooks): TrackingView {
   let connection: Connection | null = null;
   /** The editor's server is not there, or on another machine. */
   let problem = "";
@@ -335,7 +335,7 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
       const bar = el("progress");
       Object.assign(bar, { max: items.length, value: designed });
       bar.setAttribute("aria-label", "Designed");
-      title.append(bar, el("span", "track-count", `${designed} of ${items.length} designed`));
+      title.append(bar, el("span", "track-count", `${designed} / ${items.length}`));
     }
     const list = el("ul");
     list.append(...rows.map((item) => row(item, coverage.get(item.ref) ?? [])));
@@ -380,16 +380,9 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
           ? emptyState("search", "Nothing here fits the filter")
           : sources.length > 0
             ? emptyState("task", "Nothing found in these sources")
-            : emptyState(
-                "task",
-                "No requirements yet",
-                "Write down what the design has to do, one requirement at a time. Then link each one to the layers that cover it, and see here what is still missing.",
-              ),
+            : emptyState("task", "No requirements yet", "Write down what the design has to do, then link it to the layers that cover it."),
       );
     groupsBox.replaceChildren(...boxes);
-    const items = groups.flatMap((entry) => (entry.items.length > 0 || !entry.head ? entry.items : [entry.head]));
-    const designed = items.filter((item) => coverage.has(item.ref)).length;
-    summary.textContent = items.length > 0 ? `${designed} of ${items.length} designed` : "";
   };
 
   const render = (isForced = false): void => {

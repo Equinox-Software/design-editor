@@ -34,11 +34,6 @@
   font-weight: 650;
 }
 
-.kit-head small {
-  color: var(--muted);
-  font-size: 11px;
-}
-
 .kit-search {
   flex: 1;
   max-width: 260px;

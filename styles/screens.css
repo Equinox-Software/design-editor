@@ -14,7 +14,8 @@
 }
 
 .code-head > .screens-actions {
-  flex: 1;
+  flex: 1 0 auto;
+  flex-wrap: nowrap;
   padding: 0;
   font-family: var(--font);
 }

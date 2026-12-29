@@ -91,17 +91,13 @@ export function createAccessibilityPreview(editor: Editor, host: HTMLElement, ju
     const head = el("header", "accessibility-head");
     const heading = el("div", "accessibility-heading");
     const title = el("strong", "", "Accessibility preview");
-    const summary = el("span", "accessibility-summary");
-    summary.textContent = `${stops.length} focus ${stops.length === 1 ? "stop" : "stops"} · ${issues} ${issues === 1 ? "issue" : "issues"}`;
-    heading.append(title, summary);
+    heading.append(title);
+    if (issues > 0) heading.append(el("span", "accessibility-summary", `${issues} ${issues === 1 ? "issue" : "issues"}`));
     head.append(
       heading,
       glyphButton("btn btn-ghost btn-square btn-sm", "close", "Close accessibility preview", "Close accessibility preview", () => setOpen(false)),
     );
     panel.appendChild(head);
-
-    const note = el("p", "accessibility-note", m.accessibility_note());
-    panel.appendChild(note);
 
     if (stops.length === 0) {
       panel.appendChild(el("div", "empty-note", m.accessibility_empty()));

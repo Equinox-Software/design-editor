@@ -1,7 +1,7 @@
 // The screens of the app, and how they lead to each other.
 
 import { showsShortcuts } from "../../ui/shortcut-label.ts";
-import { addScreen, addScreenState, flowOf, flowSummary, flowToJson, flowToMermaid, screenOfNode } from "../../core/flow.ts";
+import { addScreen, addScreenState, flowOf, flowToJson, flowToMermaid, screenOfNode } from "../../core/flow.ts";
 import type { Editor } from "../../core/state.ts";
 import { bpmnXml, drawBpmn } from "../../exchange/bpmn.ts";
 import { drawScreenMap, screenMapOf } from "../../exchange/screen-map.ts";
@@ -127,7 +127,6 @@ function markOpenScreen(editor: Editor, container: HTMLElement): void {
 export function renderScreens(
   editor: Editor,
   container: HTMLElement,
-  summary: HTMLElement,
   onJump: (id: string) => void,
   onCopy: (text: string, label: string) => void,
   onExportImage: (frames: Array<{ frameId: string; title?: string }>, name: string) => void,
@@ -139,8 +138,6 @@ export function renderScreens(
   if (!stale(container, `${editor.docRevision} ${chart}`, editor)) return markOpenScreen(editor, container);
   const report = flowOf(editor);
   const map = screenMapOf(report, editor.doc);
-  const counts = flowSummary(report);
-  summary.textContent = `${counts.screens} screens · ${counts.states} states · ${counts.edges} links · ${counts.issues} issues`;
   if (!staleContent(container, JSON.stringify([chart, report, map]), editor)) return markOpenScreen(editor, container);
   container.replaceChildren();
 
@@ -174,7 +171,7 @@ export function renderScreens(
           action("code", "Copy JSON", () => onCopy(`${JSON.stringify(flowToJson(report), null, 2)}\n`, "flow JSON")),
         ];
   const redraw = (): void => {
-    renderScreens(editor, container, summary, onJump, onCopy, onExportImage, onDownload, bar);
+    renderScreens(editor, container, onJump, onCopy, onExportImage, onDownload, bar);
     (bar ?? container).querySelector<HTMLElement>(".flow-chart-switch .active")?.focus();
   };
   actions.append(chartSwitch(redraw), ...exports);
@@ -205,11 +202,10 @@ export function renderScreens(
   svg.querySelectorAll<SVGTextElement>("text[data-node]").forEach((text) => text.addEventListener("click", () => onJump(text.dataset.node!)));
   container.appendChild(mapWrap);
 
-  const hint = el("div", "flow-hint");
-  hint.textContent = showsShortcuts()
-    ? "Select a layer and press L to link it to a screen; double-click a linked layer to follow it."
-    : "Select a layer and pick the screen it leads to under Link in the edit panel.";
-  container.appendChild(hint);
+  if (report.edges.length === 0) {
+    const how = showsShortcuts() ? "Select a layer and press L to link it to a screen." : "Select a layer and pick a screen under Link in the edit panel.";
+    container.appendChild(el("div", "flow-hint", how));
+  }
 
   // One card per screen: states, connections out and in.
   const cards = el("div", "screen-cards");
@@ -222,8 +218,6 @@ export function renderScreens(
     title.type = "button";
     title.textContent = `${screen.start ? "▶ " : ""}${screen.id}`;
     title.addEventListener("click", () => onJump(screen.frames[0]));
-    const meta = el("span", "overview-meta");
-    meta.textContent = `${screen.states.length} ${screen.states.length === 1 ? "state" : "states"} · ${screen.outgoing.length} out · ${screen.incoming.length} in`;
     const exportAll = el("button", "btn btn-outline btn-sm screen-export");
     exportAll.type = "button";
     showGlyph(exportAll, "image", "Export image", "Export every state side by side as one PNG");
@@ -238,7 +232,7 @@ export function renderScreens(
         screen.id,
       ),
     );
-    head.append(title, meta, exportAll);
+    head.append(title, exportAll);
     card.appendChild(head);
 
     const states = el("div", "screen-states");

@@ -53,7 +53,7 @@ describe("the History tab", () => {
       if (hash) return new Response(versions[hash]);
       return Response.json({ entries: [entry("b", "Add help"), entry("a", "Save shop.slate")] });
     }) as unknown as typeof fetch;
-    const view = createHistoryView(editor, container, document.createElement("span"), {
+    const view = createHistoryView(editor, container, {
       toast: () => {},
       isDirty: () => true,
       save: async (note) => notes.push(note) > 0,

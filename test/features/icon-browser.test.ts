@@ -56,7 +56,6 @@ const fire = (element: HTMLElement, type: string): void => {
 interface Setup {
   editor: Editor;
   container: HTMLElement;
-  summary: HTMLElement;
   picks: IconRef[];
   catalog: IconCatalog;
   paint: () => void;
@@ -65,14 +64,13 @@ interface Setup {
 async function setup(): Promise<Setup> {
   const editor = new Editor(createDoc("browser"));
   const container = div();
-  const summary = div();
   const picks: IconRef[] = [];
   const instance = await catalog();
   const paint = (): void => {
-    renderIconBrowser(editor, container, summary, { onPick: (ref) => picks.push(ref) }, instance);
+    renderIconBrowser(editor, container, { onPick: (ref) => picks.push(ref) }, instance);
   };
   paint();
-  return { editor, container, summary, picks, catalog: instance, paint };
+  return { editor, container, picks, catalog: instance, paint };
 }
 
 const byText = (container: HTMLElement, text: string): HTMLButtonElement =>
@@ -82,8 +80,7 @@ beforeEach(() => resetIconBrowserState());
 
 describe("icon browser", () => {
   test("lists the MUI catalog a page at a time", async () => {
-    const { container, summary, picks, paint } = await setup();
-    expect(summary.textContent).toBe("2202 of 2202 MUI icons");
+    const { container, picks, paint } = await setup();
     expect(container.querySelectorAll(".icon-cell")).toHaveLength(120);
     expect(container.querySelector(".icons-search")).not.toBeNull();
 
@@ -105,13 +102,12 @@ describe("icon browser", () => {
   });
 
   test("filters by search text", async () => {
-    const { container, summary, paint } = await setup();
+    const { container, paint } = await setup();
     const search = container.querySelector(".icons-search") as HTMLInputElement;
     search.value = "play arrow";
     fire(search, "input");
     paint();
-    expect(summary.textContent).toBe("1 of 2202 MUI icons");
-    expect(container.querySelector(".icon-cell")?.getAttribute("aria-label")).toBe("PlayArrow · MUI filled");
+    expect([...container.querySelectorAll(".icon-cell")].map((cell) => cell.getAttribute("aria-label"))).toEqual(["PlayArrow · MUI filled"]);
 
     byText(container, "Search all Iconify sets").click();
     paint();
@@ -127,7 +123,7 @@ describe("icon browser", () => {
   });
 
   test("all sets: collections, a set's icons and global search", async () => {
-    const { container, summary, catalog: instance, paint } = await setup();
+    const { container, catalog: instance, paint } = await setup();
     const choose = (value: string): void => {
       const select = container.querySelector(".icons-set-select") as HTMLSelectElement;
       select.value = value;
@@ -136,13 +132,11 @@ describe("icon browser", () => {
     };
     choose("");
 
-    expect(summary.textContent).toBe("1 Iconify collections");
     expect(container.querySelector(".icons-set-select")).not.toBeNull();
     const card = container.querySelector(".icon-set-card") as HTMLButtonElement;
     expect(card.textContent).toContain("Material Design Icons");
     card.click();
     paint();
-    expect(summary.textContent).toBe("2 of 2 icons in mdi");
     expect(container.querySelectorAll(".icon-cell")).toHaveLength(2);
     const homeCell = [...container.querySelectorAll(".icon-cell")].find((cell) => cell.getAttribute("aria-label") === "mdi:home");
     expect(homeCell?.querySelector("svg")?.innerHTML).toContain("<path");
@@ -155,7 +149,6 @@ describe("icon browser", () => {
     fire(search, "input");
     await instance.loadSearch("home", 120);
     paint();
-    expect(summary.textContent).toBe('1 Iconify results for "home"');
     expect(container.querySelectorAll(".icon-cell")).toHaveLength(1);
   });
 
@@ -163,10 +156,9 @@ describe("icon browser", () => {
     const broken = new IconCatalog({ fetch: async () => new Response("boom", { status: 500, statusText: "Server Error" }) });
     const editor = new Editor(createDoc("broken"));
     const container = div();
-    const summary = div();
-    renderIconBrowser(editor, container, summary, { onPick: () => {} }, broken);
+    renderIconBrowser(editor, container, { onPick: () => {} }, broken);
     await broken.loadCollection("ic");
-    renderIconBrowser(editor, container, summary, { onPick: () => {} }, broken);
+    renderIconBrowser(editor, container, { onPick: () => {} }, broken);
     expect(container.querySelector(".alert-error")?.textContent).toContain("500");
     expect(container.querySelector("[aria-label=Retry]")).not.toBeNull();
   });

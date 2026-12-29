@@ -20,11 +20,9 @@ function usageChip(label: string, title: string, onJump: () => void, property?: 
 }
 
 /** Where every color, component and element is used, as screen/module paths. */
-export function renderOverview(editor: Editor, container: HTMLElement, summary: HTMLElement, onJump: (id: string) => void): void {
+export function renderOverview(editor: Editor, container: HTMLElement, onJump: (id: string) => void): void {
   if (!stale(container, String(editor.docRevision), editor)) return;
   const report = usageReport(editor.doc);
-  const elementCount = report.elements.reduce((total, group) => total + group.usages.length, 0);
-  summary.textContent = `${editor.doc.root.length} screens, ${report.colors.length} colors, ${report.components.length} components, ${elementCount} elements`;
   if (!staleContent(container, JSON.stringify(report), editor)) return;
   container.replaceChildren();
 
@@ -48,9 +46,8 @@ export function renderOverview(editor: Editor, container: HTMLElement, summary: 
     swatch.style.background = group.resolved;
     const label = el("span", "overview-label");
     label.textContent = group.value;
-    const meta = el("span", "overview-meta");
-    meta.textContent = group.value.startsWith("@") ? group.resolved : `${group.usages.length} ${group.usages.length === 1 ? "use" : "uses"}`;
-    head.append(swatch, label, meta);
+    head.append(swatch, label);
+    if (group.value.startsWith("@")) head.append(el("span", "overview-meta", group.resolved));
     row.appendChild(head);
 
     const list = el("div", "usage-list");
@@ -96,9 +93,7 @@ export function renderOverview(editor: Editor, container: HTMLElement, summary: 
     }
     const label = el("span", "overview-label");
     label.textContent = group.name;
-    const meta = el("span", "overview-meta");
-    meta.textContent = `${group.usages.length} ${group.usages.length === 1 ? "use" : "uses"}`;
-    head.append(label, meta);
+    head.append(label);
     row.appendChild(head);
 
     const list = el("div", "usage-list");
@@ -132,9 +127,7 @@ export function renderOverview(editor: Editor, container: HTMLElement, summary: 
     icon.appendChild(shape);
     const label = el("span", "overview-label");
     label.textContent = group.label || group.type;
-    const meta = el("span", "overview-meta");
-    meta.textContent = `${group.usages.length} ${group.usages.length === 1 ? "use" : "uses"}`;
-    head.append(icon, label, meta);
+    head.append(icon, label);
     row.appendChild(head);
 
     const list = el("div", "usage-list");

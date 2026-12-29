@@ -12,7 +12,7 @@ import {
   type Framework,
   frameworkLabel,
 } from "../../core/components.ts";
-import { instancesOf, mastersOf } from "../../core/instances.ts";
+import { mastersOf } from "../../core/instances.ts";
 import { createDoc, createNode, type DesignNode, findNode } from "../../core/model.ts";
 import { icons } from "../../core/icons.ts";
 import type { Editor } from "../../core/state.ts";
@@ -31,9 +31,9 @@ export interface ComponentHooks {
 const THUMBNAIL = { w: 220, h: 110 };
 const KIT_PICTURE = { w: 150, h: 64 };
 
-const head = (title: string, note: string): HTMLElement => {
+const head = (title: string): HTMLElement => {
   const header = el("header", "kit-head");
-  header.append(el("h3", "", title), el("small", "", note));
+  header.append(el("h3", "", title));
   return header;
 };
 
@@ -62,9 +62,9 @@ interface Kit {
 function createKit(framework: Framework, add: (component: ComponentId) => void): Kit {
   const specs = componentsFor(framework);
   const section = el("section", "kit-section");
-  const top = head("Add component", `${frameworkLabel(framework)} · click to add to the canvas, or inside the selected frame`);
+  const top = head(frameworkLabel(framework));
   const search = el("input", "input input-sm kit-search");
-  Object.assign(search, { type: "search", placeholder: `Search ${specs.length} components` });
+  Object.assign(search, { type: "search", placeholder: "Search components" });
   search.setAttribute("aria-label", "Search the components");
   top.append(search);
 
@@ -121,13 +121,12 @@ function reusableCard(editor: Editor, hooks: ComponentHooks, name: string, maste
   const frame = el("div", "component-picture");
   frame.append(picture.element);
   const isLocal = findNode(editor.doc.root, master.id) !== null;
-  const count = instancesOf(editor.doc, name).length;
   const actions = el("div", "component-actions");
   actions.append(glyphButton("btn btn-primary btn-sm", "plus", "Insert copy", `Insert a copy of ${name}`, () => hooks.insert(name)));
   if (isLocal) {
     actions.append(glyphButton("btn btn-outline btn-sm", "target", "Go to", "Go to the main version", () => hooks.jump(master.id)));
   }
-  card.append(frame, el("strong", "", name), el("small", "", `${count === 1 ? "1 copy" : `${count} copies`}${isLocal ? "" : " · shared library"}`), actions);
+  card.append(frame, el("strong", "", name), ...(isLocal ? [] : [el("small", "", "Shared library")]), actions);
   return card;
 }
 
@@ -135,21 +134,14 @@ function drawReusable(editor: Editor, hooks: ComponentHooks): HTMLElement {
   const masters = [...mastersOf(editor.doc)].sort(([a], [b]) => a.localeCompare(b));
   const section = el("section", "reusable-section");
   const cards = el("div", "reusable-grid");
-  if (masters.length === 0)
-    cards.append(
-      el(
-        "p",
-        "empty-note",
-        "No reusable components yet. Select a layer on the canvas and choose “Create component” from its menu. Copies of it follow every later change.",
-      ),
-    );
+  if (masters.length === 0) cards.append(el("p", "empty-note", "None yet. Right-click a layer and choose “Create component”."));
   cards.append(...masters.map(([name, master]) => reusableCard(editor, hooks, name, master)));
-  section.append(head("Reusable components", "Main versions on this canvas; copies stay in sync"), cards);
+  section.append(head("Reusable components"), cards);
   return section;
 }
 
 /** Draws the list; the result draws it again after changes. The kit stays, with what was searched in it, until the framework changes. */
-export function createComponentsView(editor: Editor, container: HTMLElement, summary: HTMLElement, hooks: ComponentHooks): () => void {
+export function createComponentsView(editor: Editor, container: HTMLElement, hooks: ComponentHooks): () => void {
   let kit: Kit | null = null;
   let iconsDrawn = icons.revision;
   let drawn = "";
@@ -164,6 +156,5 @@ export function createComponentsView(editor: Editor, container: HTMLElement, sum
     const reusable = drawReusable(editor, hooks);
     if (container.firstElementChild === kit.element) container.lastElementChild!.replaceWith(reusable);
     else container.replaceChildren(kit.element, reusable);
-    summary.textContent = `${mastersOf(editor.doc).size} reusable · ${componentsFor(framework).length} ${frameworkLabel(framework)} components`;
   };
 }

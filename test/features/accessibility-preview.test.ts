@@ -28,7 +28,7 @@ describe("accessibility preview panel", () => {
     view.render();
     expect(view.isOpen()).toBe(true);
     expect(panel.classList.contains("hidden")).toBe(false);
-    expect(panel.querySelector(".accessibility-summary")?.textContent).toBe("2 focus stops · 1 issue");
+    expect(panel.querySelector(".accessibility-summary")?.textContent).toBe("1 issue");
     const stops = [...panel.querySelectorAll<HTMLButtonElement>(".accessibility-stop")];
     expect(stops).toHaveLength(2);
     expect(stops[0].textContent).toContain("Buy");

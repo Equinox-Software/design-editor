@@ -61,14 +61,13 @@ describe("the search for requirements in the inspector", () => {
 test("the tab writes, changes and links requirements without Jira", async () => {
   const { createTrackingView } = await import("../../src/features/tracking/tracking-view.ts");
   const container = document.createElement("div");
-  const summary = document.createElement("div");
   document.body.append(container);
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (() => Promise.reject(new Error("No server"))) as unknown as typeof fetch;
   try {
     const linked: string[] = [];
     const none = (): void => {};
-    const view = createTrackingView(editor, container, summary, {
+    const view = createTrackingView(editor, container, {
       toast: none,
       jump: none,
       play: none,
@@ -77,7 +76,7 @@ test("the tab writes, changes and links requirements without Jira", async () => 
     });
     view.show();
     await Bun.sleep(0);
-    expect(summary.textContent).toBe("1 of 2 designed");
+    expect([...container.querySelectorAll(".track-count")].map((count) => count.textContent)).toEqual(["1 / 1", "0 / 1"]);
 
     const line = container.querySelector<HTMLInputElement>(".track-compose input")!;
     line.value = "Pay later";

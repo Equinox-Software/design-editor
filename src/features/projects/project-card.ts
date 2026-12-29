@@ -30,8 +30,6 @@ export interface CardParts {
 /** Longer lists of designs are cut until somebody asks for the rest. */
 const MOST_DESIGNS = 6;
 
-export const designCount = (count: number): string => `${count} ${count === 1 ? "design" : "designs"}`;
-
 const initialOf = (name: string): string => (name.match(/[A-Za-z0-9]/)?.[0] ?? name.trim().charAt(0) ?? "#").toUpperCase();
 
 const lastChange = ({ files }: ProjectInfo): number => Math.max(0, ...files.map(({ modified }) => modified));
@@ -81,11 +79,11 @@ function drawHead(project: ProjectInfo, isActive: boolean, { actions, menu }: Ca
   const avatar = el("span", "project-avatar", initialOf(project.name));
   avatar.setAttribute("aria-hidden", "true");
   const changed = whenChanged(lastChange(project));
-  const count = designCount(project.files.length);
   const name = el("span", "project-name", project.name);
   name.title = project.path;
   const heading = el("div", "project-heading");
-  heading.append(name, el("span", "project-meta", changed ? `${count} · ${changed}` : count));
+  heading.append(name);
+  if (changed) heading.append(el("span", "project-meta", changed));
   const head = el("header", "project-head");
   head.append(avatar, heading);
   if (isActive) head.append(el("span", "project-open-chip", "Open"));

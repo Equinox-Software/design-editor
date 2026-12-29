@@ -28,7 +28,7 @@ export interface DocsView {
   show(slug?: string): void;
 }
 
-export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: HTMLElement): DocsView {
+export function createDocsView(nav: HTMLElement, article: HTMLElement): DocsView {
   let entries: DocEntry[] | null = null;
   let active: string | null = null;
   let pending: Promise<void> | null = null;
@@ -104,12 +104,10 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
         entries = (await response.json()) as DocEntry[];
       }
       if (entries.length === 0) {
-        summary.textContent = "";
         nav.replaceChildren();
         note("No documentation yet.");
         return;
       }
-      summary.textContent = `${entries.length} ${entries.length === 1 ? "page" : "pages"}`;
       renderNav();
       await open(entries.find((entry) => entry.slug === requested)?.slug ?? entries[0].slug);
     } catch (error) {

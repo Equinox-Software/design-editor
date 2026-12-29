@@ -332,33 +332,6 @@ input.insp-name:focus {
   line-height: 1.55;
 }
 
-.insp-empty-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 3px;
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--text);
-}
-
-.insp-empty-brand img {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-}
-
-.insp-empty-tagline {
-  margin: 0 0 10px;
-  color: var(--accent);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-}
-
 .insp-empty-hint {
   margin: 0 0 10px;
   color: var(--muted);

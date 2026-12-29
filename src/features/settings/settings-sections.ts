@@ -34,7 +34,7 @@ export interface Card {
 export interface Section {
   id: string;
   title: string;
-  description: string;
+  description?: string;
   glyph: Glyph;
   cards: Card[];
 }
@@ -125,7 +125,7 @@ function projectSection({ name, look, setLook, frameworkSelect, gitRow }: Projec
 
 function generalSection({ language, theme, font, install }: SettingsSources): Section {
   const look: Row[] = [];
-  if (language) look.push(element(m.settings_language(), m.settings_language_hint(), language()));
+  if (language) look.push(element(m.settings_language(), undefined, language()));
   if (theme) look.push(element(m.theme(), m.settings_theme_hint(), themeControl(theme())));
   if (font) look.push(element(m.settings_font_title(), m.settings_font_desc(), font()));
   const system: Row[] = [{ label: m.settings_notify_agent(), hint: m.settings_notify_agent_hint(), control: { kind: "switch", key: "notifyAgent" } }];
@@ -134,7 +134,6 @@ function generalSection({ language, theme, font, install }: SettingsSources): Se
   return {
     id: "general",
     title: m.settings_general_title(),
-    description: m.settings_general_desc(),
     glyph: "settings",
     cards: [{ rows: look }, { rows: system }],
   };
@@ -159,7 +158,6 @@ function canvasSection({ look, project }: SettingsSources): Section {
   return {
     id: "canvas",
     title: m.settings_canvas_title(),
-    description: m.settings_canvas_desc(),
     glyph: "pointer",
     cards: [
       {
@@ -186,7 +184,6 @@ function savingSection(): Section {
   return {
     id: "saving",
     title: m.settings_saving_title(),
-    description: m.settings_saving_desc(),
     glyph: "history",
     cards: [
       {
@@ -254,20 +251,20 @@ function connectionsSection({ openRequirements, agents, copy }: SettingsSources)
     cards.push({ title: m.settings_agents_title(), rows: [element(m.settings_t3(), m.settings_t3_hint(), state), ...setups] });
   }
   if (cards.length === 0) return null;
-  return { id: "connections", title: m.settings_connections_title(), description: m.settings_connections_desc(), glyph: "link", cards };
+  return { id: "connections", title: m.settings_connections_title(), glyph: "link", cards };
 }
 
 function helpSection(links: SettingsLinks): Section | null {
-  const entries: Array<[id: string, label: string, hint: string, run: (() => void) | undefined]> = [
-    ["docs", m.settings_link_docs(), m.settings_link_docs_hint(), links.docs],
-    ["shortcuts", m.settings_link_shortcuts(), m.settings_link_shortcuts_hint(), showsShortcuts() ? links.shortcuts : undefined],
-    ["tour", m.settings_link_tour(), m.settings_link_tour_hint(), links.tour],
-    ["news", m.whats_new(), m.settings_link_news_hint(), links.whatsNew],
-    ["changelog", m.settings_link_changelog(), m.settings_link_changelog_hint(), links.changelog],
+  const entries: Array<[id: string, label: string, run: (() => void) | undefined]> = [
+    ["docs", m.settings_link_docs(), links.docs],
+    ["shortcuts", m.settings_link_shortcuts(), showsShortcuts() ? links.shortcuts : undefined],
+    ["tour", m.settings_link_tour(), links.tour],
+    ["news", m.whats_new(), links.whatsNew],
+    ["changelog", m.settings_link_changelog(), links.changelog],
   ];
-  const rows = entries.flatMap(([id, label, hint, run]): Row[] => (run ? [{ label, hint, control: { kind: "link", id, run } }] : []));
+  const rows = entries.flatMap(([id, label, run]): Row[] => (run ? [{ label, control: { kind: "link", id, run } }] : []));
   if (rows.length === 0) return null;
-  return { id: "help", title: m.settings_group_help(), description: m.settings_resources_desc(), glyph: "info", cards: [{ rows }] };
+  return { id: "help", title: m.settings_group_help(), glyph: "info", cards: [{ rows }] };
 }
 
 export function settingsSections(sources: SettingsSources): Section[] {

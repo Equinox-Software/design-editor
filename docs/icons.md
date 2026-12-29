@@ -15,7 +15,7 @@ The picker at the top chooses the set:
 - **MUI icons (Material)** - all 2202 icons of `@mui/icons-material` in their
   five styles: Filled, Outlined, Rounded, Sharp, Two-tone. Search by MUI name
   (`PlayArrow` or `play arrow`).
-- **All Iconify sets** - a card per set (name, icon count, samples); click one
+- **All Iconify sets** - a card per set (name, samples); click one
   to list its icons. The search field searches every set at once.
 - Any single set, from the same picker. When a search finds little there,
   `Search all Iconify sets` widens it.

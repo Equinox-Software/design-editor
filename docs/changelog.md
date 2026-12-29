@@ -69,7 +69,9 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 - **Projects list** - the open project comes first, and the settings and the history of a project are folded away.
 - **More room for the views** - Screens, Library, Checks and the code use the whole width of the window. The
-  tabs, the counts and the buttons of a view share one row, and equal connections of a screen are one line.
+  tabs and the buttons of a view share one row, and equal connections of a screen are one line.
+- **Less text around the work** - counts such as "4 screens, 4 states" and texts that only explained what is already
+  in sight are gone from the views, the project list and the dialogs. What needs attention is still counted.
 - **Edit card** - the name, lock, copy and delete stay in sight at the top, and the settings are in
   sections that can be folded away and stay the way they were left. Drag the label of a number to
   change it, or use the arrow keys, with Shift in steps of ten. Changes show at once, and the

@@ -134,9 +134,8 @@ describe("panel caching", () => {
     design.root.push(frame);
     const editor = new Editor(design);
     const container = div();
-    const summary = div();
     const jumps: string[] = [];
-    renderOverview(editor, container, summary, (id) => jumps.push(id));
+    renderOverview(editor, container, (id) => jumps.push(id));
     expect(container.querySelectorAll(".usage-chip").length).toBeGreaterThan(0);
     const columns = container.querySelector(".overview-columns");
     (container.querySelector(".usage-chip") as HTMLButtonElement).click();
@@ -146,13 +145,13 @@ describe("panel caching", () => {
     editor.update((doc) => {
       doc.root[0].x += 10;
     });
-    renderOverview(editor, container, summary, (id) => jumps.push(id));
+    renderOverview(editor, container, (id) => jumps.push(id));
     expect(container.querySelector(".overview-columns")).toBe(columns);
 
     editor.update((doc) => {
       doc.root[0].fill = "#222222";
     });
-    renderOverview(editor, container, summary, (id) => jumps.push(id));
+    renderOverview(editor, container, (id) => jumps.push(id));
     expect(container.querySelector(".overview-columns")).not.toBe(columns);
     expect(container.textContent).toContain("#222222");
   });
@@ -195,16 +194,13 @@ describe("screens", () => {
   test("renders the flow graph, screen cards and issues", () => {
     const editor = flowEditor();
     const container = div();
-    const summary = div();
     renderScreens(
       editor,
       container,
-      summary,
       () => {},
       () => {},
     );
 
-    expect(summary.textContent).toBe("2 screens · 2 states · 2 links · 1 issues");
     expect(container.querySelectorAll(".flow-map .map-screen")).toHaveLength(2);
     expect(container.querySelectorAll(".flow-map .map-missing")).toHaveLength(1);
     expect(container.querySelectorAll(".screen-card")).toHaveLength(2);
@@ -220,7 +216,6 @@ describe("screens", () => {
     renderScreens(
       editor,
       container,
-      div(),
       (id) => jumps.push(id),
       () => {},
     );
@@ -241,7 +236,6 @@ describe("screens", () => {
     renderScreens(
       new Editor(design),
       container,
-      div(),
       (id) => jumps.push(id),
       () => {},
     );
@@ -258,7 +252,6 @@ describe("screens", () => {
       renderScreens(
         editor,
         container,
-        div(),
         () => {},
         () => {},
       );
@@ -290,7 +283,6 @@ describe("screens", () => {
     renderScreens(
       editor,
       container,
-      div(),
       () => {},
       (text, label) => copied.push({ text, label }),
     );
@@ -308,7 +300,6 @@ describe("screens", () => {
     renderScreens(
       editor,
       container,
-      div(),
       () => {},
       () => {},
     );
@@ -316,7 +307,6 @@ describe("screens", () => {
     renderScreens(
       editor,
       container,
-      div(),
       () => {},
       () => {},
     );
@@ -327,7 +317,6 @@ describe("screens", () => {
     renderScreens(
       editor,
       container,
-      div(),
       () => {},
       () => {},
       () => {},
@@ -340,7 +329,6 @@ describe("screens", () => {
     renderScreens(
       editor,
       container,
-      div(),
       () => {},
       () => {},
     );
@@ -514,7 +502,6 @@ describe("adding in the screens panel", () => {
       renderScreens(
         editor,
         container,
-        div(),
         () => {},
         () => {},
         () => {},
@@ -536,14 +523,12 @@ describe("checks panel", () => {
   test("a clean design shows an all-clear overview and checked areas", () => {
     const editor = makeEditor();
     const container = div();
-    const summary = div();
-    renderChecks(editor, container, summary, () => []);
-    expect(summary.textContent).toBe("0 errors, 0 warnings");
+    renderChecks(editor, container, () => []);
     const overview = container.querySelector<HTMLElement>(".checks-overview")!;
     expect(overview).toBeTruthy();
     expect(overview.dataset.status).toBe("ok");
     expect(overview.querySelector(".checks-overview-title")?.textContent).toBe("All clear");
-    expect(overview.querySelector(".checks-overview-copy")?.textContent).toContain("No findings - contrast, text, sizes, links and viewports look fine.");
+    expect(overview.querySelector(".checks-overview-copy")).toBeNull();
     expect(container.querySelectorAll(".check-group")).toHaveLength(0);
     expect(container.querySelector(".checks-covered-title")?.textContent).toBe("Checked areas");
     expect([...container.querySelectorAll(".checks-covered-item strong")].map((item) => item.textContent)).toEqual([
@@ -563,25 +548,22 @@ describe("checks panel", () => {
   test("findings are grouped by area with severity icons and layer jumps", () => {
     const editor = makeEditor();
     const container = div();
-    const summary = div();
     const jumped: string[] = [];
     const findings: CheckFinding[] = [
       { kind: "Contrast", severity: "error", message: 'Home: "Buy" has a contrast of 1.50:1', nodeId: "n1" },
       { kind: "Contrast", severity: "warning", message: 'Home: "Hint" is low contrast', nodeId: "n2" },
       { kind: "Flow", severity: "warning", message: "No start screen - mark one with `start`" },
     ];
-    renderChecks(editor, container, summary, () => findings, { jump: (id) => jumped.push(id) });
-    expect(summary.textContent).toBe("1 error, 2 warnings");
+    renderChecks(editor, container, () => findings, { jump: (id) => jumped.push(id) });
     const overview = container.querySelector<HTMLElement>(".checks-overview")!;
     expect(overview.dataset.status).toBe("errors");
     expect(overview.querySelector(".checks-overview-title")?.textContent).toBe("Needs attention");
-    expect(overview.querySelector(".checks-overview-copy")?.textContent).toContain("1 error, 2 warnings across 2 areas");
+    expect(overview.querySelector(".checks-overview-copy")?.textContent).toBe("1 error, 2 warnings");
 
     const groups = [...container.querySelectorAll<HTMLElement>(".check-group")];
     expect(groups.map((group) => group.dataset.kind)).toEqual(["Contrast", "Flow"]);
     expect(groups[0].querySelector(".check-group-title")?.textContent).toBe("Contrast 2");
     expect(groups[0].querySelector(".check-group-count")?.getAttribute("aria-label")).toBe("2 findings");
-    expect(groups[0].querySelector(".check-group-copy")?.textContent).toContain("WCAG 2.2 AA");
     const rows = [...groups[0].querySelectorAll<HTMLElement>(".check-item")];
     expect(rows.map((row) => row.className)).toEqual(["check-item error", "check-item warning"]);
     expect(rows.map((row) => row.querySelector(".check-severity svg")?.getAttribute("aria-label"))).toEqual(["Error", "Warning"]);
@@ -589,35 +571,31 @@ describe("checks panel", () => {
     for (const row of rows) row.querySelector<HTMLButtonElement>(".check-layer")!.click();
     expect(jumped).toEqual(["n1", "n2"]);
     expect(groups[1].querySelector(".check-layer")).toBeNull();
-    expect(groups[1].querySelector(".check-group-copy")?.textContent).toContain("Links");
     expect(container.querySelector(".checks-covered")).toBeNull();
   });
 
   test("warnings without errors use the review status", () => {
     const editor = makeEditor();
     const container = div();
-    const summary = div();
     const findings: CheckFinding[] = [{ kind: "Targets", severity: "warning", message: 'Home: "Dot" is 12 x 12, too small to tap', nodeId: "dot" }];
-    renderChecks(editor, container, summary, () => findings);
-    expect(summary.textContent).toBe("0 errors, 1 warning");
+    renderChecks(editor, container, () => findings);
     const overview = container.querySelector<HTMLElement>(".checks-overview")!;
     expect(overview.dataset.status).toBe("warnings");
     expect(overview.querySelector(".checks-overview-title")?.textContent).toBe("Worth a look");
-    expect(overview.querySelector(".checks-overview-copy")?.textContent).toContain("1 warning across 1 area");
+    expect(overview.querySelector(".checks-overview-copy")?.textContent).toBe("1 warning");
     expect(container.querySelector(".check-group-title")?.textContent).toBe("Targets 1");
   });
 
-  test("every check area has a title, icon and explanation", () => {
+  test("every check area has a title and an icon", () => {
     const kinds: CheckKind[] = ["Contrast", "Text", "Layout", "Targets", "Viewports", "Tokens", "Flow", "Libraries"];
     const editor = makeEditor();
     const container = div();
     const findings: CheckFinding[] = kinds.map((kind) => ({ kind, severity: "warning", message: `${kind} finding`, nodeId: "n1" }));
-    renderChecks(editor, container, div(), () => findings);
+    renderChecks(editor, container, () => findings);
     const groups = [...container.querySelectorAll<HTMLElement>(".check-group")];
     expect(groups.map((group) => group.dataset.kind)).toEqual(kinds);
     for (const group of groups) {
       expect(group.querySelector(".check-group-icon svg")).toBeTruthy();
-      expect(group.querySelector(".check-group-copy")?.textContent?.length).toBeGreaterThan(15);
     }
   });
 });

@@ -7,7 +7,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Accessibility_IssueInputs */
 /** @typedef {{}} Accessibility_IssuesInputs */
 /** @typedef {{}} Accessibility_NextInputs */
-/** @typedef {{}} Accessibility_NoteInputs */
 /** @typedef {{}} Accessibility_PrevInputs */
 /** @typedef {{}} Accessibility_PreviewInputs */
 /** @typedef {{}} Accessibility_StopInputs */
@@ -120,12 +119,8 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} ChangesInputs */
 /** @typedef {{}} ChecksInputs */
 /** @typedef {{}} Checks_All_ClearInputs */
-/** @typedef {{}} Checks_All_Clear_CopyInputs */
 /** @typedef {{}} Checks_ApplyInputs */
-/** @typedef {{}} Checks_Area_ManyInputs */
-/** @typedef {{}} Checks_Area_OneInputs */
 /** @typedef {{}} Checks_Checked_AreasInputs */
-/** @typedef {{ errors: NonNullable<unknown>, errorWord: NonNullable<unknown>, warnings: NonNullable<unknown>, warningWord: NonNullable<unknown> }} Checks_Detail_SummaryInputs */
 /** @typedef {{}} Checks_ErrorInputs */
 /** @typedef {{}} Checks_Error_ManyInputs */
 /** @typedef {{}} Checks_Error_OneInputs */
@@ -135,7 +130,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Checks_Fix_AllInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Checks_Fix_All_DoneInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Checks_Fix_AriaInputs */
-/** @typedef {{ parts: NonNullable<unknown>, areas: NonNullable<unknown>, areaWord: NonNullable<unknown> }} Checks_Found_CopyInputs */
 /** @typedef {{}} Checks_Group_AccessibilityInputs */
 /** @typedef {{}} Checks_Group_ContrastInputs */
 /** @typedef {{}} Checks_Group_FlowInputs */
@@ -200,7 +194,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Checks_Rule_Text_Small_HowInputs */
 /** @typedef {{}} Checks_Rule_Token_MissingInputs */
 /** @typedef {{}} Checks_Rule_Token_Missing_HowInputs */
-/** @typedef {{}} Checks_RunsInputs */
 /** @typedef {{}} Checks_Show_LayerInputs */
 /** @typedef {{}} Checks_WarningInputs */
 /** @typedef {{}} Checks_Warning_ManyInputs */
@@ -633,11 +626,9 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Settings_Autosave_Interval_HintInputs */
 /** @typedef {{ key: NonNullable<unknown> }} Settings_Autosave_KeyInputs */
 /** @typedef {{}} Settings_Big_NudgeInputs */
-/** @typedef {{}} Settings_Canvas_DescInputs */
 /** @typedef {{}} Settings_Canvas_TitleInputs */
 /** @typedef {{}} Settings_Code_LanguageInputs */
 /** @typedef {{}} Settings_Code_Language_HintInputs */
-/** @typedef {{}} Settings_Connections_DescInputs */
 /** @typedef {{}} Settings_Connections_TitleInputs */
 /** @typedef {{}} Settings_Copy_CommandInputs */
 /** @typedef {{}} Settings_Copy_MessageInputs */
@@ -657,7 +648,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Settings_Font_TitleInputs */
 /** @typedef {{}} Settings_FrameworkInputs */
 /** @typedef {{}} Settings_Framework_HintInputs */
-/** @typedef {{}} Settings_General_DescInputs */
 /** @typedef {{}} Settings_General_TitleInputs */
 /** @typedef {{}} Settings_Git_RepoInputs */
 /** @typedef {{}} Settings_Git_Repo_HintInputs */
@@ -669,18 +659,12 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Settings_LanguageInputs */
 /** @typedef {{}} Settings_Language_DeInputs */
 /** @typedef {{}} Settings_Language_EnInputs */
-/** @typedef {{}} Settings_Language_HintInputs */
 /** @typedef {{}} Settings_Link_ChangelogInputs */
-/** @typedef {{}} Settings_Link_Changelog_HintInputs */
 /** @typedef {{}} Settings_Link_DocsInputs */
-/** @typedef {{}} Settings_Link_Docs_HintInputs */
 /** @typedef {{}} Settings_Link_LabelsInputs */
 /** @typedef {{}} Settings_Link_Labels_HintInputs */
-/** @typedef {{}} Settings_Link_News_HintInputs */
 /** @typedef {{}} Settings_Link_ShortcutsInputs */
-/** @typedef {{}} Settings_Link_Shortcuts_HintInputs */
 /** @typedef {{}} Settings_Link_TourInputs */
-/** @typedef {{}} Settings_Link_Tour_HintInputs */
 /** @typedef {{}} Settings_LookInputs */
 /** @typedef {{}} Settings_Look_As_FrameworkInputs */
 /** @typedef {{}} Settings_Look_HintInputs */
@@ -702,9 +686,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Settings_Reset_AllInputs */
 /** @typedef {{}} Settings_Reset_All_NoteInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Settings_Reset_OneInputs */
-/** @typedef {{}} Settings_Resources_DescInputs */
 /** @typedef {{}} Settings_Saved_NoteInputs */
-/** @typedef {{}} Settings_Saving_DescInputs */
 /** @typedef {{}} Settings_Saving_TitleInputs */
 /** @typedef {{}} Settings_SearchInputs */
 /** @typedef {{}} Settings_Search_ClearInputs */
@@ -901,20 +883,6 @@ export const accessibility_next = /** @type {((inputs?: Accessibility_NextInputs
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.accessibility_next(inputs)
 	return __en.accessibility_next(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Tab order follows layer order. Click a stop to select its layer on the canvas." |
-*
-* @param {Accessibility_NoteInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const accessibility_note = /** @type {((inputs?: Accessibility_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Accessibility_NoteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.accessibility_note(inputs)
-	return __en.accessibility_note(inputs)
 });
 /**
 * | output |
@@ -2487,20 +2455,6 @@ export const checks_all_clear = /** @type {((inputs?: Checks_All_ClearInputs, op
 /**
 * | output |
 * | --- |
-* | "No findings - contrast, text, sizes, links and viewports look fine." |
-*
-* @param {Checks_All_Clear_CopyInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const checks_all_clear_copy = /** @type {((inputs?: Checks_All_Clear_CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_All_Clear_CopyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.checks_all_clear_copy(inputs)
-	return __en.checks_all_clear_copy(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Apply" |
 *
 * @param {Checks_ApplyInputs} inputs
@@ -2515,34 +2469,6 @@ export const checks_apply = /** @type {((inputs?: Checks_ApplyInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "areas" |
-*
-* @param {Checks_Area_ManyInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const checks_area_many = /** @type {((inputs?: Checks_Area_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Area_ManyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.checks_area_many(inputs)
-	return __en.checks_area_many(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "area" |
-*
-* @param {Checks_Area_OneInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const checks_area_one = /** @type {((inputs?: Checks_Area_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Area_OneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.checks_area_one(inputs)
-	return __en.checks_area_one(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Checked areas" |
 *
 * @param {Checks_Checked_AreasInputs} inputs
@@ -2553,20 +2479,6 @@ export const checks_checked_areas = /** @type {((inputs?: Checks_Checked_AreasIn
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.checks_checked_areas(inputs)
 	return __en.checks_checked_areas(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "{errors} {errorWord}, {warnings} {warningWord}" |
-*
-* @param {Checks_Detail_SummaryInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const checks_detail_summary = /** @type {((inputs: Checks_Detail_SummaryInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Detail_SummaryInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.checks_detail_summary(inputs)
-	return __en.checks_detail_summary(inputs)
 });
 /**
 * | output |
@@ -2693,20 +2605,6 @@ export const checks_fix_aria = /** @type {((inputs: Checks_Fix_AriaInputs, optio
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.checks_fix_aria(inputs)
 	return __en.checks_fix_aria(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "{parts} across {areas} {areaWord}. Click a layer to see it on the canvas." |
-*
-* @param {Checks_Found_CopyInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const checks_found_copy = /** @type {((inputs: Checks_Found_CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_Found_CopyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.checks_found_copy(inputs)
-	return __en.checks_found_copy(inputs)
 });
 /**
 * | output |
@@ -3603,20 +3501,6 @@ export const checks_rule_token_missing_how = /** @type {((inputs?: Checks_Rule_T
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.checks_rule_token_missing_how(inputs)
 	return __en.checks_rule_token_missing_how(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Slate runs these checks on every change." |
-*
-* @param {Checks_RunsInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const checks_runs = /** @type {((inputs?: Checks_RunsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_RunsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.checks_runs(inputs)
-	return __en.checks_runs(inputs)
 });
 /**
 * | output |
@@ -9669,20 +9553,6 @@ export const settings_big_nudge = /** @type {((inputs?: Settings_Big_NudgeInputs
 /**
 * | output |
 * | --- |
-* | "What happens and what you see while designing." |
-*
-* @param {Settings_Canvas_DescInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_canvas_desc = /** @type {((inputs?: Settings_Canvas_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Canvas_DescInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_canvas_desc(inputs)
-	return __en.settings_canvas_desc(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Canvas" |
 *
 * @param {Settings_Canvas_TitleInputs} inputs
@@ -9721,20 +9591,6 @@ export const settings_code_language_hint = /** @type {((inputs?: Settings_Code_L
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.settings_code_language_hint(inputs)
 	return __en.settings_code_language_hint(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Other programs that work with your designs." |
-*
-* @param {Settings_Connections_DescInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_connections_desc = /** @type {((inputs?: Settings_Connections_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Connections_DescInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_connections_desc(inputs)
-	return __en.settings_connections_desc(inputs)
 });
 /**
 * | output |
@@ -10005,20 +9861,6 @@ export const settings_framework_hint = /** @type {((inputs?: Settings_Framework_
 /**
 * | output |
 * | --- |
-* | "Language, colors and how Slate behaves on this computer." |
-*
-* @param {Settings_General_DescInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_general_desc = /** @type {((inputs?: Settings_General_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_General_DescInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_general_desc(inputs)
-	return __en.settings_general_desc(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "General" |
 *
 * @param {Settings_General_TitleInputs} inputs
@@ -10173,20 +10015,6 @@ export const settings_language_en = /** @type {((inputs?: Settings_Language_EnIn
 /**
 * | output |
 * | --- |
-* | "Interface language of the editor." |
-*
-* @param {Settings_Language_HintInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_language_hint = /** @type {((inputs?: Settings_Language_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Language_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_language_hint(inputs)
-	return __en.settings_language_hint(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Changelog" |
 *
 * @param {Settings_Link_ChangelogInputs} inputs
@@ -10201,20 +10029,6 @@ export const settings_link_changelog = /** @type {((inputs?: Settings_Link_Chang
 /**
 * | output |
 * | --- |
-* | "What changed and when" |
-*
-* @param {Settings_Link_Changelog_HintInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_link_changelog_hint = /** @type {((inputs?: Settings_Link_Changelog_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Link_Changelog_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_link_changelog_hint(inputs)
-	return __en.settings_link_changelog_hint(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Documentation" |
 *
 * @param {Settings_Link_DocsInputs} inputs
@@ -10225,20 +10039,6 @@ export const settings_link_docs = /** @type {((inputs?: Settings_Link_DocsInputs
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.settings_link_docs(inputs)
 	return __en.settings_link_docs(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "All guides in the Docs view" |
-*
-* @param {Settings_Link_Docs_HintInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_link_docs_hint = /** @type {((inputs?: Settings_Link_Docs_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Link_Docs_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_link_docs_hint(inputs)
-	return __en.settings_link_docs_hint(inputs)
 });
 /**
 * | output |
@@ -10271,20 +10071,6 @@ export const settings_link_labels_hint = /** @type {((inputs?: Settings_Link_Lab
 /**
 * | output |
 * | --- |
-* | "The highlights of the newest version" |
-*
-* @param {Settings_Link_News_HintInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_link_news_hint = /** @type {((inputs?: Settings_Link_News_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Link_News_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_link_news_hint(inputs)
-	return __en.settings_link_news_hint(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Keyboard shortcuts" |
 *
 * @param {Settings_Link_ShortcutsInputs} inputs
@@ -10299,20 +10085,6 @@ export const settings_link_shortcuts = /** @type {((inputs?: Settings_Link_Short
 /**
 * | output |
 * | --- |
-* | "Every key in one table" |
-*
-* @param {Settings_Link_Shortcuts_HintInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_link_shortcuts_hint = /** @type {((inputs?: Settings_Link_Shortcuts_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Link_Shortcuts_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_link_shortcuts_hint(inputs)
-	return __en.settings_link_shortcuts_hint(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Replay introduction" |
 *
 * @param {Settings_Link_TourInputs} inputs
@@ -10323,20 +10095,6 @@ export const settings_link_tour = /** @type {((inputs?: Settings_Link_TourInputs
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.settings_link_tour(inputs)
 	return __en.settings_link_tour(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Open the example project and show the tour again" |
-*
-* @param {Settings_Link_Tour_HintInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_link_tour_hint = /** @type {((inputs?: Settings_Link_Tour_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Link_Tour_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_link_tour_hint(inputs)
-	return __en.settings_link_tour_hint(inputs)
 });
 /**
 * | output |
@@ -10635,20 +10393,6 @@ export const settings_reset_one = /** @type {((inputs: Settings_Reset_OneInputs,
 /**
 * | output |
 * | --- |
-* | "Learn Slate and see what changed." |
-*
-* @param {Settings_Resources_DescInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_resources_desc = /** @type {((inputs?: Settings_Resources_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Resources_DescInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_resources_desc(inputs)
-	return __en.settings_resources_desc(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Changes are saved automatically in this browser." |
 *
 * @param {Settings_Saved_NoteInputs} inputs
@@ -10659,20 +10403,6 @@ export const settings_saved_note = /** @type {((inputs?: Settings_Saved_NoteInpu
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.settings_saved_note(inputs)
 	return __en.settings_saved_note(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "How designs get back into their project." |
-*
-* @param {Settings_Saving_DescInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_saving_desc = /** @type {((inputs?: Settings_Saving_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Saving_DescInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_saving_desc(inputs)
-	return __en.settings_saving_desc(inputs)
 });
 /**
 * | output |

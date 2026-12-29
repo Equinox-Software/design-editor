@@ -57,7 +57,7 @@ describe("checks fix buttons", () => {
     const findings = designChecks(editor.doc);
     const container = div();
     const fixed: string[] = [];
-    renderChecks(editor, container, div(), () => findings, { fix: (_, label) => fixed.push(label) });
+    renderChecks(editor, container, () => findings, { fix: (_, label) => fixed.push(label) });
     const button = container.querySelector<HTMLButtonElement>(".check-fix");
     expect(button).not.toBeNull();
     expect(button?.getAttribute("aria-label")).toContain("12px");

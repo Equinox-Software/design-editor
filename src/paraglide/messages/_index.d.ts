@@ -37,13 +37,6 @@ export const accessibility_next: ((inputs?: Accessibility_NextInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "Tab order follows layer order. Click a stop to select its layer on the canvas." |
-*
-*/
-export const accessibility_note: ((inputs?: Accessibility_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Accessibility_NoteInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Previous stop" |
 *
 */
@@ -828,13 +821,6 @@ export const checks_all_clear: ((inputs?: Checks_All_ClearInputs, options?: { lo
 /**
 * | output |
 * | --- |
-* | "No findings - contrast, text, sizes, links and viewports look fine." |
-*
-*/
-export const checks_all_clear_copy: ((inputs?: Checks_All_Clear_CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_All_Clear_CopyInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Apply" |
 *
 */
@@ -842,31 +828,10 @@ export const checks_apply: ((inputs?: Checks_ApplyInputs, options?: { locale?: "
 /**
 * | output |
 * | --- |
-* | "areas" |
-*
-*/
-export const checks_area_many: ((inputs?: Checks_Area_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Area_ManyInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "area" |
-*
-*/
-export const checks_area_one: ((inputs?: Checks_Area_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Area_OneInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Checked areas" |
 *
 */
 export const checks_checked_areas: ((inputs?: Checks_Checked_AreasInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Checked_AreasInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "{errors} {errorWord}, {warnings} {warningWord}" |
-*
-*/
-export const checks_detail_summary: ((inputs: Checks_Detail_SummaryInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Detail_SummaryInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -930,13 +895,6 @@ export const checks_fix_all_done: ((inputs: Checks_Fix_All_DoneInputs, options?:
 *
 */
 export const checks_fix_aria: ((inputs: Checks_Fix_AriaInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Fix_AriaInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "{parts} across {areas} {areaWord}. Click a layer to see it on the canvas." |
-*
-*/
-export const checks_found_copy: ((inputs: Checks_Found_CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Found_CopyInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -1385,13 +1343,6 @@ export const checks_rule_token_missing: ((inputs?: Checks_Rule_Token_MissingInpu
 *
 */
 export const checks_rule_token_missing_how: ((inputs?: Checks_Rule_Token_Missing_HowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_Rule_Token_Missing_HowInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Slate runs these checks on every change." |
-*
-*/
-export const checks_runs: ((inputs?: Checks_RunsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_RunsInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4419,13 +4370,6 @@ export const settings_big_nudge: ((inputs?: Settings_Big_NudgeInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "What happens and what you see while designing." |
-*
-*/
-export const settings_canvas_desc: ((inputs?: Settings_Canvas_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Canvas_DescInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Canvas" |
 *
 */
@@ -4444,13 +4388,6 @@ export const settings_code_language: ((inputs?: Settings_Code_LanguageInputs, op
 *
 */
 export const settings_code_language_hint: ((inputs?: Settings_Code_Language_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Code_Language_HintInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Other programs that work with your designs." |
-*
-*/
-export const settings_connections_desc: ((inputs?: Settings_Connections_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Connections_DescInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4587,13 +4524,6 @@ export const settings_framework_hint: ((inputs?: Settings_Framework_HintInputs, 
 /**
 * | output |
 * | --- |
-* | "Language, colors and how Slate behaves on this computer." |
-*
-*/
-export const settings_general_desc: ((inputs?: Settings_General_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_General_DescInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "General" |
 *
 */
@@ -4671,13 +4601,6 @@ export const settings_language_en: ((inputs?: Settings_Language_EnInputs, option
 /**
 * | output |
 * | --- |
-* | "Interface language of the editor." |
-*
-*/
-export const settings_language_hint: ((inputs?: Settings_Language_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Language_HintInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Changelog" |
 *
 */
@@ -4685,24 +4608,10 @@ export const settings_link_changelog: ((inputs?: Settings_Link_ChangelogInputs, 
 /**
 * | output |
 * | --- |
-* | "What changed and when" |
-*
-*/
-export const settings_link_changelog_hint: ((inputs?: Settings_Link_Changelog_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Link_Changelog_HintInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Documentation" |
 *
 */
 export const settings_link_docs: ((inputs?: Settings_Link_DocsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Link_DocsInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "All guides in the Docs view" |
-*
-*/
-export const settings_link_docs_hint: ((inputs?: Settings_Link_Docs_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Link_Docs_HintInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4720,13 +4629,6 @@ export const settings_link_labels_hint: ((inputs?: Settings_Link_Labels_HintInpu
 /**
 * | output |
 * | --- |
-* | "The highlights of the newest version" |
-*
-*/
-export const settings_link_news_hint: ((inputs?: Settings_Link_News_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Link_News_HintInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Keyboard shortcuts" |
 *
 */
@@ -4734,24 +4636,10 @@ export const settings_link_shortcuts: ((inputs?: Settings_Link_ShortcutsInputs, 
 /**
 * | output |
 * | --- |
-* | "Every key in one table" |
-*
-*/
-export const settings_link_shortcuts_hint: ((inputs?: Settings_Link_Shortcuts_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Link_Shortcuts_HintInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Replay introduction" |
 *
 */
 export const settings_link_tour: ((inputs?: Settings_Link_TourInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Link_TourInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Open the example project and show the tour again" |
-*
-*/
-export const settings_link_tour_hint: ((inputs?: Settings_Link_Tour_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Link_Tour_HintInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4902,24 +4790,10 @@ export const settings_reset_one: ((inputs: Settings_Reset_OneInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Learn Slate and see what changed." |
-*
-*/
-export const settings_resources_desc: ((inputs?: Settings_Resources_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Resources_DescInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Changes are saved automatically in this browser." |
 *
 */
 export const settings_saved_note: ((inputs?: Settings_Saved_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Saved_NoteInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "How designs get back into their project." |
-*
-*/
-export const settings_saving_desc: ((inputs?: Settings_Saving_DescInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Saving_DescInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -5801,7 +5675,6 @@ export type Accessibility_EmptyInputs = {};
 export type Accessibility_IssueInputs = {};
 export type Accessibility_IssuesInputs = {};
 export type Accessibility_NextInputs = {};
-export type Accessibility_NoteInputs = {};
 export type Accessibility_PrevInputs = {};
 export type Accessibility_PreviewInputs = {};
 export type Accessibility_StopInputs = {};
@@ -5914,12 +5787,8 @@ export type Capture_RecordInputs = {};
 export type ChangesInputs = {};
 export type ChecksInputs = {};
 export type Checks_All_ClearInputs = {};
-export type Checks_All_Clear_CopyInputs = {};
 export type Checks_ApplyInputs = {};
-export type Checks_Area_ManyInputs = {};
-export type Checks_Area_OneInputs = {};
 export type Checks_Checked_AreasInputs = {};
-export type Checks_Detail_SummaryInputs = { errors: NonNullable<unknown>, errorWord: NonNullable<unknown>, warnings: NonNullable<unknown>, warningWord: NonNullable<unknown> };
 export type Checks_ErrorInputs = {};
 export type Checks_Error_ManyInputs = {};
 export type Checks_Error_OneInputs = {};
@@ -5929,7 +5798,6 @@ export type Checks_FixInputs = {};
 export type Checks_Fix_AllInputs = {};
 export type Checks_Fix_All_DoneInputs = { count: NonNullable<unknown> };
 export type Checks_Fix_AriaInputs = { label: NonNullable<unknown> };
-export type Checks_Found_CopyInputs = { parts: NonNullable<unknown>, areas: NonNullable<unknown>, areaWord: NonNullable<unknown> };
 export type Checks_Group_AccessibilityInputs = {};
 export type Checks_Group_ContrastInputs = {};
 export type Checks_Group_FlowInputs = {};
@@ -5994,7 +5862,6 @@ export type Checks_Rule_Text_SmallInputs = {};
 export type Checks_Rule_Text_Small_HowInputs = {};
 export type Checks_Rule_Token_MissingInputs = {};
 export type Checks_Rule_Token_Missing_HowInputs = {};
-export type Checks_RunsInputs = {};
 export type Checks_Show_LayerInputs = {};
 export type Checks_WarningInputs = {};
 export type Checks_Warning_ManyInputs = {};
@@ -6427,11 +6294,9 @@ export type Settings_Autosave_IntervalInputs = {};
 export type Settings_Autosave_Interval_HintInputs = {};
 export type Settings_Autosave_KeyInputs = { key: NonNullable<unknown> };
 export type Settings_Big_NudgeInputs = {};
-export type Settings_Canvas_DescInputs = {};
 export type Settings_Canvas_TitleInputs = {};
 export type Settings_Code_LanguageInputs = {};
 export type Settings_Code_Language_HintInputs = {};
-export type Settings_Connections_DescInputs = {};
 export type Settings_Connections_TitleInputs = {};
 export type Settings_Copy_CommandInputs = {};
 export type Settings_Copy_MessageInputs = {};
@@ -6451,7 +6316,6 @@ export type Settings_Font_RegularInputs = {};
 export type Settings_Font_TitleInputs = {};
 export type Settings_FrameworkInputs = {};
 export type Settings_Framework_HintInputs = {};
-export type Settings_General_DescInputs = {};
 export type Settings_General_TitleInputs = {};
 export type Settings_Git_RepoInputs = {};
 export type Settings_Git_Repo_HintInputs = {};
@@ -6463,18 +6327,12 @@ export type Settings_Keyboard_TitleInputs = {};
 export type Settings_LanguageInputs = {};
 export type Settings_Language_DeInputs = {};
 export type Settings_Language_EnInputs = {};
-export type Settings_Language_HintInputs = {};
 export type Settings_Link_ChangelogInputs = {};
-export type Settings_Link_Changelog_HintInputs = {};
 export type Settings_Link_DocsInputs = {};
-export type Settings_Link_Docs_HintInputs = {};
 export type Settings_Link_LabelsInputs = {};
 export type Settings_Link_Labels_HintInputs = {};
-export type Settings_Link_News_HintInputs = {};
 export type Settings_Link_ShortcutsInputs = {};
-export type Settings_Link_Shortcuts_HintInputs = {};
 export type Settings_Link_TourInputs = {};
-export type Settings_Link_Tour_HintInputs = {};
 export type Settings_LookInputs = {};
 export type Settings_Look_As_FrameworkInputs = {};
 export type Settings_Look_HintInputs = {};
@@ -6496,9 +6354,7 @@ export type Settings_ResetInputs = {};
 export type Settings_Reset_AllInputs = {};
 export type Settings_Reset_All_NoteInputs = {};
 export type Settings_Reset_OneInputs = { label: NonNullable<unknown> };
-export type Settings_Resources_DescInputs = {};
 export type Settings_Saved_NoteInputs = {};
-export type Settings_Saving_DescInputs = {};
 export type Settings_Saving_TitleInputs = {};
 export type Settings_SearchInputs = {};
 export type Settings_Search_ClearInputs = {};

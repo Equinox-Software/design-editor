@@ -314,14 +314,6 @@
   flex: 1;
 }
 
-.template-count {
-  flex: none;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 11px;
-  white-space: nowrap;
-}
-
 .template-gallery-groups {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));

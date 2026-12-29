@@ -122,7 +122,7 @@ describe("static export", () => {
     expect(bundle).toContain("api/network");
     expect(bundle).toContain("Share on local network");
     expect(bundle).toContain("favicon.svg");
-    expect(bundle).toContain("insp-empty-brand");
+    expect(bundle).toContain("insp-empty-hint");
     expect(bundle).toContain("settings-sidebar");
     expect(bundle).toContain("Search settings");
   });

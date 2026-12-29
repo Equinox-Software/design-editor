@@ -77,7 +77,7 @@ export function createProjectFiles(
     },
   });
 
-  const history = createHistoryView(editor, $("#history-body"), $("#history-summary"), {
+  const history = createHistoryView(editor, $("#history-body"), {
     toast,
     isDirty: session.isDirty,
     save: (note) => session.save(note),

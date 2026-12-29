@@ -118,9 +118,7 @@ export function createJsonFormsView(editor: Editor, showCanvas: () => void): Vie
       const { ui, data } = readSchemas();
       const issues = jsonformsIssues(ui, data);
       showIssues(issues);
-      const errors = issues.filter((issue) => issue.severity === "error").length;
-      const warnings = issues.length - errors;
-      jfStatus.textContent = `${errors} error${errors === 1 ? "" : "s"}, ${warnings} warning${warnings === 1 ? "" : "s"}`;
+      jfStatus.textContent = "";
     } catch (error) {
       // The field itself shows where its JSON is broken.
       const isBroken = error instanceof Error && error.cause instanceof SyntaxError;

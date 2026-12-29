@@ -171,7 +171,7 @@ const { preview, open: openPreview } = createPreviewMode(editor, () => theme, {
   },
 });
 
-const docs = createDocsView($("#docs-nav"), $("#docs-article"), $("#docs-summary"));
+const docs = createDocsView($("#docs-nav"), $("#docs-article"));
 const openDocs = (page?: string): void => {
   views.open("docs");
   docs.show(page);
@@ -222,7 +222,7 @@ const live = createLiveView(editor, (id) => {
   camera.fitSelection();
 });
 const linking = createLinking(editor, stage, viewport, views);
-const tracking = createTrackingView(editor, $("#requirements-body"), $("#requirements-summary"), {
+const tracking = createTrackingView(editor, $("#requirements-body"), {
   toast,
   jump,
   linkOnCanvas: linking.start,
@@ -285,14 +285,14 @@ views.add(
   createJsonFormsView(editor, showCanvas),
   createEguiView(editor, showCanvas),
   { id: "tokens", panel: $("#tokens-panel"), render: () => containsFocus($("#tokens-list")) || renderTokens(editor, $("#tokens-list")) },
-  { id: "overview", panel: $("#overview-panel"), render: () => renderOverview(editor, $("#overview-body"), $("#overview-summary"), jump) },
+  { id: "overview", panel: $("#overview-panel"), render: () => renderOverview(editor, $("#overview-body"), jump) },
   {
     id: "checks",
     panel: $("#checks-panel"),
-    render: () => renderChecks(editor, $("#checks-body"), $("#checks-summary"), checks.findings, { jump, ...(editor.readOnly ? {} : { fix: fixFindings }) }),
+    render: () => renderChecks(editor, $("#checks-body"), checks.findings, { jump, ...(editor.readOnly ? {} : { fix: fixFindings }) }),
   },
   { id: "texts", panel: $("#texts-panel"), render: () => texts.render() },
-  { id: "icons", panel: $("#icons-panel"), render: () => renderIconBrowser(editor, $("#icons-body"), $("#icons-summary"), { onPick: pickIcon }) },
+  { id: "icons", panel: $("#icons-panel"), render: () => renderIconBrowser(editor, $("#icons-body"), { onPick: pickIcon }) },
   {
     id: "screens",
     panel: $("#screens-panel"),
@@ -300,7 +300,6 @@ views.add(
       renderScreens(
         editor,
         $("#screens-body"),
-        $("#screens-summary"),
         jump,
         copyText,
         (frames, name) => exportScreens(editor.doc, editor.look, frames, name),
@@ -319,7 +318,7 @@ views.add(
   {
     id: "components",
     panel: $("#components-panel"),
-    render: createComponentsView(editor, $("#components-body"), $("#components-summary"), {
+    render: createComponentsView(editor, $("#components-body"), {
       jump,
       insert: (name) => {
         showCanvas();

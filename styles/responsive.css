@@ -184,8 +184,9 @@
     flex-wrap: wrap;
   }
 
-  .code-head > .screens-actions {
+  .code-head:has(> .screens-actions) > .screens-actions {
     flex: 1 1 100%;
+    flex-wrap: wrap;
   }
 
   .code-head .add-screen,

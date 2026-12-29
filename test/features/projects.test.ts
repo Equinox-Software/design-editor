@@ -127,7 +127,6 @@ describe("projects view", () => {
   test("lists projects and opens a design file", async () => {
     const h = await setup();
     expect(h.container.textContent).toContain("demo");
-    expect(h.container.textContent).toContain("2 projects");
     expect(h.container.textContent).toContain("screens/home");
 
     click([...h.container.querySelectorAll(".project-file")][0]);
@@ -191,7 +190,6 @@ describe("projects view", () => {
       "Form flow",
       "Your templates",
     ]);
-    expect(dialog.querySelector(".template-count")?.textContent).toBe("4 templates");
     const visible = () =>
       [...dialog.querySelectorAll<HTMLElement>(".template-card")].filter((card) => !card.classList.contains("hidden")).map((card) => card.dataset.template);
     expect(visible()).toEqual(["shop-flow", "dashboard", "search-form", "custom:brand"]);
@@ -199,7 +197,6 @@ describe("projects view", () => {
     search.value = "chart";
     search.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("input"));
     expect(visible()).toEqual(["dashboard"]);
-    expect(dialog.querySelector(".template-count")?.textContent).toBe("1 of 4");
     search.value = "nothing matches";
     search.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("input"));
     expect(visible()).toEqual([]);
@@ -356,8 +353,6 @@ describe("projects view", () => {
   test("the overview summarises the workspace and marks the open design", async () => {
     const h = await setup({}, { active: () => ({ project: "demo", path: "screens/home.slate" }) });
     const summary = h.container.querySelector(".projects-summary")!;
-    expect(summary.querySelector(".projects-count")?.textContent).toBe("2 projects");
-    expect(summary.querySelector(".projects-design-count")?.textContent).toBe("1 design");
     expect(summary.querySelector(".projects-root")?.textContent).toBe("/workspace");
     expect(h.container.querySelector(".projects-refresh")?.getAttribute("aria-label")).toBe("Refresh projects");
 
@@ -366,7 +361,7 @@ describe("projects view", () => {
     const demo = cards[0];
     expect(demo.classList.contains("active")).toBe(true);
     expect(demo.querySelector(".project-avatar")?.textContent).toBe("D");
-    expect(demo.querySelector(".project-meta")?.textContent).toBe("1 design");
+    expect(demo.querySelector(".project-meta")?.textContent).toBeUndefined();
     expect(demo.querySelector(".project-open-chip")?.textContent).toBe("Open");
     const file = demo.querySelector<HTMLButtonElement>(".project-file")!;
     expect(file.classList.contains("active")).toBe(true);
@@ -387,8 +382,6 @@ describe("projects view", () => {
 
   test("an empty workspace shows a friendly first-run state", async () => {
     const h = await setup({ "GET api/projects": () => Response.json({ root: "/workspace", templates: [], projects: [] }) });
-    expect(h.container.querySelector(".projects-count")?.textContent).toBe("0 projects");
-    expect(h.container.querySelector(".projects-design-count")?.textContent).toBe("0 designs");
     expect(h.container.querySelector(".projects-list")).toBeNull();
     expect(h.container.querySelector(".projects-empty-title")?.textContent).toBe("No projects yet");
     expect(h.container.querySelector(".projects-empty-copy")?.textContent).toContain("drop design files here");
@@ -469,7 +462,6 @@ describe("projects view", () => {
     expect(entry.querySelector(".history-main .history-subject")?.textContent).toBe("Save home.slate");
     expect(entry.querySelector(".history-main .history-date")?.textContent).toBe("just now");
     expect([...entry.querySelectorAll(".history-actions button")].map((item) => item.getAttribute("aria-label"))).toEqual(["Diff", "Restore version aaa1111"]);
-    expect(h.container.querySelector(".projects-summary .projects-count")?.textContent).toBe("2 projects");
   });
 });
 
