@@ -16,7 +16,7 @@ export class TextHistory {
   private undos: Snapshot[] = [];
   private redos: Snapshot[] = [];
   private present: Snapshot;
-  private typedAt = 0;
+  private typedAt = -Infinity;
 
   constructor(text: string) {
     this.present = { text, start: 0, end: 0 };
@@ -48,7 +48,7 @@ export class TextHistory {
       this.undos.push(this.present);
       this.dropOldest();
     }
-    this.typedAt = isTyping ? now : 0;
+    this.typedAt = isTyping ? now : -Infinity;
     this.redos = [];
     this.present = next;
   }
@@ -67,7 +67,7 @@ export class TextHistory {
     if (!target) return null;
     to.push(this.present);
     this.present = target;
-    this.typedAt = 0;
+    this.typedAt = -Infinity;
     return target;
   }
 
