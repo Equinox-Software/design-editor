@@ -1,0 +1,106 @@
+// A gentle, dismissible notice for very large designs, suggesting hiding the
+// panels or filtering the layers while editing.
+
+import { designSize, isLargeDesign, LARGE_DESIGN_LAYERS } from "../core/large-file.ts";
+import type { Editor } from "../core/state.ts";
+import { safeLocalStorage, type StorageLike } from "../platform/design-storage.ts";
+import { el } from "../ui/dom.ts";
+import { getLocale, m } from "./i18n.ts";
+
+const DISMISSED_KEY = "slate.large-file.dismissed";
+
+export interface LargeFileHooks {
+  hidePanels(): void;
+  focusLayers(): void;
+}
+
+export interface LargeFileOptions {
+  storage?: StorageLike | null;
+  threshold?: number;
+}
+
+export interface LargeFileNotice {
+  render(): void;
+}
+
+function readDismissed(storage: StorageLike | null): Set<string> {
+  try {
+    const parsed = JSON.parse(storage?.getItem(DISMISSED_KEY) ?? "[]") as unknown;
+    return new Set(Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function writeDismissed(storage: StorageLike | null, names: Set<string>): void {
+  try {
+    storage?.setItem(DISMISSED_KEY, JSON.stringify([...names].slice(-20)));
+  } catch {
+    // Dismissing still hides the notice for this session.
+  }
+}
+
+export function createLargeFileNotice(editor: Editor, host: HTMLElement, hooks: LargeFileHooks, options: LargeFileOptions = {}): LargeFileNotice {
+  const storage = options.storage === undefined ? safeLocalStorage() : options.storage;
+  const threshold = options.threshold ?? LARGE_DESIGN_LAYERS;
+  const dismissed = readDismissed(storage);
+  const notice = el("div", "island large-file-notice hidden");
+  notice.setAttribute("role", "status");
+  notice.setAttribute("aria-live", "polite");
+  host.appendChild(notice);
+  let shownRevision = -1;
+  let shownKey = "";
+
+  const render = (): void => {
+    // Do not recount a large tree on every drag frame; catch up after the drop.
+    if (editor.isPending() && shownRevision !== -1) return;
+    if (shownRevision === editor.docRevision) return;
+    shownRevision = editor.docRevision;
+    if (!isLargeDesign(editor.doc, threshold) || dismissed.has(editor.doc.name)) {
+      notice.classList.add("hidden");
+      shownKey = "";
+      return;
+    }
+    const size = designSize(editor.doc);
+    const key = `${editor.doc.name}:${size.layers}:${dismissed.size}`;
+    notice.classList.remove("hidden");
+    if (key === shownKey) return;
+    shownKey = key;
+    notice.replaceChildren();
+    const mark = el("span", "large-file-mark");
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = "◆";
+    const copy = el("div", "large-file-copy");
+    const title = el("strong", "large-file-title");
+    const locale = getLocale() === "de" ? "de-DE" : "en-US";
+    title.textContent = m.large_design({ layers: size.layers.toLocaleString(locale) });
+    const text = el("span", "large-file-text");
+    text.textContent = m.large_design_note();
+    copy.append(title, text);
+    const actions = el("div", "large-file-actions");
+    const hide = el("button", "ghost-btn small", m.large_design_hide_panels());
+    hide.type = "button";
+    hide.addEventListener("click", () => {
+      hooks.hidePanels();
+      notice.classList.add("hidden");
+    });
+    const filter = el("button", "ghost-btn small", m.large_design_filter());
+    filter.type = "button";
+    filter.addEventListener("click", () => {
+      hooks.focusLayers();
+      notice.classList.add("hidden");
+    });
+    const dismiss = el("button", "ghost-btn small", m.large_design_dismiss());
+    dismiss.type = "button";
+    dismiss.title = m.large_design_dismiss_title({ name: editor.doc.name || m.untitled() });
+    dismiss.addEventListener("click", () => {
+      dismissed.add(editor.doc.name);
+      writeDismissed(storage, dismissed);
+      notice.classList.add("hidden");
+    });
+    actions.append(hide, filter, dismiss);
+    notice.append(mark, copy, actions);
+  };
+
+  return { render };
+}

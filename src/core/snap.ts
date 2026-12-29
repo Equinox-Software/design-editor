@@ -176,7 +176,11 @@ export function snapTargets(doc: DesignDoc, layout: Map<string, LayoutEntry>, id
   const [parent] = parents;
   if (parent?.stack) return [];
   const siblings = siblingsOf(doc, ids[0]).filter((node) => node.visible && !ids.includes(node.id));
-  return [...(parent ? [parent] : []), ...siblings].flatMap((node) => layout.get(node.id) ?? []);
+  const guides = (doc.guides ?? []).map((guide): Box =>
+    guide.axis === "x" ? { x: guide.at, y: -1_000_000, w: 0, h: 2_000_000 } : { x: -1_000_000, y: guide.at, w: 2_000_000, h: 0 },
+  );
+  const boxes: Box[] = [...(parent ? [parent] : []), ...siblings].flatMap((node) => layout.get(node.id) ?? []);
+  return [...boxes, ...guides];
 }
 
 /** Bounding box of layers in world coordinates. */

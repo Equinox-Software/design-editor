@@ -1,6 +1,7 @@
 // Boots the editor: creates the parts of the app and connects them. Each part
 // lives in src/app/ and says at its top what it is for.
 
+import { createAccessibilityPreview } from "./app/accessibility-preview.ts";
 import { createAgentPanel } from "./app/agent-panel.ts";
 import type { Actions } from "./app/actions.ts";
 import { createAutoSave } from "./app/autosave.ts";
@@ -15,10 +16,13 @@ import { createComparisons } from "./app/comparisons.ts";
 import { copyText, downloadText, exportScreens } from "./app/downloads.ts";
 import { createDrawers } from "./app/drawers.ts";
 import { createEguiView } from "./app/egui-view.ts";
+import { createFeatureHints } from "./app/feature-hints.ts";
 import { createFiles } from "./app/files.ts";
 import { createHistoryPanel } from "./app/history-panel.ts";
 import { attachHover } from "./app/hover.ts";
+import { initLanguage, m } from "./app/i18n.ts";
 import { createInsertion } from "./app/insertion.ts";
+import { createLargeFileNotice } from "./app/large-file.ts";
 import { createJsonFormsView } from "./app/jsonforms-view.ts";
 import { createLinking } from "./app/linking.ts";
 import { createLiveView } from "./app/live-view.ts";
@@ -30,8 +34,10 @@ import { createPreferences } from "./app/preferences.ts";
 import { createPreviewMode } from "./app/preview-mode.ts";
 import { createProjectFiles } from "./app/project-files.ts";
 import { createRulers } from "./app/rulers.ts";
+import { createSaveStatus } from "./app/save-status.ts";
+import { createSelectionToolbar } from "./app/selection-toolbar.ts";
 import { createSettingsPanel } from "./app/settings-panel.ts";
-import { shareLink, shareOnLocalNetwork } from "./app/share-link.ts";
+import { openShareOptions, shareLink, shareOnLocalNetwork } from "./app/share-link.ts";
 import { createSidePanels } from "./app/side-panels.ts";
 import { browserLocal, startEditor } from "./app/storage.ts";
 import { createThemePanel, loadStartTheme } from "./app/theme-panel.ts";
@@ -40,11 +46,14 @@ import { createToolbar } from "./app/toolbar.ts";
 import { createToolsSetup } from "./app/tools-setup.ts";
 import { createTopBar } from "./app/top-bar.ts";
 import { createViews } from "./app/views.ts";
+import { maybeShowWhatsNew, openWhatsNew } from "./app/whats-new.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas/canvas.ts";
 import { attachInteractions } from "./canvas/interaction.ts";
 import { loadDevices } from "./core/devices.ts";
+import { focusRings, focusStops } from "./core/accessibility-preview.ts";
 import { addScreen } from "./core/flow.ts";
 import { loadOwnFont } from "./core/fonts.ts";
+import { applyCheckFix } from "./core/checks.ts";
 import { icons } from "./core/icons.ts";
 import type { IconRef } from "./core/model.ts";
 import { createComponentsView } from "./features/components/component-view.ts";
@@ -55,6 +64,7 @@ import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./fe
 import { renderChecks } from "./features/checks/checks-panel.ts";
 import { renderOverview } from "./features/overview/overview.ts";
 import { renderScreens } from "./features/screens/screens.ts";
+import { hideOtherSelection, setSelectionLocked, showAllLayersAction, unlockAllLayers } from "./canvas/actions.ts";
 import { renderTokens } from "./features/tokens/tokens.ts";
 import { maybeShowTour, showTour } from "./features/tour/tour.ts";
 import { createTrackingView } from "./features/tracking/tracking-view.ts";
@@ -64,7 +74,10 @@ import { showPageGlyphs } from "./ui/glyphs.ts";
 import { createPalette } from "./ui/palette.ts";
 import { keys } from "./ui/shortcut-label.ts";
 import { installTooltips } from "./ui/tooltip.ts";
+import { localizeShell } from "./app/shell-i18n.ts";
 
+localizeShell();
+initLanguage();
 const stage = $("#stage");
 stage.dataset.view = "canvas";
 stage.classList.toggle("review", isReview);
@@ -79,20 +92,45 @@ const [editor, startTheme] = await Promise.all([startEditor(), loadStartTheme()]
 const viewport = $("#viewport");
 const canvas: CanvasRefs = { viewport, world: $("#world"), overlay: $("#overlay") };
 const closeDrawers = createDrawers(viewport);
-const views = createViews(stage, () => editor.look, closeDrawers);
+const featureHints = createFeatureHints({ storage: browserLocal });
+const views = createViews(
+  stage,
+  () => editor.look,
+  closeDrawers,
+  (tab) => {
+    if (tab === "screens" || tab === "icons" || tab === "live" || tab === "checks") featureHints.visit(tab);
+    else featureHints.close();
+  },
+);
 const camera = createCamera(editor, viewport);
 const { jump, toScreen } = createNavigation(editor, camera, views);
 const looks = createLooks(editor, views);
 const showCanvas = (): void => views.open("canvas");
+const accessibility = createAccessibilityPreview(editor, stage, jump);
 
 const rulers = createRulers(editor, camera, canvas.overlay);
 const renderTool = createToolbar(editor, viewport);
 const renderTopBar = createTopBar(editor, camera);
 const sidePanels = createSidePanels(editor, stage, looks.framework);
+const largeFile = createLargeFileNotice(
+  editor,
+  stage,
+  {
+    hidePanels: () => {
+      if (sidePanels.areShown()) sidePanels.toggle();
+    },
+    focusLayers: () => {
+      if (!sidePanels.areShown()) sidePanels.toggle();
+      $("#layers-filter").focus();
+    },
+  },
+  { storage: browserLocal },
+);
 const renderComments = createCommentsPanel(editor, viewport, canvas.overlay);
 const historyPanel = createHistoryPanel(editor);
 const checks = createChecks(editor);
 const clipboard = createClipboard(editor, viewport);
+const selectionToolbar = createSelectionToolbar(editor, viewport);
 const insertion = createInsertion(editor, camera, views);
 
 // ------------------------------------------------------------ settings, theme and preview
@@ -109,7 +147,12 @@ const theme = createThemePanel(startTheme, {
   opened: () => preview.render(),
   focusBehind: (toggle) => (preview.isOpen() ? $("#preview-close") : toggle).focus(),
 });
-const { preview, open: openPreview } = createPreviewMode(editor, () => theme);
+const { preview, open: openPreview } = createPreviewMode(editor, () => theme, {
+  toggled(open) {
+    if (open) featureHints.visit("preview");
+    else featureHints.close("preview");
+  },
+});
 
 const docs = createDocsView($("#docs-nav"), $("#docs-article"), $("#docs-summary"));
 const openDocs = (page?: string): void => {
@@ -128,7 +171,7 @@ const settings = createSettingsPanel(editor, views, preferences, looks, {
     docs: () => openDocs(),
     changelog: () => openDocs("changelog"),
     shortcuts: () => openDocs("shortcuts"),
-    tour: () => actions.tour(),
+    tour: () => actions.welcomeTour(),
     theme: () => {
       showCanvas();
       theme.open();
@@ -204,7 +247,23 @@ views.add(
   createEguiView(editor, showCanvas),
   { id: "tokens", panel: $("#tokens-panel"), render: () => containsFocus($("#tokens-list")) || renderTokens(editor, $("#tokens-list")) },
   { id: "overview", panel: $("#overview-panel"), render: () => renderOverview(editor, $("#overview-body"), $("#overview-summary"), jump) },
-  { id: "checks", panel: $("#checks-panel"), render: () => renderChecks(editor, $("#checks-body"), $("#checks-summary"), checks.findings, jump) },
+  {
+    id: "checks",
+    panel: $("#checks-panel"),
+    render: () =>
+      renderChecks(editor, $("#checks-body"), $("#checks-summary"), checks.findings, jump, (finding) => {
+        if (!finding.nodeId || !finding.fix) return;
+        let applied = false;
+        const label = finding.fix.label;
+        editor.update((doc) => {
+          applied = applyCheckFix(doc, finding.nodeId!, finding.fix!);
+        }, label);
+        if (applied) {
+          toast(label, "success");
+          jump(finding.nodeId);
+        }
+      }),
+  },
   { id: "texts", panel: $("#texts-panel"), render: () => texts.render() },
   { id: "icons", panel: $("#icons-panel"), render: () => renderIconBrowser(editor, $("#icons-body"), $("#icons-summary"), { onPick: pickIcon }) },
   {
@@ -278,6 +337,26 @@ const actions: Actions = {
   },
   copy: clipboard.copySelection,
   paste: () => void clipboard.pasteSelection(),
+  copyStyle: clipboard.copyStyle,
+  pasteStyle: clipboard.pasteStyle,
+  toggleAccessibilityPreview: () => accessibility.toggle(),
+  lockSelection: () => {
+    const changed = setSelectionLocked(editor, true);
+    toast(changed > 0 ? m.toast_layers_locked({ count: changed }) : m.toast_select_to_lock(), changed > 0 ? "success" : "warning");
+  },
+  unlockAll: () => {
+    const changed = unlockAllLayers(editor);
+    toast(changed > 0 ? m.toast_layers_unlocked({ count: changed }) : m.toast_no_locked(), changed > 0 ? "success" : "info");
+  },
+  hideOthers: () => {
+    const changed = hideOtherSelection(editor);
+    toast(changed > 0 ? m.toast_hid_others() : m.toast_select_hide_others(), changed > 0 ? "success" : "warning");
+  },
+  showAll: () => {
+    const changed = showAllLayersAction(editor);
+    toast(changed > 0 ? m.toast_showed_hidden({ count: changed }) : m.toast_all_visible(), "success");
+  },
+  shareOptions: () => openShareOptions(editor),
   tagForAgent: agent.tagSelection,
   linkRequirement: sidePanels.linkRequirement,
   makeComponent: insertion.makeComponent,
@@ -288,12 +367,22 @@ const actions: Actions = {
   clearGuides: rulers.clearGuides,
   openTheme: () => theme.open(),
   docs: openDocs,
-  tour: () => void showTour({ storage: browserLocal }),
+  welcomeTour: () => void showTour({ storage: browserLocal }),
+  whatsNew: () =>
+    void openWhatsNew({
+      storage: browserLocal,
+      openChangelog: () => openDocs("changelog"),
+    }),
+  resetFeatureHints: () => {
+    featureHints.reset();
+    showCanvas();
+    toast(m.toast_hints_reset(), "success");
+  },
 };
 
 const openPalette = createPalette($<HTMLDialogElement>("#palette"), () => collectCommands(editor, actions, views, looks.framework()));
 const paletteButton = $<HTMLButtonElement>("#palette-open");
-paletteButton.title = `Search commands and layers (${keys("K")})`;
+paletteButton.title = `${m.search_commands()} (${keys("K")})`;
 paletteButton.addEventListener("click", openPalette);
 
 attachInteractions(editor, viewport, {
@@ -314,6 +403,8 @@ attachInteractions(editor, viewport, {
   zoomIn: camera.zoomIn,
   zoomOut: camera.zoomOut,
   navigate: toScreen,
+  copyStyle: actions.copyStyle,
+  pasteStyle: actions.pasteStyle,
 });
 attachHover(editor, viewport, render);
 
@@ -321,7 +412,8 @@ window.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   closeDrawers();
   if (theme.isOpen()) theme.close();
-  else preview.close();
+  else if (preview.isOpen()) preview.close();
+  else if (accessibility.isOpen()) accessibility.close();
 });
 window.addEventListener("editor:open-icons", (event) => {
   const ref = (event as CustomEvent<{ ref?: IconRef }>).detail?.ref;
@@ -332,8 +424,7 @@ window.addEventListener("editor:toast", (event) => {
   const message = (event as CustomEvent<{ message?: string }>).detail?.message;
   if (message) toast(message);
 });
-editor.onRestored = (copies) =>
-  toast(`${copies === 1 ? "A copy keeps" : `${copies} copies keep`} the layout of the main version - detach the copy to change it`, "warning");
+editor.onRestored = (copies) => toast(copies === 1 ? m.toast_restored_copies() : m.toast_restored_copies_many({ count: copies }), "warning");
 
 // ------------------------------------------------------------ painting and keeping
 
@@ -355,13 +446,17 @@ function render(): void {
     cropId: editor.cropId,
     drop: editor.drop,
     tags: editor.tags,
+    focusRings: editor.accessibilityPreview ? focusRings(focusStops(editor.doc, editor.layout())) : undefined,
     revision: editor.docRevision,
     changedRoots: editor.changedRoots,
     look: editor.look,
   });
   linking.render();
   renderTool();
+  selectionToolbar.render();
+  accessibility.render();
   sidePanels.render();
+  largeFile.render();
   // What shows the whole document waits for the end of a drag.
   if (!editor.isPending()) {
     renderComments();
@@ -372,11 +467,14 @@ function render(): void {
   historyPanel.render();
   checks.renderButton();
   renderTopBar();
+  saveStatus?.render();
 }
 
 editor.onChange(render);
 icons.onChange(render);
-const autoSave = createAutoSave(editor, session, preferences.get, historyPanel.snapshotTaken);
+let saveStatus: { render(): void } | null = null;
+const autoSave = createAutoSave(editor, session, preferences.get, historyPanel.snapshotTaken, () => saveStatus?.render());
+saveStatus = createSaveStatus(editor, session, () => autoSave.status());
 window.addEventListener("beforeunload", (event) => {
   // The browser keeps the design; only one it could not hold would be lost.
   if (!autoSave.isKeptInBrowser() && session.isDirty()) event.preventDefault();
@@ -388,4 +486,16 @@ installTooltips(document, window);
 render();
 camera.fitDesign();
 registerApp();
-if (isReview || !maybeShowTour({ storage: browserLocal, onDone: () => void tools.firstStart() })) void tools.firstStart();
+const tour = isReview ? null : maybeShowTour({ storage: browserLocal, onDone: () => void tools.firstStart() });
+if (!tour) void tools.firstStart();
+const sharedParams = new URLSearchParams(location.search);
+const sharedViewport = sharedParams.get("viewport");
+if (sharedViewport) preview.setViewport(sharedViewport);
+if (sharedParams.get("play") === "1") preview.open();
+if (!isReview) {
+  void maybeShowWhatsNew({
+    storage: browserLocal,
+    firstRun: tour !== null,
+    openChangelog: () => openDocs("changelog"),
+  });
+}

@@ -53,6 +53,8 @@ export interface FileSessionHooks {
 
 export interface FileSession {
   isDirty(): boolean;
+  /** Calls the listener whenever the file or its dirty state changes. */
+  watch(listener: () => void): () => void;
   /** Compares the design with what was last saved, given its current text. */
   check(text?: string): void;
   /** Opens the text of a project file, resolving its shared libraries. */
@@ -69,6 +71,7 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
   let busy: Promise<boolean> | null = null;
   /** A newer version that was already asked about. */
   let declined: string | null = null;
+  const watchers = new Set<() => void>();
 
   const rememberFile = (file: OpenFile | null): void => {
     if (!local) return;
@@ -90,6 +93,7 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
     rememberFile(file);
     dirty = file !== null && file.saved !== fingerprint(text);
     hooks.changed();
+    for (const listener of watchers) listener();
   };
 
   const parseProject = (project: string, path: string, text: string): Promise<DesignDoc> =>
@@ -176,5 +180,15 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
     await resolve(file, false);
   };
 
-  return { isDirty: () => dirty, check, opened, save, refresh };
+  return {
+    isDirty: () => dirty,
+    watch(listener) {
+      watchers.add(listener);
+      return () => watchers.delete(listener);
+    },
+    check,
+    opened,
+    save,
+    refresh,
+  };
 }

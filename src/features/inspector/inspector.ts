@@ -11,6 +11,7 @@ import type { Editor } from "../../core/state.ts";
 import { brandMarkSrc } from "../../ui/brand.ts";
 import { el } from "../../ui/dom.ts";
 import { colorField, glyphAction, numberField, section } from "../../ui/fields.ts";
+import { glyphButton } from "../../ui/glyphs.ts";
 import { selectionKey, stale } from "../../ui/stale.ts";
 import { renderComponentInspector, renderSlotInspector } from "./component.ts";
 import { renderIconInspector, renderImageInspector } from "./images.ts";
@@ -69,7 +70,20 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
   });
   const kind = el("span", "kind");
   kind.textContent = node.type;
-  title.append(nameInput, kind);
+  const lock = glyphButton(
+    "ghost-btn small insp-lock",
+    node.locked ? "unlock" : "lock",
+    node.locked ? "Unlock layer" : "Lock layer",
+    node.locked ? "Unlock layer" : "Lock layer",
+    () =>
+      editor.update((doc) => {
+        const target = findNode(doc.root, node.id);
+        if (!target) return;
+        if (target.locked) delete target.locked;
+        else target.locked = true;
+      }, "Changed lock"),
+  );
+  title.append(nameInput, kind, lock);
   container.appendChild(title);
 
   renderGeometry(editor, container, node);

@@ -1,6 +1,7 @@
 // What the design checks found, and what they looked at.
 
 import type { CheckFinding, CheckKind } from "../../core/checks.ts";
+import { m } from "../../paraglide/messages.js";
 import type { Editor } from "../../core/state.ts";
 import { levelIcon } from "../../ui/alert.ts";
 import { el } from "../../ui/dom.ts";
@@ -39,18 +40,31 @@ const CHECK_ICON_PATHS: Record<CheckIconName, string[]> = {
   arrow: ["M3.5 8h9", "M9 4.5L12.5 8 9 11.5"],
 };
 
-const CHECK_GROUPS: Record<CheckKind, { icon: CheckIconName; description: string }> = {
-  Contrast: { icon: "contrast", description: "Texts and linked icons against the color behind them (WCAG 2.2 AA)." },
-  Accessibility: { icon: "accessibility", description: "Names for links, pictures and fields that a screen reader can read out." },
-  Translations: { icon: "translations", description: "Texts missing in a language, or too long for their box in it." },
-  Text: { icon: "text", description: "Readable text sizes, and text that fits inside its box." },
-  Layout: { icon: "layout", description: "Layers cut off by, or placed outside, their parent frame." },
-  Targets: { icon: "targets", description: "Linked layers at least 24 × 24 so they are easy to tap." },
-  Viewports: { icon: "viewports", description: "Screens that hold together at phone, tablet and desktop sizes." },
-  Tokens: { icon: "tokens", description: "Missing design tokens referenced by fills, text or borders." },
-  Flow: { icon: "flow", description: "Links, start screens and navigation between screens." },
-  Libraries: { icon: "libraries", description: "Shared design libraries referenced by this document." },
+const CHECK_GROUPS: Record<CheckKind, { icon: CheckIconName; description: () => string }> = {
+  Contrast: { icon: "contrast", description: () => m.checks_group_contrast() },
+  Accessibility: { icon: "accessibility", description: () => m.checks_group_accessibility() },
+  Translations: { icon: "translations", description: () => m.checks_group_translations() },
+  Text: { icon: "text", description: () => m.checks_group_text() },
+  Layout: { icon: "layout", description: () => m.checks_group_layout() },
+  Targets: { icon: "targets", description: () => m.checks_group_targets() },
+  Viewports: { icon: "viewports", description: () => m.checks_group_viewports() },
+  Tokens: { icon: "tokens", description: () => m.checks_group_tokens() },
+  Flow: { icon: "flow", description: () => m.checks_group_flow() },
+  Libraries: { icon: "libraries", description: () => m.checks_group_libraries() },
 };
+
+function checkKindLabel(kind: CheckKind): string {
+  if (kind === "Contrast") return m.checks_kind_contrast();
+  if (kind === "Accessibility") return m.checks_kind_accessibility();
+  if (kind === "Translations") return m.checks_kind_translations();
+  if (kind === "Text") return m.checks_kind_text();
+  if (kind === "Layout") return m.checks_kind_layout();
+  if (kind === "Targets") return m.checks_kind_targets();
+  if (kind === "Viewports") return m.checks_kind_viewports();
+  if (kind === "Tokens") return m.checks_kind_tokens();
+  if (kind === "Flow") return m.checks_kind_flow();
+  return m.checks_kind_libraries();
+}
 
 function checkIcon(name: CheckIconName, className = "checks-icon"): SVGSVGElement {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg") as SVGSVGElement;
@@ -72,18 +86,22 @@ function renderCheckOverview(status: "ok" | "warnings" | "errors", errors: numbe
   mark.appendChild(checkIcon(status === "errors" ? "error" : status === "warnings" ? "warning" : "ok", "checks-icon checks-overview-icon"));
   const body = el("div", "checks-overview-body");
   const eyebrow = el("span", "checks-eyebrow");
-  eyebrow.textContent = "Accessibility audit";
+  eyebrow.textContent = m.checks_audit();
   const title = document.createElement("h2");
   title.className = "checks-overview-title";
-  title.textContent = status === "errors" ? "Needs attention" : status === "warnings" ? "Worth a look" : "All clear";
+  title.textContent = status === "errors" ? m.checks_needs_attention() : status === "warnings" ? m.checks_worth_look() : m.checks_all_clear();
   const copy = el("p", "checks-overview-copy");
   if (status === "ok") {
-    copy.textContent = "No findings - contrast, text, sizes, links and viewports look fine.";
+    copy.textContent = m.checks_all_clear_copy();
   } else {
     const parts: string[] = [];
-    if (errors > 0) parts.push(`${errors} ${errors === 1 ? "error" : "errors"}`);
-    if (warnings > 0) parts.push(`${warnings} ${warnings === 1 ? "warning" : "warnings"}`);
-    copy.textContent = `${parts.join(", ")} across ${areas} ${areas === 1 ? "area" : "areas"}. Click a finding to jump to its layer.`;
+    if (errors > 0) parts.push(`${errors} ${errors === 1 ? m.checks_error_one() : m.checks_error_many()}`);
+    if (warnings > 0) parts.push(`${warnings} ${warnings === 1 ? m.checks_warning_one() : m.checks_warning_many()}`);
+    copy.textContent = m.checks_found_copy({
+      parts: parts.join(", "),
+      areas,
+      areaWord: areas === 1 ? m.checks_area_one() : m.checks_area_many(),
+    });
   }
   const stats = el("div", "checks-stats");
   const addStat = (count: number, one: string, many: string, tone: string): void => {
@@ -93,9 +111,9 @@ function renderCheckOverview(status: "ok" | "warnings" | "errors", errors: numbe
     chip.append(value, document.createTextNode(` ${count === 1 ? one : many}`));
     stats.appendChild(chip);
   };
-  addStat(errors, "error", "errors", "error");
-  addStat(warnings, "warning", "warnings", "warning");
-  addStat(areas, "area", "areas", "neutral");
+  addStat(errors, m.checks_error_one(), m.checks_error_many(), "error");
+  addStat(warnings, m.checks_warning_one(), m.checks_warning_many(), "warning");
+  addStat(areas, m.checks_area_one(), m.checks_area_many(), "neutral");
   body.append(eyebrow, title, copy, stats);
   card.append(mark, body);
   return card;
@@ -108,9 +126,9 @@ function renderCheckedAreas(): HTMLElement {
   const title = document.createElement("h3");
   title.className = "checks-covered-title";
   title.id = "checks-covered-title";
-  title.textContent = "Checked areas";
+  title.textContent = m.checks_checked_areas();
   const copy = el("span", "checks-covered-copy");
-  copy.textContent = "Slate runs these checks on every change.";
+  copy.textContent = m.checks_runs();
   head.append(title, copy);
   const grid = el("div", "checks-covered-grid");
   for (const kind of Object.keys(CHECK_GROUPS) as CheckKind[]) {
@@ -122,7 +140,7 @@ function renderCheckedAreas(): HTMLElement {
     const name = document.createElement("strong");
     name.textContent = kind;
     const description = document.createElement("small");
-    description.textContent = info.description;
+    description.textContent = info.description();
     text.append(name, description);
     item.append(icon, text);
     grid.appendChild(item);
@@ -131,15 +149,33 @@ function renderCheckedAreas(): HTMLElement {
   return box;
 }
 
+const checkHandlers = new WeakMap<HTMLElement, (id: string) => void>();
+const checkFixHandlers = new WeakMap<HTMLElement, (finding: CheckFinding) => void>();
+
 /** Renders the design checks as an audit overview, grouped by kind; a click jumps to the layer. */
-export function renderChecks(editor: Editor, container: HTMLElement, summary: HTMLElement, check: () => CheckFinding[], onJump: (id: string) => void): void {
+export function renderChecks(
+  editor: Editor,
+  container: HTMLElement,
+  summary: HTMLElement,
+  check: () => CheckFinding[],
+  onJump: (id: string) => void,
+  onFix?: (finding: CheckFinding) => void,
+): void {
+  checkHandlers.set(container, onJump);
+  if (onFix) checkFixHandlers.set(container, onFix);
+  else checkFixHandlers.delete(container);
   if (!stale(container, String(editor.docRevision), editor)) return;
   const findings = check();
   if (!staleContent(container, JSON.stringify(findings), editor)) return;
   container.replaceChildren();
   const errors = findings.filter((finding) => finding.severity === "error").length;
   const warnings = findings.length - errors;
-  summary.textContent = `${errors} ${errors === 1 ? "error" : "errors"}, ${warnings} ${warnings === 1 ? "warning" : "warnings"}`;
+  summary.textContent = m.checks_detail_summary({
+    errors,
+    errorWord: errors === 1 ? m.checks_error_one() : m.checks_error_many(),
+    warnings,
+    warningWord: warnings === 1 ? m.checks_warning_one() : m.checks_warning_many(),
+  });
   const kinds = new Map<CheckKind, CheckFinding[]>();
   for (const finding of findings) {
     const group = kinds.get(finding.kind);
@@ -168,13 +204,13 @@ export function renderChecks(editor: Editor, container: HTMLElement, summary: HT
       title.className = "check-group-title";
       title.id = titleId;
       const name = el("span", "check-group-name");
-      name.textContent = kind;
+      name.textContent = checkKindLabel(kind);
       const count = el("span", "check-group-count");
       count.textContent = String(group.length);
       count.setAttribute("aria-label", `${group.length} ${group.length === 1 ? "finding" : "findings"}`);
       title.append(name, document.createTextNode(" "), count);
       const description = el("p", "check-group-copy");
-      description.textContent = info.description;
+      description.textContent = info.description();
       heading.append(title, description);
       head.append(icon, heading);
       box.appendChild(head);
@@ -183,7 +219,7 @@ export function renderChecks(editor: Editor, container: HTMLElement, summary: HT
         const row = el("button", `check-row ${finding.severity}`);
         row.type = "button";
         const badge = el("span", `check-severity ${finding.severity}`);
-        badge.append(levelIcon(finding.severity), finding.severity === "error" ? "Error" : "Warning");
+        badge.append(levelIcon(finding.severity), finding.severity === "error" ? m.checks_error() : m.checks_warning());
         const message = el("span", "check-message");
         message.textContent = finding.message;
         row.append(badge, message);
@@ -199,6 +235,15 @@ export function renderChecks(editor: Editor, container: HTMLElement, summary: HT
         }
         const item = el("li", "check-item");
         item.appendChild(row);
+        const fix = finding.fix && finding.nodeId ? checkFixHandlers.get(container) : undefined;
+        if (finding.fix && finding.nodeId && fix) {
+          const button = el("button", "check-fix", m.checks_fix());
+          button.type = "button";
+          button.title = finding.fix.label;
+          button.setAttribute("aria-label", m.checks_fix_aria({ label: finding.fix.label }));
+          button.addEventListener("click", () => checkFixHandlers.get(container)?.(finding));
+          item.appendChild(button);
+        }
         list.appendChild(item);
       }
       box.appendChild(list);

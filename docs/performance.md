@@ -19,9 +19,11 @@ performance changes.
   only what changed (`src/canvas/canvas.ts` for the canvas, `src/features/` for
   the panels).
 - Panels, checks, text measuring and flow reports cache work they already did.
-- `bun run bench` measures all of this with real timings. Use it before and
-  after a change, and compare averages across several runs instead of trusting
-  one number.
+- `bun run bench` measures all of this with real timings in a simulated DOM.
+  Use it before and after a change, and compare averages across several runs
+  instead of trusting one number.
+- `bun run perf:smoke` checks load, drag frames and panel switches in real
+  headless Chromium against budgets in CI.
 
 ## A beginner's mental model
 
@@ -312,9 +314,14 @@ also check in a browser. Two practical ways are:
    use the browser's **Performance** tab. Record a drag or a panel switch and
    look for long tasks (yellow blocks) and layout/style recalculations
    (purple blocks).
-2. Measure from code with `performance.now()` around a synchronous event
-   dispatch, or use a small Playwright script against a static build to
-   alternate old and new builds automatically.
+2. Run `bun run perf:smoke`. It starts a temporary server, drives headless
+   Chromium over the DevTools protocol and checks load, drag-frame and
+   Checks/canvas switch budgets; `--json` gives the raw timings and
+   `PERF_SMOKE_*_MS` environment variables tune the budgets. CI runs it on
+   every push and pull request.
+3. For comparing two builds, measure from code with `performance.now()` around
+   a synchronous event dispatch, or use a small browser script to alternate
+   old and new builds automatically.
 
 A quick example of the kind of difference a real-browser check can show:
 on a generated 1,800-node stack-and-text design in headless Chromium, the

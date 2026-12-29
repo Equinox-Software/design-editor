@@ -1,11 +1,13 @@
 // The tree of layers.
 
 import { linksOf } from "../../core/flow.ts";
+import { m } from "../../paraglide/messages.js";
 import type { ListedLayer } from "../../core/layer-drop.ts";
 import { type DesignNode, findNode, walkNodes } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
 import { el } from "../../ui/dom.ts";
 import { iconButton } from "../../ui/fields.ts";
+import { glyphButton } from "../../ui/glyphs.ts";
 import { selectionKey, stale } from "../../ui/stale.ts";
 
 const collapsed = new Set<string>();
@@ -43,7 +45,18 @@ function linkLabel(node: DesignNode): string {
 }
 
 function layerSignature(node: DesignNode, depth: number): string {
-  return [node.name, node.type, node.visible, depth, node.children.length > 0, collapsed.has(node.id), linkLabel(node), node.master, node.instance].join("|");
+  return [
+    node.name,
+    node.type,
+    node.visible,
+    node.locked,
+    depth,
+    node.children.length > 0,
+    collapsed.has(node.id),
+    linkLabel(node),
+    node.master,
+    node.instance,
+  ].join("|");
 }
 
 function layerRow(node: DesignNode, depth: number): HTMLElement {
@@ -51,10 +64,11 @@ function layerRow(node: DesignNode, depth: number): HTMLElement {
   row.style.paddingLeft = `${5 + depth * 13}px`;
   row.dataset.id = node.id;
   if (!node.visible) row.classList.add("hidden-node");
+  if (node.locked) row.classList.add("locked-node");
 
   const caret = el("button", "layer-caret");
   caret.type = "button";
-  caret.setAttribute("aria-label", collapsed.has(node.id) ? "Expand" : "Collapse");
+  caret.setAttribute("aria-label", collapsed.has(node.id) ? m.layers_expand() : m.layers_collapse());
   caret.textContent = collapsed.has(node.id) ? "▸" : "▾";
   if (node.children.length === 0) caret.classList.add("empty");
   row.appendChild(caret);
@@ -83,6 +97,15 @@ function layerRow(node: DesignNode, depth: number): HTMLElement {
     link.title = `Links to ${linkLabel(node)}`;
     row.appendChild(link);
   }
+  row.appendChild(
+    glyphButton(
+      "layer-lock",
+      node.locked ? "unlock" : "lock",
+      node.locked ? "Unlock layer" : "Lock layer",
+      node.locked ? "Unlock layer" : "Lock layer",
+      () => {},
+    ),
+  );
   row.appendChild(iconButton("layer-eye", node.visible ? "Hide layer" : "Show layer", node.visible ? "◦" : "●"));
   return row;
 }
@@ -130,6 +153,13 @@ function attachLayerEvents(editor: Editor, container: HTMLElement): void {
         const node = findNode(doc.root, id);
         if (node) node.visible = !node.visible;
       });
+    } else if (target.closest(".layer-lock")) {
+      editor.update((doc) => {
+        const node = findNode(doc.root, id);
+        if (!node) return;
+        if (node.locked) delete node.locked;
+        else node.locked = true;
+      }, "Changed lock");
     } else if ((event as MouseEvent).shiftKey) {
       editor.toggleSelect(id);
     } else {
@@ -234,7 +264,7 @@ export function renderLayers(editor: Editor, container: HTMLElement): void {
     const used = new Set<string>();
     if (descriptors.length === 0) {
       const empty = el("div", "empty-note");
-      empty.textContent = filter ? "No layer has this name." : "No layers yet. Draw a frame to start.";
+      empty.textContent = filter ? m.layers_no_match() : m.layers_empty();
       wanted.push(empty);
     } else {
       if (window.start > 0) {

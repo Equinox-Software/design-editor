@@ -66,7 +66,12 @@
             </button>
             <button id="file-menu" class="icon-btn" type="button" title="Menu" aria-label="Menu" aria-haspopup="menu" data-glyph="menu"></button>
             <input id="file-name" value="moonbox" aria-label="File name" spellcheck="false" />
-            <button id="project-badge" class="project-badge hidden" type="button"></button>
+            <button id="project-badge" class="project-badge hidden" type="button" aria-label="Project file"></button>
+            <button id="save-status" class="save-status" type="button" data-tone="ok" title="Saved locally">Saved locally</button>
+            <select id="language-select" class="language-select" aria-label="Language" title="Interface language">
+              <option value="en">English</option>
+              <option value="de">Deutsch</option>
+            </select>
           </div>
           <div class="island" id="tabs" role="tablist" aria-label="Editor views">
             <button class="tab" id="tab-canvas" data-tab="canvas" role="tab" type="button" aria-selected="true" aria-controls="viewport">Canvas</button>
@@ -355,8 +360,12 @@
             <span>Undo history</span>
             <button id="history-close" class="icon-btn" type="button" aria-label="Close history">&times;</button>
           </div>
+          <div id="history-next" class="history-next" role="status"></div>
           <div id="history-list" class="history-list"></div>
-          <div class="history-subhead">Recovery snapshots</div>
+          <div class="history-subhead history-subhead-row">
+            <span>Recovery snapshots</span>
+            <button id="recovery-clear" class="ghost-btn small" type="button" title="Clear all recovery snapshots">Clear</button>
+          </div>
           <div id="recovery-list" class="history-list recovery-list"></div>
         </aside>
 
@@ -388,7 +397,9 @@
           </header>
           <div id="agent-tasks" class="hidden"></div>
           <div id="agent-messages"></div>
+          <section id="agent-history" class="agent-history hidden" aria-label="Agent task history"></section>
           <form id="agent-form">
+            <div id="agent-prompts" class="agent-prompts" role="group" aria-label="Starter prompts"></div>
             <div id="agent-tags" class="agent-tags hidden"></div>
             <textarea id="agent-input" rows="2" placeholder="Ask the agent to change the design" aria-label="Message to the agent"></textarea>
             <div class="agent-actions">

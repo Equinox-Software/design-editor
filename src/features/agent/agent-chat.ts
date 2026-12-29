@@ -21,6 +21,8 @@ export interface AgentPreview {
   after: DesignDoc;
   changedIds: string[];
   state: "open" | "applied" | "discarded";
+  /** The instruction that produced these changes, shown in task history. */
+  prompt?: string;
 }
 
 export interface ChatMessage {
@@ -41,7 +43,14 @@ export interface AgentChat {
   chip(tag: TagLabel, number: number): HTMLElement;
 }
 
-export function createAgentChat(editor: Editor, container: HTMLElement, host: { toast: Toast; jump(id: string): void }): AgentChat {
+export interface AgentChatHost {
+  toast: Toast;
+  jump(id: string): void;
+  /** Called when a preview was applied, with the before and after documents. */
+  applied?(info: { prompt: string; before: DesignDoc; after: DesignDoc; changedIds: string[] }): void;
+}
+
+export function createAgentChat(editor: Editor, container: HTMLElement, host: AgentChatHost): AgentChat {
   const messages: ChatMessage[] = [];
 
   const chip = (tag: TagLabel, number: number): HTMLElement => {
@@ -55,6 +64,7 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: { 
   };
 
   const applyPreview = (message: ChatMessage, preview: AgentPreview): void => {
+    const before = structuredClone(editor.doc);
     const { doc, applied, skipped } = applyAgentChanges(preview.base, preview.after, preview.selected, editor.doc);
     if (applied === 0) {
       host.toast(skipped.length > 0 ? "Those changes no longer fit the design" : "Nothing to apply", "warning");
@@ -63,9 +73,16 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: { 
     const changes = `${applied} ${applied === 1 ? "change" : "changes"}`;
     editor.replaceDoc(doc, { label: applied === 1 ? "Applied agent change" : `Applied ${applied} agent changes` });
     const survivors = preview.changedIds.filter((id) => findNode(editor.doc.root, id));
-    if (survivors.length > 0) editor.select(survivors);
+    const appliedIds = preview.changes
+      .filter((change) => preview.selected.has(change.id))
+      .flatMap((change) => change.nodeIds)
+      .filter((id) => findNode(editor.doc.root, id));
+    const selectedIds = appliedIds.length > 0 ? [...new Set(appliedIds)] : survivors;
+    if (selectedIds.length > 0) editor.select(selectedIds);
+    const after = structuredClone(editor.doc);
     preview.state = "applied";
     message.status = "review";
+    host.applied?.({ prompt: preview.prompt ?? message.text, before, after, changedIds: selectedIds });
     render();
     host.toast(
       skipped.length > 0 ? `Applied ${changes}, skipped ${skipped.length}` : `Applied ${changes} - Undo reverts it`,
@@ -74,12 +91,15 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: { 
   };
 
   const changeRow = (change: AgentChange, preview: AgentPreview): HTMLElement => {
-    const row = el("label", `diff-row ${change.kind}`);
+    const selected = preview.selected.has(change.id);
+    const row = el("div", `diff-row ${change.kind} ${selected ? "accepted" : "rejected"}`);
     row.title = change.path;
+    const locked = preview.state === "applied";
     const box = el("input");
     box.type = "checkbox";
-    box.checked = preview.selected.has(change.id);
-    box.disabled = preview.state === "applied";
+    box.className = "diff-check";
+    box.checked = selected;
+    box.disabled = locked;
     box.setAttribute("aria-label", `${change.kind} ${change.name}`);
     box.addEventListener("change", () => {
       if (box.checked) preview.selected.add(change.id);
@@ -91,7 +111,23 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: { 
     head.append(el("span", `diff-kind ${change.kind}`, change.kind), el("strong", "", change.name));
     if (change.path && change.path !== change.name) head.append(el("span", "diff-path", change.path));
     main.append(head, el("span", "diff-details", change.details.join(" · ")));
-    row.append(box, main);
+    const choices = el("span", "diff-choices");
+    const accept = button("diff-choice accept", "Accept", () => {
+      preview.selected.add(change.id);
+      render();
+    });
+    accept.setAttribute("aria-pressed", String(selected));
+    accept.setAttribute("aria-label", `Accept ${change.name}`);
+    accept.disabled = locked;
+    const reject = button("diff-choice reject", "Reject", () => {
+      preview.selected.delete(change.id);
+      render();
+    });
+    reject.setAttribute("aria-pressed", String(!selected));
+    reject.setAttribute("aria-label", `Reject ${change.name}`);
+    reject.disabled = locked;
+    choices.append(accept, reject);
+    row.append(box, main, choices);
     return row;
   };
 

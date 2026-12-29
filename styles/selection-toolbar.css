@@ -1,0 +1,29 @@
+/* ---------- quick selection toolbar ---------- */
+
+.selection-toolbar {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.selection-toolbar .ghost-btn {
+  min-width: 26px;
+  min-height: 26px;
+  padding: 4px 6px;
+}
+
+.selection-toolbar-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: var(--border);
+}
+
+#stage:not([data-view="canvas"]) .selection-toolbar {
+  display: none;
+}

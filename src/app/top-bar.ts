@@ -3,6 +3,7 @@
 import type { Editor } from "../core/state.ts";
 import { keys } from "../ui/shortcut-label.ts";
 import type { Camera } from "./camera.ts";
+import { m } from "./i18n.ts";
 import { $, isReview } from "./page.ts";
 
 /** Wires the bar; the result shows the state of the editor in it. */
@@ -12,8 +13,10 @@ export function createTopBar(editor: Editor, camera: Camera): () => void {
   const zoom = $<HTMLButtonElement>("#zoom-label");
   const name = $<HTMLInputElement>("#file-name");
 
-  undo.title = `Undo (${keys("Z")})`;
-  redo.title = `Redo (${keys("Z", true)})`;
+  undo.title = m.undo_title({ key: keys("Z") });
+  redo.title = m.redo_title({ key: keys("Z", true) });
+  undo.setAttribute("aria-label", m.undo());
+  redo.setAttribute("aria-label", m.redo());
   undo.addEventListener("click", () => editor.undo());
   redo.addEventListener("click", () => editor.redo());
   $<HTMLButtonElement>("#zoom-in").addEventListener("click", camera.zoomIn);
@@ -43,7 +46,13 @@ export function createTopBar(editor: Editor, camera: Camera): () => void {
     if (zoom.textContent !== zoomText) zoom.textContent = zoomText;
     undo.disabled = !editor.canUndo();
     redo.disabled = !editor.canRedo();
-    const nameText = editor.doc.name || "untitled";
+    const undoLabel = editor.nextUndoLabel();
+    const redoLabel = editor.nextRedoLabel();
+    undo.title = undoLabel ? m.undo_named_title({ label: undoLabel, key: keys("Z") }) : m.undo_title({ key: keys("Z") });
+    redo.title = redoLabel ? m.redo_named_title({ label: redoLabel, key: keys("Z", true) }) : m.redo_title({ key: keys("Z", true) });
+    undo.setAttribute("aria-label", undoLabel ? `${m.undo()} ${undoLabel}` : m.undo());
+    redo.setAttribute("aria-label", redoLabel ? `${m.redo()} ${redoLabel}` : m.redo());
+    const nameText = editor.doc.name || m.untitled();
     if (document.activeElement !== name && name.value !== nameText) name.value = nameText;
   };
 }

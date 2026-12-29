@@ -13,8 +13,9 @@ option.
   differs from the default state, which condition leads where, and its comments.
 - **Tasks and colors** of the design.
 
-Comments, stories, navigation, tasks and colors can be left out. With frames selected on the
-canvas, the document can cover those only.
+Start from the Review, Handoff, Presentation or Everything preset, then leave out comments,
+stories, navigation, tasks or colors as needed. With frames selected on the canvas, the
+document can cover those only.
 
 Every page is marked with the project, the section, the version it was made from, the
 export date and the page number. The version is the git hash of the last save.

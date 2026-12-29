@@ -105,6 +105,7 @@ export function attachPointerInput(editor: Editor, viewport: HTMLElement, hooks:
     }
     const handle = target.closest?.<HTMLElement>(".handle");
     if (editor.tool !== "select" || !handle?.dataset.handle || !handle.dataset.id) return false;
+    if (findNode(editor.doc.root, handle.dataset.id)?.locked) return false;
     drag = startResize(editor, world, handle.dataset.handle, handle.dataset.id);
     return true;
   };

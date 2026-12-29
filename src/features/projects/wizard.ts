@@ -29,7 +29,64 @@ const MODES: Array<{ id: WizardMode; label: string; submit: string }> = [
   { id: "folder", label: "Copy folder", submit: "Import folder" },
 ];
 
-const BLANK: ProjectTemplate = { id: "blank", label: "Blank design", description: "" };
+const BLANK: ProjectTemplate = { id: "blank", label: "Blank design", description: "", category: "starter" };
+
+interface TemplateCategory {
+  id: string;
+  label: string;
+  icon: string;
+}
+
+const TEMPLATE_CATEGORIES: readonly TemplateCategory[] = [
+  { id: "starter", label: "Start from scratch", icon: "M8 3v10M3 8h10" },
+  { id: "mobile", label: "Mobile app", icon: "M5 2.5h6v11H5zM7 11.5h2" },
+  { id: "dashboard", label: "Dashboard", icon: "M3 12.5V8M8 12.5V4M13 12.5V6" },
+  { id: "settings", label: "Settings page", icon: "M3 5h10M3 11h10M6 3v4M10 9v4" },
+  { id: "form", label: "Form flow", icon: "M3 4h10M3 8h10M3 12h6" },
+  { id: "desktop", label: "Desktop app", icon: "M2.5 3.5h11v7h-11zM6 13h4M8 10.5V13" },
+  { id: "reference", label: "Reference", icon: "M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z" },
+  { id: "custom", label: "Your templates", icon: "M2.5 5V3.5h4l1.2 1.5h5.8V12h-11z" },
+  { id: "other", label: "More templates", icon: "M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z" },
+];
+
+const CATEGORY = new Map(TEMPLATE_CATEGORIES.map((category) => [category.id, category]));
+const KNOWN_CATEGORIES: Record<string, string> = {
+  blank: "starter",
+  moonbox: "mobile",
+  "shop-flow": "mobile",
+  reisetipps: "mobile",
+  dashboard: "dashboard",
+  "settings-page": "settings",
+  "search-form": "form",
+  "egui-app": "desktop",
+  "icon-sheet": "reference",
+};
+
+function categoryOf(template: ProjectTemplate): TemplateCategory {
+  const id = template.category ?? KNOWN_CATEGORIES[template.id] ?? "other";
+  return CATEGORY.get(id) ?? CATEGORY.get("other")!;
+}
+
+function groupTemplates(templates: ProjectTemplate[]): Array<{ category: TemplateCategory; items: ProjectTemplate[] }> {
+  const grouped = new Map<string, ProjectTemplate[]>();
+  for (const template of templates) {
+    const category = categoryOf(template);
+    const list = grouped.get(category.id);
+    if (list) list.push(template);
+    else grouped.set(category.id, [template]);
+  }
+  return TEMPLATE_CATEGORIES.filter((category) => grouped.has(category.id)).map((category) => ({
+    category,
+    items: grouped.get(category.id)!,
+  }));
+}
+
+function templateIcon(category: TemplateCategory): HTMLElement {
+  const mark = el("span", "template-icon");
+  mark.setAttribute("aria-hidden", "true");
+  mark.innerHTML = `<svg viewBox="0 0 16 16"><path d="${category.icon}"/></svg>`;
+  return mark;
+}
 
 /** The input fields of one mode, and what it does with them. */
 interface Page {
@@ -260,28 +317,70 @@ function folderFields(request: typeof fetch, choices: Choices): { browser: Folde
 }
 
 function templateCards(templates: ProjectTemplate[], choices: Choices): HTMLElement {
-  const grid = el("div", "template-grid");
-  grid.id = "wizard-template";
-  grid.setAttribute("role", "radiogroup");
-  grid.setAttribute("aria-label", "Starter template");
+  const wrap = el("div", "wizard-field template-gallery");
+  wrap.append(el("span", "wizard-label", "Starter template"));
+  const searchRow = el("div", "template-search-row");
+  const search = el("input", "template-search");
+  search.type = "search";
+  search.placeholder = "Search templates";
+  search.spellcheck = false;
+  search.setAttribute("aria-label", "Search templates");
+  const count = el("span", "template-count");
+  searchRow.append(search, count);
+
+  const gallery = el("div", "template-gallery-groups");
+  gallery.id = "wizard-template";
+  gallery.setAttribute("role", "radiogroup");
+  gallery.setAttribute("aria-label", "Starter template");
+  const entries: HTMLElement[] = [];
   const showChosen = (): void => {
-    for (const card of grid.querySelectorAll<HTMLElement>(".template-card"))
+    for (const card of gallery.querySelectorAll<HTMLElement>(".template-card"))
       card.setAttribute("aria-checked", String(card.dataset.template === choices.template));
   };
-  for (const { id, label, description } of templates) {
-    const card = button("template-card", "", () => {
-      choices.template = id;
-      showChosen();
-    });
-    card.dataset.template = id;
-    card.setAttribute("role", "radio");
-    card.append(el("span", "template-label", label));
-    if (description) card.append(el("span", "template-desc", description));
-    grid.append(card);
+  for (const { category, items } of groupTemplates(templates)) {
+    const section = el("section", "template-group");
+    section.dataset.category = category.id;
+    const heading = el("h4", "template-group-title");
+    heading.append(templateIcon(category), el("span", "", category.label));
+    const grid = el("div", "template-grid");
+    for (const { id, label, description } of items) {
+      const card = button("template-card", "", () => {
+        choices.template = id;
+        showChosen();
+      });
+      card.dataset.template = id;
+      card.dataset.category = category.id;
+      card.dataset.search = `${label} ${description ?? ""} ${category.label}`.toLowerCase();
+      card.setAttribute("role", "radio");
+      card.append(templateIcon(category), el("span", "template-label", label));
+      if (description) card.append(el("span", "template-desc", description));
+      entries.push(card);
+      grid.append(card);
+    }
+    section.append(heading, grid);
+    gallery.append(section);
   }
+  const empty = el("p", "empty-note template-empty hidden", "No template matches that search.");
+  const applyFilter = (): void => {
+    const query = search.value.trim().toLowerCase();
+    let shown = 0;
+    for (const section of gallery.querySelectorAll<HTMLElement>(".template-group")) {
+      let groupShown = 0;
+      for (const card of section.querySelectorAll<HTMLElement>(".template-card")) {
+        const match = !query || (card.dataset.search ?? "").includes(query);
+        card.classList.toggle("hidden", !match);
+        if (match) groupShown += 1;
+      }
+      section.classList.toggle("hidden", groupShown === 0);
+      shown += groupShown;
+    }
+    empty.classList.toggle("hidden", shown > 0);
+    count.textContent = query ? `${shown} of ${templates.length}` : `${templates.length} ${templates.length === 1 ? "template" : "templates"}`;
+  };
+  search.addEventListener("input", applyFilter);
   showChosen();
-  const wrap = el("div", "wizard-field");
-  wrap.append(el("span", "wizard-label", "Starter template"), grid);
+  applyFilter();
+  wrap.append(searchRow, gallery, empty);
   return wrap;
 }
 
@@ -290,10 +389,18 @@ function starterField(templates: ProjectTemplate[], choices: Choices): HTMLEleme
   if (templates.length === 0) return [];
   const select = el("select", "wizard-input");
   select.id = "wizard-import-template";
-  for (const { id, label } of [{ id: "", label: "No starter design" }, ...templates]) {
-    const option = el("option", "", label);
-    option.value = id;
-    select.append(option);
+  const none = el("option", "", "No starter design");
+  none.value = "";
+  select.append(none);
+  for (const { category, items } of groupTemplates(templates)) {
+    const group = el("optgroup") as HTMLOptGroupElement;
+    group.label = category.label;
+    for (const { id, label } of items) {
+      const option = el("option", "", label);
+      option.value = id;
+      group.append(option);
+    }
+    select.append(group);
   }
   select.value = choices.starter;
   select.addEventListener("change", () => (choices.starter = select.value));

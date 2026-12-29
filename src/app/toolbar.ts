@@ -1,6 +1,7 @@
 // The strip of canvas tools.
 
 import type { Editor, Tool } from "../core/state.ts";
+import { m } from "./i18n.ts";
 import { $ } from "./page.ts";
 
 const ICONS: Record<string, string> = {
@@ -16,17 +17,17 @@ const ICONS: Record<string, string> = {
   tag: '<circle cx="8" cy="8" r="2.3"/><path d="M10.3 5.7v3.2a1.6 1.6 0 0 0 3.2 0V8A5.5 5.5 0 1 0 11 12.6"/>',
 };
 
-const TOOLS: Array<{ tool: Tool; label: string; shortcut: string }> = [
-  { tool: "select", label: "Select", shortcut: "V" },
-  { tool: "hand", label: "Pan", shortcut: "H" },
-  { tool: "frame", label: "Frame", shortcut: "F" },
-  { tool: "rect", label: "Rectangle", shortcut: "R" },
-  { tool: "ellipse", label: "Ellipse", shortcut: "O" },
-  { tool: "text", label: "Text", shortcut: "T" },
-  { tool: "icon", label: "Icon", shortcut: "I" },
-  { tool: "image", label: "Image", shortcut: "M" },
-  { tool: "comment", label: "Comment", shortcut: "C" },
-  { tool: "tag", label: "Tag for the agent", shortcut: "A" },
+const TOOLS: Array<{ tool: Tool; label: () => string; shortcut: string }> = [
+  { tool: "select", label: () => m.tool_select(), shortcut: "V" },
+  { tool: "hand", label: () => m.tool_pan(), shortcut: "H" },
+  { tool: "frame", label: () => m.tool_frame(), shortcut: "F" },
+  { tool: "rect", label: () => m.tool_rect(), shortcut: "R" },
+  { tool: "ellipse", label: () => m.tool_ellipse(), shortcut: "O" },
+  { tool: "text", label: () => m.tool_text(), shortcut: "T" },
+  { tool: "icon", label: () => m.tool_icon(), shortcut: "I" },
+  { tool: "image", label: () => m.tool_image(), shortcut: "M" },
+  { tool: "comment", label: () => m.tool_comment(), shortcut: "C" },
+  { tool: "tag", label: () => m.tool_tag(), shortcut: "A" },
 ];
 
 /** Fills the toolbar; the result shows the active tool there and on the canvas. */
@@ -43,8 +44,9 @@ export function createToolbar(editor: Editor, viewport: HTMLElement): () => void
     button.type = "button";
     button.className = "tool-btn";
     button.dataset.tool = entry.tool;
-    button.title = `${entry.label} (${entry.shortcut})`;
-    button.setAttribute("aria-label", entry.label);
+    const label = entry.label();
+    button.title = `${label} (${entry.shortcut})`;
+    button.setAttribute("aria-label", label);
     button.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[entry.tool]}</svg>`;
     button.addEventListener("click", () => {
       editor.tool = entry.tool;

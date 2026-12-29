@@ -37,6 +37,8 @@ export interface ProjectTemplate {
   id: string;
   label: string;
   description?: string;
+  /** Use case grouping in the gallery, when the server provides one. */
+  category?: string;
 }
 
 export interface ProjectsPayload {

@@ -26,6 +26,8 @@ export function createAgentPanel(editor: Editor, session: FileSession, preferenc
       hint: $("#agent-hint"),
       pick: $<HTMLButtonElement>("#agent-pick"),
       task: $<HTMLButtonElement>("#agent-task"),
+      history: $("#agent-history"),
+      prompts: $("#agent-prompts"),
     },
     {
       toast,

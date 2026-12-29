@@ -30,6 +30,9 @@ export interface KeyboardHooks {
   /** Show a screen (and state) on the canvas - used by links. */
   navigate(screen: string, state?: string): void;
   toast: Toast;
+  /** Copies the look of the selected layer and pastes it onto the selection. */
+  copyStyle?(): void;
+  pasteStyle?(): void;
 }
 
 /** What takes the keyboard away from the canvas while it is open. */
@@ -144,6 +147,12 @@ export function attachKeyboard(editor: Editor, pointer: Pick<PointerInput, "isDr
   window.addEventListener("keydown", (event) => {
     if (isCovered()) return;
     const hasModifier = event.metaKey || event.ctrlKey;
+    if (hasModifier && event.altKey && !editor.readOnly && (event.key.toLowerCase() === "c" || event.key.toLowerCase() === "v")) {
+      event.preventDefault();
+      if (event.key.toLowerCase() === "c") hooks.copyStyle?.();
+      else hooks.pasteStyle?.();
+      return;
+    }
     if (editor.readOnly) {
       if (!hasModifier && !event.altKey) run(looking, event);
       return;

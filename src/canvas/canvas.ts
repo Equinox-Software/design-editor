@@ -17,6 +17,7 @@ import type { Guide } from "../core/snap.ts";
 import type { DropPlace } from "../core/structure.ts";
 import type { Measurement } from "../core/measurements.ts";
 import type { RulerGuide } from "../core/model.ts";
+import type { FocusRole } from "../core/accessibility-preview.ts";
 
 export { fitView } from "../core/layout.ts";
 export type { View } from "../core/layout.ts";
@@ -42,6 +43,8 @@ export interface RenderOptions {
   drop?: DropPlace | null;
   /** Layers tagged for the agent, in order. */
   tags?: string[];
+  /** Keyboard focus stops in tab order, highlighted on the canvas. */
+  focusRings?: Array<{ id: string; index: number; role: FocusRole }>;
   /** UI library whose component look the layers are shown in. */
   look?: Look;
   /** Identifies the document content; the layer tree is left alone while it stays the same. */
@@ -745,6 +748,7 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
     options.tags?.length ||
     options.guides?.length ||
     options.rulerGuides?.length ||
+    options.focusRings?.length ||
     options.measurements?.length ||
     options.dragReadout ||
     options.marquee ||
@@ -790,7 +794,7 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
   // Selection: one outlined box per node, handles only for a single selection.
   const selected = options.selection.map((id) => layout.get(id)).filter((entry): entry is LayoutEntry => Boolean(entry));
   for (const entry of selected) styleBox(slot(`sel:${entry.node.id}`), entry, "sel-box");
-  if (selected.length === 1 && !options.editingId && !options.readOnly && !options.cropId) {
+  if (selected.length === 1 && !options.editingId && !options.readOnly && !options.cropId && !selected[0].node.locked) {
     const entry = selected[0];
     const s = worldToScreen(view, entry.x, entry.y);
     const w = entry.w * view.zoom;
@@ -865,26 +869,56 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
     line.style.height = vertical ? length : "1px";
   });
 
-  // Manually placed ruler guides span the viewport.
+  // Manually placed ruler guides span the viewport, with their coordinate on a small label.
   for (const guide of options.rulerGuides ?? []) {
+    const vertical = guide.axis === "x";
     const line = slot(`ruler:${guide.id}`);
-    const className = `ruler-guide ${guide.axis === "x" ? "vertical" : "horizontal"}`;
+    const className = `ruler-guide ${vertical ? "vertical" : "horizontal"}`;
     if (line.className !== className) line.className = className;
     if (line.dataset.guideId !== guide.id) line.dataset.guideId = guide.id;
-    if (line.title !== "Drag to move, double-click to remove") line.title = "Drag to move, double-click to remove";
-    if (guide.axis === "x") {
-      const at = worldToScreen(view, guide.at, 0).x;
+    const title = `${vertical ? "Vertical" : "Horizontal"} guide at ${Math.round(guide.at)} px · drag to move, double-click to remove`;
+    if (line.title !== title) line.title = title;
+    const at = vertical ? worldToScreen(view, guide.at, 0).x : worldToScreen(view, 0, guide.at).y;
+    if (vertical) {
       line.style.left = `${at}px`;
       line.style.top = "0";
       line.style.width = "1px";
       line.style.height = "100%";
     } else {
-      const at = worldToScreen(view, 0, guide.at).y;
       line.style.left = "0";
       line.style.top = `${at}px`;
       line.style.width = "100%";
       line.style.height = "1px";
     }
+    const label = slot(`ruler-label:${guide.id}`);
+    const labelClass = `ruler-guide-label ${vertical ? "vertical" : "horizontal"}`;
+    if (label.className !== labelClass) label.className = labelClass;
+    if (label.dataset.guideId !== guide.id) label.dataset.guideId = guide.id;
+    const text = String(Math.round(guide.at));
+    if (label.textContent !== text) label.textContent = text;
+    if (vertical) {
+      label.style.left = `${at + 4}px`;
+      label.style.top = "12px";
+    } else {
+      label.style.left = "12px";
+      label.style.top = `${at + 4}px`;
+    }
+  }
+
+  // Accessibility preview: numbered focus rings in tab order.
+  for (const stop of options.focusRings ?? []) {
+    const entry = layout.get(stop.id);
+    if (!entry) continue;
+    const box = styleBox(slot(`focus:${stop.id}`), entry, `focus-ring ${stop.role}`);
+    box.dataset.focusIndex = String(stop.index);
+    const s = worldToScreen(view, entry.x, entry.y);
+    const badge = slot(`focus-label:${stop.id}`);
+    const badgeClass = `focus-order ${stop.role}`;
+    if (badge.className !== badgeClass) badge.className = badgeClass;
+    const text = String(stop.index);
+    if (badge.textContent !== text) badge.textContent = text;
+    badge.style.left = `${s.x - 8}px`;
+    badge.style.top = `${s.y - 8}px`;
   }
 
   // Spacing measurements while dragging.

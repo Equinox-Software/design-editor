@@ -7,6 +7,25 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### New
 
+- **Accessibility preview** - numbers every link, button, field and control in layer order on the canvas and lists them in a panel with their role, spoken label and naming issues; step through stops with Previous/Next.
+- **Agent change previews and task history** - every suggested change can be accepted or rejected on its own, starter prompts run common requests in one click (responsive screen, fix contrast, rename layers, matching empty state), and a session task history shows what changed with Show layers and Undo.
+- **Large design safeguards** - from 1,200 layers on, a dismissible notice suggests hiding panels or filtering Layers, and autosave waits for drags to finish before serializing.
+- **Interactive feature hints** - the first time Screens, Icons, Live, Checks or the preview opens, a short spotlight tip explains it; each can be dismissed, skipped for good, or shown again from the menu.
+- **What changed highlights** - after an update a compact card lists the newest changes, with a link to the full changelog. It is also under `What's new` in the menu and command palette.
+- **Template gallery** - the new-project wizard groups starter templates by use case (mobile app, dashboard, settings page, form flow, desktop app, reference) and adds an operations dashboard and account settings starter. The gallery has a search field, and imports group starter designs by use case too.
+- **One-click check fixes** - contrast, small text, cut-off text and tiny tap targets in the Checks tab get a Fix button that changes the layer as one undo step.
+- **Locking and isolation** - lock layers from the layers list or inspector so canvas clicks pass through, and hide or show all other layers from the layer menu.
+- **Copy and paste style** - copy the fill, border, shadow and type of a layer and paste it onto others with `Alt+C` / `Alt+V`.
+- **Quick align toolbar** - a floating bar beside multiple selected layers aligns and distributes them without opening the inspector.
+- **Color picker extras** - token, recent and in-design colors appear in the picker, with a contrast hint against white and black.
+- **Comment threads** - comments support replies, per-thread filters for open, resolved and all notes, and replies round-trip in `.slate`.
+- **Save and recovery status** - the top bar shows whether the design is saved locally or to its project, with recovery snapshots one click away.
+- **Share link options** - pick whether to include comments, open read-only, start at a screen, choose a preview size, or open in play mode.
+- **Document export presets** - the PDF dialog offers Review, Handoff, Presentation and Everything starting points.
+- **Preview dark mode** - the preview bar and settings can switch the preview to a dark stage while keeping the editor's own theme; language, viewport, screen state and look controls stay beside it.
+- **Ruler guide polish** - guides show their coordinate label, snap to dragged layers, and keep their clear-all command.
+- **English and German** - the editor speaks both languages. It follows the browser until one is
+  picked in `Settings` > `Theme and screens`.
 - **Texts and translations** - `Library` > `Texts` shows every text with its key in every
   language, with import and export of `messages.json` for React and `messages.properties`
   with `Messages.java` for Tabris. The preview shows the design in any of its languages. See
@@ -36,6 +55,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### Changed
 
+- **Keyboard-only audit** - panels, dialogs, the welcome tour, feature hints and context menus are reachable and dismissible with Tab, Enter, arrows and Escape, with focus returned to the opener; the static shell buttons all carry accessible names.
 - **Screen map** - drawn with icons, states and labels instead of small pictures, in the
   editor and in the PDF, and large enough to read.
 - **Framework and look** - both are chosen in the settings of the project. The preview and the command

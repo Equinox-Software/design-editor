@@ -2,6 +2,7 @@
 // stage or several next to each other, links navigate, and the viewport and
 // the screen's state can be switched from the preview bar or the settings.
 
+import { m } from "../paraglide/messages.js";
 import { el } from "../ui/dom.ts";
 import { levelIcon, type Toast } from "../ui/alert.ts";
 import { languageName, sourceLanguage, targetLanguages, translated } from "../core/translations.ts";
@@ -33,6 +34,8 @@ export class PreviewSession {
   customWidth = 600;
   /** Null while the design is shown in its own language. */
   language: string | null = null;
+  /** Dark stage and preview chrome; the design keeps its own colors. */
+  dark = false;
   private frameId: string | null = null;
   private history: string[] = [];
 
@@ -129,6 +132,13 @@ function segmentButton(label: string, active: boolean, onPick: () => void): HTML
   return button;
 }
 
+const option = (label: string, value: string): HTMLOptionElement => {
+  const entry = document.createElement("option");
+  entry.textContent = label;
+  entry.value = value;
+  return entry;
+};
+
 /** With more sizes than this, a list takes less room than buttons. */
 const MOST_BUTTONS = 6;
 
@@ -138,29 +148,32 @@ interface ControlHooks {
   pickScreen(screen: string, state?: string): void;
   /** Null for the language of the design. */
   pickLanguage(language: string | null): void;
+  pickDark(dark: boolean): void;
 }
 
 /** Viewport, screen and state pickers - shown in the preview bar and the settings panel. */
 function createControls(container: HTMLElement, hooks: ControlHooks): (doc: DesignDoc, session: PreviewSession) => void {
-  const segments = segment("Viewport");
+  const segments = segment(m.preview_viewport());
   const sizes = el("select", "preview-size");
-  sizes.setAttribute("aria-label", "Viewport");
+  sizes.setAttribute("aria-label", m.preview_viewport());
   sizes.addEventListener("change", () => hooks.pickViewport(sizes.value));
   const width = el("input", "preview-width");
   width.type = "range";
   width.min = String(CUSTOM_WIDTH.min);
   width.max = String(CUSTOM_WIDTH.max);
-  width.setAttribute("aria-label", "Viewport width");
-  width.title = "Drag to any width";
+  width.setAttribute("aria-label", m.preview_width());
+  width.title = m.preview_width_title();
   width.addEventListener("input", () => hooks.pickWidth(Number(width.value)));
   const screens = el("select", "preview-screen");
-  screens.setAttribute("aria-label", "Screen");
+  screens.setAttribute("aria-label", m.preview_screen());
   screens.addEventListener("change", () => hooks.pickScreen(screens.value));
-  const states = segment("Screen state");
+  const states = segment(m.preview_state());
   const languages = el("select", "preview-screen preview-language");
-  languages.setAttribute("aria-label", "Language");
+  languages.setAttribute("aria-label", m.preview_language());
   languages.addEventListener("change", () => hooks.pickLanguage(languages.value || null));
-  container.replaceChildren(segments, sizes, width, screens, states, languages);
+  const previewTheme = segment(m.preview_theme());
+  previewTheme.classList.add("preview-theme-switch");
+  container.replaceChildren(segments, sizes, width, screens, states, languages, previewTheme);
 
   const refill = (group: HTMLElement, buttons: HTMLButtonElement[]): void => {
     const hadFocus = group.contains(document.activeElement);
@@ -169,13 +182,13 @@ function createControls(container: HTMLElement, hooks: ControlHooks): (doc: Desi
   };
 
   return (doc, session) => {
-    const known: ViewportPreset[] = [...viewports(devices()), { id: "all", label: "All", size: null }];
+    const known: ViewportPreset[] = [...viewports(devices()), { id: "all", label: m.preview_all(), size: null }];
     const isLong = known.length > MOST_BUTTONS;
     sizes.classList.toggle("hidden", !isLong);
     segments.classList.toggle("hidden", isLong);
     if (isLong) {
-      const options = known.map((preset) => new Option(preset.size ? `${preset.label}, ${sizeText(preset.size)}` : preset.label, preset.id));
-      if (session.viewportId === "custom") options.push(new Option("Custom", "custom"));
+      const options = known.map((preset) => option(preset.size ? `${preset.label}, ${sizeText(preset.size)}` : preset.label, preset.id));
+      if (session.viewportId === "custom") options.push(option(m.preview_custom(), "custom"));
       sizes.replaceChildren(...options);
       sizes.value = session.viewportId;
     } else {
@@ -183,8 +196,8 @@ function createControls(container: HTMLElement, hooks: ControlHooks): (doc: Desi
         segments,
         known.map((preset) => {
           const button = segmentButton(preset.label, preset.id === session.viewportId, () => hooks.pickViewport(preset.id));
-          if (preset.id === "all") button.title = "All devices next to each other";
-          else button.title = preset.size ? sizeText(preset.size) : "The size the screen was drawn at";
+          if (preset.id === "all") button.title = m.preview_all_devices();
+          else button.title = preset.size ? sizeText(preset.size) : m.preview_as_designed();
           return button;
         }),
       );
@@ -193,8 +206,10 @@ function createControls(container: HTMLElement, hooks: ControlHooks): (doc: Desi
     const targets = targetLanguages(doc);
     if (session.language !== null && !targets.includes(session.language)) session.language = null;
     languages.classList.toggle("hidden", targets.length === 0);
-    languages.replaceChildren(new Option(languageName(sourceLanguage(doc)), ""), ...targets.map((language) => new Option(languageName(language), language)));
+    languages.replaceChildren(option(languageName(sourceLanguage(doc)), ""), ...targets.map((language) => option(languageName(language), language)));
     languages.value = session.language ?? "";
+
+    refill(previewTheme, [segmentButton("Light", !session.dark, () => hooks.pickDark(false)), segmentButton("Dark", session.dark, () => hooks.pickDark(true))]);
 
     const frame = session.frame(doc);
     if (session.viewportId !== "all") width.value = String(session.viewports[0].size?.w ?? frame?.w ?? session.customWidth);
@@ -348,7 +363,7 @@ function createDeviceView(follow: (node: DesignNode, at: { x: number; y: number 
     const size = sizeIn(frame, viewport);
     const screen = fitScreen(frame, viewport, lines);
     const broken = brokenLayers(frame, screen);
-    caption.textContent = `${viewport.label} · ${size.w} × ${size.h}${broken.length > 0 ? ` · ${broken.length} cut off` : ""}`;
+    caption.textContent = `${m.preview_caption({ label: viewport.label, w: size.w, h: size.h })}${broken.length > 0 ? ` · ${m.preview_cut_off({ count: broken.length })}` : ""}`;
     caption.classList.toggle("hidden", !titled);
 
     device.style.width = `${size.w * scale}px`;
@@ -393,7 +408,7 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
   const session = new PreviewSession();
   const lines = browserLineCounter();
   const views: DeviceView[] = [];
-  const empty = el("div", "empty-note", "No screens yet. Add one in the Screens tab.");
+  const empty = el("div", "empty-note", m.preview_empty());
 
   let inLanguage: { from: DesignDoc; revision: number; language: string; doc: DesignDoc } | null = null;
   /** The design in the language that was picked. */
@@ -433,10 +448,10 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     const scale = Math.max(0.05, Math.min(1, availableW / totalW, availableH / Math.max(...sizes.map((size) => size.h))));
 
     const broken = new Set(viewports.flatMap((viewport, index) => views[index].draw(doc, frame, viewport, scale, titled)));
-    info.textContent = `${titled ? "" : `${sizes[0].w} × ${sizes[0].h} · `}${Math.round(scale * 100)}%${broken.size > 0 ? ` · ${broken.size} cut off` : ""}`;
+    info.textContent = `${titled ? "" : `${sizes[0].w} × ${sizes[0].h} · `}${Math.round(scale * 100)}%${broken.size > 0 ? ` · ${m.preview_cut_off({ count: broken.size })}` : ""}`;
     info.classList.toggle("warning", broken.size > 0);
     if (broken.size > 0) info.prepend(levelIcon("warning"));
-    info.title = broken.size > 0 ? `Does not fit this viewport: ${[...broken].join(", ")}` : "";
+    info.title = broken.size > 0 ? m.preview_size_title({ names: [...broken].join(", ") }) : "";
   };
 
   let story: { id: string; step: number; mode: "play" | "record" } | null = null;
@@ -527,6 +542,7 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
   };
 
   const render = (): void => {
+    root.classList.toggle("preview-dark", session.dark && isOpen());
     syncBar(design(), session);
     syncTheme(design(), session);
     if (!isOpen()) return;
@@ -574,6 +590,7 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     menu.close();
     story = null;
     root.classList.add("hidden");
+    root.classList.remove("preview-dark");
     hooks.toggled(false);
   };
 
@@ -593,6 +610,10 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     },
     pickLanguage: (language) => {
       session.language = language;
+      open();
+    },
+    pickDark: (dark) => {
+      session.dark = dark;
       open();
     },
   };

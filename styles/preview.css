@@ -142,3 +142,37 @@
 .preview-world .node[data-jf]::after {
   display: none !important;
 }
+
+#preview.preview-dark {
+  color-scheme: dark;
+  --bg: #17181c;
+  --surface: #1f2026;
+  --surface-2: #272930;
+  --text: #ecebe6;
+  --muted: #9d9a93;
+  --border: #34363f;
+  --accent: #91a3ff;
+  --accent-soft: #2a2f4d;
+  --danger: #ff8f80;
+  --warning: #e2b45c;
+  --success: #7fc98a;
+  --on-text: #17181c;
+  --on-accent: #14151f;
+  --hairline: rgba(255, 255, 255, 0.16);
+  --handle: #14151f;
+  --shadow-island: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+#preview.preview-dark .preview-device {
+  background: #111216;
+}
+
+#preview.preview-dark .preview-stage,
+#preview.preview-dark #preview-stage {
+  background: #17181c;
+}
+
+.preview-theme-switch .active {
+  background: var(--surface);
+  color: var(--text);
+}

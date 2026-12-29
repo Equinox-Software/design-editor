@@ -40,6 +40,8 @@ export class Editor {
   doc: DesignDoc;
   /** Review links open the design without editing tools. */
   readOnly = false;
+  /** Highlights the keyboard / screen-reader order on the canvas. */
+  accessibilityPreview = false;
   /** Travels with the document through undo, so a save never reaches another design's file. */
   file: OpenFile | null = null;
   /** Called after copies of components were put back in shape. */
@@ -228,6 +230,16 @@ export class Editor {
 
   canRedo(): boolean {
     return this.redoStack.length > 0;
+  }
+
+  /** Label of the step undo would revert, or null when there is none. */
+  nextUndoLabel(): string | null {
+    return this.undoStack.at(-1)?.label ?? null;
+  }
+
+  /** Label of the step redo would replay, or null when there is none. */
+  nextRedoLabel(): string | null {
+    return this.redoStack.at(-1)?.label ?? null;
   }
 
   /** The timeline from the start state to every redoable future state. */

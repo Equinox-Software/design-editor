@@ -1,5 +1,7 @@
 // Small modal questions with named answers.
 
+import { m } from "../paraglide/messages.js";
+
 export interface Answer<T extends string> {
   id: T;
   label: string;
@@ -19,7 +21,7 @@ export function ask<T extends string>(title: string, content: string | HTMLEleme
   dialog.append(heading, body, foot);
   return new Promise((resolve) => {
     let chosen: T | null = null;
-    for (const answer of [{ id: null, label: "Cancel" }, ...answers] as Array<Partial<Answer<T>> & { label: string }>) {
+    for (const answer of [{ id: null, label: m.dialog_cancel() }, ...answers] as Array<Partial<Answer<T>> & { label: string }>) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = answer.kind === "primary" ? "primary-btn" : `ghost-btn${answer.kind === "danger" ? " danger" : ""}`;

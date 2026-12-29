@@ -30,6 +30,7 @@ const NODE_FIELDS: Array<keyof DesignNode> = [
   "border",
   "shadow",
   "visible",
+  "locked",
   "stack",
   "text",
   "fontSize",
@@ -202,6 +203,7 @@ export function inferActionLabel(before: DesignDoc, after: DesignDoc): string {
     if (only("radius", "opacity", "border", "shadow")) return "Changed style";
     if (only("link")) return "Changed link";
     if (only("visible")) return "Changed visibility";
+    if (only("locked")) return "Changed lock";
     if (only("icon")) return "Changed icon";
     if (only("image")) return "Changed picture";
     if (only("imageFit", "imageFocus", "imageCrop")) return "Changed picture fit";

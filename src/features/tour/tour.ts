@@ -3,6 +3,7 @@
 
 import { brandMarkSrc } from "../../ui/brand.ts";
 import { safeLocalStorage, type StorageLike } from "../../platform/design-storage.ts";
+import { m } from "../../paraglide/messages.js";
 
 export const TOUR_STORAGE_KEY = "slate.tour.v1";
 
@@ -22,39 +23,57 @@ export interface TourStep {
 
 export const TOUR_STEPS: readonly TourStep[] = [
   {
-    title: "Welcome to Slate",
-    copy: "Slate turns your interface into readable .slate files that live beside your code. Here is a quick look around - it takes about 20 seconds.",
+    get title() {
+      return m.tour_title_welcome();
+    },
+    get copy() {
+      return m.tour_copy_welcome();
+    },
     tips: [],
     icon: '<path d="M8 1.7l1.9 4.4 4.4 1.9-4.4 1.9L8 14.3l-1.9-4.4L1.7 8l4.4-1.9z"/>',
   },
   {
-    title: "Draw on the canvas",
-    copy: "The canvas is your working area. Pick a tool from the toolbar, then click or drag on the canvas to add layers and arrange your layout.",
-    tips: [
-      { keys: ["V"], text: "Select a layer" },
-      { keys: ["R"], text: "Draw a rectangle (try F for a frame or T for text)" },
-      { keys: ["Space"], text: "Hold and drag to pan; scroll to zoom" },
-    ],
+    get title() {
+      return m.tour_title_canvas();
+    },
+    get copy() {
+      return m.tour_copy_canvas();
+    },
+    get tips() {
+      return [
+        { keys: ["V"], text: m.tour_tip_select() },
+        { keys: ["R"], text: m.tour_tip_rect() },
+        { keys: ["Space"], text: m.tour_tip_pan() },
+      ];
+    },
     icon: '<rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M2 6h12M5.5 6v7.5"/>',
   },
   {
-    title: "Layers and inspector",
-    copy: "Select a layer in the Layers list on the left, or click it on the canvas. The inspector on the right edits its position, size, color and text. On small screens, open both from the dock.",
-    tips: [
-      { keys: ["Arrows"], text: "Nudge the selected layer" },
-      { keys: ["Del"], text: "Delete the selected layer" },
-      { keys: ["Ctrl/⌘", "Z"], text: "Undo any change" },
-    ],
+    get title() {
+      return m.tour_title_layers();
+    },
+    get copy() {
+      return m.tour_copy_layers();
+    },
+    get tips() {
+      return [
+        { keys: ["Arrows"], text: m.tour_tip_nudge() },
+        { keys: ["Del"], text: m.tour_tip_delete() },
+        { keys: ["Ctrl/⌘", "Z"], text: m.tour_tip_undo() },
+      ];
+    },
     icon: '<path d="M8 2.2l5.5 2.8L8 7.8 2.5 5z"/><path d="M2.5 8L8 10.8 13.5 8M2.5 11L8 13.8 13.5 11"/>',
   },
   {
-    title: "Find your way around",
-    copy: "Switch between Canvas, Screens and the Library with the tabs at the top. The menu opens, saves and shares designs, and Help has every guide and shortcut.",
-    tips: [
-      { keys: ["P"], text: "Preview the design" },
-      { keys: ["?"], text: "Show every keyboard shortcut" },
-      { text: "Reopen this tour from Settings → Documentation and shortcuts" },
-    ],
+    get title() {
+      return m.tour_title_navigate();
+    },
+    get copy() {
+      return m.tour_copy_navigate();
+    },
+    get tips() {
+      return [{ keys: ["P"], text: m.tour_tip_preview() }, { keys: ["?"], text: m.tour_tip_shortcuts() }, { text: m.tour_tip_reopen() }];
+    },
     icon: '<circle cx="8" cy="8" r="5.8"/><path d="M6 10l1.2-3.2L10.5 5.5 9.3 8.8z"/>',
   },
 ];
@@ -164,17 +183,17 @@ export function showTour(options: TourOptions = {}): TourHandle {
   const skip = document.createElement("button");
   skip.type = "button";
   skip.className = "tour-skip btn btn-ghost btn-sm px-0 text-slate-muted hover:text-slate-text";
-  skip.textContent = "Skip tour";
+  skip.textContent = m.tour_skip();
   const spacer = document.createElement("span");
   spacer.className = "tour-spacer flex-1";
   const back = document.createElement("button");
   back.type = "button";
   back.className = "tour-back btn btn-ghost btn-sm min-w-[76px] disabled:opacity-40";
-  back.textContent = "Back";
+  back.textContent = m.tour_back();
   const next = document.createElement("button");
   next.type = "button";
   next.className = "tour-next btn btn-primary btn-sm min-w-[76px]";
-  next.textContent = "Next";
+  next.textContent = m.tour_next();
   next.autofocus = true;
   actions.append(skip, spacer, back, next);
   foot.append(dots, actions);
@@ -188,7 +207,7 @@ export function showTour(options: TourOptions = {}): TourHandle {
 
   const renderStep = (): void => {
     const step = TOUR_STEPS[index];
-    progress.textContent = `${index + 1} of ${TOUR_STEPS.length}`;
+    progress.textContent = m.tour_progress({ step: index + 1, total: TOUR_STEPS.length });
     heading.textContent = step.title;
     copy.textContent = step.copy;
     icon.innerHTML = step.icon;
@@ -218,7 +237,7 @@ export function showTour(options: TourOptions = {}): TourHandle {
     );
     dots.dataset.step = String(index + 1);
     back.disabled = index === 0;
-    next.textContent = index === TOUR_STEPS.length - 1 ? "Start designing" : "Next";
+    next.textContent = index === TOUR_STEPS.length - 1 ? m.tour_start() : m.tour_next();
   };
 
   const advance = (delta: number): void => {
@@ -264,6 +283,12 @@ export function showTour(options: TourOptions = {}): TourHandle {
   dialog.addEventListener("click", (event) => {
     // Clicking the backdrop (outside the card) skips the tour.
     if (event.target === dialog) dismiss("skipped");
+  });
+  dialog.addEventListener("keydown", (event) => {
+    event.stopPropagation();
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    dismiss("skipped");
   });
   dialog.addEventListener("close", () => {
     const reason = closingReason ?? (dialog.returnValue === "done" ? "done" : "skipped");

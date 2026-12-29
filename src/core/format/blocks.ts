@@ -1,6 +1,6 @@
 // Reads what stands beside the layers: data schemas, comments and user stories.
 
-import { type Comment, type DesignDoc, newCommentId, nextId, type Story } from "../model.ts";
+import { type Comment, type CommentReply, type DesignDoc, newCommentId, nextId, type Story } from "../model.ts";
 import { LANGUAGE } from "../i18n.ts";
 import { braceDepth, parseNumber, readQuoted, readStoryLine } from "./text.ts";
 import { fail } from "./words.ts";
@@ -78,15 +78,43 @@ export function parseComment(doc: DesignDoc, lines: readonly string[], index: nu
 
   // The body is raw Markdown; a lone `}` at column 0 closes it. Fenced
   // code is skipped while looking for the closer, so diagrams with braces
-  // stay intact.
+  // stay intact. Replies are indented blocks inside the comment.
   const body: string[] = [];
+  const replies: CommentReply[] = [];
   let fence: string | null = null;
   let end = index;
   let closed = false;
+  const trimBlank = (entries: string[]): string => {
+    while (entries.length > 0 && entries[entries.length - 1].trim() === "") entries.pop();
+    while (entries.length > 0 && entries[0].trim() === "") entries.shift();
+    return entries.join("\n");
+  };
   while (end + 1 < lines.length) {
     end += 1;
     const raw = lines[end];
     const trimmed = raw.trim();
+    if (fence === null && raw.startsWith('  reply "') && trimmed.endsWith("{")) {
+      const replyLineNo = end + 1;
+      const replyHeader = trimmed.slice(0, -1).trim();
+      const quoted = readQuoted(replyHeader.slice("reply".length).trim(), 0, replyLineNo);
+      if (replyHeader.slice("reply".length).trim().slice(quoted.end).trim() !== "") fail(replyLineNo, "reply expects an author and a block");
+      const replyBody: string[] = [];
+      let replyEnd = end;
+      let replyClosed = false;
+      while (replyEnd + 1 < lines.length) {
+        replyEnd += 1;
+        const replyRaw = lines[replyEnd];
+        if (replyRaw === "  }") {
+          replyClosed = true;
+          break;
+        }
+        replyBody.push(replyRaw.startsWith("    ") ? replyRaw.slice(4) : replyRaw.startsWith("  ") ? replyRaw.slice(2) : replyRaw);
+      }
+      if (!replyClosed) fail(replyLineNo, 'unclosed reply block - missing "  }"');
+      replies.push({ id: newCommentId(), author: quoted.value, text: trimBlank(replyBody) });
+      end = replyEnd;
+      continue;
+    }
     const marker = trimmed.match(/^(`{3,}|~{3,})(.*)$/);
     if (marker) {
       if (fence === null) fence = marker[1][0];
@@ -99,9 +127,8 @@ export function parseComment(doc: DesignDoc, lines: readonly string[], index: nu
     body.push(raw.startsWith("  ") ? raw.slice(2) : raw);
   }
   if (!closed) fail(lineNo, 'unclosed comment block - missing "}"');
-  while (body.length > 0 && body[body.length - 1].trim() === "") body.pop();
-  while (body.length > 0 && body[0].trim() === "") body.shift();
-  comment.text = body.join("\n");
+  comment.text = trimBlank(body);
+  if (replies.length > 0) comment.replies = replies;
   (doc.comments ??= []).push(comment);
   return end;
 }

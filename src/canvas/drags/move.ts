@@ -17,9 +17,10 @@ interface MovingLayer {
 
 /** `clickedId` alone stays selected when the pointer is released without a move, unless `extends` the selection. */
 export function startMove(editor: Editor, start: Point, clickedId: string, extendsSelection: boolean): Drag {
-  editor.beginHistory();
-  const ids = topMostIds(editor.doc, editor.selection);
   const entries = editor.layout();
+  const ids = topMostIds(editor.doc, editor.selection).filter((id) => !entries.get(id)?.node.locked);
+  if (ids.length === 0) return { move() {}, end() {}, cancel() {} };
+  editor.beginHistory();
   const layers = ids.map((id): MovingLayer => {
     const { node, parentId, x, y } = entries.get(id)!;
     const parent = parentId ? entries.get(parentId)! : { x: 0, y: 0 };

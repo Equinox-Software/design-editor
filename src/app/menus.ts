@@ -8,6 +8,7 @@ import { countOverrides, detachCopy, dissolveComponent, resetCopy, selectedCopy 
 import { createMenu, type MenuItem } from "../ui/menu.ts";
 import { keys } from "../ui/shortcut-label.ts";
 import type { Actions } from "./actions.ts";
+import { m } from "./i18n.ts";
 import { $ } from "./page.ts";
 import { toast } from "./toast.ts";
 import type { Views } from "./views.ts";
@@ -20,20 +21,25 @@ function componentItems(editor: Editor, actions: Actions): MenuItem[] {
   if (copy) {
     const master = mastersOf(editor.doc).get(copy.instance!);
     return [
-      { label: `Go to component ${copy.instance}`, disabled: !master, run: () => actions.jump(master!.id) },
-      { label: "Reset changes of this copy", disabled: countOverrides(editor, copy) === 0, run: () => resetCopy(editor, copy.id) },
-      { label: "Detach copy", run: () => detachCopy(editor, copy.id) },
+      { label: m.menu_go_component({ name: copy.instance! }), disabled: !master, run: () => actions.jump(master!.id) },
+      { label: m.menu_reset_copy(), disabled: countOverrides(editor, copy) === 0, run: () => resetCopy(editor, copy.id) },
+      { label: m.menu_detach_copy(), run: () => detachCopy(editor, copy.id) },
     ];
   }
   if (node?.master) {
     const name = node.master;
     return [
-      { label: `Insert copy of ${name}`, run: () => actions.insertCopy(name) },
-      { label: "Dissolve component", run: () => dissolveComponent(editor, name) },
+      { label: m.cmd_insert_copy({ name }), run: () => actions.insertCopy(name) },
+      { label: m.menu_dissolve_component(), run: () => dissolveComponent(editor, name) },
     ];
   }
   return [
-    { label: "Create component", shortcut: keys("K", true), disabled: !node || componentObstacle(editor.doc, node.id) !== null, run: actions.makeComponent },
+    {
+      label: m.inspector_create_component(),
+      shortcut: keys("K", true),
+      disabled: !node || componentObstacle(editor.doc, node.id) !== null,
+      run: actions.makeComponent,
+    },
   ];
 }
 
@@ -42,57 +48,67 @@ function canvasItems(editor: Editor, actions: Actions): MenuItem[] {
   const none = count === 0;
   const single = count === 1 ? findNode(editor.doc.root, editor.selectedIds()[0]) : null;
   return [
-    { label: "Copy", shortcut: keys("C"), disabled: none, run: actions.copy },
-    { label: "Paste", shortcut: keys("V"), run: actions.paste },
-    { label: "Duplicate", shortcut: keys("D"), disabled: none, run: () => duplicateSelection(editor) },
+    { label: m.menu_copy(), shortcut: keys("C"), disabled: none, run: actions.copy },
+    { label: m.menu_paste(), shortcut: keys("V"), run: actions.paste },
+    { label: m.menu_copy_style(), shortcut: "Alt+C", disabled: none, run: actions.copyStyle },
+    { label: m.menu_paste_style(), shortcut: "Alt+V", run: actions.pasteStyle },
+    { label: m.menu_duplicate(), shortcut: keys("D"), disabled: none, run: () => duplicateSelection(editor) },
     "separator",
     {
-      label: "Group",
+      label: m.menu_group(),
       shortcut: keys("G"),
       disabled: none,
       run: () => {
-        if (!groupSelection(editor)) toast("Only layers of the same frame can be grouped, screens cannot", "warning");
+        if (!groupSelection(editor)) toast(m.menu_group_warning(), "warning");
       },
     },
-    { label: "Ungroup", shortcut: keys("G", true), disabled: !single || single.children.length === 0, run: () => ungroupSelection(editor) },
-    { label: "Bring forward", shortcut: keys("]"), disabled: !single, run: () => reorder(editor, 1) },
-    { label: "Send backward", shortcut: keys("["), disabled: !single, run: () => reorder(editor, -1) },
+    { label: m.menu_ungroup(), shortcut: keys("G", true), disabled: !single || single.children.length === 0, run: () => ungroupSelection(editor) },
+    { label: m.menu_bring_forward(), shortcut: keys("]"), disabled: !single, run: () => reorder(editor, 1) },
+    { label: m.menu_send_backward(), shortcut: keys("["), disabled: !single, run: () => reorder(editor, -1) },
+    { label: single?.locked ? m.menu_locked_layer() : m.menu_lock_selection(), disabled: none || Boolean(single?.locked), run: actions.lockSelection },
+    { label: m.menu_unlock_all(), disabled: !editor.doc.root.length, run: actions.unlockAll },
+    { label: m.menu_hide_others(), disabled: none, run: actions.hideOthers },
+    { label: m.menu_show_all(), run: actions.showAll },
     "separator",
     ...componentItems(editor, actions),
     "separator",
-    { label: "Tag for the agent", shortcut: "A", disabled: none, run: actions.tagForAgent },
-    { label: "Link a requirement…", disabled: none, run: actions.linkRequirement },
+    { label: m.menu_tag_agent(), shortcut: "A", disabled: none, run: actions.tagForAgent },
+    { label: m.menu_link_requirement(), disabled: none, run: actions.linkRequirement },
     "separator",
-    { label: "Zoom to selection", shortcut: "2", disabled: none, run: actions.fitSelection },
-    { label: "Preview", shortcut: "P", run: actions.preview },
+    { label: m.menu_zoom_selection(), shortcut: "2", disabled: none, run: actions.fitSelection },
+    { label: m.preview(), shortcut: "P", run: actions.preview },
+    { label: m.menu_accessibility_preview(), run: actions.toggleAccessibilityPreview },
     "separator",
-    { label: "Delete", shortcut: "Del", disabled: none, run: () => deleteSelection(editor) },
+    { label: m.menu_delete(), shortcut: "Del", disabled: none, run: () => deleteSelection(editor) },
   ];
 }
 
 function fileItems(editor: Editor, actions: Actions, views: Views, arePanelsShown: boolean): MenuItem[] {
   return [
-    { label: "New design", run: actions.newDesign },
-    { label: "Open file…", shortcut: keys("O"), run: actions.openFile },
-    { label: "Projects…", run: actions.openProjects },
+    { label: m.menu_new_design(), run: actions.newDesign },
+    { label: m.menu_open_file(), shortcut: keys("O"), run: actions.openFile },
+    { label: m.menu_open_projects(), run: actions.openProjects },
     "separator",
-    { label: editor.file ? "Save to project" : "Save as .slate file", shortcut: keys("S"), run: actions.save },
-    { label: "Export as PDF document…", run: actions.exportDocument },
-    { label: "Copy share link", run: () => actions.shareLink() },
-    { label: "Copy review link", run: () => actions.shareLink(true) },
-    { label: "Share on local network", run: actions.shareOnNetwork },
+    { label: editor.file ? m.menu_save_project() : m.menu_save_file(), shortcut: keys("S"), run: actions.save },
+    { label: m.menu_export_pdf(), run: actions.exportDocument },
+    { label: m.menu_copy_share(), run: () => actions.shareLink() },
+    { label: m.menu_copy_review(), run: () => actions.shareLink(true) },
+    { label: m.menu_share_options(), run: actions.shareOptions },
+    { label: m.menu_share_network(), run: actions.shareOnNetwork },
     "separator",
-    { label: "Find and replace…", shortcut: keys("F"), run: () => actions.find() },
-    { label: "Version history", run: () => views.open("history") },
-    { label: "Push to the git provider", disabled: !editor.file, run: actions.push },
-    { label: "Compare with the saved version", disabled: !editor.file?.version, run: actions.compareWithSaved },
-    { label: "Compare with the code", disabled: !editor.doc.root.some((node) => node.source), run: actions.compareWithCode },
+    { label: m.menu_find_replace(), shortcut: keys("F"), run: () => actions.find() },
+    { label: m.menu_version_history(), run: () => views.open("history") },
+    { label: m.menu_push(), disabled: !editor.file, run: actions.push },
+    { label: m.menu_compare_saved(), disabled: !editor.file?.version, run: actions.compareWithSaved },
+    { label: m.menu_compare_code(), disabled: !editor.doc.root.some((node) => node.source), run: actions.compareWithCode },
     "separator",
-    { label: arePanelsShown ? "Hide panels" : "Show panels", shortcut: "\\", run: actions.togglePanels },
-    { label: "Search everything", shortcut: keys("K"), run: actions.search },
-    { label: "Settings", run: () => views.open("settings") },
-    { label: "Welcome tour", run: actions.tour },
-    { label: "Keyboard shortcuts", shortcut: "?", run: () => actions.docs("shortcuts") },
+    { label: arePanelsShown ? m.menu_hide_panels() : m.menu_show_panels(), shortcut: "\\", run: actions.togglePanels },
+    { label: m.menu_search_everything(), shortcut: keys("K"), run: actions.search },
+    { label: m.menu_settings(), run: () => views.open("settings") },
+    { label: m.menu_welcome_tour(), run: actions.welcomeTour },
+    { label: m.menu_whats_new(), run: actions.whatsNew },
+    { label: m.menu_reset_hints(), run: actions.resetFeatureHints },
+    { label: m.menu_keyboard_shortcuts(), shortcut: "?", run: () => actions.docs("shortcuts") },
   ];
 }
 

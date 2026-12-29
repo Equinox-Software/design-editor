@@ -9,6 +9,7 @@ bun install
 bun run dev          # serve the editor on http://localhost:4780 (PORT sets another port)
 bun run dev --host   # share on the local network and print the Network URL
 bun run css:build    # generate the styles of the welcome tour
+bun run i18n:build   # turn messages/*.json into the texts of the editor
 bun run css:watch    # the same after every change
 bun test             # unit, integration and e2e tests
 bun run test:e2e     # only the dev-server, static-export and target suites
@@ -17,6 +18,7 @@ bun run lint         # find problems with the linter built into Bun
 bun run fmt          # format everything as set up in bunfig.toml
 bun run fmt:check    # only list the files that need formatting
 bun run bench        # mean render timings across canvas, layout, checks and panels
+bun run perf:smoke   # real Chromium load, drag-frame and panel-switch budgets
 bun run build        # static export into dist/
 ```
 
@@ -84,6 +86,19 @@ Where a change goes:
   file of its topic.
 - **A panel**: a folder in `src/features/`, a stylesheet in `styles/`, and an entry in `views.add` of `src/main.ts`. What two
   panels need goes to `src/ui/`, `src/api/` or `src/core/`.
+
+## Real-browser performance smoke
+
+`bun run perf:smoke` starts the editor, opens it in a headless Chromium (found
+from `CHROME_PATH`, the common system paths or the local Playwright cache) and
+measures three things in a real browser: page load, drag frame intervals and
+switching between Checks and the canvas. It fails when a budget is exceeded;
+the defaults are generous for CI and can be tuned with `PERF_SMOKE_LOAD_MS`,
+`PERF_SMOKE_DRAG_MEDIAN_MS`, `PERF_SMOKE_DRAG_MAX_MS`,
+`PERF_SMOKE_PANEL_MEDIAN_MS` and `PERF_SMOKE_PANEL_MAX_MS`. `--json` prints the
+numbers for a report, and `--url=http://localhost:4780/` measures an already
+running editor. When no Chromium/Chrome is installed the check prints a skip
+notice and exits cleanly; CI runs it after the tests and build.
 
 ## Sharing on your network
 

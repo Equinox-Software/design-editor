@@ -335,6 +335,15 @@ describe("the HTTP API", () => {
     expect(await file.text()).toContain('name "wizard"');
   });
 
+  test("lists templates grouped by use case", async () => {
+    const root = tempRoot();
+    const listed = (await (await call(root, "/api/projects")).json()) as { templates: Array<{ id: string; category?: string }> };
+    expect(listed.templates.find((entry) => entry.id === "dashboard")?.category).toBe("dashboard");
+    expect(listed.templates.find((entry) => entry.id === "settings-page")?.category).toBe("settings");
+    expect(listed.templates.find((entry) => entry.id === "shop-flow")?.category).toBe("mobile");
+    expect(listed.templates.find((entry) => entry.id === "blank")?.category).toBe("starter");
+  });
+
   test("saves a file and refuses escapes", async () => {
     const root = tempRoot();
     await createProject(root, { name: "demo" });

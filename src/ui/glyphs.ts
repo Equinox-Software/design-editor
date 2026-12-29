@@ -66,6 +66,8 @@ const PATHS = {
   "align-bottom": "M2.5 13.5h11M4.5 3v8h2V3zM9.5 6v5h2V6z",
   "space-x": "M2.5 2.5v11M13.5 2.5v11M6.5 5h3v6h-3z",
   "space-y": "M2.5 2.5h11M2.5 13.5h11M5 6.5h6v3H5z",
+  lock: "M4.5 7V5.2a3.5 3.5 0 0 1 7 0V7M3.5 7h9c.4 0 .7.3.7.7v4.8c0 .4-.3.7-.7.7h-9a.7.7 0 0 1-.7-.7V7.7c0-.4.3-.7.7-.7zM8 9.4v1.8",
+  unlock: "M4.5 7V5.2a3.5 3.5 0 0 1 6.6-1.6M3.5 7h9c.4 0 .7.3.7.7v4.8c0 .4-.3.7-.7.7h-9a.7.7 0 0 1-.7-.7V7.7c0-.4.3-.7.7-.7zM8 9.4v1.8",
 } satisfies Record<string, string>;
 
 export type Glyph = keyof typeof PATHS;

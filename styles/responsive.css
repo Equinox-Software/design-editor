@@ -134,6 +134,11 @@
     min-width: 0;
   }
 
+  #save-status {
+    max-width: 104px;
+    padding-inline: 6px;
+  }
+
   #actions {
     flex: none;
   }

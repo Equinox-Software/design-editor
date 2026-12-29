@@ -261,3 +261,95 @@
   border-radius: 4px;
   padding: 1px 5px;
 }
+
+/* ---------- color picker extras ---------- */
+
+.color-field {
+  position: relative;
+  flex-wrap: wrap;
+}
+
+.color-toggle {
+  flex: none;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 0 2px;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.color-toggle:hover {
+  color: var(--text);
+}
+
+.color-popover {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 20;
+  width: 220px;
+  padding: 9px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-island);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.color-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.color-group-title {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.color-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.color-chip {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.color-chip:hover,
+.color-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.color-contrast {
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+/* ---------- layer lock in the inspector ---------- */
+
+.insp-title .insp-lock {
+  flex: none;
+}
+
+.insp-title .insp-lock .glyph {
+  width: 14px;
+  height: 14px;
+}

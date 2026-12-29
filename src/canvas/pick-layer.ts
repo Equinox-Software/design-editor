@@ -30,6 +30,7 @@ export function pickLayer(editor: Editor, hit: LayoutEntry | null, deep = false)
   if (!hit || deep) return hit;
   const entries = editor.layout();
   const parentOf = (entry: LayoutEntry): LayoutEntry | undefined => (entry.parentId ? entries.get(entry.parentId) : undefined);
+  for (let entry: LayoutEntry | undefined = hit; entry; entry = parentOf(entry)) if (entry.node.locked) return null;
   let control: LayoutEntry | null = null;
   for (let entry: LayoutEntry | undefined = hit; entry; entry = parentOf(entry)) {
     if (CONTROLS.has(componentOf(entry.node, entry.parentId === null))) control = entry;

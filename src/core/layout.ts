@@ -545,7 +545,7 @@ export function hitTest(layout: Map<string, LayoutEntry>, doc: DesignDoc, x: num
   const visit = (nodes: DesignNode[], clip: Clip | null): LayoutEntry | null => {
     for (let i = nodes.length - 1; i >= 0; i--) {
       const node = nodes[i];
-      if (!node.visible) continue;
+      if (!node.visible || node.locked) continue;
       const entry = layout.get(node.id);
       if (!entry) continue;
       if (!intersects(clip)) continue;

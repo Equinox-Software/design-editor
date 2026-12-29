@@ -18,6 +18,8 @@ export interface AgentChange {
   details: string[];
   /** Number of layers in the node's subtree (1 for a leaf). */
   layers: number;
+  /** Layers this change adds, removes or edits, for jumping and history. */
+  nodeIds: string[];
 }
 
 type Entry =
@@ -74,6 +76,7 @@ function entriesFor(before: DesignDoc, after: DesignDoc): Entry[] {
           path: node.name,
           details: describeNode(node),
           layers: countLayers(node),
+          nodeIds: [node.id],
         },
       });
     } else if (screen.kind === "removed" && screen.before) {
@@ -89,6 +92,7 @@ function entriesFor(before: DesignDoc, after: DesignDoc): Entry[] {
           path: node.name,
           details: describeNode(node),
           layers: countLayers(node),
+          nodeIds: [node.id],
         },
       });
     } else if (screen.kind === "changed") {
@@ -107,6 +111,7 @@ function entriesFor(before: DesignDoc, after: DesignDoc): Entry[] {
             path: layer.path,
             details: layer.details.length > 0 ? layer.details : describeNode(node),
             layers: countLayers(node),
+            nodeIds: [node.id],
           },
         });
       }
@@ -125,6 +130,7 @@ function entriesFor(before: DesignDoc, after: DesignDoc): Entry[] {
         path: `token ${token.name}`,
         details: [`${token.before ?? "none"} → ${token.after ?? "removed"}`],
         layers: 0,
+        nodeIds: [],
       },
     });
   }

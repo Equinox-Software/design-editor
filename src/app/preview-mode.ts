@@ -13,7 +13,12 @@ export interface PreviewMode {
   open(): void;
 }
 
-export function createPreviewMode(editor: Editor, theme: () => ThemePanel): PreviewMode {
+export interface PreviewModeHooks {
+  /** Called after the preview opened or closed, once its controls are drawn. */
+  toggled(open: boolean): void;
+}
+
+export function createPreviewMode(editor: Editor, theme: () => ThemePanel, hooks: PreviewModeHooks = { toggled: () => {} }): PreviewMode {
   const root = $("#preview");
   const openButton = $<HTMLButtonElement>("#preview-open");
   const closeButton = $<HTMLButtonElement>("#preview-close");
@@ -24,10 +29,14 @@ export function createPreviewMode(editor: Editor, theme: () => ThemePanel): Prev
     for (const child of root.parentElement!.children) if (!usable.has(child)) (child as HTMLElement).inert = isOpen;
     if (!isOpen) {
       openButton.focus();
+      hooks.toggled(false);
       return;
     }
     if (matchMedia("(max-width: 720px)").matches) theme().close();
     if (!containsFocus(theme().element)) closeButton.focus();
+    queueMicrotask(() => {
+      if (preview.isOpen()) hooks.toggled(true);
+    });
   };
 
   const preview = createPreview(

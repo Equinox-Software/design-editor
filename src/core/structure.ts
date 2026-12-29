@@ -2,7 +2,7 @@
 // grouping, moving into another frame, even spacing. Pure data, no DOM.
 
 import type { DesignDoc, DesignNode } from "./model.ts";
-import { createNode, findNode, findParent, insertNode, removeNode, siblingsOf } from "./model.ts";
+import { createNode, findNode, findParent, insertNode, removeNode, siblingsOf, walkNodes } from "./model.ts";
 import { boundsOf, computeLayout, type LayoutEntry } from "./layout.ts";
 
 /** Drops ids whose ancestor is in the list as well. */
@@ -145,6 +145,56 @@ export function moveInto(doc: DesignDoc, ids: string[], place: DropPlace): void 
     node.y = Math.round(from.y + node.y - parent.y);
     insertNode(doc, node, place.parentId, place.index === undefined ? undefined : place.index + offset);
   });
+}
+
+/** Shows only the selected layers (with their children and ancestors) and hides the rest. */
+export function hideOthers(doc: DesignDoc, ids: string[]): number {
+  const wanted = new Set(ids);
+  if (wanted.size === 0) return 0;
+  const keep = new Set<string>();
+  const visit = (node: DesignNode): boolean => {
+    const selected = wanted.has(node.id);
+    const below = node.children.map(visit).some(Boolean);
+    if (selected) walkNodes(node.children, (child) => keep.add(child.id));
+    if (selected || below) keep.add(node.id);
+    return selected || below;
+  };
+  doc.root.forEach(visit);
+  let changed = 0;
+  walkNodes(doc.root, (node) => {
+    const visible = keep.has(node.id);
+    if (node.visible !== visible) {
+      node.visible = visible;
+      changed += 1;
+    }
+  });
+  return changed;
+}
+
+/** Shows every hidden layer. */
+export function showAllLayers(doc: DesignDoc): number {
+  let changed = 0;
+  walkNodes(doc.root, (node) => {
+    if (!node.visible) {
+      node.visible = true;
+      changed += 1;
+    }
+  });
+  return changed;
+}
+
+/** Locks or unlocks the given layers; returns how many changed. */
+export function setLayersLocked(doc: DesignDoc, ids: string[], locked: boolean): number {
+  let changed = 0;
+  for (const id of ids) {
+    const node = findNode(doc.root, id);
+    if (!node) continue;
+    if (!!node.locked === locked) continue;
+    if (locked) node.locked = true;
+    else delete node.locked;
+    changed += 1;
+  }
+  return changed;
 }
 
 /** Whether dragging a layer may move it to another frame: screens stay on the canvas. */

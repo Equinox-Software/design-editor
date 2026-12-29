@@ -27,6 +27,8 @@ jobs:
       - run: bun run fmt:check
       - run: bun test
       - run: bun run build
+      - name: Real-browser performance smoke
+        run: bun run perf:smoke
 
   deploy:
     name: Deploy to Vercel

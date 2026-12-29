@@ -3,7 +3,7 @@
 import { pasteLayers } from "../core/clipboard.ts";
 import { cloneNode, type DesignNode, findNode, findParent, insertNode, removeNode, siblingsOf } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
-import { dropPlace, groupLayers, moveInto, ungroupLayer } from "../core/structure.ts";
+import { dropPlace, groupLayers, hideOthers, moveInto, setLayersLocked, showAllLayers, ungroupLayer } from "../core/structure.ts";
 import { screenToWorld } from "./canvas.ts";
 import type { Point } from "./pointer.ts";
 
@@ -36,7 +36,7 @@ export function placeLayer(editor: Editor, node: DesignNode, at: Point): void {
 }
 
 export function deleteSelection(editor: Editor): void {
-  const ids = editor.selectedIds();
+  const ids = editor.selectedIds().filter((id) => !findNode(editor.doc.root, id)?.locked);
   if (ids.length === 0) return;
   editor.update((doc) => {
     for (const id of ids) removeNode(doc, id);
@@ -113,10 +113,55 @@ export function nudge(editor: Editor, dx: number, dy: number): void {
   editor.update((doc) => {
     for (const id of editor.selectedIds()) {
       const node = findNode(doc.root, id);
-      if (node) {
+      if (node && !node.locked) {
         node.x += dx;
         node.y += dy;
       }
     }
   });
+}
+
+export function setSelectionLocked(editor: Editor, locked: boolean): number {
+  let changed = 0;
+  editor.update(
+    (doc) => {
+      changed = setLayersLocked(doc, editor.selectedIds(), locked);
+    },
+    locked ? "Locked layers" : "Unlocked layers",
+  );
+  return changed;
+}
+
+export function unlockAllLayers(editor: Editor): number {
+  const ids: string[] = [];
+  walkLocked(editor.doc.root, ids);
+  if (ids.length === 0) return 0;
+  let changed = 0;
+  editor.update((doc) => {
+    changed = setLayersLocked(doc, ids, false);
+  }, "Unlocked all layers");
+  return changed;
+}
+
+function walkLocked(nodes: DesignNode[], found: string[]): void {
+  for (const node of nodes) {
+    if (node.locked) found.push(node.id);
+    walkLocked(node.children, found);
+  }
+}
+
+export function hideOtherSelection(editor: Editor): number {
+  let changed = 0;
+  editor.update((doc) => {
+    changed = hideOthers(doc, editor.selectedIds());
+  }, "Hid other layers");
+  return changed;
+}
+
+export function showAllLayersAction(editor: Editor): number {
+  let changed = 0;
+  editor.update((doc) => {
+    changed = showAllLayers(doc);
+  }, "Showed all layers");
+  return changed;
 }

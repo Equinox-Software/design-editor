@@ -52,6 +52,8 @@ export const SLATE_PROPERTIES: Record<string, { hint: string; values?: readonly 
   component: { hint: "what it is", values: COMPONENTS },
   hidden: { hint: "not shown" },
   visible: { hint: "shown" },
+  locked: { hint: "cannot be picked or changed on the canvas" },
+  unlocked: { hint: "can be edited again" },
   image: { hint: '"picture"' },
   "image-fit": { hint: "how it fills the layer", values: IMAGE_FITS },
   "image-focus": { hint: "x y from 0 to 1" },

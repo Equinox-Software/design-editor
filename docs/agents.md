@@ -8,6 +8,27 @@ It understands short commands and runs in the browser: "add a card", "3 variants
 "radius to 16", "stack selection column gap 12", "new screen Checkout", "link @1 to @2".
 Results stay marked as _To review_ until you resolve them.
 
+**Starter prompts** above the input run common requests in one click:
+
+- **Make this screen responsive** adds explicit resize rules to the selected or
+  first screen's layers.
+- **Fix contrast issues** repairs low-contrast text and icons to WCAG AA colors.
+- **Rename layers meaningfully** gives generic names readable labels from their text
+  and role.
+- **Create a matching empty state** adds a centered empty-state card using the
+  design's tokens.
+
+Every suggested change is previewed before it touches the design. Each change row
+has **Accept** and **Reject** controls (and a checkbox), so only the changes you keep
+are applied; **Discard** drops the whole preview.
+
+## Task history
+
+The panel keeps a short **Task history** for the session. Each entry names the
+request, lists what changed, has **Show layers** to select and jump to the
+resulting layers, and **Undo** to revert those changes on top of later edits.
+Saved tasks are listed there too and can be undone the same way.
+
 ## Tags and tasks
 
 Press `A` and click layers to tag them. They get the numbers `@1`, `@2`, … on the canvas, and

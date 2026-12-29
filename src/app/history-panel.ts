@@ -4,6 +4,7 @@ import { parseWithLibraries } from "../core/library.ts";
 import type { Editor } from "../core/state.ts";
 import type { RecoverySnapshot } from "../features/versions/recovery.ts";
 import { $, isShown } from "./page.ts";
+import { getLocale, m } from "./i18n.ts";
 import { recoveryStore } from "./storage.ts";
 import { toast } from "./toast.ts";
 
@@ -11,22 +12,30 @@ export interface HistoryPanel {
   render(): void;
   /** A new snapshot was taken. */
   snapshotTaken(): void;
+  close(): void;
 }
 
 function formatSnapshotTime(time: number): string {
   const date = new Date(time);
-  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return date.toLocaleTimeString(getLocale() === "de" ? "de-DE" : "en-US", { hour: "2-digit", minute: "2-digit" });
 }
 
 export function createHistoryPanel(editor: Editor): HistoryPanel {
   const historyButton = $<HTMLButtonElement>("#history-open");
   const historyPanel = $("#history-panel");
   const historyList = $("#history-list");
+  const historyNext = $("#history-next");
   const recoveryList = $("#recovery-list");
 
   function renderHistoryList(): void {
     const items = editor.history();
     const currentIndex = editor.historyIndex();
+    const nextUndo = editor.nextUndoLabel();
+    const nextRedo = editor.nextRedoLabel();
+    const nextText = nextUndo
+      ? `${m.history_undo_prefix({ label: nextUndo })}${nextRedo ? ` · ${m.history_redo_prefix({ label: nextRedo })}` : ""}`
+      : m.history_nothing_undo();
+    if (historyNext.textContent !== nextText) historyNext.textContent = nextText;
     const key = currentIndex + "|" + items.map((item) => `${item.index}:${item.label}:${item.current ? 1 : 0}`).join("|");
     if (historyList.dataset.key === key) return;
     historyList.dataset.key = key;
@@ -35,7 +44,11 @@ export function createHistoryPanel(editor: Editor): HistoryPanel {
       const row = document.createElement("button");
       row.type = "button";
       row.className = `history-row${item.current ? " current" : ""}${item.index > currentIndex ? " future" : ""}`;
-      row.title = item.index === 0 ? "Jump to the start" : `Jump to after "${item.label}"`;
+      if (item.current) row.setAttribute("aria-current", "step");
+      row.title =
+        item.index === 0
+          ? m.history_jump_start()
+          : `${item.index > currentIndex ? m.history_redo_to({ label: item.label }) : m.history_undo_to({ label: item.label })}${item.time === null ? "" : ` · ${formatSnapshotTime(item.time)}`}`;
       const label = document.createElement("span");
       label.className = "history-label";
       label.textContent = item.label;
@@ -57,7 +70,7 @@ export function createHistoryPanel(editor: Editor): HistoryPanel {
     if (recoverySnapshots.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-note";
-      empty.textContent = "Snapshots appear while you edit.";
+      empty.textContent = m.history_snapshots_empty();
       recoveryList.appendChild(empty);
       return;
     }
@@ -76,7 +89,7 @@ export function createHistoryPanel(editor: Editor): HistoryPanel {
       const restore = document.createElement("button");
       restore.type = "button";
       restore.className = "ghost-btn small";
-      restore.textContent = "Restore";
+      restore.textContent = m.history_restore();
       restore.addEventListener("click", () => void restoreRecovery(snapshot));
       row.append(info, restore);
       recoveryList.appendChild(row);
@@ -91,10 +104,10 @@ export function createHistoryPanel(editor: Editor): HistoryPanel {
   async function restoreRecovery(snapshot: RecoverySnapshot): Promise<void> {
     try {
       const doc = await parseWithLibraries(snapshot.text, null, async () => null);
-      editor.replaceDoc(doc, { label: `Restored · ${snapshot.label}` });
-      toast(`Restored snapshot from ${formatSnapshotTime(snapshot.time)}`, "success");
+      editor.replaceDoc(doc, { label: m.history_restored_label({ label: snapshot.label }) });
+      toast(m.history_restored({ time: formatSnapshotTime(snapshot.time) }), "success");
     } catch {
-      toast("That recovery snapshot could not be opened", "error");
+      toast(m.history_restore_failed(), "error");
     }
   }
 
@@ -111,6 +124,19 @@ export function createHistoryPanel(editor: Editor): HistoryPanel {
 
   historyButton.addEventListener("click", () => setHistoryOpen(!isShown(historyPanel)));
   $<HTMLButtonElement>("#history-close").addEventListener("click", () => setHistoryOpen(false));
+  historyPanel.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    setHistoryOpen(false);
+    historyButton.focus();
+  });
+  $<HTMLButtonElement>("#recovery-clear").addEventListener("click", () => {
+    void recoveryStore.clear().then(() => {
+      recoverySnapshots = [];
+      renderRecoveryList();
+      toast(m.history_cleared(), "success");
+    });
+  });
 
   return {
     render() {
@@ -118,6 +144,11 @@ export function createHistoryPanel(editor: Editor): HistoryPanel {
     },
     snapshotTaken() {
       if (isShown(historyPanel)) void loadRecoveryList();
+    },
+    close() {
+      if (!isShown(historyPanel)) return;
+      setHistoryOpen(false);
+      historyButton.focus();
     },
   };
 }

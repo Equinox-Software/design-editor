@@ -25,6 +25,14 @@ export interface Actions {
   newScreen(): void;
   copy(): void;
   paste(): void;
+  copyStyle(): void;
+  pasteStyle(): void;
+  toggleAccessibilityPreview(): void;
+  lockSelection(): void;
+  unlockAll(): void;
+  hideOthers(): void;
+  showAll(): void;
+  shareOptions(): void;
   tagForAgent(): void;
   /** Opens the search for requirements the selection covers. */
   linkRequirement(): void;
@@ -36,5 +44,7 @@ export interface Actions {
   clearGuides(): void;
   openTheme(): void;
   docs(page?: string): void;
-  tour(): void;
+  welcomeTour(): void;
+  whatsNew(): void;
+  resetFeatureHints(): void;
 }
