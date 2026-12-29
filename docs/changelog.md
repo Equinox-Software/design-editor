@@ -57,6 +57,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 - Typing right after a double-click on the canvas replaces the new text; the focus was
   lost before.
+- Editing a text that leads to a screen no longer adds the name of that screen to the text.
 - Ellipses are round on the canvas.
 - A drawn box screenshot shows the chosen part of a scrolled page from another address.
 - Pushing a project after somebody else pushed too no longer fails on a computer where git

@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { enterTitleEdit } from "../../src/canvas/text-editing.ts";
+import { enterTextEdit, enterTitleEdit } from "../../src/canvas/text-editing.ts";
 import { createDoc, createNode } from "../../src/core/model.ts";
 import { Editor } from "../../src/core/state.ts";
 
@@ -42,4 +42,17 @@ describe("renaming a frame on its title", () => {
     press("Enter");
     expect(editor.doc.root[0].name).toBe("Login");
   });
+});
+
+test("the badges of a text are neither edited nor read as its words", () => {
+  const text = createNode("text", { name: "Pay", text: "Pay" });
+  editor.doc.root.push(text);
+  document.getElementById("world")!.insertAdjacentHTML("beforeend", `<div data-id="${text.id}">Pay<span class="link-badge">→ Done</span><span class="track-badge">R-1</span></div>`);
+  enterTextEdit(editor, text.id);
+  const element = document.querySelector<HTMLElement>(`[data-id="${text.id}"]`)!;
+  expect(element.textContent).toBe("Pay");
+  element.textContent = "Pay now";
+  element.dispatchEvent(new window.Event("blur") as unknown as Event);
+  expect(editor.doc.root[1].text).toBe("Pay now");
+  expect(element.querySelectorAll(".link-badge, .track-badge")).toHaveLength(2);
 });

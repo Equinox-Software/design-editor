@@ -13,6 +13,9 @@ export function enterTextEdit(editor: Editor, id: string): void {
     editor.editingId = null;
     return;
   }
+  // Badges stand in the element of the text, and would be edited and read along with it.
+  const extras = [...element.querySelectorAll(":scope > :is(.node-children, .link-badge, .track-badge)")];
+  extras.forEach((extra) => extra.remove());
   element.contentEditable = "true";
   element.classList.add("editing");
   element.focus();
@@ -21,7 +24,7 @@ export function enterTextEdit(editor: Editor, id: string): void {
   const selection = window.getSelection();
   selection?.removeAllRanges();
   selection?.addRange(range);
-  element.addEventListener("blur", () => commitTextEdit(editor, id), { once: true });
+  element.addEventListener("blur", () => commitTextEdit(editor, id, extras), { once: true });
   element.addEventListener("keydown", (event) => {
     event.stopPropagation();
     if (event.key === "Escape") {
@@ -101,7 +104,7 @@ export function commitTitleEdit(editor: Editor, id: string): void {
   }
 }
 
-export function commitTextEdit(editor: Editor, id: string): void {
+export function commitTextEdit(editor: Editor, id: string, extras: readonly Element[] = []): void {
   const element = document.querySelector(`#world [data-id="${id}"]`) as HTMLElement | null;
   const node = findNode(editor.doc.root, id);
   if (editor.editingId === id) editor.editingId = null;
@@ -113,6 +116,7 @@ export function commitTextEdit(editor: Editor, id: string): void {
   element.classList.remove("editing");
   const text = (element.innerText ?? element.textContent ?? "").replace(/\r\n?/g, "\n").replace(/\n+$/, "");
   const measuredHeight = element.scrollHeight;
+  element.append(...extras);
   editor.update((doc) => {
     const target = findNode(doc.root, id);
     if (!target) return;
