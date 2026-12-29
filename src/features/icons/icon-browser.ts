@@ -88,7 +88,7 @@ function updateIconCell(button: HTMLButtonElement, ref: IconRef, catalog: IconCa
 }
 
 function iconCell(ref: IconRef, hooks: IconBrowserHooks, catalog: IconCatalog): HTMLButtonElement {
-  const button = el("button", "icon-cell") as HTMLButtonElement;
+  const button = el("button", "icon-cell");
   button.type = "button";
   button.title = iconLabel(ref);
   button.setAttribute("aria-label", iconLabel(ref));
@@ -99,7 +99,7 @@ function iconCell(ref: IconRef, hooks: IconBrowserHooks, catalog: IconCatalog): 
 }
 
 function errorNote(source: string, message: string, retry: () => void): HTMLElement {
-  const button = el("button", "ghost-btn small") as HTMLButtonElement;
+  const button = el("button", "ghost-btn small");
   button.type = "button";
   button.textContent = "Retry";
   button.addEventListener("click", retry);
@@ -107,7 +107,7 @@ function errorNote(source: string, message: string, retry: () => void): HTMLElem
 }
 
 function moreButton(editor: Editor, hidden: number): HTMLButtonElement {
-  const button = el("button", "ghost-btn") as HTMLButtonElement;
+  const button = el("button", "ghost-btn");
   button.type = "button";
   button.textContent = `Show ${Math.min(PAGE, hidden)} more`;
   button.addEventListener("click", () => {
@@ -165,7 +165,7 @@ function renderToolbar(editor: Editor, toolbar: HTMLElement, catalog: IconCatalo
   if (state.collection !== MUI_SET) return;
   const variants = el("div", "seg");
   for (const variant of MUI_VARIANTS) {
-    const button = el("button", state.variant === variant ? "active" : "") as HTMLButtonElement;
+    const button = el("button", state.variant === variant ? "active" : "");
     button.type = "button";
     button.textContent = MUI_VARIANT_LABELS[variant];
     button.addEventListener("click", () => {
@@ -305,7 +305,7 @@ function renderCollections(editor: Editor, content: HTMLElement, summary: HTMLEl
 }
 
 function collectionCard(editor: Editor, collection: IconifyCollection, hooks: IconBrowserHooks, catalog: IconCatalog): HTMLButtonElement {
-  const card = el("button", "icon-set-card") as HTMLButtonElement;
+  const card = el("button", "icon-set-card");
   card.type = "button";
   card.title = `${collection.name} - ${collection.total} icons`;
 
@@ -371,7 +371,7 @@ function renderCollectionIcons(editor: Editor, content: HTMLElement, summary: HT
 }
 
 function searchEverywhereButton(editor: Editor): HTMLButtonElement {
-  const button = el("button", "ghost-btn icons-search-all") as HTMLButtonElement;
+  const button = el("button", "ghost-btn icons-search-all");
   button.type = "button";
   button.textContent = "Search all Iconify sets";
   button.addEventListener("click", () => {

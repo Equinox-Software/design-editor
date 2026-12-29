@@ -19,7 +19,12 @@ function setupDom(): Document {
 const doc = setupDom();
 const materialIcons = parseIconSet(new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "../..", "data", "icons-ic.json.gz")).bytes())));
 icons.useSet(materialIcons);
-const { renderChecks, renderComments, renderInspector, renderLayers, renderScreens, renderTokens } = await import("../../src/features/inspector/panels.ts");
+const { renderChecks } = await import("../../src/features/checks/checks-panel.ts");
+const { renderComments } = await import("../../src/features/comments/comments.ts");
+const { renderInspector } = await import("../../src/features/inspector/inspector.ts");
+const { renderLayers } = await import("../../src/features/layers/layers.ts");
+const { renderScreens } = await import("../../src/features/screens/screens.ts");
+const { renderTokens } = await import("../../src/features/tokens/tokens.ts");
 
 function makeEditor(): Editor {
   const design = createDoc("panels");

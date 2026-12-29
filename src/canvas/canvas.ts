@@ -594,7 +594,7 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
     options.comments.forEach((pin, index) => {
       if (pin.resolved) return;
       const s = worldToScreen(view, pin.x, pin.y);
-      const dot = el("button", "comment-pin") as HTMLButtonElement;
+      const dot = el("button", "comment-pin");
       dot.type = "button";
       dot.style.left = `${s.x}px`;
       dot.style.top = `${s.y}px`;

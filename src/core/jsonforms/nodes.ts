@@ -6,8 +6,6 @@ import { drawFormControl, isFormControl } from "./form-layout.ts";
 import { controlInfo, type ControlKind, isLayoutElement, type Messages, readElements, stripElements, translate } from "./controls.ts";
 import { isObject } from "./schema.ts";
 
-// ------------------------------------------------------------ import: ui schema -> design
-
 function textNode(name: string, text: string, x: number, y: number, w: number, h: number, style: Partial<DesignNode> = {}): DesignNode {
   return createNode("text", { name, text, x, y, w, h, fill: "none", ...style });
 }

@@ -3,8 +3,6 @@
 import type { DesignDoc, DesignNode, JsonFormsElement } from "../model.ts";
 import { choicesOf, humanize, isObject, scopeInfo, scopeTail } from "./schema.ts";
 
-// ------------------------------------------------------------ control inference
-
 export type ControlKind =
   | "text"
   | "textarea"

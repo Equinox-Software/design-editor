@@ -17,8 +17,6 @@ import { findStory, stepAt, stepFrame, stepName, storyGaps, wayThrough } from ".
 import { estimateTextWidth, wrapText } from "../core/text-metrics.ts";
 import { brokenLayers, CUSTOM_WIDTH, customViewport, fitScreen, viewports, type CountLines, type Size, type ViewportId, type ViewportPreset } from "../core/viewport.ts";
 
-// ------------------------------------------------------------ session
-
 /** What the preview shows: a frame, how it got there, and the viewport. */
 export class PreviewSession {
   viewportId: ViewportId = "design";

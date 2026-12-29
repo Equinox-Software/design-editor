@@ -15,7 +15,8 @@ const { createDoc, createNode } = await import("../src/core/model.ts");
 type DesignDoc = ReturnType<typeof createDoc>;
 const { computeLayout, updateLayout } = await import("../src/core/layout.ts");
 const { Editor } = await import("../src/core/state.ts");
-const { renderInspector, renderLayers, syncInspectorGeometry } = await import("../src/features/inspector/panels.ts");
+const { renderInspector, syncInspectorGeometry } = await import("../src/features/inspector/inspector.ts");
+const { renderLayers } = await import("../src/features/layers/layers.ts");
 
 function makeDoc(frames: number): DesignDoc {
   const doc = createDoc("bench");

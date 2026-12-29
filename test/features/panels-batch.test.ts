@@ -11,7 +11,7 @@ const window = new Window();
 (globalThis as unknown as { CustomEvent: unknown }).CustomEvent = window.CustomEvent;
 (globalThis as unknown as { Event: unknown }).Event = window.Event;
 const doc = window.document as unknown as Document;
-const { renderInspector } = await import("../../src/features/inspector/panels.ts");
+const { renderInspector } = await import("../../src/features/inspector/inspector.ts");
 
 const PICTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z0i8AAAAASUVORK5CYII=";
 const SIMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><rect x="0" y="0" width="40" height="30" fill="#FF0000"/><text x="4" y="20" font-size="12" fill="#000">Hi</text></svg>`;

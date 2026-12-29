@@ -5,8 +5,6 @@
 import { childPositions } from "../core/layout.ts";
 import { createDoc, createNode, resolveColor, textOfNode, type DesignDoc, type DesignNode, type StackLayout } from "../core/model.ts";
 
-// ------------------------------------------------------------------- export
-
 const RUST_KEYWORDS = new Set([
   "as", "async", "await", "break", "const", "continue", "crate", "dyn", "else", "enum", "extern", "false",
   "fn", "for", "if", "impl", "in", "let", "loop", "match", "mod", "move", "mut", "pub", "ref", "return",
