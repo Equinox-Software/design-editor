@@ -73,6 +73,8 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
   a pause in the editing. The interval is 30 seconds unless changed.
 - **Projects folder** - projects are kept in `C:\dev\slate` on Windows, one folder each. Projects from
   the old folder are moved there on the next start. See [Projects](projects.md).
+- **Projects folder** - projects are kept in `C:\dev\slate` on Windows, one folder each. Projects from
+  the old folder are moved there on the next start. See [Projects](projects.md).
 - **Loading** - everything that loads pulses, also when Windows has its animation effects off:
   boxes in the shape of what is coming, a dot next to messages like "Cloning…", and a bar at the top
   of the window while a design opens.
