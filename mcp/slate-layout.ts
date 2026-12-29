@@ -14,21 +14,21 @@
  *
  * The editor's server answers the same messages over HTTP at /mcp.
  */
-import { parseDesign, serializeDesign } from "../src/format.ts";
-import { computeLayout, boundsOf, fitView, type LayoutEntry } from "../src/layout.ts";
-import { exportJsonForms, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema } from "../src/jsonforms.ts";
-import { DEFAULT_STATE, flowSummary, flowToJson, flowToMermaid, linksOf, readFlow, screenIdOf, screenStateOf, setLinks } from "../src/flow.ts";
-import { mockFramesFor, renderMockImage } from "../src/export-image.ts";
-import { findNode, walkNodes, type DesignDoc, type DesignNode, type JsonFormsElement } from "../src/model.ts";
-import { iconLabel } from "../src/icons.ts";
-import { describeLayers, tasksOf } from "../src/agent-tags.ts";
-import { parseWithLibraries } from "../src/library.ts";
-import { addNode, createComponent, deleteNode, exportI18n, setToken, updateNode } from "../src/edit.ts";
-import { designChecks, formatChecks } from "../src/checks.ts";
-import { base64Png, renderScreenPng } from "../src/raster.ts";
+import { parseDesign, serializeDesign } from "../src/core/format.ts";
+import { computeLayout, boundsOf, fitView, type LayoutEntry } from "../src/core/layout.ts";
+import { exportJsonForms, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema } from "../src/exchange/jsonforms.ts";
+import { DEFAULT_STATE, flowSummary, flowToJson, flowToMermaid, linksOf, readFlow, screenIdOf, screenStateOf, setLinks } from "../src/core/flow.ts";
+import { mockFramesFor, renderMockImage } from "../src/exchange/export-image.ts";
+import { findNode, walkNodes, type DesignDoc, type DesignNode, type JsonFormsElement } from "../src/core/model.ts";
+import { iconLabel } from "../src/core/icons.ts";
+import { describeLayers, tasksOf } from "../src/core/agent-tags.ts";
+import { parseWithLibraries } from "../src/core/library.ts";
+import { addNode, createComponent, deleteNode, exportI18n, setToken, updateNode } from "../src/core/edit.ts";
+import { designChecks, formatChecks } from "../src/core/checks.ts";
+import { base64Png, renderScreenPng } from "../src/exchange/raster.ts";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { readEditorContext } from "../editor-context.ts";
-import { contentVersion, expandHome, listProjects, projectsRoot, writeProjectFile } from "../project-server.ts";
+import { readEditorContext } from "../server/editor-context.ts";
+import { contentVersion, expandHome, listProjects, projectsRoot, writeProjectFile } from "../server/project-server.ts";
 
 const DESIGN_INPUT = {
   design: { type: "string", description: "The .slate design source to work on. Pass this or `path`. Node ids are index paths in the tree (0, 0.1, 0.1.2) and stay stable while the structure does." },

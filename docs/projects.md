@@ -144,7 +144,7 @@ A project can also keep the address of its running app, for the [`Live` tab](liv
 
 ## The API
 
-`serve.ts` exposes the workspace over HTTP (see `project-server.ts`):
+`serve.ts` exposes the workspace over HTTP (see `server/project-server.ts`):
 
 | Route | What it does |
 | --- | --- |

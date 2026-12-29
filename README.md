@@ -147,15 +147,15 @@ flowchart LR
 
 | Layer | Modules | Responsibility |
 | --- | --- | --- |
-| **Editor UI** | `index.html`, `styles.css`, `src/main.ts`, `src/panels.ts`, `src/canvas.ts`, `src/interaction.ts` | Markup, design-system CSS, wiring, reconciling DOM renderer, pointer/keyboard input, panels and inspector |
-| **State & model** | `src/model.ts`, `src/state.ts`, `src/layout.ts`, `src/snap.ts`, `src/structure.ts`, `src/clipboard.ts` | Document tree, selection/undo history, absolute layout with stacks, snapping, grouping and paste |
-| **Pure core** | `src/format.ts`, `src/checks.ts`, `src/flow.ts`, `src/components.ts`, `src/viewport.ts`, `src/agent.ts`, `src/agent-diff.ts`, `src/find.ts`, `src/overview.ts` | `.slate` parse/serialize, design checks, screens/links analysis, framework component looks, responsive rules, local command agent and change previews |
-| **Code bridges** | `src/jsonforms.ts`, `src/form-layout.ts`, `src/egui.ts`, `src/export-image.ts`, `src/icons.ts`, `src/icon-browser.ts` | JSONForms UI schema ⇄ design + MUI previews, egui import/export, SVG/PNG mock sheets, icon catalogs |
-| **Preview & live** | `src/preview.ts`, `src/live.ts`, `src/live-bridge.ts`, `src/live-capture.ts`, `src/live-shot.ts`, `src/live-protocol.ts` | Device previews and navigation, live app proxy/bridge, in-place style editing, page capture and media capture |
-| **Docs & helpers** | `src/i18n.ts`, `src/settings.ts`, `src/projects.ts`, `src/file-session.ts`, `src/docs.ts`, `src/markdown.ts`, `src/mermaid.ts`, `src/theme.ts`, `src/skeleton.ts` | Message catalogs (`.properties` and React `messages.json`), browser settings, workspace client, docs/Markdown/Mermaid rendering, themes, loading skeletons |
-| **Server & workspace** | `serve.ts`, `project-server.ts`, `docs-server.ts`, `live-server.ts`, `build-static.ts` | On-the-fly bundling, static export, git-versioned projects, docs endpoint, loopback live proxy |
+| **Editor UI** | `index.html`, `styles.css`, `src/main.ts`, `src/features/inspector/panels.ts`, `src/canvas/canvas.ts`, `src/canvas/interaction.ts` | Markup, design-system CSS, wiring, reconciling DOM renderer, pointer/keyboard input, panels and inspector |
+| **State & model** | `src/core/model.ts`, `src/core/state.ts`, `src/core/layout.ts`, `src/core/snap.ts`, `src/core/structure.ts`, `src/core/clipboard.ts` | Document tree, selection/undo history, absolute layout with stacks, snapping, grouping and paste |
+| **Pure core** | `src/core/format.ts`, `src/core/checks.ts`, `src/core/flow.ts`, `src/core/components.ts`, `src/core/viewport.ts`, `src/features/agent/agent.ts`, `src/features/agent/agent-diff.ts`, `src/core/find.ts`, `src/exchange/overview.ts` | `.slate` parse/serialize, design checks, screens/links analysis, framework component looks, responsive rules, local command agent and change previews |
+| **Code bridges** | `src/exchange/jsonforms.ts`, `src/exchange/form-layout.ts`, `src/exchange/egui.ts`, `src/exchange/export-image.ts`, `src/core/icons.ts`, `src/features/icons/icon-browser.ts` | JSONForms UI schema ⇄ design + MUI previews, egui import/export, SVG/PNG mock sheets, icon catalogs |
+| **Preview & live** | `src/canvas/preview.ts`, `src/features/live/live.ts`, `src/features/live/live-bridge.ts`, `src/features/live/live-capture.ts`, `src/features/live/live-shot.ts`, `src/shared/live-protocol.ts` | Device previews and navigation, live app proxy/bridge, in-place style editing, page capture and media capture |
+| **Docs & helpers** | `src/core/i18n.ts`, `src/features/settings/settings.ts`, `src/features/projects/projects.ts`, `src/features/projects/file-session.ts`, `src/features/docs/docs.ts`, `src/exchange/markdown.ts`, `src/exchange/mermaid.ts`, `src/core/theme.ts`, `src/ui/skeleton.ts` | Message catalogs (`.properties` and React `messages.json`), browser settings, workspace client, docs/Markdown/Mermaid rendering, themes, loading skeletons |
+| **Server & workspace** | `serve.ts`, `server/project-server.ts`, `server/docs-server.ts`, `server/live-server.ts`, `scripts/build-static.ts` | On-the-fly bundling, static export, git-versioned projects, docs endpoint, loopback live proxy |
 | **Codebase scanner** | `codebase/scan.ts`, `codebase/java-project.ts`, `codebase/java.ts`, `codebase/java-ui.ts`, `codebase/swt-layout.ts` | Finds Tabris/Java pages and JSONForms forms, runs Java builders/templates and draws screens with translated texts |
-| **MCP & tooling** | `mcp/slate-layout.ts`, `src/cli.ts`, `src/edit.ts`, `src/raster.ts`, `tools/vendor-icons.ts`, `bench/render.bench.ts` | Editing/flow/JSONForms/PNG MCP tools, the `slate` CLI, pure editing ops, PNG rasterizer, bundled icon set download, render benchmark |
+| **MCP & tooling** | `mcp/slate-layout.ts`, `cli/cli.ts`, `src/core/edit.ts`, `src/exchange/raster.ts`, `tools/vendor-icons.ts`, `bench/render.bench.ts` | Editing/flow/JSONForms/PNG MCP tools, the `slate` CLI, pure editing ops, PNG rasterizer, bundled icon set download, render benchmark |
 
 The canvas reconciles its DOM: layers keep their elements between renders and
 only changed properties are written. Panels cache on the document revision, so
@@ -232,9 +232,9 @@ This repository is intentionally agent-friendly: the state model is plain data,
 the layout/MCP layer is pure, and every design can be read and written without
 a browser.
 
-- **Read this first:** [`src/format.ts`](src/format.ts) (`.slate` grammar),
-  [`src/model.ts`](src/model.ts) (document types), [`src/layout.ts`](src/layout.ts)
-  (resolved rectangles), [`src/checks.ts`](src/checks.ts) (design findings).
+- **Read this first:** [`src/core/format.ts`](src/core/format.ts) (`.slate` grammar),
+  [`src/core/model.ts`](src/core/model.ts) (document types), [`src/core/layout.ts`](src/core/layout.ts)
+  (resolved rectangles), [`src/core/checks.ts`](src/core/checks.ts) (design findings).
 - **Use the MCP server:** [`mcp/slate-layout.ts`](mcp/slate-layout.ts) exposes
   layout, editing and export tools over stdio. Tools take a design inline
   (`design`) or from a file (`path`); node ids are index paths (`0`, `0.1`,

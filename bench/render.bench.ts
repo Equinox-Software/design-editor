@@ -10,12 +10,12 @@ import { Window } from "happy-dom";
 const window = new Window();
 (globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
 
-const { renderCanvas } = await import("../src/canvas.ts");
-const { createDoc, createNode } = await import("../src/model.ts");
+const { renderCanvas } = await import("../src/canvas/canvas.ts");
+const { createDoc, createNode } = await import("../src/core/model.ts");
 type DesignDoc = ReturnType<typeof createDoc>;
-const { computeLayout, updateLayout } = await import("../src/layout.ts");
-const { Editor } = await import("../src/state.ts");
-const { renderInspector, renderLayers, syncInspectorGeometry } = await import("../src/panels.ts");
+const { computeLayout, updateLayout } = await import("../src/core/layout.ts");
+const { Editor } = await import("../src/core/state.ts");
+const { renderInspector, renderLayers, syncInspectorGeometry } = await import("../src/features/inspector/panels.ts");
 
 function makeDoc(frames: number): DesignDoc {
   const doc = createDoc("bench");

@@ -3,15 +3,15 @@
 
 import { join, resolve, sep } from "node:path";
 import { networkInterfaces } from "node:os";
-import { handleAgentRequest } from "./agent-server.ts";
-import { handleAtlassianRequest } from "./atlassian.ts";
-import { handleDocsRequest } from "./docs-server.ts";
-import { handleDocumentRequest } from "./document-server.ts";
-import { handleRemoteRequest } from "./git-remote.ts";
-import { handleLiveRequest } from "./live-server.ts";
-import { handleProjectsRequest } from "./project-server.ts";
-import { embeddedFile, isPackaged } from "./assets.ts";
-import { buildServerNetworkInfo, isShareHostname, parseServerOptions } from "./src/network.ts";
+import { handleAgentRequest } from "./server/agent-server.ts";
+import { handleAtlassianRequest } from "./server/atlassian.ts";
+import { handleDocsRequest } from "./server/docs-server.ts";
+import { handleDocumentRequest } from "./server/document-server.ts";
+import { handleRemoteRequest } from "./server/git-remote.ts";
+import { handleLiveRequest } from "./server/live-server.ts";
+import { handleProjectsRequest } from "./server/project-server.ts";
+import { embeddedFile, isPackaged } from "./server/assets.ts";
+import { buildServerNetworkInfo, isShareHostname, parseServerOptions } from "./src/shared/network.ts";
 
 const root = import.meta.dir;
 /** The files and folders the page may load; the rest of the repository stays private. */

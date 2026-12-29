@@ -5,7 +5,7 @@
 // statement that fails is skipped, so a page is drawn as far as it can be read.
 
 import type { ClassDecl, Expr, FieldDecl, JavaFile, MethodDecl, Stmt } from "./java.ts";
-import { humanize } from "../src/jsonforms.ts";
+import { humanize } from "../src/exchange/jsonforms.ts";
 
 export interface ScreenSize {
   w: number;

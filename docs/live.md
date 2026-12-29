@@ -79,9 +79,9 @@ before you save, share or export the design.
 
 ## Where the code lives
 
-- `src/live.ts` - the tab: URL handling, connection, controls.
-- `src/live-bridge.ts` - the in-page bridge: overlays, picking
+- `src/features/live/live.ts` - the tab: URL handling, connection, controls.
+- `src/features/live/live-bridge.ts` - the in-page bridge: overlays, picking
   and overrides; `live-bridge-entry.ts` is the served script.
-- `src/live-capture.ts` - turns a page into layers.
-- `live-server.ts` - the proxy and the bridge bundle.
-- `src/live-protocol.ts` - the shared messages and style groups.
+- `src/features/live/live-capture.ts` - turns a page into layers.
+- `server/live-server.ts` - the proxy and the bridge bundle.
+- `src/shared/live-protocol.ts` - the shared messages and style groups.

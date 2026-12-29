@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { parseJava, type JavaFile } from "./java.ts";
 import { JavaUi, PHONE, type JavaSources, type PageResult, type ScreenSize } from "./java-ui.ts";
 import { naturalSize } from "./swt-layout.ts";
-import { mergeMessageFiles, parseProperties } from "../src/i18n.ts";
+import { mergeMessageFiles, parseProperties } from "../src/core/i18n.ts";
 
 export { parseProperties };
 

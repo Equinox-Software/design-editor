@@ -176,13 +176,13 @@ links in settings and has a back button to settings):
    - `GET /api/docs/<slug>` - the Markdown of `docs/<slug>.md`.
    Slugs are restricted to `[a-z0-9-]`, so the endpoints can only read files
    inside `docs/`.
-2. `src/markdown.ts` renders Markdown - headings, paragraphs, fenced and
+2. `src/exchange/markdown.ts` renders Markdown - headings, paragraphs, fenced and
    indented code, nested lists with task items, tables with alignment,
    blockquotes, rules, links, images, autolinks and inline emphasis - always
    HTML-escaped, so a document can never inject markup. Fenced `mermaid`
-   blocks go through `src/mermaid.ts` (flowcharts, sequence diagrams, pie) and
+   blocks go through `src/exchange/mermaid.ts` (flowcharts, sequence diagrams, pie) and
    fall back to code for unsupported diagram types.
-3. `src/docs.ts` builds the sidebar, fetches the selected page and renders it
+3. `src/features/docs/docs.ts` builds the sidebar, fetches the selected page and renders it
    into the panel; `main.ts` wires the tab to the existing panel switching.
 
 Adding a page is just adding a Markdown file to `docs/` - it shows up in the
@@ -197,7 +197,7 @@ written by a company. It is chosen in the panel `Theme and screens`.
 - Light and dark are CSS presets: `:root` holds the light palette,
   `:root[data-theme="dark"]` the dark one, all as custom properties.
 - A custom theme is nine core colors (`bg`, `surface`, `surface-2`, `text`,
-  `muted`, `border`, `accent`, `accent-soft`, `danger`). `src/theme.ts` derives
+  `muted`, `border`, `accent`, `accent-soft`, `danger`). `src/core/theme.ts` derives
   every dependent variable from them - readable text on the accent, hover
   shades, the grid dots, shadows, hairlines - and applies them inline on
   `<html>`. The panel's color grid edits them live, and the same colors can be
@@ -244,7 +244,7 @@ alert in an `egui` project), switching to that framework asks first and lists
 the missing components; the layers stay, but that framework has no look for
 them and the inspector marks them.
 
-Layers are recognized by name, size and content (`src/components.ts`): a layer
+Layers are recognized by name, size and content (`src/core/components.ts`): a layer
 named `... button`, a small box with one centered label, or a low linked box is
 a button; `... field`, `Search ...` or `Input` is a text field; `Chip`, `Card`,
 `Dialog`, `Table`, `Divider`, `Progress` and the parts of JSONForms controls
@@ -252,7 +252,7 @@ work the same way. Dark or saturated fills become the library's primary color,
 light ones its neutral variant. If the guess is wrong, choose the component in
 the inspector's `Responsive` section, or write `component button` (or
 `component none`) in the file. Fonts are used only when they are installed;
-nothing is downloaded. The styles are in `src/looks.ts`.
+nothing is downloaded. The styles are in `src/core/looks.ts`.
 
 ## The .slate format
 
@@ -317,38 +317,38 @@ before the layer tree - see [Comments](comments.md).
 | File | Responsibility |
 | --- | --- |
 | `index.html`, `styles.css` | Markup and the design system (islands over the canvas). |
-| `serve.ts`, `docs-server.ts` | Static server, bundling after a source change, docs endpoints. |
-| `project-server.ts`, `git-remote.ts` | Projects, their versions, and pushing them. |
+| `serve.ts`, `server/docs-server.ts` | Static server, bundling after a source change, docs endpoints. |
+| `server/project-server.ts`, `server/git-remote.ts` | Projects, their versions, and pushing them. |
 | `codebase/` | Reads Java pages, React components and JSONForms forms of a codebase and draws them. |
-| `live-server.ts` | Proxy for local apps in the `Live` tab. |
-| `agent-server.ts`, `editor-context.ts`, `t3.ts`, `mcp/` | Coding agents: T3 Code and MCP. |
-| `atlassian.ts` | Reads from Jira and Confluence. |
-| `document-server.ts` | Typesets the PDF. |
-| `local-requests.ts` | Which requests come from this machine. |
-| `sw.js`, `manifest.webmanifest`, `src/app-shell.ts` | The installable app. |
+| `server/live-server.ts` | Proxy for local apps in the `Live` tab. |
+| `server/agent-server.ts`, `server/editor-context.ts`, `server/t3.ts`, `mcp/` | Coding agents: T3 Code and MCP. |
+| `server/atlassian.ts` | Reads from Jira and Confluence. |
+| `server/document-server.ts` | Typesets the PDF. |
+| `server/local-requests.ts` | Which requests come from this machine. |
+| `sw.js`, `manifest.webmanifest`, `src/platform/app-shell.ts` | The installable app. |
 | `src/main.ts` | Boots the editor, wires panels and tabs. |
-| `src/state.ts` | The `Editor` store: document, selection, undo/redo. |
-| `src/model.ts`, `src/format.ts` | Design document model and `.slate` parse/serialize. |
-| `src/canvas.ts`, `src/interaction.ts`, `src/layout.ts` | Rendering, input handling, layout. |
-| `src/snap.ts`, `src/structure.ts`, `src/clipboard.ts` | Snapping, grouping and spacing, copy and paste. |
-| `src/panels.ts`, `src/layer-drag.ts`, `src/layer-drop.ts` | Layers, inspector, tokens, comments and the `Screens` tab. |
-| `src/components.ts`, `src/looks.ts` | Which component a layer is, and how a look draws it. |
-| `src/instances.ts`, `src/component-view.ts` | Reusable components. |
-| `src/flow.ts`, `src/graph-layout.ts`, `src/screen-map.ts` | Screens and links, laying out graphs, the screen map. |
-| `src/stories.ts`, `src/story-view.ts` | User stories. |
-| `src/tracking.ts`, `src/tracking-view.ts` | Requirements. |
-| `src/viewport.ts`, `src/preview.ts`, `src/devices.ts` | Responsive rules, preview mode and the devices. |
-| `src/checks.ts`, `src/find.ts`, `src/compare.ts` | Design checks, find and replace, comparing versions. |
-| `src/report.ts`, `src/report-tex.ts`, `src/report-diagram.ts`, `src/document-view.ts` | The PDF export. |
-| `src/projects.ts`, `src/file-session.ts`, `src/history-view.ts`, `src/git-view.ts` | Projects, saving, history and pushing. |
-| `src/code-field.ts`, `src/code-text.ts`, `src/highlight.ts` | Code fields and syntax colors. |
-| `src/jsonforms.ts`, `src/form-layout.ts`, `src/egui.ts` | JSONForms and egui code from and to designs. |
-| `src/agent.ts`, `src/agent-tags.ts`, `src/agent-view.ts` | The built-in agent, tags and tasks. |
-| `src/live.ts`, `src/live-bridge.ts`, `src/live-capture.ts` | The `Live` tab. |
-| `src/icons.ts`, `src/mui-icons.ts`, `src/icon-browser.ts` | Icons. |
-| `src/markdown.ts`, `src/mermaid.ts`, `src/docs.ts` | Markdown and Mermaid rendering, the `Docs` tab. |
-| `src/settings.ts`, `src/theme.ts`, `src/fonts.ts` | Settings, themes and fonts. |
-| `src/commands.ts`, `src/palette.ts`, `src/menu.ts`, `src/alert.ts` | Command search, menus and messages. |
-| `src/agent-diff.ts`, `src/edit.ts`, `src/cli.ts`, `src/raster.ts` | Agent change previews and partial apply, pure MCP editing operations, the `slate` CLI and the dependency-free PNG rasterizer. |
-| `src/design-storage.ts`, `src/recovery.ts`, `src/history.ts` | IndexedDB design storage with localStorage fallback/migration, recovery snapshots and labeled undo history. |
-| `src/library.ts`, `src/svg-import.ts`, `src/live-shot.ts`, `src/rasterize.ts` | Shared design files, SVG import, screenshots of live pages, and PNG export in the browser. |
+| `src/core/state.ts` | The `Editor` store: document, selection, undo/redo. |
+| `src/core/model.ts`, `src/core/format.ts` | Design document model and `.slate` parse/serialize. |
+| `src/canvas/canvas.ts`, `src/canvas/interaction.ts`, `src/core/layout.ts` | Rendering, input handling, layout. |
+| `src/core/snap.ts`, `src/core/structure.ts`, `src/core/clipboard.ts` | Snapping, grouping and spacing, copy and paste. |
+| `src/features/inspector/panels.ts`, `src/canvas/layer-drag.ts`, `src/core/layer-drop.ts` | Layers, inspector, tokens, comments and the `Screens` tab. |
+| `src/core/components.ts`, `src/core/looks.ts` | Which component a layer is, and how a look draws it. |
+| `src/core/instances.ts`, `src/features/components/component-view.ts` | Reusable components. |
+| `src/core/flow.ts`, `src/exchange/graph-layout.ts`, `src/exchange/screen-map.ts` | Screens and links, laying out graphs, the screen map. |
+| `src/core/stories.ts`, `src/features/tracking/story-view.ts` | User stories. |
+| `src/core/tracking.ts`, `src/features/tracking/tracking-view.ts` | Requirements. |
+| `src/core/viewport.ts`, `src/canvas/preview.ts`, `src/core/devices.ts` | Responsive rules, preview mode and the devices. |
+| `src/core/checks.ts`, `src/core/find.ts`, `src/core/compare.ts` | Design checks, find and replace, comparing versions. |
+| `src/exchange/report.ts`, `src/exchange/report-tex.ts`, `src/exchange/report-diagram.ts`, `src/features/document/document-view.ts` | The PDF export. |
+| `src/features/projects/projects.ts`, `src/features/projects/file-session.ts`, `src/features/versions/history-view.ts`, `src/features/versions/git-view.ts` | Projects, saving, history and pushing. |
+| `src/features/code/code-field.ts`, `src/exchange/code-text.ts`, `src/exchange/highlight.ts` | Code fields and syntax colors. |
+| `src/exchange/jsonforms.ts`, `src/exchange/form-layout.ts`, `src/exchange/egui.ts` | JSONForms and egui code from and to designs. |
+| `src/features/agent/agent.ts`, `src/core/agent-tags.ts`, `src/features/agent/agent-view.ts` | The built-in agent, tags and tasks. |
+| `src/features/live/live.ts`, `src/features/live/live-bridge.ts`, `src/features/live/live-capture.ts` | The `Live` tab. |
+| `src/core/icons.ts`, `src/core/mui-icons.ts`, `src/features/icons/icon-browser.ts` | Icons. |
+| `src/exchange/markdown.ts`, `src/exchange/mermaid.ts`, `src/features/docs/docs.ts` | Markdown and Mermaid rendering, the `Docs` tab. |
+| `src/features/settings/settings.ts`, `src/core/theme.ts`, `src/core/fonts.ts` | Settings, themes and fonts. |
+| `src/ui/commands.ts`, `src/ui/palette.ts`, `src/ui/menu.ts`, `src/ui/alert.ts` | Command search, menus and messages. |
+| `src/features/agent/agent-diff.ts`, `src/core/edit.ts`, `cli/cli.ts`, `src/exchange/raster.ts` | Agent change previews and partial apply, pure MCP editing operations, the `slate` CLI and the dependency-free PNG rasterizer. |
+| `src/platform/design-storage.ts`, `src/features/versions/recovery.ts`, `src/core/history.ts` | IndexedDB design storage with localStorage fallback/migration, recovery snapshots and labeled undo history. |
+| `src/core/library.ts`, `src/exchange/svg-import.ts`, `src/features/live/live-shot.ts`, `src/platform/rasterize.ts` | Shared design files, SVG import, screenshots of live pages, and PNG export in the browser. |

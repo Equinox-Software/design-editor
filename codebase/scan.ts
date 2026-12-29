@@ -5,12 +5,12 @@
 import { readdir } from "node:fs/promises";
 import { closeSync, openSync, readFileSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { drawForm } from "../src/form-layout.ts";
+import { drawForm } from "../src/exchange/form-layout.ts";
 import { drawReactScreen, findReactScreens, type ReactScreen } from "./react.ts";
-import { parseUiSchema } from "../src/jsonforms.ts";
-import { createDoc, type DesignDoc, type DesignNode } from "../src/model.ts";
+import { parseUiSchema } from "../src/exchange/jsonforms.ts";
+import { createDoc, type DesignDoc, type DesignNode } from "../src/core/model.ts";
 import { JavaProject, PAGE_CLASS } from "./java-project.ts";
-import { isMessageFile, mergeMessageFiles, messagesLanguage, type Messages } from "../src/i18n.ts";
+import { isMessageFile, mergeMessageFiles, messagesLanguage, type Messages } from "../src/core/i18n.ts";
 import { PHONE, type Picture, type ScreenSize } from "./java-ui.ts";
 import { DEFAULT_LOOK, drawPage, type AppLook, type StoredPicture } from "./swt-layout.ts";
 

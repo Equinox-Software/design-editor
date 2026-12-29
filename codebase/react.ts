@@ -2,11 +2,11 @@
 // components of TSX/JSX files and draws each as an editable sketch screen from
 // its JSX tree - common MUI and daisyUI components, props, text and labels.
 
-import { createNode, type Border, type BoxShadow, type DesignNode } from "../src/model.ts";
-import { estimateTextWidth, wrapText } from "../src/export-image.ts";
-import { humanize } from "../src/jsonforms.ts";
-import { muiIcon } from "../src/mui-icons.ts";
-import type { Messages } from "../src/i18n.ts";
+import { createNode, type Border, type BoxShadow, type DesignNode } from "../src/core/model.ts";
+import { estimateTextWidth, wrapText } from "../src/exchange/export-image.ts";
+import { humanize } from "../src/exchange/jsonforms.ts";
+import { muiIcon } from "../src/core/mui-icons.ts";
+import type { Messages } from "../src/core/i18n.ts";
 import {
   classifyValue,
   findJsxComponents,

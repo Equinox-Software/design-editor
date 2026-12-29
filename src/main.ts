@@ -1,12 +1,12 @@
 // Boots the editor: builds the toolbar, wires panels, the agent chat, the
 // code/tokens drawers and the render loop.
 
-import { alertBox, createToaster, levelIcon, say } from "./alert.ts";
-import type { DesignDoc, DesignNode, IconRef, JsonFormsElement } from "./model.ts";
-import { createDoc, createNode, findNode, newCommentId, walkNodes } from "./model.ts";
-import { Editor, type Tool } from "./state.ts";
-import { fitBounds, hitTest, type Bounds } from "./layout.ts";
-import { renderCanvas, screenToWorld, type CanvasRefs } from "./canvas.ts";
+import { alertBox, createToaster, levelIcon, say } from "./ui/alert.ts";
+import type { DesignDoc, DesignNode, IconRef, JsonFormsElement } from "./core/model.ts";
+import { createDoc, createNode, findNode, newCommentId, walkNodes } from "./core/model.ts";
+import { Editor, type Tool } from "./core/state.ts";
+import { fitBounds, hitTest, type Bounds } from "./core/layout.ts";
+import { renderCanvas, screenToWorld, type CanvasRefs } from "./canvas/canvas.ts";
 import {
   attachInteractions,
   deleteSelection,
@@ -18,28 +18,28 @@ import {
   reorder,
   ungroupSelection,
   zoomAt,
-} from "./interaction.ts";
-import { copyLayers } from "./clipboard.ts";
-import { boxOf } from "./snap.ts";
-import { dropPlace, moveInto } from "./structure.ts";
-import { designChecks, type CheckFinding } from "./checks.ts";
-import type { Command } from "./commands.ts";
-import { createMenu, type MenuItem } from "./menu.ts";
-import { createPalette } from "./palette.ts";
-import { parseDesign, serializeDesign } from "./format.ts";
-import { parseWithLibraries } from "./library.ts";
-import { createAgentView } from "./agent-view.ts";
-import { agentInfo, shareContext, type AgentInfo } from "./coding-agents.ts";
-import { expandLayer, listedLayers, renderChecks, renderComments, renderInspector, renderLayers, renderOverview, renderScreens, renderTokens, setLayerFilter, syncInspectorGeometry } from "./panels.ts";
-import { exportJsonForms, exportJsonFormsBundle, DATA_SCHEMA_VALUES, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema, readJsonFormsBundle, uiSchemaValues } from "./jsonforms.ts";
-import { messagesToJson, messagesToProperties, parseMessagesJson } from "./i18n.ts";
-import { addScreen, findScreenFrame, rootFrameOf, screenIdOf, screenStateOf } from "./flow.ts";
-import { browserLineCounter, createPreview } from "./preview.ts";
-import { createFontRow } from "./font-settings.ts";
-import { loadOwnFont } from "./fonts.ts";
-import { createDeviceList } from "./device-settings.ts";
-import { devices, loadDevices, setDevices } from "./devices.ts";
-import { viewports } from "./viewport.ts";
+} from "./canvas/interaction.ts";
+import { copyLayers } from "./core/clipboard.ts";
+import { boxOf } from "./core/snap.ts";
+import { dropPlace, moveInto } from "./core/structure.ts";
+import { designChecks, type CheckFinding } from "./core/checks.ts";
+import type { Command } from "./ui/commands.ts";
+import { createMenu, type MenuItem } from "./ui/menu.ts";
+import { createPalette } from "./ui/palette.ts";
+import { parseDesign, serializeDesign } from "./core/format.ts";
+import { parseWithLibraries } from "./core/library.ts";
+import { createAgentView } from "./features/agent/agent-view.ts";
+import { agentInfo, shareContext, type AgentInfo } from "./features/agent/coding-agents.ts";
+import { expandLayer, listedLayers, renderChecks, renderComments, renderInspector, renderLayers, renderOverview, renderScreens, renderTokens, setLayerFilter, syncInspectorGeometry } from "./features/inspector/panels.ts";
+import { exportJsonForms, exportJsonFormsBundle, DATA_SCHEMA_VALUES, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema, readJsonFormsBundle, uiSchemaValues } from "./exchange/jsonforms.ts";
+import { messagesToJson, messagesToProperties, parseMessagesJson } from "./core/i18n.ts";
+import { addScreen, findScreenFrame, rootFrameOf, screenIdOf, screenStateOf } from "./core/flow.ts";
+import { browserLineCounter, createPreview } from "./canvas/preview.ts";
+import { createFontRow } from "./features/settings/font-settings.ts";
+import { loadOwnFont } from "./core/fonts.ts";
+import { createDeviceList } from "./features/settings/device-settings.ts";
+import { devices, loadDevices, setDevices } from "./core/devices.ts";
+import { viewports } from "./core/viewport.ts";
 import {
   applyTheme,
   defaultTheme,
@@ -51,46 +51,46 @@ import {
   THEME_COLORS,
   type ThemeMode,
   type ThemeState,
-} from "./theme.ts";
-import { createDocsView } from "./docs.ts";
-import { createLiveView } from "./live.ts";
-import { createProjectsView, drawCodeScreens, readProjectFile, type CodeDesign, type ProjectInfo } from "./projects.ts";
-import { createFileSession, storedFile } from "./file-session.ts";
-import { createCompareView } from "./compare-view.ts";
-import { applyLayerChange, compareDesigns, placeBeside, takeScreen } from "./compare.ts";
-import { createFindView } from "./find-view.ts";
-import { attachLayerDrag } from "./layer-drag.ts";
-import { captureIntoDesign } from "./live-capture.ts";
-import { pageMockImage } from "./live-shot.ts";
-import { createSettingsView, loadSettings, saveSettings, type Settings } from "./settings.ts";
-import { askToNotify, installer, notify, openLaunchedFiles, registerApp, watchInstall } from "./app-shell.ts";
-import { openDocumentDialog } from "./document-view.ts";
-import { downloadFile, rasterize } from "./rasterize.ts";
-import { createGitView } from "./git-view.ts";
-import { createHistoryView } from "./history-view.ts";
-import { createTrackingView } from "./tracking-view.ts";
-import { countOverrides, createComponent, detachCopy, dissolveComponent, insertCopy, insertKitComponent, renderComponents, resetCopy, selectedCopy } from "./component-view.ts";
-import { componentObstacle, mastersOf } from "./instances.ts";
-import { ask } from "./dialog.ts";
-import { exportEgui, importEgui } from "./egui.ts";
-import { renderMarkdown } from "./markdown.ts";
-import { createCodeField } from "./code-field.ts";
-import { checkJson, checkSlate, formatJson, formatSlate, suggestJson, suggestSlate } from "./code-text.ts";
-import { renderMermaid } from "./mermaid.ts";
-import { renderMockImage, type MockImage } from "./export-image.ts";
-import { componentsFor, componentLabel, frameworkLabel, isFramework, missingComponents, missingSummary, type ComponentId, type Framework } from "./components.ts";
-import { isLook, LOOKS, type Look } from "./looks.ts";
-import { welcomeDoc } from "./welcome.ts";
-import { createDesignStorage, indexedDbKeyValue, safeLocalStorage } from "./design-storage.ts";
-import { createRecoveryStore, type RecoverySnapshot } from "./recovery.ts";
-import { showPageGlyphs } from "./glyphs.ts";
-import { iconName, icons } from "./icons.ts";
-import { addRulerGuide, moveRulerGuide, removeRulerGuide } from "./measurements.ts";
-import { importSvgIntoDoc, parseSvgLayers } from "./svg-import.ts";
-import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./icon-browser.ts";
-import { isLoopbackHostname } from "./live-protocol.ts";
-import { preferredShareUrl, type ServerNetworkInfo } from "./network.ts";
-import { installTooltips } from "./tooltip.ts";
+} from "./core/theme.ts";
+import { createDocsView } from "./features/docs/docs.ts";
+import { createLiveView } from "./features/live/live.ts";
+import { createProjectsView, drawCodeScreens, readProjectFile, type CodeDesign, type ProjectInfo } from "./features/projects/projects.ts";
+import { createFileSession, storedFile } from "./features/projects/file-session.ts";
+import { createCompareView } from "./features/versions/compare-view.ts";
+import { applyLayerChange, compareDesigns, placeBeside, takeScreen } from "./core/compare.ts";
+import { createFindView } from "./features/find/find-view.ts";
+import { attachLayerDrag } from "./canvas/layer-drag.ts";
+import { captureIntoDesign } from "./features/live/live-capture.ts";
+import { pageMockImage } from "./features/live/live-shot.ts";
+import { createSettingsView, loadSettings, saveSettings, type Settings } from "./features/settings/settings.ts";
+import { askToNotify, installer, notify, openLaunchedFiles, registerApp, watchInstall } from "./platform/app-shell.ts";
+import { openDocumentDialog } from "./features/document/document-view.ts";
+import { downloadFile, rasterize } from "./platform/rasterize.ts";
+import { createGitView } from "./features/versions/git-view.ts";
+import { createHistoryView } from "./features/versions/history-view.ts";
+import { createTrackingView } from "./features/tracking/tracking-view.ts";
+import { countOverrides, createComponent, detachCopy, dissolveComponent, insertCopy, insertKitComponent, renderComponents, resetCopy, selectedCopy } from "./features/components/component-view.ts";
+import { componentObstacle, mastersOf } from "./core/instances.ts";
+import { ask } from "./ui/dialog.ts";
+import { exportEgui, importEgui } from "./exchange/egui.ts";
+import { renderMarkdown } from "./exchange/markdown.ts";
+import { createCodeField } from "./features/code/code-field.ts";
+import { checkJson, checkSlate, formatJson, formatSlate, suggestJson, suggestSlate } from "./exchange/code-text.ts";
+import { renderMermaid } from "./exchange/mermaid.ts";
+import { renderMockImage, type MockImage } from "./exchange/export-image.ts";
+import { componentsFor, componentLabel, frameworkLabel, isFramework, missingComponents, missingSummary, type ComponentId, type Framework } from "./core/components.ts";
+import { isLook, LOOKS, type Look } from "./core/looks.ts";
+import { welcomeDoc } from "./features/projects/welcome.ts";
+import { createDesignStorage, indexedDbKeyValue, safeLocalStorage } from "./platform/design-storage.ts";
+import { createRecoveryStore, type RecoverySnapshot } from "./features/versions/recovery.ts";
+import { showPageGlyphs } from "./ui/glyphs.ts";
+import { iconName, icons } from "./core/icons.ts";
+import { addRulerGuide, moveRulerGuide, removeRulerGuide } from "./core/measurements.ts";
+import { importSvgIntoDoc, parseSvgLayers } from "./exchange/svg-import.ts";
+import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./features/icons/icon-browser.ts";
+import { isLoopbackHostname } from "./shared/live-protocol.ts";
+import { preferredShareUrl, type ServerNetworkInfo } from "./shared/network.ts";
+import { installTooltips } from "./ui/tooltip.ts";
 
 const $ = <T extends HTMLElement>(selector: string): T => {
   const node = document.querySelector(selector);

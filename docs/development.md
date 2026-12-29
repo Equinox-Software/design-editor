@@ -43,11 +43,11 @@ trust. It stays off by default.
 
 ## End-to-end tests and release smoke checks
 
-`test/server.e2e.test.ts` starts a real server against a temporary workspace
+`test/e2e/server.e2e.test.ts` starts a real server against a temporary workspace
 and checks the page shell, bundle, docs, icons, network info, project
 create/save/conflict/history flow, path guards and the Live proxy.
-`test/static.e2e.test.ts` builds a static export into a temp folder and serves
-it through its `vercel.json` rewrites. `test/targets.e2e.test.ts` covers the
+`test/e2e/static.e2e.test.ts` builds a static export into a temp folder and serves
+it through its `vercel.json` rewrites. `test/e2e/targets.e2e.test.ts` covers the
 desktop packaging assets and icons, the Android manifest/resources/WebView
 asset contract and the shared smoke launcher.
 
@@ -61,7 +61,7 @@ required asset in the Android APK.
 
 ## Static export and deployment
 
-`build-static.ts` bundles the client and writes `dist/index.html` as a
+`scripts/build-static.ts` bundles the client and writes `dist/index.html` as a
 self-contained single file: the stylesheet, client bundle, Slate mark, Docs
 pages and the MUI icon catalog are embedded (the favicon becomes a data URL),
 so you can open `dist/index.html` directly from disk or copy that one file
@@ -155,7 +155,7 @@ and panel costs on growing documents before and after a change.
 
 Routes that start programs or use somebody's sign-in (agents, MCP, Jira and Confluence, git push,
 PDF export) answer only requests that come from this machine and are addressed to it. New routes
-of that kind use `isLocalRequest` from `local-requests.ts`.
+of that kind use `isLocalRequest` from `server/local-requests.ts`.
 
 ## The app's cache
 

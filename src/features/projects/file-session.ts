@@ -1,0 +1,173 @@
+// The project file a design belongs to: whether it has unsaved changes, saving
+// without overwriting somebody else's work, and noticing newer versions.
+
+import type { Toast } from "../../ui/alert.ts";
+import type { Editor, OpenFile } from "../../core/state.ts";
+import { parseDesign, serializeDesign } from "../../core/format.ts";
+import { parseWithLibraries } from "../../core/library.ts";
+import type { DesignDoc } from "../../core/model.ts";
+import { ask } from "../../ui/dialog.ts";
+import { readProjectFile, SaveConflict, saveProjectFile } from "./projects.ts";
+import { safeLocalStorage } from "../../platform/design-storage.ts";
+
+/** A short stand-in for a design's text, to notice changes without keeping a copy of it. */
+export function fingerprint(text: string): string {
+  let a = 0xdeadbeef;
+  let b = 0x41c6ce57;
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    a = Math.imul(a ^ code, 2654435761);
+    b = Math.imul(b ^ code, 1597334677);
+  }
+  return `${text.length.toString(36)}-${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}`;
+}
+
+const FILE_KEY = "slate.project";
+
+/** The file the design in the browser belonged to when the page was closed. */
+export function storedFile(storage: Pick<Storage, "getItem">): OpenFile | null {
+  try {
+    const value = JSON.parse(storage.getItem(FILE_KEY) ?? "null") as Partial<OpenFile> | null;
+    if (typeof value?.project !== "string" || typeof value.path !== "string") return null;
+    return { project: value.project, path: value.path, version: typeof value.version === "string" ? value.version : null, saved: typeof value.saved === "string" ? value.saved : null };
+  } catch {
+    return null;
+  }
+}
+
+export interface FileSessionHooks {
+  toast: Toast;
+  /** Called when the file, or whether it has unsaved changes, may have changed. */
+  changed(): void;
+  saved(project: string): void;
+  compare(title: string, before: { label: string; doc: DesignDoc }, after: { label: string; doc: DesignDoc }): void;
+}
+
+export interface FileSession {
+  isDirty(): boolean;
+  /** Compares the design with what was last saved, given its current text. */
+  check(text?: string): void;
+  /** Opens the text of a project file, resolving its shared libraries. */
+  opened(project: string, path: string, text: string, version: string | null): Promise<void>;
+  /** Saves to the project, with a note about the change; false when there is no project file or it did not work. */
+  save(note?: string): Promise<boolean>;
+  /** Looks for a newer version on the server. */
+  refresh(): Promise<void>;
+}
+
+const message = (cause: unknown): string => (cause instanceof Error ? cause.message : String(cause));
+
+export function createFileSession(editor: Editor, hooks: FileSessionHooks): FileSession {
+  const local = safeLocalStorage();
+  let dirty = false;
+  let busy: Promise<boolean> | null = null;
+  /** A newer version that was already asked about. */
+  let declined: string | null = null;
+
+  const rememberFile = (file: OpenFile | null): void => {
+    if (!local) return;
+    try {
+      if (file) local.setItem(FILE_KEY, JSON.stringify(file));
+      else local.removeItem(FILE_KEY);
+    } catch {
+      // Storage may be full or unavailable; the open design still works.
+    }
+  };
+
+  const setFile = (file: OpenFile | null): void => {
+    editor.file = file;
+    rememberFile(file);
+  };
+
+  const check = (text = serializeDesign(editor.doc)): void => {
+    const { file } = editor;
+    rememberFile(file);
+    dirty = file !== null && file.saved !== fingerprint(text);
+    hooks.changed();
+  };
+
+  const parseProject = (project: string, path: string, text: string): Promise<DesignDoc> =>
+    parseWithLibraries(text, path, async (relative) => {
+      try {
+        return (await readProjectFile(project, relative)).text;
+      } catch {
+        return null;
+      }
+    });
+
+  const opened: FileSession["opened"] = async (project, path, text, version) => {
+    const doc = await parseProject(project, path, text);
+    declined = null;
+    editor.replaceDoc(doc, { file: { project, path, version, saved: fingerprint(serializeDesign(doc)) }, label: "Opened design" });
+    setFile(editor.file);
+    check();
+  };
+
+  const write = async (file: OpenFile, base: string | null | undefined, note = ""): Promise<boolean> => {
+    const text = serializeDesign(editor.doc);
+    const result = await saveProjectFile(file.project, file.path, text, base, note);
+    // The design may have been changed, or another one opened, while the file was written.
+    if (editor.file?.project === file.project && editor.file.path === file.path) setFile({ ...file, version: result.content, saved: fingerprint(text) });
+    declined = null;
+    check();
+    hooks.saved(file.project);
+    hooks.toast(`Saved ${file.project}/${file.path}${result.version ? ` · ${result.version.short}` : ""}`, "success");
+    return true;
+  };
+
+  const resolve = async (file: OpenFile, isSaving: boolean): Promise<boolean> => {
+    const current = await readProjectFile(file.project, file.path);
+    const answer = await ask(
+      "This file has a newer version",
+      `${file.path} was changed by someone else, or in another window, since you opened it. ${dirty || isSaving ? "You also have changes of your own." : ""}`,
+      [
+        { id: "compare", label: "Compare" },
+        { id: "theirs", label: "Open the newer one" },
+        ...(dirty || isSaving ? [{ id: "mine" as const, label: "Overwrite with mine", kind: "danger" as const }] : []),
+      ],
+    );
+    if (answer === "compare") hooks.compare("Your design and the newer file", { label: "Newer file", doc: parseDesign(current.text) }, { label: "Your design", doc: editor.doc });
+    if (answer === "theirs") {
+      await opened(file.project, file.path, current.text, current.version);
+      hooks.toast("Opened the newer version - undo brings yours back");
+    }
+    if (answer === "mine") return write(file, undefined);
+    if (answer !== "theirs") declined = current.version;
+    return false;
+  };
+
+  const save = (note?: string): Promise<boolean> => {
+    if (busy) return busy;
+    const { file } = editor;
+    if (!file) return Promise.resolve(false);
+    busy = write(file, file.version ?? (file.saved === null ? null : undefined), note)
+      .catch((cause: unknown) => {
+        if (cause instanceof SaveConflict) return resolve(file, true);
+        throw cause;
+      })
+      .catch((cause: unknown) => {
+        hooks.toast(`Could not save: ${message(cause)}`, "error");
+        return false;
+      })
+      .finally(() => {
+        busy = null;
+      });
+    return busy;
+  };
+
+  const refresh = async (): Promise<void> => {
+    const { file } = editor;
+    if (!file?.version || busy) return;
+    const current = await readProjectFile(file.project, file.path).catch(() => null);
+    if (!current || current.version === null || current.version === file.version || current.version === declined || editor.file !== file || busy) return;
+    if (!dirty) {
+      await opened(file.project, file.path, current.text, current.version);
+      hooks.toast(`${file.path} was changed - opened the newer version`);
+      return;
+    }
+    declined = current.version;
+    await resolve(file, false);
+  };
+
+  return { isDirty: () => dirty, check, opened, save, refresh };
+}
