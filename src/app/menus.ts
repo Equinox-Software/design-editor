@@ -99,7 +99,8 @@ function fileItems(editor: Editor, actions: Actions, views: Views, arePanelsShow
     { label: "Search everything", shortcut: keys("K"), run: actions.search },
     { label: "Settings", run: () => views.open("settings") },
     { label: "Welcome tour", run: actions.welcomeTour },
-    { label: "Reset getting started checklist", run: actions.resetOnboarding },
+    { label: "What's new", run: actions.whatsNew },
+    { label: "Reset feature hints", run: actions.resetFeatureHints },
     { label: "Keyboard shortcuts", shortcut: "?", run: () => actions.docs("shortcuts") },
   ];
 }

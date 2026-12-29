@@ -6,11 +6,9 @@ import type { DesignDoc } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { devices } from "../core/devices.ts";
 import { viewports } from "../core/viewport.ts";
-import { safeLocalStorage } from "../platform/design-storage.ts";
 import { isLoopbackHostname } from "../shared/live-protocol.ts";
 import { preferredShareUrl, type ServerNetworkInfo } from "../shared/network.ts";
 import { el } from "../ui/dom.ts";
-import { markOnboardingStep } from "../ui/onboarding.ts";
 import { toast } from "./toast.ts";
 
 function base64UrlEncode(bytes: Uint8Array): string {
@@ -118,7 +116,6 @@ export async function shareLink(doc: DesignDoc, optionsOrReview: ShareOptions | 
   } catch {
     toast("Link is in the address bar", "success");
   }
-  markOnboardingStep("share", safeLocalStorage());
 }
 
 export async function shareOnLocalNetwork(doc: DesignDoc): Promise<void> {
@@ -134,7 +131,6 @@ export async function shareOnLocalNetwork(doc: DesignDoc): Promise<void> {
   try {
     await navigator.clipboard.writeText(url.href);
     toast(`Network review link copied (${url.host})`, "success");
-    markOnboardingStep("share", safeLocalStorage());
   } catch {
     toast("Could not copy the network link", "error");
   }

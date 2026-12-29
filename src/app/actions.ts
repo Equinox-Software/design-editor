@@ -46,5 +46,6 @@ export interface Actions {
   openTheme(): void;
   docs(page?: string): void;
   welcomeTour(): void;
-  resetOnboarding(): void;
+  whatsNew(): void;
+  resetFeatureHints(): void;
 }

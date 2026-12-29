@@ -12,7 +12,6 @@ import { brandMarkSrc } from "../../ui/brand.ts";
 import { el } from "../../ui/dom.ts";
 import { colorField, glyphAction, numberField, section } from "../../ui/fields.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
-import { createOnboardingChecklist } from "../../ui/onboarding.ts";
 import { selectionKey, stale } from "../../ui/stale.ts";
 import { renderComponentInspector, renderSlotInspector } from "./component.ts";
 import { renderIconInspector, renderImageInspector } from "./images.ts";
@@ -45,7 +44,7 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
   const ids = editor.selectedIds();
 
   if (ids.length === 0) {
-    container.appendChild(emptyHint(editor));
+    container.appendChild(emptyHint());
     return;
   }
 
@@ -178,7 +177,7 @@ function renderGeometry(editor: Editor, container: HTMLElement, node: DesignNode
   }
 }
 
-function emptyHint(editor: Editor): HTMLElement {
+function emptyHint(): HTMLElement {
   const empty = el("div", "insp-empty");
   const brandSrc = brandMarkSrc().replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   empty.innerHTML =
@@ -188,7 +187,5 @@ function emptyHint(editor: Editor): HTMLElement {
     '<div class="insp-empty-keys"><kbd>V</kbd> select &nbsp; <kbd>R</kbd> rectangle &nbsp; <kbd>T</kbd> text<br />' +
     "<kbd>Space</kbd>+drag to pan &nbsp; <kbd>Ctrl</kbd>+scroll to zoom<br />" +
     "<kbd>?</kbd> all shortcuts</div>";
-  const onboarding = createOnboardingChecklist(editor);
-  if (onboarding) empty.appendChild(onboarding);
   return empty;
 }

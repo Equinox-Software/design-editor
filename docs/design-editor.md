@@ -111,6 +111,11 @@ dark and company themes.
   complete MUI icons under their MUI names, with search across one set or all;
   an icon is a layer, placed with the tab or the icon tool (`I`) and
   edited in the inspector (see [Icons](icons.md)).
+- **What's new and feature hints** - after an update a compact card shows the newest
+  highlights from the changelog (also under **What's new** in the menu and command
+  palette). The first time Screens, Icons, Live, Checks or the preview opens, a
+  spotlight hint explains it; **Skip all tips** dismisses them and **Reset feature
+  hints** brings them back.
 - **Files** (the file menu) - save/open `.slate` files, open JSONForms JSON files, share via
   URL hash, autosave to IndexedDB (migrating localStorage and falling back to
   it when needed). **Copy review link** adds

@@ -167,6 +167,44 @@ describe("projects view", () => {
     expect(JSON.parse(h.calls.find((call) => call.method === "POST" && call.url === "api/projects")!.body)).toMatchObject({ template: "egui-app" });
   });
 
+  test("the template gallery groups by use case and filters by search", async () => {
+    document.body.replaceChildren();
+    const templates = [
+      { id: "shop-flow", label: "Shop flow", description: "Linked screens", category: "mobile" },
+      { id: "dashboard", label: "Operations dashboard", description: "Cards and chart", category: "dashboard" },
+      { id: "search-form", label: "Search form", description: "MUI controls", category: "form" },
+      { id: "custom:brand", label: "Brand kit", description: "Your own template", category: "custom" },
+    ];
+    const request = (async (input: RequestInfo | URL) => {
+      if (String(input) === "api/projects") return Response.json({ root: "/workspace", templates, projects: [] });
+      return new Response("not found", { status: 404 });
+    }) as typeof fetch;
+    const container = document.createElement("div");
+    const view = createProjectsView(container, { openFile: () => {}, active: () => null, toast: () => {} }, { request });
+    await view.reload();
+    view.openWizard("new");
+    const dialog = document.querySelector(".wizard") as HTMLElement;
+    expect([...dialog.querySelectorAll(".template-group-title")].map((entry) => entry.textContent)).toEqual([
+      "Mobile app",
+      "Dashboard",
+      "Form flow",
+      "Your templates",
+    ]);
+    expect(dialog.querySelector(".template-count")?.textContent).toBe("4 templates");
+    const visible = () =>
+      [...dialog.querySelectorAll<HTMLElement>(".template-card")].filter((card) => !card.classList.contains("hidden")).map((card) => card.dataset.template);
+    expect(visible()).toEqual(["shop-flow", "dashboard", "search-form", "custom:brand"]);
+    const search = dialog.querySelector(".template-search") as HTMLInputElement;
+    search.value = "chart";
+    search.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("input"));
+    expect(visible()).toEqual(["dashboard"]);
+    expect(dialog.querySelector(".template-count")?.textContent).toBe("1 of 4");
+    search.value = "nothing matches";
+    search.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("input"));
+    expect(visible()).toEqual([]);
+    expect(dialog.querySelector(".template-empty")?.classList.contains("hidden")).toBe(false);
+  });
+
   test("the git import wizard clones a repository", async () => {
     const h = await setup();
     h.view.openWizard("git");

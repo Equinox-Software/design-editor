@@ -67,7 +67,7 @@ const ROUTES: Record<string, Handler> = {
 
   "GET /api/projects": async ({ root }) => ({
     root: resolve(root),
-    templates: (await listTemplates(root)).map(({ id, label, description }) => ({ id, label, description })),
+    templates: (await listTemplates(root)).map(({ id, label, description, category }) => ({ id, label, description, category })),
     projects: await listProjects(root),
   }),
   "POST /api/projects": async ({ root, body }) => {

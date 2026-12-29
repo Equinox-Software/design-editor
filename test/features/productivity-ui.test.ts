@@ -35,20 +35,11 @@ const { renderLayers } = await import("../../src/features/layers/layers.ts");
 const { renderComments } = await import("../../src/features/comments/comments.ts");
 const { colorField, rememberColor, recentColors, documentColors } = await import("../../src/ui/fields.ts");
 const { createSelectionToolbar } = await import("../../src/app/selection-toolbar.ts");
-const { createOnboardingChecklist, dismissOnboarding, loadOnboarding } = await import("../../src/ui/onboarding.ts");
 const { createSaveStatus } = await import("../../src/app/save-status.ts");
 const { shareDoc } = await import("../../src/app/share-link.ts");
 const { createPreview } = await import("../../src/canvas/preview.ts");
 
 const div = (): HTMLElement => doc.createElement("div");
-const memory = () => {
-  const values = new Map<string, string>();
-  return {
-    getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => void values.set(key, value),
-    removeItem: (key: string) => void values.delete(key),
-  };
-};
 beforeEach(() => {
   window.localStorage.clear();
 });
@@ -156,31 +147,6 @@ describe("quick selection toolbar", () => {
     bar.querySelector<HTMLButtonElement>('button[aria-label="Distribute horizontally"]')!.click();
     const xs = [a, b, c].map((node) => findNode(editor.doc.root, node.id)!.x);
     expect(xs).toEqual([0, 125, 250]);
-  });
-});
-
-describe("onboarding checklist", () => {
-  test("renders steps, completes one and dismisses", () => {
-    const editor = new Editor(createDoc());
-    const storage = memory();
-    const section = createOnboardingChecklist(editor, storage)!;
-    doc.body.appendChild(section);
-    expect(section.querySelectorAll(".onboarding-item")).toHaveLength(5);
-    expect(section.querySelector(".onboarding-count")?.textContent).toBe("0 of 5");
-    const actions: string[] = [];
-    const listener = (event: Event): void => {
-      actions.push((event as CustomEvent<{ step: string }>).detail.step);
-    };
-    window.addEventListener("editor:onboarding-action", listener);
-    section.querySelector<HTMLButtonElement>('.onboarding-step[data-step="preview"]')!.click();
-    expect(actions).toEqual(["preview"]);
-    expect(loadOnboarding(storage).completed).toContain("preview");
-    expect(section.querySelector(".onboarding-count")?.textContent).toBe("1 of 5");
-    window.removeEventListener("editor:onboarding-action", listener);
-    section.querySelector<HTMLButtonElement>(".onboarding-dismiss")!.click();
-    expect(loadOnboarding(storage).dismissed).toBe(true);
-    expect(section.isConnected).toBe(false);
-    dismissOnboarding(storage);
   });
 });
 

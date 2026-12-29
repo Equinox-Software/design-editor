@@ -7,7 +7,9 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### New
 
-- **Getting started checklist** - the empty inspector shows a short, dismissible checklist (add a screen, try the preview, run checks, share a link, take the tour).
+- **Interactive feature hints** - the first time Screens, Icons, Live, Checks or the preview opens, a short spotlight tip explains it; each can be dismissed, skipped for good, or shown again from the menu.
+- **What changed highlights** - after an update a compact card lists the newest changes, with a link to the full changelog. It is also under `What's new` in the menu and command palette.
+- **Template gallery** - the new-project wizard groups starter templates by use case (mobile app, dashboard, settings page, form flow, desktop app, reference) and adds an operations dashboard and account settings starter. The gallery has a search field, and imports group starter designs by use case too.
 - **One-click check fixes** - contrast, small text, cut-off text and tiny tap targets in the Checks tab get a Fix button that changes the layer as one undo step.
 - **Locking and isolation** - lock layers from the layers list or inspector so canvas clicks pass through, and hide or show all other layers from the layer menu.
 - **Copy and paste style** - copy the fill, border, shadow and type of a layer and paste it onto others with `Alt+C` / `Alt+V`.

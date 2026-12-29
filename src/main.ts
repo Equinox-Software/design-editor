@@ -15,6 +15,7 @@ import { createComparisons } from "./app/comparisons.ts";
 import { copyText, downloadText, exportScreens } from "./app/downloads.ts";
 import { createDrawers } from "./app/drawers.ts";
 import { createEguiView } from "./app/egui-view.ts";
+import { createFeatureHints } from "./app/feature-hints.ts";
 import { createFiles } from "./app/files.ts";
 import { createHistoryPanel } from "./app/history-panel.ts";
 import { attachHover } from "./app/hover.ts";
@@ -41,6 +42,7 @@ import { toast } from "./app/toast.ts";
 import { createToolbar } from "./app/toolbar.ts";
 import { createTopBar } from "./app/top-bar.ts";
 import { createViews } from "./app/views.ts";
+import { maybeShowWhatsNew, openWhatsNew } from "./app/whats-new.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas/canvas.ts";
 import { attachInteractions } from "./canvas/interaction.ts";
 import { loadDevices } from "./core/devices.ts";
@@ -67,7 +69,6 @@ import { createPalette } from "./ui/palette.ts";
 import { keys } from "./ui/shortcut-label.ts";
 import { installTooltips } from "./ui/tooltip.ts";
 import { maybeShowTour, showTour } from "./tour.ts";
-import { markOnboardingStep, resetOnboarding } from "./ui/onboarding.ts";
 
 const stage = $("#stage");
 stage.dataset.view = "canvas";
@@ -83,7 +84,16 @@ const [editor, startTheme] = await Promise.all([startEditor(), loadStartTheme()]
 const viewport = $("#viewport");
 const canvas: CanvasRefs = { viewport, world: $("#world"), overlay: $("#overlay") };
 const closeDrawers = createDrawers(viewport);
-const views = createViews(stage, () => editor.look, closeDrawers);
+const featureHints = createFeatureHints({ storage: browserLocal });
+const views = createViews(
+  stage,
+  () => editor.look,
+  closeDrawers,
+  (tab) => {
+    if (tab === "screens" || tab === "icons" || tab === "live" || tab === "checks") featureHints.visit(tab);
+    else featureHints.close();
+  },
+);
 const camera = createCamera(editor, viewport);
 const { jump, toScreen } = createNavigation(editor, camera, views);
 const looks = createLooks(editor, views);
@@ -114,7 +124,12 @@ const theme = createThemePanel(startTheme, {
   opened: () => preview.render(),
   focusBehind: (toggle) => (preview.isOpen() ? $("#preview-close") : toggle).focus(),
 });
-const { preview, open: openPreview } = createPreviewMode(editor, () => theme);
+const { preview, open: openPreview } = createPreviewMode(editor, () => theme, {
+  toggled(open) {
+    if (open) featureHints.visit("preview");
+    else featureHints.close("preview");
+  },
+});
 
 const docs = createDocsView($("#docs-nav"), $("#docs-article"), $("#docs-summary"));
 const openDocs = (page?: string): void => {
@@ -327,13 +342,16 @@ const actions: Actions = {
   chooseLook: looks.choose,
   openTheme: () => theme.open(),
   docs: openDocs,
-  welcomeTour: () => showTour({ storage: browserLocal, onDone: () => markOnboardingStep("tour", browserLocal) }),
-  resetOnboarding: () => {
-    resetOnboarding(browserLocal);
-    editor.clearSelection();
+  welcomeTour: () => showTour({ storage: browserLocal }),
+  whatsNew: () =>
+    void openWhatsNew({
+      storage: browserLocal,
+      openChangelog: () => openDocs("changelog"),
+    }),
+  resetFeatureHints: () => {
+    featureHints.reset();
     showCanvas();
-    editor.touchDoc();
-    toast("Getting started checklist is back", "success");
+    toast("Feature hints will show again when you open Screens, Icons, Live, Checks or the preview", "success");
   },
 };
 
@@ -380,17 +398,6 @@ window.addEventListener("editor:toast", (event) => {
   const message = (event as CustomEvent<{ message?: string }>).detail?.message;
   if (message) toast(message);
 });
-window.addEventListener("editor:onboarding-action", (event) => {
-  const step = (event as CustomEvent<{ step?: string }>).detail?.step;
-  if (step === "preview") openPreview();
-  else if (step === "checks") views.open("checks");
-  else if (step === "share") openShareOptions(editor);
-  else if (step === "tour") actions.welcomeTour();
-  else if (step === "frame") actions.newScreen();
-  if (step === "preview" || step === "checks" || step === "share" || step === "tour" || step === "frame") {
-    markOnboardingStep(step, browserLocal);
-  }
-});
 editor.onRestored = (copies) =>
   toast(`${copies === 1 ? "A copy keeps" : `${copies} copies keep`} the layout of the main version - detach the copy to change it`, "warning");
 
@@ -429,8 +436,6 @@ function render(): void {
     views.render();
   }
   if (preview.isOpen() || theme.isOpen()) preview.render();
-  if (preview.isOpen()) markOnboardingStep("preview", browserLocal);
-  if (views.isOpen("checks")) markOnboardingStep("checks", browserLocal);
   historyPanel.render();
   checks.renderButton();
   renderTopBar();
@@ -457,4 +462,11 @@ const sharedParams = new URLSearchParams(location.search);
 const sharedViewport = sharedParams.get("viewport");
 if (sharedViewport) preview.setViewport(sharedViewport);
 if (sharedParams.get("play") === "1") preview.open();
-if (!isReview) maybeShowTour({ storage: browserLocal, onDone: () => markOnboardingStep("tour", browserLocal) });
+if (!isReview) {
+  const tour = maybeShowTour({ storage: browserLocal });
+  void maybeShowWhatsNew({
+    storage: browserLocal,
+    firstRun: tour !== null,
+    openChangelog: () => openDocs("changelog"),
+  });
+}

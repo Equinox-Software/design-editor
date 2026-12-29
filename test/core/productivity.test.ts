@@ -10,16 +10,6 @@ import { copyStyle, pasteStyle } from "../../src/core/style-clipboard.ts";
 import { hideOthers, setLayersLocked, showAllLayers } from "../../src/core/structure.ts";
 import { inferActionLabel } from "../../src/core/history.ts";
 import { DOCUMENT_PRESETS, presetChoice } from "../../src/features/document/document-view.ts";
-import { dismissOnboarding, loadOnboarding, markOnboardingStep, resetOnboarding } from "../../src/ui/onboarding.ts";
-
-const memory = () => {
-  const values = new Map<string, string>();
-  return {
-    getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => values.set(key, value),
-    removeItem: (key: string) => values.delete(key),
-  };
-};
 
 describe("actionable checks", () => {
   test("findings carry fixes and applying them clears the problem", () => {
@@ -195,27 +185,5 @@ describe("export presets", () => {
     expect(presetChoice("review")).toMatchObject({ comments: "all", flow: false, tasks: true });
     expect(presetChoice("handoff")).toMatchObject({ comments: "open", tokens: true, stories: true });
     expect(presetChoice("missing")).toBeNull();
-  });
-});
-
-describe("onboarding state", () => {
-  test("remembers completed steps and dismissal", () => {
-    const storage = memory();
-    expect(loadOnboarding(storage)).toEqual({ dismissed: false, completed: [] });
-    expect(markOnboardingStep("preview", storage)).toBe(true);
-    expect(markOnboardingStep("preview", storage)).toBe(false);
-    expect(loadOnboarding(storage)).toEqual({ dismissed: false, completed: ["preview"] });
-    dismissOnboarding(storage);
-    expect(loadOnboarding(storage)).toEqual({ dismissed: true, completed: ["preview"] });
-    resetOnboarding(storage);
-    expect(loadOnboarding(storage)).toEqual({ dismissed: false, completed: [] });
-    const broken = {
-      getItem: () => "{bad",
-      setItem: () => {
-        throw new Error("blocked");
-      },
-      removeItem: () => {},
-    };
-    expect(loadOnboarding(broken)).toEqual({ dismissed: false, completed: [] });
   });
 });

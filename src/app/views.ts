@@ -52,7 +52,7 @@ function nextInStrip(key: string, index: number, count: number): number | null {
   return key === "End" ? count - 1 : null;
 }
 
-export function createViews(stage: HTMLElement, look: () => Look, leaveCanvas: () => void): Views {
+export function createViews(stage: HTMLElement, look: () => Look, leaveCanvas: () => void, onOpen?: (tab: Tab) => void): Views {
   const views = new Map<Tab, View>();
   const mainTabs = [...document.querySelectorAll<HTMLButtonElement>("#tabs .tab")];
   const subtabs = $("#subtabs");
@@ -110,6 +110,7 @@ export function createViews(stage: HTMLElement, look: () => Look, leaveCanvas: (
     const view = views.get(tab);
     if (view?.show) view.show();
     else view?.render?.();
+    onOpen?.(tab);
   };
 
   const toggle = (tab: Tab): void => open(isOpen(tab) ? "canvas" : tab);

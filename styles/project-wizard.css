@@ -153,6 +153,70 @@
 }
 
 /* Template choices when a workspace is created. */
+.template-gallery {
+  gap: 8px;
+}
+
+.template-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.template-search {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  padding: 6px 9px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.template-search:focus-visible {
+  border-color: var(--accent);
+}
+
+.template-count {
+  flex: none;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.template-gallery-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.template-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.template-group-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.template-group-title .template-icon {
+  width: 14px;
+  height: 14px;
+}
+
 .template-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -161,15 +225,50 @@
 
 .template-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  display: grid;
+  grid-template-areas:
+    "icon label"
+    "icon desc";
+  grid-template-columns: 22px 1fr;
+  column-gap: 7px;
+  align-items: center;
   text-align: left;
   border: 1px solid var(--border);
   border-radius: 9px;
   background: var(--surface-2);
   color: var(--text);
-  padding: 8px 28px 8px 10px;
+  padding: 8px 28px 8px 9px;
+}
+
+.template-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.template-card > .template-icon {
+  grid-area: icon;
+}
+
+.template-icon svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.template-card[aria-checked="true"] .template-icon {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  background: var(--surface);
+  color: var(--accent);
 }
 
 .template-card::after {
@@ -218,14 +317,21 @@
 }
 
 .template-label {
+  grid-area: label;
   font-size: 11.5px;
   font-weight: 600;
 }
 
 .template-desc {
+  grid-area: desc;
   font-size: 10px;
   line-height: 1.35;
   color: var(--muted);
+}
+
+.template-empty {
+  margin: 2px 0;
+  padding: 8px;
 }
 
 .template-card[aria-checked="true"] .template-desc {

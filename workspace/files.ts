@@ -42,6 +42,8 @@ export interface ProjectTemplate {
   id: string;
   label: string;
   description: string;
+  /** Use case grouping in the template gallery. */
+  category: string;
   /** Absolute .slate file to start from, or null for the blank starter. */
   source: string | null;
   /** The look a project made from it starts with. */
@@ -51,18 +53,63 @@ export interface ProjectTemplate {
 export const SAMPLES_DIR = resolve(import.meta.dir, "../samples");
 
 export const PROJECT_TEMPLATES: ProjectTemplate[] = [
-  { id: "blank", label: "Blank design", description: "An empty Home screen to start from.", source: null },
-  { id: "moonbox", label: "Moonbox player", description: "A music player with cover art and a progress bar.", source: join(SAMPLES_DIR, "moonbox.slate") },
-  { id: "search-form", label: "MUI search form", description: "A JSONForms search form with MUI controls.", source: join(SAMPLES_DIR, "search-form.slate") },
-  { id: "shop-flow", label: "Shop flow", description: "Login, catalog and cart as linked screens.", source: join(SAMPLES_DIR, "shop-flow.slate") },
-  { id: "icon-sheet", label: "Icon sheet", description: "A sheet of icon layers to browse the catalogs.", source: join(SAMPLES_DIR, "icons.slate") },
-  { id: "reisetipps", label: "Reisetipps guide", description: "A travel guide layout with cards and images.", source: join(SAMPLES_DIR, "reisetipps.slate") },
+  { id: "blank", label: "Blank design", description: "An empty Home screen to start from.", category: "starter", source: null },
+  {
+    id: "moonbox",
+    label: "Moonbox player",
+    description: "A music player with cover art and a progress bar.",
+    category: "mobile",
+    source: join(SAMPLES_DIR, "moonbox.slate"),
+  },
+  {
+    id: "shop-flow",
+    label: "Shop flow",
+    description: "Login, catalog and cart as linked screens.",
+    category: "mobile",
+    source: join(SAMPLES_DIR, "shop-flow.slate"),
+  },
+  {
+    id: "reisetipps",
+    label: "Reisetipps guide",
+    description: "A travel guide layout with cards and images.",
+    category: "mobile",
+    source: join(SAMPLES_DIR, "reisetipps.slate"),
+  },
+  {
+    id: "dashboard",
+    label: "Operations dashboard",
+    description: "Sidebar, summary cards, a chart and recent orders.",
+    category: "dashboard",
+    source: join(SAMPLES_DIR, "dashboard.slate"),
+  },
+  {
+    id: "settings-page",
+    label: "Account settings",
+    description: "Profile fields, notification switches and a settings nav.",
+    category: "settings",
+    source: join(SAMPLES_DIR, "settings-page.slate"),
+  },
+  {
+    id: "search-form",
+    label: "MUI search form",
+    description: "A JSONForms search form with MUI controls.",
+    category: "form",
+    source: join(SAMPLES_DIR, "search-form.slate"),
+  },
   {
     id: "egui-app",
     label: "Rust egui app",
     description: "A desktop app window: top bar, sidebar and a page - ready for the Rust tab.",
+    category: "desktop",
     source: join(SAMPLES_DIR, "egui-app.slate"),
     look: "egui",
+  },
+  {
+    id: "icon-sheet",
+    label: "Icon sheet",
+    description: "A sheet of icon layers to browse the catalogs.",
+    category: "reference",
+    source: join(SAMPLES_DIR, "icons.slate"),
   },
 ];
 
@@ -268,6 +315,7 @@ export async function listTemplates(root: string): Promise<ProjectTemplate[]> {
         id: `custom:${rel.slice(0, -".slate".length)}`,
         label: words ? words[0].toUpperCase() + words.slice(1) : rel,
         description: "Your own template from .templates",
+        category: "custom",
         source: join(dir, rel),
       });
     }

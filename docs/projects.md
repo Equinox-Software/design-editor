@@ -24,11 +24,13 @@ framework warns when the project's designs use components that framework does no
 
 ## Creating and importing
 
-**New project** creates a folder from a starter template - a blank design, the
-Moonbox player, the MUI search form, the shop flow, the icon sheet, the
-Reisetipps guide or a Rust egui app window - shown as cards with a short
-description. Leaving the default (Blank) is fine: a workspace without a chosen
-template starts from one empty Home screen. The new design opens right away.
+**New project** creates a folder from a starter template, shown as a searchable
+gallery grouped by use case: mobile apps (Moonbox player, shop flow, Reisetipps
+guide), dashboards (operations dashboard), settings pages (account settings),
+form flows (MUI search form), desktop apps (Rust egui window) and reference
+sheets (icon sheet), plus a blank design. Each card has a short description.
+Leaving Blank is fine: a workspace without a chosen template starts from one
+empty Home screen. The new design opens right away.
 
 **From code** creates a project that is connected to a codebase right away (see
 [Connecting a codebase](#connecting-a-codebase)).
@@ -60,9 +62,9 @@ files in a `.templates` folder inside the workspace root:
 ~/.local/share/slate/projects/.templates/brand-kit.slate
 ```
 
-Every `.slate` there (subfolders allowed) appears in the wizard as a template
-named after the file, next to the built-ins. The folder is hidden from the
-projects list.
+Every `.slate` there (subfolders allowed) appears in the wizard's gallery under
+**Your templates**, named after the file, next to the built-ins. The folder is
+hidden from the projects list.
 
 ## Saving
 
