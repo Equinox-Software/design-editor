@@ -59,7 +59,7 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
   };
 
   const screenChoice = (step: StoryStep, run: (step: StoryStep) => void): HTMLElement => {
-    const select = el("select");
+    const select = el("select", "select select-sm");
     select.setAttribute("aria-label", "Screen of this step");
     const states = readFlow(editor.doc).screens.flatMap((screen) =>
       screen.states.map((state): StoryStep => ({ screen: screen.id, ...(state.name === "default" ? {} : { state: state.name }) })),
@@ -92,15 +92,15 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
         const [taken] = steps.splice(index, 1);
         steps.splice(index + by, 0, taken);
       });
-    const left = glyphButton("icon-btn", "back", `Move step ${index + 1} forward`, "Earlier", () => move(-1));
+    const left = glyphButton("btn btn-ghost btn-square btn-sm", "back", `Move step ${index + 1} forward`, "Earlier", () => move(-1));
     left.disabled = index === 0;
-    const right = glyphButton("icon-btn", "next", `Move step ${index + 1} back`, "Later", () => move(1));
+    const right = glyphButton("btn btn-ghost btn-square btn-sm", "next", `Move step ${index + 1} back`, "Later", () => move(1));
     right.disabled = index === story.steps.length - 1;
     head.append(
       el("b", "story-number", String(index + 1)),
       left,
       right,
-      glyphButton("icon-btn", "trash", `Remove step ${index + 1}`, "Remove this step", () => change(story, ({ steps }) => void steps.splice(index, 1))),
+      glyphButton("btn btn-ghost btn-square btn-sm", "trash", `Remove step ${index + 1}`, "Remove this step", () => change(story, ({ steps }) => void steps.splice(index, 1))),
     );
     card.append(
       head,
@@ -180,13 +180,13 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
       button.addEventListener("click", (event) => event.preventDefault());
       return button;
     };
-    const play = act(glyphButton("link-btn", "play", "Walk through", "Walk through this story in the preview", () => hooks.play(story.id)));
+    const play = act(glyphButton("btn btn-link btn-xs", "play", "Walk through", "Walk through this story in the preview", () => hooks.play(story.id)));
     play.disabled = story.steps.length === 0;
     actions.append(
       play,
-      act(glyphButton("link-btn", "record", "Record steps", "Record steps by clicking through the preview", () => hooks.record(story.id))),
+      act(glyphButton("btn btn-link btn-xs", "record", "Record steps", "Record steps by clicking through the preview", () => hooks.record(story.id))),
       act(
-        glyphButton("link-btn", "trash", "Delete story", "Delete this story", () => {
+        glyphButton("btn btn-link btn-xs", "trash", "Delete story", "Delete this story", () => {
           void ask("Delete this story?", `"${story.name}" and its steps are removed. The screens stay.`, [
             { id: "delete", label: "Delete", kind: "danger" },
           ]).then((answer) => {
@@ -222,7 +222,7 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
       const strip = el("ol", "story-strip");
       strip.append(...story.steps.map((step, index) => stepCard(story, step, index, gaps.find((gap) => gap.step === index)?.message)));
       const more = el("li", "story-more");
-      const add = el("button", "ghost-btn");
+      const add = el("button", "btn btn-outline btn-sm");
       add.type = "button";
       showGlyph(add, "plus", "Add a step", "Add the selected screen, or the next one on the way");
       add.addEventListener("click", () => addStep(story));
@@ -254,10 +254,9 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
     shown = editor.docRevision;
     const stories = editor.doc.stories ?? [];
     const head = el("div", "story-head");
-    const create = el("button", "ghost-btn");
+    const create = el("button", "btn btn-outline btn-sm");
     create.type = "button";
     create.append(glyph("plus"), "New story");
-    create.classList.add("with-glyph");
     create.addEventListener("click", () => add("New story"));
     head.append(el("h3", "", "User stories"), create);
     const parts: HTMLElement[] = [head, ...stories.map(storyBox)];

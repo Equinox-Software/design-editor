@@ -8,7 +8,7 @@ import { alertBox } from "../../ui/alert.ts";
 import { whileBusy } from "../../ui/busy.ts";
 import { brandMarkSrc } from "../../ui/brand.ts";
 import { button, el } from "../../ui/dom.ts";
-import { showGlyph } from "../../ui/glyphs.ts";
+import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 import { createCodeScreenList } from "./code-screens.ts";
 import type { ProjectHooks, ProjectsContext } from "./context.ts";
@@ -103,15 +103,15 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
   });
 
   const drawToolbar = (): HTMLElement => {
-    const importProject = button("ghost-btn", "", () => wizard.open("git"));
+    const importProject = button("btn btn-outline btn-sm", "", () => wizard.open("git"));
     showGlyph(importProject, "import", "Import project");
-    const refresh = button("icon-btn projects-refresh", "", () => void reload());
+    const refresh = button("btn btn-ghost btn-square btn-sm projects-refresh", "", () => void reload());
     refresh.title = "Refresh projects";
     refresh.setAttribute("aria-label", "Refresh projects");
     refresh.replaceChildren(icon("refresh"));
     const actions = el("div", "projects-actions");
     actions.append(
-      button("primary-btn", "New project", () => wizard.open("new")),
+      button("btn btn-primary btn-sm", "New project", () => wizard.open("new")),
       importProject,
       refresh,
     );
@@ -128,7 +128,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         alertBox(
           "error",
           `Could not load projects: ${error}. Is the editor running through serve.ts?`,
-          button("ghost-btn small", "Try again", () => void reload()),
+          glyphButton("btn btn-outline btn-xs", "refresh", "Try again", "Try again", () => void reload()),
         ),
       ];
     if (!payload) return [];
@@ -215,5 +215,4 @@ function drawOffline(): HTMLElement {
   copy.append(el("strong", "projects-offline-title", "Projects need the local server"), text);
   const box = el("div", "projects-offline");
   box.append(mark, copy);
-  return box;
-}
+  r

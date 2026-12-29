@@ -62,6 +62,6 @@ test("switching the framework warns about what the designs use and what the Libr
   expect(dialog.querySelector(".framework-missing")!.textContent).toContain("Steps to pay");
   expect(dialog.querySelector(".framework-lost")!.textContent).toContain("Table");
   expect(dialog.querySelector(".framework-lost")!.textContent).not.toContain("Hero");
-  dialog.querySelector<HTMLElement>(".primary-btn")!.click();
+  dialog.querySelector<HTMLElement>(".btn-primary")!.click();
   expect(await answer).toBe(true);
 });

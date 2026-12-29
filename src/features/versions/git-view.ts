@@ -96,10 +96,11 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     row.classList.toggle("hidden", value === null);
     if (!value) return;
     if (!value.url) {
-      const set = el("button", "ghost-btn small", "Push to a git provider");
-      set.type = "button";
-      set.addEventListener("click", () => void setUp(project));
-      row.replaceChildren(set);
+      row.replaceChildren(
+        el("span", "codebase-label", "Git"),
+        el("span", "codebase-none", "Only on this computer"),
+        glyphButton("btn btn-link btn-xs", "upload", "Push to a git provider", "Push to a git provider", () => void setUp(project)),
+      );
       return;
     }
     const web = webAddress(value.url);
@@ -108,8 +109,8 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     address.title = `${value.url}, branch ${value.branch}`;
     const isBusy = busy.has(project);
     const state = isBusy ? "Working…" : value.ahead > 0 ? `${value.ahead} to push` : value.behind > 0 ? `${value.behind} to get` : "Up to date";
-    const push = glyphButton("link-btn", "upload", "Push", `Push the versions of ${project} to ${value.branch}`, () => void exchange(project, "push"));
-    const pull = glyphButton("link-btn", "pull", "Get changes", "Get what others pushed", () => void exchange(project, "pull"));
+    const push = glyphButton("btn btn-link btn-xs", "upload", "Push", `Push the versions of ${project} to ${value.branch}`, () => void exchange(project, "push"));
+    const pull = glyphButton("btn btn-link btn-xs", "pull", "Get changes", "Get what others pushed", () => void exchange(project, "pull"));
     for (const button of [push, pull]) button.disabled = isBusy;
     row.replaceChildren(
       el("span", "codebase-label", "Git"),
@@ -117,7 +118,7 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
       el("span", `git-state${isBusy ? " loading" : value.ahead > 0 ? " waiting" : ""}`, state),
       push,
       pull,
-      glyphButton("link-btn", "pencil", "Change", "Change the repository or branch", () => void setUp(project)),
+      glyphButton("btn btn-link btn-xs", "pencil", "Change", "Change the repository or branch", () => void setUp(project)),
     );
   };
 
@@ -132,7 +133,7 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
 
     const field = (label: string, value: string): { wrap: HTMLLabelElement; input: HTMLInputElement } => {
       const wrap = el("label", "track-field");
-      const input = el("input");
+      const input = el("input", "input input-sm");
       Object.assign(input, { type: "text", value, required: true, spellcheck: false });
       wrap.append(el("span", "", label), input);
       return { wrap, input };
@@ -140,7 +141,7 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     const url = field("Address of the repository", start);
     const branch = field("Branch", current.branch);
     const auto = el("label", "settings-row");
-    const autoInput = el("input", "switch");
+    const autoInput = el("input", "toggle toggle-sm");
     Object.assign(autoInput, { type: "checkbox", checked: current.autoPush });
     autoInput.setAttribute("role", "switch");
     auto.append(el("span", "settings-label", "Push after every save"), autoInput);
@@ -148,7 +149,7 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     const hosts = el("div", "seg");
     hosts.setAttribute("role", "group");
     hosts.setAttribute("aria-label", "Git provider");
-    const create = el("a", "link-btn", "Create an empty repository");
+    const create = el("a", "btn btn-link btn-xs", "Create an empty repository");
     Object.assign(create, { target: "_blank", rel: "noreferrer" });
     const showHost = (): void => {
       for (const button of hosts.querySelectorAll("button")) {
@@ -180,9 +181,9 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     const status = el("p", "track-note");
     status.setAttribute("role", "status");
     const foot = el("footer");
-    const stop = el("button", "ghost-btn danger", "Stop pushing");
-    const cancel = el("button", "ghost-btn", "Cancel");
-    const save = el("button", "primary-btn", "Save and push");
+    const stop = el("button", "btn btn-outline btn-error btn-sm", "Stop pushing");
+    const cancel = el("button", "btn btn-outline btn-sm", "Cancel");
+    const save = el("button", "btn btn-primary btn-sm", "Save and push");
     for (const button of [stop, cancel]) button.type = "button";
     stop.classList.toggle("hidden", !current.url);
     foot.append(stop, cancel, save);

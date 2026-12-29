@@ -6,7 +6,7 @@ import { allTokens, resolveColor, walkNodes } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { safeLocalStorage, type StorageLike } from "../platform/design-storage.ts";
 import { button, el } from "./dom.ts";
-import { type Glyph, showGlyph } from "./glyphs.ts";
+import { showGlyph, type Glyph } from "./glyphs.ts";
 
 export function iconButton(className: string, label: string, glyph: string): HTMLButtonElement {
   const button = el("button", className);
@@ -76,7 +76,7 @@ export function stepInput(field: HTMLElement, step: string): HTMLElement {
 }
 
 export function ghostButton(label: string, title: string, onClick: () => void): HTMLButtonElement {
-  const button = el("button", "ghost-btn");
+  const button = el("button", "btn btn-outline btn-sm");
   button.type = "button";
   button.textContent = label;
   button.title = title;
@@ -278,7 +278,7 @@ export function checkboxField(label: string, checked: boolean, onChange: (value:
 
 /** A button that shows an icon instead of its label. */
 export function glyphAction(icon: Glyph, label: string, title: string, run: () => void): HTMLButtonElement {
-  const action = button("ghost-btn", "", run);
+  const action = button("btn btn-outline btn-sm", "", run);
   showGlyph(action, icon, label, title);
   return action;
 }

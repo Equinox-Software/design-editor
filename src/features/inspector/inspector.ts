@@ -71,7 +71,7 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
   const kind = el("span", "kind");
   kind.textContent = node.type;
   const lock = glyphButton(
-    "ghost-btn small insp-lock",
+    "btn btn-outline btn-xs insp-lock",
     node.locked ? "unlock" : "lock",
     node.locked ? "Unlock layer" : "Lock layer",
     node.locked ? "Unlock layer" : "Lock layer",

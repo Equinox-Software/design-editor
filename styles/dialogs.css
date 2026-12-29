@@ -86,7 +86,7 @@
   gap: 8px;
 }
 
-.ghost-btn.danger {
+.btn-outline.btn-error {
   color: var(--danger);
 }
 

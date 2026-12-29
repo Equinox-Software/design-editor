@@ -93,6 +93,6 @@ describe("offering missing programs", () => {
     void server(["git"], [], null).setup.offer(["git"], "Set up");
     const box = await dialog();
     expect(box.textContent).toContain("Get it yourself.");
-    expect(box.querySelector(".primary-btn")!.classList.contains("hidden")).toBe(true);
+    expect(box.querySelector(".btn-primary")!.classList.contains("hidden")).toBe(true);
   });
 });

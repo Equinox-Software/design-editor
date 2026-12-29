@@ -119,7 +119,7 @@ export function createHistoryView(editor: Editor, container: HTMLElement, summar
     list.append(...lines.slice(0, MAX_LINES).map((line) => el("li", "", line)));
     if (lines.length === 0) list.append(el("li", "", "No visible change"));
     if (lines.length > MAX_LINES) {
-      const more = el("button", "link-btn", `${lines.length - MAX_LINES} more`);
+      const more = el("button", "btn btn-link btn-xs", `${lines.length - MAX_LINES} more`);
       more.type = "button";
       more.addEventListener("click", () => {
         more.parentElement!.remove();
@@ -178,13 +178,13 @@ export function createHistoryView(editor: Editor, container: HTMLElement, summar
     head.append(time, el("strong", "history-note", isPlain ? "Saved" : entry.subject), el("span", "history-author", entry.author), hash);
     head.append(
       glyphButton(
-        "link-btn",
+        "btn btn-link btn-xs",
         "compare",
         "Compare",
         "Compare with the open design",
         () => void docAt(entry).then((doc) => (doc ? hooks.compare(entry, doc) : hooks.toast("The design cannot be read in this version", "error"))),
       ),
-      glyphButton("link-btn", "restore", "Bring back", "Bring this version back onto the canvas", () => void bringBack(entry)),
+      glyphButton("btn btn-link btn-xs", "restore", "Bring back", "Bring this version back onto the canvas", () => void bringBack(entry)),
     );
     const holder = el("div", "history-what");
     holder.append(skeleton("changes"));
@@ -195,10 +195,10 @@ export function createHistoryView(editor: Editor, container: HTMLElement, summar
   const saveForm = (): HTMLElement => {
     const form = el("form", "history-save");
     const isDirty = hooks.isDirty();
-    const note = el("input");
+    const note = el("input", "input input-sm");
     Object.assign(note, { type: "text", placeholder: isDirty ? "What did you change? (optional)" : "Everything is saved", disabled: !isDirty, maxLength: 200 });
     note.setAttribute("aria-label", "Note for the new version");
-    const save = el("button", "primary-btn", "Save version");
+    const save = el("button", "btn btn-primary btn-sm", "Save version");
     save.type = "submit";
     save.disabled = !isDirty;
     form.append(note, save);
@@ -244,7 +244,7 @@ export function createHistoryView(editor: Editor, container: HTMLElement, summar
       list.append(item);
     }
     if ((entries?.length ?? 0) > limit) {
-      const more = el("button", "ghost-btn", "Show older versions");
+      const more = el("button", "btn btn-outline btn-sm", "Show older versions");
       more.type = "button";
       more.addEventListener("click", () => {
         limit += PAGE;

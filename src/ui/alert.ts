@@ -20,13 +20,13 @@ export function levelIcon(level: Level): Element {
 
 /** Shows a text in an element: as a message of a level, pulsing while something is busy, else plain. */
 export function say(element: HTMLElement, text: string, level: Level | "busy" | null = null): void {
-  element.classList.remove("alert", ...LEVELS.map((name) => `alert-${name}`));
+  element.classList.remove("alert", "alert-soft", ...LEVELS.map((name) => `alert-${name}`));
   element.classList.toggle("loading", level === "busy" && text !== "");
   if (!level || level === "busy" || !text) {
     element.replaceChildren(text);
     return;
   }
-  element.classList.add("alert", `alert-${level}`);
+  element.classList.add("alert", "alert-soft", `alert-${level}`);
   const words = document.createElement("span");
   words.className = "alert-text";
   words.textContent = text;
@@ -64,7 +64,7 @@ export function createToaster(host: HTMLElement): Toast {
       window.clearTimeout(timer);
       timer = window.setTimeout(close, STAYS[level]);
     };
-    const box = alertBox(level, message, glyphButton("icon-btn alert-close", "close", "Close", "Close", close));
+    const box = alertBox(level, message, glyphButton("btn btn-ghost btn-square btn-sm alert-close", "close", "Close", "Close", close));
     box.addEventListener("pointerenter", () => window.clearTimeout(timer));
     box.addEventListener("pointerleave", wait);
     host.append(box);

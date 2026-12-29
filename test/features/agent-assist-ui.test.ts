@@ -104,11 +104,11 @@ describe("agent starter prompts, per-change choices and task history", () => {
     const item = history.querySelector<HTMLElement>(".agent-history-item")!;
     expect(item.querySelector(".agent-history-title")?.textContent).toBe("rename layers meaningfully");
     expect(item.querySelector(".agent-history-summary")?.textContent).toContain("Box");
-    item.querySelector<HTMLButtonElement>(".agent-history-actions .ghost-btn")!.click();
+    item.querySelector<HTMLButtonElement>(".agent-history-actions .btn-outline")!.click();
     expect(editor.selectedIds()).toEqual(["box"]);
     expect(jumps).toEqual(["box"]);
 
-    const undo = [...item.querySelectorAll<HTMLButtonElement>(".agent-history-actions .ghost-btn")].find((button) => button.textContent === "Undo")!;
+    const undo = [...item.querySelectorAll<HTMLButtonElement>(".agent-history-actions .btn-outline")].find((button) => button.textContent === "Undo")!;
     undo.click();
     expect(findNode(editor.doc.root, "box")!.name).toBe("Rectangle 1");
     expect(history.querySelector(".agent-history-item")?.classList.contains("reverted")).toBe(true);
@@ -124,7 +124,7 @@ describe("agent starter prompts, per-change choices and task history", () => {
     expect(item.querySelector(".agent-history-title")?.textContent).toBe("Make this box interactive");
     expect(item.querySelector(".agent-history-meta")?.textContent).toContain("Task saved");
     expect(findNode(editor.doc.root, "box")!.task).toBe("Make this box interactive");
-    const undo = [...item.querySelectorAll<HTMLButtonElement>(".agent-history-actions .ghost-btn")].find((button) => button.textContent === "Undo")!;
+    const undo = [...item.querySelectorAll<HTMLButtonElement>(".agent-history-actions .btn-outline")].find((button) => button.textContent === "Undo")!;
     undo.click();
     expect(findNode(editor.doc.root, "box")!.task).toBeUndefined();
   });

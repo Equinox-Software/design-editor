@@ -92,7 +92,7 @@ test("the tab writes, changes and links requirements without Jira", async () => 
     expect(editor.doc.requirements![1].title).toBe("Rate a product");
     [...container.querySelectorAll<HTMLElement>(".track-item")]
       .find((row) => row.contains(title))!
-      .querySelector<HTMLElement>(".link-btn")!
+      .querySelector<HTMLElement>(".btn-link")!
       .click();
     expect(linked).toEqual(["R-2"]);
   } finally {

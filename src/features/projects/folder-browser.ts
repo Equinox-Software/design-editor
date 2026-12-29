@@ -33,14 +33,14 @@ export function createFolderBrowser(request: typeof fetch, initial: string, onNa
   const render = (): void => {
     element.replaceChildren();
     const bar = el("div", "folder-bar");
-    const up = el("button", "ghost-btn");
+    const up = el("button", "btn btn-outline btn-sm");
     showGlyph(up, "up", "Up", "One folder up");
     up.type = "button";
     up.disabled = !folder?.parent;
     up.addEventListener("click", () => {
       if (folder?.parent) void browse(folder.parent);
     });
-    const path = el("input", "folder-path");
+    const path = el("input", "input input-sm folder-path");
     path.value = folder?.path ?? "";
     path.spellcheck = false;
     path.setAttribute("aria-label", "Folder path");

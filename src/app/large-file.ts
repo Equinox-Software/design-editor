@@ -6,6 +6,7 @@ import type { Editor } from "../core/state.ts";
 import { safeLocalStorage, type StorageLike } from "../platform/design-storage.ts";
 import { el } from "../ui/dom.ts";
 import { getLocale, m } from "./i18n.ts";
+import { glyphButton } from "../ui/glyphs.ts";
 
 const DISMISSED_KEY = "slate.large-file.dismissed";
 
@@ -78,22 +79,19 @@ export function createLargeFileNotice(editor: Editor, host: HTMLElement, hooks: 
     text.textContent = m.large_design_note();
     copy.append(title, text);
     const actions = el("div", "large-file-actions");
-    const hide = el("button", "ghost-btn small", m.large_design_hide_panels());
+    const hide = el("button", "btn btn-outline btn-xs", m.large_design_hide_panels());
     hide.type = "button";
     hide.addEventListener("click", () => {
       hooks.hidePanels();
       notice.classList.add("hidden");
     });
-    const filter = el("button", "ghost-btn small", m.large_design_filter());
+    const filter = el("button", "btn btn-outline btn-xs", m.large_design_filter());
     filter.type = "button";
     filter.addEventListener("click", () => {
       hooks.focusLayers();
       notice.classList.add("hidden");
     });
-    const dismiss = el("button", "ghost-btn small", m.large_design_dismiss());
-    dismiss.type = "button";
-    dismiss.title = m.large_design_dismiss_title({ name: editor.doc.name || m.untitled() });
-    dismiss.addEventListener("click", () => {
+    const dismiss = glyphButton("btn btn-outline btn-xs", "close", m.large_design_dismiss(), m.large_design_dismiss_title({ name: editor.doc.name || m.untitled() }), () => {
       dismissed.add(editor.doc.name);
       writeDismissed(storage, dismissed);
       notice.classList.add("hidden");

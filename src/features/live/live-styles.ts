@@ -1,6 +1,7 @@
 // The styles of the element picked in the live page, and the list of all changes.
 
 import { LIVE_STYLE_GROUPS, type LiveElementInfo, type LiveOverride } from "../../shared/live-protocol.ts";
+import { showGlyph } from "../../ui/glyphs.ts";
 
 /** "#rrggbb" for a CSS color the color input understands, else null. */
 export function toHexColor(value: string): string | null {
@@ -104,6 +105,7 @@ export function createStylePanel(
     const name = document.createElement("label");
     name.textContent = label;
     const input = document.createElement("input");
+    input.className = "input input-xs";
     input.type = "text";
     input.spellcheck = false;
     input.value = override?.value ?? "";
@@ -169,19 +171,21 @@ export function createStylePanel(
     const custom = document.createElement("form");
     custom.className = "live-custom";
     const propInput = document.createElement("input");
+    propInput.className = "input input-xs";
     propInput.type = "text";
     propInput.placeholder = "property";
     propInput.spellcheck = false;
     propInput.setAttribute("aria-label", "CSS property");
     const valueInput = document.createElement("input");
+    valueInput.className = "input input-xs";
     valueInput.type = "text";
     valueInput.placeholder = "value";
     valueInput.spellcheck = false;
     valueInput.setAttribute("aria-label", "CSS value");
     const add = document.createElement("button");
     add.type = "submit";
-    add.className = "ghost-btn";
-    add.textContent = "Set";
+    add.className = "btn btn-outline btn-xs";
+    showGlyph(add, "check", "Set");
     custom.addEventListener("submit", (event) => {
       event.preventDefault();
       const prop = propInput.value.trim();
@@ -215,7 +219,4 @@ export function createStylePanel(
       renderSelection();
       elements.overrides.replaceChildren();
       elements.copyCss.disabled = true;
-      elements.resetAll.disabled = true;
-    },
-  };
-}
+      e

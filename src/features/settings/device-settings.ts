@@ -3,7 +3,7 @@
 
 import { addDevice, DEFAULT_DEVICES, DEVICE_LIMITS, devices, KNOWN_DEVICES, sizeText, type DeviceSize } from "../../core/devices.ts";
 import { m } from "../../paraglide/messages.js";
-import { glyphButton } from "../../ui/glyphs.ts";
+import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
 
 export function createDeviceList(change: (list: readonly DeviceSize[]) => void): HTMLElement {
   const box = document.createElement("div");
@@ -11,6 +11,7 @@ export function createDeviceList(change: (list: readonly DeviceSize[]) => void):
 
   const input = (type: string, value: string, label: string, run: (value: string) => void): HTMLInputElement => {
     const field = document.createElement("input");
+    field.className = "input input-sm";
     Object.assign(field, { type, value });
     field.setAttribute("aria-label", label);
     if (type === "number") Object.assign(field, { min: String(DEVICE_LIMITS.min), max: String(DEVICE_LIMITS.max) });
@@ -30,7 +31,7 @@ export function createDeviceList(change: (list: readonly DeviceSize[]) => void):
       row.className = "device-row";
       const by = document.createElement("span");
       by.textContent = "×";
-      const remove = glyphButton("icon-btn", "trash", m.device_remove({ label }), m.device_remove({ label }), () =>
+      const remove = glyphButton("btn btn-ghost btn-square btn-sm", "trash", m.device_remove({ label }), m.device_remove({ label }), () =>
         save(list.filter((device) => device.id !== id)),
       );
       remove.disabled = list.length === 1;
@@ -39,13 +40,14 @@ export function createDeviceList(change: (list: readonly DeviceSize[]) => void):
         input("number", String(w), m.device_width({ label }), (value) => edit(id, { w: Number(value) || w })),
         by,
         input("number", String(h), m.device_height({ label }), (value) => edit(id, { h: Number(value) || h })),
-        glyphButton("icon-btn", "refresh", m.device_turn({ label }), m.device_turn_title(), () => edit(id, { w: h, h: w })),
+        glyphButton("btn btn-ghost btn-square btn-sm", "refresh", m.device_turn({ label }), m.device_turn_title(), () => edit(id, { w: h, h: w })),
         remove,
       );
       return row;
     });
 
     const add = document.createElement("select");
+    add.className = "select select-sm";
     add.setAttribute("aria-label", m.device_add());
     const known = KNOWN_DEVICES.filter((device) => !list.some(({ w, h }) => w === device.w && h === device.h));
     add.append(
@@ -63,12 +65,12 @@ export function createDeviceList(change: (list: readonly DeviceSize[]) => void):
     foot.append(add);
     if (JSON.stringify(list) !== JSON.stringify(DEFAULT_DEVICES)) {
       const reset = document.createElement("button");
-      Object.assign(reset, { type: "button", className: "link-btn", textContent: m.device_reset() });
+      Object.assign(reset, { type: "button", className: "btn btn-link btn-xs" });
+      showGlyph(reset, "restore", m.device_reset());
       reset.addEventListener("click", () => save(DEFAULT_DEVICES));
       foot.append(reset);
     }
     box.replaceChildren(...rows, foot);
   };
   render();
-  return box;
-}
+  ret

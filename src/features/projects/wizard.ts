@@ -9,6 +9,7 @@ import { button, el } from "../../ui/dom.ts";
 import { lookSelect } from "../../ui/look-select.ts";
 import type { ProjectsContext } from "./context.ts";
 import { createFolderBrowser, type FolderBrowser } from "./folder-browser.ts";
+import { glyphButton } from "../../ui/glyphs.ts";
 
 export type WizardMode = "new" | "codebase" | "git" | "folder";
 
@@ -104,7 +105,7 @@ function field(label: string, control: HTMLElement): HTMLElement {
 }
 
 function textInput(settings: { id?: string; name?: string; value?: string; placeholder: string }): HTMLInputElement {
-  return Object.assign(el("input", "wizard-input"), { spellcheck: false, ...settings });
+  return Object.assign(el("input", "input wizard-input"), { spellcheck: false, ...settings });
 }
 
 const nameInput = (id: string, value = "", placeholder = "Project name"): HTMLInputElement => textInput({ id, name: "name", value, placeholder });
@@ -122,7 +123,7 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
     const choices: Choices = { template: "blank", starter: "", browser: null };
 
     const head = el("header", "wizard-head");
-    const cross = button("icon-btn", "×", () => close?.());
+    const cross = glyphButton("btn btn-ghost btn-sm", "close", "Close", "Close", () => close?.());
     cross.setAttribute("aria-label", "Close");
     head.append(el("h2", "wizard-title", "Project"), cross);
 
@@ -139,12 +140,12 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
 
     const body = el("div", "wizard-body");
     const status = el("span", "wizard-status");
-    const submit = el("button", "primary-btn", "Create project");
+    const submit = el("button", "btn btn-primary btn-sm", "Create project");
     submit.type = "submit";
     const foot = el("footer", "wizard-foot");
     foot.append(
       status,
-      button("ghost-btn", "Cancel", () => close?.()),
+      button("btn btn-outline btn-sm", "Cancel", () => close?.()),
       submit,
     );
 
@@ -320,7 +321,7 @@ function templateCards(templates: ProjectTemplate[], choices: Choices): HTMLElem
   const wrap = el("div", "wizard-field template-gallery");
   wrap.append(el("span", "wizard-label", "Starter template"));
   const searchRow = el("div", "template-search-row");
-  const search = el("input", "template-search");
+  const search = el("input", "input input-sm template-search");
   search.type = "search";
   search.placeholder = "Search templates";
   search.spellcheck = false;
@@ -387,7 +388,7 @@ function templateCards(templates: ProjectTemplate[], choices: Choices): HTMLElem
 /** An imported project can start with a design from a template too. */
 function starterField(templates: ProjectTemplate[], choices: Choices): HTMLElement[] {
   if (templates.length === 0) return [];
-  const select = el("select", "wizard-input");
+  const select = el("select", "select wizard-input");
   select.id = "wizard-import-template";
   const none = el("option", "", "No starter design");
   none.value = "";
@@ -404,5 +405,4 @@ function starterField(templates: ProjectTemplate[], choices: Choices): HTMLEleme
   }
   select.value = choices.starter;
   select.addEventListener("change", () => (choices.starter = select.value));
-  return [field("Starter design (optional)", select)];
-}
+  retur

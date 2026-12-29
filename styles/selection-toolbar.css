@@ -11,7 +11,7 @@
   white-space: nowrap;
 }
 
-.selection-toolbar .ghost-btn {
+.selection-toolbar .btn-outline {
   min-width: 26px;
   min-height: 26px;
   padding: 4px 6px;

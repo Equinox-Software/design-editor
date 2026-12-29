@@ -7,6 +7,7 @@ import { renderMarkdown } from "../../exchange/markdown.ts";
 import type { Toast } from "../../ui/alert.ts";
 import { button, el } from "../../ui/dom.ts";
 import { applyAgentChanges, type AgentChange } from "./agent-diff.ts";
+import { showGlyph } from "../../ui/glyphs.ts";
 
 export interface TagLabel {
   id: string;
@@ -144,12 +145,12 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: Ag
     bubble.append(diff);
     if (preview.state === "applied") return;
     const count = preview.selected.size;
-    const apply = button("primary-btn small", count === preview.changes.length ? `Apply ${count}` : `Apply ${count} of ${preview.changes.length}`, () =>
+    const apply = button("btn btn-primary btn-xs", count === preview.changes.length ? `Apply ${count}` : `Apply ${count} of ${preview.changes.length}`, () =>
       applyPreview(message, preview),
     );
     apply.disabled = count === 0;
     apply.title = "Applies the chosen changes as one undoable step";
-    const discard = button("ghost-btn small", "Discard", () => {
+    const discard = button("btn btn-outline btn-xs", "Discard", () => {
       preview.state = "discarded";
       render();
     });
@@ -173,7 +174,8 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: Ag
             ),
           );
           if (message.thread.link) {
-            const link = el("a", "link-btn", "Open in T3 Code");
+            const link = el("a", "btn btn-link btn-xs");
+            showGlyph(link, "open", "Open in T3 Code");
             Object.assign(link, { href: message.thread.link, target: "_blank", rel: "noreferrer" });
             meta.append(link);
           }

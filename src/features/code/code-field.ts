@@ -110,8 +110,8 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
   // ---------------------------------------------------------- history
 
   const history = new TextHistory(value);
-  const undoButton = glyphButton("icon-btn", "undo", "Undo", `Undo (${keys("Z")})`, () => travel(history.undo()));
-  const redoButton = glyphButton("icon-btn", "redo", "Redo", `Redo (${isMac ? "⇧⌘Z" : "Ctrl+Y"})`, () => travel(history.redo()));
+  const undoButton = glyphButton("btn btn-ghost btn-square btn-sm", "undo", "Undo", `Undo (${keys("Z")})`, () => travel(history.undo()));
+  const redoButton = glyphButton("btn btn-ghost btn-square btn-sm", "redo", "Redo", `Redo (${isMac ? "⇧⌘Z" : "Ctrl+Y"})`, () => travel(history.redo()));
 
   const showHistory = (): void => {
     undoButton.disabled = !history.canUndo;
@@ -192,9 +192,9 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
   tools.append(
     undoButton,
     redoButton,
-    glyphButton("icon-btn", "search", "Find", `Find and replace (${keys("F")})`, () => find.open(false)),
+    glyphButton("btn btn-ghost btn-square btn-sm", "search", "Find", `Find and replace (${keys("F")})`, () => find.open(false)),
   );
-  if (options.format) tools.append(glyphButton("icon-btn", "prettify", "Prettify", "Prettify: indent and space the text evenly (Shift+Alt+F)", prettify));
+  if (options.format) tools.append(glyphButton("btn btn-ghost btn-square btn-sm", "prettify", "Prettify", "Prettify: indent and space the text evenly (Shift+Alt+F)", prettify));
   tools.append(status);
   holder.append(tools, find.bar, paint.area);
 

@@ -27,14 +27,14 @@ export function createRequirementEditor(editor: Editor, redraw: () => void, quie
   groups.id = GROUPS;
 
   const composer = el("form", "track-compose");
-  const text = el("input");
+  const text = el("input", "input");
   Object.assign(text, { type: "text", placeholder: "What does the design have to do? Paste a list to add many", autocomplete: "off" });
   text.setAttribute("aria-label", "New requirement");
-  const group = el("input", "track-compose-group");
+  const group = el("input", "input track-compose-group");
   Object.assign(group, { type: "text", placeholder: "Group (optional)", autocomplete: "off" });
   group.setAttribute("aria-label", "Group of the new requirement");
   group.setAttribute("list", GROUPS);
-  const add = el("button", "primary-btn");
+  const add = el("button", "btn btn-primary btn-sm");
   add.type = "submit";
   showGlyph(add, "plus", "Add");
   composer.append(text, group, add, groups);
@@ -77,12 +77,12 @@ export function createRequirementEditor(editor: Editor, redraw: () => void, quie
     },
     actions({ id, details }) {
       const isUnfolded = unfolded.has(id);
-      const fold = glyphButton("link-btn", "pencil", "Details", details ?? "Say when it counts as done, or move it to a group", () => {
+      const fold = glyphButton("btn btn-link btn-xs", "pencil", "Details", details ?? "Say when it counts as done, or move it to a group", () => {
         if (!unfolded.delete(id)) unfolded.add(id);
         redraw();
       });
       fold.setAttribute("aria-expanded", String(isUnfolded));
-      const remove = button("icon-btn", "", () => editor.update((doc) => removeRequirement(doc, id)), "Delete this requirement and its links");
+      const remove = button("btn btn-ghost btn-square btn-sm", "", () => editor.update((doc) => removeRequirement(doc, id)), "Delete this requirement and its links");
       showGlyph(remove, "trash");
       remove.setAttribute("aria-label", `Delete ${id}`);
       return [fold, remove];
@@ -90,11 +90,11 @@ export function createRequirementEditor(editor: Editor, redraw: () => void, quie
     details({ id, group: name = "", details = "" }) {
       if (!unfolded.has(id)) return null;
       const box = el("div", "track-details");
-      const words = el("textarea");
+      const words = el("textarea", "textarea textarea-sm");
       Object.assign(words, { value: details, rows: 3, placeholder: "What has to be true for it to count as done" });
       words.setAttribute("aria-label", `Details of ${id}`);
       words.addEventListener("change", () => quietly(() => change(id, { details: words.value })));
-      const place = el("input");
+      const place = el("input", "input input-sm");
       Object.assign(place, { type: "text", value: name, placeholder: "Group" });
       place.setAttribute("aria-label", `Group of ${id}`);
       place.setAttribute("list", GROUPS);

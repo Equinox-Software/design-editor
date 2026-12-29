@@ -7,6 +7,7 @@ import { placeOnMap, screenMapOf } from "../../exchange/screen-map.ts";
 import { el } from "../../ui/dom.ts";
 import { checkboxField, section, textField } from "../../ui/fields.ts";
 import { goToScreen } from "./links.ts";
+import { showGlyph } from "../../ui/glyphs.ts";
 
 /** Screen id, state, start and state variants - only for root frames. */
 export function renderScreenInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
@@ -72,12 +73,12 @@ export function renderScreenInspector(editor: Editor, container: HTMLElement, no
   );
 
   const addRow = el("div", "insp-add");
-  const stateInput = document.createElement("input");
+  const stateInput = el("input", "input input-sm");
   stateInput.placeholder = "new state";
   stateInput.setAttribute("aria-label", "New state name");
-  const add = el("button", "ghost-btn");
+  const add = el("button", "btn btn-outline btn-sm");
   add.type = "button";
-  add.textContent = "Add state";
+  showGlyph(add, "plus", "Add state");
   add.addEventListener("click", () => {
     const state = stateInput.value.trim();
     if (!state) return;

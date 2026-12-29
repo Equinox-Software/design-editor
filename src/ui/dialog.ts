@@ -24,7 +24,7 @@ export function ask<T extends string>(title: string, content: string | HTMLEleme
     for (const answer of [{ id: null, label: m.dialog_cancel() }, ...answers] as Array<Partial<Answer<T>> & { label: string }>) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = answer.kind === "primary" ? "primary-btn" : `ghost-btn${answer.kind === "danger" ? " danger" : ""}`;
+      button.className = answer.kind === "primary" ? "btn btn-primary btn-sm" : `btn btn-outline btn-sm${answer.kind === "danger" ? " danger" : ""}`;
       button.textContent = answer.label;
       button.addEventListener("click", () => {
         chosen = answer.id ?? null;

@@ -168,7 +168,7 @@ export function openShareOptions(editor: Editor): void {
 
   const startLabel = el("label", "field");
   startLabel.append(el("span", "", m.share_start()));
-  const startSelect = el("select") as HTMLSelectElement;
+  const startSelect = el("select", "select select-sm") as HTMLSelectElement;
   startSelect.setAttribute("aria-label", m.share_start());
   startSelect.append(option(m.share_as_designed(), ""));
   for (const frame of editor.doc.root.filter((node) => node.type === "frame")) {
@@ -180,7 +180,7 @@ export function openShareOptions(editor: Editor): void {
 
   const viewportLabel = el("label", "field");
   viewportLabel.append(el("span", "", m.share_preview_size()));
-  const viewportSelect = el("select") as HTMLSelectElement;
+  const viewportSelect = el("select", "select select-sm") as HTMLSelectElement;
   viewportSelect.setAttribute("aria-label", m.share_preview_size());
   viewportSelect.append(option(m.share_as_designed(), ""));
   for (const preset of viewports(devices())) {
@@ -190,9 +190,9 @@ export function openShareOptions(editor: Editor): void {
   viewportLabel.append(viewportSelect);
 
   const foot = el("footer");
-  const cancel = el("button", "ghost-btn", m.cancel());
+  const cancel = el("button", "btn btn-outline btn-sm", m.cancel());
   cancel.type = "button";
-  const copy = el("button", "primary-btn", m.share_copy());
+  const copy = el("button", "btn btn-primary btn-sm", m.share_copy());
   copy.type = "submit";
   foot.append(cancel, copy);
   form.append(heading, intro, includeComments, reviewLabel, playLabel, startLabel, viewportLabel, foot);

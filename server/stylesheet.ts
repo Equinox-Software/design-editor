@@ -4,7 +4,7 @@
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-const IMPORT = /^@import "(\.\/[^"]+)"(?: layer\((\w+)\))?;$/gm;
+const IMPORT = /^@import "(\.\/[^"]+)"(?: layer\(([\w.]+)\))?;$/gm;
 
 export async function readStylesheet(path: string): Promise<string> {
   const list = await readFile(path, "utf8");

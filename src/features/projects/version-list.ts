@@ -70,7 +70,7 @@ function drawVersion(context: ProjectsContext, project: string, entry: HistoryEn
 
 function patchButton({ request }: ProjectsContext, project: string, entry: HistoryEntry, target: HTMLElement): HTMLButtonElement {
   let isLoaded = false;
-  const toggle = button("link-btn", "", () => {
+  const toggle = button("btn btn-link btn-xs", "", () => {
     const isOpening = target.hidden;
     target.hidden = !isOpening;
     toggle.setAttribute("aria-expanded", String(isOpening));
@@ -93,9 +93,9 @@ function patchButton({ request }: ProjectsContext, project: string, entry: Histo
 /** Restores on a second press, after the first one asked. */
 function restoreButton({ request, hooks, reload, openFile }: ProjectsContext, project: string, entry: HistoryEntry): HTMLButtonElement {
   const label = `Restore version ${entry.short}`;
-  const restore = button("link-btn danger", "", () => {
+  const restore = button("btn btn-link btn-error btn-xs", "", () => {
     if (!restore.classList.contains("armed")) {
-      restore.classList.add("armed");
+      restore.classList.replace("btn-square", "armed");
       restore.textContent = "Confirm";
       restore.setAttribute("aria-label", `Confirm restoring version ${entry.short}`);
       return;
@@ -126,7 +126,7 @@ function compareButton({ request, hooks }: ProjectsContext, project: string, ent
   const { compareVersion } = hooks;
   const file = hooks.active();
   if (!compareVersion || file?.project !== project) return null;
-  const compare = button("link-btn", "", () => {
+  const compare = button("btn btn-link btn-xs", "", () => {
     void whileBusy(readFileAt(project, entry.hash, file.path, request)).then(
       (text) => compareVersion(project, file.path, entry, text),
       (cause) => hooks.toast(errorMessage(cause), "error"),

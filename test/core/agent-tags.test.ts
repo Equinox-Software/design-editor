@@ -248,9 +248,9 @@ describe("the agent panel", () => {
     send("Show a spinner while paying");
     expect(named(editor.doc, "Pay button").task).toBe("Show a spinner while paying");
     expect($("tasks").textContent).toContain("1 task for a coding agent");
-    ($("tasks").querySelector(".link-btn") as HTMLElement).click();
+    ($("tasks").querySelector(".btn-link") as HTMLElement).click();
     expect(copied).toContain("Show a spinner while paying");
-    ([...$("tasks").querySelectorAll(".link-btn")].at(-1) as HTMLElement).click();
+    ([...$("tasks").querySelectorAll(".btn-link")].at(-1) as HTMLElement).click();
     expect(tasksOf(editor.doc)).toEqual([]);
     expect($("tasks").classList.contains("hidden")).toBe(true);
   });

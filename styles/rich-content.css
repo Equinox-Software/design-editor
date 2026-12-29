@@ -87,7 +87,7 @@
 .prop-card .field {
   flex: 1 1 100px;
 }
-.prop-card .ghost-btn {
+.prop-card .btn-outline {
   align-self: flex-end;
 }
 #stage.review .ruler {

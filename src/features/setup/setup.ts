@@ -21,8 +21,8 @@ function askToInstall(title: string, missing: ToolInfo[], { request = fetch, pol
   const dialog = el("dialog", "ask setup");
   dialog.setAttribute("aria-label", title);
   const list = el("ul", "setup-tools");
-  const later = button("ghost-btn", "Not now", () => dialog.close());
-  const install = el("button", "primary-btn", "Install");
+  const later = button("btn btn-outline btn-sm", "Not now", () => dialog.close());
+  const install = el("button", "btn btn-primary btn-sm", "Install");
   install.type = "button";
   install.autofocus = true;
 

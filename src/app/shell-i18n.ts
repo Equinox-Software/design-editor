@@ -93,7 +93,7 @@ export function localizeShell(root: Document = document): void {
   if (composerLabel?.firstChild) composerLabel.firstChild.textContent = m.comment();
   attr(root, "#comment-text", "placeholder", m.leave_comment());
   text(root, "#comment-cancel", m.cancel());
-  text(root, "#comment-composer .primary-btn", m.add_comment());
+  text(root, "#comment-composer .btn-primary", m.add_comment());
   text(root, "#agent-panel .agent-head > span", m.agent());
   attr(root, "#agent-target", "aria-label", m.agent_target());
   attr(root, "#agent-notify", "aria-label", m.notify_agent());

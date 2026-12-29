@@ -63,8 +63,8 @@
   min-width: 0;
 }
 
-.project-codebase-value .ghost-btn.small,
-.project-live-value .ghost-btn.small {
+.project-codebase-value .btn-outline.btn-xs,
+.project-live-value .btn-outline.btn-xs {
   flex: none;
 }
 
@@ -146,12 +146,12 @@
   color: var(--warning);
 }
 
-.ghost-btn.small {
+.btn-outline.btn-xs {
   padding: 3px 8px;
   font-size: 11px;
 }
 
-.link-btn {
+.btn-link {
   border: none;
   background: none;
   padding: 2px 5px;
@@ -161,17 +161,17 @@
   font-size: 10.5px;
 }
 
-.link-btn:hover,
-.link-btn:focus-visible {
+.btn-link:hover,
+.btn-link:focus-visible {
   background: var(--accent-soft);
 }
 
-.link-btn.danger {
+.btn-link.btn-error {
   color: var(--danger);
 }
 
-.link-btn.danger:hover,
-.link-btn.armed {
+.btn-link.btn-error:hover,
+.btn-link.armed {
   background: var(--danger);
   color: var(--on-text);
 }

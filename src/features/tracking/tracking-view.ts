@@ -57,7 +57,7 @@ const TOKEN_PAGE = "https://id.atlassian.com/manage-profile/security/api-tokens"
 
 function input(name: string, label: string, type = "text", placeholder = ""): { field: HTMLLabelElement; control: HTMLInputElement } {
   const field = el("label", "track-field");
-  const control = el("input");
+  const control = el("input", "input input-sm");
   Object.assign(control, { name, type, placeholder, required: true, spellcheck: false });
   field.append(el("span", "", label), control);
   return { field, control };
@@ -165,7 +165,7 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
     const link = el("a", "", "Create a token");
     Object.assign(link, { href: TOKEN_PAGE, target: "_blank", rel: "noreferrer" });
     how.append(link);
-    const submit = el("button", "primary-btn", "Connect");
+    const submit = el("button", "btn btn-primary btn-sm", "Connect");
     submit.type = "submit";
     form.append(el("h3", "", "Connect Jira and Confluence"), site.field, email.field, token.field, how, submit);
     form.addEventListener("submit", (event) => {
@@ -193,10 +193,10 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
       bar.append(chip);
     }
     const form = el("form", "track-add");
-    const field = el("input");
+    const field = el("input", "input input-sm");
     Object.assign(field, { type: "text", placeholder: "Epic, project, link or JQL", spellcheck: false });
     field.setAttribute("aria-label", "Epic, project, link to a page or JQL query to track");
-    const add = el("button", "ghost-btn");
+    const add = el("button", "btn btn-outline btn-sm");
     showGlyph(add, "plus", "Add", "Track this too");
     add.type = "submit";
     form.append(field, add);
@@ -206,7 +206,7 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
       if (!source) return hooks.toast("Paste the key of an epic, a project key, a link to a page or a JQL query", "warning");
       void setSources([...sources, sourceText(source)]);
     });
-    const refresh = button("ghost-btn", "", () => void load());
+    const refresh = button("btn btn-outline btn-sm", "", () => void load());
     showGlyph(refresh, "refresh", isLoading ? "Loading…" : "Refresh");
     refresh.classList.toggle("is-busy", isLoading);
     bar.append(form, refresh);
@@ -230,7 +230,7 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
       choice.setAttribute("aria-pressed", String(filter === id));
       seg.append(choice);
     }
-    const field = el("input", "track-search");
+    const field = el("input", "input input-sm track-search");
     Object.assign(field, { type: "search", placeholder: "Search", value: search });
     field.setAttribute("aria-label", "Search the requirements");
     field.addEventListener("input", () => {
@@ -295,20 +295,20 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
     line.append(key, title);
     if (item.status) line.append(el("span", `track-status ${item.progress ?? ""}`, item.status));
     const actions = el("span", "track-actions");
-    const place = glyphButton("link-btn", "pointer", "Link on canvas", "Click the layers that cover this", () => hooks.linkOnCanvas(item.ref));
+    const place = glyphButton("btn btn-link btn-xs", "pointer", "Link on canvas", "Click the layers that cover this", () => hooks.linkOnCanvas(item.ref));
     place.append("Link on canvas");
     actions.append(place);
     if (editor.selection.size > 0)
-      actions.append(glyphButton("link-btn", "link", "Link selection", "Link: the selected layers cover this", () => link(item.ref)));
+      actions.append(glyphButton("btn btn-link btn-xs", "link", "Link selection", "Link: the selected layers cover this", () => link(item.ref)));
     if (item.kind === "story" && !editor.doc.stories?.some((story) => story.tracks?.includes(item.ref))) {
       actions.append(
-        glyphButton("link-btn", "task", "Write the steps", "Write down the way through the screens", () => {
+        glyphButton("btn btn-link btn-xs", "task", "Write the steps", "Write down the way through the screens", () => {
           stories.add(item.title, { tracks: [item.ref] });
           container.scrollTo({ top: 0 });
         }),
       );
     }
-    if (covered.length === 0) actions.append(glyphButton("link-btn", "screen", "New screen", "Add a screen for this", () => design(item)));
+    if (covered.length === 0) actions.append(glyphButton("btn btn-link btn-xs", "screen", "New screen", "Add a screen for this", () => design(item)));
     if (mine) actions.append(...own.actions(mine));
     line.append(actions);
     const details = mine && own.details(mine);
@@ -410,7 +410,7 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
     if (connection && !connection.connected) parts.push(connectBox());
     if (connection?.connected) {
       const foot = el("p", "track-note", `Connected to ${connection.site} as ${connection.email}. `);
-      foot.append(button("link-btn", "Disconnect", () => void connect({ method: "DELETE" })));
+      foot.append(glyphButton("btn btn-link btn-xs", "unlink", "Disconnect", "Disconnect", () => void connect({ method: "DELETE" })));
       parts.push(foot);
     }
     container.replaceChildren(...parts);

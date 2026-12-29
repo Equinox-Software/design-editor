@@ -5,7 +5,7 @@ import { errorMessage } from "../../shared/text.ts";
 import { button, el } from "../../ui/dom.ts";
 import type { Toast } from "../../ui/alert.ts";
 import { safeLocalStorage } from "../../platform/design-storage.ts";
-import { showGlyph } from "../../ui/glyphs.ts";
+import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
 import { LANGUAGE, messagesLanguage, parseMessagesJson, parseProperties } from "../../core/i18n.ts";
 import { downloadFile } from "../../platform/rasterize.ts";
 import type { Editor } from "../../core/state.ts";
@@ -59,7 +59,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
   const tableBox = el("div", "texts-table-wrap");
 
   const languageSelect = (label: string, languages: string[], value: string, change: (language: string) => void): HTMLSelectElement => {
-    const select = el("select");
+    const select = el("select", "select select-sm");
     select.setAttribute("aria-label", label);
     select.append(...languages.map((language) => new Option(languageName(language), language, false, language === value)));
     select.addEventListener("change", () => change(select.value));
@@ -86,9 +86,9 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
       const bar = el("progress");
       Object.assign(bar, { max: Math.max(1, rows.length), value: done });
       bar.setAttribute("aria-label", `${name}: ${done} of ${rows.length} translated`);
-      const play = button("link-btn", "", () => hooks.preview(language));
+      const play = button("btn btn-link btn-xs", "", () => hooks.preview(language));
       showGlyph(play, "play", `Preview in ${name}`);
-      const remove = button("link-btn", "", () => {
+      const remove = button("btn btn-link btn-xs", "", () => {
         editor.update((doc) => removeLanguage(doc, language));
         hooks.toast(`Removed ${name}. Undo brings it back`);
       });
@@ -97,7 +97,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
       return chip;
     });
     const form = el("form", "add-form");
-    const input = el("input");
+    const input = el("input", "input input-sm");
     Object.assign(input, { type: "text", placeholder: "Language, e.g. de", autocomplete: "off", spellcheck: false });
     input.setAttribute("aria-label", "Language to add");
     input.setAttribute("list", "texts-known-languages");
@@ -106,7 +106,8 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     known.append(
       ...SUGGESTED.filter((language) => language !== source && !targets.includes(language)).map((language) => new Option(languageName(language), language)),
     );
-    const add = el("button", "ghost-btn", "Add language");
+    const add = el("button", "btn btn-outline btn-sm");
+    showGlyph(add, "plus", "Add language");
     add.type = "submit";
     input.addEventListener("input", () => input.setCustomValidity(""));
     form.append(input, known, add);
@@ -214,7 +215,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     tableBox.replaceChildren(table);
     if (found.length > limit) {
       tableBox.append(
-        button("ghost-btn", `Show ${Math.min(PAGE, found.length - limit)} more`, () => {
+        button("btn btn-outline btn-sm", `Show ${Math.min(PAGE, found.length - limit)} more`, () => {
           limit += PAGE;
           renderTable();
         }),
@@ -224,7 +225,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
 
   const tools = (): HTMLElement => {
     const bar = el("div", "texts-tools");
-    const filter = el("input");
+    const filter = el("input", "input input-sm");
     Object.assign(filter, { type: "search", placeholder: "Filter texts and keys", value: search });
     filter.setAttribute("aria-label", "Filter texts and keys");
     filter.addEventListener("input", () => {
@@ -235,7 +236,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     bar.append(filter);
     if (targetLanguages(editor.doc).length > 0) {
       const only = el("label", "texts-only");
-      const box = el("input", "switch");
+      const box = el("input", "toggle toggle-sm");
       Object.assign(box, { type: "checkbox", checked: onlyMissing });
       box.setAttribute("role", "switch");
       box.addEventListener("change", () => {
@@ -296,7 +297,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
         languageSelect(`Language of the ${label} file without a language in its name`, known, fallbackOf(id), (language) => (fallbacks[id] = language)),
       );
       controls.append(usual);
-      const javaPackage = el("input");
+      const javaPackage = el("input", "input input-sm");
       if (id === "tabris") {
         Object.assign(javaPackage, { value: safeLocalStorage()?.getItem(PACKAGE_KEY) ?? "", placeholder: "app.language", spellcheck: false });
         javaPackage.setAttribute("aria-label", "Java package of Messages.java");
@@ -306,7 +307,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
         controls.append(javaPackage);
       }
       controls.append(
-        button("ghost-btn", "Download", () => {
+        glyphButton("btn btn-outline btn-sm", "download", "Download", `Download the ${label} files`, () => {
           if (javaPackage.reportValidity()) exportFiles(id, fallbackOf(id), javaPackage.value.trim());
         }),
       );
@@ -327,7 +328,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     row.append(
       text,
       picker,
-      button("ghost-btn", "Import files…", () => picker.click()),
+      glyphButton("btn btn-outline btn-sm", "upload", "Import files…", "Import files…", () => picker.click()),
     );
     card.append(row);
     return card;
@@ -343,5 +344,4 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     container.replaceChildren(languagesBox, tools(), tableBox, filesCard());
     renderTable();
   };
-  return { render };
-}
+  return {

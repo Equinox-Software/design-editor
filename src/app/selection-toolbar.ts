@@ -30,12 +30,12 @@ export function createSelectionToolbar(editor: Editor, viewport: HTMLElement): S
   const distribute: HTMLElement[] = [];
   for (const [mode, icon, label] of ALIGN_MODES) {
     const text = label();
-    bar.appendChild(glyphButton("ghost-btn small", icon, text, text, () => align(editor, mode)));
+    bar.appendChild(glyphButton("btn btn-outline btn-xs", icon, text, text, () => align(editor, mode)));
   }
   bar.appendChild(el("span", "selection-toolbar-sep"));
   for (const axis of ["x", "y"] as const) {
     const label = axis === "x" ? m.distribute_x() : m.distribute_y();
-    const button = glyphButton(`ghost-btn small space-${axis}`, `space-${axis}`, label, label, () =>
+    const button = glyphButton(`btn btn-outline btn-xs space-${axis}`, `space-${axis}`, label, label, () =>
       editor.update((doc) => distributeLayers(doc, editor.selectedIds(), axis)),
     );
     distribute.push(button);

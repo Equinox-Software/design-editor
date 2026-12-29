@@ -15,6 +15,7 @@ import {
   type FindMatch,
   type FindQuery,
 } from "../../core/find.ts";
+import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
 
 export interface FindView {
   open(kind?: FindKind, find?: string): void;
@@ -46,11 +47,11 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
   let drawnFor = "";
 
   const form = el("form");
-  const kinds = el("select");
+  const kinds = el("select", "select select-sm");
   kinds.setAttribute("aria-label", "What to find");
   kinds.append(...KINDS.map((entry) => new Option(entry.label, entry.id)));
-  const find = el("input");
-  const replacement = el("input");
+  const find = el("input", "input input-sm");
+  const replacement = el("input", "input input-sm");
   for (const input of [find, replacement]) Object.assign(input, { type: "text", spellcheck: false });
   const options = el("div", "find-options");
   const toggle = (label: string): HTMLInputElement => {
@@ -68,14 +69,14 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
   const colors = el("div", "find-colors");
   const status = el("span", "overview-summary");
   status.setAttribute("role", "status");
-  const replaceAll = el("button", "primary-btn", "Replace all");
+  const replaceAll = el("button", "btn btn-primary btn-sm", "Replace all");
   replaceAll.type = "submit";
-  const makeToken = el("button", "ghost-btn", "Make it a token");
+  const makeToken = el("button", "btn btn-outline btn-sm");
   makeToken.type = "button";
-  makeToken.title = "Defines a color token under the name in the second field and uses it everywhere";
-  const close = el("button", "icon-btn", "×");
+  showGlyph(makeToken, "token", "Make it a token", "Make it a token: defines a color token under the name in the second field and uses it everywhere");
+  const close = el("button", "btn btn-ghost btn-sm");
   close.type = "button";
-  close.setAttribute("aria-label", "Close find and replace");
+  showGlyph(close, "close", "Close find and replace", "Close");
   const results = el("div", "find-results");
   const head = el("div", "find-head");
   head.append(kinds, status, close);
@@ -170,11 +171,9 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
         );
         go.disabled = match.id === null;
         go.addEventListener("click", () => match.id && hooks.jump(match.id));
-        const one = el("button", "ghost-btn small", "Replace");
-        one.type = "button";
-        one.disabled = isInCopy(editor.doc, match);
-        if (one.disabled) one.title = "Names inside a copy follow the main version";
-        one.addEventListener("click", () => replace(match));
+        const isFixed = isInCopy(editor.doc, match);
+        const one = glyphButton("btn btn-outline btn-xs", "replace", "Replace", isFixed ? "Names inside a copy follow the main version" : "Replace this one", () => replace(match));
+        one.disabled = isFixed;
         row.append(go, one);
         return row;
       }),

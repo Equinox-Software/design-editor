@@ -38,8 +38,8 @@ export function createFindBar(element: HTMLTextAreaElement, host: FindHost): Fin
   let currentMatch = -1;
   const bar = el("div", "code-find hidden");
   bar.setAttribute("role", "search");
-  const query = el("input");
-  const replacement = el("input");
+  const query = el("input", "input input-xs");
+  const replacement = el("input", "input input-xs");
   const count = el("span", "code-find-count");
   count.setAttribute("aria-live", "polite");
   const how: FindOptions = { isCase: false, isRegex: false };
@@ -131,7 +131,7 @@ export function createFindBar(element: HTMLTextAreaElement, host: FindHost): Fin
   };
 
   const option = (name: keyof FindOptions, label: string, title: string): HTMLButtonElement => {
-    const node = button("ghost-btn small", label, title, () => {
+    const node = button("btn btn-outline btn-xs", label, title, () => {
       how[name] = !how[name];
       node.setAttribute("aria-pressed", String(how[name]));
       node.classList.toggle("active", how[name]);
@@ -165,13 +165,13 @@ export function createFindBar(element: HTMLTextAreaElement, host: FindHost): Fin
     query,
     option("isCase", "Aa", "Match upper and lower case"),
     option("isRegex", ".*", "Use a regular expression"),
-    glyphButton("icon-btn", "up", "Previous match", "Previous match (Shift+Enter)", () => goOn(-1)),
-    glyphButton("icon-btn", "down", "Next match", "Next match (Enter)", () => goOn(1)),
+    glyphButton("btn btn-ghost btn-square btn-sm", "up", "Previous match", "Previous match (Shift+Enter)", () => goOn(-1)),
+    glyphButton("btn btn-ghost btn-square btn-sm", "down", "Next match", "Next match (Enter)", () => goOn(1)),
     count,
     replacement,
-    button("ghost-btn small", "Replace", "Replace this match", replaceOne),
-    button("ghost-btn small", "All", "Replace all matches", replaceAll),
-    glyphButton("icon-btn", "close", "Close", "Close (Esc)", close),
+    button("btn btn-outline btn-xs", "Replace", "Replace this match", replaceOne),
+    button("btn btn-outline btn-xs", "All", "Replace all matches", replaceAll),
+    glyphButton("btn btn-ghost btn-square btn-sm", "close", "Close", "Close (Esc)", close),
   );
   bar.addEventListener("keydown", (event) => {
     event.stopPropagation();

@@ -7,6 +7,7 @@ import type { Editor } from "../../core/state.ts";
 import { el } from "../../ui/dom.ts";
 import { checkboxField, colorField, ghostButton, labeledSelect, numberField, section, textField } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";
+import { glyphButton, type Glyph } from "../../ui/glyphs.ts";
 
 /** What a main version or a copy can do; offered for the parts of a copy too. */
 export function renderComponentInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
@@ -15,23 +16,20 @@ export function renderComponentInspector(editor: Editor, container: HTMLElement,
   const target = section(container, "Component");
   const note = el("p", "insp-note");
   const actions = el("div", "insp-buttons");
-  const button = (label: string, run: () => void, isDisabled = false): void => {
-    const element = el("button", "ghost-btn small");
-    element.type = "button";
-    element.textContent = label;
+  const button = (icon: Glyph, label: string, run: () => void, isDisabled = false): void => {
+    const element = glyphButton("btn btn-outline btn-sm", icon, label, label, run);
     element.disabled = isDisabled;
-    element.addEventListener("click", run);
     actions.appendChild(element);
   };
   if (copy) {
     const master = mastersOf(editor.doc).get(copy.instance!);
     const count = countOverrides(editor, copy);
     note.textContent = `Copy of ${copy.instance}${count > 0 ? `, ${count} ${count === 1 ? "layer" : "layers"} set differently` : ""}. Texts, colors and links can differ; the rest follows the main version.`;
-    button("Go to main version", () => {
+    button("target", "Go to main version", () => {
       if (master) window.dispatchEvent(new CustomEvent("editor:jump", { detail: { id: master.id } }));
     });
-    button("Reset changes", () => resetCopy(editor, copy.id), count === 0 && copy.w === master?.w && copy.h === master?.h);
-    button("Detach copy", () => detachCopy(editor, copy.id));
+    button("restore", "Reset changes", () => resetCopy(editor, copy.id), count === 0 && copy.w === master?.w && copy.h === master?.h);
+    button("unlink", "Detach copy", () => detachCopy(editor, copy.id));
     target.append(note, actions);
     if (master?.properties?.length) renderCopyProperties(editor, container, copy, master);
     return;
@@ -50,7 +48,7 @@ export function renderComponentInspector(editor: Editor, container: HTMLElement,
     }),
   );
   note.textContent = "Every change here is made in all copies as well.";
-  button("Dissolve component", () => dissolveComponent(editor, node.master!));
+  button("detach", "Dissolve component", () => dissolveComponent(editor, node.master!));
   target.append(note, actions);
   renderMasterProperties(editor, container, node);
 }
@@ -90,7 +88,7 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
 
   properties.forEach((property, index) => {
     const card = el("div", "prop-card");
-    const nameInput = document.createElement("input");
+    const nameInput = el("input", "input input-xs");
     nameInput.type = "text";
     nameInput.value = property.name;
     nameInput.title = "Property name";
@@ -116,7 +114,7 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
         });
       });
     });
-    const typeSelect = document.createElement("select");
+    const typeSelect = el("select", "select select-xs");
     typeSelect.title = "Property type";
     typeSelect.setAttribute("aria-label", "Property type");
     for (const type of ["text", "image", "color", "boolean", "size"] as const) {
@@ -131,7 +129,7 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
         list[index].type = typeSelect.value as ComponentProperty["type"];
       }),
     );
-    const partSelect = document.createElement("select");
+    const partSelect = el("select", "select select-xs");
     partSelect.title = "Layer the property sets";
     partSelect.setAttribute("aria-label", "Property part");
     for (const [value, label] of partOptions) {
@@ -157,7 +155,7 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
     );
     card.append(nameInput, typeSelect, partSelect);
 
-    const fieldInput = document.createElement("input");
+    const fieldInput = el("input", "input input-xs");
     fieldInput.type = "text";
     fieldInput.placeholder = "field (auto)";
     fieldInput.value = property.field ?? "";
@@ -189,7 +187,7 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
         ),
       );
     } else {
-      const defaultInput = document.createElement("input");
+      const defaultInput = el("input", "input input-xs");
       defaultInput.type = "text";
       defaultInput.placeholder = "default";
       defaultInput.value = property.default === undefined ? "" : String(property.default);
@@ -206,7 +204,7 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
       card.appendChild(defaultInput);
     }
 
-    const optionsInput = document.createElement("input");
+    const optionsInput = el("input", "input input-xs");
     optionsInput.type = "text";
     optionsInput.placeholder = "options: small, medium, large";
     optionsInput.value = (property.options ?? []).join(", ");
@@ -224,7 +222,7 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
     );
     card.appendChild(optionsInput);
 
-    const valuesInput = document.createElement("input");
+    const valuesInput = el("input", "input input-xs");
     valuesInput.type = "text";
     valuesInput.placeholder = 'values: {"small":12}';
     valuesInput.value = property.values ? JSON.stringify(property.values) : "";

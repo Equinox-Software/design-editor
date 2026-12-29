@@ -18,11 +18,11 @@ let ids = 0;
 
 function fieldFor(control: StoredControl): Field {
   if (control.kind === "choice") {
-    const select = el("select");
+    const select = el("select", "select select-sm");
     select.append(...control.options.map(({ id, label }) => Object.assign(el("option", "", label), { value: id })));
     return select;
   }
-  const input = el("input", control.kind === "switch" ? "switch" : "");
+  const input = el("input", control.kind === "switch" ? "toggle toggle-sm" : "input input-sm");
   input.type = control.kind === "switch" ? "checkbox" : "number";
   if (control.kind === "switch") input.setAttribute("role", "switch");
   else {
@@ -77,7 +77,7 @@ export function settingRow(row: Row, { read, set }: SettingsAccess, changed: () 
   field.id = `setting-${++ids}`;
   field.setAttribute("aria-label", label);
   if (hint) field.setAttribute("aria-describedby", `${field.id}-hint`);
-  const undo = glyphButton("icon-btn settings-undo", "restore", m.settings_reset_one({ label }), m.settings_reset_one({ label }), () => {
+  const undo = glyphButton("btn btn-ghost btn-square btn-sm settings-undo", "restore", m.settings_reset_one({ label }), m.settings_reset_one({ label }), () => {
     set({ [control.key]: DEFAULT_SETTINGS[control.key] });
     field.focus();
     changed();

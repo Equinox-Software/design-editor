@@ -50,7 +50,7 @@ export function createSettingsView(
   /** Where the page was scrolled to for a chosen section, which may be too short to reach the top. */
   let chosenTop = -1;
 
-  const search = el("input", "settings-search");
+  const search = el("input", "input settings-search");
   Object.assign(search, { type: "search", placeholder: m.settings_search(), autocomplete: "off", spellcheck: false });
   search.setAttribute("aria-label", m.settings_search());
   const searchBox = el("div", "settings-search-box");
@@ -63,7 +63,7 @@ export function createSettingsView(
   const layout = el("div", "settings-layout");
   layout.append(sidebar, page);
 
-  const resetAll = button("ghost-btn small", m.settings_reset_all(), () => {
+  const resetAll = button("btn btn-outline btn-xs", m.settings_reset_all(), () => {
     void ask(m.settings_reset_all(), m.settings_reset_all_note(), [{ id: "reset", label: m.settings_reset(), kind: "danger" }]).then((answer) => {
       if (!answer) return;
       change({ ...DEFAULT_SETTINGS });
@@ -116,7 +116,7 @@ export function createSettingsView(
     empty.setAttribute("role", "status");
     empty.append(
       el("p", "", m.settings_search_none({ query: search.value.trim() })),
-      button("ghost-btn small", m.settings_search_clear(), () => {
+      button("btn btn-outline btn-xs", m.settings_search_clear(), () => {
         clearSearch();
         search.focus();
       }),

@@ -181,9 +181,9 @@ export function createFeatureHints(options: FeatureHintsOptions = {}): FeatureHi
     const copy = el("p", "feature-hint-copy");
     copy.textContent = definition.copy;
     const foot = el("footer", "feature-hint-foot");
-    const skip = el("button", "ghost-btn small feature-hint-skip", m.skip_all_tips());
+    const skip = el("button", "btn btn-outline btn-xs feature-hint-skip", m.skip_all_tips());
     skip.type = "button";
-    const got = el("button", "primary-btn small feature-hint-got", m.got_it());
+    const got = el("button", "btn btn-primary btn-xs feature-hint-got", m.got_it());
     got.type = "button";
     foot.append(skip, got);
     card.append(kicker, title, copy, foot);

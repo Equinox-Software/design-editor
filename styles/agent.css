@@ -249,7 +249,7 @@
   white-space: nowrap;
 }
 
-.agent-actions .ghost-btn.active {
+.agent-actions .btn-outline.active {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent);
@@ -505,11 +505,11 @@
   gap: 3px;
 }
 
-.agent-history-actions .ghost-btn {
+.agent-history-actions .btn-outline {
   padding: 2px 5px;
   font-size: 10px;
 }
 
-.agent-history-actions .ghost-btn:disabled {
+.agent-history-actions .btn-outline:disabled {
   opacity: 0.45;
 }

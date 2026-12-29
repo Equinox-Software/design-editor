@@ -4,7 +4,7 @@ import { el } from "./dom.ts";
 
 /** Chooses the UI library designs are shown in the look of; `unset` names what no choice means. */
 export function lookSelect(value: Look | null, change: (look: Look | null) => void, unset: string | null = "Not set"): HTMLSelectElement {
-  const select = el("select", "look-select");
+  const select = el("select", "select select-sm look-select");
   for (const { id, label } of [...(unset === null ? [] : [{ id: "", label: unset }]), ...LOOKS]) {
     const option = el("option", "", id === "design" ? m.look_as_designed() : label);
     option.value = id;

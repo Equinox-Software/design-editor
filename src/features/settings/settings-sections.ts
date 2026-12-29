@@ -8,6 +8,7 @@ import { button, el } from "../../ui/dom.ts";
 import type { Glyph } from "../../ui/glyphs.ts";
 import { lookSelect } from "../../ui/look-select.ts";
 import type { BooleanKey, NumberKey } from "./settings.ts";
+import { glyphButton, type Glyph } from "../../ui/glyphs.ts";
 
 export type Control =
   | { kind: "switch"; key: BooleanKey }
@@ -94,7 +95,7 @@ const element = (label: string, hint: string | undefined, made: HTMLElement, isW
   control: { kind: "element", element: made, isWide },
 });
 
-const smallButton = (text: string, run: () => void): HTMLElement => button("ghost-btn small", text, run);
+const iconButton = (icon: Glyph, label: string, run: () => void): HTMLElement => glyphButton("btn btn-outline btn-sm", icon, label, label, run);
 
 function themeControl({ mode, set, customize }: ThemeSettings): HTMLElement {
   const box = el("div", "settings-theme");
@@ -111,7 +112,7 @@ function themeControl({ mode, set, customize }: ThemeSettings): HTMLElement {
     choose.setAttribute("aria-pressed", String(id === mode));
     modes.append(choose);
   }
-  box.append(modes, smallButton(m.settings_theme_customize(), customize));
+  box.append(modes, iconButton("pencil", m.settings_theme_customize(), customize));
   return box;
 }
 
@@ -234,7 +235,7 @@ function connectionsSection({ openRequirements, agents, copy }: SettingsSources)
   const cards: Card[] = [];
   if (openRequirements)
     cards.push({
-      rows: [element(m.settings_jira_title(), m.settings_jira_row_hint(), smallButton(m.settings_open_requirements(), openRequirements))],
+      rows: [element(m.settings_jira_title(), m.settings_jira_row_hint(), iconButton("open", m.settings_open_requirements(), openRequirements))],
     });
   const found = agents?.();
   if (found) {
@@ -243,7 +244,7 @@ function connectionsSection({ openRequirements, agents, copy }: SettingsSources)
       element(
         m.settings_mcp_for({ label }),
         hint,
-        smallButton(what, () => copy?.(text, label)),
+        iconButton("copy", what, () => copy?.(text, label)),
       ),
     );
     cards.push({ title: m.settings_agents_title(), rows: [element(m.settings_t3(), m.settings_t3_hint(), state), ...setups] });
@@ -300,8 +301,4 @@ export function codeRow(): Row {
         { id: "de", label: m.settings_language_de() },
         { id: "en", label: m.settings_language_en() },
         { id: "fr", label: m.language_fr() },
-        { id: "nl", label: m.language_nl() },
-      ],
-    },
-  };
-}
+       

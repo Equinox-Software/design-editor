@@ -28,6 +28,11 @@ const PATHS = {
   pull: "M8 3v10M4.2 9.2 8 13l3.8-3.8",
   up: "M8 13V3M4.2 6.8 8 3l3.8 3.8",
   down: "M8 3v10M4.2 9.2 8 13l3.8-3.8",
+  export: "M6.5 2.8H3.3c-.4 0-.8.4-.8.8v8.8c0 .4.4.8.8.8h3.2M6.4 8h7M10.7 5.2 13.5 8l-2.8 2.8",
+  package: "m8 2.2 5.2 2.9v5.8L8 13.8l-5.2-2.9V5.1zM2.8 5.1 8 8l5.2-2.9M8 8v5.8",
+  token: "M8 2.3s4.2 4.2 4.2 7.2a4.2 4.2 0 0 1-8.4 0C3.8 6.5 8 2.3 8 2.3zM6 9.8a2 2 0 0 0 1.8 1.9",
+  replace: "M2.5 5.2h9.2M9 2.5l2.7 2.7L9 7.9M13.5 10.8H4.3M7 8.1l-2.7 2.7L7 13.5",
+  detach: "M2.5 6.2V2.5h3.7M9.8 13.5h3.7V9.8M6.8 9.2 13.5 2.5M9.8 2.5h3.7v3.7M6.2 13.5H2.5V9.8",
   import: "M9.5 2.8h3.2c.4 0 .8.4.8.8v8.8c0 .4-.4.8-.8.8H9.5M2.5 8h7M6.8 5.2 9.6 8l-2.8 2.8",
   image: "M3.3 3h9.4c.4 0 .8.4.8.8v8.4c0 .4-.4.8-.8.8H3.3a.8.8 0 0 1-.8-.8V3.8c0-.4.4-.8.8-.8zM2.7 11.5l3.1-3.3 2.6 2.6 1.9-1.9 3 3M10.5 6.2h.01",
   error: "M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12zM8 5v3.6M8 11h.01",
@@ -89,13 +94,14 @@ export function glyph(name: Glyph): SVGSVGElement {
 
 /** Shows an icon instead of a text; the label stays as the tooltip and for screen readers. */
 export function showGlyph(
-  button: HTMLButtonElement,
+  button: HTMLElement,
   name: Glyph,
   label = button.getAttribute("aria-label") ?? button.textContent ?? "",
   title = button.title || label,
 ): void {
   button.replaceChildren(glyph(name));
   button.classList.add("with-glyph");
+  if (button.classList.contains("btn")) button.classList.add("btn-square");
   button.setAttribute("aria-label", label);
   button.title = title;
 }

@@ -19,7 +19,7 @@ export function createLinking(editor: Editor, stage: HTMLElement, viewport: HTML
     editor.setLinking(null);
     views.open("requirements");
   };
-  bar.append(text, button("primary-btn", "Done", stop, "Back to the requirements (Esc)"));
+  bar.append(text, button("btn btn-primary btn-sm", "Done", stop, "Back to the requirements (Esc)"));
   stage.append(bar);
 
   window.addEventListener(

@@ -96,7 +96,7 @@ export function createAccessibilityPreview(editor: Editor, host: HTMLElement, ju
     heading.append(title, summary);
     head.append(
       heading,
-      glyphButton("icon-btn", "close", "Close accessibility preview", "Close accessibility preview", () => setOpen(false)),
+      glyphButton("btn btn-ghost btn-square btn-sm", "close", "Close accessibility preview", "Close accessibility preview", () => setOpen(false)),
     );
     panel.appendChild(head);
 
@@ -119,12 +119,8 @@ export function createAccessibilityPreview(editor: Editor, host: HTMLElement, ju
       goTo(stops[next]);
     };
     const nav = el("footer", "accessibility-nav");
-    const prev = el("button", "ghost-btn small", m.accessibility_prev());
-    prev.type = "button";
-    prev.addEventListener("click", () => step(-1));
-    const next = el("button", "ghost-btn small", m.accessibility_next());
-    next.type = "button";
-    next.addEventListener("click", () => step(1));
+    const prev = glyphButton("btn btn-outline btn-xs", "back", m.accessibility_prev(), m.accessibility_prev(), () => step(-1));
+    const next = glyphButton("btn btn-outline btn-xs", "next", m.accessibility_next(), m.accessibility_next(), () => step(1));
     nav.append(prev, next);
     panel.appendChild(nav);
   };

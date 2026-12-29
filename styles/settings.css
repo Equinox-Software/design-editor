@@ -333,7 +333,7 @@ h3 + .settings-card {
   font-size: 12px;
 }
 
-.settings-footer .ghost-btn:disabled {
+.settings-footer .btn-outline:disabled {
   opacity: 0.45;
   cursor: default;
 }

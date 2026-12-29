@@ -39,7 +39,7 @@
   font-size: 10.5px;
 }
 
-.add-state .ghost-btn {
+.add-state .btn-outline {
   padding: 1px 7px;
   font-size: 10.5px;
 }
@@ -51,7 +51,7 @@
 }
 
 /* Big enough to hit, WCAG 2.2 AA. */
-:is(.state-chip, .state-export, .screen-link, .screen-title, .add-state input, .add-state .ghost-btn) {
+:is(.state-chip, .state-export, .screen-link, .screen-title, .add-state input, .add-state .btn-outline) {
   min-height: 24px;
 }
 

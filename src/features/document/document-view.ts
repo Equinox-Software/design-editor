@@ -182,9 +182,9 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
   message.setAttribute("role", "status");
   preview.append(frame, message);
   const summary = el("p", "track-note");
-  const save = el("button", "primary-btn", "Download PDF");
+  const save = el("button", "btn btn-primary btn-sm", "Download PDF");
   save.disabled = true;
-  const cancel = el("button", "ghost-btn", "Close");
+  const cancel = el("button", "btn btn-outline btn-sm", "Close");
   cancel.type = "button";
 
   const show = (text: string, level: "error" | "busy" | null = null): void => {
@@ -327,7 +327,7 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
   options.append(commentsControl);
   for (const { key, label } of PARTS) {
     const row = el("label", "settings-row");
-    const input = el("input", "switch");
+    const input = el("input", "toggle toggle-sm");
     Object.assign(input, { type: "checkbox", checked: choice[key] });
     input.setAttribute("role", "switch");
     input.addEventListener("change", () => {
@@ -383,7 +383,7 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
     if (!dialog.isConnected) return;
     if (isThere) return start();
     show(NO_LATEX, "error");
-    message.append(button("ghost-btn small", "Install LaTeX…", () => void offerLatex()));
+    message.append(button("btn btn-outline btn-xs", "Install LaTeX…", () => void offerLatex()));
   };
   const start = async (): Promise<void> => {
     show("Looking for LaTeX…", "busy");

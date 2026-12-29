@@ -124,8 +124,8 @@
   min-width: 0;
 }
 
-.project-live-form .ghost-btn,
-.project-live-form .link-btn {
+.project-live-form .btn-outline,
+.project-live-form .btn-link {
   flex: none;
 }
 
@@ -193,7 +193,7 @@
   flex: 1 1 0;
 }
 
-.code-options .icon-btn {
+.code-options .btn-ghost {
   flex: none;
 }
 
@@ -266,13 +266,13 @@
   padding: 0;
 }
 
-.primary-btn.small {
+.btn-primary.btn-xs {
   padding: 3px 8px;
   font-size: 11px;
 }
 
-.primary-btn:disabled,
-.ghost-btn:disabled {
+.btn-primary:disabled,
+.btn-outline:disabled {
   opacity: 0.45;
   cursor: default;
 }

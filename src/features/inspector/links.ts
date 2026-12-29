@@ -5,7 +5,7 @@ import { type DesignNode, findNode } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
 import { el } from "../../ui/dom.ts";
 import { section, selectField } from "../../ui/fields.ts";
-import { type Glyph, showGlyph } from "../../ui/glyphs.ts";
+import { showGlyph, type Glyph } from "../../ui/glyphs.ts";
 
 export function goToScreen(screen: string, state?: string): void {
   window.dispatchEvent(new CustomEvent("editor:navigate", { detail: { screen, state } }));
@@ -23,7 +23,7 @@ export function renderLinkInspector(editor: Editor, container: HTMLElement, node
       if (selected) setLinks(selected, run(linksOf(selected)));
     });
   const button = (name: Glyph, label: string, title: string, run: () => void): HTMLButtonElement => {
-    const made = el("button", "ghost-btn");
+    const made = el("button", "btn btn-outline btn-sm");
     made.type = "button";
     showGlyph(made, name, label, title);
     made.addEventListener("click", run);
@@ -60,7 +60,7 @@ export function renderLinkInspector(editor: Editor, container: HTMLElement, node
     group.append(row);
     if (!outcome) return group;
     const when = el("label", "link-when");
-    const input = document.createElement("input");
+    const input = el("input", "input input-xs");
     Object.assign(input, { value: outcome.when ?? "", placeholder: outcomes.length > 1 ? "the password is wrong" : "always" });
     input.setAttribute("aria-label", "Condition");
     input.addEventListener("change", () => set({ when: input.value.trim() || undefined }));

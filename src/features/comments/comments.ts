@@ -7,6 +7,7 @@ import { renderMarkdown } from "../../exchange/markdown.ts";
 import { renderMermaid } from "../../exchange/mermaid.ts";
 import { el } from "../../ui/dom.ts";
 import { stale, staleContent } from "../../ui/stale.ts";
+import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
 
 const commentFilters = new WeakMap<HTMLElement, "all" | "open" | "resolved">();
 
@@ -108,19 +109,14 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
     }
 
     const actions = el("div", "comment-actions");
-    const resolve = el("button", "resolve-btn");
-    resolve.type = "button";
-    resolve.textContent = pin.resolved ? m.comments_reopen() : m.comments_resolve();
-    resolve.addEventListener("click", () => {
+    const resolveLabel = pin.resolved ? m.comments_reopen() : m.comments_resolve();
+    const resolve = glyphButton("btn btn-link btn-xs comment-resolve", pin.resolved ? "restore" : "check", resolveLabel, resolveLabel, () => {
       editor.update((doc) => {
         const target = doc.comments?.find((comment) => comment.id === pin.id);
         if (target) target.resolved = !target.resolved;
       });
     });
-    const remove = el("button", "resolve-btn danger");
-    remove.type = "button";
-    remove.textContent = m.comments_delete();
-    remove.addEventListener("click", () => {
+    const remove = glyphButton("btn btn-link btn-error btn-xs comment-delete", "trash", m.comments_delete(), m.comments_delete(), () => {
       editor.update((doc) => {
         if (!doc.comments) return;
         const at = doc.comments.findIndex((comment) => comment.id === pin.id);
@@ -131,11 +127,12 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
     item.appendChild(actions);
 
     const replyForm = el("form", "comment-reply-form");
-    const input = el("textarea", "comment-reply-input") as HTMLTextAreaElement;
+    const input = el("textarea", "textarea textarea-xs comment-reply-input") as HTMLTextAreaElement;
     input.rows = 2;
     input.placeholder = m.comments_reply_placeholder();
     input.setAttribute("aria-label", m.comments_reply_aria({ number: index + 1 }));
-    const send = el("button", "ghost-btn small", m.comments_reply());
+    const send = el("button", "btn btn-outline btn-xs");
+    showGlyph(send, "send", m.comments_reply());
     send.type = "submit";
     replyForm.addEventListener("submit", (event) => {
       event.preventDefault();

@@ -24,6 +24,6 @@
   flex-wrap: nowrap;
 }
 
-.link-actions .ghost-btn {
+.link-actions .btn-outline {
   min-width: 0;
 }

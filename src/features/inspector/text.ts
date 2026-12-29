@@ -98,7 +98,7 @@ function runsEditor(editor: Editor, node: DesignNode): HTMLElement {
   const runsBox = el("div", "runs-editor");
   node.runs?.forEach((run, index) => {
     const row = el("div", "run-row");
-    const textInput = document.createElement("input");
+    const textInput = el("input", "input input-xs");
     textInput.type = "text";
     textInput.value = run.text;
     textInput.setAttribute("aria-label", "Run text");
@@ -135,7 +135,7 @@ function runsEditor(editor: Editor, node: DesignNode): HTMLElement {
         if (target.runs?.[index]) target.runs[index].color = runColor.value;
       }),
     );
-    const linkInput = document.createElement("input");
+    const linkInput = el("input", "input input-xs");
     linkInput.type = "text";
     linkInput.placeholder = "Link";
     linkInput.value = run.link ?? "";

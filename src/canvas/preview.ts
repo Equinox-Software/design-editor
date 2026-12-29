@@ -479,7 +479,7 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     const text = el("div", "story-step");
     const actions = el("div", "story-nav");
     const leave = (label: string): HTMLButtonElement => {
-      const button = el("button", "ghost-btn small", label);
+      const button = el("button", "btn btn-outline btn-xs", label);
       button.type = "button";
       button.addEventListener("click", () => {
         story = null;
@@ -513,9 +513,9 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     }
     const gap = storyGaps(doc, told).find((entry) => entry.step === at);
     if (gap) text.append(el("span", "story-gap", gap.message));
-    const previous = glyphButton("ghost-btn", "back", "Step before", "Step before", () => toStep(at - 1));
+    const previous = glyphButton("btn btn-outline btn-sm", "back", "Step before", "Step before", () => toStep(at - 1));
     previous.disabled = at === 0;
-    const next = glyphButton("ghost-btn", "next", "Next step", "Next step", () => toStep(at + 1));
+    const next = glyphButton("btn btn-outline btn-sm", "next", "Next step", "Next step", () => toStep(at + 1));
     next.disabled = at === told.steps.length - 1;
     actions.append(previous, next, leave("End story"));
     box.replaceChildren(text, actions);

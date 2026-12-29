@@ -31,7 +31,7 @@
   font-size: 13px;
 }
 
-.track-connect .primary-btn {
+.track-connect .btn-primary {
   align-self: flex-start;
 }
 
@@ -215,7 +215,7 @@ a.track-key:hover {
   gap: 8px;
 }
 
-.track-actions .link-btn {
+.track-actions .btn-link {
   white-space: nowrap;
 }
 
@@ -423,7 +423,7 @@ a.track-key:hover {
   white-space: nowrap;
 }
 
-.linking-bar .primary-btn {
+.linking-bar .btn-primary {
   flex: none;
 }
 

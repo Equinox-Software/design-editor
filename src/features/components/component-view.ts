@@ -17,7 +17,7 @@ import { createDoc, createNode, type DesignNode, findNode } from "../../core/mod
 import { icons } from "../../core/icons.ts";
 import type { Editor } from "../../core/state.ts";
 import { button, el } from "../../ui/dom.ts";
-import { showGlyph } from "../../ui/glyphs.ts";
+import { glyphButton } from "../../ui/glyphs.ts";
 
 export interface ComponentHooks {
   jump(id: string): void;
@@ -63,7 +63,7 @@ function createKit(framework: Framework, add: (component: ComponentId) => void):
   const specs = componentsFor(framework);
   const section = el("section", "kit-section");
   const top = head("Add component", `${frameworkLabel(framework)} · click to add to the canvas, or inside the selected frame`);
-  const search = el("input", "kit-search");
+  const search = el("input", "input input-sm kit-search");
   Object.assign(search, { type: "search", placeholder: `Search ${specs.length} components` });
   search.setAttribute("aria-label", "Search the components");
   top.append(search);
@@ -123,11 +123,9 @@ function reusableCard(editor: Editor, hooks: ComponentHooks, name: string, maste
   const isLocal = findNode(editor.doc.root, master.id) !== null;
   const count = instancesOf(editor.doc, name).length;
   const actions = el("div", "component-actions");
-  actions.append(button("primary-btn", "Insert copy", () => hooks.insert(name)));
+  actions.append(glyphButton("btn btn-primary btn-sm", "plus", "Insert copy", `Insert a copy of ${name}`, () => hooks.insert(name)));
   if (isLocal) {
-    const target = button("ghost-btn", "", () => hooks.jump(master.id));
-    showGlyph(target, "target", "Go to", "Go to the main version");
-    actions.append(target);
+    actions.append(glyphButton("btn btn-outline btn-sm", "target", "Go to", "Go to the main version", () => hooks.jump(master.id)));
   }
   card.append(frame, el("strong", "", name), el("small", "", `${count === 1 ? "1 copy" : `${count} copies`}${isLocal ? "" : " · shared library"}`), actions);
   return card;

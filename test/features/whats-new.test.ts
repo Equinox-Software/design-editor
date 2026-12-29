@@ -52,7 +52,7 @@ describe("what changed card", () => {
     expect(dialog.querySelector(".whats-new-item .whats-new-badge")?.textContent).toBe("New");
     expect(seenRelease(storage)).toBe("2026-12-29 · Interface polish");
     expect(storage.getItem(WHATS_NEW_KEY)).toBe("2026-12-29 · Interface polish");
-    dialog.querySelector<HTMLButtonElement>(".whats-new-actions .primary-btn")!.click();
+    dialog.querySelector<HTMLButtonElement>(".whats-new-actions .btn-primary")!.click();
     expect(doc.querySelector("dialog.whats-new")).toBeNull();
 
     expect(greetWithNews(await newsOf(RELEASE_A), { storage })).toBeNull();

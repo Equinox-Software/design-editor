@@ -74,14 +74,14 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :where(
-    .icon-btn,
-    .ghost-btn,
-    .primary-btn,
+    .btn-ghost,
+    .btn-outline,
+    .btn-primary,
     .tab,
     .tool-btn,
     .dock-btn,
     .seg button,
-    .link-btn,
+    .btn-link,
     .settings-nav-btn,
     .settings-link,
     .folder-row,
@@ -106,14 +106,14 @@
   }
 
   :where(
-      .icon-btn,
-      .ghost-btn,
-      .primary-btn,
+      .btn-ghost,
+      .btn-outline,
+      .btn-primary,
       .tab,
       .tool-btn,
       .dock-btn,
       .seg button,
-      .link-btn,
+      .btn-link,
       .settings-nav-btn,
       .settings-link,
       .folder-row,

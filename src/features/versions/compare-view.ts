@@ -50,9 +50,9 @@ export function createCompareView(): CompareView {
   const slider = el("input", "compare-slider");
   Object.assign(slider, { type: "range", min: "0", max: "100", value: "50" });
   slider.setAttribute("aria-label", "How much of the newer version is shown");
-  const takeLayer = el("button", "ghost-btn");
-  const take = el("button", "ghost-btn");
-  const close = el("button", "primary-btn", "Close");
+  const takeLayer = el("button", "btn btn-outline btn-sm");
+  const take = el("button", "btn btn-outline btn-sm");
+  const close = el("button", "btn btn-primary btn-sm", "Close");
   for (const button of [takeLayer, take, close]) button.type = "button";
   const head = el("header", "compare-head");
   head.append(title, summary, modes, slider, takeLayer, take, close);

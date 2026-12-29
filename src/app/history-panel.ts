@@ -7,6 +7,7 @@ import { $, isShown } from "./page.ts";
 import { getLocale, m } from "./i18n.ts";
 import { recoveryStore } from "./storage.ts";
 import { toast } from "./toast.ts";
+import { glyphButton } from "../ui/glyphs.ts";
 
 export interface HistoryPanel {
   render(): void;
@@ -86,11 +87,7 @@ export function createHistoryPanel(editor: Editor): HistoryPanel {
       meta.className = "history-time";
       meta.textContent = `${snapshot.name} · ${formatSnapshotTime(snapshot.time)}`;
       info.append(label, meta);
-      const restore = document.createElement("button");
-      restore.type = "button";
-      restore.className = "ghost-btn small";
-      restore.textContent = m.history_restore();
-      restore.addEventListener("click", () => void restoreRecovery(snapshot));
+      const restore = glyphButton("btn btn-outline btn-xs", "restore", m.history_restore(), m.history_restore(), () => void restoreRecovery(snapshot));
       row.append(info, restore);
       recoveryList.appendChild(row);
     }

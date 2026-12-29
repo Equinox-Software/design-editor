@@ -7,6 +7,7 @@ import { alertBox } from "../../ui/alert.ts";
 import { button, el } from "../../ui/dom.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 import type { ProjectHooks, ProjectsContext } from "./context.ts";
+import { glyphButton } from "../../ui/glyphs.ts";
 
 /** What stays as it is when the projects are drawn again. */
 interface CodeState {
@@ -74,7 +75,7 @@ export function createCodeScreenList(context: ProjectsContext, code: CodeHooks):
         alertBox(
           "error",
           state.error,
-          button("ghost-btn small", "Try again", () => void load(project, true)),
+          glyphButton("btn btn-outline btn-xs", "refresh", "Try again", "Try again", () => void load(project, true)),
         ),
       );
     if (!found) {
@@ -89,7 +90,7 @@ export function createCodeScreenList(context: ProjectsContext, code: CodeHooks):
           "projects-note",
           "No screens found. Slate reads Tabris pages and dialogs written in Java, JSONForms ui schemas, and React components in TSX/JSX files.",
         ),
-        button("ghost-btn small", "Look again", () => void load(project, true)),
+        glyphButton("btn btn-outline btn-xs", "refresh", "Look again", "Look again", () => void load(project, true)),
       );
       return;
     }
@@ -111,7 +112,7 @@ export function createCodeScreenList(context: ProjectsContext, code: CodeHooks):
 }
 
 function choice(label: string, value: string, entries: Array<[string, string]>, run: (value: string) => void): HTMLSelectElement {
-  const select = el("select");
+  const select = el("select", "select select-sm");
   select.setAttribute("aria-label", label);
   select.title = label;
   select.append(...entries.map(([id, text]) => new Option(text, id, false, id === value)));
@@ -127,9 +128,7 @@ function drawOptions(code: CodeHooks, languages: string[], load: (isFresh: boole
   if (device === "custom") sizes.push(["custom", `Custom, ${width} × ${height}`]);
   const names = new Intl.DisplayNames(["en"], { type: "language" });
   const allLanguages = [...new Set([...languages, "en", lang])].sort();
-  const refresh = button("icon-btn", "↻", () => load(true));
-  refresh.setAttribute("aria-label", "Look for new screens");
-  refresh.title = "Look for new screens";
+  const refresh = glyphButton("btn btn-ghost btn-sm", "refresh", "Look for new screens", "Look for new screens", () => load(true));
   const bar = el("div", "code-options");
   bar.append(
     choice(
@@ -157,7 +156,7 @@ function freePath(project: ProjectInfo): string {
 
 /** The filter, the screens by module, and what to do with the chosen ones. */
 function drawChooser({ request, hooks }: ProjectsContext, code: CodeHooks, project: ProjectInfo, state: CodeState, screens: CodeScreen[]): HTMLElement[] {
-  const filter = el("input", "code-filter");
+  const filter = el("input", "input input-sm code-filter");
   Object.assign(filter, { type: "search", placeholder: `Filter ${screens.length} screens`, value: state.filter, spellcheck: false });
   filter.setAttribute("aria-label", "Filter screens");
   const list = el("div", "code-list");
@@ -178,16 +177,15 @@ function drawChooser({ request, hooks }: ProjectsContext, code: CodeHooks, proje
   const drawFoot = (): void => {
     const count = state.picked.size;
     const ids = (): string[] => screens.filter((screen) => count === 0 || state.picked.has(screen.id)).map((screen) => screen.id);
-    const add = button("ghost-btn small", "Add to canvas", () => void drawDesign(ids(), "add"));
+    const add = glyphButton("btn btn-outline btn-xs", "import", "Add to canvas", "Add the chosen screens to the open design", () => void drawDesign(ids(), "add"));
     add.disabled = count === 0;
-    add.title = "Adds the chosen screens to the open design";
     foot.replaceChildren(
-      button("primary-btn small", count === 0 ? `Open all ${screens.length}` : `Open ${count}`, () => void drawDesign(ids(), "open")),
+      button("btn btn-primary btn-xs", count === 0 ? `Open all ${screens.length}` : `Open ${count}`, () => void drawDesign(ids(), "open")),
       add,
     );
     if (count === 0) return;
     foot.append(
-      button("link-btn", "Clear", () => {
+      glyphButton("btn btn-link btn-xs", "close", "Clear", "Choose none", () => {
         state.picked.clear();
         drawList();
         drawFoot();
@@ -270,10 +268,6 @@ function drawModule(
     const row = el("div", "code-screen");
     row.append(
       label,
-      button("link-btn", "Open", () => on.open(screen.id)),
+      glyphButton("btn btn-link btn-xs", "open", "Open", `Open ${screen.name}`, () => on.open(screen.id)),
     );
-    group.append(row);
-  }
-  showChosen();
-  return group;
-}
+    group.a

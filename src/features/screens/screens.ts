@@ -7,7 +7,7 @@ import { drawScreenMap, screenMapOf } from "../../exchange/screen-map.ts";
 import { safeLocalStorage } from "../../platform/design-storage.ts";
 import { levelIcon } from "../../ui/alert.ts";
 import { el } from "../../ui/dom.ts";
-import { showGlyph } from "../../ui/glyphs.ts";
+import { glyphButton, showGlyph, type Glyph } from "../../ui/glyphs.ts";
 import { stale, staleContent } from "../../ui/stale.ts";
 
 function connectionRow(arrow: string, target: string, detail: string, onJump: () => void): HTMLButtonElement {
@@ -27,13 +27,13 @@ function connectionRow(arrow: string, target: string, detail: string, onJump: ()
 /** A name field with a submit button; `onAdd` returns an error to show, or null. */
 function addForm(className: string, placeholder: string, buttonLabel: string, onAdd: (name: string) => string | null): HTMLFormElement {
   const form = el("form", `add-form ${className}`) as HTMLFormElement;
-  const input = document.createElement("input");
+  const input = el("input", "input input-sm");
   input.placeholder = placeholder;
   input.setAttribute("aria-label", placeholder);
   input.addEventListener("input", () => input.setCustomValidity(""));
-  const button = el("button", "ghost-btn");
+  const button = el("button", "btn btn-outline btn-sm");
   button.type = "submit";
-  button.textContent = buttonLabel;
+  showGlyph(button, "plus", buttonLabel);
   form.append(input, button);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -151,19 +151,13 @@ export function renderScreens(
     return;
   }
 
-  const action = (label: string, run: () => void): HTMLButtonElement => {
-    const button = el("button", "ghost-btn");
-    button.type = "button";
-    button.textContent = label;
-    button.addEventListener("click", run);
-    return button;
-  };
+  const action = (icon: Glyph, label: string, run: () => void): HTMLButtonElement => glyphButton("btn btn-outline btn-sm", icon, label, label, run);
   const exports =
     chart === "bpmn"
-      ? [action("Download .bpmn", () => onDownload(`${editor.doc.name || "design"}.bpmn`, bpmnXml(map, editor.doc.name)))]
+      ? [action("download", "Download .bpmn", () => onDownload(`${editor.doc.name || "design"}.bpmn`, bpmnXml(map, editor.doc.name)))]
       : [
-          action("Copy Mermaid", () => onCopy(flowToMermaid(report), "Mermaid")),
-          action("Copy JSON", () => onCopy(`${JSON.stringify(flowToJson(report), null, 2)}\n`, "flow JSON")),
+          action("copy", "Copy Mermaid", () => onCopy(flowToMermaid(report), "Mermaid")),
+          action("code", "Copy JSON", () => onCopy(`${JSON.stringify(flowToJson(report), null, 2)}\n`, "flow JSON")),
         ];
   const redraw = (): void => {
     renderScreens(editor, container, summary, onJump, onCopy, onExportImage, onDownload);
@@ -214,7 +208,7 @@ export function renderScreens(
     title.addEventListener("click", () => onJump(screen.frames[0]));
     const meta = el("span", "overview-meta");
     meta.textContent = `${screen.states.length} ${screen.states.length === 1 ? "state" : "states"} · ${screen.outgoing.length} out · ${screen.incoming.length} in`;
-    const exportAll = el("button", "ghost-btn screen-export");
+    const exportAll = el("button", "btn btn-outline btn-sm screen-export");
     exportAll.type = "button";
     showGlyph(exportAll, "image", "Export image", "Export every state side by side as one PNG");
     exportAll.addEventListener("click", () =>
@@ -308,5 +302,4 @@ export function renderScreens(
   }
   markOpenScreen(editor, container);
   const open = mapWrap.querySelector(".current");
-  if (open) mapWrap.scrollLeft += open.getBoundingClientRect().left - mapWrap.getBoundingClientRect().left - mapWrap.clientWidth / 2;
-}
+  if (open) mapWrap.scrollLeft += open.getBoundingClientRect().left - mapWrap.getBoundingClientRect().left - ma

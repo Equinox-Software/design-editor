@@ -12,6 +12,7 @@ import { diffDocuments } from "./agent-diff.ts";
 import { createAgentHistory, type RecordAgentInput } from "./agent-history.ts";
 import { createTaskList } from "./agent-tasks.ts";
 import { createAgentThreads, type ThreadHost } from "./agent-threads.ts";
+import { glyphButton } from "../../ui/glyphs.ts";
 
 export interface AgentElements {
   panel: HTMLElement;
@@ -90,7 +91,8 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
       copy.append(title, summary, meta);
       const actions = el("div", "agent-history-actions");
       const existing = () => entry.changedIds.filter((id) => findNode(editor.doc.root, id));
-      const showLayers = button("ghost-btn small", entry.changedIds.length === 1 ? "Show layer" : "Show layers", () => {
+      const layersLabel = entry.changedIds.length === 1 ? "Show layer" : "Show layers";
+      const showLayers = glyphButton("btn btn-outline btn-xs", "layers", layersLabel, layersLabel, () => {
         const survivors = existing();
         if (survivors.length === 0) {
           hooks.toast("Those layers are not in the design any more", "warning");
@@ -100,7 +102,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
         hooks.jump(survivors[0]);
       });
       showLayers.disabled = existing().length === 0;
-      const undo = button("ghost-btn small", "Undo", () => {
+      const undo = glyphButton("btn btn-outline btn-xs", "undo", "Undo", "Undo these changes", () => {
         const result = history.revert(entry.id, editor.doc);
         if (!result || result.applied === 0) {
           hooks.toast("Those changes are no longer in the design", "warning");

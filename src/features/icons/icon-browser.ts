@@ -11,6 +11,7 @@ import { iconLabel, icons, type IconCatalog, type IconifyCollection } from "../.
 import { isMuiVariant, MUI_SET, MUI_VARIANTS, MUI_VARIANT_LABELS, muiIcon, muiNameOf, type MuiVariant } from "../../core/mui-icons.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 import { safeLocalStorage } from "../../platform/design-storage.ts";
+import { glyphButton } from "../../ui/glyphs.ts";
 
 const MUI_TITLE = "MUI icons (Material)";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -99,15 +100,11 @@ function iconCell(ref: IconRef, hooks: IconBrowserHooks, catalog: IconCatalog): 
 }
 
 function errorNote(source: string, message: string, retry: () => void): HTMLElement {
-  const button = el("button", "ghost-btn small");
-  button.type = "button";
-  button.textContent = "Retry";
-  button.addEventListener("click", retry);
-  return alertBox("error", `${source}: ${message}`, button);
+  return alertBox("error", `${source}: ${message}`, glyphButton("btn btn-outline btn-xs", "refresh", "Retry", "Try again", retry));
 }
 
 function moreButton(editor: Editor, hidden: number): HTMLButtonElement {
-  const button = el("button", "ghost-btn");
+  const button = el("button", "btn btn-outline btn-sm");
   button.type = "button";
   button.textContent = `Show ${Math.min(PAGE, hidden)} more`;
   button.addEventListener("click", () => {
@@ -131,7 +128,7 @@ function renderToolbar(editor: Editor, toolbar: HTMLElement, catalog: IconCatalo
 
   void catalog.loadCollections();
   const select = document.createElement("select");
-  select.className = "icons-set-select";
+  select.className = "select select-sm icons-set-select";
   select.setAttribute("aria-label", "Icon set");
   select.append(optionFor(MUI_SET, MUI_TITLE), optionFor("", "All Iconify sets"));
   for (const collection of catalog.collections()) {
@@ -396,7 +393,7 @@ function renderCollectionIcons(
 }
 
 function searchEverywhereButton(editor: Editor): HTMLButtonElement {
-  const button = el("button", "ghost-btn icons-search-all");
+  const button = el("button", "btn btn-outline btn-sm icons-search-all");
   button.type = "button";
   button.textContent = "Search all Iconify sets";
   button.addEventListener("click", () => {

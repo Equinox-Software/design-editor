@@ -53,7 +53,7 @@
             </span>
             <button
               id="projects-toggle"
-              class="icon-btn"
+              class="btn btn-ghost btn-square btn-sm"
               type="button"
               title="Projects"
               aria-label="Projects"
@@ -64,7 +64,7 @@
                 <path d="M1.8 12.6V3.6c0-.5.4-.9.9-.9h3.4l1.5 1.7h5.7c.5 0 .9.4.9.9v7.3c0 .5-.4.9-.9.9H2.7a.9.9 0 0 1-.9-.9z" />
               </svg>
             </button>
-            <button id="file-menu" class="icon-btn" type="button" title="Menu" aria-label="Menu" aria-haspopup="menu" data-glyph="menu"></button>
+            <button id="file-menu" class="btn btn-ghost btn-square btn-sm" type="button" title="Menu" aria-label="Menu" aria-haspopup="menu" data-glyph="menu"></button>
             <input id="file-name" value="moonbox" aria-label="File name" spellcheck="false" />
             <button id="project-badge" class="project-badge hidden" type="button" aria-label="Project file"></button>
             <button id="save-status" class="save-status" type="button" data-tone="ok" title="Saved locally">Saved locally</button>
@@ -105,11 +105,11 @@
             </button>
           </div>
           <div class="island" id="actions">
-            <button id="undo" class="icon-btn" aria-label="Undo" data-glyph="undo"></button>
-            <button id="redo" class="icon-btn" aria-label="Redo" data-glyph="redo"></button>
+            <button id="undo" class="btn btn-ghost btn-square btn-sm" aria-label="Undo" data-glyph="undo"></button>
+            <button id="redo" class="btn btn-ghost btn-square btn-sm" aria-label="Redo" data-glyph="redo"></button>
             <button
               id="history-open"
-              class="icon-btn"
+              class="btn btn-ghost btn-square btn-sm"
               type="button"
               title="Undo history"
               aria-label="Undo history"
@@ -119,17 +119,17 @@
               data-glyph="history"
             ></button>
             <span class="zoom-group">
-              <button id="zoom-out" class="icon-btn" type="button" title="Zoom out (-)" aria-label="Zoom out" data-glyph="minus"></button>
+              <button id="zoom-out" class="btn btn-ghost btn-square btn-sm" type="button" title="Zoom out (-)" aria-label="Zoom out" data-glyph="minus"></button>
               <button id="zoom-label" class="zoom-label" type="button" title="Zoom to 100%">100%</button>
-              <button id="zoom-in" class="icon-btn" type="button" title="Zoom in (+)" aria-label="Zoom in" data-glyph="plus"></button>
+              <button id="zoom-in" class="btn btn-ghost btn-square btn-sm" type="button" title="Zoom in (+)" aria-label="Zoom in" data-glyph="plus"></button>
             </span>
-            <button id="palette-open" class="icon-btn" type="button" aria-label="Search commands and layers" data-glyph="search"></button>
-            <button id="review-comments" class="ghost-btn review-btn" type="button" aria-pressed="false">Comments</button>
-            <button id="review-edit" class="ghost-btn review-btn" type="button" title="Open a copy of this design in the editor">Open editor</button>
-            <button id="preview-open" class="primary-btn" title="Preview (P)" aria-label="Preview" data-glyph="play"></button>
+            <button id="palette-open" class="btn btn-ghost btn-square btn-sm" type="button" aria-label="Search commands and layers" data-glyph="search"></button>
+            <button id="review-comments" class="btn btn-outline btn-sm review-btn" type="button" aria-pressed="false">Comments</button>
+            <button id="review-edit" class="btn btn-outline btn-sm review-btn" type="button" title="Open a copy of this design in the editor">Open editor</button>
+            <button id="preview-open" class="btn btn-primary btn-sm" title="Preview (P)" aria-label="Preview" data-glyph="play"></button>
             <button
               id="theme-toggle"
-              class="icon-btn"
+              class="btn btn-ghost btn-square btn-sm"
               title="Theme and screens"
               aria-label="Theme and screens"
               aria-expanded="false"
@@ -137,7 +137,7 @@
             ></button>
             <button
               id="settings-open"
-              class="icon-btn"
+              class="btn btn-ghost btn-square btn-sm"
               type="button"
               title="Settings"
               aria-label="Settings"
@@ -340,7 +340,7 @@
         <aside id="left-panel" class="island panel">
           <div class="panel-head">
             <span>Layers</span>
-            <button id="add-frame" class="icon-btn" title="Add frame" aria-label="Add frame" data-glyph="plus"></button>
+            <button id="add-frame" class="btn btn-ghost btn-square btn-sm" title="Add frame" aria-label="Add frame" data-glyph="plus"></button>
           </div>
           <input id="layers-filter" type="search" placeholder="Filter layers" aria-label="Filter layers" spellcheck="false" />
           <div id="layers-list" class="panel-body"></div>
@@ -358,13 +358,13 @@
         <aside id="history-panel" class="island panel hidden" aria-label="Undo history">
           <div class="panel-head">
             <span>Undo history</span>
-            <button id="history-close" class="icon-btn" type="button" aria-label="Close history">&times;</button>
+            <button id="history-close" data-glyph="close" class="btn btn-ghost btn-square btn-sm" type="button" aria-label="Close history">&times;</button>
           </div>
           <div id="history-next" class="history-next" role="status"></div>
           <div id="history-list" class="history-list"></div>
           <div class="history-subhead history-subhead-row">
             <span>Recovery snapshots</span>
-            <button id="recovery-clear" class="ghost-btn small" type="button" title="Clear all recovery snapshots">Clear</button>
+            <button id="recovery-clear" data-glyph="trash" class="btn btn-outline btn-xs" type="button" title="Clear all recovery snapshots">Clear</button>
           </div>
           <div id="recovery-list" class="history-list recovery-list"></div>
         </aside>
@@ -373,11 +373,11 @@
 
         <form id="comment-composer" class="island hidden">
           <label for="comment-text" class="composer-label">Comment <span class="composer-hint">Markdown · mermaid</span></label>
-          <textarea id="comment-text" rows="3" placeholder="Leave a comment"></textarea>
+          <textarea id="comment-text" class="textarea textarea-sm" rows="3" placeholder="Leave a comment"></textarea>
           <div id="comment-preview" class="comment-preview hidden"></div>
           <div class="composer-actions">
-            <button type="button" id="comment-cancel" class="ghost-btn">Cancel</button>
-            <button type="submit" class="primary-btn">Add comment</button>
+            <button type="button" id="comment-cancel" class="btn btn-outline btn-sm">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Add comment</button>
           </div>
         </form>
 
@@ -387,13 +387,13 @@
             <select id="agent-target" class="hidden" aria-label="Who gets the instruction"></select>
             <button
               id="agent-notify"
-              class="icon-btn"
+              class="btn btn-ghost btn-square btn-sm"
               type="button"
               data-glyph="bell"
               aria-label="Notify me when an agent is done"
               aria-pressed="false"
             ></button>
-            <button id="agent-close" class="icon-btn" aria-label="Close agent" data-glyph="close"></button>
+            <button id="agent-close" class="btn btn-ghost btn-square btn-sm" aria-label="Close agent" data-glyph="close"></button>
           </header>
           <div id="agent-tasks" class="hidden"></div>
           <div id="agent-messages"></div>
@@ -406,7 +406,7 @@
               <button
                 id="agent-pick"
                 type="button"
-                class="ghost-btn small"
+                class="btn btn-outline btn-xs"
                 aria-pressed="false"
                 title="Click layers on the canvas to tag them (A)"
                 aria-label="Tag layers"
@@ -416,12 +416,12 @@
               <button
                 id="agent-task"
                 type="button"
-                class="ghost-btn small"
+                class="btn btn-outline btn-xs"
                 title="Saves the instruction on the layers, for a coding agent"
                 aria-label="Save as task"
                 data-glyph="task"
               ></button>
-              <button type="submit" class="primary-btn" data-glyph="send" aria-label="Send"></button>
+              <button type="submit" class="btn btn-primary btn-sm" data-glyph="send" aria-label="Send"></button>
             </div>
           </form>
         </section>
@@ -437,7 +437,7 @@
         <section id="settings-panel" class="island view-panel hidden" aria-label="Settings">
           <header class="code-head">
             <span>Settings</span>
-            <button id="settings-close" class="icon-btn" type="button" aria-label="Close settings" data-glyph="close"></button>
+            <button id="settings-close" class="btn btn-ghost btn-square btn-sm" type="button" aria-label="Close settings" data-glyph="close"></button>
           </header>
           <div id="settings-body"></div>
         </section>
@@ -447,7 +447,7 @@
         <section id="tokens-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-tokens">
           <header class="code-head">
             <span>Tokens</span>
-            <button id="add-token" class="ghost-btn">Add token</button>
+            <button id="add-token" data-glyph="plus" class="btn btn-outline btn-sm">Add token</button>
           </header>
           <div id="tokens-list"></div>
         </section>
@@ -459,8 +459,8 @@
           </header>
           <textarea id="code-input" spellcheck="false" aria-label="Slate source"></textarea>
           <footer class="code-actions">
-            <button id="code-revert" class="ghost-btn" aria-label="Revert" data-glyph="restore"></button>
-            <button id="code-apply" class="primary-btn">Apply</button>
+            <button id="code-revert" class="btn btn-outline btn-sm" aria-label="Revert" data-glyph="restore"></button>
+            <button id="code-apply" class="btn btn-primary btn-sm">Apply</button>
           </footer>
         </section>
 
@@ -514,21 +514,21 @@
           <header class="code-head live-head">
             <span>Live</span>
             <form id="live-form" class="live-form">
-              <input id="live-url" type="text" spellcheck="false" placeholder="http://localhost:5173" aria-label="Web app URL" />
-              <button type="submit" class="primary-btn">Open</button>
-              <button id="live-reload" class="ghost-btn" type="button" title="Reload the page" aria-label="Reload" data-glyph="refresh"></button>
+              <input id="live-url" class="input input-sm" type="text" spellcheck="false" placeholder="http://localhost:5173" aria-label="Web app URL" />
+              <button type="submit" class="btn btn-primary btn-sm">Open</button>
+              <button id="live-reload" class="btn btn-outline btn-sm" type="button" title="Reload the page" aria-label="Reload" data-glyph="refresh"></button>
               <button
                 id="live-pick"
-                class="ghost-btn"
+                class="btn btn-outline btn-sm"
                 type="button"
                 aria-pressed="true"
                 title="Pick elements in the page"
                 aria-label="Pick"
                 data-glyph="pointer"
               ></button>
-              <button id="live-capture" class="ghost-btn" type="button" title="Turns the page as it is now into an editable screen" disabled>To canvas</button>
+              <button id="live-capture" data-glyph="import" class="btn btn-outline btn-sm" type="button" title="Turns the page as it is now into an editable screen" disabled>To canvas</button>
               <div class="live-capture-wrap">
-                <button id="live-capture-menu" class="ghost-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="live-capture-popover">
+                <button id="live-capture-menu" data-glyph="camera" class="btn btn-outline btn-sm" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="live-capture-popover">
                   Capture ▾
                 </button>
                 <div id="live-capture-popover" class="island live-capture-popover hidden" role="menu" aria-label="Capture options">
@@ -556,8 +556,8 @@
               <div id="live-controls" class="live-controls"></div>
               <div class="live-overrides-bar">
                 <span>Changes</span>
-                <button id="live-copy-css" class="ghost-btn" type="button" disabled aria-label="Copy CSS" data-glyph="copy"></button>
-                <button id="live-reset" class="ghost-btn" type="button" disabled aria-label="Reset" data-glyph="restore"></button>
+                <button id="live-copy-css" class="btn btn-outline btn-sm" type="button" disabled aria-label="Copy CSS" data-glyph="copy"></button>
+                <button id="live-reset" class="btn btn-outline btn-sm" type="button" disabled aria-label="Reset" data-glyph="restore"></button>
               </div>
               <div id="live-overrides" class="live-overrides"></div>
             </aside>
@@ -586,14 +586,14 @@
           <div id="jf-issues" aria-live="polite"></div>
           <footer class="code-actions">
             <span id="jf-error" class="code-error"></span>
-            <button id="jf-import" class="ghost-btn" type="button">Import into canvas</button>
-            <button id="jf-export" class="ghost-btn" type="button">Export from canvas</button>
-            <button id="jf-download-bundle" class="ghost-btn" type="button">Download bundle</button>
-            <button id="jf-download-messages-json" class="ghost-btn" type="button" title="Download React messages.json">messages.json</button>
-            <button id="jf-download-messages-properties" class="ghost-btn" type="button" title="Download Java/Tabris properties bundle">
+            <button id="jf-import" data-glyph="import" class="btn btn-outline btn-sm" type="button">Import into canvas</button>
+            <button id="jf-export" data-glyph="export" class="btn btn-outline btn-sm" type="button">Export from canvas</button>
+            <button id="jf-download-bundle" data-glyph="package" class="btn btn-outline btn-sm" type="button">Download bundle</button>
+            <button id="jf-download-messages-json" class="btn btn-outline btn-sm" type="button" title="Download React messages.json">messages.json</button>
+            <button id="jf-download-messages-properties" class="btn btn-outline btn-sm" type="button" title="Download Java/Tabris properties bundle">
               messages.properties
             </button>
-            <button id="jf-download" class="primary-btn" type="button">Download .ui.json</button>
+            <button id="jf-download" data-glyph="download" class="btn btn-primary btn-sm" type="button">Download .ui.json</button>
           </footer>
         </section>
 
@@ -605,10 +605,10 @@
           <textarea id="rust-code" spellcheck="false" aria-label="egui code"></textarea>
           <footer class="code-actions">
             <span id="rust-error" class="code-error"></span>
-            <button id="rust-export" class="ghost-btn" type="button">Generate from canvas</button>
-            <button id="rust-import" class="ghost-btn" type="button">Apply to canvas</button>
-            <button id="rust-copy" class="ghost-btn" type="button" aria-label="Copy" data-glyph="copy"></button>
-            <button id="rust-download" class="primary-btn" type="button" aria-label="Download .rs" data-glyph="download"></button>
+            <button id="rust-export" data-glyph="export" class="btn btn-outline btn-sm" type="button">Generate from canvas</button>
+            <button id="rust-import" data-glyph="import" class="btn btn-outline btn-sm" type="button">Apply to canvas</button>
+            <button id="rust-copy" class="btn btn-outline btn-sm" type="button" aria-label="Copy" data-glyph="copy"></button>
+            <button id="rust-download" class="btn btn-primary btn-sm" type="button" aria-label="Download .rs" data-glyph="download"></button>
           </footer>
         </section>
 
@@ -631,14 +631,14 @@
         <aside id="projects-panel" class="island hidden" aria-label="Projects">
           <header class="code-head projects-panel-head">
             <span class="projects-panel-title"><img class="brand-mark" src="./favicon.svg" alt="" width="20" height="20" />Projects</span>
-            <button id="projects-close" class="icon-btn" type="button" aria-label="Close projects" data-glyph="close"></button>
+            <button id="projects-close" class="btn btn-ghost btn-square btn-sm" type="button" aria-label="Close projects" data-glyph="close"></button>
           </header>
           <div id="projects-body"></div>
         </aside>
 
         <section id="docs-panel" class="island view-panel hidden" role="region" aria-label="Documentation">
           <header class="code-head">
-            <button id="docs-back" class="ghost-btn" type="button" title="Back to settings">← Settings</button>
+            <button id="docs-back" data-glyph="back" class="btn btn-outline btn-sm" type="button" title="Back to settings">← Settings</button>
             <span>Docs</span>
             <span id="docs-summary" class="overview-summary"></span>
           </header>
@@ -651,7 +651,7 @@
         <section id="theme-panel" class="island hidden" aria-label="Theme and screens">
           <header class="code-head">
             <span>Theme and screens</span>
-            <button id="theme-close" class="icon-btn" aria-label="Close theme and screens" data-glyph="close"></button>
+            <button id="theme-close" class="btn btn-ghost btn-square btn-sm" aria-label="Close theme and screens" data-glyph="close"></button>
           </header>
           <div id="theme-body">
             <section class="settings-group">
@@ -664,12 +664,12 @@
               <div id="theme-colors" class="theme-colors"></div>
               <details>
                 <summary>Import or export as JSON</summary>
-                <textarea id="theme-json" spellcheck="false" rows="6" aria-label="Company theme JSON"></textarea>
+                <textarea id="theme-json" class="textarea textarea-sm" spellcheck="false" rows="6" aria-label="Company theme JSON"></textarea>
                 <span id="theme-status" class="code-error"></span>
                 <div class="theme-actions">
-                  <button id="theme-reset" class="ghost-btn" type="button" aria-label="Reset" data-glyph="restore"></button>
-                  <button id="theme-copy" class="ghost-btn" type="button" aria-label="Copy" data-glyph="copy"></button>
-                  <button id="theme-apply" class="primary-btn" type="button">Apply</button>
+                  <button id="theme-reset" class="btn btn-outline btn-sm" type="button" aria-label="Reset" data-glyph="restore"></button>
+                  <button id="theme-copy" class="btn btn-outline btn-sm" type="button" aria-label="Copy" data-glyph="copy"></button>
+                  <button id="theme-apply" class="btn btn-primary btn-sm" type="button">Apply</button>
                 </div>
               </details>
             </section>
@@ -686,11 +686,11 @@
 
         <section id="preview" class="hidden" role="region" aria-label="Preview">
           <header class="preview-bar">
-            <button id="preview-back" class="ghost-btn" type="button" aria-label="Back" data-glyph="back"></button>
-            <button id="preview-restart" class="ghost-btn" type="button" title="Go to the start screen" aria-label="Restart" data-glyph="restart"></button>
+            <button id="preview-back" class="btn btn-outline btn-sm" type="button" aria-label="Back" data-glyph="back"></button>
+            <button id="preview-restart" class="btn btn-outline btn-sm" type="button" title="Go to the start screen" aria-label="Restart" data-glyph="restart"></button>
             <div id="preview-controls" class="preview-controls"></div>
             <span id="preview-info" class="preview-info" aria-live="polite"></span>
-            <button id="preview-close" class="primary-btn" type="button" title="Close the preview (Esc)" aria-label="Close" data-glyph="close"></button>
+            <button id="preview-close" class="btn btn-primary btn-sm" type="button" title="Close the preview (Esc)" aria-label="Close" data-glyph="close"></button>
           </header>
           <div id="preview-story" class="preview-story hidden" role="status"></div>
           <div id="preview-stage"></div>

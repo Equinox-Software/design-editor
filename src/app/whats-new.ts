@@ -5,6 +5,7 @@ import { embeddedAssets } from "../core/embedded.ts";
 import { safeLocalStorage, type StorageLike } from "../platform/design-storage.ts";
 import { el } from "../ui/dom.ts";
 import { m } from "./i18n.ts";
+import { showGlyph } from "../ui/glyphs.ts";
 
 export const WHATS_NEW_KEY = "slate.whats-new.seen";
 
@@ -72,10 +73,9 @@ export function showWhatsNew(release: ChangelogRelease, options: Pick<WhatsNewOp
   title.id = "whats-new-title";
   title.textContent = release.title;
   heading.append(kicker, title);
-  const closeButton = el("button", "icon-btn whats-new-close", "×");
+  const closeButton = el("button", "btn btn-ghost btn-sm whats-new-close");
   closeButton.type = "button";
-  closeButton.setAttribute("aria-label", m.whats_new_close());
-  closeButton.title = m.close();
+  showGlyph(closeButton, "close", m.whats_new_close(), m.close());
   head.append(heading, closeButton);
 
   const list = el("ul", "whats-new-list");
@@ -102,7 +102,7 @@ export function showWhatsNew(release: ChangelogRelease, options: Pick<WhatsNewOp
   note.textContent = m.whats_new_note();
   const actions = el("div", "whats-new-actions");
   if (options.openChangelog) {
-    const changelog = el("button", "ghost-btn", m.open_changelog());
+    const changelog = el("button", "btn btn-outline btn-sm", m.open_changelog());
     changelog.type = "button";
     changelog.addEventListener("click", () => {
       close();
@@ -110,7 +110,7 @@ export function showWhatsNew(release: ChangelogRelease, options: Pick<WhatsNewOp
     });
     actions.appendChild(changelog);
   }
-  const gotIt = el("button", "primary-btn", m.got_it());
+  const gotIt = el("button", "btn btn-primary btn-sm", m.got_it());
   gotIt.type = "button";
   gotIt.addEventListener("click", () => close());
   actions.appendChild(gotIt);

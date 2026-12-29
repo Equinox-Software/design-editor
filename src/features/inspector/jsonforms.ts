@@ -7,6 +7,7 @@ import { type DesignNode, findNode, type JsonFormsElement } from "../../core/mod
 import type { Editor } from "../../core/state.ts";
 import { el } from "../../ui/dom.ts";
 import { section, selectField, textField } from "../../ui/fields.ts";
+import { showGlyph } from "../../ui/glyphs.ts";
 
 const JF_TYPES = ["Control", "VerticalLayout", "HorizontalLayout", "Group", "Categorization", "Category", "Label"];
 
@@ -186,7 +187,7 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
       ["Label", "+ Label"],
     ];
     for (const [type, label] of entries) {
-      const button = el("button", "ghost-btn");
+      const button = el("button", "btn btn-outline btn-sm");
       button.type = "button";
       button.textContent = label;
       button.addEventListener("click", () => {
@@ -205,9 +206,9 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
     box.appendChild(palette);
   }
 
-  const remove = el("button", "ghost-btn");
+  const remove = el("button", "btn btn-outline btn-sm");
   remove.type = "button";
-  remove.textContent = "Remove binding";
+  showGlyph(remove, "unlink", "Remove binding");
   remove.addEventListener("click", () => {
     editor.update((doc) => {
       const target = findNode(doc.root, node.id);

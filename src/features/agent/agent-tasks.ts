@@ -38,10 +38,10 @@ export function createTaskList(editor: Editor, container: HTMLElement, host: Tas
     const head = el("div", "agent-tasks-head");
     head.append(
       el("span", "", tasks.length === 1 ? "1 task for a coding agent" : `${what} for a coding agent`),
-      glyphButton("link-btn", "copy", "Copy", "Copy", () => host.copy(describe(), what)),
+      glyphButton("btn btn-link btn-xs", "copy", "Copy", "Copy", () => host.copy(describe(), what)),
     );
     if (host.canSend()) {
-      const send = button("link-btn", "Send to T3 Code", () => {
+      const send = glyphButton("btn btn-link btn-xs", "send", "Send to T3 Code", "Send to T3 Code", () => {
         send.disabled = true;
         void host.send(`Do ${tasks.length === 1 ? "this task" : "these tasks"} of the design.\n\n${describe()}`, what).finally(() => (send.disabled = false));
       });
@@ -53,7 +53,7 @@ export function createTaskList(editor: Editor, container: HTMLElement, host: Tas
       go.append(el("span", "agent-task-text", task.text), el("small", "", task.path));
       row.append(
         go,
-        glyphButton("link-btn", "check", "Done", "Done", () => finishTask(task.node.id)),
+        glyphButton("btn btn-link btn-xs", "check", "Done", "Done", () => finishTask(task.node.id)),
       );
       return row;
     });

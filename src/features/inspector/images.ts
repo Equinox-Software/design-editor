@@ -9,6 +9,7 @@ import { decodeSvgDataUrl, parseSvgLayers } from "../../exchange/svg-import.ts";
 import { el } from "../../ui/dom.ts";
 import { colorField, ghostButton, labeledSelect, numberField, section, selectField, stepInput, textField } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";
+import { showGlyph } from "../../ui/glyphs.ts";
 
 /** Picture of the selected image layer: upload, replace, fit, crop or convert. */
 export function renderImageInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
@@ -267,9 +268,9 @@ export function renderIconInspector(editor: Editor, container: HTMLElement, node
     ),
   );
 
-  const browse = el("button", "ghost-btn");
+  const browse = el("button", "btn btn-outline btn-sm");
   browse.type = "button";
-  browse.textContent = "Browse all icons";
+  showGlyph(browse, "search", "Browse all icons");
   browse.addEventListener("click", () => window.dispatchEvent(new CustomEvent("editor:open-icons", { detail: { ref } })));
   box.appendChild(browse);
 }
