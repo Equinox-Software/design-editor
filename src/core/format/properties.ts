@@ -293,6 +293,12 @@ export function parseProperty(node: DesignNode, line: string, lineNo: number, pa
     case "visible":
       node.visible = true;
       return;
+    case "locked":
+      node.locked = true;
+      return;
+    case "unlocked":
+      delete node.locked;
+      return;
     case "image":
       if (rest === "none") delete node.image;
       else node.image = readQuoted(rest, 0, lineNo).value;

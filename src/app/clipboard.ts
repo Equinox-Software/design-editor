@@ -3,17 +3,22 @@
 import { importImageFile } from "../canvas/image-import.ts";
 import { pasteIntoEditor } from "../canvas/actions.ts";
 import { copyLayers } from "../core/clipboard.ts";
+import { findNode } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
+import { copyStyle, pasteStyle, type NodeStyle } from "../core/style-clipboard.ts";
 import { toast } from "./toast.ts";
 
 export interface Clipboard {
   copySelection(): void;
   pasteSelection(): Promise<void>;
+  copyStyle(): void;
+  pasteStyle(): void;
 }
 
 export function createClipboard(editor: Editor, viewport: HTMLElement): Clipboard {
   /** The clipboard API needs permission; where it is refused, copies still work inside the editor. */
   let ownClipboard = "";
+  let ownStyle: NodeStyle | null = null;
   const copySelection = (): void => {
     ownClipboard = copyLayers(editor.doc, editor.selectedIds());
     navigator.clipboard?.writeText(ownClipboard).catch(() => {});
@@ -41,5 +46,33 @@ export function createClipboard(editor: Editor, viewport: HTMLElement): Clipboar
     if (!pasteIntoEditor(editor, viewport, text)) toast("Nothing to paste", "warning");
   };
 
-  return { copySelection, pasteSelection };
+  const copySelectedStyle = (): void => {
+    const [id] = editor.selectedIds();
+    const node = id ? findNode(editor.doc.root, id) : null;
+    if (!node) {
+      toast("Select a layer to copy its style", "warning");
+      return;
+    }
+    ownStyle = copyStyle(node);
+    toast(`Copied style of "${node.name}"`, "success");
+  };
+  const pasteSelectedStyle = (): void => {
+    const ids = editor.selectedIds();
+    if (!ownStyle) {
+      toast("Copy a style first", "warning");
+      return;
+    }
+    if (ids.length === 0) {
+      toast("Select a layer to paste the style on", "warning");
+      return;
+    }
+    editor.update((doc) => {
+      for (const id of ids) {
+        const node = findNode(doc.root, id);
+        if (node) pasteStyle(node, ownStyle!);
+      }
+    }, "Pasted style");
+  };
+
+  return { copySelection, pasteSelection, copyStyle: copySelectedStyle, pasteStyle: pasteSelectedStyle };
 }

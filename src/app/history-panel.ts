@@ -22,11 +22,16 @@ export function createHistoryPanel(editor: Editor): HistoryPanel {
   const historyButton = $<HTMLButtonElement>("#history-open");
   const historyPanel = $("#history-panel");
   const historyList = $("#history-list");
+  const historyNext = $("#history-next");
   const recoveryList = $("#recovery-list");
 
   function renderHistoryList(): void {
     const items = editor.history();
     const currentIndex = editor.historyIndex();
+    const nextUndo = editor.nextUndoLabel();
+    const nextRedo = editor.nextRedoLabel();
+    const nextText = nextUndo ? `Undo: ${nextUndo}${nextRedo ? ` · Redo: ${nextRedo}` : ""}` : "Nothing to undo yet";
+    if (historyNext.textContent !== nextText) historyNext.textContent = nextText;
     const key = currentIndex + "|" + items.map((item) => `${item.index}:${item.label}:${item.current ? 1 : 0}`).join("|");
     if (historyList.dataset.key === key) return;
     historyList.dataset.key = key;
@@ -35,7 +40,11 @@ export function createHistoryPanel(editor: Editor): HistoryPanel {
       const row = document.createElement("button");
       row.type = "button";
       row.className = `history-row${item.current ? " current" : ""}${item.index > currentIndex ? " future" : ""}`;
-      row.title = item.index === 0 ? "Jump to the start" : `Jump to after "${item.label}"`;
+      if (item.current) row.setAttribute("aria-current", "step");
+      row.title =
+        item.index === 0
+          ? "Jump to the start"
+          : `${item.index > currentIndex ? "Redo to" : "Undo to"} after "${item.label}"${item.time === null ? "" : ` · ${formatSnapshotTime(item.time)}`}`;
       const label = document.createElement("span");
       label.className = "history-label";
       label.textContent = item.label;
@@ -111,6 +120,13 @@ export function createHistoryPanel(editor: Editor): HistoryPanel {
 
   historyButton.addEventListener("click", () => setHistoryOpen(!isShown(historyPanel)));
   $<HTMLButtonElement>("#history-close").addEventListener("click", () => setHistoryOpen(false));
+  $<HTMLButtonElement>("#recovery-clear").addEventListener("click", () => {
+    void recoveryStore.clear().then(() => {
+      recoverySnapshots = [];
+      renderRecoveryList();
+      toast("Recovery snapshots cleared", "success");
+    });
+  });
 
   return {
     render() {

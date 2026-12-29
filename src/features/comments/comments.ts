@@ -1,5 +1,6 @@
 // The comments of the design.
 
+import { newCommentId } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
 import { renderMarkdown } from "../../exchange/markdown.ts";
 import { renderMermaid } from "../../exchange/mermaid.ts";
@@ -7,11 +8,13 @@ import { el } from "../../ui/dom.ts";
 import { staleFor } from "../../ui/stale.ts";
 
 const commentContent = new WeakMap<HTMLElement, { editor: Editor; key: string }>();
+const commentFilters = new WeakMap<HTMLElement, "all" | "open" | "resolved">();
 
 export function renderComments(editor: Editor, container: HTMLElement): void {
-  if (!staleFor(container, editor, String(editor.docRevision))) return;
+  const filter = commentFilters.get(container) ?? "all";
+  if (!staleFor(container, editor, `${editor.docRevision}:${filter}`)) return;
   const comments = editor.comments;
-  const contentKey = `${editor.readOnly ? 1 : 0}:${JSON.stringify(comments)}`;
+  const contentKey = `${editor.readOnly ? 1 : 0}:${filter}:${JSON.stringify(comments)}`;
   const previous = commentContent.get(container);
   if (previous?.editor === editor && previous.key === contentKey) return;
   commentContent.set(container, { editor, key: contentKey });
@@ -20,6 +23,26 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
   const title = el("span");
   title.textContent = `Comments${comments.length > 0 ? ` · ${comments.length}` : ""}`;
   head.appendChild(title);
+  const filters = el("div", "comments-filters");
+  filters.setAttribute("role", "group");
+  filters.setAttribute("aria-label", "Filter comments");
+  const filterOptions: Array<["all" | "open" | "resolved", string]> = [
+    ["all", "All"],
+    ["open", "Open"],
+    ["resolved", "Resolved"],
+  ];
+  for (const [id, label] of filterOptions) {
+    const button = el("button", `comment-filter${filter === id ? " active" : ""}`, label);
+    button.type = "button";
+    button.dataset.filter = id;
+    button.setAttribute("aria-pressed", String(filter === id));
+    button.addEventListener("click", () => {
+      commentFilters.set(container, id);
+      renderComments(editor, container);
+    });
+    filters.appendChild(button);
+  }
+  head.appendChild(filters);
   container.appendChild(head);
 
   if (comments.length === 0) {
@@ -29,7 +52,16 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
     return;
   }
 
+  const shown = comments.filter((pin) => filter === "all" || (filter === "resolved" ? pin.resolved : !pin.resolved));
+  if (shown.length === 0) {
+    const empty = el("div", "empty-note");
+    empty.textContent = filter === "open" ? "No open comments." : "No resolved comments yet.";
+    container.appendChild(empty);
+    return;
+  }
+
   comments.forEach((pin, index) => {
+    if (!shown.includes(pin)) return;
     const item = el("div", `comment-item${pin.resolved ? " resolved" : ""}`);
     item.dataset.commentId = pin.id;
     const meta = el("div", "comment-meta");
@@ -43,6 +75,40 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
     // The Markdown renderer escapes all text and builds diagrams from
     // escaped labels, so this HTML is generated, never user markup.
     body.innerHTML = renderMarkdown(pin.text, { mermaid: renderMermaid });
+    item.append(meta, body);
+
+    if (pin.replies && pin.replies.length > 0) {
+      const thread = el("div", "comment-replies");
+      for (const reply of pin.replies) {
+        const row = el("div", "comment-reply");
+        const replyMeta = el("div", "comment-reply-meta");
+        replyMeta.textContent = reply.author;
+        const replyBody = el("div", "comment-reply-body");
+        replyBody.innerHTML = renderMarkdown(reply.text, { mermaid: renderMermaid });
+        row.append(replyMeta, replyBody);
+        if (!editor.readOnly) {
+          const removeReply = el("button", "comment-reply-delete", "Delete");
+          removeReply.type = "button";
+          removeReply.title = "Delete reply";
+          removeReply.addEventListener("click", () => {
+            editor.update((doc) => {
+              const target = doc.comments?.find((comment) => comment.id === pin.id);
+              if (!target?.replies) return;
+              target.replies = target.replies.filter((entry) => entry.id !== reply.id);
+              if (target.replies.length === 0) delete target.replies;
+            }, "Deleted reply");
+          });
+          row.appendChild(removeReply);
+        }
+        thread.appendChild(row);
+      }
+      item.appendChild(thread);
+    }
+
+    if (editor.readOnly) {
+      container.appendChild(item);
+      return;
+    }
 
     const actions = el("div", "comment-actions");
     const resolve = el("button", "resolve-btn");
@@ -64,11 +130,29 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
         if (at >= 0) doc.comments.splice(at, 1);
       });
     });
-    if (editor.readOnly) item.append(meta, body);
-    else {
-      actions.append(resolve, remove);
-      item.append(meta, body, actions);
-    }
+    actions.append(resolve, remove);
+    item.appendChild(actions);
+
+    const replyForm = el("form", "comment-reply-form");
+    const input = el("textarea", "comment-reply-input") as HTMLTextAreaElement;
+    input.rows = 2;
+    input.placeholder = "Reply…";
+    input.setAttribute("aria-label", `Reply to comment ${index + 1}`);
+    const send = el("button", "ghost-btn small", "Reply");
+    send.type = "submit";
+    replyForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      editor.update((doc) => {
+        const target = doc.comments?.find((comment) => comment.id === pin.id);
+        if (!target) return;
+        (target.replies ??= []).push({ id: newCommentId(), text, author: "You" });
+      }, "Replied to comment");
+      input.value = "";
+    });
+    replyForm.append(input, send);
+    item.appendChild(replyForm);
     container.appendChild(item);
   });
 }

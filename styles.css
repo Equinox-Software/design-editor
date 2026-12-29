@@ -13,6 +13,7 @@
 @import "./styles/layers.css";
 @import "./styles/tokens.css";
 @import "./styles/inspector.css";
+@import "./styles/selection-toolbar.css";
 @import "./styles/comments.css";
 @import "./styles/mermaid.css";
 @import "./styles/history.css";

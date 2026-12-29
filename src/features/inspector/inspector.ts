@@ -11,6 +11,8 @@ import type { Editor } from "../../core/state.ts";
 import { brandMarkSrc } from "../../ui/brand.ts";
 import { el } from "../../ui/dom.ts";
 import { colorField, glyphAction, numberField, section } from "../../ui/fields.ts";
+import { glyphButton } from "../../ui/glyphs.ts";
+import { createOnboardingChecklist } from "../../ui/onboarding.ts";
 import { selectionKey, stale } from "../../ui/stale.ts";
 import { renderComponentInspector, renderSlotInspector } from "./component.ts";
 import { renderIconInspector, renderImageInspector } from "./images.ts";
@@ -43,7 +45,7 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
   const ids = editor.selectedIds();
 
   if (ids.length === 0) {
-    container.appendChild(emptyHint());
+    container.appendChild(emptyHint(editor));
     return;
   }
 
@@ -67,7 +69,20 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
   });
   const kind = el("span", "kind");
   kind.textContent = node.type;
-  title.append(nameInput, kind);
+  const lock = glyphButton(
+    "ghost-btn small insp-lock",
+    node.locked ? "unlock" : "lock",
+    node.locked ? "Unlock layer" : "Lock layer",
+    node.locked ? "Unlock layer" : "Lock layer",
+    () =>
+      editor.update((doc) => {
+        const target = findNode(doc.root, node.id);
+        if (!target) return;
+        if (target.locked) delete target.locked;
+        else target.locked = true;
+      }, "Changed lock"),
+  );
+  title.append(nameInput, kind, lock);
   container.appendChild(title);
 
   renderGeometry(editor, container, node);
@@ -163,7 +178,7 @@ function renderGeometry(editor: Editor, container: HTMLElement, node: DesignNode
   }
 }
 
-function emptyHint(): HTMLElement {
+function emptyHint(editor: Editor): HTMLElement {
   const empty = el("div", "insp-empty");
   const brandSrc = brandMarkSrc().replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   empty.innerHTML =
@@ -173,5 +188,7 @@ function emptyHint(): HTMLElement {
     '<div class="insp-empty-keys"><kbd>V</kbd> select &nbsp; <kbd>R</kbd> rectangle &nbsp; <kbd>T</kbd> text<br />' +
     "<kbd>Space</kbd>+drag to pan &nbsp; <kbd>Ctrl</kbd>+scroll to zoom<br />" +
     "<kbd>?</kbd> all shortcuts</div>";
+  const onboarding = createOnboardingChecklist(editor);
+  if (onboarding) empty.appendChild(onboarding);
   return empty;
 }

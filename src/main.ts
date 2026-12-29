@@ -30,8 +30,10 @@ import { createPreferences } from "./app/preferences.ts";
 import { createPreviewMode } from "./app/preview-mode.ts";
 import { createProjectFiles } from "./app/project-files.ts";
 import { createRulers } from "./app/rulers.ts";
+import { createSaveStatus } from "./app/save-status.ts";
+import { createSelectionToolbar } from "./app/selection-toolbar.ts";
 import { createSettingsPanel } from "./app/settings-panel.ts";
-import { shareLink, shareOnLocalNetwork } from "./app/share-link.ts";
+import { openShareOptions, shareLink, shareOnLocalNetwork } from "./app/share-link.ts";
 import { createSidePanels } from "./app/side-panels.ts";
 import { browserLocal, startEditor } from "./app/storage.ts";
 import { createThemePanel, loadStartTheme } from "./app/theme-panel.ts";
@@ -44,6 +46,7 @@ import { attachInteractions } from "./canvas/interaction.ts";
 import { loadDevices } from "./core/devices.ts";
 import { addScreen } from "./core/flow.ts";
 import { loadOwnFont } from "./core/fonts.ts";
+import { applyCheckFix } from "./core/checks.ts";
 import { icons } from "./core/icons.ts";
 import type { IconRef } from "./core/model.ts";
 import { createComponentsView } from "./features/components/component-view.ts";
@@ -54,6 +57,7 @@ import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./fe
 import { renderChecks } from "./features/checks/checks-panel.ts";
 import { renderOverview } from "./features/overview/overview.ts";
 import { renderScreens } from "./features/screens/screens.ts";
+import { hideOtherSelection, setSelectionLocked, showAllLayersAction, unlockAllLayers } from "./canvas/actions.ts";
 import { renderTokens } from "./features/tokens/tokens.ts";
 import { createTrackingView } from "./features/tracking/tracking-view.ts";
 import { createTranslationsView } from "./features/translations/translations-view.ts";
@@ -63,6 +67,7 @@ import { createPalette } from "./ui/palette.ts";
 import { keys } from "./ui/shortcut-label.ts";
 import { installTooltips } from "./ui/tooltip.ts";
 import { maybeShowTour, showTour } from "./tour.ts";
+import { markOnboardingStep } from "./ui/onboarding.ts";
 
 const stage = $("#stage");
 stage.dataset.view = "canvas";
@@ -92,6 +97,7 @@ const renderComments = createCommentsPanel(editor, viewport, canvas.overlay);
 const historyPanel = createHistoryPanel(editor);
 const checks = createChecks(editor);
 const clipboard = createClipboard(editor, viewport);
+const selectionToolbar = createSelectionToolbar(editor, viewport);
 const insertion = createInsertion(editor, camera, views);
 
 // ------------------------------------------------------------ settings, theme and preview
@@ -201,7 +207,23 @@ views.add(
   createEguiView(editor, showCanvas),
   { id: "tokens", panel: $("#tokens-panel"), render: () => containsFocus($("#tokens-list")) || renderTokens(editor, $("#tokens-list")) },
   { id: "overview", panel: $("#overview-panel"), render: () => renderOverview(editor, $("#overview-body"), $("#overview-summary"), jump) },
-  { id: "checks", panel: $("#checks-panel"), render: () => renderChecks(editor, $("#checks-body"), $("#checks-summary"), checks.findings, jump) },
+  {
+    id: "checks",
+    panel: $("#checks-panel"),
+    render: () =>
+      renderChecks(editor, $("#checks-body"), $("#checks-summary"), checks.findings, jump, (finding) => {
+        if (!finding.nodeId || !finding.fix) return;
+        let applied = false;
+        const label = finding.fix.label;
+        editor.update((doc) => {
+          applied = applyCheckFix(doc, finding.nodeId!, finding.fix!);
+        }, label);
+        if (applied) {
+          toast(label, "success");
+          jump(finding.nodeId);
+        }
+      }),
+  },
   { id: "texts", panel: $("#texts-panel"), render: () => texts.render() },
   { id: "icons", panel: $("#icons-panel"), render: () => renderIconBrowser(editor, $("#icons-body"), $("#icons-summary"), { onPick: pickIcon }) },
   {
@@ -275,6 +297,25 @@ const actions: Actions = {
   },
   copy: clipboard.copySelection,
   paste: () => void clipboard.pasteSelection(),
+  copyStyle: clipboard.copyStyle,
+  pasteStyle: clipboard.pasteStyle,
+  lockSelection: () => {
+    const changed = setSelectionLocked(editor, true);
+    toast(changed > 0 ? `Locked ${changed} ${changed === 1 ? "layer" : "layers"}` : "Select a layer to lock", changed > 0 ? "success" : "warning");
+  },
+  unlockAll: () => {
+    const changed = unlockAllLayers(editor);
+    toast(changed > 0 ? `Unlocked ${changed} ${changed === 1 ? "layer" : "layers"}` : "There are no locked layers", changed > 0 ? "success" : "info");
+  },
+  hideOthers: () => {
+    const changed = hideOtherSelection(editor);
+    toast(changed > 0 ? "Hid the other layers - Show all layers brings them back" : "Select a layer to hide the others", changed > 0 ? "success" : "warning");
+  },
+  showAll: () => {
+    const changed = showAllLayersAction(editor);
+    toast(changed > 0 ? `Showed ${changed} hidden ${changed === 1 ? "layer" : "layers"}` : "All layers are already visible", "success");
+  },
+  shareOptions: () => openShareOptions(editor),
   tagForAgent: agent.tagSelection,
   linkRequirement: sidePanels.linkRequirement,
   makeComponent: insertion.makeComponent,
@@ -286,7 +327,7 @@ const actions: Actions = {
   chooseLook: looks.choose,
   openTheme: () => theme.open(),
   docs: openDocs,
-  welcomeTour: () => showTour({ storage: browserLocal }),
+  welcomeTour: () => showTour({ storage: browserLocal, onDone: () => markOnboardingStep("tour", browserLocal) }),
 };
 
 const openPalette = createPalette($<HTMLDialogElement>("#palette"), () => collectCommands(editor, actions, views, looks.framework()));
@@ -312,6 +353,8 @@ attachInteractions(editor, viewport, {
   zoomIn: camera.zoomIn,
   zoomOut: camera.zoomOut,
   navigate: toScreen,
+  copyStyle: actions.copyStyle,
+  pasteStyle: actions.pasteStyle,
 });
 attachHover(editor, viewport, render);
 
@@ -329,6 +372,17 @@ window.addEventListener("editor:open-icons", (event) => {
 window.addEventListener("editor:toast", (event) => {
   const message = (event as CustomEvent<{ message?: string }>).detail?.message;
   if (message) toast(message);
+});
+window.addEventListener("editor:onboarding-action", (event) => {
+  const step = (event as CustomEvent<{ step?: string }>).detail?.step;
+  if (step === "preview") openPreview();
+  else if (step === "checks") views.open("checks");
+  else if (step === "share") openShareOptions(editor);
+  else if (step === "tour") actions.welcomeTour();
+  else if (step === "frame") actions.newScreen();
+  if (step === "preview" || step === "checks" || step === "share" || step === "tour" || step === "frame") {
+    markOnboardingStep(step, browserLocal);
+  }
 });
 editor.onRestored = (copies) =>
   toast(`${copies === 1 ? "A copy keeps" : `${copies} copies keep`} the layout of the main version - detach the copy to change it`, "warning");
@@ -359,6 +413,7 @@ function render(): void {
   });
   linking.render();
   renderTool();
+  selectionToolbar.render();
   sidePanels.render();
   // What shows the whole document waits for the end of a drag.
   if (!editor.isPending()) {
@@ -367,14 +422,19 @@ function render(): void {
     views.render();
   }
   if (preview.isOpen() || theme.isOpen()) preview.render();
+  if (preview.isOpen()) markOnboardingStep("preview", browserLocal);
+  if (views.isOpen("checks")) markOnboardingStep("checks", browserLocal);
   historyPanel.render();
   checks.renderButton();
   renderTopBar();
+  saveStatus?.render();
 }
 
 editor.onChange(render);
 icons.onChange(render);
-const autoSave = createAutoSave(editor, session, preferences.get, historyPanel.snapshotTaken);
+let saveStatus: { render(): void } | null = null;
+const autoSave = createAutoSave(editor, session, preferences.get, historyPanel.snapshotTaken, () => saveStatus?.render());
+saveStatus = createSaveStatus(editor, session, () => autoSave.status());
 window.addEventListener("beforeunload", (event) => {
   // The browser keeps the design; only one it could not hold would be lost.
   if (!autoSave.isKeptInBrowser() && session.isDirty()) event.preventDefault();
@@ -386,4 +446,8 @@ installTooltips(document, window);
 render();
 camera.fitDesign();
 registerApp();
-if (!isReview) maybeShowTour({ storage: browserLocal });
+const sharedParams = new URLSearchParams(location.search);
+const sharedViewport = sharedParams.get("viewport");
+if (sharedViewport) preview.setViewport(sharedViewport);
+if (sharedParams.get("play") === "1") preview.open();
+if (!isReview) maybeShowTour({ storage: browserLocal, onDone: () => markOnboardingStep("tour", browserLocal) });

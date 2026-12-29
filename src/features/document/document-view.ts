@@ -14,10 +14,55 @@ import { FLOW_PICTURE, placePicture, stateFlowPicture, type PrintReport } from "
 import type { MapArea } from "../../exchange/screen-map.ts";
 import { serializeDesign } from "../../core/format/serialize.ts";
 
-type Choice = Omit<ReportOptions, "frames">;
+export type DocumentChoice = Omit<ReportOptions, "frames">;
+type Choice = DocumentChoice;
 
 const KEY = "slate.document";
 const DEFAULT: Choice = { comments: "all", stories: true, flow: true, tasks: true, tokens: false };
+
+export interface DocumentPreset {
+  id: string;
+  label: string;
+  hint: string;
+  options: Choice;
+}
+
+/** Starting points for the document export; every field stays editable afterwards. */
+export const DOCUMENT_PRESETS: readonly DocumentPreset[] = [
+  {
+    id: "review",
+    label: "Review",
+    hint: "Screens, open tasks and all comments for a design review.",
+    options: { comments: "all", stories: false, flow: false, tasks: true, tokens: false },
+  },
+  {
+    id: "handoff",
+    label: "Handoff",
+    hint: "Stories, flow and color tokens for developers.",
+    options: { comments: "open", stories: true, flow: true, tasks: true, tokens: true },
+  },
+  {
+    id: "presentation",
+    label: "Presentation",
+    hint: "Only the screens, without notes or metadata.",
+    options: { comments: "none", stories: false, flow: false, tasks: false, tokens: false },
+  },
+  {
+    id: "everything",
+    label: "Everything",
+    hint: "Every section and all comments.",
+    options: { comments: "all", stories: true, flow: true, tasks: true, tokens: true },
+  },
+];
+
+export function presetChoice(id: string): Choice | null {
+  const preset = DOCUMENT_PRESETS.find((entry) => entry.id === id);
+  return preset ? { ...preset.options } : null;
+}
+
+function sameChoice(a: Choice, b: Choice): boolean {
+  return a.comments === b.comments && a.stories === b.stories && a.flow === b.flow && a.tasks === b.tasks && a.tokens === b.tokens;
+}
 const COMMENTS: ReadonlyArray<{ id: ReportOptions["comments"]; label: string }> = [
   { id: "all", label: "All" },
   { id: "open", label: "Open ones" },
@@ -195,6 +240,7 @@ export function openDocumentDialog(editor: Editor, toast: Toast): void {
 
   const draw = (): void => {
     localStorage.setItem(KEY, JSON.stringify(choice));
+    if (presetButtons.length > 0) syncControls();
     running?.abort();
     forget();
     window.clearTimeout(timer);
@@ -231,6 +277,28 @@ export function openDocumentDialog(editor: Editor, toast: Toast): void {
 
   const options = el("div", "document-options");
   options.append(el("h2", "", "Export document"));
+  const switchInputs = new Map<"stories" | "flow" | "tasks" | "tokens", HTMLInputElement>();
+  const presetButtons: HTMLButtonElement[] = [];
+  const presetsBox = el("div", "document-option document-presets");
+  presetsBox.append(el("span", "", "Preset"));
+  const presetSeg = el("div", "seg");
+  presetSeg.setAttribute("role", "group");
+  presetSeg.setAttribute("aria-label", "Export preset");
+  for (const preset of DOCUMENT_PRESETS) {
+    const button = el("button", "", preset.label);
+    button.type = "button";
+    button.title = preset.hint;
+    button.dataset.preset = preset.id;
+    button.addEventListener("click", () => {
+      Object.assign(choice, preset.options);
+      syncControls();
+      draw();
+    });
+    presetButtons.push(button);
+    presetSeg.append(button);
+  }
+  presetsBox.append(presetSeg);
+  options.append(presetsBox);
   if (selected.size > 0)
     options.append(
       segment(
@@ -243,14 +311,13 @@ export function openDocumentDialog(editor: Editor, toast: Toast): void {
         (id) => (onlySelected = id === "selected"),
       ),
     );
-  options.append(
-    segment(
-      "Comments",
-      COMMENTS,
-      () => choice.comments,
-      (id) => (choice.comments = id),
-    ),
+  const commentsControl = segment(
+    "Comments",
+    COMMENTS,
+    () => choice.comments,
+    (id) => (choice.comments = id),
   );
+  options.append(commentsControl);
   for (const { key, label } of PARTS) {
     const row = el("label", "settings-row");
     const input = el("input", "switch");
@@ -260,9 +327,25 @@ export function openDocumentDialog(editor: Editor, toast: Toast): void {
       choice[key] = input.checked;
       draw();
     });
+    switchInputs.set(key, input);
     row.append(el("span", "settings-label", label), input);
     options.append(row);
   }
+  const syncControls = (): void => {
+    for (const [key, input] of switchInputs) input.checked = choice[key];
+    const buttons = [...commentsControl.querySelectorAll<HTMLButtonElement>(".seg button")];
+    for (const [index, button] of buttons.entries()) {
+      const active = COMMENTS[index].id === choice.comments;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    }
+    for (const button of presetButtons) {
+      const preset = DOCUMENT_PRESETS.find((entry) => entry.id === button.dataset.preset);
+      const active = preset ? sameChoice(preset.options, choice) : false;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    }
+  };
   const foot = el("footer");
   foot.append(cancel, save);
   options.append(summary, foot);

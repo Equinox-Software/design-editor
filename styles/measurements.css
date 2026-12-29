@@ -15,6 +15,21 @@
 .ruler-guide:hover {
   opacity: 1;
 }
+.ruler-guide-label {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-pin);
+}
 .measure-line {
   position: absolute;
   background: #d9480f;

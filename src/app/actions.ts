@@ -26,6 +26,13 @@ export interface Actions {
   newScreen(): void;
   copy(): void;
   paste(): void;
+  copyStyle(): void;
+  pasteStyle(): void;
+  lockSelection(): void;
+  unlockAll(): void;
+  hideOthers(): void;
+  showAll(): void;
+  shareOptions(): void;
   tagForAgent(): void;
   /** Opens the search for requirements the selection covers. */
   linkRequirement(): void;

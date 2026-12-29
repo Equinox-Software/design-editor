@@ -105,3 +105,24 @@
 .history-recovery-info .history-label {
   white-space: normal;
 }
+
+
+.history-next {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.history-subhead-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.history-subhead-row .ghost-btn {
+  padding: 2px 5px;
+  font-size: 10px;
+}

@@ -43,7 +43,7 @@ export const OVERRIDABLE = [
 export type Override = Partial<Pick<DesignNode, (typeof OVERRIDABLE)[number]>>;
 
 /** Properties of the copy itself, never taken from the main version. */
-const OWN = ["id", "name", "x", "y", "visible", "link", "screen", "resize", "hideOn", "instance", "part", "props", "task", "tracks"] as const;
+const OWN = ["id", "name", "x", "y", "visible", "locked", "link", "screen", "resize", "hideOn", "instance", "part", "props", "task", "tracks"] as const;
 const OWN_SET: ReadonlySet<string> = new Set(OWN);
 
 const same = (a: unknown, b: unknown): boolean => a === b || JSON.stringify(a) === JSON.stringify(b);

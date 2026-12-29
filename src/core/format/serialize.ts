@@ -63,6 +63,7 @@ function serializeInstance(node: DesignNode, master: DesignNode, depth: number, 
   const inner = "  ".repeat(depth + 1);
   lines.push(headerLine(node, depth), `${inner}instance "${escapeQuoted(node.instance!)}"`);
   if (!node.visible) lines.push(`${inner}hidden`);
+  if (node.locked) lines.push(`${inner}locked`);
   lines.push(...placementLines(node).map((line) => inner + line));
   if (node.props && Object.keys(node.props).length > 0) lines.push(`${inner}props ${stableJson(node.props)}`);
   if (node.link) lines.push(...linkLines(node.link).map((line) => inner + line));
@@ -156,6 +157,7 @@ function serializeNode(node: DesignNode, depth: number, lines: string[], masters
   placementLines(node).forEach(push);
   if (node.component) push(`component ${node.component}`);
   if (!node.visible) push("hidden");
+  if (node.locked) push("locked");
   if (node.fontSize !== defaults.fontSize || node.fontWeight !== defaults.fontWeight) {
     const weight = node.fontWeight !== defaults.fontWeight ? ` ${formatNumber(node.fontWeight)}` : "";
     push(`size ${formatNumber(node.fontSize)}${weight}`);
@@ -264,7 +266,13 @@ export function serializeDesign(doc: DesignDoc): string {
       if (comment.author !== "You") meta.push(`author "${escapeQuoted(comment.author)}"`);
       if (comment.resolved) meta.push("resolved");
       lines.push(`comment ${formatNumber(comment.x)} ${formatNumber(comment.y)}${meta.length > 0 ? ` ${meta.join(" ")}` : ""} {`);
-      for (const bodyLine of comment.text.split("\n")) lines.push(bodyLine === "" ? "" : `  ${bodyLine}`);
+      for (const bodyLine of comment.text.split("\n")) if (comment.text !== "") lines.push(bodyLine === "" ? "" : `  ${bodyLine}`);
+      for (const reply of comment.replies ?? []) {
+        if (comment.text !== "" && comment.replies?.[0] === reply) lines.push("");
+        lines.push(`  reply "${escapeQuoted(reply.author)}" {`);
+        for (const replyLine of reply.text.split("\n")) if (reply.text !== "") lines.push(replyLine === "" ? "" : `    ${replyLine}`);
+        lines.push("  }");
+      }
       lines.push("}");
     });
   }

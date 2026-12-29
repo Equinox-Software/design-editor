@@ -132,11 +132,21 @@ function renderCheckedAreas(): HTMLElement {
 }
 
 const checkHandlers = new WeakMap<HTMLElement, (id: string) => void>();
+const checkFixHandlers = new WeakMap<HTMLElement, (finding: CheckFinding) => void>();
 const checkContent = new WeakMap<HTMLElement, { editor: Editor; key: string }>();
 
 /** Renders the design checks as an audit overview, grouped by kind; a click jumps to the layer. */
-export function renderChecks(editor: Editor, container: HTMLElement, summary: HTMLElement, check: () => CheckFinding[], onJump: (id: string) => void): void {
+export function renderChecks(
+  editor: Editor,
+  container: HTMLElement,
+  summary: HTMLElement,
+  check: () => CheckFinding[],
+  onJump: (id: string) => void,
+  onFix?: (finding: CheckFinding) => void,
+): void {
   checkHandlers.set(container, onJump);
+  if (onFix) checkFixHandlers.set(container, onFix);
+  else checkFixHandlers.delete(container);
   if (!staleFor(container, editor, String(editor.docRevision))) return;
   const findings = check();
   let errors = 0;
@@ -207,6 +217,15 @@ export function renderChecks(editor: Editor, container: HTMLElement, summary: HT
         }
         const item = el("li", "check-item");
         item.appendChild(row);
+        const fix = finding.fix && finding.nodeId ? checkFixHandlers.get(container) : undefined;
+        if (finding.fix && finding.nodeId && fix) {
+          const button = el("button", "check-fix", "Fix");
+          button.type = "button";
+          button.title = finding.fix.label;
+          button.setAttribute("aria-label", `Fix: ${finding.fix.label}`);
+          button.addEventListener("click", () => checkFixHandlers.get(container)?.(finding));
+          item.appendChild(button);
+        }
         list.appendChild(item);
       }
       box.appendChild(list);

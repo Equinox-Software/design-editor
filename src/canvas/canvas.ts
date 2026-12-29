@@ -587,7 +587,7 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
   // Selection: one outlined box per node, handles only for a single selection.
   const selected = options.selection.map((id) => layout.get(id)).filter((entry): entry is LayoutEntry => Boolean(entry));
   for (const entry of selected) styleBox(slot(`sel:${entry.node.id}`), entry, "sel-box");
-  if (selected.length === 1 && !options.editingId && !options.readOnly && !options.cropId) {
+  if (selected.length === 1 && !options.editingId && !options.readOnly && !options.cropId && !selected[0].node.locked) {
     const entry = selected[0];
     const s = worldToScreen(view, entry.x, entry.y);
     const w = entry.w * view.zoom;
@@ -668,25 +668,39 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
     line.style.height = vertical ? length : "1px";
   });
 
-  // Manually placed ruler guides span the viewport.
+  // Manually placed ruler guides span the viewport, with their coordinate on a small label.
   for (const guide of options.rulerGuides ?? []) {
+    const vertical = guide.axis === "x";
     const line = slot(`ruler:${guide.id}`);
-    const className = `ruler-guide ${guide.axis === "x" ? "vertical" : "horizontal"}`;
+    const className = `ruler-guide ${vertical ? "vertical" : "horizontal"}`;
     if (line.className !== className) line.className = className;
     if (line.dataset.guideId !== guide.id) line.dataset.guideId = guide.id;
-    if (line.title !== "Drag to move, double-click to remove") line.title = "Drag to move, double-click to remove";
-    if (guide.axis === "x") {
-      const at = worldToScreen(view, guide.at, 0).x;
+    const title = `${vertical ? "Vertical" : "Horizontal"} guide at ${Math.round(guide.at)} px · drag to move, double-click to remove`;
+    if (line.title !== title) line.title = title;
+    const at = vertical ? worldToScreen(view, guide.at, 0).x : worldToScreen(view, 0, guide.at).y;
+    if (vertical) {
       line.style.left = `${at}px`;
       line.style.top = "0";
       line.style.width = "1px";
       line.style.height = "100%";
     } else {
-      const at = worldToScreen(view, 0, guide.at).y;
       line.style.left = "0";
       line.style.top = `${at}px`;
       line.style.width = "100%";
       line.style.height = "1px";
+    }
+    const label = slot(`ruler-label:${guide.id}`);
+    const labelClass = `ruler-guide-label ${vertical ? "vertical" : "horizontal"}`;
+    if (label.className !== labelClass) label.className = labelClass;
+    if (label.dataset.guideId !== guide.id) label.dataset.guideId = guide.id;
+    const text = String(Math.round(guide.at));
+    if (label.textContent !== text) label.textContent = text;
+    if (vertical) {
+      label.style.left = `${at + 4}px`;
+      label.style.top = "12px";
+    } else {
+      label.style.left = "12px";
+      label.style.top = `${at + 4}px`;
     }
   }
 

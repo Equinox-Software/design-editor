@@ -188,6 +188,13 @@ export interface Translations {
   texts: Record<string, Record<string, string>>;
 }
 
+/** A reply in a review thread. Its text is Markdown. */
+export interface CommentReply {
+  id: string;
+  text: string;
+  author: string;
+}
+
 /** A review note pinned to a point of the layout. Its text is Markdown. */
 export interface Comment {
   id: string;
@@ -196,6 +203,7 @@ export interface Comment {
   text: string;
   author: string;
   resolved: boolean;
+  replies?: CommentReply[];
 }
 
 /** The Iconify icon an icon layer shows: set prefix (`mdi`) and icon name (`home`). */
@@ -220,6 +228,8 @@ export interface DesignNode {
   border: Border | null;
   shadow?: BoxShadow;
   visible: boolean;
+  /** Locked layers stay visible but cannot be picked or changed on the canvas. */
+  locked?: boolean;
   stack: StackLayout | null;
   // Text-only properties (ignored by other types).
   text: string;

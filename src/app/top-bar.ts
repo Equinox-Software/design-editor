@@ -42,6 +42,12 @@ export function createTopBar(editor: Editor, camera: Camera): () => void {
     zoom.textContent = `${Math.round(editor.view.zoom * 100)}%`;
     undo.disabled = !editor.canUndo();
     redo.disabled = !editor.canRedo();
+    const undoLabel = editor.nextUndoLabel();
+    const redoLabel = editor.nextRedoLabel();
+    undo.title = undoLabel ? `Undo ${undoLabel} (${keys("Z")})` : `Undo (${keys("Z")})`;
+    redo.title = redoLabel ? `Redo ${redoLabel} (${keys("Z", true)})` : `Redo (${keys("Z", true)})`;
+    undo.setAttribute("aria-label", undoLabel ? `Undo ${undoLabel}` : "Undo");
+    redo.setAttribute("aria-label", redoLabel ? `Redo ${redoLabel}` : "Redo");
     if (document.activeElement !== name) name.value = editor.doc.name || "untitled";
   };
 }

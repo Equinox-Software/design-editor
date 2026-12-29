@@ -44,6 +44,8 @@ function canvasItems(editor: Editor, actions: Actions): MenuItem[] {
   return [
     { label: "Copy", shortcut: keys("C"), disabled: none, run: actions.copy },
     { label: "Paste", shortcut: keys("V"), run: actions.paste },
+    { label: "Copy style", shortcut: "Alt+C", disabled: none, run: actions.copyStyle },
+    { label: "Paste style", shortcut: "Alt+V", disabled: none, run: actions.pasteStyle },
     { label: "Duplicate", shortcut: keys("D"), disabled: none, run: () => duplicateSelection(editor) },
     "separator",
     {
@@ -57,6 +59,10 @@ function canvasItems(editor: Editor, actions: Actions): MenuItem[] {
     { label: "Ungroup", shortcut: keys("G", true), disabled: !single || single.children.length === 0, run: () => ungroupSelection(editor) },
     { label: "Bring forward", shortcut: keys("]"), disabled: !single, run: () => reorder(editor, 1) },
     { label: "Send backward", shortcut: keys("["), disabled: !single, run: () => reorder(editor, -1) },
+    { label: single?.locked ? "Locked layer" : "Lock selection", disabled: none || Boolean(single?.locked), run: actions.lockSelection },
+    { label: "Unlock all layers", disabled: !editor.doc.root.length, run: actions.unlockAll },
+    { label: "Hide others", disabled: none, run: actions.hideOthers },
+    { label: "Show all layers", run: actions.showAll },
     "separator",
     ...componentItems(editor, actions),
     "separator",
@@ -80,6 +86,7 @@ function fileItems(editor: Editor, actions: Actions, views: Views, arePanelsShow
     { label: "Export as PDF document…", run: actions.exportDocument },
     { label: "Copy share link", run: () => actions.shareLink() },
     { label: "Copy review link", run: () => actions.shareLink(true) },
+    { label: "Share link options…", run: actions.shareOptions },
     { label: "Share on local network", run: actions.shareOnNetwork },
     "separator",
     { label: "Find and replace…", shortcut: keys("F"), run: () => actions.find() },

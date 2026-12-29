@@ -230,6 +230,16 @@ export class Editor {
     return this.redoStack.length > 0;
   }
 
+  /** Label of the step undo would revert, or null when there is none. */
+  nextUndoLabel(): string | null {
+    return this.undoStack.at(-1)?.label ?? null;
+  }
+
+  /** Label of the step redo would replay, or null when there is none. */
+  nextRedoLabel(): string | null {
+    return this.redoStack.at(-1)?.label ?? null;
+  }
+
   /** The timeline from the start state to every redoable future state. */
   history(): HistoryItem[] {
     const applied = this.undoStack;

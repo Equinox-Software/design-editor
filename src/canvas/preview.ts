@@ -33,6 +33,8 @@ export class PreviewSession {
   customWidth = 600;
   /** Null while the design is shown in its own language. */
   language: string | null = null;
+  /** Dark stage and preview chrome; the design keeps its own colors. */
+  dark = false;
   private frameId: string | null = null;
   private history: string[] = [];
 
@@ -138,6 +140,7 @@ interface ControlHooks {
   pickScreen(screen: string, state?: string): void;
   /** Null for the language of the design. */
   pickLanguage(language: string | null): void;
+  pickDark(dark: boolean): void;
 }
 
 /** Viewport, screen and state pickers - shown in the preview bar and the settings panel. */
@@ -160,7 +163,9 @@ function createControls(container: HTMLElement, hooks: ControlHooks): (doc: Desi
   const languages = el("select", "preview-screen preview-language");
   languages.setAttribute("aria-label", "Language");
   languages.addEventListener("change", () => hooks.pickLanguage(languages.value || null));
-  container.replaceChildren(segments, sizes, width, screens, states, languages);
+  const previewTheme = segment("Preview theme");
+  previewTheme.classList.add("preview-theme-switch");
+  container.replaceChildren(segments, sizes, width, screens, states, languages, previewTheme);
 
   const refill = (group: HTMLElement, buttons: HTMLButtonElement[]): void => {
     const hadFocus = group.contains(document.activeElement);
@@ -195,6 +200,11 @@ function createControls(container: HTMLElement, hooks: ControlHooks): (doc: Desi
     languages.classList.toggle("hidden", targets.length === 0);
     languages.replaceChildren(new Option(languageName(sourceLanguage(doc)), ""), ...targets.map((language) => new Option(languageName(language), language)));
     languages.value = session.language ?? "";
+
+    refill(previewTheme, [
+      segmentButton("Light", !session.dark, () => hooks.pickDark(false)),
+      segmentButton("Dark", session.dark, () => hooks.pickDark(true)),
+    ]);
 
     const frame = session.frame(doc);
     if (session.viewportId !== "all") width.value = String(session.viewports[0].size?.w ?? frame?.w ?? session.customWidth);
@@ -527,6 +537,7 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
   };
 
   const render = (): void => {
+    root.classList.toggle("preview-dark", session.dark && isOpen());
     syncBar(design(), session);
     syncTheme(design(), session);
     if (!isOpen()) return;
@@ -574,6 +585,7 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     menu.close();
     story = null;
     root.classList.add("hidden");
+    root.classList.remove("preview-dark");
     hooks.toggled(false);
   };
 
@@ -593,6 +605,10 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     },
     pickLanguage: (language) => {
       session.language = language;
+      open();
+    },
+    pickDark: (dark) => {
+      session.dark = dark;
       open();
     },
   };
