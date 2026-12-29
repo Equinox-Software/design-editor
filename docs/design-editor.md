@@ -60,8 +60,11 @@ dark and company themes.
   Copy and paste style (`Alt+C` / `Alt+V`), lock layers so canvas clicks pass
   through them, hide other layers or show all, and use the floating align bar
   beside a multi-selection.
-- **Search** - `Cmd+K` finds commands, screens and layers; a right click opens the
-  menu for the selection.
+- **Search** - `Cmd+K` finds commands, screens and layers; a right click opens a menu.
+- **Right-click menu** - on a layer: cut, copy and paste, copy as image, select the layers below or
+  similar ones, group, order, hide, preview or comment from there. What the edit card has a button for is
+  in the menu only while the card is hidden. On empty canvas: paste or add something at that place. Hold a finger on
+  a touch screen.
 - **Checks** - the button in the bottom-left corner shows a tick, a warning triangle or an
   error octagon with the number of findings, and opens the
   accessibility and design audit: a status summary, findings grouped by area

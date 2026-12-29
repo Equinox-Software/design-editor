@@ -66,11 +66,21 @@ export function drawProjectCard(context: ProjectsContext, project: ProjectInfo, 
   return card;
 }
 
+const menuItems = new WeakMap<Element, () => MenuItem[]>();
+
+/** What the menu of a project or a design offers, for a click with the right button on it. */
+export function itemsAt(target: Element): MenuItem[] | null {
+  const row = target.closest(".project-file-row, .project-head");
+  const more = row?.querySelector(".project-more");
+  return (more && menuItems.get(more)?.()) ?? null;
+}
+
 function menuButton(menu: Menu, label: string, items: () => MenuItem[]): HTMLButtonElement {
   const open = glyphButton("btn btn-ghost btn-xs project-more", "more", label, label, () => {
     const { left, bottom } = open.getBoundingClientRect();
     menu.open(items(), left, bottom + 4);
   });
+  menuItems.set(open, items);
   open.setAttribute("aria-haspopup", "menu");
   return open;
 }

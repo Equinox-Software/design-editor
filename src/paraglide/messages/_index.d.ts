@@ -3061,6 +3061,13 @@ export const menu_bring_forward: ((inputs?: Menu_Bring_ForwardInputs, options?: 
 /**
 * | output |
 * | --- |
+* | "Comment here" |
+*
+*/
+export const menu_comment_here: ((inputs?: Menu_Comment_HereInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Comment_HereInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Compare with the code" |
 *
 */
@@ -3082,6 +3089,13 @@ export const menu_copy: ((inputs?: Menu_CopyInputs, options?: { locale?: "en" | 
 /**
 * | output |
 * | --- |
+* | "Copy as image" |
+*
+*/
+export const menu_copy_image: ((inputs?: Menu_Copy_ImageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Copy_ImageInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Copy review link" |
 *
 */
@@ -3100,6 +3114,13 @@ export const menu_copy_share: ((inputs?: Menu_Copy_ShareInputs, options?: { loca
 *
 */
 export const menu_copy_style: ((inputs?: Menu_Copy_StyleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Copy_StyleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Cut" |
+*
+*/
+export const menu_cut: ((inputs?: Menu_CutInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_CutInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -3128,6 +3149,13 @@ export const menu_dissolve_component: ((inputs?: Menu_Dissolve_ComponentInputs, 
 *
 */
 export const menu_duplicate: ((inputs?: Menu_DuplicateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_DuplicateInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Export as PNG" |
+*
+*/
+export const menu_export_image: ((inputs?: Menu_Export_ImageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Export_ImageInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -3194,17 +3222,17 @@ export const menu_keyboard_shortcuts: ((inputs?: Menu_Keyboard_ShortcutsInputs, 
 /**
 * | output |
 * | --- |
-* | "Link a requirement…" |
-*
-*/
-export const menu_link_requirement: ((inputs?: Menu_Link_RequirementInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Link_RequirementInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Lock selection" |
 *
 */
 export const menu_lock_selection: ((inputs?: Menu_Lock_SelectionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Lock_SelectionInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Make it the start screen" |
+*
+*/
+export const menu_make_start: ((inputs?: Menu_Make_StartInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Make_StartInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -3236,10 +3264,24 @@ export const menu_paste: ((inputs?: Menu_PasteInputs, options?: { locale?: "en" 
 /**
 * | output |
 * | --- |
+* | "Paste here" |
+*
+*/
+export const menu_paste_here: ((inputs?: Menu_Paste_HereInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Paste_HereInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Paste style" |
 *
 */
 export const menu_paste_style: ((inputs?: Menu_Paste_StyleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Paste_StyleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Preview from here" |
+*
+*/
+export const menu_preview_here: ((inputs?: Menu_Preview_HereInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Preview_HereInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -3278,10 +3320,38 @@ export const menu_save_project: ((inputs?: Menu_Save_ProjectInputs, options?: { 
 /**
 * | output |
 * | --- |
+* | "New screen here" |
+*
+*/
+export const menu_screen_here: ((inputs?: Menu_Screen_HereInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Screen_HereInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Search everything" |
 *
 */
 export const menu_search_everything: ((inputs?: Menu_Search_EverythingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Search_EverythingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Select all" |
+*
+*/
+export const menu_select_all: ((inputs?: Menu_Select_AllInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Select_AllInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Select “{name}”" |
+*
+*/
+export const menu_select_layer: ((inputs: Menu_Select_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Select_LayerInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Select similar layers" |
+*
+*/
+export const menu_select_similar: ((inputs?: Menu_Select_SimilarInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Select_SimilarInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -3320,6 +3390,13 @@ export const menu_show_all: ((inputs?: Menu_Show_AllInputs, options?: { locale?:
 /**
 * | output |
 * | --- |
+* | "Show on the canvas" |
+*
+*/
+export const menu_show_on_canvas: ((inputs?: Menu_Show_On_CanvasInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Show_On_CanvasInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Show panels" |
 *
 */
@@ -3338,6 +3415,13 @@ export const menu_show_selection: ((inputs?: Menu_Show_SelectionInputs, options?
 *
 */
 export const menu_tag_agent: ((inputs?: Menu_Tag_AgentInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Tag_AgentInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "New text here" |
+*
+*/
+export const menu_text_here: ((inputs?: Menu_Text_HereInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Text_HereInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -6121,16 +6205,20 @@ export type Look_As_DesignedInputs = {};
 export type MenuInputs = {};
 export type Menu_Accessibility_PreviewInputs = {};
 export type Menu_Bring_ForwardInputs = {};
+export type Menu_Comment_HereInputs = {};
 export type Menu_Compare_CodeInputs = {};
 export type Menu_Compare_SavedInputs = {};
 export type Menu_CopyInputs = {};
+export type Menu_Copy_ImageInputs = {};
 export type Menu_Copy_ReviewInputs = {};
 export type Menu_Copy_ShareInputs = {};
 export type Menu_Copy_StyleInputs = {};
+export type Menu_CutInputs = {};
 export type Menu_DeleteInputs = {};
 export type Menu_Detach_CopyInputs = {};
 export type Menu_Dissolve_ComponentInputs = {};
 export type Menu_DuplicateInputs = {};
+export type Menu_Export_ImageInputs = {};
 export type Menu_Export_PdfInputs = {};
 export type Menu_Find_ReplaceInputs = {};
 export type Menu_Go_ComponentInputs = { name: NonNullable<unknown> };
@@ -6140,27 +6228,35 @@ export type Menu_Hide_OthersInputs = {};
 export type Menu_Hide_PanelsInputs = {};
 export type Menu_Hide_SelectionInputs = {};
 export type Menu_Keyboard_ShortcutsInputs = {};
-export type Menu_Link_RequirementInputs = {};
 export type Menu_Lock_SelectionInputs = {};
+export type Menu_Make_StartInputs = {};
 export type Menu_New_DesignInputs = {};
 export type Menu_Open_FileInputs = {};
 export type Menu_Open_ProjectsInputs = {};
 export type Menu_PasteInputs = {};
+export type Menu_Paste_HereInputs = {};
 export type Menu_Paste_StyleInputs = {};
+export type Menu_Preview_HereInputs = {};
 export type Menu_PushInputs = {};
 export type Menu_Reset_CopyInputs = {};
 export type Menu_Reset_HintsInputs = {};
 export type Menu_Save_FileInputs = {};
 export type Menu_Save_ProjectInputs = {};
+export type Menu_Screen_HereInputs = {};
 export type Menu_Search_EverythingInputs = {};
+export type Menu_Select_AllInputs = {};
+export type Menu_Select_LayerInputs = { name: NonNullable<unknown> };
+export type Menu_Select_SimilarInputs = {};
 export type Menu_Send_BackwardInputs = {};
 export type Menu_SettingsInputs = {};
 export type Menu_Share_NetworkInputs = {};
 export type Menu_Share_OptionsInputs = {};
 export type Menu_Show_AllInputs = {};
+export type Menu_Show_On_CanvasInputs = {};
 export type Menu_Show_PanelsInputs = {};
 export type Menu_Show_SelectionInputs = {};
 export type Menu_Tag_AgentInputs = {};
+export type Menu_Text_HereInputs = {};
 export type Menu_UngroupInputs = {};
 export type Menu_Unlock_AllInputs = {};
 export type Menu_Unlock_SelectionInputs = {};

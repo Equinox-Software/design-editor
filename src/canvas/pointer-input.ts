@@ -16,11 +16,18 @@ import { startResize } from "./drags/resize.ts";
 import { pickLayer } from "./pick-layer.ts";
 import { type Point, pointerPlace, screenPoint } from "./pointer.ts";
 import { enterTextEdit, enterTitleEdit } from "./text-editing.ts";
-import { addText, layerAt, type Press, TOOL_USES } from "./tools.ts";
+import { addText, layerAt, layersAt, type Press, TOOL_USES } from "./tools.ts";
+
+/** What a menu of the canvas was opened on. */
+export interface MenuContext {
+  world: Point;
+  /** All layers there, the topmost first. */
+  under: string[];
+}
 
 export interface PointerHooks {
   /** Opens the menu for the selection at a point of the window. */
-  contextMenu(x: number, y: number): void;
+  contextMenu(x: number, y: number, at?: MenuContext): void;
   /** Show a screen (and state) on the canvas - used by links. */
   navigate(screen: string, state?: string): void;
 }
@@ -249,10 +256,11 @@ export function attachPointerInput(editor: Editor, viewport: HTMLElement, hooks:
     cancelDrag();
     if (editor.readOnly) return;
     if (place) {
-      const hit = pickLayer(editor, layerAt(editor, pointerPlace(editor, viewport, place).world));
+      const { world } = pointerPlace(editor, viewport, place);
+      const hit = pickLayer(editor, layerAt(editor, world));
       if (!hit) editor.clearSelection();
       else if (!editor.selection.has(hit.node.id)) editor.select([hit.node.id]);
-      hooks.contextMenu(place.clientX, place.clientY);
+      hooks.contextMenu(place.clientX, place.clientY, { world, under: layersAt(editor, world) });
       return;
     }
     const entry = editor.layout().get(editor.selectedIds()[0]);

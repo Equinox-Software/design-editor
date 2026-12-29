@@ -2,7 +2,7 @@
 
 import type { DesignDoc } from "../core/model.ts";
 import type { Look } from "../core/looks.ts";
-import { renderMockImage, type MockImage } from "../exchange/export-image.ts";
+import { renderLayersImage, renderMockImage, type MockImage } from "../exchange/export-image.ts";
 import { downloadFile, rasterize } from "../platform/rasterize.ts";
 import { errorMessage } from "../shared/text.ts";
 import { toast } from "./toast.ts";
@@ -19,6 +19,24 @@ export const downloadText = (name: string, text: string, type = "application/jso
 
 export async function downloadMockPng({ svg, width, height }: MockImage, name: string, scale = 2): Promise<void> {
   downloadFile(`${name.replace(/[^\w.-]+/g, "-").replace(/^-+|-+$/g, "") || "mock"}.png`, await rasterize(svg, width, height, scale));
+}
+
+/** Puts a picture of layers into the clipboard. */
+export function copyLayersImage(doc: DesignDoc, look: Look, ids: readonly string[]): void {
+  const { svg, width, height } = renderLayersImage(doc, ids, { look });
+  // The browser wants the item while the click is still being handled, and waits for its picture.
+  const item = new ClipboardItem({ "image/png": rasterize(svg, width, height, 2) });
+  navigator.clipboard.write([item]).then(
+    () => toast("Image copied", "success"),
+    () => toast("Could not copy to the clipboard", "error"),
+  );
+}
+
+export function exportLayersImage(doc: DesignDoc, look: Look, ids: readonly string[], name: string): void {
+  void downloadMockPng(renderLayersImage(doc, ids, { look }), name).then(
+    () => toast(`Exported ${name}.png`, "success"),
+    (error) => toast(`Could not export: ${errorMessage(error)}`, "error"),
+  );
 }
 
 /** Draws screen frames as one image and downloads it. */

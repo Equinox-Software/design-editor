@@ -1,5 +1,6 @@
 // Everything the user can run by name: from menus, the command search and the keyboard.
 
+import type { Point } from "../canvas/pointer.ts";
 import type { ComponentId } from "../core/components.ts";
 
 export interface Actions {
@@ -17,14 +18,21 @@ export interface Actions {
   search(): void;
   togglePanels(): void;
   preview(): void;
+  /** Opens the preview at the screen a layer is in. */
+  previewFrom(id: string): void;
   /** Shows the preview at the size of a device, or `all` sizes. */
   previewAt(viewport: string): void;
   fitDesign(): void;
   fitSelection(): void;
   jump(id: string): void;
   newScreen(): void;
+  cut(): void;
   copy(): void;
-  paste(): void;
+  /** Pastes at a point of the canvas, or where the user is looking. */
+  paste(at?: Point): void;
+  /** Puts a picture of the selection into the clipboard. */
+  copyImage(): void;
+  exportImage(): void;
   copyStyle(): void;
   pasteStyle(): void;
   toggleAccessibilityPreview(): void;

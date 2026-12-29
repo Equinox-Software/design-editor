@@ -7,6 +7,7 @@ import { errorMessage } from "../../shared/text.ts";
 import { alertBox } from "../../ui/alert.ts";
 import { whileBusy } from "../../ui/busy.ts";
 import { brandMarkSrc } from "../../ui/brand.ts";
+import { attachContextMenu } from "../../ui/context-menu.ts";
 import { button, el } from "../../ui/dom.ts";
 import { glyph, glyphButton } from "../../ui/glyphs.ts";
 import { createMenu, type Menu } from "../../ui/menu.ts";
@@ -15,7 +16,7 @@ import { createCodeScreenList } from "./code-screens.ts";
 import type { ProjectHooks, ProjectsContext } from "./context.ts";
 import { acceptFiles } from "./design-files.ts";
 import { createProjectActions } from "./project-actions.ts";
-import { type CardParts, drawProjectCard, frameworkSelect, inOrder, matching } from "./project-card.ts";
+import { type CardParts, drawProjectCard, frameworkSelect, inOrder, itemsAt, matching } from "./project-card.ts";
 import { icon } from "./project-icons.ts";
 import { createVersionList } from "./version-list.ts";
 import { createWizard, type WizardMode } from "./wizard.ts";
@@ -157,6 +158,13 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
   };
 
   const list = el("div", "projects-list");
+  attachContextMenu(list, (place) => {
+    const target = (place?.target ?? document.activeElement) as Element | null;
+    const items = target && itemsAt(target);
+    if (!items) return;
+    const { left, bottom } = target.getBoundingClientRect();
+    parts.menu.open(items, place?.clientX ?? left, place?.clientY ?? bottom);
+  });
   const search = el("input", "input input-sm projects-search");
   Object.assign(search, { type: "search", placeholder: "Search projects and designs", spellcheck: false });
   search.setAttribute("aria-label", "Search projects and designs");

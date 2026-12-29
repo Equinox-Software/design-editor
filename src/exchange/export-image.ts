@@ -3,7 +3,7 @@
 // PNG for download, the MCP server hands it to an agent as text.
 
 import type { BoxShadow, DesignDoc, DesignNode } from "../core/model.ts";
-import { imageOf, resolveColor, textOfNode } from "../core/model.ts";
+import { createNode, imageOf, resolveColor, textOfNode } from "../core/model.ts";
 import { clipsContent, computeLayout, type LayoutEntry } from "../core/layout.ts";
 import { FONT_STACK } from "../core/fonts.ts";
 import { icons } from "../core/icons.ts";
@@ -414,4 +414,20 @@ export function renderMockImage(doc: DesignDoc, frames: MockFrameRef[], options:
   ].join("");
 
   return { svg, width: sheet.width, height: sheet.height, frameCount: columns.length };
+}
+
+/** Draws layers as they lie to each other, without anything around them. */
+export function renderLayersImage(doc: DesignDoc, ids: readonly string[], options: Pick<MockImageOptions, "look"> = {}): MockImage {
+  const layout = computeLayout(doc);
+  const entries = ids.flatMap((id) => layout.get(id) ?? []);
+  const x = Math.min(...entries.map((entry) => entry.x));
+  const y = Math.min(...entries.map((entry) => entry.y));
+  const sheet = createNode("frame", {
+    name: "Layers",
+    fill: "none",
+    w: Math.max(...entries.map((entry) => entry.x + entry.w)) - x,
+    h: Math.max(...entries.map((entry) => entry.y + entry.h)) - y,
+    children: entries.map((entry) => ({ ...entry.node, x: entry.x - x, y: entry.y - y, w: entry.w, h: entry.h })),
+  });
+  return renderMockImage({ ...doc, root: [sheet] }, [{ frameId: sheet.id }], { ...options, padding: 0, background: "none" });
 }

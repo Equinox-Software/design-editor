@@ -28,6 +28,13 @@ export function addText(editor: Editor, at: Point): void {
 
 export const layerAt = (editor: Editor, { x, y }: Point): LayoutEntry | null => hitTest(editor.layout(), editor.doc, x, y);
 
+/** Every layer at a point, the topmost first. */
+export const layersAt = (editor: Editor, at: Point): string[] =>
+  [...editor.layout().values()]
+    .filter(({ x, y, w, h, node }) => node.visible && at.x >= x && at.x <= x + w && at.y >= y && at.y <= y + h)
+    .map(({ node }) => node.id)
+    .toReversed();
+
 /** Adds an outcome that leads to a screen, under the condition of the last one. */
 function linkTo(editor: Editor, at: Point): void {
   const hit = layerAt(editor, at);

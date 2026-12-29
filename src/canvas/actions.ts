@@ -1,6 +1,7 @@
 // What can be done with the selected layers, from keys, menus and commands.
 
 import { pasteLayers } from "../core/clipboard.ts";
+import { computeLayout } from "../core/layout.ts";
 import { cloneNode, type DesignDoc, type DesignNode, findNode, findParent, insertNode, removeNode, siblingsOf } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { dropPlace, groupLayers, hideOthers, moveInto, setLayersLocked, showAllLayers, ungroupLayer } from "../core/structure.ts";
@@ -84,12 +85,13 @@ export function ungroupSelection(editor: Editor): void {
   if (freed.length > 0) editor.select(freed);
 }
 
-/** Pastes copied layers or text where the user is looking; false when there was nothing usable. */
-export function pasteIntoEditor(editor: Editor, viewport: HTMLElement, text: string): boolean {
+/** Pastes copied layers or text at a point, or where the user is looking; false when there was nothing usable. */
+export function pasteIntoEditor(editor: Editor, viewport: HTMLElement, text: string, at?: Point): boolean {
   let pasted: string[] = [];
-  const center = screenToWorld(editor.view, viewport.clientWidth / 2, viewport.clientHeight / 2);
+  const center = at ?? screenToWorld(editor.view, viewport.clientWidth / 2, viewport.clientHeight / 2);
   editor.update((doc) => {
-    pasted = pasteLayers(doc, text, { selection: editor.selectedIds(), center });
+    pasted = pasteLayers(doc, text, { selection: at ? [] : editor.selectedIds(), center });
+    if (at) moveInto(doc, pasted, dropPlace(doc, computeLayout(doc), pasted, at.x, at.y));
   });
   if (pasted.length > 0) editor.select(pasted);
   return pasted.length > 0;

@@ -439,16 +439,20 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} MenuInputs */
 /** @typedef {{}} Menu_Accessibility_PreviewInputs */
 /** @typedef {{}} Menu_Bring_ForwardInputs */
+/** @typedef {{}} Menu_Comment_HereInputs */
 /** @typedef {{}} Menu_Compare_CodeInputs */
 /** @typedef {{}} Menu_Compare_SavedInputs */
 /** @typedef {{}} Menu_CopyInputs */
+/** @typedef {{}} Menu_Copy_ImageInputs */
 /** @typedef {{}} Menu_Copy_ReviewInputs */
 /** @typedef {{}} Menu_Copy_ShareInputs */
 /** @typedef {{}} Menu_Copy_StyleInputs */
+/** @typedef {{}} Menu_CutInputs */
 /** @typedef {{}} Menu_DeleteInputs */
 /** @typedef {{}} Menu_Detach_CopyInputs */
 /** @typedef {{}} Menu_Dissolve_ComponentInputs */
 /** @typedef {{}} Menu_DuplicateInputs */
+/** @typedef {{}} Menu_Export_ImageInputs */
 /** @typedef {{}} Menu_Export_PdfInputs */
 /** @typedef {{}} Menu_Find_ReplaceInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Menu_Go_ComponentInputs */
@@ -458,27 +462,35 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Menu_Hide_PanelsInputs */
 /** @typedef {{}} Menu_Hide_SelectionInputs */
 /** @typedef {{}} Menu_Keyboard_ShortcutsInputs */
-/** @typedef {{}} Menu_Link_RequirementInputs */
 /** @typedef {{}} Menu_Lock_SelectionInputs */
+/** @typedef {{}} Menu_Make_StartInputs */
 /** @typedef {{}} Menu_New_DesignInputs */
 /** @typedef {{}} Menu_Open_FileInputs */
 /** @typedef {{}} Menu_Open_ProjectsInputs */
 /** @typedef {{}} Menu_PasteInputs */
+/** @typedef {{}} Menu_Paste_HereInputs */
 /** @typedef {{}} Menu_Paste_StyleInputs */
+/** @typedef {{}} Menu_Preview_HereInputs */
 /** @typedef {{}} Menu_PushInputs */
 /** @typedef {{}} Menu_Reset_CopyInputs */
 /** @typedef {{}} Menu_Reset_HintsInputs */
 /** @typedef {{}} Menu_Save_FileInputs */
 /** @typedef {{}} Menu_Save_ProjectInputs */
+/** @typedef {{}} Menu_Screen_HereInputs */
 /** @typedef {{}} Menu_Search_EverythingInputs */
+/** @typedef {{}} Menu_Select_AllInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Menu_Select_LayerInputs */
+/** @typedef {{}} Menu_Select_SimilarInputs */
 /** @typedef {{}} Menu_Send_BackwardInputs */
 /** @typedef {{}} Menu_SettingsInputs */
 /** @typedef {{}} Menu_Share_NetworkInputs */
 /** @typedef {{}} Menu_Share_OptionsInputs */
 /** @typedef {{}} Menu_Show_AllInputs */
+/** @typedef {{}} Menu_Show_On_CanvasInputs */
 /** @typedef {{}} Menu_Show_PanelsInputs */
 /** @typedef {{}} Menu_Show_SelectionInputs */
 /** @typedef {{}} Menu_Tag_AgentInputs */
+/** @typedef {{}} Menu_Text_HereInputs */
 /** @typedef {{}} Menu_UngroupInputs */
 /** @typedef {{}} Menu_Unlock_AllInputs */
 /** @typedef {{}} Menu_Unlock_SelectionInputs */
@@ -6937,6 +6949,20 @@ export const menu_bring_forward = /** @type {((inputs?: Menu_Bring_ForwardInputs
 /**
 * | output |
 * | --- |
+* | "Comment here" |
+*
+* @param {Menu_Comment_HereInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const menu_comment_here = /** @type {((inputs?: Menu_Comment_HereInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Comment_HereInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.menu_comment_here(inputs)
+	return __en.menu_comment_here(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Compare with the code" |
 *
 * @param {Menu_Compare_CodeInputs} inputs
@@ -6979,6 +7005,20 @@ export const menu_copy = /** @type {((inputs?: Menu_CopyInputs, options?: { loca
 /**
 * | output |
 * | --- |
+* | "Copy as image" |
+*
+* @param {Menu_Copy_ImageInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const menu_copy_image = /** @type {((inputs?: Menu_Copy_ImageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Copy_ImageInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.menu_copy_image(inputs)
+	return __en.menu_copy_image(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Copy review link" |
 *
 * @param {Menu_Copy_ReviewInputs} inputs
@@ -7017,6 +7057,20 @@ export const menu_copy_style = /** @type {((inputs?: Menu_Copy_StyleInputs, opti
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.menu_copy_style(inputs)
 	return __en.menu_copy_style(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Cut" |
+*
+* @param {Menu_CutInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const menu_cut = /** @type {((inputs?: Menu_CutInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_CutInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.menu_cut(inputs)
+	return __en.menu_cut(inputs)
 });
 /**
 * | output |
@@ -7073,6 +7127,20 @@ export const menu_duplicate = /** @type {((inputs?: Menu_DuplicateInputs, option
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.menu_duplicate(inputs)
 	return __en.menu_duplicate(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Export as PNG" |
+*
+* @param {Menu_Export_ImageInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const menu_export_image = /** @type {((inputs?: Menu_Export_ImageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Export_ImageInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.menu_export_image(inputs)
+	return __en.menu_export_image(inputs)
 });
 /**
 * | output |
@@ -7203,20 +7271,6 @@ export const menu_keyboard_shortcuts = /** @type {((inputs?: Menu_Keyboard_Short
 /**
 * | output |
 * | --- |
-* | "Link a requirement…" |
-*
-* @param {Menu_Link_RequirementInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const menu_link_requirement = /** @type {((inputs?: Menu_Link_RequirementInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Link_RequirementInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.menu_link_requirement(inputs)
-	return __en.menu_link_requirement(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Lock selection" |
 *
 * @param {Menu_Lock_SelectionInputs} inputs
@@ -7227,6 +7281,20 @@ export const menu_lock_selection = /** @type {((inputs?: Menu_Lock_SelectionInpu
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.menu_lock_selection(inputs)
 	return __en.menu_lock_selection(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Make it the start screen" |
+*
+* @param {Menu_Make_StartInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const menu_make_start = /** @type {((inputs?: Menu_Make_StartInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Make_StartInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.menu_make_start(inputs)
+	return __en.menu_make_start(inputs)
 });
 /**
 * | output |
@@ -7287,6 +7355,20 @@ export const menu_paste = /** @type {((inputs?: Menu_PasteInputs, options?: { lo
 /**
 * | output |
 * | --- |
+* | "Paste here" |
+*
+* @param {Menu_Paste_HereInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const menu_paste_here = /** @type {((inputs?: Menu_Paste_HereInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Paste_HereInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.menu_paste_here(inputs)
+	return __en.menu_paste_here(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Paste style" |
 *
 * @param {Menu_Paste_StyleInputs} inputs
@@ -7297,6 +7379,20 @@ export const menu_paste_style = /** @type {((inputs?: Menu_Paste_StyleInputs, op
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.menu_paste_style(inputs)
 	return __en.menu_paste_style(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Preview from here" |
+*
+* @param {Menu_Preview_HereInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const menu_preview_here = /** @type {((inputs?: Menu_Preview_HereInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Preview_HereInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.menu_preview_here(inputs)
+	return __en.menu_preview_here(inputs)
 });
 /**
 * | output |
@@ -7371,6 +7467,20 @@ export const menu_save_project = /** @type {((inputs?: Menu_Save_ProjectInputs, 
 /**
 * | output |
 * | --- |
+* | "New screen here" |
+*
+* @param {Menu_Screen_HereInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const menu_screen_here = /** @type {((inputs?: Menu_Screen_HereInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Screen_HereInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.menu_screen_here(inputs)
+	return __en.menu_screen_here(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Search everything" |
 *
 * @param {Menu_Search_EverythingInputs} inputs
@@ -7381,6 +7491,48 @@ export const menu_search_everything = /** @type {((inputs?: Menu_Search_Everythi
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.menu_search_everything(inputs)
 	return __en.menu_search_everything(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Select all" |
+*
+* @param {Menu_Select_AllInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const menu_select_all = /** @type {((inputs?: Menu_Select_AllInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Select_AllInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.menu_select_all(inputs)
+	return __en.menu_select_all(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Select “{name}”" |
+*
+* @param {Menu_Select_LayerInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const menu_select_layer = /** @type {((inputs: Menu_Select_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Select_LayerInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.menu_select_layer(inputs)
+	return __en.menu_select_layer(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Select similar layers" |
+*
+* @param {Menu_Select_SimilarInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const menu_select_similar = /** @type {((inputs?: Menu_Select_SimilarInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Select_SimilarInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.menu_select_similar(inputs)
+	return __en.menu_select_similar(inputs)
 });
 /**
 * | output |
@@ -7455,6 +7607,20 @@ export const menu_show_all = /** @type {((inputs?: Menu_Show_AllInputs, options?
 /**
 * | output |
 * | --- |
+* | "Show on the canvas" |
+*
+* @param {Menu_Show_On_CanvasInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const menu_show_on_canvas = /** @type {((inputs?: Menu_Show_On_CanvasInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Show_On_CanvasInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.menu_show_on_canvas(inputs)
+	return __en.menu_show_on_canvas(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Show panels" |
 *
 * @param {Menu_Show_PanelsInputs} inputs
@@ -7493,6 +7659,20 @@ export const menu_tag_agent = /** @type {((inputs?: Menu_Tag_AgentInputs, option
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.menu_tag_agent(inputs)
 	return __en.menu_tag_agent(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "New text here" |
+*
+* @param {Menu_Text_HereInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const menu_text_here = /** @type {((inputs?: Menu_Text_HereInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Text_HereInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.menu_text_here(inputs)
+	return __en.menu_text_here(inputs)
 });
 /**
 * | output |

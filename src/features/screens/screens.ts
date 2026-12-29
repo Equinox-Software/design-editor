@@ -188,10 +188,11 @@ export function renderScreens(
     group.addEventListener("pointerenter", () => showWays(svg, group.dataset.screen!));
     group.addEventListener("pointerleave", () => markOpenScreen(editor, container));
     if (kind !== "screen") return;
+    group.dataset.frame = frameId ?? report.screens.find((screen) => screen.id === id)!.frames[0];
     group.setAttribute("tabindex", "0");
     group.setAttribute("role", "button");
     group.setAttribute("aria-label", `Go to ${id}`);
-    const jump = (): void => onJump(frameId ?? report.screens.find((screen) => screen.id === id)!.frames[0]);
+    const jump = (): void => onJump(group.dataset.frame!);
     group.addEventListener("click", jump);
     group.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" && event.key !== " ") return;
@@ -211,6 +212,7 @@ export function renderScreens(
   const cards = el("div", "screen-cards");
   for (const screen of report.screens) {
     const card = el("div", "screen-card");
+    card.dataset.frame = screen.frames[0];
     card.addEventListener("pointerenter", () => showWays(svg, String(map.screens.findIndex(({ id }) => id === screen.id))));
     card.addEventListener("pointerleave", () => markOpenScreen(editor, container));
     const head = el("div", "screen-card-head");

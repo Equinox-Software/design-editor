@@ -4,7 +4,7 @@ import { pickLayer } from "../../src/canvas/pick-layer.ts";
 import { computeLayout } from "../../src/core/layout.ts";
 import { Editor } from "../../src/core/state.ts";
 import { cloneNode, createDoc, createNode, findNode, type DesignDoc, type DesignNode } from "../../src/core/model.ts";
-import { distributeLayers, dropPlace, groupLayers, moveInto, topMostIds, ungroupLayer } from "../../src/core/structure.ts";
+import { distributeLayers, dropPlace, groupLayers, moveInto, similarLayers, topMostIds, ungroupLayer } from "../../src/core/structure.ts";
 
 function setup() {
   const a = createNode("rect", { name: "A", x: 10, y: 10, w: 20, h: 20, fill: "@accent" });
@@ -146,4 +146,12 @@ test("a control is picked as a whole until one of its parts is selected", () => 
   expect(pick(label, true)).toBe("Label");
   editor.select([label.id]);
   expect(pick(label)).toBe("Label");
+});
+
+test("similar layers share kind and look, wherever they are", () => {
+  const { doc, a, c, list } = setup();
+  const other = createNode("rect", { name: "Other", fill: "@accent", w: 90 });
+  list.children.push(other);
+  expect(similarLayers(doc, a)).toEqual([a.id, other.id]);
+  expect(similarLayers(doc, c)).not.toContain(a.id);
 });

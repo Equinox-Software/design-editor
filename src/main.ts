@@ -14,7 +14,7 @@ import { createCodeView } from "./app/code-view.ts";
 import { collectCommands } from "./app/commands.ts";
 import { createCommentsPanel } from "./app/comments-panel.ts";
 import { createComparisons } from "./app/comparisons.ts";
-import { copyText, downloadText, exportScreens } from "./app/downloads.ts";
+import { copyText, downloadText, exportScreens, copyLayersImage, exportLayersImage } from "./app/downloads.ts";
 import { createDrawers } from "./app/drawers.ts";
 import { createEguiView } from "./app/egui-view.ts";
 import { createFeatureHints } from "./app/feature-hints.ts";
@@ -57,7 +57,7 @@ import { focusRings, focusStops } from "./core/accessibility-preview.ts";
 import { addScreen } from "./core/flow.ts";
 import { loadOwnFont } from "./core/fonts.ts";
 import { icons } from "./core/icons.ts";
-import type { IconRef } from "./core/model.ts";
+import { findNode, type IconRef } from "./core/model.ts";
 import { createComponentsView } from "./features/components/component-view.ts";
 import { createDocsView } from "./features/docs/docs.ts";
 import { openDocumentDialog } from "./features/document/document-view.ts";
@@ -67,7 +67,7 @@ import { renderChecks } from "./features/checks/checks-panel.ts";
 import { applyFixes, type LayerFix, layerIssues } from "./features/checks/findings.ts";
 import { renderOverview } from "./features/overview/overview.ts";
 import { renderScreens } from "./features/screens/screens.ts";
-import { hideOtherSelection, setSelectionLocked, showAllLayersAction, unlockAllLayers } from "./canvas/actions.ts";
+import { deleteSelection, hideOtherSelection, setSelectionLocked, showAllLayersAction, unlockAllLayers } from "./canvas/actions.ts";
 import { renderTokens } from "./features/tokens/tokens.ts";
 import { welcomeDoc } from "./features/projects/welcome.ts";
 import { shouldShowTour, showTour } from "./features/tour/tour.ts";
@@ -354,6 +354,10 @@ const actions: Actions = {
   search: () => openPalette(),
   togglePanels: sidePanels.toggle,
   preview: openPreview,
+  previewFrom: (id) => {
+    editor.select([id]);
+    openPreview();
+  },
   previewAt: (size) => preview.pickViewport(size),
   fitDesign: camera.fitDesign,
   fitSelection: camera.fitSelection,
@@ -365,8 +369,17 @@ const actions: Actions = {
     });
     jump(id);
   },
+  cut: () => {
+    clipboard.copySelection();
+    deleteSelection(editor);
+  },
   copy: clipboard.copySelection,
-  paste: () => void clipboard.pasteSelection(),
+  paste: (at) => void clipboard.pasteSelection(at),
+  copyImage: () => copyLayersImage(editor.doc, editor.look, editor.selectedIds()),
+  exportImage: () => {
+    const [id] = editor.selectedIds();
+    exportLayersImage(editor.doc, editor.look, editor.selectedIds(), findNode(editor.doc.root, id)?.name ?? editor.doc.name);
+  },
   copyStyle: clipboard.copyStyle,
   pasteStyle: clipboard.pasteStyle,
   toggleAccessibilityPreview: () => accessibility.toggle(),
@@ -413,7 +426,7 @@ const paletteButton = $<HTMLButtonElement>("#palette-open");
 paletteButton.title = `${m.search_commands()} (${keys("K")})`;
 paletteButton.addEventListener("click", openPalette);
 
-const openLayerMenu = createMenus(editor, actions, views, sidePanels.areShown);
+const menus = createMenus(editor, actions, views, sidePanels.areShown);
 attachInteractions(editor, viewport, {
   focusAgent: agent.open,
   tag: actions.tagForAgent,
@@ -428,7 +441,7 @@ attachInteractions(editor, viewport, {
   find: () => actions.find(),
   component: actions.makeComponent,
   togglePanels: actions.togglePanels,
-  contextMenu: openLayerMenu,
+  contextMenu: menus.canvas,
   toast,
   zoomIn: camera.zoomIn,
   zoomOut: camera.zoomOut,
@@ -446,7 +459,13 @@ attachContextMenu($("#layers-list"), (place) => {
   if (!row || editor.readOnly) return;
   if (!editor.selection.has(row.dataset.id!)) editor.select([row.dataset.id!]);
   const box = row.getBoundingClientRect();
-  openLayerMenu(place?.clientX ?? box.left + 24, place?.clientY ?? box.bottom);
+  menus.canvas(place?.clientX ?? box.left + 24, place?.clientY ?? box.bottom);
+});
+attachContextMenu($("#screens-body"), (place) => {
+  const screen = ((place?.target ?? document.activeElement) as Element | null)?.closest<HTMLElement>("[data-frame]");
+  if (!screen || editor.readOnly) return;
+  const box = screen.getBoundingClientRect();
+  menus.screen(screen.dataset.frame!, place?.clientX ?? box.left + 16, place?.clientY ?? box.top + 40);
 });
 attachRegions();
 createSheets();

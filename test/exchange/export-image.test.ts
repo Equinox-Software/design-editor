@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { createDoc, createNode } from "../../src/core/model.ts";
 import type { DesignNode } from "../../src/core/model.ts";
-import { estimateTextWidth, renderMockImage, wrapText } from "../../src/exchange/export-image.ts";
+import { estimateTextWidth, renderLayersImage, renderMockImage, wrapText } from "../../src/exchange/export-image.ts";
 import { icons } from "../../src/core/icons.ts";
 
 function frame(name: string, w: number, h: number, extra: Partial<DesignNode> = {}, children: DesignNode[] = []): DesignNode {
@@ -117,4 +117,16 @@ describe("renderMockImage", () => {
     expect(image.height).toBe(48);
     expect(image.svg).toContain("<svg");
   });
+});
+
+test("layers are drawn as large as they are together, without their screen", () => {
+  const near = createNode("rect", { name: "Near", x: 10, y: 20, w: 30, h: 40, fill: "#112233" });
+  const far = createNode("rect", { name: "Far", x: 60, y: 70, w: 20, h: 10, fill: "#445566" });
+  const doc = createDoc();
+  doc.root.push(frame("Home", 300, 300, { x: 500, y: 500, fill: "#abcdef" }, [near, far]));
+  const image = renderLayersImage(doc, [near.id, far.id]);
+  expect([image.width, image.height]).toEqual([70, 60]);
+  expect(image.svg).toContain("#112233");
+  expect(image.svg).toContain("#445566");
+  expect(image.svg).not.toContain("#abcdef");
 });

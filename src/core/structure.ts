@@ -197,6 +197,17 @@ export function setLayersLocked(doc: DesignDoc, ids: string[], locked: boolean):
   return changed;
 }
 
+const TRAITS = ["type", "component", "instance", "icon", "fill", "textColor", "fontSize", "fontWeight"] as const;
+
+/** The layers of the same kind and look, the layer itself included. */
+export function similarLayers(doc: DesignDoc, node: DesignNode): string[] {
+  const found: string[] = [];
+  walkNodes(doc.root, (other) => {
+    if (TRAITS.every((trait) => other[trait] === node[trait])) found.push(other.id);
+  });
+  return found;
+}
+
 /** Whether dragging a layer may move it to another frame: screens stay on the canvas. */
 export function canChangeParent(doc: DesignDoc, id: string): boolean {
   const node = findNode(doc.root, id);

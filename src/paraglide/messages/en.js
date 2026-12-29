@@ -437,16 +437,20 @@
 /** @typedef {{}} MenuInputs */
 /** @typedef {{}} Menu_Accessibility_PreviewInputs */
 /** @typedef {{}} Menu_Bring_ForwardInputs */
+/** @typedef {{}} Menu_Comment_HereInputs */
 /** @typedef {{}} Menu_Compare_CodeInputs */
 /** @typedef {{}} Menu_Compare_SavedInputs */
 /** @typedef {{}} Menu_CopyInputs */
+/** @typedef {{}} Menu_Copy_ImageInputs */
 /** @typedef {{}} Menu_Copy_ReviewInputs */
 /** @typedef {{}} Menu_Copy_ShareInputs */
 /** @typedef {{}} Menu_Copy_StyleInputs */
+/** @typedef {{}} Menu_CutInputs */
 /** @typedef {{}} Menu_DeleteInputs */
 /** @typedef {{}} Menu_Detach_CopyInputs */
 /** @typedef {{}} Menu_Dissolve_ComponentInputs */
 /** @typedef {{}} Menu_DuplicateInputs */
+/** @typedef {{}} Menu_Export_ImageInputs */
 /** @typedef {{}} Menu_Export_PdfInputs */
 /** @typedef {{}} Menu_Find_ReplaceInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Menu_Go_ComponentInputs */
@@ -456,27 +460,35 @@
 /** @typedef {{}} Menu_Hide_PanelsInputs */
 /** @typedef {{}} Menu_Hide_SelectionInputs */
 /** @typedef {{}} Menu_Keyboard_ShortcutsInputs */
-/** @typedef {{}} Menu_Link_RequirementInputs */
 /** @typedef {{}} Menu_Lock_SelectionInputs */
+/** @typedef {{}} Menu_Make_StartInputs */
 /** @typedef {{}} Menu_New_DesignInputs */
 /** @typedef {{}} Menu_Open_FileInputs */
 /** @typedef {{}} Menu_Open_ProjectsInputs */
 /** @typedef {{}} Menu_PasteInputs */
+/** @typedef {{}} Menu_Paste_HereInputs */
 /** @typedef {{}} Menu_Paste_StyleInputs */
+/** @typedef {{}} Menu_Preview_HereInputs */
 /** @typedef {{}} Menu_PushInputs */
 /** @typedef {{}} Menu_Reset_CopyInputs */
 /** @typedef {{}} Menu_Reset_HintsInputs */
 /** @typedef {{}} Menu_Save_FileInputs */
 /** @typedef {{}} Menu_Save_ProjectInputs */
+/** @typedef {{}} Menu_Screen_HereInputs */
 /** @typedef {{}} Menu_Search_EverythingInputs */
+/** @typedef {{}} Menu_Select_AllInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Menu_Select_LayerInputs */
+/** @typedef {{}} Menu_Select_SimilarInputs */
 /** @typedef {{}} Menu_Send_BackwardInputs */
 /** @typedef {{}} Menu_SettingsInputs */
 /** @typedef {{}} Menu_Share_NetworkInputs */
 /** @typedef {{}} Menu_Share_OptionsInputs */
 /** @typedef {{}} Menu_Show_AllInputs */
+/** @typedef {{}} Menu_Show_On_CanvasInputs */
 /** @typedef {{}} Menu_Show_PanelsInputs */
 /** @typedef {{}} Menu_Show_SelectionInputs */
 /** @typedef {{}} Menu_Tag_AgentInputs */
+/** @typedef {{}} Menu_Text_HereInputs */
 /** @typedef {{}} Menu_UngroupInputs */
 /** @typedef {{}} Menu_Unlock_AllInputs */
 /** @typedef {{}} Menu_Unlock_SelectionInputs */
@@ -2562,6 +2574,10 @@ export const menu_bring_forward = /** @type {(inputs: Menu_Bring_ForwardInputs) 
 	return /** @type {LocalizedString} */ (`Bring forward`)
 };
 
+export const menu_comment_here = /** @type {(inputs: Menu_Comment_HereInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Comment here`)
+};
+
 export const menu_compare_code = /** @type {(inputs: Menu_Compare_CodeInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Compare with the code`)
 };
@@ -2574,6 +2590,10 @@ export const menu_copy = /** @type {(inputs: Menu_CopyInputs) => LocalizedString
 	return /** @type {LocalizedString} */ (`Copy`)
 };
 
+export const menu_copy_image = /** @type {(inputs: Menu_Copy_ImageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Copy as image`)
+};
+
 export const menu_copy_review = /** @type {(inputs: Menu_Copy_ReviewInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Copy review link`)
 };
@@ -2584,6 +2604,10 @@ export const menu_copy_share = /** @type {(inputs: Menu_Copy_ShareInputs) => Loc
 
 export const menu_copy_style = /** @type {(inputs: Menu_Copy_StyleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Copy style`)
+};
+
+export const menu_cut = /** @type {(inputs: Menu_CutInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Cut`)
 };
 
 export const menu_delete = /** @type {(inputs: Menu_DeleteInputs) => LocalizedString} */ () => {
@@ -2600,6 +2624,10 @@ export const menu_dissolve_component = /** @type {(inputs: Menu_Dissolve_Compone
 
 export const menu_duplicate = /** @type {(inputs: Menu_DuplicateInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Duplicate`)
+};
+
+export const menu_export_image = /** @type {(inputs: Menu_Export_ImageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Export as PNG`)
 };
 
 export const menu_export_pdf = /** @type {(inputs: Menu_Export_PdfInputs) => LocalizedString} */ () => {
@@ -2638,12 +2666,12 @@ export const menu_keyboard_shortcuts = /** @type {(inputs: Menu_Keyboard_Shortcu
 	return /** @type {LocalizedString} */ (`Keyboard shortcuts`)
 };
 
-export const menu_link_requirement = /** @type {(inputs: Menu_Link_RequirementInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Link a requirement…`)
-};
-
 export const menu_lock_selection = /** @type {(inputs: Menu_Lock_SelectionInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Lock selection`)
+};
+
+export const menu_make_start = /** @type {(inputs: Menu_Make_StartInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Make it the start screen`)
 };
 
 export const menu_new_design = /** @type {(inputs: Menu_New_DesignInputs) => LocalizedString} */ () => {
@@ -2662,8 +2690,16 @@ export const menu_paste = /** @type {(inputs: Menu_PasteInputs) => LocalizedStri
 	return /** @type {LocalizedString} */ (`Paste`)
 };
 
+export const menu_paste_here = /** @type {(inputs: Menu_Paste_HereInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Paste here`)
+};
+
 export const menu_paste_style = /** @type {(inputs: Menu_Paste_StyleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Paste style`)
+};
+
+export const menu_preview_here = /** @type {(inputs: Menu_Preview_HereInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Preview from here`)
 };
 
 export const menu_push = /** @type {(inputs: Menu_PushInputs) => LocalizedString} */ () => {
@@ -2686,8 +2722,24 @@ export const menu_save_project = /** @type {(inputs: Menu_Save_ProjectInputs) =>
 	return /** @type {LocalizedString} */ (`Save to project`)
 };
 
+export const menu_screen_here = /** @type {(inputs: Menu_Screen_HereInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`New screen here`)
+};
+
 export const menu_search_everything = /** @type {(inputs: Menu_Search_EverythingInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Search everything`)
+};
+
+export const menu_select_all = /** @type {(inputs: Menu_Select_AllInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Select all`)
+};
+
+export const menu_select_layer = /** @type {(inputs: Menu_Select_LayerInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Select “${i?.name}”`)
+};
+
+export const menu_select_similar = /** @type {(inputs: Menu_Select_SimilarInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Select similar layers`)
 };
 
 export const menu_send_backward = /** @type {(inputs: Menu_Send_BackwardInputs) => LocalizedString} */ () => {
@@ -2710,6 +2762,10 @@ export const menu_show_all = /** @type {(inputs: Menu_Show_AllInputs) => Localiz
 	return /** @type {LocalizedString} */ (`Show all layers`)
 };
 
+export const menu_show_on_canvas = /** @type {(inputs: Menu_Show_On_CanvasInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Show on the canvas`)
+};
+
 export const menu_show_panels = /** @type {(inputs: Menu_Show_PanelsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Show panels`)
 };
@@ -2720,6 +2776,10 @@ export const menu_show_selection = /** @type {(inputs: Menu_Show_SelectionInputs
 
 export const menu_tag_agent = /** @type {(inputs: Menu_Tag_AgentInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Tag for the agent`)
+};
+
+export const menu_text_here = /** @type {(inputs: Menu_Text_HereInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`New text here`)
 };
 
 export const menu_ungroup = /** @type {(inputs: Menu_UngroupInputs) => LocalizedString} */ () => {

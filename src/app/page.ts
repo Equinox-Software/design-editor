@@ -10,5 +10,12 @@ export const containsFocus = (element: HTMLElement): boolean => element.contains
 
 export const isShown = (element: Element): boolean => !element.classList.contains("hidden");
 
+/** Whether any of it can be seen, and not only is there beyond an edge of the window. */
+export function isInView(selector: string): boolean {
+  const element = $(selector);
+  const { left, right, top, bottom } = element.getBoundingClientRect();
+  return element.checkVisibility({ visibilityProperty: true }) && right > 0 && left < window.innerWidth && bottom > 0 && top < window.innerHeight;
+}
+
 /** Opened through a review link: to look at and comment on, not to change. */
 export const isReview = new URLSearchParams(location.search).get("view") === "review";
