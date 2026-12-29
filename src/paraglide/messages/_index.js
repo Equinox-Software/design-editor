@@ -456,10 +456,10 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Menu_Group_WarningInputs */
 /** @typedef {{}} Menu_Hide_OthersInputs */
 /** @typedef {{}} Menu_Hide_PanelsInputs */
+/** @typedef {{}} Menu_Hide_SelectionInputs */
 /** @typedef {{}} Menu_Keyboard_ShortcutsInputs */
 /** @typedef {{}} Menu_Link_RequirementInputs */
 /** @typedef {{}} Menu_Lock_SelectionInputs */
-/** @typedef {{}} Menu_Locked_LayerInputs */
 /** @typedef {{}} Menu_New_DesignInputs */
 /** @typedef {{}} Menu_Open_FileInputs */
 /** @typedef {{}} Menu_Open_ProjectsInputs */
@@ -477,9 +477,11 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Menu_Share_OptionsInputs */
 /** @typedef {{}} Menu_Show_AllInputs */
 /** @typedef {{}} Menu_Show_PanelsInputs */
+/** @typedef {{}} Menu_Show_SelectionInputs */
 /** @typedef {{}} Menu_Tag_AgentInputs */
 /** @typedef {{}} Menu_UngroupInputs */
 /** @typedef {{}} Menu_Unlock_AllInputs */
+/** @typedef {{}} Menu_Unlock_SelectionInputs */
 /** @typedef {{}} Menu_Version_HistoryInputs */
 /** @typedef {{}} Menu_Welcome_TourInputs */
 /** @typedef {{}} Menu_Zoom_SelectionInputs */
@@ -7173,6 +7175,20 @@ export const menu_hide_panels = /** @type {((inputs?: Menu_Hide_PanelsInputs, op
 /**
 * | output |
 * | --- |
+* | "Hide selection" |
+*
+* @param {Menu_Hide_SelectionInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const menu_hide_selection = /** @type {((inputs?: Menu_Hide_SelectionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Hide_SelectionInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.menu_hide_selection(inputs)
+	return __en.menu_hide_selection(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Keyboard shortcuts" |
 *
 * @param {Menu_Keyboard_ShortcutsInputs} inputs
@@ -7211,20 +7227,6 @@ export const menu_lock_selection = /** @type {((inputs?: Menu_Lock_SelectionInpu
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.menu_lock_selection(inputs)
 	return __en.menu_lock_selection(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Locked layer" |
-*
-* @param {Menu_Locked_LayerInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const menu_locked_layer = /** @type {((inputs?: Menu_Locked_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Locked_LayerInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.menu_locked_layer(inputs)
-	return __en.menu_locked_layer(inputs)
 });
 /**
 * | output |
@@ -7467,6 +7469,20 @@ export const menu_show_panels = /** @type {((inputs?: Menu_Show_PanelsInputs, op
 /**
 * | output |
 * | --- |
+* | "Show selection" |
+*
+* @param {Menu_Show_SelectionInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const menu_show_selection = /** @type {((inputs?: Menu_Show_SelectionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Show_SelectionInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.menu_show_selection(inputs)
+	return __en.menu_show_selection(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Tag for the agent" |
 *
 * @param {Menu_Tag_AgentInputs} inputs
@@ -7505,6 +7521,20 @@ export const menu_unlock_all = /** @type {((inputs?: Menu_Unlock_AllInputs, opti
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.menu_unlock_all(inputs)
 	return __en.menu_unlock_all(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Unlock selection" |
+*
+* @param {Menu_Unlock_SelectionInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const menu_unlock_selection = /** @type {((inputs?: Menu_Unlock_SelectionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Unlock_SelectionInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.menu_unlock_selection(inputs)
+	return __en.menu_unlock_selection(inputs)
 });
 /**
 * | output |

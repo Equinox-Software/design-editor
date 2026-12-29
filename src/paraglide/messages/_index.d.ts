@@ -3180,6 +3180,13 @@ export const menu_hide_panels: ((inputs?: Menu_Hide_PanelsInputs, options?: { lo
 /**
 * | output |
 * | --- |
+* | "Hide selection" |
+*
+*/
+export const menu_hide_selection: ((inputs?: Menu_Hide_SelectionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Hide_SelectionInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Keyboard shortcuts" |
 *
 */
@@ -3198,13 +3205,6 @@ export const menu_link_requirement: ((inputs?: Menu_Link_RequirementInputs, opti
 *
 */
 export const menu_lock_selection: ((inputs?: Menu_Lock_SelectionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Lock_SelectionInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Locked layer" |
-*
-*/
-export const menu_locked_layer: ((inputs?: Menu_Locked_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Locked_LayerInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -3327,6 +3327,13 @@ export const menu_show_panels: ((inputs?: Menu_Show_PanelsInputs, options?: { lo
 /**
 * | output |
 * | --- |
+* | "Show selection" |
+*
+*/
+export const menu_show_selection: ((inputs?: Menu_Show_SelectionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Show_SelectionInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Tag for the agent" |
 *
 */
@@ -3345,6 +3352,13 @@ export const menu_ungroup: ((inputs?: Menu_UngroupInputs, options?: { locale?: "
 *
 */
 export const menu_unlock_all: ((inputs?: Menu_Unlock_AllInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Unlock_AllInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Unlock selection" |
+*
+*/
+export const menu_unlock_selection: ((inputs?: Menu_Unlock_SelectionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Unlock_SelectionInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -6124,10 +6138,10 @@ export type Menu_GroupInputs = {};
 export type Menu_Group_WarningInputs = {};
 export type Menu_Hide_OthersInputs = {};
 export type Menu_Hide_PanelsInputs = {};
+export type Menu_Hide_SelectionInputs = {};
 export type Menu_Keyboard_ShortcutsInputs = {};
 export type Menu_Link_RequirementInputs = {};
 export type Menu_Lock_SelectionInputs = {};
-export type Menu_Locked_LayerInputs = {};
 export type Menu_New_DesignInputs = {};
 export type Menu_Open_FileInputs = {};
 export type Menu_Open_ProjectsInputs = {};
@@ -6145,9 +6159,11 @@ export type Menu_Share_NetworkInputs = {};
 export type Menu_Share_OptionsInputs = {};
 export type Menu_Show_AllInputs = {};
 export type Menu_Show_PanelsInputs = {};
+export type Menu_Show_SelectionInputs = {};
 export type Menu_Tag_AgentInputs = {};
 export type Menu_UngroupInputs = {};
 export type Menu_Unlock_AllInputs = {};
+export type Menu_Unlock_SelectionInputs = {};
 export type Menu_Version_HistoryInputs = {};
 export type Menu_Welcome_TourInputs = {};
 export type Menu_Zoom_SelectionInputs = {};

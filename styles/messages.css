@@ -85,17 +85,13 @@
   font-size: 11.5px;
 }
 
-/* Above the tools at the bottom of the canvas. */
+/* A pile of cards: the newest in front, the others peek out above it. Open, each
+   stands above the one before, as far up as `--offset` says. */
 #toast {
   position: fixed;
-  inset: auto auto 86px 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  width: max-content;
-  max-width: min(520px, calc(100vw - 32px));
+  inset: auto 16px 16px auto;
+  width: min(360px, calc(100vw - 32px));
+  height: var(--front);
   margin: 0;
   padding: 0;
   border: none;
@@ -104,15 +100,61 @@
   pointer-events: none;
 }
 
+#toast[data-open] {
+  height: var(--pile);
+  pointer-events: auto;
+}
+
 #toast:not(:popover-open),
 #toast:empty {
   display: none;
 }
 
-#toast .alert {
-  pointer-events: auto;
-  border-color: color-mix(in srgb, var(--level) 30%, var(--surface));
+.toast-card {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--front);
+  transform: translate(var(--swipe, 0), calc(var(--index) * -10px)) scale(calc(1 - var(--index) * 0.05));
+  transform-origin: 50% 0;
+  border-radius: var(--radius-box, 10px);
   box-shadow: var(--shadow-island);
+  overflow: hidden;
+  pointer-events: auto;
+  touch-action: pan-y;
+  cursor: default;
+}
+
+#toast[data-open] .toast-card {
+  height: auto;
+  transform: translate(var(--swipe, 0), calc(var(--offset) * -1));
+}
+
+.toast-card > .alert {
+  min-height: 100%;
+  border-color: color-mix(in srgb, var(--level) 30%, var(--surface));
+}
+
+.toast-card[data-behind] > .alert > * {
+  opacity: 0;
+}
+
+#toast[data-open] .toast-card > .alert > * {
+  opacity: 1;
+}
+
+/* Above the tools and the dock, which are close together here. */
+@media (max-width: 1100px) {
+  #toast {
+    bottom: calc(120px + env(safe-area-inset-bottom));
+  }
+}
+
+/* In the middle, where both thumbs reach. */
+@media (max-width: 720px) {
+  #toast {
+    inset-inline: 0;
+    margin-inline: auto;
+  }
 }
 
 .document-message.alert {

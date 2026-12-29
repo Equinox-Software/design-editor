@@ -78,6 +78,103 @@ function sampleDoc(): DesignDoc {
   return doc;
 }
 
+describe("the canvas without a pointer", () => {
+  test("Enter goes in, Tab goes on, Shift+Enter goes out", () => {
+    const { editor, key } = setup();
+    const name = (): string | undefined => findNode(editor.doc.root, editor.selectedIds()[0])?.name;
+    key("Enter");
+    expect(name()).toBe("Home");
+    key("Enter");
+    expect(name()).toBe("A");
+    key("Tab");
+    expect(name()).toBe("B");
+    key("Tab", { shiftKey: true });
+    key("Tab", { shiftKey: true });
+    expect(name()).toBe("Go");
+    key("Enter", { shiftKey: true });
+    expect(name()).toBe("Home");
+    key("Tab");
+    expect(name()).toBe("Second");
+  });
+
+  test("Tab leaves the canvas once nothing is selected", () => {
+    const { editor, key, keyEvent } = setup();
+    key("Enter");
+    expect(keyEvent("Tab").defaultPrevented).toBe(true);
+    editor.clearSelection();
+    expect(keyEvent("Tab").defaultPrevented).toBe(false);
+  });
+
+  test("a tool places its layer with Enter", () => {
+    const { editor, key } = setup();
+    const before = editor.doc.root.length;
+    key("Enter");
+    key("f");
+    key("Enter");
+    expect(editor.doc.root.length + editor.doc.root[0].children.length).toBe(before + 4 + 1);
+    expect(editor.tool).toBe("select");
+  });
+
+  test("a held arrow key is one step of the history", () => {
+    const { editor, key, keyup } = setup();
+    const { id } = editor.doc.root[0].children[0];
+    const x = () => findNode(editor.doc.root, id)!.x;
+    editor.select([id]);
+    key("ArrowRight");
+    for (let step = 0; step < 5; step += 1) key("ArrowRight", { repeat: true });
+    expect([x(), editor.isPending()]).toEqual([6, true]);
+    keyup("ArrowRight");
+    expect(editor.isPending()).toBe(false);
+    editor.undo();
+    expect(x()).toBe(1);
+    editor.undo();
+    expect(x()).toBe(0);
+  });
+
+  test("resizes, hides and locks the selection", () => {
+    const { editor, key } = setup();
+    const a = editor.doc.root[0].children[0].id;
+    const node = () => findNode(editor.doc.root, a)!;
+    editor.select([a]);
+    key("ArrowRight", { ctrlKey: true });
+    key("ArrowUp", { ctrlKey: true, shiftKey: true });
+    expect([node().w, node().h]).toEqual([41, 30]);
+    key("H", { ctrlKey: true, shiftKey: true });
+    expect(node().visible).toBe(false);
+    key("H", { ctrlKey: true, shiftKey: true });
+    key("L", { ctrlKey: true, shiftKey: true });
+    expect([node().visible, node().locked]).toEqual([true, true]);
+    key("ArrowRight", { ctrlKey: true });
+    expect(node().w).toBe(41);
+  });
+
+  test("keys do not reach the canvas while another view is open", () => {
+    const { doc, editor, key, calls } = setup();
+    const stage = doc.createElement("div");
+    stage.id = "stage";
+    stage.dataset.view = "screens";
+    doc.body.append(stage);
+    const { length } = editor.doc.root;
+    editor.select([editor.doc.root[0].id]);
+    key("Delete");
+    key("r");
+    expect([editor.doc.root.length, editor.tool]).toEqual([length, "select"]);
+    key("p");
+    key("k", { ctrlKey: true });
+    expect([calls.preview, calls.palette]).toEqual([1, 1]);
+  });
+
+  test("a control the keyboard is on keeps Enter and Space", () => {
+    const { doc, editor, keyEvent } = setup();
+    const button = doc.createElement("button");
+    doc.body.append(button);
+    button.matches = () => true;
+    expect(keyEvent(" ", { code: "Space" }, button).defaultPrevented).toBe(false);
+    keyEvent("Enter", {}, button);
+    expect(editor.selection.size).toBe(0);
+  });
+});
+
 describe("canvas keyboard shortcuts", () => {
   test("tool keys switch tools and Escape resets them", () => {
     const { editor, key } = setup();

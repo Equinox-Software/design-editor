@@ -2,10 +2,11 @@
 
 import { linkOf } from "../core/flow.ts";
 import { type DesignNode, findNode } from "../core/model.ts";
-import type { Editor } from "../core/state.ts";
+import type { Editor, Tool } from "../core/state.ts";
 import { toggleReference } from "../core/tracking.ts";
 import { zoomAt } from "./actions.ts";
-import { screenToWorld } from "./canvas.ts";
+import { attachContextMenu } from "../ui/context-menu.ts";
+import { screenToWorld, worldToScreen } from "./canvas.ts";
 import { startMarquee } from "./drags/area.ts";
 import { type Corner, startCrop } from "./drags/crop.ts";
 import type { Drag } from "./drags/drag.ts";
@@ -30,6 +31,8 @@ export interface PointerInput {
   cancelDrag(): void;
   /** While it is held down, dragging moves the view. */
   holdSpace(isHeld: boolean): void;
+  /** Uses a tool in the middle of the view, as a click there would. */
+  useInMiddle(tool: Tool): void;
 }
 
 const DOUBLE_CLICK_TIME = 350;
@@ -242,13 +245,20 @@ export function attachPointerInput(editor: Editor, viewport: HTMLElement, hooks:
     { passive: false },
   );
 
-  viewport.addEventListener("contextmenu", (event) => {
-    event.preventDefault();
+  attachContextMenu(viewport, (place) => {
+    cancelDrag();
     if (editor.readOnly) return;
-    const hit = pickLayer(editor, layerAt(editor, pointerPlace(editor, viewport, event).world));
-    if (!hit) editor.clearSelection();
-    else if (!editor.selection.has(hit.node.id)) editor.select([hit.node.id]);
-    hooks.contextMenu(event.clientX, event.clientY);
+    if (place) {
+      const hit = pickLayer(editor, layerAt(editor, pointerPlace(editor, viewport, place).world));
+      if (!hit) editor.clearSelection();
+      else if (!editor.selection.has(hit.node.id)) editor.select([hit.node.id]);
+      hooks.contextMenu(place.clientX, place.clientY);
+      return;
+    }
+    const entry = editor.layout().get(editor.selectedIds()[0]);
+    const { left, top, width, height } = viewport.getBoundingClientRect();
+    const at = entry ? worldToScreen(editor.view, entry.x + entry.node.w / 2, entry.y + entry.node.h / 2) : { x: width / 2, y: height / 2 };
+    hooks.contextMenu(left + at.x, top + at.y);
   });
 
   return {
@@ -257,6 +267,12 @@ export function attachPointerInput(editor: Editor, viewport: HTMLElement, hooks:
     holdSpace(isHeld) {
       isSpaceHeld = isHeld;
       viewport.classList.toggle("can-pan", isHeld);
+    },
+    useInMiddle(tool) {
+      const screen = { x: viewport.clientWidth / 2, y: viewport.clientHeight / 2 };
+      const world = screenToWorld(editor.view, screen.x, screen.y);
+      const started = TOOL_USES[tool]?.(editor, { screen, world, isDeep: false });
+      if (started) started.end();
     },
   };
 }

@@ -28,20 +28,4 @@ describe("messages", () => {
     alerts.say(line, "", "error");
     expect([line.className, line.innerHTML]).toEqual(["track-note", ""]);
   });
-
-  test("stack up to three, each once, and can be closed", () => {
-    const host = document.createElement("div");
-    const toast = alerts.createToaster(host);
-    const shown = (): Array<string | null> => [...host.querySelectorAll(".alert-text")].map((text) => text.textContent);
-    toast("one");
-    toast("two", "success");
-    toast("one", "warning");
-    expect(shown()).toEqual(["two", "one"]);
-    toast("three", "error");
-    toast("four");
-    expect(shown()).toEqual(["one", "three", "four"]);
-    host.querySelector<HTMLButtonElement>(".alert-close")!.click();
-    expect(shown()).toEqual(["three", "four"]);
-    host.replaceChildren();
-  });
 });

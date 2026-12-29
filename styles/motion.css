@@ -1,10 +1,5 @@
 /* ---------------------------------------------------------------- motion and micro-interactions */
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scroll-thumb) transparent;
-}
-
 .app-tooltip {
   position: fixed;
   z-index: 120;
@@ -121,8 +116,7 @@ dialog {
   }
 }
 
-.app-tooltip,
-#toast .alert {
+.app-tooltip {
   transition:
     opacity 0.14s ease-out,
     translate 0.18s var(--ease-out);
@@ -132,9 +126,23 @@ dialog {
   }
 }
 
-#toast .alert.leaving {
-  opacity: 0;
-  pointer-events: none;
+.toast-card {
+  transition:
+    opacity 0.16s ease-out,
+    box-shadow 0.16s ease-out;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  &.leaving {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  > .alert > * {
+    transition: opacity 0.16s ease-out;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -220,13 +228,17 @@ dialog {
     }
   }
 
-  #toast .alert {
-    &.leaving {
-      translate: 0 4px;
+  .toast-card {
+    transition:
+      opacity 0.2s ease-out,
+      transform 0.28s var(--ease-out);
+
+    &.swiping {
+      transition: none;
     }
 
     @starting-style {
-      translate: 0 8px;
+      transform: translateY(100%);
     }
   }
 

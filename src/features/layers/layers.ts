@@ -25,7 +25,7 @@ const layerFilters = new WeakMap<HTMLElement, string>();
 const layerDescriptorCache = new WeakMap<HTMLElement, { key: string; list: LayerDescriptor[] }>();
 
 /** Windowed layer rows: fixed row height in CSS, rendered around the scroll position. */
-const LAYER_ROW_HEIGHT = 27;
+const rowHeight = (): number => (globalThis.matchMedia?.("(pointer: coarse)").matches ? 40 : 27);
 const LAYER_WINDOW_THRESHOLD = 120;
 const LAYER_OVERSCAN = 8;
 const LAYER_DEFAULT_HEIGHT = 600;
@@ -62,13 +62,18 @@ function layerRow(node: DesignNode, depth: number): HTMLElement {
   const row = el("div", "layer-row");
   row.style.paddingLeft = `${5 + depth * 13}px`;
   row.dataset.id = node.id;
+  row.id = `layer-${node.id}`;
+  row.setAttribute("role", "treeitem");
+  row.setAttribute("aria-level", String(depth + 1));
+  row.setAttribute("aria-label", node.name);
+  row.setAttribute("aria-selected", "false");
+  if (node.children.length > 0) row.setAttribute("aria-expanded", String(!collapsed.has(node.id)));
   if (!node.visible) row.classList.add("hidden-node");
   if (node.locked) row.classList.add("locked-node");
 
   const caret = el("button", "layer-caret");
   caret.type = "button";
   caret.setAttribute("aria-label", collapsed.has(node.id) ? m.layers_expand() : m.layers_collapse());
-  caret.setAttribute("aria-expanded", String(!collapsed.has(node.id)));
   caret.append(glyph("chevron"));
   if (node.children.length === 0) caret.classList.add("empty");
   row.appendChild(caret);
@@ -108,6 +113,8 @@ function layerRow(node: DesignNode, depth: number): HTMLElement {
   );
   const eyeLabel = node.visible ? "Hide layer" : "Show layer";
   row.appendChild(glyphButton("layer-eye", node.visible ? "eye" : "eye-off", eyeLabel, eyeLabel, () => {}));
+  // The list is one stop of the Tab key; the arrow keys lead through it.
+  for (const button of row.querySelectorAll("button")) button.tabIndex = -1;
   return row;
 }
 
@@ -120,6 +127,7 @@ function renameLayer(editor: Editor, id: string, name: HTMLElement): void {
   input.focus();
   input.select();
   input.addEventListener("blur", () => {
+    input.remove();
     const value = input.value.trim() || before;
     name.textContent = value;
     if (value === before) return;
@@ -128,13 +136,71 @@ function renameLayer(editor: Editor, id: string, name: HTMLElement): void {
       if (target) target.name = value;
     });
   });
+  const list = name.closest<HTMLElement>("[role='tree']");
   input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") input.blur();
-    if (event.key === "Escape") {
-      input.value = before;
+    if (event.key === "Escape") input.value = before;
+    if (event.key === "Enter" || event.key === "Escape") {
       input.blur();
+      list?.focus({ preventScroll: true });
     }
     event.stopPropagation();
+  });
+}
+
+const toggleCollapsed = (editor: Editor, id: string): void => {
+  if (!collapsed.delete(id)) collapsed.add(id);
+  collapseRevision += 1;
+  editor.emit();
+};
+
+/** Selects a row and scrolls to it, also where the rows are not drawn. */
+function selectRow(editor: Editor, container: HTMLElement, index: number, isAdded = false): void {
+  const list = layerDescriptorCache.get(container)?.list ?? [];
+  const id = list[Math.min(list.length - 1, Math.max(0, index))]?.node.id;
+  if (id === undefined) return;
+  if (!layerRows.get(container)?.has(id)) {
+    container.scrollTop = index * rowHeight() - container.clientHeight / 2;
+    renderLayers(editor, container);
+  }
+  editor.select(isAdded ? [...new Set([...editor.selectedIds(), id])] : [id]);
+}
+
+/** The keys of a tree: up and down, in and out, and F2 to rename. */
+function attachLayerKeys(editor: Editor, container: HTMLElement): void {
+  container.addEventListener("keydown", (event) => {
+    // After a click on a row the arrow keys move the layer on the canvas.
+    if (event.target !== container || !container.matches(":focus-visible") || event.ctrlKey || event.metaKey || event.altKey) return;
+    const list = layerDescriptorCache.get(container)?.list ?? [];
+    const index = list.findIndex(({ node }) => node.id === editor.selectedIds().at(-1));
+    const current = list[index];
+    const hasChildren = (current?.node.children.length ?? 0) > 0;
+    const isClosed = current !== undefined && collapsed.has(current.node.id);
+    const go: Record<string, () => void> = {
+      ArrowDown: () => selectRow(editor, container, index + 1, event.shiftKey),
+      ArrowUp: () => selectRow(editor, container, index === -1 ? list.length - 1 : index - 1, event.shiftKey),
+      Home: () => selectRow(editor, container, 0),
+      End: () => selectRow(editor, container, list.length - 1),
+      ArrowRight: () => {
+        if (hasChildren && isClosed) toggleCollapsed(editor, current.node.id);
+        else if (hasChildren) selectRow(editor, container, index + 1);
+      },
+      ArrowLeft: () => {
+        if (hasChildren && !isClosed) toggleCollapsed(editor, current.node.id);
+        else if (current)
+          selectRow(
+            editor,
+            container,
+            list.findLastIndex(({ depth }, at) => at < index && depth < current.depth),
+          );
+      },
+      F2: () => {
+        const name = current && layerRows.get(container)?.get(current.node.id)?.element.querySelector<HTMLElement>(".layer-name");
+        if (name) renameLayer(editor, current.node.id, name);
+      },
+    };
+    if (!Object.hasOwn(go, event.key)) return;
+    event.preventDefault();
+    go[event.key]();
   });
 }
 
@@ -146,9 +212,7 @@ function attachLayerEvents(editor: Editor, container: HTMLElement): void {
     const target = event.target as HTMLElement;
     if (!id || target.closest(".layer-rename")) return;
     if (target.closest(".layer-caret")) {
-      if (!collapsed.delete(id)) collapsed.add(id);
-      collapseRevision += 1;
-      editor.emit();
+      toggleCollapsed(editor, id);
     } else if (target.closest(".layer-eye")) {
       editor.update((doc) => {
         const node = findNode(doc.root, id);
@@ -233,8 +297,8 @@ function layerWindow(container: HTMLElement, total: number): { start: number; en
         ? Math.min(LAYER_DEFAULT_HEIGHT, window.innerHeight)
         : LAYER_DEFAULT_HEIGHT;
   const scrollTop = Math.max(0, container.scrollTop || 0);
-  const start = Math.max(0, Math.floor(scrollTop / LAYER_ROW_HEIGHT) - LAYER_OVERSCAN);
-  const end = Math.min(total, Math.ceil((scrollTop + height) / LAYER_ROW_HEIGHT) + LAYER_OVERSCAN);
+  const start = Math.max(0, Math.floor(scrollTop / rowHeight()) - LAYER_OVERSCAN);
+  const end = Math.min(total, Math.ceil((scrollTop + height) / rowHeight()) + LAYER_OVERSCAN);
   return { start, end, key: `${start}:${end}` };
 }
 
@@ -242,6 +306,11 @@ export function renderLayers(editor: Editor, container: HTMLElement): void {
   if (!layerRows.has(container)) {
     layerRows.set(container, new Map());
     attachLayerEvents(editor, container);
+    attachLayerKeys(editor, container);
+    container.tabIndex = 0;
+    container.setAttribute("role", "tree");
+    container.setAttribute("aria-label", m.layers());
+    container.setAttribute("aria-multiselectable", "true");
   }
   if (!layerScrollBound.has(container)) {
     layerScrollBound.add(container);
@@ -270,7 +339,7 @@ export function renderLayers(editor: Editor, container: HTMLElement): void {
     } else {
       if (window.start > 0) {
         const spacer = el("div", "layer-spacer");
-        spacer.style.height = `${window.start * LAYER_ROW_HEIGHT}px`;
+        spacer.style.height = `${window.start * rowHeight()}px`;
         spacer.setAttribute("aria-hidden", "true");
         wanted.push(spacer);
       }
@@ -286,7 +355,7 @@ export function renderLayers(editor: Editor, container: HTMLElement): void {
       }
       if (window.end < descriptors.length) {
         const spacer = el("div", "layer-spacer");
-        spacer.style.height = `${(descriptors.length - window.end) * LAYER_ROW_HEIGHT}px`;
+        spacer.style.height = `${(descriptors.length - window.end) * rowHeight()}px`;
         spacer.setAttribute("aria-hidden", "true");
         wanted.push(spacer);
       }
@@ -297,10 +366,20 @@ export function renderLayers(editor: Editor, container: HTMLElement): void {
 
   const selectionChanged = stale(container, selectionKey(editor));
   if (!rebuilt && !selectionChanged) return;
-  for (const selected of container.querySelectorAll(".layer-row.selected")) selected.classList.remove("selected");
-  for (const id of editor.selection) rows.get(id)?.element.classList.add("selected");
+  for (const selected of container.querySelectorAll(".layer-row.selected")) markRow(selected, false);
+  for (const id of editor.selection) {
+    const row = rows.get(id)?.element;
+    if (row) markRow(row, true);
+  }
   const [only] = editor.selectedIds();
+  if (rows.has(only)) container.setAttribute("aria-activedescendant", `layer-${only}`);
+  else container.removeAttribute("aria-activedescendant");
   if (selectionChanged && editor.selection.size === 1) rows.get(only)?.element.scrollIntoView?.({ block: "nearest" });
+}
+
+function markRow(row: Element, isSelected: boolean): void {
+  row.classList.toggle("selected", isSelected);
+  row.setAttribute("aria-selected", String(isSelected));
 }
 
 const layerKeys = new WeakMap<HTMLElement, string>();

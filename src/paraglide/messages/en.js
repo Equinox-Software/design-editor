@@ -454,10 +454,10 @@
 /** @typedef {{}} Menu_Group_WarningInputs */
 /** @typedef {{}} Menu_Hide_OthersInputs */
 /** @typedef {{}} Menu_Hide_PanelsInputs */
+/** @typedef {{}} Menu_Hide_SelectionInputs */
 /** @typedef {{}} Menu_Keyboard_ShortcutsInputs */
 /** @typedef {{}} Menu_Link_RequirementInputs */
 /** @typedef {{}} Menu_Lock_SelectionInputs */
-/** @typedef {{}} Menu_Locked_LayerInputs */
 /** @typedef {{}} Menu_New_DesignInputs */
 /** @typedef {{}} Menu_Open_FileInputs */
 /** @typedef {{}} Menu_Open_ProjectsInputs */
@@ -475,9 +475,11 @@
 /** @typedef {{}} Menu_Share_OptionsInputs */
 /** @typedef {{}} Menu_Show_AllInputs */
 /** @typedef {{}} Menu_Show_PanelsInputs */
+/** @typedef {{}} Menu_Show_SelectionInputs */
 /** @typedef {{}} Menu_Tag_AgentInputs */
 /** @typedef {{}} Menu_UngroupInputs */
 /** @typedef {{}} Menu_Unlock_AllInputs */
+/** @typedef {{}} Menu_Unlock_SelectionInputs */
 /** @typedef {{}} Menu_Version_HistoryInputs */
 /** @typedef {{}} Menu_Welcome_TourInputs */
 /** @typedef {{}} Menu_Zoom_SelectionInputs */
@@ -2628,6 +2630,10 @@ export const menu_hide_panels = /** @type {(inputs: Menu_Hide_PanelsInputs) => L
 	return /** @type {LocalizedString} */ (`Hide panels`)
 };
 
+export const menu_hide_selection = /** @type {(inputs: Menu_Hide_SelectionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hide selection`)
+};
+
 export const menu_keyboard_shortcuts = /** @type {(inputs: Menu_Keyboard_ShortcutsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Keyboard shortcuts`)
 };
@@ -2638,10 +2644,6 @@ export const menu_link_requirement = /** @type {(inputs: Menu_Link_RequirementIn
 
 export const menu_lock_selection = /** @type {(inputs: Menu_Lock_SelectionInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Lock selection`)
-};
-
-export const menu_locked_layer = /** @type {(inputs: Menu_Locked_LayerInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Locked layer`)
 };
 
 export const menu_new_design = /** @type {(inputs: Menu_New_DesignInputs) => LocalizedString} */ () => {
@@ -2712,6 +2714,10 @@ export const menu_show_panels = /** @type {(inputs: Menu_Show_PanelsInputs) => L
 	return /** @type {LocalizedString} */ (`Show panels`)
 };
 
+export const menu_show_selection = /** @type {(inputs: Menu_Show_SelectionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Show selection`)
+};
+
 export const menu_tag_agent = /** @type {(inputs: Menu_Tag_AgentInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Tag for the agent`)
 };
@@ -2722,6 +2728,10 @@ export const menu_ungroup = /** @type {(inputs: Menu_UngroupInputs) => Localized
 
 export const menu_unlock_all = /** @type {(inputs: Menu_Unlock_AllInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Unlock all layers`)
+};
+
+export const menu_unlock_selection = /** @type {(inputs: Menu_Unlock_SelectionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Unlock selection`)
 };
 
 export const menu_version_history = /** @type {(inputs: Menu_Version_HistoryInputs) => LocalizedString} */ () => {

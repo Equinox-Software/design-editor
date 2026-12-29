@@ -1,6 +1,14 @@
 // The file menu and the menu of the canvas.
 
-import { deleteSelection, duplicateSelection, groupSelection, reorder, ungroupSelection } from "../canvas/actions.ts";
+import {
+  deleteSelection,
+  duplicateSelection,
+  groupSelection,
+  reorder,
+  toggleSelectionLocked,
+  toggleSelectionVisible,
+  ungroupSelection,
+} from "../canvas/actions.ts";
 import { componentObstacle, mastersOf } from "../core/instances.ts";
 import { findNode } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
@@ -47,6 +55,9 @@ function canvasItems(editor: Editor, actions: Actions): MenuItem[] {
   const count = editor.selection.size;
   const none = count === 0;
   const single = count === 1 ? findNode(editor.doc.root, editor.selectedIds()[0]) : null;
+  const nodes = editor.selectedIds().flatMap((id) => findNode(editor.doc.root, id) ?? []);
+  const isLocked = nodes.length > 0 && nodes.every((node) => node.locked);
+  const isHidden = nodes.length > 0 && nodes.every((node) => !node.visible);
   return [
     { label: m.menu_copy(), shortcut: keys("C"), disabled: none, run: actions.copy },
     { label: m.menu_paste(), shortcut: keys("V"), run: actions.paste },
@@ -65,7 +76,18 @@ function canvasItems(editor: Editor, actions: Actions): MenuItem[] {
     { label: m.menu_ungroup(), shortcut: keys("G", true), disabled: !single || single.children.length === 0, run: () => ungroupSelection(editor) },
     { label: m.menu_bring_forward(), shortcut: keys("]"), disabled: !single, run: () => reorder(editor, 1) },
     { label: m.menu_send_backward(), shortcut: keys("["), disabled: !single, run: () => reorder(editor, -1) },
-    { label: single?.locked ? m.menu_locked_layer() : m.menu_lock_selection(), disabled: none || Boolean(single?.locked), run: actions.lockSelection },
+    {
+      label: isLocked ? m.menu_unlock_selection() : m.menu_lock_selection(),
+      shortcut: keys("L", true),
+      disabled: none,
+      run: () => toggleSelectionLocked(editor),
+    },
+    {
+      label: isHidden ? m.menu_show_selection() : m.menu_hide_selection(),
+      shortcut: keys("H", true),
+      disabled: none,
+      run: () => toggleSelectionVisible(editor),
+    },
     { label: m.menu_unlock_all(), disabled: !editor.doc.root.length, run: actions.unlockAll },
     { label: m.menu_hide_others(), disabled: none, run: actions.hideOthers },
     { label: m.menu_show_all(), run: actions.showAll },

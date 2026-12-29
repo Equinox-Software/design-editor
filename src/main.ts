@@ -42,10 +42,11 @@ import { openShareOptions, shareLink, shareOnLocalNetwork } from "./app/share-li
 import { createSidePanels } from "./app/side-panels.ts";
 import { browserLocal, startEditor } from "./app/storage.ts";
 import { createThemePanel, loadStartTheme } from "./app/theme-panel.ts";
-import { toast } from "./app/toast.ts";
+import { focusToast, toast } from "./app/toast.ts";
 import { createToolbar } from "./app/toolbar.ts";
 import { createToolsSetup } from "./app/tools-setup.ts";
 import { createTopBar } from "./app/top-bar.ts";
+import { attachRegions } from "./app/regions.ts";
 import { createViews } from "./app/views.ts";
 import { greetWithNews, readNews, showWhatsNew } from "./app/whats-new.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas/canvas.ts";
@@ -73,6 +74,7 @@ import { serializeDesign } from "./core/format/serialize.ts";
 import { createTrackingView } from "./features/tracking/tracking-view.ts";
 import { createTranslationsView } from "./features/translations/translations-view.ts";
 import { registerApp } from "./platform/app-shell.ts";
+import { attachContextMenu } from "./ui/context-menu.ts";
 import { showPageGlyphs } from "./ui/glyphs.ts";
 import { createPalette } from "./ui/palette.ts";
 import { keys } from "./ui/shortcut-label.ts";
@@ -410,6 +412,7 @@ const paletteButton = $<HTMLButtonElement>("#palette-open");
 paletteButton.title = `${m.search_commands()} (${keys("K")})`;
 paletteButton.addEventListener("click", openPalette);
 
+const openLayerMenu = createMenus(editor, actions, views, sidePanels.areShown);
 attachInteractions(editor, viewport, {
   focusAgent: agent.open,
   tag: actions.tagForAgent,
@@ -424,14 +427,27 @@ attachInteractions(editor, viewport, {
   find: () => actions.find(),
   component: actions.makeComponent,
   togglePanels: actions.togglePanels,
-  contextMenu: createMenus(editor, actions, views, sidePanels.areShown),
+  contextMenu: openLayerMenu,
   toast,
   zoomIn: camera.zoomIn,
   zoomOut: camera.zoomOut,
   navigate: toScreen,
   copyStyle: actions.copyStyle,
   pasteStyle: actions.pasteStyle,
+  showTab: (index) => document.querySelectorAll<HTMLButtonElement>("#tabs .tab")[index]?.click(),
+  leaveView: () => {
+    if (views.isOpen("settings") || views.isOpen("docs") || views.isOpen("checks")) showCanvas();
+  },
+  focusToast,
 });
+attachContextMenu($("#layers-list"), (place) => {
+  const row = place ? (place.target as HTMLElement).closest<HTMLElement>(".layer-row") : $("#layers-list").querySelector<HTMLElement>(".layer-row.selected");
+  if (!row || editor.readOnly) return;
+  if (!editor.selection.has(row.dataset.id!)) editor.select([row.dataset.id!]);
+  const box = row.getBoundingClientRect();
+  openLayerMenu(place?.clientX ?? box.left + 24, place?.clientY ?? box.bottom);
+});
+attachRegions();
 attachHover(editor, viewport, render);
 
 window.addEventListener("keydown", (event) => {

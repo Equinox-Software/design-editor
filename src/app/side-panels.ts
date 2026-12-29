@@ -60,7 +60,7 @@ export function createSidePanels(editor: Editor, stage: HTMLElement, options: ()
         syncInspectorGeometry(editor, inspector);
         return;
       }
-      if (!containsFocus(layers)) renderLayers(editor, layers);
+      if (!layers.querySelector(".layer-rename")) renderLayers(editor, layers);
       drawInspector();
     },
     areShown,

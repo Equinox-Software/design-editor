@@ -1,10 +1,11 @@
 // What can be done with the selected layers, from keys, menus and commands.
 
 import { pasteLayers } from "../core/clipboard.ts";
-import { cloneNode, type DesignNode, findNode, findParent, insertNode, removeNode, siblingsOf } from "../core/model.ts";
+import { cloneNode, type DesignDoc, type DesignNode, findNode, findParent, insertNode, removeNode, siblingsOf } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { dropPlace, groupLayers, hideOthers, moveInto, setLayersLocked, showAllLayers, ungroupLayer } from "../core/structure.ts";
 import { screenToWorld } from "./canvas.ts";
+import { rootsOf } from "./drags/drag.ts";
 import type { Point } from "./pointer.ts";
 
 /** Zooms keeping the world point under (screenX, screenY) fixed. */
@@ -108,17 +109,80 @@ export function reorder(editor: Editor, direction: 1 | -1): void {
   });
 }
 
-export function nudge(editor: Editor, dx: number, dy: number): void {
-  if (editor.selectedIds().length === 0) return;
-  editor.update((doc) => {
-    for (const id of editor.selectedIds()) {
-      const node = findNode(doc.root, id);
-      if (node && !node.locked) {
-        node.x += dx;
-        node.y += dy;
+type Change = (node: DesignNode) => void;
+
+const changeSelected = (editor: Editor, doc: DesignDoc, change: Change): void => {
+  for (const id of editor.selectedIds()) {
+    const node = findNode(doc.root, id);
+    if (node && !node.locked) change(node);
+  }
+};
+
+const movedBy =
+  (dx: number, dy: number): Change =>
+  (node) => {
+    node.x += dx;
+    node.y += dy;
+  };
+
+const LEAST_SIZE = 4;
+/** Larger or smaller, from the top left corner. */
+const resizedBy =
+  (dw: number, dh: number): Change =>
+  (node) => {
+    node.w = Math.max(LEAST_SIZE, node.w + dw);
+    node.h = Math.max(LEAST_SIZE, node.h + dh);
+  };
+
+export interface ArrowKeys {
+  /** Moves or resizes the selection. A repeated press belongs to a key that is held down. */
+  press(x: number, y: number, resizes: boolean, isRepeated: boolean): void;
+  /** Ends what a held key did, as one step of the history. */
+  release(): void;
+}
+
+/** While a key is held down only the canvas follows, as in a drag. */
+export function createArrowKeys(editor: Editor): ArrowKeys {
+  let isHeld = false;
+  return {
+    press(x, y, resizes, isRepeated) {
+      const ids = editor.selectedIds();
+      if (ids.length === 0) return;
+      const change = resizes ? resizedBy(x, y) : movedBy(x, y);
+      if (!isRepeated) {
+        editor.update((doc) => changeSelected(editor, doc, change));
+        return;
       }
-    }
+      if (!isHeld) editor.beginHistory();
+      isHeld = true;
+      changeSelected(editor, editor.doc, change);
+      editor.touchDoc(rootsOf(editor, ids));
+    },
+    release() {
+      if (!isHeld) return;
+      isHeld = false;
+      editor.commitHistory();
+      editor.touchDoc();
+    },
+  };
+}
+
+const selectedNodes = (editor: Editor): DesignNode[] => editor.selectedIds().flatMap((id) => findNode(editor.doc.root, id) ?? []);
+
+/** Hides the selected layers, or shows them when all of them are hidden. */
+export function toggleSelectionVisible(editor: Editor): void {
+  const nodes = selectedNodes(editor);
+  if (nodes.length === 0) return;
+  const isShown = nodes.some((node) => node.visible);
+  editor.update((doc) => {
+    for (const { id } of nodes) findNode(doc.root, id)!.visible = !isShown;
   });
+}
+
+/** Locks the selected layers, or unlocks them when all of them are locked. */
+export function toggleSelectionLocked(editor: Editor): void {
+  const nodes = selectedNodes(editor);
+  if (nodes.length > 0) setSelectionLocked(editor, !nodes.every((node) => node.locked));
 }
 
 export function setSelectionLocked(editor: Editor, locked: boolean): number {

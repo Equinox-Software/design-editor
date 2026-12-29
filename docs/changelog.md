@@ -11,6 +11,11 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
   pages, navigation, searches, tables, buttons and dialogs. Every page becomes a linked screen to
   edit and preview, and the module exports in the same format. See
   [JSONForms layouts](jsonforms.md#server-driven-modules).
+- **Everything with the keyboard** - `F6` goes from one part of the window to the next, `Alt+1` to `Alt+4` open the
+  tabs, `Enter`, `Shift+Enter` and `Tab` walk through the layers, and a tool key with `Enter` places a layer. The list
+  of layers is a tree with arrow keys and `F2` to rename. See [Keyboard shortcuts](shortcuts.md#without-a-mouse).
+- **Everything by touch** - holding a finger on a layer opens its menu, on the canvas and in the list of layers, and
+  the handles of a selection are easier to catch.
 - **Keeping projects in order** - add, rename, duplicate and delete designs, rename and remove projects, and
   search them in the list. Deleted designs come back from the history, removed projects wait in `.trash`.
   See [Projects](projects.md#keeping-order).
@@ -70,6 +75,9 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 - **Projects list** - the open project comes first, and the settings and the history of a project are folded away.
 - **More room for the views** - Screens, Library, Checks and the code use the whole width of the window. The
   tabs and the buttons of a view share one row, and equal connections of a screen are one line.
+- **Messages** - they lie in a pile in the bottom right corner, on phones in the middle. Point at the pile, tap it or press
+  `Alt+T` to spread it out, and swipe a message away. While the pile is open, no message disappears.
+- **Snappier** - a held arrow key moves layers of large designs without lag, and is one step of the undo history.
 - **Less text around the work** - counts such as "4 screens, 4 states" and texts that only explained what is already
   in sight are gone from the views, the project list and the dialogs. What needs attention is still counted.
 - **Edit card** - the name, lock, copy and delete stay in sight at the top, and the settings are in
@@ -134,6 +142,10 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### Fixed
 
+- Keys such as `Delete` no longer change hidden layers while Screens, the Library or the settings are open.
+- `Enter` and `Space` press the button the keyboard is on, instead of acting on the canvas.
+- Hiding or locking a layer in the list of layers shows there at once.
+- Scrollbars are thin and in the colors of the theme in every browser.
 - The rulers lie beside the panels, where they can be seen and grabbed, instead of behind them.
 - Phones and tablets no longer show keyboard shortcuts.
 - An opened form file names the design after itself, and the canvas shows all of it.

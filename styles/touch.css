@@ -5,6 +5,27 @@
   touch-action: none;
 }
 
+/* Taps act at once instead of waiting for a second one that would zoom the page. */
+:is(button, a, input, select, summary, label, .layer-row, .toast-card) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(button, a, input, select, summary, label, .layer-row) {
+  touch-action: manipulation;
+}
+
+/* Holding a finger opens the menu of Slate, not the one of the browser. */
+:is(#viewport, .layer-row) {
+  -webkit-touch-callout: none;
+}
+
+/* Easier to catch than it looks, without covering the layer. */
+.handle::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
 @media (pointer: coarse) {
   .tool-btn {
     width: 40px;
@@ -20,7 +41,7 @@
   }
 
   .layer-row {
-    min-height: 40px;
+    height: 40px;
   }
 
   /* Hover reveals the eye on desktop; on touch there is no hover. */
@@ -35,6 +56,10 @@
   .handle {
     width: 14px;
     height: 14px;
+  }
+
+  .handle::after {
+    inset: -10px;
   }
 
   .usage-chip {
