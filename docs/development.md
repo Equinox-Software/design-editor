@@ -17,6 +17,7 @@ bun lint             # Bun's built-in linter
 bun fmt              # Bun's built-in formatter (configured in bunfig.toml)
 bun run fmt:check    # check formatting without writing
 bun run bench        # mean render timings across canvas, layout, checks and panels
+bun run perf:smoke   # real Chromium load, drag-frame and panel-switch budgets
 bun run build        # compile CSS and write the static export into dist/
 ```
 
@@ -95,6 +96,19 @@ Where a change goes:
   file of its topic.
 - **A panel**: a folder in `src/features/`, a stylesheet in `styles/`, and an entry in `views.add` of `src/main.ts`. What two
   panels need goes to `src/ui/`, `src/api/` or `src/core/`.
+
+## Real-browser performance smoke
+
+`bun run perf:smoke` starts the editor, opens it in a headless Chromium (found
+from `CHROME_PATH`, the common system paths or the local Playwright cache) and
+measures three things in a real browser: page load, drag frame intervals and
+switching between Checks and the canvas. It fails when a budget is exceeded;
+the defaults are generous for CI and can be tuned with `PERF_SMOKE_LOAD_MS`,
+`PERF_SMOKE_DRAG_MEDIAN_MS`, `PERF_SMOKE_DRAG_MAX_MS`,
+`PERF_SMOKE_PANEL_MEDIAN_MS` and `PERF_SMOKE_PANEL_MAX_MS`. `--json` prints the
+numbers for a report, and `--url=http://localhost:4780/` measures an already
+running editor. When no Chromium/Chrome is installed the check prints a skip
+notice and exits cleanly; CI runs it after the tests and build.
 
 ## Sharing on your network
 

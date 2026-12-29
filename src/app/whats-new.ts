@@ -138,6 +138,7 @@ export function showWhatsNew(release: ChangelogRelease, options: Pick<WhatsNewOp
     event.preventDefault();
     close();
   });
+  dialog.addEventListener("keydown", (event) => event.stopPropagation());
   document.body.appendChild(dialog);
   if (typeof dialog.showModal === "function") dialog.showModal();
   else dialog.setAttribute("open", "");

@@ -9,11 +9,17 @@ export function createPalette(dialog: HTMLDialogElement, collect: () => Command[
   let commands: Command[] = [];
   let results: Command[] = [];
   let active = 0;
+  let returnFocus: HTMLElement | null = null;
+
+  const close = (restore = false): void => {
+    dialog.close();
+    if (restore) returnFocus?.focus();
+  };
 
   const run = (index: number): void => {
     const command = results[index];
     if (!command) return;
-    dialog.close();
+    close();
     command.run();
   };
 
@@ -63,20 +69,30 @@ export function createPalette(dialog: HTMLDialogElement, collect: () => Command[
   dialog.addEventListener("keydown", (event) => {
     // The editor behind must not react to what is typed here.
     event.stopPropagation();
-    if (event.key === "Enter") {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close(true);
+    } else if (event.key === "Enter") {
       event.preventDefault();
       run(active);
+    } else if (event.key === "Home" && results.length > 0) {
+      event.preventDefault();
+      setActive(0);
+    } else if (event.key === "End" && results.length > 0) {
+      event.preventDefault();
+      setActive(results.length - 1);
     } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && results.length > 0) {
       event.preventDefault();
       setActive((active + (event.key === "ArrowDown" ? 1 : -1) + results.length) % results.length);
     }
   });
   dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog) close(true);
   });
 
   return () => {
     if (dialog.open) return;
+    returnFocus = typeof HTMLElement !== "undefined" && document.activeElement instanceof HTMLElement ? document.activeElement : null;
     commands = collect();
     input.value = "";
     dialog.showModal();

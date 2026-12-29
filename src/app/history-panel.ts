@@ -11,6 +11,7 @@ export interface HistoryPanel {
   render(): void;
   /** A new snapshot was taken. */
   snapshotTaken(): void;
+  close(): void;
 }
 
 function formatSnapshotTime(time: number): string {
@@ -120,6 +121,12 @@ export function createHistoryPanel(editor: Editor): HistoryPanel {
 
   historyButton.addEventListener("click", () => setHistoryOpen(!isShown(historyPanel)));
   $<HTMLButtonElement>("#history-close").addEventListener("click", () => setHistoryOpen(false));
+  historyPanel.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    setHistoryOpen(false);
+    historyButton.focus();
+  });
   $<HTMLButtonElement>("#recovery-clear").addEventListener("click", () => {
     void recoveryStore.clear().then(() => {
       recoverySnapshots = [];
@@ -134,6 +141,11 @@ export function createHistoryPanel(editor: Editor): HistoryPanel {
     },
     snapshotTaken() {
       if (isShown(historyPanel)) void loadRecoveryList();
+    },
+    close() {
+      if (!isShown(historyPanel)) return;
+      setHistoryOpen(false);
+      historyButton.focus();
     },
   };
 }

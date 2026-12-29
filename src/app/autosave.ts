@@ -96,6 +96,9 @@ export function createAutoSave(
   editor.onChange(() => {
     if (keptRevision === editor.docRevision) return;
     keptRevision = editor.docRevision;
+    // A drag fires on every pointer move. Let it finish before serializing and
+    // writing a large design; the commit after the drop triggers this again.
+    if (editor.isPending()) return;
     window.clearTimeout(restTimer);
     restTimer = window.setTimeout(keep, REST_MS);
     plan();

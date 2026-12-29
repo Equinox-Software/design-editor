@@ -17,6 +17,7 @@ import type { Guide } from "../core/snap.ts";
 import type { DropPlace } from "../core/structure.ts";
 import type { Measurement } from "../core/measurements.ts";
 import type { RulerGuide } from "../core/model.ts";
+import type { FocusRole } from "../core/accessibility-preview.ts";
 
 export { fitView } from "../core/layout.ts";
 export type { View } from "../core/layout.ts";
@@ -42,6 +43,8 @@ export interface RenderOptions {
   drop?: DropPlace | null;
   /** Layers tagged for the agent, in order. */
   tags?: string[];
+  /** Keyboard focus stops in tab order, highlighted on the canvas. */
+  focusRings?: Array<{ id: string; index: number; role: FocusRole }>;
   /** UI library whose component look the layers are shown in. */
   look?: Look;
   /** Identifies the document content; the layer tree is left alone while it stays the same. */
@@ -542,6 +545,7 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
     options.drop ||
     options.guides?.length ||
     options.rulerGuides?.length ||
+    options.focusRings?.length ||
     options.measurements?.length ||
     options.dragReadout ||
     options.marquee ||
@@ -702,6 +706,22 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
       label.style.left = "12px";
       label.style.top = `${at + 4}px`;
     }
+  }
+
+  // Accessibility preview: numbered focus rings in tab order.
+  for (const stop of options.focusRings ?? []) {
+    const entry = layout.get(stop.id);
+    if (!entry) continue;
+    const box = styleBox(slot(`focus:${stop.id}`), entry, `focus-ring ${stop.role}`);
+    box.dataset.focusIndex = String(stop.index);
+    const s = worldToScreen(view, entry.x, entry.y);
+    const badge = slot(`focus-label:${stop.id}`);
+    const badgeClass = `focus-order ${stop.role}`;
+    if (badge.className !== badgeClass) badge.className = badgeClass;
+    const text = String(stop.index);
+    if (badge.textContent !== text) badge.textContent = text;
+    badge.style.left = `${s.x - 8}px`;
+    badge.style.top = `${s.y - 8}px`;
   }
 
   // Spacing measurements while dragging.

@@ -71,6 +71,12 @@ export function createCommentsPanel(editor: Editor, viewport: HTMLElement, overl
     pendingComment = null;
     commentComposer.classList.add("hidden");
   });
+  commentsPanel.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    setCommentsOpen(false);
+    commentsToggle.focus();
+  });
   const toggle = (): void => setCommentsOpen(!isShown(commentsPanel));
   commentsToggle.addEventListener("click", toggle);
   commentsToggle.setAttribute("aria-expanded", "false");

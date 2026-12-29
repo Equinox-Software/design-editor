@@ -29,6 +29,7 @@ bun run dev          # serves the editor on port 4780 (PORT=xxxx sets another)
 bun test             # unit tests
 bun run typecheck
 bun run bench        # render benchmark
+bun run perf:smoke   # real Chromium load, drag and panel-switch budgets
 bun run build        # static export into dist/ (index.html is self-contained)
 ```
 

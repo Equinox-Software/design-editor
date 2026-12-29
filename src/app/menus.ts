@@ -71,6 +71,7 @@ function canvasItems(editor: Editor, actions: Actions): MenuItem[] {
     "separator",
     { label: "Zoom to selection", shortcut: "2", disabled: none, run: actions.fitSelection },
     { label: "Preview", shortcut: "P", run: actions.preview },
+    { label: "Accessibility preview", run: actions.toggleAccessibilityPreview },
     "separator",
     { label: "Delete", shortcut: "Del", disabled: none, run: () => deleteSelection(editor) },
   ];

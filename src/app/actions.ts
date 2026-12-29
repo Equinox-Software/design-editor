@@ -28,6 +28,7 @@ export interface Actions {
   paste(): void;
   copyStyle(): void;
   pasteStyle(): void;
+  toggleAccessibilityPreview(): void;
   lockSelection(): void;
   unlockAll(): void;
   hideOthers(): void;

@@ -40,6 +40,8 @@ export class Editor {
   doc: DesignDoc;
   /** Review links open the design without editing tools. */
   readOnly = false;
+  /** Highlights the keyboard / screen-reader order on the canvas. */
+  accessibilityPreview = false;
   /** Travels with the document through undo, so a save never reaches another design's file. */
   file: OpenFile | null = null;
   /** Called after copies of components were put back in shape. */

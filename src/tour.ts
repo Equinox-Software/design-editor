@@ -265,6 +265,12 @@ export function showTour(options: TourOptions = {}): TourHandle {
     // Clicking the backdrop (outside the card) skips the tour.
     if (event.target === dialog) dismiss("skipped");
   });
+  dialog.addEventListener("keydown", (event) => {
+    event.stopPropagation();
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    dismiss("skipped");
+  });
   dialog.addEventListener("close", () => {
     const reason = closingReason ?? (dialog.returnValue === "done" ? "done" : "skipped");
     finish(reason);

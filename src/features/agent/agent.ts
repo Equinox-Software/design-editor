@@ -1,11 +1,13 @@
 // Deterministic local stand-in for the design agent: a small command
 // interpreter over the design document. No LLM and no network.
 
+import { applyCheckFix, designChecks } from "../../core/checks.ts";
 import type { DesignDoc, DesignNode } from "../../core/model.ts";
-import { cloneNode, createNode, findNode, findParent, insertNode, removeNode } from "../../core/model.ts";
-import { addScreen, addScreenState, screenIdOf } from "../../core/flow.ts";
+import { cloneNode, createNode, findNode, findParent, insertNode, removeNode, textOfNode, walkNodes } from "../../core/model.ts";
+import { addScreen, addScreenState, rootFrameOf, screenIdOf } from "../../core/flow.ts";
 import { iconLabel, iconName, parseIconRef } from "../../core/icons.ts";
 import { muiIcon } from "../../core/mui-icons.ts";
+import { horizontalRule, verticalRule } from "../../core/viewport.ts";
 
 export interface AgentResult {
   reply: string;
@@ -18,6 +20,155 @@ export interface AgentResult {
 const HELP =
   'I can add layers and screens, icons, delete, duplicate, make variants and states, link screens, style, stack, align and resize - try "add a button", "add icon mdi:home", "new screen Checkout" or "link to Home state loading".';
 const NEED_SELECTION = "Select something first.";
+
+export interface StarterPrompt {
+  id: string;
+  label: string;
+  prompt: string;
+  title: string;
+}
+
+/** One-click requests offered above the agent input. */
+export const STARTER_PROMPTS: readonly StarterPrompt[] = [
+  {
+    id: "responsive",
+    label: "Make this screen responsive",
+    prompt: "make this screen responsive",
+    title: "Adds explicit resize rules to the layers of the selected or first screen",
+  },
+  {
+    id: "contrast",
+    label: "Fix contrast issues",
+    prompt: "fix contrast issues",
+    title: "Raises low-contrast text and icons to readable colors",
+  },
+  {
+    id: "rename",
+    label: "Rename layers meaningfully",
+    prompt: "rename layers meaningfully",
+    title: "Gives generic layer names readable labels from their content",
+  },
+  {
+    id: "empty",
+    label: "Create a matching empty state",
+    prompt: "create a matching empty state",
+    title: "Adds a centered empty-state card to the selected or first screen",
+  },
+];
+
+const GENERIC_LAYER_NAME = /^(?:rect(?:angle)?|ellipse|circle|frame|button|text|input|field|icon|image|img|group|layer|screen)?[\s_#-]*\d*( copy)?$/i;
+
+function meaningfulName(node: DesignNode): string {
+  if (node.type === "frame" && node.screen) return screenIdOf(node);
+  const words = (node.type === "text" ? textOfNode(node) : visibleText(node)).trim().split("\n")[0].replace(/\s+/g, " ").trim();
+  if (words) return words.slice(0, 40);
+  if (node.type === "icon" && node.icon) return iconName(node.icon);
+  if (node.type === "frame") return "Section";
+  if (node.type === "rect") return "Box";
+  if (node.type === "ellipse") return "Circle";
+  if (node.type === "image") return "Picture";
+  return "Element";
+}
+
+function visibleText(node: DesignNode): string {
+  if (!node.visible) return "";
+  return [node.type === "text" ? textOfNode(node) : "", ...node.children.map(visibleText)].join(" ").replace(/\s+/g, " ").trim();
+}
+
+function responsiveTarget(work: DesignDoc, selection: string[]): DesignNode | null {
+  if (selection.length > 0) {
+    const selected = selectedNodes(work, selection);
+    const root = selected.find((node) => work.root.includes(node));
+    if (root) return root;
+    if (selected[0]) {
+      const frame = rootFrameOf(work, selected[0].id);
+      if (frame) return frame;
+    }
+  }
+  return work.root.find((node) => node.type === "frame" && node.screen?.start) ?? work.root.find((node) => node.type === "frame") ?? null;
+}
+
+function emptyStateInto(work: DesignDoc, frame: DesignNode): DesignNode {
+  const accent = work.tokens.accent ? "@accent" : work.tokens.primary ? "@primary" : "#4F6BF0";
+  const ink = work.tokens.ink ? "@ink" : work.tokens.text ? "@text" : "#1B1B1A";
+  const muted = work.tokens.muted ? "@muted" : "#67645E";
+  const width = Math.min(300, Math.max(200, frame.w - 48));
+  const height = 240;
+  const bottom = frame.children.filter((child) => child.visible).reduce((max, child) => Math.max(max, child.y + child.h), 0);
+  const y = frame.children.length > 0 ? Math.round(bottom + 24) : Math.round(Math.max(24, (frame.h - height) / 2));
+  const x = Math.round((frame.w - width) / 2);
+  const empty = createNode("frame", {
+    name: "Empty state",
+    x,
+    y,
+    w: width,
+    h: height,
+    fill: "none",
+    radius: 0,
+    children: [
+      createNode("ellipse", { name: "Empty state icon background", x: (width - 56) / 2, y: 22, w: 56, h: 56, fill: accent, opacity: 0.16 }),
+      createNode("text", {
+        name: "Empty state symbol",
+        x: (width - 56) / 2,
+        y: 36,
+        w: 56,
+        h: 28,
+        text: "◇",
+        fontSize: 24,
+        textColor: accent,
+        align: "center",
+      }),
+      createNode("text", {
+        name: "Empty state title",
+        x: 16,
+        y: 98,
+        w: width - 32,
+        h: 26,
+        text: "Nothing here yet",
+        fontSize: 18,
+        fontWeight: 600,
+        textColor: ink,
+        align: "center",
+      }),
+      createNode("text", {
+        name: "Empty state message",
+        x: 16,
+        y: 130,
+        w: width - 32,
+        h: 42,
+        text: "When you add items, they will show up here.",
+        fontSize: 13,
+        textColor: muted,
+        align: "center",
+      }),
+      createNode("frame", {
+        name: "Empty state action",
+        x: (width - 140) / 2,
+        y: 186,
+        w: 140,
+        h: 40,
+        radius: 10,
+        fill: accent,
+        children: [
+          createNode("text", {
+            name: "Empty state action label",
+            x: 0,
+            y: 10,
+            w: 140,
+            h: 20,
+            text: "Get started",
+            fontSize: 14,
+            fontWeight: 600,
+            textColor: "#FFFFFF",
+            align: "center",
+          }),
+        ],
+      }),
+    ],
+  });
+  frame.children.push(empty);
+  return empty;
+}
 
 function unchanged(doc: DesignDoc, reply: string): AgentResult {
   return { reply, doc, changedIds: [] };
@@ -137,6 +288,91 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
   const input = prompt.trim();
   const text = input.toLowerCase();
   if (!text) return unchanged(doc, HELP);
+
+  // Starter prompts: one-click requests for responsive layouts, contrast, names and empty states.
+  if (/\bfix\b.*\bcontrast\b|\bcontrast\b.*\bfix\b/.test(text)) {
+    const work = structuredClone(doc);
+    const allowed = new Set(selection);
+    const findings = designChecks(work).filter(
+      (finding) => finding.kind === "Contrast" && finding.nodeId && finding.fix && (allowed.size === 0 || allowed.has(finding.nodeId)),
+    );
+    const changed = new Set<string>();
+    for (const finding of findings) if (applyCheckFix(work, finding.nodeId!, finding.fix!)) changed.add(finding.nodeId!);
+    if (changed.size === 0)
+      return unchanged(
+        doc,
+        allowed.size > 0
+          ? "No contrast issues on the selection - it already meets WCAG AA."
+          : "No contrast issues found - the text and icons already meet WCAG AA.",
+      );
+    return { reply: `Fixed contrast on ${plural(changed.size, "layer")}.`, doc: work, changedIds: [...changed] };
+  }
+  if (/\brename\b.*\bmeaningfully\b/.test(text)) {
+    const work = structuredClone(doc);
+    const targets: DesignNode[] = [];
+    if (selection.length > 0) {
+      const seen = new Set<string>();
+      const collect = (node: DesignNode): void => {
+        if (seen.has(node.id)) return;
+        seen.add(node.id);
+        targets.push(node);
+        node.children.forEach(collect);
+      };
+      selectedNodes(work, selection).forEach(collect);
+    } else {
+      walkNodes(work.root, (node) => targets.push(node));
+    }
+    const names = new Set<string>();
+    walkNodes(work.root, (node) => {
+      if (!targets.includes(node)) names.add(node.name);
+    });
+    const changed = new Set<string>();
+    for (const node of targets) {
+      if (!GENERIC_LAYER_NAME.test(node.name.trim())) continue;
+      const base = meaningfulName(node);
+      let candidate = base;
+      let suffix = 2;
+      while (names.has(candidate)) candidate = `${base} ${suffix++}`;
+      names.add(candidate);
+      node.name = candidate;
+      changed.add(node.id);
+    }
+    if (changed.size === 0) return unchanged(doc, "Every layer already has a meaningful name.");
+    return { reply: `Renamed ${plural(changed.size, "layer")} with clearer names.`, doc: work, changedIds: [...changed] };
+  }
+  if (/\bresponsive\b/.test(text)) {
+    const work = structuredClone(doc);
+    const frame = responsiveTarget(work, selection);
+    if (!frame) return unchanged(doc, "Add a screen or select a frame first.");
+    const changed: string[] = [];
+    const visit = (parent: DesignNode): void => {
+      for (const child of parent.children) {
+        if (!child.visible) continue;
+        if (!parent.stack && !child.resize) {
+          child.resize = { x: horizontalRule(parent.w, child), y: verticalRule(parent.h, child) };
+          changed.push(child.id);
+        }
+        visit(child);
+      }
+    };
+    visit(frame);
+    if (changed.length === 0) return unchanged(doc, `"${frame.name}" is already responsive.`);
+    return {
+      reply: `Made "${frame.name}" responsive with resize rules on ${plural(changed.length, "layer")}.`,
+      doc: work,
+      changedIds: [frame.id, ...changed],
+    };
+  }
+  if (/\bempty\s*state\b/.test(text)) {
+    const work = structuredClone(doc);
+    let frame = responsiveTarget(work, selection);
+    if (!frame) {
+      frame = addScreen(work, "Empty");
+      if (!frame) return unchanged(doc, "Could not add a screen for the empty state.");
+    }
+    const empty = emptyStateInto(work, frame);
+    return { reply: `Added an empty state to "${frame.name}".`, doc: work, changedIds: [empty.id, ...empty.children.map((child) => child.id)] };
+  }
 
   // Create: "add a button", "add a card", "add text <phrase>", "add a title".
   if (/\b(?:add|create|insert)\b/.test(text)) {

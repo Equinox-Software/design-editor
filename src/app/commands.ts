@@ -17,6 +17,7 @@ function editorCommands(editor: Editor, actions: Actions, views: Views): Command
   const action = (title: string, run: () => void, shortcut?: string): Command => ({ title, detail: "Action", run, shortcut });
   return [
     action("Preview the design", actions.preview, "P"),
+    action("Accessibility preview", actions.toggleAccessibilityPreview),
     action("New screen", actions.newScreen),
     action("New design", actions.newDesign),
     action("Open file", actions.openFile, keys("O")),

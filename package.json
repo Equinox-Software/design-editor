@@ -16,6 +16,7 @@
     "android": "bun run build && cd android && ./gradlew assembleDebug",
     "mcp": "bun run mcp/slate-layout.ts",
     "bench": "bun run bench/render.bench.ts",
+    "perf:smoke": "bun run scripts/perf-smoke.ts",
     "test": "bun test",
     "test:e2e": "bun test test/e2e/server.e2e.test.ts test/e2e/static.e2e.test.ts test/e2e/targets.e2e.test.ts",
     "smoke": "bun run scripts/smoke.ts",

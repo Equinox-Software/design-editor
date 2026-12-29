@@ -66,7 +66,7 @@
             </button>
             <button id="file-menu" class="icon-btn" type="button" title="Menu" aria-label="Menu" aria-haspopup="menu" data-glyph="menu"></button>
             <input id="file-name" value="moonbox" aria-label="File name" spellcheck="false" />
-            <button id="project-badge" class="project-badge hidden" type="button"></button>
+            <button id="project-badge" class="project-badge hidden" type="button" aria-label="Project file"></button>
             <button id="save-status" class="save-status" type="button" data-tone="ok" title="Saved locally">Saved locally</button>
           </div>
           <div class="island" id="tabs" role="tablist" aria-label="Editor views">
@@ -393,7 +393,9 @@
           </header>
           <div id="agent-tasks" class="hidden"></div>
           <div id="agent-messages"></div>
+          <section id="agent-history" class="agent-history hidden" aria-label="Agent task history"></section>
           <form id="agent-form">
+            <div id="agent-prompts" class="agent-prompts" role="group" aria-label="Starter prompts"></div>
             <div id="agent-tags" class="agent-tags hidden"></div>
             <textarea id="agent-input" rows="2" placeholder="Ask the agent to change the design" aria-label="Message to the agent"></textarea>
             <div class="agent-actions">

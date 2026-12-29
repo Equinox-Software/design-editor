@@ -1,13 +1,15 @@
 // The agent panel: the layers tagged for the next instruction, the chat with
-// the built-in agent or a coding agent in T3 Code, and the tasks left on layers.
+// the built-in agent or a coding agent in T3 Code, starter prompts, the tasks
+// left on layers and a session history of what was changed.
 
-import { button } from "../../ui/dom.ts";
+import { button, el } from "../../ui/dom.ts";
 import type { Editor } from "../../core/state.ts";
 import { findNode } from "../../core/model.ts";
 import { describeLayers, resolveMentions } from "../../core/agent-tags.ts";
-import { runAgent } from "./agent.ts";
+import { runAgent, STARTER_PROMPTS } from "./agent.ts";
 import { createAgentChat, type ChatMessage, type TagLabel } from "./agent-chat.ts";
 import { diffDocuments } from "./agent-diff.ts";
+import { createAgentHistory, type RecordAgentInput } from "./agent-history.ts";
 import { createTaskList } from "./agent-tasks.ts";
 import { createAgentThreads, type ThreadHost } from "./agent-threads.ts";
 
@@ -25,6 +27,9 @@ export interface AgentElements {
   hint: HTMLElement;
   pick: HTMLButtonElement;
   task: HTMLButtonElement;
+  /** Optional hosts; when absent the panel creates them in place. */
+  history?: HTMLElement;
+  prompts?: HTMLElement;
 }
 
 export interface AgentHooks extends Omit<ThreadHost, "changed"> {
@@ -40,11 +45,95 @@ export interface AgentView {
   render(): void;
 }
 
+const clock = (time: number): string => new Date(time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
 export function createAgentView(editor: Editor, elements: AgentElements, hooks: AgentHooks): AgentView {
   const { panel, toggle, input, form } = elements;
   /** What the panel was last drawn for. */
   let shown = "";
-  const chat = createAgentChat(editor, elements.messages, hooks);
+
+  const history = createAgentHistory();
+  const historyHost = elements.history ?? el("section", "agent-history hidden");
+  if (!elements.history) {
+    historyHost.setAttribute("aria-label", "Agent task history");
+    panel.insertBefore(historyHost, elements.form);
+  }
+  let historyShown = "";
+
+  const renderHistory = (): void => {
+    const entries = history.entries();
+    historyHost.classList.toggle("hidden", entries.length === 0);
+    if (entries.length === 0) {
+      historyHost.replaceChildren();
+      historyShown = "";
+      return;
+    }
+    const key = entries.map((entry) => `${entry.id}:${entry.status}`).join("|");
+    if (key === historyShown) return;
+    historyShown = key;
+    historyHost.replaceChildren();
+    const head = el("div", "agent-history-head");
+    head.append(el("span", "", "Task history"), el("small", "", `${entries.length} this session`));
+    const list = el("div", "agent-history-list");
+    for (const entry of entries) {
+      const row = el("div", `agent-history-item${entry.status === "reverted" ? " reverted" : ""}`);
+      row.dataset.entry = entry.id;
+      const copy = el("div", "agent-history-copy");
+      const title = el("strong", "agent-history-title");
+      title.textContent = entry.title;
+      const summary = el("span", "agent-history-summary");
+      const bits = entry.changes.slice(0, 3).map((change) => `${change.kind} ${change.name}`);
+      if (entry.changes.length > 3) bits.push(`+${entry.changes.length - 3}`);
+      summary.textContent = bits.join(" · ") || (entry.kind === "task" ? "Saved as a task" : "Changed the design");
+      const meta = el("small", "agent-history-meta");
+      meta.textContent = `${entry.status === "reverted" ? "Reverted" : entry.kind === "task" ? "Task saved" : "Applied"} · ${clock(entry.time)}`;
+      copy.append(title, summary, meta);
+      const actions = el("div", "agent-history-actions");
+      const existing = () => entry.changedIds.filter((id) => findNode(editor.doc.root, id));
+      const showLayers = button("ghost-btn small", entry.changedIds.length === 1 ? "Show layer" : "Show layers", () => {
+        const survivors = existing();
+        if (survivors.length === 0) {
+          hooks.toast("Those layers are not in the design any more", "warning");
+          return;
+        }
+        editor.select(survivors);
+        hooks.jump(survivors[0]);
+      });
+      showLayers.disabled = existing().length === 0;
+      const undo = button("ghost-btn small", "Undo", () => {
+        const result = history.revert(entry.id, editor.doc);
+        if (!result || result.applied === 0) {
+          hooks.toast("Those changes are no longer in the design", "warning");
+          return;
+        }
+        historyShown = "";
+        editor.replaceDoc(result.doc, { label: `Undid agent: ${entry.title}` });
+        const survivors = existing();
+        if (survivors.length > 0) editor.select(survivors);
+        renderHistory();
+        hooks.toast(`Undid ${entry.title}`, "success");
+      });
+      undo.disabled = entry.status === "reverted";
+      actions.append(showLayers, undo);
+      row.append(copy, actions);
+      list.appendChild(row);
+    }
+    historyHost.append(head, list);
+  };
+
+  const recordHistory = (entry: RecordAgentInput): void => {
+    if (!history.record(entry)) return;
+    historyShown = "";
+    renderHistory();
+  };
+
+  const chat = createAgentChat(editor, elements.messages, {
+    toast: hooks.toast,
+    jump: hooks.jump,
+    applied(info) {
+      recordHistory({ title: info.prompt, kind: "changes", before: info.before, after: info.after, changedIds: info.changedIds });
+    },
+  });
   const threads = createAgentThreads(editor, elements.target, chat, {
     ...hooks,
     changed() {
@@ -101,6 +190,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
 
   const render = (): void => {
     if (!isOpen()) return;
+    renderHistory();
     threads.followProject();
     const state = `${editor.docRevision}|${editor.tags.join()}|${editor.tool === "tag"}|${editor.selection.size > 0}|${elements.target.value}`;
     if (state === shown) return;
@@ -125,12 +215,18 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
   };
 
   const saveTask = (ids: string[], text: string): void => {
+    const before = structuredClone(editor.doc);
+    let changed = false;
     editor.update((doc) => {
       for (const id of ids) {
         const node = findNode(doc.root, id);
-        if (node) node.task = node.task ? `${node.task}\n${text}` : text;
+        if (node) {
+          node.task = node.task ? `${node.task}\n${text}` : text;
+          changed = true;
+        }
       }
     });
+    if (changed) recordHistory({ title: text, kind: "task", before, after: structuredClone(editor.doc), changedIds: ids });
     editor.setTags([]);
   };
 
@@ -156,9 +252,8 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     editor.setTags([]);
   };
 
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (usesT3()) return void askT3();
+  const submitPrompt = async (): Promise<void> => {
+    if (usesT3()) return askT3();
     const request = take();
     if (!request) return;
     const { prompt, named, ids } = request;
@@ -176,7 +271,15 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     if (changes.length > 0) {
       editor.setTags([]);
       say(result.reply, {
-        preview: { changes, selected: new Set(changes.map((change) => change.id)), base, after: result.doc, changedIds: result.changedIds, state: "open" },
+        preview: {
+          changes,
+          selected: new Set(changes.map((change) => change.id)),
+          base,
+          after: result.doc,
+          changedIds: result.changedIds,
+          state: "open",
+          prompt: named || prompt,
+        },
       });
       return;
     }
@@ -185,8 +288,34 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
       const survivors = result.changedIds.filter((id) => findNode(editor.doc.root, id));
       if (survivors.length > 0) editor.select(survivors);
       editor.setTags([]);
+      recordHistory({ title: named || prompt, kind: "changes", before: base, after: structuredClone(editor.doc), changedIds: survivors });
     }
     say(result.reply, isChanged ? { status: "review" } : {});
+  };
+
+  const runStarter = (prompt: string): void => {
+    if (input.disabled) return;
+    input.value = prompt;
+    void submitPrompt();
+  };
+  const promptHost = elements.prompts ?? el("div", "agent-prompts");
+  if (!elements.prompts) {
+    promptHost.setAttribute("role", "group");
+    promptHost.setAttribute("aria-label", "Starter prompts");
+    form.prepend(promptHost);
+  }
+  promptHost.replaceChildren(
+    ...STARTER_PROMPTS.map((prompt) => {
+      const chip = button("starter-prompt", prompt.label, () => runStarter(prompt.prompt), prompt.title);
+      chip.dataset.prompt = prompt.id;
+      chip.setAttribute("aria-label", `Starter prompt: ${prompt.label}`);
+      return chip;
+    }),
+  );
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void submitPrompt();
   });
 
   elements.task.addEventListener("click", () => {

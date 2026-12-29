@@ -7,6 +7,9 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### New
 
+- **Accessibility preview** - numbers every link, button, field and control in layer order on the canvas and lists them in a panel with their role, spoken label and naming issues; step through stops with Previous/Next.
+- **Agent change previews and task history** - every suggested change can be accepted or rejected on its own, starter prompts run common requests in one click (responsive screen, fix contrast, rename layers, matching empty state), and a session task history shows what changed with Show layers and Undo.
+- **Large design safeguards** - from 1,200 layers on, a dismissible notice suggests hiding panels or filtering Layers, and autosave waits for drags to finish before serializing.
 - **Interactive feature hints** - the first time Screens, Icons, Live, Checks or the preview opens, a short spotlight tip explains it; each can be dismissed, skipped for good, or shown again from the menu.
 - **What changed highlights** - after an update a compact card lists the newest changes, with a link to the full changelog. It is also under `What's new` in the menu and command palette.
 - **Template gallery** - the new-project wizard groups starter templates by use case (mobile app, dashboard, settings page, form flow, desktop app, reference) and adds an operations dashboard and account settings starter. The gallery has a search field, and imports group starter designs by use case too.
@@ -57,6 +60,8 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 - **Faster editing on large designs** - dragging, panning and selecting stay
   responsive in big files, text-heavy layouts and design checks run several
   times faster, and panels reuse their work when nothing visible changed.
+- **Keyboard-only audit** - panels, dialogs, the welcome tour, feature hints and context menus are reachable and dismissible with Tab, Enter, arrows and Escape, with focus returned to the opener; the static shell buttons all carry accessible names.
+- **Real-browser performance smoke** - `bun run perf:smoke` checks load, drag frames and panel switches in headless Chromium against budgets, and CI runs it on every push and pull request.
 - **Screen map** - drawn with icons, states and labels instead of small pictures, in the
   editor and in the PDF, and large enough to read.
 - **Switching the framework** - the warning lists the used components the new framework does not

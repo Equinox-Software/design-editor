@@ -1,6 +1,7 @@
 // Boots the editor: creates the parts of the app and connects them. Each part
 // lives in src/app/ and says at its top what it is for.
 
+import { createAccessibilityPreview } from "./app/accessibility-preview.ts";
 import { createAgentPanel } from "./app/agent-panel.ts";
 import type { Actions } from "./app/actions.ts";
 import { createAutoSave } from "./app/autosave.ts";
@@ -20,6 +21,7 @@ import { createFiles } from "./app/files.ts";
 import { createHistoryPanel } from "./app/history-panel.ts";
 import { attachHover } from "./app/hover.ts";
 import { createInsertion } from "./app/insertion.ts";
+import { createLargeFileNotice } from "./app/large-file.ts";
 import { createJsonFormsView } from "./app/jsonforms-view.ts";
 import { createLinking } from "./app/linking.ts";
 import { createLiveView } from "./app/live-view.ts";
@@ -46,6 +48,7 @@ import { maybeShowWhatsNew, openWhatsNew } from "./app/whats-new.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas/canvas.ts";
 import { attachInteractions } from "./canvas/interaction.ts";
 import { loadDevices } from "./core/devices.ts";
+import { focusRings, focusStops } from "./core/accessibility-preview.ts";
 import { addScreen } from "./core/flow.ts";
 import { loadOwnFont } from "./core/fonts.ts";
 import { applyCheckFix } from "./core/checks.ts";
@@ -98,11 +101,26 @@ const camera = createCamera(editor, viewport);
 const { jump, toScreen } = createNavigation(editor, camera, views);
 const looks = createLooks(editor, views);
 const showCanvas = (): void => views.open("canvas");
+const accessibility = createAccessibilityPreview(editor, stage, jump);
 
 const rulers = createRulers(editor, camera, canvas.overlay);
 const renderTool = createToolbar(editor, viewport);
 const renderTopBar = createTopBar(editor, camera);
 const sidePanels = createSidePanels(editor, stage, looks.framework);
+const largeFile = createLargeFileNotice(
+  editor,
+  stage,
+  {
+    hidePanels: () => {
+      if (sidePanels.areShown()) sidePanels.toggle();
+    },
+    focusLayers: () => {
+      if (!sidePanels.areShown()) sidePanels.toggle();
+      $("#layers-filter").focus();
+    },
+  },
+  { storage: browserLocal },
+);
 const renderComments = createCommentsPanel(editor, viewport, canvas.overlay);
 const historyPanel = createHistoryPanel(editor);
 const checks = createChecks(editor);
@@ -314,6 +332,7 @@ const actions: Actions = {
   paste: () => void clipboard.pasteSelection(),
   copyStyle: clipboard.copyStyle,
   pasteStyle: clipboard.pasteStyle,
+  toggleAccessibilityPreview: () => accessibility.toggle(),
   lockSelection: () => {
     const changed = setSelectionLocked(editor, true);
     toast(changed > 0 ? `Locked ${changed} ${changed === 1 ? "layer" : "layers"}` : "Select a layer to lock", changed > 0 ? "success" : "warning");
@@ -387,7 +406,8 @@ window.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   closeDrawers();
   if (theme.isOpen()) theme.close();
-  else preview.close();
+  else if (preview.isOpen()) preview.close();
+  else if (accessibility.isOpen()) accessibility.close();
 });
 window.addEventListener("editor:open-icons", (event) => {
   const ref = (event as CustomEvent<{ ref?: IconRef }>).detail?.ref;
@@ -421,6 +441,7 @@ function render(): void {
     cropId: editor.cropId,
     drop: editor.drop,
     tags: editor.tags,
+    focusRings: editor.accessibilityPreview ? focusRings(focusStops(editor.doc, editor.layout())) : undefined,
     revision: editor.docRevision,
     changedRoots: editor.changedRoots,
     look: editor.look,
@@ -428,7 +449,9 @@ function render(): void {
   linking.render();
   renderTool();
   selectionToolbar.render();
+  accessibility.render();
   sidePanels.render();
+  largeFile.render();
   // What shows the whole document waits for the end of a drag.
   if (!editor.isPending()) {
     renderComments();

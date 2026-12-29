@@ -67,6 +67,17 @@ describe("what changed card", () => {
     expect(doc.querySelector("dialog.whats-new")).not.toBeNull();
   });
 
+  test("Escape cancels the card and remembers the release", async () => {
+    const storage = memory();
+    open = await maybeShowWhatsNew({ storage, loadMarkdown: async () => RELEASE_A });
+    const dialog = doc.querySelector<HTMLDialogElement>("dialog.whats-new")!;
+    const event = new window.Event("cancel", { cancelable: true });
+    dialog.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(doc.querySelector("dialog.whats-new")).toBeNull();
+    expect(seenRelease(storage)).toBe("2026-12-29 · Interface polish");
+  });
+
   test("opens the full changelog from the card", async () => {
     const storage = memory();
     let opened = 0;
