@@ -52,7 +52,7 @@ dark and company themes.
 
 - **Canvas** - pan (space+drag, middle mouse or the pan tool), zoom, marquee
   select, drag and resize layers. Dragging shows live x/y/w/h and distances to
-  nearby layers; drag from the top or left edge ruler to place manual guides
+  nearby layers; drag from the ruler at the top or left of the free canvas to place manual guides
   (they show their coordinate, snap dragged layers, move by dragging and
   double-click to remove).
 - **Structure** - drag layers into frames and around in stacks, group and ungroup,

@@ -61,19 +61,21 @@
 .ruler {
   position: absolute;
   z-index: 4;
-  background: color-mix(in srgb, var(--border) 65%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--border) 85%, transparent);
 }
 .ruler-top {
-  left: 0;
-  right: 0;
-  top: 0;
+  left: var(--ruler-x, 0);
+  top: var(--ruler-y, 0);
+  width: var(--ruler-w, 100%);
   height: 8px;
   cursor: ns-resize;
 }
 .ruler-left {
-  top: 0;
-  bottom: 0;
-  left: 0;
+  top: calc(var(--ruler-y, 0px) + 10px);
+  /* Ends above the buttons in the corner. */
+  bottom: 64px;
+  left: var(--ruler-x, 0);
   width: 8px;
   cursor: ew-resize;
 }
