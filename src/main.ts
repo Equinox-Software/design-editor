@@ -3,6 +3,7 @@
 
 import { createAccessibilityPreview } from "./app/accessibility-preview.ts";
 import { createAgentPanel } from "./app/agent-panel.ts";
+import type { ChangelogRelease } from "./core/changelog.ts";
 import type { Actions } from "./app/actions.ts";
 import { createAutoSave } from "./app/autosave.ts";
 import { createCamera } from "./app/camera.ts";
@@ -46,7 +47,7 @@ import { createToolbar } from "./app/toolbar.ts";
 import { createToolsSetup } from "./app/tools-setup.ts";
 import { createTopBar } from "./app/top-bar.ts";
 import { createViews } from "./app/views.ts";
-import { maybeShowWhatsNew, openWhatsNew } from "./app/whats-new.ts";
+import { greetWithNews, readNews, showWhatsNew } from "./app/whats-new.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas/canvas.ts";
 import { attachInteractions } from "./canvas/interaction.ts";
 import { loadDevices } from "./core/devices.ts";
@@ -159,6 +160,11 @@ const openDocs = (page?: string): void => {
   views.open("docs");
   docs.show(page);
 };
+
+/** The newest release; null until it is read, or when there is nothing to tell. */
+let news: ChangelogRelease | null = null;
+const whatsNewOptions = { storage: browserLocal, openChangelog: () => openDocs("changelog") };
+const newsAction = (): (() => void) | null => news && (() => void showWhatsNew(news!, whatsNewOptions));
 
 /** Texts can have another width now. */
 const fontChanged = (): void => {
@@ -368,11 +374,9 @@ const actions: Actions = {
   openTheme: () => theme.open(),
   docs: openDocs,
   welcomeTour: () => void showTour({ storage: browserLocal }),
-  whatsNew: () =>
-    void openWhatsNew({
-      storage: browserLocal,
-      openChangelog: () => openDocs("changelog"),
-    }),
+  get whatsNew() {
+    return newsAction();
+  },
   resetFeatureHints: () => {
     featureHints.reset();
     showCanvas();
@@ -493,9 +497,8 @@ const sharedViewport = sharedParams.get("viewport");
 if (sharedViewport) preview.setViewport(sharedViewport);
 if (sharedParams.get("play") === "1") preview.open();
 if (!isReview) {
-  void maybeShowWhatsNew({
-    storage: browserLocal,
-    firstRun: tour !== null,
-    openChangelog: () => openDocs("changelog"),
+  void readNews().then((found) => {
+    news = found;
+    if (news) greetWithNews(news, { ...whatsNewOptions, firstRun: tour !== null });
   });
 }

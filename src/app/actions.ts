@@ -45,6 +45,7 @@ export interface Actions {
   openTheme(): void;
   docs(page?: string): void;
   welcomeTour(): void;
-  whatsNew(): void;
+  /** Shows the newest changes; null when there are none to show. */
+  readonly whatsNew: (() => void) | null;
   resetFeatureHints(): void;
 }

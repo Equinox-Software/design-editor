@@ -26,9 +26,11 @@ export function createPalette(dialog: HTMLDialogElement, collect: () => Command[
 
   const setActive = (index: number): void => {
     active = index;
-    [...list.children].forEach((option, at) => option.setAttribute("aria-selected", String(at === index)));
-    const option = list.children[index];
-    if (option?.id) input.setAttribute("aria-activedescendant", option.id);
+    const options = [...list.querySelectorAll("[role=option]")];
+    options.forEach((option, at) => option.setAttribute("aria-selected", String(at === index)));
+    const option = options[index];
+    if (option) input.setAttribute("aria-activedescendant", option.id);
+    else input.removeAttribute("aria-activedescendant");
     option?.scrollIntoView({ block: "nearest" });
   };
 

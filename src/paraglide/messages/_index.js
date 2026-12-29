@@ -187,7 +187,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Cmd_Toggle_PanelsInputs */
 /** @typedef {{}} Cmd_Unlock_AllInputs */
 /** @typedef {{}} Cmd_Welcome_TourInputs */
-/** @typedef {{}} Cmd_Whats_NewInputs */
 /** @typedef {{}} Cmd_Zoom_SelectionInputs */
 /** @typedef {{}} CodeInputs */
 /** @typedef {{}} Code_TitleInputs */
@@ -397,7 +396,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Menu_Unlock_AllInputs */
 /** @typedef {{}} Menu_Version_HistoryInputs */
 /** @typedef {{}} Menu_Welcome_TourInputs */
-/** @typedef {{}} Menu_Whats_NewInputs */
 /** @typedef {{}} Menu_Zoom_SelectionInputs */
 /** @typedef {{}} Messages_I18nInputs */
 /** @typedef {{}} Messages_Json_TitleInputs */
@@ -3316,20 +3314,6 @@ export const cmd_welcome_tour = /** @type {((inputs?: Cmd_Welcome_TourInputs, op
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.cmd_welcome_tour(inputs)
 	return __en.cmd_welcome_tour(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "What's new" |
-*
-* @param {Cmd_Whats_NewInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const cmd_whats_new = /** @type {((inputs?: Cmd_Whats_NewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Cmd_Whats_NewInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.cmd_whats_new(inputs)
-	return __en.cmd_whats_new(inputs)
 });
 /**
 * | output |
@@ -6256,20 +6240,6 @@ export const menu_welcome_tour = /** @type {((inputs?: Menu_Welcome_TourInputs, 
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.menu_welcome_tour(inputs)
 	return __en.menu_welcome_tour(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "What's new" |
-*
-* @param {Menu_Whats_NewInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const menu_whats_new = /** @type {((inputs?: Menu_Whats_NewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Whats_NewInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.menu_whats_new(inputs)
-	return __en.menu_whats_new(inputs)
 });
 /**
 * | output |

@@ -185,7 +185,6 @@
 /** @typedef {{}} Cmd_Toggle_PanelsInputs */
 /** @typedef {{}} Cmd_Unlock_AllInputs */
 /** @typedef {{}} Cmd_Welcome_TourInputs */
-/** @typedef {{}} Cmd_Whats_NewInputs */
 /** @typedef {{}} Cmd_Zoom_SelectionInputs */
 /** @typedef {{}} CodeInputs */
 /** @typedef {{}} Code_TitleInputs */
@@ -395,7 +394,6 @@
 /** @typedef {{}} Menu_Unlock_AllInputs */
 /** @typedef {{}} Menu_Version_HistoryInputs */
 /** @typedef {{}} Menu_Welcome_TourInputs */
-/** @typedef {{}} Menu_Whats_NewInputs */
 /** @typedef {{}} Menu_Zoom_SelectionInputs */
 /** @typedef {{}} Messages_I18nInputs */
 /** @typedef {{}} Messages_Json_TitleInputs */
@@ -1465,10 +1463,6 @@ export const cmd_welcome_tour = /** @type {(inputs: Cmd_Welcome_TourInputs) => L
 	return /** @type {LocalizedString} */ (`Welcome tour`)
 };
 
-export const cmd_whats_new = /** @type {(inputs: Cmd_Whats_NewInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`What's new`)
-};
-
 export const cmd_zoom_selection = /** @type {(inputs: Cmd_Zoom_SelectionInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Zoom to selection`)
 };
@@ -2303,10 +2297,6 @@ export const menu_version_history = /** @type {(inputs: Menu_Version_HistoryInpu
 
 export const menu_welcome_tour = /** @type {(inputs: Menu_Welcome_TourInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Welcome tour`)
-};
-
-export const menu_whats_new = /** @type {(inputs: Menu_Whats_NewInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`What's new`)
 };
 
 export const menu_zoom_selection = /** @type {(inputs: Menu_Zoom_SelectionInputs) => LocalizedString} */ () => {

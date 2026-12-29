@@ -55,6 +55,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### Changed
 
+- **What's new** - only offered when there is something to tell.
 - **Keyboard-only audit** - panels, dialogs, the welcome tour, feature hints and context menus are reachable and dismissible with Tab, Enter, arrows and Escape, with focus returned to the opener; the static shell buttons all carry accessible names.
 - **Screen map** - drawn with icons, states and labels instead of small pictures, in the
   editor and in the PDF, and large enough to read.

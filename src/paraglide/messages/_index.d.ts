@@ -1297,13 +1297,6 @@ export const cmd_welcome_tour: ((inputs?: Cmd_Welcome_TourInputs, options?: { lo
 /**
 * | output |
 * | --- |
-* | "What's new" |
-*
-*/
-export const cmd_whats_new: ((inputs?: Cmd_Whats_NewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Cmd_Whats_NewInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Zoom to selection" |
 *
 */
@@ -2764,13 +2757,6 @@ export const menu_version_history: ((inputs?: Menu_Version_HistoryInputs, option
 *
 */
 export const menu_welcome_tour: ((inputs?: Menu_Welcome_TourInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Welcome_TourInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "What's new" |
-*
-*/
-export const menu_whats_new: ((inputs?: Menu_Whats_NewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Whats_NewInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -5246,7 +5232,6 @@ export type Cmd_ThemeInputs = {};
 export type Cmd_Toggle_PanelsInputs = {};
 export type Cmd_Unlock_AllInputs = {};
 export type Cmd_Welcome_TourInputs = {};
-export type Cmd_Whats_NewInputs = {};
 export type Cmd_Zoom_SelectionInputs = {};
 export type CodeInputs = {};
 export type Code_TitleInputs = {};
@@ -5456,7 +5441,6 @@ export type Menu_UngroupInputs = {};
 export type Menu_Unlock_AllInputs = {};
 export type Menu_Version_HistoryInputs = {};
 export type Menu_Welcome_TourInputs = {};
-export type Menu_Whats_NewInputs = {};
 export type Menu_Zoom_SelectionInputs = {};
 export type Messages_I18nInputs = {};
 export type Messages_Json_TitleInputs = {};

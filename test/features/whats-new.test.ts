@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { maybeShowWhatsNew, openWhatsNew, seenRelease, WHATS_NEW_KEY, type WhatsNewHandle } from "../../src/app/whats-new.ts";
+import { greetWithNews, readNews, seenRelease, showWhatsNew, WHATS_NEW_KEY, type WhatsNewHandle } from "../../src/app/whats-new.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
 const doc = window.document as unknown as Document;
@@ -23,6 +23,8 @@ const RELEASE_A = `# Changelog
 `;
 const RELEASE_B = RELEASE_A.replace("2026-12-29 · Interface polish", "2026-12-30 · Next update");
 
+const newsOf = async (markdown: string) => (await readNews(async () => markdown))!;
+
 function memory() {
   const values = new Map<string, string>();
   return {
@@ -42,7 +44,7 @@ afterEach(() => {
 describe("what changed card", () => {
   test("opens for a new release, remembers it and opens again for the next one", async () => {
     const storage = memory();
-    open = await maybeShowWhatsNew({ storage, loadMarkdown: async () => RELEASE_A });
+    open = greetWithNews(await newsOf(RELEASE_A), { storage });
     const dialog = doc.querySelector<HTMLDialogElement>("dialog.whats-new")!;
     expect(dialog).not.toBeNull();
     expect(dialog.querySelector(".whats-new-title")?.textContent).toBe("Interface polish");
@@ -53,23 +55,23 @@ describe("what changed card", () => {
     dialog.querySelector<HTMLButtonElement>(".whats-new-actions .primary-btn")!.click();
     expect(doc.querySelector("dialog.whats-new")).toBeNull();
 
-    expect(await maybeShowWhatsNew({ storage, loadMarkdown: async () => RELEASE_A })).toBeNull();
-    open = await maybeShowWhatsNew({ storage, loadMarkdown: async () => RELEASE_B });
+    expect(greetWithNews(await newsOf(RELEASE_A), { storage })).toBeNull();
+    open = greetWithNews(await newsOf(RELEASE_B), { storage });
     expect(doc.querySelector(".whats-new-title")?.textContent).toBe("Next update");
   });
 
-  test("first run lets the tour lead and marks the release seen; openWhatsNew forces it", async () => {
+  test("first run lets the tour lead and marks the release seen; it can still be opened", async () => {
     const storage = memory();
-    expect(await maybeShowWhatsNew({ storage, loadMarkdown: async () => RELEASE_A, firstRun: true })).toBeNull();
+    expect(greetWithNews(await newsOf(RELEASE_A), { storage, firstRun: true })).toBeNull();
     expect(seenRelease(storage)).toBe("2026-12-29 · Interface polish");
     expect(doc.querySelector("dialog.whats-new")).toBeNull();
-    open = await openWhatsNew({ storage, loadMarkdown: async () => RELEASE_A });
+    open = showWhatsNew(await newsOf(RELEASE_A), { storage });
     expect(doc.querySelector("dialog.whats-new")).not.toBeNull();
   });
 
   test("Escape cancels the card and remembers the release", async () => {
     const storage = memory();
-    open = await maybeShowWhatsNew({ storage, loadMarkdown: async () => RELEASE_A });
+    open = greetWithNews(await newsOf(RELEASE_A), { storage });
     const dialog = doc.querySelector<HTMLDialogElement>("dialog.whats-new")!;
     const event = new window.Event("cancel", { cancelable: true });
     dialog.dispatchEvent(event);
@@ -81,14 +83,19 @@ describe("what changed card", () => {
   test("opens the full changelog from the card", async () => {
     const storage = memory();
     let opened = 0;
-    open = await maybeShowWhatsNew({
+    open = greetWithNews(await newsOf(RELEASE_A), {
       storage,
-      loadMarkdown: async () => RELEASE_A,
       openChangelog: () => void (opened += 1),
     });
     const button = [...doc.querySelectorAll<HTMLButtonElement>(".whats-new-actions button")].find((entry) => entry.textContent === "Open changelog")!;
     button.click();
     expect(opened).toBe(1);
     expect(doc.querySelector("dialog.whats-new")).toBeNull();
+  });
+
+  test("without anything to tell there are no news", async () => {
+    expect(await readNews(async () => null)).toBeNull();
+    expect(await readNews(async () => "# Changelog\n")).toBeNull();
+    expect(await readNews(async () => "# Changelog\n\n## 2026-12-30 · Quiet day\n\nNothing visible.\n")).toBeNull();
   });
 });

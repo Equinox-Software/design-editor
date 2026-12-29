@@ -106,7 +106,7 @@ function fileItems(editor: Editor, actions: Actions, views: Views, arePanelsShow
     { label: m.menu_search_everything(), shortcut: keys("K"), run: actions.search },
     { label: m.menu_settings(), run: () => views.open("settings") },
     { label: m.menu_welcome_tour(), run: actions.welcomeTour },
-    { label: m.menu_whats_new(), run: actions.whatsNew },
+    ...(actions.whatsNew ? [{ label: m.whats_new(), run: actions.whatsNew }] : []),
     { label: m.menu_reset_hints(), run: actions.resetFeatureHints },
     { label: m.menu_keyboard_shortcuts(), shortcut: "?", run: () => actions.docs("shortcuts") },
   ];

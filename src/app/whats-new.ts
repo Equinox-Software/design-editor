@@ -10,14 +10,10 @@ export const WHATS_NEW_KEY = "slate.whats-new.seen";
 
 export interface WhatsNewOptions {
   storage?: StorageLike | null;
-  /** Test or offline override for the changelog Markdown. */
-  loadMarkdown?: () => Promise<string | null>;
   /** Opens the full changelog in the docs view. */
   openChangelog?: () => void;
   /** Suppress the card on a fresh browser where the welcome tour runs instead. */
   firstRun?: boolean;
-  /** Show the newest release even when it was seen before. */
-  force?: boolean;
 }
 
 export interface WhatsNewHandle {
@@ -148,24 +144,19 @@ export function showWhatsNew(release: ChangelogRelease, options: Pick<WhatsNewOp
   return active;
 }
 
-/** Shows the newest release card only when the browser has not seen it yet. */
-export async function maybeShowWhatsNew(options: WhatsNewOptions = {}): Promise<WhatsNewHandle | null> {
-  const storage = options.storage === undefined ? safeLocalStorage() : options.storage;
-  const markdown = await (options.loadMarkdown ?? defaultMarkdown)();
-  if (!markdown) return null;
-  const release = latestRelease(markdown);
-  if (!release) return null;
-  if (!options.force) {
-    if (options.firstRun) {
-      markReleaseSeen(release.id, storage);
-      return null;
-    }
-    if (!releaseIsUnseen(seenRelease(storage), release.id)) return null;
-  }
-  return showWhatsNew(release, { ...options, storage });
+/** The newest release that has something to tell. */
+export async function readNews(loadMarkdown: () => Promise<string | null> = defaultMarkdown): Promise<ChangelogRelease | null> {
+  const markdown = await loadMarkdown();
+  const release = markdown ? latestRelease(markdown) : null;
+  return release && release.items.length > 0 ? release : null;
 }
 
-/** Opens the newest highlights card on request, even after it was seen. */
-export function openWhatsNew(options: Omit<WhatsNewOptions, "firstRun"> = {}): Promise<WhatsNewHandle | null> {
-  return maybeShowWhatsNew({ ...options, force: true });
+/** Shows a release this browser has not seen yet. On the first run the welcome tour comes instead. */
+export function greetWithNews(release: ChangelogRelease, options: WhatsNewOptions = {}): WhatsNewHandle | null {
+  const storage = options.storage === undefined ? safeLocalStorage() : options.storage;
+  if (options.firstRun) {
+    markReleaseSeen(release.id, storage);
+    return null;
+  }
+  return releaseIsUnseen(seenRelease(storage), release.id) ? showWhatsNew(release, { ...options, storage }) : null;
 }
