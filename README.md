@@ -47,11 +47,10 @@ local network** to copy a review link on that address.
 Slate also builds into a single HTML file that the browser opens straight from disk, also
 offline:
 
-1. Build it. [Node.js](https://nodejs.org) is enough, Bun does not have to be installed:
+1. Build it in the folder with this README. [Node.js](https://nodejs.org) is enough, Bun does not have to be
+   installed:
 
    ```sh
-   git clone https://github.com/Equinox-Software/design-editor.git
-   cd design-editor
    npm run build:npm
    ```
 
@@ -63,7 +62,7 @@ offline:
    address starts with `file://`.
 3. Bookmark that page with `Ctrl+D` (`Cmd+D` on a Mac).
 
-To update, run `git pull` and build again. The file stays in the same
+To update, get the newest version of this folder and build again. The file stays in the same
 place, so the bookmark keeps working. To keep it elsewhere, copy only `index.html`, since
 nothing else in `dist/` is needed, and bookmark the copy. Do not keep files of your own in
 `dist/`: every build empties it.
