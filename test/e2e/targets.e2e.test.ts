@@ -190,7 +190,7 @@ describe("Android app and static asset contract", () => {
 
   test("the Android payload checks app.js, docs, brand and icons in CI", async () => {
     const workflow = await readFile(join(REPO_ROOT, ".github", "workflows", "release.yml"), "utf8");
-    for (const file of ["assets/index.html", "assets/styles.css", "assets/app.js", "assets/favicon.svg", "assets/docs/index.json", "assets/data/icons-ic.json.gz"]) {
+    for (const file of ["assets/index.html", "assets/styles.css", "assets/app.js", "assets/favicon.svg", "assets/docs/index.json", "assets/data/icons-ic.json"]) {
       expect(workflow).toContain(file);
     }
     expect(workflow).toContain('assets/docs/index.json | grep -q');

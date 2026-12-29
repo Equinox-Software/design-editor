@@ -208,7 +208,9 @@ export async function smokeExecutable(executable: string, options: SmokeOptions 
     PORT: "0",
     ...(exe.endsWith(".AppImage") && !process.env.APPIMAGE_EXTRACT_AND_RUN ? { APPIMAGE_EXTRACT_AND_RUN: "1" } : {}),
   };
-  const proc = Bun.spawn([exe, ...(options.args ?? [])], { env, stdout: "pipe", stderr: "pipe" });
+  // An AppImage runs the app in a child process, which has to stop as well.
+  const isPosix = process.platform !== "win32";
+  const proc = Bun.spawn([exe, ...(options.args ?? [])], { env, stdout: "pipe", stderr: "pipe", detached: isPosix });
   const decoder = new TextDecoder();
   let log = "";
   let stdoutText = "";
@@ -257,7 +259,8 @@ export async function smokeExecutable(executable: string, options: SmokeOptions 
   } finally {
     clearTimeout(timer);
     try {
-      proc.kill();
+      if (isPosix) process.kill(-proc.pid);
+      else proc.kill();
     } catch {
       // Already gone.
     }
