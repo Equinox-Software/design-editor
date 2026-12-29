@@ -19,7 +19,12 @@ test("the kit follows the framework, finds by name and says what is not there", 
   let framework: Framework = "mui";
   const added: ComponentId[] = [];
   const body = el();
-  const draw = createComponentsView(new Editor(createDoc()), body, el(), { jump() {}, insert() {}, add: (id) => void added.push(id), framework: () => framework });
+  const draw = createComponentsView(new Editor(createDoc()), body, el(), {
+    jump() {},
+    insert() {},
+    add: (id) => void added.push(id),
+    framework: () => framework,
+  });
   draw();
   const item = (id: string) => body.querySelector<HTMLElement>(`[data-component="${id}"]`);
   item("autocomplete")!.click();

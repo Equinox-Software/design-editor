@@ -92,7 +92,7 @@ describe("desktop packaging assets", () => {
     const sizes = icoSizes(ico);
     expect(sizes).toEqual([256, 128, 64, 48, 32, 16]);
     const svg = await readFile(join(REPO_ROOT, "packaging", "app-icon.svg"), "utf8");
-    expect(svg).toContain('<svg');
+    expect(svg).toContain("<svg");
     expect(svg).toContain('viewBox="0 0 1024 1024"');
     expect(svg).toContain("#f2b84b");
     expect(svg).toContain("#5a74ff");
@@ -111,14 +111,14 @@ describe("desktop packaging assets", () => {
 describe("Android app and static asset contract", () => {
   test("manifest, resources and launcher icons match the app shell", async () => {
     const manifest = await readFile(join(REPO_ROOT, "android", "app", "src", "main", "AndroidManifest.xml"), "utf8");
-    expect(manifest).toContain('android.permission.INTERNET');
+    expect(manifest).toContain("android.permission.INTERNET");
     expect(manifest).toContain('android:name=".MainActivity"');
     expect(manifest).toContain('android:exported="true"');
     expect(manifest).toContain("android.intent.action.MAIN");
     expect(manifest).toContain("android.intent.category.LAUNCHER");
     expect(manifest).toContain("orientation|screenSize");
     expect(manifest).toContain("uiMode");
-    expect(manifest).toContain("windowSoftInputMode=\"adjustResize\"");
+    expect(manifest).toContain('windowSoftInputMode="adjustResize"');
     expect(manifest).toContain("@mipmap/ic_launcher");
     expect(manifest).toContain("@style/Theme.Slate");
 
@@ -183,17 +183,24 @@ describe("Android app and static asset contract", () => {
     const gradle = await readFile(join(REPO_ROOT, "android", "app", "build.gradle.kts"), "utf8");
     expect(gradle).toContain("syncWebAssets");
     expect(gradle).toContain("dist/index.html is missing");
-    expect(gradle).toContain("exclude(\"package/**\", \"vercel.json\")");
-    expect(gradle).toContain("applicationId = \"pxnx.slate\"");
+    expect(gradle).toContain('exclude("package/**", "vercel.json")');
+    expect(gradle).toContain('applicationId = "pxnx.slate"');
     expect(gradle).toContain("minSdk = 24");
   });
 
   test("the Android payload checks app.js, docs, brand and icons in CI", async () => {
     const workflow = await readFile(join(REPO_ROOT, ".github", "workflows", "release.yml"), "utf8");
-    for (const file of ["assets/index.html", "assets/styles.css", "assets/app.js", "assets/favicon.svg", "assets/docs/index.json", "assets/data/icons-ic.json"]) {
+    for (const file of [
+      "assets/index.html",
+      "assets/styles.css",
+      "assets/app.js",
+      "assets/favicon.svg",
+      "assets/docs/index.json",
+      "assets/data/icons-ic.json",
+    ]) {
       expect(workflow).toContain(file);
     }
-    expect(workflow).toContain('assets/docs/index.json | grep -q');
+    expect(workflow).toContain("assets/docs/index.json | grep -q");
   });
 });
 

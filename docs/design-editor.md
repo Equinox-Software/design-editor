@@ -35,16 +35,16 @@ dark and company themes.
 
 ## Finding your way
 
-| Where | What is there |
-| --- | --- |
-| Top left | The folder with the [projects](projects.md), and the file menu: open, save, share, [PDF export](pdf-export.md), find, version history, push. |
-| `Canvas` | The design with its layers (left) and the inspector (right). `\` hides both. |
-| `Screens` | The [screen map](screens.md), [requirements and user stories](requirements.md), and the version history. |
-| `Library` | Reusable components, color tokens, [icons](icons.md) and where everything is used. |
-| `Live` | A [running web app](live.md), to edit in place or to capture. |
-| Bottom left | The code (`.slate`, [JSONForms](jsonforms.md) and, with the egui look, [Rust](egui.md)) and the checks. |
-| Bottom | The tools, the [agent](agents.md) and the [comments](comments.md). |
-| Top right | Command search, the preview (`P`), theme and preview options, and the settings, which also open these pages. |
+| Where       | What is there                                                                                                                                |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Top left    | The folder with the [projects](projects.md), and the file menu: open, save, share, [PDF export](pdf-export.md), find, version history, push. |
+| `Canvas`    | The design with its layers (left) and the inspector (right). `\` hides both.                                                                 |
+| `Screens`   | The [screen map](screens.md), [requirements and user stories](requirements.md), and the version history.                                     |
+| `Library`   | Reusable components, color tokens, [icons](icons.md) and where everything is used.                                                           |
+| `Live`      | A [running web app](live.md), to edit in place or to capture.                                                                                |
+| Bottom left | The code (`.slate`, [JSONForms](jsonforms.md) and, with the egui look, [Rust](egui.md)) and the checks.                                      |
+| Bottom      | The tools, the [agent](agents.md) and the [comments](comments.md).                                                                           |
+| Top right   | Command search, the preview (`P`), theme and preview options, and the settings, which also open these pages.                                 |
 
 `Cmd+F` finds and replaces texts, layer names, colors and font sizes in the whole design.
 
@@ -93,7 +93,7 @@ dark and company themes.
   "radius to 16", "stack selection column gap 12"). Suggestions show a compact
   added / removed / changed layer preview first: toggle individual changes and
   apply or discard; an applied suggestion is one undo step and stays marked
-  *To Review* until resolved.
+  _To Review_ until resolved.
 - **Code view** - the live `.slate` source; edit it and apply.
 - **JSONForms** - `Code` > `JSONForms` imports a JSONForms ui schema (plus a
   data schema) as a design, checks it and exports it back; the canvas previews
@@ -175,8 +175,8 @@ links in settings and has a back button to settings):
    - `GET /api/docs` - JSON list of `{ slug, title }` (title = first `#`
      heading), README first.
    - `GET /api/docs/<slug>` - the Markdown of `docs/<slug>.md`.
-   Slugs are restricted to `[a-z0-9-]`, so the endpoints can only read files
-   inside `docs/`.
+     Slugs are restricted to `[a-z0-9-]`, so the endpoints can only read files
+     inside `docs/`.
 2. `src/exchange/markdown.ts` renders Markdown - headings, paragraphs, fenced and
    indented code, nested lists with task items, tables with alignment,
    blockquotes, rules, links, images, autolinks and inline emphasis - always
@@ -217,10 +217,18 @@ written by a company. It is chosen in the panel `Theme and screens`.
 
   Omitted colors fall back to the base preset, which is picked from the
   background's luminance.
+
 - A company default ships as `company-theme.json` next to `index.html` (see
   `company-theme.example.json`). It applies only when the user
   has not chosen a theme; the choice is saved in `localStorage` under
   `slate.theme`, and an inline script applies it before the first paint.
+- Tailwind CSS and daisyUI styles sit on top of those variables. `src/tailwind.css`
+  defines the Slate Tailwind theme (`font-display`, `bg-slate-surface`,
+  `text-slate-muted`, `border-slate-border`, `bg-slate-accent`, brand colors
+  and the island shadow) and daisyUI `light` and `dark` themes whose `base`,
+  `primary`, `warning` and `error` tokens point at the same variables, so
+  daisyUI components and Tailwind utilities follow Light, Dark and Custom
+  themes together. The welcome tour and confirmation dialogs use these styles.
 
 ## Component looks and frameworks
 
@@ -280,29 +288,29 @@ frame "Player" 40 40 360 640 {
 Nodes are `frame|rect|ellipse|text|icon|image "name" [x y w h] { ... }` and nest. `#` starts a
 comment line. Inside the braces:
 
-| Property | Meaning |
-| --- | --- |
-| `fill`, `radius`, `opacity`, `border <color> <width>` | The look of a box. Colors are hex or `@token`. |
-| `size <px> [weight]`, `color`, `align`, `text "..."` | Text. The layer name is the text unless `text` is given. |
-| `icon iconify <set> <name>` | The icon of an [icon layer](icons.md). |
-| `image "name"` | A picture, kept once per file as `image-data "name" data:image/...`. |
-| `stack <row\|column> gap <n> pad <n>`, `wrap` | Lays out the children. |
-| `resize <x> <y>`, `hide-on <devices>` | How the layer [adapts](screens.md#how-a-screen-adapts). |
+| Property                                                               | Meaning                                                                      |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `fill`, `radius`, `opacity`, `border <color> <width>`                  | The look of a box. Colors are hex or `@token`.                               |
+| `size <px> [weight]`, `color`, `align`, `text "..."`                   | Text. The layer name is the text unless `text` is given.                     |
+| `icon iconify <set> <name>`                                            | The icon of an [icon layer](icons.md).                                       |
+| `image "name"`                                                         | A picture, kept once per file as `image-data "name" data:image/...`.         |
+| `stack <row\|column> gap <n> pad <n>`, `wrap`                          | Lays out the children.                                                       |
+| `resize <x> <y>`, `hide-on <devices>`                                  | How the layer [adapts](screens.md#how-a-screen-adapts).                      |
 | `sizing <x> <y>`, `min-w`, `max-w`, `min-h`, `max-h`, `clip`, `unclip` | Fixed, `fill` or `hug` sizes, their limits, and cutting off what sticks out. |
-| `align`, `justify`, `pad-top/right/bottom/left` | More for a stack. |
-| `key "..."` | The key of a text in the [message files](translations.md) of the app. |
-| `font-family`, `line-height`, `letter-spacing`, `runs` | More for text; `runs` are its bold, colored or linked parts. |
-| `image-fit`, `image-focus`, `image-crop` | How a picture fills its layer. |
-| `component <name>` | Which component a [look](#component-looks-and-frameworks) draws. |
-| `hidden` | Not shown. |
-| `screen "id"`, `state "name"`, `start` | Makes a root frame a [screen](screens.md). |
-| `link "Screen" [state "..."] [when "..."]`, `or ...` | Where a click leads, and [under which condition](screens.md#conditions). |
-| `tracks "KEY"` | The [requirement](requirements.md) it covers, such as `R-1` or `SHOP-12`. |
-| `task "..."` | Work left for an [agent](agents.md). |
-| `master "name"`, `instance "name"`, `set "part" ...` | A [component](#components), a copy of it, and what the copy changes. |
-| `properties`, `props`, `slot` | The properties of a component, their values on a copy, and its named slots. |
-| `source "..."` | The code a screen was drawn from. |
-| `jf <json>` | A [JSONForms](jsonforms.md) element. |
+| `align`, `justify`, `pad-top/right/bottom/left`                        | More for a stack.                                                            |
+| `key "..."`                                                            | The key of a text in the [message files](translations.md) of the app.        |
+| `font-family`, `line-height`, `letter-spacing`, `runs`                 | More for text; `runs` are its bold, colored or linked parts.                 |
+| `image-fit`, `image-focus`, `image-crop`                               | How a picture fills its layer.                                               |
+| `component <name>`                                                     | Which component a [look](#component-looks-and-frameworks) draws.             |
+| `hidden`                                                               | Not shown.                                                                   |
+| `screen "id"`, `state "name"`, `start`                                 | Makes a root frame a [screen](screens.md).                                   |
+| `link "Screen" [state "..."] [when "..."]`, `or ...`                   | Where a click leads, and [under which condition](screens.md#conditions).     |
+| `tracks "KEY"`                                                         | The [requirement](requirements.md) it covers, such as `R-1` or `SHOP-12`.    |
+| `task "..."`                                                           | Work left for an [agent](agents.md).                                         |
+| `master "name"`, `instance "name"`, `set "part" ...`                   | A [component](#components), a copy of it, and what the copy changes.         |
+| `properties`, `props`, `slot`                                          | The properties of a component, their values on a copy, and its named slots.  |
+| `source "..."`                                                         | The code a screen was drawn from.                                            |
+| `jf <json>`                                                            | A [JSONForms](jsonforms.md) element.                                         |
 
 A document also holds `token` lines, the JSONForms data schema (`jf-data { ... }`) and
 `story` blocks (see [User stories](screens.md#user-stories)). `use "file"`

@@ -25,7 +25,12 @@ export interface CodeScreens {
 }
 
 const reportFailed = ({ failed }: CodeDesign): string =>
-  failed.length === 0 ? "" : `, ${failed.length} could not be drawn: ${failed.slice(0, 3).map((entry) => entry.name).join(", ")}${failed.length > 3 ? "…" : ""}`;
+  failed.length === 0
+    ? ""
+    : `, ${failed.length} could not be drawn: ${failed
+        .slice(0, 3)
+        .map((entry) => entry.name)
+        .join(", ")}${failed.length > 3 ? "…" : ""}`;
 
 /** The screen size most pages of the design were drawn for, so only real changes show up. */
 function sizeOfPages(doc: DesignDoc): { width: number; height: number } | null {
@@ -76,7 +81,15 @@ export function createCodeScreens(editor: Editor, camera: Camera, views: Views, 
       // Screens that never came from code are no difference.
       const mine = { ...editor.doc, root: editor.doc.root.filter((node) => node.source) };
       if (compareDesigns(mine, code).screens.every((screen) => screen.kind === "same")) toast("The design matches the code", "success");
-      else hooks.compare(`Changes in the code${reportFailed(result)}`, { label: "Code now", doc: { ...code, tokens: { ...editor.doc.tokens, ...code.tokens }, root: [...code.root, ...editor.doc.root.filter((node) => !node.source)] } }, true);
+      else
+        hooks.compare(
+          `Changes in the code${reportFailed(result)}`,
+          {
+            label: "Code now",
+            doc: { ...code, tokens: { ...editor.doc.tokens, ...code.tokens }, root: [...code.root, ...editor.doc.root.filter((node) => !node.source)] },
+          },
+          true,
+        );
     } catch (error) {
       toast(`Could not draw the screens: ${errorMessage(error)}`, "error");
     }

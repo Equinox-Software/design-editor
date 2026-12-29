@@ -46,7 +46,9 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: { 
 
   const chip = (tag: TagLabel, number: number): HTMLElement => {
     const node = el("span", "agent-tag");
-    const go = button("agent-tag-name", `@${number} ${tag.name}`, () => (findNode(editor.doc.root, tag.id) ? host.jump(tag.id) : host.toast("This layer does not exist any more", "warning")));
+    const go = button("agent-tag-name", `@${number} ${tag.name}`, () =>
+      findNode(editor.doc.root, tag.id) ? host.jump(tag.id) : host.toast("This layer does not exist any more", "warning"),
+    );
     go.title = tag.name;
     node.append(go);
     return node;
@@ -65,7 +67,10 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: { 
     preview.state = "applied";
     message.status = "review";
     render();
-    host.toast(skipped.length > 0 ? `Applied ${changes}, skipped ${skipped.length}` : `Applied ${changes} - Undo reverts it`, skipped.length > 0 ? "warning" : "success");
+    host.toast(
+      skipped.length > 0 ? `Applied ${changes}, skipped ${skipped.length}` : `Applied ${changes} - Undo reverts it`,
+      skipped.length > 0 ? "warning" : "success",
+    );
   };
 
   const changeRow = (change: AgentChange, preview: AgentPreview): HTMLElement => {
@@ -103,7 +108,9 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: { 
     bubble.append(diff);
     if (preview.state === "applied") return;
     const count = preview.selected.size;
-    const apply = button("primary-btn small", count === preview.changes.length ? `Apply ${count}` : `Apply ${count} of ${preview.changes.length}`, () => applyPreview(message, preview));
+    const apply = button("primary-btn small", count === preview.changes.length ? `Apply ${count}` : `Apply ${count} of ${preview.changes.length}`, () =>
+      applyPreview(message, preview),
+    );
     apply.disabled = count === 0;
     apply.title = "Applies the chosen changes as one undoable step";
     const discard = button("ghost-btn small", "Discard", () => {
@@ -122,7 +129,13 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: { 
         if (message.thread) {
           bubble.innerHTML = renderMarkdown(message.text);
           const meta = el("div", "msg-meta");
-          meta.append(el("span", message.thread.isWorking ? "agent-working" : "", message.thread.isWorking ? "Working" : message.thread.isWaiting ? "Waiting for you" : "Done"));
+          meta.append(
+            el(
+              "span",
+              message.thread.isWorking ? "agent-working" : "",
+              message.thread.isWorking ? "Working" : message.thread.isWaiting ? "Waiting for you" : "Done",
+            ),
+          );
           if (message.thread.link) {
             const link = el("a", "link-btn", "Open in T3 Code");
             Object.assign(link, { href: message.thread.link, target: "_blank", rel: "noreferrer" });

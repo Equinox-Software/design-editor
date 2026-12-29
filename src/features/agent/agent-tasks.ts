@@ -28,10 +28,18 @@ export function createTaskList(editor: Editor, container: HTMLElement, host: Tas
     const what = tasks.length === 1 ? "Task" : `${tasks.length} tasks`;
     const describe = (): string => {
       const file = editor.file ? `${editor.file.project}/${editor.file.path}` : undefined;
-      return describeLayers(editor.doc, editor.layout(), tasks.map((task) => ({ id: task.node.id, task: task.text })), { file });
+      return describeLayers(
+        editor.doc,
+        editor.layout(),
+        tasks.map((task) => ({ id: task.node.id, task: task.text })),
+        { file },
+      );
     };
     const head = el("div", "agent-tasks-head");
-    head.append(el("span", "", tasks.length === 1 ? "1 task for a coding agent" : `${what} for a coding agent`), glyphButton("link-btn", "copy", "Copy", "Copy", () => host.copy(describe(), what)));
+    head.append(
+      el("span", "", tasks.length === 1 ? "1 task for a coding agent" : `${what} for a coding agent`),
+      glyphButton("link-btn", "copy", "Copy", "Copy", () => host.copy(describe(), what)),
+    );
     if (host.canSend()) {
       const send = button("link-btn", "Send to T3 Code", () => {
         send.disabled = true;
@@ -43,7 +51,10 @@ export function createTaskList(editor: Editor, container: HTMLElement, host: Tas
       const row = el("div", "agent-task");
       const go = button("agent-task-go", "", () => host.jump(task.node.id));
       go.append(el("span", "agent-task-text", task.text), el("small", "", task.path));
-      row.append(go, glyphButton("link-btn", "check", "Done", "Done", () => finishTask(task.node.id)));
+      row.append(
+        go,
+        glyphButton("link-btn", "check", "Done", "Done", () => finishTask(task.node.id)),
+      );
       return row;
     });
     container.replaceChildren(head, ...rows);

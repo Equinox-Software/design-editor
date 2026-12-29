@@ -106,8 +106,13 @@ const fileOf = (path: string): string => path.slice(path.lastIndexOf("/") + 1);
 export function schemaFor(uiSchema: string, paths: string[]): string | null {
   const folder = folderOf(uiSchema);
   const others = paths.filter((path) => folderOf(path) === folder && /schema\.json$/i.test(path) && !UI_SCHEMA.test(path));
-  const stem = fileOf(uiSchema).replace(UI_SCHEMA, "").replace(/[-_.]$/, "");
-  const nameOf = (path: string): string => fileOf(path).replace(/[-_.]?schema\.json$/i, "").toLowerCase();
+  const stem = fileOf(uiSchema)
+    .replace(UI_SCHEMA, "")
+    .replace(/[-_.]$/, "");
+  const nameOf = (path: string): string =>
+    fileOf(path)
+      .replace(/[-_.]?schema\.json$/i, "")
+      .toLowerCase();
   // "customerEdit" -> customerEdit, customer
   const words = stem.replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(/[\s_-]+/);
   for (let count = words.length; count > 0; count -= 1) {
@@ -145,7 +150,10 @@ function findForms(paths: string[]): Form[] {
   const json = paths.filter((path) => path.endsWith(".json"));
   const shared = found.length > 1 ? commonFolder(found) : "";
   return found.map((file) => {
-    const below = folderOf(file).slice(shared.length).split("/").filter((part) => part && !PLAIN_FOLDERS.has(part.toLowerCase()));
+    const below = folderOf(file)
+      .slice(shared.length)
+      .split("/")
+      .filter((part) => part && !PLAIN_FOLDERS.has(part.toLowerCase()));
     const stem = titleCase(fileOf(file).replace(UI_SCHEMA, ""));
     const module = titleCase(below[0] ?? (shared.split("/").pop() || "Forms"));
     return { id: file, name: [...below.map(titleCase), stem].filter(Boolean).join(" "), module, kind: "form", file, schema: schemaFor(file, json) };
@@ -188,7 +196,13 @@ export class Codebase {
     const named = pages.map(({ id, name }) => (count(names, name) > 1 ? `${name} (${modules.get(id)!})` : name));
     const screens = pages.map(({ id, name, file }, index): CodeScreen => {
       const folder = titleCase(id.split(".").at(-2) ?? "");
-      return { id, name: count(named, named[index]) > 1 ? `${name} (${modules.get(id)!} ${folder})` : named[index], module: modules.get(id)!, kind: "page", file };
+      return {
+        id,
+        name: count(named, named[index]) > 1 ? `${name} (${modules.get(id)!} ${folder})` : named[index],
+        module: modules.get(id)!,
+        kind: "page",
+        file,
+      };
     });
     const reactFiles = paths.filter((path) => /\.(tsx|jsx)$/i.test(path));
     const reactSources = await Promise.all(
@@ -269,7 +283,16 @@ export class Codebase {
   private messagesFor(file: string): Record<string, string> {
     const bundles = this.paths.filter(isMessageFile);
     const folders = [...new Set(bundles.map(folderOf))].sort((a, b) => sharedFolders(a, file) - sharedFolders(b, file));
-    return Object.assign({}, ...folders.map((folder) => mergeMessageFiles(bundles.filter((path) => folderOf(path) === folder), this.language, (path) => this.text(path)))) as Messages;
+    return Object.assign(
+      {},
+      ...folders.map((folder) =>
+        mergeMessageFiles(
+          bundles.filter((path) => folderOf(path) === folder),
+          this.language,
+          (path) => this.text(path),
+        ),
+      ),
+    ) as Messages;
   }
 
   /** Draws screens as a design; the ones that cannot be drawn are named instead. */
@@ -287,11 +310,12 @@ export class Codebase {
         continue;
       }
       try {
-        const node = screen.kind === "page"
-          ? drawPage(this.java.render(id, size), screen.name, look)
-          : screen.kind === "form"
-            ? this.drawForm(screen as Form, messages)
-            : drawReactScreen(screen as ReactScreen, this.messagesFor(screen.file), size, (src) => this.reactPicture(src, screen.file, images));
+        const node =
+          screen.kind === "page"
+            ? drawPage(this.java.render(id, size), screen.name, look)
+            : screen.kind === "form"
+              ? this.drawForm(screen as Form, messages)
+              : drawReactScreen(screen as ReactScreen, this.messagesFor(screen.file), size, (src) => this.reactPicture(src, screen.file, images));
         node.source = id;
         doc.root.push(node);
       } catch (error) {
@@ -413,4 +437,3 @@ export async function openCodebase(root: string, language: string, isFresh = fal
   if (opened.size > 4) opened.delete(opened.keys().next().value!);
   return codebase;
 }
-

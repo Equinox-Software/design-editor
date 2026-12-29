@@ -63,7 +63,10 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
   box.appendChild(hint);
   const properties = master.properties ?? [];
   const keys = [...partKeys(master)].map(([key, part]) => [key, part] as const);
-  const partOptions: Array<[string, string]> = [["", "(main layer)"], ...keys.map(([key, part]) => [key, part.slot ? `${key} · slot ${part.slot}` : key] as [string, string])];
+  const partOptions: Array<[string, string]> = [
+    ["", "(main layer)"],
+    ...keys.map(([key, part]) => [key, part.slot ? `${key} · slot ${part.slot}` : key] as [string, string]),
+  ];
 
   const update = (mutate: (list: ComponentProperty[], target: DesignNode) => void): void => {
     editor.update((doc) => {
@@ -211,7 +214,10 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
     optionsInput.setAttribute("aria-label", "Property options");
     optionsInput.addEventListener("change", () =>
       update((list) => {
-        const options = optionsInput.value.split(",").map((entry) => entry.trim()).filter(Boolean);
+        const options = optionsInput.value
+          .split(",")
+          .map((entry) => entry.trim())
+          .filter(Boolean);
         if (options.length > 0) list[index].options = options;
         else delete list[index].options;
       }),
@@ -266,7 +272,14 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
       const choice = (type: ComponentProperty["type"]): ComponentProperty => {
         const partNode = type === "text" || type === "size" ? firstText?.[1] : type === "image" ? firstImage?.[1] : master;
         if (type === "boolean") return { name: uniqueName("shown"), type, default: true };
-        if (type === "size") return { name: uniqueName("size"), type, ...(firstText ? { part: firstText[0] } : {}), default: partNode?.fontSize ?? 16, options: ["small", "medium", "large"] };
+        if (type === "size")
+          return {
+            name: uniqueName("size"),
+            type,
+            ...(firstText ? { part: firstText[0] } : {}),
+            default: partNode?.fontSize ?? 16,
+            options: ["small", "medium", "large"],
+          };
         if (type === "color") return { name: uniqueName("color"), type, default: master.fill === "none" ? "#000000" : master.fill };
         if (type === "image") return { name: uniqueName("picture"), type, ...(firstImage ? { part: firstImage[0] } : {}), default: partNode?.image ?? "" };
         return { name: uniqueName("label"), type, ...(firstText ? { part: firstText[0] } : {}), default: partNode?.text ?? "" };
@@ -302,9 +315,7 @@ function renderCopyProperties(editor: Editor, container: HTMLElement, copy: Desi
   for (const property of master.properties ?? []) {
     const current = copy.props?.[property.name] ?? property.default;
     if (property.type === "boolean") {
-      box.appendChild(
-        checkboxField(property.name, Boolean(current), (value) => updateProps(property.name, value, property.default)),
-      );
+      box.appendChild(checkboxField(property.name, Boolean(current), (value) => updateProps(property.name, value, property.default)));
     } else if (property.type === "color") {
       const row = el("div", "insp-row");
       const label = el("div", "insp-note");
@@ -324,10 +335,17 @@ function renderCopyProperties(editor: Editor, container: HTMLElement, copy: Desi
       );
     } else if (property.type === "size") {
       box.appendChild(
-        numberField(property.name, typeof current === "number" ? current : Number(current ?? 16), (value) => updateProps(property.name, value, property.default)),
+        numberField(property.name, typeof current === "number" ? current : Number(current ?? 16), (value) =>
+          updateProps(property.name, value, property.default),
+        ),
       );
     } else {
-      const field = textField(property.name, current === undefined ? "" : String(current), (value) => updateProps(property.name, value, property.default), property.type === "image" ? "image name" : "");
+      const field = textField(
+        property.name,
+        current === undefined ? "" : String(current),
+        (value) => updateProps(property.name, value, property.default),
+        property.type === "image" ? "image name" : "",
+      );
       box.appendChild(field);
     }
   }
@@ -349,12 +367,16 @@ export function renderSlotInspector(editor: Editor, container: HTMLElement, node
   const box = section(container, "Slot");
   if (inMaster) {
     box.appendChild(
-      textField("Slot name", node.slot ?? "", (value) =>
-        updateSelected(editor, (target) => {
-          const name = value.trim();
-          if (name) target.slot = name;
-          else delete target.slot;
-        }), "content"
+      textField(
+        "Slot name",
+        node.slot ?? "",
+        (value) =>
+          updateSelected(editor, (target) => {
+            const name = value.trim();
+            if (name) target.slot = name;
+            else delete target.slot;
+          }),
+        "content",
       ),
     );
     const hint = el("p", "insp-note");

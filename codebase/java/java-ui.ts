@@ -9,8 +9,58 @@ import { libraryObject, listCall, staticCall } from "./library.ts";
 import { linkedPages } from "./page-links.ts";
 import { widgetCall, type WidgetHost } from "./widget-calls.ts";
 import type { Expr, MethodDecl, Stmt } from "./parser.ts";
-import { builderCall, configureAction, factoryCall, GRID_DATA_FIELDS, initial, leaves, nameWidget, numberCall, operate, setGridData, setLayout, shown, stringCall } from "./calls.ts";
-import { ACTION_CALL, Bundle, type ClassInfo, ClassRef, type Color, createWidget, IMAGE_FILE, IMAGE_MAKER, IS_ANDROID, IS_APPLE, isTagged, type JavaSources, Lambda, LimitReached, Obj, OPAQUE, type PageAction, type PageResult, PHONE, PHONE_NAME, type Picture, readable, Scope, type ScreenSize, type Signal, SIZE_GETTER, SWT, SYSTEM_COLORS, Unknown, UNKNOWN_PICTURE, UNWRAPS, type Value, type Widget, widgetOf, WIDGETS } from "./widgets.ts";
+import {
+  builderCall,
+  configureAction,
+  factoryCall,
+  GRID_DATA_FIELDS,
+  initial,
+  leaves,
+  nameWidget,
+  numberCall,
+  operate,
+  setGridData,
+  setLayout,
+  shown,
+  stringCall,
+} from "./calls.ts";
+import {
+  ACTION_CALL,
+  Bundle,
+  type ClassInfo,
+  ClassRef,
+  type Color,
+  createWidget,
+  IMAGE_FILE,
+  IMAGE_MAKER,
+  IS_ANDROID,
+  IS_APPLE,
+  isTagged,
+  type JavaSources,
+  Lambda,
+  LimitReached,
+  Obj,
+  OPAQUE,
+  type PageAction,
+  type PageResult,
+  PHONE,
+  PHONE_NAME,
+  type Picture,
+  readable,
+  Scope,
+  type ScreenSize,
+  type Signal,
+  SIZE_GETTER,
+  SWT,
+  SYSTEM_COLORS,
+  Unknown,
+  UNKNOWN_PICTURE,
+  UNWRAPS,
+  type Value,
+  type Widget,
+  widgetOf,
+  WIDGETS,
+} from "./widgets.ts";
 
 // ------------------------------------------------------------ the interpreter
 
@@ -61,7 +111,11 @@ export class JavaUi {
     for (const constant of cls.decl.constants) {
       const value = values.get(constant.name) as Obj;
       this.guard(() => {
-        this.construct(value, cls, constant.args.map((arg) => this.eval(arg, scope)));
+        this.construct(
+          value,
+          cls,
+          constant.args.map((arg) => this.eval(arg, scope)),
+        );
         return undefined;
       });
     }
@@ -99,7 +153,8 @@ export class JavaUi {
   // ---------------------------------------------------------- objects
 
   private instantiate(cls: ClassInfo, args: Value[], scope: Scope | null = null): Value {
-    if (cls.decl.kind === "interface" || this.classes.lineage(cls).base === "Shell" || (!this.classes.widgetKind(cls) && OPAQUE.test(cls.decl.name))) return new Unknown(cls.decl.name);
+    if (cls.decl.kind === "interface" || this.classes.lineage(cls).base === "Shell" || (!this.classes.widgetKind(cls) && OPAQUE.test(cls.decl.name)))
+      return new Unknown(cls.decl.name);
     const object = new Obj(cls, null, scope);
     this.construct(object, cls, args);
     return object;
@@ -110,7 +165,8 @@ export class JavaUi {
     const scope = new Scope(object, cls, object.scope);
     if (body) this.bind(scope, body, args);
     const [first, ...rest] = body?.body ?? [];
-    const explicit = first?.k === "expr" && first.expr.k === "call" && first.expr.target === null && ["this", "super"].includes(first.expr.name) ? first.expr : null;
+    const explicit =
+      first?.k === "expr" && first.expr.k === "call" && first.expr.target === null && ["this", "super"].includes(first.expr.name) ? first.expr : null;
     if (explicit?.name === "this") {
       const others = cls.decl.constructors.filter((entry) => entry !== body);
       const values = explicit.args.map((arg) => this.eval(arg, scope));
@@ -126,7 +182,12 @@ export class JavaUi {
     const forParent = explicit ? explicit.args.map((arg) => this.eval(arg, scope)) : object.cls === cls && !body ? args : [];
     if (parent) this.construct(object, parent, forParent);
     else if (cls.decl.parent) this.constructNative(object, cls.decl.parent, forParent);
-    for (const field of own) if (field.init) object.fields.set(field.name, this.guard(() => this.eval(field.init!, scope)));
+    for (const field of own)
+      if (field.init)
+        object.fields.set(
+          field.name,
+          this.guard(() => this.eval(field.init!, scope)),
+        );
     this.run(explicit ? rest : (body?.body ?? []), scope);
   }
 
@@ -280,7 +341,8 @@ export class JavaUi {
       return !(value instanceof Unknown) && this.eval(label, scope) === value;
     };
     let start = expr.cases.findIndex((entry) => entry.labels?.some(matches));
-    if (start < 0 && value instanceof Unknown) start = expr.cases.findIndex((entry) => entry.labels?.some((label) => label.k === "name" && PHONE_NAME.test(label.name)));
+    if (start < 0 && value instanceof Unknown)
+      start = expr.cases.findIndex((entry) => entry.labels?.some((label) => label.k === "name" && PHONE_NAME.test(label.name)));
     if (start < 0 && value instanceof Unknown) start = expr.cases.findIndex((entry) => entry.body.length > 0 && !leaves(entry.body));
     if (start < 0) start = expr.cases.findIndex((entry) => entry.labels === null);
     if (start < 0) return null;
@@ -395,7 +457,8 @@ export class JavaUi {
       }
       if (target.name === "SWT") return SWT[name] ?? new Unknown(name);
       if (/^String(Utils)?$/.test(target.name)) return name === "SPACE" ? " " : "";
-      if (/^(NumberUtils|Integer|BigDecimal|BigInteger|Long)$/.test(target.name)) return name.includes("ZERO") ? 0 : name.includes("ONE") ? 1 : new Unknown(name);
+      if (/^(NumberUtils|Integer|BigDecimal|BigInteger|Long)$/.test(target.name))
+        return name.includes("ZERO") ? 0 : name.includes("ONE") ? 1 : new Unknown(name);
       if (target.name === "Boolean") return name === "TRUE";
       return /^[A-Z][a-z]/.test(name) ? new ClassRef(name, null) : new Unknown(name);
     }
@@ -497,7 +560,6 @@ export class JavaUi {
     const widget = this.widgetFor(type, args);
     if (widget) return widget;
     return libraryObject(type, args) ?? this.pictureFrom(type, args, null, cls) ?? new Unknown(type);
-
   }
 
   // ---------------------------------------------------------- calls
@@ -559,7 +621,8 @@ export class JavaUi {
       if (/^(forEach|ifPresent)$/.test(name)) this.callLambda(args[0], [new Unknown(target.label)]);
       if (SIZE_GETTER.test(name)) return { t: "area", ...this.screen };
       if (UNWRAPS.test(name)) return target;
-      if (name === "format" && target.label === "DecimalFormat" && typeof args[0] === "number") return args[0].toLocaleString(this.sources.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (name === "format" && target.label === "DecimalFormat" && typeof args[0] === "number")
+        return args[0].toLocaleString(this.sources.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       return new Unknown(name);
     }
     if (target === null || target === undefined) return new Unknown(name);
@@ -602,7 +665,8 @@ export class JavaUi {
     if (target.info) {
       const bundle = name === "get" ? this.bundleOf(target.info) : null;
       if (bundle) return bundle;
-      if (target.info.decl.kind === "enum" && name === "values") return [...this.statics(target.info).values()].filter((value) => value instanceof Obj && value.constant !== null);
+      if (target.info.decl.kind === "enum" && name === "values")
+        return [...this.statics(target.info).values()].filter((value) => value instanceof Obj && value.constant !== null);
       if (/^get(Declared)?Field$/.test(name) && typeof args[0] === "string") return { t: "member", name: args[0] };
       const found = this.classes.findMethod(target.info, name, args.length);
       const result = found ? this.invoke(found.cls, this.classes.overload(found, args), null, args) : new Unknown(name);
@@ -610,7 +674,6 @@ export class JavaUi {
     }
     if (name.endsWith("Instance")) return this.singleton(args[0]) ?? new Unknown(target.name);
     return staticCall(target.name, name, args, (bundle) => this.sources.messages(bundle));
-
   }
 
   /** Holders of session-wide instances are given the class to create. */
@@ -662,7 +725,11 @@ export class JavaUi {
     const popup = new Obj(cls);
     const [first] = cls.decl.constructors;
     try {
-      this.construct(popup, cls, (first?.params ?? []).map((param) => new Unknown(param.name)));
+      this.construct(
+        popup,
+        cls,
+        (first?.params ?? []).map((param) => new Unknown(param.name)),
+      );
       for (const resizer of this.resizers) this.guard(() => this.callLambda(resizer, [new Unknown("event")]));
     } catch (error) {
       if (!(error instanceof LimitReached)) throw error;

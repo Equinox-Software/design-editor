@@ -4,7 +4,20 @@ import { readFlow } from "../../src/core/flow.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { screenMapOf } from "../../src/exchange/screen-map.ts";
-import { addLanguage, messageFile, messageFiles, missingTexts, readLanguage, renameKey, setTranslation, suggestKey, takeMessages, targetLanguages, textRows, translated } from "../../src/core/translations.ts";
+import {
+  addLanguage,
+  messageFile,
+  messageFiles,
+  missingTexts,
+  readLanguage,
+  renameKey,
+  setTranslation,
+  suggestKey,
+  takeMessages,
+  targetLanguages,
+  textRows,
+  translated,
+} from "../../src/core/translations.ts";
 import { zipFiles } from "../../src/exchange/zip.ts";
 
 const DESIGN = `name "App"
@@ -39,7 +52,10 @@ describe("translations", () => {
   test("every text with words gets a key both apps can use", () => {
     expect(suggestKey("Login page", "Forgot password?")).toBe("LoginPage_forgotPassword");
     expect(suggestKey("Übersicht", "Straße")).toBe("Ubersicht_strasse");
-    expect(textRows(parseDesign(DESIGN)).map(({ key, source }) => [key, source])).toEqual([["Login_gruss", "Hallo {name}"], ["Login_send", "Größe wählen"]]);
+    expect(textRows(parseDesign(DESIGN)).map(({ key, source }) => [key, source])).toEqual([
+      ["Login_gruss", "Hallo {name}"],
+      ["Login_send", "Größe wählen"],
+    ]);
   });
 
   test("two texts never share a key", () => {
@@ -108,7 +124,10 @@ describe("message files", () => {
 });
 
 test("a zip holds every file under its name", async () => {
-  const bytes = zipFiles([{ name: "a.txt", text: "Größe" }, { name: "b.json", text: "{}" }]);
+  const bytes = zipFiles([
+    { name: "a.txt", text: "Größe" },
+    { name: "b.json", text: "{}" },
+  ]);
   const view = new DataView(bytes.buffer);
   expect(view.getUint32(0, true)).toBe(0x04034b50);
   const size = view.getUint32(18, true);
@@ -125,7 +144,8 @@ describe("BPMN", () => {
     const doc = parseDesign(source);
     return bpmnXml(screenMapOf(readFlow(doc), doc), doc.name);
   };
-  const screen = (name: string, x: number, links: string[]): string => `frame "${name}" ${x} 0 320 480 {\n${links.map((target, index) => `  rect "To ${target}" 20 ${20 + index * 60} 200 40 {\n    link "${target}"\n  }\n`).join("")}}\n`;
+  const screen = (name: string, x: number, links: string[]): string =>
+    `frame "${name}" ${x} 0 320 480 {\n${links.map((target, index) => `  rect "To ${target}" 20 ${20 + index * 60} 200 40 {\n    link "${target}"\n  }\n`).join("")}}\n`;
 
   test("every reference leads to an element, and every element has a shape", () => {
     const text = xml(`name "A & <B>"\n\n${screen("Home", 0, ["Cart", "Search"])}\n${screen("Cart", 400, [])}\n${screen("Search", 800, ["Home"])}`);

@@ -32,6 +32,16 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### Changed
 
+- **First-run tour** - on the first start of the editor on a system, a short and
+  skippable tour introduces the canvas, tools, layers, inspector and views. It
+  remembers on that browser that it was seen, and can be opened again from
+  Settings, the menu or the command palette.
+- **Tailwind and daisyUI styling** - the tour, confirmation dialogs and new UI
+  use Tailwind CSS and daisyUI components with themes matched to Slate's light,
+  dark and custom palettes.
+- **Faster editing on large designs** - dragging, panning and selecting stay
+  responsive in big files, text-heavy layouts and design checks run several
+  times faster, and panels reuse their work when nothing visible changed.
 - **Screen map** - drawn with icons, states and labels instead of small pictures, in the
   editor and in the PDF, and large enough to read.
 - **Switching the framework** - the warning lists the used components the new framework does not

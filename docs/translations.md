@@ -20,9 +20,9 @@ the same key and text share one row. Texts without letters, such as prices, are 
 
 ## Message files
 
-| App | Files |
-| --- | --- |
-| **React** (react-intl) | `messages.json` in English, `messages_de.json` and so on |
+| App                      | Files                                                                                    |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| **React** (react-intl)   | `messages.json` in English, `messages_de.json` and so on                                 |
 | **Tabris** (Eclipse NLS) | `messages.properties` in German, `messages_en.properties` and so on, and `Messages.java` |
 
 `Download` packs all languages into one ZIP. Which language goes into the file without a

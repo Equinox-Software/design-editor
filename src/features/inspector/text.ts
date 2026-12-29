@@ -11,45 +11,71 @@ export function renderTextInspector(editor: Editor, container: HTMLElement, node
   const textSection = section(container, "Text");
   const textRow = el("div", "insp-row");
   textRow.append(
-    numberField("Size", node.fontSize, (value) => updateSelected(editor, (target) => { target.fontSize = Math.max(1, value); })),
-    numberField("Weight", node.fontWeight, (value) => updateSelected(editor, (target) => { target.fontWeight = Math.min(900, Math.max(100, value)); })),
+    numberField("Size", node.fontSize, (value) =>
+      updateSelected(editor, (target) => {
+        target.fontSize = Math.max(1, value);
+      }),
+    ),
+    numberField("Weight", node.fontWeight, (value) =>
+      updateSelected(editor, (target) => {
+        target.fontWeight = Math.min(900, Math.max(100, value));
+      }),
+    ),
   );
   textSection.appendChild(textRow);
   const colorRow = el("div", "insp-row");
-  colorRow.appendChild(colorField(editor, node.textColor, (value) => updateSelected(editor, (target) => { target.textColor = value; })));
+  colorRow.appendChild(
+    colorField(editor, node.textColor, (value) =>
+      updateSelected(editor, (target) => {
+        target.textColor = value;
+      }),
+    ),
+  );
   textSection.appendChild(colorRow);
   const alignSeg = el("div", "seg");
   for (const option of ["left", "center", "right"] as const) {
     const button = el("button", option === node.align ? "active" : "");
     button.type = "button";
     button.textContent = option;
-    button.addEventListener("click", () => updateSelected(editor, (target) => { target.align = option; }));
+    button.addEventListener("click", () =>
+      updateSelected(editor, (target) => {
+        target.align = option;
+      }),
+    );
     alignSeg.appendChild(button);
   }
   textSection.appendChild(alignSeg);
   textSection.appendChild(
-    textField("Font", node.fontFamily ?? "", (value) =>
-      updateSelected(editor, (target) => {
-        const family = value.trim();
-        if (family) target.fontFamily = family;
-        else delete target.fontFamily;
-      }),
+    textField(
+      "Font",
+      node.fontFamily ?? "",
+      (value) =>
+        updateSelected(editor, (target) => {
+          const family = value.trim();
+          if (family) target.fontFamily = family;
+          else delete target.fontFamily;
+        }),
       "Inter, sans-serif",
     ),
   );
   const typographyRow = el("div", "insp-row");
   typographyRow.append(
-    stepInput(numberField("Line height", node.lineHeight ?? 1.3, (value) =>
-      updateSelected(editor, (target) => {
-        if (!(value > 0)) return;
-        if (value === 1.3) delete target.lineHeight;
-        else target.lineHeight = value;
-      })), "0.1"),
+    stepInput(
+      numberField("Line height", node.lineHeight ?? 1.3, (value) =>
+        updateSelected(editor, (target) => {
+          if (!(value > 0)) return;
+          if (value === 1.3) delete target.lineHeight;
+          else target.lineHeight = value;
+        }),
+      ),
+      "0.1",
+    ),
     numberField("Letter spacing", node.letterSpacing ?? 0, (value) =>
       updateSelected(editor, (target) => {
         if (value === 0) delete target.letterSpacing;
         else target.letterSpacing = value;
-      })),
+      }),
+    ),
   );
   textSection.appendChild(typographyRow);
   textSection.appendChild(node.runs?.length ? runsEditor(editor, node) : richTextButton(editor));

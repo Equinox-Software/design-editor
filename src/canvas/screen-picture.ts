@@ -24,7 +24,13 @@ export function createScreenPicture(): ScreenPicture {
       const layout = computeLayout(page);
       element.style.width = `${node.w * scale}px`;
       element.style.height = `${node.h * scale}px`;
-      renderCanvas(refs, page, layout, { zoom: scale, panX: 0, panY: 0 }, { selection: [], hoverId: null, marquee: null, editingId: null, comments: [], showComments: false, look });
+      renderCanvas(
+        refs,
+        page,
+        layout,
+        { zoom: scale, panX: 0, panY: 0 },
+        { selection: [], hoverId: null, marquee: null, editingId: null, comments: [], showComments: false, look },
+      );
       return layout;
     },
   };

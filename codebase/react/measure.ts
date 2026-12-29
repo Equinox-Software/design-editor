@@ -97,7 +97,28 @@ export function naturalWidthOfElement(element: JsxElement, ctx: RenderContext, p
   if (tag === "Slider" || (tag === "input" && (stringAttr(element, "type") === "range" || style.classes.includes("range")))) return null;
   if (tag === "ListItemIcon" || tag === "ListItemAvatar") return tag === "ListItemAvatar" ? 40 : 24;
   if (tag === "CardMedia" || tag === "img") return null;
-  if (["form", "section", "main", "header", "footer", "nav", "article", "aside", "ul", "ol", "fieldset", "FormControl", "FormGroup", "RadioGroup", "TextField", "Select", "Autocomplete"].includes(tag)) return null;
+  if (
+    [
+      "form",
+      "section",
+      "main",
+      "header",
+      "footer",
+      "nav",
+      "article",
+      "aside",
+      "ul",
+      "ol",
+      "fieldset",
+      "FormControl",
+      "FormGroup",
+      "RadioGroup",
+      "TextField",
+      "Select",
+      "Autocomplete",
+    ].includes(tag)
+  )
+    return null;
   if (element.fragment) {
     if (element.children.length === 1) {
       const only = element.children[0];
@@ -130,8 +151,21 @@ export function naturalWidthOfChild(child: JsxChild, ctx: RenderContext): number
 }
 
 const COMPACT_TAGS = new Set([
-  "Button", "LoadingButton", "IconButton", "Fab", "ToggleButton", "Chip", "Avatar", "Checkbox", "Switch", "Radio",
-  "FormControlLabel", "Tab", "ListItemIcon", "ListItemAvatar", "CircularProgress",
+  "Button",
+  "LoadingButton",
+  "IconButton",
+  "Fab",
+  "ToggleButton",
+  "Chip",
+  "Avatar",
+  "Checkbox",
+  "Switch",
+  "Radio",
+  "FormControlLabel",
+  "Tab",
+  "ListItemIcon",
+  "ListItemAvatar",
+  "CircularProgress",
 ]);
 
 function isCompactElement(element: JsxElement, ctx: RenderContext, style: BoxStyle): boolean {

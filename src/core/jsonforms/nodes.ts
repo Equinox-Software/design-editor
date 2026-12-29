@@ -78,7 +78,7 @@ export function refreshControlNode(node: DesignNode, dataSchema?: unknown, messa
     }
     height = 24;
   } else if (info.kind === "slider") {
-    let y = labelRow(0);
+    const y = labelRow(0);
     children.push(rectNode("Rail", 0, y + 18, width, 4, { fill: "#DDE1E8", radius: 2 }));
     children.push(createNode("ellipse", { name: "Knob", x: Math.round(width * 0.45), y: y + 10, w: 20, h: 20, fill: "#4F6BF0", radius: 0 }));
     children.push(textNode("Value", info.hint || "50", width - 40, y + 12, 40, 16, { fontSize: 12, textColor: "#5B6472", align: "right" }));
@@ -88,19 +88,23 @@ export function refreshControlNode(node: DesignNode, dataSchema?: unknown, messa
     const shown = info.choices.slice(0, 4);
     const choices = shown.length > 0 ? shown : ["Option A", "Option B"];
     for (const choice of choices) {
-      children.push(createNode("ellipse", { name: "Radio", x: 1, y: y + 3, w: 14, h: 14, fill: "#FFFFFF", radius: 0, border: { color: "#9AA3B2", width: 1.5 } }));
+      children.push(
+        createNode("ellipse", { name: "Radio", x: 1, y: y + 3, w: 14, h: 14, fill: "#FFFFFF", radius: 0, border: { color: "#9AA3B2", width: 1.5 } }),
+      );
       children.push(textNode("Option", choice, 24, y + 1, width - 24, 18, { fontSize: 13 }));
       y += 22;
     }
     height = y;
   } else if (info.kind === "array" || info.kind === "object") {
-    let y = labelRow(0);
+    const y = labelRow(0);
     const input = rectNode("Input", 0, y, width, 44, { fill: "#FFFFFF", radius: 8, border: { color: "#C6CBD4", width: 1 } });
-    input.children.push(textNode("Hint", info.kind === "array" ? "list of items" : "nested object", 12, 12, width - 24, 18, { fontSize: 13, textColor: "#98A1AE" }));
+    input.children.push(
+      textNode("Hint", info.kind === "array" ? "list of items" : "nested object", 12, 12, width - 24, 18, { fontSize: 13, textColor: "#98A1AE" }),
+    );
     children.push(input);
     height = y + 44;
   } else {
-    let y = labelRow(0);
+    const y = labelRow(0);
     const inputHeight = info.kind === "textarea" ? 76 : 40;
     const glyph = info.kind === "select" || info.kind === "autocomplete" ? "▾" : info.kind === "date" ? "▦" : "";
     const input = rectNode("Input", 0, y, width, inputHeight, { fill: "#FFFFFF", radius: 8, border: { color: "#C6CBD4", width: 1 } });

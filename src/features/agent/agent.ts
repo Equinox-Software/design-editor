@@ -279,10 +279,7 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
     const targets = selectedNodes(work, selection);
     for (const node of targets) node.name = name;
     return {
-      reply:
-        targets.length === 1
-          ? `Renamed the layer to "${name}".`
-          : `Renamed ${plural(targets.length, "layer")} to "${name}".`,
+      reply: targets.length === 1 ? `Renamed the layer to "${name}".` : `Renamed ${plural(targets.length, "layer")} to "${name}".`,
       doc: work,
       changedIds: targets.map((node) => node.id),
     };
@@ -327,14 +324,8 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
         cursor += node.w + gap;
       }
     }
-    const contentW =
-      dir === "column"
-        ? Math.max(...picked.map((node) => node.w))
-        : picked.reduce((sum, node) => sum + node.w, 0) + gap * (picked.length - 1);
-    const contentH =
-      dir === "column"
-        ? picked.reduce((sum, node) => sum + node.h, 0) + gap * (picked.length - 1)
-        : Math.max(...picked.map((node) => node.h));
+    const contentW = dir === "column" ? Math.max(...picked.map((node) => node.w)) : picked.reduce((sum, node) => sum + node.w, 0) + gap * (picked.length - 1);
+    const contentH = dir === "column" ? picked.reduce((sum, node) => sum + node.h, 0) + gap * (picked.length - 1) : Math.max(...picked.map((node) => node.h));
     const frame = createNode("frame", {
       name: "Stack",
       x: minX - pad,
@@ -424,10 +415,7 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
     const targets = selectedNodes(work, selection);
     for (const node of targets) node.fill = value;
     return {
-      reply:
-        targets.length === 1
-          ? `Set fill to ${value}.`
-          : `Set fill to ${value} on ${plural(targets.length, "layer")}.`,
+      reply: targets.length === 1 ? `Set fill to ${value}.` : `Set fill to ${value} on ${plural(targets.length, "layer")}.`,
       doc: work,
       changedIds: targets.map((node) => node.id),
     };

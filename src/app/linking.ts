@@ -22,11 +22,15 @@ export function createLinking(editor: Editor, stage: HTMLElement, viewport: HTML
   bar.append(text, button("primary-btn", "Done", stop, "Back to the requirements (Esc)"));
   stage.append(bar);
 
-  window.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || editor.linking === null) return;
-    event.stopImmediatePropagation();
-    stop();
-  }, true);
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || editor.linking === null) return;
+      event.stopImmediatePropagation();
+      stop();
+    },
+    true,
+  );
 
   return {
     start(ref) {

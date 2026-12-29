@@ -38,7 +38,8 @@ const PAGE = 15;
 /** How many versions the server lists. */
 const MAX_ENTRIES = 50;
 
-const layerLine = ({ kind, path, details }: LayerChange): string => (kind === "added" ? `${path} added` : kind === "removed" ? `${path} removed` : `${path}: ${details.join(", ")}`);
+const layerLine = ({ kind, path, details }: LayerChange): string =>
+  kind === "added" ? `${path} added` : kind === "removed" ? `${path} removed` : `${path}: ${details.join(", ")}`;
 
 /** What a version changed, one line per layer, the most telling first. */
 export function changeLines({ screens, tokens }: Comparison): string[] {
@@ -46,8 +47,12 @@ export function changeLines({ screens, tokens }: Comparison): string[] {
   return [
     ...own("added", "New screen"),
     ...own("removed", "Removed screen"),
-    ...screens.filter(({ kind }) => kind === "changed").flatMap(({ name, layers }) => layers.map((layer) => (layer.path === name ? layerLine(layer) : `${name} › ${layerLine(layer)}`))),
-    ...tokens.map(({ name, before, after }) => (before === null ? `Color ${name} added` : after === null ? `Color ${name} removed` : `Color ${name}: ${before} → ${after}`)),
+    ...screens
+      .filter(({ kind }) => kind === "changed")
+      .flatMap(({ name, layers }) => layers.map((layer) => (layer.path === name ? layerLine(layer) : `${name} › ${layerLine(layer)}`))),
+    ...tokens.map(({ name, before, after }) =>
+      before === null ? `Color ${name} added` : after === null ? `Color ${name} removed` : `Color ${name}: ${before} → ${after}`,
+    ),
   ];
 }
 
@@ -82,7 +87,9 @@ export function createHistoryView(editor: Editor, container: HTMLElement, summar
     const key = `${project}\n${path}\n${entry.hash}`;
     let doc = docs.get(key);
     if (!doc) {
-      doc = readFileAt(project, entry.hash, path, request).then(parseDesign).catch(() => null);
+      doc = readFileAt(project, entry.hash, path, request)
+        .then(parseDesign)
+        .catch(() => null);
       docs.set(key, doc);
       // Large designs add up; the last few are enough to go on comparing neighbours.
       if (docs.size > 6) docs.delete(docs.keys().next().value!);
@@ -170,7 +177,13 @@ export function createHistoryView(editor: Editor, container: HTMLElement, summar
     if (web) Object.assign(hash, { href: web, target: "_blank", rel: "noreferrer", title: "Open at the git provider" });
     head.append(time, el("strong", "history-note", isPlain ? "Saved" : entry.subject), el("span", "history-author", entry.author), hash);
     head.append(
-      glyphButton("link-btn", "compare", "Compare", "Compare with the open design", () => void docAt(entry).then((doc) => (doc ? hooks.compare(entry, doc) : hooks.toast("The design cannot be read in this version", "error")))),
+      glyphButton(
+        "link-btn",
+        "compare",
+        "Compare",
+        "Compare with the open design",
+        () => void docAt(entry).then((doc) => (doc ? hooks.compare(entry, doc) : hooks.toast("The design cannot be read in this version", "error"))),
+      ),
       glyphButton("link-btn", "restore", "Bring back", "Bring this version back onto the canvas", () => void bringBack(entry)),
     );
     const holder = el("div", "history-what");

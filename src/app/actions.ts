@@ -38,4 +38,5 @@ export interface Actions {
   chooseLook(look: Look): void;
   openTheme(): void;
   docs(page?: string): void;
+  welcomeTour(): void;
 }

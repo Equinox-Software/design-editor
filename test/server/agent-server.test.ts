@@ -30,7 +30,10 @@ const run: T3Run = async (folder, args, input) => {
   if (command === "thread show") {
     return {
       thread: { threadId: THREAD, title: "Login", status: "running", latestRunId: "run-2", pendingRequestCount: 0 },
-      messages: [{ role: "assistant", runId: "run-1", text: "Earlier" }, { role: "user", runId: "run-2", text: "Go on" }],
+      messages: [
+        { role: "assistant", runId: "run-1", text: "Earlier" },
+        { role: "user", runId: "run-2", text: "Go on" },
+      ],
       error: null,
     };
   }
@@ -39,7 +42,8 @@ const run: T3Run = async (folder, args, input) => {
 
 const ask = (path: string, init: RequestInit = {}, address: string | null = LOCAL, host = "localhost:5000") =>
   handleAgentRequest(new Request(`http://${host}${path}`, init), { address, root, run });
-const post = (path: string, body: unknown, method = "POST") => ask(path, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const post = (path: string, body: unknown, method = "POST") =>
+  ask(path, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "slate-agent-"));
@@ -79,12 +83,18 @@ describe("T3 Code threads", () => {
   });
 
   test("starts a thread with the instruction over stdin and the path of the design", async () => {
-    const response = await post("/api/agent/threads", { project: "shop", path: "login.slate", place: "design", title: 'Login" & del *', message: "Make the button blue & \"bold\"" });
+    const response = await post("/api/agent/threads", {
+      project: "shop",
+      path: "login.slate",
+      place: "design",
+      title: 'Login" & del *',
+      message: 'Make the button blue & "bold"',
+    });
     expect(response!.status).toBe(201);
     expect(await response!.json()).toMatchObject({ id: THREAD, link: null, isWorking: true });
     const start = calls.at(-1)!;
     expect(start.args).toEqual(["thread", "start", ".", "-", "--title", "Design: Login del"]);
-    expect(start.input).toStartWith("Make the button blue & \"bold\"\n");
+    expect(start.input).toStartWith('Make the button blue & "bold"\n');
     expect(start.input).toContain(join(root, "shop", "login.slate"));
   });
 

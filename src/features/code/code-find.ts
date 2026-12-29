@@ -59,7 +59,15 @@ export function createFindBar(element: HTMLTextAreaElement, host: FindHost): Fin
   };
 
   const showCount = (): void => {
-    count.textContent = query.classList.contains("invalid") ? "Not a pattern" : !query.value ? "" : matches.length === 0 ? "Not found" : currentMatch < 0 ? `${matches.length} found` : `${currentMatch + 1} of ${matches.length}`;
+    count.textContent = query.classList.contains("invalid")
+      ? "Not a pattern"
+      : !query.value
+        ? ""
+        : matches.length === 0
+          ? "Not found"
+          : currentMatch < 0
+            ? `${matches.length} found`
+            : `${currentMatch + 1} of ${matches.length}`;
   };
 
   const goTo = (index: number): void => {
@@ -94,7 +102,13 @@ export function createFindBar(element: HTMLTextAreaElement, host: FindHost): Fin
     if (matches.length === 0) return;
     const amount = matches.length;
     const caret = element.selectionStart;
-    host.apply({ from: 0, to: element.value.length, insert: replaceMatches(element.value, matches, query.value, replacement.value, how), start: caret, end: caret });
+    host.apply({
+      from: 0,
+      to: element.value.length,
+      insert: replaceMatches(element.value, matches, query.value, replacement.value, how),
+      start: caret,
+      end: caret,
+    });
     count.textContent = `${amount} replaced`;
   };
 
@@ -127,7 +141,10 @@ export function createFindBar(element: HTMLTextAreaElement, host: FindHost): Fin
     return node;
   };
 
-  for (const [input, label] of [[query, "Find"], [replacement, "Replace with"]] as const) {
+  for (const [input, label] of [
+    [query, "Find"],
+    [replacement, "Replace with"],
+  ] as const) {
     input.type = "text";
     input.placeholder = label;
     input.spellcheck = false;
@@ -136,7 +153,13 @@ export function createFindBar(element: HTMLTextAreaElement, host: FindHost): Fin
   query.addEventListener("input", () => {
     refresh();
     const caret = element.selectionStart;
-    if (matches.length > 0) goTo(Math.max(0, matches.findIndex(({ start }) => start >= caret)));
+    if (matches.length > 0)
+      goTo(
+        Math.max(
+          0,
+          matches.findIndex(({ start }) => start >= caret),
+        ),
+      );
   });
   bar.append(
     query,

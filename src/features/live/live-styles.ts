@@ -34,7 +34,10 @@ export interface StylePanel {
   clear(): void;
 }
 
-export function createStylePanel(elements: StylePanelElements, changes: { apply(prop: string, value: string): void; clear(prop: string, selector?: string): void }): StylePanel {
+export function createStylePanel(
+  elements: StylePanelElements,
+  changes: { apply(prop: string, value: string): void; clear(prop: string, selector?: string): void },
+): StylePanel {
   let selection: { info: LiveElementInfo; styles: Record<string, string> } | null = null;
   let applied: LiveOverride[] = [];
   const rows = new Map<string, HTMLElement>();

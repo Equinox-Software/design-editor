@@ -8,7 +8,9 @@ async function cropToElement(track: MediaStreamTrack | undefined, element: HTMLE
   const croppable = track as (MediaStreamTrack & { cropTo?: (target: unknown) => Promise<void> }) | undefined;
   if (!CropTarget || !croppable?.cropTo) return;
   // Rejects when another tab or a window was chosen, which is then recorded whole.
-  await CropTarget.fromElement(element).then((target) => croppable.cropTo!(target)).catch(() => undefined);
+  await CropTarget.fromElement(element)
+    .then((target) => croppable.cropTo!(target))
+    .catch(() => undefined);
 }
 
 interface ActiveRecording {
@@ -68,7 +70,11 @@ export function createPageRecorder(page: HTMLElement, hooks: RecorderHooks): Pag
     }
     hooks.setStatus("Share this tab to record the page…");
     try {
-      const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false, preferCurrentTab: true } as DisplayMediaStreamOptions);
+      const stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: 30 },
+        audio: false,
+        preferCurrentTab: true,
+      } as DisplayMediaStreamOptions);
       await cropToElement(stream.getVideoTracks()[0], page);
       const mimeType = VIDEO_TYPES.find((type) => MediaRecorder.isTypeSupported?.(type));
       const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);

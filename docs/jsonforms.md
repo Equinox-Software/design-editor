@@ -26,7 +26,7 @@ before it goes into a React app.
    - the canvas draws each control as the MUI control it will become, with a
      badge naming the renderer.
 5. **Export from canvas** (or **Download .ui.json**) writes the ui schema back;
-   **Download layout + data** saves one bundle file with the ui schema *and*
+   **Download layout + data** saves one bundle file with the ui schema _and_
    the data schema, which **Open** reads back in a single step.
 
 Forms of a connected codebase can be drawn without copying them here, see
@@ -64,20 +64,20 @@ The preview follows the testers of JSONForms' MUI renderer set: the data
 schema at a control's scope decides the component, and `options` can override
 it.
 
-| Scope schema / options | MUI component |
-| --- | --- |
-| `string` | `MuiTextField` |
-| `string` + `enum` | `MuiSelect` |
-| `enum` + `options.autocomplete` | `MuiAutocomplete` |
+| Scope schema / options                     | MUI component                |
+| ------------------------------------------ | ---------------------------- |
+| `string`                                   | `MuiTextField`               |
+| `string` + `enum`                          | `MuiSelect`                  |
+| `enum` + `options.autocomplete`            | `MuiAutocomplete`            |
 | `array` of `enum` + `options.autocomplete` | `MuiAutocomplete` (multiple) |
-| `boolean` | `MuiCheckbox` |
-| `boolean` + `options.toggle` | `MuiSwitch` |
-| `number` / `integer` | `MuiTextField` (number) |
-| number + `options.slider` | `MuiSlider` |
-| `string` + `format: date` | `MuiDatePicker` |
-| `string` + `options.multi` | `MuiTextField` (multiline) |
-| enum + `options.format: "radio"` | `MuiRadioGroup` |
-| `options.format: "radio"` | `MuiRadioGroup` |
+| `boolean`                                  | `MuiCheckbox`                |
+| `boolean` + `options.toggle`               | `MuiSwitch`                  |
+| `number` / `integer`                       | `MuiTextField` (number)      |
+| number + `options.slider`                  | `MuiSlider`                  |
+| `string` + `format: date`                  | `MuiDatePicker`              |
+| `string` + `options.multi`                 | `MuiTextField` (multiline)   |
+| enum + `options.format: "radio"`           | `MuiRadioGroup`              |
+| `options.format: "radio"`                  | `MuiRadioGroup`              |
 
 Custom renderers are fine too: unknown element types, options and keys are
 kept verbatim in the ui schema round-trip; only the preview falls back.

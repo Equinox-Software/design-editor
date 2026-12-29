@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { createDoc, createNode, findNode, walkNodes, type DesignDoc } from "../../src/core/model.ts";
+import { createDoc, createNode, findNode, type DesignDoc } from "../../src/core/model.ts";
 import { Editor } from "../../src/core/state.ts";
 import { linkOf } from "../../src/core/flow.ts";
 import { pickLayer } from "../../src/canvas/pick-layer.ts";
@@ -81,7 +81,16 @@ function sampleDoc(): DesignDoc {
 describe("canvas keyboard shortcuts", () => {
   test("tool keys switch tools and Escape resets them", () => {
     const { editor, key } = setup();
-    const tools: Array<[string, string]> = [["h", "hand"], ["f", "frame"], ["r", "rect"], ["o", "ellipse"], ["t", "text"], ["i", "icon"], ["m", "image"], ["c", "comment"]];
+    const tools: Array<[string, string]> = [
+      ["h", "hand"],
+      ["f", "frame"],
+      ["r", "rect"],
+      ["o", "ellipse"],
+      ["t", "text"],
+      ["i", "icon"],
+      ["m", "image"],
+      ["c", "comment"],
+    ];
     for (const [shortcut, tool] of tools) {
       key(shortcut);
       expect(editor.tool).toBe(tool);

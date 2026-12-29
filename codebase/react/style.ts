@@ -81,7 +81,12 @@ function parseShadow(token: string | undefined, ctx: RenderContext): BoxShadow |
   const numbers = [...text.matchAll(/(-?\d+(?:\.\d+)?)px/g)].map((match) => Number(match[1]));
   if (numbers.length >= 2) {
     const [x, y, blur = 0, spread = 0] = numbers;
-    const colorToken = text.replace(/(-?\d+(?:\.\d+)?)px/g, "").replace(/\b(?:solid|inset)\b/g, "").trim().split(/\s+/).find(Boolean);
+    const colorToken = text
+      .replace(/(-?\d+(?:\.\d+)?)px/g, "")
+      .replace(/\b(?:solid|inset)\b/g, "")
+      .trim()
+      .split(/\s+/)
+      .find(Boolean);
     const color = resolveThemeColor(colorToken, ctx) ?? ctx.theme.cardShadow.color;
     return { x, y, blur, spread, color: color === "none" ? "#00000000" : color };
   }
@@ -95,7 +100,12 @@ function parseBorder(text: string | undefined, ctx: RenderContext): Border | nul
   if (value === "none" || value === "0" || value === "0px") return null;
   const widthMatch = value.match(/(\d+(?:\.\d+)?)px/);
   const width = widthMatch ? Number(widthMatch[1]) : 1;
-  const colorToken = value.replace(/\d+(?:\.\d+)?px/g, "").replace(/\b(?:solid|dashed|dotted|double)\b/g, "").trim().split(/\s+/).find(Boolean);
+  const colorToken = value
+    .replace(/\d+(?:\.\d+)?px/g, "")
+    .replace(/\b(?:solid|dashed|dotted|double)\b/g, "")
+    .trim()
+    .split(/\s+/)
+    .find(Boolean);
   const color = resolveThemeColor(colorToken, ctx) ?? ctx.theme.border;
   return { color: color === "none" ? ctx.theme.border : color, width };
 }
@@ -169,9 +179,16 @@ function applyMapValue(style: BoxStyle, key: string, rawValue: string | number |
       else if (value === "block" || value === "inline-block" || value === "inline") style.dir ??= "column";
       break;
     }
-    case "flexDirection": style.dir = directionValue(rawValue) ?? style.dir; break;
-    case "flexWrap": style.wrap = rawValue === "wrap" || rawValue === "wrap-reverse"; break;
-    case "flexFlow": if (String(rawValue).includes("row")) style.dir = "row"; if (String(rawValue).includes("column")) style.dir = "column"; break;
+    case "flexDirection":
+      style.dir = directionValue(rawValue) ?? style.dir;
+      break;
+    case "flexWrap":
+      style.wrap = rawValue === "wrap" || rawValue === "wrap-reverse";
+      break;
+    case "flexFlow":
+      if (String(rawValue).includes("row")) style.dir = "row";
+      if (String(rawValue).includes("column")) style.dir = "column";
+      break;
     case "gap":
     case "columnGap":
     case "rowGap": {
@@ -274,19 +291,26 @@ function applyMapValue(style: BoxStyle, key: string, rawValue: string | number |
       }
       break;
     }
-    case "alignItems": style.align = alignValue(rawValue) ?? style.align; break;
+    case "alignItems":
+      style.align = alignValue(rawValue) ?? style.align;
+      break;
     case "alignSelf": {
       if (rawValue === "center") style.align = "center";
       break;
     }
-    case "justifyContent": style.justify = justifyValue(rawValue) ?? style.justify; break;
+    case "justifyContent":
+      style.justify = justifyValue(rawValue) ?? style.justify;
+      break;
     case "opacity": {
       const value = typeof rawValue === "number" ? rawValue : Number(rawValue);
       if (Number.isFinite(value)) style.opacity = value;
       break;
     }
-    case "overflow": if (rawValue === "hidden") style.wrap = style.wrap; break;
-    case "hidden": if (rawValue === true) style.hidden = true; break;
+    case "overflow":
+      break;
+    case "hidden":
+      if (rawValue === true) style.hidden = true;
+      break;
     default:
       break;
   }
@@ -294,9 +318,33 @@ function applyMapValue(style: BoxStyle, key: string, rawValue: string | number |
 
 function applyDirectProps(style: BoxStyle, element: JsxElement, ctx: RenderContext): void {
   const keys = [
-    "display", "flexDirection", "flexWrap", "gap", "columnGap", "rowGap", "p", "px", "py", "pt", "pb", "pl", "pr",
-    "bgcolor", "color", "borderRadius", "fontSize", "fontWeight", "textAlign", "width", "height", "flex", "flexGrow",
-    "alignItems", "justifyContent", "gridTemplateColumns", "opacity",
+    "display",
+    "flexDirection",
+    "flexWrap",
+    "gap",
+    "columnGap",
+    "rowGap",
+    "p",
+    "px",
+    "py",
+    "pt",
+    "pb",
+    "pl",
+    "pr",
+    "bgcolor",
+    "color",
+    "borderRadius",
+    "fontSize",
+    "fontWeight",
+    "textAlign",
+    "width",
+    "height",
+    "flex",
+    "flexGrow",
+    "alignItems",
+    "justifyContent",
+    "gridTemplateColumns",
+    "opacity",
   ];
   for (const key of keys) {
     const value = attrPrimitive(element.attrs[key]);

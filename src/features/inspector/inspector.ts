@@ -37,7 +37,8 @@ export function syncInspectorGeometry(editor: Editor, container: HTMLElement): v
 }
 
 export function renderInspector(editor: Editor, container: HTMLElement, framework: Framework = "mui"): void {
-  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${editor.cropId ?? ""}:${icons.revision}:${editor.trackedRevision}:${framework}`)) return;
+  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${editor.cropId ?? ""}:${icons.revision}:${editor.trackedRevision}:${framework}`))
+    return;
   container.replaceChildren();
   const ids = editor.selectedIds();
 
@@ -74,13 +75,25 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
   const appearance = section(container, "Appearance");
   const fillRow = el("div", "insp-row");
   fillRow.append(
-    colorField(editor, node.fill, (value) => updateSelected(editor, (target) => { target.fill = value; })),
-    numberField("R", node.radius, (value) => updateSelected(editor, (target) => { target.radius = Math.max(0, value); })),
+    colorField(editor, node.fill, (value) =>
+      updateSelected(editor, (target) => {
+        target.fill = value;
+      }),
+    ),
+    numberField("R", node.radius, (value) =>
+      updateSelected(editor, (target) => {
+        target.radius = Math.max(0, value);
+      }),
+    ),
   );
   appearance.append(fillRow);
   const appearanceRow = el("div", "insp-row");
   appearanceRow.append(
-    numberField("Opacity", node.opacity, (value) => updateSelected(editor, (target) => { target.opacity = Math.min(1, Math.max(0, value)); })),
+    numberField("Opacity", node.opacity, (value) =>
+      updateSelected(editor, (target) => {
+        target.opacity = Math.min(1, Math.max(0, value));
+      }),
+    ),
   );
   appearance.append(appearanceRow);
 
@@ -98,8 +111,12 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
   renderJsonFormsInspector(editor, container, node);
 
   const actions = el("div", "insp-actions");
-  actions.append(glyphAction("duplicate", "Duplicate", "Duplicate", () => duplicateSelection(editor)), glyphAction("trash", "Delete", "Delete (Del)", () => deleteSelection(editor)));
-  if (componentObstacle(editor.doc, node.id) === null) actions.append(glyphAction("component", "Create component", "Create component", () => createComponent(editor)));
+  actions.append(
+    glyphAction("duplicate", "Duplicate", "Duplicate", () => duplicateSelection(editor)),
+    glyphAction("trash", "Delete", "Delete (Del)", () => deleteSelection(editor)),
+  );
+  if (componentObstacle(editor.doc, node.id) === null)
+    actions.append(glyphAction("component", "Create component", "Create component", () => createComponent(editor)));
   container.appendChild(actions);
 }
 
@@ -108,19 +125,38 @@ function renderGeometry(editor: Editor, container: HTMLElement, node: DesignNode
   const geometry = section(container, "Position and size");
   const row1 = el("div", "insp-row");
   row1.append(
-    numberField("X", node.x, (value) => updateSelected(editor, (target) => { target.x = value; })),
-    numberField("Y", node.y, (value) => updateSelected(editor, (target) => { target.y = value; })),
+    numberField("X", node.x, (value) =>
+      updateSelected(editor, (target) => {
+        target.x = value;
+      }),
+    ),
+    numberField("Y", node.y, (value) =>
+      updateSelected(editor, (target) => {
+        target.y = value;
+      }),
+    ),
   );
   const row2 = el("div", "insp-row");
   row2.append(
-    numberField("W", node.w, (value) => updateSelected(editor, (target) => { target.w = Math.max(1, value); })),
-    numberField("H", node.h, (value) => updateSelected(editor, (target) => { target.h = Math.max(1, value); })),
+    numberField("W", node.w, (value) =>
+      updateSelected(editor, (target) => {
+        target.w = Math.max(1, value);
+      }),
+    ),
+    numberField("H", node.h, (value) =>
+      updateSelected(editor, (target) => {
+        target.h = Math.max(1, value);
+      }),
+    ),
   );
   for (const field of [...row1.children, ...row2.children] as HTMLElement[]) field.dataset.geometry = field.textContent ?? "";
   geometry.append(row1, row2);
   if (centeringParent(editor.doc, node.id)) {
     const centerRow = el("div", "insp-row");
-    for (const [axis, label] of [["x", "Center horizontally"], ["y", "Center vertically"]] as const) {
+    for (const [axis, label] of [
+      ["x", "Center horizontally"],
+      ["y", "Center vertically"],
+    ] as const) {
       centerRow.append(glyphAction(`center-${axis}`, label, `${label} in the parent frame`, () => editor.update((doc) => centerInParent(doc, node.id, axis))));
     }
     geometry.appendChild(centerRow);

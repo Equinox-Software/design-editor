@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test
 import { Window } from "happy-dom";
 import { Editor } from "../../src/core/state.ts";
 import { createDoc, createNode } from "../../src/core/model.ts";
-import { fingerprint, createFileSession, storedFile, type FileSession } from "../../src/features/projects/file-session.ts";
+import { fingerprint, createFileSession, storedFile } from "../../src/features/projects/file-session.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
 const doc = window.document as unknown as Document;

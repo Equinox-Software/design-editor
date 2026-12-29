@@ -4,10 +4,11 @@ import { walkNodes } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
 import { el } from "../../ui/dom.ts";
 import { hexOr, iconButton } from "../../ui/fields.ts";
-import { stale } from "../../ui/stale.ts";
+import { staleFor } from "../../ui/stale.ts";
 
 export function renderTokens(editor: Editor, container: HTMLElement): void {
-  if (!stale(container, String(editor.docRevision))) return;
+  const tokenKey = JSON.stringify([editor.doc.tokens, editor.doc.library?.tokens ?? null]);
+  if (!staleFor(container, editor, tokenKey)) return;
   container.replaceChildren();
   const names = Object.keys(editor.doc.tokens).sort();
   const shared = Object.entries(editor.doc.library?.tokens ?? {})

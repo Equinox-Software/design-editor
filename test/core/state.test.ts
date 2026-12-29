@@ -15,7 +15,9 @@ describe("Editor history", () => {
     const state = editor();
     const before = state.doc.root[0].name;
 
-    state.update((doc) => { doc.root[0].name = "Renamed"; });
+    state.update((doc) => {
+      doc.root[0].name = "Renamed";
+    });
     expect(state.doc.root[0].name).toBe("Renamed");
     expect(state.canUndo()).toBe(true);
 
@@ -44,10 +46,14 @@ describe("Editor history", () => {
 
   test("a new update clears the redo stack", () => {
     const state = editor();
-    state.update((doc) => { doc.root[0].name = "One"; });
+    state.update((doc) => {
+      doc.root[0].name = "One";
+    });
     state.undo();
     expect(state.canRedo()).toBe(true);
-    state.update((doc) => { doc.root[0].name = "Two"; });
+    state.update((doc) => {
+      doc.root[0].name = "Two";
+    });
     expect(state.canRedo()).toBe(false);
   });
 
@@ -62,7 +68,9 @@ describe("Editor history", () => {
     const label = state.doc.root[0].children[0];
     state.select([label.id]);
 
-    state.update((doc) => { doc.root[0].children = []; });
+    state.update((doc) => {
+      doc.root[0].children = [];
+    });
     state.undo();
     expect(state.selectedIds()).toEqual([label.id]);
 
@@ -72,7 +80,9 @@ describe("Editor history", () => {
 
   test("replaceDoc without history resets the document and selection but keeps the stacks", () => {
     const state = editor();
-    state.update((doc) => { doc.root[0].name = "Changed"; });
+    state.update((doc) => {
+      doc.root[0].name = "Changed";
+    });
     const fresh = createDoc("fresh");
     state.select(["whatever"]);
 
@@ -99,7 +109,9 @@ describe("Editor selection and listeners", () => {
   test("listeners are notified on changes and stop after unsubscribe", () => {
     const state = editor();
     let calls = 0;
-    const off = state.onChange(() => { calls++; });
+    const off = state.onChange(() => {
+      calls++;
+    });
     state.select(["x"]);
     expect(calls).toBe(1);
     off();
@@ -112,7 +124,9 @@ describe("Editor render bookkeeping", () => {
   test("docRevision tracks every document change", () => {
     const state = editor();
     const start = state.docRevision;
-    state.update((doc) => { doc.root[0].name = "A"; });
+    state.update((doc) => {
+      doc.root[0].name = "A";
+    });
     expect(state.docRevision).toBe(start + 1);
     state.touchDoc();
     expect(state.docRevision).toBe(start + 2);
@@ -135,7 +149,9 @@ describe("Editor render bookkeeping", () => {
     const untouched = before.get(other.id);
     const untouchedChild = before.get(other.children[0].id);
     let during: ReturnType<Editor["layout"]> | null = null;
-    state.onChange(() => { during = state.layout(); });
+    state.onChange(() => {
+      during = state.layout();
+    });
     state.doc.root[0].x = 30;
     state.touchDoc(new Set([state.doc.root[0].id]));
     expect(during!.get(other.id)).toBe(untouched);

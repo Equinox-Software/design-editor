@@ -8,7 +8,7 @@ not in a separate side channel.
 
 The composer supports full Markdown with a live preview while you type:
 
-- headings, paragraphs, **bold**, *italic*, ~~strikethrough~~, `code`
+- headings, paragraphs, **bold**, _italic_, ~~strikethrough~~, `code`
 - links, images, autolinks, ordered/unordered and task lists
 - tables with column alignment, blockquotes, fenced and indented code
 - fenced `mermaid` blocks, rendered as diagrams

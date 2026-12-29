@@ -125,11 +125,11 @@ frame "Sidebar" 0 0 200 640 {
 }
 ```
 
-| Property | Values |
-| --- | --- |
-| `resize <x> <y>` | x: `auto`, `left`, `center`, `right`, `stretch`; y: `auto`, `top`, `center`, `bottom`, `stretch` |
-| `hide-on` | any of `phone` (below 600), `tablet` (below 1024), `desktop`; a hidden sidebar or bar gives its space back |
-| `wrap` | on its own line after `stack row ...`: children that do not fit move to the next line, on the canvas too |
+| Property         | Values                                                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------------------------- |
+| `resize <x> <y>` | x: `auto`, `left`, `center`, `right`, `stretch`; y: `auto`, `top`, `center`, `bottom`, `stretch`           |
+| `hide-on`        | any of `phone` (below 600), `tablet` (below 1024), `desktop`; a hidden sidebar or bar gives its space back |
+| `wrap`           | on its own line after `stack row ...`: children that do not fit move to the next line, on the canvas too   |
 
 The result is still a layout model, not a browser: check the built app as well.
 
@@ -181,7 +181,7 @@ or a slide. The same rendering is available to agents through the
 - **Following links** - double-click a linked layer, or press `Enter` on it,
   to jump to its target screen.
 - **Agent** - `new screen Checkout`, `add state loading`, `link to Home state
-  loading`, `state empty`, `start screen`.
+loading`, `state empty`, `start screen`.
 - **MCP** - the `slate-layout` server exposes `flow_overview`, `flow_link`,
   `flow_screen`, `flow_export` and `mock_export`, so a coding LLM can read the
   flow, wire navigation and export screen images without guessing.

@@ -1,7 +1,20 @@
 // What the methods of a widget do to it.
 
 import { shown } from "./calls.ts";
-import { gridData, isTagged, type Picture, pictureNamed, type ScreenSize, SWT, TAP_EVENTS, Unknown, UNKNOWN_PICTURE, type Value, type Widget, widgetOf } from "./widgets.ts";
+import {
+  gridData,
+  isTagged,
+  type Picture,
+  pictureNamed,
+  type ScreenSize,
+  SWT,
+  TAP_EVENTS,
+  Unknown,
+  UNKNOWN_PICTURE,
+  type Value,
+  type Widget,
+  widgetOf,
+} from "./widgets.ts";
 
 /** What a widget needs to know about the page it is on. */
 export interface WidgetHost {
@@ -27,7 +40,13 @@ export function widgetCall(widget: Widget, self: Value, name: string, args: Valu
       widget.message = shown(value);
       return undefined;
     case "setImage":
-      widget.picture = isTagged(value, "picture") ? value : value === null ? null : value instanceof Unknown ? page.withSize(pictureNamed(value.label)) : UNKNOWN_PICTURE;
+      widget.picture = isTagged(value, "picture")
+        ? value
+        : value === null
+          ? null
+          : value instanceof Unknown
+            ? page.withSize(pictureNamed(value.label))
+            : UNKNOWN_PICTURE;
       return undefined;
     case "setBackgroundImage":
       if (isTagged(value, "picture") && value.paint) Object.assign(widget, { background: value.paint.color, radius: value.paint.radius });

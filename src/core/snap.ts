@@ -112,7 +112,12 @@ function snapEdge(edge: number, fixed: number, box: Box, axis: "x" | "y", { targ
   const { at, line, target } = hit;
   return {
     at,
-    guide: { axis, at: line, from: Math.min(box[crossStart], target[crossStart]), to: Math.max(box[crossStart] + box[crossSize], target[crossStart] + target[crossSize]) },
+    guide: {
+      axis,
+      at: line,
+      from: Math.min(box[crossStart], target[crossStart]),
+      to: Math.max(box[crossStart] + box[crossSize], target[crossStart] + target[crossSize]),
+    },
   };
 }
 

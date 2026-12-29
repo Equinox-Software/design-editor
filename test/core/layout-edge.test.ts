@@ -137,7 +137,13 @@ describe("incremental layout edge cases", () => {
   });
 
   test("a changed descendant resolves its root and falls back for unknown ids", () => {
-    const root = createNode("frame", { name: "Root", w: 200, h: 200, stack: { dir: "row", gap: 10, pad: 10 }, children: [createNode("rect", { name: "A", w: 50, h: 50 }), createNode("rect", { name: "B", w: 50, h: 50, sizing: { x: "fill" } })] });
+    const root = createNode("frame", {
+      name: "Root",
+      w: 200,
+      h: 200,
+      stack: { dir: "row", gap: 10, pad: 10 },
+      children: [createNode("rect", { name: "A", w: 50, h: 50 }), createNode("rect", { name: "B", w: 50, h: 50, sizing: { x: "fill" } })],
+    });
     const other = createNode("frame", { name: "Other", x: 300, w: 100, h: 100 });
     const doc = docWith(root, other);
     const before = computeLayout(doc);

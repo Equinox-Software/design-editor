@@ -45,7 +45,10 @@ describe("links with conditions", () => {
 
   test("are one edge per outcome", () => {
     const flow = readFlow(parseDesign(DESIGN));
-    expect(flow.edges.map(({ to, toState, when }) => [to, toState, when])).toEqual([["Done", undefined, "the card is accepted"], ["Cart", "failed", "it is not"]]);
+    expect(flow.edges.map(({ to, toState, when }) => [to, toState, when])).toEqual([
+      ["Done", undefined, "the card is accepted"],
+      ["Cart", "failed", "it is not"],
+    ]);
     expect(flowToMermaid(flow)).toContain("when the card is accepted");
     expect(flow.issues.filter((issue) => /does not say when/.test(issue.message))).toEqual([]);
   });
@@ -74,7 +77,10 @@ describe("links with conditions", () => {
   test("survive in a copy of a component", () => {
     const text = `${DESIGN}\nframe "Button" 0 600 100 40 {\n  master "Button"\n  rect "Face" 0 0 100 40 {\n    link "Done"\n  }\n}\n\nframe "Copy" 200 600 100 40 {\n  instance "Button"\n  set "Face" link "Done" when "ready"\n  set "Face" or "Cart" when "not ready"\n}\n`;
     const doc = parseDesign(serializeDesign(parseDesign(text)));
-    expect(linksOf(doc.root.at(-1)!.children[0])).toEqual([{ screen: "Done", when: "ready" }, { screen: "Cart", when: "not ready" }]);
+    expect(linksOf(doc.root.at(-1)!.children[0])).toEqual([
+      { screen: "Done", when: "ready" },
+      { screen: "Cart", when: "not ready" },
+    ]);
   });
 });
 
@@ -98,7 +104,10 @@ describe("user stories", () => {
     const [story] = doc.stories!;
     expect(storyGaps(doc, story)).toEqual([]);
     story.steps.push({ screen: "Done" }, { screen: "Receipt" });
-    expect(storyGaps(doc, story).map(({ step, kind }) => [step, kind])).toEqual([[1, "unlinked"], [3, "missing"]]);
+    expect(storyGaps(doc, story).map(({ step, kind }) => [step, kind])).toEqual([
+      [1, "unlinked"],
+      [3, "missing"],
+    ]);
   });
 
   test("count as designs of what they stand for", () => {

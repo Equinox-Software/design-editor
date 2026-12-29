@@ -98,8 +98,14 @@ const MAX_SOURCE_LINES = 60;
 /** The layer in the .slate format, shortened, without tokens and pictures. */
 function sourceOf(doc: DesignDoc, node: DesignNode): string {
   const text = serializeDesign({ name: "", tokens: {}, root: [{ ...node, task: undefined, tracks: undefined }] });
-  const lines = text.slice(text.indexOf("\n") + 1).trim().split("\n").map((line) => (line.length > 200 ? `${line.slice(0, 200)}…` : line));
-  return lines.length > MAX_SOURCE_LINES ? [...lines.slice(0, MAX_SOURCE_LINES), `… ${lines.length - MAX_SOURCE_LINES} more lines`].join("\n") : lines.join("\n");
+  const lines = text
+    .slice(text.indexOf("\n") + 1)
+    .trim()
+    .split("\n")
+    .map((line) => (line.length > 200 ? `${line.slice(0, 200)}…` : line));
+  return lines.length > MAX_SOURCE_LINES
+    ? [...lines.slice(0, MAX_SOURCE_LINES), `… ${lines.length - MAX_SOURCE_LINES} more lines`].join("\n")
+    : lines.join("\n");
 }
 
 export interface DescribedLayer {
@@ -115,7 +121,12 @@ function explainReference(doc: DesignDoc, ref: string): string {
 }
 
 /** Explains layers to a coding agent that sees the files, but not the canvas. */
-export function describeLayers(doc: DesignDoc, layout: ReadonlyMap<string, LayoutEntry>, layers: DescribedLayer[], context: { file?: string; prompt?: string } = {}): string {
+export function describeLayers(
+  doc: DesignDoc,
+  layout: ReadonlyMap<string, LayoutEntry>,
+  layers: DescribedLayer[],
+  context: { file?: string; prompt?: string } = {},
+): string {
   const parts: string[] = [];
   if (context.prompt) parts.push(context.prompt);
   parts.push(`Design: ${doc.name}${context.file ? ` (${context.file})` : ""}`);

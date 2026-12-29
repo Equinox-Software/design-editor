@@ -207,4 +207,3 @@ export function applyAgentChanges(base: DesignDoc, after: DesignDoc, selected: I
   }
   return { doc: work, applied, skipped };
 }
-

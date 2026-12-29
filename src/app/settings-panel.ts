@@ -44,10 +44,11 @@ export function createSettingsPanel(editor: Editor, views: Views, preferences: P
     copy: copyText,
     install: installer,
     font: () => createFontRow(hooks.fontChanged, toast),
-    devices: () => createDeviceList((list) => {
-      setDevices(browserLocal, list);
-      hooks.devicesChanged();
-    }),
+    devices: () =>
+      createDeviceList((list) => {
+        setDevices(browserLocal, list);
+        hooks.devicesChanged();
+      }),
     openRequirements: () => views.open("requirements"),
   });
 

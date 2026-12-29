@@ -4,12 +4,18 @@ import type { Editor } from "../../core/state.ts";
 import { renderMarkdown } from "../../exchange/markdown.ts";
 import { renderMermaid } from "../../exchange/mermaid.ts";
 import { el } from "../../ui/dom.ts";
-import { stale } from "../../ui/stale.ts";
+import { staleFor } from "../../ui/stale.ts";
+
+const commentContent = new WeakMap<HTMLElement, { editor: Editor; key: string }>();
 
 export function renderComments(editor: Editor, container: HTMLElement): void {
-  if (!stale(container, String(editor.docRevision))) return;
-  container.replaceChildren();
+  if (!staleFor(container, editor, String(editor.docRevision))) return;
   const comments = editor.comments;
+  const contentKey = `${editor.readOnly ? 1 : 0}:${JSON.stringify(comments)}`;
+  const previous = commentContent.get(container);
+  if (previous?.editor === editor && previous.key === contentKey) return;
+  commentContent.set(container, { editor, key: contentKey });
+  container.replaceChildren();
   const head = el("div", "comments-head");
   const title = el("span");
   title.textContent = `Comments${comments.length > 0 ? ` · ${comments.length}` : ""}`;

@@ -23,10 +23,16 @@ function refresh(editor: Editor, container: HTMLElement): void {
   renderInspector(editor, container);
 }
 function section(container: HTMLElement, title: string): HTMLElement | null {
-  return [...container.querySelectorAll<HTMLElement>(".insp-section")].find((entry) => entry.querySelector(".insp-section-title")?.textContent === title) ?? null;
+  return (
+    [...container.querySelectorAll<HTMLElement>(".insp-section")].find((entry) => entry.querySelector(".insp-section-title")?.textContent === title) ?? null
+  );
 }
 function fieldByLabel(container: HTMLElement, label: string): HTMLElement | null {
-  return [...container.querySelectorAll<HTMLElement>(".field")].find((entry) => [...entry.children].some((child) => child.tagName === "SPAN" && child.textContent === label)) ?? null;
+  return (
+    [...container.querySelectorAll<HTMLElement>(".field")].find((entry) =>
+      [...entry.children].some((child) => child.tagName === "SPAN" && child.textContent === label),
+    ) ?? null
+  );
 }
 function changeInput(field: HTMLElement, value: string): void {
   const input = field.querySelector("input") as HTMLInputElement;

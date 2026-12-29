@@ -4,19 +4,7 @@ import type { DesignDoc, DesignNode, JsonFormsElement } from "../model.ts";
 import { choicesOf, humanize, isObject, scopeInfo, scopeTail } from "./schema.ts";
 
 export type ControlKind =
-  | "text"
-  | "textarea"
-  | "number"
-  | "select"
-  | "autocomplete"
-  | "date"
-  | "checkbox"
-  | "switch"
-  | "slider"
-  | "radio"
-  | "array"
-  | "object"
-  | "unknown";
+  "text" | "textarea" | "number" | "select" | "autocomplete" | "date" | "checkbox" | "switch" | "slider" | "radio" | "array" | "object" | "unknown";
 
 export interface ControlInfo {
   kind: ControlKind;

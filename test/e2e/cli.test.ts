@@ -11,7 +11,15 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-function workspace(): { dir: string; write: (name: string, content: string) => void; read: (name: string) => string; io: { cwd: string; out: (data: string | Uint8Array) => void; err: (text: string) => void }; stdout: () => string; stderr: () => string; binary: Uint8Array[] } {
+function workspace(): {
+  dir: string;
+  write: (name: string, content: string) => void;
+  read: (name: string) => string;
+  io: { cwd: string; out: (data: string | Uint8Array) => void; err: (text: string) => void };
+  stdout: () => string;
+  stderr: () => string;
+  binary: Uint8Array[];
+} {
   const dir = mkdtempSync(join(tmpdir(), "slate-cli-"));
   dirs.push(dir);
   const out: string[] = [];
@@ -168,7 +176,7 @@ describe("slate CLI", () => {
     ws.write("clean.slate", CLEAN);
     const code = await runCli(["render", "clean.slate", "--screen", "Home", "--out", "home.png"], ws.io);
     expect(code).toBe(0);
-    expect(ws.stdout()).toContain("Rendered screen \"Home\"");
+    expect(ws.stdout()).toContain('Rendered screen "Home"');
     const bytes = readFileSync(join(ws.dir, "home.png"));
     expect([...bytes.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
     expect(pngSize(bytes)).toEqual([390, 844]);

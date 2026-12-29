@@ -41,7 +41,12 @@ export function startMove(editor: Editor, start: Point, clickedId: string, exten
       const isStacked = parentId ? findNode(editor.doc.root, parentId)?.stack : null;
       if (isStacked) for (const { node, stored } of layers) Object.assign(node, stored);
     }
-    if (place) moveInto(editor.doc, layers.map(({ node }) => node.id), place);
+    if (place)
+      moveInto(
+        editor.doc,
+        layers.map(({ node }) => node.id),
+        place,
+      );
     editor.commitHistory();
     editor.touchDoc();
   };
@@ -75,7 +80,13 @@ export function startMove(editor: Editor, start: Point, clickedId: string, exten
       }
       editor.drop = null;
       if (parentId !== undefined && !keys.ctrlKey && !keys.metaKey) {
-        const place = dropPlace(editor.doc, editor.layout(), layers.map(({ node }) => node.id), world.x, world.y);
+        const place = dropPlace(
+          editor.doc,
+          editor.layout(),
+          layers.map(({ node }) => node.id),
+          world.x,
+          world.y,
+        );
         if (place.parentId !== parentId || place.index !== undefined) editor.drop = place;
       }
       editor.touchDoc(roots);

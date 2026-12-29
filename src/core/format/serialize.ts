@@ -21,7 +21,8 @@ function overrideLines(changes: Override, node: DesignNode): string[] {
     else if (key === "link") lines.push(...(node.link ? linkLines(node.link) : ["link none"]));
     else if (key === "border") lines.push(node.border ? `border ${node.border.color} ${formatNumber(node.border.width)}` : "border none");
     else if (key === "radius" || key === "opacity") lines.push(`${key} ${formatNumber(node[key])}`);
-    else if (key === "fontSize" || (key === "fontWeight" && !("fontSize" in changes))) lines.push(`size ${formatNumber(node.fontSize)} ${formatNumber(node.fontWeight)}`);
+    else if (key === "fontSize" || (key === "fontWeight" && !("fontSize" in changes)))
+      lines.push(`size ${formatNumber(node.fontSize)} ${formatNumber(node.fontWeight)}`);
     else if (key === "align") lines.push(`align ${node.align}`);
     else if (key === "fontFamily") lines.push(node.fontFamily ? `font-family "${escapeQuoted(node.fontFamily)}"` : "font-family none");
     else if (key === "lineHeight") lines.push(`line-height ${formatNumber(node.lineHeight ?? 1.3)}`);
@@ -29,11 +30,17 @@ function overrideLines(changes: Override, node: DesignNode): string[] {
     else if (key === "runs") lines.push(`runs ${stableJson(node.runs ?? [])}`);
     else if (key === "imageFit") lines.push(`image-fit ${node.imageFit ?? "contain"}`);
     else if (key === "imageFocus") lines.push(`image-focus ${formatNumber(node.imageFocus?.x ?? 0.5)} ${formatNumber(node.imageFocus?.y ?? 0.5)}`);
-    else if (key === "imageCrop") lines.push(node.imageCrop ? `image-crop ${formatNumber(node.imageCrop.x)} ${formatNumber(node.imageCrop.y)} ${formatNumber(node.imageCrop.w)} ${formatNumber(node.imageCrop.h)}` : "image-crop none");
+    else if (key === "imageCrop")
+      lines.push(
+        node.imageCrop
+          ? `image-crop ${formatNumber(node.imageCrop.x)} ${formatNumber(node.imageCrop.y)} ${formatNumber(node.imageCrop.w)} ${formatNumber(node.imageCrop.h)}`
+          : "image-crop none",
+      );
     else if (key === "sizing") lines.push(`sizing ${node.sizing?.x ?? "fixed"} ${node.sizing?.y ?? "fixed"}`);
     else if (key === "minW" || key === "maxW" || key === "minH" || key === "maxH") {
       const current = node[key];
-      if (current !== undefined) lines.push(`${key === "minW" ? "min-w" : key === "maxW" ? "max-w" : key === "minH" ? "min-h" : "max-h"} ${formatNumber(current)}`);
+      if (current !== undefined)
+        lines.push(`${key === "minW" ? "min-w" : key === "maxW" ? "max-w" : key === "minH" ? "min-h" : "max-h"} ${formatNumber(current)}`);
     } else if (key === "clip") lines.push(node.clip === false ? "unclip" : "clip");
   }
   return lines;
@@ -41,10 +48,16 @@ function overrideLines(changes: Override, node: DesignNode): string[] {
 
 const iconLine = (icon: IconRef): string => `icon iconify ${icon.set} ${icon.name}`;
 const linkLines = (link: NodeLink): string[] =>
-  [link, ...(link.or ?? [])].map(({ screen, state, when }, index) => `${index === 0 ? "link" : "or"} "${escapeQuoted(screen)}"${state === undefined ? "" : ` state "${escapeQuoted(state)}"`}${when === undefined ? "" : ` when "${escapeQuoted(when)}"`}`);
+  [link, ...(link.or ?? [])].map(
+    ({ screen, state, when }, index) =>
+      `${index === 0 ? "link" : "or"} "${escapeQuoted(screen)}"${state === undefined ? "" : ` state "${escapeQuoted(state)}"`}${when === undefined ? "" : ` when "${escapeQuoted(when)}"`}`,
+  );
 
 /** What is noted on a layer rather than drawn. */
-const noteLines = (node?: DesignNode): string[] => [...(node?.task ? [`task "${escapeQuoted(node.task)}"`] : []), ...(node?.tracks ?? []).map((ref) => `tracks "${escapeQuoted(ref)}"`)];
+const noteLines = (node?: DesignNode): string[] => [
+  ...(node?.task ? [`task "${escapeQuoted(node.task)}"`] : []),
+  ...(node?.tracks ?? []).map((ref) => `tracks "${escapeQuoted(ref)}"`),
+];
 
 function serializeInstance(node: DesignNode, master: DesignNode, depth: number, lines: string[]): void {
   const inner = "  ".repeat(depth + 1);
@@ -161,9 +174,14 @@ function serializeNode(node: DesignNode, depth: number, lines: string[], masters
   if (node.icon) push(iconLine(node.icon));
   if (node.image !== undefined) push(`image "${escapeQuoted(node.image)}"`);
   if (node.imageFit && node.imageFit !== "contain") push(`image-fit ${node.imageFit}`);
-  if (node.imageFocus && (node.imageFocus.x !== 0.5 || node.imageFocus.y !== 0.5)) push(`image-focus ${formatNumber(node.imageFocus.x)} ${formatNumber(node.imageFocus.y)}`);
-  if (node.imageCrop) push(`image-crop ${formatNumber(node.imageCrop.x)} ${formatNumber(node.imageCrop.y)} ${formatNumber(node.imageCrop.w)} ${formatNumber(node.imageCrop.h)}`);
-  if (node.shadow) push(`shadow ${node.shadow.color} ${formatNumber(node.shadow.x)} ${formatNumber(node.shadow.y)} ${formatNumber(node.shadow.blur)} ${formatNumber(node.shadow.spread)}`);
+  if (node.imageFocus && (node.imageFocus.x !== 0.5 || node.imageFocus.y !== 0.5))
+    push(`image-focus ${formatNumber(node.imageFocus.x)} ${formatNumber(node.imageFocus.y)}`);
+  if (node.imageCrop)
+    push(`image-crop ${formatNumber(node.imageCrop.x)} ${formatNumber(node.imageCrop.y)} ${formatNumber(node.imageCrop.w)} ${formatNumber(node.imageCrop.h)}`);
+  if (node.shadow)
+    push(
+      `shadow ${node.shadow.color} ${formatNumber(node.shadow.x)} ${formatNumber(node.shadow.y)} ${formatNumber(node.shadow.blur)} ${formatNumber(node.shadow.spread)}`,
+    );
   if (node.selector) push(`selector "${escapeQuoted(node.selector)}"`);
   if (node.liveUrl) push(`live-url "${escapeQuoted(node.liveUrl)}"`);
   if (node.formSchema !== undefined) push(`jf-schema ${stableJson(node.formSchema)}`);
@@ -211,7 +229,14 @@ export function serializeDesign(doc: DesignDoc): string {
   if (doc.i18n) {
     lines.push("", `language ${doc.i18n.language}`);
     for (const [language, texts] of Object.entries(doc.i18n.texts).sort(([a], [b]) => a.localeCompare(b))) {
-      lines.push("", `translations ${language} {`, ...Object.keys(texts).sort().map((key) => `  "${escapeQuoted(key)}" "${escapeQuoted(texts[key])}"`), "}");
+      lines.push(
+        "",
+        `translations ${language} {`,
+        ...Object.keys(texts)
+          .sort()
+          .map((key) => `  "${escapeQuoted(key)}" "${escapeQuoted(texts[key])}"`),
+        "}",
+      );
     }
   }
 
@@ -225,7 +250,9 @@ export function serializeDesign(doc: DesignDoc): string {
       if (typeof value === "string" && doc.images?.[value] !== undefined) used.add(value);
     }
   });
-  const images = Object.keys(doc.images ?? {}).filter((name) => used.has(name)).sort();
+  const images = Object.keys(doc.images ?? {})
+    .filter((name) => used.has(name))
+    .sort();
   if (images.length > 0) lines.push("", ...images.map((name) => `image-data "${escapeQuoted(name)}" ${doc.images![name]}`));
 
   const comments = doc.comments ?? [];

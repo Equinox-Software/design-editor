@@ -74,8 +74,22 @@ export function parseIconRef(text: string): IconRef | null {
 // ------------------------------------------------------------ markup safety
 
 const ALLOWED_TAGS = new Set([
-  "path", "circle", "rect", "ellipse", "line", "polyline", "polygon", "g", "defs",
-  "mask", "clipPath", "linearGradient", "radialGradient", "stop", "use", "title",
+  "path",
+  "circle",
+  "rect",
+  "ellipse",
+  "line",
+  "polyline",
+  "polygon",
+  "g",
+  "defs",
+  "mask",
+  "clipPath",
+  "linearGradient",
+  "radialGradient",
+  "stop",
+  "use",
+  "title",
 ]);
 
 /** Keeps only harmless SVG shape markup in an icon's children. */
@@ -230,11 +244,26 @@ export class IconCatalog {
 
   /** Last load error for a source (a set prefix, "iconify" or "search"), if any. */
   failure(source: string): string | null {
-    return this.errors.get(source) ?? null;
+    const exact = this.errors.get(source);
+    if (exact !== undefined) return exact;
+    const prefix = source === "search" ? "search:" : `glyphs:${source}:`;
+    for (const [key, message] of this.errors) if (key.startsWith(prefix)) return message;
+    return null;
   }
 
   clearFailure(source: string): void {
     this.errors.delete(source);
+    const prefix = source === "search" ? "search:" : `glyphs:${source}:`;
+    for (const key of [...this.errors.keys()]) if (key.startsWith(prefix)) this.errors.delete(key);
+  }
+
+  /** Last load error for one search query, if any. */
+  searchFailure(query: string, limit = 120): string | null {
+    return this.errors.get(`search:${limit}:${query}`) ?? null;
+  }
+
+  clearSearchFailure(query: string, limit = 120): void {
+    this.errors.delete(`search:${limit}:${query}`);
   }
 
   private request(url: string): Promise<Response> {
@@ -259,7 +288,7 @@ export class IconCatalog {
   // Bundled sets ---------------------------------------------------
 
   private loadBundled(prefix: string): Promise<void> {
-    if (this.bundledSets.has(prefix)) return Promise.resolve();
+    if (this.bundledSets.has(prefix) || this.errors.has(prefix)) return Promise.resolve();
     let pending = this.bundledPending.get(prefix);
     if (pending) return pending;
     pending = (async () => {
@@ -312,7 +341,7 @@ export class IconCatalog {
   }
 
   loadCollections(): Promise<void> {
-    if (this.collectionMap.size > 0) return Promise.resolve();
+    if (this.collectionMap.size > 0 || this.errors.has("iconify")) return Promise.resolve();
     this.collectionsPending ??= (async () => {
       try {
         const value = (await this.json(`${this.iconifyApi}/collections`)) as Record<string, Omit<IconifyCollection, "prefix">>;
@@ -341,12 +370,12 @@ export class IconCatalog {
   collectionNames(prefix: string): string[] | null {
     const names = this.setNames.get(prefix);
     if (names) return names;
-    void this.loadCollection(prefix);
+    if (!this.errors.has(prefix)) void this.loadCollection(prefix);
     return null;
   }
 
   loadCollection(prefix: string): Promise<void> {
-    if (this.setNames.has(prefix)) return Promise.resolve();
+    if (this.setNames.has(prefix) || this.errors.has(prefix)) return Promise.resolve();
     if (Object.hasOwn(this.bundledUrls, prefix)) return this.loadBundled(prefix);
     let pending = this.setPending.get(prefix);
     if (pending) return pending;
@@ -376,21 +405,23 @@ export class IconCatalog {
     const key = `${limit}:${query}`;
     const results = this.searchResults.get(key);
     if (results) return results;
-    void this.loadSearch(query, limit);
+    if (!this.errors.has(`search:${key}`)) void this.loadSearch(query, limit);
     return null;
   }
 
   loadSearch(query: string, limit = 120): Promise<void> {
     const key = `${limit}:${query}`;
-    if (this.searchResults.has(key)) return Promise.resolve();
+    const errorKey = `search:${key}`;
+    if (this.searchResults.has(key) || this.errors.has(errorKey)) return Promise.resolve();
     let pending = this.searchPending.get(key);
     if (pending) return pending;
     pending = (async () => {
       try {
         const value = (await this.json(`${this.iconifyApi}/search?query=${encodeURIComponent(query)}&limit=${limit}`)) as { icons?: string[] };
         this.searchResults.set(key, value.icons ?? []);
+        this.errors.delete(errorKey);
       } catch (error) {
-        this.errors.set("search", error instanceof Error ? error.message : String(error));
+        this.errors.set(errorKey, error instanceof Error ? error.message : String(error));
       } finally {
         this.searchPending.delete(key);
         this.bump();
@@ -435,6 +466,8 @@ export class IconCatalog {
     const missing = names.filter((name) => !this.glyphs.has(`${set}:${name}`));
     if (missing.length === 0) return Promise.resolve();
     const key = `${set}:${missing.sort().join(",")}`;
+    const errorKey = `glyphs:${key}`;
+    if (this.errors.has(errorKey)) return Promise.resolve();
     let pending = this.glyphPending.get(key);
     if (pending) return pending;
     pending = (async () => {
@@ -449,9 +482,9 @@ export class IconCatalog {
             if (glyph) this.glyphs.set(`${set}:${name}`, glyph);
           }
         }
-        this.errors.delete(set);
+        this.errors.delete(errorKey);
       } catch (error) {
-        this.errors.set(set, error instanceof Error ? error.message : String(error));
+        this.errors.set(errorKey, error instanceof Error ? error.message : String(error));
       } finally {
         this.glyphPending.delete(key);
         this.bump();

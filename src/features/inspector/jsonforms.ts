@@ -57,15 +57,20 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
   if (!meta) {
     const row = el("div", "insp-row");
     row.appendChild(
-      selectField("Element type", allowed.map((type) => [type, type] as [string, string]), allowed[0], (value) => {
-        editor.update((doc) => {
-          const target = findNode(doc.root, node.id);
-          if (!target) return;
-          target.jsonforms = value === "Control" ? { type: "Control", scope: "" } : { type: value };
-          if (value === "Control") refreshControlNode(target, dataSchema, messages);
-          else refreshLabelNode(target);
-        });
-      }),
+      selectField(
+        "Element type",
+        allowed.map((type) => [type, type] as [string, string]),
+        allowed[0],
+        (value) => {
+          editor.update((doc) => {
+            const target = findNode(doc.root, node.id);
+            if (!target) return;
+            target.jsonforms = value === "Control" ? { type: "Control", scope: "" } : { type: value };
+            if (value === "Control") refreshControlNode(target, dataSchema, messages);
+            else refreshLabelNode(target);
+          });
+        },
+      ),
     );
     box.appendChild(row);
     const note = el("div", "jf-insp-note");
@@ -76,11 +81,15 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
 
   const typeRow = el("div", "insp-row");
   typeRow.appendChild(
-    selectField("Element type", allowed.map((type) => [type, type] as [string, string]), meta.type, (value) =>
-      apply((target) => {
-        target.type = value;
-        if (value === "Control" && typeof target.scope !== "string") target.scope = "";
-      }),
+    selectField(
+      "Element type",
+      allowed.map((type) => [type, type] as [string, string]),
+      meta.type,
+      (value) =>
+        apply((target) => {
+          target.type = value;
+          if (value === "Control" && typeof target.scope !== "string") target.scope = "";
+        }),
     ),
   );
   box.appendChild(typeRow);

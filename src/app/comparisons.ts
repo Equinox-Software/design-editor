@@ -89,7 +89,8 @@ export function createComparisons(editor: Editor): Comparisons {
 
   return {
     withOpen: compareWithOpen,
-    withVersion: (entry, doc) => compareWithOpen(`${entry.subject} · ${new Date(entry.date).toLocaleString()}`, { label: `Version ${entry.short}`, doc }, false),
+    withVersion: (entry, doc) =>
+      compareWithOpen(`${entry.subject} · ${new Date(entry.date).toLocaleString()}`, { label: `Version ${entry.short}`, doc }, false),
     withSaved: compareWithSaved,
     between(title, before, after) {
       if (after.doc === editor.doc) compareWithOpen(title, before, true);

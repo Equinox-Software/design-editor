@@ -138,7 +138,8 @@ function differences(before: DesignNode, after: DesignNode, isScreen: boolean): 
   if (before.visible !== after.visible) details.push(after.visible ? "shown" : "hidden");
   if (before.w !== after.w || before.h !== after.h) details.push(`size ${before.w} × ${before.h} → ${after.w} × ${after.h}`);
   if (!isScreen && (before.x !== after.x || before.y !== after.y)) details.push(`position ${before.x}, ${before.y} → ${after.x}, ${after.y}`);
-  for (const [key, label] of LABELS) if (before[key] !== after[key]) details.push(`${label} ${String(before[key] ?? "none")} → ${String(after[key] ?? "none")}`);
+  for (const [key, label] of LABELS)
+    if (before[key] !== after[key]) details.push(`${label} ${String(before[key] ?? "none")} → ${String(after[key] ?? "none")}`);
   for (const [key, label] of OTHERS) if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) details.push(`${label} changed`);
   return details;
 }

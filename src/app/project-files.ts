@@ -49,7 +49,11 @@ export interface ProjectFiles {
   openList(): void;
 }
 
-export function createProjectFiles(editor: Editor, { camera, views, looks, preferences, comparisons, stage, closeDrawers }: ProjectFilesParts, hooks: ProjectFilesHooks): ProjectFiles {
+export function createProjectFiles(
+  editor: Editor,
+  { camera, views, looks, preferences, comparisons, stage, closeDrawers }: ProjectFilesParts,
+  hooks: ProjectFilesHooks,
+): ProjectFiles {
   const panel = $("#projects-panel");
   const toggle = $<HTMLButtonElement>("#projects-toggle");
   const badge = $<HTMLButtonElement>("#project-badge");
@@ -143,7 +147,11 @@ export function createProjectFiles(editor: Editor, { camera, views, looks, prefe
     badge.classList.toggle("hidden", !file);
     badge.classList.toggle("unsaved", isDirty);
     badge.textContent = file ? `${file.project} / ${file.path.replace(/\.slate$/i, "")}` : "";
-    badge.title = !file ? "" : isDirty ? `Unsaved changes in ${file.path}. Click to compare with the saved version.` : `${file.path} is saved. Click for its project.`;
+    badge.title = !file
+      ? ""
+      : isDirty
+        ? `Unsaved changes in ${file.path}. Click to compare with the saved version.`
+        : `${file.path} is saved. Click for its project.`;
     if (isShown(historyPanel) && !(document.activeElement instanceof HTMLInputElement && containsFocus(historyPanel))) history.render();
     document.title = `${isDirty ? "• " : ""}${editor.doc.name || "Untitled"} · Slate`;
   }

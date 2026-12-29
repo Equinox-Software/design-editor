@@ -225,17 +225,21 @@ export function attachPointerInput(editor: Editor, viewport: HTMLElement, hooks:
     editor.emit();
   });
 
-  viewport.addEventListener("wheel", (event) => {
-    event.preventDefault();
-    if (event.ctrlKey || event.metaKey) {
-      const { x, y } = screenPoint(viewport, event);
-      zoomAt(editor, Math.exp(-event.deltaY * 0.0025), x, y);
-      return;
-    }
-    editor.view.panX -= event.deltaX;
-    editor.view.panY -= event.deltaY;
-    editor.emit();
-  }, { passive: false });
+  viewport.addEventListener(
+    "wheel",
+    (event) => {
+      event.preventDefault();
+      if (event.ctrlKey || event.metaKey) {
+        const { x, y } = screenPoint(viewport, event);
+        zoomAt(editor, Math.exp(-event.deltaY * 0.0025), x, y);
+        return;
+      }
+      editor.view.panX -= event.deltaX;
+      editor.view.panY -= event.deltaY;
+      editor.emit();
+    },
+    { passive: false },
+  );
 
   viewport.addEventListener("contextmenu", (event) => {
     event.preventDefault();

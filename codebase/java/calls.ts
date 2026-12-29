@@ -1,7 +1,22 @@
 // What methods of the Java and SWT library do that page code calls.
 
 import type { Expr, FieldDecl, Stmt } from "./parser.ts";
-import { type Builder, type Factory, type GridData, type GridLayout, isTagged, Lambda, Obj, type PageAction, PHONE_NAME, readable, Unknown, UNKNOWN_PICTURE, type Value, widgetOf } from "./widgets.ts";
+import {
+  type Builder,
+  type Factory,
+  type GridData,
+  type GridLayout,
+  isTagged,
+  Lambda,
+  Obj,
+  type PageAction,
+  PHONE_NAME,
+  readable,
+  Unknown,
+  UNKNOWN_PICTURE,
+  type Value,
+  widgetOf,
+} from "./widgets.ts";
 
 // ------------------------------------------------------------ helpers
 
@@ -92,22 +107,38 @@ export function operate(op: string, left: Value, right: Value): Value {
     return new Unknown("");
   }
   switch (op) {
-    case "+": return left + right;
-    case "-": return left - right;
-    case "*": return left * right;
-    case "/": return right === 0 ? 0 : Number.isInteger(left) && Number.isInteger(right) ? Math.trunc(left / right) : left / right;
-    case "%": return right === 0 ? 0 : left % right;
-    case "|": return left | right;
-    case "&": return left & right;
-    case "^": return left ^ right;
-    case "<<": return left << right;
-    case ">>": return left >> right;
-    case ">>>": return left >>> right;
-    case "<": return left < right;
-    case ">": return left > right;
-    case "<=": return left <= right;
-    case ">=": return left >= right;
-    default: return new Unknown("");
+    case "+":
+      return left + right;
+    case "-":
+      return left - right;
+    case "*":
+      return left * right;
+    case "/":
+      return right === 0 ? 0 : Number.isInteger(left) && Number.isInteger(right) ? Math.trunc(left / right) : left / right;
+    case "%":
+      return right === 0 ? 0 : left % right;
+    case "|":
+      return left | right;
+    case "&":
+      return left & right;
+    case "^":
+      return left ^ right;
+    case "<<":
+      return left << right;
+    case ">>":
+      return left >> right;
+    case ">>>":
+      return left >>> right;
+    case "<":
+      return left < right;
+    case ">":
+      return left > right;
+    case "<=":
+      return left <= right;
+    case ">=":
+      return left >= right;
+    default:
+      return new Unknown("");
   }
 }
 
@@ -127,18 +158,27 @@ export function stringUtils(name: string, args: Value[]): Value {
   if (first instanceof Unknown) return /^(is|equals|contains)/.test(name) ? new Unknown("") : first;
   const text = first === null || first === undefined ? "" : shown(first);
   switch (name) {
-    case "isEmpty": return text === "";
-    case "isBlank": return text.trim() === "";
-    case "isNotEmpty": return text !== "";
-    case "isNotBlank": return text.trim() !== "";
-    case "equals": return second instanceof Unknown ? second : text === shown(second);
+    case "isEmpty":
+      return text === "";
+    case "isBlank":
+      return text.trim() === "";
+    case "isNotEmpty":
+      return text !== "";
+    case "isNotBlank":
+      return text.trim() !== "";
+    case "equals":
+      return second instanceof Unknown ? second : text === shown(second);
     case "defaultString":
     case "trimToEmpty":
-    case "trim": return text;
+    case "trim":
+      return text;
     case "defaultIfBlank":
-    case "defaultIfEmpty": return text || second;
-    case "capitalize": return text.charAt(0).toUpperCase() + text.slice(1);
-    default: return new Unknown(name);
+    case "defaultIfEmpty":
+      return text || second;
+    case "capitalize":
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    default:
+      return new Unknown(name);
   }
 }
 
@@ -146,19 +186,32 @@ export function stringCall(text: string, name: string, args: Value[]): Value {
   const [first] = args;
   switch (name) {
     case "concat":
-    case "append": return text + (first instanceof Unknown ? "…" : shown(first));
-    case "isEmpty": return text === "";
-    case "isBlank": return text.trim() === "";
-    case "length": return text.length;
-    case "equals": return first instanceof Unknown ? new Unknown("") : text === first;
-    case "trim": return text.trim();
-    case "toUpperCase": return text.toUpperCase();
-    case "toLowerCase": return text.toLowerCase();
-    case "replace": return typeof first === "string" ? text.replaceAll(first, shown(args[1])) : text;
-    case "contains": return typeof first === "string" ? text.includes(first) : new Unknown("");
-    case "startsWith": return typeof first === "string" ? text.startsWith(first) : new Unknown("");
-    case "formatted": return formatText([text, ...args]);
-    default: return /^(toString|intern|strip)$/.test(name) ? text : new Unknown(name);
+    case "append":
+      return text + (first instanceof Unknown ? "…" : shown(first));
+    case "isEmpty":
+      return text === "";
+    case "isBlank":
+      return text.trim() === "";
+    case "length":
+      return text.length;
+    case "equals":
+      return first instanceof Unknown ? new Unknown("") : text === first;
+    case "trim":
+      return text.trim();
+    case "toUpperCase":
+      return text.toUpperCase();
+    case "toLowerCase":
+      return text.toLowerCase();
+    case "replace":
+      return typeof first === "string" ? text.replaceAll(first, shown(args[1])) : text;
+    case "contains":
+      return typeof first === "string" ? text.includes(first) : new Unknown("");
+    case "startsWith":
+      return typeof first === "string" ? text.startsWith(first) : new Unknown("");
+    case "formatted":
+      return formatText([text, ...args]);
+    default:
+      return /^(toString|intern|strip)$/.test(name) ? text : new Unknown(name);
   }
 }
 
@@ -188,9 +241,19 @@ export function numberCall(value: number, name: string, args: Value[]): Value {
 }
 
 export const GRID_DATA_FIELDS: Record<string, keyof GridData> = {
-  horizontalAlignment: "hAlign", verticalAlignment: "vAlign", grabExcessHorizontalSpace: "hGrab", grabExcessVerticalSpace: "vGrab",
-  horizontalSpan: "hSpan", verticalSpan: "vSpan", widthHint: "width", heightHint: "height", minimumWidth: "width", minimumHeight: "height",
-  horizontalIndent: "indent", verticalIndent: "vIndent", exclude: "exclude",
+  horizontalAlignment: "hAlign",
+  verticalAlignment: "vAlign",
+  grabExcessHorizontalSpace: "hGrab",
+  grabExcessVerticalSpace: "vGrab",
+  horizontalSpan: "hSpan",
+  verticalSpan: "vSpan",
+  widthHint: "width",
+  heightHint: "height",
+  minimumWidth: "width",
+  minimumHeight: "height",
+  horizontalIndent: "indent",
+  verticalIndent: "vIndent",
+  exclude: "exclude",
 };
 
 export function setGridData(data: GridData, name: string, value: Value): void {
@@ -237,7 +300,8 @@ export function factoryCall(factory: Factory, name: string, args: Value[]): Valu
   } else if (name === "numColumns") of.columns = Math.max(1, number(a, 1));
   else if (name === "equalWidth") of.equal = a === true;
   else if (name === "margins") Object.assign(of, { left: number(a, 0), right: number(a, 0), top: number(b, 0), bottom: number(b, 0) });
-  else if (name === "extendedMargins") Object.assign(of, { left: of.left + number(a, 0), right: of.right + number(b, 0), top: of.top + number(c, 0), bottom: of.bottom + number(d, 0) });
+  else if (name === "extendedMargins")
+    Object.assign(of, { left: of.left + number(a, 0), right: of.right + number(b, 0), top: of.top + number(c, 0), bottom: of.bottom + number(d, 0) });
   else if (name === "spacing") Object.assign(of, { hGap: number(a, of.hGap), vGap: number(b, of.vGap) });
   return factory;
 }

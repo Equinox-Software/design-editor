@@ -9,7 +9,25 @@ import { showGlyph } from "../../ui/glyphs.ts";
 import { LANGUAGE, messagesLanguage, parseMessagesJson, parseProperties } from "../../core/i18n.ts";
 import { downloadFile } from "../../platform/rasterize.ts";
 import type { Editor } from "../../core/state.ts";
-import { addLanguage, defaultFileLanguage, languageName, messageFiles, messagesIn, missingTexts, readLanguage, removeLanguage, renameKey, setSourceLanguage, setTranslation, sourceLanguage, takeMessages, targetLanguages, textRows, type MessageFormat, type TextRow } from "../../core/translations.ts";
+import {
+  addLanguage,
+  defaultFileLanguage,
+  languageName,
+  messageFiles,
+  messagesIn,
+  missingTexts,
+  readLanguage,
+  removeLanguage,
+  renameKey,
+  setSourceLanguage,
+  setTranslation,
+  sourceLanguage,
+  takeMessages,
+  targetLanguages,
+  textRows,
+  type MessageFormat,
+  type TextRow,
+} from "../../core/translations.ts";
 import { zipFiles } from "../../exchange/zip.ts";
 
 export interface TranslationsView {
@@ -52,7 +70,15 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     const source = sourceLanguage(editor.doc);
     const targets = targetLanguages(editor.doc);
     const written = el("label", "texts-source");
-    written.append("The design is written in", languageSelect("Language of the design", [...new Set([...SUGGESTED, source])].sort((a, b) => languageName(a).localeCompare(languageName(b))), source, (language) => editor.update((doc) => setSourceLanguage(doc, language))));
+    written.append(
+      "The design is written in",
+      languageSelect(
+        "Language of the design",
+        [...new Set([...SUGGESTED, source])].sort((a, b) => languageName(a).localeCompare(languageName(b))),
+        source,
+        (language) => editor.update((doc) => setSourceLanguage(doc, language)),
+      ),
+    );
     const chips = targets.map((language) => {
       const done = rows.length - missingTexts(editor.doc, language, rows).length;
       const chip = el("div", `texts-language${done === rows.length ? " done" : ""}`);
@@ -77,7 +103,9 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     input.setAttribute("list", "texts-known-languages");
     const known = el("datalist");
     known.id = "texts-known-languages";
-    known.append(...SUGGESTED.filter((language) => language !== source && !targets.includes(language)).map((language) => new Option(languageName(language), language)));
+    known.append(
+      ...SUGGESTED.filter((language) => language !== source && !targets.includes(language)).map((language) => new Option(languageName(language), language)),
+    );
     const add = el("button", "ghost-btn", "Add language");
     add.type = "submit";
     input.addEventListener("input", () => input.setCustomValidity(""));
@@ -86,7 +114,13 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
       event.preventDefault();
       const typed = input.value.trim().toLowerCase();
       const language = SUGGESTED.find((entry) => languageName(entry).toLowerCase() === typed) ?? readLanguage(typed);
-      const problem = !language ? "Use a code such as de or de_AT" : language === source ? "The design is written in this language" : targets.includes(language) ? "This language is already here" : "";
+      const problem = !language
+        ? "Use a code such as de or de_AT"
+        : language === source
+          ? "The design is written in this language"
+          : targets.includes(language)
+            ? "This language is already here"
+            : "";
       if (problem || !language) {
         input.setCustomValidity(problem);
         input.reportValidity();
@@ -133,7 +167,17 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
       return !wanted || [row.key, row.source, row.screen, ...translations].some((text) => text?.toLowerCase().includes(wanted));
     });
     if (found.length === 0) {
-      tableBox.replaceChildren(el("p", "empty-note", rows.length === 0 ? "No texts yet. Every text layer of the design shows up here." : onlyMissing && !wanted ? "Everything is translated." : "No text fits the filter."));
+      tableBox.replaceChildren(
+        el(
+          "p",
+          "empty-note",
+          rows.length === 0
+            ? "No texts yet. Every text layer of the design shows up here."
+            : onlyMissing && !wanted
+              ? "Everything is translated."
+              : "No text fits the filter.",
+        ),
+      );
       return;
     }
     const table = el("table", "texts-table");
@@ -169,10 +213,12 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     table.append(top, body);
     tableBox.replaceChildren(table);
     if (found.length > limit) {
-      tableBox.append(button("ghost-btn", `Show ${Math.min(PAGE, found.length - limit)} more`, () => {
-        limit += PAGE;
-        renderTable();
-      }));
+      tableBox.append(
+        button("ghost-btn", `Show ${Math.min(PAGE, found.length - limit)} more`, () => {
+          limit += PAGE;
+          renderTable();
+        }),
+      );
     }
   };
 
@@ -246,7 +292,9 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
       text.append(el("small", "", files));
       const controls = el("span", "texts-file-controls");
       const usual = el("label", "", "Without a language in the name");
-      usual.append(languageSelect(`Language of the ${label} file without a language in its name`, known, fallbackOf(id), (language) => (fallbacks[id] = language)));
+      usual.append(
+        languageSelect(`Language of the ${label} file without a language in its name`, known, fallbackOf(id), (language) => (fallbacks[id] = language)),
+      );
       controls.append(usual);
       const javaPackage = el("input");
       if (id === "tabris") {
@@ -276,14 +324,19 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
       picker.value = "";
       if (files.length > 0) importFiles(files, fallbackOf).catch((cause: unknown) => hooks.toast(`Could not read the files: ${errorMessage(cause)}`, "error"));
     });
-    row.append(text, picker, button("ghost-btn", "Import files…", () => picker.click()));
+    row.append(
+      text,
+      picker,
+      button("ghost-btn", "Import files…", () => picker.click()),
+    );
     card.append(row);
     return card;
   };
 
   const render = (): void => {
     const active = document.activeElement;
-    const isTyping = container.contains(active) && (active instanceof HTMLTextAreaElement || (active instanceof HTMLInputElement && active.type !== "checkbox"));
+    const isTyping =
+      container.contains(active) && (active instanceof HTMLTextAreaElement || (active instanceof HTMLInputElement && active.type !== "checkbox"));
     if (shown === String(editor.docRevision) || (isTyping && shown !== "" && active.closest(".texts-table"))) return;
     shown = String(editor.docRevision);
     sync();

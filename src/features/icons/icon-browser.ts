@@ -332,7 +332,10 @@ function collectionCard(editor: Editor, collection: IconifyCollection, hooks: Ic
 
 /** The set's icons that match the search; MUI icons by their MUI name, in the chosen style. */
 function matchingRefs(names: string[], catalog: IconCatalog): { refs: IconRef[]; total: number } {
-  const query = state.query.trim().toLowerCase().replaceAll(/[\s_]+/g, "-");
+  const query = state.query
+    .trim()
+    .toLowerCase()
+    .replaceAll(/[\s_]+/g, "-");
   if (state.collection === MUI_SET) {
     const all = catalog.muiNames() ?? [];
     const wanted = query.replaceAll("-", "");
@@ -341,7 +344,14 @@ function matchingRefs(names: string[], catalog: IconCatalog): { refs: IconRef[];
   return { refs: names.filter((name) => name.includes(query)).map((name) => ({ set: state.collection, name })), total: names.length };
 }
 
-function renderCollectionIcons(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog, parts: BrowserParts): void {
+function renderCollectionIcons(
+  editor: Editor,
+  content: HTMLElement,
+  summary: HTMLElement,
+  hooks: IconBrowserHooks,
+  catalog: IconCatalog,
+  parts: BrowserParts,
+): void {
   const title = state.collection === MUI_SET ? "MUI icons" : state.collection;
   const showInstead = (element: HTMLElement): void => {
     summary.textContent = title;
@@ -384,16 +394,24 @@ function searchEverywhereButton(editor: Editor): HTMLButtonElement {
 
 function renderSearch(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog): void {
   const results = catalog.search(state.query, PAGE);
+  const failure = catalog.searchFailure(state.query, PAGE);
   if (!results) {
     summary.textContent = "Searching Iconify…";
     content.appendChild(skeleton("icons", `Searching all Iconify sets for "${state.query}"…`));
+    if (failure) {
+      content.appendChild(
+        errorNote("Iconify search", failure, () => {
+          catalog.clearSearchFailure(state.query, PAGE);
+          void catalog.loadSearch(state.query, PAGE);
+        }),
+      );
+    }
     return;
   }
-  const failure = catalog.failure("search");
   if (failure) {
     content.appendChild(
       errorNote("Iconify search", failure, () => {
-        catalog.clearFailure("search");
+        catalog.clearSearchFailure(state.query, PAGE);
         void catalog.loadSearch(state.query, PAGE);
       }),
     );
@@ -411,21 +429,35 @@ interface BrowserParts {
   toolbarKey: string;
   contentKey: string;
   grid: GridState | null;
+  ownerEditor: Editor;
+  ownerCatalog: IconCatalog;
+  hooks: IconBrowserHooks;
 }
 
 const PARTS = new WeakMap<HTMLElement, BrowserParts>();
+const BROWSER_HOOKS = new WeakMap<HTMLElement, IconBrowserHooks>();
 
 /** The Icons tab: set picker, search and the icon grid. */
 export function renderIconBrowser(editor: Editor, container: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog = icons): void {
   let parts = PARTS.get(container);
-  if (!parts) {
+  if (!parts || parts.ownerEditor !== editor || parts.ownerCatalog !== catalog) {
     container.replaceChildren();
     const toolbar = el("div", "icons-toolbar");
     const content = el("div", "icons-content");
     container.append(toolbar, content);
-    parts = { toolbar, content, toolbarKey: "", contentKey: "", grid: null };
+    parts = {
+      toolbar,
+      content,
+      toolbarKey: "",
+      contentKey: "",
+      grid: null,
+      ownerEditor: editor,
+      ownerCatalog: catalog,
+      hooks: { onPick: (ref) => BROWSER_HOOKS.get(container)?.onPick(ref) },
+    };
     PARTS.set(container, parts);
   }
+  BROWSER_HOOKS.set(container, hooks);
   const current = parts;
 
   const toolbarKey = `${state.variant}|${state.collection}|${catalog.collections().length}`;
@@ -449,9 +481,9 @@ export function renderIconBrowser(editor: Editor, container: HTMLElement, summar
     current.content.replaceChildren();
     current.grid = null;
   }
-  if (state.collection) renderCollectionIcons(editor, current.content, summary, hooks, catalog, current);
-  else if (state.query.trim()) renderSearch(editor, current.content, summary, hooks, catalog);
-  else renderCollections(editor, current.content, summary, hooks, catalog);
+  if (state.collection) renderCollectionIcons(editor, current.content, summary, current.hooks, catalog, current);
+  else if (state.query.trim()) renderSearch(editor, current.content, summary, current.hooks, catalog);
+  else renderCollections(editor, current.content, summary, current.hooks, catalog);
 }
 
 /** Only for tests: resets the Browser's state. */

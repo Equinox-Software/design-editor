@@ -8,7 +8,7 @@ import { safeLocalStorage } from "../../platform/design-storage.ts";
 import { levelIcon } from "../../ui/alert.ts";
 import { el } from "../../ui/dom.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
-import { stale } from "../../ui/stale.ts";
+import { staleFor } from "../../ui/stale.ts";
 
 function connectionRow(arrow: string, target: string, detail: string, onJump: () => void): HTMLButtonElement {
   const row = el("button", "screen-link");
@@ -109,6 +109,16 @@ function markOpenScreen(editor: Editor, container: HTMLElement): void {
   showWays(svg, card?.dataset.screen ?? null);
 }
 
+interface ScreenCallbacks {
+  onJump: (id: string) => void;
+  onCopy: (text: string, label: string) => void;
+  onExportImage: (frames: Array<{ frameId: string; title?: string }>, name: string) => void;
+  onDownload: (name: string, text: string) => void;
+}
+
+const screenCallbacks = new WeakMap<HTMLElement, ScreenCallbacks>();
+const screenContent = new WeakMap<HTMLElement, { editor: Editor; key: string }>();
+
 /** The app's screens: their map, the states of each, connections and issues. */
 export function renderScreens(
   editor: Editor,
@@ -119,10 +129,19 @@ export function renderScreens(
   onExportImage: (frames: Array<{ frameId: string; title?: string }>, name: string) => void,
   onDownload: (name: string, text: string) => void,
 ): void {
+  screenCallbacks.set(container, { onJump, onCopy, onExportImage, onDownload });
   const chart = flowChart();
-  if (!stale(container, `${editor.docRevision} ${chart}`)) return markOpenScreen(editor, container);
-  container.replaceChildren();
+  if (!staleFor(container, editor, `${editor.docRevision} ${chart}`)) return markOpenScreen(editor, container);
   const report = readFlow(editor.doc);
+  const contentKey = `${chart}:${JSON.stringify(report)}`;
+  const previous = screenContent.get(container);
+  if (previous?.editor === editor && previous.key === contentKey) return markOpenScreen(editor, container);
+  screenContent.set(container, { editor, key: contentKey });
+  const jump = (id: string): void => screenCallbacks.get(container)?.onJump(id);
+  const copy = (text: string, label: string): void => screenCallbacks.get(container)?.onCopy(text, label);
+  const exportFrames = (frames: Array<{ frameId: string; title?: string }>, name: string): void => screenCallbacks.get(container)?.onExportImage(frames, name);
+  const download = (name: string, text: string): void => screenCallbacks.get(container)?.onDownload(name, text);
+  container.replaceChildren();
   const counts = flowSummary(report);
   summary.textContent = `${counts.screens} screens · ${counts.states} states · ${counts.edges} links · ${counts.issues} issues`;
 
@@ -157,11 +176,16 @@ export function renderScreens(
     button.addEventListener("click", run);
     return button;
   };
-  const exports = chart === "bpmn"
-    ? [action("Download .bpmn", () => onDownload(`${editor.doc.name || "design"}.bpmn`, bpmnXml(map, editor.doc.name)))]
-    : [action("Copy Mermaid", () => onCopy(flowToMermaid(report), "Mermaid")), action("Copy JSON", () => onCopy(`${JSON.stringify(flowToJson(report), null, 2)}\n`, "flow JSON"))];
+  const exports =
+    chart === "bpmn"
+      ? [action("Download .bpmn", () => download(`${editor.doc.name || "design"}.bpmn`, bpmnXml(map, editor.doc.name)))]
+      : [
+          action("Copy Mermaid", () => copy(flowToMermaid(report), "Mermaid")),
+          action("Copy JSON", () => copy(`${JSON.stringify(flowToJson(report), null, 2)}\n`, "flow JSON")),
+        ];
   const redraw = (): void => {
-    renderScreens(editor, container, summary, onJump, onCopy, onExportImage, onDownload);
+    const current = screenCallbacks.get(container);
+    if (current) renderScreens(editor, container, summary, current.onJump, current.onCopy, current.onExportImage, current.onDownload);
     container.querySelector<HTMLElement>(".flow-chart-switch .active")?.focus();
   };
   actions.append(chartSwitch(redraw), ...exports);
@@ -181,15 +205,15 @@ export function renderScreens(
     group.setAttribute("tabindex", "0");
     group.setAttribute("role", "button");
     group.setAttribute("aria-label", `Go to ${id}`);
-    const jump = (): void => onJump(frameId ?? report.screens.find((screen) => screen.id === id)!.frames[0]);
-    group.addEventListener("click", jump);
+    const jumpGroup = (): void => jump(frameId ?? report.screens.find((screen) => screen.id === id)!.frames[0]);
+    group.addEventListener("click", jumpGroup);
     group.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
-      jump();
+      jumpGroup();
     });
   });
-  svg.querySelectorAll<SVGTextElement>("text[data-node]").forEach((text) => text.addEventListener("click", () => onJump(text.dataset.node!)));
+  svg.querySelectorAll<SVGTextElement>("text[data-node]").forEach((text) => text.addEventListener("click", () => jump(text.dataset.node!)));
   container.appendChild(mapWrap);
 
   const hint = el("div", "flow-hint");
@@ -206,20 +230,18 @@ export function renderScreens(
     const title = el("button", "screen-title");
     title.type = "button";
     title.textContent = `${screen.start ? "▶ " : ""}${screen.id}`;
-    title.addEventListener("click", () => onJump(screen.frames[0]));
+    title.addEventListener("click", () => jump(screen.frames[0]));
     const meta = el("span", "overview-meta");
     meta.textContent = `${screen.states.length} ${screen.states.length === 1 ? "state" : "states"} · ${screen.outgoing.length} out · ${screen.incoming.length} in`;
     const exportAll = el("button", "ghost-btn screen-export");
     exportAll.type = "button";
     showGlyph(exportAll, "image", "Export image", "Export every state side by side as one PNG");
     exportAll.addEventListener("click", () =>
-      onExportImage(
+      exportFrames(
         screen.states.flatMap((state) =>
           state.frameIds.map((frameId, index) => ({
             frameId,
-            title: screen.states.length > 1 || state.frameIds.length > 1
-              ? state.frameIds.length > 1 ? `${state.name} ${index + 1}` : state.name
-              : undefined,
+            title: screen.states.length > 1 || state.frameIds.length > 1 ? (state.frameIds.length > 1 ? `${state.name} ${index + 1}` : state.name) : undefined,
           })),
         ),
         screen.id,
@@ -235,17 +257,15 @@ export function renderScreens(
       chip.type = "button";
       chip.textContent = `${state.name}${state.frameIds.length > 1 ? ` ×${state.frameIds.length}` : ""}`;
       chip.title = `Show ${screen.id} · ${state.name}`;
-      chip.addEventListener("click", () => onJump(state.frameIds[0]));
+      chip.addEventListener("click", () => jump(state.frameIds[0]));
       const exportState = el("button", "state-export");
       exportState.type = "button";
       showGlyph(exportState, "image", `Export ${screen.id} ${state.name} as an image`);
       exportState.addEventListener("click", () =>
-        onExportImage(
+        exportFrames(
           state.frameIds.map((frameId, index) => ({
             frameId,
-            title: screen.states.length > 1 || state.frameIds.length > 1
-              ? state.frameIds.length > 1 ? `${state.name} ${index + 1}` : state.name
-              : undefined,
+            title: screen.states.length > 1 || state.frameIds.length > 1 ? (state.frameIds.length > 1 ? `${state.name} ${index + 1}` : state.name) : undefined,
           })),
           `${screen.id} ${state.name}`,
         ),
@@ -269,12 +289,10 @@ export function renderScreens(
 
     const links = el("div", "screen-links");
     for (const edge of screen.outgoing) {
-      links.appendChild(
-        connectionRow("→", `${edge.to}${edge.toState ? ` · ${edge.toState}` : ""}`, edge.nodeName, () => onJump(edge.nodeId)),
-      );
+      links.appendChild(connectionRow("→", `${edge.to}${edge.toState ? ` · ${edge.toState}` : ""}`, edge.nodeName, () => jump(edge.nodeId)));
     }
     for (const edge of screen.incoming) {
-      links.appendChild(connectionRow("←", edge.from, edge.nodeName, () => onJump(edge.nodeId)));
+      links.appendChild(connectionRow("←", edge.from, edge.nodeName, () => jump(edge.nodeId)));
     }
     if (screen.outgoing.length === 0 && screen.incoming.length === 0) {
       const none = el("div", "screen-none");
@@ -299,7 +317,7 @@ export function renderScreens(
       row.append(levelIcon(issue.severity), message);
       if (issue.nodeId) {
         const nodeId = issue.nodeId;
-        row.addEventListener("click", () => onJump(nodeId));
+        row.addEventListener("click", () => jump(nodeId));
       } else {
         row.disabled = true;
       }

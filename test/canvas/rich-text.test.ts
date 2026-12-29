@@ -25,7 +25,10 @@ describe("typography and rich text", () => {
       fontFamily: "Inter, sans-serif",
       lineHeight: 1.6,
       letterSpacing: 0.5,
-      runs: [{ text: "Hello ", bold: true, color: "#FF0000" }, { text: "world", link: "https://example.com", fontFamily: "Georgia" }],
+      runs: [
+        { text: "Hello ", bold: true, color: "#FF0000" },
+        { text: "world", link: "https://example.com", fontFamily: "Georgia" },
+      ],
     });
     design.root.push(label);
     const text = serializeDesign(design);
@@ -83,7 +86,11 @@ describe("typography and rich text", () => {
       fontFamily: "Georgia",
       lineHeight: 1.5,
       letterSpacing: 1,
-      runs: [{ text: "Bold", bold: true }, { text: " red", color: "#FF0000" }, { text: " link", link: "Home" }],
+      runs: [
+        { text: "Bold", bold: true },
+        { text: " red", color: "#FF0000" },
+        { text: " link", link: "Home" },
+      ],
     });
     design.root.push(label);
     const refs = () => ({ viewport: doc.createElement("div"), world: doc.createElement("div"), overlay: doc.createElement("div") });
@@ -121,17 +128,20 @@ describe("typography and rich text", () => {
       fontFamily: "Georgia",
       lineHeight: 2,
       letterSpacing: 1,
-      runs: [{ text: "Bold", bold: true, color: "#FF0000" }, { text: " link", link: "https://example.com" }],
+      runs: [
+        { text: "Bold", bold: true, color: "#FF0000" },
+        { text: " link", link: "https://example.com" },
+      ],
     });
     const screen = createNode("frame", { name: "Home", w: 320, h: 200, children: [label] });
     design.root.push(screen);
     const image = renderMockImage(design, [{ frameId: screen.id }]);
-    expect(image.svg).toContain("font-family=\"Georgia\"");
-    expect(image.svg).toContain("letter-spacing=\"1\"");
+    expect(image.svg).toContain('font-family="Georgia"');
+    expect(image.svg).toContain('letter-spacing="1"');
     expect(image.svg).toContain('font-weight="600"');
     expect(image.svg).toContain('fill="#FF0000"');
     expect(image.svg).toContain('<a href="https://example.com">');
-    expect(image.svg).toContain("text-decoration=\"underline\"");
+    expect(image.svg).toContain('text-decoration="underline"');
   });
 
   test("checks measure runs and custom line height", () => {

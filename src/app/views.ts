@@ -4,7 +4,23 @@
 import type { Look } from "../core/looks.ts";
 import { $ } from "./page.ts";
 
-type Tab = "canvas" | "code" | "tokens" | "overview" | "checks" | "screens" | "requirements" | "history" | "live" | "jsonforms" | "rust" | "icons" | "texts" | "components" | "settings" | "docs";
+type Tab =
+  | "canvas"
+  | "code"
+  | "tokens"
+  | "overview"
+  | "checks"
+  | "screens"
+  | "requirements"
+  | "history"
+  | "live"
+  | "jsonforms"
+  | "rust"
+  | "icons"
+  | "texts"
+  | "components"
+  | "settings"
+  | "docs";
 
 export interface View {
   id: Tab;

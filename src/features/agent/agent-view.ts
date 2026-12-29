@@ -141,7 +141,12 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     if (unknown.length > 0) return hooks.toast(`${unknown.join(", ")} is not tagged`, "warning");
     const ids = editor.tags.length > 0 ? editor.tags : editor.selectedIds();
     const file = editor.file ? `${editor.file.project}/${editor.file.path}` : undefined;
-    const message = describeLayers(editor.doc, editor.layout(), ids.map((id) => ({ id })), { file, prompt: text });
+    const message = describeLayers(
+      editor.doc,
+      editor.layout(),
+      ids.map((id) => ({ id })),
+      { file, prompt: text },
+    );
     input.disabled = true;
     const isSent = await threads.handOver(message, { title: named, said: { text, tags: tagLabels() } }, elements.target.value);
     input.disabled = false;
@@ -161,14 +166,18 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     const result = runAgent(prompt, editor.doc, ids);
     if (result.isUnknown && editor.tags.length > 0) {
       saveTask(ids, named);
-      say(`I cannot do this myself, so I left it as a task on ${ids.length === 1 ? "the layer" : `${ids.length} layers`}. It is saved in the design for your coding agent.`);
+      say(
+        `I cannot do this myself, so I left it as a task on ${ids.length === 1 ? "the layer" : `${ids.length} layers`}. It is saved in the design for your coding agent.`,
+      );
       return;
     }
     const isChanged = JSON.stringify(result.doc) !== JSON.stringify(base);
     const changes = isChanged ? diffDocuments(base, result.doc) : [];
     if (changes.length > 0) {
       editor.setTags([]);
-      say(result.reply, { preview: { changes, selected: new Set(changes.map((change) => change.id)), base, after: result.doc, changedIds: result.changedIds, state: "open" } });
+      say(result.reply, {
+        preview: { changes, selected: new Set(changes.map((change) => change.id)), base, after: result.doc, changedIds: result.changedIds, state: "open" },
+      });
       return;
     }
     if (isChanged) {

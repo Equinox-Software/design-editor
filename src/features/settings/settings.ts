@@ -41,7 +41,12 @@ export const DEFAULT_SETTINGS: Settings = {
   codeLanguage: "de",
 };
 
-const LIMITS: Partial<Record<keyof Settings, [min: number, max: number]>> = { snapDistance: [1, 40], nudge: [1, 100], bigNudge: [1, 500], autoSaveInterval: [1, 3600] };
+const LIMITS: Partial<Record<keyof Settings, [min: number, max: number]>> = {
+  snapDistance: [1, 40],
+  nudge: [1, 100],
+  bigNudge: [1, 500],
+  autoSaveInterval: [1, 3600],
+};
 
 /** Takes over what is valid and falls back to the default for the rest. */
 export function readSettings(raw: unknown): Settings {
@@ -88,7 +93,10 @@ interface Row {
   hint?: string;
   /** The switch without which the row has no effect. */
   needs?: BooleanKey;
-  control: { kind: "switch"; key: BooleanKey } | { kind: "number"; key: NumberKey; unit: string } | { kind: "choice"; key: "codeLanguage"; options: Array<{ id: string; label: string }> };
+  control:
+    | { kind: "switch"; key: BooleanKey }
+    | { kind: "number"; key: NumberKey; unit: string }
+    | { kind: "choice"; key: "codeLanguage"; options: Array<{ id: string; label: string }> };
 }
 
 type SectionGroup = "Editor" | "Projects" | "Appearance" | "Help";
@@ -117,6 +125,7 @@ const ICONS = {
   appearance: '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11M8 8l3.8-3.8"/>',
   changelog: '<path d="M8 3.5v9M3.5 8h9"/><circle cx="8" cy="8" r="5.5"/>',
   help: '<circle cx="8" cy="8" r="5.5"/><path d="M6.3 6.3a1.8 1.8 0 1 1 2.7 1.5c-.6.4-1 .8-1 1.7M8 11.4h.1"/>',
+  tour: '<path d="M8 1.7l1.9 4.4 4.4 1.9-4.4 1.9L8 14.3l-1.9-4.4L1.7 8l4.4-1.9z"/>',
 } as const;
 
 const GROUPS: SectionGroup[] = ["Editor", "Projects", "Appearance", "Help"];
@@ -161,7 +170,9 @@ const PAGE: Section[] = [
     title: "Notifications",
     description: "What you hear about while you look at something else.",
     icon: ICONS.bell,
-    rows: [{ label: "When an agent is done", hint: "Shows a system notification. Works with threads in T3 Code.", control: { kind: "switch", key: "notifyAgent" } }],
+    rows: [
+      { label: "When an agent is done", hint: "Shows a system notification. Works with threads in T3 Code.", control: { kind: "switch", key: "notifyAgent" } },
+    ],
   },
   {
     id: "files",
@@ -170,9 +181,22 @@ const PAGE: Section[] = [
     description: "Saving designs back to their project and noticing other versions.",
     icon: ICONS.files,
     rows: [
-      { label: "Save automatically", hint: "For designs that belong to a project. Every save is a version you can go back to. Ctrl+S saves at any time.", control: { kind: "switch", key: "autoSave" } },
-      { label: "Autosave interval", hint: "Saves this often while there are unsaved changes.", needs: "autoSave", control: { kind: "number", key: "autoSaveInterval", unit: "s" } },
-      { label: "Notice changes by others", hint: "Looks for a newer version of the open file when you come back to this window.", control: { kind: "switch", key: "checkFile" } },
+      {
+        label: "Save automatically",
+        hint: "For designs that belong to a project. Every save is a version you can go back to. Ctrl+S saves at any time.",
+        control: { kind: "switch", key: "autoSave" },
+      },
+      {
+        label: "Autosave interval",
+        hint: "Saves this often while there are unsaved changes.",
+        needs: "autoSave",
+        control: { kind: "number", key: "autoSaveInterval", unit: "s" },
+      },
+      {
+        label: "Notice changes by others",
+        hint: "Looks for a newer version of the open file when you come back to this window.",
+        control: { kind: "switch", key: "checkFile" },
+      },
     ],
   },
   {
@@ -182,7 +206,8 @@ const PAGE: Section[] = [
     description: "Light, dark and company themes, the preview and screens from code.",
     icon: ICONS.appearance,
     rows: [],
-    content: ({ links }) => linkList(true, [["theme", "Theme and screens", "Colors, dark mode, preview sizes and screens from code", ICONS.appearance, links?.theme]]),
+    content: ({ links }) =>
+      linkList(true, [["theme", "Theme and screens", "Colors, dark mode, preview sizes and screens from code", ICONS.appearance, links?.theme]]),
   },
   {
     id: "resources",
@@ -191,16 +216,31 @@ const PAGE: Section[] = [
     description: "Guides for every feature, what changed recently and the full shortcut list.",
     icon: ICONS.help,
     rows: [],
-    content: ({ links }) => linkList(false, [
-      ["docs", "Documentation", "All guides in the Docs view", ICONS.files, links?.docs],
-      ["changelog", "Changelog", "What changed and when", ICONS.changelog, links?.changelog],
-      ["shortcuts", "Keyboard shortcuts", "Every key in one table", ICONS.keyboard, links?.shortcuts],
-    ]),
+    content: ({ links }) =>
+      linkList(false, [
+        ["tour", "Welcome tour", "A short tour of the canvas, layers and inspector", ICONS.tour, links?.tour],
+        ["docs", "Documentation", "All guides in the Docs view", ICONS.files, links?.docs],
+        ["changelog", "Changelog", "What changed and when", ICONS.changelog, links?.changelog],
+        ["shortcuts", "Keyboard shortcuts", "Every key in one table", ICONS.keyboard, links?.shortcuts],
+      ]),
   },
 ];
 
 const CODE_ROWS: Row[] = [
-  { label: "Texts in", hint: "Used when the codebase has this language, else its default texts. Pages are drawn for the device picked under Preview.", control: { kind: "choice", key: "codeLanguage", options: [{ id: "de", label: "German" }, { id: "en", label: "English" }, { id: "fr", label: "French" }, { id: "nl", label: "Dutch" }] } },
+  {
+    label: "Texts in",
+    hint: "Used when the codebase has this language, else its default texts. Pages are drawn for the device picked under Preview.",
+    control: {
+      kind: "choice",
+      key: "codeLanguage",
+      options: [
+        { id: "de", label: "German" },
+        { id: "en", label: "English" },
+        { id: "fr", label: "French" },
+        { id: "nl", label: "Dutch" },
+      ],
+    },
+  },
 ];
 
 export interface SettingsLinks {
@@ -208,6 +248,7 @@ export interface SettingsLinks {
   changelog(): void;
   shortcuts?(): void;
   theme?(): void;
+  tour?(): void;
 }
 
 /** The project of the open design, whose own settings come first on the page. */
@@ -246,8 +287,18 @@ function mcpSetups({ mcp }: AgentInfo): Array<{ label: string; hint: string; wha
   const quoted = [mcp.command, ...mcp.args].map((part) => (/[\s\\]/.test(part) ? `"${part}"` : part)).join(" ");
   return [
     { label: "Claude Code", hint: "A command to run once in a terminal.", what: "Command", text: `claude mcp add --scope user slate-layout -- ${quoted}` },
-    { label: "T3 Code", hint: "A message for any thread; its agent sets the server up for all agents.", what: "Message", text: `Add this MCP server for the agents of T3 Code, under the name "slate-layout":\n\n${JSON.stringify(server, null, 2)}` },
-    { label: "other agents", hint: "The entry most MCP settings files expect.", what: "Settings", text: JSON.stringify({ mcpServers: { "slate-layout": server } }, null, 2) },
+    {
+      label: "T3 Code",
+      hint: "A message for any thread; its agent sets the server up for all agents.",
+      what: "Message",
+      text: `Add this MCP server for the agents of T3 Code, under the name "slate-layout":\n\n${JSON.stringify(server, null, 2)}`,
+    },
+    {
+      label: "other agents",
+      hint: "The entry most MCP settings files expect.",
+      what: "Settings",
+      text: JSON.stringify({ mcpServers: { "slate-layout": server } }, null, 2),
+    },
   ];
 }
 
@@ -333,49 +384,95 @@ function extraSections(sources: SettingsSources): Section[] {
   const add = (section: Omit<Section, "rows">): void => void found.push({ ...section, rows: [] });
   if (project) {
     add({
-      id: "project", group: "Projects", title: `Project ${project.name}`, description: "Kept with the project, for everyone who opens it.", icon: ICONS.files,
+      id: "project",
+      group: "Projects",
+      title: `Project ${project.name}`,
+      description: "Kept with the project, for everyone who opens it.",
+      icon: ICONS.files,
       content: () => {
         const lines = [line("Component look", LOOK_HINT, lookSelect(project.look, project.setLook, "As in all designs"))];
-        if (project.gitRow) lines.push(line("Git repository", "Pushes the saved versions to GitHub, GitLab, Bitbucket or any other git server.", project.gitRow(), "div"));
+        if (project.gitRow)
+          lines.push(line("Git repository", "Pushes the saved versions to GitHub, GitLab, Bitbucket or any other git server.", project.gitRow(), "div"));
         return lines;
       },
     });
   }
   if (openRequirements) {
     add({
-      id: "requirements", group: "Projects", title: "Jira and Confluence", description: "What the screens are built for.", icon: ICONS.files,
-      content: () => [line("Epics, stories and requirements", "Connect your site and see which of them the design covers.", smallButton("Open requirements", openRequirements))],
+      id: "requirements",
+      group: "Projects",
+      title: "Jira and Confluence",
+      description: "What the screens are built for.",
+      icon: ICONS.files,
+      content: () => [
+        line(
+          "Epics, stories and requirements",
+          "Connect your site and see which of them the design covers.",
+          smallButton("Open requirements", openRequirements),
+        ),
+      ],
     });
   }
   if (agents) {
     add({
-      id: "agents", group: "Projects", title: "Coding agents", description: "Agents that work on designs from outside the editor.", icon: ICONS.code,
+      id: "agents",
+      group: "Projects",
+      title: "Coding agents",
+      description: "Agents that work on designs from outside the editor.",
+      icon: ICONS.code,
       content: () => {
         const status = document.createElement("span");
         status.className = "settings-value";
         status.textContent = agents.t3 ? "Found" : "Not installed";
-        const copies = mcpSetups(agents).map(({ label, hint, what, text }) => line(`MCP for ${label}`, hint, smallButton(`Copy ${what.toLowerCase()}`, () => sources.copy?.(text, what))));
+        const copies = mcpSetups(agents).map(({ label, hint, what, text }) =>
+          line(
+            `MCP for ${label}`,
+            hint,
+            smallButton(`Copy ${what.toLowerCase()}`, () => sources.copy?.(text, what)),
+          ),
+        );
         return [line("T3 Code", "Its agents can work on a design of a project: choose T3 Code in the agent panel.", status), ...copies];
       },
     });
   }
   if (devices) {
     add({
-      id: "devices", group: "Appearance", title: "Devices", description: "The screens this browser designs for.", icon: ICONS.devices,
+      id: "devices",
+      group: "Appearance",
+      title: "Devices",
+      description: "The screens this browser designs for.",
+      icon: ICONS.devices,
       content: () => [line("Sizes to design for", "For the preview, the checks and screens drawn from code.", devices(), "div")],
     });
   }
-  if (font) add({ id: "font", group: "Appearance", title: "Font", description: "The typeface of the editor, of pictures and of PDFs.", icon: ICONS.font, content: () => [font()] });
+  if (font)
+    add({
+      id: "font",
+      group: "Appearance",
+      title: "Font",
+      description: "The typeface of the editor, of pictures and of PDFs.",
+      icon: ICONS.font,
+      content: () => [font()],
+    });
   if (install) {
     add({
-      id: "app", group: "Help", title: "Slate as an app", description: "Its own window and icon.", icon: ICONS.app,
+      id: "app",
+      group: "Help",
+      title: "Slate as an app",
+      description: "Its own window and icon.",
+      icon: ICONS.app,
       content: () => [line("Install", "Opens .slate files, and starts without a network.", smallButton("Install", install))],
     });
   }
   return found;
 }
 
-export function createSettingsView(container: HTMLElement, read: () => Settings, change: (settings: Settings) => void, sources: SettingsSources = {}): SettingsView {
+export function createSettingsView(
+  container: HTMLElement,
+  read: () => Settings,
+  change: (settings: Settings) => void,
+  sources: SettingsSources = {},
+): SettingsView {
   const set = (values: Partial<Settings>): void => change(readSettings({ ...read(), ...values }));
   let activeId = PAGE[0].id;
 

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { createInstance, instanceAround, instancesOf } from "../../src/core/instances.ts";
-import { createDoc, createNode, findNode, type DesignNode } from "../../src/core/model.ts";
+import { createDoc, createNode, findNode } from "../../src/core/model.ts";
 
 const PICTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z0i8AAAAASUVORK5CYII=";
 const parseFail = (source: string, pattern: RegExp): void => {
@@ -57,29 +57,31 @@ describe("parsing validation for new fields", () => {
   });
 
   test("empty lists and none values clear optional fields", () => {
-    const doc = parseDesign([
-      'name "Clean"',
-      "guide x 10",
-      'frame "A" 0 0 10 10 {',
-      "  clip",
-      "  unclip",
-      "  sizing fill hug",
-      "  sizing fixed fixed",
-      "  min-w -5",
-      "  runs []",
-      "  properties []",
-      "  props {}",
-      "  image-fit cover",
-      "  image-fit contain",
-      "  image-focus 0.2 0.8",
-      "  image-focus 0.5 0.5",
-      "  image-crop 0.1 0.1 0.5 0.5",
-      "  image-crop none",
-      '  font-family "Georgia"',
-      "  font-family none",
-      "}",
-      "",
-    ].join("\n"));
+    const doc = parseDesign(
+      [
+        'name "Clean"',
+        "guide x 10",
+        'frame "A" 0 0 10 10 {',
+        "  clip",
+        "  unclip",
+        "  sizing fill hug",
+        "  sizing fixed fixed",
+        "  min-w -5",
+        "  runs []",
+        "  properties []",
+        "  props {}",
+        "  image-fit cover",
+        "  image-fit contain",
+        "  image-focus 0.2 0.8",
+        "  image-focus 0.5 0.5",
+        "  image-crop 0.1 0.1 0.5 0.5",
+        "  image-crop none",
+        '  font-family "Georgia"',
+        "  font-family none",
+        "}",
+        "",
+      ].join("\n"),
+    );
     const frame = doc.root[0];
     expect(frame.clip).toBe(false);
     expect(frame.sizing).toBeUndefined();
@@ -95,7 +97,9 @@ describe("parsing validation for new fields", () => {
   });
 
   test("runs keep the flattened text fast path and honor style attributes", () => {
-    const doc = parseDesign('text "Label" {\n  runs [{"text":"Hello ","bold":true,"color":"#ff0000"},{"text":"world","link":"Home","fontFamily":"Georgia"}]\n}\n');
+    const doc = parseDesign(
+      'text "Label" {\n  runs [{"text":"Hello ","bold":true,"color":"#ff0000"},{"text":"world","link":"Home","fontFamily":"Georgia"}]\n}\n',
+    );
     const label = doc.root[0];
     expect(label.text).toBe("Hello world");
     expect(label.runs).toEqual([

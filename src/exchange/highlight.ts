@@ -15,15 +15,22 @@ export const START: LineState = "";
 /** Lines this long are data, such as a picture; they stay plain. */
 const MAX_COLORED_LINE = 5000;
 
-const JSON_PARTS = /(?<key>"(?:[^"\\]|\\.)*"(?=\s*:))|(?<string>"(?:[^"\\]|\\.)*"?)|(?<number>-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|(?<keyword>\b(?:true|false|null)\b)/g;
-const SLATE_PARTS = /(?<key>"(?:[^"\\]|\\.)*"(?=\s*:))|(?<string>"(?:[^"\\]|\\.)*"?)|(?<color>#[0-9a-fA-F]{3,8}\b|@[\w./-]+)|(?<number>(?<![\w-])-?\d+(?:\.\d+)?\b)|(?<name>[A-Za-z][\w:-]*)/g;
+const JSON_PARTS =
+  /(?<key>"(?:[^"\\]|\\.)*"(?=\s*:))|(?<string>"(?:[^"\\]|\\.)*"?)|(?<number>-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|(?<keyword>\b(?:true|false|null)\b)/g;
+const SLATE_PARTS =
+  /(?<key>"(?:[^"\\]|\\.)*"(?=\s*:))|(?<string>"(?:[^"\\]|\\.)*"?)|(?<color>#[0-9a-fA-F]{3,8}\b|@[\w./-]+)|(?<number>(?<![\w-])-?\d+(?:\.\d+)?\b)|(?<name>[A-Za-z][\w:-]*)/g;
 const SHELL_PARTS = /(?<comment>(?<=^|\s)#.*)|(?<string>"(?:[^"\\]|\\.)*"?|'[^']*'?)|(?<name>\$\{?\w+\}?)|(?<key>(?<=\s)--?[A-Za-z][\w-]*)/g;
 
-const RUST_WORDS = "as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while";
-const SCRIPT_WORDS = "as async await break case catch class const continue default delete do else export extends false finally for from function if import in instanceof interface let new null of return static super switch this throw true try type typeof undefined var void while yield";
+const RUST_WORDS =
+  "as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while";
+const SCRIPT_WORDS =
+  "as async await break case catch class const continue default delete do else export extends false finally for from function if import in instanceof interface let new null of return static super switch this throw true try type typeof undefined var void while yield";
 
 const codeParts = (words: string, strings: string): RegExp =>
-  new RegExp(`(?<comment>//.*|/\\*.*?(?:\\*/|$))|(?<string>${strings})|(?<keyword>\\b(?:${words.replaceAll(" ", "|")})\\b)|(?<number>\\b(?:0x[\\da-fA-F_]+|\\d[\\d_]*(?:\\.\\d+)?)(?:[iuf]\\d+)?\\b)|(?<name>\\b(?:[A-Z]\\w*|\\w+(?=!\\s*[(\\[{])))`, "g");
+  new RegExp(
+    `(?<comment>//.*|/\\*.*?(?:\\*/|$))|(?<string>${strings})|(?<keyword>\\b(?:${words.replaceAll(" ", "|")})\\b)|(?<number>\\b(?:0x[\\da-fA-F_]+|\\d[\\d_]*(?:\\.\\d+)?)(?:[iuf]\\d+)?\\b)|(?<name>\\b(?:[A-Z]\\w*|\\w+(?=!\\s*[(\\[{])))`,
+    "g",
+  );
 const RUST_PARTS = codeParts(RUST_WORDS, `"(?:[^"\\\\]|\\\\.)*(?:"|$)|'(?:[^'\\\\]|\\\\.)'`);
 const SCRIPT_PARTS = codeParts(SCRIPT_WORDS, "\"(?:[^\"\\\\]|\\\\.)*\"?|'(?:[^'\\\\]|\\\\.)*'?|`(?:[^`\\\\]|\\\\.)*(?:`|$)");
 
@@ -54,7 +61,10 @@ function slateLine(line: string, state: LineState): [Token[], LineState] {
   if (state === COMMENT_BODY && line !== "}") return [[[line, "string"]], state];
   const [, indent, word, rest] = /^(\s*)([^\s{}]*)(.*)$/s.exec(line)!;
   if (word.startsWith("#")) return [[[line, "comment"]], START];
-  const head: Token[] = [[indent, ""], [word, SLATE_WORDS.has(word) ? "keyword" : "key"]];
+  const head: Token[] = [
+    [indent, ""],
+    [word, SLATE_WORDS.has(word) ? "keyword" : "key"],
+  ];
   if (word === "jf-data") return [[...head, ...split(rest, JSON_PARTS)], jsonDepth(rest, 0) || START];
   return [[...head, ...split(rest, SLATE_PARTS)], word === "comment" && indent === "" && rest.trimEnd().endsWith("{") ? COMMENT_BODY : START];
 }
@@ -91,27 +101,45 @@ export function tokenizeLine(language: Language, line: string, state: LineState 
   if (language === "slate") [tokens, state] = slateLine(line, state);
   else if (language === "json") tokens = split(line, JSON_PARTS);
   else if (language === "shell") tokens = split(line, SHELL_PARTS);
-  else if (language === "diff") tokens = [[line, /^(?:\+\+\+|---|@@|diff |index )/.test(line) ? "comment" : line.startsWith("+") ? "added" : line.startsWith("-") ? "removed" : ""]];
+  else if (language === "diff")
+    tokens = [[line, /^(?:\+\+\+|---|@@|diff |index )/.test(line) ? "comment" : line.startsWith("+") ? "added" : line.startsWith("-") ? "removed" : ""]];
   else [tokens, state] = codeLine(line, state, language);
   return { tokens: tokens.filter(([text]) => text !== ""), state };
 }
 
 const NAMES: Record<string, Language> = {
-  slate: "slate", json: "json", jsonc: "script", rust: "rust", rs: "rust",
-  ts: "script", tsx: "script", typescript: "script", js: "script", jsx: "script", javascript: "script",
-  sh: "shell", bash: "shell", shell: "shell", diff: "diff", patch: "diff",
+  slate: "slate",
+  json: "json",
+  jsonc: "script",
+  rust: "rust",
+  rs: "rust",
+  ts: "script",
+  tsx: "script",
+  typescript: "script",
+  js: "script",
+  jsx: "script",
+  javascript: "script",
+  sh: "shell",
+  bash: "shell",
+  shell: "shell",
+  diff: "diff",
+  patch: "diff",
 };
 
 /** The language a Markdown code block names, when it can be colored. */
 export const languageNamed = (name: string): Language | null => (Object.hasOwn(NAMES, name.toLowerCase()) ? NAMES[name.toLowerCase()] : null);
 
-export const tokensToHtml = (tokens: Token[]): string => tokens.map(([text, kind]) => (kind ? `<span class="hl-${kind}">${escapeHtml(text)}</span>` : escapeHtml(text))).join("");
+export const tokensToHtml = (tokens: Token[]): string =>
+  tokens.map(([text, kind]) => (kind ? `<span class="hl-${kind}">${escapeHtml(text)}</span>` : escapeHtml(text))).join("");
 
 export function highlightHtml(code: string, language: Language): string {
   let state = START;
-  return code.split("\n").map((line) => {
-    const result = tokenizeLine(language, line, state);
-    state = result.state;
-    return tokensToHtml(result.tokens);
-  }).join("\n");
+  return code
+    .split("\n")
+    .map((line) => {
+      const result = tokenizeLine(language, line, state);
+      state = result.state;
+      return tokensToHtml(result.tokens);
+    })
+    .join("\n");
 }

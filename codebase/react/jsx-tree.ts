@@ -1,6 +1,23 @@
 // Reads JSX and the values in its braces into a tree.
 
-import { decodeEntities, isOnlyComments, isStringStart, matchingClose, readBraces, readStaticTemplate, readStringLiteral, skipBlockComment, skipLineComment, skipString, skipTemplate, skipTrivia, splitTernary, stripOuterComments, stripParens, unescapeString } from "./jsx-text.ts";
+import {
+  decodeEntities,
+  isOnlyComments,
+  isStringStart,
+  matchingClose,
+  readBraces,
+  readStaticTemplate,
+  readStringLiteral,
+  skipBlockComment,
+  skipLineComment,
+  skipString,
+  skipTemplate,
+  skipTrivia,
+  splitTernary,
+  stripOuterComments,
+  stripParens,
+  unescapeString,
+} from "./jsx-text.ts";
 
 // A small, forgiving TSX/JSX reader: enough of the syntax to find JSX trees,
 // their attributes and embedded expressions, without a full TypeScript parser.
@@ -85,7 +102,7 @@ function parseObjectField(raw: string): string | null {
 function extractMessage(text: string): JsxValue | null {
   const call = text.match(/^(?:\$?t|translate)\(\s*/);
   if (call) {
-    let cursor = call[0].length;
+    const cursor = call[0].length;
     const quote = text[cursor];
     if (quote !== '"' && quote !== "'") return null;
     const end = skipString(text, cursor);

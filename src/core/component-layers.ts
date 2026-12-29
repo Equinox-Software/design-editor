@@ -189,7 +189,11 @@ const LAYERS: Record<ComponentId, () => DesignNode> = {
       border: { color: PANEL_LINE, width: 1 },
       radius: 8,
       component: "menu",
-      children: [text("Item one", "Item one", 12, 12, 176, 20), text("Item two", "Item two", 12, 56, 176, 20), text("Item three", "Item three", 12, 100, 176, 20)],
+      children: [
+        text("Item one", "Item one", 12, 12, 176, 20),
+        text("Item two", "Item two", 12, 56, 176, 20),
+        text("Item three", "Item three", 12, 100, 176, 20),
+      ],
     }),
   list: () =>
     box("frame", "List", 0, 0, 260, 104, {
@@ -251,9 +255,23 @@ const LAYERS: Record<ComponentId, () => DesignNode> = {
     }),
   skeleton: () => box("rect", "Skeleton", 0, 0, 220, 16, { fill: "#E7E9EE", radius: 6, component: "skeleton" }),
   autocomplete: () =>
-    field("Autocomplete", 240, [text("Value", "Oak", 12, 12, 190, 20), text("Chevron", "▾", 212, 12, 16, 20, { align: "center", textColor: MUTED })], "autocomplete"),
+    field(
+      "Autocomplete",
+      240,
+      [text("Value", "Oak", 12, 12, 190, 20), text("Chevron", "▾", 212, 12, 16, 20, { align: "center", textColor: MUTED })],
+      "autocomplete",
+    ),
   "number-field": () =>
-    field("Number field", 140, [text("Minus", "−", 12, 12, 16, 20, { align: "center", textColor: MUTED }), text("Value", "12", 40, 12, 60, 20, { align: "center" }), text("Plus", "+", 112, 12, 16, 20, { align: "center", textColor: MUTED })], "number-field"),
+    field(
+      "Number field",
+      140,
+      [
+        text("Minus", "−", 12, 12, 16, 20, { align: "center", textColor: MUTED }),
+        text("Value", "12", 40, 12, 60, 20, { align: "center" }),
+        text("Plus", "+", 112, 12, 16, 20, { align: "center", textColor: MUTED }),
+      ],
+      "number-field",
+    ),
   "date-picker": () =>
     field("Date picker", 200, [text("Value", "24.12.2026", 12, 12, 140, 20), icon("Calendar", "CalendarMonth", 168, 12, 20, MUTED)], "date-picker"),
   "file-input": () =>
@@ -264,11 +282,16 @@ const LAYERS: Record<ComponentId, () => DesignNode> = {
       clip: true,
       component: "file-input",
       children: [
-        box("frame", "Choose file", 0, 0, 112, 44, { fill: "#EDEFF4", component: "button", children: [text("Label", "Choose file", 0, 12, 112, 20, { align: "center", fontWeight: 600 })] }),
+        box("frame", "Choose file", 0, 0, 112, 44, {
+          fill: "#EDEFF4",
+          component: "button",
+          children: [text("Label", "Choose file", 0, 12, 112, 20, { align: "center", fontWeight: 600 })],
+        }),
         text("File", "No file chosen", 124, 12, 144, 20, { textColor: MUTED }),
       ],
     }),
-  "color-button": () => box("rect", "Color button", 0, 0, 44, 24, { fill: BUTTON_FILL, border: { color: LINE, width: 1 }, radius: 4, component: "color-button" }),
+  "color-button": () =>
+    box("rect", "Color button", 0, 0, 44, 24, { fill: BUTTON_FILL, border: { color: LINE, width: 1 }, radius: 4, component: "color-button" }),
   rating: () =>
     box("frame", "Rating", 0, 0, 132, 24, {
       fill: "none",
@@ -277,9 +300,21 @@ const LAYERS: Record<ComponentId, () => DesignNode> = {
     }),
   "button-group": () => buttonRow("Button group", ["Left", "Center", "Right"], "button-group", () => false),
   "toggle-group": () => buttonRow("Toggle buttons", ["Day", "Week", "Month"], "toggle-group", (at) => at === 0),
-  fab: () => box("frame", "Floating button", 0, 0, 56, 56, { fill: BUTTON_FILL, radius: 28, component: "fab", children: [icon("Add", "Add", 16, 16, 24, WHITE)] }),
-  link: () => box("frame", "Link", 0, 0, 96, 24, { fill: "none", component: "link", children: [text("Label", "Read more", 0, 2, 96, 20, { textColor: "#3A4CC7", fontWeight: 500 })] }),
-  badge: () => box("frame", "Badge", 0, 0, 24, 20, { fill: "#C62F3D", radius: 10, component: "badge", children: [text("Count", "4", 0, 2, 24, 16, { align: "center", textColor: WHITE, fontSize: 11, fontWeight: 600 })] }),
+  fab: () =>
+    box("frame", "Floating button", 0, 0, 56, 56, { fill: BUTTON_FILL, radius: 28, component: "fab", children: [icon("Add", "Add", 16, 16, 24, WHITE)] }),
+  link: () =>
+    box("frame", "Link", 0, 0, 96, 24, {
+      fill: "none",
+      component: "link",
+      children: [text("Label", "Read more", 0, 2, 96, 20, { textColor: "#3A4CC7", fontWeight: 500 })],
+    }),
+  badge: () =>
+    box("frame", "Badge", 0, 0, 24, 20, {
+      fill: "#C62F3D",
+      radius: 10,
+      component: "badge",
+      children: [text("Count", "4", 0, 2, 24, 16, { align: "center", textColor: WHITE, fontSize: 11, fontWeight: 600 })],
+    }),
   accordion: () =>
     box("frame", "Accordion", 0, 0, 320, 148, {
       fill: WHITE,
@@ -299,7 +334,12 @@ const LAYERS: Record<ComponentId, () => DesignNode> = {
     box("frame", "Tree view", 0, 0, 240, 132, {
       fill: "none",
       component: "tree-view",
-      children: [["▾  Living room", 0], ["▸  Sofas", 20], ["▸  Tables", 20], ["▸  Bedroom", 0]].map(([label, indent], at) => text(`Row ${at + 1}`, String(label), 8 + Number(indent), 6 + at * 32, 210 - Number(indent), 20)),
+      children: [
+        ["▾  Living room", 0],
+        ["▸  Sofas", 20],
+        ["▸  Tables", 20],
+        ["▸  Bedroom", 0],
+      ].map(([label, indent], at) => text(`Row ${at + 1}`, String(label), 8 + Number(indent), 6 + at * 32, 210 - Number(indent), 20)),
     }),
   timeline: () =>
     box("frame", "Timeline", 0, 0, 260, 168, {
@@ -326,8 +366,20 @@ const LAYERS: Record<ComponentId, () => DesignNode> = {
       ],
     }),
   chat: () =>
-    box("frame", "Chat bubble", 0, 0, 260, 56, { fill: "#EDEFF4", radius: 16, component: "chat", children: [text("Message", "Is this still available?", 16, 18, 228, 20)] }),
-  kbd: () => box("frame", "Key", 0, 0, 32, 28, { fill: "#F4F5F8", border: { color: LINE, width: 1 }, radius: 6, component: "kbd", children: [text("Label", "K", 0, 4, 32, 20, { align: "center", fontSize: 13, fontWeight: 600 })] }),
+    box("frame", "Chat bubble", 0, 0, 260, 56, {
+      fill: "#EDEFF4",
+      radius: 16,
+      component: "chat",
+      children: [text("Message", "Is this still available?", 16, 18, 228, 20)],
+    }),
+  kbd: () =>
+    box("frame", "Key", 0, 0, 32, 28, {
+      fill: "#F4F5F8",
+      border: { color: LINE, width: 1 },
+      radius: 6,
+      component: "kbd",
+      children: [text("Label", "K", 0, 4, 32, 20, { align: "center", fontSize: 13, fontWeight: 600 })],
+    }),
   carousel: () =>
     box("frame", "Carousel", 0, 0, 360, 200, {
       fill: "#EDEFF4",
@@ -336,7 +388,10 @@ const LAYERS: Record<ComponentId, () => DesignNode> = {
       component: "carousel",
       children: [
         text("Picture", "Picture", 0, 90, 360, 20, { align: "center", textColor: MUTED }),
-        ...[["Previous", "ChevronLeft", 12], ["Next", "ChevronRight", 312]].map(([name, glyph, x]) =>
+        ...[
+          ["Previous", "ChevronLeft", 12],
+          ["Next", "ChevronRight", 312],
+        ].map(([name, glyph, x]) =>
           box("ellipse", String(name), Number(x), 82, 36, 36, { fill: WHITE, component: "none", children: [icon("Arrow", String(glyph), 6, 6, 24, SOFT)] }),
         ),
       ],
@@ -358,7 +413,11 @@ const LAYERS: Record<ComponentId, () => DesignNode> = {
       component: "drawer",
       children: [
         text("Title", "Menu", 20, 20, 200, 24, { fontSize: 16, fontWeight: 600 }),
-        ...[["Home", "Home"], ["Orders", "ListAlt"], ["Settings", "Settings"]].flatMap(([label, glyph], at) => [icon(`${label} icon`, glyph, 20, 66 + at * 48, 22, SOFT), text(label, label, 56, 67 + at * 48, 164, 20)]),
+        ...[
+          ["Home", "Home"],
+          ["Orders", "ListAlt"],
+          ["Settings", "Settings"],
+        ].flatMap(([label, glyph], at) => [icon(`${label} icon`, glyph, 20, 66 + at * 48, 22, SOFT), text(label, label, 56, 67 + at * 48, 164, 20)]),
       ],
     }),
   "bottom-nav": () =>
@@ -366,16 +425,29 @@ const LAYERS: Record<ComponentId, () => DesignNode> = {
       fill: WHITE,
       border: { color: PANEL_LINE, width: 1 },
       component: "bottom-nav",
-      children: [["Home", "Home"], ["Search", "Search"], ["Profile", "Person"]].flatMap(([label, glyph], at) => {
+      children: [
+        ["Home", "Home"],
+        ["Search", "Search"],
+        ["Profile", "Person"],
+      ].flatMap(([label, glyph], at) => {
         const color = at === 0 ? BUTTON_FILL : SOFT;
-        return [icon(`${label} icon`, glyph, 50 + at * 125, 10, 24, color), text(label, label, at * 125, 38, 125, 18, { align: "center", fontSize: 12, textColor: color })];
+        return [
+          icon(`${label} icon`, glyph, 50 + at * 125, 10, 24, color),
+          text(label, label, at * 125, 38, 125, 18, { align: "center", fontSize: 12, textColor: color }),
+        ];
       }),
     }),
   breadcrumbs: () =>
     box("frame", "Breadcrumbs", 0, 0, 260, 24, {
       fill: "none",
       component: "breadcrumbs",
-      children: [text("Home", "Home", 0, 2, 42, 20, { textColor: SOFT }), text("Slash one", "/", 46, 2, 10, 20, { textColor: MUTED }), text("Section", "Furniture", 60, 2, 66, 20, { textColor: SOFT }), text("Slash two", "/", 130, 2, 10, 20, { textColor: MUTED }), text("Page", "Sofas", 144, 2, 100, 20, { fontWeight: 600 })],
+      children: [
+        text("Home", "Home", 0, 2, 42, 20, { textColor: SOFT }),
+        text("Slash one", "/", 46, 2, 10, 20, { textColor: MUTED }),
+        text("Section", "Furniture", 60, 2, 66, 20, { textColor: SOFT }),
+        text("Slash two", "/", 130, 2, 10, 20, { textColor: MUTED }),
+        text("Page", "Sofas", 144, 2, 100, 20, { fontWeight: 600 }),
+      ],
     }),
   pagination: () =>
     box("frame", "Pagination", 0, 0, 212, 36, {
@@ -410,7 +482,10 @@ const LAYERS: Record<ComponentId, () => DesignNode> = {
     box("frame", "Footer", 0, 0, 640, 96, {
       fill: "#EDEFF4",
       component: "footer",
-      children: [text("Copyright", "© Company", 24, 38, 180, 20, { textColor: SOFT }), ...["About", "Contact", "Privacy"].map((label, at) => text(label, label, 380 + at * 84, 38, 80, 20))],
+      children: [
+        text("Copyright", "© Company", 24, 38, 180, 20, { textColor: SOFT }),
+        ...["About", "Contact", "Privacy"].map((label, at) => text(label, label, 380 + at * 84, 38, 80, 20)),
+      ],
     }),
   hero: () =>
     box("frame", "Hero", 0, 0, 640, 280, {
@@ -419,7 +494,12 @@ const LAYERS: Record<ComponentId, () => DesignNode> = {
       children: [
         text("Title", "Say what this is about", 80, 64, 480, 44, { align: "center", fontSize: 32, fontWeight: 700 }),
         text("Body", "One sentence about why it matters.", 80, 120, 480, 24, { align: "center", fontSize: 16, textColor: SOFT }),
-        box("frame", "Action button", 250, 176, 140, 44, { fill: BUTTON_FILL, radius: 8, component: "button", children: [text("Label", "Get started", 0, 12, 140, 20, { align: "center", textColor: WHITE, fontWeight: 600 })] }),
+        box("frame", "Action button", 250, 176, 140, 44, {
+          fill: BUTTON_FILL,
+          radius: 8,
+          component: "button",
+          children: [text("Label", "Get started", 0, 12, 140, 20, { align: "center", textColor: WHITE, fontWeight: 600 })],
+        }),
       ],
     }),
   window: () =>
@@ -428,14 +508,22 @@ const LAYERS: Record<ComponentId, () => DesignNode> = {
       border: { color: LINE, width: 1 },
       radius: 6,
       component: "window",
-      children: [text("Title", "Window", 40, 8, 220, 20, { align: "center", fontWeight: 600 }), text("Close", "×", 272, 8, 16, 20, { align: "center", textColor: MUTED }), hairline(300, 36), text("Body", "Window content goes here.", 16, 52, 268, 60)],
+      children: [
+        text("Title", "Window", 40, 8, 220, 20, { align: "center", fontWeight: 600 }),
+        text("Close", "×", 272, 8, 16, 20, { align: "center", textColor: MUTED }),
+        hairline(300, 36),
+        text("Body", "Window content goes here.", 16, 52, 268, 60),
+      ],
     }),
   snackbar: () =>
     box("frame", "Snackbar", 0, 0, 340, 48, {
       fill: "#323232",
       radius: 6,
       component: "snackbar",
-      children: [text("Message", "Saved", 16, 14, 220, 20, { textColor: WHITE }), text("Action", "Undo", 268, 14, 56, 20, { align: "right", textColor: "#AEBBFF", fontWeight: 600 })],
+      children: [
+        text("Message", "Saved", 16, 14, 220, 20, { textColor: WHITE }),
+        text("Action", "Undo", 268, 14, 56, 20, { align: "right", textColor: "#AEBBFF", fontWeight: 600 }),
+      ],
     }),
   "radial-progress": () =>
     box("ellipse", "Progress ring", 0, 0, 64, 64, {

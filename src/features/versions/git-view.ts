@@ -101,7 +101,14 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     const push = glyphButton("link-btn", "upload", "Push", `Push the versions of ${project} to ${value.branch}`, () => void exchange(project, "push"));
     const pull = glyphButton("link-btn", "pull", "Get changes", "Get what others pushed", () => void exchange(project, "pull"));
     for (const button of [push, pull]) button.disabled = isBusy;
-    row.replaceChildren(el("span", "codebase-label", "Git"), address, el("span", `git-state${value.ahead > 0 ? " waiting" : ""}`, state), push, pull, glyphButton("link-btn", "pencil", "Change", "Change the repository or branch", () => void setUp(project)));
+    row.replaceChildren(
+      el("span", "codebase-label", "Git"),
+      address,
+      el("span", `git-state${value.ahead > 0 ? " waiting" : ""}`, state),
+      push,
+      pull,
+      glyphButton("link-btn", "pencil", "Change", "Change the repository or branch", () => void setUp(project)),
+    );
   };
 
   const setUp = async (project: string): Promise<void> => {
@@ -169,7 +176,17 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     for (const button of [stop, cancel]) button.type = "button";
     stop.classList.toggle("hidden", !current.url);
     foot.append(stop, cancel, save);
-    form.append(el("h2", "", `Push ${project}`), hosts, url.wrap, create, branch.wrap, auto, el("p", "track-note", "Every saved version is pushed. Git signs in as it does in your terminal; Slate stores no password or token."), status, foot);
+    form.append(
+      el("h2", "", `Push ${project}`),
+      hosts,
+      url.wrap,
+      create,
+      branch.wrap,
+      auto,
+      el("p", "track-note", "Every saved version is pushed. Git signs in as it does in your terminal; Slate stores no password or token."),
+      status,
+      foot,
+    );
     dialog.append(form);
 
     const act = async (work: () => Promise<void>): Promise<void> => {

@@ -11,7 +11,26 @@
   align-items: center;
 }
 
-#stage.review :is(#projects-toggle, #file-menu, #tabs, #undo, #redo, #history-open, #history-panel, #palette-open, #theme-toggle, #settings-open, #project-badge, #subtabs, #toolbar, #dock, #left-panel, #inspector, #code-open) {
+#stage.review
+  :is(
+    #projects-toggle,
+    #file-menu,
+    #tabs,
+    #undo,
+    #redo,
+    #history-open,
+    #history-panel,
+    #palette-open,
+    #theme-toggle,
+    #settings-open,
+    #project-badge,
+    #subtabs,
+    #toolbar,
+    #dock,
+    #left-panel,
+    #inspector,
+    #code-open
+  ) {
   display: none !important;
 }
 

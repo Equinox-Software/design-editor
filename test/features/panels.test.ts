@@ -17,7 +17,9 @@ function setupDom(): Document {
   return window.document as unknown as Document;
 }
 const doc = setupDom();
-const materialIcons = parseIconSet(new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "../..", "data", "icons-ic.json.gz")).bytes())));
+const materialIcons = parseIconSet(
+  new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "../..", "data", "icons-ic.json.gz")).bytes())),
+);
 icons.useSet(materialIcons);
 const { renderChecks } = await import("../../src/features/checks/checks-panel.ts");
 const { renderComments } = await import("../../src/features/comments/comments.ts");
@@ -149,7 +151,13 @@ describe("screens", () => {
     const editor = flowEditor();
     const container = div();
     const summary = div();
-    renderScreens(editor, container, summary, () => {}, () => {});
+    renderScreens(
+      editor,
+      container,
+      summary,
+      () => {},
+      () => {},
+    );
 
     expect(summary.textContent).toBe("2 screens · 2 states · 2 links · 1 issues");
     expect(container.querySelectorAll(".flow-map .map-screen")).toHaveLength(2);
@@ -164,7 +172,13 @@ describe("screens", () => {
     const editor = flowEditor();
     const container = div();
     const jumps: string[] = [];
-    renderScreens(editor, container, div(), (id) => jumps.push(id), () => {});
+    renderScreens(
+      editor,
+      container,
+      div(),
+      (id) => jumps.push(id),
+      () => {},
+    );
 
     (container.querySelector(".screen-title") as HTMLButtonElement).click();
     expect(jumps).toEqual([editor.doc.root[0].id]);
@@ -175,7 +189,14 @@ describe("screens", () => {
   test("points out the screen of the selected layer on the map, with what it is linked to", () => {
     const editor = flowEditor();
     const container = div();
-    const draw = (): void => renderScreens(editor, container, div(), () => {}, () => {});
+    const draw = (): void =>
+      renderScreens(
+        editor,
+        container,
+        div(),
+        () => {},
+        () => {},
+      );
     const cards = (name: string): string[] => [...container.querySelectorAll(`.map-card.${name} title`)].map((title) => title.textContent!);
     draw();
     expect([cards("current"), cards("far")]).toEqual([[], []]);
@@ -201,7 +222,13 @@ describe("screens", () => {
     const editor = flowEditor();
     const container = div();
     const copied: Array<{ text: string; label: string }> = [];
-    renderScreens(editor, container, div(), () => {}, (text, label) => copied.push({ text, label }));
+    renderScreens(
+      editor,
+      container,
+      div(),
+      () => {},
+      (text, label) => copied.push({ text, label }),
+    );
 
     const buttons = [...container.querySelectorAll(".screens-actions button")] as HTMLButtonElement[];
     for (const button of buttons) button.click();
@@ -213,14 +240,32 @@ describe("screens", () => {
   test("caches on the document revision", () => {
     const editor = flowEditor();
     const container = div();
-    renderScreens(editor, container, div(), () => {}, () => {});
+    renderScreens(
+      editor,
+      container,
+      div(),
+      () => {},
+      () => {},
+    );
     const graph = container.querySelector(".flow-map svg");
-    renderScreens(editor, container, div(), () => {}, () => {});
+    renderScreens(
+      editor,
+      container,
+      div(),
+      () => {},
+      () => {},
+    );
     expect(container.querySelector(".flow-map svg")).toBe(graph);
     editor.update((design) => {
       design.root[1].name = "Dashboard";
     });
-    renderScreens(editor, container, div(), () => {}, () => {});
+    renderScreens(
+      editor,
+      container,
+      div(),
+      () => {},
+      () => {},
+    );
     expect(container.querySelector(".flow-map svg")).not.toBe(graph);
   });
 
@@ -387,7 +432,15 @@ describe("adding in the screens panel", () => {
   test("adds a screen from an empty document and then a state of it", () => {
     const editor = new Editor(createDoc("empty"));
     const container = div();
-    const render = (): void => renderScreens(editor, container, div(), () => {}, () => {}, () => {});
+    const render = (): void =>
+      renderScreens(
+        editor,
+        container,
+        div(),
+        () => {},
+        () => {},
+        () => {},
+      );
     editor.onChange(render);
     render();
 
@@ -406,7 +459,13 @@ describe("checks panel", () => {
     const editor = makeEditor();
     const container = div();
     const summary = div();
-    renderChecks(editor, container, summary, () => [], () => {});
+    renderChecks(
+      editor,
+      container,
+      summary,
+      () => [],
+      () => {},
+    );
     expect(summary.textContent).toBe("0 errors, 0 warnings");
     const overview = container.querySelector<HTMLElement>(".checks-overview")!;
     expect(overview).toBeTruthy();
@@ -441,7 +500,13 @@ describe("checks panel", () => {
       { kind: "Contrast", severity: "warning", message: 'Home: "Hint" is low contrast', nodeId: "n2" },
       { kind: "Flow", severity: "warning", message: "No start screen - mark one with `start`" },
     ];
-    renderChecks(editor, container, summary, () => findings, (id) => jumped.push(id));
+    renderChecks(
+      editor,
+      container,
+      summary,
+      () => findings,
+      (id) => jumped.push(id),
+    );
     expect(summary.textContent).toBe("1 error, 2 warnings");
     const overview = container.querySelector<HTMLElement>(".checks-overview")!;
     expect(overview.dataset.status).toBe("errors");
@@ -479,7 +544,13 @@ describe("checks panel", () => {
     const container = div();
     const summary = div();
     const findings: CheckFinding[] = [{ kind: "Targets", severity: "warning", message: 'Home: "Dot" is 12 x 12, too small to tap', nodeId: "dot" }];
-    renderChecks(editor, container, summary, () => findings, () => {});
+    renderChecks(
+      editor,
+      container,
+      summary,
+      () => findings,
+      () => {},
+    );
     expect(summary.textContent).toBe("0 errors, 1 warning");
     const overview = container.querySelector<HTMLElement>(".checks-overview")!;
     expect(overview.dataset.status).toBe("warnings");
@@ -495,7 +566,13 @@ describe("checks panel", () => {
     const editor = makeEditor();
     const container = div();
     const findings: CheckFinding[] = kinds.map((kind) => ({ kind, severity: "warning", message: `${kind} finding`, nodeId: "n1" }));
-    renderChecks(editor, container, div(), () => findings, () => {});
+    renderChecks(
+      editor,
+      container,
+      div(),
+      () => findings,
+      () => {},
+    );
     const groups = [...container.querySelectorAll<HTMLElement>(".check-group")];
     expect(groups.map((group) => group.dataset.kind)).toEqual(kinds);
     for (const group of groups) {

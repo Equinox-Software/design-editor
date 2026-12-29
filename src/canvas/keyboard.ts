@@ -130,12 +130,16 @@ export function attachKeyboard(editor: Editor, pointer: Pick<PointerInput, "isDr
 
   // Save works everywhere, also while typing in a field and on Windows/Linux
   // where Ctrl+S would otherwise open the browser's own save dialog.
-  window.addEventListener("keydown", (event) => {
-    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== "s") return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    hooks.save();
-  }, true);
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== "s") return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      hooks.save();
+    },
+    true,
+  );
 
   window.addEventListener("keydown", (event) => {
     if (isCovered()) return;

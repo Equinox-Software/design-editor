@@ -109,7 +109,7 @@ describe("pushing a project", () => {
     expect(await ask<Exchange>("here", "POST", undefined, "/push")).toMatchObject({ pulled: 1, pushed: 2, ahead: 0, behind: 0 });
     expect(await readProjectFile(root, "here", "b.slate")).toContain("Theirs");
     expect(await ask<Exchange>("theirs", "POST", undefined, "/pull")).toMatchObject({ pulled: 2, pushed: 0 });
-    expect((await readProjectFile(root, "theirs", "a.slate"))).toContain("#ff0000");
+    expect(await readProjectFile(root, "theirs", "a.slate")).toContain("#ff0000");
   });
 
   test("leaves the project alone when both changed the same place", async () => {
@@ -144,7 +144,8 @@ describe("pushing a project", () => {
   });
 
   test("refuses what is no address, a password in it, and odd branches", async () => {
-    for (const url of ["", "shop", "--upload-pack=x", "ext::sh -c x", "https://me:secret@github.com/a/b.git"]) expect((await ask("here", "PUT", { url })).error).toBeTruthy();
+    for (const url of ["", "shop", "--upload-pack=x", "ext::sh -c x", "https://me:secret@github.com/a/b.git"])
+      expect((await ask("here", "PUT", { url })).error).toBeTruthy();
     expect((await ask("here", "PUT", { url: there, branch: "--force" })).error).toContain("no name for a branch");
     expect(await ask("here")).toMatchObject({ url: null, suggested: null });
   });

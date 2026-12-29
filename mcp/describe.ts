@@ -96,7 +96,12 @@ export function listTasks(doc: DesignDoc, file?: string): string {
   const tasks = tasksOf(doc);
   if (tasks.length === 0) return `No tasks in "${doc.name}".`;
   const ids = tasks.map(({ node }, index) => `@${index + 1} is #${node.id}`).join(", ");
-  return describeLayers(doc, computeLayout(doc), tasks.map(({ node, text }) => ({ id: node.id, task: text })), { file, prompt: `${tasks.length} open: ${ids}` });
+  return describeLayers(
+    doc,
+    computeLayout(doc),
+    tasks.map(({ node, text }) => ({ id: node.id, task: text })),
+    { file, prompt: `${tasks.length} open: ${ids}` },
+  );
 }
 
 export function finishTask(doc: DesignDoc, id: string): string {

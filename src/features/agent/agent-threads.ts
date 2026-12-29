@@ -53,7 +53,12 @@ export function createAgentThreads(editor: Editor, select: HTMLSelectElement, ch
     const threads = places.flatMap((place) => place.threads);
     const groups = [
       { label: "New T3 Code thread", options: places.map(({ place, label }) => option(`new:${place}`, `New thread in ${label}`)) },
-      { label: "Go on in T3 Code", options: [...new Map(threads.map((thread) => [thread.id, thread])).values()].map((thread) => option(`thread:${thread.id}`, `${thread.title}${thread.isWorking ? " (working)" : ""}`)) },
+      {
+        label: "Go on in T3 Code",
+        options: [...new Map(threads.map((thread) => [thread.id, thread])).values()].map((thread) =>
+          option(`thread:${thread.id}`, `${thread.title}${thread.isWorking ? " (working)" : ""}`),
+        ),
+      },
     ].filter(({ options }) => options.length > 0);
     select.replaceChildren(
       option(BUILT_IN, "Built-in agent"),
@@ -119,7 +124,12 @@ export function createAgentThreads(editor: Editor, select: HTMLSelectElement, ch
       chat.render();
       if (!progress.isWorking) {
         const what = progress.error ? "stopped" : progress.isWaiting ? "has a question" : "is done";
-        host.finished(`${progress.title || "The agent"} ${what}`, answer.text, thread.id, progress.error ? "error" : progress.isWaiting ? "warning" : "success");
+        host.finished(
+          `${progress.title || "The agent"} ${what}`,
+          answer.text,
+          thread.id,
+          progress.error ? "error" : progress.isWaiting ? "warning" : "success",
+        );
       }
       if (editor.file?.project === name && editor.file.path === path) void host.refresh();
     };

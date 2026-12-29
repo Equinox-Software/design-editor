@@ -4,7 +4,23 @@ import { componentOf } from "../core/components.ts";
 import type { LayoutEntry } from "../core/layout.ts";
 import type { Editor } from "../core/state.ts";
 
-const CONTROLS: ReadonlySet<string | null> = new Set(["button", "input", "chip", "checkbox", "radio", "autocomplete", "number-field", "date-picker", "color-button", "fab", "link", "badge", "rating", "kbd", "radial-progress"]);
+const CONTROLS: ReadonlySet<string | null> = new Set([
+  "button",
+  "input",
+  "chip",
+  "checkbox",
+  "radio",
+  "autocomplete",
+  "number-field",
+  "date-picker",
+  "color-button",
+  "fab",
+  "link",
+  "badge",
+  "rating",
+  "kbd",
+  "radial-progress",
+]);
 
 /**
  * The layer a click means. A control is picked and dragged as a whole; its

@@ -81,13 +81,20 @@ export async function change(args: Record<string, unknown>, edit: (doc: DesignDo
 
 function age(date: string, now = Date.now()): string {
   const minutes = Math.round((now - Date.parse(date)) / 60_000);
-  return minutes < 1 ? "just now" : minutes < 60 ? `${minutes} min ago` : minutes < 48 * 60 ? `${Math.round(minutes / 60)} h ago` : `${Math.round(minutes / 1440)} days ago`;
+  return minutes < 1
+    ? "just now"
+    : minutes < 60
+      ? `${minutes} min ago`
+      : minutes < 48 * 60
+        ? `${Math.round(minutes / 60)} h ago`
+        : `${Math.round(minutes / 1440)} days ago`;
 }
 
 export async function describeEditor(root: string = projectsRoot()): Promise<string> {
   const context = await readEditorContext(root);
   if (!context) return "The Slate editor has not been opened on this machine yet.";
-  if (!context.file) return `The design in the editor belongs to no project file (${age(context.updatedAt)}). Ask the person to save it into a project, or use design_list.`;
+  if (!context.file)
+    return `The design in the editor belongs to no project file (${age(context.updatedAt)}). Ask the person to save it into a project, or use design_list.`;
   const path = join(root, context.file.project, context.file.path);
   const doc = await loadDesign({ path });
   const existing = (ids: string[]): string[] => ids.filter((id) => findNode(doc.root, id));
@@ -98,11 +105,20 @@ export async function describeEditor(root: string = projectsRoot()): Promise<str
   const ids = shown.map((id, index) => `@${index + 1} is #${id}`).join(", ");
   const facts = [
     `Open in the editor (${age(context.updatedAt)}): ${path}`,
-    ...(context.isDirty ? ["The editor has changes that are not saved in this file yet, so layers may be off. Ask the person to save before you edit it."] : []),
+    ...(context.isDirty
+      ? ["The editor has changes that are not saved in this file yet, so layers may be off. Ask the person to save before you edit it."]
+      : []),
     ...(tasks > 0 ? [`${tasks} open task(s): see agent_tasks.`] : []),
     shown.length === 0 ? "Nothing is tagged or selected." : `${tags.length > 0 ? "Tagged" : "Selected"} layers: ${ids}`,
   ];
-  return shown.length === 0 ? facts.join("\n") : describeLayers(doc, computeLayout(doc), shown.map((id) => ({ id })), { file: path, prompt: facts.join("\n") });
+  return shown.length === 0
+    ? facts.join("\n")
+    : describeLayers(
+        doc,
+        computeLayout(doc),
+        shown.map((id) => ({ id })),
+        { file: path, prompt: facts.join("\n") },
+      );
 }
 
 export async function describeProjects(root: string = projectsRoot()): Promise<string> {
@@ -113,7 +129,10 @@ export async function describeProjects(root: string = projectsRoot()): Promise<s
       const files = await Promise.all(
         project.files.map(async (file) => {
           const path = join(project.path, file.path);
-          const tasks = await loadDesign({ path }).then((doc) => tasksOf(doc).length, () => null);
+          const tasks = await loadDesign({ path }).then(
+            (doc) => tasksOf(doc).length,
+            () => null,
+          );
           return `- ${path}${tasks === null ? "  (not readable)" : tasks > 0 ? `  (${tasks} open task(s))` : ""}`;
         }),
       );

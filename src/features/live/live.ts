@@ -169,7 +169,8 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   });
   document.addEventListener("pointerdown", (event) => {
     const target = event.target as Node;
-    if (!elements.capturePopover.classList.contains("hidden") && !elements.capturePopover.contains(target) && !elements.captureMenu.contains(target)) setCaptureOpen(false);
+    if (!elements.capturePopover.classList.contains("hidden") && !elements.capturePopover.contains(target) && !elements.captureMenu.contains(target))
+      setCaptureOpen(false);
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;

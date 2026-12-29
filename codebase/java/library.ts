@@ -78,7 +78,11 @@ export function staticCall(type: string, name: string, args: Value[], messages: 
     case "Integer":
     case "BigDecimal":
     case "Double":
-      return typeof args[0] === "number" ? args[0] : typeof args[0] === "string" && args[0] !== "" && !Number.isNaN(Number(args[0])) ? Number(args[0]) : new Unknown(name);
+      return typeof args[0] === "number"
+        ? args[0]
+        : typeof args[0] === "string" && args[0] !== "" && !Number.isNaN(Number(args[0]))
+          ? Number(args[0])
+          : new Unknown(name);
     case "Boolean":
       return name === "valueOf" ? (args[0] ?? false) : new Unknown(name);
     case "Objects":

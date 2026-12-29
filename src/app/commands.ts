@@ -47,6 +47,7 @@ function editorCommands(editor: Editor, actions: Actions, views: Views): Command
     action("Documentation", () => actions.docs()),
     action("Changelog", () => actions.docs("changelog")),
     action("Theme and screens", actions.openTheme),
+    action("Welcome tour", actions.welcomeTour),
     action("Keyboard shortcuts", () => actions.docs("shortcuts"), "?"),
   ];
 }

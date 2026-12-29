@@ -46,7 +46,7 @@ describe("index.html and app shell contract", () => {
     const html = await readFile(join(root, "index.html"), "utf8");
     expect(html).toContain('<meta name="viewport" content="width=device-width, initial-scale=1" />');
     expect(html).toContain('<meta name="color-scheme" content="light dark" />');
-    expect(html).toContain('<title>Slate — design lives next to code</title>');
+    expect(html).toContain("<title>Slate — design lives next to code</title>");
     expect(html).toContain('<link rel="icon" href="./favicon.svg" type="image/svg+xml" />');
     expect(html).toContain('<link rel="stylesheet" href="./styles.css" />');
     expect(html).toContain('<script type="module" src="./app.js"></script>');
@@ -66,8 +66,10 @@ describe("index.html and app shell contract", () => {
 describe("styles.css contract", () => {
   test("every custom property used is defined in CSS, the theme or inline by the app", async () => {
     const css = await readStylesheet(join(root, "styles.css"));
-    const used = new Set([...css.matchAll(/var\(--([A-Za-z0-9_-]+)/g)].map((match) => match[1]));
+    // Uses with a fallback (var(--x, ...)) are safe without a declaration.
+    const used = new Set([...css.matchAll(/var\(--([A-Za-z0-9_-]+)\s*\)/g)].map((match) => match[1]));
     const defined = new Set([...css.matchAll(/--([A-Za-z0-9_-]+)\s*:/g)].map((match) => match[1]));
+    for (const match of css.matchAll(/@property\s+--([A-Za-z0-9_-]+)/g)) defined.add(match[1]);
     for (const name of THEME_VARS) defined.add(name.slice(2));
     // These are written inline by the renderer or components at runtime.
     const runtime = new Set(["drop-indent", "zoom"]);
@@ -142,7 +144,10 @@ describe("first-run welcome design", () => {
     };
     walk(doc.root);
     expect(layout.size).toBe(count);
-    const image = renderMockImage(doc, doc.root.map((frame) => ({ frameId: frame.id, title: frame.name })));
+    const image = renderMockImage(
+      doc,
+      doc.root.map((frame) => ({ frameId: frame.id, title: frame.name })),
+    );
     expect(image.frameCount).toBe(doc.root.length);
     expect(image.svg).toContain("Midnight Drive");
     expect(image.svg).toEndWith("</svg>");

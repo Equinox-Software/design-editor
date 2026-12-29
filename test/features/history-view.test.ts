@@ -9,7 +9,8 @@ const window = new Window();
 Object.assign(globalThis, { window, document: window.document });
 const { changeLines, createHistoryView } = await import("../../src/features/versions/history-view.ts");
 
-const design = (extra = "", text = "Pay", accent = "#4f6bf0"): string => `name "Shop"\n\ntoken accent ${accent}\n\nframe "Cart" 0 0 320 480 {\n  text "${text}" 24 24 200 20 {\n    size 14 400\n  }\n}\n${extra}`;
+const design = (extra = "", text = "Pay", accent = "#4f6bf0"): string =>
+  `name "Shop"\n\ntoken accent ${accent}\n\nframe "Cart" 0 0 320 480 {\n  text "${text}" 24 24 200 20 {\n    size 14 400\n  }\n}\n${extra}`;
 const HELP = '\nframe "Help" 400 0 320 480 {\n}\n';
 const lines = (before: string, after: string): string[] => changeLines(compareDesigns(parseDesign(before), parseDesign(after)));
 
@@ -24,12 +25,20 @@ describe("what a version changed", () => {
   });
 
   test("notices tasks and requirements", () => {
-    expect(lines(design(), design().replace("size 14 400", 'size 14 400\n    task "Shorter"\n    tracks "SHOP-1"'))).toEqual(["Cart › Pay: task changed, requirements changed"]);
+    expect(lines(design(), design().replace("size 14 400", 'size 14 400\n    task "Shorter"\n    tracks "SHOP-1"'))).toEqual([
+      "Cart › Pay: task changed, requirements changed",
+    ]);
   });
 });
 
 describe("the History tab", () => {
-  const entry = (hash: string, subject: string): HistoryEntry => ({ hash: hash.repeat(8), short: hash.repeat(4), subject, author: "Somebody", date: "2026-06-01T12:00:00Z" });
+  const entry = (hash: string, subject: string): HistoryEntry => ({
+    hash: hash.repeat(8),
+    short: hash.repeat(4),
+    subject,
+    author: "Somebody",
+    date: "2026-06-01T12:00:00Z",
+  });
   const versions: Record<string, string> = { ["b".repeat(8)]: design(HELP), ["a".repeat(8)]: design() };
 
   const setup = async () => {
@@ -44,7 +53,14 @@ describe("the History tab", () => {
       if (hash) return new Response(versions[hash]);
       return Response.json({ entries: [entry("b", "Add help"), entry("a", "Save shop.slate")] });
     }) as unknown as typeof fetch;
-    const view = createHistoryView(editor, container, document.createElement("span"), { toast: () => {}, isDirty: () => true, save: async (note) => notes.push(note) > 0, compare: () => {}, remote: async () => "git@github.com:acme/shop.git", request });
+    const view = createHistoryView(editor, container, document.createElement("span"), {
+      toast: () => {},
+      isDirty: () => true,
+      save: async (note) => notes.push(note) > 0,
+      compare: () => {},
+      remote: async () => "git@github.com:acme/shop.git",
+      request,
+    });
     view.show();
     for (let tries = 0; tries < 200 && container.querySelectorAll(".history-changes").length < 2; tries += 1) await Bun.sleep(10);
     return { container, editor, notes };

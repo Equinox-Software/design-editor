@@ -48,7 +48,11 @@ export function readDevices(raw: unknown): DeviceSize[] {
 }
 
 export function addDevice(list: readonly DeviceSize[], { label, w, h }: Omit<DeviceSize, "id">): DeviceSize[] {
-  const base = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "device";
+  const base =
+    label
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "device";
   let id = base;
   for (let count = 2; RESERVED.has(id) || list.some((device) => device.id === id); count += 1) id = `${base}-${count}`;
   return readDevices([...list, { id, label, w, h }]);

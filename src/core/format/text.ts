@@ -77,7 +77,12 @@ export function readStoryLine(story: Story, line: string, lineNo: number): void 
     const read = readFields(rest, ["state", "do", "expect"], lineNo);
     if (!read) fail(lineNo, 'step expects step "Screen" state "error" do "Press Retry" expect "a message says why"');
     const { state, do: action, expect } = read.fields;
-    story.steps.push({ screen: read.main, ...(state === undefined ? {} : { state }), ...(action === undefined ? {} : { action }), ...(expect === undefined ? {} : { expect }) });
+    story.steps.push({
+      screen: read.main,
+      ...(state === undefined ? {} : { state }),
+      ...(action === undefined ? {} : { action }),
+      ...(expect === undefined ? {} : { expect }),
+    });
   } else fail(lineNo, `unexpected "${word}" in a story - expected tracks, as, want, so or step`);
 }
 
@@ -88,7 +93,9 @@ export const storyLines = (story: Story): string[] => {
     ...line("as", story.as),
     ...line("want", story.want),
     ...line("so", story.so),
-    ...story.steps.map((step) => [...line("step", step.screen), ...line("state", step.state), ...line("do", step.action), ...line("expect", step.expect)].join(" ")),
+    ...story.steps.map((step) =>
+      [...line("step", step.screen), ...line("state", step.state), ...line("do", step.action), ...line("expect", step.expect)].join(" "),
+    ),
   ];
 };
 
@@ -101,7 +108,14 @@ export function readRequirement(source: string, lineNo: number): Requirement {
 }
 
 export const requirementLine = ({ id, title, group, details }: Requirement): string =>
-  [["requirement", id], ["title", title], ["under", group], ["details", details]].flatMap(([word, value]) => (value ? [`${word} "${escapeQuoted(value)}"`] : [])).join(" ");
+  [
+    ["requirement", id],
+    ["title", title],
+    ["under", group],
+    ["details", details],
+  ]
+    .flatMap(([word, value]) => (value ? [`${word} "${escapeQuoted(value)}"`] : []))
+    .join(" ");
 
 /** Inverse of `readQuoted` for serialization. */
 export function escapeQuoted(value: string): string {

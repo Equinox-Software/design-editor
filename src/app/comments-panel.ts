@@ -81,9 +81,7 @@ export function createCommentsPanel(editor: Editor, viewport: HTMLElement, overl
     const pin = (event.target as HTMLElement).closest<HTMLElement>(".comment-pin");
     if (!pin) return;
     if (commentsPanel.classList.contains("hidden")) setCommentsOpen(true);
-    const item = pin.dataset.commentId
-      ? commentsPanel.querySelector<HTMLElement>(`[data-comment-id="${CSS.escape(pin.dataset.commentId)}"]`)
-      : null;
+    const item = pin.dataset.commentId ? commentsPanel.querySelector<HTMLElement>(`[data-comment-id="${CSS.escape(pin.dataset.commentId)}"]`) : null;
     if (!item) return;
     item.scrollIntoView({ block: "nearest" });
     item.classList.add("flash");

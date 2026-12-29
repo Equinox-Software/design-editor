@@ -24,11 +24,11 @@ export date and the page number. The version is the git hash of the last save.
 The PDF is typeset by LaTeX on your machine. Install one of these and start the editor
 again:
 
-| | How |
-| --- | --- |
+|                                                    | How                                                            |
+| -------------------------------------------------- | -------------------------------------------------------------- |
 | [Tectonic](https://tectonic-typesetting.github.io) | One program, the smallest choice. Loads the packages it needs. |
-| MiKTeX | `winget install MiKTeX.MiKTeX` on Windows. |
-| TeX Live | From your Linux distribution, or MacTeX on macOS. |
+| MiKTeX                                             | `winget install MiKTeX.MiKTeX` on Windows.                     |
+| TeX Live                                           | From your Linux distribution, or MacTeX on macOS.              |
 
 The editor looks for `tectonic`, `xelatex` and `lualatex`, in this order. `SLATE_LATEX`
 names another program or its full path. The first export can take a few minutes while LaTeX loads

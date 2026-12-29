@@ -13,14 +13,32 @@ export function renderSizingInspector(editor: Editor, container: HTMLElement, no
       const sizing = { ...(target.sizing ?? {}) };
       if (value === "fixed") delete sizing[axis];
       else sizing[axis] = value;
-      if (sizing.x && sizing.x !== "fixed" || sizing.y && sizing.y !== "fixed") target.sizing = sizing;
+      if ((sizing.x && sizing.x !== "fixed") || (sizing.y && sizing.y !== "fixed")) target.sizing = sizing;
       else delete target.sizing;
     });
   };
   const sizingRow = el("div", "insp-row");
   sizingRow.append(
-    labeledSelect("Width", [["fixed", "Fixed"], ["fill", "Fill"], ["hug", "Hug"]], node.sizing?.x ?? "fixed", (value) => setSizing("x", value as SizingMode)),
-    labeledSelect("Height", [["fixed", "Fixed"], ["fill", "Fill"], ["hug", "Hug"]], node.sizing?.y ?? "fixed", (value) => setSizing("y", value as SizingMode)),
+    labeledSelect(
+      "Width",
+      [
+        ["fixed", "Fixed"],
+        ["fill", "Fill"],
+        ["hug", "Hug"],
+      ],
+      node.sizing?.x ?? "fixed",
+      (value) => setSizing("x", value as SizingMode),
+    ),
+    labeledSelect(
+      "Height",
+      [
+        ["fixed", "Fixed"],
+        ["fill", "Fill"],
+        ["hug", "Hug"],
+      ],
+      node.sizing?.y ?? "fixed",
+      (value) => setSizing("y", value as SizingMode),
+    ),
   );
   sizingSection.appendChild(sizingRow);
   const setLimit = (key: "minW" | "maxW" | "minH" | "maxH", value: number | undefined): void => {

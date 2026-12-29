@@ -3,7 +3,15 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { controlInfo, isLayoutElement, readElements } from "../../src/core/jsonforms/controls.ts";
 import { createElementNode, importJsonForms, resizeAncestors, sizeStack } from "../../src/core/jsonforms/nodes.ts";
-import { exportJsonForms, exportJsonFormsBundle, jsonformsIssues, looksLikeUiSchema, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "../../src/core/jsonforms/bundle.ts";
+import {
+  exportJsonForms,
+  exportJsonFormsBundle,
+  jsonformsIssues,
+  looksLikeUiSchema,
+  parseDataSchema,
+  parseUiSchema,
+  readJsonFormsBundle,
+} from "../../src/core/jsonforms/bundle.ts";
 import { humanize, propertyScopes, resolveScope, scopeInfo } from "../../src/core/jsonforms/schema.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import type { DesignDoc, DesignNode, JsonFormsElement } from "../../src/core/model.ts";
@@ -85,8 +93,7 @@ describe("scope resolution", () => {
 // ------------------------------------------------------------ MUI inference
 
 describe("controlInfo", () => {
-  const kind = (scope: string, extra: Partial<JsonFormsElement> = {}, schema: unknown = dataSchema): string =>
-    controlInfo(control(scope, extra), schema).kind;
+  const kind = (scope: string, extra: Partial<JsonFormsElement> = {}, schema: unknown = dataSchema): string => controlInfo(control(scope, extra), schema).kind;
 
   test("maps schema types to MUI renderers", () => {
     expect(controlInfo(control("#/properties/query"), dataSchema)).toMatchObject({ kind: "text", mui: "MuiTextField" });
@@ -120,7 +127,9 @@ describe("controlInfo", () => {
     expect(controlInfo(control("#/properties/query", { options: { placeholder: "Find …" } }), dataSchema).hint).toBe("Find …");
     expect(controlInfo(control("#/properties/city"), dataSchema).hint).toContain("Konstanz");
     expect(controlInfo(control("#/properties/from"), dataSchema).hint).toBe("YYYY-MM-DD");
-    expect(controlInfo(control("#/properties/query"), { type: "object", properties: { query: { type: "string", default: "Bodensee" } } }).hint).toBe("Bodensee");
+    expect(controlInfo(control("#/properties/query"), { type: "object", properties: { query: { type: "string", default: "Bodensee" } } }).hint).toBe(
+      "Bodensee",
+    );
   });
 
   test("humanizes camelCase and snake_case", () => {
@@ -148,11 +157,7 @@ describe("importJsonForms", () => {
 
     const row = group.children.find((child) => child.jsonforms?.type === "HorizontalLayout")!;
     expect(row.stack?.dir).toBe("row");
-    expect(row.children.map((child) => child.jsonforms?.scope)).toEqual([
-      "#/properties/query",
-      "#/properties/city",
-      "#/properties/category",
-    ]);
+    expect(row.children.map((child) => child.jsonforms?.scope)).toEqual(["#/properties/query", "#/properties/city", "#/properties/category"]);
   });
 
   test("control previews look like their MUI control", () => {
@@ -337,9 +342,7 @@ describe("jsonformsIssues", () => {
       type: "Categorization",
       elements: [{ type: "Category", label: "One", elements: [control("#/properties/city")] }, control("#/properties/query")],
     };
-    expect(messages(categorization).map((message) => message.replace(/^error: /, ""))).toContain(
-      "Categorization children must be Category, found Control",
-    );
+    expect(messages(categorization).map((message) => message.replace(/^error: /, ""))).toContain("Categorization children must be Category, found Control");
   });
 
   test("flags rule conditions that do not resolve", () => {
@@ -362,9 +365,7 @@ describe("messages and i18n", () => {
     const messages = { "plant.name": "Pflanzenname", "filters.group": "Filter" };
     const ui: JsonFormsElement = {
       type: "VerticalLayout",
-      elements: [
-        { type: "Group", label: "${filters.group}", elements: [control("#/properties/name", { label: "${plant.name}" })] },
-      ],
+      elements: [{ type: "Group", label: "${filters.group}", elements: [control("#/properties/name", { label: "${plant.name}" })] }],
     };
     const doc = importJsonForms(ui, undefined, "Form", messages);
     expect(doc.jsonforms?.messages).toEqual(messages);

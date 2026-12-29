@@ -16,7 +16,10 @@ export function updateSelected(editor: Editor, mutate: (node: DesignNode) => voi
 /** Aligning a multi-selection: match edges of every node's world rect. */
 export function align(editor: Editor, mode: "left" | "hcenter" | "right" | "top" | "vcenter" | "bottom"): void {
   const layout = computeLayout(editor.doc);
-  const entries = editor.selectedIds().map((id) => layout.get(id)).filter((entry): entry is LayoutEntry => entry !== undefined);
+  const entries = editor
+    .selectedIds()
+    .map((id) => layout.get(id))
+    .filter((entry): entry is LayoutEntry => entry !== undefined);
   const bounds = boundsOf(entries);
   if (!bounds) return;
   editor.update((doc) => {

@@ -61,7 +61,9 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
   const screenChoice = (step: StoryStep, run: (step: StoryStep) => void): HTMLElement => {
     const select = el("select");
     select.setAttribute("aria-label", "Screen of this step");
-    const states = readFlow(editor.doc).screens.flatMap((screen) => screen.states.map((state): StoryStep => ({ screen: screen.id, ...(state.name === "default" ? {} : { state: state.name }) })));
+    const states = readFlow(editor.doc).screens.flatMap((screen) =>
+      screen.states.map((state): StoryStep => ({ screen: screen.id, ...(state.name === "default" ? {} : { state: state.name }) })),
+    );
     const chosen = states.findIndex((state) => stepName(state) === stepName(step));
     select.append(...states.map((state, index) => new Option(stepName(state), String(index), false, index === chosen)));
     if (chosen < 0) select.append(new Option(`${stepName(step)} (missing)`, "", true, true));
@@ -94,16 +96,35 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
     left.disabled = index === 0;
     const right = glyphButton("icon-btn", "next", `Move step ${index + 1} back`, "Later", () => move(1));
     right.disabled = index === story.steps.length - 1;
-    head.append(el("b", "story-number", String(index + 1)), left, right, glyphButton("icon-btn", "trash", `Remove step ${index + 1}`, "Remove this step", () => change(story, ({ steps }) => void steps.splice(index, 1))));
+    head.append(
+      el("b", "story-number", String(index + 1)),
+      left,
+      right,
+      glyphButton("icon-btn", "trash", `Remove step ${index + 1}`, "Remove this step", () => change(story, ({ steps }) => void steps.splice(index, 1))),
+    );
     card.append(
       head,
       picture,
-      screenChoice(step, ({ screen, state }) => change(story, ({ steps }) => {
-        const { state: _, ...rest } = steps[index];
-        steps[index] = { ...rest, screen, ...(state ? { state } : {}) };
-      })),
-      field(step.expect ?? "", `What has to be true at step ${index + 1}`, "Expect: what has to be true here", (value) => change(story, ({ steps }) => put(steps[index], "expect", value)), true),
-      field(step.action ?? "", `What the person does at step ${index + 1}`, "Do: what gets them on", (value) => change(story, ({ steps }) => put(steps[index], "action", value)), true),
+      screenChoice(step, ({ screen, state }) =>
+        change(story, ({ steps }) => {
+          const { state: _, ...rest } = steps[index];
+          steps[index] = { ...rest, screen, ...(state ? { state } : {}) };
+        }),
+      ),
+      field(
+        step.expect ?? "",
+        `What has to be true at step ${index + 1}`,
+        "Expect: what has to be true here",
+        (value) => change(story, ({ steps }) => put(steps[index], "expect", value)),
+        true,
+      ),
+      field(
+        step.action ?? "",
+        `What the person does at step ${index + 1}`,
+        "Do: what gets them on",
+        (value) => change(story, ({ steps }) => put(steps[index], "action", value)),
+        true,
+      ),
     );
     if (gap) card.append(alertBox("warning", gap));
     return card;
@@ -117,7 +138,12 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
     const from = last ? stepFrame(doc, last) : null;
     const edge = from && readFlow(doc).edges.find((entry) => entry.from === screenIdOf(from) && entry.fromState === screenStateOf(from));
     const linked = edge ? stepFrame(doc, { screen: edge.to, state: edge.toState }) : null;
-    const next: DesignNode | undefined = frames.find((frame) => editor.selection.has(frame.id) && frame !== from) ?? linked ?? (from ? frames[frames.indexOf(from) + 1] : undefined) ?? frames.find((frame) => frame.screen?.start) ?? frames[0];
+    const next: DesignNode | undefined =
+      frames.find((frame) => editor.selection.has(frame.id) && frame !== from) ??
+      linked ??
+      (from ? frames[frames.indexOf(from) + 1] : undefined) ??
+      frames.find((frame) => frame.screen?.start) ??
+      frames[0];
     if (!next) return hooks.toast("Draw a screen first", "warning");
     change(story, ({ steps }) => {
       const before = steps.at(-1);
@@ -141,7 +167,13 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
       if (url) Object.assign(key, { href: url, target: "_blank", rel: "noreferrer" });
       title.append(key);
     }
-    title.append(el("span", `track-count${gaps.length > 0 ? " warning" : ""}`, gaps.length > 0 ? `${gaps.length} ${gaps.length === 1 ? "gap" : "gaps"}` : `${story.steps.length} ${story.steps.length === 1 ? "step" : "steps"}`));
+    title.append(
+      el(
+        "span",
+        `track-count${gaps.length > 0 ? " warning" : ""}`,
+        gaps.length > 0 ? `${gaps.length} ${gaps.length === 1 ? "gap" : "gaps"}` : `${story.steps.length} ${story.steps.length === 1 ? "step" : "steps"}`,
+      ),
+    );
     const actions = el("span", "track-actions");
     const act = (button: HTMLButtonElement): HTMLButtonElement => {
       // Inside of a summary, a click would open or close the box too.
@@ -153,26 +185,38 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
     actions.append(
       play,
       act(glyphButton("link-btn", "record", "Record steps", "Record steps by clicking through the preview", () => hooks.record(story.id))),
-      act(glyphButton("link-btn", "trash", "Delete story", "Delete this story", () => {
-        void ask("Delete this story?", `"${story.name}" and its steps are removed. The screens stay.`, [{ id: "delete", label: "Delete", kind: "danger" }]).then((answer) => {
-          if (answer === "delete") editor.update((doc) => void (doc.stories = doc.stories?.filter(({ id }) => id !== story.id)));
-        });
-      })),
+      act(
+        glyphButton("link-btn", "trash", "Delete story", "Delete this story", () => {
+          void ask("Delete this story?", `"${story.name}" and its steps are removed. The screens stay.`, [
+            { id: "delete", label: "Delete", kind: "danger" },
+          ]).then((answer) => {
+            if (answer === "delete") editor.update((doc) => void (doc.stories = doc.stories?.filter(({ id }) => id !== story.id)));
+          });
+        }),
+      ),
     );
     title.append(actions);
     box.append(title);
     const fill = (): void => {
       const body = el("div", "story-body");
       const who = el("div", "story-who");
-      for (const [key, label, placeholder] of [["name", "Story", "Name"], ["as", "As", "a returning customer"], ["want", "I want", "to pay with a saved card"], ["so", "So that", "checkout takes seconds"]] as const) {
+      for (const [key, label, placeholder] of [
+        ["name", "Story", "Name"],
+        ["as", "As", "a returning customer"],
+        ["want", "I want", "to pay with a saved card"],
+        ["so", "So that", "checkout takes seconds"],
+      ] as const) {
         const row = el("label", "story-field");
-        row.append(el("span", "", label), field(story[key] ?? "", label, placeholder, (value) => {
-          if (key === "name") {
-            if (!value) return render(true);
-            if (open.delete(story.name)) open.add(value);
-            change(story, (target) => void (target.name = value));
-          } else change(story, (target) => put(target, key, value));
-        }));
+        row.append(
+          el("span", "", label),
+          field(story[key] ?? "", label, placeholder, (value) => {
+            if (key === "name") {
+              if (!value) return render(true);
+              if (open.delete(story.name)) open.add(value);
+              change(story, (target) => void (target.name = value));
+            } else change(story, (target) => put(target, key, value));
+          }),
+        );
         who.append(row);
       }
       const strip = el("ol", "story-strip");
@@ -217,7 +261,8 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
     create.addEventListener("click", () => add("New story"));
     head.append(el("h3", "", "User stories"), create);
     const parts: HTMLElement[] = [head, ...stories.map(storyBox)];
-    if (stories.length === 0) parts.push(el("p", "track-note", "Write down what somebody wants to get done, then record the way there by clicking through the preview."));
+    if (stories.length === 0)
+      parts.push(el("p", "track-note", "Write down what somebody wants to get done, then record the way there by clicking through the preview."));
     const strips = [...element.querySelectorAll(".story-strip")].map((strip) => strip.scrollLeft);
     element.replaceChildren(...parts);
     element.querySelectorAll(".story-strip").forEach((strip, index) => (strip.scrollLeft = strips[index] ?? 0));

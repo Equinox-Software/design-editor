@@ -85,7 +85,11 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
     const submit = el("button", "primary-btn", "Create project");
     submit.type = "submit";
     const foot = el("footer", "wizard-foot");
-    foot.append(status, button("ghost-btn", "Cancel", () => close?.()), submit);
+    foot.append(
+      status,
+      button("ghost-btn", "Cancel", () => close?.()),
+      submit,
+    );
 
     const dialog = el("form", "wizard");
     dialog.setAttribute("role", "dialog");
@@ -100,7 +104,13 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
       }
       submit.textContent = MODES.find(({ id }) => id === mode)!.submit;
       page = PAGES[mode](request, templates(), choices);
-      body.replaceChildren(...page.fields, field("Look (optional)", lookSelect(look, (chosen) => (look = chosen))));
+      body.replaceChildren(
+        ...page.fields,
+        field(
+          "Look (optional)",
+          lookSelect(look, (chosen) => (look = chosen)),
+        ),
+      );
       window.setTimeout(page.focus, 0);
     };
 
@@ -193,7 +203,11 @@ const PAGES: Record<WizardMode, DrawPage> = {
     const live = textInput({ id: "wizard-live-url", placeholder: "http://localhost:3000" });
     return {
       fields: [
-        el("p", "wizard-hint", "Pick the folder of an app. Nothing in it is copied or changed: Slate reads its screens (Java pages and JSONForms) and keeps the designs in a workspace of its own."),
+        el(
+          "p",
+          "wizard-hint",
+          "Pick the folder of an app. Nothing in it is copied or changed: Slate reads its screens (Java pages and JSONForms) and keeps the designs in a workspace of its own.",
+        ),
         browser.element,
         field("Project name", name),
         field("Address of the running web app (optional)", live),
@@ -210,7 +224,12 @@ const PAGES: Record<WizardMode, DrawPage> = {
   folder(request, templates, choices) {
     const { browser, name, focus } = folderFields(request, choices);
     return {
-      fields: [el("p", "wizard-hint", "Copies a folder of designs into the workspace."), browser.element, field("Project name", name), ...starterField(templates, choices)],
+      fields: [
+        el("p", "wizard-hint", "Copies a folder of designs into the workspace."),
+        browser.element,
+        field("Project name", name),
+        ...starterField(templates, choices),
+      ],
       focus,
       async submit(say) {
         const path = pickedPath(browser);
@@ -246,7 +265,8 @@ function templateCards(templates: ProjectTemplate[], choices: Choices): HTMLElem
   grid.setAttribute("role", "radiogroup");
   grid.setAttribute("aria-label", "Starter template");
   const showChosen = (): void => {
-    for (const card of grid.querySelectorAll<HTMLElement>(".template-card")) card.setAttribute("aria-checked", String(card.dataset.template === choices.template));
+    for (const card of grid.querySelectorAll<HTMLElement>(".template-card"))
+      card.setAttribute("aria-checked", String(card.dataset.template === choices.template));
   };
   for (const { id, label, description } of templates) {
     const card = button("template-card", "", () => {

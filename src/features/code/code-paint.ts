@@ -59,7 +59,7 @@ export function createCodePaint(element: HTMLTextAreaElement, language: Language
 
   let lines: string[] = [""];
   /** Where each line starts in the text. */
-  let starts: number[] = [0];
+  const starts: number[] = [0];
   /** What each line starts inside of, as far as it is known. */
   let states: LineState[] = [START];
   let request = 0;
@@ -68,7 +68,8 @@ export function createCodePaint(element: HTMLTextAreaElement, language: Language
 
   const marksIn = ({ matches, currentMatch, problems, brackets }: Marks, from: number, to: number): Mark[] => {
     const marks: Mark[] = [];
-    for (let index = firstAbove(matches.length, (match) => matches[match].end, from); index < matches.length && matches[index].start < to; index += 1) marks.push({ ...matches[index], kind: index === currentMatch ? "current" : "match" });
+    for (let index = firstAbove(matches.length, (match) => matches[match].end, from); index < matches.length && matches[index].start < to; index += 1)
+      marks.push({ ...matches[index], kind: index === currentMatch ? "current" : "match" });
     for (const { start, end, severity } of problems) if (end > from && start < to) marks.push({ start, end, kind: severity });
     for (const at of brackets ?? []) if (at >= from && at < to) marks.push({ start: at, end: at + 1, kind: "bracket" });
     return marks;
@@ -78,13 +79,18 @@ export function createCodePaint(element: HTMLTextAreaElement, language: Language
   const markedLine = (line: string, from: number, marks: Mark[]): string => {
     const own = marks.filter(({ start, end }) => end > from && start <= from + line.length);
     if (own.length === 0) return escapeHtml(line);
-    const cuts = [...new Set([0, line.length, ...own.flatMap(({ start, end }) => [start - from, end - from])])].filter((cut) => cut >= 0 && cut <= line.length).sort((a, b) => a - b);
-    return cuts.slice(0, -1).map((cut, index) => {
-      const next = cuts[index + 1];
-      const kinds = own.filter(({ start, end }) => start - from <= cut && end - from >= next).map(({ kind }) => `mark-${kind}`);
-      const piece = escapeHtml(line.slice(cut, next));
-      return kinds.length > 0 ? `<mark class="${kinds.join(" ")}">${piece}</mark>` : piece;
-    }).join("");
+    const cuts = [...new Set([0, line.length, ...own.flatMap(({ start, end }) => [start - from, end - from])])]
+      .filter((cut) => cut >= 0 && cut <= line.length)
+      .sort((a, b) => a - b);
+    return cuts
+      .slice(0, -1)
+      .map((cut, index) => {
+        const next = cuts[index + 1];
+        const kinds = own.filter(({ start, end }) => start - from <= cut && end - from >= next).map(({ kind }) => `mark-${kind}`);
+        const piece = escapeHtml(line.slice(cut, next));
+        return kinds.length > 0 ? `<mark class="${kinds.join(" ")}">${piece}</mark>` : piece;
+      })
+      .join("");
   };
 
   const drawn = new Map<HTMLElement, string>();

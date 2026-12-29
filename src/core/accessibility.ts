@@ -11,7 +11,8 @@ export interface Barrier {
   message: string;
 }
 
-const GENERIC_NAME = /^(rect(angle)?|ellipse|circle|frame|icon|image|img|picture|photo|bild|group|layer|button|vector|svg|path|box|input|field|text ?field|select|textarea)?[\s_#-]*\d*( copy)?$/i;
+const GENERIC_NAME =
+  /^(rect(angle)?|ellipse|circle|frame|icon|image|img|picture|photo|bild|group|layer|button|vector|svg|path|box|input|field|text ?field|select|textarea)?[\s_#-]*\d*( copy)?$/i;
 const FILE_NAME = /\.(png|jpe?g|gif|webp|svg|avif)$/i;
 const VAGUE_LINK = /^(click|click here|here|more|link|read more|this|hier|hier klicken|mehr|klicken)[.…!]*$/i;
 const FIELDS = new Set(["input", "textarea", "select", "number-field", "autocomplete", "date-picker", "file-input"]);
@@ -54,7 +55,9 @@ export function barriersOn(screen: DesignNode, layout: ReadonlyMap<string, Layou
     if (link && !words && isGeneric(node)) add(node, "leads somewhere but has no text; name it after what it does, for screen readers");
     else if (link && VAGUE_LINK.test(words)) add(node, `is a link that only says “${words}”; say where it leads`);
     else if (link && words) {
-      const target = linksOf(node).map(({ screen: id, state }) => `${id}·${state ?? ""}`).join("|");
+      const target = linksOf(node)
+        .map(({ screen: id, state }) => `${id}·${state ?? ""}`)
+        .join("|");
       const known = targets.get(words.toLowerCase());
       if (known === undefined) targets.set(words.toLowerCase(), target);
       else if (known !== target) add(node, `says “${words}” like another link on this screen that leads elsewhere`);
@@ -62,7 +65,8 @@ export function barriersOn(screen: DesignNode, layout: ReadonlyMap<string, Layou
       add(node, "is a picture without a description; name it after what it shows");
     }
     const component = node === screen ? null : componentOf(node, false);
-    if (component && FIELDS.has(component) && isGeneric(node) && !wordsIn(node) && !isLabelled(layout.get(node.id)!, texts)) add(node, "is a field without a label");
+    if (component && FIELDS.has(component) && isGeneric(node) && !wordsIn(node) && !isLabelled(layout.get(node.id)!, texts))
+      add(node, "is a field without a label");
     for (const child of node.children) visit(child, isLabelledAbove || (link !== null && words !== ""));
   };
   visit(screen, false);

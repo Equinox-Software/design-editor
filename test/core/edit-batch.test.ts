@@ -85,7 +85,21 @@ describe("editing new node fields through patches", () => {
       runs: [],
       properties: null,
     });
-    for (const key of ["sizing", "minW", "clip", "fontFamily", "lineHeight", "letterSpacing", "imageFit", "imageFocus", "imageCrop", "slot", "props", "runs", "properties"] as const) {
+    for (const key of [
+      "sizing",
+      "minW",
+      "clip",
+      "fontFamily",
+      "lineHeight",
+      "letterSpacing",
+      "imageFit",
+      "imageFocus",
+      "imageCrop",
+      "slot",
+      "props",
+      "runs",
+      "properties",
+    ] as const) {
       expect(node[key]).toBeUndefined();
     }
     expect(() => applyNodePatch(node, { imageCrop: { x: 0.8, y: 0, w: 0.5, h: 0.5 } })).toThrow();

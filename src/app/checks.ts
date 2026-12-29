@@ -21,11 +21,14 @@ export function createChecks(editor: Editor): Checks {
   const countLines = browserLineCounter();
   let revision = -1;
   let cache: CheckFinding[] = [];
+  let buttonKey = "";
 
   const findings = (): CheckFinding[] => {
+    // While a drag is in progress, keep the last audit until the release.
+    if (editor.isPending() && revision !== -1) return cache;
     if (revision !== editor.docRevision) {
       revision = editor.docRevision;
-      cache = designChecks(editor.doc, countLines);
+      cache = designChecks(editor.doc, countLines, editor.layout());
     }
     return cache;
   };
@@ -34,12 +37,17 @@ export function createChecks(editor: Editor): Checks {
     findings,
     renderButton() {
       const all = findings();
-      const errors = all.filter((finding) => finding.severity === "error").length;
+      let errors = 0;
+      for (const finding of all) if (finding.severity === "error") errors += 1;
       const warnings = all.length - errors;
-      button.dataset.status = errors > 0 ? "errors" : warnings > 0 ? "warnings" : "ok";
+      const status = errors > 0 ? "errors" : warnings > 0 ? "warnings" : "ok";
+      const summary = all.length === 0 ? "no problems" : `${plural(errors, "error", "errors")}, ${plural(warnings, "warning", "warnings")}`;
+      const key = `${status}|${all.length}|${summary}`;
+      if (key === buttonKey) return;
+      buttonKey = key;
+      button.dataset.status = status;
       button.dataset.count = String(all.length);
       badge.textContent = all.length > 99 ? "99+" : String(all.length);
-      const summary = all.length === 0 ? "no problems" : `${plural(errors, "error", "errors")}, ${plural(warnings, "warning", "warnings")}`;
       button.setAttribute("aria-label", `Checks: ${summary}`);
       button.title = `Checks: ${summary}`;
     },

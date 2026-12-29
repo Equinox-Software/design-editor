@@ -25,8 +25,18 @@ function requireJson(text: string): void {
 }
 
 export function createJsonFormsView(editor: Editor, showCanvas: () => void): View {
-  const jfDataInput = createCodeField($<HTMLTextAreaElement>("#jf-data-input"), { language: "json", check: checkJson, format: formatJson, suggest: (text, caret) => suggestJson(text, caret, DATA_SCHEMA_VALUES) });
-  const jfUiInput = createCodeField($<HTMLTextAreaElement>("#jf-ui-input"), { language: "json", check: checkJson, format: formatJson, suggest: (text, caret) => suggestJson(text, caret, uiSchemaValues(jfDataInput.value)) });
+  const jfDataInput = createCodeField($<HTMLTextAreaElement>("#jf-data-input"), {
+    language: "json",
+    check: checkJson,
+    format: formatJson,
+    suggest: (text, caret) => suggestJson(text, caret, DATA_SCHEMA_VALUES),
+  });
+  const jfUiInput = createCodeField($<HTMLTextAreaElement>("#jf-ui-input"), {
+    language: "json",
+    check: checkJson,
+    format: formatJson,
+    suggest: (text, caret) => suggestJson(text, caret, uiSchemaValues(jfDataInput.value)),
+  });
   const jfMessagesInput = createCodeField($<HTMLTextAreaElement>("#jf-messages-input"), { language: "json", check: checkJson, format: formatJson });
   const jfIssues = $("#jf-issues");
   const jfStatus = $("#jf-status");
@@ -77,7 +87,7 @@ export function createJsonFormsView(editor: Editor, showCanvas: () => void): Vie
         requireJson(jfMessagesInput.value);
         messages = parseMessagesJson(jfMessagesInput.value);
       } catch (error) {
-        throw new Error(`Messages: ${errorMessage(error)}`);
+        throw new Error(`Messages: ${errorMessage(error)}`, { cause: error });
       }
     }
     return { ui, data, messages };

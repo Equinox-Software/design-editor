@@ -11,8 +11,21 @@ import { iconNode, lineHeight, makeText } from "./text.ts";
 type FieldKind = "input" | "textarea" | "select";
 
 const FIELD_TAGS = new Set([
-  "TextField", "OutlinedInput", "FilledInput", "Input", "InputBase", "TextareaAutosize", "Select", "NativeSelect", "Autocomplete",
-  "input", "textarea", "select", "InputLabel", "FormHelperText", "FormLabel",
+  "TextField",
+  "OutlinedInput",
+  "FilledInput",
+  "Input",
+  "InputBase",
+  "TextareaAutosize",
+  "Select",
+  "NativeSelect",
+  "Autocomplete",
+  "input",
+  "textarea",
+  "select",
+  "InputLabel",
+  "FormHelperText",
+  "FormLabel",
 ]);
 
 export function fieldKindOf(element: JsxElement): FieldKind | null {
@@ -21,7 +34,8 @@ export function fieldKindOf(element: JsxElement): FieldKind | null {
   const type = stringAttr(element, "type");
   if (primaryIsCheckbox(element, type, classes)) return null;
   if (tag === "textarea" || tag === "TextareaAutosize" || classes.includes("textarea") || boolAttr(element, "multiline")) return "textarea";
-  if (tag === "select" || tag === "Select" || tag === "NativeSelect" || tag === "Autocomplete" || classes.includes("select") || boolAttr(element, "select")) return "select";
+  if (tag === "select" || tag === "Select" || tag === "NativeSelect" || tag === "Autocomplete" || classes.includes("select") || boolAttr(element, "select"))
+    return "select";
   if (tag === "input" && type === "range") return null;
   if (FIELD_TAGS.has(tag) || classes.includes("input")) {
     if (tag === "InputLabel" || tag === "FormHelperText" || tag === "FormLabel") return null;
@@ -32,7 +46,8 @@ export function fieldKindOf(element: JsxElement): FieldKind | null {
 
 function primaryIsCheckbox(element: JsxElement, type: string | undefined, classes: string[]): boolean {
   if (type === "checkbox" || type === "radio") return element.tag === "input";
-  if (element.tag === "input" && (classes.includes("checkbox") || classes.includes("toggle") || classes.includes("radio") || classes.includes("range"))) return true;
+  if (element.tag === "input" && (classes.includes("checkbox") || classes.includes("toggle") || classes.includes("radio") || classes.includes("range")))
+    return true;
   return false;
 }
 
@@ -117,7 +132,7 @@ export function renderField(element: JsxElement, width: number, ctx: RenderConte
     children.push(placeholderNode);
   } else if (label) {
     const centered = multiline ? 14 : Math.round((fieldHeight - lineHeight(16)) / 2);
-    const labelNode = makeText(label, adjustTextWidth, 16, 400, variant === "outlined" ? ctx.theme.muted : style.color ?? ctx.theme.text, "left");
+    const labelNode = makeText(label, adjustTextWidth, 16, 400, variant === "outlined" ? ctx.theme.muted : (style.color ?? ctx.theme.text), "left");
     labelNode.x = 12;
     labelNode.y = centered;
     children.push(labelNode);
@@ -206,9 +221,7 @@ export function toggleControl(kind: "checkbox" | "switch" | "radio", checked: bo
       radius: 999,
       border: { color: checked ? ctx.theme.primary : ctx.theme.border, width: 2 },
       ...(withComponent ? { component: "radio" } : {}),
-      children: checked
-        ? [createNode("ellipse", { name: "Dot", x: 4, y: 4, w: 8, h: 8, fill: ctx.theme.primary, radius: 0 })]
-        : [],
+      children: checked ? [createNode("ellipse", { name: "Dot", x: 4, y: 4, w: 8, h: 8, fill: ctx.theme.primary, radius: 0 })] : [],
     });
     return control;
   }
@@ -235,7 +248,8 @@ export function toggleKindOf(element: JsxElement): "checkbox" | "switch" | "radi
   if (tag === "input") {
     const type = stringAttr(element, "type");
     const classes = stringAttr(element, "className", "class")?.split(/\s+/) ?? [];
-    if (type === "checkbox" || classes.includes("checkbox") || classes.includes("toggle")) return classes.includes("toggle") || classes.includes("switch") ? "switch" : "checkbox";
+    if (type === "checkbox" || classes.includes("checkbox") || classes.includes("toggle"))
+      return classes.includes("toggle") || classes.includes("switch") ? "switch" : "checkbox";
     if (type === "radio" || classes.includes("radio")) return "radio";
   }
   if (tag === "label" || tag === "span") {
@@ -344,8 +358,24 @@ export function renderSlider(element: JsxElement, width: number, ctx: RenderCont
     fill: ctx.theme.subtle,
     radius: 2,
     children: [
-      createNode("rect", { name: "Fill", x: 0, y: 0, w: Math.max(1, Math.round((w * percent) / 100)), h: 4, fill: style.color ?? ctx.theme.primary, radius: 2 }),
-      createNode("ellipse", { name: "Knob", x: Math.max(0, Math.round((w * percent) / 100) - 8), y: -6, w: 16, h: 16, fill: style.color ?? ctx.theme.primary, radius: 0 }),
+      createNode("rect", {
+        name: "Fill",
+        x: 0,
+        y: 0,
+        w: Math.max(1, Math.round((w * percent) / 100)),
+        h: 4,
+        fill: style.color ?? ctx.theme.primary,
+        radius: 2,
+      }),
+      createNode("ellipse", {
+        name: "Knob",
+        x: Math.max(0, Math.round((w * percent) / 100) - 8),
+        y: -6,
+        w: 16,
+        h: 16,
+        fill: style.color ?? ctx.theme.primary,
+        radius: 0,
+      }),
     ],
   });
   if (label) {

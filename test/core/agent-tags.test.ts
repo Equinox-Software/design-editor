@@ -48,7 +48,12 @@ describe("mentions", () => {
   });
 
   test("a target is named by its screen and state", () => {
-    expect(resolveMentions(doc, "link @1 to @2", [button, checkout])).toEqual({ prompt: "link to Checkout state busy", named: 'link "Pay button" to "Checkout busy"', ids: [button], unknown: [] });
+    expect(resolveMentions(doc, "link @1 to @2", [button, checkout])).toEqual({
+      prompt: "link to Checkout state busy",
+      named: 'link "Pay button" to "Checkout busy"',
+      ids: [button],
+      unknown: [],
+    });
   });
 
   test("tells what is not tagged", () => {
@@ -99,7 +104,17 @@ frame "Copy" 300 0 200 100 {
     const { id } = named(doc, "Pay button");
     expect(layerPath(doc, id)).toBe("Home › Pay button");
     const text = describeLayers(doc, computeLayout(doc), [{ id, task: "Show a spinner" }], { file: "shop/home.slate" });
-    for (const part of ["Design: Shop (shop/home.slate)", "## @1 Pay button", "Show a spinner", "200 × 40 at 20, 40 in the screen", "Component: button", "Leads to: Checkout", "Drawn from code: app/HomePage.java", 'text "Pay" 0 10 200 20 {']) expect(text).toContain(part);
+    for (const part of [
+      "Design: Shop (shop/home.slate)",
+      "## @1 Pay button",
+      "Show a spinner",
+      "200 × 40 at 20, 40 in the screen",
+      "Component: button",
+      "Leads to: Checkout",
+      "Drawn from code: app/HomePage.java",
+      'text "Pay" 0 10 200 20 {',
+    ])
+      expect(text).toContain(part);
     expect(text).not.toContain('name ""');
   });
 
@@ -126,7 +141,8 @@ describe("the agent panel", () => {
     if (id === "send") $("form").dispatchEvent(new (panel.defaultView as unknown as Window).Event("submit") as unknown as Event);
     else $(id).click();
   };
-  const press = (label: string): void => ([...$("messages").querySelectorAll("button")].find((button) => button.textContent!.startsWith(label)) as HTMLElement).click();
+  const press = (label: string): void =>
+    ([...$("messages").querySelectorAll("button")].find((button) => button.textContent!.startsWith(label)) as HTMLElement).click();
 
   beforeEach(async () => {
     const window = new Window();
@@ -140,7 +156,20 @@ describe("the agent panel", () => {
     const get = <T extends HTMLElement>(id: string): T => $(id) as T;
     const view = createAgentView(
       editor,
-      { panel: get("panel"), toggle: get("toggle"), target: get("target"), close: get("close"), tasks: get("tasks"), messages: get("messages"), form: get("form"), tags: get("tags"), input: get("input"), hint: get("hint"), pick: get("pick"), task: get("task") },
+      {
+        panel: get("panel"),
+        toggle: get("toggle"),
+        target: get("target"),
+        close: get("close"),
+        tasks: get("tasks"),
+        messages: get("messages"),
+        form: get("form"),
+        tags: get("tags"),
+        input: get("input"),
+        hint: get("hint"),
+        pick: get("pick"),
+        task: get("task"),
+      },
       { toast: (message) => toasts.push(message), copy: (text) => (copied = text), jump: () => {}, save: async () => saves(), refresh: async () => {} },
     );
     editor.onChange(view.render);
@@ -177,7 +206,13 @@ describe("the agent panel", () => {
       localStorage: { getItem: () => null, setItem: () => {} },
       fetch: async (path: string, init?: RequestInit) => {
         requests.push({ path, body: init?.body ? JSON.parse(String(init.body)) : null });
-        return Response.json(path === "api/agent" ? { t3: true } : init?.method === "POST" ? { id: "thread-one", title: "Pay", link: null, isWorking: true, isWaiting: false } : { places });
+        return Response.json(
+          path === "api/agent"
+            ? { t3: true }
+            : init?.method === "POST"
+              ? { id: "thread-one", title: "Pay", link: null, isWorking: true, isWaiting: false }
+              : { places },
+        );
       },
     });
     try {

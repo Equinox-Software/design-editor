@@ -4,7 +4,7 @@ import type { CheckFinding, CheckKind } from "../../core/checks.ts";
 import type { Editor } from "../../core/state.ts";
 import { levelIcon } from "../../ui/alert.ts";
 import { el } from "../../ui/dom.ts";
-import { stale } from "../../ui/stale.ts";
+import { staleFor } from "../../ui/stale.ts";
 
 type CheckIconName =
   | "contrast"
@@ -131,16 +131,29 @@ function renderCheckedAreas(): HTMLElement {
   return box;
 }
 
+const checkHandlers = new WeakMap<HTMLElement, (id: string) => void>();
+const checkContent = new WeakMap<HTMLElement, { editor: Editor; key: string }>();
+
 /** Renders the design checks as an audit overview, grouped by kind; a click jumps to the layer. */
 export function renderChecks(editor: Editor, container: HTMLElement, summary: HTMLElement, check: () => CheckFinding[], onJump: (id: string) => void): void {
-  if (!stale(container, String(editor.docRevision))) return;
+  checkHandlers.set(container, onJump);
+  if (!staleFor(container, editor, String(editor.docRevision))) return;
   const findings = check();
-  container.replaceChildren();
-  const errors = findings.filter((finding) => finding.severity === "error").length;
+  let errors = 0;
+  for (const finding of findings) if (finding.severity === "error") errors += 1;
   const warnings = findings.length - errors;
   summary.textContent = `${errors} ${errors === 1 ? "error" : "errors"}, ${warnings} ${warnings === 1 ? "warning" : "warnings"}`;
+  const contentKey = JSON.stringify(findings);
+  const previous = checkContent.get(container);
+  if (previous?.editor === editor && previous.key === contentKey) return;
+  checkContent.set(container, { editor, key: contentKey });
+  container.replaceChildren();
   const kinds = new Map<CheckKind, CheckFinding[]>();
-  for (const finding of findings) kinds.set(finding.kind, [...(kinds.get(finding.kind) ?? []), finding]);
+  for (const finding of findings) {
+    const list = kinds.get(finding.kind);
+    if (list) list.push(finding);
+    else kinds.set(finding.kind, [finding]);
+  }
   const status = errors > 0 ? "errors" : warnings > 0 ? "warnings" : "ok";
   const areas = findings.length === 0 ? Object.keys(CHECK_GROUPS).length : kinds.size;
   const page = el("div", "checks-page");
@@ -188,7 +201,7 @@ export function renderChecks(editor: Editor, container: HTMLElement, summary: HT
           const jump = el("span", "check-jump");
           jump.appendChild(checkIcon("arrow"));
           row.appendChild(jump);
-          row.addEventListener("click", () => onJump(nodeId));
+          row.addEventListener("click", () => checkHandlers.get(container)?.(nodeId));
         } else {
           row.disabled = true;
         }

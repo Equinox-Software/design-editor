@@ -93,7 +93,8 @@ function pictureMaker(): (picture: Picture) => Promise<Blob | null> {
   };
 }
 
-const INSTALL = "Slate typesets the PDF with the LaTeX of this machine, and found none. Install Tectonic (tectonic-typesetting.github.io), MiKTeX or TeX Live, then start the editor again.";
+const INSTALL =
+  "Slate typesets the PDF with the LaTeX of this machine, and found none. Install Tectonic (tectonic-typesetting.github.io), MiKTeX or TeX Live, then start the editor again.";
 const NO_SERVER = "PDFs are typeset by the editor's own server. Run Slate on your machine to export one.";
 
 /** Why no PDF can be made here; null when it can. */
@@ -146,7 +147,11 @@ export function openDocumentDialog(editor: Editor, toast: Toast): void {
   };
 
   const typeset = async (signal: AbortSignal): Promise<void> => {
-    const report = buildReport(doc, { ...choice, ...(onlySelected ? { frames: [...selected] } : {}) }, { file: editor.file?.path ?? null, look: editor.look, textWidth, tracked: editor.tracked });
+    const report = buildReport(
+      doc,
+      { ...choice, ...(onlySelected ? { frames: [...selected] } : {}) },
+      { file: editor.file?.path ?? null, look: editor.look, textWidth, tracked: editor.tracked },
+    );
     summary.textContent = reportSummary(report);
     if (report.screens.length === 0) return show("There are no screens to export yet.");
     show("Typesetting…");
@@ -157,11 +162,25 @@ export function openDocumentDialog(editor: Editor, toast: Toast): void {
       if (signal.aborted) return;
       if (png) body.append(key, png);
     }
-    const printed: PrintReport = { ...report, screens: report.screens.map((screen) => ({ ...screen, states: screen.states.map(({ picture: _, ...state }) => state) })) };
+    const printed: PrintReport = {
+      ...report,
+      screens: report.screens.map((screen) => ({ ...screen, states: screen.states.map(({ picture: _, ...state }) => state) })),
+    };
     for (const { role, data } of ownFont()) body.append(`font-${role}`, new Blob([data]));
     const source = editor.file && { project: editor.file.project, path: editor.file.path };
-    body.append("report", JSON.stringify({ report: { ...printed, map: undefined }, source, text: serializeDesign(doc), pictures: Object.fromEntries([...drawn].map(([key, { w, h, areas }]) => [key, { w, h, areas }])) }));
-    const slow = window.setTimeout(() => !signal.aborted && show("Typesetting… The first time takes a few minutes, while LaTeX fetches the packages it needs."), SLOW);
+    body.append(
+      "report",
+      JSON.stringify({
+        report: { ...printed, map: undefined },
+        source,
+        text: serializeDesign(doc),
+        pictures: Object.fromEntries([...drawn].map(([key, { w, h, areas }]) => [key, { w, h, areas }])),
+      }),
+    );
+    const slow = window.setTimeout(
+      () => !signal.aborted && show("Typesetting… The first time takes a few minutes, while LaTeX fetches the packages it needs."),
+      SLOW,
+    );
     const response = await fetch("/api/document", { method: "POST", body, signal }).finally(() => window.clearTimeout(slow));
     if (!response.ok) throw new Error(((await response.json()) as { error: string }).error);
     const data = await response.blob();
@@ -212,8 +231,26 @@ export function openDocumentDialog(editor: Editor, toast: Toast): void {
 
   const options = el("div", "document-options");
   options.append(el("h2", "", "Export document"));
-  if (selected.size > 0) options.append(segment("Screens", [{ id: "all", label: "All" }, { id: "selected", label: `Selected (${selected.size})` }], () => (onlySelected ? "selected" : "all"), (id) => (onlySelected = id === "selected")));
-  options.append(segment("Comments", COMMENTS, () => choice.comments, (id) => (choice.comments = id)));
+  if (selected.size > 0)
+    options.append(
+      segment(
+        "Screens",
+        [
+          { id: "all", label: "All" },
+          { id: "selected", label: `Selected (${selected.size})` },
+        ],
+        () => (onlySelected ? "selected" : "all"),
+        (id) => (onlySelected = id === "selected"),
+      ),
+    );
+  options.append(
+    segment(
+      "Comments",
+      COMMENTS,
+      () => choice.comments,
+      (id) => (choice.comments = id),
+    ),
+  );
   for (const { key, label } of PARTS) {
     const row = el("label", "settings-row");
     const input = el("input", "switch");

@@ -125,7 +125,6 @@ describe("MUI names", () => {
     }
   });
 
-
   test("brand and newer icons come from other sets", () => {
     expect(muiIcon("GitHub", "outlined")).toEqual({ set: "mdi", name: "github" });
     expect(muiIcon("EditSquare", "outlined")).toEqual({ set: "material-symbols", name: "edit-square-outline" });

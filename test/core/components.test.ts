@@ -44,7 +44,6 @@ test("strong fills are emphasized, also through tokens", () => {
   expect(emphasisOf(doc, box("Button", 40, { fill: "none" }))).toBe("outlined");
 });
 
-
 describe("frameworks", () => {
   test("each framework offers a different set of components", () => {
     const mui = componentsFor("mui").map((spec) => spec.id);

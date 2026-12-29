@@ -146,26 +146,26 @@ A project can also keep the address of its running app, for the [`Live` tab](liv
 
 `serve.ts` exposes the workspace over HTTP (see `server/project-server.ts`):
 
-| Route | What it does |
-| --- | --- |
-| `GET /api/projects` | Workspace root, templates (with descriptions) and every project with its files and codebase. |
-| `POST /api/projects` | Create a project: `{ name, template }`. |
-| `POST /api/projects/import` | `{ kind: "git", url, name?, template? }` or `{ kind: "folder", path, name?, template? }`. |
-| `GET /api/projects/<name>/file?path=` | Read one file. |
-| `PUT /api/projects/<name>/file?path=` | Write one file; returns the new version, or 409 when it was changed in the meantime. |
-| `PUT /api/projects/<name>/framework` | Save the project's framework: `{ framework }`. |
-| `POST /api/projects/<name>/codebase` | Connect a codebase: `{ path }`. |
-| `DELETE /api/projects/<name>/codebase` | Disconnect it. |
-| `GET`, `POST /api/projects/<name>/screens` | List the screens in the code, and draw some of them. |
-| `PUT /api/projects/<name>/live`, `look`, `tracking` | The address of the running app, the component look, the sources of requirements. |
-| `GET /api/projects/<name>/history` | Recent commits of the workspace. |
-| `GET /api/projects/<name>/history/<hash>/file?path=` | A file as it was in that version. |
-| `GET /api/projects/<name>/history/<hash>` | One commit with its files and patch. |
-| `POST /api/projects/<name>/history/<hash>/restore` | Bring that version back as a new commit. |
-| `GET`, `PUT`, `DELETE /api/projects/<name>/remote` | Where the project is pushed to. |
-| `POST /api/projects/<name>/remote/push`, `pull` | Exchange versions with it. |
-| `GET /api/fs/browse?path=` | List folders for the folder picker. |
-| `GET /api/network` | The local URL and LAN `Network:` URLs, when started with `--host`. |
+| Route                                                | What it does                                                                                 |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `GET /api/projects`                                  | Workspace root, templates (with descriptions) and every project with its files and codebase. |
+| `POST /api/projects`                                 | Create a project: `{ name, template }`.                                                      |
+| `POST /api/projects/import`                          | `{ kind: "git", url, name?, template? }` or `{ kind: "folder", path, name?, template? }`.    |
+| `GET /api/projects/<name>/file?path=`                | Read one file.                                                                               |
+| `PUT /api/projects/<name>/file?path=`                | Write one file; returns the new version, or 409 when it was changed in the meantime.         |
+| `PUT /api/projects/<name>/framework`                 | Save the project's framework: `{ framework }`.                                               |
+| `POST /api/projects/<name>/codebase`                 | Connect a codebase: `{ path }`.                                                              |
+| `DELETE /api/projects/<name>/codebase`               | Disconnect it.                                                                               |
+| `GET`, `POST /api/projects/<name>/screens`           | List the screens in the code, and draw some of them.                                         |
+| `PUT /api/projects/<name>/live`, `look`, `tracking`  | The address of the running app, the component look, the sources of requirements.             |
+| `GET /api/projects/<name>/history`                   | Recent commits of the workspace.                                                             |
+| `GET /api/projects/<name>/history/<hash>/file?path=` | A file as it was in that version.                                                            |
+| `GET /api/projects/<name>/history/<hash>`            | One commit with its files and patch.                                                         |
+| `POST /api/projects/<name>/history/<hash>/restore`   | Bring that version back as a new commit.                                                     |
+| `GET`, `PUT`, `DELETE /api/projects/<name>/remote`   | Where the project is pushed to.                                                              |
+| `POST /api/projects/<name>/remote/push`, `pull`      | Exchange versions with it.                                                                   |
+| `GET /api/fs/browse?path=`                           | List folders for the folder picker.                                                          |
+| `GET /api/network`                                   | The local URL and LAN `Network:` URLs, when started with `--host`.                           |
 
 Every path resolves inside the project folder, so a request cannot read or
 write outside it; `.git` and the workspace settings are not design files; and

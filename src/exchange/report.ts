@@ -156,7 +156,8 @@ function changesBetween(before: DesignNode, after: DesignNode): StateChanges {
     else if (was!.text !== is!.text) put(found.changed, `${nameOf(was!)} → ${nameOf(is!)}`);
     else if (was!.fill !== is!.fill || was!.textColor !== is!.textColor) put(found.changed, `${nameOf(is!)}: color`);
   }
-  for (const list of [found.shown, found.hidden, found.changed]) if (list.length > MOST_CHANGES) list.splice(MOST_CHANGES, list.length, `and ${list.length - MOST_CHANGES} more`);
+  for (const list of [found.shown, found.hidden, found.changed])
+    if (list.length > MOST_CHANGES) list.splice(MOST_CHANGES, list.length, `and ${list.length - MOST_CHANGES} more`);
   return found;
 }
 
@@ -167,7 +168,15 @@ function stateFlow(states: string[], links: ReportLink[]): string | null {
   if (names.length < 2 || ways.length === 0) return null;
   const clean = (text: string): string => text.replace(/["|]/g, "'");
   const idOf = (name: string): string => `s${names.indexOf(name)}`;
-  return ["flowchart LR", ...names.map((name) => `  ${idOf(name)}(["${clean(name)}"])`), ...ways.flatMap(({ state, layer, when, toState }) => (names.includes(toState || names[0]) ? [`  ${idOf(state)} -->|"${clean(layer)}${when ? `<br/>when ${clean(when)}` : ""}"| ${idOf(toState || names[0])}`] : []))].join("\n");
+  return [
+    "flowchart LR",
+    ...names.map((name) => `  ${idOf(name)}(["${clean(name)}"])`),
+    ...ways.flatMap(({ state, layer, when, toState }) =>
+      names.includes(toState || names[0])
+        ? [`  ${idOf(state)} -->|"${clean(layer)}${when ? `<br/>when ${clean(when)}` : ""}"| ${idOf(toState || names[0])}`]
+        : [],
+    ),
+  ].join("\n");
 }
 
 export function buildReport(doc: DesignDoc, options: ReportOptions, context: ReportContext = {}): Report {
@@ -180,7 +189,10 @@ export function buildReport(doc: DesignDoc, options: ReportOptions, context: Rep
     if (options.comments === "none" || (options.comments === "open" && comment.resolved)) return;
     const frame = frameOfComment(frames, comment);
     const key = frame?.id ?? null;
-    notes.set(key, [...(notes.get(key) ?? []), { number: index + 1, author: comment.author, text: comment.text, isResolved: comment.resolved, x: comment.x, y: comment.y }]);
+    notes.set(key, [
+      ...(notes.get(key) ?? []),
+      { number: index + 1, author: comment.author, text: comment.text, isResolved: comment.resolved, x: comment.x, y: comment.y },
+    ]);
   });
 
   const tracked = new Map([...ownItems(doc), ...(context.tracked ?? [])].map((item) => [item.ref, item]));
@@ -191,7 +203,9 @@ export function buildReport(doc: DesignDoc, options: ReportOptions, context: Rep
   const flow = readFlow(doc);
   const byId = new Map(frames.map((frame) => [frame.id, frame]));
   const screens = flow.screens.flatMap((screen): ReportScreen[] => {
-    const shown = screen.states.flatMap((state) => state.frameIds.flatMap((id) => (byId.has(id) && (!wanted || wanted.has(id)) ? [{ state, frame: byId.get(id)! }] : [])));
+    const shown = screen.states.flatMap((state) =>
+      state.frameIds.flatMap((id) => (byId.has(id) && (!wanted || wanted.has(id)) ? [{ state, frame: byId.get(id)! }] : [])),
+    );
     if (shown.length === 0) return [];
     const shownIds = new Set(shown.map(({ frame }) => frame.id));
 
@@ -205,25 +219,56 @@ export function buildReport(doc: DesignDoc, options: ReportOptions, context: Rep
         layout,
         pins: pinned.map(({ number, x, y, isResolved }) => ({ x, y, label: String(number), isMuted: isResolved })),
       });
-      return { name: state.name, frameId: frame.id, w: frame.w, h: frame.h, picture, notes: pinned, changes: index === 0 ? null : changesBetween(shown[0].frame, frame) };
+      return {
+        name: state.name,
+        frameId: frame.id,
+        w: frame.w,
+        h: frame.h,
+        picture,
+        notes: pinned,
+        changes: index === 0 ? null : changesBetween(shown[0].frame, frame),
+      };
     });
 
     const seen = new Set<string>();
     const links = screen.outgoing.flatMap((edge): ReportLink[] => {
       if (!screen.states.some((state) => state.name === edge.fromState && state.frameIds.some((id) => shownIds.has(id)))) return [];
-      const link = { state: edge.fromState, layer: edge.path.length > 1 ? edge.nodeName : "On its own", when: edge.when ?? "", screen: edge.to, toState: edge.toState ?? "", isStateChange: edge.to === screen.id };
+      const link = {
+        state: edge.fromState,
+        layer: edge.path.length > 1 ? edge.nodeName : "On its own",
+        when: edge.when ?? "",
+        screen: edge.to,
+        toState: edge.toState ?? "",
+        isStateChange: edge.to === screen.id,
+      };
       const key = JSON.stringify(link);
       return seen.has(key) ? [] : (seen.add(key), [link]);
     });
 
     const tasks: ReportScreen["tasks"] = [];
-    if (options.tasks) for (const { frame } of shown) walkNodes([frame], (node) => void (node.task && tasks.push({ layer: layerPath(doc, node.id), text: node.task })));
+    if (options.tasks)
+      for (const { frame } of shown) walkNodes([frame], (node) => void (node.task && tasks.push({ layer: layerPath(doc, node.id), text: node.task })));
 
     const refs = new Set<string>();
     for (const { frame } of shown) walkNodes([frame], (node) => node.tracks?.forEach((ref) => refs.add(ref)));
     const covers = [...refs].map(coverOf);
 
-    return [{ name: screen.id, isStart: flow.start === screen.id, states, links, stateFlow: options.flow ? stateFlow(states.map((state) => state.name), links) : null, tasks, covers }];
+    return [
+      {
+        name: screen.id,
+        isStart: flow.start === screen.id,
+        states,
+        links,
+        stateFlow: options.flow
+          ? stateFlow(
+              states.map((state) => state.name),
+              links,
+            )
+          : null,
+        tasks,
+        covers,
+      },
+    ];
   });
 
   const shownScreens = new Set(screens.flatMap((screen) => screen.states.map((state) => state.frameId)));
@@ -231,7 +276,13 @@ export function buildReport(doc: DesignDoc, options: ReportOptions, context: Rep
     name: story.name,
     sentence: storySentence(story),
     covers: (story.tracks ?? []).map(coverOf),
-    steps: story.steps.map((step) => ({ screen: step.screen, state: step.state ?? "", frameId: stepFrame(doc, step)?.id ?? null, action: step.action ?? "", expect: step.expect ?? "" })),
+    steps: story.steps.map((step) => ({
+      screen: step.screen,
+      state: step.state ?? "",
+      frameId: stepFrame(doc, step)?.id ?? null,
+      action: step.action ?? "",
+      expect: step.expect ?? "",
+    })),
   }));
 
   return {
@@ -243,7 +294,11 @@ export function buildReport(doc: DesignDoc, options: ReportOptions, context: Rep
     otherNotes: wanted ? [] : (notes.get(null) ?? []),
     map: options.flow && flow.edges.some((edge) => edge.from !== edge.to) ? screenMapOf(flow, doc) : null,
     isPartial: wanted !== null,
-    tokens: options.tokens ? Object.keys(doc.tokens).sort().map((name) => ({ name, color: resolveColor(doc, `@${name}`) })) : [],
+    tokens: options.tokens
+      ? Object.keys(doc.tokens)
+          .sort()
+          .map((name) => ({ name, color: resolveColor(doc, `@${name}`) }))
+      : [],
   };
 }
 

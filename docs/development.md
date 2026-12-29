@@ -1,17 +1,23 @@
 # Development
 
 The editor needs [Bun](https://bun.sh) 1.5 and nothing else: the client is
-TypeScript without dependencies.
+TypeScript without runtime dependencies. Tailwind CSS and daisyUI are dev
+dependencies that compile the stylesheet.
 
 ```sh
 bun install
-bun run dev          # serve the editor on http://localhost:4780 (PORT sets another port)
+bun run dev          # compile CSS and serve the editor on http://localhost:4780
 bun run dev --host   # share on the local network and print the Network URL
+bun run css:build    # compile src/tailwind.css into styles/tailwind.css
+bun run css:watch    # recompile the stylesheet while editing classes or CSS
 bun test             # unit, integration and e2e tests
 bun run test:e2e     # only the dev-server, static-export and target suites
 bun run typecheck
-bun run bench        # render benchmark: canvas, panels and a drag frame
-bun run build        # static export into dist/
+bun lint             # Bun's built-in linter
+bun fmt              # Bun's built-in formatter (configured in bunfig.toml)
+bun run fmt:check    # check formatting without writing
+bun run bench        # mean render timings across canvas, layout, checks and panels
+bun run build        # compile CSS and write the static export into dist/
 ```
 
 `serve.ts` bundles the TypeScript on the fly, so there is no build step while
@@ -19,35 +25,57 @@ developing; reload the page after a change. The canvas reconciles its DOM
 (layers keep their elements; only changed properties are written) and the panels
 cache on the document revision, so re-renders are cheap.
 
+## Styling with Tailwind CSS and daisyUI
+
+Styles are split into `styles/*.css` by area. Tailwind CSS 4 and daisyUI 5 are
+compiled from `src/tailwind.css` into `styles/tailwind.css`, which `styles.css`
+imports first. Utility classes and daisyUI components (`btn`, `card`, `badge`,
+`kbd`) are used for newer UI such as the welcome tour and confirmation dialogs;
+the existing area stylesheets stay hand-written and can migrate component by
+component.
+
+The Tailwind `@theme inline` block maps `font-display`, `font-mono`,
+`shadow-island` and semantic colors (`bg-slate-surface`, `text-slate-text`,
+`text-slate-muted`, `border-slate-border`, `bg-slate-accent`, ...) onto Slate's
+runtime CSS variables. daisyUI's `light` and `dark` themes map `base-*`,
+`primary`, `warning` and `error` to the same variables, so both follow Light,
+Dark and Custom company themes. Brand colors are available as `brand-ink`,
+`brand-paper`, `brand-stone`, `brand-cobalt`, `brand-cobalt-bright` and
+`brand-sun`.
+
+Run `bun run css:build` after changing classes or `src/tailwind.css`; the
+generated `styles/tailwind.css` is committed. Formatting and linting use Bun's
+own tools configured in `bunfig.toml`, without Prettier or ESLint.
+
 ## Architecture
 
 A folder only imports from the folders above it in this table, and features do
 not import each other. `test/architecture.test.ts` checks both, and that no file
 imports itself in a circle.
 
-| Folder | What belongs there |
-| --- | --- |
-| `src/shared/` | Small things the browser and the server both need, such as the messages of the `Live` tab. |
-| `src/core/` | The design: its model, the `.slate` format, layout, components, screens, checks, texts and the `Editor` store. No DOM, no requests. |
-| `src/exchange/` | Turning designs and texts into something else and back: images, PDF, SVG, egui, Mermaid, BPMN, Markdown. |
-| `src/api/` | Requests to the server, one function each. |
-| `src/platform/` | What the browser offers: storage, installing, notifications, PNG files. |
-| `src/ui/` | Parts every panel uses: elements, labelled inputs, dialogs, menus, messages, icons. |
-| `src/canvas/` | Drawing the design and everything people do on it. Each kind of drag has a file in `drags/`. |
-| `src/features/` | One folder for each panel or tab. |
-| `src/app/` | The window around the features, one part per file: views, menus, commands, settings, files. A part gets what it needs as arguments. |
-| `src/main.ts` | Creates the parts and connects them. |
+| Folder          | What belongs there                                                                                                                  |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `src/shared/`   | Small things the browser and the server both need, such as the messages of the `Live` tab.                                          |
+| `src/core/`     | The design: its model, the `.slate` format, layout, components, screens, checks, texts and the `Editor` store. No DOM, no requests. |
+| `src/exchange/` | Turning designs and texts into something else and back: images, PDF, SVG, egui, Mermaid, BPMN, Markdown.                            |
+| `src/api/`      | Requests to the server, one function each.                                                                                          |
+| `src/platform/` | What the browser offers: storage, installing, notifications, PNG files.                                                             |
+| `src/ui/`       | Parts every panel uses: elements, labelled inputs, dialogs, menus, messages, icons.                                                 |
+| `src/canvas/`   | Drawing the design and everything people do on it. Each kind of drag has a file in `drags/`.                                        |
+| `src/features/` | One folder for each panel or tab.                                                                                                   |
+| `src/app/`      | The window around the features, one part per file: views, menus, commands, settings, files. A part gets what it needs as arguments. |
+| `src/main.ts`   | Creates the parts and connects them.                                                                                                |
 
 The server side builds on `src/shared`, `src/core` and `src/exchange`, and goes
 from one folder to the next in the same way:
 
-| Folder | What belongs there |
-| --- | --- |
-| `codebase/` | Reads the screens of an app: `java/` for Tabris pages, `react/` for components, `scan.ts` for finding them. |
-| `workspace/` | Projects on disk: files, versions, settings and the connected codebase. |
-| `mcp/` | The tools for coding agents, by topic. `slate-layout.ts` starts the server. |
-| `server/` | Answers the requests of the editor. `serve.ts` puts the parts together. |
-| `cli/` | The `slate` command. |
+| Folder       | What belongs there                                                                                          |
+| ------------ | ----------------------------------------------------------------------------------------------------------- |
+| `codebase/`  | Reads the screens of an app: `java/` for Tabris pages, `react/` for components, `scan.ts` for finding them. |
+| `workspace/` | Projects on disk: files, versions, settings and the connected codebase.                                     |
+| `mcp/`       | The tools for coding agents, by topic. `slate-layout.ts` starts the server.                                 |
+| `server/`    | Answers the requests of the editor. `serve.ts` puts the parts together.                                     |
+| `cli/`       | The `slate` command.                                                                                        |
 
 `styles.css` lists the stylesheets in `styles/`, one for each area. The server and
 the builds join them into one file.
@@ -191,14 +219,14 @@ and panel costs on growing documents before and after a change.
 
 ## Environment variables
 
-| Variable | What it does |
-| --- | --- |
-| `PORT`, `HOST` | The port instead of 4780, and the address to listen on (same as `--port` and `--host`). |
-| `SLATE_NO_OPEN` | `1` keeps a packaged Slate from opening the browser. |
-| `SLATE_PROJECTS` | The folder of the projects. |
-| `SLATE_LATEX` | The LaTeX program for the [PDF export](pdf-export.md). |
-| `SLATE_ATLASSIAN_FILE` | The file with the sign-in for Jira and Confluence. |
-| `T3_BIN` | The command line tool of T3 Code. |
+| Variable               | What it does                                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------- |
+| `PORT`, `HOST`         | The port instead of 4780, and the address to listen on (same as `--port` and `--host`). |
+| `SLATE_NO_OPEN`        | `1` keeps a packaged Slate from opening the browser.                                    |
+| `SLATE_PROJECTS`       | The folder of the projects.                                                             |
+| `SLATE_LATEX`          | The LaTeX program for the [PDF export](pdf-export.md).                                  |
+| `SLATE_ATLASSIAN_FILE` | The file with the sign-in for Jira and Confluence.                                      |
+| `T3_BIN`               | The command line tool of T3 Code.                                                       |
 
 ## Local requests only
 

@@ -47,10 +47,15 @@ async function run(dir: string, args: string[], timeout?: number): Promise<strin
 }
 
 function reasonOf({ stderr, code }: GitResult): string {
-  if (/Authentication failed|could not read (?:Username|Password)|Permission denied|terminal prompts disabled|returned error: 40[13]/i.test(stderr)) return "Git could not sign in. Push once from a terminal, so that git knows your sign-in, or use an SSH address";
-  if (/not found|does not exist|does not appear to be a git repository|Could not resolve/i.test(stderr)) return "The repository was not found, or you may not see it";
+  if (/Authentication failed|could not read (?:Username|Password)|Permission denied|terminal prompts disabled|returned error: 40[13]/i.test(stderr))
+    return "Git could not sign in. Push once from a terminal, so that git knows your sign-in, or use an SSH address";
+  if (/not found|does not exist|does not appear to be a git repository|Could not resolve/i.test(stderr))
+    return "The repository was not found, or you may not see it";
   const lines = stderr.trim().split("\n");
-  return withoutPassword((lines.find((line) => /^(?:fatal|error|remote: error):/.test(line)) ?? lines.at(-1) ?? "").replace(/^(?:fatal|error): /, "")) || (code === null ? "Git took too long" : `Git stopped with ${code}`);
+  return (
+    withoutPassword((lines.find((line) => /^(?:fatal|error|remote: error):/.test(line)) ?? lines.at(-1) ?? "").replace(/^(?:fatal|error): /, "")) ||
+    (code === null ? "Git took too long" : `Git stopped with ${code}`)
+  );
 }
 
 function checkUrl(raw: string): string {
@@ -84,7 +89,8 @@ export async function remoteInfo(dir: string): Promise<RemoteInfo> {
 export async function setRemote(dir: string, input: Record<string, unknown>): Promise<RemoteInfo> {
   const branch = String(input.branch ?? "").trim() || DEFAULT_BRANCH;
   await ensureRepo(dir);
-  if (branch.startsWith("-") || (await git(dir, ["check-ref-format", `refs/heads/${branch}`])).code !== 0) throw new Error(`"${branch}" is no name for a branch`);
+  if (branch.startsWith("-") || (await git(dir, ["check-ref-format", `refs/heads/${branch}`])).code !== 0)
+    throw new Error(`"${branch}" is no name for a branch`);
   const current = await git(dir, ["config", "--local", "--get", `remote.${REMOTE}.url`]);
   const before = current.code === 0 ? current.stdout.trim() : null;
   const typed = String(input.url ?? "").trim();
@@ -109,17 +115,21 @@ async function bringIn(dir: string, branch: string): Promise<number> {
   }
   const { ahead, behind } = await counts(dir, branch);
   if (behind === 0) return 0;
-  if ((await git(dir, ["merge-base", trackingRef(branch), "HEAD"])).code !== 0) throw new Error(`The branch "${branch}" already holds something else. Choose another branch`);
+  if ((await git(dir, ["merge-base", trackingRef(branch), "HEAD"])).code !== 0)
+    throw new Error(`The branch "${branch}" already holds something else. Choose another branch`);
   if (ahead === 0) {
     await run(dir, ["merge", "--quiet", "--ff-only", trackingRef(branch)]);
     return behind;
   }
   const before = await run(dir, ["rev-parse", "HEAD"]);
   const merged = await gitAsAuthor(dir, ["merge", "--quiet", "--no-commit", "--no-ff", trackingRef(branch)]);
-  const broken = merged.code === 0 ? await unreadable(dir, before) : (await git(dir, ["diff", "--name-only", "--diff-filter=U"])).stdout.split("\n").filter(Boolean);
+  const broken =
+    merged.code === 0 ? await unreadable(dir, before) : (await git(dir, ["diff", "--name-only", "--diff-filter=U"])).stdout.split("\n").filter(Boolean);
   if (merged.code !== 0 || broken.length > 0) {
     await git(dir, ["merge", "--abort"]);
-    throw new Error(broken.length > 0 ? `${broken.join(", ")} was changed here and there at the same place. Push to another branch, or merge it with git` : reasonOf(merged));
+    throw new Error(
+      broken.length > 0 ? `${broken.join(", ")} was changed here and there at the same place. Push to another branch, or merge it with git` : reasonOf(merged),
+    );
   }
   const commit = await gitAsAuthor(dir, ["commit", "--quiet", "--no-verify", "-m", `Merge ${branch}`]);
   if (commit.code !== 0) throw new Error(reasonOf(commit));
@@ -128,7 +138,9 @@ async function bringIn(dir: string, branch: string): Promise<number> {
 
 /** Designs that git merged line by line into something that is none any more. */
 async function unreadable(dir: string, since: string): Promise<string[]> {
-  const changed = (await run(dir, ["-c", "core.quotePath=false", "diff", "--name-only", "--diff-filter=d", since])).split("\n").filter((file) => file.endsWith(".slate"));
+  const changed = (await run(dir, ["-c", "core.quotePath=false", "diff", "--name-only", "--diff-filter=d", since]))
+    .split("\n")
+    .filter((file) => file.endsWith(".slate"));
   const broken: string[] = [];
   for (const file of changed) {
     try {
@@ -155,7 +167,10 @@ export async function exchange(dir: string, isPush: boolean): Promise<Exchange> 
   });
 }
 
-export async function handleRemoteRequest(request: Request, { address, root = projectsRoot() }: { address: string | null; root?: string }): Promise<Response | null> {
+export async function handleRemoteRequest(
+  request: Request,
+  { address, root = projectsRoot() }: { address: string | null; root?: string },
+): Promise<Response | null> {
   const match = /^\/api\/projects\/([^/]+)\/remote(?:\/(push|pull))?$/.exec(new URL(request.url).pathname);
   if (!match) return null;
   if (!isLocalRequest(request, address)) return Response.json({ error: "A repository can only be used from the machine the editor runs on" }, { status: 403 });

@@ -93,7 +93,9 @@ const weightsOf = (role: FontRole, files: readonly FontFile[]): string => {
 const styleOf = (role: FontRole): "italic" | "normal" => (role === "italic" || role === "boldItalic" ? "italic" : "normal");
 
 async function use(files: FontFile[]): Promise<void> {
-  const next = await Promise.all(files.map((file) => new FontFace(OWN_FAMILY, file.data, { weight: weightsOf(file.role, files), style: styleOf(file.role) }).load()));
+  const next = await Promise.all(
+    files.map((file) => new FontFace(OWN_FAMILY, file.data, { weight: weightsOf(file.role, files), style: styleOf(file.role) }).load()),
+  );
   for (const face of faces) document.fonts.delete(face);
   for (const face of next) document.fonts.add(face);
   faces = next;
@@ -131,10 +133,16 @@ function toDataUrl(data: ArrayBuffer, type: string): Promise<string> {
  */
 export function embeddedFont(): Promise<string> {
   embedded ??= (async () => {
-    const rules = await Promise.all(own.map(async (file) => `@font-face{font-family:"${OWN_FAMILY}";font-weight:${weightsOf(file.role, own)};font-style:${styleOf(file.role)};src:url(${await toDataUrl(file.data, "font/ttf")})}`));
+    const rules = await Promise.all(
+      own.map(
+        async (file) =>
+          `@font-face{font-family:"${OWN_FAMILY}";font-weight:${weightsOf(file.role, own)};font-style:${styleOf(file.role)};src:url(${await toDataUrl(file.data, "font/ttf")})}`,
+      ),
+    );
     if (rules.length === 0) {
       const response = await fetch(BUNDLED);
-      if (response.ok) rules.push(`@font-face{font-family:"Inter";font-weight:100 900;src:url(${await toDataUrl(await response.arrayBuffer(), "font/woff2")})}`);
+      if (response.ok)
+        rules.push(`@font-face{font-family:"Inter";font-weight:100 900;src:url(${await toDataUrl(await response.arrayBuffer(), "font/woff2")})}`);
     }
     return rules.join("");
   })().catch(() => "");

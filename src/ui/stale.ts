@@ -14,3 +14,13 @@ export function stale(container: HTMLElement, key: string): boolean {
 export function selectionKey(editor: Editor): string {
   return editor.selectedIds().join(",");
 }
+
+const owners = new WeakMap<HTMLElement, unknown>();
+
+/** Like stale, but a reused container also has to belong to the same editor. */
+export function staleFor(container: HTMLElement, owner: unknown, key: string): boolean {
+  if (panelKeys.get(container) === key && owners.get(container) === owner) return false;
+  panelKeys.set(container, key);
+  owners.set(container, owner);
+  return true;
+}

@@ -32,7 +32,9 @@ function componentItems(editor: Editor, actions: Actions): MenuItem[] {
       { label: "Dissolve component", run: () => dissolveComponent(editor, name) },
     ];
   }
-  return [{ label: "Create component", shortcut: keys("K", true), disabled: !node || componentObstacle(editor.doc, node.id) !== null, run: actions.makeComponent }];
+  return [
+    { label: "Create component", shortcut: keys("K", true), disabled: !node || componentObstacle(editor.doc, node.id) !== null, run: actions.makeComponent },
+  ];
 }
 
 function canvasItems(editor: Editor, actions: Actions): MenuItem[] {
@@ -89,6 +91,7 @@ function fileItems(editor: Editor, actions: Actions, views: Views, arePanelsShow
     { label: arePanelsShown ? "Hide panels" : "Show panels", shortcut: "\\", run: actions.togglePanels },
     { label: "Search everything", shortcut: keys("K"), run: actions.search },
     { label: "Settings", run: () => views.open("settings") },
+    { label: "Welcome tour", run: actions.welcomeTour },
     { label: "Keyboard shortcuts", shortcut: "?", run: () => actions.docs("shortcuts") },
   ];
 }

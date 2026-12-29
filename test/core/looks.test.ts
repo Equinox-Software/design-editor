@@ -7,7 +7,8 @@ import { createDoc, createNode, type DesignNode } from "../../src/core/model.ts"
 
 const doc = createDoc();
 const label = createNode("text", { text: "Save", align: "center", textColor: "#FF0000", w: 100, h: 20 });
-const button = (fill: string): DesignNode => createNode("frame", { name: "Save button", w: 100, h: 40, fill, radius: 12, border: { color: "#00FF00", width: 3 }, children: [label] });
+const button = (fill: string): DesignNode =>
+  createNode("frame", { name: "Save button", w: 100, h: 40, fill, radius: 12, border: { color: "#00FF00", width: 3 }, children: [label] });
 
 describe("looks", () => {
   test("as designed changes nothing", () => {

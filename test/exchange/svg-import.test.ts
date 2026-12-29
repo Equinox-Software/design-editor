@@ -30,7 +30,17 @@ describe("SVG import as layers", () => {
     expect([group.x, group.y, group.w, group.h]).toEqual([10, 5, 160, 107]);
 
     const byName = new Map(group.children.map((child) => [child.name, child]));
-    expect(byName.get("Box")).toMatchObject({ type: "rect", x: 0, y: 0, w: 40, h: 20, radius: 4, fill: "#FF0000", opacity: 0.5, border: { color: "#000000", width: 2 } });
+    expect(byName.get("Box")).toMatchObject({
+      type: "rect",
+      x: 0,
+      y: 0,
+      w: 40,
+      h: 20,
+      radius: 4,
+      fill: "#FF0000",
+      opacity: 0.5,
+      border: { color: "#000000", width: 2 },
+    });
     expect(byName.get("Dot")).toMatchObject({ type: "ellipse", x: 70, y: 10, w: 20, h: 20, fill: "#0000FF" });
     expect(byName.get("Oval")).toMatchObject({ type: "ellipse", x: 110, y: 15, w: 20, h: 10, fill: "rgb(0,128,0)" });
     expect(byName.get("Rule")).toMatchObject({ type: "rect", x: 0, y: 49, w: 100, h: 2, fill: "#333333", border: null });
@@ -38,7 +48,17 @@ describe("SVG import as layers", () => {
     expect(byName.get("Tri")).toMatchObject({ type: "rect", x: 40, y: 60, w: 20, h: 20, fill: "#ABCDEF" });
     expect(byName.get("Path")).toMatchObject({ type: "rect", x: 140, y: 10, w: 20, h: 20, fill: "#123456" });
     const caption = byName.get("Caption")!;
-    expect(caption).toMatchObject({ type: "text", text: "Hello", x: 20, y: 88.8, fontSize: 14, fontWeight: 700, textColor: "#222222", fontFamily: "Georgia", align: "left" });
+    expect(caption).toMatchObject({
+      type: "text",
+      text: "Hello",
+      x: 20,
+      y: 88.8,
+      fontSize: 14,
+      fontWeight: 700,
+      textColor: "#222222",
+      fontFamily: "Georgia",
+      align: "left",
+    });
     expect(caption.w).toBeGreaterThan(30);
     expect(caption.h).toBeCloseTo(18.2, 5);
   });
@@ -77,7 +97,9 @@ describe("SVG import as layers", () => {
     const rotated = parseSvgLayers(`<svg width="40" height="40"><rect width="10" height="10" transform="rotate(45)" /></svg>`);
     expect(rotated.fallback).toBe(true);
     expect(rotated.reason).toContain("rotated");
-    const clip = parseSvgLayers(`<svg width="40" height="40"><defs><clipPath id="c"><rect width="20" height="20"/></clipPath></defs><rect width="20" height="20" clip-path="url(#c)" /></svg>`);
+    const clip = parseSvgLayers(
+      `<svg width="40" height="40"><defs><clipPath id="c"><rect width="20" height="20"/></clipPath></defs><rect width="20" height="20" clip-path="url(#c)" /></svg>`,
+    );
     expect(clip.fallback).toBe(true);
     const empty = parseSvgLayers(`<svg width="40" height="40"></svg>`);
     expect(empty.fallback).toBe(true);

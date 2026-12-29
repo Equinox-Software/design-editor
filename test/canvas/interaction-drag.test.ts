@@ -13,9 +13,22 @@ const { attachInteractions } = await import("../../src/canvas/interaction.ts");
 
 function hooks() {
   return {
-    focusAgent() {}, save() {}, open() {}, shortcuts() {}, preview() {}, fit() {}, fitSelection() {},
-    palette() {}, find() {}, component() {}, togglePanels() {}, contextMenu() {}, toast() {},
-    zoomIn() {}, zoomOut() {}, navigate() {},
+    focusAgent() {},
+    save() {},
+    open() {},
+    shortcuts() {},
+    preview() {},
+    fit() {},
+    fitSelection() {},
+    palette() {},
+    find() {},
+    component() {},
+    togglePanels() {},
+    contextMenu() {},
+    toast() {},
+    zoomIn() {},
+    zoomOut() {},
+    navigate() {},
   };
 }
 function pointer(type: string, init: Record<string, unknown> = {}): Event {

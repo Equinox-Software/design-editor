@@ -161,7 +161,9 @@ export function listedLayers(editor: Editor, container: HTMLElement): ListedLaye
   const depths = new Map<string, number>();
   walkNodes(editor.doc.root, (node, _parent, depth) => depths.set(node.id, depth));
   const ids = [...container.querySelectorAll<HTMLElement>(".layer-row")].map((row) => row.dataset.id!);
-  return ids.filter((id) => depths.has(id)).map((id, index, all) => ({ id, depth: depths.get(id)!, isOpen: index + 1 < all.length && depths.get(all[index + 1])! > depths.get(id)! }));
+  return ids
+    .filter((id) => depths.has(id))
+    .map((id, index, all) => ({ id, depth: depths.get(id)!, isOpen: index + 1 < all.length && depths.get(all[index + 1])! > depths.get(id)! }));
 }
 
 export function expandLayer(editor: Editor, id: string): void {
@@ -193,7 +195,12 @@ function layerDescriptors(editor: Editor, filter: string): LayerDescriptor[] {
 
 function layerWindow(container: HTMLElement, total: number): { start: number; end: number; key: string } {
   if (total <= LAYER_WINDOW_THRESHOLD) return { start: 0, end: total, key: "all" };
-  const height = container.clientHeight > 0 ? container.clientHeight : (typeof window !== "undefined" && window.innerHeight > 0 ? Math.min(LAYER_DEFAULT_HEIGHT, window.innerHeight) : LAYER_DEFAULT_HEIGHT);
+  const height =
+    container.clientHeight > 0
+      ? container.clientHeight
+      : typeof window !== "undefined" && window.innerHeight > 0
+        ? Math.min(LAYER_DEFAULT_HEIGHT, window.innerHeight)
+        : LAYER_DEFAULT_HEIGHT;
   const scrollTop = Math.max(0, container.scrollTop || 0);
   const start = Math.max(0, Math.floor(scrollTop / LAYER_ROW_HEIGHT) - LAYER_OVERSCAN);
   const end = Math.min(total, Math.ceil((scrollTop + height) / LAYER_ROW_HEIGHT) + LAYER_OVERSCAN);

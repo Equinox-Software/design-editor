@@ -8,7 +8,7 @@ import { clipsContent, computeLayout, type LayoutEntry } from "../core/layout.ts
 import { FONT_STACK } from "../core/fonts.ts";
 import { icons } from "../core/icons.ts";
 import { readFlow } from "../core/flow.ts";
-import { estimateTextWidth, wrapText, type TextWidth } from "../core/text-metrics.ts";
+import { estimateTextWidth, wrapText, wrapTextSpaced, type TextWidth } from "../core/text-metrics.ts";
 import { dressNode, type Dressed, type Inherited, type Look } from "../core/looks.ts";
 
 export interface MockFrameRef {
@@ -67,7 +67,7 @@ export function escapeXml(value: string): string {
   return value.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]!);
 }
 
-export { estimateTextWidth, wrapText, type TextWidth } from "../core/text-metrics.ts";
+export { estimateTextWidth, wrapText, wrapTextSpaced, type TextWidth } from "../core/text-metrics.ts";
 
 // ------------------------------------------------------------ node renderer
 
@@ -84,8 +84,16 @@ function renderText({ node, font, uppercase }: Dressed, entry: LayoutEntry, ox: 
   const y = entry.y - oy;
   const fullText = uppercase ? textOfNode(node).toUpperCase() : textOfNode(node);
   const letterSpacing = node.letterSpacing ?? 0;
-  const measure = (text: string, size: number, weight: number): number => ctx.textWidth(text, size, weight) + Math.max(0, [...text].length - 1) * letterSpacing;
-  const lines = wrapText(fullText, entry.w, node.fontSize, node.fontWeight, measure);
+  const lines =
+    ctx.textWidth === estimateTextWidth
+      ? wrapTextSpaced(fullText, entry.w, node.fontSize, node.fontWeight, letterSpacing)
+      : wrapText(
+          fullText,
+          entry.w,
+          node.fontSize,
+          node.fontWeight,
+          (text, size, weight) => ctx.textWidth(text, size, weight) + Math.max(0, [...text].length - 1) * letterSpacing,
+        );
   const anchor = node.align === "center" ? "middle" : node.align === "right" ? "end" : "start";
   const tx = node.align === "center" ? x + entry.w / 2 : node.align === "right" ? x + entry.w : x;
   const lineHeight = node.fontSize * (node.lineHeight ?? LINE_HEIGHT);
@@ -156,7 +164,7 @@ function define(ctx: RenderContext, kind: string, markup: (id: string) => string
 
 function dropShadow(ctx: RenderContext, { x, y, blur, color }: BoxShadow): string {
   const resolved = resolveColor(ctx.doc, color);
-  let rgb = resolved;
+  let rgb: string;
   let alpha = 1;
   const hex = resolved.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/i);
   if (hex) {
@@ -214,9 +222,7 @@ function renderNode(layer: DesignNode, ctx: RenderContext, ox: number, oy: numbe
   const fill = resolveColor(ctx.doc, node.fill);
   // A border lies inside its box, an SVG stroke on the line.
   const inset = (node.border?.width ?? 0) / 2;
-  const stroke = node.border
-    ? ` stroke="${escapeXml(resolveColor(ctx.doc, node.border.color))}" stroke-width="${fmt(node.border.width)}"`
-    : "";
+  const stroke = node.border ? ` stroke="${escapeXml(resolveColor(ctx.doc, node.border.color))}" stroke-width="${fmt(node.border.width)}"` : "";
   const shadow = shadowFilter(ctx, dressed);
   const box = `<rect x="${fmt(x + inset)}" y="${fmt(y + inset)}" width="${fmt(Math.max(0, w - 2 * inset))}" height="${fmt(Math.max(0, h - 2 * inset))}" rx="${fmt(Math.max(0, rx - inset))}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`;
   const parts: string[] = [];
@@ -226,13 +232,17 @@ function renderNode(layer: DesignNode, ctx: RenderContext, ox: number, oy: numbe
       parts.push(box);
       const children = node.children.map((child) => renderNode(child, ctx, entry.x, entry.y, dressed.inherited)).join("");
       if (children) {
-        const clip = clipsContent(node) ? define(ctx, "clip", (id) => `<clipPath id="${id}"><rect width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}"/></clipPath>`) : null;
+        const clip = clipsContent(node)
+          ? define(ctx, "clip", (id) => `<clipPath id="${id}"><rect width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(rx)}"/></clipPath>`)
+          : null;
         parts.push(`<g transform="translate(${fmt(x)}, ${fmt(y)})"${clip ? ` clip-path="${clip}"` : ""}>${children}</g>`);
       }
       break;
     }
     case "ellipse":
-      parts.push(`<ellipse cx="${fmt(x + w / 2)}" cy="${fmt(y + h / 2)}" rx="${fmt(Math.max(0, w / 2 - inset))}" ry="${fmt(Math.max(0, h / 2 - inset))}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`);
+      parts.push(
+        `<ellipse cx="${fmt(x + w / 2)}" cy="${fmt(y + h / 2)}" rx="${fmt(Math.max(0, w / 2 - inset))}" ry="${fmt(Math.max(0, h / 2 - inset))}" fill="${escapeXml(fill)}"${stroke}${shadow}/>`,
+      );
       break;
     case "text":
       parts.push(renderText(dressed, entry, ox, oy, ctx));
@@ -248,7 +258,9 @@ function renderNode(layer: DesignNode, ctx: RenderContext, ox: number, oy: numbe
       if (image) parts.push(imageMarkup(node, image, x, y, w, h, ctx));
       else {
         const size = Math.max(11, Math.min(14, w / 12, h / 8));
-        parts.push(`<text x="${fmt(x + w / 2)}" y="${fmt(y + h / 2 + size * 0.35)}" font-size="${fmt(size)}" font-weight="500" fill="#8A8F9A" text-anchor="middle">Image</text>`);
+        parts.push(
+          `<text x="${fmt(x + w / 2)}" y="${fmt(y + h / 2 + size * 0.35)}" font-size="${fmt(size)}" font-weight="500" fill="#8A8F9A" text-anchor="middle">Image</text>`,
+        );
       }
       break;
     }
@@ -261,7 +273,9 @@ function renderNode(layer: DesignNode, ctx: RenderContext, ox: number, oy: numbe
   }
 
   if (node.type !== "frame" && node.children.length > 0) {
-    parts.push(`<g transform="translate(${fmt(x)}, ${fmt(y)})">${node.children.map((child) => renderNode(child, ctx, entry.x, entry.y, dressed.inherited)).join("")}</g>`);
+    parts.push(
+      `<g transform="translate(${fmt(x)}, ${fmt(y)})">${node.children.map((child) => renderNode(child, ctx, entry.x, entry.y, dressed.inherited)).join("")}</g>`,
+    );
   }
 
   if (parts.length === 0) return "";
@@ -273,7 +287,8 @@ function renderNode(layer: DesignNode, ctx: RenderContext, ox: number, oy: numbe
 
 const PIN_RADIUS = 11;
 
-const isNear = (box: LayoutEntry, { x, y }: MockPin): boolean => x >= box.x - 2 * PIN_RADIUS && x <= box.x + box.w + 2 * PIN_RADIUS && y >= box.y - 2 * PIN_RADIUS && y <= box.y + box.h + 2 * PIN_RADIUS;
+const isNear = (box: LayoutEntry, { x, y }: MockPin): boolean =>
+  x >= box.x - 2 * PIN_RADIUS && x <= box.x + box.w + 2 * PIN_RADIUS && y >= box.y - 2 * PIN_RADIUS && y <= box.y + box.h + 2 * PIN_RADIUS;
 
 /** A numbered dot at the point, moved inside the box when it hangs over the edge. */
 function renderPin({ x, y, label, isMuted }: MockPin, box: LayoutEntry): string {
@@ -361,10 +376,9 @@ export function mockFramesFor(doc: DesignDoc, options: MockScreenOptions = {}, d
       .flatMap((state) =>
         state.frameIds.map((frameId, index) => ({
           frameId,
-          title:
-            !titles
-              ? undefined
-              : `${screens.length > 1 || screen.states.length > 1 ? `${screen.id} · ` : ""}${state.name}${state.frameIds.length > 1 ? ` ${index + 1}` : ""}`,
+          title: !titles
+            ? undefined
+            : `${screens.length > 1 || screen.states.length > 1 ? `${screen.id} · ` : ""}${state.name}${state.frameIds.length > 1 ? ` ${index + 1}` : ""}`,
         })),
       ),
   );
@@ -386,8 +400,13 @@ export function renderMockImage(doc: DesignDoc, frames: MockFrameRef[], options:
       : "";
     const { entry } = column;
     const frame = renderNode(entry.node, ctx, entry.x, entry.y);
-    const pins = (options.pins ?? []).filter((pin) => isNear(entry, pin)).map((pin) => renderPin(pin, entry)).join("");
-    groups.push(`<g transform="translate(${fmt(cursor)}, ${fmt(sheet.padding)})">${title}<g transform="translate(0, ${fmt(column.titleHeight)})">${frame}${pins}</g></g>`);
+    const pins = (options.pins ?? [])
+      .filter((pin) => isNear(entry, pin))
+      .map((pin) => renderPin(pin, entry))
+      .join("");
+    groups.push(
+      `<g transform="translate(${fmt(cursor)}, ${fmt(sheet.padding)})">${title}<g transform="translate(0, ${fmt(column.titleHeight)})">${frame}${pins}</g></g>`,
+    );
     cursor += column.width + sheet.gap;
   }
 
@@ -401,4 +420,3 @@ export function renderMockImage(doc: DesignDoc, frames: MockFrameRef[], options:
 
   return { svg, width: sheet.width, height: sheet.height, frameCount: columns.length };
 }
-

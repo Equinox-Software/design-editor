@@ -55,11 +55,19 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
   box.append(input, actions, error);
 
   box.appendChild(
-    labeledSelect("Fit", [["contain", "Contain"], ["cover", "Cover"], ["fill", "Stretch"]], node.imageFit ?? "contain", (value) =>
-      updateSelected(editor, (target) => {
-        if (value === "contain") delete target.imageFit;
-        else target.imageFit = value as ImageFit;
-      }),
+    labeledSelect(
+      "Fit",
+      [
+        ["contain", "Contain"],
+        ["cover", "Cover"],
+        ["fill", "Stretch"],
+      ],
+      node.imageFit ?? "contain",
+      (value) =>
+        updateSelected(editor, (target) => {
+          if (value === "contain") delete target.imageFit;
+          else target.imageFit = value as ImageFit;
+        }),
     ),
   );
   const focus = node.imageFocus ?? { x: 0.5, y: 0.5 };
@@ -72,8 +80,14 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
   };
   const focusRow = el("div", "insp-row");
   focusRow.append(
-    stepInput(numberField("Focus X", focus.x, (value) => setFocus("x", value)), "0.05"),
-    stepInput(numberField("Focus Y", focus.y, (value) => setFocus("y", value)), "0.05"),
+    stepInput(
+      numberField("Focus X", focus.x, (value) => setFocus("x", value)),
+      "0.05",
+    ),
+    stepInput(
+      numberField("Focus Y", focus.y, (value) => setFocus("y", value)),
+      "0.05",
+    ),
   );
   box.appendChild(focusRow);
 
@@ -86,18 +100,31 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
     const h = Math.max(0.01, Math.min(1 - y, next.h));
     updateSelected(editor, (target) => {
       if (x === 0 && y === 0 && w === 1 && h === 1) delete target.imageCrop;
-      else target.imageCrop = { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, w: Math.round(w * 1000) / 1000, h: Math.round(h * 1000) / 1000 };
+      else
+        target.imageCrop = { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, w: Math.round(w * 1000) / 1000, h: Math.round(h * 1000) / 1000 };
     });
   };
   const cropRow = el("div", "insp-row");
   cropRow.append(
-    stepInput(numberField("Crop X", crop.x, (value) => setCrop("x", value)), "0.05"),
-    stepInput(numberField("Crop Y", crop.y, (value) => setCrop("y", value)), "0.05"),
+    stepInput(
+      numberField("Crop X", crop.x, (value) => setCrop("x", value)),
+      "0.05",
+    ),
+    stepInput(
+      numberField("Crop Y", crop.y, (value) => setCrop("y", value)),
+      "0.05",
+    ),
   );
   const cropRow2 = el("div", "insp-row");
   cropRow2.append(
-    stepInput(numberField("Crop W", crop.w, (value) => setCrop("w", value)), "0.05"),
-    stepInput(numberField("Crop H", crop.h, (value) => setCrop("h", value)), "0.05"),
+    stepInput(
+      numberField("Crop W", crop.w, (value) => setCrop("w", value)),
+      "0.05",
+    ),
+    stepInput(
+      numberField("Crop H", crop.h, (value) => setCrop("h", value)),
+      "0.05",
+    ),
   );
   box.append(cropRow, cropRow2);
 

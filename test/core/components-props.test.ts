@@ -35,7 +35,7 @@ function setup() {
 
 describe("component properties", () => {
   test("defaults apply to copies while the main version stays as drawn", () => {
-    const { getMaster, copies, editor } = setup();
+    const { getMaster, copies } = setup();
     const master = getMaster();
     expect(master.children[0].text).toBe("OK");
     const [copy] = copies();

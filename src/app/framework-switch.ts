@@ -1,7 +1,16 @@
 // Asks before a project moves to a framework that lacks components.
 
 import { readProjectFile, type ProjectInfo } from "../api/projects.ts";
-import { type ComponentId, componentLabel, componentsLacking, type Framework, frameworkLabel, type MissingComponent, missingComponents, supportsComponent } from "../core/components.ts";
+import {
+  type ComponentId,
+  componentLabel,
+  componentsLacking,
+  type Framework,
+  frameworkLabel,
+  type MissingComponent,
+  missingComponents,
+  supportsComponent,
+} from "../core/components.ts";
 import { parseDesign } from "../core/format/parse.ts";
 import type { DesignDoc } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
@@ -31,7 +40,8 @@ async function designsOf(editor: Editor, project: ProjectInfo): Promise<DesignDo
 
 function missingInAll(docs: readonly DesignDoc[], framework: Framework): MissingComponent[] {
   const layers = new Map<ComponentId, string[]>();
-  for (const doc of docs) for (const missing of missingComponents(doc, framework)) layers.set(missing.component, [...(layers.get(missing.component) ?? []), ...missing.layers]);
+  for (const doc of docs)
+    for (const missing of missingComponents(doc, framework)) layers.set(missing.component, [...(layers.get(missing.component) ?? []), ...missing.layers]);
   return [...layers].map(([component, names]) => ({ component, layers: names }));
 }
 
@@ -41,7 +51,11 @@ function usedList(missing: readonly MissingComponent[]): HTMLElement {
     const names = [...new Set(layers)];
     const more = names.length > MOST_NAMES ? ` and ${names.length - MOST_NAMES} more` : "";
     const row = el("li");
-    row.append(el("strong", "", componentLabel(component)), el("span", "framework-count", `${layers.length} ×`), el("small", "", `${names.slice(0, MOST_NAMES).join(", ")}${more}`));
+    row.append(
+      el("strong", "", componentLabel(component)),
+      el("span", "framework-count", `${layers.length} ×`),
+      el("small", "", `${names.slice(0, MOST_NAMES).join(", ")}${more}`),
+    );
     list.append(row);
   }
   return list;

@@ -85,7 +85,12 @@ function library(style: {
     boxes: {
       screen: { fill: style.screen, line: null, radius: 0 },
       card: { fill: style.surface, line: style.card.line, radius: radius.box, shadow: style.card.shadow },
-      dialog: { fill: style.surface, line: style.card.line, radius: radius.box, shadow: style.card.shadow ?? [{ y: 8, blur: 24, spread: 0, color: black(0.18) }] },
+      dialog: {
+        fill: style.surface,
+        line: style.card.line,
+        radius: radius.box,
+        shadow: style.card.shadow ?? [{ y: 8, blur: 24, spread: 0, color: black(0.18) }],
+      },
       input: field,
       textarea: field,
       select: field,
@@ -280,7 +285,13 @@ export function dressNode(doc: DesignDoc, node: DesignNode, isRoot: boolean, loo
     const textColor = inherited.color ?? (isText ? style.text : undefined) ?? node.textColor;
     const fontWeight = inherited.weight ?? node.fontWeight;
     const isSame = textColor === node.textColor && fontWeight === node.fontWeight;
-    return { node: isSame ? node : { ...node, textColor, fontWeight }, shadow: NO_SHADOW, font: isText ? style.font : "", uppercase: isText && inherited.uppercase === true, inherited };
+    return {
+      node: isSame ? node : { ...node, textColor, fontWeight },
+      shadow: NO_SHADOW,
+      font: isText ? style.font : "",
+      uppercase: isText && inherited.uppercase === true,
+      inherited,
+    };
   }
 
   const component = componentOf(node, isRoot);
@@ -306,6 +317,10 @@ export function dressNode(doc: DesignDoc, node: DesignNode, isRoot: boolean, loo
     font: "",
     uppercase: false,
     motion: box.motion,
-    inherited: isControl ? { color: box.text, ...(component === "button" ? { weight: style.button.weight, uppercase: style.button.uppercase } : {}) } : WITH_ACTIVE_PARTS.has(component) ? { ...inherited, accent: style.accent } : inherited,
+    inherited: isControl
+      ? { color: box.text, ...(component === "button" ? { weight: style.button.weight, uppercase: style.button.uppercase } : {}) }
+      : WITH_ACTIVE_PARTS.has(component)
+        ? { ...inherited, accent: style.accent }
+        : inherited,
   };
 }

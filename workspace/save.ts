@@ -22,7 +22,14 @@ const MAX_NOTE = 200;
 const saveQueues = new Map<string, Promise<unknown>>();
 
 /** Writes a file. With `base`, the version it was read as, a change made in between is not overwritten; null expects no file. */
-export async function writeProjectFile(root: string, name: string, relative: string, content: string, base?: string | null, note = ""): Promise<HistoryEntry | null> {
+export async function writeProjectFile(
+  root: string,
+  name: string,
+  relative: string,
+  content: string,
+  base?: string | null,
+  note = "",
+): Promise<HistoryEntry | null> {
   guardWorkspacePath(relative);
   const dir = projectDir(root, name);
   const file = insideProject(dir, relative);

@@ -15,32 +15,46 @@ function setup(initial: Partial<Settings> = {}, hooks: { docs?: () => void; chan
   const container = doc.createElement("div");
   container.id = "test-settings";
   doc.body.appendChild(container);
-  const view = createSettingsView(container, () => current, (next) => {
-    current = next;
-    changes.push(next);
-  }, {
-    links: {
-      docs: hooks.docs ?? (() => {}),
-      changelog: hooks.changelog ?? (() => {}),
-      shortcuts: hooks.shortcuts,
-      theme: hooks.theme,
+  const view = createSettingsView(
+    container,
+    () => current,
+    (next) => {
+      current = next;
+      changes.push(next);
     },
-  });
+    {
+      links: {
+        docs: hooks.docs ?? (() => {}),
+        changelog: hooks.changelog ?? (() => {}),
+        shortcuts: hooks.shortcuts,
+        theme: hooks.theme,
+      },
+    },
+  );
   view.render();
   const nav = () => [...container.querySelectorAll<HTMLButtonElement>(".settings-nav-btn")];
   const select = (target: string): void => {
-    nav().find((button) => button.dataset.target === target)!.click();
+    nav()
+      .find((button) => button.dataset.target === target)!
+      .click();
   };
   const section = (): HTMLElement => container.querySelector<HTMLElement>(".settings-card[data-section]")!;
-  const field = (label: string): HTMLElement => [...container.querySelectorAll<HTMLElement>(".field, .settings-row")].find((entry) => entry.textContent?.includes(label))!;
-  const row = (label: string): HTMLElement => [...container.querySelectorAll<HTMLElement>(".settings-row")].find((entry) => entry.querySelector(".settings-label")?.firstChild?.textContent === label)!;
+  const field = (label: string): HTMLElement =>
+    [...container.querySelectorAll<HTMLElement>(".field, .settings-row")].find((entry) => entry.textContent?.includes(label))!;
+  const row = (label: string): HTMLElement =>
+    [...container.querySelectorAll<HTMLElement>(".settings-row")].find((entry) => entry.querySelector(".settings-label")?.firstChild?.textContent === label)!;
   return { container, view, nav, select, section, row, field, get: () => current, changes };
 }
 
 describe("settings view structure", () => {
   test("renders grouped navigation and shows one section at a time", () => {
     const { container, nav, section } = setup();
-    expect([...container.querySelectorAll(".settings-nav-group-label")].map((entry) => entry.textContent)).toEqual(["Editor", "Projects", "Appearance", "Help"]);
+    expect([...container.querySelectorAll(".settings-nav-group-label")].map((entry) => entry.textContent)).toEqual([
+      "Editor",
+      "Projects",
+      "Appearance",
+      "Help",
+    ]);
     expect(nav().map((button) => [button.dataset.target, button.querySelector(".settings-nav-label")?.textContent])).toEqual([
       ["canvas", "Canvas"],
       ["keyboard", "Keyboard"],
@@ -58,8 +72,16 @@ describe("settings view structure", () => {
     expect(container.querySelector(".settings-brand")?.textContent).toContain("Slate");
     expect(container.querySelector(".settings-brand")?.textContent).toContain("Workspace settings");
     expect(nav()[0].querySelector(".settings-nav-meta")?.textContent).toBe("5");
-    expect(nav().find((button) => button.dataset.target === "appearance")?.querySelector(".settings-nav-meta")).toBeNull();
-    expect(nav().find((button) => button.dataset.target === "resources")?.getAttribute("title")).toBe("Documentation and shortcuts");
+    expect(
+      nav()
+        .find((button) => button.dataset.target === "appearance")
+        ?.querySelector(".settings-nav-meta"),
+    ).toBeNull();
+    expect(
+      nav()
+        .find((button) => button.dataset.target === "resources")
+        ?.getAttribute("title"),
+    ).toBe("Documentation and shortcuts");
   });
 
   test("switching sections swaps content, updates aria-current and keeps focus on the nav", () => {
@@ -68,8 +90,16 @@ describe("settings view structure", () => {
     expect(section().dataset.section).toBe("keyboard");
     expect(container.querySelector(".settings-heading-copy h2")?.textContent).toBe("Keyboard");
     expect(container.querySelectorAll(".settings-row")).toHaveLength(2);
-    expect(nav().find((button) => button.dataset.target === "keyboard")?.getAttribute("aria-current")).toBe("page");
-    expect(nav().find((button) => button.dataset.target === "canvas")?.hasAttribute("aria-current")).toBe(false);
+    expect(
+      nav()
+        .find((button) => button.dataset.target === "keyboard")
+        ?.getAttribute("aria-current"),
+    ).toBe("page");
+    expect(
+      nav()
+        .find((button) => button.dataset.target === "canvas")
+        ?.hasAttribute("aria-current"),
+    ).toBe(false);
     expect(doc.activeElement).toBe(nav().find((button) => button.dataset.target === "keyboard"));
     // Section choice survives a re-render when the settings panel opens again.
     const { view, section: current } = { view: null as unknown, section };
@@ -85,12 +115,16 @@ describe("settings view structure", () => {
     // Dispatch on the focused button so the nav listener receives it.
     canvas.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
     expect(doc.activeElement).toBe(nav().find((button) => button.dataset.target === "keyboard"));
-    nav().find((button) => button.dataset.target === "keyboard")!.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }));
+    nav()
+      .find((button) => button.dataset.target === "keyboard")!
+      .dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }));
     expect(doc.activeElement).toBe(nav().find((button) => button.dataset.target === "canvas"));
     canvas.focus();
     canvas.dispatchEvent(new window.KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true }));
     expect(doc.activeElement).toBe(nav().at(-1)!);
-    nav().at(-1)!.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Home", bubbles: true, cancelable: true }));
+    nav()
+      .at(-1)!
+      .dispatchEvent(new window.KeyboardEvent("keydown", { key: "Home", bubbles: true, cancelable: true }));
     expect(doc.activeElement).toBe(nav()[0]);
   });
 
@@ -159,12 +193,15 @@ describe("settings view structure", () => {
     let changelog = 0;
     let shortcuts = 0;
     let theme = 0;
-    const { container, select } = setup({}, {
-      docs: () => void (docs += 1),
-      changelog: () => void (changelog += 1),
-      shortcuts: () => void (shortcuts += 1),
-      theme: () => void (theme += 1),
-    });
+    const { container, select } = setup(
+      {},
+      {
+        docs: () => void (docs += 1),
+        changelog: () => void (changelog += 1),
+        shortcuts: () => void (shortcuts += 1),
+        theme: () => void (theme += 1),
+      },
+    );
     select("appearance");
     const themeLink = container.querySelector<HTMLButtonElement>('.settings-link[data-link="theme"]')!;
     expect(themeLink.querySelector("strong")?.textContent).toBe("Theme and screens");

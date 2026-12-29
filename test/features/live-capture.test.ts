@@ -1,16 +1,32 @@
 import { describe, expect, test } from "bun:test";
 import { captureIntoDesign, loadPictures, parseShadow, readColor, screenFromCapture } from "../../src/features/live/live-capture.ts";
 import type { PageCapture } from "../../src/shared/live-protocol.ts";
-import { createDoc, createNode, findNode, walkNodes } from "../../src/core/model.ts";
+import { createDoc, createNode, findNode } from "../../src/core/model.ts";
 
 const PICTURE = "data:image/png;base64,AAAA";
-const page = (): PageCapture => ({
-  title: "Orders", width: 1000, height: 700, background: "#FAFAFA", isCut: false,
-  layers: [
-    { kind: "box", name: "Card", x: 10, y: 20, w: 300, h: 100, fill: "#FFFFFF", radius: 4, border: { color: "#CCCCCC", width: 1 }, children: [{ kind: "text", name: "Total", x: 8, y: 8, w: 60, h: 20, text: "Total", fontSize: 14, fontWeight: 700, color: "#222222", align: "left" }] },
-    { kind: "image", name: "Logo", x: 400, y: 0, w: 64, h: 64, fill: "#E3E6EC", source: "http://localhost:3000/logo.png" },
-  ],
-}) as PageCapture;
+const page = (): PageCapture =>
+  ({
+    title: "Orders",
+    width: 1000,
+    height: 700,
+    background: "#FAFAFA",
+    isCut: false,
+    layers: [
+      {
+        kind: "box",
+        name: "Card",
+        x: 10,
+        y: 20,
+        w: 300,
+        h: 100,
+        fill: "#FFFFFF",
+        radius: 4,
+        border: { color: "#CCCCCC", width: 1 },
+        children: [{ kind: "text", name: "Total", x: 8, y: 8, w: 60, h: 20, text: "Total", fontSize: 14, fontWeight: 700, color: "#222222", align: "left" }],
+      },
+      { kind: "image", name: "Logo", x: 400, y: 0, w: 64, h: 64, fill: "#E3E6EC", source: "http://localhost:3000/logo.png" },
+    ],
+  }) as PageCapture;
 
 describe("capturing a page", () => {
   test("colors of computed styles are read with their opacity", () => {
@@ -46,7 +62,12 @@ describe("capturing a page", () => {
   test("data from a page is not trusted", () => {
     expect(screenFromCapture(null, createDoc("Shop"))).toBeNull();
     const capture = page() as unknown as { layers: unknown[] };
-    capture.layers.push(null, 5, { kind: "image", url: "javascript:alert(1)", x: Number.NaN, w: 1e12, h: "4", name: {} }, { kind: "text", text: 5, color: "url(x)" });
+    capture.layers.push(
+      null,
+      5,
+      { kind: "image", url: "javascript:alert(1)", x: Number.NaN, w: 1e12, h: "4", name: {} },
+      { kind: "text", text: 5, color: "url(x)" },
+    );
     const { screen, images } = screenFromCapture(capture, createDoc("Shop"))!;
     expect(images).toEqual({});
     for (const node of screen.children) expect([node.x, node.y, node.w, node.h].every(Number.isFinite)).toBe(true);
@@ -77,8 +98,28 @@ describe("binding repeated captures to layers", () => {
     isCut: false,
     layers: [
       {
-        kind: "box", name: "Card", selector: "#orders > .card", x: 10, y: 10, w: 200, h: 80, fill: "#FFFFFF", children: [
-          { kind: "text", name: "Title", selector: "#orders > .card::text1", x: 8, y: 8, w: 100, h: 20, text: title, fontSize: 14, color: "#111111", align: "left" },
+        kind: "box",
+        name: "Card",
+        selector: "#orders > .card",
+        x: 10,
+        y: 10,
+        w: 200,
+        h: 80,
+        fill: "#FFFFFF",
+        children: [
+          {
+            kind: "text",
+            name: "Title",
+            selector: "#orders > .card::text1",
+            x: 8,
+            y: 8,
+            w: 100,
+            h: 20,
+            text: title,
+            fontSize: 14,
+            color: "#111111",
+            align: "left",
+          },
         ],
       },
     ],

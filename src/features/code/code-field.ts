@@ -5,7 +5,19 @@
 import { el } from "../../ui/dom.ts";
 import { levelIcon } from "../../ui/alert.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
-import { deletePair, indentLines, matchingBrackets, moveLines, newLine, toggleComment, typeCharacter, type Edit, type Problem, type Selection, type Suggestions } from "../../exchange/code-text.ts";
+import {
+  deletePair,
+  indentLines,
+  matchingBrackets,
+  moveLines,
+  newLine,
+  toggleComment,
+  typeCharacter,
+  type Edit,
+  type Problem,
+  type Selection,
+  type Suggestions,
+} from "../../exchange/code-text.ts";
 import type { Language } from "../../exchange/highlight.ts";
 import { createFindBar } from "./code-find.ts";
 import { createCodePaint } from "./code-paint.ts";
@@ -177,7 +189,11 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
   };
 
   const tools = el("div", "code-tools");
-  tools.append(undoButton, redoButton, glyphButton("icon-btn", "search", "Find", `Find and replace (${keys("F")})`, () => find.open(false)));
+  tools.append(
+    undoButton,
+    redoButton,
+    glyphButton("icon-btn", "search", "Find", `Find and replace (${keys("F")})`, () => find.open(false)),
+  );
   if (options.format) tools.append(glyphButton("icon-btn", "prettify", "Prettify", "Prettify: indent and space the text evenly (Shift+Alt+F)", prettify));
   tools.append(status);
   holder.append(tools, find.bar, paint.area);
@@ -243,7 +259,10 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
     read();
     if (source !== "history") {
       const { inputType = "" } = event as InputEvent;
-      history.remember({ text: value, start: element.selectionStart, end: element.selectionEnd }, source === "typing" && /^(?:insertText|deleteContent)/.test(inputType));
+      history.remember(
+        { text: value, start: element.selectionStart, end: element.selectionEnd },
+        source === "typing" && /^(?:insertText|deleteContent)/.test(inputType),
+      );
       showHistory();
     }
     find.refresh();
@@ -253,10 +272,14 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
   });
 
   // Drawn at once: a frame later the colors would trail behind the text.
-  element.addEventListener("scroll", () => {
-    suggestions.close();
-    paint.draw();
-  }, { passive: true });
+  element.addEventListener(
+    "scroll",
+    () => {
+      suggestions.close();
+      paint.draw();
+    },
+    { passive: true },
+  );
   element.addEventListener("blur", suggestions.close);
   document.addEventListener("selectionchange", () => {
     if (document.activeElement !== element) return;

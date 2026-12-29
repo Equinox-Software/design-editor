@@ -56,7 +56,8 @@ The design is the text file ${file}
 }
 
 function readContext(body: Record<string, unknown>): EditorContext {
-  const ids = (value: unknown): string[] => (Array.isArray(value) ? value.filter((id): id is string => typeof id === "string" && /^\d+(\.\d+)*$/.test(id)) : []);
+  const ids = (value: unknown): string[] =>
+    Array.isArray(value) ? value.filter((id): id is string => typeof id === "string" && /^\d+(\.\d+)*$/.test(id)) : [];
   const file = body.file as { project?: unknown; path?: unknown } | null;
   return {
     file: typeof file?.project === "string" && typeof file.path === "string" ? { project: file.project, path: file.path } : null,
@@ -95,7 +96,9 @@ export async function handleAgentRequest(request: Request, { address, root = pro
     if ((path === "/api/agent/places" || path === "/api/agent/threads") && request.method === "GET") {
       const places = await placesOf(root, url.searchParams.get("project") ?? "");
       if (path === "/api/agent/places") return Response.json({ places: places.map(({ place, label }) => ({ place, label, threads: [] })) });
-      return Response.json({ places: await Promise.all(places.map(async ({ place, folder, label }) => ({ place, label, threads: (await listThreads(folder, run)) ?? [] }))) });
+      return Response.json({
+        places: await Promise.all(places.map(async ({ place, folder, label }) => ({ place, label, threads: (await listThreads(folder, run)) ?? [] }))),
+      });
     }
 
     const target = async (body: Record<string, unknown>): Promise<{ file: string; message: string; name: string }> => {

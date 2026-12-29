@@ -53,7 +53,8 @@ export function newLine(text: string, { start, end }: Selection): Edit {
 export function typeCharacter(text: string, { start, end }: Selection, char: string): Edit | null {
   const next = text[end] ?? "";
   const before = text.slice(lineStart(text, start), start);
-  if (start === end && CLOSERS.has(char) && next === char && (char !== '"' || !/\\$/.test(before))) return { from: start, to: start, insert: "", start: start + 1, end: start + 1 };
+  if (start === end && CLOSERS.has(char) && next === char && (char !== '"' || !/\\$/.test(before)))
+    return { from: start, to: start, insert: "", start: start + 1, end: start + 1 };
   if (start === end && char === "}" && before.length >= INDENT.length && before.trim() === "") {
     const caret = start - INDENT.length + 1;
     return { from: start - INDENT.length, to: end, insert: "}", start: caret, end: caret };
@@ -99,7 +100,8 @@ export function indentLines(text: string, selection: Selection, isOut: boolean):
 export function toggleComment(text: string, selection: Selection, mark: string): Edit {
   return editLines(text, selection, (lines) => {
     const filled = lines.filter((line) => line.trim() !== "");
-    if (filled.length > 0 && filled.every((line) => line.trimStart().startsWith(mark))) return lines.map((line) => line.replace(new RegExp(`^(\\s*)${mark} ?`), "$1"));
+    if (filled.length > 0 && filled.every((line) => line.trimStart().startsWith(mark)))
+      return lines.map((line) => line.replace(new RegExp(`^(\\s*)${mark} ?`), "$1"));
     return lines.map((line) => (line.trim() === "" ? line : line.replace(/^(\s*)/, `$1${mark} `)));
   });
 }
@@ -174,7 +176,9 @@ export function replacementFor(text: string, match: Selection, query: string, re
   const pattern = new RegExp(findPattern(query, options).source, `y${options.isCase ? "" : "i"}m`);
   pattern.lastIndex = match.start;
   const groups = pattern.exec(text);
-  return groups ? replacement.replace(/\$(\d|&|\$)/g, (_, what: string) => (what === "$" ? "$" : what === "&" ? groups[0] : (groups[Number(what)] ?? ""))) : replacement;
+  return groups
+    ? replacement.replace(/\$(\d|&|\$)/g, (_, what: string) => (what === "$" ? "$" : what === "&" ? groups[0] : (groups[Number(what)] ?? "")))
+    : replacement;
 }
 
 export function replaceMatches(text: string, matches: Selection[], query: string, replacement: string, options: FindOptions): string {
@@ -194,7 +198,8 @@ interface JsonToken extends Selection {
   text: string;
 }
 
-const JSON_TOKEN = /(?<text>"(?:[^"\\\n]|\\.)*")|(?<number>-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?(?![\w.]))|(?<word>[A-Za-z_$][\w$]*)|(?<sign>[{}[\],:])|(?<bad>"(?:[^"\\\n]|\\.)*|'(?:[^'\\\n]|\\.)*'?|\/\/.*|\/\*[^]*?(?:\*\/|$)|[^\s])/g;
+const JSON_TOKEN =
+  /(?<text>"(?:[^"\\\n]|\\.)*")|(?<number>-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?(?![\w.]))|(?<word>[A-Za-z_$][\w$]*)|(?<sign>[{}[\],:])|(?<bad>"(?:[^"\\\n]|\\.)*|'(?:[^'\\\n]|\\.)*'?|\/\/.*|\/\*[^]*?(?:\*\/|$)|[^\s])/g;
 
 function jsonTokens(text: string): JsonToken[] {
   return Array.from(text.matchAll(JSON_TOKEN), (match) => ({
@@ -214,7 +219,8 @@ function readJson(text: string): { value: JsonValue | null; problems: Problem[] 
   const tokens = jsonTokens(text);
   const found: Array<Omit<Problem, "line">> = [];
   let at = 0;
-  const report = (range: Selection, message: string, severity: Problem["severity"] = "error"): void => void found.push({ start: range.start, end: Math.max(range.end, range.start + 1), message, severity });
+  const report = (range: Selection, message: string, severity: Problem["severity"] = "error"): void =>
+    void found.push({ start: range.start, end: Math.max(range.end, range.start + 1), message, severity });
   const last = (): Selection => {
     const { end } = tokens[at - 1] ?? { end: 0 };
     return { start: Math.max(0, end - 1), end };
@@ -225,7 +231,12 @@ function readJson(text: string): { value: JsonValue | null; problems: Problem[] 
     const token = tokens[at];
     at += 1;
     if (token.kind !== "text") {
-      report(token, token.kind === "word" || token.text.startsWith("'") ? `Keys need double quotes: "${token.text.replace(/^'|'$/g, "")}"` : `Expected a key in double quotes, not ${token.text}`);
+      report(
+        token,
+        token.kind === "word" || token.text.startsWith("'")
+          ? `Keys need double quotes: "${token.text.replace(/^'|'$/g, "")}"`
+          : `Expected a key in double quotes, not ${token.text}`,
+      );
       return token.text;
     }
     if (keys.has(token.text)) report(token, `${token.text} is there twice; only the last one counts`, "warning");
@@ -280,9 +291,24 @@ function readJson(text: string): { value: JsonValue | null; problems: Problem[] 
     const token = tokens[at];
     if (token.kind === "sign" && (token.text === "{" || token.text === "[")) return readContainer();
     at += 1;
-    if (token.kind === "word" && !["true", "false", "null"].includes(token.text)) report(token, /^(?:true|false|null|none|undefined)$/i.test(token.text) ? `Use ${/^(?:true|false)$/i.test(token.text) ? token.text.toLowerCase() : "null"} here` : "Texts need double quotes");
+    if (token.kind === "word" && !["true", "false", "null"].includes(token.text))
+      report(
+        token,
+        /^(?:true|false|null|none|undefined)$/i.test(token.text)
+          ? `Use ${/^(?:true|false)$/i.test(token.text) ? token.text.toLowerCase() : "null"} here`
+          : "Texts need double quotes",
+      );
     else if (token.kind === "bad") {
-      report(token, token.text.startsWith("/") ? "JSON has no comments" : token.text.startsWith("'") ? "Texts need double quotes, not single ones" : token.text.startsWith('"') ? "This text is never closed" : `${token.text} does not belong here`);
+      report(
+        token,
+        token.text.startsWith("/")
+          ? "JSON has no comments"
+          : token.text.startsWith("'")
+            ? "Texts need double quotes, not single ones"
+            : token.text.startsWith('"')
+              ? "This text is never closed"
+              : `${token.text} does not belong here`,
+      );
       // A comment stands for nothing, so the value is still to come.
       if (token.text.startsWith("/") && at < tokens.length) return readValue();
     } else if (token.kind === "sign") report(token, `Expected a value, not ${token.text}`);
@@ -368,7 +394,8 @@ function* slateLines(text: string): Generator<{ line: string; start: number; ind
   }
 }
 
-const bracesIn = (line: string): number => [...line.replace(/"(?:[^"\\]|\\.)*"/g, "").matchAll(/[{}]/g)].reduce((sum, [brace]) => sum + (brace === "{" ? 1 : -1), 0);
+const bracesIn = (line: string): number =>
+  [...line.replace(/"(?:[^"\\]|\\.)*"/g, "").matchAll(/[{}]/g)].reduce((sum, [brace]) => sum + (brace === "{" ? 1 : -1), 0);
 
 /** The known word closest to a misspelled one. */
 function closest(word: string, known: Iterable<string>): string | null {
@@ -385,7 +412,8 @@ function editDistance(a: string, b: string): number {
   let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
   for (let row = 1; row <= a.length; row += 1) {
     const current = [row];
-    for (let column = 1; column <= b.length; column += 1) current[column] = Math.min(previous[column] + 1, current[column - 1] + 1, previous[column - 1] + (a[row - 1] === b[column - 1] ? 0 : 1));
+    for (let column = 1; column <= b.length; column += 1)
+      current[column] = Math.min(previous[column] + 1, current[column - 1] + 1, previous[column - 1] + (a[row - 1] === b[column - 1] ? 0 : 1));
     previous = current;
   }
   return previous[b.length];
@@ -427,7 +455,11 @@ export function checkSlate(text: string): Problem[] {
       if (!message || seen.has(index)) break;
       seen.add(index);
       const type = /^unknown node type "(.*)"$/.exec(message)?.[1];
-      found.push({ ...placeOf(index, message), message: message[0].toUpperCase() + message.slice(1) + (type ? didYouMean(type, LAYERS) : ""), severity: "error" });
+      found.push({
+        ...placeOf(index, message),
+        message: message[0].toUpperCase() + message.slice(1) + (type ? didYouMean(type, LAYERS) : ""),
+        severity: "error",
+      });
       if (message.startsWith("unclosed")) break;
       const bare = lines[index].trim();
       rest[index] = bare.endsWith("{") && !bare.startsWith("jf-data") ? 'frame "" {' : "";
@@ -449,7 +481,13 @@ export function checkSlate(text: string): Problem[] {
       found.push({ start: at, end: at + word.length, message: `"${word}" is unknown and has no effect${didYouMean(word, properties)}`, severity: "warning" });
     }
     for (const { index, 0: use, 1: name } of line.replace(/"(?:[^"\\]|\\.)*"/g, (quoted) => " ".repeat(quoted.length)).matchAll(/@([\w./-]+)/g)) {
-      if (!usesLibraries && !tokens.has(name)) found.push({ start: from + index, end: from + index + use.length, message: `There is no token ${use}${didYouMean(name, tokens)}`, severity: "warning" });
+      if (!usesLibraries && !tokens.has(name))
+        found.push({
+          start: from + index,
+          end: from + index + use.length,
+          message: `There is no token ${use}${didYouMean(name, tokens)}`,
+          severity: "warning",
+        });
     }
   }
   return withLines(text, found);
@@ -469,7 +507,15 @@ export function formatSlate(text: string): string {
     const tail = body.pop() ?? "";
     const tidy = formatJson(body.join("\n"));
     push(head);
-    out.push(...(tidy === null ? body : tidy.trimEnd().split("\n").map((line) => INDENT + line)), tail.trim());
+    out.push(
+      ...(tidy === null
+        ? body
+        : tidy
+            .trimEnd()
+            .split("\n")
+            .map((line) => INDENT + line)),
+      tail.trim(),
+    );
     json = null;
   };
   for (const { line, part } of slateLines(text)) {
@@ -492,7 +538,10 @@ export function formatSlate(text: string): string {
       if (out.at(-1) === "") out.pop();
     }
     if (bare === "" && out.at(-1)?.endsWith("{")) continue;
-    const tidy = bare.startsWith("#") || /^(?:jf-|image-data )/.test(bare) ? bare : bare.replace(/("(?:[^"\\]|\\.)*")|\s+/g, (_, quoted: string | undefined) => quoted ?? " ").replace(/\s*\{$/, " {");
+    const tidy =
+      bare.startsWith("#") || /^(?:jf-|image-data )/.test(bare)
+        ? bare
+        : bare.replace(/("(?:[^"\\]|\\.)*")|\s+/g, (_, quoted: string | undefined) => quoted ?? " ").replace(/\s*\{$/, " {");
     // Screens stand apart from each other.
     if (depth === 0 && tidy.endsWith("{") && out.at(-1) === "}") out.push("");
     push(tidy && INDENT.repeat(depth) + tidy);
@@ -547,9 +596,29 @@ export function suggestSlate(text: string, caret: number): Suggestions | null {
   const first = /^(\s*)([a-z-]*)$/.exec(line);
   if (first) {
     const isInside = first[1] !== "";
-    if (isInside && [...slateLines(text.slice(0, caret))].at(-1)?.part === "story") return { from: caret - first[2].length, items: matching(Object.entries(STORY_WORDS).map(([label, { hint }]) => ({ label, hint })), first[2]) };
+    if (isInside && [...slateLines(text.slice(0, caret))].at(-1)?.part === "story")
+      return {
+        from: caret - first[2].length,
+        items: matching(
+          Object.entries(STORY_WORDS).map(([label, { hint }]) => ({ label, hint })),
+          first[2],
+        ),
+      };
     const layers = LAYERS.map((label) => ({ label, insert: `${label} "`, hint: "layer" }));
-    const words = isInside ? [...Object.entries(SLATE_PROPERTIES).map(([label, { hint }]) => ({ label, hint })), ...layers.filter(({ label }) => !Object.hasOwn(SLATE_PROPERTIES, label))] : [...layers, { label: "story", insert: 'story "', hint: "what somebody wants to get done" }, { label: "requirement", insert: 'requirement "R-', hint: "what the design has to do" }, { label: "token", hint: "a color with a name" }, { label: "name", hint: "of the design" }, { label: "use", hint: '"file" to share tokens and components from' }, { label: "guide", hint: "x or y and a position" }];
+    const words = isInside
+      ? [
+          ...Object.entries(SLATE_PROPERTIES).map(([label, { hint }]) => ({ label, hint })),
+          ...layers.filter(({ label }) => !Object.hasOwn(SLATE_PROPERTIES, label)),
+        ]
+      : [
+          ...layers,
+          { label: "story", insert: 'story "', hint: "what somebody wants to get done" },
+          { label: "requirement", insert: 'requirement "R-', hint: "what the design has to do" },
+          { label: "token", hint: "a color with a name" },
+          { label: "name", hint: "of the design" },
+          { label: "use", hint: '"file" to share tokens and components from' },
+          { label: "guide", hint: "x or y and a position" },
+        ];
     return { from: caret - first[2].length, items: matching(words, first[2]) };
   }
   const value = /^\s*(?:set\s+"(?:[^"\\]|\\.)*"\s+)?([a-z-]+)\s+(?:.*\s)?([\w-]*)$/.exec(line);

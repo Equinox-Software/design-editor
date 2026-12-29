@@ -36,13 +36,24 @@ export function t3Binary(env: Record<string, string | undefined> = process.env):
 const TIMEOUT = 30_000;
 
 /** What went wrong, without the time and level a log line starts with. */
-const firstLine = (output: string): string => output.trim().split("\n")[0].replace(/^\[[\d:.]+\] \w+ \(#\d+\): /, "");
+const firstLine = (output: string): string =>
+  output
+    .trim()
+    .split("\n")[0]
+    .replace(/^\[[\d:.]+\] \w+ \(#\d+\): /, "");
 
 /** Runs the tool in a folder and reads the JSON it prints. */
 export const runT3: T3Run = async (folder, args, input = "") => {
   const binary = t3Binary();
   if (!binary) throw new Error("T3 Code is not installed on this machine");
-  const child = Bun.spawn([binary, ...args, "--json"], { cwd: folder, stdin: new Blob([input]), stdout: "pipe", stderr: "pipe", timeout: TIMEOUT, windowsHide: true });
+  const child = Bun.spawn([binary, ...args, "--json"], {
+    cwd: folder,
+    stdin: new Blob([input]),
+    stdout: "pipe",
+    stderr: "pipe",
+    timeout: TIMEOUT,
+    windowsHide: true,
+  });
   const [out, problem, code] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
   if (child.signalCode) throw new Error("T3 Code did not answer");
   if (code !== 0) throw new Error(firstLine(problem) || firstLine(out) || `t3 ended with code ${code}`);
@@ -65,7 +76,13 @@ const webLink = (value: unknown): string | null => (typeof value === "string" &&
 function readThread(value: Json): T3Thread {
   const status = text(value.status) ?? "idle";
   const isWaiting = value.waitingForInput === true || Number(value.pendingRequestCount ?? 0) > 0;
-  return { id: text(value.threadId) ?? "", title: text(value.title) ?? "Untitled", link: webLink(value.link), isWorking: !RESTING.has(status) && !isWaiting, isWaiting };
+  return {
+    id: text(value.threadId) ?? "",
+    title: text(value.title) ?? "Untitled",
+    link: webLink(value.link),
+    isWorking: !RESTING.has(status) && !isWaiting,
+    isWaiting,
+  };
 }
 
 function checkId(id: string): string {
@@ -74,7 +91,12 @@ function checkId(id: string): string {
 }
 
 /** Only letters, digits and a little punctuation, nothing a shell gives a meaning. */
-export const safeTitle = (title: string): string => title.replace(/[^\p{L}\p{N} .,:()_-]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 70);
+export const safeTitle = (title: string): string =>
+  title
+    .replace(/[^\p{L}\p{N} .,:()_-]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 70);
 
 const MAX_THREADS = 8;
 
@@ -82,7 +104,10 @@ const MAX_THREADS = 8;
 export async function listThreads(folder: string, run: T3Run = runT3): Promise<T3Thread[] | null> {
   try {
     const threads = (await run(folder, ["thread", "list"])) as Json[];
-    return threads.filter((thread) => thread.settled !== true && thread.archived !== true).slice(0, MAX_THREADS).map(readThread);
+    return threads
+      .filter((thread) => thread.settled !== true && thread.archived !== true)
+      .slice(0, MAX_THREADS)
+      .map(readThread);
   } catch (error) {
     if (error instanceof Error && error.message.startsWith("No T3 Code project matches")) return null;
     throw error;
@@ -102,7 +127,11 @@ export async function sendToThread(folder: string, id: string, message: string, 
 }
 
 export async function readProgress(folder: string, id: string, run: T3Run = runT3): Promise<T3Progress> {
-  const { thread, messages, error } = (await run(folder, ["thread", "show", checkId(id), "--messages", "6"])) as { thread: Json; messages?: Json[]; error?: unknown };
+  const { thread, messages, error } = (await run(folder, ["thread", "show", checkId(id), "--messages", "6"])) as {
+    thread: Json;
+    messages?: Json[];
+    error?: unknown;
+  };
   const said = messages?.findLast((message) => message.role === "assistant" && (!thread.latestRunId || message.runId === thread.latestRunId));
   return { ...readThread(thread), reply: text(said?.text), error: text(error) };
 }

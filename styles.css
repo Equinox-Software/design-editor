@@ -1,6 +1,7 @@
 /* One file for each area of the editor. The order counts: of two rules that are
    equally specific, the one further down wins. */
 
+@import "./styles/tailwind.css";
 @import "./styles/base.css";
 @import "./styles/brand.css";
 @import "./styles/canvas.css";

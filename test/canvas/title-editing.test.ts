@@ -47,7 +47,9 @@ describe("renaming a frame on its title", () => {
 test("the badges of a text are neither edited nor read as its words", () => {
   const text = createNode("text", { name: "Pay", text: "Pay" });
   editor.doc.root.push(text);
-  document.getElementById("world")!.insertAdjacentHTML("beforeend", `<div data-id="${text.id}">Pay<span class="link-badge">→ Done</span><span class="track-badge">R-1</span></div>`);
+  document
+    .getElementById("world")!
+    .insertAdjacentHTML("beforeend", `<div data-id="${text.id}">Pay<span class="link-badge">→ Done</span><span class="track-badge">R-1</span></div>`);
   enterTextEdit(editor, text.id);
   const element = document.querySelector<HTMLElement>(`[data-id="${text.id}"]`)!;
   expect(element.textContent).toBe("Pay");

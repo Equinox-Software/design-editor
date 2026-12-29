@@ -29,11 +29,16 @@ export interface AtlassianOptions {
   request?: (url: string, init: RequestInit) => Promise<Response>;
 }
 
-const signInFile = (env: Record<string, string | undefined> = process.env): string => env.SLATE_ATLASSIAN_FILE?.trim() || join(homedir(), ".config", "slate", "atlassian.json");
+const signInFile = (env: Record<string, string | undefined> = process.env): string =>
+  env.SLATE_ATLASSIAN_FILE?.trim() || join(homedir(), ".config", "slate", "atlassian.json");
 
 /** The host of a site, however it was typed; only Atlassian's own ever get the token. */
 export function siteHost(text: string): string {
-  const typed = text.trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0];
+  const typed = text
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .split("/")[0];
   const host = /^[a-z0-9-]+$/.test(typed) ? `${typed}.atlassian.net` : typed;
   if (!/^[a-z0-9-]+\.atlassian\.net$/.test(host)) throw new Error("The site looks like your-company.atlassian.net");
   return host;
@@ -62,7 +67,11 @@ class Atlassian {
       ...init,
       redirect: "error",
       signal: AbortSignal.timeout(20_000),
-      headers: { accept: "application/json", authorization: `Basic ${Buffer.from(`${email}:${token}`).toString("base64")}`, ...(init.body ? { "content-type": "application/json" } : {}) },
+      headers: {
+        accept: "application/json",
+        authorization: `Basic ${Buffer.from(`${email}:${token}`).toString("base64")}`,
+        ...(init.body ? { "content-type": "application/json" } : {}),
+      },
     });
     if (response.ok) return (await response.json()) as T;
     if (response.status === 401) throw new Error("Atlassian does not accept this e-mail address and token");
@@ -94,7 +103,12 @@ class Atlassian {
   }
 
   private readIssue({ key, fields }: Json): TrackedItem | null {
-    const { summary, status, issuetype, parent } = (fields ?? {}) as { summary?: string; status?: { name?: string; statusCategory?: { key?: string } }; issuetype?: { name?: string; hierarchyLevel?: number }; parent?: { key?: string } };
+    const { summary, status, issuetype, parent } = (fields ?? {}) as {
+      summary?: string;
+      status?: { name?: string; statusCategory?: { key?: string } };
+      issuetype?: { name?: string; hierarchyLevel?: number };
+      parent?: { key?: string };
+    };
     const level = issuetype?.hierarchyLevel ?? 0;
     if (level < 0) return null;
     return {
@@ -113,15 +127,32 @@ class Atlassian {
     const page = await this.ask<{ title?: string; body?: { storage?: { value?: string } } }>(`/wiki/api/v2/pages/${id}?body-format=storage`);
     const url = `https://${this.signIn.site}/wiki/pages/viewpage.action?pageId=${id}`;
     const ref = `page:${id}`;
-    const requirement = ({ id: number, title }: { id: string; title: string }): TrackedItem => ({ ref: `${ref}#${number}`, kind: "requirement", type: number === title ? "Section" : number, title, status: null, progress: null, url, parent: ref });
-    return [{ ref, kind: "page", type: "Page", title: page.title ?? "", status: null, progress: null, url, parent: null }, ...readRequirements(page.body?.storage?.value ?? "").map(requirement)];
+    const requirement = ({ id: number, title }: { id: string; title: string }): TrackedItem => ({
+      ref: `${ref}#${number}`,
+      kind: "requirement",
+      type: number === title ? "Section" : number,
+      title,
+      status: null,
+      progress: null,
+      url,
+      parent: ref,
+    });
+    return [
+      { ref, kind: "page", type: "Page", title: page.title ?? "", status: null, progress: null, url, parent: null },
+      ...readRequirements(page.body?.storage?.value ?? "").map(requirement),
+    ];
   }
 }
 
 const MAX_ITEMS = 1000;
 const PROGRESS: Record<string, TrackedItem["progress"]> = { new: "new", indeterminate: "doing", done: "done" };
 
-const queryOf = ({ kind, value }: Source): string => (kind === "issue" ? `key = "${value}" OR parent = "${value}" ORDER BY rank` : kind === "project" ? `project = "${value}" AND statusCategory != Done ORDER BY rank` : value);
+const queryOf = ({ kind, value }: Source): string =>
+  kind === "issue"
+    ? `key = "${value}" OR parent = "${value}" ORDER BY rank`
+    : kind === "project"
+      ? `project = "${value}" AND statusCategory != Done ORDER BY rank`
+      : value;
 
 export interface SourceResult {
   items: TrackedItem[];
@@ -145,14 +176,19 @@ async function readSources(atlassian: Atlassian, sources: string[], refs: string
   });
   // What a design refers to may be done by now, or belong to another project.
   const others = refs.filter((ref) => ISSUE_KEY.test(ref) && !items.has(ref)).slice(0, 100);
-  if (others.length > 0) for (const item of await atlassian.issues(`key in (${others.map((key) => `"${key}"`).join(", ")})`).catch(() => [])) items.set(item.ref, item);
+  if (others.length > 0)
+    for (const item of await atlassian.issues(`key in (${others.map((key) => `"${key}"`).join(", ")})`).catch(() => [])) items.set(item.ref, item);
   return { items: [...items.values()], failed };
 }
 
-export async function handleAtlassianRequest(request: Request, { address, root = projectsRoot(), file = signInFile(), request: send = fetch }: AtlassianOptions): Promise<Response | null> {
+export async function handleAtlassianRequest(
+  request: Request,
+  { address, root = projectsRoot(), file = signInFile(), request: send = fetch }: AtlassianOptions,
+): Promise<Response | null> {
   const url = new URL(request.url);
   if (url.pathname !== "/api/atlassian" && url.pathname !== "/api/atlassian/items") return null;
-  if (!isLocalRequest(request, address)) return Response.json({ error: "Jira and Confluence can only be used from the machine the editor runs on" }, { status: 403 });
+  if (!isLocalRequest(request, address))
+    return Response.json({ error: "Jira and Confluence can only be used from the machine the editor runs on" }, { status: 403 });
 
   try {
     if (url.pathname === "/api/atlassian") {

@@ -29,12 +29,7 @@ export function importForm(uiSchema: unknown, dataSchema?: unknown, name?: strin
   const data = dataSchemaArg(dataSchema);
   const doc = importJsonForms(ui, data, name || "JSONForms");
   const count = countElements(ui);
-  return [
-    `imported ${count.elements} element(s), ${count.controls} control(s)`,
-    ...issueLines(ui, data),
-    "",
-    serializeDesign(doc),
-  ].join("\n");
+  return [`imported ${count.elements} element(s), ${count.controls} control(s)`, ...issueLines(ui, data), "", serializeDesign(doc)].join("\n");
 }
 
 export function exportForm(doc: DesignDoc): string {
