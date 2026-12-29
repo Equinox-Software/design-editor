@@ -43,7 +43,7 @@ function memoryStorage() {
 let open: TourHandle | null = null;
 
 afterEach(() => {
-  if (open?.dialog.isConnected) open.dialog.remove();
+  if (open?.dialog.isConnected) open.close();
   open = null;
   for (const leftover of [...doc.querySelectorAll("dialog.tour")]) leftover.remove();
 });
