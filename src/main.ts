@@ -21,7 +21,7 @@ import { createFeatureHints } from "./app/feature-hints.ts";
 import { createFiles } from "./app/files.ts";
 import { createHistoryPanel } from "./app/history-panel.ts";
 import { attachHover } from "./app/hover.ts";
-import { initLanguage, m } from "./app/i18n.ts";
+import { applyLanguageToDocument, m } from "./app/i18n.ts";
 import { createInsertion } from "./app/insertion.ts";
 import { createLargeFileNotice } from "./app/large-file.ts";
 import { createJsonFormsView } from "./app/jsonforms-view.ts";
@@ -80,7 +80,7 @@ import { installTooltips } from "./ui/tooltip.ts";
 import { localizeShell } from "./app/shell-i18n.ts";
 
 localizeShell();
-initLanguage();
+applyLanguageToDocument();
 const stage = $("#stage");
 stage.dataset.view = "canvas";
 stage.classList.toggle("review", isReview);

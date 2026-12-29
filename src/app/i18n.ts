@@ -20,9 +20,9 @@ export function switchLanguage(locale: string): void {
 }
 
 /** A language picker for the settings panel. */
-export function createLanguageSelect(className = "select select-sm"): HTMLSelectElement {
+export function createLanguageSelect(): HTMLSelectElement {
   const select = document.createElement("select");
-  select.className = className;
+  select.className = "select select-sm";
   select.setAttribute("aria-label", m.language());
   select.title = m.language_title();
   for (const locale of locales) {
@@ -34,16 +34,4 @@ export function createLanguageSelect(className = "select select-sm"): HTMLSelect
   select.value = getLocale();
   select.addEventListener("change", () => switchLanguage(select.value));
   return select;
-}
-
-/** Applies the resolved locale to the document and wires the top-bar language picker. */
-export function initLanguage(select?: HTMLSelectElement | null): void {
-  applyLanguageToDocument();
-  const picker = select ?? document.querySelector<HTMLSelectElement>("#language-select");
-  if (!picker) return;
-  picker.setAttribute("aria-label", m.language());
-  picker.title = m.language_title();
-  for (const option of picker.options) option.textContent = LANGUAGE_NAMES[option.value] ?? option.textContent ?? option.value;
-  picker.value = getLocale();
-  picker.addEventListener("change", () => switchLanguage(picker.value));
 }

@@ -224,11 +224,6 @@
 
 /* Very small phones: shorten the action bar so the brand keeps its space. */
 @media (max-width: 400px) {
-  /* The settings have it too. */
-  #language-select {
-    display: none;
-  }
-
   #actions {
     gap: 1px;
   }

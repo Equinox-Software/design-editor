@@ -464,7 +464,7 @@
   "language_en": "English",
   "language_de": "German",
   "tour_title_welcome": "Welcome to Slate",
-  "tour_copy_welcome": "You are looking at an example project so you can try Slate right away. Slate turns your interface into readable .slate files that live beside your code. Here is a quick look around - it takes about 20 seconds.",
+  "tour_copy_welcome": "Slate turns your interface into readable .slate files that live beside your code. Here is a quick look around - it takes about 20 seconds.",
   "tour_title_canvas": "Draw on the canvas",
   "tour_copy_canvas": "The canvas is your working area. Pick a tool from the toolbar, then click or drag on the canvas to add layers and arrange your layout.",
   "tour_title_layers": "Layers and inspector",

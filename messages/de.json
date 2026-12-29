@@ -464,7 +464,7 @@
   "language_en": "Englisch",
   "language_de": "Deutsch",
   "tour_title_welcome": "Willkommen bei Slate",
-  "tour_copy_welcome": "Du siehst ein Beispielprojekt, damit du Slate direkt ausprobieren kannst. Slate macht aus deiner Oberfläche lesbare .slate-Dateien direkt neben deinem Code. Ein kurzer Rundgang – etwa 20 Sekunden.",
+  "tour_copy_welcome": "Slate macht aus deiner Oberfläche lesbare .slate-Dateien direkt neben deinem Code. Ein kurzer Rundgang – etwa 20 Sekunden.",
   "tour_title_canvas": "Auf der Leinwand zeichnen",
   "tour_copy_canvas": "Die Leinwand ist dein Arbeitsbereich. Wähle ein Werkzeug in der Leiste und klicke oder ziehe auf der Leinwand, um Ebenen hinzuzufügen und das Layout zu ordnen.",
   "tour_title_layers": "Ebenen und Inspektor",

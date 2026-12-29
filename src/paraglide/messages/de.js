@@ -3753,7 +3753,7 @@ export const tour_copy_navigate = /** @type {(inputs: Tour_Copy_NavigateInputs) 
 };
 
 export const tour_copy_welcome = /** @type {(inputs: Tour_Copy_WelcomeInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Du siehst ein Beispielprojekt, damit du Slate direkt ausprobieren kannst. Slate macht aus deiner Oberfläche lesbare .slate-Dateien direkt neben deinem Code. Ein kurzer Rundgang – etwa 20 Sekunden.`)
+	return /** @type {LocalizedString} */ (`Slate macht aus deiner Oberfläche lesbare .slate-Dateien direkt neben deinem Code. Ein kurzer Rundgang – etwa 20 Sekunden.`)
 };
 
 export const tour_example_label = /** @type {(inputs: Tour_Example_LabelInputs) => LocalizedString} */ () => {

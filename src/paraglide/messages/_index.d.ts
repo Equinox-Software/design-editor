@@ -5203,7 +5203,7 @@ export const tour_copy_navigate: ((inputs?: Tour_Copy_NavigateInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "You are looking at an example project so you can try Slate right away. Slate turns your interface into readable .slate files that live beside your code. Here..." |
+* | "Slate turns your interface into readable .slate files that live beside your code. Here is a quick look around - it takes about 20 seconds." |
 *
 */
 export const tour_copy_welcome: ((inputs?: Tour_Copy_WelcomeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Tour_Copy_WelcomeInputs, { locale?: "en" | "de" }, {}>;
