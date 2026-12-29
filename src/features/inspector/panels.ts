@@ -2,6 +2,7 @@
 // Every function rebuilds its container from the editor state; main.ts skips
 // a panel while it contains the focused element so typing never gets lost.
 
+import { safeLocalStorage } from "../../platform/design-storage.ts";
 import { levelIcon } from "../../ui/alert.ts";
 import { showGlyph, type Glyph } from "../../ui/glyphs.ts";
 import { trackingField } from "../tracking/tracking-view.ts";
@@ -27,8 +28,8 @@ import { iconKey, iconLabel, iconName, icons, parseIconRef } from "../../core/ic
 import { isMuiVariant, MUI_VARIANT_LABELS, MUI_VARIANTS, muiIcon, muiNameOf } from "../../core/mui-icons.ts";
 import { renderMarkdown } from "../../exchange/markdown.ts";
 import { renderMermaid } from "../../exchange/mermaid.ts";
-import { drawScreenMap, placeOnMap, screenMapOf, type ScreenMap } from "../../exchange/screen-map.ts";
-import { renderMockImage } from "../../exchange/export-image.ts";
+import { drawScreenMap, placeOnMap, screenMapOf } from "../../exchange/screen-map.ts";
+import { bpmnXml, drawBpmn } from "../../exchange/bpmn.ts";
 import {
   controlInfo,
   createElementNode,
@@ -670,13 +671,17 @@ type CheckIconName =
   | "tokens"
   | "flow"
   | "libraries"
-  | "shieldCheck"
-  | "shieldAlert"
-  | "shieldCross"
+  | "accessibility"
+  | "translations"
+  | "ok"
+  | "warning"
+  | "error"
   | "arrow";
 
 const CHECK_ICON_PATHS: Record<CheckIconName, string[]> = {
   contrast: ["M8 2.3a5.7 5.7 0 1 0 0 11.4A5.7 5.7 0 0 0 8 2.3z", "M8 2.6v10.8", "M5 8h2.1", "M5.7 6.1h1.4", "M5.7 9.9h1.4"],
+  accessibility: ["M8 4.4a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z", "M3 6.2l5 .9 5-.9", "M8 7.1v3", "M5.8 14.2 8 10.1l2.2 4.1"],
+  translations: ["M2 4h7", "M5.5 2.4V4", "M7.6 4C7 6.6 5 8.8 2.4 10", "M3.7 6.2c.9 1.6 2.2 2.8 3.8 3.6", "M8 14l3-7.2L14 14", "M9.1 11.4h3.8"],
   text: ["M3.6 4h8.8", "M8 4v8.4", "M6.2 12.4h3.6"],
   layout: ["M2.5 3.2h7.5v7.5H2.5z", "M6 5.8h7.5v7.5H6z"],
   targets: ["M8 4.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2z", "M8 1.8v1.7", "M8 12.5v1.7", "M1.8 8h1.7", "M12.5 8h1.7"],
@@ -684,14 +689,16 @@ const CHECK_ICON_PATHS: Record<CheckIconName, string[]> = {
   tokens: ["M8 2.2l4.6 5.8L8 13.8 3.4 8z", "M6 8l1.2 1.2L10 6.2"],
   flow: ["M3 5h9.2", "M9.6 2l3 3-3 3", "M13 11H3.8", "M6.4 8l-3 3 3 3"],
   libraries: ["M5 2.8h7.2v9.5H5z", "M3.2 4.6v9h6.8"],
-  shieldCheck: ["M8 1.7l4.8 1.9v4.1c0 3.1-2 5.3-4.8 6.6-2.8-1.3-4.8-3.5-4.8-6.6V3.6z", "M5.5 8l1.8 1.8 3.2-3.4"],
-  shieldAlert: ["M8 1.7l4.8 1.9v4.1c0 3.1-2 5.3-4.8 6.6-2.8-1.3-4.8-3.5-4.8-6.6V3.6z", "M8 5.1v3.6", "M8 10.8h.1"],
-  shieldCross: ["M8 1.7l4.8 1.9v4.1c0 3.1-2 5.3-4.8 6.6-2.8-1.3-4.8-3.5-4.8-6.6V3.6z", "M5.9 5.9l4.2 4.2", "M10.1 5.9l-4.2 4.2"],
+  ok: ["M8 1.9a6.1 6.1 0 1 0 0 12.2A6.1 6.1 0 0 0 8 1.9z", "M5.3 8.3l1.9 1.9 3.6-3.9"],
+  warning: ["M8 2.2 14.6 13.7H1.4z", "M8 6.4v3.3", "M8 11.6h.1"],
+  error: ["M5.4 1.8h5.2l3.6 3.6v5.2l-3.6 3.6H5.4l-3.6-3.6V5.4z", "M8 4.9v3.9", "M8 11.1h.1"],
   arrow: ["M3.5 8h9", "M9 4.5L12.5 8 9 11.5"],
 };
 
 const CHECK_GROUPS: Record<CheckKind, { icon: CheckIconName; description: string }> = {
-  Contrast: { icon: "contrast", description: "Text contrast against the color behind it (WCAG 2.2 AA)." },
+  Contrast: { icon: "contrast", description: "Texts and linked icons against the color behind them (WCAG 2.2 AA)." },
+  Accessibility: { icon: "accessibility", description: "Names for links, pictures and fields that a screen reader can read out." },
+  Translations: { icon: "translations", description: "Texts missing in a language, or too long for their box in it." },
   Text: { icon: "text", description: "Readable text sizes, and text that fits inside its box." },
   Layout: { icon: "layout", description: "Layers cut off by, or placed outside, their parent frame." },
   Targets: { icon: "targets", description: "Linked layers at least 24 × 24 so they are easy to tap." },
@@ -718,7 +725,7 @@ function renderCheckOverview(status: "ok" | "warnings" | "errors", errors: numbe
   const card = el("section", "checks-overview");
   card.dataset.status = status;
   const mark = el("span", "checks-overview-mark");
-  mark.appendChild(checkIcon(status === "errors" ? "shieldCross" : status === "warnings" ? "shieldAlert" : "shieldCheck", "checks-icon checks-overview-icon"));
+  mark.appendChild(checkIcon(status === "errors" ? "error" : status === "warnings" ? "warning" : "ok", "checks-icon checks-overview-icon"));
   const body = el("div", "checks-overview-body");
   const eyebrow = el("span", "checks-eyebrow");
   eyebrow.textContent = "Accessibility audit";
@@ -2556,38 +2563,35 @@ function addForm(className: string, placeholder: string, buttonLabel: string, on
   return form;
 }
 
-/** Pictures of the screens as addresses, by frame; kept until newer ones are drawn. */
-const screenThumbs = new Map<string, string>();
-const BLANK_THUMB = "data:,";
 /** A wide map shrinks this far to fit, then it scrolls. */
-const LEAST_MAP_SCALE = 0.68;
-let thumbRun = 0;
+const LEAST_MAP_SCALE = 0.9;
 
-/** Draws the pictures of a map anew while nothing else is to do, as a design may have hundreds. */
-function refreshThumbs(editor: Editor, svg: SVGElement, map: ScreenMap): void {
-  const run = ++thumbRun;
-  const { doc, look } = editor;
-  const images = [...svg.querySelectorAll("image")];
-  const frames = map.screens.flatMap(({ frame }) => (frame ? [frame.id] : []));
-  const known = new Set(frames);
-  for (const id of screenThumbs.keys()) if (!known.has(id)) screenThumbs.delete(id);
-  const layout = computeLayout(doc);
-  const later = window.requestIdleCallback ?? ((work: (deadline: { timeRemaining(): number }) => void) => window.setTimeout(() => work({ timeRemaining: () => 0 }), 16));
-  let next = 0;
-  const work = (deadline: { timeRemaining(): number }): void => {
-    if (run !== thumbRun || !svg.isConnected) return;
-    do {
-      const id = frames[next];
-      if (id === undefined) return;
-      const picture = renderMockImage(doc, [{ frameId: id }], { padding: 0, background: "none", look, layout });
-      const address = `data:image/svg+xml,${encodeURIComponent(picture.svg.replace("<svg ", '<svg preserveAspectRatio="xMidYMin slice" '))}`;
-      if (screenThumbs.get(id) !== address || images[next]?.getAttribute("href") !== address) images[next]?.setAttribute("href", address);
-      screenThumbs.set(id, address);
-      next += 1;
-    } while (deadline.timeRemaining() > 4);
-    later(work);
-  };
-  if (frames.length > 0) later(work);
+type FlowChart = "map" | "bpmn";
+const CHART_KEY = "slate.flow-chart";
+const CHARTS: ReadonlyArray<{ id: FlowChart; label: string; title: string }> = [
+  { id: "map", label: "Map", title: "Screens and what leads where" },
+  { id: "bpmn", label: "BPMN 2.0", title: "The screens as a business process" },
+];
+const flowChart = (): FlowChart => (safeLocalStorage()?.getItem(CHART_KEY) === "bpmn" ? "bpmn" : "map");
+
+/** Switches between the charts of the screens. */
+function chartSwitch(onChange: () => void): HTMLElement {
+  const group = el("div", "seg flow-chart-switch");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Chart");
+  for (const { id, label, title } of CHARTS) {
+    const isActive = flowChart() === id;
+    const button = el("button", isActive ? "active" : "") as HTMLButtonElement;
+    Object.assign(button, { type: "button", textContent: label, title });
+    button.dataset.chart = id;
+    button.setAttribute("aria-pressed", String(isActive));
+    button.addEventListener("click", () => {
+      safeLocalStorage()?.setItem(CHART_KEY, id);
+      onChange();
+    });
+    group.append(button);
+  }
+  return group;
 }
 
 /** Points out a screen of the map with everything it leads to and from; none for all alike. */
@@ -2631,8 +2635,10 @@ export function renderScreens(
   onJump: (id: string) => void,
   onCopy: (text: string, label: string) => void,
   onExportImage: (frames: Array<{ frameId: string; title?: string }>, name: string) => void,
+  onDownload: (name: string, text: string) => void,
 ): void {
-  if (!stale(container, `${editor.docRevision} ${editor.look}`)) return markOpenScreen(editor, container);
+  const chart = flowChart();
+  if (!stale(container, `${editor.docRevision} ${chart}`)) return markOpenScreen(editor, container);
   container.replaceChildren();
   const report = readFlow(editor.doc);
   const counts = flowSummary(report);
@@ -2661,33 +2667,39 @@ export function renderScreens(
     return;
   }
 
-  const copyMermaid = el("button", "ghost-btn") as HTMLButtonElement;
-  copyMermaid.type = "button";
-  copyMermaid.textContent = "Copy Mermaid";
-  copyMermaid.addEventListener("click", () => onCopy(flowToMermaid(report), "Mermaid"));
-  const copyJson = el("button", "ghost-btn") as HTMLButtonElement;
-  copyJson.type = "button";
-  copyJson.textContent = "Copy JSON";
-  copyJson.addEventListener("click", () => onCopy(`${JSON.stringify(flowToJson(report), null, 2)}\n`, "flow JSON"));
-  actions.append(copyMermaid, copyJson);
-
   const map = screenMapOf(report, editor.doc);
-  const drawn = drawScreenMap(map, { cards: "tall", direction: "LR", pictureOf: (id) => screenThumbs.get(id) ?? BLANK_THUMB });
+  const action = (label: string, run: () => void): HTMLButtonElement => {
+    const button = el("button", "ghost-btn") as HTMLButtonElement;
+    button.type = "button";
+    button.textContent = label;
+    button.addEventListener("click", run);
+    return button;
+  };
+  const exports = chart === "bpmn"
+    ? [action("Download .bpmn", () => onDownload(`${editor.doc.name || "design"}.bpmn`, bpmnXml(map, editor.doc.name)))]
+    : [action("Copy Mermaid", () => onCopy(flowToMermaid(report), "Mermaid")), action("Copy JSON", () => onCopy(`${JSON.stringify(flowToJson(report), null, 2)}\n`, "flow JSON"))];
+  const redraw = (): void => {
+    renderScreens(editor, container, summary, onJump, onCopy, onExportImage, onDownload);
+    container.querySelector<HTMLElement>(".flow-chart-switch .active")?.focus();
+  };
+  actions.append(chartSwitch(redraw), ...exports);
+
+  const drawn = chart === "bpmn" ? drawBpmn(map) : drawScreenMap(map, { cards: "full", direction: "LR" });
   const mapWrap = el("div", "flow-map");
   mapWrap.innerHTML = drawn.svg;
   const svg = mapWrap.querySelector("svg")!;
   svg.setAttribute("role", "group");
-  svg.setAttribute("aria-label", "Map of the screens");
+  svg.setAttribute("aria-label", chart === "bpmn" ? "The screens as a BPMN process" : "Map of the screens");
   Object.assign(svg.style, { width: `clamp(${Math.round(drawn.w * LEAST_MAP_SCALE)}px, 100%, ${drawn.w}px)`, height: "auto" });
   svg.querySelectorAll<SVGGElement>("[data-screen]").forEach((group) => {
-    const { id, kind, frame } = map.screens[Number(group.dataset.screen)];
+    const { id, kind, frameId } = map.screens[Number(group.dataset.screen)];
     group.addEventListener("pointerenter", () => showWays(svg, group.dataset.screen!));
     group.addEventListener("pointerleave", () => markOpenScreen(editor, container));
     if (kind !== "screen") return;
     group.setAttribute("tabindex", "0");
     group.setAttribute("role", "button");
     group.setAttribute("aria-label", `Go to ${id}`);
-    const jump = (): void => onJump(frame?.id ?? report.screens.find((screen) => screen.id === id)!.frames[0]);
+    const jump = (): void => onJump(frameId ?? report.screens.find((screen) => screen.id === id)!.frames[0]);
     group.addEventListener("click", jump);
     group.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" && event.key !== " ") return;
@@ -2697,7 +2709,6 @@ export function renderScreens(
   });
   svg.querySelectorAll<SVGTextElement>("text[data-node]").forEach((text) => text.addEventListener("click", () => onJump(text.dataset.node!)));
   container.appendChild(mapWrap);
-  refreshThumbs(editor, svg, map);
 
   const hint = el("div", "flow-hint");
   hint.textContent = "Select a layer and press L to link it to a screen; double-click a linked layer to follow it.";

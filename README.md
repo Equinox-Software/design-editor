@@ -79,9 +79,9 @@ changelog and theme controls.
 - **Looks** - show the design the way Tabris, MUI, daisyUI or egui draws its
   buttons, fields and cards. A project can have a look of its own.
 - **Screens, states & links** - every root frame is a screen; root frames sharing
-  an id are states. The Screens tab draws a map with a picture of
-  every screen, lists states and connections, flags dangling links and unreachable screens, exports Mermaid or
-  JSON, and exports screens/states as PNG sheets. A link can lead to different
+  an id are states. The Screens tab draws them as a map
+  or as a BPMN 2.0 process, lists states and connections, flags dangling links and unreachable screens, exports Mermaid,
+  JSON or `.bpmn`, and exports screens/states as PNG sheets. A link can lead to different
   screens, each under its own condition.
 - **User stories & requirements** - steps through the screens, recorded by clicking
   through the preview, and layers connected to epics, stories and pages from Jira
@@ -91,10 +91,12 @@ changelog and theme controls.
   comments, typeset with LaTeX. See [Export as PDF](docs/pdf-export.md).
 - **Preview** - press `P` or `▶`: links navigate, and every device of
   your list, all side by side or any custom width are one click away.
-- **Checks** - the shield button in the bottom-left corner turns amber for
-  warnings, red with a count for errors, and lists low contrast, cut-off text,
-  small touch targets, clipped layers, missing tokens, broken viewports and
-  flow problems. Click a finding to jump to its layer.
+- **Texts & translations** - every text with its key in every language, and
+  message files for React and Tabris. See [Translations](docs/translations.md).
+- **Checks** - the button in the bottom-left corner shows a tick, a warning triangle
+  or an error octagon with the count, and lists low contrast, links, pictures and
+  fields without a name, missing translations, cut-off text, small touch targets,
+  clipped layers, missing tokens, broken viewports and flow problems. Click a finding to jump to its layer.
 - **Tokens, themes & usage** - named colors (`@ink`, `@paper`), live token
   updates, light/dark/company themes (`company-theme.json`), and a Usage view
   showing where every color, component and element is used.
@@ -274,7 +276,7 @@ a browser.
 | `token_set`, `component_create` | Set tokens and make reusable components |
 | `checks_run` | Run the editor's design checks (text or JSON) |
 | `render_png` | Render a screen/state as PNG image content (or to a file) |
-| `i18n_export` | Export form messages as `messages.json` or `.properties` |
+| `i18n_export` | Export the texts in one language as `messages.json` or `.properties` |
 
 - **Invariants:** `.slate` serialization is deterministic (sorted keys, stable
   numbers); pure modules (`model`, `layout`, `format`, `flow`, `checks`,
@@ -297,6 +299,7 @@ a browser.
 | [Agents](docs/agents.md) | The built-in agent, tags and tasks, T3 Code and the MCP server |
 | [Comments](docs/comments.md) | Markdown review notes and Mermaid comment syntax |
 | [JSONForms layouts](docs/jsonforms.md) | Import/export, MUI control inference, messages and i18n |
+| [Texts and translations](docs/translations.md) | Keys and languages, and the message files of React and Tabris apps |
 | [egui apps](docs/egui.md) | Rust egui export and import |
 | [Icons](docs/icons.md) | Icon layers and the MUI/Iconify browser |
 | [Live UI editing](docs/live.md) | Running apps, bridge, CSS overrides and media capture |

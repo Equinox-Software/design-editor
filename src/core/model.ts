@@ -171,6 +171,13 @@ export interface ScreenMeta {
   start?: boolean;
 }
 
+/** The texts of the design in other languages, by message key. */
+export interface Translations {
+  /** Language the texts on the canvas are written in. */
+  language: string;
+  texts: Record<string, Record<string, string>>;
+}
+
 /** A review note pinned to a point of the layout. Its text is Markdown. */
 export interface Comment {
   id: string;
@@ -234,6 +241,8 @@ export interface DesignNode {
   fontFamily?: string;
   lineHeight?: number;
   letterSpacing?: number;
+  /** Key of the text in the message files of the app, see translations.ts. */
+  textKey?: string;
   /** Rich inline runs; `text` stays the flattened fast path. */
   runs?: TextRun[];
   imageFit?: ImageFit;
@@ -299,6 +308,8 @@ export interface DesignDoc {
   comments?: Comment[];
   /** Ways through the screens, see stories.ts. */
   stories?: Story[];
+  /** Texts in other languages, see translations.ts. */
+  i18n?: Translations;
   /** Pictures the layers show, as data URLs by name. */
   images?: Record<string, string>;
   /** Manually placed ruler guides in world coordinates. */

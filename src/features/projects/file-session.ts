@@ -50,7 +50,7 @@ export interface FileSession {
   /** Opens the text of a project file, resolving its shared libraries. */
   opened(project: string, path: string, text: string, version: string | null): Promise<void>;
   /** Saves to the project, with a note about the change; false when there is no project file or it did not work. */
-  save(note?: string): Promise<boolean>;
+  save(note?: string, isQuiet?: boolean): Promise<boolean>;
   /** Looks for a newer version on the server. */
   refresh(): Promise<void>;
 }
@@ -103,7 +103,7 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
     check();
   };
 
-  const write = async (file: OpenFile, base: string | null | undefined, note = ""): Promise<boolean> => {
+  const write = async (file: OpenFile, base: string | null | undefined, note = "", isQuiet = false): Promise<boolean> => {
     const text = serializeDesign(editor.doc);
     const result = await saveProjectFile(file.project, file.path, text, base, note);
     // The design may have been changed, or another one opened, while the file was written.
@@ -111,7 +111,7 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
     declined = null;
     check();
     hooks.saved(file.project);
-    hooks.toast(`Saved ${file.project}/${file.path}${result.version ? ` · ${result.version.short}` : ""}`, "success");
+    if (!isQuiet) hooks.toast(`Saved ${file.project}/${file.path}${result.version ? ` · ${result.version.short}` : ""}`, "success");
     return true;
   };
 
@@ -136,11 +136,11 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
     return false;
   };
 
-  const save = (note?: string): Promise<boolean> => {
+  const save = (note?: string, isQuiet = false): Promise<boolean> => {
     if (busy) return busy;
     const { file } = editor;
     if (!file) return Promise.resolve(false);
-    busy = write(file, file.version ?? (file.saved === null ? null : undefined), note)
+    busy = write(file, file.version ?? (file.saved === null ? null : undefined), note, isQuiet)
       .catch((cause: unknown) => {
         if (cause instanceof SaveConflict) return resolve(file, true);
         throw cause;

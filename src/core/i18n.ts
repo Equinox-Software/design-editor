@@ -4,6 +4,9 @@
 
 export type Messages = Record<string, string>;
 
+/** A language the way the names of message files spell it: "de" or "de_AT". */
+export const LANGUAGE = /^[a-z]{2}(?:_[A-Z]{2})?$/;
+
 const LANGUAGE_SUFFIX = /_([a-z]{2})(?:_[A-Z]{2})?(?=\.properties$)/;
 const MESSAGE_FOLDER = /^(?:_?)(messages|i18n|locales?|lang|l10n)$/i;
 const LOCALE = /^([a-z]{2})(?:[-_][a-z]{2})?$/i;
@@ -82,7 +85,7 @@ function escapeProperties(value: string, isKey = false): string {
     else if (char === "\r") out += "\\r";
     else if (char === "\t") out += "\\t";
     else if (char === " " && (isKey || index === 0)) out += "\\ ";
-    else if ((isKey && /[=:#!]/.test(char)) || code < 0x20 || code > 0x7e) out += `\\u${code.toString(16).padStart(4, "0")}`;
+    else if ((isKey && /[=:#!]/.test(char)) || code < 0x20 || code > 0x7e) out += `\\u${code.toString(16).toUpperCase().padStart(4, "0")}`;
     else out += char;
   }
   return out;

@@ -55,7 +55,8 @@ A bundle downloaded with **Download bundle** also carries the messages, so
 **Open** reads a form back with its translations. When screens are drawn from
 a connected codebase, Slate reads both React `messages.json` files and Java
 `.properties` bundles in `messages`, `i18n` and `locales` folders and picks the
-language chosen in the project's **Screens in code** bar.
+language chosen in the project's **Screens in code** bar. Other languages are
+translated under [Texts](translations.md).
 
 ## What the MUI renderers will show
 

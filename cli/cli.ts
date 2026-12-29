@@ -2,7 +2,7 @@
 // fmt, check, render, flow export and convert (JSONForms / messages).
 // Pure modules in, files or stdout out - no browser, no server.
 
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import type { DesignDoc, JsonFormsElement } from "../src/core/model.ts";
@@ -12,6 +12,9 @@ import { designChecks, formatChecks, summarizeChecks } from "../src/core/checks.
 import { flowToJson, flowToMermaid, readFlow } from "../src/core/flow.ts";
 import { exportJsonForms, exportJsonFormsBundle, importJsonForms, looksLikeUiSchema, parseDataSchema, readJsonFormsBundle } from "../src/exchange/jsonforms.ts";
 import { exportI18n } from "../src/core/edit.ts";
+import { bpmnXml } from "../src/exchange/bpmn.ts";
+import { screenMapOf } from "../src/exchange/screen-map.ts";
+import { messageFiles } from "../src/core/translations.ts";
 import { messagesToJson, messagesToProperties, parseMessagesJson, parseProperties, type Messages } from "../src/core/i18n.ts";
 import { mockFramesFor, renderMockImage } from "../src/exchange/export-image.ts";
 import { renderScreenPng } from "../src/exchange/raster.ts";
@@ -265,7 +268,8 @@ async function commandFlow(args: string[], io: CliIo, cwd: string): Promise<numb
   let output: string;
   if (format === "mermaid") output = `${flowToMermaid(report)}\n`;
   else if (format === "json") output = `${JSON.stringify(flowToJson(report), null, 2)}\n`;
-  else throw new Error("--format must be mermaid or json");
+  else if (format === "bpmn") output = bpmnXml(screenMapOf(report, doc), doc.name);
+  else throw new Error("--format must be mermaid, json or bpmn");
   await outputText(io, cwd, options.values.get("out"), output);
   return 0;
 }
@@ -303,15 +307,24 @@ async function commandConvert(args: string[], io: CliIo, cwd: string): Promise<n
       await outputText(io, cwd, out, `${JSON.stringify(ui, null, 2)}\n`);
       return 0;
     }
-    if (["messages-json", "messages.json", "i18n-json", "react", "intl"].includes(target)) {
-      await outputText(io, cwd, out, `${exportI18n(doc, "json")}`);
+    if (["messages-json", "messages.json", "i18n-json", "intl"].includes(target)) {
+      await outputText(io, cwd, out, exportI18n(doc, "json", options.values.get("language")));
       return 0;
     }
     if (["messages-properties", "messages.properties", "i18n-properties", "properties"].includes(target)) {
-      await outputText(io, cwd, out, `${exportI18n(doc, "properties")}`);
+      await outputText(io, cwd, out, exportI18n(doc, "properties", options.values.get("language")));
       return 0;
     }
-    throw new Error(`cannot convert a .slate design to "${toRaw}" - use jsonforms, ui, messages-json or messages-properties`);
+    if (target === "react" || target === "tabris") {
+      if (!out || out === "-") throw new Error(`--to ${target} writes several files, so it needs --out FOLDER`);
+      const folder = pathIn(cwd, out);
+      const files = messageFiles(doc, target, { javaPackage: options.values.get("package") });
+      await mkdir(folder, { recursive: true });
+      for (const file of files) await writeFile(join(folder, file.name), file.text, "utf8");
+      await writeText(io, `Wrote ${files.map((file) => file.name).join(", ")}\n`);
+      return 0;
+    }
+    throw new Error(`cannot convert a .slate design to "${toRaw}" - use jsonforms, ui, messages-json, messages-properties, react or tabris`);
   }
 
   const file = pathIn(cwd, input);
@@ -373,10 +386,11 @@ Usage:
   slate check <file.slate>... [--strict] [--json]
   slate render <file.slate> [--screen NAME] [--state NAME] [--scale 2] [--padding N] [--gap N]
                [--titles] [--background #fff] [--svg] [--out FILE|-]
-  slate flow export <file.slate> [--format mermaid|json] [--out FILE]
+  slate flow export <file.slate> [--format mermaid|json|bpmn] [--out FILE]
   slate convert <form.ui.json> [--data schema.json] [--messages messages.json]
                [--name NAME] [--to slate] [--out FILE]
-  slate convert <design.slate> [--to jsonforms|ui|messages-json|messages-properties] [--out FILE]
+  slate convert <design.slate> [--to jsonforms|ui|messages-json|messages-properties] [--language de] [--out FILE]
+  slate convert <design.slate> --to react|tabris --out FOLDER [--package app.language]
   slate convert [messages] <messages.json|messages.properties> [--to json|properties] [--out FILE]
 
 All commands exit non-zero on failure; check exits 1 for findings as configured.

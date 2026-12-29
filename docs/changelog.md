@@ -7,12 +7,33 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### New
 
+- **Texts and translations** - `Library` > `Texts` shows every text with its key in every
+  language, with import and export of `messages.json` for React and `messages.properties`
+  with `Messages.java` for Tabris. The preview shows the design in any of its languages. See
+  [Texts and translations](translations.md).
+- **BPMN 2.0** - the Screens tab can show the flow as a BPMN process and save it as a
+  `.bpmn` file, also with `slate flow export --format bpmn` and over MCP.
+- **Accessibility and translation checks** - links without a name or with a vague one, the
+  same link text for different targets, pictures without a description, fields without a
+  label, low contrast of linked icons, missing translations and translations that do not fit.
 - **Single-file static build** - `bun run build` now writes a self-contained
   `dist/index.html` with the styles, client, Slate mark, docs and MUI icon
   catalog embedded, so Slate runs by opening that one file from disk or sharing
   it: canvas, icons, docs, preview, checks, themes and local file open/save work
   without a server. Projects, screens from code and the Live proxy still need
   the Bun server.
+
+### Changed
+
+- **Screen map** - drawn with icons, states and labels instead of small pictures, in the
+  editor and in the PDF, and large enough to read.
+- **Checks button** - a tick, a warning triangle or an error octagon with the count.
+- **Autosave** - saves once per interval while there are unsaved changes, instead of waiting for
+  a pause in the editing. The interval is 30 seconds unless changed.
+- **Loading** - the history, the requirements and the page of the Live tab show shimmering
+  boxes while they load, and the boxes can be seen on cards.
+- **Recording** - records only the page of the Live tab where the browser can, stops with
+  one click, and never shows what is typed into password fields.
 - **Subtle interface polish** - controls respond with gentle hover and press
   transitions, panels, dialogs, menus and toasts open softly, all motion turns
   off with reduced motion, and title hints on controls show as small floating
@@ -26,6 +47,10 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### Fixed
 
+- Typing right after a double-click on the canvas replaces the new text; the focus was
+  lost before.
+- Ellipses are round on the canvas.
+- A drawn box screenshot shows the chosen part of a scrolled page from another address.
 - Pushing a project after somebody else pushed too no longer fails on a computer where git
   does not know your name.
 

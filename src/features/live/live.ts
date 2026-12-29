@@ -4,6 +4,7 @@
 // postMessage. Every style change is applied live and can be copied back as
 // CSS for the project.
 
+import { skeleton } from "../../ui/skeleton.ts";
 import { say, type Level } from "../../ui/alert.ts";
 import { loadPictures } from "./live-capture.ts";
 import {
@@ -164,6 +165,8 @@ export interface LiveViewElements {
   copy: (text: string, label: string) => void;
   /** Receives the page as measured, unchecked when it is of another origin. */
   captured: (page: unknown) => void;
+  /** Covers the page until it is there. */
+  loading: HTMLElement;
   /** Saves the page, or a rectangle of it, as a screenshot. */
   screenshot: (page: unknown, area: CaptureArea | null) => void;
 }
@@ -171,6 +174,22 @@ export interface LiveViewElements {
 export interface LiveView {
   show(): void;
   open(url: string): void;
+}
+
+/** How far a captured page was scrolled; the page may be a stranger's, so nothing is taken for granted. */
+function scrollOf(page: unknown): { scrollX: number; scrollY: number } {
+  const given = (page !== null && typeof page === "object" ? page : {}) as Record<string, unknown>;
+  const read = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) ? value : 0);
+  return { scrollX: read(given.scrollX), scrollY: read(given.scrollY) };
+}
+
+/** Records only an element of this tab, where the browser can (Chromium). */
+async function cropToElement(track: MediaStreamTrack | undefined, element: HTMLElement): Promise<void> {
+  const { CropTarget } = window as unknown as { CropTarget?: { fromElement(element: Element): Promise<unknown> } };
+  const croppable = track as (MediaStreamTrack & { cropTo?: (target: unknown) => Promise<void> }) | undefined;
+  if (!CropTarget || !croppable?.cropTo) return;
+  // Rejects when another tab or a window was chosen, which is then recorded whole.
+  await CropTarget.fromElement(element).then((target) => croppable.cropTo!(target)).catch(() => undefined);
 }
 
 interface ActiveRecording {
@@ -499,19 +518,11 @@ export function createLiveView(elements: LiveViewElements): LiveView {
       setStatus("The capture box was too small");
       return;
     }
-    let scrollX = 0;
-    let scrollY = 0;
-    try {
-      scrollX = elements.frame.contentWindow?.scrollX ?? 0;
-      scrollY = elements.frame.contentWindow?.scrollY ?? 0;
-    } catch {
-      // A cross-origin frame keeps its scroll position.
-    }
-    const area: CaptureArea = { x: left + scrollX, y: top + scrollY, w: width, h: height };
     setStatus("Capturing the box…");
     requestCapture((page) => {
       setStatus(connected ? "connected" : "");
-      elements.screenshot(page, area);
+      const { scrollX, scrollY } = scrollOf(page);
+      elements.screenshot(page, { x: left + scrollX, y: top + scrollY, w: width, h: height });
     });
   };
   elements.boxOverlay.addEventListener("pointerup", finishBox);
@@ -524,7 +535,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
     elements.captureFull.disabled = !connected || recording !== null;
     elements.captureBox.disabled = !connected || recording !== null;
     elements.recording.classList.toggle("hidden", !recording);
-    if (recording) elements.recording.textContent = `● REC ${formatClock(Math.floor((Date.now() - recordClock) / 1000))}`;
+    if (recording) elements.recording.textContent = `Stop ${formatClock(Math.floor((Date.now() - recordClock) / 1000))}`;
   };
 
   const stopRecording = (save = true): void => {
@@ -552,9 +563,10 @@ export function createLiveView(elements: LiveViewElements): LiveView {
       setStatus("Video recording is not supported in this browser");
       return;
     }
-    setStatus("Choose a tab or window to record…");
+    setStatus("Share this tab to record the page…");
     try {
-      const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false });
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false, preferCurrentTab: true } as DisplayMediaStreamOptions);
+      await cropToElement(stream.getVideoTracks()[0], elements.frame.parentElement!);
       const types = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
       const mimeType = types.find((type) => MediaRecorder.isTypeSupported?.(type));
       const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
@@ -585,9 +597,11 @@ export function createLiveView(elements: LiveViewElements): LiveView {
       });
       stream.getVideoTracks()[0]?.addEventListener("ended", () => stopRecording(true));
       if (elements.dots.checked) client?.dots(true);
+      // Picking would take the clicks away from the page.
+      setPicking(false);
       recorder.start(1000);
       updateRecordingUi();
-      setStatus("Recording - stop in the Capture menu when done");
+      setStatus("Recording the page");
     } catch (error) {
       recording = null;
       setStatus(error instanceof Error && error.name === "NotAllowedError" ? "Recording cancelled" : "Could not start recording");
@@ -622,6 +636,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   });
   elements.captureBox.addEventListener("click", startBoxMode);
   elements.record.addEventListener("click", () => void startRecording());
+  elements.recording.addEventListener("click", () => stopRecording(true));
   elements.dots.addEventListener("change", () => {
     if (client && connected) client.dots(elements.dots.checked);
   });
@@ -664,11 +679,14 @@ export function createLiveView(elements: LiveViewElements): LiveView {
     direct = isLoopbackHostname(target.hostname);
     proxyOrigin = target.origin;
     setStatus(direct ? "local · opening…" : "opening…");
+    elements.loading.replaceChildren(skeleton("web-page", `Loading ${target.host}…`));
+    elements.loading.classList.remove("hidden");
     elements.frame.src = direct ? proxyUrlFor(url) : url;
   };
 
   const connect = (): void => {
     if (!currentUrl) return;
+    elements.loading.classList.add("hidden");
     if (direct) {
       const win = elements.frame.contentWindow;
       try {

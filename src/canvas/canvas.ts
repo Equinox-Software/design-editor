@@ -81,7 +81,7 @@ function applyBoxStyle(style: CSSStyleDeclaration, node: DesignNode, doc: Design
   style.top = `${y}px`;
   style.width = `${w}px`;
   style.height = `${h}px`;
-  style.borderRadius = `${node.radius}px`;
+  style.borderRadius = node.type === "ellipse" ? "50%" : `${node.radius}px`;
   style.opacity = String(node.opacity);
   if (node.type !== "text") {
     const fill = resolveColor(doc, node.fill);

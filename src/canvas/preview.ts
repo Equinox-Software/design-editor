@@ -3,6 +3,7 @@
 // the screen's state can be switched from the preview bar or the settings.
 
 import { levelIcon, type Toast } from "../ui/alert.ts";
+import { languageName, sourceLanguage, targetLanguages, translated } from "../core/translations.ts";
 import { textOfNode, type DesignDoc, type DesignNode } from "../core/model.ts";
 import { computeLayout, type LayoutEntry } from "../core/layout.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas.ts";
@@ -21,6 +22,8 @@ import { brokenLayers, CUSTOM_WIDTH, customViewport, fitScreen, viewports, type 
 export class PreviewSession {
   viewportId: ViewportId = "design";
   customWidth = 600;
+  /** Null while the design is shown in its own language. */
+  language: string | null = null;
   private frameId: string | null = null;
   private history: string[] = [];
 
@@ -131,6 +134,8 @@ interface ControlHooks {
   pickViewport(id: ViewportId): void;
   pickWidth(width: number): void;
   pickScreen(screen: string, state?: string): void;
+  /** Null for the language of the design. */
+  pickLanguage(language: string | null): void;
 }
 
 /** Viewport, screen and state pickers - shown in the preview bar and the settings panel. */
@@ -150,7 +155,10 @@ function createControls(container: HTMLElement, hooks: ControlHooks): (doc: Desi
   screens.setAttribute("aria-label", "Screen");
   screens.addEventListener("change", () => hooks.pickScreen(screens.value));
   const states = segment("Screen state");
-  container.replaceChildren(segments, sizes, width, screens, states);
+  const languages = el("select", "preview-screen preview-language");
+  languages.setAttribute("aria-label", "Language");
+  languages.addEventListener("change", () => hooks.pickLanguage(languages.value || null));
+  container.replaceChildren(segments, sizes, width, screens, states, languages);
 
   const refill = (group: HTMLElement, buttons: HTMLButtonElement[]): void => {
     const hadFocus = group.contains(document.activeElement);
@@ -179,6 +187,12 @@ function createControls(container: HTMLElement, hooks: ControlHooks): (doc: Desi
         }),
       );
     }
+
+    const targets = targetLanguages(doc);
+    if (session.language !== null && !targets.includes(session.language)) session.language = null;
+    languages.classList.toggle("hidden", targets.length === 0);
+    languages.replaceChildren(new Option(languageName(sourceLanguage(doc)), ""), ...targets.map((language) => new Option(languageName(language), language)));
+    languages.value = session.language ?? "";
 
     const frame = session.frame(doc);
     if (session.viewportId !== "all") width.value = String(session.viewports[0].size?.w ?? frame?.w ?? session.customWidth);
@@ -223,6 +237,8 @@ export interface PreviewElements {
 
 export interface PreviewHooks {
   doc(): DesignDoc;
+  /** Another number after every change of the design. */
+  revision(): number;
   look(): Look;
   toast: Toast;
   update(change: (doc: DesignDoc) => void): void;
@@ -234,6 +250,8 @@ export interface Preview {
   /** Opens at a root frame, or where the preview was last. */
   open(frameId?: string): void;
   close(): void;
+  /** Opens in a language of the design. */
+  openIn(language: string | null): void;
   isOpen(): boolean;
   /** Opens at a viewport. */
   pickViewport(id: ViewportId): void;
@@ -363,10 +381,21 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
   const views: DeviceView[] = [];
   const empty = el("div", "empty-note", "No screens yet. Add one in the Screens tab.");
 
+  let inLanguage: { from: DesignDoc; revision: number; language: string; doc: DesignDoc } | null = null;
+  /** The design in the language that was picked. */
+  const design = (): DesignDoc => {
+    const from = hooks.doc();
+    const { language } = session;
+    if (language === null) return from;
+    const revision = hooks.revision();
+    if (inLanguage?.from !== from || inLanguage.revision !== revision || inLanguage.language !== language) inLanguage = { from, revision, language, doc: translated(from, language) };
+    return inLanguage.doc;
+  };
+
   const isOpen = (): boolean => !root.classList.contains("hidden");
 
   const renderStage = (): void => {
-    const doc = hooks.doc();
+    const doc = design();
     const frame = session.frame(doc);
     elements.back.disabled = !session.canGoBack();
     if (!frame) {
@@ -397,20 +426,20 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
 
   let story: { id: string; step: number; mode: "play" | "record" } | null = null;
 
-  const shownFrame = (): DesignNode | null => session.frame(hooks.doc());
+  const shownFrame = (): DesignNode | null => session.frame(design());
 
   const toStep = (step: number): void => {
-    const told = story && findStory(hooks.doc(), story.id);
+    const told = story && findStory(design(), story.id);
     if (!story || !told) return;
     story.step = Math.min(Math.max(0, step), told.steps.length - 1);
-    const frame = told.steps.length > 0 ? stepFrame(hooks.doc(), told.steps[story.step]) : null;
-    if (frame) session.go(hooks.doc(), screenIdOf(frame), screenStateOf(frame));
+    const frame = told.steps.length > 0 ? stepFrame(design(), told.steps[story.step]) : null;
+    if (frame) session.go(design(), screenIdOf(frame), screenStateOf(frame));
     open();
   };
 
   const renderStory = (): void => {
     const box = elements.story;
-    const doc = hooks.doc();
+    const doc = design();
     const told = story && findStory(doc, story.id);
     box.classList.toggle("hidden", !told);
     if (!story || !told) {
@@ -460,12 +489,12 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
 
   /** Keeps up with what was clicked: the story goes on, or gets another step. */
   const advance = (from: DesignNode | null, by: DesignNode, when: string | undefined): void => {
-    const told = story && findStory(hooks.doc(), story.id);
+    const told = story && findStory(design(), story.id);
     const frame = shownFrame();
     if (!story || !told || !frame) return;
     if (story.mode === "play") {
       const next = told.steps[story.step + 1];
-      if (next && stepFrame(hooks.doc(), next) === frame) story.step += 1;
+      if (next && stepFrame(design(), next) === frame) story.step += 1;
       return;
     }
     const { id } = story;
@@ -479,8 +508,8 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
   };
 
   const render = (): void => {
-    syncBar(hooks.doc(), session);
-    syncTheme(hooks.doc(), session);
+    syncBar(design(), session);
+    syncTheme(design(), session);
     if (!isOpen()) return;
     renderStory();
     renderStage();
@@ -488,7 +517,7 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
 
   const go = (by: DesignNode, { screen, state, when }: Outcome): void => {
     const from = shownFrame();
-    if (!session.go(hooks.doc(), screen, state)) {
+    if (!session.go(design(), screen, state)) {
       hooks.toast(`No frame for screen ${screen}`, "warning");
       return;
     }
@@ -536,7 +565,11 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
       pickViewport("custom");
     },
     pickScreen: (screen, state) => {
-      session.go(hooks.doc(), screen, state);
+      session.go(design(), screen, state);
+      open();
+    },
+    pickLanguage: (language) => {
+      session.language = language;
       open();
     },
   };
@@ -557,13 +590,13 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
   }).observe(stage);
 
   const beginStory = (id: string, mode: "play" | "record"): void => {
-    const told = findStory(hooks.doc(), id);
+    const told = findStory(design(), id);
     if (!told) return;
     story = { id, step: 0, mode };
     session.restart();
     if (mode === "play") return told.steps.length > 0 ? toStep(0) : open();
     const last = told.steps.at(-1);
-    const frame = last ? stepFrame(hooks.doc(), last) : shownFrame();
+    const frame = last ? stepFrame(design(), last) : shownFrame();
     if (frame) session.enter(frame.id);
     if (!last && frame) hooks.update((doc) => void findStory(doc, id)?.steps.push(stepAt(frame)));
     open();
@@ -579,6 +612,7 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
       session.viewportId = id;
       render();
     },
+    openIn: controlHooks.pickLanguage,
     device: () => session.viewportId,
     deviceSize: () => ({ width: session.deviceSize.w, height: session.deviceSize.h }),
     playStory: (id) => beginStory(id, "play"),

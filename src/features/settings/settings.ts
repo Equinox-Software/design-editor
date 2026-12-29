@@ -18,7 +18,7 @@ export interface Settings {
   nudge: number;
   bigNudge: number;
   autoSave: boolean;
-  /** Seconds between automatic saves of a changed project file. */
+  /** Seconds from the first unsaved change to the automatic save. */
   autoSaveInterval: number;
   /** Tells through the system when an agent is done while the window is not looked at. */
   notifyAgent: boolean;
@@ -35,13 +35,13 @@ export const DEFAULT_SETTINGS: Settings = {
   nudge: 1,
   bigNudge: 10,
   autoSave: false,
-  autoSaveInterval: 2,
+  autoSaveInterval: 30,
   notifyAgent: false,
   checkFile: true,
   codeLanguage: "de",
 };
 
-const LIMITS: Partial<Record<keyof Settings, [min: number, max: number]>> = { snapDistance: [1, 40], nudge: [1, 100], bigNudge: [1, 500], autoSaveInterval: [1, 300] };
+const LIMITS: Partial<Record<keyof Settings, [min: number, max: number]>> = { snapDistance: [1, 40], nudge: [1, 100], bigNudge: [1, 500], autoSaveInterval: [1, 3600] };
 
 /** Takes over what is valid and falls back to the default for the rest. */
 export function readSettings(raw: unknown): Settings {
@@ -86,6 +86,8 @@ type NumberKey = { [K in keyof Settings]: Settings[K] extends number ? K : never
 interface Row {
   label: string;
   hint?: string;
+  /** The switch without which the row has no effect. */
+  needs?: BooleanKey;
   control: { kind: "switch"; key: BooleanKey } | { kind: "number"; key: NumberKey; unit: string } | { kind: "choice"; key: "codeLanguage"; options: Array<{ id: string; label: string }> };
 }
 
@@ -168,8 +170,8 @@ const PAGE: Section[] = [
     description: "Saving designs back to their project and noticing other versions.",
     icon: ICONS.files,
     rows: [
-      { label: "Save automatically", hint: "Saves a design of a project after each change. Every save is a version you can go back to.", control: { kind: "switch", key: "autoSave" } },
-      { label: "Autosave interval", hint: "Seconds to wait after an edit before saving automatically.", control: { kind: "number", key: "autoSaveInterval", unit: "s" } },
+      { label: "Save automatically", hint: "For designs that belong to a project. Every save is a version you can go back to. Ctrl+S saves at any time.", control: { kind: "switch", key: "autoSave" } },
+      { label: "Autosave interval", hint: "Saves this often while there are unsaved changes.", needs: "autoSave", control: { kind: "number", key: "autoSaveInterval", unit: "s" } },
       { label: "Notice changes by others", hint: "Looks for a newer version of the open file when you come back to this window.", control: { kind: "switch", key: "checkFile" } },
     ],
   },
@@ -377,7 +379,12 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
   const set = (values: Partial<Settings>): void => change(readSettings({ ...read(), ...values }));
   let activeId = PAGE[0].id;
 
-  const controlFor = ({ label, control }: Row): HTMLElement => {
+  /** Switches off the fields whose setting has no effect right now. */
+  const syncNeeds = (): void => {
+    for (const field of container.querySelectorAll<HTMLInputElement>("[data-needs]")) field.disabled = !read()[field.dataset.needs as BooleanKey];
+  };
+
+  const controlFor = ({ label, control, needs }: Row): HTMLElement => {
     const value = read()[control.key];
     if (control.kind === "choice") {
       const select = document.createElement("select");
@@ -399,7 +406,10 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
       input.setAttribute("role", "switch");
       input.setAttribute("aria-label", label);
       input.checked = value as boolean;
-      input.addEventListener("change", () => set({ [control.key]: input.checked }));
+      input.addEventListener("change", () => {
+        set({ [control.key]: input.checked });
+        syncNeeds();
+      });
       return input;
     }
     const [min, max] = LIMITS[control.key]!;
@@ -412,6 +422,10 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
     wrap.className = "settings-number";
     wrap.append(input, control.unit);
     input.setAttribute("aria-label", label);
+    if (needs) {
+      input.dataset.needs = needs;
+      input.disabled = !read()[needs];
+    }
     return wrap;
   };
 

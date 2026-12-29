@@ -10,7 +10,11 @@ export type SkeletonKind =
   | "docs"
   | "docs-nav"
   | "icons"
-  | "icon-sets";
+  | "icon-sets"
+  | "versions"
+  | "changes"
+  | "requirements"
+  | "web-page";
 
 function make(tag: string, className?: string): HTMLElement {
   const node = document.createElement(tag);
@@ -164,6 +168,52 @@ function iconSets(): HTMLElement {
   return root;
 }
 
+function versions(): HTMLElement {
+  const root = wrapper("versions", "Loading versions…");
+  const list = make("div", "skeleton-stack");
+  list.setAttribute("aria-hidden", "true");
+  for (const width of ["42%", "30%", "54%", "36%"]) {
+    const card = make("div", "skeleton-card");
+    card.append(row([block(44, 11), block(width, 12), block(70, 10)]), block("58%", 9), block("40%", 9));
+    list.appendChild(card);
+  }
+  root.appendChild(list);
+  return root;
+}
+
+function changes(): HTMLElement {
+  const root = wrapper("changes", "Reading the changes…");
+  const lines = make("div", "skeleton-stack");
+  lines.setAttribute("aria-hidden", "true");
+  lines.append(block("52%", 9), block("36%", 9));
+  root.appendChild(lines);
+  return root;
+}
+
+function requirements(): HTMLElement {
+  const root = wrapper("requirements", "Loading requirements…");
+  const list = make("div", "skeleton-stack");
+  list.setAttribute("aria-hidden", "true");
+  for (const items of [3, 2]) {
+    const card = make("div", "skeleton-card");
+    card.appendChild(row([block(14, 14, "skeleton-square"), block(62, 11), block("34%", 12)]));
+    for (let index = 0; index < items; index += 1) card.appendChild(row([block(54, 10), block(`${46 + index * 9}%`, 10), block(72, 18, "skeleton-pill")]));
+    list.appendChild(card);
+  }
+  root.appendChild(list);
+  return root;
+}
+
+function webPage(): HTMLElement {
+  const root = wrapper("web-page", "Loading the page…");
+  const page = make("div", "skeleton-page");
+  page.setAttribute("aria-hidden", "true");
+  const cards = row(Array.from({ length: 3 }, () => block("100%", 120, "skeleton-panel")), "skeleton-page-cards");
+  page.append(row([block(110, 22), block(64, 12), block(64, 12), block(64, 12)]), block("46%", 30), block("70%", 13), block("62%", 13), cards, block("100%", 13), block("88%", 13));
+  root.appendChild(page);
+  return root;
+}
+
 /** A shimmering placeholder shaped like the content that is loading. */
 export function skeleton(kind: SkeletonKind, label?: string): HTMLElement {
   const root = (() => {
@@ -186,6 +236,14 @@ export function skeleton(kind: SkeletonKind, label?: string): HTMLElement {
         return icons();
       case "icon-sets":
         return iconSets();
+      case "versions":
+        return versions();
+      case "changes":
+        return changes();
+      case "requirements":
+        return requirements();
+      case "web-page":
+        return webPage();
     }
   })();
   if (label) {

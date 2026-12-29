@@ -2,15 +2,17 @@
 // contrast, cut-off text, tiny targets, layouts that break on a phone. Each
 // finding names the layer, so the panel can jump to it. Pure data, no DOM.
 
-import { allTokens, resolveColor, textOfNode, type DesignDoc, type DesignNode } from "./model.ts";
+import { allTokens, findNode, resolveColor, textOfNode, type DesignDoc, type DesignNode } from "./model.ts";
 import { computeLayout, type LayoutEntry } from "./layout.ts";
+import { barriersOn } from "./accessibility.ts";
+import { languageName, messagesIn, missingTexts, targetLanguages, textRows } from "./translations.ts";
 import { linkOf, readFlow, screenIdOf, screenStateOf } from "./flow.ts";
 import { luminance, parseHex } from "./theme.ts";
 import { estimateTextWidth, wrapText } from "./text-metrics.ts";
 import { devices } from "./devices.ts";
 import { brokenLayers, fitScreen, viewports, type CountLines } from "./viewport.ts";
 
-export type CheckKind = "Contrast" | "Text" | "Layout" | "Targets" | "Viewports" | "Tokens" | "Flow" | "Libraries";
+export type CheckKind = "Contrast" | "Accessibility" | "Translations" | "Text" | "Layout" | "Targets" | "Viewports" | "Tokens" | "Flow" | "Libraries";
 
 export interface CheckFinding {
   kind: CheckKind;
@@ -22,6 +24,7 @@ export interface CheckFinding {
 /** WCAG 2.2 AA: contrast 4.5 (3 for large text) and targets of 24 by 24. */
 const MIN_CONTRAST = 4.5;
 const MIN_CONTRAST_LARGE = 3;
+const MIN_CONTRAST_ICON = 3;
 const MIN_TARGET = 24;
 const MIN_FONT_SIZE = 11;
 const DEFAULT_LINE_HEIGHT = 1.3;
@@ -61,6 +64,11 @@ export function designChecks(doc: DesignDoc, lines?: CountLines): CheckFinding[]
   const layout = computeLayout(doc);
   const countLines: CountLines = lines ?? ((node, width) =>
     wrapText(textOfNode(node), width, node.fontSize, node.fontWeight, (text, size, weight) => estimateTextWidth(text, size, weight, node.letterSpacing ?? 0)).length);
+  const fits = (node: DesignNode): boolean => {
+    const lineHeight = node.fontSize * (node.lineHeight ?? DEFAULT_LINE_HEIGHT);
+    // Half a line of tolerance: the last line's descent may stick out unnoticed.
+    return countLines(node, node.w) * lineHeight <= node.h + lineHeight / 2;
+  };
   const add = (kind: CheckKind, severity: CheckFinding["severity"], message: string, nodeId?: string): void => {
     findings.push({ kind, severity, message, ...(nodeId ? { nodeId } : {}) });
   };
@@ -70,7 +78,7 @@ export function designChecks(doc: DesignDoc, lines?: CountLines): CheckFinding[]
   for (const screen of doc.root) {
     if (!screen.visible) continue;
     const where = screen.type === "frame" ? `${screenIdOf(screen)}${screenStateOf(screen) === "default" ? "" : ` · ${screenStateOf(screen)}`}` : "Canvas";
-    const visit = (node: DesignNode, parent: DesignNode | null): void => {
+    const visit = (node: DesignNode, parent: DesignNode | null, isLinked: boolean): void => {
       if (!node.visible) return;
       const entry = layout.get(node.id)!;
       const name = `${where}: "${node.name}"`;
@@ -86,11 +94,14 @@ export function designChecks(doc: DesignDoc, lines?: CountLines): CheckFinding[]
           add("Contrast", ratio < 2 ? "error" : "warning", `${name} has a contrast of ${ratio.toFixed(2)}:1, needs ${large ? MIN_CONTRAST_LARGE : MIN_CONTRAST}:1`, node.id);
         }
         if (node.fontSize < MIN_FONT_SIZE) add("Text", "warning", `${name} is set in ${node.fontSize}px, hard to read below ${MIN_FONT_SIZE}px`, node.id);
-        // Half a line of tolerance: the last line's descent may stick out unnoticed.
-        const lineHeight = node.fontSize * (node.lineHeight ?? DEFAULT_LINE_HEIGHT);
-        if (countLines(node, node.w) * lineHeight > node.h + lineHeight / 2) {
+        if (!fits(node)) {
           add("Text", "error", `${name} does not fit its box, the end is cut off`, node.id);
         }
+      }
+      if (node.type === "icon" && (isLinked || linkOf(node))) {
+        const backdrop = backdropOf(doc, layout, screen, node);
+        const ratio = backdrop ? contrastRatio(resolveColor(doc, node.textColor), backdrop) : null;
+        if (ratio !== null && ratio < MIN_CONTRAST_ICON) add("Contrast", "warning", `${name} is an icon with a contrast of ${ratio.toFixed(2)}:1, needs ${MIN_CONTRAST_ICON}:1`, node.id);
       }
       if (linkOf(node) && (entry.w < MIN_TARGET || entry.h < MIN_TARGET)) {
         add("Targets", "warning", `${name} is ${Math.round(entry.w)} × ${Math.round(entry.h)}, too small to tap (at least ${MIN_TARGET} × ${MIN_TARGET})`, node.id);
@@ -102,15 +113,33 @@ export function designChecks(doc: DesignDoc, lines?: CountLines): CheckFinding[]
         if (outside) add("Layout", "error", `${name} lies outside ${parent.name} and is not visible`, node.id);
         else if (cut) add("Layout", "warning", `${name} is cut off by ${parent.name}`, node.id);
       }
-      for (const child of node.children) visit(child, node);
+      for (const child of node.children) visit(child, node, isLinked || linkOf(node) !== null);
     };
-    visit(screen, null);
+    visit(screen, null, false);
+    for (const { node, message } of barriersOn(screen, layout)) add("Accessibility", "warning", `${where}: "${node.name}" ${message}`, node.id);
 
     if (screen.type !== "frame") continue;
     for (const viewport of viewports(devices())) {
       if (!viewport.size) continue;
       const broken = brokenLayers(screen, fitScreen(screen, viewport, countLines));
       if (broken.length > 0) add("Viewports", "warning", `${where} does not fit ${viewport.label.toLowerCase()}: ${broken.join(", ")}`, screen.id);
+    }
+  }
+
+  const languages = targetLanguages(doc);
+  const rows = languages.length > 0 ? textRows(doc) : [];
+  for (const language of languages) {
+    const missing = missingTexts(doc, language, rows);
+    if (missing.length > 0) add("Translations", "warning", `${missing.length} ${missing.length === 1 ? "text has" : "texts have"} no ${languageName(language)} translation, such as "${missing[0].source}"`, missing[0].nodeIds[0]);
+    const messages = messagesIn(doc, language, rows);
+    for (const row of rows) {
+      const text = messages[row.key];
+      if (!text) continue;
+      for (const id of row.nodeIds) {
+        const node = findNode(doc.root, id);
+        if (!node?.visible || !fits(node) || fits({ ...node, text, runs: undefined })) continue;
+        add("Translations", "warning", `${row.screen}: "${node.name}" does not fit its box in ${languageName(language)}: "${text}"`, id);
+      }
     }
   }
 

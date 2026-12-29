@@ -4,11 +4,11 @@
 
 import { createNode, findNode, findParent, insertNode, removeNode, type Border, type BoxShadow, type ComponentProperty, type DesignDoc, type DesignNode, type IconRef, type ImageFit, type NodeLink, type NodeType, type ScreenMeta, type SizingMode, type StackLayout, type TextRun } from "./model.ts";
 import type { Outcome } from "./flow.ts";
+import { messageFile, sourceLanguage, targetLanguages, textRows } from "./translations.ts";
 import { componentObstacle, freeComponentName } from "./instances.ts";
 import { createComponentLayer, COMPONENTS, type ComponentId } from "./components.ts";
 import { parseIconRef } from "./icons.ts";
 import { isMuiVariant, MUI_VARIANTS, muiIcon } from "./mui-icons.ts";
-import { messagesToJson, messagesToProperties } from "./i18n.ts";
 
 const NODE_TYPES: NodeType[] = ["frame", "rect", "ellipse", "text", "icon", "image"];
 const COMPONENT_IDS = new Set<string>(COMPONENTS);
@@ -590,14 +590,12 @@ export function createComponent(doc: DesignDoc, args: Loose): ComponentResult {
   return { node, name };
 }
 
-/** Exports the JSONForms messages of a design as messages.json or messages.properties. */
-export function exportI18n(doc: DesignDoc, format = "json"): string {
-  const messages = doc.jsonforms?.messages;
-  if (!messages || Object.keys(messages).length === 0) {
-    throw new Error("the design has no i18n messages - add them in the JSONForms tab or import a form with messages");
-  }
+/** The texts of a design in one language as messages.json or messages.properties. */
+export function exportI18n(doc: DesignDoc, format = "json", language = sourceLanguage(doc)): string {
+  if (textRows(doc).length === 0) throw new Error("the design has no texts");
+  if (language !== sourceLanguage(doc) && !targetLanguages(doc).includes(language)) throw new Error(`the design has no texts in "${language}"`);
   const normalized = format.trim().toLowerCase();
-  if (["json", "messages.json", "react", "react-intl", "intl"].includes(normalized)) return messagesToJson(messages);
-  if (["properties", "messages.properties", "java", "tabris", "bundle", "resource"].includes(normalized)) return messagesToProperties(messages);
+  if (["json", "messages.json", "react", "react-intl", "intl"].includes(normalized)) return messageFile(doc, "react", language);
+  if (["properties", "messages.properties", "java", "tabris", "bundle", "resource"].includes(normalized)) return messageFile(doc, "tabris", language);
   throw new Error(`unknown i18n format "${format}" - use json or properties`);
 }

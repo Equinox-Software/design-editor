@@ -7,7 +7,7 @@ const window = new Window();
 
 describe("loading skeletons", () => {
   test("every kind builds shimmering boxes with a status label", () => {
-    const kinds = ["projects", "history", "folders", "code-screens", "diff", "docs", "docs-nav", "icons", "icon-sets"] as const;
+    const kinds = ["projects", "history", "folders", "code-screens", "diff", "docs", "docs-nav", "icons", "icon-sets", "versions", "changes", "requirements", "web-page"] as const;
     for (const kind of kinds) {
       const root = skeleton(kind);
       expect(root.getAttribute("role")).toBe("status");

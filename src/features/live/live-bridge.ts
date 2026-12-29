@@ -286,8 +286,14 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
   const keyLabel = (event: KeyboardEvent): string => {
     const key = event.key;
     if (key === " ") return "Space";
-    if (key.length === 1) return event.shiftKey ? key.toUpperCase() : key.toUpperCase();
+    if (key.length === 1) return key.toUpperCase();
     return key;
+  };
+
+  /** What is typed into a password field must not end up in a recording. */
+  const isSecret = (event: KeyboardEvent): boolean => {
+    const field = event.composedPath()[0] as Partial<HTMLInputElement> | undefined;
+    return field?.tagName === "INPUT" && (field.type === "password" || /password|one-time-code|cc-/.test(field.autocomplete ?? "")) && event.key.length === 1;
   };
 
   const onDotsKeyDown = (event: KeyboardEvent): void => {
@@ -295,7 +301,7 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
     if (heldKeys.has(event.code || event.key)) return;
     const label = doc.createElement("div");
     label.className = "slate-key holding";
-    label.textContent = keyLabel(event);
+    label.textContent = isSecret(event) ? "•" : keyLabel(event);
     const x = pointer.x || win.innerWidth / 2;
     const y = pointer.y || win.innerHeight / 2;
     label.style.left = `${Math.min(win.innerWidth - 20, Math.max(20, x))}px`;

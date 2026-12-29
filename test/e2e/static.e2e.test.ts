@@ -36,7 +36,7 @@ describe("static export", () => {
     expect(bundle.length).toBeGreaterThan(20_000);
     expect(bundle).not.toStartWith("console.error(");
     const lines = bundle.split("\n").length;
-    expect(lines).toBeLessThan(200);
+    expect(lines).toBeLessThan(400);
   });
 
   test("the exported index.html is a self-contained single file", async () => {

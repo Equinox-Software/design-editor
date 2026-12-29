@@ -59,10 +59,13 @@ preview, a click on such a button asks which outcome to follow.
 
 The `Screens` tab is the overview:
 
-- **Map** - a picture of every screen, the number of its states, and the ways to the other
+- **Map** - every screen with its states, and the ways to the other
   screens. The start screen is marked. Pointing at a screen highlights where it leads and
   what leads to it. Click one to jump to its first frame, or a way to jump to the layer that
   triggers it.
+- **BPMN 2.0** - the same flow as a process: a user task per screen, an exclusive gateway
+  where more than one way leads on, and start and end events. `Download .bpmn` saves it for
+  Camunda Modeler, bpmn.io or Signavio.
 - **Add screen** - type a name (or leave it empty for `Screen N`) to add an empty
   375 × 640 screen to the right of the design. `Add state` on a card copies that
   screen's first frame as a new state.

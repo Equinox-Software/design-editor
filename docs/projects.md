@@ -68,8 +68,8 @@ projects list.
 
 When the open document belongs to a project, **Save** (`Cmd+S` or `Ctrl+S`)
 writes it back to its file and the project keeps that as a version. With
-**Save automatically** on in the settings, a changed file is saved again after
-the chosen interval in seconds. Without a project it
+**Save automatically** on in the settings, unsaved changes are saved once per
+interval (30 seconds unless changed), also while you keep editing. Without a project it
 downloads a `.slate` file as before. The editor still autosaves the open
 design to IndexedDB (including embedded pictures), migrating any legacy
 `localStorage` copy and falling back to `localStorage` when IndexedDB is

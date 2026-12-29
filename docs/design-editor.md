@@ -58,16 +58,17 @@ dark and company themes.
   even out spacing, snap to edges and centers, copy and paste between designs.
 - **Search** - `Cmd+K` finds commands, screens and layers; a right click opens the
   menu for the selection.
-- **Checks** - the shield button in the bottom-left corner changes colour and
-  shows a count when the design has warnings or errors, and opens the
+- **Checks** - the button in the bottom-left corner shows a tick, a warning triangle or an
+  error octagon with the number of findings, and opens the
   accessibility and design audit: a status summary, findings grouped by area
-  (low contrast, cut-off text, small touch targets, clipped layers, layers that
+  (low contrast, links, pictures and fields a screen reader cannot name, missing or too long
+  translations, cut-off text, small touch targets, clipped layers, layers that
   break on a device, missing tokens, flow and libraries) with explanations, and
   a click on a finding jumps to its layer. A clean design lists the areas that
   were checked.
 - **Draw** - frames, rectangles, ellipses, text, icons and image placeholders
   (`F`, `R`, `O`, `T`, `I`, `M`); double-click text to edit, double-click empty
-  canvas or a frame to add a text layer right there, or double-click a frame
+  canvas, a frame or a shape to add a text layer right there, or double-click a frame
   title to rename the screen in place. An image layer shows a placeholder until
   a picture is chosen, pasted from the clipboard or dropped onto the canvas.
 - **Images and SVG** - image layers support contain, cover and fill fit, a
@@ -289,6 +290,7 @@ comment line. Inside the braces:
 | `resize <x> <y>`, `hide-on <devices>` | How the layer [adapts](screens.md#how-a-screen-adapts). |
 | `sizing <x> <y>`, `min-w`, `max-w`, `min-h`, `max-h`, `clip`, `unclip` | Fixed, `fill` or `hug` sizes, their limits, and cutting off what sticks out. |
 | `align`, `justify`, `pad-top/right/bottom/left` | More for a stack. |
+| `key "..."` | The key of a text in the [message files](translations.md) of the app. |
 | `font-family`, `line-height`, `letter-spacing`, `runs` | More for text; `runs` are its bold, colored or linked parts. |
 | `image-fit`, `image-focus`, `image-crop` | How a picture fills its layer. |
 | `component <name>` | Which component a [look](#component-looks-and-frameworks) draws. |
@@ -334,11 +336,12 @@ before the layer tree - see [Comments](comments.md).
 | `src/features/inspector/panels.ts`, `src/canvas/layer-drag.ts`, `src/core/layer-drop.ts` | Layers, inspector, tokens, comments and the `Screens` tab. |
 | `src/core/components.ts`, `src/core/looks.ts` | Which component a layer is, and how a look draws it. |
 | `src/core/instances.ts`, `src/features/components/component-view.ts` | Reusable components. |
-| `src/core/flow.ts`, `src/exchange/graph-layout.ts`, `src/exchange/screen-map.ts` | Screens and links, laying out graphs, the screen map. |
+| `src/core/flow.ts`, `src/exchange/graph-layout.ts`, `src/exchange/screen-map.ts`, `src/exchange/bpmn.ts` | Screens and links, laying out graphs, the screen map and the BPMN process. |
+| `src/core/translations.ts`, `src/features/translations/translations-view.ts` | Texts, languages and message files. |
 | `src/core/stories.ts`, `src/features/tracking/story-view.ts` | User stories. |
 | `src/core/tracking.ts`, `src/features/tracking/tracking-view.ts` | Requirements. |
 | `src/core/viewport.ts`, `src/canvas/preview.ts`, `src/core/devices.ts` | Responsive rules, preview mode and the devices. |
-| `src/core/checks.ts`, `src/core/find.ts`, `src/core/compare.ts` | Design checks, find and replace, comparing versions. |
+| `src/core/checks.ts`, `src/core/accessibility.ts`, `src/core/find.ts`, `src/core/compare.ts` | Design checks, find and replace, comparing versions. |
 | `src/exchange/report.ts`, `src/exchange/report-tex.ts`, `src/exchange/report-diagram.ts`, `src/features/document/document-view.ts` | The PDF export. |
 | `src/features/projects/projects.ts`, `src/features/projects/file-session.ts`, `src/features/versions/history-view.ts`, `src/features/versions/git-view.ts` | Projects, saving, history and pushing. |
 | `src/features/code/code-field.ts`, `src/exchange/code-text.ts`, `src/exchange/highlight.ts` | Code fields and syntax colors. |

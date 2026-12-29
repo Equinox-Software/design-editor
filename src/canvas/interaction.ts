@@ -353,6 +353,14 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
     };
   };
 
+  const editedId = (): string | null => editor.editingId ?? editor.titleEditingId;
+  let editedBefore: string | null = null;
+  viewport.addEventListener("pointerdown", () => void (editedBefore = editedId()), true);
+  // Where a press started an edit, its mousedown would move the focus out of the text again.
+  viewport.addEventListener("mousedown", (event) => {
+    if (editedId() !== null && editedId() !== editedBefore) event.preventDefault();
+  });
+
   viewport.addEventListener("pointerdown", (event) => {
     pointers.set(event.pointerId, screenPoint(event));
     if (pointers.size === 2) {
@@ -481,7 +489,7 @@ export function attachInteractions(editor: Editor, viewport: HTMLElement, hooks:
         hooks.navigate(link.screen, link.state);
         return;
       }
-      if (isDoubleClick && editor.tool === "select" && hit.node.type === "frame" && !hit.node.jsonforms && (!hit.node.component || hit.node.component === "none")) {
+      if (isDoubleClick && editor.tool === "select" && (hit.node.type === "frame" || hit.node.type === "rect" || hit.node.type === "ellipse") && !hit.node.image && !hit.node.jsonforms && (!hit.node.component || hit.node.component === "none")) {
         addTextAt(world);
         return;
       }

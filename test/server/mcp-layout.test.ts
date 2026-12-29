@@ -351,7 +351,9 @@ describe("slate-layout MCP", () => {
     expect(JSON.parse(json.text)).toEqual({ ok: "OK", "plant.name": "Pflanzenname" });
     const properties = await callTool("i18n_export", { design, format: "properties" });
     expect(properties.text).toContain("plant.name=Pflanzenname");
-    expect((await callTool("i18n_export", { design: DESIGN })).text).toContain("no i18n messages");
+    expect(JSON.parse((await callTool("i18n_export", { design: DESIGN })).text)).toEqual({ Card_title: "Title" });
+    expect((await callTool("i18n_export", { design: DESIGN, language: "fr" })).text).toContain('no texts in "fr"');
+    expect((await callTool("i18n_export", { design: 'name "Empty"\n' })).text).toContain("has no texts");
   });
 
   test("layout_compute shows JSONForms bindings", async () => {
@@ -483,13 +485,14 @@ describe("flow tools", () => {
     expect(() => setScreen(doc, { id: "9", state: "x" })).toThrow(/no node/);
   });
 
-  test("flow_export prints mermaid or json", async () => {
+  test("flow_export prints mermaid, json or bpmn", async () => {
     const doc = await loadDesign({ design: FLOW });
     expect(exportFlow(doc, "mermaid")).toStartWith("flowchart LR");
     const json = JSON.parse(exportFlow(doc, "json"));
     expect(json.start).toBe("Login");
     expect(json.links).toHaveLength(2);
-    expect(() => exportFlow(doc, "yaml")).toThrow(/mermaid or json/);
+    expect(exportFlow(doc, "bpmn")).toContain("<bpmn:userTask");
+    expect(() => exportFlow(doc, "yaml")).toThrow(/mermaid, json or bpmn/);
   });
 
   test("the call switch routes flow tools", async () => {

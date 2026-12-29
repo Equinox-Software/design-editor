@@ -121,7 +121,7 @@ describe("the map of the screens", () => {
   });
 
   test("draws every card inside the picture and none on another", () => {
-    const { w, h, areas } = drawScreenMap(manyScreens(12), { cards: "tall", direction: "LR" });
+    const { w, h, areas } = drawScreenMap(manyScreens(12), { cards: "full", direction: "LR" });
     expect(areas).toHaveLength(12);
     for (const area of areas) {
       expect(area.x).toBeWithin(0, w - area.w);
@@ -145,9 +145,8 @@ describe("the map of the screens", () => {
     expect(around.screens.map((screen) => screen.id)).toEqual(["S0", "S1", "S2", "S3", "S4", "7 others"]);
   });
 
-  test("keeps the ids of pictures apart and their text harmless", () => {
-    const picture = `<svg width="10" height="10" viewBox="0 0 10 10" font-family='A'><defs><filter id="f"/></defs><rect filter="url(#f)"/></svg>`;
-    const { svg } = drawScreenMap(map(DESIGN.replaceAll('"Done"', '"<b>Done</b>"')), { cards: "wide", direction: "TD", pictureOf: () => picture });
+  test("keeps its ids apart and the names of screens harmless", () => {
+    const { svg } = drawScreenMap(map(DESIGN.replaceAll('"Done"', '"<b>Done</b>"')), { cards: "full", direction: "TD" });
     expect(svg).not.toContain("<b>");
     const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -166,7 +165,7 @@ describe("the map of the screens", () => {
 
 /** Screens in a row, where the last leads back to the first. */
 const manyScreens = (count: number): ScreenMap => ({
-  screens: Array.from({ length: count }, (_, index) => ({ id: `S${index}`, states: [], isStart: index === 0, kind: "screen", frame: { id: `f${index}`, w: 320, h: 480 } })),
+  screens: Array.from({ length: count }, (_, index) => ({ id: `S${index}`, states: [], isStart: index === 0, kind: "screen", frameId: `f${index}` })),
   links: Array.from({ length: count }, (_, index) => ({ from: `S${index}`, to: `S${(index + 1) % count}`, ways: [{ text: "Next", when: index % 3 === 0 ? "everything is filled in and right" : "", nodeId: `n${index}` }] })),
 });
 

@@ -21,7 +21,7 @@ const NODE_FIELDS: Array<keyof DesignNode> = [
   "type", "name", "x", "y", "w", "h", "fill", "radius", "opacity", "border", "shadow", "visible", "stack", "text",
   "fontSize", "fontWeight", "textColor", "align", "jsonforms", "icon", "image", "link", "screen", "resize", "hideOn",
   "component", "formSchema", "source", "selector", "liveUrl", "master", "instance", "part",
-  "sizing", "minW", "maxW", "minH", "maxH", "clip", "fontFamily", "lineHeight", "letterSpacing", "runs",
+  "sizing", "minW", "maxW", "minH", "maxH", "clip", "fontFamily", "lineHeight", "letterSpacing", "textKey", "runs",
   "imageFit", "imageFocus", "imageCrop", "properties", "props", "slot",
 ];
 
@@ -87,6 +87,8 @@ export function inferActionLabel(before: DesignDoc, after: DesignDoc): string {
   const jsonformsData = !same(before.jsonforms?.dataSchema, after.jsonforms?.dataSchema);
   const jsonformsMessages = !same(before.jsonforms?.messages, after.jsonforms?.messages);
 
+  const translationsChanged = jsonformsMessages || !same(before.i18n, after.i18n);
+
   if (added.length === 0 && removed.length === 0 && changedNodes.length === 0) {
     if (tokenNames.length === 1) {
       const name = tokenNames[0];
@@ -95,7 +97,7 @@ export function inferActionLabel(before: DesignDoc, after: DesignDoc): string {
       return `Changed token ${name}`;
     }
     if (tokenNames.length > 1) return `Changed ${tokenNames.length} tokens`;
-    if (jsonformsMessages) return "Edited translations";
+    if (translationsChanged) return "Edited translations";
     if (jsonformsData) return "Edited form schema";
     if (nameChanged) return "Renamed design";
     if (usesChanged) return "Changed libraries";
@@ -150,6 +152,7 @@ export function inferActionLabel(before: DesignDoc, after: DesignDoc): string {
       if (changedNodes.length === 1) return `Renamed to "${right.map.get(changedNodes[0])!.node.name}"`;
       return `Renamed ${plural(changedNodes.length, "layer", "layers")}`;
     }
+    if (only("textKey")) return "Edited translations";
     if (only("textColor", "fontSize", "fontWeight", "align", "fontFamily", "lineHeight", "letterSpacing")) return "Changed text style";
     if (only("radius", "opacity", "border", "shadow")) return "Changed style";
     if (only("link")) return "Changed link";

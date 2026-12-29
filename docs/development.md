@@ -177,6 +177,8 @@ bun run slate fmt design.slate --check
 bun run slate check design.slate --strict --json
 bun run slate render design.slate --screen Login --state error --scale 2 -o login-error.png
 bun run slate flow export design.slate --format mermaid
+bun run slate flow export design.slate --format bpmn -o design.bpmn
+bun run slate convert design.slate --to react --out src/i18n
 bun run slate convert form.ui.json --data schema.json --messages messages.json -o form.slate
 bun run slate convert form.slate --to jsonforms
 bun run slate convert messages.json --to properties -o messages.properties

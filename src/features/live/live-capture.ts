@@ -38,6 +38,9 @@ export interface PageCapture {
   url?: string;
   width: number;
   height: number;
+  /** How far the page was scrolled. */
+  scrollX?: number;
+  scrollY?: number;
   background: string;
   layers: CapturedLayer[];
   /** The page had more layers than a capture takes. */
@@ -301,7 +304,7 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
   const top = root.getBoundingClientRect();
   const layers = [...doc.body.children].flatMap((element) => visit(element, { x: top.left, y: top.top }, background, null));
   const url = typeof win.location?.href === "string" ? win.location.href : undefined;
-  return { title: doc.title, ...(url ? { url } : {}), width, height, background, layers, isCut };
+  return { title: doc.title, ...(url ? { url } : {}), width, scrollX: win.scrollX, scrollY: win.scrollY, height, background, layers, isCut };
 }
 
 // ------------------------------------------------------------ in the editor

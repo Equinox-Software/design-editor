@@ -1,6 +1,7 @@
 // The Requirements tab: epics with their stories and pages with their
 // requirements, each with the screens that cover it, and what has none yet.
 
+import { skeleton } from "../../ui/skeleton.ts";
 import { alertBox, type Toast } from "../../ui/alert.ts";
 import type { Editor } from "../../core/state.ts";
 import { findNode } from "../../core/model.ts";
@@ -316,7 +317,8 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
       box.append(title, list);
       boxes.push(box);
     }
-    if (boxes.length === 0 && connection?.connected) boxes.push(el("p", "empty-note", isLoading ? "Loading…" : sources.length === 0 ? "Add an epic, a project or a Confluence page above to see what is designed and what is missing." : editor.tracked.length === 0 ? "Nothing found in these sources." : "Nothing here fits the filter."));
+    if (boxes.length === 0 && isLoading) boxes.push(skeleton("requirements"));
+    else if (boxes.length === 0 && connection?.connected) boxes.push(el("p", "empty-note", sources.length === 0 ? "Add an epic, a project or a Confluence page above to see what is designed and what is missing." : editor.tracked.length === 0 ? "Nothing found in these sources." : "Nothing here fits the filter."));
     groupsBox.replaceChildren(...boxes);
     const items = groups.flatMap((entry) => (entry.items.length > 0 || !entry.head ? entry.items : [entry.head]));
     const designed = items.filter((item) => coverage.has(item.ref)).length;

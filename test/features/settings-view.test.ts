@@ -120,6 +120,17 @@ describe("settings view structure", () => {
     expect([...container.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "Reset this section")!.disabled).toBe(true);
   });
 
+  test("the autosave interval can only be set while autosave is on", () => {
+    const { select, row } = setup();
+    select("files");
+    const interval = row("Autosave interval").querySelector<HTMLInputElement>("input")!;
+    expect(interval.disabled).toBe(true);
+    const autoSave = row("Save automatically").querySelector<HTMLInputElement>("input")!;
+    autoSave.checked = true;
+    autoSave.dispatchEvent(new window.Event("change") as unknown as Event);
+    expect(interval.disabled).toBe(false);
+  });
+
   test("reset all settings restores every section and keeps the active section", () => {
     const { container, select, row, section, get, changes } = setup({ snapCenters: false, autoSave: true, codeLanguage: "fr" });
     select("files");

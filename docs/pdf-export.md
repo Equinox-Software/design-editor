@@ -6,7 +6,7 @@ option.
 
 ## What is in it
 
-- **Map of the screens** with a picture of each screen and the ways between them. A click
+- **Map of the screens** with their states and the ways between them. A click
   on a screen opens its page.
 - **User stories** with their steps, pictures and expected results.
 - **One section per screen**: where it sits on the map, a picture of every state, what

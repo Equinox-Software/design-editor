@@ -1,10 +1,11 @@
-// The map of the screens: a card with a picture for each, and lines that say what
-// leads where. A small version shows where a single screen sits on it.
+// The map of the screens: a card for each, and lines that say what leads where. A
+// small version shows where a single screen sits on it. `drawGraph` draws other
+// charts of the same screens too.
 
 import type { DesignDoc } from "../core/model.ts";
 import { DEFAULT_STATE, type FlowReport } from "../core/flow.ts";
 import { escapeXml, estimateTextWidth, wrapText, type TextWidth } from "./export-image.ts";
-import { layoutGraph, type GraphLink, type GraphNode } from "./graph-layout.ts";
+import { layoutGraph, type DrawnLink, type GraphLink, type GraphNode } from "./graph-layout.ts";
 
 export interface MapScreen {
   id: string;
@@ -13,7 +14,7 @@ export interface MapScreen {
   isStart: boolean;
   /** `missing` is linked but not drawn, `rest` stands for screens that are left out. */
   kind: "screen" | "missing" | "rest";
-  frame: { id: string; w: number; h: number } | null;
+  frameId: string | null;
 }
 
 export interface MapWay {
@@ -51,19 +52,14 @@ export interface MapPicture {
   areas: MapArea[];
 }
 
-/**
- * `tall` and `wide` cards have a picture on top or on the left and lines say what
- * they stand for; `small` ones are only names.
- */
-export type MapCards = "tall" | "wide" | "small";
+/** `full` cards name the states and lines say what they stand for; `small` ones are only names. */
+export type MapCards = "full" | "small";
 
 export interface MapOptions {
   cards: MapCards;
   direction: "LR" | "TD";
   /** The screen to point out, with the lines from and to it. */
   current?: string;
-  /** An address or the markup of an SVG for a frame. */
-  pictureOf?: (frameId: string) => string | null;
   textWidth?: TextWidth;
   /** Leaves room for a page number beside each name. */
   hasPages?: boolean;
@@ -75,7 +71,7 @@ export function screenMapOf(flow: FlowReport, doc: DesignDoc): ScreenMap {
   const screens = flow.screens.map((screen): MapScreen => {
     const frame = screen.frames.map((id) => frames.get(id)!).find((entry) => entry.visible);
     const states = screen.states.map((state) => state.name);
-    return { id: screen.id, states: states.length > 1 || states[0] !== DEFAULT_STATE ? states : [], isStart: flow.start === screen.id, kind: "screen", frame: frame ? { id: frame.id, w: frame.w, h: frame.h } : null };
+    return { id: screen.id, states: states.length > 1 || states[0] !== DEFAULT_STATE ? states : [], isStart: flow.start === screen.id, kind: "screen", frameId: frame?.id ?? null };
   });
   const known = new Set(screens.map((screen) => screen.id));
   const links = new Map<string, MapLink>();
@@ -83,7 +79,7 @@ export function screenMapOf(flow: FlowReport, doc: DesignDoc): ScreenMap {
     if (edge.from === edge.to) continue;
     if (!known.has(edge.to)) {
       known.add(edge.to);
-      screens.push({ id: edge.to, states: [], isStart: false, kind: "missing", frame: null });
+      screens.push({ id: edge.to, states: [], isStart: false, kind: "missing", frameId: null });
     }
     const key = JSON.stringify([edge.from, edge.to]);
     const link = links.get(key) ?? { from: edge.from, to: edge.to, ways: [] };
@@ -100,7 +96,7 @@ export function mapAround({ screens, links }: ScreenMap, id: string, most = 5): 
   const side = (near: string[], rest: string): { shown: string[]; left: MapScreen[] } => {
     if (near.length <= most) return { shown: near, left: [] };
     const shown = near.slice(0, most - 1);
-    return { shown, left: [{ id: rest, states: [], isStart: false, kind: "rest", frame: null }] };
+    return { shown, left: [{ id: rest, states: [], isStart: false, kind: "rest", frameId: null }] };
   };
   const from = links.filter((link) => link.to === id).map((link) => link.from);
   const to = links.filter((link) => link.from === id && !from.includes(link.to)).map((link) => link.to);
@@ -117,102 +113,72 @@ export function mapAround({ screens, links }: ScreenMap, id: string, most = 5): 
   };
 }
 
-interface Card extends GraphNode {
-  screen: MapScreen;
-  name: string[];
-  /** Where the line of its name is. */
-  baseline: number;
-}
-
 interface Line {
   text: string;
   nodeId: string;
   isCondition: boolean;
 }
 
-interface Way extends GraphLink {
+/** A line of a chart between things that belong to two screens, by their number on the map. */
+export interface ChartLink extends GraphLink {
+  screens: { from: number; to: number };
   lines: Line[];
 }
 
 const PAD = 14;
-const NAME = 12;
+const NAME = 12.5;
 const SMALL = 10.5;
 const PAGE_ROOM = 30;
 const LABEL_WIDTH = 140;
 const MOST_WAYS = 4;
 
-const fmt = (value: number): string => String(Math.round(value * 10) / 10);
+export const fmt = (value: number): string => String(Math.round(value * 10) / 10);
 
-function shorten(text: string, maxWidth: number, size: number, weight: number, textWidth: TextWidth): string {
+export function shorten(text: string, maxWidth: number, size: number, weight: number, textWidth: TextWidth): string {
   if (textWidth(text, size, weight) <= maxWidth) return text;
   let cut = text;
   while (cut.length > 1 && textWidth(`${cut}…`, size, weight) > maxWidth) cut = cut.slice(0, -1);
   return `${cut.trimEnd()}…`;
 }
 
-/** Phones get a picture that is higher than wide, all others the opposite. */
-function pictureSize(screens: MapScreen[], cards: MapCards): { w: number; h: number } {
-  const ratios = screens.flatMap(({ frame }) => (frame ? [frame.w / frame.h] : [])).sort((a, b) => a - b);
-  const isPhone = (ratios[Math.floor(ratios.length / 2)] ?? 1) < 0.9;
-  if (cards === "tall") return isPhone ? { w: 116, h: 150 } : { w: 168, h: 105 };
-  return isPhone ? { w: 58, h: 82 } : { w: 104, h: 66 };
-}
+let markers = 0;
 
-let pictures = 0;
-
-/** Puts a drawn SVG or an image into a box, its top left first. */
-function pictureIn(source: string, { x, y, w, h }: { x: number; y: number; w: number; h: number }): string {
-  const place = `x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" preserveAspectRatio="xMidYMin slice"`;
-  const drawn = /^\s*<svg\b([^>]*)>([^]*)<\/svg>\s*$/.exec(source);
-  if (!drawn) return `<image ${place} href="${escapeXml(source)}"/>`;
-  const prefix = `map-${++pictures}-`;
-  const box = /viewBox="[^"]*"/.exec(drawn[1])?.[0] ?? "";
-  const font = /font-family='[^']*'/.exec(drawn[1])?.[0] ?? "";
-  const body = drawn[2].replace(/ id="([^"]+)"/g, ` id="${prefix}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${prefix}$1)`).replace(/href="#([^"]+)"/g, `href="#${prefix}$1"`);
-  return `<svg ${place} ${box} ${font}>${body}</svg>`;
-}
-
-function linesOf(ways: MapWay[], textWidth: TextWidth): Line[] {
+/** What a line says, broken to fit, with the room it takes. */
+export function linkLabel(ways: MapWay[], textWidth: TextWidth): Pick<ChartLink, "lines" | "label"> {
   const wrap = (text: string): string[] => wrapText(text, LABEL_WIDTH, SMALL, 500, textWidth);
   const lines = ways.slice(0, ways.length > MOST_WAYS ? MOST_WAYS - 1 : MOST_WAYS).flatMap(({ text, when, nodeId }) => [
     ...wrap(text).map((line) => ({ text: line, nodeId, isCondition: false })),
     ...(when ? wrap(`when ${when}`).map((line) => ({ text: line, nodeId, isCondition: true })) : []),
   ]);
   if (ways.length > MOST_WAYS) lines.push({ text: `and ${ways.length - MOST_WAYS + 1} more`, nodeId: ways[MOST_WAYS - 1].nodeId, isCondition: false });
-  return lines;
+  return { lines, label: lines.length > 0 ? { w: Math.max(...lines.map((line) => textWidth(line.text, SMALL, 500))) + 18, h: lines.length * 14 + 8 } : null };
 }
 
-export function drawScreenMap(map: ScreenMap, { cards, direction, current, pictureOf, textWidth = estimateTextWidth, hasPages }: MapOptions): MapPicture {
-  const isSmall = cards === "small";
-  const picture = pictureSize(map.screens, cards);
-  const hasStates = !isSmall && map.screens.some((screen) => screen.states.length > 0);
-  const pageRoom = hasPages ? PAGE_ROOM : 0;
-  const numberOf = new Map(map.screens.map((screen, index) => [screen.id, index]));
+export interface ChartOptions<N extends GraphNode> {
+  direction: "LR" | "TD";
+  /** Lines run at right angles. */
+  isSquare?: boolean;
+  /** Tells apart what belongs to a screen that is pointed out. */
+  toneOf?: (screens: { from: number; to: number }) => "near" | "far" | "";
+  draw: (node: N) => string;
+}
 
-  const nodes = map.screens.map((screen): Card => {
-    const place = { id: screen.id, x: 0, y: 0, baseline: 0, screen };
-    if (isSmall || screen.kind !== "screen") {
-      const name = shorten(screen.id, 150, NAME, 600, textWidth);
-      return { ...place, name: [name], w: Math.max(56, textWidth(name, NAME, 600) + 24 + (screen.kind === "screen" ? pageRoom : 0)), h: 30 };
-    }
-    if (cards === "tall") return { ...place, name: [shorten(screen.id, picture.w - 20 - pageRoom, NAME, 600, textWidth)], w: picture.w, h: picture.h + (hasStates ? 44 : 30) };
-    const name = wrapText(screen.id, 104, NAME, 600, textWidth);
-    return { ...place, name: name.length > 2 ? [name[0], shorten(name.slice(1).join(" "), 104, NAME, 600, textWidth)] : name, w: picture.w + 126, h: picture.h };
-  });
+export interface Chart<L extends GraphLink> {
+  svg: string;
+  w: number;
+  h: number;
+  links: Array<DrawnLink<L>>;
+}
 
-  const linked = new Set(map.links.flatMap(({ from, to }) => [from, to]));
+/** Lays out nodes, puts those without a line in rows below, and draws them with their lines and labels. */
+export function drawGraph<N extends GraphNode, L extends ChartLink>(nodes: N[], links: L[], { direction, isSquare, toneOf = () => "", draw }: ChartOptions<N>): Chart<L> {
+  const linked = new Set(links.flatMap(({ from, to }) => [from, to]));
   const joined = nodes.filter((node) => linked.has(node.id));
   const alone = nodes.filter((node) => !linked.has(node.id));
-  const ways = map.links.map(({ from, to, ways: all }): Way => {
-    const lines = isSmall ? [] : linesOf(all, textWidth);
-    const label = lines.length > 0 ? { w: Math.max(...lines.map((line) => textWidth(line.text, SMALL, 500))) + 16, h: lines.length * 14 + 6 } : null;
-    return { from, to, lines, label };
-  });
-  const drawn = joined.length > 0 ? layoutGraph(joined, ways, direction) : { width: 0, height: 0, links: [] };
-
-  // Screens nothing leads to or from go in rows below, as wide as the rest of the map.
+  const drawn = joined.length > 0 ? layoutGraph(joined, links, direction, isSquare) : { width: 0, height: 0, links: [] };
   let { width, height } = drawn;
   const parts: string[] = [];
+
   if (alone.length > 0) {
     const across = Math.max(width, Math.min(alone.length, Math.ceil(Math.sqrt(alone.length * 2))) * (alone[0].w + 20) + PAD * 2);
     let x = PAD;
@@ -225,7 +191,7 @@ export function drawScreenMap(map: ScreenMap, { cards, direction, current, pictu
     for (const node of alone) {
       if (x > PAD && x + node.w > across - PAD) {
         x = PAD;
-        y += row + 24;
+        y += row + 20;
         row = 0;
       }
       Object.assign(node, { x, y });
@@ -236,76 +202,110 @@ export function drawScreenMap(map: ScreenMap, { cards, direction, current, pictu
     height = y + row + PAD;
   }
 
-  const isNear = ({ from, to }: { from: string; to: string }): boolean => from === current || to === current;
-  const near = new Set(ways.filter(isNear).flatMap(({ from, to }) => [from, to]));
-  const tone = (isClose: boolean): string => (current === undefined ? "" : isClose ? " near" : " far");
-  const mark = `map-arrow-${++pictures}`;
-  const arrow = (id: string, name: string): string => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="${name}" d="M 1 1 L 9 5 L 1 9 z"/></marker>`;
-  const defs = [arrow(mark, "map-arrow"), arrow(`${mark}-near`, "map-arrow near")];
-
-  for (const { link, path } of [...drawn.links].sort((a, b) => Number(isNear(a.link)) - Number(isNear(b.link)))) {
-    parts.push(`<path class="map-line${tone(isNear(link))}" data-from="${numberOf.get(link.from)}" data-to="${numberOf.get(link.to)}" d="${path}" marker-end="url(#${mark}${current !== undefined && isNear(link) ? "-near" : ""})"/>`);
+  const mark = `map-arrow-${++markers}`;
+  const arrow = (id: string, name: string): string => `<marker id="${id}" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="${name}" d="M 1.5 1.5 L 8.5 5 L 1.5 8.5 z"/></marker>`;
+  const toned = (name: string, link: L): string => [name, toneOf(link.screens)].filter(Boolean).join(" ");
+  const ends = (link: L): string => `data-from="${link.screens.from}" data-to="${link.screens.to}"`;
+  for (const { link, path } of [...drawn.links].sort((a, b) => Number(toneOf(a.link.screens) === "near") - Number(toneOf(b.link.screens) === "near"))) {
+    parts.push(`<path class="${toned("map-line", link)}" ${ends(link)} d="${path}" marker-end="url(#${mark}${toneOf(link.screens) === "near" ? "-near" : ""})"/>`);
   }
   for (const { link, label } of drawn.links) {
     if (!label) continue;
     const { w, h } = link.label!;
     const top = label.y - ((link.lines.length - 1) * 14) / 2;
     const text = link.lines.map((line, index) => `<text class="${line.isCondition ? "map-when" : "map-way"}" data-node="${escapeXml(line.nodeId)}" x="${fmt(label.x)}" y="${fmt(top + index * 14 + SMALL * 0.36)}" text-anchor="middle">${escapeXml(line.text)}</text>`);
-    parts.push(`<g class="map-label${tone(isNear(link))}" data-from="${numberOf.get(link.from)}" data-to="${numberOf.get(link.to)}"><rect x="${fmt(label.x - w / 2)}" y="${fmt(label.y - h / 2)}" width="${fmt(w)}" height="${fmt(h)}" rx="7"/>${text.join("")}</g>`);
+    parts.push(`<g class="${toned("map-label", link)}" ${ends(link)}><rect x="${fmt(label.x - w / 2)}" y="${fmt(label.y - h / 2)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(Math.min(11, h / 2))}"/>${text.join("")}</g>`);
   }
-  for (const node of nodes) {
-    const { screen, x, y, w, h } = node;
-    const classes = ["map-card", `map-${screen.kind}`, screen.id === current ? "current" : tone(near.has(screen.id)).trim(), screen.isStart ? "start" : ""].filter(Boolean).join(" ");
-    const isPlain = isSmall || screen.kind !== "screen";
-    const radius = isPlain ? 9 : 11;
-    const inside: string[] = [`<rect class="map-box" x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${radius}"/>`];
-    const write = (text: string, name: string, tx: number, ty: number): void => void inside.push(`<text class="${name}" x="${fmt(tx)}" y="${fmt(ty)}">${escapeXml(text)}</text>`);
-    if (isPlain) {
-      node.baseline = y + h / 2 + NAME * 0.36;
-      write(node.name[0], "map-name", x + 12, node.baseline);
-    } else {
-      const clip = `map-clip-${++pictures}`;
-      defs.push(`<clipPath id="${clip}"><rect x="${fmt(x + 0.5)}" y="${fmt(y + 0.5)}" width="${fmt(w - 1)}" height="${fmt(h - 1)}" rx="${radius - 0.5}"/></clipPath>`);
-      const source = screen.frame && pictureOf?.(screen.frame.id);
-      const area = { x, y, ...picture };
-      const isTall = cards === "tall";
-      inside.push(
-        `<g clip-path="url(#${clip})"><rect class="map-blank" x="${fmt(x)}" y="${fmt(y)}" width="${picture.w}" height="${picture.h}"/>${source ? pictureIn(source, area) : ""}</g>`,
-        isTall ? `<path class="map-edge" d="M ${fmt(x)} ${fmt(y + picture.h)} h ${picture.w}"/>` : `<path class="map-edge" d="M ${fmt(x + picture.w)} ${fmt(y)} v ${picture.h}"/>`,
-      );
-      const left = isTall ? x + 10 : x + picture.w + 10;
-      const states = screen.states.length > 0 ? shorten(screen.states.join(" · "), isTall ? w - 20 : 106, SMALL, 400, textWidth) : "";
-      let line = isTall ? y + picture.h + 19 : y + h / 2 + NAME * 0.36 - ((node.name.length - 1) * 15 + (states ? 15 : 0)) / 2;
-      node.baseline = isTall ? line : y + h - 9;
-      for (const text of node.name) {
-        write(text, "map-name", left, line);
-        line += 15;
-      }
-      if (states) write(states, "map-states", left, line);
-    }
-    if (screen.isStart) {
-      const badge = textWidth("Start", 9.5, 600) + 12;
-      const left = x + (cards === "wide" ? picture.w + 9 : 8);
-      const middle = y - (isPlain ? 5 : 0);
-      inside.push(`<rect class="map-badge" x="${fmt(left)}" y="${fmt(middle - 8)}" width="${fmt(badge)}" height="16" rx="8"/><text class="map-badge-text" x="${fmt(left + badge / 2)}" y="${fmt(middle + 3.4)}" text-anchor="middle">Start</text>`);
-    }
-    parts.push(`<g class="${classes}" data-screen="${numberOf.get(screen.id)}"><title>${escapeXml(screen.id)}</title>${inside.join("")}</g>`);
-  }
+  parts.push(...nodes.map(draw));
 
-  const w = Math.max(1, Math.ceil(width));
-  const h = Math.max(1, Math.ceil(height));
+  const [w, h] = [Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height))];
+  const defs = `<defs>${arrow(mark, "map-arrow")}${arrow(`${mark}-near`, "map-arrow near")}</defs>`;
+  return { svg: `<svg class="screen-map" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${defs}${parts.join("")}</svg>`, w, h, links: drawn.links };
+}
+
+interface Card extends GraphNode {
+  screen: MapScreen;
+  number: number;
+  name: string;
+  detail: string;
+}
+
+/** Drawn on a tile, 16 by 16. */
+const ICONS = {
+  screen: "M4 2.8h8c.6 0 1 .4 1 1v8.4c0 .6-.4 1-1 1H4c-.6 0-1-.4-1-1V3.8c0-.6.4-1 1-1zM3.2 5.8h9.6",
+  start: "M5.8 4v8l6-4z",
+  missing: "M8 4.2v4.6M8 11.6h.01",
+};
+const CARD = { h: 52, least: 128, most: 216, tile: 28 };
+const TEXT_LEFT = 12 + CARD.tile + 10;
+
+export function drawScreenMap(map: ScreenMap, { cards, direction, current, textWidth = estimateTextWidth, hasPages }: MapOptions): MapPicture {
+  const pageRoom = hasPages ? PAGE_ROOM : 0;
+  const nodes = map.screens.map((screen, number): Card => {
+    const place = { id: screen.id, x: 0, y: 0, screen, number };
+    if (cards === "small" || screen.kind === "rest") {
+      const name = shorten(screen.id, 150, NAME, 600, textWidth);
+      return { ...place, name, detail: "", w: Math.max(56, textWidth(name, NAME, 600) + 24 + (screen.kind === "screen" ? pageRoom : 0)), h: 30 };
+    }
+    const room = CARD.most - TEXT_LEFT - 14 - pageRoom;
+    const name = shorten(screen.id, room, NAME, 600, textWidth);
+    const start = screen.isStart ? "Start" : "";
+    const names = [start, screen.states.join(" · ")].filter(Boolean).join(" · ");
+    const short = [start, screen.states.length > 0 ? `${screen.states.length} states` : ""].filter(Boolean).join(" · ");
+    const detail = screen.kind === "missing" ? "Not drawn yet" : textWidth(names, SMALL, 400) <= room ? names : short;
+    const text = Math.max(textWidth(name, NAME, 600), textWidth(detail, SMALL, 400));
+    return { ...place, name, detail, w: Math.min(CARD.most, Math.max(CARD.least, text + TEXT_LEFT + 14 + pageRoom)), h: CARD.h };
+  });
+
+  const numberOf = new Map(map.screens.map((screen, index) => [screen.id, index]));
+  const links = map.links.map(({ from, to, ways }): ChartLink => ({
+    from,
+    to,
+    screens: { from: numberOf.get(from)!, to: numberOf.get(to)! },
+    ...(cards === "small" ? { lines: [], label: null } : linkLabel(ways, textWidth)),
+  }));
+  const pointed = current === undefined ? undefined : numberOf.get(current);
+  const isNear = ({ from, to }: { from: number; to: number }): boolean => from === pointed || to === pointed;
+  const near = new Set(links.filter((link) => isNear(link.screens)).flatMap(({ from, to }) => [from, to]));
+  const baselineOf = ({ y, h, detail }: Card): number => y + h / 2 + NAME * 0.36 - (detail ? 8 : 0);
+
+  const draw = (card: Card): string => {
+    const { screen, number, name, detail, x, y, w, h } = card;
+    const tone = screen.id === current ? "current" : current === undefined ? "" : near.has(screen.id) ? "near" : "far";
+    const classes = ["map-card", `map-${screen.kind}`, tone, screen.isStart ? "start" : ""].filter(Boolean).join(" ");
+    const isFull = h === CARD.h;
+    const write = (text: string, type: string, left: number, top: number): string => `<text class="${type}" x="${fmt(left)}" y="${fmt(top)}">${escapeXml(text)}</text>`;
+    const inside = [`<rect class="map-box" x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${isFull ? 13 : 9}"/>`];
+    if (isFull) {
+      const icon = ICONS[screen.kind === "missing" ? "missing" : screen.isStart ? "start" : "screen"];
+      inside.push(
+        `<rect class="map-tile" x="${fmt(x + 12)}" y="${fmt(y + 12)}" width="${CARD.tile}" height="${CARD.tile}" rx="8"/>`,
+        `<path class="map-icon" transform="translate(${fmt(x + 18)} ${fmt(y + 18)})" d="${icon}"/>`,
+      );
+    }
+    const left = x + (isFull ? TEXT_LEFT : 12);
+    inside.push(write(name, "map-name", left, baselineOf(card)));
+    if (detail) inside.push(write(detail, "map-states", left, baselineOf(card) + 16));
+    if (screen.isStart && !isFull) {
+      const badge = textWidth("Start", 9.5, 600) + 12;
+      inside.push(`<rect class="map-badge" x="${fmt(x + 8)}" y="${fmt(y - 13)}" width="${fmt(badge)}" height="16" rx="8"/><text class="map-badge-text" x="${fmt(x + 8 + badge / 2)}" y="${fmt(y - 1.6)}" text-anchor="middle">Start</text>`);
+    }
+    return `<g class="${classes}" data-screen="${number}"><title>${escapeXml(screen.id)}</title>${inside.join("")}</g>`;
+  };
+
+  const { svg, w, h } = drawGraph(nodes, links, { direction, toneOf: (ends) => (pointed === undefined ? "" : isNear(ends) ? "near" : "far"), draw });
   return {
-    svg: `<svg class="screen-map" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${defs.join("")}</defs>${parts.join("")}</svg>`,
+    svg,
     w,
     h,
-    areas: nodes.filter((node) => node.screen.kind === "screen").map(({ id, x, y, baseline, w: width, h: height }) => ({ screen: id, x, y, w: width, h: height, page: { x: x + width - 9, y: baseline } })),
+    areas: nodes.filter(({ screen }) => screen.kind === "screen").map((card) => ({ screen: card.id, x: card.x, y: card.y, w: card.w, h: card.h, page: { x: card.x + card.w - 9, y: baselineOf(card) } })),
   };
 }
 
 /** Smaller than this, names cannot be read any more. */
 const READABLE = 0.62;
-/** Pictures are worth smaller names. */
-const LEAST_PICTURE = 0.5;
+/** Cards with states and conditions are worth smaller names. */
+const LEAST_FULL = 0.5;
 
 const scaleOf = ({ w, h }: MapPicture, room: { w: number; h: number }): number => Math.min(1, room.w / w, room.h / h);
 
@@ -321,14 +321,13 @@ export function placeOnMap(map: ScreenMap, id: string, room: { w: number; h: num
 /** The whole map in the form that stays largest in a room. */
 export function fitScreenMap(map: ScreenMap, room: { w: number; h: number }, options: Omit<MapOptions, "cards" | "direction" | "current">): MapPicture {
   const forms: Array<Pick<MapOptions, "cards" | "direction">> = [
-    { cards: "tall", direction: "LR" },
-    { cards: "wide", direction: "TD" },
-    { cards: "tall", direction: "TD" },
+    { cards: "full", direction: "LR" },
+    { cards: "full", direction: "TD" },
     { cards: "small", direction: "TD" },
   ];
   const drawn = forms.map((form) => drawScreenMap(map, { ...options, ...form }));
   const largest = (some: MapPicture[]): MapPicture => some.reduce((best, picture) => (scaleOf(picture, room) > scaleOf(best, room) + 0.05 ? picture : best));
   const names = drawn.pop()!;
-  const withPictures = largest(drawn);
-  return scaleOf(withPictures, room) >= LEAST_PICTURE ? withPictures : largest([withPictures, names]);
+  const full = largest(drawn);
+  return scaleOf(full, room) >= LEAST_FULL ? full : largest([full, names]);
 }

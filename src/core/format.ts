@@ -6,6 +6,7 @@
 
 import { createNode, DEVICES, IMAGE_URL, newCommentId, nextId, walkNodes, RESIZE_X, RESIZE_Y, type BoxShadow, type Comment, type ComponentProperty, type DesignDoc, type DesignNode, type IconRef, type ImageFit, type JsonFormsElement, type LibraryData, type NodeLink, type NodeType, type SizingMode, type StackAlign, type StackJustify, type Story, type TextRun } from "./model.ts";
 import { COMPONENTS } from "./components.ts";
+import { LANGUAGE } from "./i18n.ts";
 import { isMuiVariant, MUI_VARIANTS, muiIcon } from "./mui-icons.ts";
 import { linkInstance, mastersOf, OVERRIDABLE, overridesOf, partKeys, rebuildInstance, type Override } from "./instances.ts";
 
@@ -65,6 +66,7 @@ export const SLATE_PROPERTIES: Record<string, { hint: string; values?: readonly 
   "letter-spacing": { hint: "pixels between letters" },
   align: { hint: "left, center or right", values: ["left", "center", "right"] },
   text: { hint: '"content"' },
+  key: { hint: '"key" of the text in the message files' },
   runs: { hint: "JSON list of formatted pieces of text" },
   icon: { hint: "iconify set name", values: ["iconify", "mui"] },
   link: { hint: '"Screen" it leads to, state "…", when "…"' },
@@ -617,6 +619,9 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
         if (!node.link) fail(lineNo, 'or belongs after "link"');
         node.link = { ...node.link, or: [...(node.link.or ?? []), readTarget(rest, lineNo, "or")] };
         return;
+      case "key":
+        node.textKey = readQuoted(rest, 0, lineNo).value;
+        return;
       case "screen":
         node.screen = { ...node.screen, id: readQuoted(rest, 0, lineNo).value };
         return;
@@ -652,6 +657,28 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
       } catch {
         fail(lineNo, "jf-messages expects valid JSON");
       }
+      continue;
+    }
+
+    if (current === null && line.startsWith("language ")) {
+      const language = line.slice("language ".length).trim();
+      if (!LANGUAGE.test(language)) fail(lineNo, "language expects a language such as de or de_AT");
+      doc.i18n = { language, texts: doc.i18n?.texts ?? {} };
+      continue;
+    }
+
+    if (current === null && line.startsWith("translations ")) {
+      const language = /^translations (\S+) \{$/.exec(line)?.[1];
+      if (!language || !LANGUAGE.test(language)) fail(lineNo, "translations expects a language, e.g. translations de {");
+      const texts: Record<string, string> = {};
+      for (index += 1; lines[index]?.trim() !== "}"; index += 1) {
+        if (index >= lines.length) fail(lineNo, 'unclosed translations - missing "}"');
+        const entry = lines[index].trim();
+        if (entry === "" || entry.startsWith("#")) continue;
+        const key = readQuoted(entry, 0, index + 1);
+        texts[key.value] = readQuoted(entry.slice(key.end).trim(), 0, index + 1).value;
+      }
+      doc.i18n = { language: doc.i18n?.language ?? "en", texts: { ...doc.i18n?.texts, [language]: texts } };
       continue;
     }
 
@@ -876,6 +903,7 @@ function overrideLines(changes: Override, node: DesignNode): string[] {
     // Runs carry the text; the flattened `text` line would only repeat it.
     if (key === "text" && "runs" in changes && node.runs && node.runs.length > 0) continue;
     if (key === "text") lines.push(`text "${escapeQuoted(node.text)}"`);
+    else if (key === "textKey") lines.push(...(node.textKey ? [`key "${escapeQuoted(node.textKey)}"`] : []));
     else if (key === "fill") lines.push(`fill ${node.fill}`);
     else if (key === "textColor") lines.push(`color ${node.textColor}`);
     else if (key === "visible") lines.push(node.visible ? "visible" : "hidden");
@@ -1020,6 +1048,7 @@ function serializeNode(node: DesignNode, depth: number, lines: string[], masters
   // header), every other type defaults to the model's empty text.
   const baselineText = node.type === "text" ? node.name : defaults.text;
   if (node.text !== baselineText) push(`text "${escapeQuoted(node.text)}"`);
+  if (node.textKey) push(`key "${escapeQuoted(node.textKey)}"`);
   if (node.icon) push(iconLine(node.icon));
   if (node.image !== undefined) push(`image "${escapeQuoted(node.image)}"`);
   if (node.imageFit && node.imageFit !== "contain") push(`image-fit ${node.imageFit}`);
@@ -1069,6 +1098,13 @@ export function serializeDesign(doc: DesignDoc): string {
   }
 
   if (doc.jsonforms?.messages && Object.keys(doc.jsonforms.messages).length > 0) lines.push("", `jf-messages ${stableJson(doc.jsonforms.messages)}`);
+
+  if (doc.i18n) {
+    lines.push("", `language ${doc.i18n.language}`);
+    for (const [language, texts] of Object.entries(doc.i18n.texts).sort(([a], [b]) => a.localeCompare(b))) {
+      lines.push("", `translations ${language} {`, ...Object.keys(texts).sort().map((key) => `  "${escapeQuoted(key)}" "${escapeQuoted(texts[key])}"`), "}");
+    }
+  }
 
   const used = new Set<string>();
   walkNodes(doc.root, (node) => {

@@ -37,6 +37,58 @@ describe("design checks", () => {
   });
 });
 
+describe("accessibility and translations", () => {
+  const only = (kind: string, findings: string[]) => findings.filter((finding) => finding.startsWith(kind));
+  const label = (text: string, y: number, link?: DesignNode["link"]) => createNode("text", { name: text, x: 20, y, w: 200, h: 30, text, link });
+
+  test("links need a text or a telling name", () => {
+    const icon = { x: 20, y: 20, w: 40, h: 40, link: { screen: "Cart" } };
+    expect(only("Accessibility", checksFor(createNode("rect", { ...icon, name: "Rectangle 3" })))).toEqual(['Accessibility: Home: "Rectangle 3" leads somewhere but has no text; name it after what it does, for screen readers']);
+    expect(only("Accessibility", checksFor(createNode("rect", { ...icon, name: "Open cart" })))).toEqual([]);
+    expect(only("Accessibility", checksFor(label("Click here", 20, { screen: "Cart" })))[0]).toContain("only says “Click here”");
+  });
+
+  test("the same link text must not lead to different places", () => {
+    expect(only("Accessibility", checksFor(label("Edit", 20, { screen: "A" }), label("Edit", 60, { screen: "A" })))).toEqual([]);
+    expect(only("Accessibility", checksFor(label("Edit", 20, { screen: "A" }), label("Edit", 60, { screen: "B" })))).toHaveLength(1);
+  });
+
+  test("pictures need a description and fields a label", () => {
+    const picture = { x: 20, y: 20, w: 40, h: 40, image: "photo" };
+    expect(only("Accessibility", checksFor(createNode("image", { ...picture, name: "IMG_1.png" })))).toHaveLength(1);
+    expect(only("Accessibility", checksFor(createNode("image", { ...picture, name: "Oak table" })))).toEqual([]);
+    const field = createNode("rect", { name: "Input", component: "input", x: 20, y: 60, w: 200, h: 40 });
+    expect(only("Accessibility", checksFor(field))).toEqual(['Accessibility: Home: "Input" is a field without a label']);
+    expect(only("Accessibility", checksFor(field, label("Email", 30)))).toEqual([]);
+  });
+
+  test("a linked icon needs 3:1", () => {
+    const icon = createNode("icon", { name: "Open cart", x: 20, y: 20, w: 40, h: 40, textColor: "#dddddd" });
+    expect(only("Contrast", checksFor(icon))).toEqual([]);
+    expect(only("Contrast", checksFor({ ...icon, link: { screen: "Cart" } }))[0]).toContain("needs 3:1");
+  });
+
+  test("missing and too long translations are found", () => {
+    const doc = parseDesign(`name "App"
+translations de {
+  "Home_ok" "Ausgesprochen einverstanden mit allem"
+}
+
+frame "Home" 0 0 320 480 {
+  text "Ok" 20 20 40 24 {
+    key "Home_ok"
+    text "OK"
+  }
+  text "Hello" 20 60 200 24 {
+    text "Hello"
+  }
+}
+`);
+    const found = designChecks(doc).filter(({ kind }) => kind === "Translations").map(({ message }) => message);
+    expect(found).toEqual(['1 text has no German translation, such as "Hello"', 'Home: "Ok" does not fit its box in German: "Ausgesprochen einverstanden mit allem"']);
+  });
+});
+
 test("responsive settings and components survive a round trip", () => {
   const source = `name "App"
 

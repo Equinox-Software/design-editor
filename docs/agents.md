@@ -54,13 +54,13 @@ A running editor also answers MCP over HTTP at `http://localhost:4780/mcp`.
 | `layout_check` | overflow beyond a frame, unknown tokens, empty sizes, overlaps |
 | `layout_place`, `layout_stack` | move or resize a node, make a frame a stack |
 | `layout_fit` | the zoom and pan a viewport of a given size would get |
-| `flow_overview`, `flow_export` | read the screens and links, also as Mermaid or JSON |
+| `flow_overview`, `flow_export` | read the screens and links, also as Mermaid, JSON or BPMN 2.0 |
 | `flow_link`, `flow_screen` | link a layer (`when` and `add` for conditions), name a screen or state |
 | `mock_export`, `render_png` | a screen and its states as SVG or PNG |
 | `node_add`, `node_update`, `node_delete` | add, change and remove layers |
 | `token_set`, `component_create` | set a color token, make a reusable component |
 | `checks_run` | the design checks, as text or JSON |
-| `i18n_export` | the texts of a form as `messages.json` or `.properties` |
+| `i18n_export` | the texts in one language as `messages.json` or `.properties` |
 | `form_import`, `form_export`, `form_check` | convert and check JSONForms ui schemas |
 
 Node ids are index paths (`0`, `0.1`, `0.1.2`). Tools take the design inline (`design`) or from

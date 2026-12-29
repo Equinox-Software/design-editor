@@ -69,6 +69,7 @@ import { downloadFile, rasterize } from "./platform/rasterize.ts";
 import { createGitView } from "./features/versions/git-view.ts";
 import { createHistoryView } from "./features/versions/history-view.ts";
 import { createTrackingView } from "./features/tracking/tracking-view.ts";
+import { createTranslationsView } from "./features/translations/translations-view.ts";
 import { countOverrides, createComponent, detachCopy, dissolveComponent, insertCopy, insertKitComponent, renderComponents, resetCopy, selectedCopy } from "./features/components/component-view.ts";
 import { componentObstacle, mastersOf } from "./core/instances.ts";
 import { ask } from "./ui/dialog.ts";
@@ -261,7 +262,8 @@ const liveView = createLiveView({
   captureBox: $<HTMLButtonElement>('#live-capture-popover [data-capture="box"]'),
   record: $<HTMLButtonElement>('#live-capture-popover [data-capture="record"]'),
   dots: $<HTMLInputElement>("#live-dots"),
-  recording: $<HTMLElement>("#live-recording"),
+  recording: $<HTMLButtonElement>("#live-recording"),
+  loading: $<HTMLElement>("#live-loading"),
   boxOverlay: $<HTMLElement>("#live-box-overlay"),
   boxSelection: $<HTMLElement>("#live-box-selection"),
   captured: addCapturedScreen,
@@ -301,6 +303,7 @@ const projectBadge = $<HTMLButtonElement>("#project-badge");
 const iconsPanel = $<HTMLElement>("#icons-panel");
 const iconsBody = $<HTMLElement>("#icons-body");
 const iconsSummary = $<HTMLElement>("#icons-summary");
+const textsPanel = $<HTMLElement>("#texts-panel");
 const historyButton = $<HTMLButtonElement>("#history-open");
 const historyPanel = $<HTMLElement>("#history-panel");
 const historyList = $<HTMLElement>("#history-list");
@@ -337,7 +340,7 @@ const preview = createPreview(
     close: $<HTMLButtonElement>("#preview-close"),
     story: $<HTMLElement>("#preview-story"),
   },
-  { doc: () => editor.doc, look: () => editor.look, toast, update: (change) => editor.update(change), toggled: onPreviewToggled },
+  { doc: () => editor.doc, revision: () => editor.docRevision, look: () => editor.look, toast, update: (change) => editor.update(change), toggled: onPreviewToggled },
 );
 const agentNotify = $<HTMLButtonElement>("#agent-notify");
 const fileInput = $<HTMLInputElement>("#file-input");
@@ -487,8 +490,9 @@ function render(): void {
     if (!componentsPanel.classList.contains("hidden")) showComponents();
     findView.render();
     if (!overviewPanel.classList.contains("hidden")) renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
-    if (!screensPanel.classList.contains("hidden")) renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText, exportScreenImage);
+    if (!screensPanel.classList.contains("hidden")) renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText, exportScreenImage, (name, text) => downloadText(name, text, "application/xml"));
     if (!requirementsPanel.classList.contains("hidden") && !(containsFocus(requirementsPanel) && document.activeElement instanceof HTMLInputElement)) trackingView.render();
+    if (!textsPanel.classList.contains("hidden")) textsView.render();
     if (!iconsPanel.classList.contains("hidden")) renderIconBrowser(editor, iconsBody, iconsSummary, { onPick: pickIcon });
   }
   if (editor.isPending()) syncInspectorGeometry(editor, inspector);
@@ -580,10 +584,27 @@ editor.onChange(() => {
       .then((saved) => {
         if (saved && !historyPanel.classList.contains("hidden")) void loadRecoveryList();
       });
-    window.clearTimeout(autoSaveTimer);
-    if (settings.autoSave && session.isDirty()) autoSaveTimer = window.setTimeout(() => void session.save(), settings.autoSaveInterval * 1000);
   }, 400);
+  planAutoSave();
 });
+
+/** Saves once per interval while there are unsaved changes, however long the editing goes on. */
+function planAutoSave(): void {
+  if (!settings.autoSave || !editor.file) {
+    window.clearTimeout(autoSaveTimer);
+    autoSaveTimer = 0;
+    return;
+  }
+  autoSaveTimer ||= window.setTimeout(() => {
+    autoSaveTimer = 0;
+    session.check(serializeDesign(editor.doc));
+    if (!session.isDirty()) return;
+    void session.save(undefined, true).then((isSaved) => {
+      // Changes made while the file was written wait for the next round.
+      if (isSaved && session.isDirty()) planAutoSave();
+    });
+  }, settings.autoSaveInterval * 1000);
+}
 
 // The icon catalogs load asynchronously; a new icon or set repaints the view.
 icons.onChange(() => scheduleRender());
@@ -832,8 +853,13 @@ function changeSettings(next: Settings): void {
       toast("This browser does not allow notifications of this page", "warning");
     });
   }
+  const isNewPace = next.autoSave !== settings.autoSave || next.autoSaveInterval !== settings.autoSaveInterval;
   applySettings(next);
   saveSettings(browserLocal, next);
+  if (!isNewPace) return;
+  window.clearTimeout(autoSaveTimer);
+  autoSaveTimer = 0;
+  planAutoSave();
 }
 applySettings(settings);
 function openDocs(slug?: string): void {
@@ -1167,6 +1193,12 @@ const historyView = createHistoryView(editor, $<HTMLElement>("#history-body"), $
   remote: async (project) => (await gitView.info(project))?.url ?? null,
 });
 
+const textsView = createTranslationsView(editor, $<HTMLElement>("#texts-body"), $<HTMLElement>("#texts-summary"), {
+  toast,
+  jump: (id) => jumpToNode(id),
+  preview: (language) => preview.openIn(language),
+});
+
 const projectsView = createProjectsView(projectsBody, {
   gitRow: gitView.row,
   openFile: async (project, path, text, version) => {
@@ -1255,7 +1287,7 @@ projectsPanel.addEventListener("keydown", (event) => {
   projectsToggle.focus();
 });
 
-type Tab = "canvas" | "code" | "tokens" | "overview" | "checks" | "screens" | "requirements" | "history" | "live" | "jsonforms" | "rust" | "icons" | "components" | "settings" | "docs";
+type Tab = "canvas" | "code" | "tokens" | "overview" | "checks" | "screens" | "requirements" | "history" | "live" | "jsonforms" | "rust" | "icons" | "texts" | "components" | "settings" | "docs";
 
 const setTab = (tab: Tab): void => {
   // The drawers belong to the canvas; another view puts them away.
@@ -1294,6 +1326,7 @@ const setTab = (tab: Tab): void => {
   jsonformsPanel.classList.toggle("hidden", tab !== "jsonforms");
   rustPanel.classList.toggle("hidden", tab !== "rust");
   iconsPanel.classList.toggle("hidden", tab !== "icons");
+  textsPanel.classList.toggle("hidden", tab !== "texts");
   componentsPanel.classList.toggle("hidden", tab !== "components");
   settingsPanel.classList.toggle("hidden", tab !== "settings");
   docsPanel.classList.toggle("hidden", tab !== "docs");
@@ -1302,11 +1335,12 @@ const setTab = (tab: Tab): void => {
   }
   if (tab === "overview") renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
   if (tab === "checks") showChecks();
-  if (tab === "screens") renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText, exportScreenImage);
+  if (tab === "screens") renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText, exportScreenImage, (name, text) => downloadText(name, text, "application/xml"));
   if (tab === "requirements") trackingView.show();
   if (tab === "history") historyView.show();
   if (tab === "live") liveView.show();
   if (tab === "icons") renderIconBrowser(editor, iconsBody, iconsSummary, { onPick: pickIcon });
+  if (tab === "texts") textsView.render();
   if (tab === "jsonforms") showJsonForms();
   if (tab === "rust") generateEgui();
   if (tab === "components") showComponents();
@@ -2362,6 +2396,7 @@ function collectCommands(): Command[] {
   for (const spec of componentsFor(activeFramework())) add("Component", `Add ${spec.label}`, () => insertComponent(spec.id));
   add("Action", "Open settings", () => setTab("settings"));
   add("Action", "Open checks", () => setTab("checks"));
+  add("Action", "Open texts and translations", () => setTab("texts"));
   add("Action", "Documentation", () => openDocs());
   add("Action", "Changelog", () => openDocs("changelog"));
   add("Action", "Theme and screens", () => {

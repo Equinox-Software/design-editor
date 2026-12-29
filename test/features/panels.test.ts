@@ -409,11 +409,13 @@ describe("checks panel", () => {
     expect(overview.querySelector(".checks-eyebrow")?.textContent).toBe("Accessibility audit");
     expect(overview.querySelector(".checks-overview-title")?.textContent).toBe("All clear");
     expect(overview.querySelector(".checks-overview-copy")?.textContent).toContain("No findings - contrast, text, sizes, links and viewports look fine.");
-    expect([...overview.querySelectorAll(".checks-stat")].map((chip) => chip.textContent)).toEqual(["0 errors", "0 warnings", "8 areas"]);
+    expect([...overview.querySelectorAll(".checks-stat")].map((chip) => chip.textContent)).toEqual(["0 errors", "0 warnings", "10 areas"]);
     expect(container.querySelectorAll(".check-group")).toHaveLength(0);
     expect(container.querySelector(".checks-covered-title")?.textContent).toBe("Checked areas");
     expect([...container.querySelectorAll(".checks-covered-item strong")].map((item) => item.textContent)).toEqual([
       "Contrast",
+      "Accessibility",
+      "Translations",
       "Text",
       "Layout",
       "Targets",

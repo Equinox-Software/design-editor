@@ -78,8 +78,7 @@ function picturesOf(report: Report, textWidth: TextWidth): Map<string, Picture> 
   const scale = pictureScale(states.length);
   const found = new Map<string, Picture>(states.map(({ frameId, picture }) => [frameId, { svg: picture.svg, w: picture.width, h: picture.height, scale }]));
   const { map } = report;
-  const drawn = new Map(states.map(({ frameId, picture }) => [frameId, picture.svg]));
-  if (map && !report.isPartial) found.set(FLOW_PICTURE, { ...mapDiagram(map, (id) => drawn.get(id) ?? null, textWidth), scale: FLOW_SCALE });
+  if (map && !report.isPartial) found.set(FLOW_PICTURE, { ...mapDiagram(map, textWidth), scale: FLOW_SCALE });
   for (const screen of report.screens) {
     const place = map && placeDiagram(map, screen.name, textWidth);
     if (place) found.set(placePicture(screen.states[0].frameId), { ...place, scale: FLOW_SCALE });

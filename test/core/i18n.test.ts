@@ -28,7 +28,7 @@ describe("message catalogs", () => {
     expect(messagesToJson(messages)).toContain('"plant.name": "Pflanzenname"');
     const properties = messagesToProperties(messages);
     expect(properties).toContain("plant.name=Pflanzenname");
-    expect(properties).toContain("\\u00df");
+    expect(properties).toContain("\\u00DF");
     expect(parseProperties(properties)).toEqual(messages);
     expect(parseProperties(messagesToProperties({ "a.b": "one\ntwo", spaced: " leading" }))).toEqual({ "a.b": "one\ntwo", spaced: " leading" });
   });

@@ -1,6 +1,7 @@
 // The History tab: every saved version of the open design by day, with what
 // changed in it in words and pictures, to compare or to bring back.
 
+import { skeleton } from "../../ui/skeleton.ts";
 import { alertBox, type Toast } from "../../ui/alert.ts";
 import type { Editor } from "../../core/state.ts";
 import type { DesignDoc } from "../../core/model.ts";
@@ -179,7 +180,7 @@ export function createHistoryView(editor: Editor, container: HTMLElement, summar
       glyphButton("link-btn", "restore", "Bring back", "Bring this version back onto the canvas", () => void bringBack(entry)),
     );
     const holder = el("div", "history-what");
-    holder.append(el("p", "track-note", "…"));
+    holder.append(skeleton("changes"));
     item.append(head, holder);
     return { item, holder };
   };
@@ -220,7 +221,7 @@ export function createHistoryView(editor: Editor, container: HTMLElement, summar
     summary.textContent = entries ? `${entries.length} ${entries.length === 1 ? "version" : "versions"} of ${editor.file.path}` : "";
     const parts: HTMLElement[] = [saveForm()];
     if (failure) parts.push(alertBox("error", failure));
-    else if (!entries) parts.push(el("p", "track-note", "Loading…"));
+    else if (!entries) parts.push(skeleton("versions"));
     else if (entries.length === 0) parts.push(el("p", "empty-note", "No versions yet. Each save makes one."));
     const holders = new Map<string, HTMLElement>();
     let day = "";

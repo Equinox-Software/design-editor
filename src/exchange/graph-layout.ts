@@ -8,6 +8,8 @@ export interface GraphNode {
   /** Top left corner, set by the layout. */
   x: number;
   y: number;
+  /** Lines meet at the middle of its sides, as on a diamond or a circle. */
+  isPointed?: boolean;
 }
 
 export interface GraphLink {
@@ -19,6 +21,8 @@ export interface GraphLink {
 export interface DrawnLink<L extends GraphLink> {
   link: L;
   path: string;
+  /** Corners of the line when it runs at right angles. */
+  points: Array<{ x: number; y: number }>;
   /** Center of the label. */
   label: { x: number; y: number } | null;
 }
@@ -112,6 +116,14 @@ function roundedPath(points: ReadonlyArray<readonly [number, number]>, radius = 
   return `${parts.join(" ")} L ${round(x)} ${round(y)}`;
 }
 
+/** Leaves out points on a straight line between their neighbors. */
+const withoutBends = (points: ReadonlyArray<readonly [number, number]>): Array<readonly [number, number]> =>
+  points.filter(([x, y], index) => {
+    const [before, after] = [points[index - 1], points[index + 1]];
+    if (!before || !after) return true;
+    return !((Math.abs(before[0] - x) < 0.5 && Math.abs(after[0] - x) < 0.5) || (Math.abs(before[1] - y) < 0.5 && Math.abs(after[1] - y) < 0.5));
+  });
+
 /** Moves centers apart until the labels do not overlap, keeping their middle. */
 function spread(labels: Array<{ center: number; size: number }>): void {
   labels.sort((a, b) => a.center - b.center);
@@ -130,8 +142,9 @@ function spread(labels: Array<{ center: number; size: number }>): void {
  * along `cross`. Lines to the next rank are curves through the gap between them;
  * all others leave into the gap, run in a lane beside the nodes and come back in
  * front of their target: those that skip ranks on one side, those back on the other.
+ * `isSquare` draws the curves at right angles too.
  */
-export function layoutGraph<N extends GraphNode, L extends GraphLink>(nodes: N[], links: L[], direction: string): GraphLayout<L> {
+export function layoutGraph<N extends GraphNode, L extends GraphLink>(nodes: N[], links: L[], direction: string, isSquare = false): GraphLayout<L> {
   const horizontal = direction === "LR" || direction === "RL";
   const reversed = direction === "BT" || direction === "RL";
   const columns = orderedRanks(nodes, links);
@@ -178,7 +191,7 @@ export function layoutGraph<N extends GraphNode, L extends GraphLink>(nodes: N[]
     }
   }
 
-  const drawn: Array<{ link: L; points: Point[]; isCurve: boolean; label: Point | null }> = [];
+  const drawn: Array<{ link: L; points: Point[]; curve?: Point[]; label: Point | null }> = [];
   for (const [node, all] of loops) {
     const [middle, center] = middleOf.get(node)!;
     const edge = center - crossOf(node) / 2;
@@ -187,7 +200,7 @@ export function layoutGraph<N extends GraphNode, L extends GraphLink>(nodes: N[]
       const reach = Math.min(12, mainOf(node) / 4) + index * 5;
       const size = link.label ? crossOf(link.label) : 0;
       labelEdge -= size;
-      drawn.push({ link, isCurve: false, points: [[middle - reach, edge], [middle - reach, edge - LOOP], [middle + reach, edge - LOOP], [middle + reach, edge]], label: link.label ? [middle, labelEdge + size / 2] : null });
+      drawn.push({ link, points: [[middle - reach, edge], [middle - reach, edge - LOOP], [middle + reach, edge - LOOP], [middle + reach, edge]], label: link.label ? [middle, labelEdge + size / 2] : null });
     }
   }
 
@@ -208,8 +221,10 @@ export function layoutGraph<N extends GraphNode, L extends GraphLink>(nodes: N[]
       const bend = (middle - start) / 2;
       drawn.push({
         link: route.link,
-        isCurve: true,
-        points: [[fromMain + mainOf(route.from) / 2, fromCross], [start, fromCross], [start + bend, fromCross], [middle - bend, center], [middle, center], [middle + bend, center], [last - bend, toCross], [last, toCross], [toMain - mainOf(route.to) / 2, toCross]],
+        points: route.link.label
+          ? [[fromMain + mainOf(route.from) / 2, fromCross], [start + 6, fromCross], [start + 6, center], [last - 6, center], [last - 6, toCross], [toMain - mainOf(route.to) / 2, toCross]]
+          : [[fromMain + mainOf(route.from) / 2, fromCross], [middle, fromCross], [middle, toCross], [toMain - mainOf(route.to) / 2, toCross]],
+        curve: [[fromMain + mainOf(route.from) / 2, fromCross], [start, fromCross], [start + bend, fromCross], [middle - bend, center], [middle, center], [middle + bend, center], [last - bend, toCross], [last, toCross], [toMain - mainOf(route.to) / 2, toCross]],
         label: route.link.label ? [middle, center] : null,
       });
       before = Math.min(before, center - size / 2);
@@ -243,11 +258,10 @@ export function layoutGraph<N extends GraphNode, L extends GraphLink>(nodes: N[]
       for (const { route, exit, entry, middle } of lane) {
         const [fromMain, fromCross] = middleOf.get(route.from)!;
         const [toMain, toCross] = middleOf.get(route.to)!;
-        const leave = fromCross + side * Math.min(7, crossOf(route.from) / 4);
-        const arrive = toCross + side * Math.min(7, crossOf(route.to) / 4);
+        const leave = fromCross + (route.from.isPointed ? 0 : side * Math.min(7, crossOf(route.from) / 4));
+        const arrive = toCross + (route.to.isPointed ? 0 : side * Math.min(7, crossOf(route.to) / 4));
         drawn.push({
           link: route.link,
-          isCurve: false,
           points: [[fromMain + mainOf(route.from) / 2, leave], [exit, leave], [exit, across], [entry, across], [entry, arrive], [toMain - mainOf(route.to) / 2, arrive]],
           label: route.link.label ? [middle, across] : null,
         });
@@ -273,9 +287,10 @@ export function layoutGraph<N extends GraphNode, L extends GraphLink>(nodes: N[]
   return {
     width: horizontal ? size.main : size.cross,
     height: horizontal ? size.cross : size.main,
-    links: drawn.map(({ link, points, isCurve, label }) => {
+    links: drawn.map(({ link, points, curve, label }) => {
       const [x, y] = label ? place(label) : [0, 0];
-      return { link, path: isCurve ? curvePath(points) : roundedPath(points.map(place)), label: label && { x, y } };
+      const corners = withoutBends(points.map(place));
+      return { link, path: curve && !isSquare ? curvePath(curve) : roundedPath(corners), points: corners.map(([left, top]) => ({ x: left, y: top })), label: label && { x, y } };
     }),
   };
 }

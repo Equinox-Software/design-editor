@@ -20,14 +20,18 @@ const DIAGRAM_CSS = `
 .mm-edge-text { fill: #55534d; font: 11px ${FONT_STACK}; }
 .mm-when { fill: #96650c; font-style: italic; }
 .map-box { fill: #fff; stroke: #cfcbc1; stroke-width: 1.2; }
-.map-blank { fill: #f0eee7; }
-.map-edge { fill: none; stroke: #e3e0d8; }
-.map-name { fill: #1b1b1a; font: 600 12px ${FONT_STACK}; }
+.map-tile { fill: #e6e9fc; }
+.map-icon { fill: none; stroke: #3f5ae0; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.map-card.start .map-tile { fill: #3f5ae0; }
+.map-card.start .map-icon { fill: #fff; stroke: #fff; }
+.map-missing .map-tile { fill: #f0eee7; }
+.map-missing .map-icon { stroke: #a8372d; }
+.map-name { fill: #1b1b1a; font: 600 12.5px ${FONT_STACK}; }
 .map-states { fill: #6b6963; font: 10.5px ${FONT_STACK}; }
 .map-note { fill: #6b6963; font: 600 11px ${FONT_STACK}; }
 .map-line { fill: none; stroke: #a19d93; stroke-width: 1.5; }
 .map-arrow { fill: #a19d93; }
-.map-label rect { fill: #fff; }
+.map-label rect { fill: #fff; stroke: #e3e0d8; }
 .map-way { fill: #1b1b1a; font: 500 10.5px ${FONT_STACK}; }
 .map-when { fill: #96650c; font: italic 10.5px ${FONT_STACK}; }
 .map-missing .map-box, .map-rest .map-box { fill: #faf9f6; stroke-dasharray: 4 3; }
@@ -52,9 +56,9 @@ const styled = (svg: string): string => svg.replace(">", `><style>${DIAGRAM_CSS}
 const PAGE = { w: 640, h: 740 };
 const PLACE = { w: 640, h: 180 };
 
-/** All screens with their pictures. */
-export function mapDiagram(map: ScreenMap, pictureOf: (frameId: string) => string | null, textWidth?: TextWidth): MapPicture {
-  const drawn = fitScreenMap(map, PAGE, { pictureOf, textWidth, hasPages: true });
+/** All screens and the ways between them. */
+export function mapDiagram(map: ScreenMap, textWidth?: TextWidth): MapPicture {
+  const drawn = fitScreenMap(map, PAGE, { textWidth, hasPages: true });
   return { ...drawn, svg: styled(drawn.svg) };
 }
 

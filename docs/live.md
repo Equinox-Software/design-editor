@@ -55,12 +55,13 @@ screen. **Capture ▾** offers media captures of the running app:
   bottom of its content.
 - **Draw box screenshot** - drag a rectangle over the page and save just that
   region as a PNG.
-- **Record video** - records a tab or window you pick from the browser's share
-  dialog and saves it as a `.webm` video. Stop it from the same menu.
+- **Record video** - share this tab in the browser's dialog to record only the
+  page (Chrome and Edge), or pick another tab or window. The red button beside the
+  menu shows the time and stops it. The recording is saved as a `.webm` video.
 - **Show interaction dots** - while connected, presses and holds appear as
   animated dots and key presses as floating key labels in the page, so the
-  recorded video shows what was clicked and typed. They are left out of the
-  screenshots and captures.
+  recorded video shows what was clicked and typed. Keys typed into password and
+  card fields show as `•`. The dots are left out of the screenshots and captures.
 
 A project can remember the address of its app: `Add live app address` on the project card.
 

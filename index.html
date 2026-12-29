@@ -66,7 +66,7 @@
           <div class="island" id="tabs" role="tablist" aria-label="Editor views">
             <button class="tab" id="tab-canvas" data-tab="canvas" role="tab" type="button" aria-selected="true" aria-controls="viewport">Canvas</button>
             <button class="tab" id="tab-flow" data-group="flow" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="screens-panel requirements-panel">Screens</button>
-            <button class="tab" id="tab-library" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="components-panel tokens-panel icons-panel overview-panel">Library</button>
+            <button class="tab" id="tab-library" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="components-panel tokens-panel icons-panel texts-panel overview-panel">Library</button>
             <span class="tab-sep" role="presentation"></span>
             <button class="tab" id="tab-live" data-tab="live" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="live-panel">Live</button>
           </div>
@@ -95,6 +95,7 @@
           <button class="tab" id="tab-components" data-tab="components" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="components-panel">Components</button>
           <button class="tab" id="tab-tokens" data-tab="tokens" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="tokens-panel">Tokens</button>
           <button class="tab" id="tab-icons" data-tab="icons" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="icons-panel">Icons</button>
+          <button class="tab" id="tab-texts" data-tab="texts" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="texts-panel">Texts</button>
           <button class="tab" id="tab-overview" data-tab="overview" data-group="library" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="overview-panel">Usage</button>
           <button class="tab" id="tab-code" data-tab="code" data-group="source" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="code-panel">Slate</button>
           <button class="tab" id="tab-jsonforms" data-tab="jsonforms" data-group="source" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="jsonforms-panel">JSONForms</button>
@@ -108,10 +109,10 @@
         </button>
 
         <button id="checks-open" class="corner-btn checks-corner island" type="button" title="Checks" aria-label="Checks" aria-controls="checks-panel" aria-pressed="false" data-status="ok" data-count="0">
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path class="checks-shield" d="M8 1.7l4.8 1.9v4.1c0 3.1-2 5.3-4.8 6.6-2.8-1.3-4.8-3.5-4.8-6.6V3.6z"/>
-            <path class="checks-ok" d="M5.5 8l1.8 1.8 3.2-3.4"/>
-            <path class="checks-alert" d="M8 5.1v3.6M8 10.8h.1"/>
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <g class="checks-ok"><circle cx="9" cy="9" r="7.5"/><path d="M5.7 9.3l2.3 2.3 4.4-4.8"/></g>
+            <g class="checks-warnings"><path class="shape" d="M9 2.2 16.6 15.4H1.4z"/><path d="M9 7v3.9M9 13.1h.01"/></g>
+            <g class="checks-errors"><path class="shape" d="M6 1.6h6L16.4 6v6L12 16.4H6L1.6 12V6z"/><path d="M9 5.3v4.6M9 12.6h.01"/></g>
           </svg>
           <span class="checks-badge" aria-hidden="true"></span>
         </button>
@@ -279,13 +280,14 @@
                   <label class="live-capture-check"><input id="live-dots" type="checkbox" checked /> Show interaction dots</label>
                 </div>
               </div>
-              <span id="live-recording" class="live-recording hidden" aria-live="polite"></span>
+              <button id="live-recording" class="live-recording hidden" type="button" title="Stop recording"></button>
             </form>
             <span id="live-status" class="overview-summary" aria-live="polite"></span>
           </header>
           <div class="live-body">
             <div class="live-frame-wrap">
               <iframe id="live-frame" title="Live web app"></iframe>
+              <div id="live-loading" class="live-loading hidden"></div>
               <div id="live-box-overlay" class="live-box-overlay hidden" aria-hidden="true">
                 <div id="live-box-selection" class="live-box-selection hidden"></div>
               </div>
@@ -356,6 +358,14 @@
             <span id="icons-summary" class="overview-summary"></span>
           </header>
           <div id="icons-body"></div>
+        </section>
+
+        <section id="texts-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-texts">
+          <header class="code-head">
+            <span>Texts and translations</span>
+            <span id="texts-summary" class="overview-summary"></span>
+          </header>
+          <div id="texts-body"></div>
         </section>
 
         <aside id="projects-panel" class="island hidden" aria-label="Projects">

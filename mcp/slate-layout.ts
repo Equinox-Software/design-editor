@@ -18,6 +18,8 @@ import { parseDesign, serializeDesign } from "../src/core/format.ts";
 import { computeLayout, boundsOf, fitView, type LayoutEntry } from "../src/core/layout.ts";
 import { exportJsonForms, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema } from "../src/exchange/jsonforms.ts";
 import { DEFAULT_STATE, flowSummary, flowToJson, flowToMermaid, linksOf, readFlow, screenIdOf, screenStateOf, setLinks } from "../src/core/flow.ts";
+import { bpmnXml } from "../src/exchange/bpmn.ts";
+import { screenMapOf } from "../src/exchange/screen-map.ts";
 import { mockFramesFor, renderMockImage } from "../src/exchange/export-image.ts";
 import { findNode, walkNodes, type DesignDoc, type DesignNode, type JsonFormsElement } from "../src/core/model.ts";
 import { iconLabel } from "../src/core/icons.ts";
@@ -205,12 +207,12 @@ const TOOLS = [
   {
     name: "flow_export",
     description:
-      "Export the app flow as a Mermaid flowchart (screens, states and labelled links) or as JSON (screens, states, links with the layers that trigger them). Use it to drop the flow into docs, a PR description or a router skeleton.",
+      "Export the app flow as a Mermaid flowchart (screens, states and labelled links) as JSON (screens, states, links with the layers that trigger them) or as a BPMN 2.0 process. Use it to drop the flow into docs, a PR description or a router skeleton.",
     inputSchema: {
       type: "object",
       properties: {
         ...DESIGN_INPUT,
-        format: { type: "string", enum: ["mermaid", "json"], description: "Output format (default mermaid)." },
+        format: { type: "string", enum: ["mermaid", "json", "bpmn"], description: "Output format (default mermaid)." },
       },
     },
   },
@@ -384,12 +386,13 @@ const TOOLS = [
   {
     name: "i18n_export",
     description:
-      "Export the design's i18n messages (the JSONForms translations) as messages.json for React or messages.properties for Java/Tabris. Returns the file content.",
+      "Export the texts of the design in one language, by message key, as messages.json for React or messages.properties for Java/Tabris. Returns the file content.",
     inputSchema: {
       type: "object",
       properties: {
         ...DESIGN_INPUT,
         format: { type: "string", enum: ["json", "properties"], description: "Output format (default json)." },
+        language: { type: "string", description: "Language such as de; the one the design is written in when left out." },
       },
     },
   },
@@ -545,7 +548,8 @@ export function exportFlow(doc: DesignDoc, format: string): string {
   const report = readFlow(doc);
   if (format === "mermaid") return flowToMermaid(report);
   if (format === "json") return JSON.stringify(flowToJson(report), null, 2);
-  throw new Error("format must be mermaid or json");
+  if (format === "bpmn") return bpmnXml(screenMapOf(report, doc), doc.name);
+  throw new Error("format must be mermaid, json or bpmn");
 }
 
 /**
@@ -1037,7 +1041,7 @@ export async function call(name: string, args: Record<string, unknown>): Promise
       return formatChecks(findings, { json: String(args.format ?? "text") === "json", ids: true });
     }
     case "i18n_export":
-      return exportI18n(await loadDesign(args), String(args.format ?? "json"));
+      return exportI18n(await loadDesign(args), String(args.format ?? "json"), args.language === undefined ? undefined : String(args.language));
     case "agent_tasks":
       return listTasks(await loadDesign(args), args.path === undefined ? undefined : String(args.path));
     case "agent_task_done":
