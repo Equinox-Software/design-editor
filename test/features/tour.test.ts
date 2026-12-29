@@ -74,6 +74,8 @@ describe("welcome tour", () => {
     expect(dialog.querySelector("h1#tour-title")?.textContent).toBe(TOUR_STEPS[0].title);
     expect(dialog.querySelector(".tour-progress")?.textContent).toBe(`1 of ${TOUR_STEPS.length}`);
     expect(dialog.querySelector<HTMLButtonElement>(".tour-back")?.disabled).toBe(true);
+    expect(dialog.querySelector(".tour-example-note")?.textContent).toContain("Example project");
+    expect(dialog.querySelector(".tour-example-note")?.textContent).toContain("example project");
     expect(doc.activeElement).toBe(dialog.querySelector(".tour-next"));
 
     const next = dialog.querySelector<HTMLButtonElement>(".tour-next")!;
@@ -125,5 +127,11 @@ describe("welcome tour", () => {
     expect(second).toBe(open);
     expect(doc.querySelectorAll("dialog.tour")).toHaveLength(1);
     open.dialog.close();
+  });
+
+  test("omits the example project note only when asked", () => {
+    const storage = memoryStorage();
+    open = showTour({ storage, example: false });
+    expect(open.dialog.querySelector(".tour-example-note")).toBeNull();
   });
 });

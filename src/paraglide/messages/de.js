@@ -351,6 +351,7 @@
 /** @typedef {{ count: NonNullable<unknown> }} Inspector_Layers_CountInputs */
 /** @typedef {{}} Inspector_Position_SizeInputs */
 /** @typedef {{}} Inspector_RequirementsInputs */
+/** @typedef {{}} Intro_Example_OpenedInputs */
 /** @typedef {{}} LanguageInputs */
 /** @typedef {{}} Language_DeInputs */
 /** @typedef {{}} Language_EnInputs */
@@ -722,6 +723,8 @@
 /** @typedef {{}} Tour_Copy_LayersInputs */
 /** @typedef {{}} Tour_Copy_NavigateInputs */
 /** @typedef {{}} Tour_Copy_WelcomeInputs */
+/** @typedef {{}} Tour_Example_LabelInputs */
+/** @typedef {{}} Tour_Example_NoteInputs */
 /** @typedef {{}} Tour_NextInputs */
 /** @typedef {{ step: NonNullable<unknown>, total: NonNullable<unknown> }} Tour_ProgressInputs */
 /** @typedef {{}} Tour_SkipInputs */
@@ -2160,6 +2163,10 @@ export const inspector_requirements = /** @type {(inputs: Inspector_Requirements
 	return /** @type {LocalizedString} */ (`Anforderungen`)
 };
 
+export const intro_example_opened = /** @type {(inputs: Intro_Example_OpenedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Beispielprojekt für die Einführung geöffnet`)
+};
+
 export const language = /** @type {(inputs: LanguageInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Sprache`)
 };
@@ -3217,11 +3224,11 @@ export const settings_link_theme_hint = /** @type {(inputs: Settings_Link_Theme_
 };
 
 export const settings_link_tour = /** @type {(inputs: Settings_Link_TourInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Willkommenstour`)
+	return /** @type {LocalizedString} */ (`Einführung erneut starten`)
 };
 
 export const settings_link_tour_hint = /** @type {(inputs: Settings_Link_Tour_HintInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Eine kurze Tour durch Leinwand, Ebenen und Inspektor`)
+	return /** @type {LocalizedString} */ (`Öffnet das Beispielprojekt und zeigt die Tour erneut`)
 };
 
 export const settings_look = /** @type {(inputs: Settings_LookInputs) => LocalizedString} */ () => {
@@ -3641,7 +3648,15 @@ export const tour_copy_navigate = /** @type {(inputs: Tour_Copy_NavigateInputs) 
 };
 
 export const tour_copy_welcome = /** @type {(inputs: Tour_Copy_WelcomeInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Slate macht aus deiner Oberfläche lesbare .slate-Dateien direkt neben deinem Code. Ein kurzer Rundgang – etwa 20 Sekunden.`)
+	return /** @type {LocalizedString} */ (`Du siehst ein Beispielprojekt, damit du Slate direkt ausprobieren kannst. Slate macht aus deiner Oberfläche lesbare .slate-Dateien direkt neben deinem Code. Ein kurzer Rundgang – etwa 20 Sekunden.`)
+};
+
+export const tour_example_label = /** @type {(inputs: Tour_Example_LabelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Beispielprojekt`)
+};
+
+export const tour_example_note = /** @type {(inputs: Tour_Example_NoteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Du probierst Slate mit einem Beispielprojekt aus. Erkunde es in Ruhe – dein eigenes Projekt erstellst du, sobald du bereit bist.`)
 };
 
 export const tour_next = /** @type {(inputs: Tour_NextInputs) => LocalizedString} */ () => {
@@ -3681,7 +3696,7 @@ export const tour_tip_rect = /** @type {(inputs: Tour_Tip_RectInputs) => Localiz
 };
 
 export const tour_tip_reopen = /** @type {(inputs: Tour_Tip_ReopenInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Diese Tour unter Einstellungen → Dokumentation und Tastenkürzel erneut öffnen`)
+	return /** @type {LocalizedString} */ (`Diese Tour unter Einstellungen → Dokumentation und Tastenkürzel erneut starten`)
 };
 
 export const tour_tip_select = /** @type {(inputs: Tour_Tip_SelectInputs) => LocalizedString} */ () => {

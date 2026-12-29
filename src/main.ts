@@ -73,7 +73,7 @@ import { createPalette } from "./ui/palette.ts";
 import { keys } from "./ui/shortcut-label.ts";
 import { installTooltips } from "./ui/tooltip.ts";
 import { localizeShell } from "./app/shell-i18n.ts";
-import { maybeShowTour, showTour } from "./tour.ts";
+import { maybeShowTour, shouldShowTour, showTour } from "./tour.ts";
 
 localizeShell();
 initLanguage();
@@ -170,7 +170,7 @@ const settings = createSettingsPanel(editor, views, preferences, looks, {
     docs: () => openDocs(),
     changelog: () => openDocs("changelog"),
     shortcuts: () => openDocs("shortcuts"),
-    tour: () => showTour({ storage: browserLocal }),
+    tour: () => void replayIntro(),
     theme: () => {
       showCanvas();
       theme.open();
@@ -229,6 +229,10 @@ const { session } = files;
 const codeScreens = createCodeScreens(editor, camera, views, { options: codeOptions, opened: () => session.check(), compare: comparisons.withOpen });
 const localFiles = createFiles(editor, session, camera, views);
 const agent = createAgentPanel(editor, session, preferences, jump);
+
+async function replayIntro(): Promise<void> {
+  if (await files.openExample()) showTour({ storage: browserLocal });
+}
 
 // ------------------------------------------------------------ views
 
@@ -365,7 +369,7 @@ const actions: Actions = {
   chooseLook: looks.choose,
   openTheme: () => theme.open(),
   docs: openDocs,
-  welcomeTour: () => showTour({ storage: browserLocal }),
+  welcomeTour: () => void replayIntro(),
   whatsNew: () =>
     void openWhatsNew({
       storage: browserLocal,
@@ -422,8 +426,7 @@ window.addEventListener("editor:toast", (event) => {
   const message = (event as CustomEvent<{ message?: string }>).detail?.message;
   if (message) toast(message);
 });
-editor.onRestored = (copies) =>
-  toast(copies === 1 ? m.toast_restored_copies() : m.toast_restored_copies_many({ count: copies }), "warning");
+editor.onRestored = (copies) => toast(copies === 1 ? m.toast_restored_copies() : m.toast_restored_copies_many({ count: copies }), "warning");
 
 // ------------------------------------------------------------ painting and keeping
 
@@ -490,10 +493,22 @@ const sharedViewport = sharedParams.get("viewport");
 if (sharedViewport) preview.setViewport(sharedViewport);
 if (sharedParams.get("play") === "1") preview.open();
 if (!isReview) {
-  const tour = maybeShowTour({ storage: browserLocal });
-  void maybeShowWhatsNew({
-    storage: browserLocal,
-    firstRun: tour !== null,
-    openChangelog: () => openDocs("changelog"),
-  });
+  const firstRun = shouldShowTour(browserLocal);
+  if (firstRun) {
+    void (async () => {
+      await files.openExample();
+      maybeShowTour({ storage: browserLocal });
+      void maybeShowWhatsNew({
+        storage: browserLocal,
+        firstRun: true,
+        openChangelog: () => openDocs("changelog"),
+      });
+    })();
+  } else {
+    void maybeShowWhatsNew({
+      storage: browserLocal,
+      firstRun: false,
+      openChangelog: () => openDocs("changelog"),
+    });
+  }
 }

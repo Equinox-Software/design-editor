@@ -2459,6 +2459,13 @@ export const inspector_requirements: ((inputs?: Inspector_RequirementsInputs, op
 /**
 * | output |
 * | --- |
+* | "Opened an example project for the introduction" |
+*
+*/
+export const intro_example_opened: ((inputs?: Intro_Example_OpenedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Intro_Example_OpenedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Language" |
 *
 */
@@ -4307,14 +4314,14 @@ export const settings_link_theme_hint: ((inputs?: Settings_Link_Theme_HintInputs
 /**
 * | output |
 * | --- |
-* | "Welcome tour" |
+* | "Replay introduction" |
 *
 */
 export const settings_link_tour: ((inputs?: Settings_Link_TourInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Link_TourInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
-* | "A short tour of the canvas, layers and inspector" |
+* | "Open the example project and show the tour again" |
 *
 */
 export const settings_link_tour_hint: ((inputs?: Settings_Link_Tour_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Link_Tour_HintInputs, { locale?: "en" | "de" }, {}>;
@@ -5049,10 +5056,24 @@ export const tour_copy_navigate: ((inputs?: Tour_Copy_NavigateInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "Slate turns your interface into readable .slate files that live beside your code. Here is a quick look around - it takes about 20 seconds." |
+* | "You are looking at an example project so you can try Slate right away. Slate turns your interface into readable .slate files that live beside your code. Here..." |
 *
 */
 export const tour_copy_welcome: ((inputs?: Tour_Copy_WelcomeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Tour_Copy_WelcomeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Example project" |
+*
+*/
+export const tour_example_label: ((inputs?: Tour_Example_LabelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Tour_Example_LabelInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "You are trying Slate with an example project. Explore it freely — create your own project whenever you are ready." |
+*
+*/
+export const tour_example_note: ((inputs?: Tour_Example_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Tour_Example_NoteInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -5119,7 +5140,7 @@ export const tour_tip_rect: ((inputs?: Tour_Tip_RectInputs, options?: { locale?:
 /**
 * | output |
 * | --- |
-* | "Reopen this tour from Settings → Documentation and shortcuts" |
+* | "Replay this tour from Settings → Documentation and shortcuts" |
 *
 */
 export const tour_tip_reopen: ((inputs?: Tour_Tip_ReopenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Tour_Tip_ReopenInputs, { locale?: "en" | "de" }, {}>;
@@ -5629,6 +5650,7 @@ export type Inspector_Layer_NameInputs = {};
 export type Inspector_Layers_CountInputs = { count: NonNullable<unknown> };
 export type Inspector_Position_SizeInputs = {};
 export type Inspector_RequirementsInputs = {};
+export type Intro_Example_OpenedInputs = {};
 export type LanguageInputs = {};
 export type Language_DeInputs = {};
 export type Language_EnInputs = {};
@@ -6000,6 +6022,8 @@ export type Tour_Copy_CanvasInputs = {};
 export type Tour_Copy_LayersInputs = {};
 export type Tour_Copy_NavigateInputs = {};
 export type Tour_Copy_WelcomeInputs = {};
+export type Tour_Example_LabelInputs = {};
+export type Tour_Example_NoteInputs = {};
 export type Tour_NextInputs = {};
 export type Tour_ProgressInputs = { step: NonNullable<unknown>, total: NonNullable<unknown> };
 export type Tour_SkipInputs = {};

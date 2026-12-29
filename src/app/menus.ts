@@ -34,7 +34,12 @@ function componentItems(editor: Editor, actions: Actions): MenuItem[] {
     ];
   }
   return [
-    { label: m.inspector_create_component(), shortcut: keys("K", true), disabled: !node || componentObstacle(editor.doc, node.id) !== null, run: actions.makeComponent },
+    {
+      label: m.inspector_create_component(),
+      shortcut: keys("K", true),
+      disabled: !node || componentObstacle(editor.doc, node.id) !== null,
+      run: actions.makeComponent,
+    },
   ];
 }
 

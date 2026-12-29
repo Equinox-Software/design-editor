@@ -353,6 +353,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ count: NonNullable<unknown> }} Inspector_Layers_CountInputs */
 /** @typedef {{}} Inspector_Position_SizeInputs */
 /** @typedef {{}} Inspector_RequirementsInputs */
+/** @typedef {{}} Intro_Example_OpenedInputs */
 /** @typedef {{}} LanguageInputs */
 /** @typedef {{}} Language_DeInputs */
 /** @typedef {{}} Language_EnInputs */
@@ -724,6 +725,8 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Tour_Copy_LayersInputs */
 /** @typedef {{}} Tour_Copy_NavigateInputs */
 /** @typedef {{}} Tour_Copy_WelcomeInputs */
+/** @typedef {{}} Tour_Example_LabelInputs */
+/** @typedef {{}} Tour_Example_NoteInputs */
 /** @typedef {{}} Tour_NextInputs */
 /** @typedef {{ step: NonNullable<unknown>, total: NonNullable<unknown> }} Tour_ProgressInputs */
 /** @typedef {{}} Tour_SkipInputs */
@@ -5675,6 +5678,20 @@ export const inspector_requirements = /** @type {((inputs?: Inspector_Requiremen
 /**
 * | output |
 * | --- |
+* | "Opened an example project for the introduction" |
+*
+* @param {Intro_Example_OpenedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const intro_example_opened = /** @type {((inputs?: Intro_Example_OpenedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Intro_Example_OpenedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.intro_example_opened(inputs)
+	return __en.intro_example_opened(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Language" |
 *
 * @param {LanguageInputs} inputs
@@ -9371,7 +9388,7 @@ export const settings_link_theme_hint = /** @type {((inputs?: Settings_Link_Them
 /**
 * | output |
 * | --- |
-* | "Welcome tour" |
+* | "Replay introduction" |
 *
 * @param {Settings_Link_TourInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -9385,7 +9402,7 @@ export const settings_link_tour = /** @type {((inputs?: Settings_Link_TourInputs
 /**
 * | output |
 * | --- |
-* | "A short tour of the canvas, layers and inspector" |
+* | "Open the example project and show the tour again" |
 *
 * @param {Settings_Link_Tour_HintInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -10855,7 +10872,7 @@ export const tour_copy_navigate = /** @type {((inputs?: Tour_Copy_NavigateInputs
 /**
 * | output |
 * | --- |
-* | "Slate turns your interface into readable .slate files that live beside your code. Here is a quick look around - it takes about 20 seconds." |
+* | "You are looking at an example project so you can try Slate right away. Slate turns your interface into readable .slate files that live beside your code. Here..." |
 *
 * @param {Tour_Copy_WelcomeInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -10865,6 +10882,34 @@ export const tour_copy_welcome = /** @type {((inputs?: Tour_Copy_WelcomeInputs, 
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.tour_copy_welcome(inputs)
 	return __en.tour_copy_welcome(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Example project" |
+*
+* @param {Tour_Example_LabelInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const tour_example_label = /** @type {((inputs?: Tour_Example_LabelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tour_Example_LabelInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.tour_example_label(inputs)
+	return __en.tour_example_label(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "You are trying Slate with an example project. Explore it freely — create your own project whenever you are ready." |
+*
+* @param {Tour_Example_NoteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const tour_example_note = /** @type {((inputs?: Tour_Example_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tour_Example_NoteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.tour_example_note(inputs)
+	return __en.tour_example_note(inputs)
 });
 /**
 * | output |
@@ -10995,7 +11040,7 @@ export const tour_tip_rect = /** @type {((inputs?: Tour_Tip_RectInputs, options?
 /**
 * | output |
 * | --- |
-* | "Reopen this tour from Settings → Documentation and shortcuts" |
+* | "Replay this tour from Settings → Documentation and shortcuts" |
 *
 * @param {Tour_Tip_ReopenInputs} inputs
 * @param {{ locale?: "en" | "de" }} options

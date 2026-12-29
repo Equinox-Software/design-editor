@@ -179,9 +179,7 @@ function pageSections(): Section[] {
       title: m.settings_notifications_title(),
       description: m.settings_notifications_desc(),
       icon: ICONS.bell,
-      rows: [
-        { label: m.settings_notify_agent(), hint: m.settings_notify_agent_hint(), control: { kind: "switch", key: "notifyAgent" } },
-      ],
+      rows: [{ label: m.settings_notify_agent(), hint: m.settings_notify_agent_hint(), control: { kind: "switch", key: "notifyAgent" } }],
     },
     {
       id: "files",
@@ -256,8 +254,6 @@ function codeRows(): Row[] {
     },
   ];
 }
-
-
 
 export interface SettingsLinks {
   docs(): void;
@@ -421,9 +417,7 @@ function extraSections(sources: SettingsSources): Section[] {
       title: m.settings_jira_title(),
       description: m.settings_jira_desc(),
       icon: ICONS.files,
-      content: () => [
-        line(m.settings_jira_row(), m.settings_jira_row_hint(), smallButton(m.settings_open_requirements(), openRequirements)),
-      ],
+      content: () => [line(m.settings_jira_row(), m.settings_jira_row_hint(), smallButton(m.settings_open_requirements(), openRequirements))],
     });
   }
   if (agents) {

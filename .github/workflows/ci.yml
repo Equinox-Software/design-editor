@@ -22,6 +22,7 @@ jobs:
         with:
           bun-version: 1.5.x
       - run: bun install --frozen-lockfile
+      - run: bun run i18n:build
       - run: bun run typecheck
       - run: bun test
       - run: bun run build

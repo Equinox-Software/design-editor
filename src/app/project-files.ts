@@ -2,8 +2,10 @@
 
 import type { Look } from "../core/looks.ts";
 import type { Editor } from "../core/state.ts";
+import { loadExampleProject } from "../features/projects/example.ts";
 import { createFileSession, type FileSession } from "../features/projects/file-session.ts";
 import { createProjectsView, type ProjectsView } from "../features/projects/projects.ts";
+import { welcomeDoc } from "../features/projects/welcome.ts";
 import type { ProjectHooks } from "../features/projects/context.ts";
 import { createGitView, type GitView } from "../features/versions/git-view.ts";
 import { createHistoryView } from "../features/versions/history-view.ts";
@@ -13,6 +15,7 @@ import type { Camera } from "./camera.ts";
 import type { CodeScreens } from "./code-screens.ts";
 import type { Comparisons } from "./comparisons.ts";
 import { confirmFrameworkChange } from "./framework-switch.ts";
+import { m } from "./i18n.ts";
 import type { Looks } from "./look.ts";
 import { $, containsFocus, isShown } from "./page.ts";
 import type { Preferences } from "./preferences.ts";
@@ -45,6 +48,8 @@ export interface ProjectFiles {
   session: FileSession;
   git: GitView;
   projects: ProjectsView;
+  /** Opens the example project for the introduction; false when the current design stays. */
+  openExample(): Promise<boolean>;
   /** Opens the list of projects beside the canvas. */
   openList(): void;
 }
@@ -128,6 +133,28 @@ export function createProjectFiles(
     hooks.projectChanged();
   };
 
+  const openExample = async (): Promise<boolean> => {
+    if (!(await mayLeaveDesign())) return false;
+    const example = await loadExampleProject();
+    if (example) {
+      try {
+        await session.opened(example.project, example.path, example.text, example.version);
+        views.open("canvas");
+        camera.fitDesign();
+        toast(m.intro_example_opened(), "info");
+        return true;
+      } catch (error) {
+        toast(`Could not open ${example.project}/${example.path}: ${errorMessage(error)}`, "error");
+      }
+    }
+    const doc = welcomeDoc();
+    if (editor.file || editor.doc.name !== doc.name) editor.replaceDoc(doc, { file: null, label: m.tour_example_label() });
+    views.open("canvas");
+    camera.fitDesign();
+    toast(m.intro_example_opened(), "info");
+    return true;
+  };
+
   /** Takes over the look of the project the open design belongs to. */
   const followProject = async (): Promise<void> => {
     const project = editor.file?.project;
@@ -188,5 +215,5 @@ export function createProjectFiles(
 
   session.check();
 
-  return { session, git, projects, openList: () => setOpen(true) };
+  return { session, git, projects, openExample, openList: () => setOpen(true) };
 }

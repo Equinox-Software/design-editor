@@ -8,6 +8,7 @@ dependencies that compile the stylesheet.
 bun install
 bun run dev          # compile CSS and serve the editor on http://localhost:4780
 bun run dev --host   # share on the local network and print the Network URL
+bun run i18n:build   # compile messages/en.json and messages/de.json into src/paraglide/
 bun run css:build    # compile src/tailwind.css into styles/tailwind.css
 bun run css:watch    # recompile the stylesheet while editing classes or CSS
 bun test             # unit, integration and e2e tests
@@ -47,6 +48,18 @@ Dark and Custom company themes. Brand colors are available as `brand-ink`,
 Run `bun run css:build` after changing classes or `src/tailwind.css`; the
 generated `styles/tailwind.css` is committed. Formatting and linting use Bun's
 own tools configured in `bunfig.toml`, without Prettier or ESLint.
+
+## Interface languages
+
+The interface is translated with Paraglide v3 (`@inlang/paraglide-js`) in
+`messages/en.json` and `messages/de.json`; `project.inlang/` holds the inlang
+project settings. Run `bun run i18n:build` after changing messages and commit
+the generated runtime in `src/paraglide/` so fresh checkouts, tests and the
+static build work without a compile step. Both locales must contain the same
+keys and placeholders. Language helpers are in `src/app/i18n.ts`; the picker in
+the top bar and Settings stores the choice and reloads the page. Keep
+`src/core/` free of translations so the CLI and MCP server stay English and
+usable without a DOM.
 
 ## Architecture
 

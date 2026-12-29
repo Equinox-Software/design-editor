@@ -8,7 +8,10 @@ const window = new Window();
 (globalThis as unknown as { Event: unknown }).Event = window.Event;
 const doc = window.document as unknown as Document;
 
-function setup(initial: Partial<Settings> = {}, hooks: { docs?: () => void; changelog?: () => void; shortcuts?: () => void; theme?: () => void } = {}) {
+function setup(
+  initial: Partial<Settings> = {},
+  hooks: { docs?: () => void; changelog?: () => void; shortcuts?: () => void; theme?: () => void; tour?: () => void } = {},
+) {
   let current: Settings = { ...DEFAULT_SETTINGS, ...initial };
   const changes: Settings[] = [];
   for (const previous of [...doc.querySelectorAll("#test-settings")]) previous.remove();
@@ -28,6 +31,7 @@ function setup(initial: Partial<Settings> = {}, hooks: { docs?: () => void; chan
         changelog: hooks.changelog ?? (() => {}),
         shortcuts: hooks.shortcuts,
         theme: hooks.theme,
+        tour: hooks.tour,
       },
     },
   );
@@ -222,5 +226,16 @@ describe("settings view structure", () => {
     expect(container.querySelectorAll(".settings-link")).toHaveLength(2);
     select("appearance");
     expect(container.querySelectorAll(".settings-link")).toHaveLength(0);
+  });
+
+  test("the introduction can be replayed from a button in the settings", () => {
+    let replays = 0;
+    const { container, select } = setup({}, { tour: () => void (replays += 1) });
+    select("resources");
+    const button = container.querySelector<HTMLButtonElement>('.settings-link[data-link="tour"]')!;
+    expect(button.textContent).toContain("Replay introduction");
+    expect(button.textContent).toContain("Open the example project and show the tour again");
+    button.click();
+    expect(replays).toBe(1);
   });
 });

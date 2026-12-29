@@ -200,9 +200,7 @@ export function colorField(editor: Editor, rawValue: string, onChange: (value: s
     const onBlack = contrastRatio(resolved, "#000000");
     const hint = el("div", "color-contrast");
     hint.textContent =
-      onWhite !== null && onBlack !== null
-        ? m.field_contrast({ white: onWhite.toFixed(1), black: onBlack.toFixed(1) })
-        : m.field_contrast_choose();
+      onWhite !== null && onBlack !== null ? m.field_contrast({ white: onWhite.toFixed(1), black: onBlack.toFixed(1) }) : m.field_contrast_choose();
     popover.appendChild(hint);
   };
   toggle.addEventListener("click", () => {
