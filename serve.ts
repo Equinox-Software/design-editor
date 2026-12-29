@@ -97,6 +97,8 @@ function lanAddresses(): string[] {
 
 let listeningPort = 0;
 const start = (port: number) => Bun.serve({
+  // Saving a version can keep a request waiting for git on a busy machine.
+  idleTimeout: 120,
   hostname: options.hostname,
   port,
   async fetch(request, self): Promise<Response> {
