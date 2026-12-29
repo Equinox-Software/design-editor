@@ -5,6 +5,7 @@ import { focusStops, type FocusRole, type FocusStop } from "../core/accessibilit
 import type { Editor } from "../core/state.ts";
 import { el } from "../ui/dom.ts";
 import { glyphButton } from "../ui/glyphs.ts";
+import { m } from "./i18n.ts";
 
 export interface AccessibilityPreview {
   toggle(open?: boolean): void;
@@ -13,15 +14,16 @@ export interface AccessibilityPreview {
   render(): void;
 }
 
-const ROLE_LABELS: Record<FocusRole, string> = { link: "Link", button: "Button", field: "Field", control: "Control" };
-
 function roleLabel(role: FocusRole): string {
-  return ROLE_LABELS[role];
+  if (role === "link") return m.role_link();
+  if (role === "button") return m.role_button();
+  if (role === "field") return m.role_field();
+  return m.role_control();
 }
 
 export function createAccessibilityPreview(editor: Editor, host: HTMLElement, jump: (id: string) => void): AccessibilityPreview {
   const panel = el("aside", "island accessibility-preview hidden");
-  panel.setAttribute("aria-label", "Accessibility preview");
+  panel.setAttribute("aria-label", m.accessibility_preview());
   panel.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     event.stopPropagation();
@@ -98,11 +100,11 @@ export function createAccessibilityPreview(editor: Editor, host: HTMLElement, ju
     );
     panel.appendChild(head);
 
-    const note = el("p", "accessibility-note", "Tab order follows layer order. Click a stop to select its layer on the canvas.");
+    const note = el("p", "accessibility-note", m.accessibility_note());
     panel.appendChild(note);
 
     if (stops.length === 0) {
-      panel.appendChild(el("div", "empty-note", "No links, buttons or fields yet. Add interactive layers to see their focus order."));
+      panel.appendChild(el("div", "empty-note", m.accessibility_empty()));
       return;
     }
 
@@ -117,10 +119,10 @@ export function createAccessibilityPreview(editor: Editor, host: HTMLElement, ju
       goTo(stops[next]);
     };
     const nav = el("footer", "accessibility-nav");
-    const prev = el("button", "ghost-btn small", "Previous stop");
+    const prev = el("button", "ghost-btn small", m.accessibility_prev());
     prev.type = "button";
     prev.addEventListener("click", () => step(-1));
-    const next = el("button", "ghost-btn small", "Next stop");
+    const next = el("button", "ghost-btn small", m.accessibility_next());
     next.type = "button";
     next.addEventListener("click", () => step(1));
     nav.append(prev, next);

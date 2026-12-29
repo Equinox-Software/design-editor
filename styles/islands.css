@@ -179,3 +179,20 @@
 .save-status[data-tone="pending"] {
   color: var(--muted);
 }
+
+.language-select {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 16px;
+  padding: 2px 5px;
+  max-width: 86px;
+}
+
+.language-select:hover,
+.language-select:focus-visible {
+  border-color: var(--accent);
+  color: var(--text);
+}

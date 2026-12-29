@@ -3,6 +3,7 @@
 
 import type { AgentInfo } from "../../api/agents.ts";
 import type { Look } from "../../core/looks.ts";
+import { m } from "../../paraglide/messages.js";
 import { lookSelect } from "../../ui/look-select.ts";
 import { brandMarkSrc } from "../../ui/brand.ts";
 
@@ -130,118 +131,133 @@ const ICONS = {
 
 const GROUPS: SectionGroup[] = ["Editor", "Projects", "Appearance", "Help"];
 
-const LOOK_HINT = "Shows buttons, fields and other components the way this UI library draws them. The designs keep their own values.";
+function groupLabel(group: SectionGroup): string {
+  if (group === "Editor") return m.settings_group_editor();
+  if (group === "Projects") return m.settings_group_projects();
+  if (group === "Appearance") return m.settings_group_appearance();
+  return m.settings_group_help();
+}
 
-const PAGE: Section[] = [
-  {
-    id: "canvas",
-    group: "Editor",
-    title: "Canvas",
-    description: "Snapping, guides and the dot grid while designing.",
-    icon: ICONS.canvas,
-    rows: [
-      { label: "Snap to centers", hint: "While moving and resizing. Hold Alt to place freely.", control: { kind: "switch", key: "snapCenters" } },
-      { label: "Snap to edges", hint: "Edges of the frame and of the layers beside it.", control: { kind: "switch", key: "snapEdges" } },
-      { label: "Snap distance", control: { kind: "number", key: "snapDistance", unit: "px" } },
-      { label: "Dot grid", control: { kind: "switch", key: "showGrid" } },
-      { label: "Link labels", hint: "Shows on linked layers which screen they lead to.", control: { kind: "switch", key: "showLinks" } },
-    ],
-    content: ({ look, project }) => {
-      const general = look?.();
-      if (!general) return [];
-      const select = lookSelect(general.value, (chosen) => chosen && general.set(chosen), null);
-      return [line("Component look", project?.() ? "For designs whose project has no look of its own." : LOOK_HINT, select)];
+const lookHint = (): string => m.settings_look_hint();
+
+function pageSections(): Section[] {
+  return [
+    {
+      id: "canvas",
+      group: "Editor",
+      title: m.settings_canvas_title(),
+      description: m.settings_canvas_desc(),
+      icon: ICONS.canvas,
+      rows: [
+        { label: m.settings_snap_centers(), hint: m.settings_snap_centers_hint(), control: { kind: "switch", key: "snapCenters" } },
+        { label: m.settings_snap_edges(), hint: m.settings_snap_edges_hint(), control: { kind: "switch", key: "snapEdges" } },
+        { label: m.settings_snap_distance(), control: { kind: "number", key: "snapDistance", unit: "px" } },
+        { label: m.settings_dot_grid(), control: { kind: "switch", key: "showGrid" } },
+        { label: m.settings_link_labels(), hint: m.settings_link_labels_hint(), control: { kind: "switch", key: "showLinks" } },
+      ],
+      content: ({ look, project }) => {
+        const general = look?.();
+        if (!general) return [];
+        const select = lookSelect(general.value, (chosen) => chosen && general.set(chosen), null);
+        return [line(m.settings_look(), project?.() ? m.settings_look_hint_project() : lookHint(), select)];
+      },
     },
-  },
-  {
-    id: "keyboard",
-    group: "Editor",
-    title: "Keyboard",
-    description: "How far the arrow keys move layers.",
-    icon: ICONS.keyboard,
-    rows: [
-      { label: "Arrow keys move by", control: { kind: "number", key: "nudge", unit: "px" } },
-      { label: "With Shift", control: { kind: "number", key: "bigNudge", unit: "px" } },
-    ],
-  },
-  {
-    id: "notifications",
-    group: "Editor",
-    title: "Notifications",
-    description: "What you hear about while you look at something else.",
-    icon: ICONS.bell,
-    rows: [
-      { label: "When an agent is done", hint: "Shows a system notification. Works with threads in T3 Code.", control: { kind: "switch", key: "notifyAgent" } },
-    ],
-  },
-  {
-    id: "files",
-    group: "Projects",
-    title: "Project files",
-    description: "Saving designs back to their project and noticing other versions.",
-    icon: ICONS.files,
-    rows: [
-      {
-        label: "Save automatically",
-        hint: "For designs that belong to a project. Every save is a version you can go back to. Ctrl+S saves at any time.",
-        control: { kind: "switch", key: "autoSave" },
-      },
-      {
-        label: "Autosave interval",
-        hint: "Saves this often while there are unsaved changes.",
-        needs: "autoSave",
-        control: { kind: "number", key: "autoSaveInterval", unit: "s" },
-      },
-      {
-        label: "Notice changes by others",
-        hint: "Looks for a newer version of the open file when you come back to this window.",
-        control: { kind: "switch", key: "checkFile" },
-      },
-    ],
-  },
-  {
-    id: "appearance",
-    group: "Appearance",
-    title: "Theme and screens",
-    description: "Light, dark and company themes, the preview and screens from code.",
-    icon: ICONS.appearance,
-    rows: [],
-    content: ({ links }) =>
-      linkList(true, [["theme", "Theme and screens", "Colors, dark mode, preview sizes and screens from code", ICONS.appearance, links?.theme]]),
-  },
-  {
-    id: "resources",
-    group: "Help",
-    title: "Documentation and shortcuts",
-    description: "Guides for every feature, what changed recently and the full shortcut list.",
-    icon: ICONS.help,
-    rows: [],
-    content: ({ links }) =>
-      linkList(false, [
-        ["tour", "Welcome tour", "A short tour of the canvas, layers and inspector", ICONS.tour, links?.tour],
-        ["docs", "Documentation", "All guides in the Docs view", ICONS.files, links?.docs],
-        ["changelog", "Changelog", "What changed and when", ICONS.changelog, links?.changelog],
-        ["shortcuts", "Keyboard shortcuts", "Every key in one table", ICONS.keyboard, links?.shortcuts],
-      ]),
-  },
-];
-
-const CODE_ROWS: Row[] = [
-  {
-    label: "Texts in",
-    hint: "Used when the codebase has this language, else its default texts. Pages are drawn for the device picked under Preview.",
-    control: {
-      kind: "choice",
-      key: "codeLanguage",
-      options: [
-        { id: "de", label: "German" },
-        { id: "en", label: "English" },
-        { id: "fr", label: "French" },
-        { id: "nl", label: "Dutch" },
+    {
+      id: "keyboard",
+      group: "Editor",
+      title: m.settings_keyboard_title(),
+      description: m.settings_keyboard_desc(),
+      icon: ICONS.keyboard,
+      rows: [
+        { label: m.settings_nudge(), control: { kind: "number", key: "nudge", unit: "px" } },
+        { label: m.settings_big_nudge(), control: { kind: "number", key: "bigNudge", unit: "px" } },
       ],
     },
-  },
-];
+    {
+      id: "notifications",
+      group: "Editor",
+      title: m.settings_notifications_title(),
+      description: m.settings_notifications_desc(),
+      icon: ICONS.bell,
+      rows: [
+        { label: m.settings_notify_agent(), hint: m.settings_notify_agent_hint(), control: { kind: "switch", key: "notifyAgent" } },
+      ],
+    },
+    {
+      id: "files",
+      group: "Projects",
+      title: m.settings_files_title(),
+      description: m.settings_files_desc(),
+      icon: ICONS.files,
+      rows: [
+        {
+          label: m.settings_autosave(),
+          hint: m.settings_autosave_hint(),
+          control: { kind: "switch", key: "autoSave" },
+        },
+        {
+          label: m.settings_autosave_interval(),
+          hint: m.settings_autosave_interval_hint(),
+          needs: "autoSave",
+          control: { kind: "number", key: "autoSaveInterval", unit: "s" },
+        },
+        {
+          label: m.settings_notice_changes(),
+          hint: m.settings_notice_changes_hint(),
+          control: { kind: "switch", key: "checkFile" },
+        },
+      ],
+    },
+    {
+      id: "appearance",
+      group: "Appearance",
+      title: m.theme_screens(),
+      description: m.settings_appearance_desc(),
+      icon: ICONS.appearance,
+      rows: [],
+      content: ({ links, language }) => [
+        ...(language ? [line(m.settings_language(), m.settings_language_hint(), language())] : []),
+        ...linkList(true, [["theme", m.theme_screens(), m.settings_link_theme_hint(), ICONS.appearance, links?.theme]]),
+      ],
+    },
+    {
+      id: "resources",
+      group: "Help",
+      title: m.settings_resources_title(),
+      description: m.settings_resources_desc(),
+      icon: ICONS.help,
+      rows: [],
+      content: ({ links }) =>
+        linkList(false, [
+          ["tour", m.settings_link_tour(), m.settings_link_tour_hint(), ICONS.tour, links?.tour],
+          ["docs", m.settings_link_docs(), m.settings_link_docs_hint(), ICONS.files, links?.docs],
+          ["changelog", m.settings_link_changelog(), m.settings_link_changelog_hint(), ICONS.changelog, links?.changelog],
+          ["shortcuts", m.settings_link_shortcuts(), m.settings_link_shortcuts_hint(), ICONS.keyboard, links?.shortcuts],
+        ]),
+    },
+  ];
+}
+
+function codeRows(): Row[] {
+  return [
+    {
+      label: m.settings_code_language(),
+      hint: m.settings_code_language_hint(),
+      control: {
+        kind: "choice",
+        key: "codeLanguage",
+        options: [
+          { id: "de", label: m.settings_language_de() },
+          { id: "en", label: m.settings_language_en() },
+          { id: "fr", label: m.language_fr() },
+          { id: "nl", label: m.language_nl() },
+        ],
+      },
+    },
+  ];
+}
+
+
 
 export interface SettingsLinks {
   docs(): void;
@@ -279,6 +295,8 @@ export interface SettingsSources {
   font?: () => HTMLElement;
   /** Installs the editor as an app; null when the browser does not offer it. */
   install?: () => (() => void) | null;
+  /** Element that picks the interface language. */
+  language?: () => HTMLElement;
 }
 
 /** Ways to give a coding agent the MCP server of the editor. */
@@ -386,13 +404,12 @@ function extraSections(sources: SettingsSources): Section[] {
     add({
       id: "project",
       group: "Projects",
-      title: `Project ${project.name}`,
-      description: "Kept with the project, for everyone who opens it.",
+      title: m.settings_project_title({ name: project.name }),
+      description: m.settings_project_desc(),
       icon: ICONS.files,
       content: () => {
-        const lines = [line("Component look", LOOK_HINT, lookSelect(project.look, project.setLook, "As in all designs"))];
-        if (project.gitRow)
-          lines.push(line("Git repository", "Pushes the saved versions to GitHub, GitLab, Bitbucket or any other git server.", project.gitRow(), "div"));
+        const lines = [line(m.settings_framework(), lookHint(), lookSelect(project.look, project.setLook, m.settings_framework_as()))];
+        if (project.gitRow) lines.push(line(m.settings_git_repo(), m.settings_git_repo_hint(), project.gitRow(), "div"));
         return lines;
       },
     });
@@ -401,15 +418,11 @@ function extraSections(sources: SettingsSources): Section[] {
     add({
       id: "requirements",
       group: "Projects",
-      title: "Jira and Confluence",
-      description: "What the screens are built for.",
+      title: m.settings_jira_title(),
+      description: m.settings_jira_desc(),
       icon: ICONS.files,
       content: () => [
-        line(
-          "Epics, stories and requirements",
-          "Connect your site and see which of them the design covers.",
-          smallButton("Open requirements", openRequirements),
-        ),
+        line(m.settings_jira_row(), m.settings_jira_row_hint(), smallButton(m.settings_open_requirements(), openRequirements)),
       ],
     });
   }
@@ -417,21 +430,21 @@ function extraSections(sources: SettingsSources): Section[] {
     add({
       id: "agents",
       group: "Projects",
-      title: "Coding agents",
-      description: "Agents that work on designs from outside the editor.",
+      title: m.settings_agents_title(),
+      description: m.settings_agents_desc(),
       icon: ICONS.code,
       content: () => {
         const status = document.createElement("span");
         status.className = "settings-value";
-        status.textContent = agents.t3 ? "Found" : "Not installed";
+        status.textContent = agents.t3 ? m.settings_t3_found() : m.settings_t3_missing();
         const copies = mcpSetups(agents).map(({ label, hint, what, text }) =>
           line(
-            `MCP for ${label}`,
+            m.settings_mcp_for({ label }),
             hint,
-            smallButton(`Copy ${what.toLowerCase()}`, () => sources.copy?.(text, what)),
+            smallButton(m.settings_copy_what({ what: what.toLowerCase() }), () => sources.copy?.(text, what)),
           ),
         );
-        return [line("T3 Code", "Its agents can work on a design of a project: choose T3 Code in the agent panel.", status), ...copies];
+        return [line(m.settings_t3(), m.settings_t3_hint(), status), ...copies];
       },
     });
   }
@@ -439,18 +452,18 @@ function extraSections(sources: SettingsSources): Section[] {
     add({
       id: "devices",
       group: "Appearance",
-      title: "Devices",
-      description: "The screens this browser designs for.",
+      title: m.settings_devices_title(),
+      description: m.settings_devices_desc(),
       icon: ICONS.devices,
-      content: () => [line("Sizes to design for", "For the preview, the checks and screens drawn from code.", devices(), "div")],
+      content: () => [line(m.settings_devices_row(), m.settings_devices_hint(), devices(), "div")],
     });
   }
   if (font)
     add({
       id: "font",
       group: "Appearance",
-      title: "Font",
-      description: "The typeface of the editor, of pictures and of PDFs.",
+      title: m.settings_font_title(),
+      description: m.settings_font_desc(),
       icon: ICONS.font,
       content: () => [font()],
     });
@@ -458,10 +471,10 @@ function extraSections(sources: SettingsSources): Section[] {
     add({
       id: "app",
       group: "Help",
-      title: "Slate as an app",
-      description: "Its own window and icon.",
+      title: m.settings_app_title(),
+      description: m.settings_app_desc(),
       icon: ICONS.app,
-      content: () => [line("Install", "Opens .slate files, and starts without a network.", smallButton("Install", install))],
+      content: () => [line(m.settings_app_install(), m.settings_app_install_hint(), smallButton(m.settings_app_install(), install))],
     });
   }
   return found;
@@ -474,7 +487,7 @@ export function createSettingsView(
   sources: SettingsSources = {},
 ): SettingsView {
   const set = (values: Partial<Settings>): void => change(readSettings({ ...read(), ...values }));
-  let activeId = PAGE[0].id;
+  let activeId = "canvas";
 
   /** Switches off the fields whose setting has no effect right now. */
   const syncNeeds = (): void => {
@@ -527,8 +540,8 @@ export function createSettingsView(
   };
 
   const render = (focusNav = false): void => {
-    const page = [...PAGE, ...extraSections(sources)];
-    const entry = page.find((section) => section.id === activeId) ?? PAGE[0];
+    const page = [...pageSections(), ...extraSections(sources)];
+    const entry = page.find((section) => section.id === activeId) ?? page[0];
     const isLinks = entry.id === "appearance" || entry.id === "resources";
 
     const layout = document.createElement("div");
@@ -548,7 +561,7 @@ export function createSettingsView(
     const brandName = document.createElement("strong");
     brandName.textContent = "Slate";
     const brandSub = document.createElement("span");
-    brandSub.textContent = "Workspace settings";
+    brandSub.textContent = m.settings_workspace();
     brandText.append(brandName, brandSub);
     brand.append(mark, brandText);
 
@@ -563,7 +576,7 @@ export function createSettingsView(
       groupEl.className = "settings-nav-group";
       const label = document.createElement("span");
       label.className = "settings-nav-group-label";
-      label.textContent = group;
+      label.textContent = groupLabel(group);
       groupEl.appendChild(label);
       for (const section of sections) {
         const button = document.createElement("button");
@@ -617,7 +630,7 @@ export function createSettingsView(
     const eyebrow = document.createElement("div");
     eyebrow.className = "settings-eyebrow";
     const eyebrowText = document.createElement("span");
-    eyebrowText.textContent = `Workspace · ${entry.group}`;
+    eyebrowText.textContent = `${m.settings_workspace_prefix()} · ${groupLabel(entry.group)}`;
     eyebrow.appendChild(eyebrowText);
     const headingRow = document.createElement("div");
     headingRow.className = "settings-heading";
@@ -643,14 +656,14 @@ export function createSettingsView(
     footer.className = "settings-footer";
     const note = document.createElement("span");
     note.className = "settings-saved";
-    note.textContent = "Changes are saved automatically in this browser.";
+    note.textContent = m.settings_saved_note();
     const actions = document.createElement("div");
     actions.className = "settings-footer-actions";
     if (entry.rows.length > 0) {
       const resetSection = document.createElement("button");
       resetSection.type = "button";
       resetSection.className = "ghost-btn";
-      resetSection.textContent = "Reset this section";
+      resetSection.textContent = m.settings_reset_section();
       const current = read();
       resetSection.disabled = entry.rows.every((row) => current[row.control.key] === DEFAULT_SETTINGS[row.control.key]);
       resetSection.addEventListener("click", () => {
@@ -664,7 +677,7 @@ export function createSettingsView(
     const reset = document.createElement("button");
     reset.type = "button";
     reset.className = "ghost-btn";
-    reset.textContent = "Reset all settings";
+    reset.textContent = m.settings_reset_all();
     reset.addEventListener("click", () => {
       change({ ...DEFAULT_SETTINGS });
       render();
@@ -678,6 +691,6 @@ export function createSettingsView(
   };
   return {
     render,
-    renderCode: (target) => target.replaceChildren(...CODE_ROWS.map((row) => line(row.label, row.hint, controlFor(row)))),
+    renderCode: (target) => target.replaceChildren(...codeRows().map((row) => line(row.label, row.hint, controlFor(row)))),
   };
 }

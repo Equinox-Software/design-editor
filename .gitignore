@@ -4,3 +4,8 @@ dist/
 .vercel/
 .spannercg/
 spannercg.json
+
+# inlang project runtime files
+project.inlang/.lix/
+project.inlang/cache/
+project.inlang/.meta.json

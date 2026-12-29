@@ -1,6 +1,7 @@
 // The tree of layers.
 
 import { linksOf } from "../../core/flow.ts";
+import { m } from "../../paraglide/messages.js";
 import type { ListedLayer } from "../../core/layer-drop.ts";
 import { type DesignNode, findNode, walkNodes } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
@@ -67,7 +68,7 @@ function layerRow(node: DesignNode, depth: number): HTMLElement {
 
   const caret = el("button", "layer-caret");
   caret.type = "button";
-  caret.setAttribute("aria-label", collapsed.has(node.id) ? "Expand" : "Collapse");
+  caret.setAttribute("aria-label", collapsed.has(node.id) ? m.layers_expand() : m.layers_collapse());
   caret.textContent = collapsed.has(node.id) ? "▸" : "▾";
   if (node.children.length === 0) caret.classList.add("empty");
   row.appendChild(caret);
@@ -263,7 +264,7 @@ export function renderLayers(editor: Editor, container: HTMLElement): void {
     const used = new Set<string>();
     if (descriptors.length === 0) {
       const empty = el("div", "empty-note");
-      empty.textContent = filter ? "No layer has this name." : "No layers yet. Draw a frame to start.";
+      empty.textContent = filter ? m.layers_no_match() : m.layers_empty();
       wanted.push(empty);
     } else {
       if (window.start > 0) {

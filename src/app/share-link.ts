@@ -9,6 +9,7 @@ import { viewports } from "../core/viewport.ts";
 import { isLoopbackHostname } from "../shared/live-protocol.ts";
 import { preferredShareUrl, type ServerNetworkInfo } from "../shared/network.ts";
 import { el } from "../ui/dom.ts";
+import { m } from "./i18n.ts";
 import { toast } from "./toast.ts";
 
 function base64UrlEncode(bytes: Uint8Array): string {
@@ -110,11 +111,12 @@ export async function shareLink(doc: DesignDoc, optionsOrReview: ShareOptions | 
   history.replaceState(null, "", `${current.pathname}${current.search}${current.hash}`);
   try {
     await navigator.clipboard.writeText(share.href);
-    const what = options.play ? "Play link" : options.review ? "Review link" : "Link";
-    if (share.host !== location.host) toast(`${what} copied for your local network`, "success");
-    else toast(`${what} copied`, "success");
+    const local = share.host !== location.host;
+    if (options.play) toast(local ? m.share_play_copied_local() : m.share_play_copied(), "success");
+    else if (options.review) toast(local ? m.share_review_copied_local() : m.share_review_copied(), "success");
+    else toast(local ? m.share_link_copied_local() : m.share_link_copied(), "success");
   } catch {
-    toast("Link is in the address bar", "success");
+    toast(m.share_in_address(), "success");
   }
 }
 
@@ -122,7 +124,7 @@ export async function shareOnLocalNetwork(doc: DesignDoc): Promise<void> {
   const encoded = await packDesign(serializeDesign(doc));
   const info = await loadNetworkInfo();
   if (isLoopbackHostname(location.hostname) && (!info || info.networkUrls.length === 0)) {
-    toast("Network sharing is off - start Slate with --host (or HOST=0.0.0.0)", "warning");
+    toast(m.share_network_off(), "warning");
     return;
   }
   const url = new URL(preferredShareUrl(location.href, info));
@@ -130,9 +132,9 @@ export async function shareOnLocalNetwork(doc: DesignDoc): Promise<void> {
   url.hash = `design=${encoded}`;
   try {
     await navigator.clipboard.writeText(url.href);
-    toast(`Network review link copied (${url.host})`, "success");
+    toast(m.share_network_copied({ host: url.host }), "success");
   } catch {
-    toast("Could not copy the network link", "error");
+    toast(m.share_network_failed(), "error");
   }
 }
 
@@ -146,29 +148,29 @@ const option = (label: string, value: string): HTMLOptionElement => {
 /** Opens a small dialog to pick what the share link includes. */
 export function openShareOptions(editor: Editor): void {
   const dialog = el("dialog", "share-dialog");
-  dialog.setAttribute("aria-label", "Share link options");
+  dialog.setAttribute("aria-label", m.share_dialog_label());
   const form = el("form");
-  const heading = el("h2", "", "Share this design");
-  const intro = el("p", "track-note", "The whole design travels in the link. Choose what recipients get.");
+  const heading = el("h2", "", m.share_title());
+  const intro = el("p", "track-note", m.share_intro());
   const includeComments = el("label", "checkbox-field");
   const commentsInput = el("input") as HTMLInputElement;
   commentsInput.type = "checkbox";
   commentsInput.checked = true;
-  includeComments.append(commentsInput, el("span", "", "Include comments"));
+  includeComments.append(commentsInput, el("span", "", m.share_comments()));
   const reviewLabel = el("label", "checkbox-field");
   const reviewInput = el("input") as HTMLInputElement;
   reviewInput.type = "checkbox";
-  reviewLabel.append(reviewInput, el("span", "", "Read-only review mode"));
+  reviewLabel.append(reviewInput, el("span", "", m.share_review()));
   const playLabel = el("label", "checkbox-field");
   const playInput = el("input") as HTMLInputElement;
   playInput.type = "checkbox";
-  playLabel.append(playInput, el("span", "", "Open in preview play mode"));
+  playLabel.append(playInput, el("span", "", m.share_play()));
 
   const startLabel = el("label", "field");
-  startLabel.append(el("span", "", "Start screen"));
+  startLabel.append(el("span", "", m.share_start()));
   const startSelect = el("select") as HTMLSelectElement;
-  startSelect.setAttribute("aria-label", "Start screen");
-  startSelect.append(option("As designed", ""));
+  startSelect.setAttribute("aria-label", m.share_start());
+  startSelect.append(option(m.share_as_designed(), ""));
   for (const frame of editor.doc.root.filter((node) => node.type === "frame")) {
     const state = screenStateOf(frame);
     const label = state === "default" ? screenIdOf(frame) : `${screenIdOf(frame)} · ${state}`;
@@ -177,10 +179,10 @@ export function openShareOptions(editor: Editor): void {
   startLabel.append(startSelect);
 
   const viewportLabel = el("label", "field");
-  viewportLabel.append(el("span", "", "Preview size"));
+  viewportLabel.append(el("span", "", m.share_preview_size()));
   const viewportSelect = el("select") as HTMLSelectElement;
-  viewportSelect.setAttribute("aria-label", "Preview size");
-  viewportSelect.append(option("As designed", ""));
+  viewportSelect.setAttribute("aria-label", m.share_preview_size());
+  viewportSelect.append(option(m.share_as_designed(), ""));
   for (const preset of viewports(devices())) {
     if (preset.size === null) continue;
     viewportSelect.append(option(`${preset.label} · ${preset.size.w} × ${preset.size.h}`, preset.id));
@@ -188,9 +190,9 @@ export function openShareOptions(editor: Editor): void {
   viewportLabel.append(viewportSelect);
 
   const foot = el("footer");
-  const cancel = el("button", "ghost-btn", "Cancel");
+  const cancel = el("button", "ghost-btn", m.cancel());
   cancel.type = "button";
-  const copy = el("button", "primary-btn", "Copy link");
+  const copy = el("button", "primary-btn", m.share_copy());
   copy.type = "submit";
   foot.append(cancel, copy);
   form.append(heading, intro, includeComments, reviewLabel, playLabel, startLabel, viewportLabel, foot);

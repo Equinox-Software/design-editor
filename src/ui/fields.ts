@@ -1,6 +1,7 @@
 // Labelled inputs, as the inspector and other panels show them.
 
 import { contrastRatio } from "../core/checks.ts";
+import { m } from "../paraglide/messages.js";
 import { allTokens, resolveColor, walkNodes } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { safeLocalStorage, type StorageLike } from "../platform/design-storage.ts";
@@ -183,15 +184,15 @@ export function colorField(editor: Editor, rawValue: string, onChange: (value: s
     };
     const tokenNames = Object.keys(allTokens(editor.doc));
     addGroup(
-      "Tokens",
+      m.field_tokens(),
       tokenNames.map((name) => colorSwatch(`@${name}`, `@${name}`, editor, commit)),
     );
     addGroup(
-      "Recent",
+      m.field_recent(),
       recentColors().map((value) => colorSwatch(value, value, editor, commit)),
     );
     addGroup(
-      "In this design",
+      m.field_used(),
       documentColors(editor).map((value) => colorSwatch(value, value, editor, commit)),
     );
     const resolved = resolveColor(editor.doc, text.value);
@@ -200,8 +201,8 @@ export function colorField(editor: Editor, rawValue: string, onChange: (value: s
     const hint = el("div", "color-contrast");
     hint.textContent =
       onWhite !== null && onBlack !== null
-        ? `Contrast: ${onWhite.toFixed(1)}:1 on white · ${onBlack.toFixed(1)}:1 on black`
-        : "Contrast: choose a hex color to compare";
+        ? m.field_contrast({ white: onWhite.toFixed(1), black: onBlack.toFixed(1) })
+        : m.field_contrast_choose();
     popover.appendChild(hint);
   };
   toggle.addEventListener("click", () => {

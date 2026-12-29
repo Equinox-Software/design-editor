@@ -5,6 +5,7 @@ import { designSize, isLargeDesign, LARGE_DESIGN_LAYERS } from "../core/large-fi
 import type { Editor } from "../core/state.ts";
 import { safeLocalStorage, type StorageLike } from "../platform/design-storage.ts";
 import { el } from "../ui/dom.ts";
+import { getLocale, m } from "./i18n.ts";
 
 const DISMISSED_KEY = "slate.large-file.dismissed";
 
@@ -71,26 +72,27 @@ export function createLargeFileNotice(editor: Editor, host: HTMLElement, hooks: 
     mark.textContent = "◆";
     const copy = el("div", "large-file-copy");
     const title = el("strong", "large-file-title");
-    title.textContent = `Large design · ${size.layers.toLocaleString("en-US")} layers`;
+    const locale = getLocale() === "de" ? "de-DE" : "en-US";
+    title.textContent = m.large_design({ layers: size.layers.toLocaleString(locale) });
     const text = el("span", "large-file-text");
-    text.textContent = "Hiding the panels (\\) or filtering Layers keeps the canvas light. Autosave waits until a drag ends.";
+    text.textContent = m.large_design_note();
     copy.append(title, text);
     const actions = el("div", "large-file-actions");
-    const hide = el("button", "ghost-btn small", "Hide panels");
+    const hide = el("button", "ghost-btn small", m.large_design_hide_panels());
     hide.type = "button";
     hide.addEventListener("click", () => {
       hooks.hidePanels();
       notice.classList.add("hidden");
     });
-    const filter = el("button", "ghost-btn small", "Filter layers");
+    const filter = el("button", "ghost-btn small", m.large_design_filter());
     filter.type = "button";
     filter.addEventListener("click", () => {
       hooks.focusLayers();
       notice.classList.add("hidden");
     });
-    const dismiss = el("button", "ghost-btn small", "Dismiss");
+    const dismiss = el("button", "ghost-btn small", m.large_design_dismiss());
     dismiss.type = "button";
-    dismiss.title = `Do not show this notice for ${editor.doc.name || "this design"} again`;
+    dismiss.title = m.large_design_dismiss_title({ name: editor.doc.name || m.untitled() });
     dismiss.addEventListener("click", () => {
       dismissed.add(editor.doc.name);
       writeDismissed(storage, dismissed);

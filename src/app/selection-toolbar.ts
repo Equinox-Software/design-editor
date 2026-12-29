@@ -7,14 +7,15 @@ import { distributeLayers } from "../core/structure.ts";
 import { el } from "../ui/dom.ts";
 import { glyphButton, type Glyph } from "../ui/glyphs.ts";
 import { align } from "../features/inspector/selection.ts";
+import { m } from "./i18n.ts";
 
-const ALIGN_MODES: Array<["left" | "hcenter" | "right" | "top" | "vcenter" | "bottom", Glyph, string]> = [
-  ["left", "align-left", "Align left"],
-  ["hcenter", "center-x", "Center horizontally"],
-  ["right", "align-right", "Align right"],
-  ["top", "align-top", "Align top"],
-  ["vcenter", "center-y", "Center vertically"],
-  ["bottom", "align-bottom", "Align bottom"],
+const ALIGN_MODES: Array<["left" | "hcenter" | "right" | "top" | "vcenter" | "bottom", Glyph, () => string]> = [
+  ["left", "align-left", () => m.align_left()],
+  ["hcenter", "center-x", () => m.align_hcenter()],
+  ["right", "align-right", () => m.align_right()],
+  ["top", "align-top", () => m.align_top()],
+  ["vcenter", "center-y", () => m.align_vcenter()],
+  ["bottom", "align-bottom", () => m.align_bottom()],
 ];
 
 export interface SelectionToolbar {
@@ -24,15 +25,16 @@ export interface SelectionToolbar {
 export function createSelectionToolbar(editor: Editor, viewport: HTMLElement): SelectionToolbar {
   const bar = el("div", "island selection-toolbar hidden");
   bar.setAttribute("role", "toolbar");
-  bar.setAttribute("aria-label", "Align and distribute selection");
+  bar.setAttribute("aria-label", m.selection_toolbar());
   bar.addEventListener("pointerdown", (event) => event.stopPropagation());
   const distribute: HTMLElement[] = [];
   for (const [mode, icon, label] of ALIGN_MODES) {
-    bar.appendChild(glyphButton("ghost-btn small", icon, label, label, () => align(editor, mode)));
+    const text = label();
+    bar.appendChild(glyphButton("ghost-btn small", icon, text, text, () => align(editor, mode)));
   }
   bar.appendChild(el("span", "selection-toolbar-sep"));
   for (const axis of ["x", "y"] as const) {
-    const label = axis === "x" ? "Distribute horizontally" : "Distribute vertically";
+    const label = axis === "x" ? m.distribute_x() : m.distribute_y();
     const button = glyphButton(`ghost-btn small space-${axis}`, `space-${axis}`, label, label, () =>
       editor.update((doc) => distributeLayers(doc, editor.selectedIds(), axis)),
     );

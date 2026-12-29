@@ -3,6 +3,7 @@
 import type { Editor } from "../core/state.ts";
 import type { FileSession } from "../features/projects/file-session.ts";
 import type { AutoSaveStatus } from "./autosave.ts";
+import { getLocale, m } from "./i18n.ts";
 import { $ } from "./page.ts";
 
 export interface SaveStatus {
@@ -10,7 +11,7 @@ export interface SaveStatus {
 }
 
 function clock(time: number): string {
-  return new Date(time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return new Date(time).toLocaleTimeString(getLocale() === "de" ? "de-DE" : "en-US", { hour: "2-digit", minute: "2-digit" });
 }
 
 export function createSaveStatus(editor: Editor, session: FileSession, autoSave: () => AutoSaveStatus): SaveStatus {
@@ -28,32 +29,36 @@ export function createSaveStatus(editor: Editor, session: FileSession, autoSave:
     let title: string;
     if (editor.file) {
       if (dirty) {
-        label = "Unsaved changes";
+        label = m.save_unsaved();
         tone = "warning";
-        title = `${editor.file.path} has unsaved changes. Click to save now.`;
+        title = m.save_unsaved_title({ path: editor.file.path });
       } else {
-        const time = status.lastKeptAt ? ` · local copy ${clock(status.lastKeptAt)}` : "";
-        label = status.keptInBrowser ? "Saved to project" : "Saved to project (not in browser)";
+        const time = status.lastKeptAt ? m.save_local_time({ time: clock(status.lastKeptAt) }) : "";
+        label = status.keptInBrowser ? m.save_saved_project() : m.save_saved_project_not_local();
         tone = status.keptInBrowser ? "ok" : "warning";
-        title = `${editor.file.path} is saved${time}.${status.autoSaveOn ? " Autosave is on." : ""} Click for recovery snapshots.`;
+        title = m.save_project_title({
+          path: editor.file.path,
+          time,
+          autosave: status.autoSaveOn ? m.save_autosave_on() : "",
+        });
       }
     } else if (!status.keptInBrowser) {
-      label = "Not saved locally";
+      label = m.save_not_local();
       tone = "warning";
-      title = "This design is too big for browser storage. Save it as a file or to a project.";
+      title = m.save_not_local_title();
     } else if (status.pending) {
-      label = "Saving locally…";
+      label = m.save_saving_local();
       tone = "pending";
-      title = "Kept in this browser in a moment.";
+      title = m.save_saving_title();
     } else {
-      label = "Saved locally";
+      label = m.saved_locally();
       tone = "ok";
-      title = status.lastKeptAt ? `Kept in this browser at ${clock(status.lastKeptAt)}. Click for recovery snapshots.` : "Kept in this browser.";
+      title = status.lastKeptAt ? m.save_local_title({ time: clock(status.lastKeptAt) }) : m.save_local_title_unknown();
     }
     button.textContent = label;
     button.dataset.tone = tone;
     button.title = title;
-    button.setAttribute("aria-label", `Save status: ${label}`);
+    button.setAttribute("aria-label", m.save_status_label({ label }));
   };
   button.addEventListener("click", () => {
     if (session.isDirty() && editor.file) {

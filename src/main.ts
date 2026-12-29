@@ -20,6 +20,7 @@ import { createFeatureHints } from "./app/feature-hints.ts";
 import { createFiles } from "./app/files.ts";
 import { createHistoryPanel } from "./app/history-panel.ts";
 import { attachHover } from "./app/hover.ts";
+import { initLanguage, m } from "./app/i18n.ts";
 import { createInsertion } from "./app/insertion.ts";
 import { createLargeFileNotice } from "./app/large-file.ts";
 import { createJsonFormsView } from "./app/jsonforms-view.ts";
@@ -71,8 +72,11 @@ import { showPageGlyphs } from "./ui/glyphs.ts";
 import { createPalette } from "./ui/palette.ts";
 import { keys } from "./ui/shortcut-label.ts";
 import { installTooltips } from "./ui/tooltip.ts";
+import { localizeShell } from "./app/shell-i18n.ts";
 import { maybeShowTour, showTour } from "./tour.ts";
 
+localizeShell();
+initLanguage();
 const stage = $("#stage");
 stage.dataset.view = "canvas";
 stage.classList.toggle("review", isReview);
@@ -335,19 +339,19 @@ const actions: Actions = {
   toggleAccessibilityPreview: () => accessibility.toggle(),
   lockSelection: () => {
     const changed = setSelectionLocked(editor, true);
-    toast(changed > 0 ? `Locked ${changed} ${changed === 1 ? "layer" : "layers"}` : "Select a layer to lock", changed > 0 ? "success" : "warning");
+    toast(changed > 0 ? m.toast_layers_locked({ count: changed }) : m.toast_select_to_lock(), changed > 0 ? "success" : "warning");
   },
   unlockAll: () => {
     const changed = unlockAllLayers(editor);
-    toast(changed > 0 ? `Unlocked ${changed} ${changed === 1 ? "layer" : "layers"}` : "There are no locked layers", changed > 0 ? "success" : "info");
+    toast(changed > 0 ? m.toast_layers_unlocked({ count: changed }) : m.toast_no_locked(), changed > 0 ? "success" : "info");
   },
   hideOthers: () => {
     const changed = hideOtherSelection(editor);
-    toast(changed > 0 ? "Hid the other layers - Show all layers brings them back" : "Select a layer to hide the others", changed > 0 ? "success" : "warning");
+    toast(changed > 0 ? m.toast_hid_others() : m.toast_select_hide_others(), changed > 0 ? "success" : "warning");
   },
   showAll: () => {
     const changed = showAllLayersAction(editor);
-    toast(changed > 0 ? `Showed ${changed} hidden ${changed === 1 ? "layer" : "layers"}` : "All layers are already visible", "success");
+    toast(changed > 0 ? m.toast_showed_hidden({ count: changed }) : m.toast_all_visible(), "success");
   },
   shareOptions: () => openShareOptions(editor),
   tagForAgent: agent.tagSelection,
@@ -370,13 +374,13 @@ const actions: Actions = {
   resetFeatureHints: () => {
     featureHints.reset();
     showCanvas();
-    toast("Feature hints will show again when you open Screens, Icons, Live, Checks or the preview", "success");
+    toast(m.toast_hints_reset(), "success");
   },
 };
 
 const openPalette = createPalette($<HTMLDialogElement>("#palette"), () => collectCommands(editor, actions, views, looks.framework()));
 const paletteButton = $<HTMLButtonElement>("#palette-open");
-paletteButton.title = `Search commands and layers (${keys("K")})`;
+paletteButton.title = `${m.search_commands()} (${keys("K")})`;
 paletteButton.addEventListener("click", openPalette);
 
 attachInteractions(editor, viewport, {
@@ -419,7 +423,7 @@ window.addEventListener("editor:toast", (event) => {
   if (message) toast(message);
 });
 editor.onRestored = (copies) =>
-  toast(`${copies === 1 ? "A copy keeps" : `${copies} copies keep`} the layout of the main version - detach the copy to change it`, "warning");
+  toast(copies === 1 ? m.toast_restored_copies() : m.toast_restored_copies_many({ count: copies }), "warning");
 
 // ------------------------------------------------------------ painting and keeping
 

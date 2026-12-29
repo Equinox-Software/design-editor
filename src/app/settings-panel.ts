@@ -8,6 +8,7 @@ import { createDeviceList } from "../features/settings/device-settings.ts";
 import { createFontRow } from "../features/settings/font-settings.ts";
 import { createSettingsView, type ProjectSettings, type SettingsLinks, type SettingsView } from "../features/settings/settings.ts";
 import { installer, watchInstall } from "../platform/app-shell.ts";
+import { createLanguageSelect } from "./i18n.ts";
 import { copyText } from "./downloads.ts";
 import type { Looks } from "./look.ts";
 import { $ } from "./page.ts";
@@ -50,6 +51,7 @@ export function createSettingsPanel(editor: Editor, views: Views, preferences: P
         hooks.devicesChanged();
       }),
     openRequirements: () => views.open("requirements"),
+    language: () => createLanguageSelect(),
   });
 
   void agentInfo().then((found) => {

@@ -2,6 +2,7 @@
 
 import { safeLocalStorage, type StorageLike } from "../platform/design-storage.ts";
 import { el } from "../ui/dom.ts";
+import { m } from "./i18n.ts";
 
 export const HINTS_STORAGE_KEY = "slate.hints.v1";
 
@@ -25,9 +26,15 @@ const IDS: readonly FeatureHintId[] = ["screens", "icons", "live", "checks", "pr
 export const FEATURE_HINTS: readonly FeatureHintDefinition[] = [
   {
     id: "screens",
-    label: "Screens",
-    title: "Map your screens and links",
-    copy: "Every root frame is a screen. Click a card to jump to it, hover to see its links, and select a layer and press L to connect it to another screen.",
+    get label() {
+      return m.hint_screens_label();
+    },
+    get title() {
+      return m.hint_screens_title();
+    },
+    get copy() {
+      return m.hint_screens_copy();
+    },
     target: () =>
       document.querySelector<HTMLElement>("#screens-panel .flow-chart-switch") ??
       document.querySelector<HTMLElement>("#screens-panel .screens-actions") ??
@@ -35,23 +42,41 @@ export const FEATURE_HINTS: readonly FeatureHintDefinition[] = [
   },
   {
     id: "icons",
-    label: "Icons",
-    title: "Find an icon in any set",
-    copy: "Search MUI or all Iconify sets, switch between filled, outlined and rounded, then click an icon to place it on the canvas.",
+    get label() {
+      return m.hint_icons_label();
+    },
+    get title() {
+      return m.hint_icons_title();
+    },
+    get copy() {
+      return m.hint_icons_copy();
+    },
     target: () => document.querySelector<HTMLElement>("#icons-body .icons-toolbar") ?? document.querySelector<HTMLElement>("#icons-panel .code-head"),
   },
   {
     id: "live",
-    label: "Live",
-    title: "Edit a running page in place",
-    copy: "Open the address of a local web app, click any element to change its styles, or capture the page as editable layers with the Capture menu.",
+    get label() {
+      return m.hint_live_label();
+    },
+    get title() {
+      return m.hint_live_title();
+    },
+    get copy() {
+      return m.hint_live_copy();
+    },
     target: () => document.querySelector<HTMLElement>("#live-form") ?? document.querySelector<HTMLElement>("#live-panel .code-head"),
   },
   {
     id: "checks",
-    label: "Checks",
-    title: "Fix common issues in one click",
-    copy: "Findings jump to their layer, and contrast, small text, cut-off text and tiny tap targets get a Fix button. The audit runs again on every change.",
+    get label() {
+      return m.hint_checks_label();
+    },
+    get title() {
+      return m.hint_checks_title();
+    },
+    get copy() {
+      return m.hint_checks_copy();
+    },
     target: () =>
       document.querySelector<HTMLElement>("#checks-body .checks-overview") ??
       document.querySelector<HTMLElement>("#checks-body .check-group") ??
@@ -59,9 +84,15 @@ export const FEATURE_HINTS: readonly FeatureHintDefinition[] = [
   },
   {
     id: "preview",
-    label: "Preview",
-    title: "Try the design like a user",
-    copy: "Switch screen, state, viewport, language and dark mode here. Click links in the design to move through the app just as people will.",
+    get label() {
+      return m.hint_preview_label();
+    },
+    get title() {
+      return m.hint_preview_title();
+    },
+    get copy() {
+      return m.hint_preview_copy();
+    },
     target: () => document.querySelector<HTMLElement>("#preview-controls") ?? document.querySelector<HTMLElement>("#preview-close"),
   },
 ];
@@ -143,16 +174,16 @@ export function createFeatureHints(options: FeatureHintsOptions = {}): FeatureHi
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-labelledby", `feature-hint-title-${definition.id}`);
     const kicker = el("span", "feature-hint-kicker");
-    kicker.textContent = `Quick tip · ${definition.label}`;
+    kicker.textContent = m.quick_tip({ label: definition.label });
     const title = el("strong", "feature-hint-title");
     title.id = `feature-hint-title-${definition.id}`;
     title.textContent = definition.title;
     const copy = el("p", "feature-hint-copy");
     copy.textContent = definition.copy;
     const foot = el("footer", "feature-hint-foot");
-    const skip = el("button", "ghost-btn small feature-hint-skip", "Skip all tips");
+    const skip = el("button", "ghost-btn small feature-hint-skip", m.skip_all_tips());
     skip.type = "button";
-    const got = el("button", "primary-btn small feature-hint-got", "Got it");
+    const got = el("button", "primary-btn small feature-hint-got", m.got_it());
     got.type = "button";
     foot.append(skip, got);
     card.append(kicker, title, copy, foot);

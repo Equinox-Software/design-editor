@@ -1,6 +1,7 @@
 // The comments of the design.
 
 import { newCommentId } from "../../core/model.ts";
+import { m } from "../../paraglide/messages.js";
 import type { Editor } from "../../core/state.ts";
 import { renderMarkdown } from "../../exchange/markdown.ts";
 import { renderMermaid } from "../../exchange/mermaid.ts";
@@ -21,15 +22,15 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
   container.replaceChildren();
   const head = el("div", "comments-head");
   const title = el("span");
-  title.textContent = `Comments${comments.length > 0 ? ` · ${comments.length}` : ""}`;
+  title.textContent = comments.length > 0 ? m.comments_count({ count: comments.length }) : m.comments();
   head.appendChild(title);
   const filters = el("div", "comments-filters");
   filters.setAttribute("role", "group");
-  filters.setAttribute("aria-label", "Filter comments");
+  filters.setAttribute("aria-label", m.comments_filter_label());
   const filterOptions: Array<["all" | "open" | "resolved", string]> = [
-    ["all", "All"],
-    ["open", "Open"],
-    ["resolved", "Resolved"],
+    ["all", m.comments_filter_all()],
+    ["open", m.comments_filter_open()],
+    ["resolved", m.comments_filter_resolved()],
   ];
   for (const [id, label] of filterOptions) {
     const button = el("button", `comment-filter${filter === id ? " active" : ""}`, label);
@@ -47,7 +48,7 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
 
   if (comments.length === 0) {
     const empty = el("div", "empty-note");
-    empty.textContent = editor.readOnly ? "No comments on this design." : "No comments. Pick the comment tool (C) and click the canvas.";
+    empty.textContent = editor.readOnly ? m.comments_empty_readonly() : m.comments_empty();
     container.appendChild(empty);
     return;
   }
@@ -55,7 +56,7 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
   const shown = comments.filter((pin) => filter === "all" || (filter === "resolved" ? pin.resolved : !pin.resolved));
   if (shown.length === 0) {
     const empty = el("div", "empty-note");
-    empty.textContent = filter === "open" ? "No open comments." : "No resolved comments yet.";
+    empty.textContent = filter === "open" ? m.comments_empty_open() : m.comments_empty_resolved();
     container.appendChild(empty);
     return;
   }
@@ -87,16 +88,16 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
         replyBody.innerHTML = renderMarkdown(reply.text, { mermaid: renderMermaid });
         row.append(replyMeta, replyBody);
         if (!editor.readOnly) {
-          const removeReply = el("button", "comment-reply-delete", "Delete");
+          const removeReply = el("button", "comment-reply-delete", m.comments_delete());
           removeReply.type = "button";
-          removeReply.title = "Delete reply";
+          removeReply.title = m.comments_delete_reply();
           removeReply.addEventListener("click", () => {
             editor.update((doc) => {
               const target = doc.comments?.find((comment) => comment.id === pin.id);
               if (!target?.replies) return;
               target.replies = target.replies.filter((entry) => entry.id !== reply.id);
               if (target.replies.length === 0) delete target.replies;
-            }, "Deleted reply");
+            }, m.comments_deleted_reply());
           });
           row.appendChild(removeReply);
         }
@@ -113,7 +114,7 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
     const actions = el("div", "comment-actions");
     const resolve = el("button", "resolve-btn");
     resolve.type = "button";
-    resolve.textContent = pin.resolved ? "Reopen" : "Resolve";
+    resolve.textContent = pin.resolved ? m.comments_reopen() : m.comments_resolve();
     resolve.addEventListener("click", () => {
       editor.update((doc) => {
         const target = doc.comments?.find((comment) => comment.id === pin.id);
@@ -122,7 +123,7 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
     });
     const remove = el("button", "resolve-btn danger");
     remove.type = "button";
-    remove.textContent = "Delete";
+    remove.textContent = m.comments_delete();
     remove.addEventListener("click", () => {
       editor.update((doc) => {
         if (!doc.comments) return;
@@ -136,9 +137,9 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
     const replyForm = el("form", "comment-reply-form");
     const input = el("textarea", "comment-reply-input") as HTMLTextAreaElement;
     input.rows = 2;
-    input.placeholder = "Reply…";
-    input.setAttribute("aria-label", `Reply to comment ${index + 1}`);
-    const send = el("button", "ghost-btn small", "Reply");
+    input.placeholder = m.comments_reply_placeholder();
+    input.setAttribute("aria-label", m.comments_reply_aria({ number: index + 1 }));
+    const send = el("button", "ghost-btn small", m.comments_reply());
     send.type = "submit";
     replyForm.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -148,7 +149,7 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
         const target = doc.comments?.find((comment) => comment.id === pin.id);
         if (!target) return;
         (target.replies ??= []).push({ id: newCommentId(), text, author: "You" });
-      }, "Replied to comment");
+      }, m.comments_reply_label());
       input.value = "";
     });
     replyForm.append(input, send);

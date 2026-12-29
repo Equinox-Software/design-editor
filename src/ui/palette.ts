@@ -1,5 +1,6 @@
 // The command palette: one search field over commands, screens and layers.
 
+import { m } from "../paraglide/messages.js";
 import { searchCommands, type Command } from "./commands.ts";
 
 /** Opens the palette; the commands are collected when it opens, so they match the design. */
@@ -59,7 +60,7 @@ export function createPalette(dialog: HTMLDialogElement, collect: () => Command[
     if (results.length === 0) {
       const none = document.createElement("div");
       none.className = "empty-note";
-      none.textContent = "Nothing found";
+      none.textContent = m.palette_nothing_found();
       list.append(none);
     }
     setActive(0);
