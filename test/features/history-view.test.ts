@@ -46,7 +46,7 @@ describe("the History tab", () => {
     }) as unknown as typeof fetch;
     const view = createHistoryView(editor, container, document.createElement("span"), { toast: () => {}, isDirty: () => true, save: async (note) => notes.push(note) > 0, compare: () => {}, remote: async () => "git@github.com:acme/shop.git", request });
     view.show();
-    await Bun.sleep(30);
+    for (let tries = 0; tries < 200 && container.querySelectorAll(".history-changes").length < 2; tries += 1) await Bun.sleep(10);
     return { container, editor, notes };
   };
 
