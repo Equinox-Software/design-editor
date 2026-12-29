@@ -55,6 +55,9 @@ describe("settings view structure", () => {
     expect(container.querySelectorAll(".settings-row")).toHaveLength(5);
     expect(container.querySelector(".settings-brand")?.textContent).toContain("Slate");
     expect(container.querySelector(".settings-brand")?.textContent).toContain("Workspace settings");
+    expect(nav()[0].querySelector(".settings-nav-meta")?.textContent).toBe("5");
+    expect(nav().find((button) => button.dataset.target === "appearance")?.querySelector(".settings-nav-meta")).toBeNull();
+    expect(nav().find((button) => button.dataset.target === "resources")?.getAttribute("title")).toBe("Documentation and shortcuts");
   });
 
   test("switching sections swaps content, updates aria-current and keeps focus on the nav", () => {

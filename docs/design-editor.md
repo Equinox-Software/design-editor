@@ -109,7 +109,9 @@ dark and company themes.
   of the canvas.
 - **Keyboard and touch** - tool keys, undo/redo, duplicate, nudge, zoom and the
   `?` for all [shortcuts](shortcuts.md); the tool bar and tab bar are arrow-navigable single Tab
-  stops. On touch, one finger drags and two fingers pinch-zoom.
+  stops. Controls show concise floating tooltips with their shortcuts, and the
+  command palette footer lists its navigate, open and close keys. On touch, one
+  finger drags and two fingers pinch-zoom.
 - **Every screen size** - side panels on desktop (`\` hides them), drawers on
   tablets and a two-row top bar on phones.
 - **Projects** - the `Projects` panel summarises the workspace and lists each

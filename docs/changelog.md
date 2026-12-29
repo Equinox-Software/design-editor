@@ -15,6 +15,19 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
   without a server. Projects, screens from code and the Live proxy still need
   the Bun server.
 
+### Changed
+
+- **Subtle interface polish** - controls respond with gentle hover and press
+  transitions, panels, dialogs, menus and toasts open softly, all motion turns
+  off with reduced motion, and title hints on controls show as small floating
+  tooltips. The command palette gained a shortcut legend, inspector fields show
+  focus clearly and their section headings are crisper, settings sidebar labels
+  no longer truncate, panel headers share the serif title style, template
+  choices show a check mark, and selected layers get a subtle accent edge.
+- **Single-file Projects note** - opening Projects from a single-file copy now
+  explains calmly that workspace projects need the local server instead of
+  showing a connection error.
+
 ## 2026-12-28
 
 ### Added

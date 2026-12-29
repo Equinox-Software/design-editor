@@ -75,6 +75,7 @@ import { importSvgIntoDoc, parseSvgLayers } from "./svg-import.ts";
 import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./icon-browser.ts";
 import { isLoopbackHostname } from "./live-protocol.ts";
 import { preferredShareUrl, type ServerNetworkInfo } from "./network.ts";
+import { installTooltips } from "./tooltip.ts";
 
 const $ = <T extends HTMLElement>(selector: string): T => {
   const node = document.querySelector(selector);
@@ -1686,10 +1687,12 @@ $<HTMLButtonElement>("#theme-apply").addEventListener("click", () => {
 applyTheme(document.documentElement, themeState);
 syncThemePanel();
 
+let toastTimer = 0;
 function toast(message: string): void {
   toastEl.textContent = message;
   toastEl.classList.remove("hidden");
-  window.setTimeout(() => toastEl.classList.add("hidden"), 2200);
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toastEl.classList.add("hidden"), 2400);
 }
 
 function copyText(text: string, label: string): void {
@@ -2560,6 +2563,7 @@ viewport.addEventListener("pointerleave", () => {
 
 // ------------------------------------------------------------ start
 
+installTooltips(document, window);
 renderMessages();
 render();
 fitDesign();

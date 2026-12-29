@@ -347,6 +347,23 @@ describe("projects view", () => {
     expect(h.container.querySelector(".projects-empty-mark")?.getAttribute("src")).toBe("./favicon.svg");
   });
 
+  test("a single-file page explains that projects need the server", async () => {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, "location");
+    Object.defineProperty(globalThis, "location", { value: { protocol: "file:" }, configurable: true, writable: true });
+    try {
+      const h = await setup({ "GET api/projects": () => Response.json({ error: "offline" }, { status: 503 }) });
+      expect(h.container.querySelector(".projects-offline-title")?.textContent).toBe("Projects need the local server");
+      expect(h.container.querySelector(".projects-offline-command")?.textContent).toBe("bun run dev");
+      expect(h.container.querySelector(".projects-offline-text")?.textContent).toContain("Workspace projects, versions and codebases need the Slate server");
+      expect(h.container.querySelector(".projects-error")).toBeNull();
+      expect(h.container.querySelector(".projects-actions")).toBeNull();
+      expect(h.calls).toEqual([]);
+    } finally {
+      if (descriptor) Object.defineProperty(globalThis, "location", descriptor);
+      else delete (globalThis as unknown as { location?: unknown }).location;
+    }
+  });
+
   test("a load error offers a retry that reloads the workspace", async () => {
     let attempts = 0;
     const payload = { root: "/workspace", templates: [], projects: [PROJECT] };

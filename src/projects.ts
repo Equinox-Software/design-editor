@@ -226,6 +226,10 @@ function projectInitial(name: string): string {
   return (name.match(/[A-Za-z0-9]/)?.[0] ?? name.trim().charAt(0) ?? "#").toUpperCase();
 }
 
+function isFileProtocol(): boolean {
+  return typeof location !== "undefined" && location.protocol === "file:";
+}
+
 function field(label: string, control: HTMLElement): HTMLElement {
   const wrap = el("label", "wizard-field");
   wrap.appendChild(el("span", "wizard-label", label));
@@ -798,23 +802,25 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     container.replaceChildren();
     const active = hooks.active();
 
-    const toolbar = el("div", "projects-toolbar");
-    const actions = el("div", "projects-actions");
-    const create = el("button", "primary-btn", "New project");
-    create.type = "button";
-    create.addEventListener("click", () => openWizard("new"));
-    const importProject = el("button", "ghost-btn", "Import project");
-    importProject.type = "button";
-    importProject.addEventListener("click", () => openWizard("git"));
-    const refresh = el("button", "icon-btn projects-refresh");
-    refresh.type = "button";
-    refresh.title = "Refresh projects";
-    refresh.setAttribute("aria-label", "Refresh projects");
-    refresh.appendChild(icon("refresh"));
-    refresh.addEventListener("click", () => void reload());
-    actions.append(create, importProject, refresh);
-    toolbar.appendChild(actions);
-    container.appendChild(toolbar);
+    if (!isFileProtocol()) {
+      const toolbar = el("div", "projects-toolbar");
+      const actions = el("div", "projects-actions");
+      const create = el("button", "primary-btn", "New project");
+      create.type = "button";
+      create.addEventListener("click", () => openWizard("new"));
+      const importProject = el("button", "ghost-btn", "Import project");
+      importProject.type = "button";
+      importProject.addEventListener("click", () => openWizard("git"));
+      const refresh = el("button", "icon-btn projects-refresh");
+      refresh.type = "button";
+      refresh.title = "Refresh projects";
+      refresh.setAttribute("aria-label", "Refresh projects");
+      refresh.appendChild(icon("refresh"));
+      refresh.addEventListener("click", () => void reload());
+      actions.append(create, importProject, refresh);
+      toolbar.appendChild(actions);
+      container.appendChild(toolbar);
+    }
 
     const content = el("div", "projects-content");
     container.appendChild(content);
@@ -824,6 +830,20 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       return;
     }
     if (error) {
+      if (isFileProtocol()) {
+        const box = el("div", "projects-offline");
+        const mark = el("span", "projects-offline-mark");
+        mark.setAttribute("aria-hidden", "true");
+        mark.appendChild(icon("folder", "projects-icon projects-offline-icon"));
+        const copy = el("div", "projects-offline-body");
+        const title = el("strong", "projects-offline-title", "Projects need the local server");
+        const text = el("p", "projects-offline-text", "This single-file copy works on its own. Workspace projects, versions and codebases need the Slate server - run ");
+        text.append(el("code", "projects-offline-command", "bun run dev"), " and open the editor there.");
+        copy.append(title, text);
+        box.append(mark, copy);
+        content.appendChild(box);
+        return;
+      }
       const box = el("div", "projects-error");
       box.appendChild(el("div", "projects-note error", `Could not load projects: ${error}. Is the editor running through serve.ts?`));
       const retry = el("button", "ghost-btn small", "Try again");
@@ -1001,6 +1021,12 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
   const reload = async (): Promise<void> => {
     if (pending) return pending;
     historyEntries.clear();
+    if (isFileProtocol()) {
+      loading = false;
+      error = "local-file";
+      render();
+      return;
+    }
     loading = true;
     error = null;
     render();

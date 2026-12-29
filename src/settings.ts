@@ -339,10 +339,15 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
         const name = document.createElement("span");
         name.className = "settings-nav-label";
         name.textContent = section.title;
-        const meta = document.createElement("span");
-        meta.className = "settings-nav-meta";
-        meta.textContent = section.rows.length > 0 ? String(section.rows.length) : section.id === "appearance" ? "Theme" : "Links";
-        button.append(icon, name, meta);
+        button.title = section.title;
+        if (section.rows.length > 0) {
+          const meta = document.createElement("span");
+          meta.className = "settings-nav-meta";
+          meta.textContent = String(section.rows.length);
+          button.append(icon, name, meta);
+        } else {
+          button.append(icon, name);
+        }
         button.addEventListener("click", () => {
           if (activeId === section.id) return;
           activeId = section.id;
