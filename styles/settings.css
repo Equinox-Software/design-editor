@@ -1,9 +1,5 @@
 /* ---------------------------------------------------------------- settings page */
 
-#settings-panel {
-  max-width: 940px;
-}
-
 #settings-body {
   flex: 1;
   min-height: 0;

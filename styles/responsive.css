@@ -6,15 +6,26 @@
   --view-top: var(--chrome-top);
 }
 
-#stage[data-group] {
-  --view-top: calc(var(--chrome-top) + 48px);
+/* The tabs stay in the middle, however wide the islands beside them are. */
+@media (min-width: 1181px) {
+  #topbar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  #topbar > #brand-island {
+    justify-self: start;
+  }
+
+  #topbar > #actions {
+    grid-column: 3;
+    justify-self: end;
+  }
 }
 
-/* Beside a view there is room for the buttons in the corner on wide windows only. */
-@media (max-width: 1400px) {
-  #stage:is([data-group="source"], [data-view="checks"]) .view-panel {
-    bottom: 62px;
-  }
+/* The buttons in the corner stay in reach below these views. */
+#stage:is([data-group="source"], [data-view="checks"]) .view-panel {
+  bottom: 62px;
 }
 
 /* Drawer toggles only exist where their panels become drawers. */
@@ -164,8 +175,23 @@
     flex: none;
   }
 
-  .zoom-group {
+  .zoom-group,
+  #subtabs:not(.hidden) ~ :is(.overview-summary, #code-file-name) {
     display: none;
+  }
+
+  .code-head:has(> .screens-actions) {
+    flex-wrap: wrap;
+  }
+
+  .code-head > .screens-actions {
+    flex: 1 1 100%;
+  }
+
+  .code-head .add-screen,
+  .code-head .add-screen .input {
+    flex: 1;
+    min-width: 0;
   }
 
   #toolbar {

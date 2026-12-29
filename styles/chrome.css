@@ -59,9 +59,8 @@
   opacity: 0;
 }
 
-/* Keeps its space, so the tabs do not shift when switching views. */
 #stage:not([data-view="canvas"]) .zoom-group {
-  visibility: hidden;
+  display: none;
 }
 
 #actions {

@@ -305,6 +305,7 @@ views.add(
         copyText,
         (frames, name) => exportScreens(editor.doc, editor.look, frames, name),
         (name, text) => downloadText(name, text, "application/xml"),
+        $("#screens-actions"),
       ),
   },
   {

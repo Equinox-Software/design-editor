@@ -231,6 +231,26 @@ describe("screens", () => {
     expect(jumps).toHaveLength(2);
   });
 
+  test("connections that lead the same way share one row", () => {
+    const design = createDoc("flow");
+    const list = createNode("frame", { name: "List", screen: { start: true } });
+    for (let row = 0; row < 3; row += 1) list.children.push(createNode("rect", { name: "Open", link: { screen: "Item" } }));
+    design.root.push(list, createNode("frame", { name: "Item" }));
+    const container = div();
+    const jumps: string[] = [];
+    renderScreens(
+      new Editor(design),
+      container,
+      div(),
+      (id) => jumps.push(id),
+      () => {},
+    );
+    const rows = [...container.querySelectorAll<HTMLButtonElement>(".screen-link")];
+    expect(rows.map((row) => row.textContent)).toEqual(["→ItemOpen ×3", "←ListOpen ×3"]);
+    rows[0].click();
+    expect(jumps).toEqual([list.children[0].id]);
+  });
+
   test("points out the screen of the selected layer on the map, with what it is linked to", () => {
     const editor = flowEditor();
     const container = div();

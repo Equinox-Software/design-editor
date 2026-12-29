@@ -69,6 +69,15 @@ export function createViews(stage: HTMLElement, look: () => Look, leaveCanvas: (
 
   const isOpen = (tab: Tab): boolean => stage.dataset.view === tab;
 
+  /** The tabs of a group stand in the header of the open view, in place of its title. */
+  const placeSubtabs = (tab: Tab): void => {
+    const head = views.get(tab)?.panel.querySelector(".code-head");
+    if (!head || head.firstElementChild === subtabs) return;
+    const focused = subtabs.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
+    head.prepend(subtabs);
+    focused?.focus();
+  };
+
   const markTabs = (tab: Tab, group: string | undefined): void => {
     let isReachable = false;
     for (const button of [...mainTabs, ...groupedTabs]) {
@@ -105,8 +114,9 @@ export function createViews(stage: HTMLElement, look: () => Look, leaveCanvas: (
       delete stage.dataset.group;
     }
     subtabs.classList.toggle("hidden", !group);
-    markTabs(tab, group);
     for (const view of views.values()) view.panel.classList.toggle("hidden", view.id !== tab);
+    if (group) placeSubtabs(tab);
+    markTabs(tab, group);
     const view = views.get(tab);
     if (view?.show) view.show();
     else view?.render?.();

@@ -62,6 +62,8 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### Changed
 
+- **More room for the views** - Screens, Library, Checks and the code use the whole width of the window. The
+  tabs, the counts and the buttons of a view share one row, and equal connections of a screen are one line.
 - **Edit card** - the name, lock, copy and delete stay in sight at the top, and the settings are in
   sections that can be folded away and stay the way they were left. Drag the label of a number to
   change it, or use the arrow keys, with Shift in steps of ten. Changes show at once, and the

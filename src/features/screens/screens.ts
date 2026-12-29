@@ -26,6 +26,18 @@ function connectionRow(arrow: string, target: string, detail: string, onJump: ()
   return row;
 }
 
+/** One row for all layers that lead the same way; it goes to the first of them. */
+function connectionRows(arrow: string, ways: Array<{ target: string; detail: string; nodeId: string }>, onJump: (id: string) => void): HTMLElement[] {
+  const alike = new Map<string, typeof ways>();
+  for (const way of ways) {
+    const key = JSON.stringify([way.target, way.detail]);
+    alike.set(key, [...(alike.get(key) ?? []), way]);
+  }
+  return [...alike.values()].map(([way, ...others]) =>
+    connectionRow(arrow, way.target, others.length > 0 ? `${way.detail} ×${others.length + 1}` : way.detail, () => onJump(way.nodeId)),
+  );
+}
+
 /** A name field with a submit button; `onAdd` returns an error to show, or null. */
 function addForm(className: string, placeholder: string, buttonLabel: string, onAdd: (name: string) => string | null): HTMLFormElement {
   const form = el("form", `add-form ${className}`) as HTMLFormElement;
@@ -120,6 +132,8 @@ export function renderScreens(
   onCopy: (text: string, label: string) => void,
   onExportImage: (frames: Array<{ frameId: string; title?: string }>, name: string) => void,
   onDownload: (name: string, text: string) => void,
+  /** Where the buttons go; above the map when left out. */
+  bar?: HTMLElement,
 ): void {
   const chart = flowChart();
   if (!stale(container, `${editor.docRevision} ${chart}`, editor)) return markOpenScreen(editor, container);
@@ -130,7 +144,8 @@ export function renderScreens(
   if (!staleContent(container, JSON.stringify([chart, report, map]), editor)) return markOpenScreen(editor, container);
   container.replaceChildren();
 
-  const actions = el("div", "screens-actions");
+  const actions = bar ?? container.appendChild(el("div", "screens-actions"));
+  actions.replaceChildren();
   actions.appendChild(
     addForm("add-screen", "New screen name", "Add screen", (name) => {
       if (report.screens.some((screen) => screen.id === name)) return `There is already a screen "${name}"`;
@@ -140,11 +155,10 @@ export function renderScreens(
       });
       editor.select([created]);
       // The panel was rebuilt; keep typing in its new field.
-      container.querySelector<HTMLInputElement>(".add-screen input")?.focus();
+      (bar ?? container).querySelector<HTMLInputElement>(".add-screen input")?.focus();
       return null;
     }),
   );
-  container.appendChild(actions);
 
   if (report.screens.length === 0) {
     container.appendChild(emptyState("screen", "No screens yet", "Every root frame is a screen. Add one here or draw a frame on the canvas."));
@@ -160,8 +174,8 @@ export function renderScreens(
           action("code", "Copy JSON", () => onCopy(`${JSON.stringify(flowToJson(report), null, 2)}\n`, "flow JSON")),
         ];
   const redraw = (): void => {
-    renderScreens(editor, container, summary, onJump, onCopy, onExportImage, onDownload);
-    container.querySelector<HTMLElement>(".flow-chart-switch .active")?.focus();
+    renderScreens(editor, container, summary, onJump, onCopy, onExportImage, onDownload, bar);
+    (bar ?? container).querySelector<HTMLElement>(".flow-chart-switch .active")?.focus();
   };
   actions.append(chartSwitch(redraw), ...exports);
 
@@ -265,12 +279,9 @@ export function renderScreens(
     card.appendChild(states);
 
     const links = el("div", "screen-links");
-    for (const edge of screen.outgoing) {
-      links.appendChild(connectionRow("→", `${edge.to}${edge.toState ? ` · ${edge.toState}` : ""}`, edge.nodeName, () => onJump(edge.nodeId)));
-    }
-    for (const edge of screen.incoming) {
-      links.appendChild(connectionRow("←", edge.from, edge.nodeName, () => onJump(edge.nodeId)));
-    }
+    const outgoing = screen.outgoing.map((edge) => ({ ...edge, target: `${edge.to}${edge.toState ? ` · ${edge.toState}` : ""}`, detail: edge.nodeName }));
+    const incoming = screen.incoming.map((edge) => ({ ...edge, target: edge.from, detail: edge.nodeName }));
+    links.append(...connectionRows("→", outgoing, onJump), ...connectionRows("←", incoming, onJump));
     if (screen.outgoing.length === 0 && screen.incoming.length === 0) {
       const none = el("div", "screen-none");
       none.textContent = "No connections";

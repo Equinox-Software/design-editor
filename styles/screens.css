@@ -2,7 +2,7 @@
 
 #screens-body {
   overflow: auto;
-  padding: 4px 16px 16px;
+  padding: 12px 16px 16px;
 }
 
 .screens-actions {
@@ -13,14 +13,16 @@
   padding: 4px 0 10px;
 }
 
+.code-head > .screens-actions {
+  flex: 1;
+  padding: 0;
+  font-family: var(--font);
+}
+
 .add-form {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-
-.add-screen {
-  margin-right: auto;
 }
 
 .add-state input {
@@ -327,8 +329,11 @@
 .screen-card-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+}
+
+.screen-export {
+  margin-left: auto;
 }
 
 .screen-title {

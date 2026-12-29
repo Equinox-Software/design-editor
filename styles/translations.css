@@ -1,9 +1,5 @@
 /* ---------------------------------------------------------------- texts and translations */
 
-#texts-panel {
-  max-width: 1080px;
-}
-
 #texts-body {
   display: flex;
   flex-direction: column;

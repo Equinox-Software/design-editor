@@ -52,6 +52,16 @@
   min-width: 0;
 }
 
+/* As wide as the name, where the browser can do that. */
+@supports (field-sizing: content) {
+  #file-name {
+    field-sizing: content;
+    width: auto;
+    min-width: 40px;
+    max-width: 200px;
+  }
+}
+
 #file-name:hover,
 #file-name:focus {
   background: var(--surface-2);
@@ -109,28 +119,38 @@
 .view-panel {
   position: absolute;
   inset: var(--view-top) 12px 12px;
-  margin-inline: auto;
-  max-width: 1080px;
   display: flex;
   flex-direction: column;
   z-index: 10;
   overflow: hidden;
 }
 
-#live-panel {
-  max-width: none;
+/* Mostly text to read, which gets hard to follow in longer lines. */
+:is(#settings-panel, #docs-panel) {
+  max-width: 1280px;
+  margin-inline: auto;
 }
 
 #subtabs {
-  position: absolute;
-  top: var(--chrome-top);
-  left: 50%;
-  transform: translateX(-50%);
+  position: relative;
   display: flex;
+  flex: 0 1 auto;
   align-items: center;
   gap: 2px;
-  padding: 3px;
-  z-index: 10;
+  min-width: 0;
+  margin-left: -8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-family: var(--font);
+}
+
+#subtabs .tab {
+  flex: none;
+}
+
+/* The chosen tab says the same as the title of the view. */
+#subtabs:not(.hidden) + span:not([id]) {
+  display: none;
 }
 
 /* With the panels away only the design, the top bar and the tools are left. */

@@ -33,7 +33,6 @@
    that cannot animate `display` hide it at once. */
 :is(
   .view-panel,
-  #subtabs,
   #projects-panel,
   #theme-panel,
   #find-panel,
@@ -140,7 +139,6 @@ dialog {
 
 @media (prefers-reduced-motion: no-preference) {
   .view-panel,
-  #subtabs,
   #theme-panel,
   #find-panel,
   #history-panel {
@@ -172,7 +170,6 @@ dialog {
 
   :is(
     .view-panel,
-    #subtabs,
     #projects-panel,
     #theme-panel,
     #find-panel,

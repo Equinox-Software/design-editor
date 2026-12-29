@@ -185,6 +185,12 @@
   padding: 0;
 }
 
+/* Findings stand side by side where the window is wide enough. */
+#checks-body .check-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
+}
+
 .check-item {
   display: flex;
   align-items: flex-start;
