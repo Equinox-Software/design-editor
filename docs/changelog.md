@@ -34,6 +34,8 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 - **Screen map** - drawn with icons, states and labels instead of small pictures, in the
   editor and in the PDF, and large enough to read.
+- **Framework and look** - both are chosen in the settings of the project. The preview and the command
+  search no longer switch the look, since the framework also decides which components there are.
 - **Switching the framework** - the warning lists the used components the new framework does not
   have, on which layers they are, and what the Library no longer offers.
 - **Frame titles** - keep their size at every zoom, so they can be read and double-clicked to

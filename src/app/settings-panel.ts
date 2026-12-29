@@ -20,6 +20,7 @@ export interface SettingsPanelHooks {
   links: SettingsLinks;
   /** Saves the look of a project. */
   setProjectLook(project: string, look: Look | null): void;
+  frameworkSelect(project: string): HTMLElement;
   gitRow(project: string): HTMLElement;
   /** Texts have another width now. */
   fontChanged(): void;
@@ -33,7 +34,7 @@ export function createSettingsPanel(editor: Editor, views: Views, preferences: P
 
   const project = (): ProjectSettings | null => {
     const name = editor.file?.project;
-    return name ? { name, look: looks.ofProject(), setLook: (look) => hooks.setProjectLook(name, look), gitRow: () => hooks.gitRow(name) } : null;
+    return name ? { name, look: looks.ofProject(), setLook: (look) => hooks.setProjectLook(name, look), frameworkSelect: () => hooks.frameworkSelect(name), gitRow: () => hooks.gitRow(name) } : null;
   };
 
   const view = createSettingsView($("#settings-body"), preferences.get, preferences.change, {

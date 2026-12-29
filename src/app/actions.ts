@@ -1,7 +1,6 @@
 // Everything the user can run by name: from menus, the command search and the keyboard.
 
 import type { ComponentId } from "../core/components.ts";
-import type { Look } from "../core/looks.ts";
 
 export interface Actions {
   newDesign(): void;
@@ -35,7 +34,6 @@ export interface Actions {
   importSvg(): void;
   addGuide(axis: "x" | "y"): void;
   clearGuides(): void;
-  chooseLook(look: Look): void;
   openTheme(): void;
   docs(page?: string): void;
 }

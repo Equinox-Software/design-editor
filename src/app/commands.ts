@@ -4,7 +4,6 @@ import { componentsFor, type Framework } from "../core/components.ts";
 import { devices } from "../core/devices.ts";
 import { screenIdOf, screenStateOf } from "../core/flow.ts";
 import { mastersOf } from "../core/instances.ts";
-import { LOOKS } from "../core/looks.ts";
 import { walkNodes } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { viewports } from "../core/viewport.ts";
@@ -69,7 +68,6 @@ export function collectCommands(editor: Editor, actions: Actions, views: Views, 
     ...editorCommands(editor, actions, views),
     ...[...mastersOf(editor.doc).keys()].map((name) => named("Component", `Insert copy of ${name}`, () => actions.insertCopy(name))),
     ...componentsFor(framework).map(({ id, label }) => named("Component", `Add ${label}`, () => actions.insertComponent(id))),
-    ...LOOKS.map(({ id, label }) => named("Component look", label, () => actions.chooseLook(id))),
     ...viewports(devices()).map(({ id, label }) => named("Preview", `Preview on ${label.toLowerCase()}`, () => actions.previewAt(id))),
     named("Preview", "Compare all sizes", () => actions.previewAt("all")),
     ...editor.doc.root

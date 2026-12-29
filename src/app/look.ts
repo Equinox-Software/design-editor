@@ -2,18 +2,15 @@
 // else the framework of the project, else the last choice in this browser.
 
 import { isFramework, type Framework } from "../core/components.ts";
-import { isLook, LOOKS, type Look } from "../core/looks.ts";
+import { isLook, type Look } from "../core/looks.ts";
 import type { Editor } from "../core/state.ts";
 import type { ProjectInfo } from "../api/projects.ts";
-import { $ } from "./page.ts";
 import { readLocal, writeLocal } from "./storage.ts";
 import type { Views } from "./views.ts";
 
 const LOOK_KEY = "slate.look";
 
 export interface Looks {
-  /** Switches the look. In a project that has its own, this lasts until a design is opened again. */
-  choose(look: Look): void;
   /** The look of designs whose project has none. */
   general(): Look;
   setGeneral(look: Look): void;
@@ -27,7 +24,6 @@ export interface Looks {
 }
 
 export function createLooks(editor: Editor, views: Views): Looks {
-  const select = $<HTMLSelectElement>("#preview-look");
   const frameworks = new Map<string, Framework>();
   let projectLook: Look | null = null;
 
@@ -43,7 +39,6 @@ export function createLooks(editor: Editor, views: Views): Looks {
 
   /** Shows components as a UI library draws them; the document stays as designed. */
   const show = (look: Look): void => {
-    select.value = look;
     const isNew = editor.look !== look;
     editor.look = look;
     views.lookChanged();
@@ -55,15 +50,10 @@ export function createLooks(editor: Editor, views: Views): Looks {
     if (!wanted()) show(look);
   };
 
-  const choose = (look: Look): void => (wanted() ? show(look) : setGeneral(look));
-
-  select.append(...LOOKS.map((look) => new Option(look.label, look.id)));
-  select.addEventListener("change", () => choose(select.value as Look));
   editor.look = general();
   show(editor.look);
 
   return {
-    choose,
     general,
     setGeneral,
     ofProject: () => projectLook,

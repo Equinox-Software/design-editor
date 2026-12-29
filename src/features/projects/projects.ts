@@ -11,7 +11,7 @@ import { showGlyph } from "../../ui/glyphs.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 import { createCodeScreenList } from "./code-screens.ts";
 import type { ProjectHooks, ProjectsContext } from "./context.ts";
-import { type CardParts, designCount, drawProjectCard } from "./project-card.ts";
+import { type CardParts, designCount, drawProjectCard, frameworkSelect } from "./project-card.ts";
 import { icon } from "./project-icons.ts";
 import { createVersionList } from "./version-list.ts";
 import { createWizard, type WizardMode } from "./wizard.ts";
@@ -26,6 +26,8 @@ export interface ProjectsView {
   /** The look chosen for a project; null when there is none. */
   lookOf(project: string): Promise<Look | null>;
   setLook(project: string, look: Look | null): Promise<void>;
+  /** Chooses the framework of a project; empty until the projects are loaded. */
+  frameworkSelect(project: string): HTMLElement;
 }
 
 export interface ProjectsOptions {
@@ -134,16 +136,24 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     container.replaceChildren(...(isFileProtocol() ? [] : [drawToolbar()]), content);
   };
 
+  const loaded = async (): Promise<ProjectsPayload | null> => {
+    if (!payload) await reload();
+    return payload;
+  };
+  const find = async (name: string): Promise<ProjectInfo | undefined> => (await loaded())?.projects.find((project) => project.name === name);
+
   render();
   return {
     show: () => void reload(),
     reload,
     openWizard: wizard.open,
-    async lookOf(name): Promise<Look | null> {
-      const known = payload ?? (await listProjects(request).catch(() => null));
-      return known?.projects.find((project) => project.name === name)?.look ?? null;
-    },
+    lookOf: async (name) => (await find(name))?.look ?? null,
     setLook,
+    frameworkSelect(name) {
+      const holder = el("span");
+      void find(name).then((project) => project && holder.append(frameworkSelect(context, project)));
+      return holder;
+    },
   };
 }
 

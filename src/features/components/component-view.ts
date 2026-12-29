@@ -6,6 +6,7 @@ import { createComponentLayer } from "../../core/component-layers.ts";
 import { COMPONENT_GROUPS, type ComponentId, componentsFor, componentsLacking, type ComponentSpec, type Framework, frameworkLabel } from "../../core/components.ts";
 import { instancesOf, mastersOf } from "../../core/instances.ts";
 import { createDoc, createNode, type DesignNode, findNode } from "../../core/model.ts";
+import { icons } from "../../core/icons.ts";
 import type { Editor } from "../../core/state.ts";
 import { button, el } from "../../ui/dom.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
@@ -42,8 +43,15 @@ function kitPicture(component: ComponentId, framework: Framework): HTMLElement {
 
 const fits = (spec: ComponentSpec, wanted: string): boolean => `${spec.label} ${spec.description} ${spec.group}`.toLowerCase().includes(wanted);
 
+interface Kit {
+  framework: Framework;
+  element: HTMLElement;
+  /** Draws the pictures again, now that more icons are loaded. */
+  redraw(): void;
+}
+
 /** The components of one framework, by what they are for. */
-function createKit(framework: Framework, add: (component: ComponentId) => void): HTMLElement {
+function createKit(framework: Framework, add: (component: ComponentId) => void): Kit {
   const specs = componentsFor(framework);
   const section = el("section", "kit-section");
   const top = head("Add component", `${frameworkLabel(framework)} · click to add to the canvas, or inside the selected frame`);
@@ -87,7 +95,13 @@ function createKit(framework: Framework, add: (component: ComponentId) => void):
   });
 
   section.append(top, ...groups.filter((group) => group.querySelector(".kit-item")), nothing, missing);
-  return section;
+  return {
+    framework,
+    element: section,
+    redraw() {
+      for (const [{ id }, item] of items) item.querySelector(".kit-picture")!.replaceWith(kitPicture(id, framework));
+    },
+  };
 }
 
 function reusableCard(editor: Editor, hooks: ComponentHooks, name: string, master: DesignNode): HTMLElement {
@@ -121,14 +135,17 @@ function drawReusable(editor: Editor, hooks: ComponentHooks): HTMLElement {
 
 /** Draws the list; the result draws it again after changes. The kit stays, with what was searched in it, until the framework changes. */
 export function createComponentsView(editor: Editor, container: HTMLElement, summary: HTMLElement, hooks: ComponentHooks): () => void {
-  let kit: { framework: Framework; element: HTMLElement } | null = null;
+  let kit: Kit | null = null;
+  let iconsDrawn = icons.revision;
   let drawn = "";
   return () => {
     const framework = hooks.framework();
-    const key = `${editor.docRevision}:${framework}:${editor.look}`;
+    const key = `${editor.docRevision}:${framework}:${editor.look}:${icons.revision}`;
     if (key === drawn) return;
     drawn = key;
-    if (kit?.framework !== framework) kit = { framework, element: createKit(framework, hooks.add) };
+    if (kit?.framework !== framework) kit = createKit(framework, hooks.add);
+    else if (iconsDrawn !== icons.revision) kit.redraw();
+    iconsDrawn = icons.revision;
     const reusable = drawReusable(editor, hooks);
     if (container.firstElementChild === kit.element) container.lastElementChild!.replaceWith(reusable);
     else container.replaceChildren(kit.element, reusable);

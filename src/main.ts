@@ -132,6 +132,7 @@ const settings = createSettingsPanel(editor, views, preferences, looks, {
     },
   },
   setProjectLook: (project, look) => void files.projects.setLook(project, look),
+  frameworkSelect: (project) => files.projects.frameworkSelect(project),
   gitRow: (project) => files.git.row(project),
   fontChanged,
   devicesChanged: () => {
@@ -262,7 +263,6 @@ const actions: Actions = {
   importSvg: insertion.pickSvg,
   addGuide: rulers.addGuide,
   clearGuides: rulers.clearGuides,
-  chooseLook: looks.choose,
   openTheme: () => theme.open(),
   docs: openDocs,
 };

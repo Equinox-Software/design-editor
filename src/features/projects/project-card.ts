@@ -79,11 +79,12 @@ function drawFiles({ hooks, openFile }: ProjectsContext, project: ProjectInfo): 
   return files;
 }
 
-function drawFramework({ request, hooks, reload }: ProjectsContext, project: ProjectInfo): HTMLElement {
-  const current = project.framework ?? "mui";
+/** Chooses the framework of a project, after a warning about components the new one lacks. */
+export function frameworkSelect({ request, hooks, reload }: ProjectsContext, project: ProjectInfo): HTMLSelectElement {
+  let current = project.framework ?? "mui";
   const select = el("select", "project-framework");
   select.setAttribute("aria-label", `Framework of ${project.name}`);
-  select.title = "Project settings: the component framework the designs are built for";
+  select.title = "The component framework the designs are built for";
   for (const { id, label } of FRAMEWORKS) {
     const option = el("option", "", label);
     option.value = id;
@@ -100,16 +101,22 @@ function drawFramework({ request, hooks, reload }: ProjectsContext, project: Pro
     select.disabled = true;
     try {
       await setProjectFramework(project.name, framework, request);
+      current = framework;
       hooks.toast(`Framework of ${project.name} set to ${frameworkLabel(framework)}`, "success");
       await reload();
     } catch (cause) {
-      select.disabled = false;
       select.value = current;
       hooks.toast(`Could not change the framework: ${errorMessage(cause)}`, "error");
+    } finally {
+      select.disabled = false;
     }
   });
+  return select;
+}
+
+function drawFramework(context: ProjectsContext, project: ProjectInfo): HTMLElement {
   const row = el("div", "project-settings");
-  row.append(el("span", "codebase-label", "Framework"), select);
+  row.append(el("span", "codebase-label", "Framework"), frameworkSelect(context, project));
   return row;
 }
 

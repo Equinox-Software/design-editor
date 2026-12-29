@@ -215,6 +215,8 @@ export interface ProjectSettings {
   name: string;
   look: Look | null;
   setLook(look: Look | null): void;
+  /** Chooses the framework, and with it which components there are. */
+  frameworkSelect?: () => HTMLElement;
   /** The line about the repository it is pushed to. */
   gitRow?: () => HTMLElement;
 }
@@ -335,7 +337,8 @@ function extraSections(sources: SettingsSources): Section[] {
     add({
       id: "project", group: "Projects", title: `Project ${project.name}`, description: "Kept with the project, for everyone who opens it.", icon: ICONS.files,
       content: () => {
-        const lines = [line("Component look", LOOK_HINT, lookSelect(project.look, project.setLook, "As in all designs"))];
+        const lines = [line("Component look", LOOK_HINT, lookSelect(project.look, project.setLook, "As its framework"))];
+        if (project.frameworkSelect) lines.unshift(line("Framework", "What the app is built with. The Library and the inspector only offer the components it has.", project.frameworkSelect()));
         if (project.gitRow) lines.push(line("Git repository", "Pushes the saved versions to GitHub, GitLab, Bitbucket or any other git server.", project.gitRow(), "div"));
         return lines;
       },

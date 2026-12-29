@@ -225,12 +225,12 @@ written by a company. It is chosen in the panel `Theme and screens`.
 ## Component looks and frameworks
 
 A **look** shows the design the way a UI library draws it: `Tabris`, `Material (MUI)`,
-`daisyUI (Tailwind)` or `egui (Rust)`. Choose it in the settings, for the open project or for
-all designs without a look of their own. It restyles colors, corners, shadows and fonts to the
+`daisyUI (Tailwind)` or `egui (Rust)`. Choose it in the settings, under the name of the open
+project, or under `Canvas` for designs whose project has none. It restyles colors, corners, shadows and fonts to the
 library's default light theme, also in exported pictures. Sizes and positions stay as designed,
 and the document is not changed. `As designed` switches it off.
 
-Every project also chooses a **framework** on its project card: `MUI (React)`, `egui (Rust)` or
+Every project also chooses a **framework**, in the same settings or on its project card: `MUI (React)`, `egui (Rust)` or
 `daisyUI (Tailwind)`. It decides which ready-made components there are, and it is the look of a
 project that has not set another one.
 
