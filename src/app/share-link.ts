@@ -140,6 +140,13 @@ export async function shareOnLocalNetwork(doc: DesignDoc): Promise<void> {
   }
 }
 
+const option = (label: string, value: string): HTMLOptionElement => {
+  const entry = document.createElement("option");
+  entry.textContent = label;
+  entry.value = value;
+  return entry;
+};
+
 /** Opens a small dialog to pick what the share link includes. */
 export function openShareOptions(editor: Editor): void {
   const dialog = el("dialog", "share-dialog");
@@ -165,11 +172,11 @@ export function openShareOptions(editor: Editor): void {
   startLabel.append(el("span", "", "Start screen"));
   const startSelect = el("select") as HTMLSelectElement;
   startSelect.setAttribute("aria-label", "Start screen");
-  startSelect.append(new Option("As designed", ""));
+  startSelect.append(option("As designed", ""));
   for (const frame of editor.doc.root.filter((node) => node.type === "frame")) {
     const state = screenStateOf(frame);
     const label = state === "default" ? screenIdOf(frame) : `${screenIdOf(frame)} · ${state}`;
-    startSelect.append(new Option(label, frame.id));
+    startSelect.append(option(label, frame.id));
   }
   startLabel.append(startSelect);
 
@@ -177,10 +184,10 @@ export function openShareOptions(editor: Editor): void {
   viewportLabel.append(el("span", "", "Preview size"));
   const viewportSelect = el("select") as HTMLSelectElement;
   viewportSelect.setAttribute("aria-label", "Preview size");
-  viewportSelect.append(new Option("As designed", ""));
+  viewportSelect.append(option("As designed", ""));
   for (const preset of viewports(devices())) {
     if (preset.size === null) continue;
-    viewportSelect.append(new Option(`${preset.label} · ${preset.size.w} × ${preset.size.h}`, preset.id));
+    viewportSelect.append(option(`${preset.label} · ${preset.size.w} × ${preset.size.h}`, preset.id));
   }
   viewportLabel.append(viewportSelect);
 

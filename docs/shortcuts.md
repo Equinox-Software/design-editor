@@ -26,6 +26,7 @@ Every shortcut of the design editor. Press `?` in the editor to open this page.
 | `Cmd+Z`                   | Undo                                                                               |
 | `Shift+Cmd+Z`             | Redo                                                                               |
 | `Cmd+C`, `Cmd+X`, `Cmd+V` | Copy, cut and paste layers, also between designs. Pasted text becomes a text layer |
+| `Alt+C`, `Alt+V`          | Copy the style of the selected layer, paste it onto the selection                  |
 | `Cmd+D`                   | Duplicate                                                                          |
 | `Cmd+G`                   | Group the selection                                                                |
 | `Shift+Cmd+G`             | Ungroup                                                                            |

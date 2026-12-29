@@ -10,12 +10,7 @@ import { copyStyle, pasteStyle } from "../../src/core/style-clipboard.ts";
 import { hideOthers, setLayersLocked, showAllLayers } from "../../src/core/structure.ts";
 import { inferActionLabel } from "../../src/core/history.ts";
 import { DOCUMENT_PRESETS, presetChoice } from "../../src/features/document/document-view.ts";
-import {
-  dismissOnboarding,
-  loadOnboarding,
-  markOnboardingStep,
-  resetOnboarding,
-} from "../../src/ui/onboarding.ts";
+import { dismissOnboarding, loadOnboarding, markOnboardingStep, resetOnboarding } from "../../src/ui/onboarding.ts";
 
 const memory = () => {
   const values = new Map<string, string>();
@@ -38,8 +33,7 @@ describe("actionable checks", () => {
     doc.root.push(home);
 
     const before = designChecks(doc);
-    const fixOf = (nodeName: string, kind: string) =>
-      before.find((finding) => finding.message.includes(`"${nodeName}"`) && finding.fix?.kind === kind)?.fix;
+    const fixOf = (nodeName: string, kind: string) => before.find((finding) => finding.message.includes(`"${nodeName}"`) && finding.fix?.kind === kind)?.fix;
     const sizeFix = fixOf("Tiny", "font-size");
     const heightFix = fixOf("Cut", "fit-height");
     const targetFix = fixOf("Tap", "target-size");
@@ -58,6 +52,36 @@ describe("actionable checks", () => {
     expect(after.some((finding) => finding.message.includes('"Cut"') && finding.kind === "Text")).toBe(false);
     expect(after.some((finding) => finding.message.includes('"Tap"'))).toBe(false);
     expect(after.some((finding) => finding.message.includes('"Low"') && finding.kind === "Contrast")).toBe(false);
+  });
+});
+
+describe("comment threads format", () => {
+  test("replies round-trip inside the comment block", () => {
+    const source = `name "Threads"
+
+comment 20 30 author "Ada" {
+  Main **note**
+
+  reply "Bob" {
+    First reply
+
+    second line
+  }
+  reply "You" {
+    Answer
+  }
+}
+`;
+    const doc = parseDesign(source);
+    const comment = doc.comments?.[0];
+    expect(comment?.text).toBe("Main **note**");
+    expect(comment?.replies?.map(({ author, text }) => ({ author, text }))).toEqual([
+      { author: "Bob", text: "First reply\n\nsecond line" },
+      { author: "You", text: "Answer" },
+    ]);
+    const again = parseDesign(serializeDesign(doc));
+    expect(again.comments?.[0].text).toBe(comment?.text);
+    expect(again.comments?.[0].replies?.map(({ author, text }) => ({ author, text }))).toEqual(comment?.replies?.map(({ author, text }) => ({ author, text })));
   });
 });
 

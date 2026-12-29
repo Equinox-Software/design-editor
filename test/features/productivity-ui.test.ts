@@ -13,6 +13,7 @@ Object.assign(globalThis, {
   CustomEvent: window.CustomEvent,
   MouseEvent: window.MouseEvent,
   KeyboardEvent: window.KeyboardEvent,
+  Option: window.Option,
   localStorage: window.localStorage,
 });
 Object.defineProperty(globalThis, "location", { value: window.location, configurable: true });
@@ -48,14 +49,6 @@ const memory = () => {
     removeItem: (key: string) => void values.delete(key),
   };
 };
-const byId = (id: string): HTMLElement => {
-  doc.querySelector(`#${id}`)?.remove();
-  const element = doc.createElement("div");
-  element.id = id;
-  doc.body.appendChild(element);
-  return element;
-};
-
 beforeEach(() => {
   window.localStorage.clear();
 });

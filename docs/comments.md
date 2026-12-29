@@ -53,8 +53,10 @@ a code block, so nothing is lost.
 
 The `Comments` button in the dock opens the list. Each entry shows its number,
 author, canvas position and the rendered note, with `Resolve`/`Reopen` and
-`Delete` actions. Pins on the canvas carry the same number: click a pin to jump
-to its entry. Everything is undoable like any other design change.
+`Delete` actions, plus a reply field for threads. Use the All, Open and Resolved
+filters at the top of the panel to focus the list. Pins on the canvas carry the
+same number: click a pin to jump to its entry. Everything is undoable like any
+other design change.
 
 ## In the .slate file
 
@@ -87,5 +89,7 @@ frame "Checkout" 0 0 375 812 {
 - The body is raw Markdown until a line that is exactly `}` at column 0.
   Fenced code blocks are skipped while looking for the closer, so diagrams
   containing braces are safe.
+- Replies are indented blocks inside the comment, written as
+  `  reply "<author>" { ... }` with the reply text indented by four spaces.
 - The serializer indents the body by two spaces; the parser strips that
   indentation, so nested Markdown structure survives a round-trip.

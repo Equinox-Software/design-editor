@@ -131,6 +131,13 @@ function segmentButton(label: string, active: boolean, onPick: () => void): HTML
   return button;
 }
 
+const option = (label: string, value: string): HTMLOptionElement => {
+  const entry = document.createElement("option");
+  entry.textContent = label;
+  entry.value = value;
+  return entry;
+};
+
 /** With more sizes than this, a list takes less room than buttons. */
 const MOST_BUTTONS = 6;
 
@@ -179,8 +186,8 @@ function createControls(container: HTMLElement, hooks: ControlHooks): (doc: Desi
     sizes.classList.toggle("hidden", !isLong);
     segments.classList.toggle("hidden", isLong);
     if (isLong) {
-      const options = known.map((preset) => new Option(preset.size ? `${preset.label}, ${sizeText(preset.size)}` : preset.label, preset.id));
-      if (session.viewportId === "custom") options.push(new Option("Custom", "custom"));
+      const options = known.map((preset) => option(preset.size ? `${preset.label}, ${sizeText(preset.size)}` : preset.label, preset.id));
+      if (session.viewportId === "custom") options.push(option("Custom", "custom"));
       sizes.replaceChildren(...options);
       sizes.value = session.viewportId;
     } else {
@@ -198,13 +205,10 @@ function createControls(container: HTMLElement, hooks: ControlHooks): (doc: Desi
     const targets = targetLanguages(doc);
     if (session.language !== null && !targets.includes(session.language)) session.language = null;
     languages.classList.toggle("hidden", targets.length === 0);
-    languages.replaceChildren(new Option(languageName(sourceLanguage(doc)), ""), ...targets.map((language) => new Option(languageName(language), language)));
+    languages.replaceChildren(option(languageName(sourceLanguage(doc)), ""), ...targets.map((language) => option(languageName(language), language)));
     languages.value = session.language ?? "";
 
-    refill(previewTheme, [
-      segmentButton("Light", !session.dark, () => hooks.pickDark(false)),
-      segmentButton("Dark", session.dark, () => hooks.pickDark(true)),
-    ]);
+    refill(previewTheme, [segmentButton("Light", !session.dark, () => hooks.pickDark(false)), segmentButton("Dark", session.dark, () => hooks.pickDark(true))]);
 
     const frame = session.frame(doc);
     if (session.viewportId !== "all") width.value = String(session.viewports[0].size?.w ?? frame?.w ?? session.customWidth);

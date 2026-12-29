@@ -346,6 +346,7 @@ export function openDocumentDialog(editor: Editor, toast: Toast): void {
       button.setAttribute("aria-pressed", String(active));
     }
   };
+  syncControls();
   const foot = el("footer");
   foot.append(cancel, save);
   options.append(summary, foot);

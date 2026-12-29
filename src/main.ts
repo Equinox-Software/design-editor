@@ -67,7 +67,7 @@ import { createPalette } from "./ui/palette.ts";
 import { keys } from "./ui/shortcut-label.ts";
 import { installTooltips } from "./ui/tooltip.ts";
 import { maybeShowTour, showTour } from "./tour.ts";
-import { markOnboardingStep } from "./ui/onboarding.ts";
+import { markOnboardingStep, resetOnboarding } from "./ui/onboarding.ts";
 
 const stage = $("#stage");
 stage.dataset.view = "canvas";
@@ -328,6 +328,13 @@ const actions: Actions = {
   openTheme: () => theme.open(),
   docs: openDocs,
   welcomeTour: () => showTour({ storage: browserLocal, onDone: () => markOnboardingStep("tour", browserLocal) }),
+  resetOnboarding: () => {
+    resetOnboarding(browserLocal);
+    editor.clearSelection();
+    showCanvas();
+    editor.touchDoc();
+    toast("Getting started checklist is back", "success");
+  },
 };
 
 const openPalette = createPalette($<HTMLDialogElement>("#palette"), () => collectCommands(editor, actions, views, looks.framework()));

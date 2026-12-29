@@ -7,6 +7,19 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### New
 
+- **Getting started checklist** - the empty inspector shows a short, dismissible checklist (add a screen, try the preview, run checks, share a link, take the tour).
+- **One-click check fixes** - contrast, small text, cut-off text and tiny tap targets in the Checks tab get a Fix button that changes the layer as one undo step.
+- **Locking and isolation** - lock layers from the layers list or inspector so canvas clicks pass through, and hide or show all other layers from the layer menu.
+- **Copy and paste style** - copy the fill, border, shadow and type of a layer and paste it onto others with `Alt+C` / `Alt+V`.
+- **Quick align toolbar** - a floating bar beside multiple selected layers aligns and distributes them without opening the inspector.
+- **Color picker extras** - token, recent and in-design colors appear in the picker, with a contrast hint against white and black.
+- **Comment threads** - comments support replies, per-thread filters for open, resolved and all notes, and replies round-trip in `.slate`.
+- **Save and recovery status** - the top bar shows whether the design is saved locally or to its project, with recovery snapshots one click away.
+- **Share link options** - pick whether to include comments, open read-only, start at a screen, choose a preview size, or open in play mode.
+- **Document export presets** - the PDF dialog offers Review, Handoff, Presentation and Everything starting points.
+- **Preview dark mode** - the preview bar and settings can switch the preview to a dark stage while keeping the editor's own theme; language, viewport, screen state and look controls stay beside it.
+- **Ruler guide polish** - guides show their coordinate label, snap to dragged layers, and keep their clear-all command.
+
 - **Texts and translations** - `Library` > `Texts` shows every text with its key in every
   language, with import and export of `messages.json` for React and `messages.properties`
   with `Messages.java` for Tabris. The preview shows the design in any of its languages. See

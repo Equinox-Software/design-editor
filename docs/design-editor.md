@@ -53,9 +53,13 @@ dark and company themes.
 - **Canvas** - pan (space+drag, middle mouse or the pan tool), zoom, marquee
   select, drag and resize layers. Dragging shows live x/y/w/h and distances to
   nearby layers; drag from the top or left edge ruler to place manual guides
-  (drag them to move, double-click to remove).
+  (they show their coordinate, snap dragged layers, move by dragging and
+  double-click to remove).
 - **Structure** - drag layers into frames and around in stacks, group and ungroup,
   even out spacing, snap to edges and centers, copy and paste between designs.
+  Copy and paste style (`Alt+C` / `Alt+V`), lock layers so canvas clicks pass
+  through them, hide other layers or show all, and use the floating align bar
+  beside a multi-selection.
 - **Search** - `Cmd+K` finds commands, screens and layers; a right click opens the
   menu for the selection.
 - **Checks** - the button in the bottom-left corner shows a tick, a warning triangle or an
@@ -64,8 +68,9 @@ dark and company themes.
   (low contrast, links, pictures and fields a screen reader cannot name, missing or too long
   translations, cut-off text, small touch targets, clipped layers, layers that
   break on a device, missing tokens, flow and libraries) with explanations, and
-  a click on a finding jumps to its layer. A clean design lists the areas that
-  were checked.
+  a click on a finding jumps to its layer. Findings with an obvious repair
+  (contrast, tiny text, cut-off text, small tap targets) get a Fix button. A
+  clean design lists the areas that were checked.
 - **Draw** - frames, rectangles, ellipses, text, icons and image placeholders
   (`F`, `R`, `O`, `T`, `I`, `M`); double-click text to edit, double-click empty
   canvas, a frame or a shape to add a text layer right there, or double-click a frame
@@ -76,9 +81,10 @@ dark and company themes.
   editable layers from command search (`Import SVG as layers`), drag and drop or
   the convert button on an embedded SVG image; unsupported features fall back
   to one image layer.
-- **Layers** - a tree with nesting, filter, rename, show/hide.
+- **Layers** - a tree with nesting, filter, rename, show/hide and lock.
 - **Inspector** - position, size, per-axis fixed/fill/hug sizing, min/max
-  constraints, fill (hex or `@token`), radius, opacity, clipping, text
+  constraints, fill (hex or `@token`, with token, recent and used colors and a
+  contrast hint), radius, opacity, clipping, text
   properties (font family, line height, letter spacing and rich-text runs),
   stack layout (direction, gap, alignment, justification, wrapping, per-side
   padding), image fit/focus/crop, component properties and slots, and
@@ -112,10 +118,14 @@ dark and company themes.
   comments and checks, without editing tools or saving. Start the dev server
   with `--host` to share on your local network: **Share on local network** copies
   a review link on the LAN address for testing on a phone, and share links
-  opened on localhost automatically use that address when available.
-- **Undo history** (the clock beside Undo/Redo) - labeled undo steps with a timeline you
-  can jump through (past and redoable future), plus periodic recovery
-  snapshots in browser storage with a Restore button.
+  opened on localhost automatically use that address when available. **Share
+  link options** choose comments, review mode, start screen, preview size and
+  opening straight in the preview play mode.
+- **Undo history** (the clock beside Undo/Redo) - labeled undo steps with the
+  next undo/redo named above a timeline you can jump through (past and
+  redoable future), plus periodic recovery snapshots in browser storage with a
+  Restore button and Clear action. The top bar shows whether the design is
+  saved locally or to its project.
 - **Settings** - see [below](#settings). The code views (Slate, JSONForms, Rust) open from the icon at
   the bottom-left corner of the canvas.
 - **Keyboard and touch** - tool keys, undo/redo, duplicate, nudge, zoom and the
@@ -302,7 +312,7 @@ comment line. Inside the braces:
 | `font-family`, `line-height`, `letter-spacing`, `runs`                 | More for text; `runs` are its bold, colored or linked parts.                 |
 | `image-fit`, `image-focus`, `image-crop`                               | How a picture fills its layer.                                               |
 | `component <name>`                                                     | Which component a [look](#component-looks-and-frameworks) draws.             |
-| `hidden`                                                               | Not shown.                                                                   |
+| `hidden`, `locked`                                                     | Not shown; cannot be picked or edited on the canvas.                         |
 | `screen "id"`, `state "name"`, `start`                                 | Makes a root frame a [screen](screens.md).                                   |
 | `link "Screen" [state "..."] [when "..."]`, `or ...`                   | Where a click leads, and [under which condition](screens.md#conditions).     |
 | `tracks "KEY"`                                                         | The [requirement](requirements.md) it covers, such as `R-1` or `SHOP-12`.    |

@@ -44,7 +44,18 @@ function linkLabel(node: DesignNode): string {
 }
 
 function layerSignature(node: DesignNode, depth: number): string {
-  return [node.name, node.type, node.visible, node.locked, depth, node.children.length > 0, collapsed.has(node.id), linkLabel(node), node.master, node.instance].join("|");
+  return [
+    node.name,
+    node.type,
+    node.visible,
+    node.locked,
+    depth,
+    node.children.length > 0,
+    collapsed.has(node.id),
+    linkLabel(node),
+    node.master,
+    node.instance,
+  ].join("|");
 }
 
 function layerRow(node: DesignNode, depth: number): HTMLElement {
@@ -85,7 +96,15 @@ function layerRow(node: DesignNode, depth: number): HTMLElement {
     link.title = `Links to ${linkLabel(node)}`;
     row.appendChild(link);
   }
-  row.appendChild(glyphButton("layer-lock", node.locked ? "unlock" : "lock", node.locked ? "Unlock layer" : "Lock layer", node.locked ? "Unlock layer" : "Lock layer", () => {}));
+  row.appendChild(
+    glyphButton(
+      "layer-lock",
+      node.locked ? "unlock" : "lock",
+      node.locked ? "Unlock layer" : "Lock layer",
+      node.locked ? "Unlock layer" : "Lock layer",
+      () => {},
+    ),
+  );
   row.appendChild(iconButton("layer-eye", node.visible ? "Hide layer" : "Show layer", node.visible ? "◦" : "●"));
   return row;
 }

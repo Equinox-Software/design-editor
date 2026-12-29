@@ -129,7 +129,7 @@ export function designChecks(doc: DesignDoc, lines?: CountLines, layout: Map<str
     const black = contrastRatio("#000000", backdrop) ?? 0;
     const white = contrastRatio("#FFFFFF", backdrop) ?? 0;
     const [first, second] = black >= white ? ["#000000", "#FFFFFF"] : ["#FFFFFF", "#000000"];
-    return (contrastRatio(first, backdrop) ?? 0) >= minimum || first === second ? first : first;
+    return (contrastRatio(first, backdrop) ?? 0) >= minimum ? first : second;
   };
 
   for (const error of doc.library?.errors ?? []) add("Libraries", "warning", error);
@@ -156,13 +156,11 @@ export function designChecks(doc: DesignDoc, lines?: CountLines, layout: Map<str
         if (ratio !== null && ratio < (large ? MIN_CONTRAST_LARGE : MIN_CONTRAST)) {
           const needed = large ? MIN_CONTRAST_LARGE : MIN_CONTRAST;
           const color = readableColor(backdrop!, needed);
-          add(
-            "Contrast",
-            ratio < 2 ? "error" : "warning",
-            `${nameOf()} has a contrast of ${ratio.toFixed(2)}:1, needs ${needed}:1`,
-            node.id,
-            { kind: "text-color", label: `Use ${color} for readable text`, color },
-          );
+          add("Contrast", ratio < 2 ? "error" : "warning", `${nameOf()} has a contrast of ${ratio.toFixed(2)}:1, needs ${needed}:1`, node.id, {
+            kind: "text-color",
+            label: `Use ${color} for readable text`,
+            color,
+          });
         }
         if (node.fontSize < MIN_FONT_SIZE)
           add("Text", "warning", `${nameOf()} is set in ${node.fontSize}px, hard to read below ${MIN_FONT_SIZE}px`, node.id, {
@@ -185,13 +183,11 @@ export function designChecks(doc: DesignDoc, lines?: CountLines, layout: Map<str
         const ratio = backdrop ? pairContrast(resolve(textColor), backdrop) : null;
         if (ratio !== null && ratio < MIN_CONTRAST_ICON) {
           const color = readableColor(backdrop!, MIN_CONTRAST_ICON);
-          add(
-            "Contrast",
-            "warning",
-            `${nameOf()} is an icon with a contrast of ${ratio.toFixed(2)}:1, needs ${MIN_CONTRAST_ICON}:1`,
-            node.id,
-            { kind: "text-color", label: `Use ${color} for a readable icon`, color },
-          );
+          add("Contrast", "warning", `${nameOf()} is an icon with a contrast of ${ratio.toFixed(2)}:1, needs ${MIN_CONTRAST_ICON}:1`, node.id, {
+            kind: "text-color",
+            label: `Use ${color} for a readable icon`,
+            color,
+          });
         }
       }
       if (linkOf(node) && (entry.w < MIN_TARGET || entry.h < MIN_TARGET)) {
@@ -246,13 +242,11 @@ export function designChecks(doc: DesignDoc, lines?: CountLines, layout: Map<str
         if (!node?.visible || !fits(node) || fits({ ...node, text, runs: undefined })) continue;
         const translatedLines = countLines({ ...node, text, runs: undefined }, node.w);
         const height = Math.ceil(translatedLines * node.fontSize * (node.lineHeight ?? DEFAULT_LINE_HEIGHT));
-        add(
-          "Translations",
-          "warning",
-          `${row.screen}: "${node.name}" does not fit its box in ${languageName(language)}: "${text}"`,
-          id,
-          { kind: "fit-height", label: `Fit the box height to ${height}px`, height },
-        );
+        add("Translations", "warning", `${row.screen}: "${node.name}" does not fit its box in ${languageName(language)}: "${text}"`, id, {
+          kind: "fit-height",
+          label: `Fit the box height to ${height}px`,
+          height,
+        });
       }
     }
   }

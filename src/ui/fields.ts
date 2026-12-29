@@ -127,7 +127,7 @@ export function documentColors(editor: Editor): string[] {
   };
   walkNodes(editor.doc.root, (node) => {
     add(node.fill);
-    add(node.textColor);
+    if (node.type === "text" || node.type === "icon") add(node.textColor);
     add(node.border?.color);
     for (const run of node.runs ?? []) add(run.color);
   });

@@ -123,9 +123,12 @@ export function nudge(editor: Editor, dx: number, dy: number): void {
 
 export function setSelectionLocked(editor: Editor, locked: boolean): number {
   let changed = 0;
-  editor.update((doc) => {
-    changed = setLayersLocked(doc, editor.selectedIds(), locked);
-  }, locked ? "Locked layers" : "Unlocked layers");
+  editor.update(
+    (doc) => {
+      changed = setLayersLocked(doc, editor.selectedIds(), locked);
+    },
+    locked ? "Locked layers" : "Unlocked layers",
+  );
   return changed;
 }
 
