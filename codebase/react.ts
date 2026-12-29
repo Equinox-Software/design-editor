@@ -314,6 +314,8 @@ interface RenderContext {
   imageResolver?: (source: string) => string | null;
   screenWidth: number;
   depth: number;
+  /** Draws one element of any kind; the parts that place children are given it here. */
+  draw: (element: JsxElement, width: number, ctx: RenderContext) => DesignNode | null;
 }
 
 function copyContext(ctx: RenderContext, changes: Partial<RenderContext>): RenderContext {
@@ -1961,10 +1963,10 @@ function renderChild(child: JsxChild, width: number, ctx: RenderContext): Design
     return makeText(text, width, ctx.fontSize ?? 16, ctx.fontWeight ?? 400, ctx.color ?? ctx.theme.text, ctx.align ?? "left");
   }
   if (child.kind === "expr") {
-    if (child.value.kind === "jsx") return renderElement(child.value.node, width, ctx);
+    if (child.value.kind === "jsx") return ctx.draw(child.value.node, width, ctx);
     if (child.value.kind === "ident") {
       const resolved = ctx.values[child.value.name];
-      if (resolved?.kind === "jsx") return renderElement(resolved.node, width, ctx);
+      if (resolved?.kind === "jsx") return ctx.draw(resolved.node, width, ctx);
     }
     const text = valueToString(child.value, ctx, true);
     if (text === undefined) return null;
@@ -1972,7 +1974,7 @@ function renderChild(child: JsxChild, width: number, ctx: RenderContext): Design
     if (!cleaned) return null;
     return makeText(cleaned, width, ctx.fontSize ?? 16, ctx.fontWeight ?? 400, ctx.color ?? ctx.theme.text, ctx.align ?? "left");
   }
-  return renderElement(child, width, ctx);
+  return ctx.draw(child, width, ctx);
 }
 
 function layoutColumn(items: JsxChild[], innerWidth: number, ctx: RenderContext, style: BoxStyle, defaultGap: number): LayoutResult {
@@ -2698,7 +2700,7 @@ function renderElement(element: JsxElement, width: number, ctx: RenderContext): 
   return renderContainer(element, width, ctx, { name: element.tag ? humanize(element.tag) : "Group", dir: "column", gap: 8 });
 }
 
-function drawReactScreen(screen: ReactScreen, messages: Messages, size: { w: number; h: number }, imageResolver?: (source: string) => string | null): DesignNode {
+export function drawReactScreen(screen: ReactScreen, messages: Messages, size: { w: number; h: number }, imageResolver?: (source: string) => string | null): DesignNode {
   const theme = THEMES[screen.framework];
   const ctx: RenderContext = {
     messages,
@@ -2709,6 +2711,7 @@ function drawReactScreen(screen: ReactScreen, messages: Messages, size: { w: num
     imageResolver,
     screenWidth: size.w,
     depth: 0,
+    draw: renderElement,
   };
   const padding = size.w <= 480 ? 16 : 32;
   const width = Math.max(120, size.w - padding * 2);
@@ -2731,4 +2734,3 @@ function drawReactScreen(screen: ReactScreen, messages: Messages, size: { w: num
   return root;
 }
 
-export { drawReactScreen };

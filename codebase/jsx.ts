@@ -514,7 +514,7 @@ function splitTopLevel(text: string, separator: string): string[] {
   return parts;
 }
 
-function parseObject(text: string): Record<string, unknown> | null {
+export function parseObject(text: string): Record<string, unknown> | null {
   let value = text.trim();
   if (value.startsWith("{")) {
     const close = matchingClose(value, 0);
@@ -851,7 +851,6 @@ export function parseJsxChildren(raw: string): JsxChild[] {
   return expression;
 }
 
-export { parseObject };
 
 
 // ------------------------------------------------------------ component discovery
