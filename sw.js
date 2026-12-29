@@ -9,7 +9,8 @@ const ICON_API = "https://api.iconify.design";
 
 const base = new URL(self.registration.scope).pathname;
 /** Projects, agents and sign-ins must never be answered from a cache. */
-const isPageFile = (path) => /^(?:|index\.html|app\.js|styles\.css|manifest\.webmanifest|favicon\.svg|(?:fonts|icons|samples)\/[^/]+|api\/docs(?:\/[\w-]+)?)$/.test(path);
+const isPageFile = (path) =>
+  /^(?:|index\.html|app\.js|styles\.css|manifest\.webmanifest|favicon\.svg|(?:fonts|icons|samples)\/[^/]+|api\/docs(?:\/[\w-]+)?)$/.test(path);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -24,7 +25,9 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((names) => Promise.all(names.filter((name) => name.startsWith("slate-") && name !== PAGE_CACHE && name !== ICON_CACHE).map((name) => caches.delete(name))))
+      .then((names) =>
+        Promise.all(names.filter((name) => name.startsWith("slate-") && name !== PAGE_CACHE && name !== ICON_CACHE).map((name) => caches.delete(name))),
+      )
       .then(() => self.clients.claim()),
   );
 });
@@ -74,7 +77,8 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin || !url.pathname.startsWith(base)) return;
   const path = url.pathname.slice(base.length);
   if (path.startsWith("data/")) event.respondWith(keptFirst(event, PAGE_CACHE));
-  else if (isPageFile(path)) event.respondWith(serverFirst(event, path === "index.html" ? new URL("./", self.registration.scope).href : url.origin + url.pathname));
+  else if (isPageFile(path))
+    event.respondWith(serverFirst(event, path === "index.html" ? new URL("./", self.registration.scope).href : url.origin + url.pathname));
 });
 
 self.addEventListener("notificationclick", (event) => {

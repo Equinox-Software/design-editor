@@ -11,7 +11,11 @@ import { updateSelected } from "./selection.ts";
 export function renderLayoutInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
   const layoutSection = section(container, "Layout");
   const seg = el("div", "seg");
-  for (const [value, label] of [["none", "Free"], ["row", "Row"], ["column", "Column"]] as const) {
+  for (const [value, label] of [
+    ["none", "Free"],
+    ["row", "Row"],
+    ["column", "Column"],
+  ] as const) {
     const active = value === "none" ? !node.stack : node.stack?.dir === value;
     const button = el("button", active ? "active" : "");
     button.type = "button";
@@ -52,8 +56,16 @@ export function renderLayoutInspector(editor: Editor, container: HTMLElement, no
 function renderStack(editor: Editor, layoutSection: HTMLElement, stack: NonNullable<DesignNode["stack"]>): void {
   const stackRow = el("div", "insp-row");
   stackRow.append(
-    numberField("Gap", stack.gap, (value) => updateSelected(editor, (target) => { if (target.stack) target.stack.gap = Math.max(0, value); })),
-    numberField("Pad", stack.pad, (value) => updateSelected(editor, (target) => { if (target.stack) target.stack.pad = Math.max(0, value); })),
+    numberField("Gap", stack.gap, (value) =>
+      updateSelected(editor, (target) => {
+        if (target.stack) target.stack.gap = Math.max(0, value);
+      }),
+    ),
+    numberField("Pad", stack.pad, (value) =>
+      updateSelected(editor, (target) => {
+        if (target.stack) target.stack.pad = Math.max(0, value);
+      }),
+    ),
   );
   layoutSection.appendChild(stackRow);
   const settingPad = (side: "padTop" | "padRight" | "padBottom" | "padLeft", value: number): void =>
@@ -76,19 +88,37 @@ function renderStack(editor: Editor, layoutSection: HTMLElement, stack: NonNulla
   layoutSection.append(padRow, padRow2);
   const alignmentRow = el("div", "insp-row");
   alignmentRow.append(
-    labeledSelect("Align", [["start", "Start"], ["center", "Center"], ["end", "End"], ["stretch", "Stretch"]], stack.align ?? "start", (value) =>
-      updateSelected(editor, (target) => {
-        if (!target.stack) return;
-        if (value === "start") delete target.stack.align;
-        else target.stack.align = value as StackAlign;
-      }),
+    labeledSelect(
+      "Align",
+      [
+        ["start", "Start"],
+        ["center", "Center"],
+        ["end", "End"],
+        ["stretch", "Stretch"],
+      ],
+      stack.align ?? "start",
+      (value) =>
+        updateSelected(editor, (target) => {
+          if (!target.stack) return;
+          if (value === "start") delete target.stack.align;
+          else target.stack.align = value as StackAlign;
+        }),
     ),
-    labeledSelect("Justify", [["start", "Start"], ["center", "Center"], ["end", "End"], ["between", "Space between"]], stack.justify ?? "start", (value) =>
-      updateSelected(editor, (target) => {
-        if (!target.stack) return;
-        if (value === "start") delete target.stack.justify;
-        else target.stack.justify = value as StackJustify;
-      }),
+    labeledSelect(
+      "Justify",
+      [
+        ["start", "Start"],
+        ["center", "Center"],
+        ["end", "End"],
+        ["between", "Space between"],
+      ],
+      stack.justify ?? "start",
+      (value) =>
+        updateSelected(editor, (target) => {
+          if (!target.stack) return;
+          if (value === "start") delete target.stack.justify;
+          else target.stack.justify = value as StackJustify;
+        }),
     ),
   );
   layoutSection.appendChild(alignmentRow);

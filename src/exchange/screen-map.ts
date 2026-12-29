@@ -71,7 +71,13 @@ export function screenMapOf(flow: FlowReport, doc: DesignDoc): ScreenMap {
   const screens = flow.screens.map((screen): MapScreen => {
     const frame = screen.frames.map((id) => frames.get(id)!).find((entry) => entry.visible);
     const states = screen.states.map((state) => state.name);
-    return { id: screen.id, states: states.length > 1 || states[0] !== DEFAULT_STATE ? states : [], isStart: flow.start === screen.id, kind: "screen", frameId: frame?.id ?? null };
+    return {
+      id: screen.id,
+      states: states.length > 1 || states[0] !== DEFAULT_STATE ? states : [],
+      isStart: flow.start === screen.id,
+      kind: "screen",
+      frameId: frame?.id ?? null,
+    };
   });
   const known = new Set(screens.map((screen) => screen.id));
   const links = new Map<string, MapLink>();
@@ -146,10 +152,12 @@ let markers = 0;
 /** What a line says, broken to fit, with the room it takes. */
 export function linkLabel(ways: MapWay[], textWidth: TextWidth): Pick<ChartLink, "lines" | "label"> {
   const wrap = (text: string): string[] => wrapText(text, LABEL_WIDTH, SMALL, 500, textWidth);
-  const lines = ways.slice(0, ways.length > MOST_WAYS ? MOST_WAYS - 1 : MOST_WAYS).flatMap(({ text, when, nodeId }) => [
-    ...wrap(text).map((line) => ({ text: line, nodeId, isCondition: false })),
-    ...(when ? wrap(`when ${when}`).map((line) => ({ text: line, nodeId, isCondition: true })) : []),
-  ]);
+  const lines = ways
+    .slice(0, ways.length > MOST_WAYS ? MOST_WAYS - 1 : MOST_WAYS)
+    .flatMap(({ text, when, nodeId }) => [
+      ...wrap(text).map((line) => ({ text: line, nodeId, isCondition: false })),
+      ...(when ? wrap(`when ${when}`).map((line) => ({ text: line, nodeId, isCondition: true })) : []),
+    ]);
   if (ways.length > MOST_WAYS) lines.push({ text: `and ${ways.length - MOST_WAYS + 1} more`, nodeId: ways[MOST_WAYS - 1].nodeId, isCondition: false });
   return { lines, label: lines.length > 0 ? { w: Math.max(...lines.map((line) => textWidth(line.text, SMALL, 500))) + 18, h: lines.length * 14 + 8 } : null };
 }
@@ -171,7 +179,11 @@ export interface Chart<L extends GraphLink> {
 }
 
 /** Lays out nodes, puts those without a line in rows below, and draws them with their lines and labels. */
-export function drawGraph<N extends GraphNode, L extends ChartLink>(nodes: N[], links: L[], { direction, isSquare, toneOf = () => "", draw }: ChartOptions<N>): Chart<L> {
+export function drawGraph<N extends GraphNode, L extends ChartLink>(
+  nodes: N[],
+  links: L[],
+  { direction, isSquare, toneOf = () => "", draw }: ChartOptions<N>,
+): Chart<L> {
   const linked = new Set(links.flatMap(({ from, to }) => [from, to]));
   const joined = nodes.filter((node) => linked.has(node.id));
   const alone = nodes.filter((node) => !linked.has(node.id));
@@ -203,24 +215,37 @@ export function drawGraph<N extends GraphNode, L extends ChartLink>(nodes: N[], 
   }
 
   const mark = `map-arrow-${++markers}`;
-  const arrow = (id: string, name: string): string => `<marker id="${id}" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="${name}" d="M 1.5 1.5 L 8.5 5 L 1.5 8.5 z"/></marker>`;
+  const arrow = (id: string, name: string): string =>
+    `<marker id="${id}" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="${name}" d="M 1.5 1.5 L 8.5 5 L 1.5 8.5 z"/></marker>`;
   const toned = (name: string, link: L): string => [name, toneOf(link.screens)].filter(Boolean).join(" ");
   const ends = (link: L): string => `data-from="${link.screens.from}" data-to="${link.screens.to}"`;
   for (const { link, path } of [...drawn.links].sort((a, b) => Number(toneOf(a.link.screens) === "near") - Number(toneOf(b.link.screens) === "near"))) {
-    parts.push(`<path class="${toned("map-line", link)}" ${ends(link)} d="${path}" marker-end="url(#${mark}${toneOf(link.screens) === "near" ? "-near" : ""})"/>`);
+    parts.push(
+      `<path class="${toned("map-line", link)}" ${ends(link)} d="${path}" marker-end="url(#${mark}${toneOf(link.screens) === "near" ? "-near" : ""})"/>`,
+    );
   }
   for (const { link, label } of drawn.links) {
     if (!label) continue;
     const { w, h } = link.label!;
     const top = label.y - ((link.lines.length - 1) * 14) / 2;
-    const text = link.lines.map((line, index) => `<text class="${line.isCondition ? "map-when" : "map-way"}" data-node="${escapeXml(line.nodeId)}" x="${fmt(label.x)}" y="${fmt(top + index * 14 + SMALL * 0.36)}" text-anchor="middle">${escapeXml(line.text)}</text>`);
-    parts.push(`<g class="${toned("map-label", link)}" ${ends(link)}><rect x="${fmt(label.x - w / 2)}" y="${fmt(label.y - h / 2)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(Math.min(11, h / 2))}"/>${text.join("")}</g>`);
+    const text = link.lines.map(
+      (line, index) =>
+        `<text class="${line.isCondition ? "map-when" : "map-way"}" data-node="${escapeXml(line.nodeId)}" x="${fmt(label.x)}" y="${fmt(top + index * 14 + SMALL * 0.36)}" text-anchor="middle">${escapeXml(line.text)}</text>`,
+    );
+    parts.push(
+      `<g class="${toned("map-label", link)}" ${ends(link)}><rect x="${fmt(label.x - w / 2)}" y="${fmt(label.y - h / 2)}" width="${fmt(w)}" height="${fmt(h)}" rx="${fmt(Math.min(11, h / 2))}"/>${text.join("")}</g>`,
+    );
   }
   parts.push(...nodes.map(draw));
 
   const [w, h] = [Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height))];
   const defs = `<defs>${arrow(mark, "map-arrow")}${arrow(`${mark}-near`, "map-arrow near")}</defs>`;
-  return { svg: `<svg class="screen-map" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${defs}${parts.join("")}</svg>`, w, h, links: drawn.links };
+  return {
+    svg: `<svg class="screen-map" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${defs}${parts.join("")}</svg>`,
+    w,
+    h,
+    links: drawn.links,
+  };
 }
 
 interface Card extends GraphNode {
@@ -274,7 +299,8 @@ export function drawScreenMap(map: ScreenMap, { cards, direction, current, textW
     const tone = screen.id === current ? "current" : current === undefined ? "" : near.has(screen.id) ? "near" : "far";
     const classes = ["map-card", `map-${screen.kind}`, tone, screen.isStart ? "start" : ""].filter(Boolean).join(" ");
     const isFull = h === CARD.h;
-    const write = (text: string, type: string, left: number, top: number): string => `<text class="${type}" x="${fmt(left)}" y="${fmt(top)}">${escapeXml(text)}</text>`;
+    const write = (text: string, type: string, left: number, top: number): string =>
+      `<text class="${type}" x="${fmt(left)}" y="${fmt(top)}">${escapeXml(text)}</text>`;
     const inside = [`<rect class="map-box" x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="${isFull ? 13 : 9}"/>`];
     if (isFull) {
       const icon = ICONS[screen.kind === "missing" ? "missing" : screen.isStart ? "start" : "screen"];
@@ -288,7 +314,9 @@ export function drawScreenMap(map: ScreenMap, { cards, direction, current, textW
     if (detail) inside.push(write(detail, "map-states", left, baselineOf(card) + 16));
     if (screen.isStart && !isFull) {
       const badge = textWidth("Start", 9.5, 600) + 12;
-      inside.push(`<rect class="map-badge" x="${fmt(x + 8)}" y="${fmt(y - 13)}" width="${fmt(badge)}" height="16" rx="8"/><text class="map-badge-text" x="${fmt(x + 8 + badge / 2)}" y="${fmt(y - 1.6)}" text-anchor="middle">Start</text>`);
+      inside.push(
+        `<rect class="map-badge" x="${fmt(x + 8)}" y="${fmt(y - 13)}" width="${fmt(badge)}" height="16" rx="8"/><text class="map-badge-text" x="${fmt(x + 8 + badge / 2)}" y="${fmt(y - 1.6)}" text-anchor="middle">Start</text>`,
+      );
     }
     return `<g class="${classes}" data-screen="${number}"><title>${escapeXml(screen.id)}</title>${inside.join("")}</g>`;
   };
@@ -298,7 +326,9 @@ export function drawScreenMap(map: ScreenMap, { cards, direction, current, textW
     svg,
     w,
     h,
-    areas: nodes.filter(({ screen }) => screen.kind === "screen").map((card) => ({ screen: card.id, x: card.x, y: card.y, w: card.w, h: card.h, page: { x: card.x + card.w - 9, y: baselineOf(card) } })),
+    areas: nodes
+      .filter(({ screen }) => screen.kind === "screen")
+      .map((card) => ({ screen: card.id, x: card.x, y: card.y, w: card.w, h: card.h, page: { x: card.x + card.w - 9, y: baselineOf(card) } })),
   };
 }
 
@@ -310,7 +340,12 @@ const LEAST_FULL = 0.5;
 const scaleOf = ({ w, h }: MapPicture, room: { w: number; h: number }): number => Math.min(1, room.w / w, room.h / h);
 
 /** Where a screen sits: on the whole map when that fits, else among the screens beside it. Null when nothing is linked with it. */
-export function placeOnMap(map: ScreenMap, id: string, room: { w: number; h: number }, options: Pick<MapOptions, "textWidth" | "hasPages"> = {}): MapPicture | null {
+export function placeOnMap(
+  map: ScreenMap,
+  id: string,
+  room: { w: number; h: number },
+  options: Pick<MapOptions, "textWidth" | "hasPages"> = {},
+): MapPicture | null {
   if (!map.links.some(({ from, to }) => from === id || to === id)) return null;
   const linked = new Set(map.links.flatMap(({ from, to }) => [from, to]));
   const draw = (shown: ScreenMap): MapPicture => drawScreenMap(shown, { ...options, cards: "small", direction: "LR", current: id });

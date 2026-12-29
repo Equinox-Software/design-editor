@@ -36,7 +36,14 @@ describe("installing programs", () => {
   });
 
   test("LaTeX can be installed on every system Slate is built for", () => {
-    for (const [platform, arch] of [["win32", "x64"], ["win32", "arm64"], ["darwin", "arm64"], ["darwin", "x64"], ["linux", "x64"], ["linux", "arm64"]]) {
+    for (const [platform, arch] of [
+      ["win32", "x64"],
+      ["win32", "arm64"],
+      ["darwin", "arm64"],
+      ["darwin", "x64"],
+      ["linux", "x64"],
+      ["linux", "arm64"],
+    ]) {
       const recipe = recipeFor("latex", { platform, arch, env: {} });
       expect(recipe?.kind).toBe("download");
     }
@@ -72,7 +79,8 @@ describe("tools API", () => {
     };
     const handle = createToolsHandler(box);
     const request = (async (_path: string, init?: RequestInit) => (await handle(new Request(URL_OF_TOOLS, init), HERE))!) as unknown as typeof fetch;
-    const latex = async (): Promise<ToolInfo> => ((await (await request("/api/tools")).json()) as { tools: ToolInfo[] }).tools.find(({ id }) => id === "latex")!;
+    const latex = async (): Promise<ToolInfo> =>
+      ((await (await request("/api/tools")).json()) as { tools: ToolInfo[] }).tools.find(({ id }) => id === "latex")!;
     const askFor = (tool: string) => request("/api/tools", { method: "POST", body: JSON.stringify({ tool }) });
     return { handle, request, latex, askFor };
   }

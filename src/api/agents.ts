@@ -52,7 +52,7 @@ const MAX_FAILURES = 5;
 
 /** Follows a thread until nobody works in it any more. */
 export async function followThread(id: string, step: (progress: ThreadProgress) => void, delay = POLL_DELAY): Promise<void> {
-  for (let failures = 0; failures < MAX_FAILURES; ) {
+  for (let failures = 0; failures < MAX_FAILURES;) {
     await new Promise((resolve) => setTimeout(resolve, delay));
     try {
       const progress = await apiRequest<ThreadProgress>(fetch, `api/agent/threads/${encodeURIComponent(id)}`);

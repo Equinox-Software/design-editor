@@ -24,11 +24,7 @@ export interface LiveClient {
 }
 
 /** Drives the bridge installed straight into a same-origin page. */
-export function createDirectClient(
-  win: Window,
-  handlers: LiveClientHandlers,
-  linkProxy?: (href: string) => string | null,
-): LiveClient {
+export function createDirectClient(win: Window, handlers: LiveClientHandlers, linkProxy?: (href: string) => string | null): LiveClient {
   const bridge = installLiveBridge(win, {
     linkProxy,
     handlers: {

@@ -104,7 +104,9 @@
 .settings-nav-btn[aria-current="page"] {
   background: var(--surface);
   border-color: var(--border);
-  box-shadow: inset 2px 0 0 var(--accent), 0 1px 2px color-mix(in srgb, var(--text) 8%, transparent);
+  box-shadow:
+    inset 2px 0 0 var(--accent),
+    0 1px 2px color-mix(in srgb, var(--text) 8%, transparent);
   font-weight: 600;
 }
 

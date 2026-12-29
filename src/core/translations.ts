@@ -253,7 +253,9 @@ export function defaultFileLanguage(doc: DesignDoc, format: MessageFormat): stri
 }
 
 const convert = (format: MessageFormat, rows: TextRow[], texts: Messages): Messages =>
-  Object.fromEntries(rows.flatMap(({ key, source }) => (texts[key] === undefined ? [] : [[key, format === "react" ? toIcu(texts[key]) : toFormat(texts[key], source)]])));
+  Object.fromEntries(
+    rows.flatMap(({ key, source }) => (texts[key] === undefined ? [] : [[key, format === "react" ? toIcu(texts[key]) : toFormat(texts[key], source)]])),
+  );
 
 /** One language as a single file. */
 export function messageFile(doc: DesignDoc, format: MessageFormat, language = sourceLanguage(doc)): string {
@@ -266,7 +268,10 @@ const JAVA_NAME = /^[A-Za-z_]\w*$/;
 
 /** The class RAP and Tabris fill with the texts of the language of the session. */
 function messagesClass(rows: TextRow[], javaPackage: string): string {
-  const fields = rows.map(({ key }) => key).filter((key) => JAVA_NAME.test(key)).sort();
+  const fields = rows
+    .map(({ key }) => key)
+    .filter((key) => JAVA_NAME.test(key))
+    .sort();
   return `package ${javaPackage};
 
 import org.eclipse.rap.rwt.RWT;
@@ -293,7 +298,10 @@ export function messageFiles(doc: DesignDoc, format: MessageFormat, options: { f
   const fallback = options.fallback ?? defaultFileLanguage(doc, format);
   const extension = format === "react" ? "json" : "properties";
   const languages = [...new Set([fallback, sourceLanguage(doc), ...targetLanguages(doc)])];
-  const files = languages.map((language) => ({ name: `messages${language === fallback ? "" : `_${language}`}.${extension}`, text: messageFile(doc, format, language) }));
+  const files = languages.map((language) => ({
+    name: `messages${language === fallback ? "" : `_${language}`}.${extension}`,
+    text: messageFile(doc, format, language),
+  }));
   if (format === "tabris") files.push({ name: "Messages.java", text: messagesClass(textRows(doc), options.javaPackage || "app.language") });
   return files;
 }

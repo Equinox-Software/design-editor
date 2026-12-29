@@ -30,7 +30,8 @@ export function spacingMeasurements(box: Box, neighbors: Box[], maxDistance = 24
     const current = found.findIndex((entry) => entry.side === side);
     const candidate: Measurement = { axis, at: round(at), from: round(from), to: round(to), label: String(Math.round(distance)) };
     if (current < 0) found.push({ side, measurement: candidate });
-    else if (Math.abs(candidate.to - candidate.from) < Math.abs(found[current].measurement.to - found[current].measurement.from)) found[current].measurement = candidate;
+    else if (Math.abs(candidate.to - candidate.from) < Math.abs(found[current].measurement.to - found[current].measurement.from))
+      found[current].measurement = candidate;
   };
   for (const other of neighbors) {
     const overlapY = Math.min(box.y + box.h, other.y + other.h) - Math.max(box.y, other.y);

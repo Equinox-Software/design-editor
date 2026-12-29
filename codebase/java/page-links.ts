@@ -47,7 +47,12 @@ export function linkedPages(classes: JavaClasses, sources: JavaSources, listener
     }
     for (const part of Object.values(node)) follow(part, cls, depth);
   };
-  if (listener instanceof Lambda) follow(listener.method === null ? listener.body : { k: "ref", target: listener.body, name: listener.method }, listener.scope.self?.cls ?? listener.scope.cls, 0);
+  if (listener instanceof Lambda)
+    follow(
+      listener.method === null ? listener.body : { k: "ref", target: listener.body, name: listener.method },
+      listener.scope.self?.cls ?? listener.scope.cls,
+      0,
+    );
   else for (const method of listener.cls.decl.methods) follow(method.body, listener.cls, 0);
   return [...found];
 }

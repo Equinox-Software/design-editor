@@ -5,9 +5,7 @@
   min-height: 0;
   overflow: auto;
   padding: 0;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 38%, transparent), transparent 120px),
-    var(--surface);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 38%, transparent), transparent 120px), var(--surface);
 }
 
 .projects-toolbar {
@@ -289,7 +287,9 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .project-card {
-    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    transition:
+      border-color 0.14s ease,
+      box-shadow 0.14s ease;
   }
 }
 
@@ -317,8 +317,7 @@
   height: 30px;
   border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
   border-radius: 9px;
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--brand-sun) 15%, var(--surface)), color-mix(in srgb, var(--accent-soft) 62%, var(--surface)));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--brand-sun) 15%, var(--surface)), color-mix(in srgb, var(--accent-soft) 62%, var(--surface)));
   color: var(--accent);
   font-family: var(--font-display);
   font-size: 15px;

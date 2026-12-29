@@ -28,11 +28,11 @@ rights.
 
 To use another LaTeX, install it yourself and start the editor again:
 
-| | How |
-| --- | --- |
+|                                                    | How                                                            |
+| -------------------------------------------------- | -------------------------------------------------------------- |
 | [Tectonic](https://tectonic-typesetting.github.io) | One program, the smallest choice. Loads the packages it needs. |
-| MiKTeX | `winget install MiKTeX.MiKTeX` on Windows. |
-| TeX Live | From your Linux distribution, or MacTeX on macOS. |
+| MiKTeX                                             | `winget install MiKTeX.MiKTeX` on Windows.                     |
+| TeX Live                                           | From your Linux distribution, or MacTeX on macOS.              |
 
 The editor looks for `tectonic`, `xelatex` and `lualatex`, in this order. `SLATE_LATEX`
 names another program or its full path. The first export can take a few minutes while LaTeX loads

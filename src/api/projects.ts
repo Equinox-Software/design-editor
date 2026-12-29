@@ -124,7 +124,14 @@ export const importProject = (source: ProjectSource, request: typeof fetch = fet
  * `base` is the version it was read as, null when the file must not exist yet,
  * and undefined to overwrite whatever is there.
  */
-export function saveProjectFile(project: string, path: string, text: string, base?: string | null, note = "", request: typeof fetch = fetch): Promise<SaveResult> {
+export function saveProjectFile(
+  project: string,
+  path: string,
+  text: string,
+  base?: string | null,
+  note = "",
+  request: typeof fetch = fetch,
+): Promise<SaveResult> {
   const url = `${fileUrl(project, path)}${note ? `&note=${encodeURIComponent(note)}` : ""}`;
   return apiRequest(request, url, { method: "PUT", body: text, ...(base === undefined ? {} : { headers: { "x-slate-base": base ?? "none" } }) });
 }
@@ -158,8 +165,13 @@ export const listCodeScreens = (project: string, lang: string, isFresh = false, 
   apiRequest(request, projectUrl(project, `/screens?lang=${lang}${isFresh ? "&fresh=1" : ""}`));
 
 /** Draws screens of the connected codebase again. */
-export const drawCodeScreens = (project: string, ids: string[], { lang, width, height }: CodeOptions, name: string, request: typeof fetch = fetch): Promise<CodeDesign> =>
-  apiRequest(request, projectUrl(project, "/screens"), sendJson("POST", { ids, lang, width, height, name }));
+export const drawCodeScreens = (
+  project: string,
+  ids: string[],
+  { lang, width, height }: CodeOptions,
+  name: string,
+  request: typeof fetch = fetch,
+): Promise<CodeDesign> => apiRequest(request, projectUrl(project, "/screens"), sendJson("POST", { ids, lang, width, height, name }));
 
 /** The versions of a project, or only those that changed one file. */
 export async function listVersions(project: string, path?: string, request: typeof fetch = fetch): Promise<HistoryEntry[]> {

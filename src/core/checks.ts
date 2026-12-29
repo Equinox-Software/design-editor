@@ -38,7 +38,13 @@ export function contrastRatio(a: string, b: string): number | null {
 }
 
 /** Color behind a layer: the last filled box drawn before it that covers its center. */
-function backdropOf(doc: DesignDoc, layout: Map<string, LayoutEntry>, screen: DesignNode, target: DesignNode, resolve: (value: string) => string): string | null {
+function backdropOf(
+  doc: DesignDoc,
+  layout: Map<string, LayoutEntry>,
+  screen: DesignNode,
+  target: DesignNode,
+  resolve: (value: string) => string,
+): string | null {
   const at = layout.get(target.id)!;
   const x = at.x + at.w / 2;
   const y = at.y + at.h / 2;
@@ -70,8 +76,8 @@ export function designChecks(doc: DesignDoc, lines?: CountLines, layout: Map<str
     }
     return resolved;
   };
-  const baseLines: CountLines = lines ?? ((node, width) =>
-    wrapTextSpaced(textOfNode(node), width, node.fontSize, node.fontWeight, node.letterSpacing ?? 0).length);
+  const baseLines: CountLines =
+    lines ?? ((node, width) => wrapTextSpaced(textOfNode(node), width, node.fontSize, node.fontWeight, node.letterSpacing ?? 0).length);
   const lineCache = new Map<string, Map<number, number>>();
   const countLines: CountLines = (node, width) => {
     let byWidth = lineCache.get(node.id);
@@ -118,15 +124,22 @@ export function designChecks(doc: DesignDoc, lines?: CountLines, layout: Map<str
       const fill = node.fill;
       if (fill.charCodeAt(0) === 64 && tokens[fill.slice(1)] === undefined) add("Tokens", "error", `${nameOf()} uses the missing token ${fill}`, node.id);
       const textColor = node.textColor;
-      if (textColor.charCodeAt(0) === 64 && tokens[textColor.slice(1)] === undefined) add("Tokens", "error", `${nameOf()} uses the missing token ${textColor}`, node.id);
+      if (textColor.charCodeAt(0) === 64 && tokens[textColor.slice(1)] === undefined)
+        add("Tokens", "error", `${nameOf()} uses the missing token ${textColor}`, node.id);
       const borderColor = node.border?.color ?? "";
-      if (borderColor && borderColor.charCodeAt(0) === 64 && tokens[borderColor.slice(1)] === undefined) add("Tokens", "error", `${nameOf()} uses the missing token ${borderColor}`, node.id);
+      if (borderColor && borderColor.charCodeAt(0) === 64 && tokens[borderColor.slice(1)] === undefined)
+        add("Tokens", "error", `${nameOf()} uses the missing token ${borderColor}`, node.id);
       if (node.type === "text" && textOfNode(node).trim()) {
         const large = node.fontSize >= 24 || (node.fontSize >= 18.66 && node.fontWeight >= 700);
         const backdrop = backdropOf(doc, layout, screen, node, resolve);
         const ratio = backdrop ? pairContrast(resolve(node.textColor), backdrop) : null;
         if (ratio !== null && ratio < (large ? MIN_CONTRAST_LARGE : MIN_CONTRAST)) {
-          add("Contrast", ratio < 2 ? "error" : "warning", `${nameOf()} has a contrast of ${ratio.toFixed(2)}:1, needs ${large ? MIN_CONTRAST_LARGE : MIN_CONTRAST}:1`, node.id);
+          add(
+            "Contrast",
+            ratio < 2 ? "error" : "warning",
+            `${nameOf()} has a contrast of ${ratio.toFixed(2)}:1, needs ${large ? MIN_CONTRAST_LARGE : MIN_CONTRAST}:1`,
+            node.id,
+          );
         }
         if (node.fontSize < MIN_FONT_SIZE) add("Text", "warning", `${nameOf()} is set in ${node.fontSize}px, hard to read below ${MIN_FONT_SIZE}px`, node.id);
         if (!fits(node)) {
@@ -136,10 +149,16 @@ export function designChecks(doc: DesignDoc, lines?: CountLines, layout: Map<str
       if (node.type === "icon" && (isLinked || linkOf(node))) {
         const backdrop = backdropOf(doc, layout, screen, node, resolve);
         const ratio = backdrop ? pairContrast(resolve(node.textColor), backdrop) : null;
-        if (ratio !== null && ratio < MIN_CONTRAST_ICON) add("Contrast", "warning", `${nameOf()} is an icon with a contrast of ${ratio.toFixed(2)}:1, needs ${MIN_CONTRAST_ICON}:1`, node.id);
+        if (ratio !== null && ratio < MIN_CONTRAST_ICON)
+          add("Contrast", "warning", `${nameOf()} is an icon with a contrast of ${ratio.toFixed(2)}:1, needs ${MIN_CONTRAST_ICON}:1`, node.id);
       }
       if (linkOf(node) && (entry.w < MIN_TARGET || entry.h < MIN_TARGET)) {
-        add("Targets", "warning", `${nameOf()} is ${Math.round(entry.w)} × ${Math.round(entry.h)}, too small to tap (at least ${MIN_TARGET} × ${MIN_TARGET})`, node.id);
+        add(
+          "Targets",
+          "warning",
+          `${nameOf()} is ${Math.round(entry.w)} × ${Math.round(entry.h)}, too small to tap (at least ${MIN_TARGET} × ${MIN_TARGET})`,
+          node.id,
+        );
       }
       if (parent?.type === "frame") {
         const box = layout.get(parent.id)!;
@@ -166,7 +185,13 @@ export function designChecks(doc: DesignDoc, lines?: CountLines, layout: Map<str
   const rows = languages.length > 0 ? textRows(doc) : [];
   for (const language of languages) {
     const missing = missingTexts(doc, language, rows);
-    if (missing.length > 0) add("Translations", "warning", `${missing.length} ${missing.length === 1 ? "text has" : "texts have"} no ${languageName(language)} translation, such as "${missing[0].source}"`, missing[0].nodeIds[0]);
+    if (missing.length > 0)
+      add(
+        "Translations",
+        "warning",
+        `${missing.length} ${missing.length === 1 ? "text has" : "texts have"} no ${languageName(language)} translation, such as "${missing[0].source}"`,
+        missing[0].nodeIds[0],
+      );
     const messages = messagesIn(doc, language, rows);
     for (const row of rows) {
       const text = messages[row.key];

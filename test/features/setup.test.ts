@@ -21,7 +21,13 @@ function server(missing: ToolId[], failing: ToolId[] = [], offer: string | null 
       if (failing.includes(tool)) errors[tool] = "no network.";
       else left.delete(tool);
     }
-    const tools = (["git", "latex"] as const).map((id): ToolInfo => ({ id, state: left.has(id) ? "missing" : "ready", offer, byHand: "Get it yourself.", error: errors[id] }));
+    const tools = (["git", "latex"] as const).map((id): ToolInfo => ({
+      id,
+      state: left.has(id) ? "missing" : "ready",
+      offer,
+      byHand: "Get it yourself.",
+      error: errors[id],
+    }));
     return Response.json({ tools });
   }) as unknown as typeof fetch;
   return { asked, setup: createSetup({ request, pollMs: 1 }) };

@@ -6,7 +6,9 @@ import { computeLayout } from "../../src/core/layout.ts";
 import { icons, parseIconSet } from "../../src/core/icons.ts";
 import { join } from "node:path";
 
-const materialIcons = parseIconSet(new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "../..", "data", "icons-ic.json.gz")).bytes())));
+const materialIcons = parseIconSet(
+  new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "../..", "data", "icons-ic.json.gz")).bytes())),
+);
 icons.useSet(materialIcons);
 
 // canvas.ts builds real elements - give it a DOM without a browser.

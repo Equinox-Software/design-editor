@@ -325,15 +325,15 @@ important thing is that the old and new numbers were measured the same way.
 
 ## Where to look when something feels slow
 
-| Symptom | Start here | What to check |
-| --- | --- | --- |
-| Dragging or resizing lags | `src/canvas/canvas.ts`, `src/main.ts` | Are panels rebuilding during the drag? Is `changedRoots` passed? Are styles rewritten for unchanged nodes? |
-| Panning lags | `src/canvas/canvas.ts` | Is the canvas walking the whole tree when revision did not change? Is the overlay rebuilt every frame? |
-| Selecting a layer feels slow | `src/features/inspector/`, `src/core/state.ts` | Inspector rebuild work, `findNode`/`findParent` walks, layout lookups. |
-| Text-heavy files lag | `src/core/text-metrics.ts`, `src/core/layout.ts`, `src/core/checks.ts` | Line wrapping called repeatedly, hug sizing, duplicate `computeLayout` calls. |
-| Checks take long | `src/core/checks.ts`, `src/core/viewport.ts`, `src/app/checks.ts` | Layout passed in once? Line/contrast caches used? Checks deferred during drag? |
-| Panel switches stutter | `src/features/`, `src/ui/stale.ts` | Does the panel cache on revision/content? Is the Layers panel windowing long lists? |
-| Loading a file is slow | `src/core/format/`, `src/core/text-metrics.ts` | Unnecessary full-tree walks at startup, eager panel renders, JSON snapshots for history. |
+| Symptom                      | Start here                                                             | What to check                                                                                              |
+| ---------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Dragging or resizing lags    | `src/canvas/canvas.ts`, `src/main.ts`                                  | Are panels rebuilding during the drag? Is `changedRoots` passed? Are styles rewritten for unchanged nodes? |
+| Panning lags                 | `src/canvas/canvas.ts`                                                 | Is the canvas walking the whole tree when revision did not change? Is the overlay rebuilt every frame?     |
+| Selecting a layer feels slow | `src/features/inspector/`, `src/core/state.ts`                         | Inspector rebuild work, `findNode`/`findParent` walks, layout lookups.                                     |
+| Text-heavy files lag         | `src/core/text-metrics.ts`, `src/core/layout.ts`, `src/core/checks.ts` | Line wrapping called repeatedly, hug sizing, duplicate `computeLayout` calls.                              |
+| Checks take long             | `src/core/checks.ts`, `src/core/viewport.ts`, `src/app/checks.ts`      | Layout passed in once? Line/contrast caches used? Checks deferred during drag?                             |
+| Panel switches stutter       | `src/features/`, `src/ui/stale.ts`                                     | Does the panel cache on revision/content? Is the Layers panel windowing long lists?                        |
+| Loading a file is slow       | `src/core/format/`, `src/core/text-metrics.ts`                         | Unnecessary full-tree walks at startup, eager panel renders, JSON snapshots for history.                   |
 
 ## Adding a safe optimization
 

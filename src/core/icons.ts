@@ -74,8 +74,22 @@ export function parseIconRef(text: string): IconRef | null {
 // ------------------------------------------------------------ markup safety
 
 const ALLOWED_TAGS = new Set([
-  "path", "circle", "rect", "ellipse", "line", "polyline", "polygon", "g", "defs",
-  "mask", "clipPath", "linearGradient", "radialGradient", "stop", "use", "title",
+  "path",
+  "circle",
+  "rect",
+  "ellipse",
+  "line",
+  "polyline",
+  "polygon",
+  "g",
+  "defs",
+  "mask",
+  "clipPath",
+  "linearGradient",
+  "radialGradient",
+  "stop",
+  "use",
+  "title",
 ]);
 
 /** Keeps only harmless SVG shape markup in an icon's children. */

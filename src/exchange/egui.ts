@@ -6,9 +6,43 @@ import { childPositions } from "../core/layout.ts";
 import { createDoc, createNode, resolveColor, textOfNode, type DesignDoc, type DesignNode, type StackLayout } from "../core/model.ts";
 
 const RUST_KEYWORDS = new Set([
-  "as", "async", "await", "break", "const", "continue", "crate", "dyn", "else", "enum", "extern", "false",
-  "fn", "for", "if", "impl", "in", "let", "loop", "match", "mod", "move", "mut", "pub", "ref", "return",
-  "self", "static", "struct", "super", "trait", "true", "type", "unsafe", "use", "where", "while",
+  "as",
+  "async",
+  "await",
+  "break",
+  "const",
+  "continue",
+  "crate",
+  "dyn",
+  "else",
+  "enum",
+  "extern",
+  "false",
+  "fn",
+  "for",
+  "if",
+  "impl",
+  "in",
+  "let",
+  "loop",
+  "match",
+  "mod",
+  "move",
+  "mut",
+  "pub",
+  "ref",
+  "return",
+  "self",
+  "static",
+  "struct",
+  "super",
+  "trait",
+  "true",
+  "type",
+  "unsafe",
+  "use",
+  "where",
+  "while",
 ]);
 
 /** A valid Rust identifier in snake_case, never a keyword. */
@@ -67,7 +101,13 @@ function textWidget(node: DesignNode): string {
 /** The label of a rectangle that stands for a button, or null when it is not one. */
 function buttonLabel(node: DesignNode): string | null {
   const texts = node.children.filter((child) => child.type === "text" && child.visible);
-  if (texts.length > 0) return texts.map((child) => textOfNode(child)).join(" ").trim() || node.name;
+  if (texts.length > 0)
+    return (
+      texts
+        .map((child) => textOfNode(child))
+        .join(" ")
+        .trim() || node.name
+    );
   if (node.link) return node.name;
   return null;
 }
@@ -97,7 +137,8 @@ function renderNode(node: DesignNode, depth: number, lines: string[]): void {
     const notes: string[] = [];
     if (align !== "start") notes.push(`align ${align}`);
     if (justify !== "start") notes.push(`justify ${justify}`);
-    if (stack && (stack.padTop !== undefined || stack.padRight !== undefined || stack.padBottom !== undefined || stack.padLeft !== undefined)) notes.push("uneven padding");
+    if (stack && (stack.padTop !== undefined || stack.padRight !== undefined || stack.padBottom !== undefined || stack.padLeft !== undefined))
+      notes.push("uneven padding");
     if (notes.length > 0) lines.push(`${indent(depth + 1)}// stack: ${notes.join(", ")}`);
     renderChildren(node, depth + 1, lines);
     lines.push(`${pad}});`);
@@ -166,7 +207,11 @@ export function exportEgui(doc: DesignDoc): string {
   for (const [name, value] of Object.entries(doc.tokens)) {
     const rgb = hexColor(resolveColor(doc, value));
     if (!rgb) continue;
-    const constant = name.toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^([0-9])/, "_$1") || "TOKEN";
+    const constant =
+      name
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, "_")
+        .replace(/^([0-9])/, "_$1") || "TOKEN";
     lines.push(`pub const ${constant}: egui::Color32 = egui::Color32::from_rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]});`);
   }
   if (lines[lines.length - 1] !== "") lines.push("");

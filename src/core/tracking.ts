@@ -56,10 +56,35 @@ const decode = (html: string): string =>
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/&#(x?)([\da-f]+);/gi, (_, hex: string, code: string) => String.fromCodePoint(Math.min(0x10ffff, parseInt(code, hex ? 16 : 10))))
-    .replace(/&(lt|gt|quot|apos|amp|auml|ouml|uuml|Auml|Ouml|Uuml|szlig|ndash|mdash|rsquo|lsquo|ldquo|rdquo|bdquo|hellip|rarr);/g, (_, name: string) => ENTITIES[name])
+    .replace(
+      /&(lt|gt|quot|apos|amp|auml|ouml|uuml|Auml|Ouml|Uuml|szlig|ndash|mdash|rsquo|lsquo|ldquo|rdquo|bdquo|hellip|rarr);/g,
+      (_, name: string) => ENTITIES[name],
+    )
     .replace(/\s+/g, " ")
     .trim();
-const ENTITIES: Record<string, string> = { lt: "<", gt: ">", quot: '"', apos: "'", amp: "&", auml: "ä", ouml: "ö", uuml: "ü", Auml: "Ä", Ouml: "Ö", Uuml: "Ü", szlig: "ß", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”", bdquo: "„", hellip: "…", rarr: "→" };
+const ENTITIES: Record<string, string> = {
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  amp: "&",
+  auml: "ä",
+  ouml: "ö",
+  uuml: "ü",
+  Auml: "Ä",
+  Ouml: "Ö",
+  Uuml: "Ü",
+  szlig: "ß",
+  ndash: "–",
+  mdash: "—",
+  rsquo: "’",
+  lsquo: "‘",
+  ldquo: "“",
+  rdquo: "”",
+  bdquo: "„",
+  hellip: "…",
+  rarr: "→",
+};
 
 const REQUIREMENT_ID = /^[A-Za-z]{0,8}[-_. ]?\d+(?:[.-]\d+)*[a-z]?$/;
 
@@ -96,7 +121,8 @@ export function coverageOf(doc: DesignDoc): Map<Reference, Coverage[]> {
     const state = screenStateOf(frame);
     const screen = `${screenIdOf(frame)}${state === DEFAULT_STATE ? "" : ` · ${state}`}`;
     walkNodes([frame], (node) => {
-      for (const ref of node.tracks ?? []) found.set(ref, [...(found.get(ref) ?? []), { id: node.id, name: node === frame ? screen : `${screen} › ${node.name}`, screen }]);
+      for (const ref of node.tracks ?? [])
+        found.set(ref, [...(found.get(ref) ?? []), { id: node.id, name: node === frame ? screen : `${screen} › ${node.name}`, screen }]);
     });
   }
   for (const story of doc.stories ?? []) {
@@ -128,7 +154,11 @@ export function groupItems(items: TrackedItem[], coverage: ReadonlyMap<Reference
     const key = item.parent !== null && heads.has(item.parent) ? item.parent : null;
     groups.set(key, [...(groups.get(key) ?? []), item]);
   }
-  return [...groups].map(([ref, members]) => ({ head: ref === null ? null : heads.get(ref)!, items: members, designed: members.filter((item) => coverage.has(item.ref)).length }));
+  return [...groups].map(([ref, members]) => ({
+    head: ref === null ? null : heads.get(ref)!,
+    items: members,
+    designed: members.filter((item) => coverage.has(item.ref)).length,
+  }));
 }
 
 export function addReference(nodes: Iterable<DesignNode>, ref: Reference): void {

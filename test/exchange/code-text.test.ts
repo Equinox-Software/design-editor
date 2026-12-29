@@ -1,5 +1,23 @@
 import { describe, expect, test } from "bun:test";
-import { checkJson, checkSlate, deletePair, findMatches, formatJson, formatSlate, indentLines, matchingBrackets, moveLines, newLine, replaceMatches, suggestJson, suggestSlate, toggleComment, typeCharacter, type Edit, type Selection } from "../../src/exchange/code-text.ts";
+import {
+  checkJson,
+  checkSlate,
+  deletePair,
+  findMatches,
+  formatJson,
+  formatSlate,
+  indentLines,
+  matchingBrackets,
+  moveLines,
+  newLine,
+  replaceMatches,
+  suggestJson,
+  suggestSlate,
+  toggleComment,
+  typeCharacter,
+  type Edit,
+  type Selection,
+} from "../../src/exchange/code-text.ts";
 import { uiSchemaValues } from "../../src/core/jsonforms/controls.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
@@ -17,7 +35,9 @@ function after(marked: string, change: (text: string, selection: Selection) => E
   const edit = change(text, selection);
   if (!edit) return null;
   const next = text.slice(0, edit.from) + edit.insert + text.slice(edit.to);
-  return edit.start === edit.end ? `${next.slice(0, edit.start)}|${next.slice(edit.start)}` : `${next.slice(0, edit.start)}|${next.slice(edit.start, edit.end)}|${next.slice(edit.end)}`;
+  return edit.start === edit.end
+    ? `${next.slice(0, edit.start)}|${next.slice(edit.start)}`
+    : `${next.slice(0, edit.start)}|${next.slice(edit.start, edit.end)}|${next.slice(edit.end)}`;
 }
 
 describe("typing", () => {
@@ -84,7 +104,11 @@ describe("JSON", () => {
   test("shows every mistake with its place", () => {
     expect(mistakes('{ "a": 1, "b": [true, null, -1.5e3], "c": {} }')).toEqual([]);
     expect(mistakes('{\n  "a": 1\n  "b": 2,\n}')).toEqual(["2 1: Missing comma after this", "3 ,: Remove this comma: } follows"]);
-    expect(mistakes("{ a: 'x', \"b\": True }")).toEqual(['1 a: Keys need double quotes: "a"', "1 'x': Texts need double quotes, not single ones", "1 True: Use true here"]);
+    expect(mistakes("{ a: 'x', \"b\": True }")).toEqual([
+      '1 a: Keys need double quotes: "a"',
+      "1 'x': Texts need double quotes, not single ones",
+      "1 True: Use true here",
+    ]);
     expect(mistakes('{ "a": }')).toEqual(['1 :: Missing value of "a"']);
     expect(mistakes('{ "a": [1, 2 }')).toEqual(["1 }: Expected ] to close the [, not }", "1 {: This { is never closed"].reverse());
     expect(mistakes('{ "a": "x\n}')[0]).toBe('1 "x: This text is never closed');
@@ -94,7 +118,33 @@ describe("JSON", () => {
   });
 
   test("agrees with the browser on what is valid", () => {
-    const samples = ["0", "-0", "01", "1.", ".5", "+1", "1e5", '"\\u00e9"', '"\\x"', '"\\u12"', "[,1]", "[1,,2]", "[]", "{}", "nul", "[1 2]", '{"a" 1}', '{"a":1,}', "", '{"a":{"b":[{}]}}', "tru e", "[", "]", '{"a":"b" "c"}', "NaN"];
+    const samples = [
+      "0",
+      "-0",
+      "01",
+      "1.",
+      ".5",
+      "+1",
+      "1e5",
+      '"\\u00e9"',
+      '"\\x"',
+      '"\\u12"',
+      "[,1]",
+      "[1,,2]",
+      "[]",
+      "{}",
+      "nul",
+      "[1 2]",
+      '{"a" 1}',
+      '{"a":1,}',
+      "",
+      '{"a":{"b":[{}]}}',
+      "tru e",
+      "[",
+      "]",
+      '{"a":"b" "c"}',
+      "NaN",
+    ];
     for (const text of samples) {
       let isValid = true;
       try {
@@ -116,14 +166,17 @@ describe("JSON", () => {
   });
 
   test("tidies up without changing a value", () => {
-    expect(formatJson('{"b":[1.0,2],"a":{"n":12345678901234567890,"e":[]},"l":[{"x":1}]}')).toBe('{\n  "b": [1.0, 2],\n  "a": {\n    "n": 12345678901234567890,\n    "e": []\n  },\n  "l": [\n    {\n      "x": 1\n    }\n  ]\n}\n');
+    expect(formatJson('{"b":[1.0,2],"a":{"n":12345678901234567890,"e":[]},"l":[{"x":1}]}')).toBe(
+      '{\n  "b": [1.0, 2],\n  "a": {\n    "n": 12345678901234567890,\n    "e": []\n  },\n  "l": [\n    {\n      "x": 1\n    }\n  ]\n}\n',
+    );
     expect(formatJson('{"a":1,}')).toBeNull();
   });
 });
 
 describe(".slate", () => {
   const DESIGN = 'name "A"\ntoken ink #111111\n\nframe "Home" 0 0 100 100 {\n  fill @ink\n  text "Hi" 0 0 10 10 {\n    size 12\n  }\n}\n';
-  const mistakes = (text: string) => checkSlate(text).map(({ line, start, end, message, severity }) => `${severity} ${line} ${text.slice(start, end)}: ${message}`);
+  const mistakes = (text: string) =>
+    checkSlate(text).map(({ line, start, end, message, severity }) => `${severity} ${line} ${text.slice(start, end)}: ${message}`);
 
   test("a sound design has none", () => {
     expect(mistakes(DESIGN)).toEqual([]);
@@ -144,7 +197,9 @@ describe(".slate", () => {
     const text = `${DESIGN.replace("  fill @ink\n", '  fill @ink\n  link "Home" when "it is open"\n  or "Home" state "closed" when "it is not"\n')}\nstory "Visit" {\n  as "guest"\n  step "Home" do "Look @around"\n}\n`;
     expect(mistakes(text)).toEqual([]);
     expect(formatSlate(text)).toBe(text);
-    expect(mistakes(text.replace('as "guest"', 'like "guest"'))).toEqual(['error 14 like: Unexpected "like" in a story - expected tracks, as, want, so or step']);
+    expect(mistakes(text.replace('as "guest"', 'like "guest"'))).toEqual([
+      'error 14 like: Unexpected "like" in a story - expected tracks, as, want, so or step',
+    ]);
     expect(suggestSlate(text, text.indexOf('as "guest"') + 1)?.items.map(({ label }) => label)).toEqual(["as", "tracks", "want"]);
   });
 
@@ -153,9 +208,12 @@ describe(".slate", () => {
   });
 
   test("tidies up, keeps comments and draws the same design", () => {
-    const messy = '# keep  me\nname   "A  b"\n\n\n\nframe "Home"  0 0 100 100{\n\nfill   @ink\n# why\n      text "a  {b" 0 0 10 10 {\nsize 12\n}\n\n}\nframe "Next" 0 0 1 1 {\n}\njf-data {\n{"type":"object",\n"properties":{}}\n}\n';
+    const messy =
+      '# keep  me\nname   "A  b"\n\n\n\nframe "Home"  0 0 100 100{\n\nfill   @ink\n# why\n      text "a  {b" 0 0 10 10 {\nsize 12\n}\n\n}\nframe "Next" 0 0 1 1 {\n}\njf-data {\n{"type":"object",\n"properties":{}}\n}\n';
     const tidy = formatSlate(messy);
-    expect(tidy).toBe('# keep  me\nname "A  b"\n\nframe "Home" 0 0 100 100 {\n  fill @ink\n  # why\n  text "a  {b" 0 0 10 10 {\n    size 12\n  }\n}\n\nframe "Next" 0 0 1 1 {\n}\njf-data {\n  {\n    "type": "object",\n    "properties": {}\n  }\n}\n');
+    expect(tidy).toBe(
+      '# keep  me\nname "A  b"\n\nframe "Home" 0 0 100 100 {\n  fill @ink\n  # why\n  text "a  {b" 0 0 10 10 {\n    size 12\n  }\n}\n\nframe "Next" 0 0 1 1 {\n}\njf-data {\n  {\n    "type": "object",\n    "properties": {}\n  }\n}\n',
+    );
     expect(formatSlate(tidy)).toBe(tidy);
     expect(serializeDesign(parseDesign(tidy))).toBe(serializeDesign(parseDesign(messy)));
   });

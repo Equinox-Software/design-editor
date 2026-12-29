@@ -64,13 +64,15 @@ function makeDoc(frames: number, options: { stack?: boolean; text?: string; libr
     for (let c = 0; c < 5; c += 1) {
       const common = { name: `Child ${c}`, x: 10, y: 10 + c * 32, w: 220, h: 24 };
       if (c % 2) {
-        frame.children.push(createNode("text", {
-          ...common,
-          text: options.text ?? "Hello world",
-          fill: "@accent",
-          textColor: "@ink",
-          sizing: options.stack ? { x: "fill", y: "hug" } : undefined,
-        }));
+        frame.children.push(
+          createNode("text", {
+            ...common,
+            text: options.text ?? "Hello world",
+            fill: "@accent",
+            textColor: "@ink",
+            sizing: options.stack ? { x: "fill", y: "hug" } : undefined,
+          }),
+        );
       } else {
         frame.children.push(createNode("rect", { ...common, fill: "@accent", textColor: "@ink" }));
       }
@@ -88,69 +90,83 @@ const scenarios: Scenario[] = [];
 
 for (const frames of [20, 100, 300]) {
   const nodes = frames * 6;
-  scenarios.push(inlineScenario(`${nodes} nodes: layout`, frames === 300 ? 60 : 180, () => {
-    const doc = makeDoc(frames);
-    return () => { computeLayout(doc); };
-  }));
-  scenarios.push(inlineScenario(`${nodes} nodes: layout (one root)`, frames === 300 ? 80 : 200, () => {
-    const doc = makeDoc(frames);
-    let layout = computeLayout(doc);
-    const moving = doc.root[0];
-    return () => {
-      moving.x += 1;
-      layout = updateLayout(doc, layout, new Set([moving.id]));
-    };
-  }));
-  scenarios.push(inlineScenario(`${nodes} nodes: canvas full`, frames === 300 ? 5 : frames === 100 ? 12 : 40, () => {
-    const doc = makeDoc(frames);
-    const refs = { viewport: make(), world: make(), overlay: make() };
-    const options = { selection: [], hoverId: null, marquee: null, editingId: null, comments: [], showComments: true };
-    let revision = 0;
-    return () => {
-      doc.root[0].x += 1;
-      renderCanvas(refs, doc, computeLayout(doc), view, { ...options, revision: ++revision, changedRoots: null });
-    };
-  }));
+  scenarios.push(
+    inlineScenario(`${nodes} nodes: layout`, frames === 300 ? 60 : 180, () => {
+      const doc = makeDoc(frames);
+      return () => {
+        computeLayout(doc);
+      };
+    }),
+  );
+  scenarios.push(
+    inlineScenario(`${nodes} nodes: layout (one root)`, frames === 300 ? 80 : 200, () => {
+      const doc = makeDoc(frames);
+      let layout = computeLayout(doc);
+      const moving = doc.root[0];
+      return () => {
+        moving.x += 1;
+        layout = updateLayout(doc, layout, new Set([moving.id]));
+      };
+    }),
+  );
+  scenarios.push(
+    inlineScenario(`${nodes} nodes: canvas full`, frames === 300 ? 5 : frames === 100 ? 12 : 40, () => {
+      const doc = makeDoc(frames);
+      const refs = { viewport: make(), world: make(), overlay: make() };
+      const options = { selection: [], hoverId: null, marquee: null, editingId: null, comments: [], showComments: true };
+      let revision = 0;
+      return () => {
+        doc.root[0].x += 1;
+        renderCanvas(refs, doc, computeLayout(doc), view, { ...options, revision: ++revision, changedRoots: null });
+      };
+    }),
+  );
 }
 
 // Stacks and long wrapped text exercise hug sizing and text metrics.
 for (const frames of [100, 300]) {
   const nodes = frames * 6;
-  scenarios.push(inlineScenario(`${nodes} nodes: stack + text layout`, frames === 300 ? 30 : 60, () => {
-    const doc = makeDoc(frames, { stack: true, text: "The quick brown fox jumps over the lazy dog near the riverbank." });
-    return () => { computeLayout(doc); };
-  }));
-  scenarios.push(inlineScenario(`${nodes} nodes: drag update frame`, 60, () => {
-    const doc = makeDoc(frames, { stack: true });
-    const editor = new Editor(doc);
-    editor.select([doc.root[0].children[0].id]);
-    const refs = { viewport: make(), world: make(), overlay: make() };
-    const inspector = make();
-    let initialized = false;
-    return () => {
-      doc.root[0].x += 1;
-      editor.docRevision += 1;
-      editor.changedRoots = new Set([doc.root[0].id]);
-      const layout = editor.layout();
-      const options = {
-        selection: editor.selectedIds(),
-        hoverId: null,
-        marquee: null,
-        editingId: null,
-        comments: [],
-        showComments: true,
-        revision: editor.docRevision,
-        changedRoots: editor.changedRoots,
+  scenarios.push(
+    inlineScenario(`${nodes} nodes: stack + text layout`, frames === 300 ? 30 : 60, () => {
+      const doc = makeDoc(frames, { stack: true, text: "The quick brown fox jumps over the lazy dog near the riverbank." });
+      return () => {
+        computeLayout(doc);
       };
-      renderCanvas(refs, doc, layout, view, options);
-      if (initialized) syncInspectorGeometry(editor, inspector);
-      else {
-        renderInspector(editor, inspector);
-        initialized = true;
-      }
-      editor.changedRoots = null;
-    };
-  }));
+    }),
+  );
+  scenarios.push(
+    inlineScenario(`${nodes} nodes: drag update frame`, 60, () => {
+      const doc = makeDoc(frames, { stack: true });
+      const editor = new Editor(doc);
+      editor.select([doc.root[0].children[0].id]);
+      const refs = { viewport: make(), world: make(), overlay: make() };
+      const inspector = make();
+      let initialized = false;
+      return () => {
+        doc.root[0].x += 1;
+        editor.docRevision += 1;
+        editor.changedRoots = new Set([doc.root[0].id]);
+        const layout = editor.layout();
+        const options = {
+          selection: editor.selectedIds(),
+          hoverId: null,
+          marquee: null,
+          editingId: null,
+          comments: [],
+          showComments: true,
+          revision: editor.docRevision,
+          changedRoots: editor.changedRoots,
+        };
+        renderCanvas(refs, doc, layout, view, options);
+        if (initialized) syncInspectorGeometry(editor, inspector);
+        else {
+          renderInspector(editor, inspector);
+          initialized = true;
+        }
+        editor.changedRoots = null;
+      };
+    }),
+  );
 }
 
 // Canvas pan/selection frames: overlay chrome with and without a selection.
@@ -161,31 +177,37 @@ for (const frames of [100, 300]) {
   const layout = computeLayout(doc);
   const base = { hoverId: null, marquee: null, editingId: null, comments: [], showComments: true };
   renderCanvas(refs, doc, layout, { ...view }, { ...base, selection: [] });
-  scenarios.push(inlineScenario("1800 nodes: pan frame (no chrome)", 600, () => {
-    const v = { zoom: 1, panX: 0, panY: 0 };
-    return () => {
-      v.panX += 1;
-      renderCanvas(refs, doc, layout, v, { ...base, selection: [], revision: editor.docRevision, changedRoots: null });
-    };
-  }));
+  scenarios.push(
+    inlineScenario("1800 nodes: pan frame (no chrome)", 600, () => {
+      const v = { zoom: 1, panX: 0, panY: 0 };
+      return () => {
+        v.panX += 1;
+        renderCanvas(refs, doc, layout, v, { ...base, selection: [], revision: editor.docRevision, changedRoots: null });
+      };
+    }),
+  );
   const selected = [doc.root[0].children[0].id];
-  scenarios.push(inlineScenario("1800 nodes: pan frame (selection)", 300, () => {
-    const v = { zoom: 1, panX: 0, panY: 0 };
-    const options = { ...base, selection: selected, revision: editor.docRevision, changedRoots: null };
-    renderCanvas(refs, doc, layout, v, options);
-    return () => {
-      v.panX += 1;
+  scenarios.push(
+    inlineScenario("1800 nodes: pan frame (selection)", 300, () => {
+      const v = { zoom: 1, panX: 0, panY: 0 };
+      const options = { ...base, selection: selected, revision: editor.docRevision, changedRoots: null };
       renderCanvas(refs, doc, layout, v, options);
-    };
-  }));
+      return () => {
+        v.panX += 1;
+        renderCanvas(refs, doc, layout, v, options);
+      };
+    }),
+  );
   const other = doc.root[1].children[1].id;
-  scenarios.push(inlineScenario("1800 nodes: selection change frame", 250, () => {
-    let active = selected;
-    return () => {
-      active = active === selected ? [other] : selected;
-      renderCanvas(refs, doc, layout, view, { ...base, selection: active, revision: editor.docRevision, changedRoots: null });
-    };
-  }));
+  scenarios.push(
+    inlineScenario("1800 nodes: selection change frame", 250, () => {
+      let active = selected;
+      return () => {
+        active = active === selected ? [other] : selected;
+        renderCanvas(refs, doc, layout, view, { ...base, selection: active, revision: editor.docRevision, changedRoots: null });
+      };
+    }),
+  );
 }
 
 // Pure core: color resolution, text metrics, checks, parse/serialize.
@@ -193,66 +215,104 @@ for (const frames of [100, 300]) {
   const doc = makeDoc(200, { library: true });
   const values = ["#112233", "#ff0000", "@ink", "@accent", "@paper", "@alias", "@missing"];
   doc.tokens.alias = "@accent";
-  scenarios.push(inlineScenario("resolveColor (library tokens)", 150, () => () => {
-    for (let i = 0; i < 2000; i += 1) resolveColor(doc, values[i % values.length]);
-  }));
+  scenarios.push(
+    inlineScenario("resolveColor (library tokens)", 150, () => () => {
+      for (let i = 0; i < 2000; i += 1) resolveColor(doc, values[i % values.length]);
+    }),
+  );
 }
 {
   const text = "The quick brown fox jumps over the lazy dog near the riverbank while the sun sets slowly behind the hills. ".repeat(10).trim();
-  scenarios.push(inlineScenario("wrapText long paragraph", 120, () => () => {
-    wrapText(text, 280, 14, 400);
-    estimateTextWidth(text, 14, 400, 0.2);
-  }));
+  scenarios.push(
+    inlineScenario("wrapText long paragraph", 120, () => () => {
+      wrapText(text, 280, 14, 400);
+      estimateTextWidth(text, 14, 400, 0.2);
+    }),
+  );
 }
 {
   const doc = makeDoc(200, { stack: true, text: "Hello world" });
-  scenarios.push(inlineScenario("1200 nodes: designChecks", 30, () => () => { designChecks(doc); }));
+  scenarios.push(
+    inlineScenario("1200 nodes: designChecks", 30, () => () => {
+      designChecks(doc);
+    }),
+  );
   const text = serializeDesign(doc);
-  scenarios.push(inlineScenario("1200 nodes: parse .slate", 40, () => () => { parseDesign(text); }));
-  scenarios.push(inlineScenario("1200 nodes: serialize .slate", 40, () => () => { serializeDesign(doc); }));
+  scenarios.push(
+    inlineScenario("1200 nodes: parse .slate", 40, () => () => {
+      parseDesign(text);
+    }),
+  );
+  scenarios.push(
+    inlineScenario("1200 nodes: serialize .slate", 40, () => () => {
+      serializeDesign(doc);
+    }),
+  );
 }
 
 // Panels: layers, inspector, checks view, screens, overview.
 {
   const editor = new Editor(makeDoc(100));
   editor.select([editor.doc.root[0].children[0].id]);
-  scenarios.push(inlineScenario("600 nodes: layers (first)", 30, () => () => {
-    const target = make();
-    renderLayers(editor, target);
-  }));
+  scenarios.push(
+    inlineScenario("600 nodes: layers (first)", 30, () => () => {
+      const target = make();
+      renderLayers(editor, target);
+    }),
+  );
   const layers = make();
   renderLayers(editor, layers);
-  scenarios.push(inlineScenario("600 nodes: layers (cached)", 800, () => () => { renderLayers(editor, layers); }));
-  scenarios.push(inlineScenario("600 nodes: layers (changed)", 100, () => {
-    const target = make();
-    renderLayers(editor, target);
-    return () => {
-      editor.docRevision += 1;
-      editor.doc.root[0].name += "x";
+  scenarios.push(
+    inlineScenario("600 nodes: layers (cached)", 800, () => () => {
+      renderLayers(editor, layers);
+    }),
+  );
+  scenarios.push(
+    inlineScenario("600 nodes: layers (changed)", 100, () => {
+      const target = make();
       renderLayers(editor, target);
-    };
-  }));
+      return () => {
+        editor.docRevision += 1;
+        editor.doc.root[0].name += "x";
+        renderLayers(editor, target);
+      };
+    }),
+  );
   const inspector = make();
   renderInspector(editor, inspector);
-  scenarios.push(inlineScenario("600 nodes: inspector (cached)", 500, () => () => { renderInspector(editor, inspector); }));
-  scenarios.push(inlineScenario("600 nodes: inspector (new selection)", 60, () => {
-    const target = make();
-    let index = 0;
-    const ids = editor.doc.root.flatMap((frame) => [frame.id, ...frame.children.map((child) => child.id)]);
-    return () => {
-      editor.select([ids[++index % ids.length]]);
-      renderInspector(editor, target);
-    };
-  }));
+  scenarios.push(
+    inlineScenario("600 nodes: inspector (cached)", 500, () => () => {
+      renderInspector(editor, inspector);
+    }),
+  );
+  scenarios.push(
+    inlineScenario("600 nodes: inspector (new selection)", 60, () => {
+      const target = make();
+      let index = 0;
+      const ids = editor.doc.root.flatMap((frame) => [frame.id, ...frame.children.map((child) => child.id)]);
+      return () => {
+        editor.select([ids[++index % ids.length]]);
+        renderInspector(editor, target);
+      };
+    }),
+  );
   const findings = designChecks(editor.doc);
-  scenarios.push(inlineScenario("600 nodes: checks panel", 30, () => {
-    const target = make();
-    const summary = make();
-    return () => {
-      editor.docRevision += 1;
-      renderChecks(editor, target, summary, () => findings, () => {});
-    };
-  }));
+  scenarios.push(
+    inlineScenario("600 nodes: checks panel", 30, () => {
+      const target = make();
+      const summary = make();
+      return () => {
+        editor.docRevision += 1;
+        renderChecks(
+          editor,
+          target,
+          summary,
+          () => findings,
+          () => {},
+        );
+      };
+    }),
+  );
   const screensDoc = createDoc("flow");
   for (let i = 0; i < 24; i += 1) {
     const frame = createNode("frame", { name: `Screen ${i}`, screen: { start: i === 0 }, w: 390, h: 844 });
@@ -260,23 +320,35 @@ for (const frames of [100, 300]) {
     frame.children.push(createNode("text", { name: "Label", text: `Screen ${i}`, fill: "none", textColor: "#111111" }));
     screensDoc.root.push(frame);
   }
-  scenarios.push(inlineScenario("24 screens: screens panel", 12, () => {
-    const editor2 = new Editor(screensDoc);
-    const target = make();
-    const summary = make();
-    return () => {
-      editor2.docRevision += 1;
-      renderScreens(editor2, target, summary, () => {}, () => {}, () => {}, () => {});
-    };
-  }));
-  scenarios.push(inlineScenario("600 nodes: overview panel", 12, () => {
-    const target = make();
-    const summary = make();
-    return () => {
-      editor.docRevision += 1;
-      renderOverview(editor, target, summary, () => {});
-    };
-  }));
+  scenarios.push(
+    inlineScenario("24 screens: screens panel", 12, () => {
+      const editor2 = new Editor(screensDoc);
+      const target = make();
+      const summary = make();
+      return () => {
+        editor2.docRevision += 1;
+        renderScreens(
+          editor2,
+          target,
+          summary,
+          () => {},
+          () => {},
+          () => {},
+          () => {},
+        );
+      };
+    }),
+  );
+  scenarios.push(
+    inlineScenario("600 nodes: overview panel", 12, () => {
+      const target = make();
+      const summary = make();
+      return () => {
+        editor.docRevision += 1;
+        renderOverview(editor, target, summary, () => {});
+      };
+    }),
+  );
 }
 
 function stats(values: number[]): Omit<Stats, "label"> {
@@ -310,8 +382,6 @@ if (jsonOutput) {
 } else {
   console.log(`samples: ${sampleCount} · mean ms/run ± sd (median)`);
   for (const result of results) {
-    console.log(
-      `${result.label.padEnd(42)} ${result.mean.toFixed(3)} ± ${result.sd.toFixed(3)} ms  (median ${result.median.toFixed(3)})`,
-    );
+    console.log(`${result.label.padEnd(42)} ${result.mean.toFixed(3)} ± ${result.sd.toFixed(3)} ms  (median ${result.median.toFixed(3)})`);
   }
 }

@@ -49,7 +49,11 @@ function drawVersions(context: ProjectsContext, project: string, entries: Histor
 
 function drawVersion(context: ProjectsContext, project: string, entry: HistoryEntry): HTMLElement {
   const main = el("div", "history-main");
-  main.append(el("span", "history-hash", entry.short), el("span", "history-subject", entry.subject), el("span", "history-date", formatRelativeDate(entry.date)));
+  main.append(
+    el("span", "history-hash", entry.short),
+    el("span", "history-subject", entry.subject),
+    el("span", "history-date", formatRelativeDate(entry.date)),
+  );
   const patch = el("pre", "history-diff");
   patch.hidden = true;
   const actions = el("div", "history-actions");

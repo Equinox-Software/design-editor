@@ -62,8 +62,12 @@
 .insp-row.three {
   grid-template-columns: 1fr 1fr 1fr;
 }
-.insp-row.link-actions { grid-template-columns: auto 1fr 1fr; }
-.link-actions .ghost-btn { white-space: nowrap; }
+.insp-row.link-actions {
+  grid-template-columns: auto 1fr 1fr;
+}
+.link-actions .ghost-btn {
+  white-space: nowrap;
+}
 
 .field {
   display: flex;

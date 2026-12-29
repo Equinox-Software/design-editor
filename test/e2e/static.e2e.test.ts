@@ -28,7 +28,16 @@ afterAll(async () => {
 
 describe("static export", () => {
   test("contains the full shell, bundle, icons, data and docs", async () => {
-    for (const file of ["index.html", "styles.css", "app.js", "favicon.svg", "vercel.json", "docs/index.json", "docs/assets/slate-lockup.svg", "data/icons-ic.json.gz"]) {
+    for (const file of [
+      "index.html",
+      "styles.css",
+      "app.js",
+      "favicon.svg",
+      "vercel.json",
+      "docs/index.json",
+      "docs/assets/slate-lockup.svg",
+      "data/icons-ic.json.gz",
+    ]) {
       const info = await stat(join(out, file));
       expect(info.size).toBeGreaterThan(0);
     }

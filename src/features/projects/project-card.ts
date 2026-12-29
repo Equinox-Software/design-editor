@@ -42,7 +42,10 @@ export function drawProjectCard(context: ProjectsContext, project: ProjectInfo, 
     details.append(holder);
   }
   const look = el("label", "project-look");
-  look.append(el("span", "codebase-label", "Look"), lookSelect(project.look ?? null, (chosen) => void setLook(project.name, chosen)));
+  look.append(
+    el("span", "codebase-label", "Look"),
+    lookSelect(project.look ?? null, (chosen) => void setLook(project.name, chosen)),
+  );
   details.append(look);
   if (hooks.openLive) details.append(drawLiveApp(context, project));
   details.append(drawVersions(card, project.name, versions, unfolded));
@@ -72,7 +75,11 @@ function drawFiles({ hooks, openFile }: ProjectsContext, project: ProjectInfo): 
     const isActive = active?.project === project.name && active.path === file.path;
     row.classList.toggle("active", isActive);
     if (isActive) row.setAttribute("aria-current", "true");
-    row.append(icon("file", "projects-icon project-file-icon"), el("span", "project-file-name", file.path), el("span", "project-file-size", formatSize(file.size)));
+    row.append(
+      icon("file", "projects-icon project-file-icon"),
+      el("span", "project-file-name", file.path),
+      el("span", "project-file-size", formatSize(file.size)),
+    );
     row.title = `${project.path}/${file.path}`;
     files.append(row);
   }
@@ -169,7 +176,11 @@ function drawLiveApp({ request, hooks, reload }: ProjectsContext, { name, liveUr
     const submit = el("button", "ghost-btn small", "Save");
     submit.type = "submit";
     const form = el("form", "project-live-form");
-    form.append(input, submit, button("link-btn", "Cancel", () => form.replaceWith(body)));
+    form.append(
+      input,
+      submit,
+      button("link-btn", "Cancel", () => form.replaceWith(body)),
+    );
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       void save(input.value);
@@ -182,7 +193,11 @@ function drawLiveApp({ request, hooks, reload }: ProjectsContext, { name, liveUr
     address.title = liveUrl;
     const change = button("link-btn", "", edit);
     showGlyph(change, "pencil", "Change the address");
-    body.append(button("ghost-btn small", "Open live app", () => hooks.openLive?.(liveUrl)), address, change);
+    body.append(
+      button("ghost-btn small", "Open live app", () => hooks.openLive?.(liveUrl)),
+      address,
+      change,
+    );
   } else {
     body.append(button("link-btn", "Add live app address", edit));
   }

@@ -114,7 +114,13 @@ describe("content that needs more room", () => {
 
 describe("stacks", () => {
   const row = (widths: number[], partial: Partial<DesignNode> = {}) =>
-    createNode("frame", { w: sum(widths) + 10 * (widths.length - 1), h: 40, stack: { dir: "row", gap: 10, pad: 0 }, children: widths.map((w) => createNode("rect", { w, h: 40 })), ...partial });
+    createNode("frame", {
+      w: sum(widths) + 10 * (widths.length - 1),
+      h: 40,
+      stack: { dir: "row", gap: 10, pad: 0 },
+      children: widths.map((w) => createNode("rect", { w, h: 40 })),
+      ...partial,
+    });
   const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
   test("a filled row shares the new width", () => {
@@ -124,7 +130,11 @@ describe("stacks", () => {
   test("a row that gets too tight wraps and grows", () => {
     const narrow = resizeNode(row([200, 200, 200]), 300, 140, "phone");
     expect(narrow.children.map((child) => child.w)).toEqual([300, 300, 300]);
-    expect([...childPositions(narrow).values()]).toEqual([{ x: 0, y: 0 }, { x: 0, y: 50 }, { x: 0, y: 100 }]);
+    expect([...childPositions(narrow).values()]).toEqual([
+      { x: 0, y: 0 },
+      { x: 0, y: 50 },
+      { x: 0, y: 100 },
+    ]);
   });
 
   test("a full-height sidebar takes only its content's height once it is above the page", () => {
@@ -145,7 +155,11 @@ describe("stacks", () => {
 
   test("an explicit wrap also applies on the canvas", () => {
     const wrapped = row([60, 60, 60], { w: 140, stack: { dir: "row", gap: 10, pad: 0, wrap: true } });
-    expect([...childPositions(wrapped).values()]).toEqual([{ x: 0, y: 0 }, { x: 70, y: 0 }, { x: 0, y: 50 }]);
+    expect([...childPositions(wrapped).values()]).toEqual([
+      { x: 0, y: 0 },
+      { x: 70, y: 0 },
+      { x: 0, y: 50 },
+    ]);
   });
 });
 

@@ -87,7 +87,10 @@ export async function smokeServer(input: string, options: SmokeOptions = {}): Pr
   const docs = (await docsResponse.json()) as Array<{ slug: string; title: string }>;
   assert(Array.isArray(docs) && docs.length >= 10, "docs index should list the documentation pages");
   for (const slug of ["README", "design-editor", "changelog", "development"]) {
-    assert(docs.some((entry) => entry.slug === slug), `docs index should include ${slug}`);
+    assert(
+      docs.some((entry) => entry.slug === slug),
+      `docs index should include ${slug}`,
+    );
   }
   const readme = await textOf("api/docs/README");
   assert(readme.trimStart().startsWith("#"), "docs README should be Markdown");
@@ -137,7 +140,10 @@ export async function smokeServer(input: string, options: SmokeOptions = {}): Pr
     assert(createdResponse.status === 201, `creating a project should answer 201, got ${createdResponse.status}`);
     const created = (await createdResponse.json()) as { name: string; files: Array<{ path: string }> };
     assert(created.name === name, "created project should have the requested name");
-    assert(created.files.some((file) => file.path === "shop-flow.slate"), "template project should contain shop-flow.slate");
+    assert(
+      created.files.some((file) => file.path === "shop-flow.slate"),
+      "template project should contain shop-flow.slate",
+    );
     const path = "shop-flow.slate";
     const fileResponse = await get(`api/projects/${encodeURIComponent(name)}/file?path=${encodeURIComponent(path)}`);
     assert(fileResponse.status === 200, `reading the project file should answer 200, got ${fileResponse.status}`);
@@ -198,7 +204,10 @@ export interface ExecutableSmokeResult extends SmokeResult {
 }
 
 /** Starts a packaged executable in a temp workspace, checks it over HTTP and stops it. */
-export async function smokeExecutable(executable: string, options: SmokeOptions & { args?: string[]; timeoutMs?: number } = {}): Promise<ExecutableSmokeResult> {
+export async function smokeExecutable(
+  executable: string,
+  options: SmokeOptions & { args?: string[]; timeoutMs?: number } = {},
+): Promise<ExecutableSmokeResult> {
   const exe = resolve(executable);
   const workspace = await mkdtemp(join(tmpdir(), "slate-smoke-"));
   const env = {

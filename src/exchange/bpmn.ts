@@ -41,17 +41,25 @@ function processOf({ screens, links }: ScreenMap, textWidth: TextWidth): { nodes
   };
   const taskOf = (screen: number): string => `Task_${screen + 1}`;
 
-  const isEntry = ({ id, isStart }: ScreenMap["screens"][number]): boolean => isStart || (links.some((link) => link.from === id) && !links.some((link) => link.to === id));
+  const isEntry = ({ id, isStart }: ScreenMap["screens"][number]): boolean =>
+    isStart || (links.some((link) => link.from === id) && !links.some((link) => link.to === id));
   const entries = screens.some(isEntry) ? screens.filter(isEntry) : screens.filter(({ id }) => links[0]?.from === id);
   for (const [index, screen] of screens.entries()) {
     const isStart = entries.includes(screen);
     if (isStart) connect(add("start", index, { w: EVENT, h: EVENT }), taskOf(index), { from: index, to: index }, []);
     const wrapped = wrapText(screen.id, TASK.w - 20, NAME, 600, textWidth);
     const lines = wrapped.length > 2 ? [wrapped[0], shorten(wrapped.slice(1).join(" "), TASK.w - 20, NAME, 600, textWidth)] : wrapped;
-    add("task", index, TASK, screen.id, lines.map((line) => shorten(line, TASK.w - 16, NAME, 600, textWidth)));
+    add(
+      "task",
+      index,
+      TASK,
+      screen.id,
+      lines.map((line) => shorten(line, TASK.w - 16, NAME, 600, textWidth)),
+    );
     const outgoing = links.filter((link) => link.from === screen.id);
     if (outgoing.length === 0) {
-      if (isStart || links.some((link) => link.to === screen.id)) connect(taskOf(index), add("end", index, { w: EVENT, h: EVENT }), { from: index, to: index }, []);
+      if (isStart || links.some((link) => link.to === screen.id))
+        connect(taskOf(index), add("end", index, { w: EVENT, h: EVENT }), { from: index, to: index }, []);
       continue;
     }
     let from = taskOf(index);
@@ -82,7 +90,9 @@ function drawNode(map: ScreenMap, node: BpmnNode): string {
   }
   const { kind: screenKind } = map.screens[screen];
   const first = cy + 5 + NAME * 0.36 - ((lines.length - 1) * 15) / 2;
-  const text = lines.map((line, index) => `<text class="map-name" x="${fmt(cx)}" y="${fmt(first + index * 15)}" text-anchor="middle">${escapeXml(line)}</text>`);
+  const text = lines.map(
+    (line, index) => `<text class="map-name" x="${fmt(cx)}" y="${fmt(first + index * 15)}" text-anchor="middle">${escapeXml(line)}</text>`,
+  );
   return `<g class="map-card map-${screenKind} bpmn-task" data-screen="${screen}"><title>${escapeXml(node.name)}</title><rect class="map-box" x="${fmt(x)}" y="${fmt(y)}" width="${w}" height="${h}" rx="10"/><path class="bpmn-user" transform="translate(${fmt(x + 6)} ${fmt(y + 5)})" d="${USER}"/>${text.join("")}</g>`;
 }
 
@@ -108,7 +118,10 @@ export function bpmnXml(map: ScreenMap, name: string): string {
   const nameOf = ({ ways }: BpmnFlow): string => ways.map(({ text, when }) => (when ? `${text}: ${when}` : text)).join("\n");
   const named = (text: string): string => (text ? ` name="${attribute(text)}"` : "");
   const elements = nodes.map(({ id, kind, name: label }) => {
-    const ends = [...flows.filter((flow) => flow.to === id).map((flow) => `      <bpmn:incoming>${flow.id}</bpmn:incoming>`), ...flows.filter((flow) => flow.from === id).map((flow) => `      <bpmn:outgoing>${flow.id}</bpmn:outgoing>`)];
+    const ends = [
+      ...flows.filter((flow) => flow.to === id).map((flow) => `      <bpmn:incoming>${flow.id}</bpmn:incoming>`),
+      ...flows.filter((flow) => flow.from === id).map((flow) => `      <bpmn:outgoing>${flow.id}</bpmn:outgoing>`),
+    ];
     const open = `    <bpmn:${TAGS[kind]} id="${id}"${named(label)}`;
     return ends.length > 0 ? `${open}>\n${ends.join("\n")}\n    </bpmn:${TAGS[kind]}>` : `${open} />`;
   });
@@ -120,9 +133,15 @@ export function bpmnXml(map: ScreenMap, name: string): string {
     return `${open}>\n      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${escapeXml(conditions.join(" or "))}</bpmn:conditionExpression>\n    </bpmn:sequenceFlow>`;
   });
   const bounds = (x: number, y: number, w: number, h: number): string => `<dc:Bounds x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" />`;
-  const shapes = nodes.map(({ id, kind, x, y, w, h }) => `      <bpmndi:BPMNShape id="${id}_di" bpmnElement="${id}"${kind === "gateway" ? ' isMarkerVisible="true"' : ""}>\n        ${bounds(x, y, w, h)}\n      </bpmndi:BPMNShape>`);
+  const shapes = nodes.map(
+    ({ id, kind, x, y, w, h }) =>
+      `      <bpmndi:BPMNShape id="${id}_di" bpmnElement="${id}"${kind === "gateway" ? ' isMarkerVisible="true"' : ""}>\n        ${bounds(x, y, w, h)}\n      </bpmndi:BPMNShape>`,
+  );
   const edges = links.map(({ link, points, label }) => {
-    const at = label && link.label ? `\n        <bpmndi:BPMNLabel>\n          ${bounds(label.x - link.label.w / 2, label.y - link.label.h / 2, link.label.w, link.label.h)}\n        </bpmndi:BPMNLabel>` : "";
+    const at =
+      label && link.label
+        ? `\n        <bpmndi:BPMNLabel>\n          ${bounds(label.x - link.label.w / 2, label.y - link.label.h / 2, link.label.w, link.label.h)}\n        </bpmndi:BPMNLabel>`
+        : "";
     return `      <bpmndi:BPMNEdge id="${link.id}_di" bpmnElement="${link.id}">\n${points.map(({ x, y }) => `        <di:waypoint x="${fmt(x)}" y="${fmt(y)}" />`).join("\n")}${at}\n      </bpmndi:BPMNEdge>`;
   });
   return `<?xml version="1.0" encoding="UTF-8"?>

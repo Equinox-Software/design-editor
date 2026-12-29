@@ -3,7 +3,20 @@
 import { cp, mkdir, readdir, rm, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
-import { exists, expandHome, listTemplates, projectDir, type ProjectInfo, readProject, repoNameFromUrl, sanitizeProjectName, SKIP_DIRS, templateText, updateMeta, writeMeta } from "./files.ts";
+import {
+  exists,
+  expandHome,
+  listTemplates,
+  projectDir,
+  type ProjectInfo,
+  readProject,
+  repoNameFromUrl,
+  sanitizeProjectName,
+  SKIP_DIRS,
+  templateText,
+  updateMeta,
+  writeMeta,
+} from "./files.ts";
 import { commitWorkspace } from "./git.ts";
 import { writeDesign } from "./save.ts";
 import { folderAt, webAddress } from "./settings.ts";

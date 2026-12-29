@@ -5,8 +5,7 @@ import { boundsOf, computeLayout, fitView, type LayoutEntry } from "../src/core/
 import { type DesignDoc, findNode, walkNodes } from "../src/core/model.ts";
 import { pathOf, rectText, round } from "./describe.ts";
 
-const intersects = (a: LayoutEntry, b: LayoutEntry): boolean =>
-  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const intersects = (a: LayoutEntry, b: LayoutEntry): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 export function checkDesign(doc: DesignDoc): string {
   const layout = computeLayout(doc);
@@ -32,11 +31,17 @@ export function checkDesign(doc: DesignDoc): string {
         entry.x + entry.w <= parentEntry.x + parentEntry.w &&
         entry.y + entry.h <= parentEntry.y + parentEntry.h;
       if (!inside) {
-        problems.push(`${where} (#${node.id}) overflows its frame ${parent.name}: ${rectText(entry)} vs ${rectText(parentEntry)} - frames clip, so it gets cut off`);
+        problems.push(
+          `${where} (#${node.id}) overflows its frame ${parent.name}: ${rectText(entry)} vs ${rectText(parentEntry)} - frames clip, so it gets cut off`,
+        );
       }
     }
 
-    for (const [property, value] of [["fill", node.fill], ["textColor", node.textColor], ["border", node.border?.color ?? ""]] as const) {
+    for (const [property, value] of [
+      ["fill", node.fill],
+      ["textColor", node.textColor],
+      ["border", node.border?.color ?? ""],
+    ] as const) {
       if (value.startsWith("@") && doc.tokens[value.slice(1)] === undefined) {
         problems.push(`${where} (#${node.id}) uses unknown token ${value} in ${property} - it renders magenta`);
       }
@@ -70,11 +75,9 @@ export function placeNode(doc: DesignDoc, args: { id: string; x?: number; y?: nu
   if (args.width !== undefined) node.w = Math.max(1, args.width);
   if (args.height !== undefined) node.h = Math.max(1, args.height);
   const entry = computeLayout(doc).get(node.id)!;
-  return [
-    `${node.name} is now ${rectText(entry)} (local ${round(node.x)}, ${round(node.y)} ${round(node.w)}×${round(node.h)})`,
-    "",
-    serializeDesign(doc),
-  ].join("\n");
+  return [`${node.name} is now ${rectText(entry)} (local ${round(node.x)}, ${round(node.y)} ${round(node.w)}×${round(node.h)})`, "", serializeDesign(doc)].join(
+    "\n",
+  );
 }
 
 export function stackFrame(doc: DesignDoc, args: { id: string; direction: string; gap?: number; pad?: number }): string {
@@ -116,6 +119,8 @@ export function fitDocument(doc: DesignDoc, width: number, height: number): stri
   const box = boundsOf([...layout.values()]);
   return [
     `viewport ${width}×${height}: zoom ${round(view.zoom)}, pan (${round(view.panX)}, ${round(view.panY)})`,
-    box ? `design bounds ${round(box.w)}×${round(box.h)} - at zoom ${round(view.zoom)} that is ${round(box.w * view.zoom)}×${round(box.h * view.zoom)} on screen` : "empty design",
+    box
+      ? `design bounds ${round(box.w)}×${round(box.h)} - at zoom ${round(view.zoom)} that is ${round(box.w * view.zoom)}×${round(box.h * view.zoom)} on screen`
+      : "empty design",
   ].join("\n");
 }

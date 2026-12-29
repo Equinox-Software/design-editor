@@ -204,7 +204,10 @@ describe("components in .slate files", () => {
       master.children[0].text = "New";
       master.children[0].fontWeight = 700;
     });
-    expect(instancesOf(later.doc, "Button").map((node) => [node.children[0].text, node.children[0].fontWeight])).toEqual([["Own", 700], ["New", 700]]);
+    expect(instancesOf(later.doc, "Button").map((node) => [node.children[0].text, node.children[0].fontWeight])).toEqual([
+      ["Own", 700],
+      ["New", 700],
+    ]);
   });
 
   test("two layers of one name are told apart", () => {

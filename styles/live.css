@@ -349,7 +349,6 @@
 }
 
 @media (max-width: 720px) {
-
   .live-body {
     grid-template-columns: 1fr;
     grid-template-rows: minmax(0, 1fr) minmax(0, 40%);

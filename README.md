@@ -50,10 +50,10 @@ artifacts on every push to `main`. Local packaging commands are in
 
 ## Showcase
 
-| Screens, states & flow | Preview on every viewport |
-| --- | --- |
-| ![Screens flow graph and cards](docs/assets/screenshot-screens.png) | ![Preview mode with phone viewport](docs/assets/screenshot-preview.png) |
-| **Component library & frameworks** | **JSONForms layouts & i18n** |
+| Screens, states & flow                                                                 | Preview on every viewport                                                     |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| ![Screens flow graph and cards](docs/assets/screenshot-screens.png)                    | ![Preview mode with phone viewport](docs/assets/screenshot-preview.png)       |
+| **Component library & frameworks**                                                     | **JSONForms layouts & i18n**                                                  |
 | ![Components library with framework components](docs/assets/screenshot-components.png) | ![JSONForms layout and messages editor](docs/assets/screenshot-jsonforms.png) |
 
 **Settings, docs and resources** - one page for canvas defaults, keyboard,
@@ -147,15 +147,15 @@ flowchart LR
 
 ![Lines of code by area](docs/assets/codebase-chart.svg)
 
-| Folder | What it holds |
-| --- | --- |
-| `src/core/` | The design itself: model, `.slate` format, layout, components, screens, checks, texts |
-| `src/exchange/` | Images, PDF, SVG, egui, Mermaid, BPMN and Markdown from and to designs |
-| `src/canvas/`, `src/features/`, `src/ui/`, `styles/` | The canvas, one folder for each panel, and the parts they share |
-| `src/api/`, `src/platform/`, `src/shared/` | Requests to the server, what the browser offers, and what both sides need |
-| `server/`, `workspace/` | Answering the editor, and projects with their versions on disk |
-| `codebase/` | Finding and drawing the screens of Tabris/Java and React apps |
-| `mcp/`, `cli/` | Tools for coding agents and the `slate` command |
+| Folder                                               | What it holds                                                                         |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `src/core/`                                          | The design itself: model, `.slate` format, layout, components, screens, checks, texts |
+| `src/exchange/`                                      | Images, PDF, SVG, egui, Mermaid, BPMN and Markdown from and to designs                |
+| `src/canvas/`, `src/features/`, `src/ui/`, `styles/` | The canvas, one folder for each panel, and the parts they share                       |
+| `src/api/`, `src/platform/`, `src/shared/`           | Requests to the server, what the browser offers, and what both sides need             |
+| `server/`, `workspace/`                              | Answering the editor, and projects with their versions on disk                        |
+| `codebase/`                                          | Finding and drawing the screens of Tabris/Java and React apps                         |
+| `mcp/`, `cli/`                                       | Tools for coding agents and the `slate` command                                       |
 
 Which folder may import from which is fixed, and a test checks it. See
 [Architecture](docs/development.md#architecture) for the rules and where a change goes.
@@ -260,24 +260,24 @@ a browser.
 }
 ```
 
-| MCP tool | What it does |
-| --- | --- |
-| `editor_context`, `design_list` | The open design with its selection and tags, and every project |
-| `agent_tasks`, `agent_task_done` | Read the tasks on layers, and finish one |
-| `layout_compute` | Every node's resolved world rectangle in tree order (stacks resolved) |
-| `layout_node` | One node by id: local/world rect, style, text, children |
-| `layout_check` | Overflow, unknown `@tokens`, empty sizes, sibling overlaps |
-| `layout_place` | Move/resize a node and return the updated design |
-| `layout_stack` | Make a frame's children a row/column stack, or unstack |
-| `layout_fit` | The zoom/pan a viewport of a given size would get |
-| `flow_overview`, `flow_link`, `flow_screen`, `flow_export` | Read and edit screen states, links and flow exports |
-| `form_import`, `form_export`, `form_check` | JSONForms layouts and validation |
-| `mock_export` | Render screens as SVG mock sheets |
-| `node_add`, `node_update`, `node_delete` | Add, edit and delete layers in the design |
-| `token_set`, `component_create` | Set tokens and make reusable components |
-| `checks_run` | Run the editor's design checks (text or JSON) |
-| `render_png` | Render a screen/state as PNG image content (or to a file) |
-| `i18n_export` | Export the texts in one language as `messages.json` or `.properties` |
+| MCP tool                                                   | What it does                                                          |
+| ---------------------------------------------------------- | --------------------------------------------------------------------- |
+| `editor_context`, `design_list`                            | The open design with its selection and tags, and every project        |
+| `agent_tasks`, `agent_task_done`                           | Read the tasks on layers, and finish one                              |
+| `layout_compute`                                           | Every node's resolved world rectangle in tree order (stacks resolved) |
+| `layout_node`                                              | One node by id: local/world rect, style, text, children               |
+| `layout_check`                                             | Overflow, unknown `@tokens`, empty sizes, sibling overlaps            |
+| `layout_place`                                             | Move/resize a node and return the updated design                      |
+| `layout_stack`                                             | Make a frame's children a row/column stack, or unstack                |
+| `layout_fit`                                               | The zoom/pan a viewport of a given size would get                     |
+| `flow_overview`, `flow_link`, `flow_screen`, `flow_export` | Read and edit screen states, links and flow exports                   |
+| `form_import`, `form_export`, `form_check`                 | JSONForms layouts and validation                                      |
+| `mock_export`                                              | Render screens as SVG mock sheets                                     |
+| `node_add`, `node_update`, `node_delete`                   | Add, edit and delete layers in the design                             |
+| `token_set`, `component_create`                            | Set tokens and make reusable components                               |
+| `checks_run`                                               | Run the editor's design checks (text or JSON)                         |
+| `render_png`                                               | Render a screen/state as PNG image content (or to a file)             |
+| `i18n_export`                                              | Export the texts in one language as `messages.json` or `.properties`  |
 
 - **Invariants:** `.slate` serialization is deterministic (sorted keys, stable
   numbers); pure modules (`model`, `layout`, `format`, `flow`, `checks`,
@@ -290,23 +290,23 @@ a browser.
 
 ## Documentation
 
-| Page | What it covers |
-| --- | --- |
-| [Design editor](docs/design-editor.md) | Canvas, views, themes, component looks, settings and the `.slate` format |
-| [Projects](docs/projects.md) | Workspaces, templates, git history, pushing, codebases, autosave and API |
-| [Screens, states and links](docs/screens.md) | Flow model, conditions, user stories, screen map, preview mode and viewport adaptation |
-| [Requirements](docs/requirements.md) | What a design has to do, written in it or from Jira and Confluence, and which layers cover it |
-| [Export as PDF](docs/pdf-export.md) | The design as a document, and the LaTeX it needs |
-| [Agents](docs/agents.md) | The built-in agent, tags and tasks, T3 Code and the MCP server |
-| [Comments](docs/comments.md) | Markdown review notes and Mermaid comment syntax |
-| [JSONForms layouts](docs/jsonforms.md) | Import/export, MUI control inference, messages and i18n |
-| [Texts and translations](docs/translations.md) | Keys and languages, and the message files of React and Tabris apps |
-| [egui apps](docs/egui.md) | Rust egui export and import |
-| [Icons](docs/icons.md) | Icon layers and the MUI/Iconify browser |
-| [Live UI editing](docs/live.md) | Running apps, bridge, CSS overrides and media capture |
-| [Keyboard shortcuts](docs/shortcuts.md) | Every shortcut |
-| [Development](docs/development.md) | Running, testing, building, deploying and MCP |
-| [Changelog](docs/changelog.md) | User-visible changes, newest first |
+| Page                                           | What it covers                                                                                |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| [Design editor](docs/design-editor.md)         | Canvas, views, themes, component looks, settings and the `.slate` format                      |
+| [Projects](docs/projects.md)                   | Workspaces, templates, git history, pushing, codebases, autosave and API                      |
+| [Screens, states and links](docs/screens.md)   | Flow model, conditions, user stories, screen map, preview mode and viewport adaptation        |
+| [Requirements](docs/requirements.md)           | What a design has to do, written in it or from Jira and Confluence, and which layers cover it |
+| [Export as PDF](docs/pdf-export.md)            | The design as a document, and the LaTeX it needs                                              |
+| [Agents](docs/agents.md)                       | The built-in agent, tags and tasks, T3 Code and the MCP server                                |
+| [Comments](docs/comments.md)                   | Markdown review notes and Mermaid comment syntax                                              |
+| [JSONForms layouts](docs/jsonforms.md)         | Import/export, MUI control inference, messages and i18n                                       |
+| [Texts and translations](docs/translations.md) | Keys and languages, and the message files of React and Tabris apps                            |
+| [egui apps](docs/egui.md)                      | Rust egui export and import                                                                   |
+| [Icons](docs/icons.md)                         | Icon layers and the MUI/Iconify browser                                                       |
+| [Live UI editing](docs/live.md)                | Running apps, bridge, CSS overrides and media capture                                         |
+| [Keyboard shortcuts](docs/shortcuts.md)        | Every shortcut                                                                                |
+| [Development](docs/development.md)             | Running, testing, building, deploying and MCP                                                 |
+| [Changelog](docs/changelog.md)                 | User-visible changes, newest first                                                            |
 
 ## Shortcuts
 

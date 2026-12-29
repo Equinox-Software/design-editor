@@ -1,7 +1,11 @@
 // The tools as an agent sees them: names, descriptions and inputs.
 
 const DESIGN_INPUT = {
-  design: { type: "string", description: "The .slate design source to work on. Pass this or `path`. Node ids are index paths in the tree (0, 0.1, 0.1.2) and stay stable while the structure does." },
+  design: {
+    type: "string",
+    description:
+      "The .slate design source to work on. Pass this or `path`. Node ids are index paths in the tree (0, 0.1, 0.1.2) and stay stable while the structure does.",
+  },
   path: { type: "string", description: "Path to a .slate file instead of inline `design`." },
 };
 
@@ -14,7 +18,7 @@ export const TOOLS = [
   {
     name: "editor_context",
     description:
-      "What the person has open in the Slate editor right now: the design file, the layers they selected and the ones they tagged as @1, @2, … Start here when they say \"this screen\", \"the selected button\" or \"@2\".",
+      'What the person has open in the Slate editor right now: the design file, the layers they selected and the ones they tagged as @1, @2, … Start here when they say "this screen", "the selected button" or "@2".',
     inputSchema: { type: "object", properties: {} },
   },
   {
@@ -159,14 +163,14 @@ export const TOOLS = [
   {
     name: "flow_screen",
     description:
-      "Set the screen id, state or start flag of a root frame and get the updated design back. Frames sharing a screen id are states of the same screen; an empty screen or state resets to the frame name and \"default\". Setting start clears the flag on other screens.",
+      'Set the screen id, state or start flag of a root frame and get the updated design back. Frames sharing a screen id are states of the same screen; an empty screen or state resets to the frame name and "default". Setting start clears the flag on other screens.',
     inputSchema: {
       type: "object",
       properties: {
         ...EDIT_INPUT,
         id: { type: "string", description: "Root frame node id." },
         screen: { type: "string", description: "Screen id (empty resets to the frame name)." },
-        state: { type: "string", description: "State name (empty or \"default\" resets it)." },
+        state: { type: "string", description: 'State name (empty or "default" resets it).' },
         start: { type: "boolean", description: "Mark as the app's start screen (or unmark)." },
       },
       required: ["id"],
@@ -228,7 +232,10 @@ export const TOOLS = [
         icon: { type: "string", description: 'Icon name or reference, e.g. "mui Home filled" or "mdi:home".' },
         component: { type: "string", description: "Component type override for this layer." },
         stack: { type: "object", description: "{ dir: row|column, gap, pad, wrap? }." },
-        link: { type: "object", description: "{ screen, state?, when?, or?: [{ screen, state?, when? }] } navigation target; `when` is the condition, `or` the other outcomes." },
+        link: {
+          type: "object",
+          description: "{ screen, state?, when?, or?: [{ screen, state?, when? }] } navigation target; `when` is the condition, `or` the other outcomes.",
+        },
         image: { type: "string", description: "Name of an embedded picture (image-data) to show." },
       },
       required: ["type"],
@@ -286,7 +293,8 @@ export const TOOLS = [
   },
   {
     name: "token_set",
-    description: "Set, change or remove (value null or remove true) a color token on the document and return the updated design. Layers can reference it as @name.",
+    description:
+      "Set, change or remove (value null or remove true) a color token on the document and return the updated design. Layers can reference it as @name.",
     inputSchema: {
       type: "object",
       properties: {

@@ -158,9 +158,13 @@ export function renderScreens(
     button.addEventListener("click", run);
     return button;
   };
-  const exports = chart === "bpmn"
-    ? [action("Download .bpmn", () => onDownload(`${editor.doc.name || "design"}.bpmn`, bpmnXml(map, editor.doc.name)))]
-    : [action("Copy Mermaid", () => onCopy(flowToMermaid(report), "Mermaid")), action("Copy JSON", () => onCopy(`${JSON.stringify(flowToJson(report), null, 2)}\n`, "flow JSON"))];
+  const exports =
+    chart === "bpmn"
+      ? [action("Download .bpmn", () => onDownload(`${editor.doc.name || "design"}.bpmn`, bpmnXml(map, editor.doc.name)))]
+      : [
+          action("Copy Mermaid", () => onCopy(flowToMermaid(report), "Mermaid")),
+          action("Copy JSON", () => onCopy(`${JSON.stringify(flowToJson(report), null, 2)}\n`, "flow JSON")),
+        ];
   const redraw = (): void => {
     renderScreens(editor, container, summary, onJump, onCopy, onExportImage, onDownload);
     container.querySelector<HTMLElement>(".flow-chart-switch .active")?.focus();
@@ -218,9 +222,7 @@ export function renderScreens(
         screen.states.flatMap((state) =>
           state.frameIds.map((frameId, index) => ({
             frameId,
-            title: screen.states.length > 1 || state.frameIds.length > 1
-              ? state.frameIds.length > 1 ? `${state.name} ${index + 1}` : state.name
-              : undefined,
+            title: screen.states.length > 1 || state.frameIds.length > 1 ? (state.frameIds.length > 1 ? `${state.name} ${index + 1}` : state.name) : undefined,
           })),
         ),
         screen.id,
@@ -244,9 +246,7 @@ export function renderScreens(
         onExportImage(
           state.frameIds.map((frameId, index) => ({
             frameId,
-            title: screen.states.length > 1 || state.frameIds.length > 1
-              ? state.frameIds.length > 1 ? `${state.name} ${index + 1}` : state.name
-              : undefined,
+            title: screen.states.length > 1 || state.frameIds.length > 1 ? (state.frameIds.length > 1 ? `${state.name} ${index + 1}` : state.name) : undefined,
           })),
           `${screen.id} ${state.name}`,
         ),
@@ -270,9 +270,7 @@ export function renderScreens(
 
     const links = el("div", "screen-links");
     for (const edge of screen.outgoing) {
-      links.appendChild(
-        connectionRow("→", `${edge.to}${edge.toState ? ` · ${edge.toState}` : ""}`, edge.nodeName, () => onJump(edge.nodeId)),
-      );
+      links.appendChild(connectionRow("→", `${edge.to}${edge.toState ? ` · ${edge.toState}` : ""}`, edge.nodeName, () => onJump(edge.nodeId)));
     }
     for (const edge of screen.incoming) {
       links.appendChild(connectionRow("←", edge.from, edge.nodeName, () => onJump(edge.nodeId)));

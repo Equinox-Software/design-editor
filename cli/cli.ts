@@ -334,7 +334,11 @@ async function commandConvert(args: string[], io: CliIo, cwd: string): Promise<n
   if (text === null) throw new Error(`could not read "${input}"`);
   const extension = input.toLowerCase();
 
-  if (extension.endsWith(".properties") || mode === "messages" || (to && ["properties", "json", "messages-json", "messages-properties"].includes(to) && !(to === "slate") && extension.endsWith(".properties"))) {
+  if (
+    extension.endsWith(".properties") ||
+    mode === "messages" ||
+    (to && ["properties", "json", "messages-json", "messages-properties"].includes(to) && !(to === "slate") && extension.endsWith(".properties"))
+  ) {
     const messages = parseMessagesText(text, extension.endsWith(".properties"));
     const target = to ?? (extension.endsWith(".properties") ? "json" : "properties");
     const output = ["json", "messages-json", "messages.json"].includes(target) ? messagesToJson(messages) : messagesToProperties(messages);
@@ -425,4 +429,3 @@ export async function runCli(args: string[], io: CliIo = {}): Promise<number> {
     return 1;
   }
 }
-

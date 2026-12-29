@@ -13,7 +13,14 @@ import { toast } from "./toast.ts";
 import type { View } from "./views.ts";
 
 export function createCodeView(editor: Editor): View {
-  const codeInput = createCodeField($<HTMLTextAreaElement>("#code-input"), { language: "slate", check: checkSlate, format: formatSlate, suggest: suggestSlate, comment: "#", submit: () => applyCode() });
+  const codeInput = createCodeField($<HTMLTextAreaElement>("#code-input"), {
+    language: "slate",
+    check: checkSlate,
+    format: formatSlate,
+    suggest: suggestSlate,
+    comment: "#",
+    submit: () => applyCode(),
+  });
   const codeError = $("#code-error");
 
   /** The design as the code field last showed it; what differs from it was typed. */

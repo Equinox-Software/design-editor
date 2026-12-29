@@ -2,7 +2,17 @@
 
 import { createComponentLayer } from "../core/component-layers.ts";
 import type { ComponentId } from "../core/components.ts";
-import { componentObstacle, createInstance, freeComponentName, instanceAround, instancesOf, mastersOf, overridesOf, resetInstance, unlinkInstance } from "../core/instances.ts";
+import {
+  componentObstacle,
+  createInstance,
+  freeComponentName,
+  instanceAround,
+  instancesOf,
+  mastersOf,
+  overridesOf,
+  resetInstance,
+  unlinkInstance,
+} from "../core/instances.ts";
 import { type DesignNode, findNode, walkNodes } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { dropPlace, moveInto } from "../core/structure.ts";

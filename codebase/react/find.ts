@@ -59,9 +59,17 @@ function pascalCase(text: string): string {
 
 export function detectSourceFramework(source: string): SourceFramework {
   if (/from\s+["']@mui\/|from\s+["']@material-ui\/|require\(\s*["']@mui\//.test(source)) return "mui";
-  const classes = [...source.matchAll(/className\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*[`'"]([^`'"]*))/g)].map((match) => match[1] ?? match[2] ?? match[3] ?? "").join(" ");
-  if (/\b(btn|card-body|navbar|hero|drawer|modal-box|alert-\w+|input-bordered|select-bordered|textarea-bordered|tab-active|stats|join-item|checkbox-primary|toggle-primary|radio-primary)\b/.test(classes)) return "daisyui";
-  if (/\b(btn|card|badge|alert|tabs|table)\b/.test(classes) && /\b(primary|secondary|base-100|base-200|base-300|neutral|ghost|outline|accent)\b/.test(classes)) return "daisyui";
+  const classes = [...source.matchAll(/className\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*[`'"]([^`'"]*))/g)]
+    .map((match) => match[1] ?? match[2] ?? match[3] ?? "")
+    .join(" ");
+  if (
+    /\b(btn|card-body|navbar|hero|drawer|modal-box|alert-\w+|input-bordered|select-bordered|textarea-bordered|tab-active|stats|join-item|checkbox-primary|toggle-primary|radio-primary)\b/.test(
+      classes,
+    )
+  )
+    return "daisyui";
+  if (/\b(btn|card|badge|alert|tabs|table)\b/.test(classes) && /\b(primary|secondary|base-100|base-200|base-300|neutral|ghost|outline|accent)\b/.test(classes))
+    return "daisyui";
   return "base";
 }
 
@@ -69,7 +77,7 @@ function constValues(body: string): Record<string, JsxValue> {
   const values: Record<string, JsxValue> = {};
   for (const match of body.matchAll(/\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::[^=\n]+)?=([^;\n]+)/g)) {
     const raw = match[2].trim().replace(/\s+as\s+const$/, "");
-    if (!raw || raw.startsWith("(") && raw.includes("=>")) continue;
+    if (!raw || (raw.startsWith("(") && raw.includes("=>"))) continue;
     if (raw.includes("=>") || raw.startsWith("function")) continue;
     const value = classifyValue(raw);
     if (value.kind !== "raw" && value.kind !== "ident") values[match[1]] = value;

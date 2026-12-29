@@ -57,7 +57,13 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
   { id: "shop-flow", label: "Shop flow", description: "Login, catalog and cart as linked screens.", source: join(SAMPLES_DIR, "shop-flow.slate") },
   { id: "icon-sheet", label: "Icon sheet", description: "A sheet of icon layers to browse the catalogs.", source: join(SAMPLES_DIR, "icons.slate") },
   { id: "reisetipps", label: "Reisetipps guide", description: "A travel guide layout with cards and images.", source: join(SAMPLES_DIR, "reisetipps.slate") },
-  { id: "egui-app", label: "Rust egui app", description: "A desktop app window: top bar, sidebar and a page - ready for the Rust tab.", source: join(SAMPLES_DIR, "egui-app.slate"), look: "egui" },
+  {
+    id: "egui-app",
+    label: "Rust egui app",
+    description: "A desktop app window: top bar, sidebar and a page - ready for the Rust tab.",
+    source: join(SAMPLES_DIR, "egui-app.slate"),
+    look: "egui",
+  },
 ];
 
 /** Directories never worth importing, listing or searching. */
@@ -89,7 +95,11 @@ export function sanitizeProjectName(raw: string): string {
 /** The name of a repository URL: the last path (or ssh) segment without .git. */
 export function repoNameFromUrl(url: string): string {
   const trimmed = url.trim().replace(/\/+$/, "");
-  const segment = trimmed.split(/[/\\:]/).filter(Boolean).pop() ?? "";
+  const segment =
+    trimmed
+      .split(/[/\\:]/)
+      .filter(Boolean)
+      .pop() ?? "";
   return segment.replace(/\.git$/i, "");
 }
 

@@ -59,7 +59,10 @@ frame "Done" 720 0 320 480 {
 }
 `;
 const ALL: ReportOptions = { comments: "all", stories: true, flow: true, tasks: true, tokens: false };
-const print = (report: Report): PrintReport => ({ ...report, screens: report.screens.map((screen) => ({ ...screen, states: screen.states.map(({ picture: _, ...state }) => state) })) });
+const print = (report: Report): PrintReport => ({
+  ...report,
+  screens: report.screens.map((screen) => ({ ...screen, states: screen.states.map(({ picture: _, ...state }) => state) })),
+});
 const MARKS = { project: "shop_1", version: "abc1234", versionNote: "Save", exported: "24 December 2026" };
 const FONTS = { regular: "a.ttf", mono: "m.ttf" };
 
@@ -89,7 +92,9 @@ describe("the report", () => {
 
 describe("LaTeX", () => {
   test("never runs what a design says", () => {
-    expect(tex("\\input{/etc/passwd} 100% & a_b #1 $x$ ~^")).toBe("\\textbackslash{}input\\{/etc/passwd\\} 100\\% \\& a\\_b \\#1 \\$x\\$ \\textasciitilde{}\\textasciicircum{}");
+    expect(tex("\\input{/etc/passwd} 100% & a_b #1 $x$ ~^")).toBe(
+      "\\textbackslash{}input\\{/etc/passwd\\} 100\\% \\& a\\_b \\#1 \\$x\\$ \\textasciitilde{}\\textasciicircum{}",
+    );
     const doc = parseDesign(DESIGN.replaceAll("Pay", "\\\\write18{x}"));
     const source = reportToTex(print(buildReport(doc, ALL)), { ...MARKS, project: "\\input{x}" }, new Map(), FONTS);
     expect(source).not.toMatch(/\\write18|\\input\{/);
@@ -97,7 +102,13 @@ describe("LaTeX", () => {
 
   test("marks every page", () => {
     const source = reportToTex(print(buildReport(parseDesign(DESIGN), ALL)), MARKS, new Map(), FONTS);
-    for (const mark of ["\\fancyhead[L]{\\small\\textbf{shop\\_1}}", "\\fancyhead[R]{\\small\\texttt{abc1234}}", "Exported 24 December 2026", "Page \\thepage\\ of \\pageref*{LastPage}"]) expect(source).toContain(mark);
+    for (const mark of [
+      "\\fancyhead[L]{\\small\\textbf{shop\\_1}}",
+      "\\fancyhead[R]{\\small\\texttt{abc1234}}",
+      "Exported 24 December 2026",
+      "Page \\thepage\\ of \\pageref*{LastPage}",
+    ])
+      expect(source).toContain(mark);
     expect(source).toContain("\\pageref{screen:2}");
   });
 
@@ -119,8 +130,16 @@ describe("the map of the screens", () => {
 
   test("has a line per pair of screens, with all ways and conditions on it", () => {
     const { screens, links } = map(`${DESIGN}\nframe "Help" 1100 0 320 480 {\n  link "Nowhere"\n}\n`);
-    expect(screens.map(({ id, states, kind }) => [id, states, kind])).toEqual([["Cart", ["default", "failed"], "screen"], ["Done", [], "screen"], ["Help", [], "screen"], ["Nowhere", [], "missing"]]);
-    expect(links.map(({ from, to, ways }) => [from, to, ways.map(({ text, when }) => [text, when])])).toEqual([["Cart", "Done", [["Pay", "the card is accepted"]]], ["Help", "Nowhere", [["On its own", ""]]]]);
+    expect(screens.map(({ id, states, kind }) => [id, states, kind])).toEqual([
+      ["Cart", ["default", "failed"], "screen"],
+      ["Done", [], "screen"],
+      ["Help", [], "screen"],
+      ["Nowhere", [], "missing"],
+    ]);
+    expect(links.map(({ from, to, ways }) => [from, to, ways.map(({ text, when }) => [text, when])])).toEqual([
+      ["Cart", "Done", [["Pay", "the card is accepted"]]],
+      ["Help", "Nowhere", [["On its own", ""]]],
+    ]);
   });
 
   test("draws every card inside the picture and none on another", () => {
@@ -129,7 +148,9 @@ describe("the map of the screens", () => {
     for (const area of areas) {
       expect(area.x).toBeWithin(0, w - area.w);
       expect(area.y).toBeWithin(0, h - area.h);
-      for (const other of areas) if (other !== area) expect(area.x + area.w <= other.x || other.x + other.w <= area.x || area.y + area.h <= other.y || other.y + other.h <= area.y).toBe(true);
+      for (const other of areas)
+        if (other !== area)
+          expect(area.x + area.w <= other.x || other.x + other.w <= area.x || area.y + area.h <= other.y || other.y + other.h <= area.y).toBe(true);
     }
   });
 
@@ -143,7 +164,10 @@ describe("the map of the screens", () => {
   });
 
   test("counts neighbors there is no room for", () => {
-    const hub: ScreenMap = { screens: manyScreens(12).screens, links: Array.from({ length: 11 }, (_, index) => ({ from: "S0", to: `S${index + 1}`, ways: [] })) };
+    const hub: ScreenMap = {
+      screens: manyScreens(12).screens,
+      links: Array.from({ length: 11 }, (_, index) => ({ from: "S0", to: `S${index + 1}`, ways: [] })),
+    };
     const around = mapAround(hub, "S0");
     expect(around.screens.map((screen) => screen.id)).toEqual(["S0", "S1", "S2", "S3", "S4", "7 others"]);
   });
@@ -160,7 +184,15 @@ describe("the map of the screens", () => {
     const report = print(buildReport(parseDesign(DESIGN), ALL));
     const areas = [{ screen: "Done", x: 10, y: 10, w: 50, h: 30, page: { x: 55, y: 30 } }];
     const first = report.screens[0].states[0].frameId;
-    const source = reportToTex(report, MARKS, new Map([[FLOW_PICTURE, { file: "map.png", w: 100, h: 100, areas }], [placePicture(first), { file: "place.png", w: 100, h: 40, areas }]]), FONTS);
+    const source = reportToTex(
+      report,
+      MARKS,
+      new Map([
+        [FLOW_PICTURE, { file: "map.png", w: 100, h: 100, areas }],
+        [placePicture(first), { file: "place.png", w: 100, h: 40, areas }],
+      ]),
+      FONTS,
+    );
     expect(source).toContain("\\section{Map of the screens}");
     expect(source.match(/\\hyperref\[screen:2\]\{\\rule/g)).toHaveLength(2);
   });
@@ -169,7 +201,11 @@ describe("the map of the screens", () => {
 /** Screens in a row, where the last leads back to the first. */
 const manyScreens = (count: number): ScreenMap => ({
   screens: Array.from({ length: count }, (_, index) => ({ id: `S${index}`, states: [], isStart: index === 0, kind: "screen", frameId: `f${index}` })),
-  links: Array.from({ length: count }, (_, index) => ({ from: `S${index}`, to: `S${(index + 1) % count}`, ways: [{ text: "Next", when: index % 3 === 0 ? "everything is filled in and right" : "", nodeId: `n${index}` }] })),
+  links: Array.from({ length: count }, (_, index) => ({
+    from: `S${index}`,
+    to: `S${(index + 1) % count}`,
+    ways: [{ text: "Next", when: index % 3 === 0 ? "everything is filled in and right" : "", nodeId: `n${index}` }],
+  })),
 });
 
 describe("diagrams", () => {
@@ -188,7 +224,9 @@ describe("diagrams", () => {
   });
 
   test("turn when that makes them larger on a page", () => {
-    const long = ["flowchart LR", ...Array.from({ length: 9 }, (_, index) => `  s${index}["A rather long name"] --> s${index + 1}["A rather long name"]`)].join("\n");
+    const long = ["flowchart LR", ...Array.from({ length: 9 }, (_, index) => `  s${index}["A rather long name"] --> s${index + 1}["A rather long name"]`)].join(
+      "\n",
+    );
     const { w, h } = navigationDiagram(long)!;
     expect(h).toBeGreaterThan(w);
   });
@@ -204,7 +242,12 @@ describe("the server", () => {
   });
   afterEach(() => rm(root, { recursive: true, force: true }));
 
-  const asked = (text = DESIGN, source: DocumentRequest["source"] = { project: "shop", path: "cart.slate" }): DocumentRequest => ({ report: print(buildReport(parseDesign(text), ALL)), source, text, pictures: {} });
+  const asked = (text = DESIGN, source: DocumentRequest["source"] = { project: "shop", path: "cart.slate" }): DocumentRequest => ({
+    report: print(buildReport(parseDesign(text), ALL)),
+    source,
+    text,
+    pictures: {},
+  });
   const send = async (engine: string | null, address = "127.0.0.1", extra: Record<string, Blob> = {}): Promise<Response> => {
     const body = new FormData();
     body.append("report", JSON.stringify(asked()));

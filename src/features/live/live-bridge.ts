@@ -136,7 +136,8 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
     box.style.height = `${rect.height}px`;
   };
 
-  const isOverlay = (element: Element): boolean => element === hoverBox || element === selectBox || element === dotsLayer || Boolean(dotsLayer?.contains(element));
+  const isOverlay = (element: Element): boolean =>
+    element === hoverBox || element === selectBox || element === dotsLayer || Boolean(dotsLayer?.contains(element));
 
   // The served bridge script is driven by the editor in the parent window;
   // direct installs call the methods below instead. Events go to the local

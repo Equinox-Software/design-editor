@@ -83,7 +83,15 @@ function planRowItem(child: JsxChild, innerWidth: number, ctx: RenderContext): R
   return { child, fixed: natural };
 }
 
-function layoutRow(items: JsxChild[], innerWidth: number, ctx: RenderContext, style: BoxStyle, defaultGap: number, defaultAlign?: BoxStyle["align"], defaultJustify?: BoxStyle["justify"]): LayoutResult {
+function layoutRow(
+  items: JsxChild[],
+  innerWidth: number,
+  ctx: RenderContext,
+  style: BoxStyle,
+  defaultGap: number,
+  defaultAlign?: BoxStyle["align"],
+  defaultJustify?: BoxStyle["justify"],
+): LayoutResult {
   const plans = items.map((item) => planRowItem(item, innerWidth, ctx)).filter((plan): plan is RowPlan => plan !== null);
   if (plans.length === 0) return { children: [], height: 0, width: innerWidth };
   const gap = style.gap ?? defaultGap;
@@ -92,9 +100,10 @@ function layoutRow(items: JsxChild[], innerWidth: number, ctx: RenderContext, st
   const flexPlans = plans.filter((plan) => plan.weight !== undefined && plan.weight > 0);
   if (fixedTotal > available) {
     const scale = available / fixedTotal;
-    for (const plan of plans) if (plan.fixed !== undefined) {
-      plan.fixed = Math.max(1, plan.fixed * scale);
-    }
+    for (const plan of plans)
+      if (plan.fixed !== undefined) {
+        plan.fixed = Math.max(1, plan.fixed * scale);
+      }
     fixedTotal = plans.reduce((sum, plan) => sum + (plan.fixed ?? 0), 0);
   }
   const remaining = Math.max(0, available - fixedTotal);
@@ -126,7 +135,13 @@ function layoutRow(items: JsxChild[], innerWidth: number, ctx: RenderContext, st
   return { children: rendered, height, width: innerWidth };
 }
 
-const BREAKPOINTS: Array<[string, number]> = [["xs", 0], ["sm", 600], ["md", 900], ["lg", 1200], ["xl", 1536]];
+const BREAKPOINTS: Array<[string, number]> = [
+  ["xs", 0],
+  ["sm", 600],
+  ["md", 900],
+  ["lg", 1200],
+  ["xl", 1536],
+];
 
 function gridSpanOf(element: JsxElement, columns: number, ctx: RenderContext, defaultSpan: number): number {
   const style = boxStyleOf(element, ctx);
@@ -172,7 +187,16 @@ function gridSpanOf(element: JsxElement, columns: number, ctx: RenderContext, de
   return Math.max(1, Math.min(columns, Math.round(span)));
 }
 
-function layoutGrid(items: JsxChild[], innerWidth: number, ctx: RenderContext, style: BoxStyle, columns: number, defaultSpan: number, defaultGap: number, defaultAlign?: BoxStyle["align"]): LayoutResult {
+function layoutGrid(
+  items: JsxChild[],
+  innerWidth: number,
+  ctx: RenderContext,
+  style: BoxStyle,
+  columns: number,
+  defaultSpan: number,
+  defaultGap: number,
+  defaultAlign?: BoxStyle["align"],
+): LayoutResult {
   const gap = style.gap ?? defaultGap;
   const cols = Math.max(1, Math.round(columns));
   const colWidth = Math.max(1, (innerWidth - gap * (cols - 1)) / cols);
@@ -274,19 +298,28 @@ export function renderContainer(element: JsxElement, width: number, ctx: RenderC
     layout = layoutGrid(items, innerWidth, childCtx, style, columns, options.defaultSpan ?? (isMuiGrid ? columns : 1), gap, options.align);
   } else {
     const dir = style.dir ?? options.dir ?? "column";
-    layout = dir === "row"
-      ? layoutRow(items, innerWidth, childCtx, style, gap, options.align, options.justify)
-      : layoutColumn(items, innerWidth, childCtx, style, gap);
+    layout =
+      dir === "row"
+        ? layoutRow(items, innerWidth, childCtx, style, gap, options.align, options.justify)
+        : layoutColumn(items, innerWidth, childCtx, style, gap);
   }
   const naturalHeight = pad[0] + layout.height + pad[2];
   const minHeight = options.minHeight ?? 0;
   const height = style.height !== undefined ? Math.max(style.height, naturalHeight) : Math.max(naturalHeight, minHeight);
   const extraTop = height > naturalHeight ? Math.floor((height - naturalHeight) / 2) : 0;
   const fill = style.fill ?? options.fill ?? "none";
-  const border = style.border !== undefined ? style.border : options.border ?? null;
-  const shadow = style.shadow !== undefined ? style.shadow : options.shadow ?? null;
+  const border = style.border !== undefined ? style.border : (options.border ?? null);
+  const shadow = style.shadow !== undefined ? style.shadow : (options.shadow ?? null);
   const radius = style.radius ?? options.radius ?? 0;
-  const hasVisual = (fill !== "none" && fill !== undefined) || Boolean(border) || Boolean(shadow) || radius > 0 || style.height !== undefined || pad.some((value) => value > 0) || Boolean(options.component) || minHeight > 0;
+  const hasVisual =
+    (fill !== "none" && fill !== undefined) ||
+    Boolean(border) ||
+    Boolean(shadow) ||
+    radius > 0 ||
+    style.height !== undefined ||
+    pad.some((value) => value > 0) ||
+    Boolean(options.component) ||
+    minHeight > 0;
   if (layout.children.length === 0 && !hasVisual) return null;
   for (const child of layout.children) {
     child.x += pad[3];

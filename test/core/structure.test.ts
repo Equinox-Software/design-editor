@@ -11,7 +11,15 @@ function setup() {
   const b = createNode("text", { name: "B", text: "B", x: 50, y: 40, w: 30, h: 20 });
   const c = createNode("rect", { name: "C", x: 200, y: 100, w: 20, h: 20 });
   const home = createNode("frame", { name: "Home", x: 100, y: 100, w: 300, h: 300, children: [a, b, c] });
-  const list = createNode("frame", { name: "List", x: 500, y: 100, w: 200, h: 300, stack: { dir: "column", gap: 10, pad: 10 }, children: [createNode("rect", { name: "One", h: 40 }), createNode("rect", { name: "Two", h: 40 })] });
+  const list = createNode("frame", {
+    name: "List",
+    x: 500,
+    y: 100,
+    w: 200,
+    h: 300,
+    stack: { dir: "column", gap: 10, pad: 10 },
+    children: [createNode("rect", { name: "One", h: 40 }), createNode("rect", { name: "Two", h: 40 })],
+  });
   const doc = createDoc();
   doc.tokens = { accent: "@blue", blue: "#0000ff", unused: "#ffffff" };
   doc.root.push(home, list);

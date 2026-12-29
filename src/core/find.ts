@@ -76,7 +76,8 @@ function placesOf(doc: DesignDoc, { kind, within }: FindQuery): Place[] {
     }
   });
   if (kind === "color" && !scope) {
-    for (const [name, value] of Object.entries(doc.tokens)) places.push({ id: null, field: "token", value, path: name, set: (next) => (doc.tokens[name] = next) });
+    for (const [name, value] of Object.entries(doc.tokens))
+      places.push({ id: null, field: "token", value, path: name, set: (next) => (doc.tokens[name] = next) });
   }
   return places;
 }
@@ -131,7 +132,12 @@ export function replaceMatches(doc: DesignDoc, query: FindQuery, replacement: st
 }
 
 export function freeTokenName(doc: DesignDoc, wanted: string): string {
-  const base = wanted.trim().replace(/^@/, "").replace(/[^\p{L}\p{N}._-]+/gu, "-").replace(/^-+|-+$/g, "") || "color";
+  const base =
+    wanted
+      .trim()
+      .replace(/^@/, "")
+      .replace(/[^\p{L}\p{N}._-]+/gu, "-")
+      .replace(/^-+|-+$/g, "") || "color";
   let name = base;
   for (let count = 2; doc.tokens[name] !== undefined; count += 1) name = `${base}-${count}`;
   return name;

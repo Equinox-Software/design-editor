@@ -50,16 +50,16 @@ you replace with your icon font.
 
 The importer understands the builder calls that carry structure:
 
-| egui code | design |
-| --- | --- |
-| `TopBottomPanel::top/bottom`, `SidePanel::left/right`, `CentralPanel` | a root frame (`Top bar`, `Bottom bar`, `Sidebar`, `Right panel`, `Main`) |
-| `egui::Window::new("…")` | a root frame with that title |
-| `pub fn page(&mut self, ui: &mut egui::Ui)` | a root frame named after the function |
-| `ui.horizontal`, `ui.vertical`, `ui.group`, `ScrollArea`, `Grid`, `CollapsingHeader`, `ComboBox` | nested frames with the matching stack |
-| `ui.heading`, `ui.label`, `ui.small`, `RichText` | text layers (font size and weight follow) |
-| `ui.button`, `ui.small_button` | a button rectangle with its label |
-| `ui.checkbox`, `ui.selectable_value`, `Slider`, `TextEdit` | labelled text layers |
-| `ui.separator`, `ui.spinner` | a rule / an ellipse |
+| egui code                                                                                        | design                                                                   |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `TopBottomPanel::top/bottom`, `SidePanel::left/right`, `CentralPanel`                            | a root frame (`Top bar`, `Bottom bar`, `Sidebar`, `Right panel`, `Main`) |
+| `egui::Window::new("…")`                                                                         | a root frame with that title                                             |
+| `pub fn page(&mut self, ui: &mut egui::Ui)`                                                      | a root frame named after the function                                    |
+| `ui.horizontal`, `ui.vertical`, `ui.group`, `ScrollArea`, `Grid`, `CollapsingHeader`, `ComboBox` | nested frames with the matching stack                                    |
+| `ui.heading`, `ui.label`, `ui.small`, `RichText`                                                 | text layers (font size and weight follow)                                |
+| `ui.button`, `ui.small_button`                                                                   | a button rectangle with its label                                        |
+| `ui.checkbox`, `ui.selectable_value`, `Slider`, `TextEdit`                                       | labelled text layers                                                     |
+| `ui.separator`, `ui.spinner`                                                                     | a rule / an ellipse                                                      |
 
 Everything else - `impl` blocks, `if`, `match`, helper functions, comments -
 is ignored, and frames are sized around their content afterwards, so a real

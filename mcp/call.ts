@@ -32,7 +32,9 @@ export async function callWithContent(name: string, args: Record<string, unknown
     });
     const out = typeof args.out === "string" && args.out.trim() ? expandHome(args.out.trim()) : null;
     if (out) await Bun.write(out, result.png);
-    const target = [args.screen ? `screen "${String(args.screen)}"` : "all screens", args.state ? `state "${String(args.state)}"` : ""].filter(Boolean).join(" · ");
+    const target = [args.screen ? `screen "${String(args.screen)}"` : "all screens", args.state ? `state "${String(args.state)}"` : ""]
+      .filter(Boolean)
+      .join(" · ");
     const text = `rendered ${target} · ${result.width}×${result.height} px · ${result.frameCount} frame(s)${out ? ` · ${out}` : ""}`;
     return { text, image: { data: base64Png(result.png), mimeType: "image/png" } };
   }
@@ -110,10 +112,14 @@ export async function call(name: string, args: Record<string, unknown>): Promise
     case "node_add":
       return change(args, (doc) => {
         const { node, parentId } = addNode(doc, args);
-        const parentName = parentId ? findNode(doc.root, parentId)?.name ?? parentId : null;
+        const parentName = parentId ? (findNode(doc.root, parentId)?.name ?? parentId) : null;
         assignPathIds(doc);
         const where = parentName ? `inside ${parentName}` : "on the canvas";
-        return [`Added ${node.type} "${node.name}" #${node.id} ${where} at ${round(node.x)}, ${round(node.y)} ${round(node.w)}×${round(node.h)}`, "", serializeDesign(doc)].join("\n");
+        return [
+          `Added ${node.type} "${node.name}" #${node.id} ${where} at ${round(node.x)}, ${round(node.y)} ${round(node.w)}×${round(node.h)}`,
+          "",
+          serializeDesign(doc),
+        ].join("\n");
       });
     case "node_update":
       return change(args, (doc) => {
@@ -136,11 +142,12 @@ export async function call(name: string, args: Record<string, unknown>): Promise
     case "token_set":
       return change(args, (doc) => {
         const result = setToken(doc, args.name, args.value, boolArg(args.remove, false));
-        const message = result.value === null
-          ? result.removed
-            ? `Removed token ${result.name}`
-            : `Token ${result.name} was not set`
-          : `Token ${result.name} = ${result.value}`;
+        const message =
+          result.value === null
+            ? result.removed
+              ? `Removed token ${result.name}`
+              : `Token ${result.name} was not set`
+            : `Token ${result.name} = ${result.value}`;
         return [message, "", serializeDesign(doc)].join("\n");
       });
     case "component_create":

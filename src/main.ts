@@ -151,30 +151,40 @@ const live = createLiveView(editor, (id) => {
   camera.fitSelection();
 });
 const linking = createLinking(editor, stage, viewport, views);
-const tracking = createTrackingView(editor, $("#requirements-body"), $("#requirements-summary"), { toast, jump, linkOnCanvas: linking.start, play: (story) => preview.playStory(story), record: (story) => preview.recordStory(story) });
+const tracking = createTrackingView(editor, $("#requirements-body"), $("#requirements-summary"), {
+  toast,
+  jump,
+  linkOnCanvas: linking.start,
+  play: (story) => preview.playStory(story),
+  record: (story) => preview.recordStory(story),
+});
 const comparisons = createComparisons(editor);
 const tools = createToolsSetup();
 const codeOptions = () => ({ lang: preferences.get().codeLanguage, ...preview.deviceSize() });
 
-const files = createProjectFiles(editor, { camera, views, looks, preferences, comparisons, tools, stage, closeDrawers }, {
-  code: {
-    options: codeOptions,
-    device: () => preview.device(),
-    change: ({ lang, device }) => {
-      if (lang) preferences.change({ ...preferences.get(), codeLanguage: lang });
-      if (device) preview.setViewport(device);
+const files = createProjectFiles(
+  editor,
+  { camera, views, looks, preferences, comparisons, tools, stage, closeDrawers },
+  {
+    code: {
+      options: codeOptions,
+      device: () => preview.device(),
+      change: ({ lang, device }) => {
+        if (lang) preferences.change({ ...preferences.get(), codeLanguage: lang });
+        if (device) preview.setViewport(device);
+      },
+    },
+    codeScreens: () => codeScreens,
+    openLive: (url) => {
+      views.open("live");
+      live.open(url);
+    },
+    projectChanged: () => {
+      settings.render();
+      tracking.projectOpened();
     },
   },
-  codeScreens: () => codeScreens,
-  openLive: (url) => {
-    views.open("live");
-    live.open(url);
-  },
-  projectChanged: () => {
-    settings.render();
-    tracking.projectOpened();
-  },
-});
+);
 const { session } = files;
 const codeScreens = createCodeScreens(editor, camera, views, { options: codeOptions, opened: () => session.check(), compare: comparisons.withOpen });
 const localFiles = createFiles(editor, session, camera, views);
@@ -200,7 +210,16 @@ views.add(
   {
     id: "screens",
     panel: $("#screens-panel"),
-    render: () => renderScreens(editor, $("#screens-body"), $("#screens-summary"), jump, copyText, (frames, name) => exportScreens(editor.doc, editor.look, frames, name), (name, text) => downloadText(name, text, "application/xml")),
+    render: () =>
+      renderScreens(
+        editor,
+        $("#screens-body"),
+        $("#screens-summary"),
+        jump,
+        copyText,
+        (frames, name) => exportScreens(editor.doc, editor.look, frames, name),
+        (name, text) => downloadText(name, text, "application/xml"),
+      ),
   },
   {
     id: "requirements",
@@ -313,7 +332,8 @@ window.addEventListener("editor:toast", (event) => {
   const message = (event as CustomEvent<{ message?: string }>).detail?.message;
   if (message) toast(message);
 });
-editor.onRestored = (copies) => toast(`${copies === 1 ? "A copy keeps" : `${copies} copies keep`} the layout of the main version - detach the copy to change it`, "warning");
+editor.onRestored = (copies) =>
+  toast(`${copies === 1 ? "A copy keeps" : `${copies} copies keep`} the layout of the main version - detach the copy to change it`, "warning");
 
 // ------------------------------------------------------------ painting and keeping
 

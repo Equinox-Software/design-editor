@@ -42,13 +42,15 @@ const PATHS = {
   restart: "M3.5 3.5v9M12.5 3.5 6 8l6.5 4.5z",
   target: "M8 12.8a4.8 4.8 0 1 0 0-9.6 4.8 4.8 0 0 0 0 9.6zM8 1.5v3.2M8 11.3v3.2M1.5 8h3.2M11.3 8h3.2",
   pointer: "m3 2.8 4 10.4 1.6-4.6L13.2 7z",
-  camera: "M2.8 5h2.4l1-1.7h3.6l1 1.7h2.4c.3 0 .5.2.5.5v6.7c0 .3-.2.5-.5.5H2.8a.5.5 0 0 1-.5-.5V5.5c0-.3.2-.5.5-.5zM8 10.9a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z",
+  camera:
+    "M2.8 5h2.4l1-1.7h3.6l1 1.7h2.4c.3 0 .5.2.5.5v6.7c0 .3-.2.5-.5.5H2.8a.5.5 0 0 1-.5-.5V5.5c0-.3.2-.5.5-.5zM8 10.9a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z",
   prettify: "M2.5 13.5 9 7M7.4 5.4l3.2 3.2M11.5 1.8v2.8M10.1 3.2h2.8M13.2 7v2M12.2 8h2M5.5 2.5v2M4.5 3.5h2",
   task: "M4 3h8c.4 0 .8.4.8.8v8.7c0 .4-.4.8-.8.8H4a.8.8 0 0 1-.8-.8V3.8c0-.4.4-.8.8-.8zM5.7 8.2l1.6 1.6 3-3.3",
   send: "M8 13V3M3.8 7.2 8 3l4.2 4.2",
   mention: "M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM10.5 5.5V9c0 1 .7 1.6 1.5 1.6s1.7-.8 1.7-2.6A5.7 5.7 0 1 0 11.5 12.5",
   agent: "M3.8 5.5h8.4c.6 0 1 .4 1 1V12c0 .6-.4 1-1 1H3.8a1 1 0 0 1-1-1V6.5c0-.6.4-1 1-1zM8 5.5V3M6 8.5v1.2M10 8.5v1.2M1.3 8.3v2.2M14.7 8.3v2.2M8 2.7h.01",
-  comments: "M2.5 3.5c0-.5.4-.9.9-.9h6.3c.5 0 .9.4.9.9v4c0 .5-.4.9-.9.9H6L3.7 10.3V8.4c-.7 0-1.2-.4-1.2-.9zM12.2 6h.4c.5 0 .9.4.9.9v3.7c0 .5-.4.9-.9.9v1.9l-2.3-1.9H7.2",
+  comments:
+    "M2.5 3.5c0-.5.4-.9.9-.9h6.3c.5 0 .9.4.9.9v4c0 .5-.4.9-.9.9H6L3.7 10.3V8.4c-.7 0-1.2-.4-1.2-.9zM12.2 6h.4c.5 0 .9.4.9.9v3.7c0 .5-.4.9-.9.9v1.9l-2.3-1.9H7.2",
   layers: "m8 2.5 6 3-6 3-6-3zM2 8.3l6 3 6-3M2 11l6 3 6-3",
   screen: "M3.3 2.8h6.2v10.4H3.3zM12.5 6v4M10.5 8h4",
   open: "M9 2.8h4.2V7M13 3 7.5 8.5M11.5 9.5v2.7c0 .5-.4.9-.9.9H3.8a.9.9 0 0 1-.9-.9V5.4c0-.5.4-.9.9-.9h2.7",
@@ -82,7 +84,12 @@ export function glyph(name: Glyph): SVGSVGElement {
 }
 
 /** Shows an icon instead of a text; the label stays as the tooltip and for screen readers. */
-export function showGlyph(button: HTMLButtonElement, name: Glyph, label = button.getAttribute("aria-label") ?? button.textContent ?? "", title = button.title || label): void {
+export function showGlyph(
+  button: HTMLButtonElement,
+  name: Glyph,
+  label = button.getAttribute("aria-label") ?? button.textContent ?? "",
+  title = button.title || label,
+): void {
   button.replaceChildren(glyph(name));
   button.classList.add("with-glyph");
   button.setAttribute("aria-label", label);

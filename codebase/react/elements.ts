@@ -228,7 +228,17 @@ function semanticContainer(element: JsxElement, ctx: RenderContext): ContainerOp
   if (classes.includes("card-title")) return { name: "Card title", dir: "column", gap: 0, pad: 0, childContext: { fontSize: 18, fontWeight: 600 } };
   if (classes.includes("card-actions") || tag === "CardActions") return { name: "Card actions", dir: "row", gap: 8, pad: [8, 16, 16, 16], align: "center" };
   if (classes.includes("modal-box")) {
-    return { name: "Dialog", dir: "column", gap: 12, pad: 24, fill: theme.surface, radius: 16, shadow: { x: 0, y: 8, blur: 24, spread: 0, color: "#00000029" }, border: null, component: "dialog" };
+    return {
+      name: "Dialog",
+      dir: "column",
+      gap: 12,
+      pad: 24,
+      fill: theme.surface,
+      radius: 16,
+      shadow: { x: 0, y: 8, blur: 24, spread: 0, color: "#00000029" },
+      border: null,
+      component: "dialog",
+    };
   }
   if (classes.includes("alert") || tag === "Alert") return alertOptions(element, ctx);
   if (classes.includes("navbar")) return { name: "Navbar", dir: "row", gap: 12, pad: [8, 16, 8, 16], align: "center", minHeight: 64 };
@@ -238,7 +248,8 @@ function semanticContainer(element: JsxElement, ctx: RenderContext): ContainerOp
       ? { name: "Menu", dir: "column", gap: 0, pad: 8, fill: theme.surface, radius: theme.cardRadius, shadow: theme.cardShadow, component: "menu" }
       : { name: "Menu", dir: "column", gap: 4, pad: 0 };
   }
-  if (classes.includes("menu-title")) return { name: "Menu title", dir: "column", gap: 0, pad: [8, 12, 4, 12], childContext: { fontSize: 12, fontWeight: 600, color: theme.muted } };
+  if (classes.includes("menu-title"))
+    return { name: "Menu title", dir: "column", gap: 0, pad: [8, 12, 4, 12], childContext: { fontSize: 12, fontWeight: 600, color: theme.muted } };
   if (classes.includes("table")) return { name: "Table", dir: "column", gap: 0, component: "table" };
   if (classes.includes("tabs")) {
     return null;
@@ -260,7 +271,17 @@ function semanticContainer(element: JsxElement, ctx: RenderContext): ContainerOp
     }
     case "Dialog":
     case "dialog":
-      return { name: "Dialog", dir: "column", gap: 0, pad: 0, fill: theme.surface, radius: 8, shadow: { x: 0, y: 8, blur: 24, spread: 0, color: "#00000029" }, border: null, component: "dialog" };
+      return {
+        name: "Dialog",
+        dir: "column",
+        gap: 0,
+        pad: 0,
+        fill: theme.surface,
+        radius: 8,
+        shadow: { x: 0, y: 8, blur: 24, spread: 0, color: "#00000029" },
+        border: null,
+        component: "dialog",
+      };
     case "DialogTitle":
       return { name: "Dialog title", dir: "column", gap: 4, pad: [20, 24, 8, 24], childContext: { fontSize: 20, fontWeight: 600 } };
     case "DialogContent":
@@ -411,7 +432,11 @@ function renderElement(element: JsxElement, width: number, ctx: RenderContext): 
   const classes = classListOf(element, ctx);
   const buttonClass = classes.includes("btn") || classes.some((token) => token.startsWith("btn-"));
   const inputButton = tag === "input" && ["submit", "button", "reset"].includes(stringAttr(element, "type") ?? "");
-  const isButton = ["Button", "LoadingButton", "IconButton", "Fab", "ToggleButton"].includes(tag) || tag === "button" || inputButton || (buttonClass && ["a", "div", "span", "label", "input"].includes(tag));
+  const isButton =
+    ["Button", "LoadingButton", "IconButton", "Fab", "ToggleButton"].includes(tag) ||
+    tag === "button" ||
+    inputButton ||
+    (buttonClass && ["a", "div", "span", "label", "input"].includes(tag));
   if (isButton) return renderButton(element, width, ctx);
 
   if (fieldKindOf(element) !== null) return renderField(element, width, ctx);
@@ -420,18 +445,27 @@ function renderElement(element: JsxElement, width: number, ctx: RenderContext): 
   if (tag === "FormControlLabel") return renderFormControlLabel(element, width, ctx);
   if (tag === "Chip" || classes.includes("badge")) return renderChip(element, width, ctx);
   if (tag === "Avatar") return renderAvatar(element, width, ctx);
-  if (tag === "CardMedia") return renderImage(element, width, ctx, typeof attrPrimitive(element.attrs.height) === "number" ? (attrPrimitive(element.attrs.height) as number) : 140);
+  if (tag === "CardMedia")
+    return renderImage(element, width, ctx, typeof attrPrimitive(element.attrs.height) === "number" ? (attrPrimitive(element.attrs.height) as number) : 140);
   if (tag === "img") return renderImage(element, width, ctx);
   if (tag === "LinearProgress" || tag === "progress" || classes.includes("progress")) return renderProgress(element, width, ctx);
   if (tag === "CircularProgress" || classes.includes("loading")) return renderSpinner(element, width, ctx);
   if (tag === "Skeleton" || classes.includes("skeleton")) return renderSkeleton(element, width, ctx);
-  if (tag === "Divider" || tag === "hr" || (classes.includes("divider") && element.children.every((child) => child.kind !== "element"))) return renderDivider(element, width, ctx);
+  if (tag === "Divider" || tag === "hr" || (classes.includes("divider") && element.children.every((child) => child.kind !== "element")))
+    return renderDivider(element, width, ctx);
   if (tag === "Tabs" || classes.includes("tabs")) return renderTabs(element, width, ctx);
   if (tag === "Tab" || classes.includes("tab")) return renderTab(element, width, ctx);
   if (tag === "CardHeader") return renderCardHeader(element, width, ctx);
   if (tag === "ListItemText") return renderListItemText(element, width, ctx);
   if (tag === "TableRow" || tag === "tr") return renderTableRow(element, width, ctx);
-  if (tag === "TableHead" || tag === "thead") return renderContainer(element, width, ctx, { name: "Table head", dir: "column", gap: 0, fill: ctx.inTableHead ? undefined : ctx.theme.subtle, childContext: { inTableHead: true } });
+  if (tag === "TableHead" || tag === "thead")
+    return renderContainer(element, width, ctx, {
+      name: "Table head",
+      dir: "column",
+      gap: 0,
+      fill: ctx.inTableHead ? undefined : ctx.theme.subtle,
+      childContext: { inTableHead: true },
+    });
 
   const semantic = semanticContainer(element, ctx);
   if (semantic) return renderContainer(element, width, ctx, semantic);
@@ -457,7 +491,12 @@ function renderElement(element: JsxElement, width: number, ctx: RenderContext): 
   return renderContainer(element, width, ctx, { name: element.tag ? humanize(element.tag) : "Group", dir: "column", gap: 8 });
 }
 
-export function drawReactScreen(screen: ReactScreen, messages: Messages, size: { w: number; h: number }, imageResolver?: (source: string) => string | null): DesignNode {
+export function drawReactScreen(
+  screen: ReactScreen,
+  messages: Messages,
+  size: { w: number; h: number },
+  imageResolver?: (source: string) => string | null,
+): DesignNode {
   const theme = THEMES[screen.framework];
   const ctx: RenderContext = {
     messages,

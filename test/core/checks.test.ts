@@ -44,7 +44,9 @@ describe("accessibility and translations", () => {
 
   test("links need a text or a telling name", () => {
     const icon = { x: 20, y: 20, w: 40, h: 40, link: { screen: "Cart" } };
-    expect(only("Accessibility", checksFor(createNode("rect", { ...icon, name: "Rectangle 3" })))).toEqual(['Accessibility: Home: "Rectangle 3" leads somewhere but has no text; name it after what it does, for screen readers']);
+    expect(only("Accessibility", checksFor(createNode("rect", { ...icon, name: "Rectangle 3" })))).toEqual([
+      'Accessibility: Home: "Rectangle 3" leads somewhere but has no text; name it after what it does, for screen readers',
+    ]);
     expect(only("Accessibility", checksFor(createNode("rect", { ...icon, name: "Open cart" })))).toEqual([]);
     expect(only("Accessibility", checksFor(label("Click here", 20, { screen: "Cart" })))[0]).toContain("only says “Click here”");
   });
@@ -85,8 +87,13 @@ frame "Home" 0 0 320 480 {
   }
 }
 `);
-    const found = designChecks(doc).filter(({ kind }) => kind === "Translations").map(({ message }) => message);
-    expect(found).toEqual(['1 text has no German translation, such as "Hello"', 'Home: "Ok" does not fit its box in German: "Ausgesprochen einverstanden mit allem"']);
+    const found = designChecks(doc)
+      .filter(({ kind }) => kind === "Translations")
+      .map(({ message }) => message);
+    expect(found).toEqual([
+      '1 text has no German translation, such as "Hello"',
+      'Home: "Ok" does not fit its box in German: "Ausgesprochen einverstanden mit allem"',
+    ]);
   });
 });
 

@@ -29,7 +29,8 @@ export function createToolsHandler(box: ToolBox = machineTools): (request: Reque
     byHand: byHand(id),
     error: errors.get(id),
   });
-  const status = (code = 200): Response => Response.json({ tools: [infoOf("git"), infoOf("latex")] }, { status: code, headers: { "cache-control": "no-store" } });
+  const status = (code = 200): Response =>
+    Response.json({ tools: [infoOf("git"), infoOf("latex")] }, { status: code, headers: { "cache-control": "no-store" } });
 
   const start = async (id: ToolId): Promise<void> => {
     running.add(id);
@@ -45,7 +46,8 @@ export function createToolsHandler(box: ToolBox = machineTools): (request: Reque
 
   return async (request, { address }) => {
     if (new URL(request.url).pathname !== "/api/tools") return null;
-    if (!isLocalRequest(request, address)) return Response.json({ error: "Programs can only be installed from the machine the editor runs on" }, { status: 403 });
+    if (!isLocalRequest(request, address))
+      return Response.json({ error: "Programs can only be installed from the machine the editor runs on" }, { status: 403 });
     if (request.method === "GET") return status();
     if (request.method !== "POST") return new Response("Not found", { status: 404 });
     const { tool } = await jsonBody(request);

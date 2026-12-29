@@ -39,9 +39,7 @@ describe("renderMockImage", () => {
   test("a single frame is drawn at its own size plus padding, with no title", () => {
     const doc = createDoc("App");
     doc.tokens.accent = "#ff8800";
-    const screen = frame("Home", 200, 100, {}, [
-      createNode("rect", { name: "Badge", x: 10, y: 12, w: 30, h: 20, fill: "@accent" }),
-    ]);
+    const screen = frame("Home", 200, 100, {}, [createNode("rect", { name: "Badge", x: 10, y: 12, w: 30, h: 20, fill: "@accent" })]);
     doc.root.push(screen);
 
     const image = renderMockImage(doc, [{ frameId: screen.id }]);
@@ -91,9 +89,7 @@ describe("renderMockImage", () => {
 
   test("frame children are clipped and text is wrapped", () => {
     const doc = createDoc("App");
-    const screen = frame("Home", 60, 40, {}, [
-      createNode("text", { name: "Copy", text: "hello wonderful world", w: 50, h: 20, fontSize: 16 }),
-    ]);
+    const screen = frame("Home", 60, 40, {}, [createNode("text", { name: "Copy", text: "hello wonderful world", w: 50, h: 20, fontSize: 16 })]);
     doc.root.push(screen);
 
     const image = renderMockImage(doc, [{ frameId: screen.id }]);

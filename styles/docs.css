@@ -159,10 +159,10 @@
   }
 
   #docs-panel .code-head {
-  gap: 8px;
-}
+    gap: 8px;
+  }
 
-.docs-body {
+  .docs-body {
     grid-template-columns: 1fr;
   }
 

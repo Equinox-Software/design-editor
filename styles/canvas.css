@@ -246,14 +246,30 @@
   pointer-events: auto;
 }
 
-.handle-nw { cursor: nwse-resize; }
-.handle-n  { cursor: ns-resize; }
-.handle-ne { cursor: nesw-resize; }
-.handle-e  { cursor: ew-resize; }
-.handle-se { cursor: nwse-resize; }
-.handle-s  { cursor: ns-resize; }
-.handle-sw { cursor: nesw-resize; }
-.handle-w  { cursor: ew-resize; }
+.handle-nw {
+  cursor: nwse-resize;
+}
+.handle-n {
+  cursor: ns-resize;
+}
+.handle-ne {
+  cursor: nesw-resize;
+}
+.handle-e {
+  cursor: ew-resize;
+}
+.handle-se {
+  cursor: nwse-resize;
+}
+.handle-s {
+  cursor: ns-resize;
+}
+.handle-sw {
+  cursor: nesw-resize;
+}
+.handle-w {
+  cursor: ew-resize;
+}
 
 .size-label {
   position: absolute;

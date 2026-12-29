@@ -31,9 +31,10 @@ export function createRulers(editor: Editor, camera: Camera, overlay: HTMLElemen
     window.addEventListener("pointerup", up);
   };
 
-  const remove = (id: string): void => editor.update((doc) => {
-    removeRulerGuide(doc, id);
-  }, "Remove guide");
+  const remove = (id: string): void =>
+    editor.update((doc) => {
+      removeRulerGuide(doc, id);
+    }, "Remove guide");
 
   const bindRuler = (ruler: HTMLElement, axis: Axis): void => {
     ruler.addEventListener("pointerdown", (event) => {
@@ -61,7 +62,8 @@ export function createRulers(editor: Editor, camera: Camera, overlay: HTMLElemen
     event.preventDefault();
     event.stopPropagation();
     const tap = { id: guide.id, time: performance.now(), x: event.clientX, y: event.clientY };
-    const isDouble = lastTap?.id === tap.id && tap.time - lastTap.time < DOUBLE_TAP.ms && Math.hypot(tap.x - lastTap.x, tap.y - lastTap.y) < DOUBLE_TAP.distance;
+    const isDouble =
+      lastTap?.id === tap.id && tap.time - lastTap.time < DOUBLE_TAP.ms && Math.hypot(tap.x - lastTap.x, tap.y - lastTap.y) < DOUBLE_TAP.distance;
     lastTap = isDouble ? null : tap;
     if (isDouble) return remove(guide.id);
     const label = `Move ${nameOf(guide.axis)}`;
@@ -78,12 +80,16 @@ export function createRulers(editor: Editor, camera: Camera, overlay: HTMLElemen
   return {
     addGuide(axis) {
       const at = Math.round(camera.center()[axis]);
-      editor.update((doc) => {
-        addRulerGuide(doc, axis, at);
-      }, `Add ${nameOf(axis)}`);
+      editor.update(
+        (doc) => {
+          addRulerGuide(doc, axis, at);
+        },
+        `Add ${nameOf(axis)}`,
+      );
     },
-    clearGuides: () => editor.update((doc) => {
-      delete doc.guides;
-    }, "Clear guides"),
+    clearGuides: () =>
+      editor.update((doc) => {
+        delete doc.guides;
+      }, "Clear guides"),
   };
 }

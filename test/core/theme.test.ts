@@ -143,8 +143,23 @@ describe("theme state", () => {
   test("storage failures fall back quietly for local files", () => {
     expect(loadTheme(null)).toBeNull();
     expect(() => saveTheme(null, defaultTheme(false))).not.toThrow();
-    expect(loadTheme({ getItem: () => { throw new Error("blocked"); } })).toBeNull();
-    expect(() => saveTheme({ setItem: () => { throw new Error("quota"); } }, defaultTheme(false))).not.toThrow();
+    expect(
+      loadTheme({
+        getItem: () => {
+          throw new Error("blocked");
+        },
+      }),
+    ).toBeNull();
+    expect(() =>
+      saveTheme(
+        {
+          setItem: () => {
+            throw new Error("quota");
+          },
+        },
+        defaultTheme(false),
+      ),
+    ).not.toThrow();
   });
 
   test("storage round-trips", () => {

@@ -64,7 +64,9 @@ export async function ensureRepo(dir: string): Promise<void> {
  */
 export async function ignoreWorkspaceMeta(dir: string): Promise<void> {
   const exclude = join(dir, ".git", "info", "exclude");
-  const current = await Bun.file(exclude).text().catch(() => "");
+  const current = await Bun.file(exclude)
+    .text()
+    .catch(() => "");
   if (current.split("\n").some((line) => line.trim() === WORKSPACE_FILE)) return;
   await mkdir(dirname(exclude), { recursive: true });
   await Bun.write(exclude, `${current}${current && !current.endsWith("\n") ? "\n" : ""}${WORKSPACE_FILE}\n`);
@@ -94,7 +96,8 @@ export function inRepository<T>(dir: string, work: () => Promise<T>): Promise<T>
 }
 
 /** Commits every change in a workspace; resolves to the new commit or null. */
-export const commitWorkspace = (dir: string, message: string): Promise<HistoryEntry | null> => inRepository(dir, () => commitNow(dir, message)).catch(() => null);
+export const commitWorkspace = (dir: string, message: string): Promise<HistoryEntry | null> =>
+  inRepository(dir, () => commitNow(dir, message)).catch(() => null);
 
 async function commitNow(dir: string, message: string): Promise<HistoryEntry | null> {
   await ensureRepo(dir);

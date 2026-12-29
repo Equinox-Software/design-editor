@@ -18,7 +18,20 @@ import { buildServerNetworkInfo, isShareHostname, parseServerOptions } from "./s
 
 const root = import.meta.dir;
 /** The files and folders the page may load; the rest of the repository stays private. */
-const PAGE_FILES = ["index.html", "styles.css", "favicon.svg", "sw.js", "manifest.webmanifest", "icons", "fonts", "company-theme.json", "company-theme.example.json", "data", "samples", "docs/assets"];
+const PAGE_FILES = [
+  "index.html",
+  "styles.css",
+  "favicon.svg",
+  "sw.js",
+  "manifest.webmanifest",
+  "icons",
+  "fonts",
+  "company-theme.json",
+  "company-theme.example.json",
+  "data",
+  "samples",
+  "docs/assets",
+];
 /** Fixed, because the browser keeps open designs, settings and the installed app per address. */
 const DEFAULT_PORT = 4780;
 const TYPES: Record<string, string> = {
@@ -72,18 +85,20 @@ async function bundle(): Promise<Uint8Array<ArrayBuffer>> {
 
 const options = parseServerOptions(process.argv.slice(2), process.env);
 if (options.help) {
-  console.log([
-    "Usage: bun run dev [options]",
-    "",
-    "Options:",
-    "  --port <n>        Listen on this port (default: PORT, or 4780 if it is free)",
-    "  --host [address]  Share on the local network (default address 0.0.0.0)",
-    "  --lan             Same as --host 0.0.0.0",
-    "  --help            Show this help",
-    "",
-    "Environment:",
-    "  PORT, HOST        Same as --port and --host",
-  ].join("\n"));
+  console.log(
+    [
+      "Usage: bun run dev [options]",
+      "",
+      "Options:",
+      "  --port <n>        Listen on this port (default: PORT, or 4780 if it is free)",
+      "  --host [address]  Share on the local network (default address 0.0.0.0)",
+      "  --lan             Same as --host 0.0.0.0",
+      "  --help            Show this help",
+      "",
+      "Environment:",
+      "  PORT, HOST        Same as --port and --host",
+    ].join("\n"),
+  );
   process.exit(0);
 }
 
@@ -101,68 +116,74 @@ function lanAddresses(): string[] {
 extendSearchPath();
 
 let listeningPort = 0;
-const start = (port: number) => Bun.serve({
-  // Saving a version can keep a request waiting for git on a busy machine.
-  idleTimeout: 120,
-  hostname: options.hostname,
-  port,
-  async fetch(request, self): Promise<Response> {
-    const url = new URL(request.url);
-    const path = decodeURIComponent(url.pathname);
+const start = (port: number) =>
+  Bun.serve({
+    // Saving a version can keep a request waiting for git on a busy machine.
+    idleTimeout: 120,
+    hostname: options.hostname,
+    port,
+    async fetch(request, self): Promise<Response> {
+      const url = new URL(request.url);
+      const path = decodeURIComponent(url.pathname);
 
-    if (path === "/app.js") {
-      const embedded = embeddedFile("app.js");
-      if (embedded) return new Response(embedded, { headers: { "content-type": "application/javascript; charset=utf-8" } });
-      try {
-        const js = await bundle();
-        return fresh(request, cached!.stamp, { "content-type": "application/javascript; charset=utf-8", "content-encoding": "gzip" }, () => js);
-      } catch (error) {
-        return new Response(`console.error(${JSON.stringify(String(error))});`, {
-          headers: { "content-type": "application/javascript; charset=utf-8" },
+      if (path === "/app.js") {
+        const embedded = embeddedFile("app.js");
+        if (embedded) return new Response(embedded, { headers: { "content-type": "application/javascript; charset=utf-8" } });
+        try {
+          const js = await bundle();
+          return fresh(request, cached!.stamp, { "content-type": "application/javascript; charset=utf-8", "content-encoding": "gzip" }, () => js);
+        } catch (error) {
+          return new Response(`console.error(${JSON.stringify(String(error))});`, {
+            headers: { "content-type": "application/javascript; charset=utf-8" },
+          });
+        }
+      }
+
+      if (path === "/api/network") {
+        return Response.json(buildServerNetworkInfo(options.hostname, listeningPort, lanAddresses()), {
+          headers: { "cache-control": "no-store" },
         });
       }
-    }
 
-    if (path === "/api/network") {
-      return Response.json(buildServerNetworkInfo(options.hostname, listeningPort, lanAddresses()), {
-        headers: { "cache-control": "no-store" },
-      });
-    }
+      const docs = await handleDocsRequest(path);
+      if (docs) return docs;
 
-    const docs = await handleDocsRequest(path);
-    if (docs) return docs;
+      const live = await handleLiveRequest(request);
+      if (live) return live;
 
-    const live = await handleLiveRequest(request);
-    if (live) return live;
+      const address = self.requestIP(request)?.address ?? null;
+      const local =
+        (await handleAgentRequest(request, { address })) ??
+        (await handleAtlassianRequest(request, { address })) ??
+        (await handleRemoteRequest(request, { address })) ??
+        (await handleDocumentRequest(request, { address })) ??
+        (await handleToolsRequest(request, { address }));
+      if (local) return local;
 
-    const address = self.requestIP(request)?.address ?? null;
-    const local = (await handleAgentRequest(request, { address })) ?? (await handleAtlassianRequest(request, { address })) ?? (await handleRemoteRequest(request, { address })) ?? (await handleDocumentRequest(request, { address })) ?? (await handleToolsRequest(request, { address }));
-    if (local) return local;
+      const projects = await handleProjectsRequest(request);
+      if (projects) return projects;
 
-    const projects = await handleProjectsRequest(request);
-    if (projects) return projects;
-
-    const wanted = path === "/" ? "/index.html" : path;
-    const embedded = embeddedFile(wanted.slice(1));
-    if (embedded) {
-      const type = staticType(wanted, embedded.type);
-      return new Response(embedded, type ? { headers: { "content-type": type } } : undefined);
-    }
-    const filePath = resolve(join(root, wanted.slice(1)));
-    if (!PAGE_FILES.some((entry) => filePath === join(root, entry) || filePath.startsWith(join(root, entry) + sep))) {
+      const wanted = path === "/" ? "/index.html" : path;
+      const embedded = embeddedFile(wanted.slice(1));
+      if (embedded) {
+        const type = staticType(wanted, embedded.type);
+        return new Response(embedded, type ? { headers: { "content-type": type } } : undefined);
+      }
+      const filePath = resolve(join(root, wanted.slice(1)));
+      if (!PAGE_FILES.some((entry) => filePath === join(root, entry) || filePath.startsWith(join(root, entry) + sep))) {
+        return new Response("Not found", { status: 404 });
+      }
+      if (wanted === "/styles.css") {
+        const css = await readStylesheet(filePath);
+        return fresh(request, css, { "content-type": TYPES.css }, () => css);
+      }
+      const file = Bun.file(filePath);
+      if (await file.exists()) {
+        return fresh(request, `${file.size} ${file.lastModified}`, { "content-type": staticType(wanted, file.type) }, () => file);
+      }
       return new Response("Not found", { status: 404 });
-    }
-    if (wanted === "/styles.css") {
-      const css = await readStylesheet(filePath);
-      return fresh(request, css, { "content-type": TYPES.css }, () => css);
-    }
-    const file = Bun.file(filePath);
-    if (await file.exists()) {
-      return fresh(request, `${file.size} ${file.lastModified}`, { "content-type": staticType(wanted, file.type) }, () => file);
-    }
-    return new Response("Not found", { status: 404 });
-  },
-});
+    },
+  });
 
 let server: ReturnType<typeof start>;
 try {

@@ -23,7 +23,8 @@ describe("Tailwind and daisyUI", () => {
 
   test("follow the colors of Slate's themes", async () => {
     const css = await readFile(generatedPath, "utf8");
-    for (const color of ["--color-base-100: var(--surface)", "--color-primary: var(--accent)", ".btn-primary", ".bg-slate-surface", ".text-slate-muted"]) expect(css).toContain(color);
+    for (const color of ["--color-base-100: var(--surface)", "--color-primary: var(--accent)", ".btn-primary", ".bg-slate-surface", ".text-slate-muted"])
+      expect(css).toContain(color);
   });
 
   test("leave the editor's own classes alone", async () => {

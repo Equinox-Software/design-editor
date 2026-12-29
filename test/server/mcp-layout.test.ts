@@ -136,7 +136,12 @@ describe("slate-layout MCP", () => {
   });
 
   test("initialize reports the server identity", async () => {
-    send({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "0" } } });
+    send({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "0" } },
+    });
     const response = await next();
     expect(response.result?.serverInfo).toEqual({ name: "slate-layout", version: "1.1.0" });
     expect(response.result?.capabilities).toEqual({ tools: {} });
@@ -244,7 +249,17 @@ describe("slate-layout MCP", () => {
   });
 
   test("node_add, node_update and node_delete edit layers", async () => {
-    const added = await callTool("node_add", { design: DESIGN, type: "text", parent: "0", name: "Subtitle", x: 16, y: 60, width: 120, height: 20, text: "Hello" });
+    const added = await callTool("node_add", {
+      design: DESIGN,
+      type: "text",
+      parent: "0",
+      name: "Subtitle",
+      x: 16,
+      y: 60,
+      width: 120,
+      height: 20,
+      text: "Hello",
+    });
     expect(added.isError).toBe(false);
     expect(added.text).toContain('Added text "Subtitle" #0.2 inside Card');
     const design1 = added.text.slice(added.text.indexOf('name "test"'));
@@ -252,7 +267,7 @@ describe("slate-layout MCP", () => {
 
     const updated = await callTool("node_update", { design: design1, id: "0.2", patch: { text: "Changed", width: 150, fill: "#ff0000", radius: 12 } });
     expect(updated.isError).toBe(false);
-    expect(updated.text).toContain("Updated \"Subtitle\" #0.2");
+    expect(updated.text).toContain('Updated "Subtitle" #0.2');
     const design2 = updated.text.slice(updated.text.indexOf('name "test"'));
     const subtitle = parseDesign(design2).root[0].children[2];
     expect(subtitle).toMatchObject({ text: "Changed", w: 150, fill: "#ff0000", radius: 12 });

@@ -33,7 +33,11 @@ export function createCodeScreenList(context: ProjectsContext, code: CodeHooks):
   const states = new Map<string, CodeState>();
   const stateOf = (project: string): CodeState => {
     let state = states.get(project);
-    if (!state) states.set(project, (state = { isOpen: false, isLoading: false, found: null, error: null, filter: "", picked: new Set(), openModules: new Set(), holder: null }));
+    if (!state)
+      states.set(
+        project,
+        (state = { isOpen: false, isLoading: false, found: null, error: null, filter: "", picked: new Set(), openModules: new Set(), holder: null }),
+      );
     return state;
   };
 
@@ -65,7 +69,14 @@ export function createCodeScreenList(context: ProjectsContext, code: CodeHooks):
     if (found) toggle.append(el("small", "", String(found.screens.length)));
     holder.replaceChildren(toggle);
     if (!state.isOpen) return;
-    if (state.error) holder.append(alertBox("error", state.error, button("ghost-btn small", "Try again", () => void load(project, true))));
+    if (state.error)
+      holder.append(
+        alertBox(
+          "error",
+          state.error,
+          button("ghost-btn small", "Try again", () => void load(project, true)),
+        ),
+      );
     if (!found) {
       if (state.isLoading) holder.append(skeleton("code-screens"));
       else if (!state.error) void load(project, false);
@@ -73,12 +84,19 @@ export function createCodeScreenList(context: ProjectsContext, code: CodeHooks):
     }
     if (found.screens.length === 0) {
       holder.append(
-        el("div", "projects-note", "No screens found. Slate reads Tabris pages and dialogs written in Java, JSONForms ui schemas, and React components in TSX/JSX files."),
+        el(
+          "div",
+          "projects-note",
+          "No screens found. Slate reads Tabris pages and dialogs written in Java, JSONForms ui schemas, and React components in TSX/JSX files.",
+        ),
         button("ghost-btn small", "Look again", () => void load(project, true)),
       );
       return;
     }
-    holder.append(drawOptions(code, found.languages, (isFresh) => void load(project, isFresh)), ...drawChooser(context, code, project, state, found.screens));
+    holder.append(
+      drawOptions(code, found.languages, (isFresh) => void load(project, isFresh)),
+      ...drawChooser(context, code, project, state, found.screens),
+    );
   };
 
   return {
@@ -114,10 +132,15 @@ function drawOptions(code: CodeHooks, languages: string[], load: (isFresh: boole
   refresh.title = "Look for new screens";
   const bar = el("div", "code-options");
   bar.append(
-    choice("Language of the texts", lang, allLanguages.map((id) => [id, names.of(id) ?? id]), (value) => {
-      code.change({ lang: value });
-      load(false);
-    }),
+    choice(
+      "Language of the texts",
+      lang,
+      allLanguages.map((id) => [id, names.of(id) ?? id]),
+      (value) => {
+        code.change({ lang: value });
+        load(false);
+      },
+    ),
     choice("Screen size for app pages", device, sizes, (value) => code.change({ device: value })),
     refresh,
   );
@@ -158,7 +181,10 @@ function drawChooser({ request, hooks }: ProjectsContext, code: CodeHooks, proje
     const add = button("ghost-btn small", "Add to canvas", () => void drawDesign(ids(), "add"));
     add.disabled = count === 0;
     add.title = "Adds the chosen screens to the open design";
-    foot.replaceChildren(button("primary-btn small", count === 0 ? `Open all ${screens.length}` : `Open ${count}`, () => void drawDesign(ids(), "open")), add);
+    foot.replaceChildren(
+      button("primary-btn small", count === 0 ? `Open all ${screens.length}` : `Open ${count}`, () => void drawDesign(ids(), "open")),
+      add,
+    );
     if (count === 0) return;
     foot.append(
       button("link-btn", "Clear", () => {
@@ -196,7 +222,12 @@ function drawChooser({ request, hooks }: ProjectsContext, code: CodeHooks, proje
 }
 
 /** The screens of one module, chosen one by one or all at once. */
-function drawModule(module: string, screens: CodeScreen[], { picked, openModules }: CodeState, on: { chosen(): void; open(id: string): void }): HTMLDetailsElement {
+function drawModule(
+  module: string,
+  screens: CodeScreen[],
+  { picked, openModules }: CodeState,
+  on: { chosen(): void; open(id: string): void },
+): HTMLDetailsElement {
   const group = el("details", "code-module");
   group.addEventListener("toggle", () => {
     if (group.open) openModules.add(module);
@@ -237,7 +268,10 @@ function drawModule(module: string, screens: CodeScreen[], { picked, openModules
     label.append(boxes[index], el("span", "", screen.name));
     label.title = screen.file;
     const row = el("div", "code-screen");
-    row.append(label, button("link-btn", "Open", () => on.open(screen.id)));
+    row.append(
+      label,
+      button("link-btn", "Open", () => on.open(screen.id)),
+    );
     group.append(row);
   }
   showChosen();

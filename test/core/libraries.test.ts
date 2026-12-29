@@ -40,7 +40,10 @@ frame "Screen" 0 0 320 480 {
 }
 `;
 
-const readMap = (files: Record<string, string>) => async (path: string): Promise<string | null> => files[path] ?? null;
+const readMap =
+  (files: Record<string, string>) =>
+  async (path: string): Promise<string | null> =>
+    files[path] ?? null;
 
 describe("shared libraries", () => {
   test("resolves relative library paths and rejects escapes", () => {
@@ -81,10 +84,14 @@ describe("shared libraries", () => {
     const system = `name "System"\nuse "../shared/base.slate"\nframe "Badge" 0 0 80 24 {\n  master "Badge"\n  fill @accent\n  text "Label" 0 2 80 20 {\n    text "Badge"\n  }\n}\n`;
     const base = LIBRARY;
     const home = `name "Home"\nuse "../shared/system.slate"\ntoken accent #aa0000\nframe "Screen" 0 0 320 480 {\n  frame "Badge copy" 0 0 80 24 {\n    instance "Badge"\n  }\n}\n`;
-    const doc = await parseWithLibraries(home, "screens/home.slate", readMap({
-      "shared/system.slate": system,
-      "shared/base.slate": base,
-    }));
+    const doc = await parseWithLibraries(
+      home,
+      "screens/home.slate",
+      readMap({
+        "shared/system.slate": system,
+        "shared/base.slate": base,
+      }),
+    );
     expect(doc.library?.errors).toEqual([]);
     expect(resolveColor(doc, "@accent")).toBe("#aa0000");
     expect(mastersOf(doc).get("Badge")).toBeDefined();
@@ -93,11 +100,7 @@ describe("shared libraries", () => {
   });
 
   test("missing, broken and recursive libraries become warnings", async () => {
-    const doc = await parseWithLibraries(
-      `name "Home"\nuse "missing.slate"\nframe "Screen" 0 0 100 100 {\n}\n`,
-      "home.slate",
-      readMap({}),
-    );
+    const doc = await parseWithLibraries(`name "Home"\nuse "missing.slate"\nframe "Screen" 0 0 100 100 {\n}\n`, "home.slate", readMap({}));
     expect(doc.root).toHaveLength(1);
     expect(doc.library?.errors[0]).toContain("missing.slate");
     expect(designChecks(doc).some((finding) => finding.kind === "Libraries")).toBe(true);

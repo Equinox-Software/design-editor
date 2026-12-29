@@ -50,7 +50,11 @@ export async function pageMarks({ source, report, text }: DocumentRequest, root:
   const saved = await projectFileAt(root, source.project, entry.hash, source.path).catch(() => null);
   const isSaved = saved !== null && canonical(saved) === canonical(text);
   const day = new Date(entry.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-  return { ...unsaved, version: `${entry.short}${isSaved ? "" : " + changes"}`, versionNote: `${entry.subject}, ${day}${isSaved ? "" : ", with changes that are not saved"}` };
+  return {
+    ...unsaved,
+    version: `${entry.short}${isSaved ? "" : " + changes"}`,
+    versionNote: `${entry.subject}, ${day}${isSaved ? "" : ", with changes that are not saved"}`,
+  };
 }
 
 /** The line that says what went wrong. */
@@ -65,7 +69,9 @@ const missingCharacters = (log: string): string => [...new Set([...log.matchAll(
 
 export async function typeset(dir: string, engine: string, signal?: AbortSignal): Promise<{ pdf: Uint8Array<ArrayBuffer>; missing: string }> {
   const isTectonic = /tectonic/i.test(basename(engine));
-  const args = isTectonic ? ["-X", "compile", "--untrusted", "--keep-logs", "report.tex"] : ["-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "report.tex"];
+  const args = isTectonic
+    ? ["-X", "compile", "--untrusted", "--keep-logs", "report.tex"]
+    : ["-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "report.tex"];
   // The contents and the number of pages are only known after a first pass; Tectonic repeats on its own.
   for (let pass = 0; pass < (isTectonic ? 1 : 3); pass += 1) {
     const work = Bun.spawn([engine, ...args], {
@@ -81,12 +87,20 @@ export async function typeset(dir: string, engine: string, signal?: AbortSignal)
     const [out, err] = await Promise.all([new Response(work.stdout).text(), new Response(work.stderr).text()]);
     if ((await work.exited) !== 0) throw new Error(work.signalCode ? "LaTeX took too long" : reasonOf(`${out}\n${err}`));
   }
-  const log = await Bun.file(join(dir, "report.log")).text().catch(() => "");
+  const log = await Bun.file(join(dir, "report.log"))
+    .text()
+    .catch(() => "");
   return { pdf: new Uint8Array(await Bun.file(join(dir, "report.pdf")).arrayBuffer()), missing: missingCharacters(log) };
 }
 
 const FONTS = join(import.meta.dir, "../fonts");
-const BUNDLED: PrintFonts = { regular: "Inter-Regular.ttf", bold: "Inter-SemiBold.ttf", italic: "Inter-Italic.ttf", boldItalic: "Inter-SemiBoldItalic.ttf", mono: "JetBrainsMono-Regular.ttf" };
+const BUNDLED: PrintFonts = {
+  regular: "Inter-Regular.ttf",
+  bold: "Inter-SemiBold.ttf",
+  italic: "Inter-Italic.ttf",
+  boldItalic: "Inter-SemiBoldItalic.ttf",
+  mono: "JetBrainsMono-Regular.ttf",
+};
 
 /** Puts the fonts beside the document: those sent along, else the ones of Slate. */
 async function writeFonts(dir: string, form: FormData): Promise<PrintFonts> {
@@ -100,7 +114,8 @@ async function writeFonts(dir: string, form: FormData): Promise<PrintFonts> {
     await Bun.write(join(dir, own[role]), data);
   }
   const fonts: PrintFonts = own.regular ? { ...own, regular: own.regular, mono: BUNDLED.mono } : BUNDLED;
-  for (const file of Object.values(BUNDLED)) if (Object.values(fonts).includes(file)) await Bun.write(join(dir, file), embeddedFile(`fonts/${file}`) ?? Bun.file(join(FONTS, file)));
+  for (const file of Object.values(BUNDLED))
+    if (Object.values(fonts).includes(file)) await Bun.write(join(dir, file), embeddedFile(`fonts/${file}`) ?? Bun.file(join(FONTS, file)));
   return fonts;
 }
 
@@ -118,7 +133,10 @@ async function writeFiles(dir: string, form: FormData, request: DocumentRequest,
   await Bun.write(join(dir, "report.tex"), reportToTex(request.report, marks, pictures, await writeFonts(dir, form)));
 }
 
-export async function handleDocumentRequest(request: Request, { address, root = projectsRoot(), engine = findLatex() }: { address: string | null; root?: string; engine?: string | null }): Promise<Response | null> {
+export async function handleDocumentRequest(
+  request: Request,
+  { address, root = projectsRoot(), engine = findLatex() }: { address: string | null; root?: string; engine?: string | null },
+): Promise<Response | null> {
   if (new URL(request.url).pathname !== "/api/document") return null;
   if (!isLocalRequest(request, address)) return Response.json({ error: "Documents can only be typeset from the machine the editor runs on" }, { status: 403 });
   if (request.method === "GET") return Response.json({ engine: engine && basename(engine).replace(/\.exe$/i, "") });

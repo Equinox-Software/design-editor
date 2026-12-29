@@ -34,7 +34,15 @@ export function lineHeight(fontSize: number): number {
   return Math.ceil(fontSize * 1.3);
 }
 
-export function makeText(value: string, width: number, fontSize: number, fontWeight: number, color: string, align: "left" | "center" | "right", name?: string): DesignNode {
+export function makeText(
+  value: string,
+  width: number,
+  fontSize: number,
+  fontWeight: number,
+  color: string,
+  align: "left" | "center" | "right",
+  name?: string,
+): DesignNode {
   const w = Math.max(1, Math.round(width));
   return createNode("text", {
     name: (name ?? value).slice(0, 48) || "Text",
@@ -53,21 +61,70 @@ export function makeText(value: string, width: number, fontSize: number, fontWei
 }
 
 const HTML_TEXT: Record<string, [number, number]> = {
-  h1: [32, 700], h2: [28, 700], h3: [24, 600], h4: [20, 600], h5: [18, 600], h6: [16, 600],
-  p: [16, 400], span: [16, 400], label: [14, 500], strong: [16, 700], b: [16, 700], em: [16, 400], i: [16, 400],
-  small: [12, 400], code: [13, 400], pre: [13, 400], a: [16, 500], legend: [16, 600], summary: [16, 600], dt: [14, 600],
-  dd: [14, 400], figcaption: [13, 400], time: [13, 400], mark: [16, 400], blockquote: [16, 400], q: [16, 400],
-  abbr: [16, 400], cite: [16, 400], kbd: [13, 400], samp: [13, 400], sub: [12, 400], sup: [12, 400], caption: [13, 400],
+  h1: [32, 700],
+  h2: [28, 700],
+  h3: [24, 600],
+  h4: [20, 600],
+  h5: [18, 600],
+  h6: [16, 600],
+  p: [16, 400],
+  span: [16, 400],
+  label: [14, 500],
+  strong: [16, 700],
+  b: [16, 700],
+  em: [16, 400],
+  i: [16, 400],
+  small: [12, 400],
+  code: [13, 400],
+  pre: [13, 400],
+  a: [16, 500],
+  legend: [16, 600],
+  summary: [16, 600],
+  dt: [14, 600],
+  dd: [14, 400],
+  figcaption: [13, 400],
+  time: [13, 400],
+  mark: [16, 400],
+  blockquote: [16, 400],
+  q: [16, 400],
+  abbr: [16, 400],
+  cite: [16, 400],
+  kbd: [13, 400],
+  samp: [13, 400],
+  sub: [12, 400],
+  sup: [12, 400],
+  caption: [13, 400],
 };
 
 const MUI_VARIANTS: Record<string, [number, number]> = {
-  h1: [34, 700], h2: [30, 700], h3: [26, 600], h4: [22, 600], h5: [18, 600], h6: [16, 600],
-  subtitle1: [16, 500], subtitle2: [14, 600], body1: [16, 400], body2: [14, 400], caption: [12, 400],
-  overline: [12, 600], button: [14, 600], inherit: [16, 400],
+  h1: [34, 700],
+  h2: [30, 700],
+  h3: [26, 600],
+  h4: [22, 600],
+  h5: [18, 600],
+  h6: [16, 600],
+  subtitle1: [16, 500],
+  subtitle2: [14, 600],
+  body1: [16, 400],
+  body2: [14, 400],
+  caption: [12, 400],
+  overline: [12, 600],
+  button: [14, 600],
+  inherit: [16, 400],
 };
 
 export function isTextTag(tag: string): boolean {
-  return tag === "Typography" || tag === "FormattedMessage" || tag === "Link" || tag === "DialogContentText" || tag === "FormLabel" || tag === "InputLabel" || tag === "FormHelperText" || tag === "ListSubheader" || tag in HTML_TEXT;
+  return (
+    tag === "Typography" ||
+    tag === "FormattedMessage" ||
+    tag === "Link" ||
+    tag === "DialogContentText" ||
+    tag === "FormLabel" ||
+    tag === "InputLabel" ||
+    tag === "FormHelperText" ||
+    tag === "ListSubheader" ||
+    tag in HTML_TEXT
+  );
 }
 
 interface TextInfo {

@@ -102,7 +102,12 @@ export const LIVE_STYLE_GROUPS: LiveStyleGroup[] = [
       { prop: "gap", label: "Gap" },
       { prop: "flex-direction", label: "Direction", kind: "keyword", keywords: ["row", "column", "row-reverse", "column-reverse"] },
       { prop: "align-items", label: "Align", kind: "keyword", keywords: ["stretch", "flex-start", "center", "flex-end", "baseline"] },
-      { prop: "justify-content", label: "Justify", kind: "keyword", keywords: ["flex-start", "center", "flex-end", "space-between", "space-around", "space-evenly"] },
+      {
+        prop: "justify-content",
+        label: "Justify",
+        kind: "keyword",
+        keywords: ["flex-start", "center", "flex-end", "space-between", "space-around", "space-evenly"],
+      },
     ],
   },
   {

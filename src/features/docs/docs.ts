@@ -115,7 +115,12 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
     } catch (error) {
       entries = null;
       nav.replaceChildren();
-      article.replaceChildren(alertBox("error", `Could not load the documentation index: ${errorMessage(error)}. Start the editor with "bun run dev" so serve.ts can provide /api/docs.`));
+      article.replaceChildren(
+        alertBox(
+          "error",
+          `Could not load the documentation index: ${errorMessage(error)}. Start the editor with "bun run dev" so serve.ts can provide /api/docs.`,
+        ),
+      );
     }
   };
 
@@ -128,6 +133,6 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
       }
       requested = slug ?? requested;
       if (!pending) pending = load().finally(() => (pending = null));
-    }
+    },
   };
 }

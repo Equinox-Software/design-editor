@@ -113,7 +113,11 @@ export async function buildStatic(options: StaticBuildOptions = {}): Promise<Sta
     `<link rel="icon" href="${faviconDataUrl}" type="image/svg+xml" />`,
   );
   single = single.split('src="./favicon.svg"').join(`src="${faviconDataUrl}"`);
-  single = replaceOnce(single, '<link rel="stylesheet" href="./styles.css" />', `<style>\n${(await inlineFonts(root, styles)).replace(/<\/style/gi, "<\\/style")}\n</style>`);
+  single = replaceOnce(
+    single,
+    '<link rel="stylesheet" href="./styles.css" />',
+    `<style>\n${(await inlineFonts(root, styles)).replace(/<\/style/gi, "<\\/style")}\n</style>`,
+  );
   single = replaceOnce(
     single,
     '<script type="module" src="./app.js"></script>',
@@ -122,9 +126,7 @@ export async function buildStatic(options: StaticBuildOptions = {}): Promise<Sta
   await Bun.write(join(out, "index.html"), single);
 
   if (!options.quiet) {
-    console.log(
-      `static editor in ${out}: self-contained index.html, app.js, styles.css, ${entries.length} docs pages, vercel.json`
-    );
+    console.log(`static editor in ${out}: self-contained index.html, app.js, styles.css, ${entries.length} docs pages, vercel.json`);
   }
   return { out, pages: entries.length };
 }

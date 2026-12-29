@@ -70,7 +70,10 @@ function askToInstall(title: string, missing: ToolInfo[], { request = fetch, pol
   });
   list.addEventListener("change", sync);
   sync();
-  install.classList.toggle("hidden", rows.every(({ tool }) => tool.offer === null));
+  install.classList.toggle(
+    "hidden",
+    rows.every(({ tool }) => tool.offer === null),
+  );
 
   const foot = el("footer");
   foot.append(later, install);
@@ -94,7 +97,8 @@ export interface Setup {
 export function createSetup(options: SetupOptions = {}): Setup {
   return {
     async offer(ids, title) {
-      const missingNow = async (): Promise<ToolInfo[] | null> => (await listTools(options.request))?.filter(({ id, state }) => ids.includes(id) && state !== "ready") ?? null;
+      const missingNow = async (): Promise<ToolInfo[] | null> =>
+        (await listTools(options.request))?.filter(({ id, state }) => ids.includes(id) && state !== "ready") ?? null;
       const missing = await missingNow();
       if (!missing?.length) return missing && true;
       await askToInstall(title, missing, options);

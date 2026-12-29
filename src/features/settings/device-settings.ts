@@ -45,7 +45,11 @@ export function createDeviceList(change: (list: readonly DeviceSize[]) => void):
     const add = document.createElement("select");
     add.setAttribute("aria-label", "Add a device");
     const known = KNOWN_DEVICES.filter((device) => !list.some(({ w, h }) => w === device.w && h === device.h));
-    add.append(new Option("Add a device…", ""), ...known.map((device, index) => new Option(`${device.label}, ${sizeText(device)}`, String(index))), new Option("Another size", "own"));
+    add.append(
+      new Option("Add a device…", ""),
+      ...known.map((device, index) => new Option(`${device.label}, ${sizeText(device)}`, String(index))),
+      new Option("Another size", "own"),
+    );
     add.addEventListener("change", () => {
       if (!add.value) return;
       save(addDevice(list, add.value === "own" ? { label: "My device", w: 480, h: 800 } : known[Number(add.value)]));

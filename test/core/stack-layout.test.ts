@@ -115,16 +115,17 @@ describe("stack sizing, alignment and padding", () => {
 describe("new layout fields in .slate files", () => {
   test("serializes non-default layout values and round trips", () => {
     const doc = createDoc("stack-file");
-    doc.guides = [{ id: "g1", axis: "x", at: 80 }, { id: "g2", axis: "y", at: 40.5 }];
+    doc.guides = [
+      { id: "g1", axis: "x", at: 80 },
+      { id: "g2", axis: "y", at: 40.5 },
+    ];
     const row = createNode("frame", {
       name: "Row",
       w: 300,
       h: 80,
       clip: false,
       stack: { dir: "row", gap: 8, pad: 10, align: "center", justify: "between", padTop: 20, padBottom: 12, wrap: true },
-      children: [
-        createNode("rect", { name: "Fill", x: 4, y: 5, w: 100, h: 30, sizing: { x: "fill", y: "hug" }, minW: 60, maxW: 180, minH: 20, maxH: 90 }),
-      ],
+      children: [createNode("rect", { name: "Fill", x: 4, y: 5, w: 100, h: 30, sizing: { x: "fill", y: "hug" }, minW: 60, maxW: 180, minH: 20, maxH: 90 })],
     });
     doc.root.push(row);
     const text = serializeDesign(doc);
@@ -144,7 +145,10 @@ describe("new layout fields in .slate files", () => {
     expect(parsedRow.stack).toEqual(row.stack);
     expect(parsedRow.clip).toBe(false);
     expect(parsedRow.children[0]).toMatchObject({ sizing: { x: "fill", y: "hug" }, minW: 60, maxW: 180, minH: 20, maxH: 90 });
-    expect(again.guides?.map((guide) => [guide.axis, guide.at])).toEqual([["x", 80], ["y", 40.5]]);
+    expect(again.guides?.map((guide) => [guide.axis, guide.at])).toEqual([
+      ["x", 80],
+      ["y", 40.5],
+    ]);
   });
 
   test("defaults are left out of the file", () => {

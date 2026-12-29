@@ -7,7 +7,19 @@ import { addScreen } from "../../core/flow.ts";
 import { findNode } from "../../core/model.ts";
 import { findRequirement, isOwnRequirement } from "../../core/requirements.ts";
 import type { Editor } from "../../core/state.ts";
-import { addReference, type Coverage, coverageOf, groupItems, isReference, parseSource, type Reference, removeReference, sourceText, type TrackedGroup, type TrackedItem } from "../../core/tracking.ts";
+import {
+  addReference,
+  type Coverage,
+  coverageOf,
+  groupItems,
+  isReference,
+  parseSource,
+  type Reference,
+  removeReference,
+  sourceText,
+  type TrackedGroup,
+  type TrackedItem,
+} from "../../core/tracking.ts";
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox, type Toast } from "../../ui/alert.ts";
 import { button, el } from "../../ui/dom.ts";
@@ -70,11 +82,15 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
   const stories = createStoryView(editor, { ...hooks, address: (ref) => editor.tracked.find((item) => item.ref === ref)?.url ?? null });
 
   let isQuiet = false;
-  const own: RequirementEditor = createRequirementEditor(editor, () => render(true), (run) => {
-    isQuiet = true;
-    run();
-    isQuiet = false;
-  });
+  const own: RequirementEditor = createRequirementEditor(
+    editor,
+    () => render(true),
+    (run) => {
+      isQuiet = true;
+      run();
+      isQuiet = false;
+    },
+  );
 
   const project = (): string | null => editor.file?.project ?? null;
   const outerRefs = (): Reference[] => [...coverageOf(editor.doc).keys()].filter(isReference);
@@ -92,7 +108,10 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
       }
       const refs = outerRefs();
       if (connection.connected && name && (sources.length > 0 || refs.length > 0)) {
-        const found = await apiRequest<{ items: TrackedItem[]; failed: typeof failed }>(fetch, `api/atlassian/items?project=${encodeURIComponent(name)}&refs=${encodeURIComponent(refs.join(","))}`);
+        const found = await apiRequest<{ items: TrackedItem[]; failed: typeof failed }>(
+          fetch,
+          `api/atlassian/items?project=${encodeURIComponent(name)}&refs=${encodeURIComponent(refs.join(","))}`,
+        );
         if (project() !== name) return;
         failed = found.failed;
         editor.setTracked(found.items);
@@ -199,7 +218,11 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
     const seg = el("div", "seg");
     seg.setAttribute("role", "group");
     seg.setAttribute("aria-label", "Show");
-    for (const [id, label] of [["all", "All"], ["open", "Not designed"], ["designed", "Designed"]] as const) {
+    for (const [id, label] of [
+      ["all", "All"],
+      ["open", "Not designed"],
+      ["designed", "Designed"],
+    ] as const) {
       const choice = button(filter === id ? "active" : "", label, () => {
         filter = id;
         render(true);
@@ -220,7 +243,12 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
 
   const link = (ref: Reference): void => {
     const ids = editor.selectedIds();
-    editor.update((doc) => addReference(ids.flatMap((id) => findNode(doc.root, id) ?? []), ref));
+    editor.update((doc) =>
+      addReference(
+        ids.flatMap((id) => findNode(doc.root, id) ?? []),
+        ref,
+      ),
+    );
     hooks.toast(`${ref} is covered by ${ids.length === 1 ? "the selected layer" : `${ids.length} layers`} now`, "success");
   };
 
@@ -240,10 +268,12 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
     const list = el("span", "track-places");
     for (const { id, name, story } of covered) {
       const chip = el("span", "agent-tag");
-      const remove = button("agent-tag-remove", "×", () => editor.update((doc) => {
-        const node = findNode(doc.root, id);
-        if (node) removeReference(node, ref);
-      }));
+      const remove = button("agent-tag-remove", "×", () =>
+        editor.update((doc) => {
+          const node = findNode(doc.root, id);
+          if (node) removeReference(node, ref);
+        }),
+      );
       remove.setAttribute("aria-label", `${name} does not cover ${ref}`);
       chip.append(button("agent-tag-name", name, () => hooks.jump(id), story ? `${name}, a step of its story` : name));
       if (!story) chip.append(remove);
@@ -268,12 +298,15 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
     const place = glyphButton("link-btn", "pointer", "Link on canvas", "Click the layers that cover this", () => hooks.linkOnCanvas(item.ref));
     place.append("Link on canvas");
     actions.append(place);
-    if (editor.selection.size > 0) actions.append(glyphButton("link-btn", "link", "Link selection", "Link: the selected layers cover this", () => link(item.ref)));
+    if (editor.selection.size > 0)
+      actions.append(glyphButton("link-btn", "link", "Link selection", "Link: the selected layers cover this", () => link(item.ref)));
     if (item.kind === "story" && !editor.doc.stories?.some((story) => story.tracks?.includes(item.ref))) {
-      actions.append(glyphButton("link-btn", "task", "Write the steps", "Write down the way through the screens", () => {
-        stories.add(item.title, { tracks: [item.ref] });
-        container.scrollTo({ top: 0 });
-      }));
+      actions.append(
+        glyphButton("link-btn", "task", "Write the steps", "Write down the way through the screens", () => {
+          stories.add(item.title, { tracks: [item.ref] });
+          container.scrollTo({ top: 0 });
+        }),
+      );
     }
     if (covered.length === 0) actions.append(glyphButton("link-btn", "screen", "New screen", "Add a screen for this", () => design(item)));
     if (mine) actions.append(...own.actions(mine));
@@ -287,7 +320,8 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
   const group = ({ head, items, designed }: TrackedGroup, coverage: Map<Reference, Coverage[]>): HTMLElement | null => {
     const wanted = search.trim().toLowerCase();
     const fits = (item: TrackedItem): boolean =>
-      (filter === "all" || coverage.has(item.ref) === (filter === "designed")) && (!wanted || `${item.ref} ${item.title} ${item.status ?? ""}`.toLowerCase().includes(wanted));
+      (filter === "all" || coverage.has(item.ref) === (filter === "designed")) &&
+      (!wanted || `${item.ref} ${item.title} ${item.status ?? ""}`.toLowerCase().includes(wanted));
     const members = items.length > 0 || !head ? items : [head];
     const rows = members.filter(fits);
     if (rows.length === 0) return null;
@@ -322,7 +356,15 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
       const list = el("ul");
       for (const [ref, covered] of strange) {
         const line = el("li", "track-item covered");
-        line.append(el("span", "track-key", ref), el("span", "track-title", isOwnRequirement(ref) ? "Not in this design any more" : connection?.connected ? "Not found, or you may not see it" : "Connect to see its title"), places(ref, covered));
+        line.append(
+          el("span", "track-key", ref),
+          el(
+            "span",
+            "track-title",
+            isOwnRequirement(ref) ? "Not in this design any more" : connection?.connected ? "Not found, or you may not see it" : "Connect to see its title",
+          ),
+          places(ref, covered),
+        );
         list.append(line);
       }
       const title = el("summary");
@@ -331,7 +373,18 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
       boxes.push(box);
     }
     if (boxes.length === 0 && isLoading) boxes.push(skeleton("requirements"));
-    else if (boxes.length === 0) boxes.push(el("p", "empty-note", all.length > 0 ? "Nothing here fits the filter." : sources.length > 0 ? "Nothing found in these sources." : "Write down what the design has to do, one requirement at a time. Then link each one to the layers that cover it, and see here what is still missing."));
+    else if (boxes.length === 0)
+      boxes.push(
+        el(
+          "p",
+          "empty-note",
+          all.length > 0
+            ? "Nothing here fits the filter."
+            : sources.length > 0
+              ? "Nothing found in these sources."
+              : "Write down what the design has to do, one requirement at a time. Then link each one to the layers that cover it, and see here what is still missing.",
+        ),
+      );
     groupsBox.replaceChildren(...boxes);
     const items = groups.flatMap((entry) => (entry.items.length > 0 || !entry.head ? entry.items : [entry.head]));
     const designed = items.filter((item) => coverage.has(item.ref)).length;
@@ -352,7 +405,8 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
     renderGroups();
     parts.push(groupsBox);
     if (problem) parts.push(alertBox("info", `Jira and Confluence cannot be read: ${problem}`));
-    else if (connection?.connected && !project()) parts.push(alertBox("info", "Epics, stories and pages are chosen per project. Save this design in a project first."));
+    else if (connection?.connected && !project())
+      parts.push(alertBox("info", "Epics, stories and pages are chosen per project. Save this design in a project first."));
     if (connection && !connection.connected) parts.push(connectBox());
     if (connection?.connected) {
       const foot = el("p", "track-note", `Connected to ${connection.site} as ${connection.email}. `);

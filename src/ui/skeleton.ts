@@ -111,7 +111,14 @@ function diff(): HTMLElement {
   const root = wrapper("diff", "Loading diff…");
   const body = make("div", "skeleton-diff");
   body.setAttribute("aria-hidden", "true");
-  for (const [width, indent] of [["38%", 0], ["60%", 12], ["72%", 12], ["48%", 12], ["30%", 0], ["58%", 0]] as const) {
+  for (const [width, indent] of [
+    ["38%", 0],
+    ["60%", 12],
+    ["72%", 12],
+    ["48%", 12],
+    ["30%", 0],
+    ["58%", 0],
+  ] as const) {
     const line = block(width, 9);
     line.style.marginLeft = indent ? `${indent}px` : "";
     body.appendChild(line);
@@ -208,8 +215,19 @@ function webPage(): HTMLElement {
   const root = wrapper("web-page", "Loading the page…");
   const page = make("div", "skeleton-page");
   page.setAttribute("aria-hidden", "true");
-  const cards = row(Array.from({ length: 3 }, () => block("100%", 120, "skeleton-panel")), "skeleton-page-cards");
-  page.append(row([block(110, 22), block(64, 12), block(64, 12), block(64, 12)]), block("46%", 30), block("70%", 13), block("62%", 13), cards, block("100%", 13), block("88%", 13));
+  const cards = row(
+    Array.from({ length: 3 }, () => block("100%", 120, "skeleton-panel")),
+    "skeleton-page-cards",
+  );
+  page.append(
+    row([block(110, 22), block(64, 12), block(64, 12), block(64, 12)]),
+    block("46%", 30),
+    block("70%", 13),
+    block("62%", 13),
+    cards,
+    block("100%", 13),
+    block("88%", 13),
+  );
   root.appendChild(page);
   return root;
 }

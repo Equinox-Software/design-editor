@@ -15,7 +15,17 @@ import { glyphButton } from "../ui/glyphs.ts";
 import { createMenu } from "../ui/menu.ts";
 import { findStory, stepAt, stepFrame, stepName, storyGaps, wayThrough } from "../core/stories.ts";
 import { wrapText, wrapTextSpaced } from "../core/text-metrics.ts";
-import { brokenLayers, CUSTOM_WIDTH, customViewport, fitScreen, viewports, type CountLines, type Size, type ViewportId, type ViewportPreset } from "../core/viewport.ts";
+import {
+  brokenLayers,
+  CUSTOM_WIDTH,
+  customViewport,
+  fitScreen,
+  viewports,
+  type CountLines,
+  type Size,
+  type ViewportId,
+  type ViewportPreset,
+} from "../core/viewport.ts";
 
 /** What the preview shows: a frame, how it got there, and the viewport. */
 export class PreviewSession {
@@ -287,7 +297,13 @@ export function browserLineCounter(): CountLines {
     let count = known.get(key);
     if (count === undefined) {
       context.font = `${node.fontWeight} ${node.fontSize}px ${family}`;
-      count = wrapText(content, width, node.fontSize, node.fontWeight, (text) => context.measureText(text).width + Math.max(0, [...text].length - 1) * spacing).length;
+      count = wrapText(
+        content,
+        width,
+        node.fontSize,
+        node.fontWeight,
+        (text) => context.measureText(text).width + Math.max(0, [...text].length - 1) * spacing,
+      ).length;
       if (known.size > 5000) known.clear();
       known.set(key, count);
     }
@@ -343,15 +359,21 @@ function createDeviceView(follow: (node: DesignNode, at: { x: number; y: number 
 
     const pageDoc: DesignDoc = { ...doc, root: [screen] };
     const layout = computeLayout(pageDoc);
-    renderCanvas(refs, pageDoc, layout, { zoom: scale, panX: 0, panY: 0 }, {
-      selection: [],
-      hoverId: null,
-      marquee: null,
-      editingId: null,
-      comments: [],
-      showComments: false,
-      look: look(),
-    });
+    renderCanvas(
+      refs,
+      pageDoc,
+      layout,
+      { zoom: scale, panX: 0, panY: 0 },
+      {
+        selection: [],
+        hoverId: null,
+        marquee: null,
+        editingId: null,
+        comments: [],
+        showComments: false,
+        look: look(),
+      },
+    );
     for (const layer of world.querySelectorAll<HTMLElement>("[data-link]")) {
       layer.tabIndex = 0;
       layer.setAttribute("role", "link");
@@ -380,7 +402,8 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     const { language } = session;
     if (language === null) return from;
     const revision = hooks.revision();
-    if (inLanguage?.from !== from || inLanguage.revision !== revision || inLanguage.language !== language) inLanguage = { from, revision, language, doc: translated(from, language) };
+    if (inLanguage?.from !== from || inLanguage.revision !== revision || inLanguage.language !== language)
+      inLanguage = { from, revision, language, doc: translated(from, language) };
     return inLanguage.doc;
   };
 
@@ -450,7 +473,11 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
       return button;
     };
     if (story.mode === "record") {
-      text.append(el("strong", "story-recording", "Recording"), el("span", "", `${told.name} · ${told.steps.length} ${told.steps.length === 1 ? "step" : "steps"}`), el("span", "story-hint", "Click through the design as the person would."));
+      text.append(
+        el("strong", "story-recording", "Recording"),
+        el("span", "", `${told.name} · ${told.steps.length} ${told.steps.length === 1 ? "step" : "steps"}`),
+        el("span", "story-hint", "Click through the design as the person would."),
+      );
       actions.append(leave("Done"));
       box.replaceChildren(text, actions);
       return;
@@ -527,7 +554,11 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
   const follow = (node: DesignNode, { x, y }: { x: number; y: number }): void => {
     const outcomes = linksOf(node);
     if (outcomes.length === 1) return go(node, outcomes[0]);
-    menu.open(outcomes.map((outcome) => ({ label: outcome.when ? `When ${outcome.when}` : `Otherwise`, shortcut: stepName(outcome), run: () => go(node, outcome) })), x, y);
+    menu.open(
+      outcomes.map((outcome) => ({ label: outcome.when ? `When ${outcome.when}` : `Otherwise`, shortcut: stepName(outcome), run: () => go(node, outcome) })),
+      x,
+      y,
+    );
   };
 
   const open = (frameId?: string): void => {

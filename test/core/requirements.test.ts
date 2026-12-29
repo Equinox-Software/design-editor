@@ -26,7 +26,10 @@ frame "Cart" 0 0 320 480 {
 describe("requirements written in the design", () => {
   test("are read and written without a change", () => {
     const doc = parseDesign(DESIGN);
-    expect(doc.requirements).toEqual([{ id: "R-1", title: 'Pay with a "saved" card', group: "Checkout", details: "No CVC\nNo address" }, { id: "R-2", title: "Leave a review" }]);
+    expect(doc.requirements).toEqual([
+      { id: "R-1", title: 'Pay with a "saved" card', group: "Checkout", details: "No CVC\nNo address" },
+      { id: "R-2", title: "Leave a review" },
+    ]);
     expect(serializeDesign(doc)).toBe(DESIGN);
   });
 
@@ -38,7 +41,11 @@ describe("requirements written in the design", () => {
   test("a pasted list becomes one requirement per line, under its headings", () => {
     const doc = createDoc();
     expect(addRequirements(doc, "First\n\n## Checkout\n- [ ] Pay by card\n2. Pay later\n", "General")).toEqual(["R-1", "R-2", "R-3"]);
-    expect(doc.requirements).toEqual([{ id: "R-1", title: "First", group: "General" }, { id: "R-2", title: "Pay by card", group: "Checkout" }, { id: "R-3", title: "Pay later", group: "Checkout" }]);
+    expect(doc.requirements).toEqual([
+      { id: "R-1", title: "First", group: "General" },
+      { id: "R-2", title: "Pay by card", group: "Checkout" },
+      { id: "R-3", title: "Pay later", group: "Checkout" },
+    ]);
   });
 
   test("a deleted one takes its links along, and numbers still in use are not given out again", () => {
@@ -60,7 +67,10 @@ describe("requirements written in the design", () => {
     const doc = parseDesign(DESIGN);
     const items = ownItems(doc);
     const coverage = coverageOf(doc);
-    expect(groupItems(items, coverage).map(({ head, items: { length }, designed }) => [head?.title, length, designed])).toEqual([["Checkout", 1, 1], ["Written in this design", 1, 0]]);
+    expect(groupItems(items, coverage).map(({ head, items: { length }, designed }) => [head?.title, length, designed])).toEqual([
+      ["Checkout", 1, 1],
+      ["Written in this design", 1, 0],
+    ]);
     expect(linkable(items).map(({ ref }) => ref)).toEqual(["R-1", "R-2"]);
     expect(findItems(items, "", coverage).map(({ ref }) => ref)).toEqual(["R-2", "R-1"]);
     expect(findItems(items, "card PAY", coverage).map(({ ref }) => ref)).toEqual(["R-1"]);

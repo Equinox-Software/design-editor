@@ -28,7 +28,18 @@ export function zipFiles(files: ReadonlyArray<{ name: string; text: string }>): 
   let offset = 0;
   for (const { name, text } of files) {
     const [title, data] = [encoder.encode(name), encoder.encode(text)];
-    const shared: Array<[number, 2 | 4]> = [[20, 2], [NAMES_ARE_UTF8, 2], [0, 2], [0, 2], [NO_DATE, 2], [crc32(data), 4], [data.length, 4], [data.length, 4], [title.length, 2], [0, 2]];
+    const shared: Array<[number, 2 | 4]> = [
+      [20, 2],
+      [NAMES_ARE_UTF8, 2],
+      [0, 2],
+      [0, 2],
+      [NO_DATE, 2],
+      [crc32(data), 4],
+      [data.length, 4],
+      [data.length, 4],
+      [title.length, 2],
+      [0, 2],
+    ];
     const head = record([0x04034b50, 4], ...shared);
     index.push(record([0x02014b50, 4], [20, 2], ...shared, [0, 2], [0, 2], [0, 2], [0, 4], [offset, 4]), title);
     parts.push(head, title, data);

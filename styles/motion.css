@@ -13,7 +13,9 @@
   border-radius: 7px;
   background: var(--brand-ink);
   color: var(--brand-paper);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16), 0 8px 24px rgba(0, 0, 0, 0.16);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.16),
+    0 8px 24px rgba(0, 0, 0, 0.16);
   font-family: var(--font);
   font-size: 11px;
   font-weight: 500;
@@ -104,20 +106,20 @@
   }
 
   :where(
-    .icon-btn,
-    .ghost-btn,
-    .primary-btn,
-    .tab,
-    .tool-btn,
-    .dock-btn,
-    .seg button,
-    .link-btn,
-    .settings-nav-btn,
-    .settings-link,
-    .folder-row,
-    .history-toggle,
-    .projects-refresh
-  ):not(:disabled):active {
+      .icon-btn,
+      .ghost-btn,
+      .primary-btn,
+      .tab,
+      .tool-btn,
+      .dock-btn,
+      .seg button,
+      .link-btn,
+      .settings-nav-btn,
+      .settings-link,
+      .folder-row,
+      .history-toggle,
+      .projects-refresh
+    ):not(:disabled):active {
     scale: 0.97;
   }
 
@@ -155,7 +157,9 @@
   }
 
   .template-card::after {
-    transition: background-color 0.14s ease, border-color 0.14s ease;
+    transition:
+      background-color 0.14s ease,
+      border-color 0.14s ease;
   }
 
   .template-card::before {

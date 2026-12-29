@@ -94,7 +94,6 @@
 }
 
 @media (max-width: 900px) {
-
   #jsonforms-body {
     grid-template-columns: 1fr;
   }

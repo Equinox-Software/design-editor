@@ -14,10 +14,11 @@ export function elementIconName(element: JsxElement): string | null {
   const direct = iconNameFor(element);
   if (direct) return direct;
   if (element.tag === "Icon" || element.tag === "SvgIcon") {
-    for (const child of element.children) if (child.kind === "element") {
-      const name = iconNameFor(child);
-      if (name) return name;
-    }
+    for (const child of element.children)
+      if (child.kind === "element") {
+        const name = iconNameFor(child);
+        if (name) return name;
+      }
   }
   return null;
 }
@@ -69,14 +70,17 @@ export function buttonMetrics(element: JsxElement, ctx: RenderContext): ButtonIn
   const tag = element.tag;
   const kind: ButtonInfo["kind"] = tag === "IconButton" ? "icon" : tag === "Fab" ? "fab" : "button";
   const style = boxStyleOf(element, ctx, { dir: "row", gap: 0, align: "center", justify: "center" });
-  const label = elementText(element, ctx).trim() || (element.tag === "input" ? stringAttrText(element, ctx, "value") ?? "" : "");
+  const label = elementText(element, ctx).trim() || (element.tag === "input" ? (stringAttrText(element, ctx, "value") ?? "") : "");
   const visibleLabel = kind === "icon" ? "" : label;
   const icon = attrIconName(element, "startIcon", "endIcon") ?? firstChildIcon(element);
   const classes = new Set(style.classes);
   const colorAttr = stringAttr(element, "color");
   const classAccent = classColorIntent(style, ctx);
   const daisyDefault = ctx.framework === "daisyui" && classes.has("btn");
-  const colorIntent = Boolean(colorAttr) || Boolean(classAccent) || [...classes].some((token) => /^btn-(primary|secondary|accent|neutral|error|warning|success|info)$/.test(token));
+  const colorIntent =
+    Boolean(colorAttr) ||
+    Boolean(classAccent) ||
+    [...classes].some((token) => /^btn-(primary|secondary|accent|neutral|error|warning|success|info)$/.test(token));
   const accent = resolveThemeColor(colorAttr, ctx) ?? classAccent ?? ctx.theme.primary;
   let variant: ButtonInfo["variant"];
   const variantAttr = stringAttr(element, "variant");
@@ -132,12 +136,29 @@ export function buttonMetrics(element: JsxElement, ctx: RenderContext): ButtonIn
   const paddingX = style.pad[3] > 0 ? style.pad[3] : sizeAttr === "small" || classes.has("btn-sm") ? 12 : 16;
   const labelWidth = visibleLabel ? textWidthOf(visibleLabel, fontSize, fontWeight) : 0;
   const iconSize = kind === "icon" ? Math.min(24, height - 16) : 18;
-  const natural = kind === "icon" || kind === "fab" ? height : Math.max(classes.has("btn") ? 48 : 0, labelWidth + paddingX * 2 + (icon && visibleLabel ? iconSize + 6 : 0), visibleLabel ? 64 : 0);
+  const natural =
+    kind === "icon" || kind === "fab"
+      ? height
+      : Math.max(classes.has("btn") ? 48 : 0, labelWidth + paddingX * 2 + (icon && visibleLabel ? iconSize + 6 : 0), visibleLabel ? 64 : 0);
   const fullWidth = style.fullWidth;
   const width = fullWidth ? Number.POSITIVE_INFINITY : Math.min(natural || 24, ctx.screenWidth);
   return {
-    kind, label: visibleLabel, icon, variant, fill, border, textColor, radius: Number.isFinite(radius) ? radius : ctx.theme.buttonRadius,
-    height, fontSize, fontWeight, fullWidth, width, paddingX, style, component: "button",
+    kind,
+    label: visibleLabel,
+    icon,
+    variant,
+    fill,
+    border,
+    textColor,
+    radius: Number.isFinite(radius) ? radius : ctx.theme.buttonRadius,
+    height,
+    fontSize,
+    fontWeight,
+    fullWidth,
+    width,
+    paddingX,
+    style,
+    component: "button",
   };
 }
 
@@ -155,7 +176,10 @@ export function backgroundTint(color: string, amount: number): string {
   if (!hex) return color;
   const channels = [0, 2, 4].map((offset) => Number.parseInt(hex[1].slice(offset, offset + 2), 16));
   const blended = channels.map((channel) => Math.round(channel + (255 - channel) * (1 - amount)));
-  return `#${blended.map((channel) => channel.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  return `#${blended
+    .map((channel) => channel.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase()}`;
 }
 
 export function renderButton(element: JsxElement, width: number, ctx: RenderContext): DesignNode {
@@ -164,7 +188,9 @@ export function renderButton(element: JsxElement, width: number, ctx: RenderCont
   const h = Math.max(1, Math.round(info.height));
   const children: DesignNode[] = [];
   const iconSize = info.kind === "icon" ? Math.min(24, h - 16) : 18;
-  const labelHeight = info.label ? textHeightOf(info.label, Math.max(10, w - info.paddingX * 2 - (info.icon ? iconSize + 6 : 0)), info.fontSize, info.fontWeight) : 0;
+  const labelHeight = info.label
+    ? textHeightOf(info.label, Math.max(10, w - info.paddingX * 2 - (info.icon ? iconSize + 6 : 0)), info.fontSize, info.fontWeight)
+    : 0;
   if (info.label) {
     const left = info.icon ? info.paddingX + iconSize + 6 : info.paddingX;
     const labelWidth = Math.max(10, w - left - info.paddingX);
@@ -178,7 +204,8 @@ export function renderButton(element: JsxElement, width: number, ctx: RenderCont
     const y = Math.round((h - iconSize) / 2);
     children.push(iconNode(humanize(info.icon), info.icon, iconSize, info.textColor, x, y));
   }
-  const name = info.label || stringAttrText(element, ctx, "aria-label", "title") || (info.icon ? humanize(info.icon) : info.kind === "icon" ? "Icon button" : "Button");
+  const name =
+    info.label || stringAttrText(element, ctx, "aria-label", "title") || (info.icon ? humanize(info.icon) : info.kind === "icon" ? "Icon button" : "Button");
   const node = createNode("frame", {
     name,
     x: 0,

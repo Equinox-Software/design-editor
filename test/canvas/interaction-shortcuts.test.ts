@@ -81,7 +81,16 @@ function sampleDoc(): DesignDoc {
 describe("canvas keyboard shortcuts", () => {
   test("tool keys switch tools and Escape resets them", () => {
     const { editor, key } = setup();
-    const tools: Array<[string, string]> = [["h", "hand"], ["f", "frame"], ["r", "rect"], ["o", "ellipse"], ["t", "text"], ["i", "icon"], ["m", "image"], ["c", "comment"]];
+    const tools: Array<[string, string]> = [
+      ["h", "hand"],
+      ["f", "frame"],
+      ["r", "rect"],
+      ["o", "ellipse"],
+      ["t", "text"],
+      ["i", "icon"],
+      ["m", "image"],
+      ["c", "comment"],
+    ];
     for (const [shortcut, tool] of tools) {
       key(shortcut);
       expect(editor.tool).toBe(tool);

@@ -17,7 +17,9 @@ function setupDom(): Document {
 const doc = setupDom();
 const { renderIconBrowser, resetIconBrowserState } = await import("../../src/features/icons/icon-browser.ts");
 
-const materialIcons = parseIconSet(new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "../..", "data", "icons-ic.json.gz")).bytes())));
+const materialIcons = parseIconSet(
+  new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "../..", "data", "icons-ic.json.gz")).bytes())),
+);
 
 const ICONIFY_ROUTES: Record<string, unknown> = {
   "https://api.iconify.design/collections": { mdi: { name: "Material Design Icons", total: 2, samples: ["home"] } },

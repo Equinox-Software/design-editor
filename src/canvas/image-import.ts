@@ -104,5 +104,9 @@ export async function importImageFiles(editor: Editor, viewport: HTMLElement, fi
     fallback ||= result.fallback === true;
   }
   if (added === 0) return { ok: false, message: "Those files are not images" };
-  return { ok: true, fallback, message: added > 1 ? `Added ${added} images` : fallback ? "That SVG uses features Slate cannot edit yet - added it as an image" : undefined };
+  return {
+    ok: true,
+    fallback,
+    message: added > 1 ? `Added ${added} images` : fallback ? "That SVG uses features Slate cannot edit yet - added it as an image" : undefined,
+  };
 }

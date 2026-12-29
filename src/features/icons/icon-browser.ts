@@ -347,7 +347,10 @@ function collectionCard(editor: Editor, collection: IconifyCollection, catalog: 
 
 /** The set's icons that match the search; MUI icons by their MUI name, in the chosen style. */
 function matchingRefs(names: string[], catalog: IconCatalog): { refs: IconRef[]; total: number } {
-  const query = state.query.trim().toLowerCase().replaceAll(/[\s_]+/g, "-");
+  const query = state.query
+    .trim()
+    .toLowerCase()
+    .replaceAll(/[\s_]+/g, "-");
   if (state.collection === MUI_SET) {
     const all = catalog.muiNames() ?? [];
     const wanted = query.replaceAll("-", "");
@@ -356,7 +359,14 @@ function matchingRefs(names: string[], catalog: IconCatalog): { refs: IconRef[];
   return { refs: names.filter((name) => name.includes(query)).map((name) => ({ set: state.collection, name })), total: names.length };
 }
 
-function renderCollectionIcons(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog, parts: BrowserParts): void {
+function renderCollectionIcons(
+  editor: Editor,
+  content: HTMLElement,
+  summary: HTMLElement,
+  hooks: IconBrowserHooks,
+  catalog: IconCatalog,
+  parts: BrowserParts,
+): void {
   const title = state.collection === MUI_SET ? "MUI icons" : state.collection;
   const showInstead = (element: HTMLElement): void => {
     summary.textContent = title;

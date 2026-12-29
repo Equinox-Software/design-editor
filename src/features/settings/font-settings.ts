@@ -15,7 +15,10 @@ export function createFontRow(changed: () => void, toast: Toast): HTMLElement {
     label.className = "settings-label";
     label.textContent = "Font of the editor and of exported PDFs";
     const hint = document.createElement("small");
-    hint.textContent = files.length > 0 ? files.map(({ role, name }) => `${ROLE_NAMES[role]}: ${name}`).join(", ") : "Inter. To use your own, choose its .ttf or .otf files, all styles at once.";
+    hint.textContent =
+      files.length > 0
+        ? files.map(({ role, name }) => `${ROLE_NAMES[role]}: ${name}`).join(", ")
+        : "Inter. To use your own, choose its .ttf or .otf files, all styles at once.";
     label.append(hint);
     const input = document.createElement("input");
     Object.assign(input, { type: "file", accept: ".ttf,.otf", multiple: true, hidden: true });

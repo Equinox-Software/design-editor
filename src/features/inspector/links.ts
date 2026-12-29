@@ -45,8 +45,17 @@ export function renderLinkInspector(editor: Editor, container: HTMLElement, node
     const row = el("div", "insp-row");
     const statesOf = (id: string): string[] => screens.find((screen) => screen.id === id)?.states.map((state) => state.name) ?? [];
     row.append(
-      selectField("Leads to", options, target, (value) => (value ? set({ screen: value, state: outcome?.state && statesOf(value).includes(outcome.state) ? outcome.state : undefined }) : change((all) => all.filter((_, other) => other !== index)))),
-      selectField("State it leads to", [["", "any state"], ...statesOf(target).map((state) => [state, state] as [string, string])], outcome?.state ?? "", (value) => outcome && set({ state: value || undefined })),
+      selectField("Leads to", options, target, (value) =>
+        value
+          ? set({ screen: value, state: outcome?.state && statesOf(value).includes(outcome.state) ? outcome.state : undefined })
+          : change((all) => all.filter((_, other) => other !== index)),
+      ),
+      selectField(
+        "State it leads to",
+        [["", "any state"], ...statesOf(target).map((state) => [state, state] as [string, string])],
+        outcome?.state ?? "",
+        (value) => outcome && set({ state: value || undefined }),
+      ),
     );
     group.append(row);
     if (!outcome) return group;
@@ -71,7 +80,9 @@ export function renderLinkInspector(editor: Editor, container: HTMLElement, node
   if (outcomes.length > 0) {
     const [{ screen, state }] = outcomes;
     actions.append(
-      button("plus", "Another outcome", "Lead somewhere else under another condition", () => change((all) => [...all, { screen: screenOfNode(editor.doc, node.id) ?? screen }])),
+      button("plus", "Another outcome", "Lead somewhere else under another condition", () =>
+        change((all) => [...all, { screen: screenOfNode(editor.doc, node.id) ?? screen }]),
+      ),
       button("target", "Go to the target", "Go to the target", () => goToScreen(screen, state)),
       button("unlink", "Clear the link", "Clear the link", () => change(() => [])),
     );

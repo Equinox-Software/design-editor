@@ -18,11 +18,11 @@ export function flowOverview(doc: DesignDoc): string {
   ];
   for (const screen of report.screens) {
     const states = screen.states.map((state) => `${state.name}${state.frameIds.length > 1 ? ` x${state.frameIds.length}` : ""}`).join(", ");
-    lines.push(
-      `- ${screen.id}${screen.start ? " (start)" : ""}: states ${states}; ${screen.outgoing.length} out, ${screen.incoming.length} in`,
-    );
+    lines.push(`- ${screen.id}${screen.start ? " (start)" : ""}: states ${states}; ${screen.outgoing.length} out, ${screen.incoming.length} in`);
     for (const edge of screen.outgoing) {
-      lines.push(`    -> ${edge.to}${edge.toState ? ` state ${edge.toState}` : ""}${edge.when ? ` when ${edge.when}` : ""}  from ${edge.path.slice(1).join(" / ")}`);
+      lines.push(
+        `    -> ${edge.to}${edge.toState ? ` state ${edge.toState}` : ""}${edge.when ? ` when ${edge.when}` : ""}  from ${edge.path.slice(1).join(" / ")}`,
+      );
     }
   }
   for (const issue of report.issues) lines.push(`${issue.severity.toUpperCase()} ${issue.message}`);
@@ -43,7 +43,9 @@ export function linkLayer(doc: DesignDoc, args: { id: string; screen: string; st
   }
   const outcome = { screen: args.screen, ...(args.state ? { state: args.state } : {}), ...(args.when ? { when: args.when } : {}) };
   setLinks(node, [...(args.add ? linksOf(node) : []), outcome]);
-  return [`${node.name} links to ${args.screen}${args.state ? ` · ${args.state}` : ""}${args.when ? ` when ${args.when}` : ""}`, "", serializeDesign(doc)].join("\n");
+  return [`${node.name} links to ${args.screen}${args.state ? ` · ${args.state}` : ""}${args.when ? ` when ${args.when}` : ""}`, "", serializeDesign(doc)].join(
+    "\n",
+  );
 }
 
 export function setScreen(doc: DesignDoc, args: { id: string; screen?: string; state?: string; start?: boolean }): string {

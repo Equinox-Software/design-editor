@@ -3,7 +3,17 @@
 
 import type { FontRole } from "../core/fonts.ts";
 import type { MapArea } from "./screen-map.ts";
-import { captionOf, reportSummary, type Report, type ReportCover, type ReportNote, type ReportScreen, type ReportState, type ReportStory, type StateChanges } from "./report.ts";
+import {
+  captionOf,
+  reportSummary,
+  type Report,
+  type ReportCover,
+  type ReportNote,
+  type ReportScreen,
+  type ReportState,
+  type ReportStory,
+  type StateChanges,
+} from "./report.ts";
 
 export type PrintState = Omit<ReportState, "picture">;
 export type PrintScreen = Omit<ReportScreen, "states"> & { states: PrintState[] };
@@ -65,7 +75,12 @@ export const tex = (text: string): string =>
     .replace(/[\\{}$&#%_^~]/g, (char) => SPECIAL[char])
     .replace(/\s+/g, " ");
 
-const texLines = (text: string): string => text.split("\n").map((line) => tex(line).trim()).filter(Boolean).join("\\newline ");
+const texLines = (text: string): string =>
+  text
+    .split("\n")
+    .map((line) => tex(line).trim())
+    .filter(Boolean)
+    .join("\\newline ");
 
 const mm = (value: number): string => `${Math.round(value * 100) / 100}mm`;
 
@@ -94,7 +109,8 @@ function inline(text: string): string {
   return out + tex(text.slice(at));
 }
 
-const codeBlock = (lines: string[]): string => `\\begin{quote}\\ttfamily\\small\\raggedright ${lines.map((line) => line.replace(/\t/g, "  ").split(" ").map(tex).join("~") || "~").join("\\\\*\n")}\\end{quote}`;
+const codeBlock = (lines: string[]): string =>
+  `\\begin{quote}\\ttfamily\\small\\raggedright ${lines.map((line) => line.replace(/\t/g, "  ").split(" ").map(tex).join("~") || "~").join("\\\\*\n")}\\end{quote}`;
 
 /** LaTeX has room for four levels, and a comment is already in one. */
 const MAX_LEVEL = 3;
@@ -151,7 +167,9 @@ const noteItem = (note: ReportNote): string =>
 const noteList = (notes: ReportNote[]): string => `\\begin{notes}\n${notes.map(noteItem).join("\n")}\n\\end{notes}`;
 
 function table(head: string[], rows: string[][], shares: number[]): string {
-  const columns = shares.map((share, index) => `>{\\raggedright\\arraybackslash}p{\\dimexpr ${share}\\linewidth${index < shares.length - 1 ? "-2\\tabcolsep" : ""}\\relax}`).join("");
+  const columns = shares
+    .map((share, index) => `>{\\raggedright\\arraybackslash}p{\\dimexpr ${share}\\linewidth${index < shares.length - 1 ? "-2\\tabcolsep" : ""}\\relax}`)
+    .join("");
   return `\\begin{longtable}{@{}${columns}@{}}\n${head.map((text) => `\\soft{${text}}`).join(" & ")} \\\\\\hline\\endhead\n${rows.map((cells) => `${cells.join(" & ")} \\\\\\hline`).join("\n")}\n\\end{longtable}`;
 }
 
@@ -199,8 +217,10 @@ function changeLines(changes: StateChanges | null, base: string): string {
     ...changes.hidden.map((text) => `\\hidden{${tex(text)}}`),
     ...changes.changed.map((text) => `\\changed{${tex(text)}}`),
   ];
-  return lines.length > 0 ? `\\\\[1.5mm]\\begin{minipage}{\\linewidth}\\raggedright\\footnotesize\\soft{Compared with ${tex(base)}:}\\par
-${lines.join("\n")}\\end{minipage}` : "";
+  return lines.length > 0
+    ? `\\\\[1.5mm]\\begin{minipage}{\\linewidth}\\raggedright\\footnotesize\\soft{Compared with ${tex(base)}:}\\par
+${lines.join("\n")}\\end{minipage}`
+    : "";
 }
 
 function stateRows(screen: PrintScreen, pictures: PrintPictures): { body: string; firstHeight: number } {
@@ -238,8 +258,15 @@ function behavior(screen: PrintScreen, places: Places): string {
     const isSameState = link.state === state;
     const isSameLayer = isSameState && link.layer === layer;
     ({ state, layer } = link);
-    const target = link.isStateChange ? `\\stays\\enspace ${pill(link.toState || order[0], "change")}` : `\\leads\\enspace ${placeOf(link.screen, places)}${link.toState ? `\\enspace ${pill(link.toState, "state")}` : ""}`;
-    return [...(hasStates ? [isSameState ? "" : pill(link.state, "state")] : []), isSameLayer ? "" : tex(link.layer), ...(hasConditions ? [link.when ? tex(link.when) : "{\\color{soft}always}"] : []), target];
+    const target = link.isStateChange
+      ? `\\stays\\enspace ${pill(link.toState || order[0], "change")}`
+      : `\\leads\\enspace ${placeOf(link.screen, places)}${link.toState ? `\\enspace ${pill(link.toState, "state")}` : ""}`;
+    return [
+      ...(hasStates ? [isSameState ? "" : pill(link.state, "state")] : []),
+      isSameLayer ? "" : tex(link.layer),
+      ...(hasConditions ? [link.when ? tex(link.when) : "{\\color{soft}always}"] : []),
+      target,
+    ];
   });
   const head = [...(hasStates ? ["In state"] : []), "Using", ...(hasConditions ? ["When"] : []), "Leads to"];
   const shares = hasStates ? (hasConditions ? [0.16, 0.24, 0.3, 0.3] : [0.2, 0.4, 0.4]) : hasConditions ? [0.3, 0.35, 0.35] : [0.5, 0.5];
@@ -247,7 +274,11 @@ function behavior(screen: PrintScreen, places: Places): string {
 }
 
 const coverTable = (covers: ReportCover[]): string =>
-  table(["Key", "Title", "Status"], covers.map(({ key, title, status, url }) => [url ? link(url, tex(key)) : tex(key), tex(title), tex(status)]), [0.2, 0.6, 0.2]);
+  table(
+    ["Key", "Title", "Status"],
+    covers.map(({ key, title, status, url }) => [url ? link(url, tex(key)) : tex(key), tex(title), tex(status)]),
+    [0.2, 0.6, 0.2],
+  );
 
 const PAGE_HEIGHT = 235;
 const ROW = 8;
@@ -273,13 +304,18 @@ const PLACE_HEIGHT = 48;
 
 function screenPart(screen: PrintScreen, index: number, report: PrintReport, pictures: PrintPictures, places: Places): string {
   const { body, firstHeight } = stateRows(screen, pictures);
-  const from = [...new Set(report.screens.filter((other) => other !== screen && other.links.some((link) => link.screen === screen.name)).map((other) => other.name))];
+  const from = [
+    ...new Set(report.screens.filter((other) => other !== screen && other.links.some((link) => link.screen === screen.name)).map((other) => other.name)),
+  ];
   const stories = report.stories.flatMap((story) => {
     const steps = story.steps.flatMap((step, at) => (step.screen === screen.name ? [at + 1] : []));
     return steps.length > 0 ? [`\\emph{${tex(story.name)}}, ${steps.length === 1 ? "step" : "steps"} ${steps.join(", ")}`] : [];
   });
   const place = pictures.get(placePicture(screen.states[0]?.frameId ?? ""));
-  const about = [...(!place && from.length > 0 ? [`Reached from ${from.map((name) => `\\hyperref[screen:${places.get(name)}]{\\color{ink}${tex(name)}}`).join(", ")}`] : []), ...(stories.length > 0 ? [`Part of ${stories.join("; ")}`] : [])];
+  const about = [
+    ...(!place && from.length > 0 ? [`Reached from ${from.map((name) => `\\hyperref[screen:${places.get(name)}]{\\color{ink}${tex(name)}}`).join(", ")}`] : []),
+    ...(stories.length > 0 ? [`Part of ${stories.join("; ")}`] : []),
+  ];
   const parts = [
     `\\Needspace{${mm(roomFor(screen, firstHeight, pictures))}}\\section[${tex(screen.name)}]{${tex(screen.name)}${screen.isStart ? "\\enspace\\normalsize\\normalfont\\pill{start}{Start}" : ""}}\\label{screen:${index}}`,
     ...(about.length > 0 ? [`{\\small\\color{soft}${about.join("\\quad ")}\\par}\\vspace{3mm}`] : []),
@@ -295,7 +331,15 @@ function screenPart(screen: PrintScreen, index: number, report: PrintReport, pic
   if (screen.covers.length > 0) parts.push("\\heading{Covers}", coverTable(screen.covers));
   const notes = screen.states.flatMap((state) => state.notes).sort((a, b) => a.number - b.number);
   if (notes.length > 0) parts.push("\\heading{Comments}", noteList(notes));
-  if (screen.tasks.length > 0) parts.push("\\heading{Tasks}", table(["Layer", "Task"], screen.tasks.map((task) => [tex(task.layer), texLines(task.text)]), [0.4, 0.6]));
+  if (screen.tasks.length > 0)
+    parts.push(
+      "\\heading{Tasks}",
+      table(
+        ["Layer", "Task"],
+        screen.tasks.map((task) => [tex(task.layer), texLines(task.text)]),
+        [0.4, 0.6],
+      ),
+    );
   return parts.join("\n");
 }
 
@@ -322,9 +366,16 @@ function storyPart(story: ReportStory, pictures: PrintPictures, places: Places):
   return [
     `\\Needspace{${mm(first + 45)}}\\subsection{${tex(story.name)}}`,
     ...(story.sentence ? [`{\\color{soft}${tex(story.sentence)}\\par}`] : []),
-    ...(story.covers.length > 0 ? [`{\\small ${story.covers.map(({ key, title, status, url }) => `${url ? link(url, `\\textbf{${tex(key)}}`) : `\\textbf{${tex(key)}}`} ${tex(title)}${status ? `\\enspace{\\color{soft}${tex(status)}}` : ""}`).join("\\\\")}\\par}`] : []),
+    ...(story.covers.length > 0
+      ? [
+          `{\\small ${story.covers.map(({ key, title, status, url }) => `${url ? link(url, `\\textbf{${tex(key)}}`) : `\\textbf{${tex(key)}}`} ${tex(title)}${status ? `\\enspace{\\color{soft}${tex(status)}}` : ""}`).join("\\\\")}\\par}`,
+        ]
+      : []),
     "\\vspace{3mm}",
-    ...rows.map((row, at) => `\\noindent ${row.map((cell) => cell.body).join(`\\makebox[${mm(STEP_GAP)}]{\\raisebox{-32mm}[0pt][0pt]{\\color{accent}$\\rightarrow$}}%\n`)}${at < rows.length - 1 ? "\\hfill\\raisebox{-32mm}[0pt][0pt]{\\color{accent}$\\hookleftarrow$}" : ""}\\par\\vspace{5mm}`),
+    ...rows.map(
+      (row, at) =>
+        `\\noindent ${row.map((cell) => cell.body).join(`\\makebox[${mm(STEP_GAP)}]{\\raisebox{-32mm}[0pt][0pt]{\\color{accent}$\\rightarrow$}}%\n`)}${at < rows.length - 1 ? "\\hfill\\raisebox{-32mm}[0pt][0pt]{\\color{accent}$\\hookleftarrow$}" : ""}\\par\\vspace{5mm}`,
+    ),
   ].join("\n");
 }
 
@@ -332,7 +383,9 @@ const fontOptions = (fonts: PrintFonts): string => {
   const options = [
     fonts.bold ? `BoldFont=${fonts.bold}` : "AutoFakeBold=2",
     fonts.italic ? `ItalicFont=${fonts.italic}` : "AutoFakeSlant=0.2",
-    fonts.boldItalic ? `BoldItalicFont=${fonts.boldItalic}` : `BoldItalicFont=${fonts.bold ?? fonts.regular},BoldItalicFeatures={FakeSlant=0.2${fonts.bold ? "" : ",FakeBold=2"}}`,
+    fonts.boldItalic
+      ? `BoldItalicFont=${fonts.boldItalic}`
+      : `BoldItalicFont=${fonts.bold ?? fonts.regular},BoldItalicFeatures={FakeSlant=0.2${fonts.bold ? "" : ",FakeBold=2"}}`,
   ];
   return options.join(",");
 };

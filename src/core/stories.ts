@@ -14,7 +14,11 @@ export const findStory = (doc: DesignDoc, id: string): Story | undefined => doc.
 
 /** "As a customer, I want to pay by card, so that it is quick." */
 export function storySentence({ as, want, so }: Story): string {
-  const parts = [as && `As ${/^(?:an?|the)\s/i.test(as) ? "" : /^[aeiou]/i.test(as) ? "an " : "a "}${as}`, want && `I want ${want}`, so && `so that ${so}`].filter(Boolean);
+  const parts = [
+    as && `As ${/^(?:an?|the)\s/i.test(as) ? "" : /^[aeiou]/i.test(as) ? "an " : "a "}${as}`,
+    want && `I want ${want}`,
+    so && `so that ${so}`,
+  ].filter(Boolean);
   const sentence = parts.join(", ");
   return sentence && `${sentence[0].toUpperCase()}${sentence.slice(1)}${/[.!?]$/.test(sentence) ? "" : "."}`;
 }
@@ -48,8 +52,15 @@ export function storyGaps(doc: DesignDoc, story: Story): StoryGap[] {
     const next = frames[step + 1];
     if (!next || next === frame) return;
     const from = stepAt(frame);
-    const isLinked = edges.some((edge) => edge.from === from.screen && edge.fromState === (from.state ?? DEFAULT_STATE) && findScreenFrame(doc, edge.to, edge.toState) === next);
-    if (!isLinked) gaps.push({ step, kind: "unlinked", message: `No layer of "${stepName(from)}" leads to "${stepName(story.steps[step + 1])}". Link the screen itself if it goes on alone` });
+    const isLinked = edges.some(
+      (edge) => edge.from === from.screen && edge.fromState === (from.state ?? DEFAULT_STATE) && findScreenFrame(doc, edge.to, edge.toState) === next,
+    );
+    if (!isLinked)
+      gaps.push({
+        step,
+        kind: "unlinked",
+        message: `No layer of "${stepName(from)}" leads to "${stepName(story.steps[step + 1])}". Link the screen itself if it goes on alone`,
+      });
   });
   return gaps;
 }
@@ -69,4 +80,5 @@ export function describeWay(doc: DesignDoc, from: DesignNode, to: DesignNode): s
 }
 
 /** Null stands for a screen that goes on by itself, such as one that only shows that something loads. */
-export const wayThrough = (node: DesignNode | null, when?: string): string => (node ? `Press ${node.name}${when ? `, when ${when}` : ""}` : `Wait${when ? ` until ${when}` : ""}`);
+export const wayThrough = (node: DesignNode | null, when?: string): string =>
+  node ? `Press ${node.name}${when ? `, when ${when}` : ""}` : `Wait${when ? ` until ${when}` : ""}`;

@@ -32,7 +32,9 @@ function componentItems(editor: Editor, actions: Actions): MenuItem[] {
       { label: "Dissolve component", run: () => dissolveComponent(editor, name) },
     ];
   }
-  return [{ label: "Create component", shortcut: keys("K", true), disabled: !node || componentObstacle(editor.doc, node.id) !== null, run: actions.makeComponent }];
+  return [
+    { label: "Create component", shortcut: keys("K", true), disabled: !node || componentObstacle(editor.doc, node.id) !== null, run: actions.makeComponent },
+  ];
 }
 
 function canvasItems(editor: Editor, actions: Actions): MenuItem[] {

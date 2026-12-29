@@ -46,7 +46,7 @@ describe("index.html and app shell contract", () => {
     const html = await readFile(join(root, "index.html"), "utf8");
     expect(html).toContain('<meta name="viewport" content="width=device-width, initial-scale=1" />');
     expect(html).toContain('<meta name="color-scheme" content="light dark" />');
-    expect(html).toContain('<title>Slate — design lives next to code</title>');
+    expect(html).toContain("<title>Slate — design lives next to code</title>");
     expect(html).toContain('<link rel="icon" href="./favicon.svg" type="image/svg+xml" />');
     expect(html).toContain('<link rel="stylesheet" href="./styles.css" />');
     expect(html).toContain('<script type="module" src="./app.js"></script>');
@@ -145,7 +145,10 @@ describe("first-run welcome design", () => {
     };
     walk(doc.root);
     expect(layout.size).toBe(count);
-    const image = renderMockImage(doc, doc.root.map((frame) => ({ frameId: frame.id, title: frame.name })));
+    const image = renderMockImage(
+      doc,
+      doc.root.map((frame) => ({ frameId: frame.id, title: frame.name })),
+    );
     expect(image.frameCount).toBe(doc.root.length);
     expect(image.svg).toContain("Midnight Drive");
     expect(image.svg).toEndWith("</svg>");

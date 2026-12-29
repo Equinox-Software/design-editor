@@ -124,7 +124,12 @@ function expressionEnd(source: string, start: number): number {
       let next = cursor + 1;
       while (next < source.length && /[ \t]/.test(source[next])) next += 1;
       const after = source.slice(next, next + 2);
-      const continuesBefore = "?:&|+-.,([{=".includes(before) || source.slice(Math.max(start, cursor - 2), cursor).trimEnd().endsWith("=>");
+      const continuesBefore =
+        "?:&|+-.,([{=".includes(before) ||
+        source
+          .slice(Math.max(start, cursor - 2), cursor)
+          .trimEnd()
+          .endsWith("=>");
       const continuesAfter = /^(\.|\?|:|&&|\|\||\+|-|\)|\]|\}|,)/.test(after);
       if (!continuesBefore && !continuesAfter) return cursor;
     }
@@ -288,7 +293,14 @@ export function findJsxComponents(sourceInput: string, fallbackName = "Component
     const bodyClose = matchingClose(source, bodyOpen);
     if (bodyClose === -1) continue;
     const exported = Boolean(match[3]) || exportedNames.has(match[4]);
-    push({ position: declarationPos, name: match[4], params: source.slice(paramOpen + 1, paramClose), body: source.slice(bodyOpen + 1, bodyClose), expression: false, exported });
+    push({
+      position: declarationPos,
+      name: match[4],
+      params: source.slice(paramOpen + 1, paramClose),
+      body: source.slice(bodyOpen + 1, bodyClose),
+      expression: false,
+      exported,
+    });
   }
 
   const anonymousPattern = /(^|\n)([ \t]*)export\s+default\s+(?:async\s+)?function\s*(?:<[^>()\n]*>)?\s*\(/g;
@@ -302,7 +314,14 @@ export function findJsxComponents(sourceInput: string, fallbackName = "Component
     if (bodyOpen === -1) continue;
     const bodyClose = matchingClose(source, bodyOpen);
     if (bodyClose === -1) continue;
-    push({ position: declarationPos, name: fallbackName, params: source.slice(paramOpen + 1, paramClose), body: source.slice(bodyOpen + 1, bodyClose), expression: false, exported: true });
+    push({
+      position: declarationPos,
+      name: fallbackName,
+      params: source.slice(paramOpen + 1, paramClose),
+      body: source.slice(bodyOpen + 1, bodyClose),
+      expression: false,
+      exported: true,
+    });
   }
 
   const constPattern = /(^|\n)([ \t]*)(export\s+)?(?:default\s+)?(?:const|let|var)\s+([A-Z][A-Za-z0-9_$]*)\s*(?::[^=\n]+)?=\s*/g;
@@ -321,7 +340,14 @@ export function findJsxComponents(sourceInput: string, fallbackName = "Component
   for (const declaration of declarations) {
     const tree = declaration.expression ? parseExpressionChildren(declaration.body) : bestTree(returnTrees(declaration.body));
     if (treeWeight(tree) === 0) continue;
-    components.push({ name: declaration.name, params: declaration.params, body: declaration.body, expression: declaration.expression, exported: declaration.exported, tree });
+    components.push({
+      name: declaration.name,
+      params: declaration.params,
+      body: declaration.body,
+      expression: declaration.expression,
+      exported: declaration.exported,
+      tree,
+    });
   }
   return components;
 }

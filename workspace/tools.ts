@@ -22,7 +22,8 @@ export const toolsFolder = (env: Env = process.env): string => env.SLATE_TOOLS |
 
 /** A program is only on the search path of processes started after its installation, so its usual places are searched too. */
 function usualFolders({ platform, env }: Machine): string[] {
-  if (platform === "win32") return [env.ProgramFiles, env.LOCALAPPDATA && join(env.LOCALAPPDATA, "Programs")].flatMap((base) => (base ? [join(base, "Git", "cmd")] : []));
+  if (platform === "win32")
+    return [env.ProgramFiles, env.LOCALAPPDATA && join(env.LOCALAPPDATA, "Programs")].flatMap((base) => (base ? [join(base, "Git", "cmd")] : []));
   return platform === "darwin" ? ["/opt/homebrew/bin", "/usr/local/bin"] : [];
 }
 
@@ -48,7 +49,11 @@ export function findLatex(env: Env = process.env): string | null {
 /** On a Mac without the developer tools, `git` is a stand-in that only offers to install them. */
 function findGit({ platform, env }: Machine): string | null {
   const path = which("git", env);
-  const isStandIn = platform === "darwin" && path === "/usr/bin/git" && !existsSync("/Library/Developer/CommandLineTools/usr/bin/git") && !existsSync("/Applications/Xcode.app");
+  const isStandIn =
+    platform === "darwin" &&
+    path === "/usr/bin/git" &&
+    !existsSync("/Library/Developer/CommandLineTools/usr/bin/git") &&
+    !existsSync("/Applications/Xcode.app");
   return isStandIn ? null : path;
 }
 
@@ -79,7 +84,11 @@ function latexRecipe({ platform, arch }: Machine): Recipe | null {
   if (!found) return null;
   const [file, sha256] = found;
   const url = `https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%40${TECTONIC}/tectonic-${TECTONIC}-${file}`;
-  return { kind: "download", download: { url, sha256 }, offer: `Downloads Tectonic ${TECTONIC}, a small LaTeX, from its GitHub releases into Slate's own folder. The first PDF then loads the packages it needs.` };
+  return {
+    kind: "download",
+    download: { url, sha256 },
+    offer: `Downloads Tectonic ${TECTONIC}, a small LaTeX, from its GitHub releases into Slate's own folder. The first PDF then loads the packages it needs.`,
+  };
 }
 
 const LINUX_PACKAGES: Array<[manager: string, args: string[]]> = [
@@ -92,8 +101,21 @@ const LINUX_PACKAGES: Array<[manager: string, args: string[]]> = [
 function gitRecipe({ platform, env }: Machine): Recipe | null {
   if (platform === "win32") {
     const winget = which("winget", env);
-    const args = ["install", "--id", "Git.Git", "--exact", "--source", "winget", "--silent", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"];
-    return winget === null ? null : { kind: "command", command: [winget, ...args], offer: "Installs Git for Windows with winget. Windows may ask you to allow it." };
+    const args = [
+      "install",
+      "--id",
+      "Git.Git",
+      "--exact",
+      "--source",
+      "winget",
+      "--silent",
+      "--accept-package-agreements",
+      "--accept-source-agreements",
+      "--disable-interactivity",
+    ];
+    return winget === null
+      ? null
+      : { kind: "command", command: [winget, ...args], offer: "Installs Git for Windows with winget. Windows may ask you to allow it." };
   }
   if (platform === "darwin") {
     const brew = which("brew", env);
@@ -125,7 +147,10 @@ async function run(command: string[], cwd?: string): Promise<void> {
   const [out, err, code] = await Promise.all([new Response(work.stdout).text(), new Response(work.stderr).text(), work.exited]);
   if (work.signalCode) throw new Error(`${basename(command[0])} took too long`);
   if (code === 0) return;
-  const lines = `${out}\n${err}`.split(/[\r\n]+/).map((line) => line.trim()).filter((line) => /\p{L}{3}/u.test(line));
+  const lines = `${out}\n${err}`
+    .split(/[\r\n]+/)
+    .map((line) => line.trim())
+    .filter((line) => /\p{L}{3}/u.test(line));
   throw new Error(lines.at(-1) ?? `${basename(command[0])} stopped with code ${code}`);
 }
 

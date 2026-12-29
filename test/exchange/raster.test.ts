@@ -55,7 +55,14 @@ describe("raster PNG rendering", () => {
     const a = createNode("frame", { name: "Login", w: 100, h: 60, fill: "#FFFFFF", screen: { id: "Login", state: "default" } });
     const b = createNode("frame", { name: "Login error", w: 100, h: 60, fill: "#FFEEEE", screen: { id: "Login", state: "error" } });
     doc.root.push(a, b);
-    const titled = renderMockPng(doc, [{ frameId: a.id, title: "default" }, { frameId: b.id, title: "error" }], { padding: 10, gap: 20 });
+    const titled = renderMockPng(
+      doc,
+      [
+        { frameId: a.id, title: "default" },
+        { frameId: b.id, title: "error" },
+      ],
+      { padding: 10, gap: 20 },
+    );
     expect(titled.frameCount).toBe(2);
     expect(titled.width).toBe(10 + 100 + 20 + 100 + 10);
     const plain = renderMockPng(doc, [{ frameId: a.id }, { frameId: b.id }], { padding: 10, gap: 20 });
@@ -86,7 +93,17 @@ describe("raster PNG rendering", () => {
     const make = (clip: boolean) => {
       const doc = createDoc("clip");
       const outer = createNode("frame", { name: "Outer", w: 200, h: 100, fill: "#FFFFFF", radius: 0 });
-      const inner = createNode("frame", { name: "Inner", x: 0, y: 0, w: 100, h: 100, fill: "none", radius: 0, clip, children: [createNode("rect", { name: "Spill", x: 80, y: 20, w: 60, h: 40, fill: "#FF0000", radius: 0 })] });
+      const inner = createNode("frame", {
+        name: "Inner",
+        x: 0,
+        y: 0,
+        w: 100,
+        h: 100,
+        fill: "none",
+        radius: 0,
+        clip,
+        children: [createNode("rect", { name: "Spill", x: 80, y: 20, w: 60, h: 40, fill: "#FF0000", radius: 0 })],
+      });
       outer.children.push(inner);
       doc.root.push(outer);
       return doc;
@@ -100,7 +117,19 @@ describe("raster PNG rendering", () => {
     const make = (lineHeight?: number, letterSpacing?: number) => {
       const doc = createDoc("text");
       const screen = createNode("frame", { name: "Home", w: 180, h: 80, fill: "#FFFFFF", radius: 0 });
-      screen.children.push(createNode("text", { name: "Copy", text: "Hello world", x: 8, y: 8, w: 160, h: 60, fontSize: 16, ...(lineHeight === undefined ? {} : { lineHeight }), ...(letterSpacing === undefined ? {} : { letterSpacing }) }));
+      screen.children.push(
+        createNode("text", {
+          name: "Copy",
+          text: "Hello world",
+          x: 8,
+          y: 8,
+          w: 160,
+          h: 60,
+          fontSize: 16,
+          ...(lineHeight === undefined ? {} : { lineHeight }),
+          ...(letterSpacing === undefined ? {} : { letterSpacing }),
+        }),
+      );
       doc.root.push(screen);
       return doc;
     };
@@ -113,7 +142,15 @@ describe("raster PNG rendering", () => {
 
   test("renders rounded shapes, borders, shadows and ellipses without throwing", () => {
     const doc = createDoc("shapes");
-    const screen = createNode("frame", { name: "Shapes", w: 120, h: 120, fill: "#FFFFFF", radius: 12, border: { color: "#000000", width: 2 }, shadow: { x: 2, y: 4, blur: 6, spread: 0, color: "#00000055" } });
+    const screen = createNode("frame", {
+      name: "Shapes",
+      w: 120,
+      h: 120,
+      fill: "#FFFFFF",
+      radius: 12,
+      border: { color: "#000000", width: 2 },
+      shadow: { x: 2, y: 4, blur: 6, spread: 0, color: "#00000055" },
+    });
     screen.children.push(
       createNode("ellipse", { name: "Circle", x: 10, y: 10, w: 40, h: 40, fill: "#3366FF", border: { color: "#000000", width: 2 } }),
       createNode("rect", { name: "Card", x: 60, y: 60, w: 40, h: 40, fill: "#FFCC00", radius: 8 }),

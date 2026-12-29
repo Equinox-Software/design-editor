@@ -116,7 +116,14 @@ export async function handleProjectsRequest(request: Request, root: string = pro
       const match = method === request.method ? pattern.exec(pathname) : null;
       if (!match) continue;
       const { project = "", hash = "" } = match.groups ?? {};
-      const answer = await handler({ root, project: decodeURIComponent(project), hash: decodeURIComponent(hash), query, request, body: () => jsonBody(request) });
+      const answer = await handler({
+        root,
+        project: decodeURIComponent(project),
+        hash: decodeURIComponent(hash),
+        query,
+        request,
+        body: () => jsonBody(request),
+      });
       return answer instanceof Response ? answer : Response.json(answer);
     }
     return new Response("Not found", { status: 404 });

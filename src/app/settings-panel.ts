@@ -34,7 +34,15 @@ export function createSettingsPanel(editor: Editor, views: Views, preferences: P
 
   const project = (): ProjectSettings | null => {
     const name = editor.file?.project;
-    return name ? { name, look: looks.ofProject(), setLook: (look) => hooks.setProjectLook(name, look), frameworkSelect: () => hooks.frameworkSelect(name), gitRow: () => hooks.gitRow(name) } : null;
+    return name
+      ? {
+          name,
+          look: looks.ofProject(),
+          setLook: (look) => hooks.setProjectLook(name, look),
+          frameworkSelect: () => hooks.frameworkSelect(name),
+          gitRow: () => hooks.gitRow(name),
+        }
+      : null;
   };
 
   const view = createSettingsView($("#settings-body"), preferences.get, preferences.change, {
@@ -45,10 +53,11 @@ export function createSettingsPanel(editor: Editor, views: Views, preferences: P
     copy: copyText,
     install: installer,
     font: () => createFontRow(hooks.fontChanged, toast),
-    devices: () => createDeviceList((list) => {
-      setDevices(browserLocal, list);
-      hooks.devicesChanged();
-    }),
+    devices: () =>
+      createDeviceList((list) => {
+        setDevices(browserLocal, list);
+        hooks.devicesChanged();
+      }),
     openRequirements: () => views.open("requirements"),
   });
 

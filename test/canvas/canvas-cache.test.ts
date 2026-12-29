@@ -117,7 +117,10 @@ describe("canvas cache invalidation", () => {
     label.text = "Two";
     renderCanvas(r, design, computeLayout(design), view, optionsPlain);
     expect(r.world.querySelector(`[data-id="${label.id}"]`)?.textContent).toBe("Two");
-    label.runs = [{ text: "A", bold: true }, { text: "B", color: "#ff0000" }];
+    label.runs = [
+      { text: "A", bold: true },
+      { text: "B", color: "#ff0000" },
+    ];
     renderCanvas(r, design, computeLayout(design), view, optionsPlain);
     expect(r.world.querySelectorAll(".text-run")).toHaveLength(2);
     expect(r.world.querySelector(`[data-id="${label.id}"]`)?.textContent).toBe("AB");

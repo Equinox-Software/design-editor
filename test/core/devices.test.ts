@@ -7,7 +7,9 @@ describe("devices", () => {
   test("keep what is valid and never run empty", () => {
     expect(readDevices("nonsense")).toEqual([...DEFAULT_DEVICES]);
     expect(readDevices([])).toEqual([...DEFAULT_DEVICES]);
-    expect(readDevices([{ id: "a", label: " Kiosk ", w: 99999, h: 700.4 }, { id: "a" }, { id: "all", w: 1, h: 1 }, null])).toEqual([{ id: "a", label: "Kiosk", w: 7680, h: 700 }]);
+    expect(readDevices([{ id: "a", label: " Kiosk ", w: 99999, h: 700.4 }, { id: "a" }, { id: "all", w: 1, h: 1 }, null])).toEqual([
+      { id: "a", label: "Kiosk", w: 7680, h: 700 },
+    ]);
   });
 
   test("get an id of their own", () => {
@@ -20,7 +22,10 @@ describe("devices", () => {
     const storage = { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) };
     const session = new PreviewSession();
     try {
-      setDevices(storage, [{ id: "kiosk", label: "Kiosk", w: 1080, h: 1920 }, { id: "watch", label: "Watch", w: 200, h: 240 }]);
+      setDevices(storage, [
+        { id: "kiosk", label: "Kiosk", w: 1080, h: 1920 },
+        { id: "watch", label: "Watch", w: 200, h: 240 },
+      ]);
       loadDevices(storage);
       expect(devices().map((device) => device.id)).toEqual(["kiosk", "watch"]);
       expect(session.deviceSize).toMatchObject({ w: 1080, h: 1920 });

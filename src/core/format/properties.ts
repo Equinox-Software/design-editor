@@ -1,6 +1,19 @@
 // Reads the lines that describe one layer.
 
-import { type BoxShadow, type ComponentProperty, createNode, type DesignNode, DEVICES, type JsonFormsElement, RESIZE_X, RESIZE_Y, type SizingMode, type StackAlign, type StackJustify, type TextRun } from "../model.ts";
+import {
+  type BoxShadow,
+  type ComponentProperty,
+  createNode,
+  type DesignNode,
+  DEVICES,
+  type JsonFormsElement,
+  RESIZE_X,
+  RESIZE_Y,
+  type SizingMode,
+  type StackAlign,
+  type StackJustify,
+  type TextRun,
+} from "../model.ts";
 import { isMuiVariant, MUI_VARIANTS, muiIcon } from "../mui-icons.ts";
 import { parseNumber, readQuoted, readTarget } from "./text.ts";
 import { fail, IMAGE_FITS, isNodeType, isOneOf, SIZING_MODES, STACK_ALIGNS, STACK_JUSTIFIES } from "./words.ts";
@@ -91,7 +104,9 @@ export function parseProperty(node: DesignNode, line: string, lineNo: number, pa
       }
       if (gap === null || pad === null) fail(lineNo, "stack expects gap and pad");
       node.stack = {
-        dir, gap, pad,
+        dir,
+        gap,
+        pad,
         ...(align ? { align } : {}),
         ...(justify ? { justify } : {}),
         ...(padTop !== undefined ? { padTop } : {}),
@@ -215,7 +230,8 @@ export function parseProperty(node: DesignNode, line: string, lineNo: number, pa
         const item = entry as Partial<ComponentProperty>;
         if (typeof item.name !== "string" || !item.name) fail(lineNo, "a component property needs a name");
         if (!["text", "image", "color", "boolean", "size"].includes(String(item.type))) fail(lineNo, `unknown component property type "${String(item.type)}"`);
-        if (item.options !== undefined && (!Array.isArray(item.options) || !item.options.every((option) => typeof option === "string"))) fail(lineNo, "property options must be a list of strings");
+        if (item.options !== undefined && (!Array.isArray(item.options) || !item.options.every((option) => typeof option === "string")))
+          fail(lineNo, "property options must be a list of strings");
         properties.push({
           name: item.name,
           type: item.type as ComponentProperty["type"],
@@ -240,7 +256,8 @@ export function parseProperty(node: DesignNode, line: string, lineNo: number, pa
       if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) fail(lineNo, "props expects a JSON object");
       const props: Record<string, string | number | boolean> = {};
       for (const [name, value] of Object.entries(parsed as Record<string, unknown>)) {
-        if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") fail(lineNo, `prop "${name}" must be a string, number or boolean`);
+        if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean")
+          fail(lineNo, `prop "${name}" must be a string, number or boolean`);
         props[name] = value;
       }
       if (Object.keys(props).length === 0) delete node.props;
@@ -302,7 +319,13 @@ export function parseProperty(node: DesignNode, line: string, lineNo: number, pa
       }
       const [color, x, y, blur, spread, ...extra] = rest.split(/\s+/).filter(Boolean);
       if (!color || !x || !y || !blur || extra.length > 0) fail(lineNo, 'shadow expects "<color> <x> <y> <blur> [spread]"');
-      const shadow: BoxShadow = { color, x: parseNumber(x, lineNo), y: parseNumber(y, lineNo), blur: parseNumber(blur, lineNo), spread: spread === undefined ? 0 : parseNumber(spread, lineNo) };
+      const shadow: BoxShadow = {
+        color,
+        x: parseNumber(x, lineNo),
+        y: parseNumber(y, lineNo),
+        blur: parseNumber(blur, lineNo),
+        spread: spread === undefined ? 0 : parseNumber(spread, lineNo),
+      };
       node.shadow = shadow;
       return;
     }

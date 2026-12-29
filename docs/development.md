@@ -33,29 +33,29 @@ A folder only imports from the folders above it in this table, and features do
 not import each other. `test/architecture.test.ts` checks both, and that no file
 imports itself in a circle.
 
-| Folder | What belongs there |
-| --- | --- |
-| `src/shared/` | Small things the browser and the server both need, such as the messages of the `Live` tab. |
-| `src/core/` | The design: its model, the `.slate` format, layout, components, screens, checks, texts and the `Editor` store. No DOM, no requests. |
-| `src/exchange/` | Turning designs and texts into something else and back: images, PDF, SVG, egui, Mermaid, BPMN, Markdown. |
-| `src/api/` | Requests to the server, one function each. |
-| `src/platform/` | What the browser offers: storage, installing, notifications, PNG files. |
-| `src/ui/` | Parts every panel uses: elements, labelled inputs, dialogs, menus, messages, icons. |
-| `src/canvas/` | Drawing the design and everything people do on it. Each kind of drag has a file in `drags/`. |
-| `src/features/` | One folder for each panel or tab. |
-| `src/app/` | The window around the features, one part per file: views, menus, commands, settings, files. A part gets what it needs as arguments. |
-| `src/main.ts` | Creates the parts and connects them. |
+| Folder          | What belongs there                                                                                                                  |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `src/shared/`   | Small things the browser and the server both need, such as the messages of the `Live` tab.                                          |
+| `src/core/`     | The design: its model, the `.slate` format, layout, components, screens, checks, texts and the `Editor` store. No DOM, no requests. |
+| `src/exchange/` | Turning designs and texts into something else and back: images, PDF, SVG, egui, Mermaid, BPMN, Markdown.                            |
+| `src/api/`      | Requests to the server, one function each.                                                                                          |
+| `src/platform/` | What the browser offers: storage, installing, notifications, PNG files.                                                             |
+| `src/ui/`       | Parts every panel uses: elements, labelled inputs, dialogs, menus, messages, icons.                                                 |
+| `src/canvas/`   | Drawing the design and everything people do on it. Each kind of drag has a file in `drags/`.                                        |
+| `src/features/` | One folder for each panel or tab.                                                                                                   |
+| `src/app/`      | The window around the features, one part per file: views, menus, commands, settings, files. A part gets what it needs as arguments. |
+| `src/main.ts`   | Creates the parts and connects them.                                                                                                |
 
 The server side builds on `src/shared`, `src/core` and `src/exchange`, and goes
 from one folder to the next in the same way:
 
-| Folder | What belongs there |
-| --- | --- |
-| `codebase/` | Reads the screens of an app: `java/` for Tabris pages, `react/` for components, `scan.ts` for finding them. |
-| `workspace/` | Projects on disk: files, versions, settings and the connected codebase. |
-| `mcp/` | The tools for coding agents, by topic. `slate-layout.ts` starts the server. |
-| `server/` | Answers the requests of the editor. `serve.ts` puts the parts together. |
-| `cli/` | The `slate` command. |
+| Folder       | What belongs there                                                                                          |
+| ------------ | ----------------------------------------------------------------------------------------------------------- |
+| `codebase/`  | Reads the screens of an app: `java/` for Tabris pages, `react/` for components, `scan.ts` for finding them. |
+| `workspace/` | Projects on disk: files, versions, settings and the connected codebase.                                     |
+| `mcp/`       | The tools for coding agents, by topic. `slate-layout.ts` starts the server.                                 |
+| `server/`    | Answers the requests of the editor. `serve.ts` puts the parts together.                                     |
+| `cli/`       | The `slate` command.                                                                                        |
 
 `styles.css` lists the stylesheets in `styles/`, one for each area. The server and
 the builds join them into one file, in the cascade layer `slate`.
@@ -220,15 +220,15 @@ and gives a checklist for adding a safe optimization without stale results.
 
 ## Environment variables
 
-| Variable | What it does |
-| --- | --- |
-| `PORT`, `HOST` | The port instead of 4780, and the address to listen on (same as `--port` and `--host`). |
-| `SLATE_NO_OPEN` | `1` keeps a packaged Slate from opening the browser. |
-| `SLATE_PROJECTS` | The folder of the projects. |
-| `SLATE_LATEX` | The LaTeX program for the [PDF export](pdf-export.md). |
-| `SLATE_TOOLS` | The folder for programs Slate installs itself, such as Tectonic. |
-| `SLATE_ATLASSIAN_FILE` | The file with the sign-in for Jira and Confluence. |
-| `T3_BIN` | The command line tool of T3 Code. |
+| Variable               | What it does                                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------- |
+| `PORT`, `HOST`         | The port instead of 4780, and the address to listen on (same as `--port` and `--host`). |
+| `SLATE_NO_OPEN`        | `1` keeps a packaged Slate from opening the browser.                                    |
+| `SLATE_PROJECTS`       | The folder of the projects.                                                             |
+| `SLATE_LATEX`          | The LaTeX program for the [PDF export](pdf-export.md).                                  |
+| `SLATE_TOOLS`          | The folder for programs Slate installs itself, such as Tectonic.                        |
+| `SLATE_ATLASSIAN_FILE` | The file with the sign-in for Jira and Confluence.                                      |
+| `T3_BIN`               | The command line tool of T3 Code.                                                       |
 
 ## Local requests only
 

@@ -205,7 +205,29 @@ export interface Factory {
   of: GridData | GridLayout;
 }
 
-export type Value = string | number | boolean | null | undefined | Unknown | Obj | ClassRef | Lambda | Bundle | NativeWidget | Color | Font | Factory | Builder | Member | Area | Picture | PageAction | GridData | GridLayout | Value[];
+export type Value =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | Unknown
+  | Obj
+  | ClassRef
+  | Lambda
+  | Bundle
+  | NativeWidget
+  | Color
+  | Font
+  | Factory
+  | Builder
+  | Member
+  | Area
+  | Picture
+  | PageAction
+  | GridData
+  | GridLayout
+  | Value[];
 
 export class Scope {
   readonly names = new Map<string, Value>();
@@ -237,45 +259,203 @@ export function widgetOf(value: Value): Widget | null {
 // ------------------------------------------------------------ SWT
 
 export const SWT: Record<string, number> = {
-  NONE: 0, NORMAL: 0, DEFAULT: -1, BOLD: 1, ITALIC: 2, PUSH: 8, CHECK: 32, RADIO: 16, TOGGLE: 2, MULTI: 2, SINGLE: 4, READ_ONLY: 8, WRAP: 64,
-  BORDER: 2048, CENTER: 16777216, LEFT: 16384, LEAD: 16384, RIGHT: 131072, TRAIL: 131072, FILL: 4, TOP: 128, UP: 128, BOTTOM: 1024, DOWN: 1024,
-  BEGINNING: 1, END: 16777224, V_SCROLL: 512, H_SCROLL: 256, HORIZONTAL: 256, VERTICAL: 512, PASSWORD: 4194304, SEARCH: 128, SEPARATOR: 2, FLAT: 8388608,
-  DROP_DOWN: 4, NO_FOCUS: 524288, MouseDown: 3, MouseUp: 4, MouseDoubleClick: 8, Selection: 13, DefaultSelection: 14, Resize: 11,
-  COLOR_WHITE: 1, COLOR_BLACK: 2, COLOR_RED: 3, COLOR_DARK_RED: 4, COLOR_GREEN: 5, COLOR_DARK_GREEN: 6, COLOR_YELLOW: 7, COLOR_DARK_YELLOW: 8,
-  COLOR_BLUE: 9, COLOR_DARK_BLUE: 10, COLOR_MAGENTA: 11, COLOR_DARK_MAGENTA: 12, COLOR_CYAN: 13, COLOR_DARK_CYAN: 14, COLOR_GRAY: 15, COLOR_DARK_GRAY: 16,
-  COLOR_WIDGET_DARK_SHADOW: 17, COLOR_WIDGET_NORMAL_SHADOW: 18, COLOR_WIDGET_LIGHT_SHADOW: 19, COLOR_WIDGET_HIGHLIGHT_SHADOW: 20,
-  COLOR_WIDGET_FOREGROUND: 21, COLOR_WIDGET_BACKGROUND: 22, COLOR_WIDGET_BORDER: 23, COLOR_LIST_FOREGROUND: 24, COLOR_LIST_BACKGROUND: 25,
+  NONE: 0,
+  NORMAL: 0,
+  DEFAULT: -1,
+  BOLD: 1,
+  ITALIC: 2,
+  PUSH: 8,
+  CHECK: 32,
+  RADIO: 16,
+  TOGGLE: 2,
+  MULTI: 2,
+  SINGLE: 4,
+  READ_ONLY: 8,
+  WRAP: 64,
+  BORDER: 2048,
+  CENTER: 16777216,
+  LEFT: 16384,
+  LEAD: 16384,
+  RIGHT: 131072,
+  TRAIL: 131072,
+  FILL: 4,
+  TOP: 128,
+  UP: 128,
+  BOTTOM: 1024,
+  DOWN: 1024,
+  BEGINNING: 1,
+  END: 16777224,
+  V_SCROLL: 512,
+  H_SCROLL: 256,
+  HORIZONTAL: 256,
+  VERTICAL: 512,
+  PASSWORD: 4194304,
+  SEARCH: 128,
+  SEPARATOR: 2,
+  FLAT: 8388608,
+  DROP_DOWN: 4,
+  NO_FOCUS: 524288,
+  MouseDown: 3,
+  MouseUp: 4,
+  MouseDoubleClick: 8,
+  Selection: 13,
+  DefaultSelection: 14,
+  Resize: 11,
+  COLOR_WHITE: 1,
+  COLOR_BLACK: 2,
+  COLOR_RED: 3,
+  COLOR_DARK_RED: 4,
+  COLOR_GREEN: 5,
+  COLOR_DARK_GREEN: 6,
+  COLOR_YELLOW: 7,
+  COLOR_DARK_YELLOW: 8,
+  COLOR_BLUE: 9,
+  COLOR_DARK_BLUE: 10,
+  COLOR_MAGENTA: 11,
+  COLOR_DARK_MAGENTA: 12,
+  COLOR_CYAN: 13,
+  COLOR_DARK_CYAN: 14,
+  COLOR_GRAY: 15,
+  COLOR_DARK_GRAY: 16,
+  COLOR_WIDGET_DARK_SHADOW: 17,
+  COLOR_WIDGET_NORMAL_SHADOW: 18,
+  COLOR_WIDGET_LIGHT_SHADOW: 19,
+  COLOR_WIDGET_HIGHLIGHT_SHADOW: 20,
+  COLOR_WIDGET_FOREGROUND: 21,
+  COLOR_WIDGET_BACKGROUND: 22,
+  COLOR_WIDGET_BORDER: 23,
+  COLOR_LIST_FOREGROUND: 24,
+  COLOR_LIST_BACKGROUND: 25,
 };
-export const SYSTEM_COLORS = ["", "#FFFFFF", "#000000", "#FF0000", "#800000", "#00FF00", "#008000", "#FFFF00", "#808000", "#0000FF", "#000080", "#FF00FF", "#800080", "#00FFFF", "#008080", "#C0C0C0", "#808080", "#696969", "#A0A0A0", "#E3E3E3", "#FFFFFF", "#000000", "#F0F0F0", "#646464", "#000000", "#FFFFFF"];
+export const SYSTEM_COLORS = [
+  "",
+  "#FFFFFF",
+  "#000000",
+  "#FF0000",
+  "#800000",
+  "#00FF00",
+  "#008000",
+  "#FFFF00",
+  "#808000",
+  "#0000FF",
+  "#000080",
+  "#FF00FF",
+  "#800080",
+  "#00FFFF",
+  "#008080",
+  "#C0C0C0",
+  "#808080",
+  "#696969",
+  "#A0A0A0",
+  "#E3E3E3",
+  "#FFFFFF",
+  "#000000",
+  "#F0F0F0",
+  "#646464",
+  "#000000",
+  "#FFFFFF",
+];
 export const TAP_EVENTS = new Set([SWT.MouseDown, SWT.MouseUp, SWT.MouseDoubleClick, SWT.Selection, SWT.DefaultSelection]);
 
 export const WIDGETS: Record<string, WidgetKind> = {
-  Composite: "composite", ScrollingComposite: "composite", ScrolledComposite: "composite", RefreshComposite: "composite", Group: "composite", Shell: "composite",
-  Label: "label", CLabel: "label", Link: "label", Button: "button", Text: "text", StyledText: "text", Spinner: "text", Combo: "combo", CCombo: "combo", ComboViewer: "combo",
-  ImageView: "image", Swiper: "image", Swipe: "image", VideoView: "image", Browser: "image", Canvas: "canvas", ClientCanvas: "canvas",
-  Tree: "list", TreeViewer: "list", Table: "list", TableViewer: "list", List: "list", ListViewer: "list", DateTime: "date", ProgressBar: "progress", Scale: "progress", Slider: "progress",
+  Composite: "composite",
+  ScrollingComposite: "composite",
+  ScrolledComposite: "composite",
+  RefreshComposite: "composite",
+  Group: "composite",
+  Shell: "composite",
+  Label: "label",
+  CLabel: "label",
+  Link: "label",
+  Button: "button",
+  Text: "text",
+  StyledText: "text",
+  Spinner: "text",
+  Combo: "combo",
+  CCombo: "combo",
+  ComboViewer: "combo",
+  ImageView: "image",
+  Swiper: "image",
+  Swipe: "image",
+  VideoView: "image",
+  Browser: "image",
+  Canvas: "canvas",
+  ClientCanvas: "canvas",
+  Tree: "list",
+  TreeViewer: "list",
+  Table: "list",
+  TableViewer: "list",
+  List: "list",
+  ListViewer: "list",
+  DateTime: "date",
+  ProgressBar: "progress",
+  Scale: "progress",
+  Slider: "progress",
 };
 
 /** Classes whose objects carry data or behaviour, never widgets. */
-export const OPAQUE = /(BO|BOImpl|Model|Service|ServiceImpl|DTO|Dto|Handler|Controller|Strategy|Converter|Manager|PD|Action|Helper|Navigator|Dialog|Popup|Scanner|ScannerImpl|LoadingIndicator|Exception)$|^(To|Type)[A-Z]/;
+export const OPAQUE =
+  /(BO|BOImpl|Model|Service|ServiceImpl|DTO|Dto|Handler|Controller|Strategy|Converter|Manager|PD|Action|Helper|Navigator|Dialog|Popup|Scanner|ScannerImpl|LoadingIndicator|Exception)$|^(To|Type)[A-Z]/;
 export const PHONE_NAME = /^(SMART)?PHONE$/;
 export const SIZE_GETTER = /^(getSize|getBounds|getClientArea|computeSize)$/;
 /** Getters that only unwrap what they are called on. */
-export const UNWRAPS = /^(getValue|get|toString|orElse|intValue|trim|concat|stripTrailingZeros|toPlainString|toUpperCase|toLowerCase|getInstance|getModel|name|formatted)$/;
+export const UNWRAPS =
+  /^(getValue|get|toString|orElse|intValue|trim|concat|stripTrailingZeros|toPlainString|toUpperCase|toLowerCase|getInstance|getModel|name|formatted)$/;
 
 export const gridData = (fill: boolean): GridData => ({
-  t: "gridData", hAlign: fill ? SWT.FILL : SWT.BEGINNING, vAlign: fill ? SWT.FILL : SWT.CENTER, hGrab: false, vGrab: false,
-  hSpan: 1, vSpan: 1, width: -1, height: -1, indent: 0, vIndent: 0, exclude: false,
+  t: "gridData",
+  hAlign: fill ? SWT.FILL : SWT.BEGINNING,
+  vAlign: fill ? SWT.FILL : SWT.CENTER,
+  hGrab: false,
+  vGrab: false,
+  hSpan: 1,
+  vSpan: 1,
+  width: -1,
+  height: -1,
+  indent: 0,
+  vIndent: 0,
+  exclude: false,
 });
 export const layoutOf = (kind: GridLayout["kind"], margin: number, gap = 5): GridLayout => ({
-  t: "layout", kind, columns: 1, equal: false, left: margin, right: margin, top: margin, bottom: margin, hGap: gap, vGap: gap, vertical: false, topControl: null,
+  t: "layout",
+  kind,
+  columns: 1,
+  equal: false,
+  left: margin,
+  right: margin,
+  top: margin,
+  bottom: margin,
+  hGap: gap,
+  vGap: gap,
+  vertical: false,
+  topControl: null,
 });
 
 export function createWidget(kind: WidgetKind, type: string, parent: Widget | null, wanted: number): Widget {
   const isPush = kind === "button" && (wanted & (SWT.CHECK | SWT.RADIO | SWT.TOGGLE | SWT.PUSH)) === 0;
   const widget: Widget = {
-    kind, type, name: "", style: isPush ? wanted | SWT.PUSH : wanted, text: "", dynamic: false, message: "", picture: null, background: null, radius: 0, foreground: null, fontSize: 14, bold: false,
-    gridData: null, layout: null, children: [], parent, visible: true, enabled: true, selected: false, hasScrollbar: false, links: [],
+    kind,
+    type,
+    name: "",
+    style: isPush ? wanted | SWT.PUSH : wanted,
+    text: "",
+    dynamic: false,
+    message: "",
+    picture: null,
+    background: null,
+    radius: 0,
+    foreground: null,
+    fontSize: 14,
+    bold: false,
+    gridData: null,
+    layout: null,
+    children: [],
+    parent,
+    visible: true,
+    enabled: true,
+    selected: false,
+    hasScrollbar: false,
+    links: [],
   };
   parent?.children.push(widget);
   return widget;
@@ -295,7 +475,16 @@ export const pictureNamed = (label: string): Picture => {
   return /^\w+$/.test(name) ? { t: "picture", file: { path: `${name}.png`, loader: "" }, paint: null } : UNKNOWN_PICTURE;
 };
 
-export const hex = (parts: number[]): string => `#${parts.slice(0, 3).map((part) => Math.max(0, Math.min(255, Math.round(part))).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+export const hex = (parts: number[]): string =>
+  `#${parts
+    .slice(0, 3)
+    .map((part) =>
+      Math.max(0, Math.min(255, Math.round(part)))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")
+    .toUpperCase()}`;
 
 /** "getArticleId" → "Article id". */
 export const readable = (label: string): string => humanize(label.replace(/^(get|is|has|create|to)(?=[A-Z])/, ""));

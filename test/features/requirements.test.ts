@@ -68,7 +68,13 @@ test("the tab writes, changes and links requirements without Jira", async () => 
   try {
     const linked: string[] = [];
     const none = (): void => {};
-    const view = createTrackingView(editor, container, summary, { toast: none, jump: none, play: none, record: none, linkOnCanvas: (ref) => void linked.push(ref) });
+    const view = createTrackingView(editor, container, summary, {
+      toast: none,
+      jump: none,
+      play: none,
+      record: none,
+      linkOnCanvas: (ref) => void linked.push(ref),
+    });
     view.show();
     await Bun.sleep(0);
     expect(summary.textContent).toBe("1 of 2 designed");
@@ -84,7 +90,10 @@ test("the tab writes, changes and links requirements without Jira", async () => 
     title.value = "Rate a product";
     send(title, new window.Event("change"));
     expect(editor.doc.requirements![1].title).toBe("Rate a product");
-    [...container.querySelectorAll<HTMLElement>(".track-item")].find((row) => row.contains(title))!.querySelector<HTMLElement>(".link-btn")!.click();
+    [...container.querySelectorAll<HTMLElement>(".track-item")]
+      .find((row) => row.contains(title))!
+      .querySelector<HTMLElement>(".link-btn")!
+      .click();
     expect(linked).toEqual(["R-2"]);
   } finally {
     globalThis.fetch = originalFetch;

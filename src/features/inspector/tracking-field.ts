@@ -24,7 +24,9 @@ function choicesFor(editor: Editor, query: string, linked: ReadonlySet<Reference
   const coverage = coverageOf(editor.doc);
   const items = editor.requirements();
   const found = findItems(items, text, coverage).filter(({ ref }) => !linked.has(ref));
-  const choices = found.slice(0, MAX_SHOWN).map((item): Choice => ({ key: keyOf(item), title: item.title, isCovered: coverage.has(item.ref), refOf: () => item.ref }));
+  const choices = found
+    .slice(0, MAX_SHOWN)
+    .map((item): Choice => ({ key: keyOf(item), title: item.title, isCovered: coverage.has(item.ref), refOf: () => item.ref }));
   if (!text) return choices;
   const source = parseSource(text);
   const ref = source ? sourceText(source) : text;
@@ -41,7 +43,14 @@ export function trackingField(editor: Editor, ids: readonly string[]): HTMLEleme
   const field = el("input", "track-pick");
   const list = el("ul", "track-options hidden");
   Object.assign(field, { type: "text", placeholder: "Link or write a requirement", spellcheck: false, autocomplete: "off" });
-  for (const [name, value] of Object.entries({ role: "combobox", "aria-label": "Link a requirement", "aria-expanded": "false", "aria-controls": "track-options", "aria-autocomplete": "list" })) field.setAttribute(name, value);
+  for (const [name, value] of Object.entries({
+    role: "combobox",
+    "aria-label": "Link a requirement",
+    "aria-expanded": "false",
+    "aria-controls": "track-options",
+    "aria-autocomplete": "list",
+  }))
+    field.setAttribute(name, value);
   list.id = "track-options";
   list.setAttribute("role", "listbox");
   list.setAttribute("aria-label", "Requirements");
@@ -51,21 +60,23 @@ export function trackingField(editor: Editor, ids: readonly string[]): HTMLEleme
 
   const drawChips = (): void => {
     const items = new Map([...ownItems(editor.doc), ...editor.tracked].map((item) => [item.ref, item]));
-    chips.replaceChildren(...[...linkedRefs()].map((ref) => {
-      const item = items.get(ref);
-      const name = item ? `${keyOf(item)} ${item.title}` : ref;
-      const chip = el("span", "agent-tag");
-      const label = item?.url ? el("a", "agent-tag-name", name) : el("span", "agent-tag-name", name);
-      if (item?.url) Object.assign(label, { href: item.url, target: "_blank", rel: "noreferrer" });
-      label.title = item?.status ? `${name} · ${item.status}` : name;
-      const remove = button("agent-tag-remove", "×", () => {
-        editor.update((doc) => layersOf(doc).forEach((node) => removeReference(node, ref)));
-        drawChips();
-      });
-      remove.setAttribute("aria-label", `Does not cover ${ref}`);
-      chip.append(label, remove);
-      return chip;
-    }));
+    chips.replaceChildren(
+      ...[...linkedRefs()].map((ref) => {
+        const item = items.get(ref);
+        const name = item ? `${keyOf(item)} ${item.title}` : ref;
+        const chip = el("span", "agent-tag");
+        const label = item?.url ? el("a", "agent-tag-name", name) : el("span", "agent-tag-name", name);
+        if (item?.url) Object.assign(label, { href: item.url, target: "_blank", rel: "noreferrer" });
+        label.title = item?.status ? `${name} · ${item.status}` : name;
+        const remove = button("agent-tag-remove", "×", () => {
+          editor.update((doc) => layersOf(doc).forEach((node) => removeReference(node, ref)));
+          drawChips();
+        });
+        remove.setAttribute("aria-label", `Does not cover ${ref}`);
+        chip.append(label, remove);
+        return chip;
+      }),
+    );
   };
 
   let choices: Choice[] = [];
@@ -98,17 +109,19 @@ export function trackingField(editor: Editor, ids: readonly string[]): HTMLEleme
 
   const open = (): void => {
     choices = choicesFor(editor, field.value, linkedRefs());
-    list.replaceChildren(...choices.map((choice, index) => {
-      const option = el("li", choice.isCovered ? "covered" : "");
-      option.id = `track-option-${index}`;
-      option.setAttribute("role", "option");
-      option.title = choice.isCovered ? `${choice.title} · already designed` : choice.title;
-      option.append(el("span", "track-key", choice.key), el("span", "track-title", choice.title));
-      // The press must not take the focus out of the field, which would close the list first.
-      option.addEventListener("mousedown", (event) => event.preventDefault());
-      option.addEventListener("click", () => pick(choice));
-      return option;
-    }));
+    list.replaceChildren(
+      ...choices.map((choice, index) => {
+        const option = el("li", choice.isCovered ? "covered" : "");
+        option.id = `track-option-${index}`;
+        option.setAttribute("role", "option");
+        option.title = choice.isCovered ? `${choice.title} · already designed` : choice.title;
+        option.append(el("span", "track-key", choice.key), el("span", "track-title", choice.title));
+        // The press must not take the focus out of the field, which would close the list first.
+        option.addEventListener("mousedown", (event) => event.preventDefault());
+        option.addEventListener("click", () => pick(choice));
+        return option;
+      }),
+    );
     list.classList.toggle("hidden", choices.length === 0);
     field.setAttribute("aria-expanded", String(choices.length > 0));
     if (choices.length > 0) mark(0);

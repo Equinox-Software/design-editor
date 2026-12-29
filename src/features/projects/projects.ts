@@ -109,7 +109,11 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     refresh.setAttribute("aria-label", "Refresh projects");
     refresh.replaceChildren(icon("refresh"));
     const actions = el("div", "projects-actions");
-    actions.append(button("primary-btn", "New project", () => wizard.open("new")), importProject, refresh);
+    actions.append(
+      button("primary-btn", "New project", () => wizard.open("new")),
+      importProject,
+      refresh,
+    );
     const toolbar = el("div", "projects-toolbar");
     toolbar.append(actions);
     return toolbar;
@@ -118,7 +122,14 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
   const drawContent = (): HTMLElement[] => {
     if (isFileProtocol()) return [drawOffline()];
     if (isLoading && !payload) return [skeleton("projects")];
-    if (error) return [alertBox("error", `Could not load projects: ${error}. Is the editor running through serve.ts?`, button("ghost-btn small", "Try again", () => void reload()))];
+    if (error)
+      return [
+        alertBox(
+          "error",
+          `Could not load projects: ${error}. Is the editor running through serve.ts?`,
+          button("ghost-btn small", "Try again", () => void reload()),
+        ),
+      ];
     if (!payload) return [];
     const { projects } = payload;
     return [drawSummary(payload), projects.length > 0 ? drawList(projects) : drawEmpty()];
@@ -193,7 +204,11 @@ function drawOffline(): HTMLElement {
   const mark = el("span", "projects-offline-mark");
   mark.setAttribute("aria-hidden", "true");
   mark.append(icon("folder", "projects-icon projects-offline-icon"));
-  const text = el("p", "projects-offline-text", "This single-file copy works on its own. Workspace projects, versions and codebases need the Slate server - run ");
+  const text = el(
+    "p",
+    "projects-offline-text",
+    "This single-file copy works on its own. Workspace projects, versions and codebases need the Slate server - run ",
+  );
   text.append(el("code", "projects-offline-command", "bun run dev"), " and open the editor there.");
   const copy = el("div", "projects-offline-body");
   copy.append(el("strong", "projects-offline-title", "Projects need the local server"), text);

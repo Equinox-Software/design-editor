@@ -3,7 +3,15 @@
 
 import { createScreenPicture } from "../../canvas/screen-picture.ts";
 import { createComponentLayer } from "../../core/component-layers.ts";
-import { COMPONENT_GROUPS, type ComponentId, componentsFor, componentsLacking, type ComponentSpec, type Framework, frameworkLabel } from "../../core/components.ts";
+import {
+  COMPONENT_GROUPS,
+  type ComponentId,
+  componentsFor,
+  componentsLacking,
+  type ComponentSpec,
+  type Framework,
+  frameworkLabel,
+} from "../../core/components.ts";
 import { instancesOf, mastersOf } from "../../core/instances.ts";
 import { createDoc, createNode, type DesignNode, findNode } from "../../core/model.ts";
 import { icons } from "../../core/icons.ts";
@@ -91,7 +99,9 @@ function createKit(framework: Framework, add: (component: ComponentId) => void):
     for (const group of groups) group.classList.toggle("hidden", !group.querySelector(".kit-item:not(.hidden)"));
     nothing.classList.toggle("hidden", shown > 0);
     const elsewhere = lacking.find((spec) => fits(spec, wanted));
-    nothing.textContent = elsewhere ? `${frameworkLabel(framework)} has no ${elsewhere.label.toLowerCase()}.` : `Nothing here is called “${search.value.trim()}”.`;
+    nothing.textContent = elsewhere
+      ? `${frameworkLabel(framework)} has no ${elsewhere.label.toLowerCase()}.`
+      : `Nothing here is called “${search.value.trim()}”.`;
   });
 
   section.append(top, ...groups.filter((group) => group.querySelector(".kit-item")), nothing, missing);
@@ -127,7 +137,14 @@ function drawReusable(editor: Editor, hooks: ComponentHooks): HTMLElement {
   const masters = [...mastersOf(editor.doc)].sort(([a], [b]) => a.localeCompare(b));
   const section = el("section", "reusable-section");
   const cards = el("div", "reusable-grid");
-  if (masters.length === 0) cards.append(el("p", "empty-note", "No reusable components yet. Select a layer on the canvas and choose “Create component” from its menu. Copies of it follow every later change."));
+  if (masters.length === 0)
+    cards.append(
+      el(
+        "p",
+        "empty-note",
+        "No reusable components yet. Select a layer on the canvas and choose “Create component” from its menu. Copies of it follow every later change.",
+      ),
+    );
   cards.append(...masters.map(([name, master]) => reusableCard(editor, hooks, name, master)));
   section.append(head("Reusable components", "Main versions on this canvas; copies stay in sync"), cards);
   return section;
