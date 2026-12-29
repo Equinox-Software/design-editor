@@ -89,6 +89,7 @@ function fileItems(editor: Editor, actions: Actions, views: Views, arePanelsShow
     { label: arePanelsShown ? "Hide panels" : "Show panels", shortcut: "\\", run: actions.togglePanels },
     { label: "Search everything", shortcut: keys("K"), run: actions.search },
     { label: "Settings", run: () => views.open("settings") },
+    { label: "Welcome tour", run: actions.tour },
     { label: "Keyboard shortcuts", shortcut: "?", run: () => actions.docs("shortcuts") },
   ];
 }

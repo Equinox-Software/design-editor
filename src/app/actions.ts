@@ -36,4 +36,5 @@ export interface Actions {
   clearGuides(): void;
   openTheme(): void;
   docs(page?: string): void;
+  tour(): void;
 }

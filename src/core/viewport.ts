@@ -8,8 +8,8 @@
 
 import { textOfNode, type Device, type DesignNode, type ResizeRule } from "./model.ts";
 import { DEFAULT_DEVICES, type DeviceSize } from "./devices.ts";
-import { childPositions, hugHeight, hugWidth, sizeMode, stackPadding, wrapLines } from "./layout.ts";
-import { estimateTextWidth, wrapText } from "./text-metrics.ts";
+import { hugHeight, hugWidth, sizeMode, stackChildBoxes, stackPadding, wrapLines } from "./layout.ts";
+import { wrapTextSpaced } from "./text-metrics.ts";
 
 /** "design", "all", "custom" or the id of a device. */
 export type ViewportId = string;
@@ -49,12 +49,14 @@ export function deviceOf(width: number): Device {
 export type CountLines = (node: DesignNode, width: number) => number;
 
 const estimateLines: CountLines = (node, width) =>
-  wrapText(textOfNode(node), width, node.fontSize, node.fontWeight, (text, size, weight) => estimateTextWidth(text, size, weight, node.letterSpacing ?? 0)).length;
+  wrapTextSpaced(textOfNode(node), width, node.fontSize, node.fontWeight, node.letterSpacing ?? 0).length;
 
 interface Context {
   /** Null when a layer only gets another size, whatever the screen. */
   device: Device | null;
   lines: CountLines;
+  /** Per-call memo for whether a subtree hides something on this device. */
+  hidden: WeakMap<DesignNode, boolean>;
 }
 
 const LINE_HEIGHT = 1.3;
@@ -175,8 +177,21 @@ function isHidden(node: DesignNode, device: Device | null): boolean {
   return device !== null && (node.hideOn?.includes(device) ?? false);
 }
 
-function hidesAny(node: DesignNode, device: Device | null): boolean {
-  return isHidden(node, device) || node.children.some((child) => hidesAny(child, device));
+function hidesAny(node: DesignNode, context: Context): boolean {
+  if (context.device === null) return false;
+  const cached = context.hidden.get(node);
+  if (cached !== undefined) return cached;
+  let hidden = isHidden(node, context.device);
+  if (!hidden) {
+    for (const child of node.children) {
+      if (hidesAny(child, context)) {
+        hidden = true;
+        break;
+      }
+    }
+  }
+  context.hidden.set(node, hidden);
+  return hidden;
 }
 
 /** Leaves out the layers hidden on the device; a full-height or full-width one gives its space back. */
@@ -203,7 +218,7 @@ function withoutHidden(parent: DesignNode, device: Device | null): DesignNode {
 // ------------------------------------------------------------ widths
 
 function adaptWidth(node: DesignNode, w: number, context: Context): DesignNode {
-  if (w === node.w && !hidesAny(node, context.device)) return node;
+  if (w === node.w && !hidesAny(node, context)) return node;
   if (node.type === "text") return adaptText(node, w, context);
   if (node.children.length === 0) return { ...node, w };
   if (node.stack) return adaptStack(withoutHidden(node, context.device), w, context);
@@ -507,25 +522,33 @@ function moveToHeight(parent: DesignNode, child: DesignNode, change: number): De
 
 /** Copy of a node at another size, its children following. Ids are kept. */
 export function resizeNode(node: DesignNode, w: number, h: number, device: Device | null = deviceOf(w), lines: CountLines = estimateLines): DesignNode {
-  return adaptHeight(adaptWidth(node, w, { device, lines }), h);
+  return adaptHeight(adaptWidth(node, w, { device, lines, hidden: new WeakMap() }), h);
 }
 
 /** The screen as it looks in a viewport, at the origin. Taller content stays, to be scrolled. */
 export function fitScreen(frame: DesignNode, viewport: Pick<ViewportPreset, "size">, lines: CountLines = estimateLines): DesignNode {
   if (!viewport.size) return { ...frame, x: 0, y: 0 };
   const { w, h } = viewport.size;
-  const wide = adaptWidth(frame, w, { device: deviceOf(w), lines });
+  const wide = adaptWidth(frame, w, { device: deviceOf(w), lines, hidden: new WeakMap() });
   return { ...adaptHeight(wide, Math.max(wide.h, h)), x: 0, y: 0, radius: 0 };
 }
 
 /** Ids of visible layers mapped to whether they stay within the width of their parent. */
-function widthFits(root: DesignNode): Map<string, { fits: boolean; name: string }> {
+export function widthFits(root: DesignNode): Map<string, { fits: boolean; name: string }> {
   const result = new Map<string, { fits: boolean; name: string }>();
   const visit = (parent: DesignNode): void => {
-    const positions = childPositions(parent);
+    if (!parent.stack) {
+      for (const child of parent.children) {
+        if (!child.visible) continue;
+        result.set(child.id, { fits: child.x >= -0.5 && child.x + child.w <= parent.w + 0.5, name: child.name });
+        visit(child);
+      }
+      return;
+    }
+    const boxes = stackChildBoxes(parent, parent.w, parent.h);
     for (const child of parent.children) {
       if (!child.visible) continue;
-      const { x } = positions.get(child.id)!;
+      const { x } = boxes.get(child.id)!;
       result.set(child.id, { fits: x >= -0.5 && x + child.w <= parent.w + 0.5, name: child.name });
       visit(child);
     }
@@ -535,7 +558,25 @@ function widthFits(root: DesignNode): Map<string, { fits: boolean; name: string 
 }
 
 /** Names of layers that fit their parent as drawn but stick out of it in the adapted copy. */
-export function brokenLayers(original: DesignNode, adapted: DesignNode): string[] {
-  const before = widthFits(original);
-  return [...widthFits(adapted)].flatMap(([id, layer]) => (!layer.fits && before.get(id)?.fits ? [layer.name] : []));
+export function brokenLayers(original: DesignNode, adapted: DesignNode, before: ReadonlyMap<string, { fits: boolean; name: string }> = widthFits(original)): string[] {
+  const broken: string[] = [];
+  const visit = (parent: DesignNode): void => {
+    if (!parent.stack) {
+      for (const child of parent.children) {
+        if (!child.visible) continue;
+        if (!(child.x >= -0.5 && child.x + child.w <= parent.w + 0.5) && before.get(child.id)?.fits) broken.push(child.name);
+        visit(child);
+      }
+      return;
+    }
+    const boxes = stackChildBoxes(parent, parent.w, parent.h);
+    for (const child of parent.children) {
+      if (!child.visible) continue;
+      const { x } = boxes.get(child.id)!;
+      if (!(x >= -0.5 && x + child.w <= parent.w + 0.5) && before.get(child.id)?.fits) broken.push(child.name);
+      visit(child);
+    }
+  };
+  visit(adapted);
+  return broken;
 }

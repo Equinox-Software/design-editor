@@ -1,9 +1,9 @@
 // What the design uses: components, colors and forms.
 
 import type { Editor } from "../../core/state.ts";
-import { colorUsage, componentUsage, elementUsage, usageSummary } from "../../exchange/overview.ts";
+import { usageReport } from "../../exchange/overview.ts";
 import { el } from "../../ui/dom.ts";
-import { stale } from "../../ui/stale.ts";
+import { stale, staleContent } from "../../ui/stale.ts";
 
 function usageChip(label: string, title: string, onJump: () => void, property?: string): HTMLButtonElement {
   const chip = el("button", "usage-chip");
@@ -21,10 +21,12 @@ function usageChip(label: string, title: string, onJump: () => void, property?: 
 
 /** Where every color, component and element is used, as screen/module paths. */
 export function renderOverview(editor: Editor, container: HTMLElement, summary: HTMLElement, onJump: (id: string) => void): void {
-  if (!stale(container, String(editor.docRevision))) return;
+  if (!stale(container, String(editor.docRevision), editor)) return;
+  const report = usageReport(editor.doc);
+  const elementCount = report.elements.reduce((total, group) => total + group.usages.length, 0);
+  summary.textContent = `${editor.doc.root.length} screens, ${report.colors.length} colors, ${report.components.length} components, ${elementCount} elements`;
+  if (!staleContent(container, JSON.stringify(report), editor)) return;
   container.replaceChildren();
-  const counts = usageSummary(editor.doc);
-  summary.textContent = `${counts.screens} screens, ${counts.colors} colors, ${counts.components} components, ${counts.elements} elements`;
 
   const columns = el("div", "overview-columns");
 
@@ -33,7 +35,7 @@ export function renderOverview(editor: Editor, container: HTMLElement, summary: 
   const colorHead = el("div", "overview-head");
   colorHead.textContent = "Colors";
   colors.appendChild(colorHead);
-  const colorGroups = colorUsage(editor.doc);
+  const colorGroups = report.colors;
   if (colorGroups.length === 0) {
     const empty = el("div", "empty-note");
     empty.textContent = "No colors in use.";
@@ -74,7 +76,7 @@ export function renderOverview(editor: Editor, container: HTMLElement, summary: 
   const componentHead = el("div", "overview-head");
   componentHead.textContent = "Components";
   components.appendChild(componentHead);
-  const componentGroups = componentUsage(editor.doc);
+  const componentGroups = report.components;
   if (componentGroups.length === 0) {
     const empty = el("div", "empty-note");
     empty.textContent = "No components yet - controls and nested frames show up here.";
@@ -114,7 +116,7 @@ export function renderOverview(editor: Editor, container: HTMLElement, summary: 
   const elementHead = el("div", "overview-head");
   elementHead.textContent = "Elements";
   elements.appendChild(elementHead);
-  const elementGroups = elementUsage(editor.doc);
+  const elementGroups = report.elements;
   if (elementGroups.length === 0) {
     const empty = el("div", "empty-note");
     empty.textContent = "No elements yet.";

@@ -4,12 +4,13 @@ import type { Editor } from "../../core/state.ts";
 import { renderMarkdown } from "../../exchange/markdown.ts";
 import { renderMermaid } from "../../exchange/mermaid.ts";
 import { el } from "../../ui/dom.ts";
-import { stale } from "../../ui/stale.ts";
+import { stale, staleContent } from "../../ui/stale.ts";
 
 export function renderComments(editor: Editor, container: HTMLElement): void {
-  if (!stale(container, String(editor.docRevision))) return;
-  container.replaceChildren();
+  if (!stale(container, String(editor.docRevision), editor)) return;
   const comments = editor.comments;
+  if (!staleContent(container, JSON.stringify([editor.readOnly, comments]), editor)) return;
+  container.replaceChildren();
   const head = el("div", "comments-head");
   const title = el("span");
   title.textContent = `Comments${comments.length > 0 ? ` · ${comments.length}` : ""}`;

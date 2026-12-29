@@ -8,7 +8,7 @@ const window = new Window();
 (globalThis as unknown as { Event: unknown }).Event = window.Event;
 const doc = window.document as unknown as Document;
 
-function setup(initial: Partial<Settings> = {}, hooks: { docs?: () => void; changelog?: () => void; shortcuts?: () => void; theme?: () => void } = {}) {
+function setup(initial: Partial<Settings> = {}, hooks: { docs?: () => void; changelog?: () => void; shortcuts?: () => void; theme?: () => void; tour?: () => void } = {}) {
   let current: Settings = { ...DEFAULT_SETTINGS, ...initial };
   const changes: Settings[] = [];
   for (const previous of [...doc.querySelectorAll("#test-settings")]) previous.remove();
@@ -24,6 +24,7 @@ function setup(initial: Partial<Settings> = {}, hooks: { docs?: () => void; chan
       changelog: hooks.changelog ?? (() => {}),
       shortcuts: hooks.shortcuts,
       theme: hooks.theme,
+      tour: hooks.tour,
     },
   });
   view.render();
@@ -177,6 +178,17 @@ describe("settings view structure", () => {
     container.querySelector<HTMLButtonElement>('.settings-link[data-link="changelog"]')!.click();
     container.querySelector<HTMLButtonElement>('.settings-link[data-link="shortcuts"]')!.click();
     expect([docs, changelog, shortcuts]).toEqual([1, 1, 1]);
+  });
+
+  test("the welcome tour link reopens the tour when provided", () => {
+    let tours = 0;
+    const { container, select } = setup({}, { tour: () => void (tours += 1) });
+    select("resources");
+    const tourLink = container.querySelector<HTMLButtonElement>('.settings-link[data-link="tour"]')!;
+    expect(tourLink.querySelector("strong")?.textContent).toBe("Welcome tour");
+    tourLink.click();
+    expect(tours).toBe(1);
+    expect(container.querySelectorAll(".settings-link")).toHaveLength(3);
   });
 
   test("sections without optional links render without empty buttons", () => {

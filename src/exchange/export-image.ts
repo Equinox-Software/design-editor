@@ -8,7 +8,7 @@ import { clipsContent, computeLayout, type LayoutEntry } from "../core/layout.ts
 import { FONT_STACK } from "../core/fonts.ts";
 import { icons } from "../core/icons.ts";
 import { readFlow } from "../core/flow.ts";
-import { estimateTextWidth, wrapText, type TextWidth } from "../core/text-metrics.ts";
+import { estimateTextWidth, wrapText, wrapTextSpaced, type TextWidth } from "../core/text-metrics.ts";
 import { dressNode, type Dressed, type Inherited, type Look } from "../core/looks.ts";
 
 export interface MockFrameRef {
@@ -85,7 +85,9 @@ function renderText({ node, font, uppercase }: Dressed, entry: LayoutEntry, ox: 
   const fullText = uppercase ? textOfNode(node).toUpperCase() : textOfNode(node);
   const letterSpacing = node.letterSpacing ?? 0;
   const measure = (text: string, size: number, weight: number): number => ctx.textWidth(text, size, weight) + Math.max(0, [...text].length - 1) * letterSpacing;
-  const lines = wrapText(fullText, entry.w, node.fontSize, node.fontWeight, measure);
+  const lines = ctx.textWidth === estimateTextWidth
+    ? wrapTextSpaced(fullText, entry.w, node.fontSize, node.fontWeight, letterSpacing)
+    : wrapText(fullText, entry.w, node.fontSize, node.fontWeight, measure);
   const anchor = node.align === "center" ? "middle" : node.align === "right" ? "end" : "start";
   const tx = node.align === "center" ? x + entry.w / 2 : node.align === "right" ? x + entry.w : x;
   const lineHeight = node.fontSize * (node.lineHeight ?? LINE_HEIGHT);

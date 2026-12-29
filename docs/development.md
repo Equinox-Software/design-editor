@@ -1,23 +1,28 @@
 # Development
 
 The editor needs [Bun](https://bun.sh) 1.5 and nothing else: the client is
-TypeScript without dependencies.
+TypeScript without dependencies in the browser. Tailwind CSS and daisyUI are only
+needed to change the welcome tour.
 
 ```sh
 bun install
 bun run dev          # serve the editor on http://localhost:4780 (PORT sets another port)
 bun run dev --host   # share on the local network and print the Network URL
+bun run css:build    # generate the styles of the welcome tour
+bun run css:watch    # the same after every change
 bun test             # unit, integration and e2e tests
 bun run test:e2e     # only the dev-server, static-export and target suites
 bun run typecheck
-bun run bench        # render benchmark: canvas, panels and a drag frame
+bun run bench        # mean render timings across canvas, layout, checks and panels
 bun run build        # static export into dist/
 ```
 
 `serve.ts` bundles the TypeScript on the fly, so there is no build step while
 developing; reload the page after a change. The canvas reconciles its DOM
 (layers keep their elements; only changed properties are written) and the panels
-cache on the document revision, so re-renders are cheap.
+cache on the document revision, so re-renders are cheap. New to the codebase?
+The [Performance](performance.md) guide explains the render loop, the cache
+rules and the benchmark workflow step by step.
 
 ## Architecture
 
@@ -50,7 +55,16 @@ from one folder to the next in the same way:
 | `cli/` | The `slate` command. |
 
 `styles.css` lists the stylesheets in `styles/`, one for each area. The server and
-the builds join them into one file.
+the builds join them into one file, in the cascade layer `slate`.
+
+The welcome tour is written with Tailwind CSS and daisyUI classes. Their styles
+come from `styles/tailwind.css`, which maps the colors, fonts and corners of both to
+Slate's variables, so they follow light, dark and company themes. After changing the
+classes in `src/features/tour/`, run `bun run css:build` and commit
+`styles/tailwind.generated.css`; a test fails when it is out of date. Only the classes and
+daisyUI components of the tour are generated, since others would restyle parts of the
+editor that use the same names, such as `menu` or `alert`. To use Tailwind in another
+feature, add its folder as `@source` and its daisyUI components to `include`.
 
 Where a change goes:
 
@@ -182,12 +196,23 @@ on every push to `main` and attaches it to `v*` releases; download the
 
 ## Large files and performance
 
-Large designs stay responsive through a few targeted caches: the editor layout
-map reuses unchanged root subtrees during drags, the Layers panel renders a
-window of rows around its scroll position for trees with hundreds of layers,
-the icon grid appends new chunks and updates glyphs in place, and heavy panels
-cache on the document revision. Run `bun run bench` to compare layout, canvas
-and panel costs on growing documents before and after a change.
+Large designs stay responsive through incremental rendering and caches: the
+editor layout map reuses unchanged root subtrees during drags, canvas views
+compare geometry and paint fields without rebuilding styles, text measurement
+and wrapping run in linear time, checks reuse layout and text results, the
+Layers panel renders a window of rows around its scroll position for trees with
+hundreds of layers, the icon grid appends new chunks and updates glyphs in
+place, and panels cache both on the document revision and on their rendered
+content.
+
+Run `bun run bench` to compare layout, canvas and panel costs on growing
+documents before and after a change. `--samples=N`, `--filter=NAME` and
+`--json` support mean ± SD comparisons across alternating runs.
+
+The full [Performance](performance.md) guide is written for people new to the
+codebase: it explains the render loop in plain language, lists what each part
+of the editor caches, walks through an A/B benchmark with example commands,
+and gives a checklist for adding a safe optimization without stale results.
 
 ## Environment variables
 

@@ -14,7 +14,7 @@ import { findScreenFrame, linksOf, readFlow, screenIdOf, screenStateOf, type Out
 import { glyphButton } from "../ui/glyphs.ts";
 import { createMenu } from "../ui/menu.ts";
 import { findStory, stepAt, stepFrame, stepName, storyGaps, wayThrough } from "../core/stories.ts";
-import { estimateTextWidth, wrapText } from "../core/text-metrics.ts";
+import { wrapText, wrapTextSpaced } from "../core/text-metrics.ts";
 import { brokenLayers, CUSTOM_WIDTH, customViewport, fitScreen, viewports, type CountLines, type Size, type ViewportId, type ViewportPreset } from "../core/viewport.ts";
 
 /** What the preview shows: a frame, how it got there, and the viewport. */
@@ -275,7 +275,7 @@ function sizeIn(frame: DesignNode, viewport: ViewportPreset): Size {
 export function browserLineCounter(): CountLines {
   const context = document.createElement("canvas").getContext("2d");
   const fallback = (node: DesignNode, width: number): number =>
-    wrapText(textOfNode(node), width, node.fontSize, node.fontWeight, (text, size, weight) => estimateTextWidth(text, size, weight, node.letterSpacing ?? 0)).length;
+    wrapTextSpaced(textOfNode(node), width, node.fontSize, node.fontWeight, node.letterSpacing ?? 0).length;
   if (!context) return fallback;
   const defaultFamily = getComputedStyle(document.body).fontFamily;
   const known = new Map<string, number>();

@@ -4,7 +4,7 @@ import type { CheckFinding, CheckKind } from "../../core/checks.ts";
 import type { Editor } from "../../core/state.ts";
 import { levelIcon } from "../../ui/alert.ts";
 import { el } from "../../ui/dom.ts";
-import { stale } from "../../ui/stale.ts";
+import { stale, staleContent } from "../../ui/stale.ts";
 
 type CheckIconName =
   | "contrast"
@@ -133,14 +133,19 @@ function renderCheckedAreas(): HTMLElement {
 
 /** Renders the design checks as an audit overview, grouped by kind; a click jumps to the layer. */
 export function renderChecks(editor: Editor, container: HTMLElement, summary: HTMLElement, check: () => CheckFinding[], onJump: (id: string) => void): void {
-  if (!stale(container, String(editor.docRevision))) return;
+  if (!stale(container, String(editor.docRevision), editor)) return;
   const findings = check();
+  if (!staleContent(container, JSON.stringify(findings), editor)) return;
   container.replaceChildren();
   const errors = findings.filter((finding) => finding.severity === "error").length;
   const warnings = findings.length - errors;
   summary.textContent = `${errors} ${errors === 1 ? "error" : "errors"}, ${warnings} ${warnings === 1 ? "warning" : "warnings"}`;
   const kinds = new Map<CheckKind, CheckFinding[]>();
-  for (const finding of findings) kinds.set(finding.kind, [...(kinds.get(finding.kind) ?? []), finding]);
+  for (const finding of findings) {
+    const group = kinds.get(finding.kind);
+    if (group) group.push(finding);
+    else kinds.set(finding.kind, [finding]);
+  }
   const status = errors > 0 ? "errors" : warnings > 0 ? "warnings" : "ok";
   const areas = findings.length === 0 ? Object.keys(CHECK_GROUPS).length : kinds.size;
   const page = el("div", "checks-page");

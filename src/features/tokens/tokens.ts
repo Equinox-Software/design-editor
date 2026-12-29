@@ -7,7 +7,7 @@ import { hexOr, iconButton } from "../../ui/fields.ts";
 import { stale } from "../../ui/stale.ts";
 
 export function renderTokens(editor: Editor, container: HTMLElement): void {
-  if (!stale(container, String(editor.docRevision))) return;
+  if (!stale(container, JSON.stringify([editor.doc.tokens, editor.doc.library?.tokens]), editor)) return;
   container.replaceChildren();
   const names = Object.keys(editor.doc.tokens).sort();
   const shared = Object.entries(editor.doc.library?.tokens ?? {})

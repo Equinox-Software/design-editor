@@ -42,74 +42,124 @@ export interface ComponentGroup {
   usages: UsageLocation[];
 }
 
-function walk(nodes: DesignNode[], ancestors: DesignNode[], fn: (node: DesignNode, ancestors: DesignNode[]) => void): void {
-  for (const node of nodes) {
-    fn(node, ancestors);
-    walk(node.children, [...ancestors, node], fn);
-  }
+export interface UsageReport {
+  colors: ColorGroup[];
+  components: ComponentGroup[];
+  elements: ElementGroup[];
 }
 
 export function pathTo(doc: DesignDoc, id: string): DesignNode[] | null {
-  let found: DesignNode[] | null = null;
-  const visit = (nodes: DesignNode[], trail: DesignNode[]): void => {
+  const trail: DesignNode[] = [];
+  const visit = (nodes: DesignNode[]): DesignNode[] | null => {
     for (const node of nodes) {
-      const next = [...trail, node];
-      if (found) return;
-      if (node.id === id) {
-        found = next;
-        return;
-      }
-      visit(node.children, next);
+      trail.push(node);
+      if (node.id === id) return [...trail];
+      const found = visit(node.children);
+      if (found) return found;
+      trail.pop();
     }
+    return null;
   };
-  visit(doc.root, []);
-  return found;
+  return visit(doc.root);
 }
 
-function location(node: DesignNode, ancestors: DesignNode[], property?: UsageLocation["property"]): UsageLocation {
-  return {
+/** Collects all usage groups in one traversal with a shared ancestor stack. */
+export function usageReport(doc: DesignDoc): UsageReport {
+  const colorGroups = new Map<string, ColorGroup>();
+  const componentGroups = new Map<string, ComponentGroup>();
+  const elementGroups = new Map<string, ElementGroup>();
+  const resolveCache = new Map<string, string>();
+  const ancestors: DesignNode[] = [];
+  const names: string[] = [];
+
+  const location = (node: DesignNode, property?: UsageLocation["property"]): UsageLocation => ({
     nodeId: node.id,
-    screen: ancestors[0]?.name ?? node.name,
-    path: [...ancestors.map((ancestor) => ancestor.name), node.name],
+    screen: names[0] ?? node.name,
+    path: [...names, node.name],
     ...(property ? { property } : {}),
+  });
+  const addColor = (node: DesignNode, value: string, property: UsageLocation["property"]): void => {
+    if (!value || value === "none") return;
+    let group = colorGroups.get(value);
+    if (!group) {
+      let resolved = resolveCache.get(value);
+      if (resolved === undefined) {
+        resolved = resolveColor(doc, value);
+        resolveCache.set(value, resolved);
+      }
+      group = { value, resolved, usages: [] };
+      colorGroups.set(value, group);
+    }
+    group.usages.push(location(node, property));
   };
+  const addComponent = (name: string, kind: ComponentGroup["kind"], node: DesignNode): void => {
+    const key = `${kind}:${name}`;
+    let group = componentGroups.get(key);
+    if (!group) {
+      group = { key, kind, name, usages: [] };
+      componentGroups.set(key, group);
+    }
+    group.usages.push(location(node));
+  };
+
+  const visit = (nodes: DesignNode[]): void => {
+    for (const node of nodes) {
+      addColor(node, node.fill, "fill");
+      if (node.type === "text" || node.type === "icon") addColor(node, node.textColor, "text");
+      if (node.border) addColor(node, node.border.color, "border");
+
+      const meta = node.jsonforms;
+      if (meta?.type === "Control") {
+        let schema = node.formSchema;
+        if (schema === undefined) {
+          for (let at = ancestors.length - 1; at >= 0; at -= 1) {
+            if (ancestors[at].formSchema !== undefined) {
+              schema = ancestors[at].formSchema;
+              break;
+            }
+          }
+        }
+        addComponent(controlInfo(meta, schema ?? doc.jsonforms?.dataSchema).mui, "mui", node);
+      } else if (node.type === "frame" && ancestors.length > 0) {
+        addComponent(node.name, "module", node);
+      }
+
+      if (node.type !== "frame") {
+        const label = node.type === "text" ? textOfNode(node) : node.name;
+        const key = `${node.type}:${label}`;
+        let group = elementGroups.get(key);
+        if (!group) {
+          group = { key, type: node.type, label, usages: [] };
+          elementGroups.set(key, group);
+        }
+        group.usages.push(location(node));
+      }
+
+      ancestors.push(node);
+      names.push(node.name);
+      visit(node.children);
+      names.pop();
+      ancestors.pop();
+    }
+  };
+  visit(doc.root);
+
+  const colors = [...colorGroups.values()].sort((a, b) => b.usages.length - a.usages.length || a.value.localeCompare(b.value));
+  const components = [...componentGroups.values()].sort(
+    (a, b) => b.usages.length - a.usages.length || a.name.localeCompare(b.name) || a.kind.localeCompare(b.kind),
+  );
+  const elements = [...elementGroups.values()].sort((a, b) => b.usages.length - a.usages.length || a.key.localeCompare(b.key));
+  return { colors, components, elements };
 }
 
 /** Groups every color reference (fill, text color, border) with its usages. */
 export function colorUsage(doc: DesignDoc): ColorGroup[] {
-  const groups = new Map<string, ColorGroup>();
-  const add = (node: DesignNode, ancestors: DesignNode[], value: string, property: UsageLocation["property"]): void => {
-    if (!value || value === "none") return;
-    let group = groups.get(value);
-    if (!group) {
-      group = { value, resolved: resolveColor(doc, value), usages: [] };
-      groups.set(value, group);
-    }
-    group.usages.push(location(node, ancestors, property));
-  };
-  walk(doc.root, [], (node, ancestors) => {
-    add(node, ancestors, node.fill, "fill");
-    if (node.type === "text" || node.type === "icon") add(node, ancestors, node.textColor, "text");
-    if (node.border) add(node, ancestors, node.border.color, "border");
-  });
-  return [...groups.values()].sort((a, b) => b.usages.length - a.usages.length || a.value.localeCompare(b.value));
+  return usageReport(doc).colors;
 }
 
 /** Groups leaf elements (text by its glyph, shapes by their name) with usages. */
 export function elementUsage(doc: DesignDoc): ElementGroup[] {
-  const groups = new Map<string, ElementGroup>();
-  walk(doc.root, [], (node, ancestors) => {
-    if (node.type === "frame") return;
-    const label = node.type === "text" ? textOfNode(node) : node.name;
-    const key = `${node.type}:${label}`;
-    let group = groups.get(key);
-    if (!group) {
-      group = { key, type: node.type, label, usages: [] };
-      groups.set(key, group);
-    }
-    group.usages.push(location(node, ancestors));
-  });
-  return [...groups.values()].sort((a, b) => b.usages.length - a.usages.length || a.key.localeCompare(b.key));
+  return usageReport(doc).elements;
 }
 
 /**
@@ -118,37 +168,12 @@ export function elementUsage(doc: DesignDoc): ElementGroup[] {
  * frame (but the root screens) as a module.
  */
 export function componentUsage(doc: DesignDoc): ComponentGroup[] {
-  const groups = new Map<string, ComponentGroup>();
-  const add = (name: string, kind: ComponentGroup["kind"], node: DesignNode, ancestors: DesignNode[]): void => {
-    const key = `${kind}:${name}`;
-    let group = groups.get(key);
-    if (!group) {
-      group = { key, kind, name, usages: [] };
-      groups.set(key, group);
-    }
-    group.usages.push(location(node, ancestors));
-  };
-  walk(doc.root, [], (node, ancestors) => {
-    const meta = node.jsonforms;
-    if (meta?.type === "Control") {
-      const form = [node, ...ancestors.toReversed()].find((layer) => layer.formSchema !== undefined);
-      add(controlInfo(meta, form?.formSchema ?? doc.jsonforms?.dataSchema).mui, "mui", node, ancestors);
-      return;
-    }
-    if (node.type !== "frame" || ancestors.length === 0) return;
-    add(node.name, "module", node, ancestors);
-  });
-  return [...groups.values()].sort(
-    (a, b) => b.usages.length - a.usages.length || a.name.localeCompare(b.name) || a.kind.localeCompare(b.kind),
-  );
+  return usageReport(doc).components;
 }
 
 /** One-line summary: screens, colors, components and elements in the project. */
 export function usageSummary(doc: DesignDoc): { screens: number; colors: number; components: number; elements: number } {
-  return {
-    screens: doc.root.length,
-    colors: colorUsage(doc).length,
-    components: componentUsage(doc).length,
-    elements: elementUsage(doc).reduce((sum, group) => sum + group.usages.length, 0),
-  };
+  const report = usageReport(doc);
+  const elements = report.elements.reduce((sum, group) => sum + group.usages.length, 0);
+  return { screens: doc.root.length, colors: report.colors.length, components: report.components.length, elements };
 }

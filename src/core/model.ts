@@ -291,7 +291,12 @@ export interface DesignNode {
 
 /** Flattens rich text runs, or returns the plain text. */
 export function textOfNode(node: Pick<DesignNode, "text" | "runs">): string {
-  return node.runs && node.runs.length > 0 ? node.runs.map((run) => run.text).join("") : node.text;
+  const runs = node.runs;
+  if (!runs || runs.length === 0) return node.text;
+  if (runs.length === 1) return runs[0].text;
+  let text = "";
+  for (const run of runs) text += run.text;
+  return text;
 }
 
 /** Tokens, components and pictures resolved from `use "..."` files. */
@@ -381,19 +386,27 @@ export function walkNodes(nodes: DesignNode[], fn: (node: DesignNode, parent: De
 }
 
 export function findNode(root: DesignNode[], id: string): DesignNode | null {
-  let found: DesignNode | null = null;
-  walkNodes(root, (node) => {
-    if (node.id === id) found = node;
-  });
-  return found;
+  const visit = (nodes: DesignNode[]): DesignNode | null => {
+    for (const node of nodes) {
+      if (node.id === id) return node;
+      const found = visit(node.children);
+      if (found) return found;
+    }
+    return null;
+  };
+  return visit(root);
 }
 
 export function findParent(root: DesignNode[], id: string): DesignNode | null {
-  let found: DesignNode | null = null;
-  walkNodes(root, (node, parent) => {
-    if (node.id === id) found = parent;
-  });
-  return found;
+  const visit = (nodes: DesignNode[], parent: DesignNode | null): DesignNode | null => {
+    for (const node of nodes) {
+      if (node.id === id) return parent;
+      const found = visit(node.children, node);
+      if (found) return found;
+    }
+    return null;
+  };
+  return visit(root, null);
 }
 
 /** Siblings array that contains the node (root for top-level nodes). */
@@ -428,11 +441,22 @@ export function cloneNode(node: DesignNode): DesignNode {
 /** Pictures are embedded; a design never loads anything from elsewhere. */
 export const IMAGE_URL = /^data:image\/(?:png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/]+=*$/;
 
+const imageValidity = new Map<string, boolean>();
+function validImageUrl(url: string): boolean {
+  let valid = imageValidity.get(url);
+  if (valid === undefined) {
+    valid = IMAGE_URL.test(url);
+    if (imageValidity.size >= 64) imageValidity.delete(imageValidity.keys().next().value!);
+    imageValidity.set(url, valid);
+  }
+  return valid;
+}
+
 /** The data URL of the picture a layer shows, if the document or a library has it. */
 export function imageOf(doc: DesignDoc, node: DesignNode): string | null {
   if (node.image === undefined) return null;
   const url = doc.images?.[node.image] ?? doc.library?.images?.[node.image];
-  return url !== undefined && IMAGE_URL.test(url) ? url : null;
+  return url !== undefined && validImageUrl(url) ? url : null;
 }
 
 /** All tokens a document can reference: library tokens with local ones on top. */
@@ -444,9 +468,14 @@ export function allTokens(doc: DesignDoc): Record<string, string> {
 /** Resolves "@token" chains against the document and library tokens; other values pass through. */
 export function resolveColor(doc: DesignDoc, value: string): string {
   if (!value.startsWith("@")) return value;
-  const tokens = allTokens(doc);
+  const local = doc.tokens;
+  const shared = doc.library?.tokens;
+  const token = (name: string): string | undefined => {
+    const own = local[name];
+    return own !== undefined ? own : shared?.[name];
+  };
   const name = value.slice(1);
-  const first = tokens[name];
+  const first = token(name);
   if (first === undefined) return "#FF00AA"; // missing token - obviously wrong magenta
   if (!first.startsWith("@")) return first;
   const seen = new Set<string>([name]);
@@ -455,7 +484,7 @@ export function resolveColor(doc: DesignDoc, value: string): string {
     const nextName = current.slice(1);
     if (seen.has(nextName)) return "#FF00AA"; // a cycle - obviously wrong magenta
     seen.add(nextName);
-    const next = tokens[nextName];
+    const next = token(nextName);
     if (next === undefined) return "#FF00AA"; // missing token - obviously wrong magenta
     current = next;
   }

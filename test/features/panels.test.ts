@@ -23,6 +23,7 @@ const { renderChecks } = await import("../../src/features/checks/checks-panel.ts
 const { renderComments } = await import("../../src/features/comments/comments.ts");
 const { renderInspector } = await import("../../src/features/inspector/inspector.ts");
 const { renderLayers } = await import("../../src/features/layers/layers.ts");
+const { renderOverview } = await import("../../src/features/overview/overview.ts");
 const { renderScreens } = await import("../../src/features/screens/screens.ts");
 const { renderTokens } = await import("../../src/features/tokens/tokens.ts");
 
@@ -123,6 +124,50 @@ describe("panel caching", () => {
     expect(parseInt(spacers[1].style.height)).toBeGreaterThan(0);
   });
 
+  test("overview reuses identical content across revisions and jumps from chips", () => {
+    const design = createDoc("overview-cache");
+    design.tokens = { ink: "#111111" };
+    const frame = createNode("frame", { name: "Frame", w: 100, h: 100, fill: "@ink" });
+    frame.children.push(createNode("text", { name: "Label", text: "a", w: 10, h: 10 }));
+    design.root.push(frame);
+    const editor = new Editor(design);
+    const container = div();
+    const summary = div();
+    const jumps: string[] = [];
+    renderOverview(editor, container, summary, (id) => jumps.push(id));
+    expect(container.querySelectorAll(".usage-chip").length).toBeGreaterThan(0);
+    const columns = container.querySelector(".overview-columns");
+    (container.querySelector(".usage-chip") as HTMLButtonElement).click();
+    expect(jumps.length).toBe(1);
+    expect([frame.id, ...frame.children.map((child) => child.id)]).toContain(jumps[0]);
+
+    editor.update((doc) => {
+      doc.root[0].x += 10;
+    });
+    renderOverview(editor, container, summary, (id) => jumps.push(id));
+    expect(container.querySelector(".overview-columns")).toBe(columns);
+
+    editor.update((doc) => {
+      doc.root[0].fill = "#222222";
+    });
+    renderOverview(editor, container, summary, (id) => jumps.push(id));
+    expect(container.querySelector(".overview-columns")).not.toBe(columns);
+    expect(container.textContent).toContain("#222222");
+  });
+
+  test("comments reuse DOM when unrelated document edits bump the revision", () => {
+    const editor = makeEditor();
+    editor.comments.push({ id: "c1", x: 0, y: 0, author: "You", resolved: false, text: "note" });
+    const container = div();
+    renderComments(editor, container);
+    const item = container.querySelector(".comment-item");
+    editor.update((doc) => {
+      doc.root[0].x += 1;
+    });
+    renderComments(editor, container);
+    expect(container.querySelector(".comment-item")).toBe(item);
+  });
+
   test("containers have their own cache", () => {
     const editor = makeEditor();
     const first = div();
@@ -210,12 +255,17 @@ describe("screens", () => {
     expect(JSON.parse(copied[1].text).screens).toHaveLength(2);
   });
 
-  test("caches on the document revision", () => {
+  test("caches on the document revision and flow content", () => {
     const editor = flowEditor();
     const container = div();
     renderScreens(editor, container, div(), () => {}, () => {});
     const graph = container.querySelector(".flow-map svg");
     renderScreens(editor, container, div(), () => {}, () => {});
+    expect(container.querySelector(".flow-map svg")).toBe(graph);
+    editor.update((design) => {
+      design.root[0].x += 20;
+    });
+    renderScreens(editor, container, div(), () => {}, () => {}, () => {}, () => {});
     expect(container.querySelector(".flow-map svg")).toBe(graph);
     editor.update((design) => {
       design.root[1].name = "Dashboard";

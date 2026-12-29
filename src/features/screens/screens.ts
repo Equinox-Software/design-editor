@@ -1,6 +1,6 @@
 // The screens of the app, and how they lead to each other.
 
-import { addScreen, addScreenState, flowSummary, flowToJson, flowToMermaid, readFlow, screenOfNode } from "../../core/flow.ts";
+import { addScreen, addScreenState, flowOf, flowSummary, flowToJson, flowToMermaid, screenOfNode } from "../../core/flow.ts";
 import type { Editor } from "../../core/state.ts";
 import { bpmnXml, drawBpmn } from "../../exchange/bpmn.ts";
 import { drawScreenMap, screenMapOf } from "../../exchange/screen-map.ts";
@@ -8,7 +8,7 @@ import { safeLocalStorage } from "../../platform/design-storage.ts";
 import { levelIcon } from "../../ui/alert.ts";
 import { el } from "../../ui/dom.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
-import { stale } from "../../ui/stale.ts";
+import { stale, staleContent } from "../../ui/stale.ts";
 
 function connectionRow(arrow: string, target: string, detail: string, onJump: () => void): HTMLButtonElement {
   const row = el("button", "screen-link");
@@ -120,11 +120,13 @@ export function renderScreens(
   onDownload: (name: string, text: string) => void,
 ): void {
   const chart = flowChart();
-  if (!stale(container, `${editor.docRevision} ${chart}`)) return markOpenScreen(editor, container);
-  container.replaceChildren();
-  const report = readFlow(editor.doc);
+  if (!stale(container, `${editor.docRevision} ${chart}`, editor)) return markOpenScreen(editor, container);
+  const report = flowOf(editor);
+  const map = screenMapOf(report, editor.doc);
   const counts = flowSummary(report);
   summary.textContent = `${counts.screens} screens · ${counts.states} states · ${counts.edges} links · ${counts.issues} issues`;
+  if (!staleContent(container, JSON.stringify([chart, report, map]), editor)) return markOpenScreen(editor, container);
+  container.replaceChildren();
 
   const actions = el("div", "screens-actions");
   actions.appendChild(
@@ -149,7 +151,6 @@ export function renderScreens(
     return;
   }
 
-  const map = screenMapOf(report, editor.doc);
   const action = (label: string, run: () => void): HTMLButtonElement => {
     const button = el("button", "ghost-btn");
     button.type = "button";

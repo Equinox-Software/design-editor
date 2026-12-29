@@ -1,0 +1,126 @@
+/* Tailwind CSS and daisyUI for the welcome tour. `bun run css:build` turns this
+ * file into tailwind.generated.css, which is the one the editor loads.
+ *
+ * Slate's own stylesheets use some of the same class names and set the elements
+ * up themselves. So only the tour is searched for classes, only the daisyUI
+ * components it uses are included, and Tailwind's reset is left out. The themes
+ * follow Slate's variables, which keeps company themes working.
+ */
+
+@layer theme, base, slate, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "../src/features/tour";
+
+@plugin "daisyui" {
+  themes: false;
+  logs: false;
+  include: button, card, badge, kbd;
+}
+
+/* daisyUI reads a width from --border, which is a color in Slate, and a grain
+ * from --fx-noise that only its own themes bring along. */
+@layer utilities {
+  .btn,
+  .badge,
+  .kbd,
+  .card {
+    --border: 1px;
+    --fx-noise: none;
+  }
+}
+
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: var(--surface);
+  --color-base-200: var(--surface-2);
+  --color-base-300: var(--border);
+  --color-base-content: var(--text);
+  --color-primary: var(--accent);
+  --color-primary-content: var(--on-accent);
+  --color-secondary: var(--brand-ink);
+  --color-secondary-content: var(--brand-paper);
+  --color-accent: var(--brand-sun);
+  --color-accent-content: var(--brand-ink);
+  --color-neutral: var(--brand-ink);
+  --color-neutral-content: var(--brand-paper);
+  --color-info: #3f57d4;
+  --color-info-content: #ffffff;
+  --color-success: #2f7d55;
+  --color-success-content: #ffffff;
+  --color-warning: var(--warning);
+  --color-warning-content: #17181c;
+  --color-error: var(--danger);
+  --color-error-content: #ffffff;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "dark";
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: var(--surface);
+  --color-base-200: var(--surface-2);
+  --color-base-300: var(--border);
+  --color-base-content: var(--text);
+  --color-primary: var(--accent);
+  --color-primary-content: var(--on-accent);
+  --color-secondary: var(--brand-ink);
+  --color-secondary-content: var(--brand-paper);
+  --color-accent: var(--brand-sun);
+  --color-accent-content: var(--brand-ink);
+  --color-neutral: var(--brand-ink);
+  --color-neutral-content: var(--brand-paper);
+  --color-info: #91a3ff;
+  --color-info-content: #14151f;
+  --color-success: #4caf7d;
+  --color-success-content: #14151f;
+  --color-warning: var(--warning);
+  --color-warning-content: #14151f;
+  --color-error: var(--danger);
+  --color-error-content: #14151f;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme inline {
+  --font-sans: var(--font);
+  --font-display: var(--font-display);
+  --font-mono: var(--mono);
+  --color-slate-bg: var(--bg);
+  --color-slate-surface: var(--surface);
+  --color-slate-surface-2: var(--surface-2);
+  --color-slate-text: var(--text);
+  --color-slate-muted: var(--muted);
+  --color-slate-border: var(--border);
+  --color-slate-accent: var(--accent);
+  --color-slate-accent-soft: var(--accent-soft);
+  --color-slate-danger: var(--danger);
+  --color-slate-warning: var(--warning);
+  --color-brand-ink: #17181c;
+  --color-brand-paper: #fbfaf7;
+  --color-brand-stone: #e9e4d8;
+  --color-brand-cobalt: #3f57d4;
+  --color-brand-cobalt-bright: #4f6bf0;
+  --color-brand-sun: #f2b84b;
+  --radius-island: 12px;
+  --shadow-island: 0 1px 2px rgba(20, 20, 18, 0.05), 0 10px 30px rgba(20, 20, 18, 0.07);
+}

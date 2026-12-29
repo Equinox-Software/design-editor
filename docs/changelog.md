@@ -51,6 +51,13 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
   boxes while they load, and the boxes can be seen on cards.
 - **Recording** - records only the page of the Live tab where the browser can, stops with
   one click, and never shows what is typed into password fields.
+- **First-run tour** - on the first start of the editor on a system, a short
+  and skippable tour introduces the canvas, tools, layers, inspector and views.
+  It remembers on that browser that it was seen, and can be opened again from
+  Settings, the menu or the command palette.
+- **Faster editing on large designs** - dragging, panning and selecting stay
+  responsive in big files, text-heavy layouts and design checks run several
+  times faster, and panels reuse their work when nothing visible changed.
 - **Subtle interface polish** - controls respond with gentle hover and press
   transitions, panels, dialogs, menus and toasts open softly, all motion turns
   off with reduced motion, and title hints on controls show as small floating

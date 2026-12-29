@@ -56,6 +56,7 @@ import { renderChecks } from "./features/checks/checks-panel.ts";
 import { renderOverview } from "./features/overview/overview.ts";
 import { renderScreens } from "./features/screens/screens.ts";
 import { renderTokens } from "./features/tokens/tokens.ts";
+import { maybeShowTour, showTour } from "./features/tour/tour.ts";
 import { createTrackingView } from "./features/tracking/tracking-view.ts";
 import { createTranslationsView } from "./features/translations/translations-view.ts";
 import { registerApp } from "./platform/app-shell.ts";
@@ -127,6 +128,7 @@ const settings = createSettingsPanel(editor, views, preferences, looks, {
     docs: () => openDocs(),
     changelog: () => openDocs("changelog"),
     shortcuts: () => openDocs("shortcuts"),
+    tour: () => actions.tour(),
     theme: () => {
       showCanvas();
       theme.open();
@@ -267,6 +269,7 @@ const actions: Actions = {
   clearGuides: rulers.clearGuides,
   openTheme: () => theme.open(),
   docs: openDocs,
+  tour: () => void showTour({ storage: browserLocal }),
 };
 
 const openPalette = createPalette($<HTMLDialogElement>("#palette"), () => collectCommands(editor, actions, views, looks.framework()));
@@ -365,4 +368,4 @@ installTooltips(document, window);
 render();
 camera.fitDesign();
 registerApp();
-void tools.firstStart();
+if (isReview || !maybeShowTour({ storage: browserLocal, onDone: () => void tools.firstStart() })) void tools.firstStart();

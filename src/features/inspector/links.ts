@@ -1,6 +1,6 @@
 // Where the selected layer leads.
 
-import { linksOf, type Outcome, readFlow, screenOfNode, setLinks } from "../../core/flow.ts";
+import { flowOf, linksOf, type Outcome, screenOfNode, setLinks } from "../../core/flow.ts";
 import { type DesignNode, findNode } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
 import { el } from "../../ui/dom.ts";
@@ -14,7 +14,7 @@ export function goToScreen(screen: string, state?: string): void {
 /** Where the selected layer leads, under which conditions, with a canvas picker. */
 export function renderLinkInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
   const box = section(container, "Link");
-  const { screens } = readFlow(editor.doc);
+  const { screens } = flowOf(editor);
   const outcomes = linksOf(node);
 
   const change = (run: (outcomes: Outcome[]) => Outcome[]): void =>

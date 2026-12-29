@@ -1,6 +1,6 @@
 // The screen and state a frame stands for.
 
-import { addScreenState, readFlow, screenIdOf } from "../../core/flow.ts";
+import { addScreenState, flowOf, screenIdOf } from "../../core/flow.ts";
 import { type DesignNode, findNode } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
 import { placeOnMap, screenMapOf } from "../../exchange/screen-map.ts";
@@ -13,7 +13,7 @@ export function renderScreenInspector(editor: Editor, container: HTMLElement, no
   if (node.type !== "frame" || !editor.doc.root.includes(node)) return;
   const box = section(container, "Screen");
 
-  const place = placeOnMap(screenMapOf(readFlow(editor.doc), editor.doc), screenIdOf(node), { w: 250, h: 170 });
+  const place = placeOnMap(screenMapOf(flowOf(editor), editor.doc), screenIdOf(node), { w: 250, h: 170 });
   if (place) {
     const picture = el("div", "screen-place");
     picture.innerHTML = place.svg;

@@ -21,11 +21,13 @@ export function createChecks(editor: Editor): Checks {
   const countLines = browserLineCounter();
   let revision = -1;
   let cache: CheckFinding[] = [];
+  let shown: CheckFinding[] | null = null;
 
   const findings = (): CheckFinding[] => {
-    if (revision !== editor.docRevision) {
+    const waitsForRelease = editor.isPending() && revision !== -1;
+    if (revision !== editor.docRevision && !waitsForRelease) {
       revision = editor.docRevision;
-      cache = designChecks(editor.doc, countLines);
+      cache = designChecks(editor.doc, countLines, editor.layout());
     }
     return cache;
   };
@@ -34,6 +36,8 @@ export function createChecks(editor: Editor): Checks {
     findings,
     renderButton() {
       const all = findings();
+      if (all === shown) return;
+      shown = all;
       const errors = all.filter((finding) => finding.severity === "error").length;
       const warnings = all.length - errors;
       button.dataset.status = errors > 0 ? "errors" : warnings > 0 ? "warnings" : "ok";

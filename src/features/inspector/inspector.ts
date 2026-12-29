@@ -32,14 +32,17 @@ export function syncInspectorGeometry(editor: Editor, container: HTMLElement): v
   if (!node) return;
   for (const label of ["X", "Y", "W", "H"] as const) {
     const input = container.querySelector<HTMLInputElement>(`[data-geometry="${label}"] input`);
-    if (input) input.value = String(node[label.toLowerCase() as "x" | "y" | "w" | "h"]);
+    const value = String(node[label.toLowerCase() as "x" | "y" | "w" | "h"]);
+    if (input && input.value !== value) input.value = value;
   }
 }
 
 export function renderInspector(editor: Editor, container: HTMLElement, framework: Framework = "mui"): void {
-  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${editor.cropId ?? ""}:${icons.revision}:${editor.trackedRevision}:${framework}`)) return;
-  container.replaceChildren();
   const ids = editor.selectedIds();
+  const node = ids.length === 1 ? editor.layout().get(ids[0])?.node ?? findNode(editor.doc.root, ids[0]) : null;
+  const iconRevision = node?.type === "icon" ? icons.revision : 0;
+  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${editor.cropId ?? ""}:${iconRevision}:${editor.trackedRevision}:${framework}`, editor)) return;
+  container.replaceChildren();
 
   if (ids.length === 0) {
     container.appendChild(emptyHint());
@@ -51,7 +54,6 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
     return;
   }
 
-  const node = findNode(editor.doc.root, ids[0]);
   if (!node) return;
 
   const title = el("div", "insp-title");

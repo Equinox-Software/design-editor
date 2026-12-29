@@ -39,9 +39,11 @@ export function createTopBar(editor: Editor, camera: Camera): () => void {
   }
 
   return () => {
-    zoom.textContent = `${Math.round(editor.view.zoom * 100)}%`;
+    const zoomText = `${Math.round(editor.view.zoom * 100)}%`;
+    if (zoom.textContent !== zoomText) zoom.textContent = zoomText;
     undo.disabled = !editor.canUndo();
     redo.disabled = !editor.canRedo();
-    if (document.activeElement !== name) name.value = editor.doc.name || "untitled";
+    const nameText = editor.doc.name || "untitled";
+    if (document.activeElement !== name && name.value !== nameText) name.value = nameText;
   };
 }

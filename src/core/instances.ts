@@ -372,11 +372,14 @@ export function followMasters(doc: DesignDoc, before: ComponentsBefore): FollowR
 }
 
 export function hasComponents(doc: DesignDoc): boolean {
-  let found = false;
-  walkNodes(doc.root, (node) => {
-    if (node.master || node.instance) found = true;
-  });
-  return found;
+  const visit = (nodes: DesignNode[]): boolean => {
+    for (const node of nodes) {
+      if (node.master || node.instance) return true;
+      if (visit(node.children)) return true;
+    }
+    return false;
+  };
+  return visit(doc.root);
 }
 
 // ------------------------------------------------------------ actions

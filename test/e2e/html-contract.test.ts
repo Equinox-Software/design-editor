@@ -66,8 +66,11 @@ describe("index.html and app shell contract", () => {
 describe("styles.css contract", () => {
   test("every custom property used is defined in CSS, the theme or inline by the app", async () => {
     const css = await readStylesheet(join(root, "styles.css"));
-    const used = new Set([...css.matchAll(/var\(--([A-Za-z0-9_-]+)/g)].map((match) => match[1]));
+    // Uses with a fallback (var(--x, ...)) are safe without a declaration.
+    const used = new Set([...css.matchAll(/var\(--([A-Za-z0-9_-]+)\s*\)/g)].map((match) => match[1]));
     const defined = new Set([...css.matchAll(/--([A-Za-z0-9_-]+)\s*:/g)].map((match) => match[1]));
+    // Tailwind and daisyUI register many internal custom properties via @property.
+    for (const match of css.matchAll(/@property\s+--([A-Za-z0-9_-]+)/g)) defined.add(match[1]);
     for (const name of THEME_VARS) defined.add(name.slice(2));
     // These are written inline by the renderer or components at runtime.
     const runtime = new Set(["drop-indent", "zoom"]);
@@ -88,7 +91,7 @@ describe("styles.css contract", () => {
   test("lists every file of styles", async () => {
     const list = await readFile(join(root, "styles.css"), "utf8");
     const listed = [...list.matchAll(/"\.\/styles\/([^"]+)"/g)].map((match) => match[1]);
-    expect(listed.sort()).toEqual((await readdir(join(root, "styles"))).sort());
+    expect(listed.sort()).toEqual((await readdir(join(root, "styles"))).filter((file) => file !== "tailwind.css").sort());
   });
 
   test("all CSS brace blocks close", async () => {

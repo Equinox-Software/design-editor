@@ -115,6 +115,7 @@ const ICONS = {
   bell: '<path d="M4 7a4 4 0 0 1 8 0c0 3 1.2 4 1.2 4H2.8S4 10 4 7zM6.7 13.3a1.5 1.5 0 0 0 2.6 0"/>',
   app: '<path d="M8 2.5v7.5M4.8 7 8 10.2 11.2 7M3 13.3h10"/>',
   appearance: '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11M8 8l3.8-3.8"/>',
+  tour: '<path d="M8 1.7l1.9 4.4 4.4 1.9-4.4 1.9L8 14.3l-1.9-4.4L1.7 8l4.4-1.9z"/>',
   changelog: '<path d="M8 3.5v9M3.5 8h9"/><circle cx="8" cy="8" r="5.5"/>',
   help: '<circle cx="8" cy="8" r="5.5"/><path d="M6.3 6.3a1.8 1.8 0 1 1 2.7 1.5c-.6.4-1 .8-1 1.7M8 11.4h.1"/>',
 } as const;
@@ -193,6 +194,7 @@ const PAGE: Section[] = [
     rows: [],
     content: ({ links }) => linkList(false, [
       ["docs", "Documentation", "All guides in the Docs view", ICONS.files, links?.docs],
+      ["tour", "Welcome tour", "A short tour of the canvas, layers and inspector", ICONS.tour, links?.tour],
       ["changelog", "Changelog", "What changed and when", ICONS.changelog, links?.changelog],
       ["shortcuts", "Keyboard shortcuts", "Every key in one table", ICONS.keyboard, links?.shortcuts],
     ]),
@@ -208,6 +210,7 @@ export interface SettingsLinks {
   changelog(): void;
   shortcuts?(): void;
   theme?(): void;
+  tour?(): void;
 }
 
 /** The project of the open design, whose own settings come first on the page. */

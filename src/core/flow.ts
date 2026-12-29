@@ -99,6 +99,7 @@ export interface FlowReport {
 export function readFlow(doc: DesignDoc): FlowReport {
   const screens = new Map<string, FlowScreen>();
   const frameScreen = new Map<string, FlowScreen>();
+  const frameState = new Map<string, string>();
 
   for (const frame of doc.root) {
     if (frame.type !== "frame") continue;
@@ -112,6 +113,7 @@ export function readFlow(doc: DesignDoc): FlowReport {
     frameScreen.set(frame.id, screen);
     if (frame.screen?.start) screen.start = true;
     const stateName = screenStateOf(frame);
+    frameState.set(frame.id, stateName);
     let state = screen.states.find((candidate) => candidate.name === stateName);
     if (!state) {
       state = { name: stateName, frameIds: [] };
@@ -120,33 +122,13 @@ export function readFlow(doc: DesignDoc): FlowReport {
     state.frameIds.push(frame.id);
   }
 
-  // Every node knows its screen and the path that reaches it.
-  const nodeScreen = new Map<string, FlowScreen>();
-  const nodeState = new Map<string, string>();
-  const nodePath = new Map<string, string[]>();
-  for (const frame of doc.root) {
-    if (frame.type !== "frame") continue;
-    const screen = frameScreen.get(frame.id)!;
-    const stateName = screenStateOf(frame);
-    const visit = (nodes: DesignNode[], trail: string[]): void => {
-      for (const node of nodes) {
-        const next = [...trail, node.name];
-        nodeScreen.set(node.id, screen);
-        nodeState.set(node.id, stateName);
-        nodePath.set(node.id, next);
-        visit(node.children, next);
-      }
-    };
-    visit([frame], []);
-  }
-
   const edges: FlowEdge[] = [];
   const looseLinks: DesignNode[] = [];
   const undecided: DesignNode[] = [];
-  walkNodes(doc.root, (node) => {
+  const trail: string[] = [];
+  const recordLinks = (node: DesignNode, screen: FlowScreen | null, stateName: string | undefined): void => {
     const links = linksOf(node);
     if (links.length === 0) return;
-    const screen = nodeScreen.get(node.id);
     if (!screen) {
       looseLinks.push(node);
       return;
@@ -156,18 +138,28 @@ export function readFlow(doc: DesignDoc): FlowReport {
       const edge: FlowEdge = {
         from: screen.id,
         to: link.screen,
-        fromState: nodeState.get(node.id) ?? DEFAULT_STATE,
+        fromState: stateName ?? DEFAULT_STATE,
         ...(link.state ? { toState: link.state } : {}),
         ...(link.when ? { when: link.when } : {}),
         nodeId: node.id,
         nodeName: node.name,
-        path: nodePath.get(node.id) ?? [node.name],
+        path: [...trail, node.name],
       };
       edges.push(edge);
       screen.outgoing.push(edge);
       screens.get(link.screen)?.incoming.push(edge);
     }
-  });
+  };
+  const visit = (node: DesignNode, screen: FlowScreen | null, stateName: string | undefined): void => {
+    recordLinks(node, screen, stateName);
+    trail.push(node.name);
+    for (const child of node.children) visit(child, screen, stateName);
+    trail.pop();
+  };
+  for (const root of doc.root) {
+    if (root.type === "frame") visit(root, frameScreen.get(root.id)!, frameState.get(root.id));
+    else visit(root, null, undefined);
+  }
 
   const starts = [...screens.values()].filter((screen) => screen.start);
   const start = starts[0]?.id ?? null;
@@ -227,8 +219,8 @@ export function readFlow(doc: DesignDoc): FlowReport {
   if (start) {
     const reached = new Set<string>([start]);
     const queue = [start];
-    while (queue.length > 0) {
-      const current = queue.shift()!;
+    for (let head = 0; head < queue.length; head += 1) {
+      const current = queue[head];
       for (const edge of screens.get(current)?.outgoing ?? []) {
         if (!screens.has(edge.to) || reached.has(edge.to)) continue;
         reached.add(edge.to);
@@ -359,6 +351,17 @@ export function flowToJson(report: FlowReport): {
       path: edge.path,
     })),
   };
+}
+
+const flows = new WeakMap<DesignDoc, { revision: number; report: FlowReport }>();
+
+/** The flow of an open design, read once per change and shared by everything that shows it. */
+export function flowOf({ doc, docRevision }: { doc: DesignDoc; docRevision: number }): FlowReport {
+  const known = flows.get(doc);
+  if (known?.revision === docRevision) return known.report;
+  const report = readFlow(doc);
+  flows.set(doc, { revision: docRevision, report });
+  return report;
 }
 
 /** One-line counts for headers. */

@@ -160,6 +160,45 @@ describe("bundled set", () => {
     expect(catalog.failure("ic")).toBeNull();
   });
 
+  test("failed loads are not retried automatically, but can be retried after clearing the failure", async () => {
+    const calls: string[] = [];
+    const catalog = new IconCatalog({
+      fetch: async (input: string | URL | Request) => {
+        calls.push(String(input));
+        return new Response("boom", { status: 500, statusText: "Server Error" });
+      },
+    });
+    await catalog.loadCollection("ic");
+    expect(calls).toHaveLength(1);
+    await catalog.loadCollection("ic");
+    await catalog.loadCollection("ic");
+    expect(calls).toHaveLength(1);
+
+    await catalog.loadCollections();
+    expect(calls).toHaveLength(2);
+    await catalog.loadCollections();
+    await catalog.loadCollections();
+    expect(calls).toHaveLength(2);
+
+    catalog.collectionNames("mdi");
+    await catalog.loadCollection("mdi");
+    await catalog.loadCollection("mdi");
+    catalog.collectionNames("mdi");
+    expect(calls).toHaveLength(3);
+    expect(calls.filter((url) => url.includes("/collection?prefix=mdi"))).toHaveLength(1);
+
+    catalog.search("home");
+    await catalog.loadSearch("home");
+    catalog.search("home");
+    await catalog.loadSearch("home");
+    expect(calls).toHaveLength(4);
+    expect(calls.filter((url) => url.includes("/search"))).toHaveLength(1);
+
+    catalog.clearFailure("ic");
+    await catalog.loadCollection("ic");
+    expect(calls.filter((url) => url.includes("icons-ic"))).toHaveLength(2);
+  });
+
   test("rejects data that is not an icon set", () => {
     expect(() => parseIconSet("{}")).toThrow(/not an Iconify icon set/);
     expect(() => parseIconSet("null")).toThrow(/not an Iconify icon set/);
