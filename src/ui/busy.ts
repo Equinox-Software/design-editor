@@ -1,0 +1,32 @@
+// A pulsing bar at the top of the window while something loads that has no place of its own to say so.
+
+import { el } from "./dom.ts";
+
+/** Work that is done sooner shows nothing, so the bar does not flicker. */
+const SHOWN_AFTER = 150;
+
+let running = 0;
+let timer: ReturnType<typeof setTimeout> | undefined;
+let bar: HTMLElement | null = null;
+
+function show(): void {
+  bar = el("div", "busy-bar");
+  bar.setAttribute("role", "progressbar");
+  bar.setAttribute("aria-label", "Loading");
+  document.body.append(bar);
+}
+
+export async function whileBusy<T>(work: Promise<T>): Promise<T> {
+  running += 1;
+  if (running === 1) timer = setTimeout(show, SHOWN_AFTER);
+  try {
+    return await work;
+  } finally {
+    running -= 1;
+    if (running === 0) {
+      clearTimeout(timer);
+      bar?.remove();
+      bar = null;
+    }
+  }
+}

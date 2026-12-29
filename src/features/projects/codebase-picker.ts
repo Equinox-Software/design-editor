@@ -48,7 +48,7 @@ export function openCodebasePicker({ request, hooks, reload }: ProjectsContext, 
       return;
     }
     connect.disabled = true;
-    say(status, "Connecting…");
+    say(status, "Connecting…", "busy");
     void connectCodebase(name, path, request).then(
       async () => {
         dismiss();

@@ -71,7 +71,10 @@ function drawFiles({ hooks, openFile }: ProjectsContext, project: ProjectInfo): 
   const active = hooks.active();
   const files = el("div", "project-files");
   for (const file of project.files) {
-    const row = button("project-file", "", () => void openFile(project.name, file.path));
+    const row = button("project-file", "", () => {
+      row.setAttribute("aria-busy", "true");
+      void openFile(project.name, file.path).finally(() => row.removeAttribute("aria-busy"));
+    });
     const isActive = active?.project === project.name && active.path === file.path;
     row.classList.toggle("active", isActive);
     if (isActive) row.setAttribute("aria-current", "true");

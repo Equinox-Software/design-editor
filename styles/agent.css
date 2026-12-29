@@ -44,19 +44,7 @@
   margin-right: 6px;
   border-radius: 50%;
   background: var(--accent);
-  animation: agent-pulse 1.4s ease-in-out infinite;
-}
-
-@keyframes agent-pulse {
-  50% {
-    opacity: 0.25;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .agent-working::before {
-    animation: none;
-  }
+  animation: loading-pulse 1.4s ease-in-out infinite;
 }
 
 .settings-value {

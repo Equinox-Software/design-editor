@@ -165,7 +165,7 @@ function drawChooser({ request, hooks }: ProjectsContext, code: CodeHooks, proje
 
   const drawDesign = async (ids: string[], mode: "open" | "add"): Promise<void> => {
     for (const element of foot.querySelectorAll("button")) element.disabled = true;
-    foot.prepend(el("span", "projects-note", `Drawing ${ids.length} ${ids.length === 1 ? "screen" : "screens"}…`));
+    foot.prepend(el("span", "projects-note loading", `Drawing ${ids.length} ${ids.length === 1 ? "screen" : "screens"}…`));
     try {
       const result = await drawCodeScreens(project.name, ids, code.options(), project.name, request);
       hooks.openCode?.(project.name, freePath(project), result, mode);

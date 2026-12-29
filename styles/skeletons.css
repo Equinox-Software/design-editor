@@ -21,17 +21,9 @@
   position: relative;
   overflow: hidden;
   border-radius: 5px;
-  background: color-mix(in srgb, var(--text) 9%, transparent);
+  background: color-mix(in srgb, var(--text) 16%, transparent);
   flex: none;
-}
-
-.skeleton::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 12%, transparent), transparent);
-  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+  animation: loading-pulse 1.4s ease-in-out infinite;
 }
 
 .skeleton-pill {
@@ -49,18 +41,40 @@
   min-width: 0;
 }
 
-@keyframes skeleton-shimmer {
-  100% {
-    transform: translateX(100%);
+/* Loading fades in place and moves nothing, so it also runs with reduced motion:
+   Windows asks for that when its animation effects are off. */
+@keyframes loading-pulse {
+  50% {
+    opacity: 0.3;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .skeleton::after {
-    animation: none;
-    opacity: 0.45;
-  }
+.loading::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: loading-pulse 1.4s ease-in-out infinite;
+}
 
+.project-file[aria-busy="true"] {
+  animation: loading-pulse 1.4s ease-in-out infinite;
+}
+
+.busy-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 3px;
+  background: var(--accent);
+  pointer-events: none;
+  animation: loading-pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
   .node[data-motion="spin"]::before,
   .node[data-motion="pulse"] {
     animation: none;

@@ -48,7 +48,7 @@ function askToInstall(title: string, missing: ToolInfo[], { request = fetch, pol
     install.disabled = wanted().length === 0;
   };
   const installRow = async (row: Row): Promise<void> => {
-    say(row.status, "Installing… This can take a few minutes.", "info");
+    say(row.status, "Installing… This can take a few minutes.", "busy");
     const failure = await installTool(row.tool.id, request, pollMs).catch(errorMessage);
     row.isDone = failure === null;
     if (failure === null) say(row.status, "Installed", "success");

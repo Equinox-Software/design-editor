@@ -114,7 +114,7 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     row.replaceChildren(
       el("span", "codebase-label", "Git"),
       address,
-      el("span", `git-state${value.ahead > 0 ? " waiting" : ""}`, state),
+      el("span", `git-state${isBusy ? " loading" : value.ahead > 0 ? " waiting" : ""}`, state),
       push,
       pull,
       glyphButton("link-btn", "pencil", "Change", "Change the repository or branch", () => void setUp(project)),

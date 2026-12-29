@@ -142,8 +142,8 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
   const cancel = el("button", "ghost-btn", "Close");
   cancel.type = "button";
 
-  const show = (text: string, isError = false): void => {
-    say(message, text, isError ? "error" : null);
+  const show = (text: string, level: "error" | "busy" | null = null): void => {
+    say(message, text, level);
     preview.classList.toggle("busy", text !== "");
   };
   const forget = (): void => {
@@ -160,7 +160,7 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
     );
     summary.textContent = reportSummary(report);
     if (report.screens.length === 0) return show("There are no screens to export yet.");
-    show("Typesetting…");
+    show("Typesetting…", "busy");
     const drawn = picturesOf(report, textWidth);
     const body = new FormData();
     for (const [key, picture] of drawn) {
@@ -184,7 +184,7 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
       }),
     );
     const slow = window.setTimeout(
-      () => !signal.aborted && show("Typesetting… The first time takes a few minutes, while LaTeX fetches the packages it needs."),
+      () => !signal.aborted && show("Typesetting… The first time takes a few minutes, while LaTeX fetches the packages it needs.", "busy"),
       SLOW,
     );
     const response = await fetch("/api/document", { method: "POST", body, signal }).finally(() => window.clearTimeout(slow));
@@ -208,7 +208,7 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
     const control = (running = new AbortController());
     timer = window.setTimeout(() => {
       typeset(control.signal).catch((cause: unknown) => {
-        if (!control.signal.aborted) show(`Could not typeset the document: ${errorMessage(cause)}`, true);
+        if (!control.signal.aborted) show(`Could not typeset the document: ${errorMessage(cause)}`, "error");
       });
     }, TYPESET_DELAY);
   };
@@ -298,17 +298,17 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
     const isThere = await installLatex();
     if (!dialog.isConnected) return;
     if (isThere) return start();
-    show(NO_LATEX, true);
+    show(NO_LATEX, "error");
     message.append(button("ghost-btn small", "Install LaTeX…", () => void offerLatex()));
   };
   const start = async (): Promise<void> => {
-    show("Looking for LaTeX…");
+    show("Looking for LaTeX…", "busy");
     const reason = await obstacle();
     if (!dialog.isConnected) return;
     canTypeset = reason === null;
     if (canTypeset) draw();
     else if (reason === NO_LATEX) await offerLatex();
-    else show(reason!, true);
+    else show(reason!, "error");
   };
   void start();
 }

@@ -18,10 +18,11 @@ export function levelIcon(level: Level): Element {
   return icon;
 }
 
-/** Shows a text in an element: as a message of a level, else plain. */
-export function say(element: HTMLElement, text: string, level: Level | null = null): void {
+/** Shows a text in an element: as a message of a level, pulsing while something is busy, else plain. */
+export function say(element: HTMLElement, text: string, level: Level | "busy" | null = null): void {
   element.classList.remove("alert", ...LEVELS.map((name) => `alert-${name}`));
-  if (!level || !text) {
+  element.classList.toggle("loading", level === "busy" && text !== "");
+  if (!level || level === "busy" || !text) {
     element.replaceChildren(text);
     return;
   }

@@ -1,4 +1,4 @@
-// Shimmering layout placeholders for views whose content loads asynchronously.
+// Pulsing layout placeholders for views whose content loads asynchronously.
 // Each kind mirrors the shape of the real content so the layout does not jump.
 
 export type SkeletonKind =

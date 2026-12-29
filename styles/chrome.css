@@ -126,8 +126,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .with-glyph.is-busy .glyph {
-    animation: none;
-    opacity: 0.5;
+    animation: loading-pulse 1.4s ease-in-out infinite;
   }
 }
 

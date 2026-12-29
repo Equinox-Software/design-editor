@@ -119,7 +119,7 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
       submit.disabled = true;
       say(status, "");
       try {
-        const project = await page.submit((text) => say(status, text));
+        const project = await page.submit((text) => say(status, text, "busy"));
         if (look) await setProjectLook(project.name, look, request);
         hooks.toast(`Created ${project.name}`, "success");
         close?.();

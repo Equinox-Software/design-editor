@@ -4,6 +4,7 @@ import { type HistoryEntry, listVersions, readFileAt, readVersion, restoreVersio
 import { highlightHtml } from "../../exchange/highlight.ts";
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox, say } from "../../ui/alert.ts";
+import { whileBusy } from "../../ui/busy.ts";
 import { button, el } from "../../ui/dom.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
 import { formatRelativeDate } from "../../ui/readable.ts";
@@ -101,7 +102,7 @@ function restoreButton({ request, hooks, reload, openFile }: ProjectsContext, pr
     }
     restore.disabled = true;
     restore.textContent = "Restoring…";
-    void restoreVersion(project, entry.hash, request).then(
+    void whileBusy(restoreVersion(project, entry.hash, request)).then(
       async () => {
         hooks.toast(`Restored ${entry.short} in ${project}`, "success");
         await reload();
@@ -126,7 +127,7 @@ function compareButton({ request, hooks }: ProjectsContext, project: string, ent
   const file = hooks.active();
   if (!compareVersion || file?.project !== project) return null;
   const compare = button("link-btn", "", () => {
-    void readFileAt(project, entry.hash, file.path, request).then(
+    void whileBusy(readFileAt(project, entry.hash, file.path, request)).then(
       (text) => compareVersion(project, file.path, entry, text),
       (cause) => hooks.toast(errorMessage(cause), "error"),
     );

@@ -5,6 +5,7 @@ import { listProjects, type ProjectInfo, type ProjectsPayload, readProjectFile, 
 import type { Look } from "../../core/looks.ts";
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox } from "../../ui/alert.ts";
+import { whileBusy } from "../../ui/busy.ts";
 import { brandMarkSrc } from "../../ui/brand.ts";
 import { button, el } from "../../ui/dom.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
@@ -46,7 +47,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
 
   const openFile = async (project: string, path: string): Promise<void> => {
     try {
-      const { text, version } = await readProjectFile(project, path, request);
+      const { text, version } = await whileBusy(readProjectFile(project, path, request));
       hooks.openFile(project, path, text, version);
     } catch (cause) {
       hooks.toast(`Could not open ${project}/${path}: ${errorMessage(cause)}`, "error");
@@ -55,7 +56,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
 
   const setLook = async (name: string, look: Look | null): Promise<void> => {
     try {
-      const updated = await setProjectLook(name, look, request);
+      const updated = await whileBusy(setProjectLook(name, look, request));
       if (payload) payload.projects = payload.projects.map((project) => (project.name === name ? updated : project));
       render();
       hooks.lookChanged?.(name, updated.look ?? null);
@@ -76,7 +77,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     render();
     pending = (async () => {
       try {
-        payload = await listProjects(request);
+        payload = await whileBusy(listProjects(request));
         hooks.onProjects?.(payload.projects);
       } catch (cause) {
         error = errorMessage(cause);

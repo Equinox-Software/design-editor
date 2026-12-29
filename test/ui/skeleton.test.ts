@@ -6,7 +6,7 @@ const window = new Window();
 (globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
 
 describe("loading skeletons", () => {
-  test("every kind builds shimmering boxes with a status label", () => {
+  test("every kind builds pulsing boxes with a status label", () => {
     const kinds = [
       "projects",
       "history",
