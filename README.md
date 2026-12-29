@@ -147,17 +147,18 @@ flowchart LR
 
 ![Lines of code by area](docs/assets/codebase-chart.svg)
 
-| Layer | Modules | Responsibility |
-| --- | --- | --- |
-| **Editor UI** | `index.html`, `styles.css`, `src/main.ts`, `src/features/inspector/panels.ts`, `src/canvas/canvas.ts`, `src/canvas/interaction.ts` | Markup, design-system CSS, wiring, reconciling DOM renderer, pointer/keyboard input, panels and inspector |
-| **State & model** | `src/core/model.ts`, `src/core/state.ts`, `src/core/layout.ts`, `src/core/snap.ts`, `src/core/structure.ts`, `src/core/clipboard.ts` | Document tree, selection/undo history, absolute layout with stacks, snapping, grouping and paste |
-| **Pure core** | `src/core/format.ts`, `src/core/checks.ts`, `src/core/flow.ts`, `src/core/components.ts`, `src/core/viewport.ts`, `src/features/agent/agent.ts`, `src/features/agent/agent-diff.ts`, `src/core/find.ts`, `src/exchange/overview.ts` | `.slate` parse/serialize, design checks, screens/links analysis, framework component looks, responsive rules, local command agent and change previews |
-| **Code bridges** | `src/exchange/jsonforms.ts`, `src/core/jsonforms/form-layout.ts`, `src/exchange/egui.ts`, `src/exchange/export-image.ts`, `src/core/icons.ts`, `src/features/icons/icon-browser.ts` | JSONForms UI schema ⇄ design + MUI previews, egui import/export, SVG/PNG mock sheets, icon catalogs |
-| **Preview & live** | `src/canvas/preview.ts`, `src/features/live/live.ts`, `src/features/live/live-bridge.ts`, `src/features/live/live-capture.ts`, `src/features/live/live-shot.ts`, `src/shared/live-protocol.ts` | Device previews and navigation, live app proxy/bridge, in-place style editing, page capture and media capture |
-| **Docs & helpers** | `src/core/i18n.ts`, `src/features/settings/settings.ts`, `src/features/projects/projects.ts`, `src/features/projects/file-session.ts`, `src/features/docs/docs.ts`, `src/exchange/markdown.ts`, `src/exchange/mermaid.ts`, `src/core/theme.ts`, `src/ui/skeleton.ts` | Message catalogs (`.properties` and React `messages.json`), browser settings, workspace client, docs/Markdown/Mermaid rendering, themes, loading skeletons |
-| **Server & workspace** | `serve.ts`, `server/project-server.ts`, `server/docs-server.ts`, `server/live-server.ts`, `scripts/build-static.ts` | On-the-fly bundling, static export, git-versioned projects, docs endpoint, loopback live proxy |
-| **Codebase scanner** | `codebase/scan.ts`, `codebase/java/java-project.ts`, `codebase/java/parser.ts`, `codebase/java/java-ui.ts`, `codebase/java/swt-layout.ts` | Finds Tabris/Java pages and JSONForms forms, runs Java builders/templates and draws screens with translated texts |
-| **MCP & tooling** | `mcp/slate-layout.ts`, `cli/cli.ts`, `src/core/edit.ts`, `src/exchange/raster.ts`, `tools/vendor-icons.ts`, `bench/render.bench.ts` | Editing/flow/JSONForms/PNG MCP tools, the `slate` CLI, pure editing ops, PNG rasterizer, bundled icon set download, render benchmark |
+| Folder | What it holds |
+| --- | --- |
+| `src/core/` | The design itself: model, `.slate` format, layout, components, screens, checks, texts |
+| `src/exchange/` | Images, PDF, SVG, egui, Mermaid, BPMN and Markdown from and to designs |
+| `src/canvas/`, `src/features/`, `src/ui/`, `styles/` | The canvas, one folder for each panel, and the parts they share |
+| `src/api/`, `src/platform/`, `src/shared/` | Requests to the server, what the browser offers, and what both sides need |
+| `server/`, `workspace/` | Answering the editor, and projects with their versions on disk |
+| `codebase/` | Finding and drawing the screens of Tabris/Java and React apps |
+| `mcp/`, `cli/` | Tools for coding agents and the `slate` command |
+
+Which folder may import from which is fixed, and a test checks it. See
+[Architecture](docs/development.md#architecture) for the rules and where a change goes.
 
 The canvas reconciles its DOM: layers keep their elements between renders and
 only changed properties are written. Panels cache on the document revision, so
@@ -234,7 +235,7 @@ This repository is intentionally agent-friendly: the state model is plain data,
 the layout/MCP layer is pure, and every design can be read and written without
 a browser.
 
-- **Read this first:** [`src/core/format.ts`](src/core/format.ts) (`.slate` grammar),
+- **Read this first:** [`src/core/format/`](src/core/format/) (`.slate` grammar),
   [`src/core/model.ts`](src/core/model.ts) (document types), [`src/core/layout.ts`](src/core/layout.ts)
   (resolved rectangles), [`src/core/checks.ts`](src/core/checks.ts) (design findings).
 - **Use the MCP server:** [`mcp/slate-layout.ts`](mcp/slate-layout.ts) exposes

@@ -19,6 +19,53 @@ developing; reload the page after a change. The canvas reconciles its DOM
 (layers keep their elements; only changed properties are written) and the panels
 cache on the document revision, so re-renders are cheap.
 
+## Architecture
+
+A folder only imports from the folders above it in this table, and features do
+not import each other. `test/architecture.test.ts` checks both, and that no file
+imports itself in a circle.
+
+| Folder | What belongs there |
+| --- | --- |
+| `src/shared/` | Small things the browser and the server both need, such as the messages of the `Live` tab. |
+| `src/core/` | The design: its model, the `.slate` format, layout, components, screens, checks, texts and the `Editor` store. No DOM, no requests. |
+| `src/exchange/` | Turning designs and texts into something else and back: images, PDF, SVG, egui, Mermaid, BPMN, Markdown. |
+| `src/api/` | Requests to the server, one function each. |
+| `src/platform/` | What the browser offers: storage, installing, notifications, PNG files. |
+| `src/ui/` | Parts every panel uses: elements, labelled inputs, dialogs, menus, messages, icons. |
+| `src/canvas/` | Drawing the design and everything people do on it. Each kind of drag has a file in `drags/`. |
+| `src/features/` | One folder for each panel or tab. |
+| `src/main.ts` | Puts the features together. |
+
+The server side builds on `src/shared`, `src/core` and `src/exchange`, and goes
+from one folder to the next in the same way:
+
+| Folder | What belongs there |
+| --- | --- |
+| `codebase/` | Reads the screens of an app: `java/` for Tabris pages, `react/` for components, `scan.ts` for finding them. |
+| `workspace/` | Projects on disk: files, versions, settings and the connected codebase. |
+| `mcp/` | The tools for coding agents, by topic. `slate-layout.ts` starts the server. |
+| `server/` | Answers the requests of the editor. `serve.ts` puts the parts together. |
+| `cli/` | The `slate` command. |
+
+`styles.css` lists the stylesheets in `styles/`, one for each area. The server and
+the builds join them into one file.
+
+Where a change goes:
+
+- **A property of a layer**: the field in `src/core/model.ts`, the lines that read
+  and write it in `src/core/format/properties.ts` and `serialize.ts`, its name in
+  `src/core/format/words.ts`, how it looks in `src/canvas/canvas.ts` and
+  `src/exchange/export-image.ts`, and the input in `src/features/inspector/`.
+- **A tool on the canvas**: `src/canvas/tools.ts`, and `src/canvas/drags/` when it is dragged.
+- **A keyboard shortcut**: `src/canvas/keyboard.ts`.
+- **A request to the server**: the route in `server/project-server.ts`, what it does
+  in `workspace/`, and the function that calls it in `src/api/`.
+- **A tool for agents**: its description in `mcp/definitions.ts`, and the code in the
+  file of its topic.
+- **A panel**: a folder in `src/features/` and a stylesheet in `styles/`. What two
+  panels need goes to `src/ui/`, `src/api/` or `src/core/`.
+
 ## Sharing on your network
 
 To test on a phone or another device on the same Wi-Fi, start the server with
