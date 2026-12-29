@@ -1,0 +1,53 @@
+// The tasks left on layers for a coding agent.
+
+import { describeLayers, tasksOf } from "../../core/agent-tags.ts";
+import { findNode } from "../../core/model.ts";
+import type { Editor } from "../../core/state.ts";
+import { button, el } from "../../ui/dom.ts";
+import { glyphButton } from "../../ui/glyphs.ts";
+
+export interface TaskHost {
+  copy(text: string, what: string): void;
+  jump(id: string): void;
+  canSend(): boolean;
+  send(message: string, title: string): Promise<unknown>;
+}
+
+/** Returns what draws the list. */
+export function createTaskList(editor: Editor, container: HTMLElement, host: TaskHost): () => void {
+  const finishTask = (id: string): void =>
+    editor.update((doc) => {
+      const node = findNode(doc.root, id);
+      if (node) delete node.task;
+    });
+
+  const render = (): void => {
+    const tasks = tasksOf(editor.doc);
+    container.classList.toggle("hidden", tasks.length === 0);
+    if (tasks.length === 0) return;
+    const what = tasks.length === 1 ? "Task" : `${tasks.length} tasks`;
+    const describe = (): string => {
+      const file = editor.file ? `${editor.file.project}/${editor.file.path}` : undefined;
+      return describeLayers(editor.doc, editor.layout(), tasks.map((task) => ({ id: task.node.id, task: task.text })), { file });
+    };
+    const head = el("div", "agent-tasks-head");
+    head.append(el("span", "", tasks.length === 1 ? "1 task for a coding agent" : `${what} for a coding agent`), glyphButton("link-btn", "copy", "Copy", "Copy", () => host.copy(describe(), what)));
+    if (host.canSend()) {
+      const send = button("link-btn", "Send to T3 Code", () => {
+        send.disabled = true;
+        void host.send(`Do ${tasks.length === 1 ? "this task" : "these tasks"} of the design.\n\n${describe()}`, what).finally(() => (send.disabled = false));
+      });
+      head.append(send);
+    }
+    const rows = tasks.map((task) => {
+      const row = el("div", "agent-task");
+      const go = button("agent-task-go", "", () => host.jump(task.node.id));
+      go.append(el("span", "agent-task-text", task.text), el("small", "", task.path));
+      row.append(go, glyphButton("link-btn", "check", "Done", "Done", () => finishTask(task.node.id)));
+      return row;
+    });
+    container.replaceChildren(head, ...rows);
+  };
+
+  return render;
+}
