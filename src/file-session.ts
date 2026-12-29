@@ -7,6 +7,7 @@ import { parseWithLibraries } from "./library.ts";
 import type { DesignDoc } from "./model.ts";
 import { ask } from "./dialog.ts";
 import { readProjectFile, SaveConflict, saveProjectFile } from "./projects.ts";
+import { safeLocalStorage } from "./design-storage.ts";
 
 /** A short stand-in for a design's text, to notice changes without keeping a copy of it. */
 export function fingerprint(text: string): string {
@@ -55,21 +56,30 @@ export interface FileSession {
 const message = (cause: unknown): string => (cause instanceof Error ? cause.message : String(cause));
 
 export function createFileSession(editor: Editor, hooks: FileSessionHooks): FileSession {
+  const local = safeLocalStorage();
   let dirty = false;
   let busy: Promise<boolean> | null = null;
   /** A newer version that was already asked about. */
   let declined: string | null = null;
 
+  const rememberFile = (file: OpenFile | null): void => {
+    if (!local) return;
+    try {
+      if (file) local.setItem(FILE_KEY, JSON.stringify(file));
+      else local.removeItem(FILE_KEY);
+    } catch {
+      // Storage may be full or unavailable; the open design still works.
+    }
+  };
+
   const setFile = (file: OpenFile | null): void => {
     editor.file = file;
-    if (file) localStorage.setItem(FILE_KEY, JSON.stringify(file));
-    else localStorage.removeItem(FILE_KEY);
+    rememberFile(file);
   };
 
   const check = (text = serializeDesign(editor.doc)): void => {
     const { file } = editor;
-    if (file) localStorage.setItem(FILE_KEY, JSON.stringify(file));
-    else localStorage.removeItem(FILE_KEY);
+    rememberFile(file);
     dirty = file !== null && file.saved !== fingerprint(text);
     hooks.changed();
   };

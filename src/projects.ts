@@ -4,6 +4,7 @@
 // workspace's git history and the codebase it is connected to, and the wizard
 // creates a project from a template or imports one from git or a local folder.
 
+import { brandMarkSrc } from "./brand.ts";
 import { FRAMEWORKS, frameworkLabel, type Framework } from "./components.ts";
 import { skeleton } from "./skeleton.ts";
 
@@ -857,7 +858,7 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     if (payload.projects.length === 0) {
       const empty = el("div", "projects-empty");
       const mark = el("img", "brand-mark projects-empty-mark") as HTMLImageElement;
-      mark.src = "./favicon.svg";
+      mark.src = brandMarkSrc();
       mark.alt = "";
       mark.width = 36;
       mark.height = 36;

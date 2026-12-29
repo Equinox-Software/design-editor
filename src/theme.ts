@@ -192,13 +192,21 @@ export function themeJson(state: ThemeState): string {
   return JSON.stringify({ mode: state.mode, base: state.base, colors: state.colors }, null, 2);
 }
 
-export function loadTheme(storage: Pick<Storage, "getItem">): ThemeState | null {
-  const raw = storage.getItem(THEME_STORAGE_KEY);
-  return raw ? parseThemeJson(raw) : null;
+export function loadTheme(storage: Pick<Storage, "getItem"> | null): ThemeState | null {
+  try {
+    const raw = storage?.getItem(THEME_STORAGE_KEY);
+    return raw ? parseThemeJson(raw) : null;
+  } catch {
+    return null;
+  }
 }
 
-export function saveTheme(storage: Pick<Storage, "setItem">, state: ThemeState): void {
-  storage.setItem(THEME_STORAGE_KEY, themeJson(state));
+export function saveTheme(storage: Pick<Storage, "setItem"> | null, state: ThemeState): void {
+  try {
+    storage?.setItem(THEME_STORAGE_KEY, themeJson(state));
+  } catch {
+    // Storage may be full or unavailable (for example from a local file).
+  }
 }
 
 // ------------------------------------------------------------ applying

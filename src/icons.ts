@@ -6,6 +6,7 @@
 // bumps, so an async load can repaint the canvas and the panels.
 
 import type { IconRef } from "./model.ts";
+import { decodeBase64Bytes, embeddedAssets } from "./embedded.ts";
 
 export const MUI_VARIANTS = ["filled", "outlined", "rounded", "sharp", "twoTone"] as const;
 export type MuiVariant = (typeof MUI_VARIANTS)[number];
@@ -223,11 +224,15 @@ export class IconCatalog {
     if (this.mui) return Promise.resolve();
     this.muiPending ??= (async () => {
       try {
-        const response = await this.request(this.muiUrl);
-        if (!response.ok) throw new Error(`${response.status} ${response.statusText} for ${this.muiUrl}`);
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        const data = parseMuiData(await gunzipText(bytes));
-        this.mui = data;
+        const embedded = embeddedAssets()?.muiIconsGzipBase64;
+        if (embedded) {
+          this.mui = parseMuiData(await gunzipText(decodeBase64Bytes(embedded)));
+        } else {
+          const response = await this.request(this.muiUrl);
+          if (!response.ok) throw new Error(`${response.status} ${response.statusText} for ${this.muiUrl}`);
+          const bytes = new Uint8Array(await response.arrayBuffer());
+          this.mui = parseMuiData(await gunzipText(bytes));
+        }
         this.errors.delete("mui");
       } catch (error) {
         this.errors.set("mui", error instanceof Error ? error.message : String(error));

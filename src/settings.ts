@@ -1,6 +1,8 @@
 // The editor's own settings, kept in the browser. Themes and preview sizes are
 // not settings: they belong to the look of the page (theme.ts, preview.ts).
 
+import { brandMarkSrc } from "./brand.ts";
+
 export interface Settings {
   snapCenters: boolean;
   snapEdges: boolean;
@@ -70,17 +72,21 @@ export function readSettings(raw: unknown): Settings {
 
 const KEY = "slate.settings";
 
-export function loadSettings(storage: Pick<Storage, "getItem">): Settings {
+export function loadSettings(storage: Pick<Storage, "getItem"> | null): Settings {
   try {
-    return readSettings(JSON.parse(storage.getItem(KEY) ?? "null"));
+    return readSettings(JSON.parse(storage?.getItem(KEY) ?? "null"));
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
 }
 
-export function saveSettings(storage: Pick<Storage, "setItem">, settings: Settings): void {
+export function saveSettings(storage: Pick<Storage, "setItem"> | null, settings: Settings): void {
   const changed = Object.entries(settings).filter(([key, value]) => value !== DEFAULT_SETTINGS[key as keyof Settings]);
-  storage.setItem(KEY, JSON.stringify(Object.fromEntries(changed)));
+  try {
+    storage?.setItem(KEY, JSON.stringify(Object.fromEntries(changed)));
+  } catch {
+    // Storage may be full or unavailable (for example from a local file).
+  }
 }
 
 // ------------------------------------------------------------ the page
@@ -296,7 +302,7 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
     brand.className = "settings-brand";
     const mark = document.createElement("img");
     mark.className = "brand-mark";
-    mark.src = "./favicon.svg";
+    mark.src = brandMarkSrc();
     mark.alt = "";
     mark.width = 24;
     mark.height = 24;

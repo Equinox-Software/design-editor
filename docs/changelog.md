@@ -4,6 +4,17 @@ User-visible changes to the Slate design editor, newest first. One section per
 day with changes; internal work (refactors, tests, tooling, deployment) is left
 out. The same page is rendered by the editor's **Docs** view (settings → Changelog).
 
+## 2026-12-29
+
+### Added
+
+- **Single-file static build** - `bun run build` now writes a self-contained
+  `dist/index.html` with the styles, client, Slate mark, docs and MUI icon
+  catalog embedded, so Slate runs by opening that one file from disk or sharing
+  it: canvas, icons, docs, preview, checks, themes and local file open/save work
+  without a server. Projects, screens from code and the Live proxy still need
+  the Bun server.
+
 ## 2026-12-28
 
 ### Added

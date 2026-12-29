@@ -2,6 +2,7 @@
 // selected one into the panel. Loading, empty and error states are handled
 // here so the panel never shows a blank box.
 
+import { embeddedAssets } from "./embedded.ts";
 import { renderMarkdown } from "./markdown.ts";
 import { renderMermaid } from "./mermaid.ts";
 import { skeleton } from "./skeleton.ts";
@@ -58,6 +59,14 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
     renderNav();
     article.replaceChildren(skeleton("docs"));
     try {
+      const embedded = embeddedAssets()?.docs;
+      if (embedded) {
+        const page = embedded.pages[slug];
+        if (page === undefined) throw new Error(`No page named "${slug}"`);
+        article.innerHTML = renderMarkdown(page, { mermaid: renderMermaid });
+        article.scrollTop = 0;
+        return;
+      }
       const response = await fetch(docsUrl(`api/docs/${encodeURIComponent(slug)}`));
       if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
       article.innerHTML = renderMarkdown(await response.text(), { mermaid: renderMermaid });
@@ -84,9 +93,14 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement, summary: 
     nav.replaceChildren(skeleton("docs-nav"));
     article.replaceChildren(skeleton("docs"));
     try {
-      const response = await fetch(docsUrl("api/docs"));
-      if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-      entries = (await response.json()) as DocEntry[];
+      const embedded = embeddedAssets()?.docs;
+      if (embedded) {
+        entries = embedded.entries;
+      } else {
+        const response = await fetch(docsUrl("api/docs"));
+        if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+        entries = (await response.json()) as DocEntry[];
+      }
       if (entries.length === 0) {
         summary.textContent = "";
         nav.replaceChildren();

@@ -3,6 +3,7 @@
 // a panel while it contains the focused element so typing never gets lost.
 
 import type { Editor } from "./state.ts";
+import { brandMarkSrc } from "./brand.ts";
 import type { ComponentProperty, DesignNode, IconRef, ImageFit, JsonFormsElement, ResizeRule, SizingMode, StackAlign, StackJustify } from "./model.ts";
 import { DEVICES, findNode, findParent, IMAGE_URL, imageOf, RESIZE_X, RESIZE_Y, resolveColor, walkNodes } from "./model.ts";
 import { boundsOf, clipsContent, computeLayout, type LayoutEntry } from "./layout.ts";
@@ -1908,8 +1909,9 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
 
   if (ids.length === 0) {
     const empty = el("div", "insp-empty");
+    const brandSrc = brandMarkSrc().replace(/&/g, "&amp;").replace(/"/g, "&quot;");
     empty.innerHTML =
-      '<div class="insp-empty-brand"><img src="./favicon.svg" alt="" width="24" height="24" /><strong>Slate</strong></div>' +
+      `<div class="insp-empty-brand"><img src="${brandSrc}" alt="" width="24" height="24" /><strong>Slate</strong></div>` +
       '<p class="insp-empty-tagline">Design lives next to code</p>' +
       '<p class="insp-empty-hint">Select a layer on the canvas to edit its layout, type and style.</p>' +
       '<div class="insp-empty-keys"><kbd>V</kbd> select &nbsp; <kbd>R</kbd> rectangle &nbsp; <kbd>T</kbd> text<br />' +

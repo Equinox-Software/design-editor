@@ -109,7 +109,27 @@ async function gunzip(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 const reviewMode = new URLSearchParams(location.search).get("view") === "review";
 
 const browserLocal = safeLocalStorage();
-const browserDatabase = typeof indexedDB === "undefined" ? null : indexedDbKeyValue(indexedDB);
+const browserDatabase = (() => {
+  try {
+    return typeof indexedDB === "undefined" ? null : indexedDbKeyValue(indexedDB);
+  } catch {
+    return null;
+  }
+})();
+function readLocal(key: string): string | null {
+  try {
+    return browserLocal?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+function writeLocal(key: string, value: string): void {
+  try {
+    browserLocal?.setItem(key, value);
+  } catch {
+    // Storage may be full or unavailable; the choice still applies this session.
+  }
+}
 const designStorage = createDesignStorage({ local: browserLocal, backend: browserDatabase });
 const recoveryStore = createRecoveryStore({ local: browserLocal, backend: browserDatabase, limit: 6, intervalMs: 120_000 });
 
@@ -683,7 +703,7 @@ function setLook(look: Look): void {
   if (look === "design") delete stage.dataset.look;
   else stage.dataset.look = look;
   for (const select of lookSelects) select.value = look;
-  localStorage.setItem(LOOK_KEY, look);
+  writeLocal(LOOK_KEY, look);
 }
 
 /** The framework of the open project, or the last chosen look for other designs. */
@@ -772,11 +792,11 @@ for (const select of lookSelects) {
   select.append(...LOOKS.map((look) => new Option(look.label, look.id)));
   select.addEventListener("change", () => void chooseLook(select.value as Look));
 }
-const savedLook = LOOKS.find((look) => look.id === localStorage.getItem(LOOK_KEY))?.id ?? "design";
+const savedLook = LOOKS.find((look) => look.id === readLocal(LOOK_KEY))?.id ?? "design";
 setLook(savedLook);
 shownFramework = isFramework(savedLook) ? savedLook : "mui";
 
-let settings = loadSettings(localStorage);
+let settings = loadSettings(browserLocal);
 
 function applySettings(next: Settings): void {
   settings = next;
@@ -789,7 +809,7 @@ function applySettings(next: Settings): void {
 
 function changeSettings(next: Settings): void {
   applySettings(next);
-  saveSettings(localStorage, next);
+  saveSettings(browserLocal, next);
 }
 applySettings(settings);
 function openDocs(slug?: string): void {
@@ -817,10 +837,10 @@ const PANELS_KEY = "slate.panels";
 function setPanelsShown(shown: boolean): void {
   if (shown) delete stage.dataset.panels;
   else stage.dataset.panels = "off";
-  localStorage.setItem(PANELS_KEY, shown ? "on" : "off");
+  writeLocal(PANELS_KEY, shown ? "on" : "off");
 }
 const togglePanels = (): void => setPanelsShown(stage.dataset.panels === "off");
-setPanelsShown(localStorage.getItem(PANELS_KEY) !== "off");
+setPanelsShown(readLocal(PANELS_KEY) !== "off");
 
 const layersFilter = $<HTMLInputElement>("#layers-filter");
 layersFilter.addEventListener("input", () => setLayerFilter(editor, layersList, layersFilter.value));
@@ -1520,14 +1540,14 @@ $<HTMLButtonElement>("#rust-download").addEventListener("click", () => {
 // ------------------------------------------------------------ theme
 
 const prefersDark = matchMedia("(prefers-color-scheme: dark)");
-const savedTheme = loadTheme(localStorage);
+const savedTheme = loadTheme(browserLocal);
 let themeState: ThemeState = savedTheme ?? defaultTheme(prefersDark.matches);
 /** True while nothing explicit has been chosen, so the system can still flip it. */
 let followsSystem = !savedTheme;
 
 // A company default ships as company-theme.json next to index.html; a user's
-// own choice always wins over it.
-if (!savedTheme) {
+// own choice always wins over it. Local files cannot fetch a sibling file.
+if (!savedTheme && location.protocol !== "file:") {
   try {
     const response = await fetch("./company-theme.json");
     if (response.ok) {
@@ -1587,7 +1607,7 @@ function syncThemePanel(): void {
 function commitTheme(): void {
   followsSystem = false;
   applyTheme(document.documentElement, themeState);
-  saveTheme(localStorage, themeState);
+  saveTheme(browserLocal, themeState);
   syncThemePanel();
 }
 

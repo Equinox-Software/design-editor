@@ -61,12 +61,19 @@ required asset in the Android APK.
 
 ## Static export and deployment
 
-`build-static.ts` bundles the client into `dist/app.js`, copies `index.html`,
-`styles.css` and the icon data, and pre-renders what the Docs view fetches:
-`docs/index.json` plus one Markdown file per page. The generated `vercel.json`
-rewrites `/api/docs` to those files, so the client's URLs are the same locally
-and on Vercel. Projects, screens from code and the Live tab's proxy need the
-server and are not part of the static export.
+`build-static.ts` bundles the client and writes `dist/index.html` as a
+self-contained single file: the stylesheet, client bundle, Slate mark, Docs
+pages and the MUI icon catalog are embedded (the favicon becomes a data URL),
+so you can open `dist/index.html` directly from disk or copy that one file
+somewhere else and run the editor without a server. The canvas, icons, docs,
+preview, checks, themes and local file open/save work this way.
+
+The export also keeps the separate `dist/app.js`, `styles.css`, `favicon.svg`,
+`data/` and pre-rendered `docs/` files (`docs/index.json` plus one Markdown
+file per page) with a generated `vercel.json` that rewrites `/api/docs` to
+them, so static hosting, the Android WebView asset mapping and the smoke checks
+keep their usual paths. Projects, screens from code and the Live tab's proxy
+need the server and are not part of the static export.
 
 `.github/workflows/ci.yml` typechecks, tests and builds every push. It also
 deploys `main` to Vercel when the repository variable `DEPLOY_TO_VERCEL` is

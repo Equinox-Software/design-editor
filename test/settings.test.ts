@@ -22,6 +22,13 @@ describe("settings", () => {
     expect(readSettings({ autoSaveInterval: "5" }).autoSaveInterval).toBe(DEFAULT_SETTINGS.autoSaveInterval);
   });
 
+  test("storage failures fall back quietly for local files", () => {
+    expect(loadSettings(null)).toEqual(DEFAULT_SETTINGS);
+    expect(() => saveSettings(null, { ...DEFAULT_SETTINGS, autoSave: true })).not.toThrow();
+    expect(loadSettings({ getItem: () => { throw new Error("blocked"); } })).toEqual(DEFAULT_SETTINGS);
+    expect(() => saveSettings({ setItem: () => { throw new Error("quota"); } }, { ...DEFAULT_SETTINGS, autoSave: true })).not.toThrow();
+  });
+
   test("a screen is its width and height", () => {
     expect(parseScreen("390x844")).toEqual({ width: 390, height: 844 });
   });

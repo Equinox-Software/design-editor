@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { createDocsView, docsUrl } from "../src/docs.ts";
+import type { EmbeddedAssets } from "../src/embedded.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
 (globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
@@ -143,5 +144,72 @@ describe("docs cross-links", () => {
 
     expect(article.querySelector("h1")?.textContent).toBe("Two");
     expect(nav.querySelector("button.active")?.textContent).toBe("Two");
+  });
+});
+
+describe("docs embedded in a single-file build", () => {
+  test("opens pages from the embedded assets without fetching", async () => {
+    const originalFetchNow = globalThis.fetch;
+    const holder = globalThis as unknown as { __SLATE_ASSETS__?: EmbeddedAssets };
+    const previous = holder.__SLATE_ASSETS__;
+    holder.__SLATE_ASSETS__ = {
+      docs: {
+        entries: [
+          { slug: "README", title: "Home" },
+          { slug: "factory", title: "Factory" },
+        ],
+        pages: {
+          README: "# Home\n\nHello **embedded** world",
+          factory: "# Factory\n\nFrom one file",
+        },
+      },
+    };
+    globalThis.fetch = (async () => {
+      throw new Error("offline");
+    }) as typeof fetch;
+    try {
+      const { nav, article, summary } = elements();
+      const view = createDocsView(nav, article, summary);
+      view.show();
+      await flush();
+      expect(summary.textContent).toBe("2 pages");
+      expect([...nav.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["Home", "Factory"]);
+      expect(article.querySelector("h1")?.textContent).toBe("Home");
+      expect(article.querySelector("strong")?.textContent).toBe("embedded");
+      expect(article.querySelector(".docs-error")).toBeNull();
+      nav.querySelectorAll("button")[1].click();
+      await flush();
+      expect(article.querySelector("h1")?.textContent).toBe("Factory");
+      expect(article.querySelector(".docs-error")).toBeNull();
+    } finally {
+      globalThis.fetch = originalFetchNow;
+      if (previous === undefined) delete holder.__SLATE_ASSETS__;
+      else holder.__SLATE_ASSETS__ = previous;
+    }
+  });
+
+  test("an unknown embedded page shows an error instead of fetching", async () => {
+    const originalFetchNow = globalThis.fetch;
+    const holder = globalThis as unknown as { __SLATE_ASSETS__?: EmbeddedAssets };
+    const previous = holder.__SLATE_ASSETS__;
+    holder.__SLATE_ASSETS__ = {
+      docs: { entries: [{ slug: "README", title: "Home" }], pages: { README: "# Home" } },
+    };
+    globalThis.fetch = (async () => {
+      throw new Error("offline");
+    }) as typeof fetch;
+    try {
+      const { nav, article } = elements();
+      const view = createDocsView(nav, article, elements().summary);
+      view.show();
+      await flush();
+      view.show("missing");
+      await flush();
+      expect(article.querySelector(".docs-error")?.textContent).toContain('Could not load "missing"');
+    } finally {
+      globalThis.fetch = originalFetchNow;
+      if (previous === undefined) delete holder.__SLATE_ASSETS__;
+      else holder.__SLATE_ASSETS__ = previous;
+    }
   });
 });
