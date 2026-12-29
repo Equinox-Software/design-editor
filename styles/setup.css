@@ -1,0 +1,46 @@
+/* ---------- offering missing programs ---------- */
+
+.ask.setup {
+  width: min(480px, calc(100vw - 32px));
+}
+
+.setup-tools {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.setup-tools li {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.setup-tools label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.setup-tools label > span {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.setup-tools small {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+
+.setup-status:empty {
+  display: none;
+}
+
+.ask .setup-status {
+  margin: 8px 0 0;
+}

@@ -21,8 +21,12 @@ export date and the page number. The version is the git hash of the last save.
 
 ## LaTeX
 
-The PDF is typeset by LaTeX on your machine. Install one of these and start the editor
-again:
+The PDF is typeset by LaTeX on your machine. When there is none, the export asks whether to
+install Tectonic. Slate downloads it from its GitHub releases, checks that it is the expected
+file, and puts it into its own folder, `~/.local/share/slate/tools`. It needs no administrator
+rights.
+
+To use another LaTeX, install it yourself and start the editor again:
 
 | | How |
 | --- | --- |

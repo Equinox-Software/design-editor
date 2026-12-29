@@ -18,6 +18,7 @@ import { $, containsFocus, isShown } from "./page.ts";
 import type { Preferences } from "./preferences.ts";
 import { parseInProject } from "./storage.ts";
 import { toast } from "./toast.ts";
+import type { ToolsSetup } from "./tools-setup.ts";
 import type { Views } from "./views.ts";
 
 /** How often the file is looked at for changes from elsewhere. */
@@ -29,6 +30,7 @@ export interface ProjectFilesParts {
   looks: Looks;
   preferences: Preferences;
   comparisons: Comparisons;
+  tools: ToolsSetup;
   stage: HTMLElement;
   closeDrawers(): void;
 }
@@ -49,7 +51,7 @@ export interface ProjectFiles {
   openList(): void;
 }
 
-export function createProjectFiles(editor: Editor, { camera, views, looks, preferences, comparisons, stage, closeDrawers }: ProjectFilesParts, hooks: ProjectFilesHooks): ProjectFiles {
+export function createProjectFiles(editor: Editor, { camera, views, looks, preferences, comparisons, tools, stage, closeDrawers }: ProjectFilesParts, hooks: ProjectFilesHooks): ProjectFiles {
   const panel = $("#projects-panel");
   const toggle = $<HTMLButtonElement>("#projects-toggle");
   const badge = $<HTMLButtonElement>("#project-badge");
@@ -58,6 +60,7 @@ export function createProjectFiles(editor: Editor, { camera, views, looks, prefe
 
   const git = createGitView({
     toast,
+    prepare: tools.forPushing,
     pulled: (project) => {
       void projects.reload();
       if (editor.file?.project === project) void session.refresh();
@@ -157,6 +160,7 @@ export function createProjectFiles(editor: Editor, { camera, views, looks, prefe
     if (!isOpen) return;
     closeDrawers();
     projects.show();
+    void tools.forVersions();
   };
   const close = (): void => {
     setOpen(false);

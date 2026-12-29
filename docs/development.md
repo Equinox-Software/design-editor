@@ -197,6 +197,7 @@ and panel costs on growing documents before and after a change.
 | `SLATE_NO_OPEN` | `1` keeps a packaged Slate from opening the browser. |
 | `SLATE_PROJECTS` | The folder of the projects. |
 | `SLATE_LATEX` | The LaTeX program for the [PDF export](pdf-export.md). |
+| `SLATE_TOOLS` | The folder for programs Slate installs itself, such as Tectonic. |
 | `SLATE_ATLASSIAN_FILE` | The file with the sign-in for Jira and Confluence. |
 | `T3_BIN` | The command line tool of T3 Code. |
 

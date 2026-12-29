@@ -106,6 +106,9 @@ records the old files as a new version. History is never rewritten.
 An imported git repository keeps its own history, and new versions are added on top. Versions
 carry the git name and email of the machine, or `Slate` when none is set up.
 
+Without Git on the machine, designs are saved but there are no versions. Slate then offers to install
+it, with winget on Windows, Homebrew on a Mac, or the package manager of a Linux desktop.
+
 ## Pushing to a git provider
 
 `Push to a git provider` in the project's settings takes the address of a repository on GitHub,

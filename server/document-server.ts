@@ -11,6 +11,7 @@ import { embeddedFile } from "../workspace/assets.ts";
 import { isLocalRequest } from "./local-requests.ts";
 import { projectFileAt, projectHistory } from "../workspace/versions.ts";
 import { projectsRoot } from "../workspace/files.ts";
+import { findLatex } from "../workspace/tools.ts";
 import { parseDesign } from "../src/core/format/parse.ts";
 import { serializeDesign } from "../src/core/format/serialize.ts";
 import { FONT_ROLES, isFontData, type FontRole } from "../src/core/fonts.ts";
@@ -27,16 +28,9 @@ export interface DocumentRequest {
   pictures: Record<string, { w: number; h: number; areas?: MapArea[] }>;
 }
 
-const ENGINES = ["tectonic", "xelatex", "lualatex"];
 /** The first time, Tectonic fetches the packages it needs. */
 const TIMEOUT = 600_000;
 const PNG = [0x89, 0x50, 0x4e, 0x47];
-
-/** The LaTeX to use; `SLATE_LATEX` may name another one. */
-export function findLatex(env: Record<string, string | undefined> = process.env): string | null {
-  if (env.SLATE_LATEX) return Bun.which(env.SLATE_LATEX, { PATH: env.PATH }) ?? null;
-  return ENGINES.map((name) => Bun.which(name, { PATH: env.PATH })).find((path) => path !== null) ?? null;
-}
 
 /** The design as Slate writes it, so that only its content counts. */
 function canonical(text: string): string {

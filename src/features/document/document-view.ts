@@ -2,7 +2,7 @@
 // pages as LaTeX on the editor's server typeset them.
 
 import { errorMessage } from "../../shared/text.ts";
-import { el } from "../../ui/dom.ts";
+import { button, el } from "../../ui/dom.ts";
 import { say, type Toast } from "../../ui/alert.ts";
 import type { Editor } from "../../core/state.ts";
 import { estimateTextWidth, type TextWidth } from "../../exchange/export-image.ts";
@@ -93,22 +93,28 @@ function pictureMaker(): (picture: Picture) => Promise<Blob | null> {
   };
 }
 
-const INSTALL = "Slate typesets the PDF with the LaTeX of this machine, and found none. Install Tectonic (tectonic-typesetting.github.io), MiKTeX or TeX Live, then start the editor again.";
+const NO_LATEX = "Slate typesets the PDF with the LaTeX of this machine, and found none.";
 const NO_SERVER = "PDFs are typeset by the editor's own server. Run Slate on your machine to export one.";
 
 /** Why no PDF can be made here; null when it can. */
-async function missingLatex(): Promise<string | null> {
+async function obstacle(): Promise<string | null> {
   const response = await fetch("/api/document").catch(() => null);
   if (!response?.headers.get("content-type")?.includes("json")) return NO_SERVER;
   const { engine, error } = (await response.json()) as { engine?: string | null; error?: string };
-  return error ?? (engine ? null : INSTALL);
+  return error ?? (engine ? null : NO_LATEX);
 }
 
 /** Options are often changed in a row. */
 const TYPESET_DELAY = 350;
 const SLOW = 15_000;
 
-export function openDocumentDialog(editor: Editor, toast: Toast): void {
+export interface DocumentHooks {
+  toast: Toast;
+  /** Offers to install LaTeX; tells whether it is there afterwards. */
+  installLatex(): Promise<boolean>;
+}
+
+export function openDocumentDialog(editor: Editor, { toast, installLatex }: DocumentHooks): void {
   const choice = readChoice();
   const { doc } = editor;
   const selected = new Set(doc.root.filter((frame) => frame.type === "frame" && editor.selection.has(frame.id)).map((frame) => frame.id));
@@ -116,6 +122,7 @@ export function openDocumentDialog(editor: Editor, toast: Toast): void {
   let pdf: { data: Blob; url: string } | null = null;
   let running: AbortController | null = null;
   let timer = 0;
+  let canTypeset = false;
   const textWidth = browserTextWidth();
   const makePicture = pictureMaker();
   const canPreview = navigator.pdfViewerEnabled !== false;
@@ -176,6 +183,7 @@ export function openDocumentDialog(editor: Editor, toast: Toast): void {
 
   const draw = (): void => {
     localStorage.setItem(KEY, JSON.stringify(choice));
+    if (!canTypeset) return;
     running?.abort();
     forget();
     window.clearTimeout(timer);
@@ -250,6 +258,21 @@ export function openDocumentDialog(editor: Editor, toast: Toast): void {
   });
   document.body.append(dialog);
   dialog.showModal();
-  show("Looking for LaTeX…");
-  void missingLatex().then((reason) => (reason ? show(reason, true) : draw()));
+  const offerLatex = async (): Promise<void> => {
+    const isThere = await installLatex();
+    if (!dialog.isConnected) return;
+    if (isThere) return start();
+    show(NO_LATEX, true);
+    message.append(button("ghost-btn small", "Install LaTeX…", () => void offerLatex()));
+  };
+  const start = async (): Promise<void> => {
+    show("Looking for LaTeX…");
+    const reason = await obstacle();
+    if (!dialog.isConnected) return;
+    canTypeset = reason === null;
+    if (canTypeset) draw();
+    else if (reason === NO_LATEX) await offerLatex();
+    else show(reason!, true);
+  };
+  void start();
 }

@@ -31,6 +31,8 @@ export interface GitView {
 
 export interface GitHooks {
   toast: Toast;
+  /** Called before a push; may install Git. */
+  prepare?: () => Promise<void>;
   /** Files of the project were changed by what others pushed. */
   pulled(project: string): void;
 }
@@ -49,7 +51,11 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
 
   const info = (project: string): Promise<RemoteInfo | null> => {
     let found = known.get(project);
-    if (!found) known.set(project, (found = apiRequest<RemoteInfo>(request, remoteUrl(project)).catch(() => null)));
+    if (!found) known.set(project, (found = apiRequest<RemoteInfo>(request, remoteUrl(project)).catch(() => {
+      // Git may be installed later.
+      known.delete(project);
+      return null;
+    })));
     return found;
   };
 
@@ -213,7 +219,10 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
       return row;
     },
     setUp,
-    push: async (project) => ((await info(project))?.url ? exchange(project, "push") : setUp(project)),
+    async push(project) {
+      await hooks.prepare?.();
+      return (await info(project))?.url ? exchange(project, "push") : setUp(project);
+    },
     saved(project) {
       known.delete(project);
       void draw(project);

@@ -23,6 +23,10 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 - **Accessibility and translation checks** - links without a name or with a vague one, the
   same link text for different targets, pictures without a description, fields without a
   label, low contrast of linked icons, missing translations and translations that do not fit.
+- **Missing programs** - on its first start Slate asks whether to install Git, which keeps the versions,
+  and LaTeX, which typesets PDFs, when they are not there. It asks again when an export or a push needs
+  one. Nothing is installed without your permission. See [Export as PDF](pdf-export.md#latex) and
+  [Projects](projects.md#version-history).
 - **Single-file static build** - `bun run build` now writes a self-contained
   `dist/index.html` with the styles, client, Slate mark, docs and MUI icon
   catalog embedded, so Slate runs by opening that one file from disk or sharing

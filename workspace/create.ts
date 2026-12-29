@@ -57,7 +57,7 @@ export async function importGitProject(root: string, input: GitImport): Promise<
   if (await exists(dir)) throw new Error(`"${name}" already exists - choose another name`);
 
   await mkdir(root, { recursive: true });
-  const proc = Bun.spawn(["git", "clone", "--depth", "1", "--", url, dir], { stdout: "pipe", stderr: "pipe" });
+  const proc = Bun.spawn(["git", "clone", "--depth", "1", "--", url, dir], { env: process.env, stdout: "pipe", stderr: "pipe" });
   const [stderr, exitCode] = await Promise.all([new Response(proc.stderr).text(), proc.exited]);
   if (exitCode !== 0) {
     // The directory did not exist before, so everything in it is ours to undo.

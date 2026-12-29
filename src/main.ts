@@ -37,6 +37,7 @@ import { browserLocal, startEditor } from "./app/storage.ts";
 import { createThemePanel, loadStartTheme } from "./app/theme-panel.ts";
 import { toast } from "./app/toast.ts";
 import { createToolbar } from "./app/toolbar.ts";
+import { createToolsSetup } from "./app/tools-setup.ts";
 import { createTopBar } from "./app/top-bar.ts";
 import { createViews } from "./app/views.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas/canvas.ts";
@@ -150,9 +151,10 @@ const live = createLiveView(editor, (id) => {
 const linking = createLinking(editor, stage, viewport, views);
 const tracking = createTrackingView(editor, $("#requirements-body"), $("#requirements-summary"), { toast, jump, linkOnCanvas: linking.start, play: (story) => preview.playStory(story), record: (story) => preview.recordStory(story) });
 const comparisons = createComparisons(editor);
+const tools = createToolsSetup();
 const codeOptions = () => ({ lang: preferences.get().codeLanguage, ...preview.deviceSize() });
 
-const files = createProjectFiles(editor, { camera, views, looks, preferences, comparisons, stage, closeDrawers }, {
+const files = createProjectFiles(editor, { camera, views, looks, preferences, comparisons, tools, stage, closeDrawers }, {
   code: {
     options: codeOptions,
     device: () => preview.device(),
@@ -230,7 +232,7 @@ const actions: Actions = {
   openFile: localFiles.pick,
   openProjects: files.openList,
   save: localFiles.save,
-  exportDocument: () => openDocumentDialog(editor, toast),
+  exportDocument: () => openDocumentDialog(editor, { toast, installLatex: tools.forDocuments }),
   shareLink: (isForReview) => void shareLink(editor.doc, isForReview),
   shareOnNetwork: () => void shareOnLocalNetwork(editor.doc),
   push: () => {
@@ -363,3 +365,4 @@ installTooltips(document, window);
 render();
 camera.fitDesign();
 registerApp();
+void tools.firstStart();

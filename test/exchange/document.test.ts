@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, setDefaultTimeout, test } from
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { findLatex, handleDocumentRequest, pageMarks, type DocumentRequest } from "../../server/document-server.ts";
+import { handleDocumentRequest, pageMarks, type DocumentRequest } from "../../server/document-server.ts";
+import { findLatex } from "../../workspace/tools.ts";
 import { createProject } from "../../workspace/create.ts";
 import { projectHistory } from "../../workspace/versions.ts";
 import { writeProjectFile } from "../../workspace/save.ts";

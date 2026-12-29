@@ -11,7 +11,9 @@ import { handleRemoteRequest } from "./server/git-remote.ts";
 import { handleLiveRequest } from "./server/live-server.ts";
 import { handleProjectsRequest } from "./server/project-server.ts";
 import { readStylesheet } from "./server/stylesheet.ts";
+import { handleToolsRequest } from "./server/tools-server.ts";
 import { embeddedFile, isPackaged } from "./workspace/assets.ts";
+import { extendSearchPath } from "./workspace/tools.ts";
 import { buildServerNetworkInfo, isShareHostname, parseServerOptions } from "./src/shared/network.ts";
 
 const root = import.meta.dir;
@@ -96,6 +98,8 @@ function lanAddresses(): string[] {
   return [...new Set(addresses)];
 }
 
+extendSearchPath();
+
 let listeningPort = 0;
 const start = (port: number) => Bun.serve({
   // Saving a version can keep a request waiting for git on a busy machine.
@@ -132,7 +136,7 @@ const start = (port: number) => Bun.serve({
     if (live) return live;
 
     const address = self.requestIP(request)?.address ?? null;
-    const local = (await handleAgentRequest(request, { address })) ?? (await handleAtlassianRequest(request, { address })) ?? (await handleRemoteRequest(request, { address })) ?? (await handleDocumentRequest(request, { address }));
+    const local = (await handleAgentRequest(request, { address })) ?? (await handleAtlassianRequest(request, { address })) ?? (await handleRemoteRequest(request, { address })) ?? (await handleDocumentRequest(request, { address })) ?? (await handleToolsRequest(request, { address }));
     if (local) return local;
 
     const projects = await handleProjectsRequest(request);
