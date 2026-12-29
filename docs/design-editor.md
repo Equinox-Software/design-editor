@@ -234,16 +234,16 @@ Every project also chooses a **framework** on its project card: `MUI (React)`, `
 `daisyUI (Tailwind)`. It decides which ready-made components there are, and it is the look of a
 project that has not set another one.
 
-The **Components** library lists the components the selected framework has -
-buttons, fields, selects, checkboxes, radios, switches, sliders, chips, cards,
-dialogs, alerts, tabs, menus, lists, avatars, progress bars, spinners, rails,
-dividers, tooltips, tables and skeletons, as far as the framework offers them.
-Click one to add a ready-made layer to the canvas or inside the selected frame;
-the inspector's component picker and command search offer the same set. If a
-design uses a component the chosen framework lacks (for example a table or an
-alert in an `egui` project), switching to that framework asks first and lists
-the missing components; the layers stay, but that framework has no look for
-them and the inspector marks them.
+The **Components** library shows the components the selected framework has, drawn in its look
+and grouped into Input, Display, Navigation, Feedback and Page: 44 for MUI, 49 for daisyUI and
+25 for egui. Search them by name, and click one to add it to the canvas or inside the selected
+frame. A note at the end lists what the framework does not have. The inspector's component
+picker and the command search offer the same set.
+
+Switching the framework warns first when something gets lost: which components the project's
+designs use that the new framework does not have, on which layers, and what the library no
+longer offers. Nothing is deleted. The layers stay as designed, but the framework has no look
+for them and the inspector marks them.
 
 Layers are recognized by name, size and content (`src/core/components.ts`): a layer
 named `... button`, a small box with one centered label, or a low linked box is

@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { renderMockImage } from "../../src/exchange/export-image.ts";
-import { dressNode, isLook, LOOKS } from "../../src/core/looks.ts";
+import { createComponentLayer } from "../../src/core/component-layers.ts";
+import type { ComponentId } from "../../src/core/components.ts";
+import { dressNode, isLook, LOOKS, type Look } from "../../src/core/looks.ts";
 import { createDoc, createNode, type DesignNode } from "../../src/core/model.ts";
 
 const doc = createDoc();
@@ -59,5 +61,27 @@ describe("looks", () => {
   test("knows its own ids", () => {
     expect(LOOKS.every(({ id }) => isLook(id))).toBe(true);
     expect(isLook("bootstrap")).toBe(false);
+  });
+});
+
+describe("active parts of components", () => {
+  const partsOf = (component: ComponentId, look: Look) => {
+    const layer = createComponentLayer(component);
+    const { inherited } = dressNode(createDoc(), layer, false, look);
+    return layer.children.map((child) => dressNode(createDoc(), child, false, look, inherited).node.fill);
+  };
+
+  test("take the color of the library, parts at rest keep theirs", () => {
+    expect(partsOf("pagination", "mui")).toEqual(["none", "#1976D2", "none", "none", "none"]);
+    expect(partsOf("toggle-group", "daisyui")).toEqual(["#422AD5", "none", "none"]);
+    expect(partsOf("stepper", "mui").filter((fill) => fill === "#1976D2")).toHaveLength(2);
+    expect(partsOf("pagination", "design")[1]).toBe("#4F6BF0");
+  });
+
+  test("a progress bar shows its value on a track, and one without a value stays solid", () => {
+    const progress = createComponentLayer("progress");
+    expect(dressNode(createDoc(), progress, false, "mui").node.fill).not.toBe("#1976D2");
+    expect(partsOf("progress", "mui")).toEqual(["#1976D2"]);
+    expect(dressNode(createDoc(), { ...progress, children: [] }, false, "mui").node.fill).toBe("#1976D2");
   });
 });

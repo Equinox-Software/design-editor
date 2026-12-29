@@ -13,6 +13,10 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
   [Texts and translations](translations.md).
 - **BPMN 2.0** - the Screens tab can show the flow as a BPMN process and save it as a
   `.bpmn` file, also with `slate flow export --format bpmn` and over MCP.
+- **More components** - 29 new ones, such as an app bar, a drawer, breadcrumbs, pagination, a
+  stepper, an accordion, a date picker, a rating, a hero and an egui window. The Library shows
+  the ones the project's framework has, drawn in its look, in groups and with a search. See
+  [Component looks and frameworks](design-editor.md#component-looks-and-frameworks).
 - **Accessibility and translation checks** - links without a name or with a vague one, the
   same link text for different targets, pictures without a description, fields without a
   label, low contrast of linked icons, missing translations and translations that do not fit.
@@ -27,6 +31,8 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 - **Screen map** - drawn with icons, states and labels instead of small pictures, in the
   editor and in the PDF, and large enough to read.
+- **Switching the framework** - the warning lists the used components the new framework does not
+  have, on which layers they are, and what the Library no longer offers.
 - **Checks button** - a tick, a warning triangle or an error octagon with the count.
 - **Autosave** - saves once per interval while there are unsaved changes, instead of waiting for
   a pause in the editing. The interval is 30 seconds unless changed.

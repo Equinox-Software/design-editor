@@ -45,7 +45,7 @@ import { addScreen } from "./core/flow.ts";
 import { loadOwnFont } from "./core/fonts.ts";
 import { icons } from "./core/icons.ts";
 import type { IconRef } from "./core/model.ts";
-import { renderComponents } from "./features/components/component-view.ts";
+import { createComponentsView } from "./features/components/component-view.ts";
 import { createDocsView } from "./features/docs/docs.ts";
 import { openDocumentDialog } from "./features/document/document-view.ts";
 import { createFindView } from "./features/find/find-view.ts";
@@ -206,7 +206,7 @@ views.add(
   {
     id: "components",
     panel: $("#components-panel"),
-    render: () => renderComponents(editor, $("#components-body"), $("#components-summary"), {
+    render: createComponentsView(editor, $("#components-body"), $("#components-summary"), {
       jump,
       insert: (name) => {
         showCanvas();

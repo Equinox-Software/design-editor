@@ -3,7 +3,7 @@
 // restyles and which components each framework can show. Pure data, no DOM.
 
 import type { DesignDoc, DesignNode } from "./model.ts";
-import { createNode, resolveColor, walkNodes } from "./model.ts";
+import { resolveColor, walkNodes } from "./model.ts";
 import { luminance, parseHex } from "./theme.ts";
 
 export type Framework = "mui" | "egui" | "daisyui";
@@ -22,71 +22,86 @@ export function frameworkLabel(framework: Framework): string {
   return FRAMEWORKS.find((entry) => entry.id === framework)?.label ?? framework;
 }
 
-export const COMPONENTS = [
-  "button",
-  "input",
-  "textarea",
-  "select",
-  "checkbox",
-  "radio",
-  "switch",
-  "slider",
-  "chip",
-  "card",
-  "dialog",
-  "alert",
-  "tabs",
-  "tab",
-  "menu",
-  "list",
-  "avatar",
-  "progress",
-  "spinner",
-  "knob",
-  "rail",
-  "divider",
-  "tooltip",
-  "table",
-  "skeleton",
-] as const;
-export type ComponentId = (typeof COMPONENTS)[number];
-export type Component = "screen" | ComponentId;
+export const COMPONENT_GROUPS = ["Input", "Display", "Navigation", "Feedback", "Page"] as const;
+export type ComponentGroup = (typeof COMPONENT_GROUPS)[number];
 
-export interface ComponentSpec {
-  id: ComponentId;
+const EVERYWHERE = ["mui", "egui", "daisyui"] as const;
+const WEB = ["mui", "daisyui"] as const;
+
+interface CatalogEntry {
   label: string;
-  /** Frameworks that have this component in their library. */
+  group: ComponentGroup;
+  /** Frameworks that have this component in their library, or in its usual companion such as MUI X or egui_extras. */
   frameworks: readonly Framework[];
   description: string;
 }
 
-export const COMPONENT_SPECS: readonly ComponentSpec[] = [
-  { id: "button", label: "Button", frameworks: ["mui", "egui", "daisyui"], description: "A clickable action." },
-  { id: "input", label: "Text field", frameworks: ["mui", "egui", "daisyui"], description: "Single-line text entry." },
-  { id: "textarea", label: "Text area", frameworks: ["mui", "egui", "daisyui"], description: "Multi-line text entry." },
-  { id: "select", label: "Select", frameworks: ["mui", "egui", "daisyui"], description: "Pick one option from a list." },
-  { id: "checkbox", label: "Checkbox", frameworks: ["mui", "egui", "daisyui"], description: "Toggle one option on or off." },
-  { id: "radio", label: "Radio button", frameworks: ["mui", "egui", "daisyui"], description: "Pick one of several options." },
-  { id: "switch", label: "Switch", frameworks: ["mui", "daisyui"], description: "A sliding on/off toggle." },
-  { id: "slider", label: "Slider", frameworks: ["mui", "egui", "daisyui"], description: "Pick a value along a track." },
-  { id: "chip", label: "Chip", frameworks: ["mui", "daisyui"], description: "A compact label or tag." },
-  { id: "card", label: "Card", frameworks: ["mui", "egui", "daisyui"], description: "A surface holding related content." },
-  { id: "dialog", label: "Dialog", frameworks: ["mui", "egui", "daisyui"], description: "A modal window over the page." },
-  { id: "alert", label: "Alert", frameworks: ["mui", "daisyui"], description: "An inline status or warning banner." },
-  { id: "tabs", label: "Tabs", frameworks: ["mui", "daisyui"], description: "A row of views to switch between." },
-  { id: "tab", label: "Tab", frameworks: ["mui", "daisyui"], description: "One view in a tab row." },
-  { id: "menu", label: "Menu", frameworks: ["mui", "egui", "daisyui"], description: "A list of actions." },
-  { id: "list", label: "List", frameworks: ["mui", "daisyui"], description: "Rows of items." },
-  { id: "avatar", label: "Avatar", frameworks: ["mui", "daisyui"], description: "A person or entity picture." },
-  { id: "progress", label: "Progress bar", frameworks: ["mui", "egui", "daisyui"], description: "Shows how far a task is." },
-  { id: "spinner", label: "Spinner", frameworks: ["mui", "egui", "daisyui"], description: "Shows that something is loading." },
-  { id: "knob", label: "Knob", frameworks: ["egui", "daisyui"], description: "A draggable slider thumb." },
-  { id: "rail", label: "Rail", frameworks: ["mui", "egui", "daisyui"], description: "A narrow side bar." },
-  { id: "divider", label: "Divider", frameworks: ["mui", "egui", "daisyui"], description: "Separates two areas." },
-  { id: "tooltip", label: "Tooltip", frameworks: ["mui", "daisyui"], description: "A short hint on hover." },
-  { id: "table", label: "Table", frameworks: ["mui", "daisyui"], description: "Rows and columns of data." },
-  { id: "skeleton", label: "Skeleton", frameworks: ["mui", "daisyui"], description: "A placeholder while content loads." },
-];
+const CATALOG = {
+  button: { label: "Button", group: "Input", frameworks: EVERYWHERE, description: "A clickable action." },
+  "button-group": { label: "Button group", group: "Input", frameworks: WEB, description: "Related actions in one row." },
+  "toggle-group": { label: "Toggle buttons", group: "Input", frameworks: EVERYWHERE, description: "Pick one of a few options in a row." },
+  fab: { label: "Floating button", group: "Input", frameworks: WEB, description: "The main action of a screen, over its content." },
+  link: { label: "Link", group: "Input", frameworks: EVERYWHERE, description: "A text that leads somewhere." },
+  input: { label: "Text field", group: "Input", frameworks: EVERYWHERE, description: "Single-line text entry." },
+  textarea: { label: "Text area", group: "Input", frameworks: EVERYWHERE, description: "Multi-line text entry." },
+  "number-field": { label: "Number field", group: "Input", frameworks: ["mui", "egui"], description: "A number to type, step or drag." },
+  select: { label: "Select", group: "Input", frameworks: EVERYWHERE, description: "Pick one option from a list." },
+  autocomplete: { label: "Autocomplete", group: "Input", frameworks: ["mui"], description: "A text field that suggests options." },
+  "date-picker": { label: "Date picker", group: "Input", frameworks: EVERYWHERE, description: "Pick a day from a calendar." },
+  "file-input": { label: "File input", group: "Input", frameworks: ["daisyui"], description: "Choose a file to upload." },
+  checkbox: { label: "Checkbox", group: "Input", frameworks: EVERYWHERE, description: "Toggle one option on or off." },
+  radio: { label: "Radio button", group: "Input", frameworks: EVERYWHERE, description: "Pick one of several options." },
+  switch: { label: "Switch", group: "Input", frameworks: WEB, description: "A sliding on/off toggle." },
+  slider: { label: "Slider", group: "Input", frameworks: EVERYWHERE, description: "Pick a value along a track." },
+  knob: { label: "Knob", group: "Input", frameworks: ["egui", "daisyui"], description: "A draggable slider thumb." },
+  rating: { label: "Rating", group: "Input", frameworks: WEB, description: "Stars to give or to show." },
+  "color-button": { label: "Color button", group: "Input", frameworks: ["egui"], description: "Shows a color and opens its picker." },
+  card: { label: "Card", group: "Display", frameworks: EVERYWHERE, description: "A surface holding related content." },
+  chip: { label: "Chip", group: "Display", frameworks: WEB, description: "A compact label or tag." },
+  badge: { label: "Badge", group: "Display", frameworks: WEB, description: "A small count on something else." },
+  avatar: { label: "Avatar", group: "Display", frameworks: WEB, description: "A person or entity picture." },
+  list: { label: "List", group: "Display", frameworks: WEB, description: "Rows of items." },
+  table: { label: "Table", group: "Display", frameworks: WEB, description: "Rows and columns of data." },
+  "tree-view": { label: "Tree view", group: "Display", frameworks: ["mui"], description: "Nested items to open and close." },
+  accordion: { label: "Accordion", group: "Display", frameworks: EVERYWHERE, description: "Sections to open and close." },
+  stat: { label: "Stat", group: "Display", frameworks: ["daisyui"], description: "One important number with its trend." },
+  timeline: { label: "Timeline", group: "Display", frameworks: WEB, description: "Events in the order they happened." },
+  carousel: { label: "Carousel", group: "Display", frameworks: ["daisyui"], description: "Pictures to flip through." },
+  chat: { label: "Chat bubble", group: "Display", frameworks: ["daisyui"], description: "One message of a conversation." },
+  kbd: { label: "Key", group: "Display", frameworks: ["daisyui"], description: "A key of the keyboard." },
+  divider: { label: "Divider", group: "Display", frameworks: EVERYWHERE, description: "Separates two areas." },
+  "app-bar": { label: "App bar", group: "Navigation", frameworks: EVERYWHERE, description: "The bar at the top with title and actions." },
+  drawer: { label: "Drawer", group: "Navigation", frameworks: EVERYWHERE, description: "A side panel with navigation." },
+  "bottom-nav": { label: "Bottom navigation", group: "Navigation", frameworks: WEB, description: "The main areas at the bottom of a phone." },
+  rail: { label: "Rail", group: "Navigation", frameworks: EVERYWHERE, description: "A narrow side bar." },
+  tabs: { label: "Tabs", group: "Navigation", frameworks: WEB, description: "A row of views to switch between." },
+  tab: { label: "Tab", group: "Navigation", frameworks: WEB, description: "One view in a tab row." },
+  menu: { label: "Menu", group: "Navigation", frameworks: EVERYWHERE, description: "A list of actions." },
+  breadcrumbs: { label: "Breadcrumbs", group: "Navigation", frameworks: WEB, description: "The way to the current page." },
+  pagination: { label: "Pagination", group: "Navigation", frameworks: WEB, description: "Moves between pages of results." },
+  stepper: { label: "Stepper", group: "Navigation", frameworks: WEB, description: "Where someone is in a process." },
+  dialog: { label: "Dialog", group: "Feedback", frameworks: EVERYWHERE, description: "A modal window over the page." },
+  window: { label: "Window", group: "Feedback", frameworks: ["egui"], description: "A window to move and resize." },
+  alert: { label: "Alert", group: "Feedback", frameworks: WEB, description: "An inline status or warning banner." },
+  snackbar: { label: "Snackbar", group: "Feedback", frameworks: WEB, description: "A short message that goes away by itself." },
+  tooltip: { label: "Tooltip", group: "Feedback", frameworks: EVERYWHERE, description: "A short hint on hover." },
+  progress: { label: "Progress bar", group: "Feedback", frameworks: EVERYWHERE, description: "Shows how far a task is." },
+  "radial-progress": { label: "Progress ring", group: "Feedback", frameworks: WEB, description: "Shows how far a task is, in a circle." },
+  spinner: { label: "Spinner", group: "Feedback", frameworks: EVERYWHERE, description: "Shows that something is loading." },
+  skeleton: { label: "Skeleton", group: "Feedback", frameworks: WEB, description: "A placeholder while content loads." },
+  hero: { label: "Hero", group: "Page", frameworks: ["daisyui"], description: "The large opening of a page." },
+  footer: { label: "Footer", group: "Page", frameworks: ["daisyui"], description: "Links and legal notes at the end of a page." },
+} satisfies Record<string, CatalogEntry>;
+
+export type ComponentId = keyof typeof CATALOG;
+export type Component = "screen" | ComponentId;
+export const COMPONENTS = Object.keys(CATALOG) as ComponentId[];
+
+export interface ComponentSpec extends CatalogEntry {
+  id: ComponentId;
+}
+
+export const COMPONENT_SPECS: readonly ComponentSpec[] = COMPONENTS.map((id) => ({ id, ...CATALOG[id] }));
 
 const SPECS = new Map(COMPONENT_SPECS.map((spec) => [spec.id, spec]));
 
@@ -106,6 +121,11 @@ export function supportsComponent(framework: Framework, component: string): bool
 /** Every component the framework offers, in catalog order. */
 export function componentsFor(framework: Framework): ComponentSpec[] {
   return COMPONENT_SPECS.filter((spec) => spec.frameworks.includes(framework));
+}
+
+/** Every component of the catalog the framework lacks, in catalog order. */
+export function componentsLacking(framework: Framework): ComponentSpec[] {
+  return COMPONENT_SPECS.filter((spec) => !supportsComponent(framework, spec.id));
 }
 
 /** Tallest layer that still reads as a button or a text field. */
@@ -151,6 +171,10 @@ function recognize(node: DesignNode, isRoot: boolean): Component | null {
   if (/\b(list)\b/i.test(node.name)) return "list";
   if (/\b(slider|range)\b/i.test(node.name) && node.h <= 40) return "slider";
   if (/\b(switch|toggle)\b/i.test(node.name) && node.w <= 80) return "switch";
+  if (/\bbreadcrumbs\b/i.test(node.name)) return "breadcrumbs";
+  if (/\bpagination\b/i.test(node.name)) return "pagination";
+  if (/\bstepper\b/i.test(node.name)) return "stepper";
+  if (/\baccordion\b/i.test(node.name)) return "accordion";
   if (!drawnBox(node)) return null;
   if (/\b(check ?box|box)\b/i.test(node.name) && node.w <= 28 && node.h <= 28) return "checkbox";
   if (/\b(text ?area|multiline)\b/i.test(node.name)) return "textarea";
@@ -187,237 +211,4 @@ export function missingComponents(doc: DesignDoc, framework: Framework): Missing
     missing.set(component, [...(missing.get(component) ?? []), node.name]);
   });
   return COMPONENTS.filter((component) => missing.has(component)).map((component) => ({ component, layers: missing.get(component)! }));
-}
-
-export function missingSummary(missing: readonly MissingComponent[]): string {
-  return missing
-    .map(({ component, layers }) => {
-      const shown = layers.slice(0, 3).join(", ");
-      const more = layers.length > 3 ? ` and ${layers.length - 3} more` : "";
-      const count = layers.length === 1 ? "" : ` (${layers.length})`;
-      return `${componentLabel(component).toLowerCase()}${count}: ${shown}${more}`;
-    })
-    .join("; ");
-}
-
-// ------------------------------------------------------- component layers
-
-const text = (name: string, value: string, x: number, y: number, w: number, h: number, extra: Partial<DesignNode> = {}): DesignNode =>
-  createNode("text", { name, text: value, x, y, w, h, fill: "none", fontSize: 14, ...extra });
-
-const box = (type: "frame" | "rect" | "ellipse", name: string, x: number, y: number, w: number, h: number, extra: Partial<DesignNode> = {}): DesignNode =>
-  createNode(type, { name, x, y, w, h, ...extra });
-
-const BUTTON_FILL = "#4F6BF0";
-
-/** A ready-made layer for a framework component, placed at the origin. */
-export function createComponentLayer(component: ComponentId): DesignNode {
-  switch (component) {
-    case "button":
-      return box("frame", "Button", 0, 0, 120, 40, {
-        fill: BUTTON_FILL,
-        radius: 8,
-        component: "button",
-        children: [text("Label", "Button", 0, 10, 120, 20, { align: "center", textColor: "#FFFFFF", fontSize: 14, fontWeight: 600 })],
-      });
-    case "input":
-      return box("frame", "Input", 0, 0, 240, 44, {
-        fill: "#FFFFFF",
-        border: { color: "#C4C7CF", width: 1 },
-        radius: 8,
-        component: "input",
-        children: [text("Placeholder", "Placeholder", 12, 12, 216, 20, { textColor: "#6B6F7A" })],
-      });
-    case "textarea":
-      return box("frame", "Text area", 0, 0, 240, 96, {
-        fill: "#FFFFFF",
-        border: { color: "#C4C7CF", width: 1 },
-        radius: 8,
-        component: "textarea",
-        children: [text("Placeholder", "Write a message…", 12, 12, 216, 72, { textColor: "#6B6F7A" })],
-      });
-    case "select":
-      return box("frame", "Select", 0, 0, 200, 44, {
-        fill: "#FFFFFF",
-        border: { color: "#C4C7CF", width: 1 },
-        radius: 8,
-        component: "select",
-        children: [text("Value", "Choose…", 12, 12, 160, 20, { textColor: "#6B6F7A" }), text("Chevron", "▾", 172, 12, 16, 20, { align: "center", textColor: "#6B6F7A" })],
-      });
-    case "checkbox":
-      return box("frame", "Checkbox", 0, 0, 160, 24, {
-        fill: "none",
-        component: "none",
-        children: [
-          box("rect", "Checkbox box", 0, 2, 20, 20, { fill: "#FFFFFF", border: { color: "#C4C7CF", width: 1 }, radius: 4, component: "checkbox" }),
-          text("Label", "Checkbox", 28, 2, 132, 20),
-        ],
-      });
-    case "radio":
-      return box("frame", "Radio", 0, 0, 160, 24, {
-        fill: "none",
-        component: "none",
-        children: [
-          box("ellipse", "Radio button", 0, 2, 20, 20, { fill: "#FFFFFF", border: { color: "#C4C7CF", width: 1 }, component: "radio" }),
-          text("Label", "Option", 28, 2, 132, 20),
-        ],
-      });
-    case "switch":
-      return box("frame", "Switch", 0, 0, 52, 28, {
-        fill: BUTTON_FILL,
-        radius: 14,
-        component: "switch",
-        children: [box("ellipse", "Thumb", 24, 2, 24, 24, { fill: "#FFFFFF", radius: 12, component: "none" })],
-      });
-    case "slider":
-      return box("frame", "Slider", 0, 0, 220, 24, {
-        fill: "none",
-        component: "slider",
-        children: [
-          box("rect", "Rail", 0, 10, 220, 4, { fill: "#C4C7CF", radius: 2, component: "rail" }),
-          box("ellipse", "Knob", 120, 2, 20, 20, { fill: BUTTON_FILL, component: "knob" }),
-        ],
-      });
-    case "chip":
-      return box("frame", "Chip", 0, 0, 80, 28, {
-        fill: "#EEF0FF",
-        radius: 14,
-        component: "chip",
-        children: [text("Label", "Chip", 0, 5, 80, 18, { align: "center", textColor: "#3A4CC7", fontSize: 12, fontWeight: 500 })],
-      });
-    case "card":
-      return box("frame", "Card", 0, 0, 240, 140, {
-        fill: "#FFFFFF",
-        border: { color: "#E2E4EA", width: 1 },
-        radius: 12,
-        component: "card",
-        children: [
-          text("Title", "Card title", 16, 16, 208, 22, { fontSize: 16, fontWeight: 600 }),
-          text("Body", "Supporting text for this card.", 16, 44, 208, 64, { fontSize: 13, textColor: "#5A5F6B" }),
-        ],
-      });
-    case "dialog":
-      return box("frame", "Dialog", 0, 0, 320, 200, {
-        fill: "#FFFFFF",
-        border: { color: "#E2E4EA", width: 1 },
-        radius: 12,
-        component: "dialog",
-        children: [
-          text("Title", "Dialog title", 20, 20, 280, 24, { fontSize: 18, fontWeight: 600 }),
-          text("Body", "Dialog content goes here.", 20, 52, 280, 72),
-          box("frame", "Action button", 200, 144, 100, 36, {
-            fill: BUTTON_FILL,
-            radius: 8,
-            component: "button",
-            children: [text("Label", "Action", 0, 8, 100, 20, { align: "center", textColor: "#FFFFFF", fontSize: 13, fontWeight: 600 })],
-          }),
-        ],
-      });
-    case "alert":
-      return box("frame", "Alert", 0, 0, 300, 56, {
-        fill: "#EAF4FF",
-        border: { color: "#B8DCFF", width: 1 },
-        radius: 8,
-        component: "alert",
-        children: [text("Message", "Important notice", 16, 18, 268, 20, { textColor: "#154A7A" })],
-      });
-    case "tabs":
-      return box("frame", "Tabs", 0, 0, 280, 44, {
-        fill: "none",
-        component: "tabs",
-        children: [
-          box("frame", "Tab one", 0, 0, 120, 40, {
-            fill: "#FFFFFF",
-            radius: 6,
-            component: "tab",
-            children: [text("Label", "Overview", 0, 10, 120, 20, { align: "center", fontWeight: 600 })],
-          }),
-          box("frame", "Tab two", 130, 0, 120, 40, {
-            fill: "none",
-            radius: 6,
-            component: "tab",
-            children: [text("Label", "Details", 0, 10, 120, 20, { align: "center", textColor: "#5A5F6B" })],
-          }),
-        ],
-      });
-    case "tab":
-      return box("frame", "Tab", 0, 0, 100, 36, {
-        fill: "#FFFFFF",
-        border: { color: "#E2E4EA", width: 1 },
-        radius: 6,
-        component: "tab",
-        children: [text("Label", "Tab", 0, 8, 100, 20, { align: "center", fontWeight: 600 })],
-      });
-    case "menu":
-      return box("frame", "Menu", 0, 0, 200, 132, {
-        fill: "#FFFFFF",
-        border: { color: "#E2E4EA", width: 1 },
-        radius: 8,
-        component: "menu",
-        children: [text("Item one", "Item one", 12, 12, 176, 20), text("Item two", "Item two", 12, 56, 176, 20), text("Item three", "Item three", 12, 100, 176, 20)],
-      });
-    case "list":
-      return box("frame", "List", 0, 0, 260, 104, {
-        fill: "#FFFFFF",
-        border: { color: "#E2E4EA", width: 1 },
-        radius: 8,
-        component: "list",
-        children: [
-          text("Row one", "List item one", 16, 16, 228, 20),
-          box("rect", "Divider", 0, 52, 260, 1, { fill: "#E4E7EE", radius: 0, component: "divider" }),
-          text("Row two", "List item two", 16, 68, 228, 20),
-        ],
-      });
-    case "avatar":
-      return box("ellipse", "Avatar", 0, 0, 40, 40, {
-        fill: BUTTON_FILL,
-        component: "avatar",
-        children: [text("Initial", "A", 0, 9, 40, 22, { align: "center", textColor: "#FFFFFF", fontSize: 16, fontWeight: 600 })],
-      });
-    case "progress":
-      return box("frame", "Progress", 0, 0, 220, 8, {
-        fill: "#E4E7EE",
-        radius: 999,
-        component: "progress",
-        children: [box("rect", "Value", 0, 0, 140, 8, { fill: BUTTON_FILL, radius: 999, component: "none" })],
-      });
-    case "spinner":
-      return box("ellipse", "Spinner", 0, 0, 28, 28, {
-        fill: "none",
-        border: { color: "#C4C7CF", width: 3 },
-        component: "spinner",
-      });
-    case "knob":
-      return box("ellipse", "Knob", 0, 0, 20, 20, { fill: BUTTON_FILL, component: "knob" });
-    case "rail":
-      return box("rect", "Rail", 0, 0, 64, 240, { fill: "#F1F2F6", radius: 12, component: "rail" });
-    case "divider":
-      return box("rect", "Divider", 0, 0, 240, 1, { fill: "#E4E7EE", radius: 0, component: "divider" });
-    case "tooltip":
-      return box("frame", "Tooltip", 0, 0, 140, 32, {
-        fill: "#1F2329",
-        radius: 6,
-        component: "tooltip",
-        children: [text("Label", "Tooltip text", 8, 8, 124, 16, { align: "center", textColor: "#FFFFFF", fontSize: 12 })],
-      });
-    case "table":
-      return box("frame", "Table", 0, 0, 320, 170, {
-        fill: "#FFFFFF",
-        border: { color: "#E2E4EA", width: 1 },
-        radius: 8,
-        component: "table",
-        children: [
-          box("rect", "Header background", 0, 0, 320, 40, { fill: "#F4F5F8", radius: 0, component: "none" }),
-          text("Header one", "Name", 12, 12, 140, 20, { fontSize: 13, fontWeight: 600 }),
-          text("Header two", "Status", 180, 12, 128, 20, { fontSize: 13, fontWeight: 600 }),
-          box("rect", "Divider", 0, 40, 320, 1, { fill: "#E4E7EE", radius: 0, component: "divider" }),
-          text("Cell one", "Item 1", 12, 56, 140, 20, { fontSize: 13 }),
-          text("Cell two", "Ready", 180, 56, 128, 20, { fontSize: 13, textColor: "#2E7D32" }),
-          text("Cell three", "Item 2", 12, 96, 140, 20, { fontSize: 13 }),
-          text("Cell four", "Draft", 180, 96, 128, 20, { fontSize: 13, textColor: "#6B6F7A" }),
-        ],
-      });
-    case "skeleton":
-      return box("rect", "Skeleton", 0, 0, 220, 16, { fill: "#E7E9EE", radius: 6, component: "skeleton" });
-  }
 }

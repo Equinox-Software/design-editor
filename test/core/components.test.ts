@@ -1,9 +1,11 @@
+import { createComponentLayer } from "../../src/core/component-layers.ts";
 import { expect, test } from "bun:test";
 import {
   COMPONENTS,
   componentsFor,
+  componentsLacking,
+  FRAMEWORKS,
   componentOf,
-  createComponentLayer,
   emphasisOf,
   missingComponents,
   supportsComponent,
@@ -55,7 +57,16 @@ describe("frameworks", () => {
     expect(daisy).toContain("skeleton");
     expect(supportsComponent("mui", "chip")).toBe(true);
     expect(supportsComponent("egui", "chip")).toBe(false);
-    expect(COMPONENTS.length).toBeGreaterThan(10);
+    expect(mui).toEqual(expect.arrayContaining(["autocomplete", "app-bar", "stepper", "pagination"]));
+    expect(daisy).toEqual(expect.arrayContaining(["hero", "stat", "carousel", "kbd"]));
+    expect(egui).toEqual(expect.arrayContaining(["window", "color-button", "number-field"]));
+  });
+
+  test("what a framework has and what it lacks make up the whole catalog", () => {
+    for (const { id } of FRAMEWORKS) {
+      const all = [...componentsFor(id), ...componentsLacking(id)].map((spec) => spec.id);
+      expect(all.toSorted()).toEqual([...COMPONENTS].toSorted());
+    }
   });
 
   test("missing components name every layer that uses one the framework lacks", () => {

@@ -1,6 +1,7 @@
 // What people do with reusable components: making them, and adding, resetting and detaching copies.
 
-import { type ComponentId, createComponentLayer } from "../core/components.ts";
+import { createComponentLayer } from "../core/component-layers.ts";
+import type { ComponentId } from "../core/components.ts";
 import { componentObstacle, createInstance, freeComponentName, instanceAround, instancesOf, mastersOf, overridesOf, resetInstance, unlinkInstance } from "../core/instances.ts";
 import { type DesignNode, findNode, walkNodes } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";

@@ -67,7 +67,7 @@ export function parseHex(value: unknown): string | null {
   return `#${body.length === 3 ? [...body].map((char) => char + char).join("") : body}`;
 }
 
-function channels(hex: string): [number, number, number] {
+export function channels(hex: string): [number, number, number] {
   const value = parseHex(hex) ?? "#000000";
   return [parseInt(value.slice(1, 3), 16), parseInt(value.slice(3, 5), 16), parseInt(value.slice(5, 7), 16)];
 }

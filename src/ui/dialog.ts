@@ -7,14 +7,14 @@ export interface Answer<T extends string> {
 }
 
 /** Asks a question; resolves to the chosen answer, or null when it was closed. */
-export function ask<T extends string>(title: string, text: string, answers: Answer<T>[]): Promise<T | null> {
+export function ask<T extends string>(title: string, content: string | HTMLElement, answers: Answer<T>[]): Promise<T | null> {
   const dialog = document.createElement("dialog");
   dialog.className = "ask";
   dialog.setAttribute("aria-label", title);
   const heading = document.createElement("h2");
   heading.textContent = title;
-  const body = document.createElement("p");
-  body.textContent = text;
+  const body = typeof content === "string" ? document.createElement("p") : content;
+  if (typeof content === "string") body.textContent = content;
   const foot = document.createElement("footer");
   dialog.append(heading, body, foot);
   return new Promise((resolve) => {

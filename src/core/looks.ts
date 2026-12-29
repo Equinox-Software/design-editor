@@ -1,7 +1,8 @@
 // How UI libraries draw their components by default. A look only changes how
 // layers are shown and exported; the design itself keeps its own values.
 
-import type { DesignDoc, DesignNode } from "./model.ts";
+import { type DesignDoc, type DesignNode, resolveColor } from "./model.ts";
+import { channels, parseHex } from "./theme.ts";
 import { componentOf, emphasisOf, type Component } from "./components.ts";
 
 export type Look = "design" | "tabris" | "mui" | "daisyui" | "egui";
@@ -41,6 +42,8 @@ export type Motion = "spin" | "pulse";
 
 interface LookStyle {
   font: string;
+  /** Color of the active parts inside of components, such as the current page of a pagination. */
+  accent?: string;
   /** Color of all text outside of buttons and chips. */
   text?: string;
   button: { weight?: number; uppercase?: boolean };
@@ -66,6 +69,7 @@ function library(style: {
   outlined: { fill: string; text: string; line: string | null };
   button: { weight: number; uppercase?: boolean; shadow?: Shadow[] };
   card: { line: string | null; shadow?: Shadow[] };
+  appBar: { fill: string; text: string };
   radius: { control: number; box: number; chip: number; check: number };
 }): LookStyle {
   const { radius, primary, onPrimary, outlined } = style;
@@ -75,6 +79,7 @@ function library(style: {
   const bare: BoxStyle = { fill: "none", line: null };
   return {
     font: style.font,
+    accent: primary,
     text: style.text,
     button: style.button,
     boxes: {
@@ -108,6 +113,31 @@ function library(style: {
       spinner: { fill: "none", line: style.line, lineWidth: 3, text: primary, radius: PILL, motion: "spin" },
       tooltip: { fill: style.ink, text: style.surface, line: null, radius: radius.control },
       skeleton: { fill: style.divider, line: null, motion: "pulse" },
+      autocomplete: field,
+      "number-field": field,
+      "date-picker": field,
+      "file-input": field,
+      "button-group": field,
+      "toggle-group": field,
+      "color-button": { line: style.line, radius: radius.check },
+      fab: { ...marked, text: onPrimary, radius: PILL, shadow: [{ y: 3, blur: 8, spread: 0, color: black(0.28) }] },
+      link: { ...bare, text: primary },
+      badge: { ...marked, text: onPrimary, radius: PILL },
+      accordion: panel,
+      drawer: { ...panel, radius: 0 },
+      "bottom-nav": { ...panel, radius: 0 },
+      stat: { ...panel, shadow: style.card.shadow },
+      window: { ...panel, shadow: [{ y: 8, blur: 24, spread: 0, color: black(0.18) }] },
+      "app-bar": { ...style.appBar, line: null, radius: 0 },
+      snackbar: { fill: "#323232", text: "#FFFFFF", line: null, radius: radius.control },
+      "radial-progress": { fill: "none", line: primary, lineWidth: 5, radius: PILL },
+      kbd: { fill: style.surface, line: style.line, radius: radius.check },
+      rating: bare,
+      breadcrumbs: bare,
+      pagination: bare,
+      stepper: bare,
+      timeline: bare,
+      "tree-view": bare,
     },
   };
 }
@@ -155,6 +185,7 @@ const STYLES: Record<Exclude<Look, "design">, LookStyle> = {
         { y: 1, blur: 3, spread: 0, color: black(0.12) },
       ],
     },
+    appBar: { fill: "#1976D2", text: "#FFFFFF" },
     radius: { control: 4, box: 4, chip: 16, check: 2 },
   }),
   daisyui: library({
@@ -175,6 +206,7 @@ const STYLES: Record<Exclude<Look, "design">, LookStyle> = {
         { y: 1, blur: 2, spread: -1, color: black(0.1) },
       ],
     },
+    appBar: { fill: "#FFFFFF", text: "#18181B" },
     radius: { control: 4, box: 8, chip: 8, check: 4 },
   }),
   egui: library({
@@ -191,6 +223,7 @@ const STYLES: Record<Exclude<Look, "design">, LookStyle> = {
     outlined: { fill: "#E6E6E6", text: "#3C3C3C", line: null },
     button: { weight: 400 },
     card: { line: "#BEBEBE" },
+    appBar: { fill: "#F8F8F8", text: "#3C3C3C" },
     radius: { control: 2, box: 6, chip: 2, check: 2 },
   }),
 };
@@ -198,6 +231,7 @@ const STYLES: Record<Exclude<Look, "design">, LookStyle> = {
 /** What the layers inside a button or chip take over from it. */
 export interface Inherited {
   color?: string;
+  accent?: string;
   weight?: number;
   uppercase?: boolean;
 }
@@ -217,6 +251,20 @@ const NOTHING: Inherited = {};
 const NO_SHADOW: Shadow[] = [];
 /** A checkbox or radio button that is larger holds its label as well. */
 const MAX_MARK = 28;
+
+/** Components with parts that stand out in the color of the library. */
+const WITH_ACTIVE_PARTS: ReadonlySet<Component | null> = new Set<Component>(["progress", "toggle-group", "pagination", "stepper", "timeline"]);
+
+/** How far apart red, green and blue are in a color that is not a grey. */
+const MIN_CHROMA = 60;
+
+/** Grey parts are at rest, colored ones are active. */
+function isColored(doc: DesignDoc, node: DesignNode): boolean {
+  const hex = parseHex(resolveColor(doc, node.fill));
+  if (!hex) return false;
+  const rgb = channels(hex);
+  return Math.max(...rgb) - Math.min(...rgb) > MIN_CHROMA;
+}
 
 function boxStyleOf(style: LookStyle, component: Component, isFilled: boolean): BoxStyle | undefined {
   return (isFilled ? style.boxes[`${component}-filled` as keyof LookStyle["boxes"]] : undefined) ?? style.boxes[component];
@@ -238,12 +286,16 @@ export function dressNode(doc: DesignDoc, node: DesignNode, isRoot: boolean, loo
   const component = componentOf(node, isRoot);
   const holdsLabel = (component === "checkbox" || component === "radio") && node.w > MAX_MARK;
   const box = component && !holdsLabel && !node.image ? boxStyleOf(style, component, emphasisOf(doc, node) === "filled") : undefined;
-  if (!box) return { node, shadow: NO_SHADOW, font: "", uppercase: false, inherited };
+  if (!box) {
+    const isActive = inherited.accent !== undefined && node.type !== "image" && isColored(doc, node);
+    return { node: isActive ? { ...node, fill: inherited.accent! } : node, shadow: NO_SHADOW, font: "", uppercase: false, inherited };
+  }
 
   const dressed: DesignNode = {
     ...node,
     shadow: box.shadow ? undefined : node.shadow,
-    fill: box.fill ?? node.fill,
+    // The bar of a progress with a value inside is only its track.
+    fill: (component === "progress" && node.children.length > 0 ? style.boxes.rail?.fill : box.fill) ?? node.fill,
     radius: box.radius ?? node.radius,
     border: box.line === undefined ? node.border : box.line === null ? null : { color: box.line, width: box.lineWidth ?? 1 },
   };
@@ -254,6 +306,6 @@ export function dressNode(doc: DesignDoc, node: DesignNode, isRoot: boolean, loo
     font: "",
     uppercase: false,
     motion: box.motion,
-    inherited: isControl ? { color: box.text, ...(component === "button" ? { weight: style.button.weight, uppercase: style.button.uppercase } : {}) } : inherited,
+    inherited: isControl ? { color: box.text, ...(component === "button" ? { weight: style.button.weight, uppercase: style.button.uppercase } : {}) } : WITH_ACTIVE_PARTS.has(component) ? { ...inherited, accent: style.accent } : inherited,
   };
 }

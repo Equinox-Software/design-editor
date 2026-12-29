@@ -34,6 +34,51 @@
   overflow-wrap: anywhere;
 }
 
+.ask:has(.framework-switch) {
+  width: min(500px, calc(100vw - 32px));
+}
+
+.framework-switch .alert {
+  margin-bottom: 10px;
+}
+
+.framework-missing {
+  max-height: 34dvh;
+  margin: 0 0 12px;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  list-style: none;
+}
+
+.framework-missing li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 10px;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+.framework-missing li + li {
+  border-top: 1px solid var(--hairline);
+}
+
+.framework-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.framework-missing small {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+
+.framework-lost {
+  color: var(--muted);
+}
+
 .ask footer {
   display: flex;
   justify-content: flex-end;

@@ -2,11 +2,12 @@
 // available to any other agent surface). Everything works on a DesignDoc and
 // validates values the same way the editor's model does.
 
+import { createComponentLayer } from "./component-layers.ts";
 import { createNode, findNode, findParent, insertNode, removeNode, type Border, type BoxShadow, type ComponentProperty, type DesignDoc, type DesignNode, type IconRef, type ImageFit, type NodeLink, type NodeType, type ScreenMeta, type SizingMode, type StackLayout, type TextRun } from "./model.ts";
 import type { Outcome } from "./flow.ts";
 import { messageFile, sourceLanguage, targetLanguages, textRows } from "./translations.ts";
 import { componentObstacle, freeComponentName } from "./instances.ts";
-import { createComponentLayer, COMPONENTS, type ComponentId } from "./components.ts";
+import { COMPONENTS, type ComponentId } from "./components.ts";
 import { parseIconRef } from "./icons.ts";
 import { isMuiVariant, MUI_VARIANTS, muiIcon } from "./mui-icons.ts";
 

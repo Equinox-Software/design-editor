@@ -14,7 +14,7 @@ export interface Barrier {
 const GENERIC_NAME = /^(rect(angle)?|ellipse|circle|frame|icon|image|img|picture|photo|bild|group|layer|button|vector|svg|path|box|input|field|text ?field|select|textarea)?[\s_#-]*\d*( copy)?$/i;
 const FILE_NAME = /\.(png|jpe?g|gif|webp|svg|avif)$/i;
 const VAGUE_LINK = /^(click|click here|here|more|link|read more|this|hier|hier klicken|mehr|klicken)[.…!]*$/i;
-const FIELDS = new Set(["input", "textarea", "select"]);
+const FIELDS = new Set(["input", "textarea", "select", "number-field", "autocomplete", "date-picker", "file-input"]);
 /** How far a label may stand from its field. */
 const LABEL_REACH = 28;
 
