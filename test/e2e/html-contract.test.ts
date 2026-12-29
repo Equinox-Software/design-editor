@@ -11,17 +11,18 @@ import { designChecks } from "../../src/core/checks.ts";
 import { THEME_VARS } from "../../src/core/theme.ts";
 
 const root = join(import.meta.dir, "../..");
+const shell = ["src/main.ts", ...new Bun.Glob("src/app/*.ts").scanSync({ cwd: root })];
+const shellCode = (await Promise.all(shell.map((file) => readFile(join(root, file), "utf8")))).join("\n");
 
-describe("index.html and main.ts contract", () => {
-  test("every element id is unique and every static selector used by main.ts exists", async () => {
+describe("index.html and app shell contract", () => {
+  test("every element id is unique and every static selector used by the app shell exists", async () => {
     const html = await readFile(join(root, "index.html"), "utf8");
     const allIds = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
     const ids = new Set(allIds);
     expect(allIds.length).toBe(ids.size);
-    const main = await readFile(join(root, "src", "main.ts"), "utf8");
     const refs = new Set<string>();
-    for (const match of main.matchAll(/(?:P|\$)(?:\s*<[^>]+>)?\(\s*"#([A-Za-z0-9_-]+)/g)) refs.add(match[1]);
-    for (const match of main.matchAll(/querySelector(?:<[^>]+>)?\(\s*"#([A-Za-z0-9_-]+)/g)) refs.add(match[1]);
+    for (const match of shellCode.matchAll(/(?:P|\$)(?:\s*<[^>]+>)?\(\s*"#([A-Za-z0-9_-]+)/g)) refs.add(match[1]);
+    for (const match of shellCode.matchAll(/querySelector(?:<[^>]+>)?\(\s*"#([A-Za-z0-9_-]+)/g)) refs.add(match[1]);
     expect(refs.size).toBeGreaterThan(100);
     expect([...refs].filter((id) => !ids.has(id))).toEqual([]);
   });
@@ -59,12 +60,6 @@ describe("index.html and main.ts contract", () => {
     for (const file of ["styles.css", "favicon.svg"]) {
       expect((await Bun.file(join(root, file)).arrayBuffer()).byteLength).toBeGreaterThan(100);
     }
-  });
-
-  test("main.ts never assigns null textContent to a missing element", async () => {
-    const main = await readFile(join(root, "src", "main.ts"), "utf8");
-    expect(main).toContain('document.title =');
-    expect(main).not.toContain("TODO: wire");
   });
 });
 

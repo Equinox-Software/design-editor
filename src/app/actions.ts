@@ -1,0 +1,39 @@
+// Everything the user can run by name: from menus, the command search and the keyboard.
+
+import type { ComponentId } from "../core/components.ts";
+import type { Look } from "../core/looks.ts";
+
+export interface Actions {
+  newDesign(): void;
+  openFile(): void;
+  openProjects(): void;
+  save(): void;
+  exportDocument(): void;
+  shareLink(isReview?: boolean): void;
+  shareOnNetwork(): void;
+  push(): void;
+  compareWithSaved(): void;
+  compareWithCode(): void;
+  find(mode?: "color"): void;
+  search(): void;
+  togglePanels(): void;
+  preview(): void;
+  /** Shows the preview at the size of a device, or `all` sizes. */
+  previewAt(viewport: string): void;
+  fitDesign(): void;
+  fitSelection(): void;
+  jump(id: string): void;
+  newScreen(): void;
+  copy(): void;
+  paste(): void;
+  tagForAgent(): void;
+  makeComponent(): void;
+  insertCopy(name: string): void;
+  insertComponent(component: ComponentId): void;
+  importSvg(): void;
+  addGuide(axis: "x" | "y"): void;
+  clearGuides(): void;
+  chooseLook(look: Look): void;
+  openTheme(): void;
+  docs(page?: string): void;
+}

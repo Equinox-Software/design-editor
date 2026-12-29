@@ -184,7 +184,7 @@ links in settings and has a back button to settings):
    blocks go through `src/exchange/mermaid.ts` (flowcharts, sequence diagrams, pie) and
    fall back to code for unsupported diagram types.
 3. `src/features/docs/docs.ts` builds the sidebar, fetches the selected page and renders it
-   into the panel; `main.ts` wires the tab to the existing panel switching.
+   into the panel; `src/main.ts` adds it to the views of the window.
 
 Adding a page is just adding a Markdown file to `docs/` - it shows up in the
 sidebar on the next reload. The project changelog is one of these pages

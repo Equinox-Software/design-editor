@@ -1,0 +1,89 @@
+// The rulers at the canvas edges and the guides dragged out of them.
+
+import { addRulerGuide, moveRulerGuide, removeRulerGuide } from "../core/measurements.ts";
+import type { Editor } from "../core/state.ts";
+import type { Camera } from "./camera.ts";
+import { $ } from "./page.ts";
+
+type Axis = "x" | "y";
+
+const DOUBLE_TAP = { ms: 350, distance: 6 };
+const nameOf = (axis: Axis): string => (axis === "x" ? "vertical guide" : "horizontal guide");
+
+export interface Rulers {
+  addGuide(axis: Axis): void;
+  clearGuides(): void;
+}
+
+export function createRulers(editor: Editor, camera: Camera, overlay: HTMLElement): Rulers {
+  /** Moves a guide with the pointer until it is released, as one step of the history. */
+  const drag = (id: string, axis: Axis, label: string): void => {
+    const move = (event: PointerEvent): void => {
+      if (moveRulerGuide(editor.doc, id, camera.place(event)[axis])) editor.touchDoc();
+    };
+    const up = (): void => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      editor.commitHistory(label);
+      editor.touchDoc();
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+
+  const remove = (id: string): void => editor.update((doc) => {
+    removeRulerGuide(doc, id);
+  }, "Remove guide");
+
+  const bindRuler = (ruler: HTMLElement, axis: Axis): void => {
+    ruler.addEventListener("pointerdown", (event) => {
+      if (editor.readOnly || event.button !== 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const label = `Add ${nameOf(axis)}`;
+      editor.beginHistory(label);
+      const guide = addRulerGuide(editor.doc, axis, camera.place(event)[axis]);
+      editor.touchDoc();
+      drag(guide.id, axis, label);
+    });
+  };
+  bindRuler($("#ruler-top"), "y");
+  bindRuler($("#ruler-left"), "x");
+
+  const guideOf = (event: Event): string | undefined => (event.target as HTMLElement).closest?.<HTMLElement>(".ruler-guide")?.dataset.guideId;
+
+  let lastTap: { id: string; time: number; x: number; y: number } | null = null;
+  overlay.addEventListener("pointerdown", (event) => {
+    if (editor.readOnly || event.button !== 0) return;
+    const id = guideOf(event);
+    const guide = id && editor.doc.guides?.find((entry) => entry.id === id);
+    if (!guide) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const tap = { id: guide.id, time: performance.now(), x: event.clientX, y: event.clientY };
+    const isDouble = lastTap?.id === tap.id && tap.time - lastTap.time < DOUBLE_TAP.ms && Math.hypot(tap.x - lastTap.x, tap.y - lastTap.y) < DOUBLE_TAP.distance;
+    lastTap = isDouble ? null : tap;
+    if (isDouble) return remove(guide.id);
+    const label = `Move ${nameOf(guide.axis)}`;
+    editor.beginHistory(label);
+    drag(guide.id, guide.axis, label);
+  });
+  overlay.addEventListener("dblclick", (event) => {
+    const id = guideOf(event);
+    if (editor.readOnly || !id) return;
+    event.preventDefault();
+    remove(id);
+  });
+
+  return {
+    addGuide(axis) {
+      const at = Math.round(camera.center()[axis]);
+      editor.update((doc) => {
+        addRulerGuide(doc, axis, at);
+      }, `Add ${nameOf(axis)}`);
+    },
+    clearGuides: () => editor.update((doc) => {
+      delete doc.guides;
+    }, "Clear guides"),
+  };
+}

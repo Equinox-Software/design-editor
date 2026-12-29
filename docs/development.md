@@ -35,7 +35,8 @@ imports itself in a circle.
 | `src/ui/` | Parts every panel uses: elements, labelled inputs, dialogs, menus, messages, icons. |
 | `src/canvas/` | Drawing the design and everything people do on it. Each kind of drag has a file in `drags/`. |
 | `src/features/` | One folder for each panel or tab. |
-| `src/main.ts` | Puts the features together. |
+| `src/app/` | The window around the features, one part per file: views, menus, commands, settings, files. A part gets what it needs as arguments. |
+| `src/main.ts` | Creates the parts and connects them. |
 
 The server side builds on `src/shared`, `src/core` and `src/exchange`, and goes
 from one folder to the next in the same way:
@@ -58,12 +59,13 @@ Where a change goes:
   `src/core/format/words.ts`, how it looks in `src/canvas/canvas.ts` and
   `src/exchange/export-image.ts`, and the input in `src/features/inspector/`.
 - **A tool on the canvas**: `src/canvas/tools.ts`, and `src/canvas/drags/` when it is dragged.
+- **A command**: `src/app/actions.ts` and `src/main.ts` for what it does, `src/app/commands.ts` and `src/app/menus.ts` for where it is offered.
 - **A keyboard shortcut**: `src/canvas/keyboard.ts`.
 - **A request to the server**: the route in `server/project-server.ts`, what it does
   in `workspace/`, and the function that calls it in `src/api/`.
 - **A tool for agents**: its description in `mcp/definitions.ts`, and the code in the
   file of its topic.
-- **A panel**: a folder in `src/features/` and a stylesheet in `styles/`. What two
+- **A panel**: a folder in `src/features/`, a stylesheet in `styles/`, and an entry in `views.add` of `src/main.ts`. What two
   panels need goes to `src/ui/`, `src/api/` or `src/core/`.
 
 ## Sharing on your network

@@ -1,0 +1,49 @@
+// The layers and the inspector beside the canvas, which can be put away together.
+
+import { attachLayerDrag } from "../canvas/layer-drag.ts";
+import type { Framework } from "../core/components.ts";
+import type { Editor } from "../core/state.ts";
+import { expandLayer, listedLayers, renderLayers, setLayerFilter } from "../features/layers/layers.ts";
+import { renderInspector, syncInspectorGeometry } from "../features/inspector/inspector.ts";
+import { $, containsFocus } from "./page.ts";
+import { readLocal, writeLocal } from "./storage.ts";
+import { toast } from "./toast.ts";
+
+const PANELS_KEY = "slate.panels";
+
+export interface SidePanels {
+  render(): void;
+  areShown(): boolean;
+  toggle(): void;
+}
+
+export function createSidePanels(editor: Editor, stage: HTMLElement, framework: () => Framework): SidePanels {
+  const layers = $("#layers-list");
+  const filter = $<HTMLInputElement>("#layers-filter");
+  const inspector = $("#inspector");
+
+  const areShown = (): boolean => stage.dataset.panels !== "off";
+  const show = (isShown: boolean): void => {
+    if (isShown) delete stage.dataset.panels;
+    else stage.dataset.panels = "off";
+    writeLocal(PANELS_KEY, isShown ? "on" : "off");
+  };
+  show(readLocal(PANELS_KEY) !== "off");
+
+  filter.addEventListener("input", () => setLayerFilter(editor, layers, filter.value));
+  attachLayerDrag(editor, layers, { rows: () => listedLayers(editor, layers), expand: (id) => expandLayer(editor, id), toast });
+
+  return {
+    /** During a drag only the position fields follow; what shows the whole document waits for the release. */
+    render() {
+      if (editor.isPending()) {
+        syncInspectorGeometry(editor, inspector);
+        return;
+      }
+      if (!containsFocus(layers)) renderLayers(editor, layers);
+      if (!containsFocus(inspector)) renderInspector(editor, inspector, framework());
+    },
+    areShown,
+    toggle: () => show(!areShown()),
+  };
+}
