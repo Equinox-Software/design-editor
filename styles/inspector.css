@@ -40,17 +40,17 @@
 }
 
 .insp-section {
-  padding: 7px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 12px;
   border-top: 1px solid var(--border);
 }
 
 .insp-section-title {
-  margin-bottom: 7px;
-  color: var(--muted);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
 }
 
 .insp-row {
@@ -88,7 +88,7 @@
 
 .field > span {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 11px;
   flex: none;
 }
 
@@ -124,7 +124,7 @@
 
 .field select {
   border: none;
-  background: transparent;
+  background-color: transparent;
   font-size: 12px;
   width: 100%;
   outline: none;
@@ -234,7 +234,7 @@
 .insp-empty-tagline {
   margin: 0 0 10px;
   color: var(--accent);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -253,7 +253,7 @@
 
 .insp-empty kbd {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 11px;
   background: var(--surface-2);
   border-radius: 4px;
   padding: 1px 5px;
@@ -263,7 +263,6 @@
 
 .color-field {
   position: relative;
-  flex-wrap: wrap;
 }
 
 .color-toggle {
@@ -271,9 +270,17 @@
   border: none;
   background: transparent;
   color: var(--muted);
-  padding: 0 2px;
-  font-size: 10px;
-  line-height: 1;
+  padding: 0;
+}
+
+.color-toggle .glyph {
+  width: 12px;
+  height: 12px;
+  transition: rotate 0.16s var(--ease-out);
+}
+
+.color-toggle[aria-expanded="true"] .glyph {
+  rotate: 180deg;
 }
 
 .color-toggle:hover {
@@ -304,11 +311,9 @@
 }
 
 .color-group-title {
-  color: var(--muted);
-  font-size: 10px;
+  color: var(--text);
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .color-chips {
@@ -336,7 +341,7 @@
   padding-top: 6px;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.35;
 }
 

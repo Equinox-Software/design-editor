@@ -3,6 +3,7 @@
 import { walkNodes } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
 import { el } from "../../ui/dom.ts";
+import { emptyState } from "../../ui/empty.ts";
 import { hexOr, iconButton } from "../../ui/fields.ts";
 import { stale } from "../../ui/stale.ts";
 
@@ -14,9 +15,7 @@ export function renderTokens(editor: Editor, container: HTMLElement): void {
     .filter(([name]) => editor.doc.tokens[name] === undefined)
     .sort(([a], [b]) => a.localeCompare(b));
   if (names.length === 0 && shared.length === 0) {
-    const empty = el("div", "empty-note");
-    empty.textContent = "No tokens. Add colors to reuse them everywhere.";
-    container.appendChild(empty);
+    container.appendChild(emptyState("token", "No tokens yet", "Add colors here to reuse them everywhere in the design."));
     return;
   }
   for (const name of names) {

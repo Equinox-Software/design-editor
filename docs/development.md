@@ -87,6 +87,14 @@ Actions that stand beside others show an icon: `glyphButton` in `src/ui/glyphs.t
 `data-glyph` in `index.html`. Their label becomes the tooltip and the name for screen
 readers. The main action of a view and the answers of a dialog keep their words.
 
+A view or panel without content shows `emptyState` from `src/ui/empty.ts`: an icon, what belongs
+there, and the action that adds it.
+
+Motion is in `styles/motion.css` and `styles/markers.css`. Elements come and go with transitions,
+`@starting-style` and `allow-discrete`, so toggling `hidden` or closing a dialog is enough. Use
+`removeAfterExit` from `src/ui/leave.ts` for an element that leaves the page for good. Movement
+belongs in `@media (prefers-reduced-motion: no-preference)`; without it, elements only fade.
+
 `styles/tailwind.css` maps the colors, fonts and corners of Tailwind and daisyUI to Slate's
 variables, so they follow light, dark and company themes, and `styles/controls.css` has the
 rest of the look. The cascade layers go from the components of daisyUI (`utilities.daisyui`)

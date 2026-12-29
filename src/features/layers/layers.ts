@@ -6,8 +6,7 @@ import type { ListedLayer } from "../../core/layer-drop.ts";
 import { type DesignNode, findNode, walkNodes } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
 import { el } from "../../ui/dom.ts";
-import { iconButton } from "../../ui/fields.ts";
-import { glyphButton } from "../../ui/glyphs.ts";
+import { glyph, glyphButton } from "../../ui/glyphs.ts";
 import { selectionKey, stale } from "../../ui/stale.ts";
 
 const collapsed = new Set<string>();
@@ -69,7 +68,8 @@ function layerRow(node: DesignNode, depth: number): HTMLElement {
   const caret = el("button", "layer-caret");
   caret.type = "button";
   caret.setAttribute("aria-label", collapsed.has(node.id) ? m.layers_expand() : m.layers_collapse());
-  caret.textContent = collapsed.has(node.id) ? "▸" : "▾";
+  caret.setAttribute("aria-expanded", String(!collapsed.has(node.id)));
+  caret.append(glyph("chevron"));
   if (node.children.length === 0) caret.classList.add("empty");
   row.appendChild(caret);
 
@@ -106,7 +106,8 @@ function layerRow(node: DesignNode, depth: number): HTMLElement {
       () => {},
     ),
   );
-  row.appendChild(iconButton("layer-eye", node.visible ? "Hide layer" : "Show layer", node.visible ? "◦" : "●"));
+  const eyeLabel = node.visible ? "Hide layer" : "Show layer";
+  row.appendChild(glyphButton("layer-eye", node.visible ? "eye" : "eye-off", eyeLabel, eyeLabel, () => {}));
   return row;
 }
 

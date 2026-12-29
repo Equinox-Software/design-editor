@@ -23,6 +23,7 @@ import {
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox, type Toast } from "../../ui/alert.ts";
 import { button, el } from "../../ui/dom.ts";
+import { emptyState } from "../../ui/empty.ts";
 import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 import { createRequirementEditor, type RequirementEditor } from "./requirement-editor.ts";
@@ -295,9 +296,9 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
     line.append(key, title);
     if (item.status) line.append(el("span", `track-status ${item.progress ?? ""}`, item.status));
     const actions = el("span", "track-actions");
-    const place = glyphButton("btn btn-link btn-xs", "pointer", "Link on canvas", "Click the layers that cover this", () => hooks.linkOnCanvas(item.ref));
-    place.append("Link on canvas");
-    actions.append(place);
+    actions.append(
+      glyphButton("btn btn-link btn-xs", "pointer", "Link on canvas", "Link on canvas: click the layers that cover this", () => hooks.linkOnCanvas(item.ref)),
+    );
     if (editor.selection.size > 0)
       actions.append(glyphButton("btn btn-link btn-xs", "link", "Link selection", "Link: the selected layers cover this", () => link(item.ref)));
     if (item.kind === "story" && !editor.doc.stories?.some((story) => story.tracks?.includes(item.ref))) {
@@ -375,15 +376,15 @@ export function createTrackingView(editor: Editor, container: HTMLElement, summa
     if (boxes.length === 0 && isLoading) boxes.push(skeleton("requirements"));
     else if (boxes.length === 0)
       boxes.push(
-        el(
-          "p",
-          "empty-note",
-          all.length > 0
-            ? "Nothing here fits the filter."
-            : sources.length > 0
-              ? "Nothing found in these sources."
-              : "Write down what the design has to do, one requirement at a time. Then link each one to the layers that cover it, and see here what is still missing.",
-        ),
+        all.length > 0
+          ? emptyState("search", "Nothing here fits the filter")
+          : sources.length > 0
+            ? emptyState("task", "Nothing found in these sources")
+            : emptyState(
+                "task",
+                "No requirements yet",
+                "Write down what the design has to do, one requirement at a time. Then link each one to the layers that cover it, and see here what is still missing.",
+              ),
       );
     groupsBox.replaceChildren(...boxes);
     const items = groups.flatMap((entry) => (entry.items.length > 0 || !entry.head ? entry.items : [entry.head]));

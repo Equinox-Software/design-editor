@@ -4,7 +4,7 @@
   flex: none;
   margin: 0 8px 6px;
   padding: 5px 8px;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: 7px;
   background: var(--surface-2);
   font-size: 12px;
@@ -54,8 +54,16 @@
   display: grid;
   place-items: center;
   color: var(--muted);
-  font-size: 9px;
   flex: none;
+}
+
+.layer-caret .glyph {
+  width: 12px;
+  height: 12px;
+}
+
+.layer-caret[aria-expanded="false"] .glyph {
+  rotate: -90deg;
 }
 
 .layer-caret.empty {
@@ -104,6 +112,8 @@
 
 .layer-eye {
   flex: none;
+  width: 18px;
+  height: 18px;
   border: none;
   background: transparent;
   padding: 2px;
@@ -135,7 +145,8 @@
   place-items: center;
 }
 
-.layer-lock .glyph {
+.layer-lock .glyph,
+.layer-eye .glyph {
   width: 12px;
   height: 12px;
   fill: none;

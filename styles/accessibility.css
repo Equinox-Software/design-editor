@@ -29,7 +29,7 @@
   background: var(--accent);
   color: var(--on-accent);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1;
   pointer-events: none;
@@ -86,7 +86,7 @@
 
 .accessibility-summary {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -95,7 +95,7 @@
   padding: 8px 12px;
   border-bottom: 1px solid var(--border);
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.4;
 }
 
@@ -140,7 +140,7 @@
   background: var(--surface-2);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -173,7 +173,7 @@
   border-radius: 4px;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -190,13 +190,13 @@
 
 .accessibility-stop-meta {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   overflow-wrap: anywhere;
 }
 
 .accessibility-stop-issue {
   color: var(--warning);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.35;
 }
 
@@ -252,7 +252,7 @@
 
 .large-file-text {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.35;
 }
 

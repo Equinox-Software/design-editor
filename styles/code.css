@@ -5,15 +5,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 14px;
+  flex: none;
+  min-height: 46px;
+  padding: 6px 10px 6px 16px;
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 86%, var(--surface-2));
   font-family: var(--mono);
   font-size: 11.5px;
 }
 
 .view-panel > .code-head > span:first-child:not([id]):not(.checks-head-title),
 #theme-panel > .code-head > span:first-child:not([id]),
+.projects-panel-title,
 #docs-panel .code-head > span:not(.overview-summary) {
   color: var(--text);
   font-family: var(--font-display);

@@ -528,10 +528,8 @@ describe("checks panel", () => {
     const overview = container.querySelector<HTMLElement>(".checks-overview")!;
     expect(overview).toBeTruthy();
     expect(overview.dataset.status).toBe("ok");
-    expect(overview.querySelector(".checks-eyebrow")?.textContent).toBe("Accessibility audit");
     expect(overview.querySelector(".checks-overview-title")?.textContent).toBe("All clear");
     expect(overview.querySelector(".checks-overview-copy")?.textContent).toContain("No findings - contrast, text, sizes, links and viewports look fine.");
-    expect([...overview.querySelectorAll(".checks-stat")].map((chip) => chip.textContent)).toEqual(["0 errors", "0 warnings", "10 areas"]);
     expect(container.querySelectorAll(".check-group")).toHaveLength(0);
     expect(container.querySelector(".checks-covered-title")?.textContent).toBe("Checked areas");
     expect([...container.querySelectorAll(".checks-covered-item strong")].map((item) => item.textContent)).toEqual([
@@ -548,7 +546,7 @@ describe("checks panel", () => {
     ]);
   });
 
-  test("findings are grouped by area with severity pills and layer jumps", () => {
+  test("findings are grouped by area with severity icons and layer jumps", () => {
     const editor = makeEditor();
     const container = div();
     const summary = div();
@@ -570,9 +568,6 @@ describe("checks panel", () => {
     expect(overview.dataset.status).toBe("errors");
     expect(overview.querySelector(".checks-overview-title")?.textContent).toBe("Needs attention");
     expect(overview.querySelector(".checks-overview-copy")?.textContent).toContain("1 error, 2 warnings across 2 areas");
-    expect([...overview.querySelectorAll(".checks-stat")].map((chip) => chip.textContent)).toEqual(["1 error", "2 warnings", "2 areas"]);
-    expect(overview.querySelector(".checks-stat.error")?.classList.contains("is-zero")).toBe(false);
-    expect(overview.querySelector(".checks-stat.neutral")?.classList.contains("is-zero")).toBe(false);
 
     const groups = [...container.querySelectorAll<HTMLElement>(".check-group")];
     expect(groups.map((group) => group.dataset.kind)).toEqual(["Contrast", "Flow"]);
@@ -582,7 +577,7 @@ describe("checks panel", () => {
     const rows = [...groups[0].querySelectorAll<HTMLButtonElement>(".check-row")];
     expect(rows).toHaveLength(2);
     expect(rows[0].className).toBe("check-row error");
-    expect(rows[0].querySelector(".check-severity")?.textContent).toBe("Error");
+    expect(rows.map((row) => row.querySelector(".check-severity svg")?.getAttribute("aria-label"))).toEqual(["Error", "Warning"]);
     expect(rows[0].querySelector(".check-message")?.textContent).toContain("contrast of 1.50:1");
     expect(rows[0].getAttribute("title")).toBe("Jump to layer");
     expect(rows[0].querySelector(".check-jump svg")).toBeTruthy();
@@ -614,8 +609,6 @@ describe("checks panel", () => {
     expect(overview.dataset.status).toBe("warnings");
     expect(overview.querySelector(".checks-overview-title")?.textContent).toBe("Worth a look");
     expect(overview.querySelector(".checks-overview-copy")?.textContent).toContain("1 warning across 1 area");
-    expect([...overview.querySelectorAll(".checks-stat")].map((chip) => chip.textContent)).toEqual(["0 errors", "1 warning", "1 area"]);
-    expect(overview.querySelector(".checks-stat.error")?.classList.contains("is-zero")).toBe(true);
     expect(container.querySelector(".check-group-title")?.textContent).toBe("Targets 1");
   });
 

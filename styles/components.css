@@ -154,7 +154,7 @@
 .layer-component {
   flex: none;
   color: var(--accent);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .insp-note {

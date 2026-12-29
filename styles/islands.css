@@ -24,6 +24,8 @@
 }
 
 #topbar > .island {
+  align-items: center;
+  height: var(--bar);
   pointer-events: auto;
 }
 
@@ -31,7 +33,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px 6px 8px;
+  padding: 0 6px 0 8px;
 }
 
 #brand-island .brand-lockup + .btn-ghost {
@@ -59,7 +61,7 @@
 #tabs {
   display: flex;
   gap: 2px;
-  padding: 3px;
+  padding: 0 4px;
   /* The tab strip gives way first: on a narrow window it scrolls instead of
      pushing the actions island off-screen. */
   flex: 0 1 auto;
@@ -96,14 +98,6 @@
   color: var(--on-text);
 }
 
-/* A shape as well as a color, so the selection survives forced colors. */
-.tab[aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  inset: auto 9px 3px;
-  border-block-end: 2px solid currentColor;
-}
-
 .tab-sep {
   flex: none;
   width: 1px;
@@ -133,6 +127,7 @@
   left: 50%;
   transform: translateX(-50%);
   display: flex;
+  align-items: center;
   gap: 2px;
   padding: 3px;
   z-index: 10;
@@ -149,33 +144,43 @@
   }
 }
 
+/* A dot in the color of the state, and in words beside it what it means. */
 .save-status {
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  border-radius: 999px;
-  padding: 2px 7px;
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 16px;
-  white-space: nowrap;
-  max-width: 170px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 190px;
+  height: 24px;
+  padding: 0 7px;
   overflow: hidden;
-  text-overflow: ellipsis;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.save-status::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone, var(--muted));
+  transition: background-color 0.2s ease;
 }
 
 .save-status:hover {
-  border-color: var(--accent);
+  background: var(--surface-2);
   color: var(--text);
 }
 
 .save-status[data-tone="ok"] {
-  color: var(--success);
+  --tone: var(--success);
 }
 
 .save-status[data-tone="warning"] {
+  --tone: var(--warning);
   color: var(--warning);
-}
-
-.save-status[data-tone="pending"] {
-  color: var(--muted);
 }

@@ -6,7 +6,7 @@ import { allTokens, resolveColor, walkNodes } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { safeLocalStorage, type StorageLike } from "../platform/design-storage.ts";
 import { button, el } from "./dom.ts";
-import { showGlyph, type Glyph } from "./glyphs.ts";
+import { glyphButton, showGlyph, type Glyph } from "./glyphs.ts";
 
 export function iconButton(className: string, label: string, glyph: string): HTMLButtonElement {
   const button = el("button", className);
@@ -136,7 +136,8 @@ export function documentColors(editor: Editor): string[] {
 }
 
 function colorSwatch(value: string, label: string, editor: Editor, onPick: (value: string) => void): HTMLButtonElement {
-  const chip = button("color-chip", label, () => onPick(value));
+  const chip = button("color-chip", "", () => onPick(value));
+  chip.setAttribute("aria-label", label);
   chip.dataset.color = value;
   const resolved = resolveColor(editor.doc, value);
   chip.style.background = resolved === "none" ? "transparent" : hexOr(resolved, "#888888");
@@ -155,7 +156,7 @@ export function colorField(editor: Editor, rawValue: string, onChange: (value: s
   text.value = rawValue;
   text.spellcheck = false;
   text.setAttribute("aria-label", "Color value or token");
-  const toggle = docButton("color-toggle", "Show colors and tokens", "▾");
+  const toggle = glyphButton("color-toggle", "chevron", "Show colors and tokens", "Show colors and tokens", () => {});
   toggle.setAttribute("aria-haspopup", "true");
   toggle.setAttribute("aria-expanded", "false");
   const popover = el("div", "color-popover hidden");
@@ -212,15 +213,6 @@ export function colorField(editor: Editor, rawValue: string, onChange: (value: s
   });
   wrap.append(swatch, text, toggle, popover);
   return wrap;
-}
-
-function docButton(className: string, label: string, text: string): HTMLButtonElement {
-  const element = button(className, "", () => {});
-  element.type = "button";
-  element.textContent = text;
-  element.title = label;
-  element.setAttribute("aria-label", label);
-  return element;
 }
 
 /** A choice without a visible label; `name` is what a screen reader calls it. */

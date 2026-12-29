@@ -56,6 +56,13 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### Changed
 
+- **Calmer interface** - the bars share one height, small headings are written normally, and the
+  layers, inspector, checks, tokens and project panels show less at once. A view without content
+  says what belongs there and offers the first step.
+- **Subtle motion** - panels, menus, dialogs and messages come and go smoothly, and the marker of
+  the tabs and tools slides to the chosen one. When the system asks for reduced motion, they only
+  fade.
+- **Phones and tablets** - the top bar and the panels fit narrow windows without cut-off tabs.
 - **Icon buttons** - secondary actions such as copy, download, import, link and undo are icons
   with a tooltip instead of long texts. Main actions and the answers of dialogs keep their words.
 - **One look for all controls** - buttons, fields, switches and messages have the same sizes,
@@ -91,8 +98,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
   responsive in big files, text-heavy layouts and design checks run several
   times faster, and panels reuse their work when nothing visible changed.
 - **Subtle interface polish** - controls respond with gentle hover and press
-  transitions, panels, dialogs, menus and toasts open softly, motion turns
-  off with reduced motion, and title hints on controls show as small floating
+  transitions, and title hints on controls show as small floating
   tooltips. The command palette gained a shortcut legend, inspector fields show
   focus clearly and their section headings are crisper, settings sidebar labels
   no longer truncate, panel headers share the serif title style, template
@@ -103,6 +109,10 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### Fixed
 
+- The color field of the inspector stays in one line, and its picker shows the colors without
+  their names on top of each other.
+- A context menu near the bottom of the window is no longer cut off.
+- The buttons in the bottom left corner are no longer covered by the code and the checks.
 - Typing right after a double-click on the canvas replaces the new text; the focus was
   lost before.
 - Editing a text that leads to a screen no longer adds the name of that screen to the text.

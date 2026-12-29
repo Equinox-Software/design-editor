@@ -3,6 +3,7 @@
 
 import { errorMessage } from "../../shared/text.ts";
 import { el } from "../../ui/dom.ts";
+import { emptyState } from "../../ui/empty.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 import { alertBox, type Toast } from "../../ui/alert.ts";
 import type { Editor } from "../../core/state.ts";
@@ -11,7 +12,7 @@ import { compareDesigns, type Comparison, type LayerChange, type ScreenChange } 
 import { parseDesign } from "../../core/format/parse.ts";
 import { serializeDesign } from "../../core/format/serialize.ts";
 import { commitAddress } from "../../shared/git-hosts.ts";
-import { glyph, glyphButton } from "../../ui/glyphs.ts";
+import { glyphButton } from "../../ui/glyphs.ts";
 import { type HistoryEntry, listVersions, readFileAt } from "../../api/projects.ts";
 import { createScreenPicture } from "../../canvas/screen-picture.ts";
 
@@ -220,16 +221,14 @@ export function createHistoryView(editor: Editor, container: HTMLElement, summar
     drawnLook = editor.look;
     if (!editor.file) {
       summary.textContent = "";
-      const empty = el("div", "empty-note");
-      empty.append(glyph("history"), "Save this design in a project to keep every version of it.");
-      container.replaceChildren(empty);
+      container.replaceChildren(emptyState("history", "No versions kept", "Save this design in a project to keep every version of it."));
       return;
     }
     summary.textContent = entries ? `${entries.length} ${entries.length === 1 ? "version" : "versions"} of ${editor.file.path}` : "";
     const parts: HTMLElement[] = [saveForm()];
     if (failure) parts.push(alertBox("error", failure));
     else if (!entries) parts.push(skeleton("versions"));
-    else if (entries.length === 0) parts.push(el("p", "empty-note", "No versions yet. Each save makes one."));
+    else if (entries.length === 0) parts.push(emptyState("history", "No versions yet", "Each save makes one."));
     const holders = new Map<string, HTMLElement>();
     let day = "";
     let list: HTMLElement | null = null;

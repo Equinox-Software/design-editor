@@ -1,6 +1,7 @@
 // Messages that say by their color and icon how serious they are.
 
 import { glyph, glyphButton } from "./glyphs.ts";
+import { removeAfterExit } from "./leave.ts";
 
 export type Level = "error" | "warning" | "info" | "success";
 /** Shows a message for a moment. */
@@ -58,7 +59,8 @@ export function createToaster(host: HTMLElement): Toast {
     let timer = 0;
     const close = (): void => {
       window.clearTimeout(timer);
-      box.remove();
+      box.classList.add("leaving");
+      removeAfterExit(box);
     };
     const wait = (): void => {
       window.clearTimeout(timer);

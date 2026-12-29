@@ -113,13 +113,6 @@
   pointer-events: auto;
   border-color: color-mix(in srgb, var(--level) 30%, var(--surface));
   box-shadow: var(--shadow-island);
-  animation: toast-in 0.18s ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #toast .alert {
-    animation: none;
-  }
 }
 
 .document-message.alert {

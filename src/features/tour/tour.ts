@@ -2,6 +2,7 @@
 // the settings, the menu or the command search.
 
 import { brandMarkSrc } from "../../ui/brand.ts";
+import { removeAfterExit } from "../../ui/leave.ts";
 import { safeLocalStorage, type StorageLike } from "../../platform/design-storage.ts";
 import { m } from "../../paraglide/messages.js";
 
@@ -266,7 +267,7 @@ export function showTour(options: TourOptions = {}): TourHandle {
     closed = true;
     markTourSeen(storage);
     active = null;
-    dialog.remove();
+    removeAfterExit(dialog);
     options.onDone?.(reason);
   };
 

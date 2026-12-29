@@ -59,7 +59,7 @@
 .jf-path {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
 /* The JSONForms badge is generated content: it never enters the node's text
@@ -75,21 +75,21 @@
   background: var(--accent-soft);
   color: var(--accent);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 14px;
   white-space: nowrap;
   pointer-events: none;
 }
 
 .jf-insp-note {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted);
   padding: 2px 1px 4px;
 }
 
 .field-error {
   flex-basis: 100%;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--danger);
 }
 

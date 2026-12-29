@@ -116,6 +116,8 @@ describe("color picker", () => {
       expect.arrayContaining(["@accent", "#123456", "#ABCDEF"]),
     );
     const token = popover.querySelector<HTMLButtonElement>('.color-chip[data-color="@accent"]')!;
+    expect(token.getAttribute("aria-label")).toBe("@accent");
+    expect(token.textContent).toBe("");
     token.click();
     expect(picked).toEqual(["@accent"]);
     expect(field.querySelector<HTMLInputElement>('input[type="text"]')?.value).toBe("@accent");

@@ -85,8 +85,6 @@ function renderCheckOverview(status: "ok" | "warnings" | "errors", errors: numbe
   const mark = el("span", "checks-overview-mark");
   mark.appendChild(checkIcon(status === "errors" ? "error" : status === "warnings" ? "warning" : "ok", "checks-icon checks-overview-icon"));
   const body = el("div", "checks-overview-body");
-  const eyebrow = el("span", "checks-eyebrow");
-  eyebrow.textContent = m.checks_audit();
   const title = document.createElement("h2");
   title.className = "checks-overview-title";
   title.textContent = status === "errors" ? m.checks_needs_attention() : status === "warnings" ? m.checks_worth_look() : m.checks_all_clear();
@@ -103,18 +101,7 @@ function renderCheckOverview(status: "ok" | "warnings" | "errors", errors: numbe
       areaWord: areas === 1 ? m.checks_area_one() : m.checks_area_many(),
     });
   }
-  const stats = el("div", "checks-stats");
-  const addStat = (count: number, one: string, many: string, tone: string): void => {
-    const chip = el("span", `checks-stat ${tone}${count === 0 ? " is-zero" : ""}`);
-    const value = document.createElement("strong");
-    value.textContent = String(count);
-    chip.append(value, document.createTextNode(` ${count === 1 ? one : many}`));
-    stats.appendChild(chip);
-  };
-  addStat(errors, m.checks_error_one(), m.checks_error_many(), "error");
-  addStat(warnings, m.checks_warning_one(), m.checks_warning_many(), "warning");
-  addStat(areas, m.checks_area_one(), m.checks_area_many(), "neutral");
-  body.append(eyebrow, title, copy, stats);
+  body.append(title, copy);
   card.append(mark, body);
   return card;
 }
@@ -219,7 +206,9 @@ export function renderChecks(
         const row = el("button", `check-row ${finding.severity}`);
         row.type = "button";
         const badge = el("span", `check-severity ${finding.severity}`);
-        badge.append(levelIcon(finding.severity), finding.severity === "error" ? m.checks_error() : m.checks_warning());
+        const icon = levelIcon(finding.severity);
+        icon.setAttribute("aria-label", finding.severity === "error" ? m.checks_error() : m.checks_warning());
+        badge.append(icon);
         const message = el("span", "check-message");
         message.textContent = finding.message;
         row.append(badge, message);
@@ -237,7 +226,7 @@ export function renderChecks(
         item.appendChild(row);
         const fix = finding.fix && finding.nodeId ? checkFixHandlers.get(container) : undefined;
         if (finding.fix && finding.nodeId && fix) {
-          const button = el("button", "check-fix", m.checks_fix());
+          const button = el("button", "btn btn-outline btn-xs check-fix", m.checks_fix());
           button.type = "button";
           button.title = finding.fix.label;
           button.setAttribute("aria-label", m.checks_fix_aria({ label: finding.fix.label }));

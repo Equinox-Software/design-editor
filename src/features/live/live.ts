@@ -4,6 +4,8 @@
 // postMessage. Every style change is applied live and can be copied back as
 // CSS for the project.
 
+import { m } from "../../paraglide/messages.js";
+import { emptyState } from "../../ui/empty.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 import { say, type Level } from "../../ui/alert.ts";
 import { isLoopbackHostname, overridesToCss } from "../../shared/live-protocol.ts";
@@ -205,6 +207,13 @@ export function createLiveView(elements: LiveViewElements): LiveView {
     if (client && connected) client.dots(elements.dots.checked);
   });
 
+  /** Until a page is opened, its place says what the view is for. */
+  const showStart = (): void => {
+    if (currentUrl) return;
+    elements.loading.replaceChildren(emptyState("pointer", m.live_empty_title(), m.live_empty_text()));
+    elements.loading.classList.remove("hidden");
+  };
+
   const teardown = (): void => {
     recorder.stop(false);
     box.cancel();
@@ -306,6 +315,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   return {
     open,
     show(): void {
+      showStart();
       if (!elements.url.value) elements.url.focus();
     },
   };

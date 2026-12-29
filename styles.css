@@ -15,6 +15,7 @@
 @import "./styles/chrome.css" layer(utilities.slate);
 @import "./styles/panels.css" layer(utilities.slate);
 @import "./styles/layers.css" layer(utilities.slate);
+@import "./styles/empty.css" layer(utilities.slate);
 @import "./styles/tokens.css" layer(utilities.slate);
 @import "./styles/inspector.css" layer(utilities.slate);
 @import "./styles/accessibility.css" layer(utilities.slate);
@@ -57,4 +58,5 @@
 @import "./styles/links.css" layer(utilities.slate);
 @import "./styles/devices.css" layer(utilities.slate);
 @import "./styles/messages.css" layer(utilities.slate);
+@import "./styles/markers.css" layer(utilities.slate);
 @import "./styles/motion.css" layer(utilities.slate);

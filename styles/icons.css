@@ -140,7 +140,7 @@
 
 .icon-set-meta {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 11px;
   font-family: var(--mono);
 }
 
@@ -154,4 +154,9 @@
   width: 16px;
   height: 16px;
   fill: currentColor;
+}
+
+.icons-more {
+  display: flex;
+  margin: 14px auto 4px;
 }

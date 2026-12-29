@@ -7,6 +7,7 @@ import { drawScreenMap, screenMapOf } from "../../exchange/screen-map.ts";
 import { safeLocalStorage } from "../../platform/design-storage.ts";
 import { levelIcon } from "../../ui/alert.ts";
 import { el } from "../../ui/dom.ts";
+import { emptyState } from "../../ui/empty.ts";
 import { glyphButton, showGlyph, type Glyph } from "../../ui/glyphs.ts";
 import { stale, staleContent } from "../../ui/stale.ts";
 
@@ -145,9 +146,7 @@ export function renderScreens(
   container.appendChild(actions);
 
   if (report.screens.length === 0) {
-    const empty = el("div", "empty-note");
-    empty.textContent = "No screens yet. Every root frame is a screen - add one here or draw a frame on the canvas.";
-    container.appendChild(empty);
+    container.appendChild(emptyState("screen", "No screens yet", "Every root frame is a screen. Add one here or draw a frame on the canvas."));
     return;
   }
 

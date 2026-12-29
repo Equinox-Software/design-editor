@@ -1,0 +1,59 @@
+/* ---------- markers of the chosen tab, choice and tool ---------- */
+
+/* Colors are gone in forced colors; the line keeps the open tab recognizable. */
+@media (forced-colors: active) {
+  .tab[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 9px 3px;
+    border-block-end: 2px solid CanvasText;
+  }
+}
+
+/* One marker for each strip, tied to its chosen button, so that it slides there.
+   Other browsers fill the button itself, and so do strips with several choices. */
+@supports (anchor-scope: --marker) and (left: anchor(left)) {
+  :is(#tabs, #subtabs, #toolbar, .seg) {
+    anchor-scope: --marker;
+  }
+
+  :is(#tabs, .seg),
+  :is(.tool-btn, .seg button) {
+    position: relative;
+  }
+
+  .tab[aria-selected="true"],
+  .tool-btn.active,
+  .seg:not(:has(.active ~ .active)) > .active {
+    anchor-name: --marker;
+    background: none;
+    box-shadow: none;
+  }
+
+  :is(#tabs, #subtabs):has(> [aria-selected="true"]:not(.hidden))::before,
+  #toolbar:has(> .active)::before,
+  .seg:has(> .active):not(:has(.active ~ .active))::before {
+    content: "";
+    position: absolute;
+    position-anchor: --marker;
+    top: anchor(top);
+    right: anchor(right);
+    bottom: anchor(bottom);
+    left: anchor(left);
+    border-radius: var(--marker-radius, 7px);
+    background: var(--marker-color, var(--text));
+    box-shadow: var(--marker-shadow, none);
+  }
+
+  .seg {
+    --marker-radius: 4px;
+    --marker-color: var(--surface);
+    --marker-shadow: 0 0 0 1px var(--border);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :is(#tabs, #subtabs, #toolbar, .seg)::before {
+      transition: inset 0.2s var(--ease-out);
+    }
+  }
+}

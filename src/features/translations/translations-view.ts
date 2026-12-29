@@ -3,6 +3,7 @@
 
 import { errorMessage } from "../../shared/text.ts";
 import { button, el } from "../../ui/dom.ts";
+import { emptyState } from "../../ui/empty.ts";
 import type { Toast } from "../../ui/alert.ts";
 import { safeLocalStorage } from "../../platform/design-storage.ts";
 import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
@@ -169,15 +170,11 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     });
     if (found.length === 0) {
       tableBox.replaceChildren(
-        el(
-          "p",
-          "empty-note",
-          rows.length === 0
-            ? "No texts yet. Every text layer of the design shows up here."
-            : onlyMissing && !wanted
-              ? "Everything is translated."
-              : "No text fits the filter.",
-        ),
+        rows.length === 0
+          ? emptyState("info", "No texts yet", "Every text layer of the design shows up here.")
+          : onlyMissing && !wanted
+            ? emptyState("check", "Everything is translated")
+            : emptyState("search", "No text fits the filter"),
       );
       return;
     }

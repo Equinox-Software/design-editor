@@ -10,7 +10,7 @@
 }
 
 .wizard {
-  width: min(560px, 100%);
+  width: min(620px, 100%);
   max-height: min(680px, calc(100vh - 40px));
   background: var(--surface);
   border: 1px solid var(--border);
@@ -62,9 +62,9 @@
 }
 
 .wizard-label {
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
 }
 
 .wizard-foot {
@@ -144,43 +144,30 @@
   flex: none;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
 .template-gallery-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
 }
 
-.template-group {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+/* The groups share one grid. Their names are for screen readers, as every card
+   shows the icon of its group. */
+.template-group,
+.template-grid {
+  display: contents;
 }
 
 .template-group-title {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.template-group-title .template-icon {
-  width: 14px;
-  height: 14px;
-}
-
-.template-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 6px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .template-card {
@@ -190,14 +177,15 @@
     "icon label"
     "icon desc";
   grid-template-columns: 22px 1fr;
-  column-gap: 7px;
+  column-gap: 9px;
+  align-content: center;
   align-items: center;
   text-align: left;
   border: 1px solid var(--border);
   border-radius: 9px;
-  background: var(--surface-2);
+  background: var(--surface);
   color: var(--text);
-  padding: 8px 28px 8px 9px;
+  padding: 10px 28px 10px 10px;
 }
 
 .template-icon {
@@ -284,7 +272,7 @@
 
 .template-desc {
   grid-area: desc;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.35;
   color: var(--muted);
 }

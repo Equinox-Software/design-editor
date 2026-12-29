@@ -50,7 +50,7 @@ export function createMenu(root: HTMLElement): Menu {
       }),
     );
     root.classList.remove("hidden");
-    const { width, height } = root.getBoundingClientRect();
+    const { offsetWidth: width, offsetHeight: height } = root;
     root.style.left = `${Math.max(EDGE, Math.min(x, window.innerWidth - width - EDGE))}px`;
     root.style.top = `${Math.max(EDGE, Math.min(y, window.innerHeight - height - EDGE))}px`;
     buttons()[0]?.focus();

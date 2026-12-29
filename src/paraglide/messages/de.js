@@ -121,7 +121,6 @@
 /** @typedef {{}} Checks_All_Clear_CopyInputs */
 /** @typedef {{}} Checks_Area_ManyInputs */
 /** @typedef {{}} Checks_Area_OneInputs */
-/** @typedef {{}} Checks_AuditInputs */
 /** @typedef {{}} Checks_Checked_AreasInputs */
 /** @typedef {{ errors: NonNullable<unknown>, errorWord: NonNullable<unknown>, warnings: NonNullable<unknown>, warningWord: NonNullable<unknown> }} Checks_Detail_SummaryInputs */
 /** @typedef {{}} Checks_ErrorInputs */
@@ -384,6 +383,8 @@
 /** @typedef {{}} Layers_UnlockInputs */
 /** @typedef {{}} Leave_CommentInputs */
 /** @typedef {{}} LightInputs */
+/** @typedef {{}} Live_Empty_TextInputs */
+/** @typedef {{}} Live_Empty_TitleInputs */
 /** @typedef {{}} Live_Pick_TitleInputs */
 /** @typedef {{}} Live_Selection_HintInputs */
 /** @typedef {{}} Live_Show_DotsInputs */
@@ -1262,10 +1263,6 @@ export const checks_area_many = /** @type {(inputs: Checks_Area_ManyInputs) => L
 
 export const checks_area_one = /** @type {(inputs: Checks_Area_OneInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Bereich`)
-};
-
-export const checks_audit = /** @type {(inputs: Checks_AuditInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Barrierefreiheits-Prüfung`)
 };
 
 export const checks_checked_areas = /** @type {(inputs: Checks_Checked_AreasInputs) => LocalizedString} */ () => {
@@ -2314,6 +2311,14 @@ export const leave_comment = /** @type {(inputs: Leave_CommentInputs) => Localiz
 
 export const light = /** @type {(inputs: LightInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Hell`)
+};
+
+export const live_empty_text = /** @type {(inputs: Live_Empty_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gib oben ihre Adresse ein. Dann kannst du Elemente anklicken, um ihre Stile zu ändern, oder die Seite in das Design übernehmen.`)
+};
+
+export const live_empty_title = /** @type {(inputs: Live_Empty_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Eine laufende Web-App bearbeiten`)
 };
 
 export const live_pick_title = /** @type {(inputs: Live_Pick_TitleInputs) => LocalizedString} */ () => {

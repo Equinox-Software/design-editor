@@ -429,7 +429,7 @@
 
 .feature-hint-kicker {
   color: var(--accent);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -503,7 +503,7 @@
 
 .whats-new-kicker {
   color: var(--accent);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -544,7 +544,7 @@
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.5;
@@ -566,7 +566,12 @@
 .whats-new-item-detail {
   color: var(--muted);
   font-size: 11.5px;
+  display: block;
   line-height: 1.45;
+}
+
+.whats-new-item-detail::first-letter {
+  text-transform: uppercase;
 }
 
 .whats-new-foot {
@@ -581,7 +586,7 @@
 
 .whats-new-note {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
 .whats-new-actions {

@@ -1,6 +1,7 @@
 // Small modal questions with named answers.
 
 import { m } from "../paraglide/messages.js";
+import { removeAfterExit } from "./leave.ts";
 
 export interface Answer<T extends string> {
   id: T;
@@ -35,7 +36,7 @@ export function ask<T extends string>(title: string, content: string | HTMLEleme
     }
     dialog.addEventListener("keydown", (event) => event.stopPropagation());
     dialog.addEventListener("close", () => {
-      dialog.remove();
+      removeAfterExit(dialog);
       resolve(chosen);
     });
     document.body.appendChild(dialog);

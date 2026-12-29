@@ -8,7 +8,7 @@ import { alertBox } from "../../ui/alert.ts";
 import { whileBusy } from "../../ui/busy.ts";
 import { brandMarkSrc } from "../../ui/brand.ts";
 import { button, el } from "../../ui/dom.ts";
-import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
+import { glyph, glyphButton, showGlyph } from "../../ui/glyphs.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 import { createCodeScreenList } from "./code-screens.ts";
 import type { ProjectHooks, ProjectsContext } from "./context.ts";
@@ -109,12 +109,10 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     refresh.title = "Refresh projects";
     refresh.setAttribute("aria-label", "Refresh projects");
     refresh.replaceChildren(icon("refresh"));
+    const create = button("btn btn-primary btn-sm", "", () => wizard.open("new"));
+    create.append(glyph("plus"), "New project");
     const actions = el("div", "projects-actions");
-    actions.append(
-      button("btn btn-primary btn-sm", "New project", () => wizard.open("new")),
-      importProject,
-      refresh,
-    );
+    actions.append(create, importProject, refresh);
     const toolbar = el("div", "projects-toolbar");
     toolbar.append(actions);
     return toolbar;
@@ -178,7 +176,8 @@ function drawSummary({ root, projects }: ProjectsPayload): HTMLElement {
   );
   const top = el("div", "projects-summary-top");
   top.append(el("span", "projects-eyebrow", "Workspace"), stats);
-  const path = el("code", "projects-root", root);
+  const path = el("code", "projects-root");
+  path.append(el("bdi", "", root));
   path.title = root;
   const row = el("div", "projects-path-row");
   row.append(icon("folder", "projects-icon projects-path-icon"), path);

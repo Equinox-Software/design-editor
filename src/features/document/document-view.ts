@@ -4,6 +4,7 @@
 import { errorMessage } from "../../shared/text.ts";
 import { button, el } from "../../ui/dom.ts";
 import { say, type Toast } from "../../ui/alert.ts";
+import { removeAfterExit } from "../../ui/leave.ts";
 import type { Editor } from "../../core/state.ts";
 import { estimateTextWidth, type TextWidth } from "../../exchange/export-image.ts";
 import { ownFont } from "../../core/fonts.ts";
@@ -374,7 +375,7 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
     running?.abort();
     window.clearTimeout(timer);
     forget();
-    dialog.remove();
+    removeAfterExit(dialog);
   });
   document.body.append(dialog);
   dialog.showModal();

@@ -7,6 +7,7 @@ import { el } from "../../ui/dom.ts";
 import type { ProjectsContext } from "./context.ts";
 import { createFolderBrowser } from "./folder-browser.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
+import { removeAfterExit } from "../../ui/leave.ts";
 
 export function openCodebasePicker({ request, hooks, reload }: ProjectsContext, name: string, initial: string): void {
   const dialog = el("dialog", "wizard codebase-picker");
@@ -36,11 +37,11 @@ export function openCodebasePicker({ request, hooks, reload }: ProjectsContext, 
 
   const dismiss = (): void => {
     if (dialog.open) dialog.close();
-    dialog.remove();
+    else removeAfterExit(dialog);
   };
   close.addEventListener("click", dismiss);
   cancel.addEventListener("click", dismiss);
-  dialog.addEventListener("close", () => dialog.remove());
+  dialog.addEventListener("close", () => removeAfterExit(dialog));
 
   connect.addEventListener("click", () => {
     const path = browser.path();

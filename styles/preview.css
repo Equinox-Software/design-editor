@@ -49,16 +49,17 @@
   flex: 1 1 100%;
 }
 
-.preview-screen {
+:is(.preview-screen, .preview-size) {
   max-width: 200px;
-  padding: 3px 6px;
+  height: 26px;
+  padding-inline-start: 8px;
   border: 1px solid var(--border);
   border-radius: 6px;
-  background: var(--surface);
+  background-color: var(--surface);
   font-size: 11.5px;
 }
 
-#theme-preview .preview-screen {
+#theme-preview :is(.preview-screen, .preview-size) {
   flex: 1 1 100%;
   max-width: none;
 }
@@ -68,7 +69,7 @@
   align-items: center;
   gap: 5px;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -170,9 +171,4 @@
 #preview.preview-dark .preview-stage,
 #preview.preview-dark #preview-stage {
   background: #17181c;
-}
-
-.preview-theme-switch .active {
-  background: var(--surface);
-  color: var(--text);
 }

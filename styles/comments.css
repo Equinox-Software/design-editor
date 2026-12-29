@@ -2,11 +2,13 @@
 
 #dock {
   position: absolute;
-  left: 142px;
+  left: 144px;
   bottom: 12px;
   display: flex;
+  align-items: center;
   gap: 2px;
-  padding: 4px;
+  height: var(--bar);
+  padding: 0 5px;
 }
 
 .dock-btn {

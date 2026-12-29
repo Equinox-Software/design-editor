@@ -6,6 +6,7 @@ import { safeLocalStorage, type StorageLike } from "../platform/design-storage.t
 import { el } from "../ui/dom.ts";
 import { m } from "./i18n.ts";
 import { showGlyph } from "../ui/glyphs.ts";
+import { removeAfterExit } from "../ui/leave.ts";
 
 export const WHATS_NEW_KEY = "slate.whats-new.seen";
 
@@ -51,6 +52,9 @@ async function defaultMarkdown(): Promise<string | null> {
   return null;
 }
 
+/** The card shows plain words, so the code marks of the Markdown text are left out. */
+const plain = (text: string): string => text.replaceAll("`", "");
+
 let active: WhatsNewHandle | null = null;
 
 /** Puts the compact highlights card on screen for one release. */
@@ -85,10 +89,10 @@ export function showWhatsNew(release: ChangelogRelease, options: Pick<WhatsNewOp
     badge.textContent = item.section;
     const copy = el("div", "whats-new-copy");
     const itemTitle = el("strong", "whats-new-item-title");
-    itemTitle.textContent = item.title || item.detail;
+    itemTitle.textContent = plain(item.title || item.detail);
     if (item.title) {
       const detail = el("span", "whats-new-item-detail");
-      detail.textContent = item.detail;
+      detail.textContent = plain(item.detail);
       copy.append(itemTitle, detail);
     } else {
       copy.append(itemTitle);
@@ -124,7 +128,8 @@ export function showWhatsNew(release: ChangelogRelease, options: Pick<WhatsNewOp
     if (closed) return;
     closed = true;
     active = null;
-    dialog.remove();
+    if (dialog.open) dialog.close?.();
+    removeAfterExit(dialog);
     markReleaseSeen(release.id, storage);
   };
   closeButton.addEventListener("click", close);

@@ -10,6 +10,7 @@ import { lookSelect } from "../../ui/look-select.ts";
 import type { ProjectsContext } from "./context.ts";
 import { createFolderBrowser, type FolderBrowser } from "./folder-browser.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
+import { removeAfterExit } from "../../ui/leave.ts";
 
 export type WizardMode = "new" | "codebase" | "git" | "folder";
 
@@ -207,7 +208,8 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
     });
     document.body.append(backdrop);
     close = () => {
-      backdrop.remove();
+      backdrop.classList.add("hidden");
+      removeAfterExit(backdrop);
       close = null;
     };
     draw();

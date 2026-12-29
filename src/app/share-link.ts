@@ -9,6 +9,7 @@ import { viewports } from "../core/viewport.ts";
 import { isLoopbackHostname } from "../shared/live-protocol.ts";
 import { preferredShareUrl, type ServerNetworkInfo } from "../shared/network.ts";
 import { el } from "../ui/dom.ts";
+import { removeAfterExit } from "../ui/leave.ts";
 import { m } from "./i18n.ts";
 import { toast } from "./toast.ts";
 
@@ -212,7 +213,7 @@ export function openShareOptions(editor: Editor): void {
     dialog.close();
   });
   dialog.addEventListener("keydown", (event) => event.stopPropagation());
-  dialog.addEventListener("close", () => dialog.remove());
+  dialog.addEventListener("close", () => removeAfterExit(dialog));
   document.body.append(dialog);
   if (typeof dialog.showModal === "function") dialog.showModal();
   else dialog.setAttribute("open", "");

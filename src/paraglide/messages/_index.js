@@ -123,7 +123,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Checks_All_Clear_CopyInputs */
 /** @typedef {{}} Checks_Area_ManyInputs */
 /** @typedef {{}} Checks_Area_OneInputs */
-/** @typedef {{}} Checks_AuditInputs */
 /** @typedef {{}} Checks_Checked_AreasInputs */
 /** @typedef {{ errors: NonNullable<unknown>, errorWord: NonNullable<unknown>, warnings: NonNullable<unknown>, warningWord: NonNullable<unknown> }} Checks_Detail_SummaryInputs */
 /** @typedef {{}} Checks_ErrorInputs */
@@ -386,6 +385,8 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Layers_UnlockInputs */
 /** @typedef {{}} Leave_CommentInputs */
 /** @typedef {{}} LightInputs */
+/** @typedef {{}} Live_Empty_TextInputs */
+/** @typedef {{}} Live_Empty_TitleInputs */
 /** @typedef {{}} Live_Pick_TitleInputs */
 /** @typedef {{}} Live_Selection_HintInputs */
 /** @typedef {{}} Live_Show_DotsInputs */
@@ -2475,20 +2476,6 @@ export const checks_area_one = /** @type {((inputs?: Checks_Area_OneInputs, opti
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.checks_area_one(inputs)
 	return __en.checks_area_one(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Accessibility audit" |
-*
-* @param {Checks_AuditInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const checks_audit = /** @type {((inputs?: Checks_AuditInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Checks_AuditInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.checks_audit(inputs)
-	return __en.checks_audit(inputs)
 });
 /**
 * | output |
@@ -6157,6 +6144,34 @@ export const light = /** @type {((inputs?: LightInputs, options?: { locale?: "en
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.light(inputs)
 	return __en.light(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Enter its address above, then click elements to change their styles or take the page into the design." |
+*
+* @param {Live_Empty_TextInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const live_empty_text = /** @type {((inputs?: Live_Empty_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Live_Empty_TextInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.live_empty_text(inputs)
+	return __en.live_empty_text(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Edit a running web app" |
+*
+* @param {Live_Empty_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const live_empty_title = /** @type {((inputs?: Live_Empty_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Live_Empty_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.live_empty_title(inputs)
+	return __en.live_empty_title(inputs)
 });
 /**
 * | output |

@@ -5,6 +5,7 @@ import { errorMessage } from "../../shared/text.ts";
 import type { ToolId, ToolInfo } from "../../shared/tools.ts";
 import { say } from "../../ui/alert.ts";
 import { button, el } from "../../ui/dom.ts";
+import { removeAfterExit } from "../../ui/leave.ts";
 
 const TOOLS: Record<ToolId, { name: string; purpose: string }> = {
   git: { name: "Git", purpose: "Keeps every save as a version you can go back to, and pushes projects to GitHub and others." },
@@ -83,7 +84,7 @@ function askToInstall(title: string, missing: ToolInfo[], { request = fetch, pol
   dialog.showModal();
   return new Promise((resolve) => {
     dialog.addEventListener("close", () => {
-      dialog.remove();
+      removeAfterExit(dialog);
       resolve();
     });
   });

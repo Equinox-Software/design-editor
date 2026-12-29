@@ -104,7 +104,7 @@ function errorNote(source: string, message: string, retry: () => void): HTMLElem
 }
 
 function moreButton(editor: Editor, hidden: number): HTMLButtonElement {
-  const button = el("button", "btn btn-outline btn-sm");
+  const button = el("button", "btn btn-outline btn-sm icons-more");
   button.type = "button";
   button.textContent = `Show ${Math.min(PAGE, hidden)} more`;
   button.addEventListener("click", () => {

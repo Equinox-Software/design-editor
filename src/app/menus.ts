@@ -97,6 +97,7 @@ function fileItems(editor: Editor, actions: Actions, views: Views, arePanelsShow
     { label: m.menu_share_network(), run: actions.shareOnNetwork },
     "separator",
     { label: m.menu_find_replace(), shortcut: keys("F"), run: () => actions.find() },
+    { label: m.undo_history(), run: () => $("#history-open").click() },
     { label: m.menu_version_history(), run: () => views.open("history") },
     { label: m.menu_push(), disabled: !editor.file, run: actions.push },
     { label: m.menu_compare_saved(), disabled: !editor.file?.version, run: actions.compareWithSaved },

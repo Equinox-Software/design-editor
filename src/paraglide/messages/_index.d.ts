@@ -849,13 +849,6 @@ export const checks_area_one: ((inputs?: Checks_Area_OneInputs, options?: { loca
 /**
 * | output |
 * | --- |
-* | "Accessibility audit" |
-*
-*/
-export const checks_audit: ((inputs?: Checks_AuditInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Checks_AuditInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Checked areas" |
 *
 */
@@ -2687,6 +2680,20 @@ export const leave_comment: ((inputs?: Leave_CommentInputs, options?: { locale?:
 *
 */
 export const light: ((inputs?: LightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<LightInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Enter its address above, then click elements to change their styles or take the page into the design." |
+*
+*/
+export const live_empty_text: ((inputs?: Live_Empty_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Live_Empty_TextInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Edit a running web app" |
+*
+*/
+export const live_empty_title: ((inputs?: Live_Empty_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Live_Empty_TitleInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -5567,7 +5574,6 @@ export type Checks_All_ClearInputs = {};
 export type Checks_All_Clear_CopyInputs = {};
 export type Checks_Area_ManyInputs = {};
 export type Checks_Area_OneInputs = {};
-export type Checks_AuditInputs = {};
 export type Checks_Checked_AreasInputs = {};
 export type Checks_Detail_SummaryInputs = { errors: NonNullable<unknown>, errorWord: NonNullable<unknown>, warnings: NonNullable<unknown>, warningWord: NonNullable<unknown> };
 export type Checks_ErrorInputs = {};
@@ -5830,6 +5836,8 @@ export type Layers_ShowInputs = {};
 export type Layers_UnlockInputs = {};
 export type Leave_CommentInputs = {};
 export type LightInputs = {};
+export type Live_Empty_TextInputs = {};
+export type Live_Empty_TitleInputs = {};
 export type Live_Pick_TitleInputs = {};
 export type Live_Selection_HintInputs = {};
 export type Live_Show_DotsInputs = {};

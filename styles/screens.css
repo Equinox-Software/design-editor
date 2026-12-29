@@ -27,7 +27,7 @@
   width: 84px;
   padding: 1px 8px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
 /* Big enough to hit, WCAG 2.2 AA. */
@@ -51,7 +51,7 @@
   color: var(--muted);
   border-radius: 999px;
   padding: 1px 6px;
-  font-size: 9.5px;
+  font-size: 11px;
   font-family: var(--mono);
 }
 
@@ -166,7 +166,7 @@
 .map-states,
 .map-note {
   fill: var(--muted);
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
 .map-note {
@@ -190,7 +190,7 @@
 
 .map-way,
 .map-when {
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
 .map-way {
@@ -233,7 +233,7 @@
 
 .map-badge-text {
   fill: var(--on-accent);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -359,7 +359,7 @@
   background: var(--surface);
   border-radius: 999px;
   padding: 1px 8px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-family: var(--mono);
 }
 
@@ -455,7 +455,7 @@
   flex: 0 1 auto;
   min-width: 0;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 11px;
   color: var(--accent);
   background: var(--accent-soft);
   border-radius: 4px;
@@ -475,7 +475,7 @@
   background: var(--accent-soft);
   color: var(--accent);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 14px;
   white-space: nowrap;
   overflow: hidden;

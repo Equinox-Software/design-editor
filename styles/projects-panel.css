@@ -26,34 +26,8 @@
   z-index: 12;
 }
 
-#projects-panel .projects-panel-head {
-  padding: 9px 9px 9px 13px;
-  background: color-mix(in srgb, var(--surface) 82%, var(--surface-2));
-}
-
-.projects-panel-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.projects-panel-title .brand-mark {
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-}
-
 #projects-panel .projects-list {
   grid-template-columns: minmax(0, 1fr);
-}
-
-#projects-panel .projects-root {
-  overflow-wrap: anywhere;
 }
 
 #stage.projects-open #left-panel {
