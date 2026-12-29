@@ -9,7 +9,7 @@ import { el } from "../ui/dom.ts";
 import type { Comment, DesignDoc, DesignNode } from "../core/model.ts";
 import { imageOf, resolveColor, type TextRun } from "../core/model.ts";
 import { type Bounds, clipsContent, type LayoutEntry, type View } from "../core/layout.ts";
-import { controlInfo } from "../exchange/jsonforms/controls.ts";
+import { controlInfo } from "../core/jsonforms/controls.ts";
 import { linkOf, screenIdOf, screenStateOf } from "../core/flow.ts";
 import { iconKey, icons } from "../core/icons.ts";
 import { dressNode, type Dressed, type Inherited, type Look, type Shadow } from "../core/looks.ts";

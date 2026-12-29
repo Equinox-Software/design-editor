@@ -1,6 +1,6 @@
 // Widgets, layouts and the values that Java page code computes with.
 
-import { humanize } from "../../src/exchange/jsonforms/schema.ts";
+import { humanize } from "../../src/core/jsonforms/schema.ts";
 import type { ClassDecl, Expr, JavaFile, Stmt } from "./parser.ts";
 
 export interface ScreenSize {

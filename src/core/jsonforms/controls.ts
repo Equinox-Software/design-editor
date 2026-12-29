@@ -1,6 +1,6 @@
 // Which kind of control a UI schema element becomes, and the texts of a form.
 
-import type { DesignDoc, DesignNode, JsonFormsElement } from "../../core/model.ts";
+import type { DesignDoc, DesignNode, JsonFormsElement } from "../model.ts";
 import { choicesOf, humanize, isObject, scopeInfo, scopeTail } from "./schema.ts";
 
 // ------------------------------------------------------------ control inference

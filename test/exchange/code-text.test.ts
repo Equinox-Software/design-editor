@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { checkJson, checkSlate, deletePair, findMatches, formatJson, formatSlate, indentLines, matchingBrackets, moveLines, newLine, replaceMatches, suggestJson, suggestSlate, toggleComment, typeCharacter, type Edit, type Selection } from "../../src/exchange/code-text.ts";
-import { uiSchemaValues } from "../../src/exchange/jsonforms/controls.ts";
+import { uiSchemaValues } from "../../src/core/jsonforms/controls.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { SLATE_PROPERTIES, SLATE_PROPERTIES } from "../../src/core/format/words.ts";

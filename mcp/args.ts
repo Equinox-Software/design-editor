@@ -1,7 +1,7 @@
 // Reads and checks the arguments of a tool call.
 
 import type { JsonFormsElement } from "../src/core/model.ts";
-import { parseDataSchema, parseUiSchema } from "../src/exchange/jsonforms/bundle.ts";
+import { parseDataSchema, parseUiSchema } from "../src/core/jsonforms/bundle.ts";
 
 /** MCP arguments may arrive as parsed JSON or as a JSON string. */
 function jsonArg(value: unknown): unknown {

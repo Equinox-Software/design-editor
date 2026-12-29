@@ -2,10 +2,10 @@
 // full-width fields with a label inside and a line below, rows that share the
 // width, groups with a heading. Pure data, no DOM.
 
-import { createNode, type DesignNode, type JsonFormsElement } from "../core/model.ts";
-import { controlInfo, isLayoutElement, readElements, stripElements, translate, type FormContext } from "./jsonforms/controls.ts";
-import { humanize, resolveScope } from "./jsonforms/schema.ts";
-import { wrapLines } from "../core/layout.ts";
+import { createNode, type DesignNode, type JsonFormsElement } from "../model.ts";
+import { controlInfo, isLayoutElement, readElements, stripElements, translate, type FormContext } from "./controls.ts";
+import { humanize, resolveScope } from "./schema.ts";
+import { wrapLines } from "../layout.ts";
 
 const PAGE_PADDING = 24;
 const COLUMN_GAP = 19;

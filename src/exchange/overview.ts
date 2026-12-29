@@ -3,7 +3,7 @@
 
 import type { DesignDoc, DesignNode } from "../core/model.ts";
 import { resolveColor, textOfNode } from "../core/model.ts";
-import { controlInfo } from "./jsonforms/controls.ts";
+import { controlInfo } from "../core/jsonforms/controls.ts";
 
 export interface UsageLocation {
   nodeId: string;

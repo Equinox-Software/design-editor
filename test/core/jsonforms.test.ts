@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { controlInfo, isLayoutElement, readElements } from "../../src/exchange/jsonforms/controls.ts";
-import { createElementNode, importJsonForms, resizeAncestors, sizeStack } from "../../src/exchange/jsonforms/nodes.ts";
-import { exportJsonForms, exportJsonFormsBundle, jsonformsIssues, looksLikeUiSchema, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "../../src/exchange/jsonforms/bundle.ts";
-import { humanize, propertyScopes, resolveScope, scopeInfo } from "../../src/exchange/jsonforms/schema.ts";
+import { controlInfo, isLayoutElement, readElements } from "../../src/core/jsonforms/controls.ts";
+import { createElementNode, importJsonForms, resizeAncestors, sizeStack } from "../../src/core/jsonforms/nodes.ts";
+import { exportJsonForms, exportJsonFormsBundle, jsonformsIssues, looksLikeUiSchema, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "../../src/core/jsonforms/bundle.ts";
+import { humanize, propertyScopes, resolveScope, scopeInfo } from "../../src/core/jsonforms/schema.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import type { DesignDoc, DesignNode, JsonFormsElement } from "../../src/core/model.ts";
 import { createNode } from "../../src/core/model.ts";

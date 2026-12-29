@@ -2,8 +2,8 @@
 
 import { serializeDesign } from "../src/core/format/serialize.ts";
 import type { DesignDoc, JsonFormsElement } from "../src/core/model.ts";
-import { exportJsonForms, jsonformsIssues } from "../src/exchange/jsonforms/bundle.ts";
-import { importJsonForms } from "../src/exchange/jsonforms/nodes.ts";
+import { exportJsonForms, jsonformsIssues } from "../src/core/jsonforms/bundle.ts";
+import { importJsonForms } from "../src/core/jsonforms/nodes.ts";
 import { dataSchemaArg, uiSchemaArg } from "./args.ts";
 
 function countElements(element: JsonFormsElement): { elements: number; controls: number } {

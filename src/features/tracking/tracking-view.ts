@@ -2,7 +2,7 @@
 // requirements, each with the screens that cover it, and what has none yet.
 
 import { errorMessage } from "../../shared/text.ts";
-import { el } from "../../ui/dom.ts";
+import { button, el } from "../../ui/dom.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 import { alertBox, type Toast } from "../../ui/alert.ts";
 import type { Editor } from "../../core/state.ts";
@@ -38,14 +38,6 @@ interface Connection {
 type Filter = "all" | "open" | "designed";
 
 const TOKEN_PAGE = "https://id.atlassian.com/manage-profile/security/api-tokens";
-
-function button(className: string, text: string, run: () => void, title = ""): HTMLButtonElement {
-  const node = el("button", className, text);
-  node.type = "button";
-  if (title) node.title = title;
-  node.addEventListener("click", run);
-  return node;
-}
 
 function input(name: string, label: string, type = "text", placeholder = ""): { field: HTMLLabelElement; control: HTMLInputElement } {
   const field = el("label", "track-field");

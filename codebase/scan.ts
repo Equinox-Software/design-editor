@@ -5,10 +5,10 @@
 import { readdir } from "node:fs/promises";
 import { closeSync, openSync, readFileSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { drawForm } from "../src/exchange/form-layout.ts";
+import { drawForm } from "../src/core/jsonforms/form-layout.ts";
 import { drawReactScreen } from "./react/elements.ts";
 import { findReactScreens, type ReactScreen } from "./react/find.ts";
-import { parseUiSchema } from "../src/exchange/jsonforms/bundle.ts";
+import { parseUiSchema } from "../src/core/jsonforms/bundle.ts";
 import { createDoc, type DesignDoc, type DesignNode } from "../src/core/model.ts";
 import { JavaProject, PAGE_CLASS } from "./java/java-project.ts";
 import { isMessageFile, mergeMessageFiles, messagesLanguage, type Messages } from "../src/core/i18n.ts";

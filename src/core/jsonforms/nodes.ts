@@ -1,8 +1,8 @@
 // Draws a form as layers, and keeps them in step with their schema.
 
-import { wrapLines } from "../../core/layout.ts";
-import { createDoc, createNode, type DesignDoc, type DesignNode, type JsonFormsElement } from "../../core/model.ts";
-import { drawFormControl, isFormControl } from "../form-layout.ts";
+import { wrapLines } from "../layout.ts";
+import { createDoc, createNode, type DesignDoc, type DesignNode, type JsonFormsElement } from "../model.ts";
+import { drawFormControl, isFormControl } from "./form-layout.ts";
 import { controlInfo, type ControlKind, isLayoutElement, type Messages, readElements, stripElements, translate } from "./controls.ts";
 import { isObject } from "./schema.ts";
 

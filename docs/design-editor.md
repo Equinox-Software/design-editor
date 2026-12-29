@@ -345,7 +345,7 @@ before the layer tree - see [Comments](comments.md).
 | `src/exchange/report.ts`, `src/exchange/report-tex.ts`, `src/exchange/report-diagram.ts`, `src/features/document/document-view.ts` | The PDF export. |
 | `src/features/projects/projects.ts`, `src/features/projects/file-session.ts`, `src/features/versions/history-view.ts`, `src/features/versions/git-view.ts` | Projects, saving, history and pushing. |
 | `src/features/code/code-field.ts`, `src/exchange/code-text.ts`, `src/exchange/highlight.ts` | Code fields and syntax colors. |
-| `src/exchange/jsonforms.ts`, `src/exchange/form-layout.ts`, `src/exchange/egui.ts` | JSONForms and egui code from and to designs. |
+| `src/exchange/jsonforms.ts`, `src/core/jsonforms/form-layout.ts`, `src/exchange/egui.ts` | JSONForms and egui code from and to designs. |
 | `src/features/agent/agent.ts`, `src/core/agent-tags.ts`, `src/features/agent/agent-view.ts` | The built-in agent, tags and tasks. |
 | `src/features/live/live.ts`, `src/features/live/live-bridge.ts`, `src/features/live/live-capture.ts` | The `Live` tab. |
 | `src/core/icons.ts`, `src/core/mui-icons.ts`, `src/features/icons/icon-browser.ts` | Icons. |

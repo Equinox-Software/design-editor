@@ -31,9 +31,9 @@ import { renderMarkdown } from "../../exchange/markdown.ts";
 import { renderMermaid } from "../../exchange/mermaid.ts";
 import { drawScreenMap, placeOnMap, screenMapOf } from "../../exchange/screen-map.ts";
 import { bpmnXml, drawBpmn } from "../../exchange/bpmn.ts";
-import { controlInfo, formContext, isLayoutElement } from "../../exchange/jsonforms/controls.ts";
-import { createElementNode, refreshControlNode, refreshLabelNode, resizeAncestors } from "../../exchange/jsonforms/nodes.ts";
-import { propertyScopes } from "../../exchange/jsonforms/schema.ts";
+import { controlInfo, formContext, isLayoutElement } from "../../core/jsonforms/controls.ts";
+import { createElementNode, refreshControlNode, refreshLabelNode, resizeAncestors } from "../../core/jsonforms/nodes.ts";
+import { propertyScopes } from "../../core/jsonforms/schema.ts";
 
 const collapsed = new Set<string>();
 /** Bumped when a layer is collapsed or expanded. */
