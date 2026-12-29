@@ -10,7 +10,7 @@
 
 import { isAbsolute } from "node:path";
 import { isLocalRequest } from "./local-requests.ts";
-import { commitOthersWork, ensureRepo, git, inRepository, jsonBody, projectFolder, projectsRoot, readMeta, updateMeta, type GitResult } from "./project-server.ts";
+import { commitOthersWork, ensureRepo, git, gitAsAuthor, inRepository, jsonBody, projectFolder, projectsRoot, readMeta, updateMeta, type GitResult } from "./project-server.ts";
 import { parseDesign } from "./src/format.ts";
 import { withoutPassword } from "./src/git-hosts.ts";
 
@@ -112,13 +112,14 @@ async function bringIn(dir: string, branch: string): Promise<number> {
     return behind;
   }
   const before = await run(dir, ["rev-parse", "HEAD"]);
-  const merged = await git(dir, ["merge", "--quiet", "--no-commit", "--no-ff", trackingRef(branch)]);
+  const merged = await gitAsAuthor(dir, ["merge", "--quiet", "--no-commit", "--no-ff", trackingRef(branch)]);
   const broken = merged.code === 0 ? await unreadable(dir, before) : (await git(dir, ["diff", "--name-only", "--diff-filter=U"])).stdout.split("\n").filter(Boolean);
   if (merged.code !== 0 || broken.length > 0) {
     await git(dir, ["merge", "--abort"]);
     throw new Error(broken.length > 0 ? `${broken.join(", ")} was changed here and there at the same place. Push to another branch, or merge it with git` : reasonOf(merged));
   }
-  await commitMerge(dir, branch);
+  const commit = await gitAsAuthor(dir, ["commit", "--quiet", "--no-verify", "-m", `Merge ${branch}`]);
+  if (commit.code !== 0) throw new Error(reasonOf(commit));
   return behind;
 }
 
@@ -134,11 +135,6 @@ async function unreadable(dir: string, since: string): Promise<string[]> {
     }
   }
   return broken;
-}
-
-async function commitMerge(dir: string, branch: string): Promise<void> {
-  const args = ["commit", "--quiet", "--no-verify", "-m", `Merge ${branch}`];
-  if ((await git(dir, args)).code !== 0) await run(dir, ["-c", "user.name=Slate", "-c", "user.email=slate@localhost", ...args]);
 }
 
 export async function exchange(dir: string, isPush: boolean): Promise<Exchange> {

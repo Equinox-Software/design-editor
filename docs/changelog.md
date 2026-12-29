@@ -3,9 +3,9 @@
 What is new in the Slate design editor and what was fixed, newest first. Each day
 is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
-## 2026-12-29
+## 2026-12-29 · One-file build and interface polish
 
-### Added
+### New
 
 - **Single-file static build** - `bun run build` now writes a self-contained
   `dist/index.html` with the styles, client, Slate mark, docs and MUI icon
@@ -13,9 +13,6 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
   it: canvas, icons, docs, preview, checks, themes and local file open/save work
   without a server. Projects, screens from code and the Live proxy still need
   the Bun server.
-
-### Changed
-
 - **Subtle interface polish** - controls respond with gentle hover and press
   transitions, panels, dialogs, menus and toasts open softly, all motion turns
   off with reduced motion, and title hints on controls show as small floating
@@ -27,9 +24,14 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
   explains calmly that workspace projects need the local server instead of
   showing a connection error.
 
-## 2026-12-28
+### Fixed
 
-### Added
+- Pushing a project after somebody else pushed too no longer fails on a computer where git
+  does not know your name.
+
+## 2026-12-28 · Local sharing, typography and components
+
+### New
 
 - **Local network sharing** - start the dev server with `--host` (or
   `HOST=0.0.0.0`) to expose Slate on your Wi-Fi; the terminal prints Local and
@@ -160,9 +162,6 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
   filtered to the same set.
 - **Framework switch warning** - changing to a framework that lacks components
   used in the project first lists the layers that will not get its look.
-
-### Changed
-
 - **Checks view** - the accessibility and design audit now opens with a status
   summary (errors, warnings and checked areas), groups findings by area with
   short explanations and severity pills, adds a clear jump-to-layer action and

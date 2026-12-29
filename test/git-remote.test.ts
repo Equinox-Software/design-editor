@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -35,6 +35,23 @@ describe("addresses", () => {
 describe("pushing a project", () => {
   let root = "";
   let there = "";
+  let config = "";
+  const { GIT_CONFIG_GLOBAL, GIT_CONFIG_NOSYSTEM } = process.env;
+
+  // As on a computer where nobody told git their name.
+  beforeAll(async () => {
+    config = await mkdtemp(join(tmpdir(), "slate-git-config-"));
+    await Bun.write(join(config, "config"), "[user]\n\tuseConfigOnly = true\n");
+    Object.assign(process.env, { GIT_CONFIG_GLOBAL: join(config, "config"), GIT_CONFIG_NOSYSTEM: "1" });
+  });
+  afterAll(async () => {
+    for (const [name, value] of Object.entries({ GIT_CONFIG_GLOBAL, GIT_CONFIG_NOSYSTEM })) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+    await rm(config, { recursive: true, force: true });
+  });
+
   const design = (fill: string, name = "Login"): string => `name "Shop"\n\nframe "${name}" 0 0 320 480 {\n  fill ${fill}\n}\n`;
 
   const ask = async <T = RemoteInfo & { error?: string }>(name: string, method = "GET", body?: unknown, action = "", address = "127.0.0.1"): Promise<T> => {

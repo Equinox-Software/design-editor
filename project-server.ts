@@ -510,6 +510,13 @@ export async function git(dir: string, args: string[], timeout?: number): Promis
   return { code: proc.signalCode ? null : code, stdout, stderr };
 }
 
+/** Git work that makes a commit. A machine without a git identity still gets versions, under a tool name. */
+export async function gitAsAuthor(dir: string, args: string[]): Promise<GitResult> {
+  const result = await git(dir, args);
+  if (result.code === 0 || !/who you are|auto-detect|empty ident/i.test(result.stderr)) return result;
+  return git(dir, ["-c", "user.name=Slate", "-c", "user.email=slate@localhost", ...args]);
+}
+
 async function isRepo(dir: string): Promise<boolean> {
   return exists(join(dir, ".git"));
 }
@@ -565,11 +572,7 @@ async function commitNow(dir: string, message: string): Promise<HistoryEntry | n
   await ignoreWorkspaceMeta(dir);
   if ((await git(dir, ["add", "-A"])).code !== 0) return null;
   if (!(await git(dir, ["status", "--porcelain"])).stdout.trim()) return null;
-  let commit = await git(dir, ["commit", "-q", "--no-verify", "-m", message]);
-  // A machine without a git identity still gets versioning, under a tool name.
-  if (commit.code !== 0 && /(who you are|auto-detect email|empty ident)/i.test(commit.stderr)) {
-    commit = await git(dir, ["-c", "user.name=Slate", "-c", "user.email=slate@localhost", "commit", "-q", "--no-verify", "-m", message]);
-  }
+  const commit = await gitAsAuthor(dir, ["commit", "-q", "--no-verify", "-m", message]);
   if (commit.code !== 0) return null;
   const head = await git(dir, ["log", "-1", `--format=${LOG_FORMAT}`]);
   return head.code === 0 ? parseLogEntry(head.stdout.trim()) : null;
