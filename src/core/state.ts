@@ -4,7 +4,7 @@
 import type { Comment, DesignDoc } from "./model.ts";
 import { walkNodes } from "./model.ts";
 import { followMasters, hasComponents, snapshotComponents, type ComponentsBefore } from "./instances.ts";
-import type { Rect, View } from "../canvas/canvas.ts";
+import type { Bounds, View } from "./layout.ts";
 import { computeLayout, updateLayout, type LayoutEntry } from "./layout.ts";
 import type { Guide, SnapKinds } from "./snap.ts";
 import type { DropPlace } from "./structure.ts";
@@ -52,7 +52,7 @@ export class Editor {
   titleEditingId: string | null = null;
   /** Image layer being cropped on the canvas. */
   cropId: string | null = null;
-  marquee: Rect | null = null;
+  marquee: Bounds | null = null;
   showComments = true;
   snap: SnapKinds = { centers: true, edges: true };
   /** How close, in screen pixels, a line has to come to be caught. */

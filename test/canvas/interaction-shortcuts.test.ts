@@ -3,7 +3,9 @@ import { Window } from "happy-dom";
 import { createDoc, createNode, findNode, walkNodes, type DesignDoc } from "../../src/core/model.ts";
 import { Editor } from "../../src/core/state.ts";
 import { linkOf } from "../../src/core/flow.ts";
-import { pickLayer, commitTextEdit, zoomAt } from "../../src/canvas/interaction.ts";
+import { pickLayer } from "../../src/canvas/pick-layer.ts";
+import { commitTextEdit } from "../../src/canvas/text-editing.ts";
+import { zoomAt } from "../../src/canvas/actions.ts";
 
 const { attachInteractions } = await import("../../src/canvas/interaction.ts");
 

@@ -4,48 +4,8 @@
 
 import type { BoxShadow, DesignDoc, DesignNode } from "../../core/model.ts";
 import { createNode, IMAGE_URL, walkNodes } from "../../core/model.ts";
+import type { CapturedLayer, PageCapture } from "../../shared/live-protocol.ts";
 import { placeBeside } from "../../core/compare.ts";
-
-export interface CapturedLayer {
-  kind: "box" | "text" | "image";
-  name: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  fill?: string;
-  radius?: number;
-  border?: { color: string; width: number };
-  opacity?: number;
-  text?: string;
-  fontSize?: number;
-  fontWeight?: number;
-  color?: string;
-  align?: "left" | "center" | "right";
-  /** Data URL of a picture. */
-  url?: string;
-  /** Address of a picture the page itself was not allowed to read. */
-  source?: string;
-  /** Stable CSS selector of the element this layer was captured from. */
-  selector?: string;
-  shadow?: BoxShadow;
-  children?: CapturedLayer[];
-}
-
-export interface PageCapture {
-  title: string;
-  /** Address of the page, so a later capture can update its screen. */
-  url?: string;
-  width: number;
-  height: number;
-  /** How far the page was scrolled. */
-  scrollX?: number;
-  scrollY?: number;
-  background: string;
-  layers: CapturedLayer[];
-  /** The page had more layers than a capture takes. */
-  isCut: boolean;
-}
 
 const MAX_LAYERS = 4000;
 const MAX_HEIGHT = 12_000;

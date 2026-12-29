@@ -7,18 +7,10 @@ import { createDoc, createNode, findNode, newCommentId, walkNodes } from "./core
 import { Editor, type Tool } from "./core/state.ts";
 import { fitBounds, hitTest, type Bounds } from "./core/layout.ts";
 import { renderCanvas, screenToWorld, type CanvasRefs } from "./canvas/canvas.ts";
-import {
-  attachInteractions,
-  deleteSelection,
-  duplicateSelection,
-  groupSelection,
-  pasteIntoEditor,
-  pickLayer,
-  importImageFile,
-  reorder,
-  ungroupSelection,
-  zoomAt,
-} from "./canvas/interaction.ts";
+import { attachInteractions } from "./canvas/interaction.ts";
+import { deleteSelection, duplicateSelection, groupSelection, pasteIntoEditor, reorder, ungroupSelection, zoomAt } from "./canvas/actions.ts";
+import { pickLayer } from "./canvas/pick-layer.ts";
+import { importImageFile } from "./canvas/image-import.ts";
 import { copyLayers } from "./core/clipboard.ts";
 import { boxOf } from "./core/snap.ts";
 import { dropPlace, moveInto } from "./core/structure.ts";

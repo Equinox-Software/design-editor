@@ -12,9 +12,10 @@ import {
   type LiveElementInfo,
   type LiveEvent,
   type LiveOverride,
+  type PageCapture,
 } from "../../shared/live-protocol.ts";
 
-import { capturePage, selectorFor, type PageCapture } from "./live-capture.ts";
+import { capturePage, selectorFor } from "./live-capture.ts";
 
 export { selectorFor };
 

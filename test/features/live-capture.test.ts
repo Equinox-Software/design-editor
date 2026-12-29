@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { captureIntoDesign, loadPictures, parseShadow, readColor, screenFromCapture, type PageCapture } from "../../src/features/live/live-capture.ts";
+import { captureIntoDesign, loadPictures, parseShadow, readColor, screenFromCapture } from "../../src/features/live/live-capture.ts";
+import type { PageCapture } from "../../src/shared/live-protocol.ts";
 import { createDoc, createNode, findNode, walkNodes } from "../../src/core/model.ts";
 
 const PICTURE = "data:image/png;base64,AAAA";

@@ -1,0 +1,122 @@
+// What can be done with the selected layers, from keys, menus and commands.
+
+import { pasteLayers } from "../core/clipboard.ts";
+import { cloneNode, type DesignNode, findNode, findParent, insertNode, removeNode, siblingsOf } from "../core/model.ts";
+import type { Editor } from "../core/state.ts";
+import { dropPlace, groupLayers, moveInto, ungroupLayer } from "../core/structure.ts";
+import { screenToWorld } from "./canvas.ts";
+import type { Point } from "./pointer.ts";
+
+/** Zooms keeping the world point under (screenX, screenY) fixed. */
+export function zoomAt(editor: Editor, factor: number, screenX: number, screenY: number): void {
+  const view = editor.view;
+  const worldX = (screenX - view.panX) / view.zoom;
+  const worldY = (screenY - view.panY) / view.zoom;
+  const zoom = Math.min(4, Math.max(0.05, view.zoom * factor));
+  view.zoom = zoom;
+  view.panX = screenX - worldX * zoom;
+  view.panY = screenY - worldY * zoom;
+  editor.emit();
+}
+
+/** Shows the design at its real size. */
+export function resetZoom(editor: Editor): void {
+  editor.view.zoom = 1;
+  editor.emit();
+}
+
+/** Adds a new layer to the frame under a point, or to the canvas. */
+export function placeLayer(editor: Editor, node: DesignNode, at: Point): void {
+  editor.update((doc) => {
+    doc.root.push(node);
+    moveInto(doc, [node.id], dropPlace(doc, editor.layout(), [node.id], at.x, at.y));
+  });
+  editor.tool = "select";
+  editor.select([node.id]);
+}
+
+export function deleteSelection(editor: Editor): void {
+  const ids = editor.selectedIds();
+  if (ids.length === 0) return;
+  editor.update((doc) => {
+    for (const id of ids) removeNode(doc, id);
+  });
+  editor.selection.clear();
+  editor.emit();
+}
+
+export function duplicateSelection(editor: Editor): void {
+  const ids = editor.selectedIds();
+  if (ids.length === 0) return;
+  const clones: string[] = [];
+  editor.update((doc) => {
+    for (const id of ids) {
+      const node = findNode(doc.root, id);
+      if (!node) continue;
+      const parent = findParent(doc.root, id);
+      const siblings = parent ? parent.children : doc.root;
+      const index = siblings.findIndex((sibling) => sibling.id === id);
+      const copy = cloneNode(node);
+      copy.x += 16;
+      copy.y += 16;
+      insertNode(doc, copy, parent?.id ?? null, index + 1);
+      clones.push(copy.id);
+    }
+  });
+  editor.select(clones);
+}
+
+export function groupSelection(editor: Editor): boolean {
+  let group: string | null = null;
+  editor.update((doc) => {
+    group = groupLayers(doc, editor.selectedIds());
+  });
+  if (group) editor.select([group]);
+  return group !== null;
+}
+
+export function ungroupSelection(editor: Editor): void {
+  const freed: string[] = [];
+  editor.update((doc) => {
+    for (const id of editor.selectedIds()) freed.push(...ungroupLayer(doc, id));
+  });
+  if (freed.length > 0) editor.select(freed);
+}
+
+/** Pastes copied layers or text where the user is looking; false when there was nothing usable. */
+export function pasteIntoEditor(editor: Editor, viewport: HTMLElement, text: string): boolean {
+  let pasted: string[] = [];
+  const center = screenToWorld(editor.view, viewport.clientWidth / 2, viewport.clientHeight / 2);
+  editor.update((doc) => {
+    pasted = pasteLayers(doc, text, { selection: editor.selectedIds(), center });
+  });
+  if (pasted.length > 0) editor.select(pasted);
+  return pasted.length > 0;
+}
+
+export function reorder(editor: Editor, direction: 1 | -1): void {
+  const ids = editor.selectedIds();
+  if (ids.length !== 1) return;
+  editor.update((doc) => {
+    const id = ids[0];
+    const siblings = siblingsOf(doc, id);
+    const index = siblings.findIndex((node) => node.id === id);
+    const next = index + direction;
+    if (index < 0 || next < 0 || next >= siblings.length) return;
+    const [node] = siblings.splice(index, 1);
+    siblings.splice(next, 0, node);
+  });
+}
+
+export function nudge(editor: Editor, dx: number, dy: number): void {
+  if (editor.selectedIds().length === 0) return;
+  editor.update((doc) => {
+    for (const id of editor.selectedIds()) {
+      const node = findNode(doc.root, id);
+      if (node) {
+        node.x += dx;
+        node.y += dy;
+      }
+    }
+  });
+}

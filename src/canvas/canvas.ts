@@ -7,7 +7,7 @@
 
 import type { Comment, DesignDoc, DesignNode } from "../core/model.ts";
 import { imageOf, resolveColor, type TextRun } from "../core/model.ts";
-import { clipsContent, type LayoutEntry, type View } from "../core/layout.ts";
+import { type Bounds, clipsContent, type LayoutEntry, type View } from "../core/layout.ts";
 import { controlInfo } from "../exchange/jsonforms/controls.ts";
 import { linkOf, screenIdOf, screenStateOf } from "../core/flow.ts";
 import { iconKey, icons } from "../core/icons.ts";
@@ -20,17 +20,10 @@ import type { RulerGuide } from "../core/model.ts";
 export { fitView } from "../core/layout.ts";
 export type { View } from "../core/layout.ts";
 
-export interface Rect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
 export interface RenderOptions {
   selection: string[];
   hoverId: string | null;
-  marquee: Rect | null;
+  marquee: Bounds | null;
   /** Text node currently being edited by the user - its DOM is left alone. */
   editingId: string | null;
   /** Frame whose title is being renamed in place - its title DOM is left alone. */
@@ -450,7 +443,7 @@ function sweep(state: WorldState): void {
 
 const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
 
-function appendScreenBox(overlay: HTMLElement, view: View, box: Rect, className: string): void {
+function appendScreenBox(overlay: HTMLElement, view: View, box: Bounds, className: string): void {
   const at = worldToScreen(view, box.x, box.y);
   const element = el("div", className);
   Object.assign(element.style, { left: `${at.x}px`, top: `${at.y}px`, width: `${box.w * view.zoom}px`, height: `${box.h * view.zoom}px` });

@@ -21,7 +21,7 @@ import { componentObstacle, mastersOf, partKeys, setInstanceProps } from "../../
 import { decodeSvgDataUrl, parseSvgLayers } from "../../exchange/svg-import.ts";
 import { embedImage } from "../../core/image-embed.ts";
 import { countOverrides, createComponent, detachCopy, dissolveComponent, resetCopy, selectedCopy } from "../components/component-view.ts";
-import { deleteSelection, duplicateSelection, groupSelection } from "../../canvas/interaction.ts";
+import { deleteSelection, duplicateSelection, groupSelection } from "../../canvas/actions.ts";
 import { colorUsage, componentUsage, elementUsage, usageSummary } from "../../exchange/overview.ts";
 import { addScreen, addScreenState, flowSummary, flowToJson, flowToMermaid, linksOf, readFlow, screenIdOf, screenOfNode, setLinks, type Outcome } from "../../core/flow.ts";
 import { iconKey, iconLabel, iconName, icons, parseIconRef } from "../../core/icons.ts";

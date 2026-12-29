@@ -1,0 +1,29 @@
+// Which layer a click means.
+
+import { componentOf } from "../core/components.ts";
+import type { LayoutEntry } from "../core/layout.ts";
+import type { Editor } from "../core/state.ts";
+
+const CONTROLS: ReadonlySet<string | null> = new Set(["button", "input", "chip", "checkbox", "radio"]);
+
+/**
+ * The layer a click means. A control is picked and dragged as a whole; its
+ * parts are reached with `deep`, or once one of them is selected.
+ */
+export function pickLayer(editor: Editor, hit: LayoutEntry | null, deep = false): LayoutEntry | null {
+  if (!hit || deep) return hit;
+  const entries = editor.layout();
+  const parentOf = (entry: LayoutEntry): LayoutEntry | undefined => (entry.parentId ? entries.get(entry.parentId) : undefined);
+  let control: LayoutEntry | null = null;
+  for (let entry: LayoutEntry | undefined = hit; entry; entry = parentOf(entry)) {
+    if (CONTROLS.has(componentOf(entry.node, entry.parentId === null))) control = entry;
+  }
+  if (!control) return hit;
+  for (const id of editor.selection) {
+    let entry = entries.get(id);
+    if (entry === control) continue;
+    while (entry && entry !== control) entry = parentOf(entry);
+    if (entry) return hit;
+  }
+  return control;
+}

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { importImageFile, importImageFiles } from "../../src/canvas/interaction.ts";
+import { importImageFile, importImageFiles } from "../../src/canvas/image-import.ts";
 import { createDoc, imageOf } from "../../src/core/model.ts";
 import { Editor } from "../../src/core/state.ts";
 
