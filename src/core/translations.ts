@@ -3,7 +3,8 @@
 // the files React (react-intl) and Java/Tabris (NLS) apps load. Pure data, no DOM.
 
 import { LANGUAGE, messagesToJson, messagesToProperties, type Messages } from "./i18n.ts";
-import { refreshControlNode, refreshLabelNode, formContext } from "../exchange/jsonforms.ts";
+import { formContext } from "../exchange/jsonforms/controls.ts";
+import { refreshControlNode, refreshLabelNode } from "../exchange/jsonforms/nodes.ts";
 import { textOfNode, walkNodes, type DesignDoc, type DesignNode } from "./model.ts";
 import { screenIdOf } from "./flow.ts";
 

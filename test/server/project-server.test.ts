@@ -24,7 +24,7 @@ import {
   setProjectFramework,
   writeProjectFile,
 } from "../../server/project-server.ts";
-import { parseDesign } from "../../src/core/format.ts";
+import { parseDesign } from "../../src/core/format/parse.ts";
 
 // Most tests start git several times, which takes seconds on Windows.
 setDefaultTimeout(180_000);

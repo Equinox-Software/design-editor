@@ -3,7 +3,8 @@
 
 import type { Toast } from "../../ui/alert.ts";
 import type { Editor, OpenFile } from "../../core/state.ts";
-import { parseDesign, serializeDesign } from "../../core/format.ts";
+import { parseDesign } from "../../core/format/parse.ts";
+import { serializeDesign } from "../../core/format/serialize.ts";
 import { parseWithLibraries } from "../../core/library.ts";
 import type { DesignDoc } from "../../core/model.ts";
 import { ask } from "../../ui/dialog.ts";

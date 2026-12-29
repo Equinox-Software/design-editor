@@ -6,7 +6,7 @@ import type { DesignDoc, DesignNode } from "./model.ts";
 import { findNode, walkNodes } from "./model.ts";
 import { DEFAULT_STATE, linkOf, rootFrameOf, screenIdOf, screenStateOf } from "./flow.ts";
 import { componentOf } from "./components.ts";
-import { serializeDesign } from "./format.ts";
+import { serializeDesign } from "./format/serialize.ts";
 import type { LayoutEntry } from "./layout.ts";
 
 /** Names from the screen down to the layer. */

@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createDoc, createNode } from "../../src/core/model.ts";
-import { serializeDesign } from "../../src/core/format.ts";
+import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { smokeServer } from "../../scripts/smoke.ts";
 import { spawnServe, type RunningServe } from "./e2e-utils.ts";
 

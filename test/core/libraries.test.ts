@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { allTokens, createDoc, imageOf, resolveColor } from "../../src/core/model.ts";
-import { parseDesign, serializeDesign } from "../../src/core/format.ts";
+import { parseDesign } from "../../src/core/format/parse.ts";
+import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { mastersOf } from "../../src/core/instances.ts";
 import { parseWithLibraries, resolveLibraryPath } from "../../src/core/library.ts";
 import { designChecks } from "../../src/core/checks.ts";

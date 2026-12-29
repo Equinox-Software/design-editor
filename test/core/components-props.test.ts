@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { parseDesign, serializeDesign } from "../../src/core/format.ts";
+import { parseDesign } from "../../src/core/format/parse.ts";
+import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { applyComponentProperties, createInstance, instancesOf, mastersOf, setInstanceProps } from "../../src/core/instances.ts";
 import { cloneNode, createDoc, createNode, findNode, type DesignNode } from "../../src/core/model.ts";
 import { Editor } from "../../src/core/state.ts";

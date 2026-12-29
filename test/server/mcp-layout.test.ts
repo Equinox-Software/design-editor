@@ -18,7 +18,7 @@ import {
   setScreen,
   stackFrame,
 } from "../../mcp/slate-layout.ts";
-import { parseDesign } from "../../src/core/format.ts";
+import { parseDesign } from "../../src/core/format/parse.ts";
 import type { DesignDoc } from "../../src/core/model.ts";
 
 const script = join(import.meta.dir, "../..", "mcp", "slate-layout.ts");

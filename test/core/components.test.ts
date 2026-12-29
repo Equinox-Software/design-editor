@@ -10,7 +10,8 @@ import {
   type Framework,
 } from "../../src/core/components.ts";
 import { createDoc, createNode, type DesignNode } from "../../src/core/model.ts";
-import { serializeDesign, parseDesign } from "../../src/core/format.ts";
+import { serializeDesign } from "../../src/core/format/serialize.ts";
+import { parseDesign } from "../../src/core/format/parse.ts";
 
 const box = (name: string, h: number, partial: Partial<DesignNode> = {}): DesignNode => createNode("frame", { name, w: 272, h, ...partial });
 

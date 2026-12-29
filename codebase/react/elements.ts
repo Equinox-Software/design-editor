@@ -2,7 +2,7 @@
 
 import type { Messages } from "../../src/core/i18n.ts";
 import { createNode, type DesignNode } from "../../src/core/model.ts";
-import { humanize } from "../../src/exchange/jsonforms.ts";
+import { humanize } from "../../src/exchange/jsonforms/schema.ts";
 import type { JsxChild, JsxElement, JsxValue } from "./jsx-tree.ts";
 import { renderAvatar, renderChip, renderDivider, renderImage, renderProgress, renderSkeleton, renderSpinner } from "./basics.ts";
 import { backgroundTint, elementIconName, renderButton } from "./buttons.ts";

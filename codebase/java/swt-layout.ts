@@ -3,7 +3,7 @@
 
 import { createNode, type DesignNode } from "../../src/core/model.ts";
 import { estimateTextWidth as textWidth, wrapText } from "../../src/exchange/export-image.ts";
-import { humanize } from "../../src/exchange/jsonforms.ts";
+import { humanize } from "../../src/exchange/jsonforms/schema.ts";
 import { muiIcon } from "../../src/core/mui-icons.ts";
 import { BUTTON_HEIGHT, FIELD_HEIGHT, PHONE, SWT, type GridData, type GridLayout, type PageResult, type Picture, type ScreenSize, type Widget } from "./widgets.ts";
 

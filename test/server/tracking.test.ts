@@ -3,7 +3,8 @@ import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { handleAtlassianRequest, siteHost } from "../../server/atlassian.ts";
-import { parseDesign, serializeDesign } from "../../src/core/format.ts";
+import { parseDesign } from "../../src/core/format/parse.ts";
+import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { addReference, coverageOf, groupItems, isReference, parseSource, readRequirements, removeReference, sourceText, type TrackedItem } from "../../src/core/tracking.ts";
 
 const DESIGN = 'name "Shop"\n\nframe "Cart" 0 0 320 480 {\n  tracks "SHOP-2"\n  rect "Pay" 24 264 272 44 {\n    tracks "SHOP-3"\n    tracks "page:77#R-1"\n  }\n}\n';

@@ -4,7 +4,7 @@
 
 import type { DesignDoc, DesignNode, LibraryData } from "./model.ts";
 import { walkNodes } from "./model.ts";
-import { parseDesign } from "./format.ts";
+import { parseDesign } from "./format/parse.ts";
 
 export type LibraryRead = (relativePath: string) => Promise<string | null>;
 

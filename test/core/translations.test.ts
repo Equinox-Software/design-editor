@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { bpmnXml } from "../../src/exchange/bpmn.ts";
 import { readFlow } from "../../src/core/flow.ts";
-import { parseDesign, serializeDesign } from "../../src/core/format.ts";
+import { parseDesign } from "../../src/core/format/parse.ts";
+import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { screenMapOf } from "../../src/exchange/screen-map.ts";
 import { addLanguage, messageFile, messageFiles, missingTexts, readLanguage, renameKey, setTranslation, suggestKey, takeMessages, targetLanguages, textRows, translated } from "../../src/core/translations.ts";
 import { zipFiles } from "../../src/exchange/zip.ts";

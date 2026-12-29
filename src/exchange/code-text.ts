@@ -1,7 +1,9 @@
 // What a code field does with text: finding, checking, tidying up and the
 // small edits typing needs. Pure text, no DOM.
 
-import { parseDesign, SLATE_PROPERTIES, STORY_WORDS } from "../core/format.ts";
+import { parseDesign } from "../core/format/parse.ts";
+import { SLATE_PROPERTIES } from "../core/format/words.ts";
+import { STORY_WORDS } from "../core/format/text.ts";
 
 export interface Selection {
   start: number;

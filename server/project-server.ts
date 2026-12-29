@@ -10,7 +10,7 @@ import { cp, mkdir, readdir, rm, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { openCodebase, type CodeScreens } from "../codebase/scan.ts";
-import { serializeDesign } from "../src/core/format.ts";
+import { serializeDesign } from "../src/core/format/serialize.ts";
 import { isFramework, type Framework } from "../src/core/components.ts";
 import { parseSource, sourceText } from "../src/core/tracking.ts";
 import { isLook, LOOKS, type Look } from "../src/core/looks.ts";

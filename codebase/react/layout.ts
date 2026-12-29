@@ -1,7 +1,7 @@
 // Places children in columns, rows and grids.
 
 import { type Border, type BoxShadow, createNode, type DesignNode } from "../../src/core/model.ts";
-import { humanize } from "../../src/exchange/jsonforms.ts";
+import { humanize } from "../../src/exchange/jsonforms/schema.ts";
 import { type JsxChild, type JsxElement, readObjectExpression } from "./jsx-tree.ts";
 import { attrPrimitive, cleanInline, copyContext, primitiveRaw, type RenderContext, stringAttrText, valueToString } from "./context.ts";
 import { columnWidthFor, isWhitespaceChild, type LayoutResult, naturalWidthOfChild, naturalWidthOfElement } from "./measure.ts";

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { parseDesign, serializeDesign } from "../../src/core/format.ts";
+import { parseDesign } from "../../src/core/format/parse.ts";
+import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { flowToMermaid, linksOf, readFlow, setLinks } from "../../src/core/flow.ts";
 import { describeWay, storyGaps, storySentence } from "../../src/core/stories.ts";
 import { coverageOf } from "../../src/core/tracking.ts";

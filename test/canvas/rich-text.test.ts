@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { parseDesign, serializeDesign } from "../../src/core/format.ts";
+import { parseDesign } from "../../src/core/format/parse.ts";
+import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { computeLayout, hugHeight, hugWidth } from "../../src/core/layout.ts";
 import { createDoc, createNode, textOfNode } from "../../src/core/model.ts";
 import { designChecks } from "../../src/core/checks.ts";

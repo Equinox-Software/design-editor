@@ -10,7 +10,7 @@ import { buildReport, reportSummary, type Report, type ReportOptions } from "../
 import { mapDiagram, navigationDiagram, placeDiagram } from "../../exchange/report-diagram.ts";
 import { FLOW_PICTURE, placePicture, stateFlowPicture, type PrintReport } from "../../exchange/report-tex.ts";
 import type { MapArea } from "../../exchange/screen-map.ts";
-import { serializeDesign } from "../../core/format.ts";
+import { serializeDesign } from "../../core/format/serialize.ts";
 
 type Choice = Omit<ReportOptions, "frames">;
 

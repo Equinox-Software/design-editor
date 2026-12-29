@@ -2,7 +2,7 @@
 
 import type { Messages } from "../../src/core/i18n.ts";
 import type { BoxShadow, DesignNode } from "../../src/core/model.ts";
-import { humanize } from "../../src/exchange/jsonforms.ts";
+import { humanize } from "../../src/exchange/jsonforms/schema.ts";
 import type { JsxChild, JsxElement, JsxValue } from "./jsx-tree.ts";
 import { readStaticTemplate, readStringLiteral } from "./jsx-text.ts";
 import type { SourceFramework } from "./find.ts";

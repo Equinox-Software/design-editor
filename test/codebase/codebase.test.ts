@@ -6,7 +6,8 @@ import { parseJava } from "../../codebase/java/parser.ts";
 import { mergeBundles, parseProperties, registeredPages } from "../../codebase/java/java-project.ts";
 import { arrangeScreens, Codebase, schemaFor } from "../../codebase/scan.ts";
 import { createNode, walkNodes, type DesignNode } from "../../src/core/model.ts";
-import { parseDesign, serializeDesign } from "../../src/core/format.ts";
+import { parseDesign } from "../../src/core/format/parse.ts";
+import { serializeDesign } from "../../src/core/format/serialize.ts";
 
 // 40 x 30, only the header is read.
 const PNG = Buffer.concat([Buffer.from("89504e470d0a1a0a0000000d49484452", "hex"), Buffer.from([0, 0, 0, 40, 0, 0, 0, 30]), Buffer.from("08060000000000000000", "hex")]);

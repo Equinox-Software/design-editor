@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { createDoc, createNode } from "../../src/core/model.ts";
-import { parseDesign, serializeDesign } from "../../src/core/format.ts";
+import { parseDesign } from "../../src/core/format/parse.ts";
+import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { renderMockImage } from "../../src/exchange/export-image.ts";
 
 function setupDom(): Document {

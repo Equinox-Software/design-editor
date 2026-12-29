@@ -3,7 +3,8 @@
 // width, groups with a heading. Pure data, no DOM.
 
 import { createNode, type DesignNode, type JsonFormsElement } from "../core/model.ts";
-import { controlInfo, humanize, isLayoutElement, readElements, resolveScope, stripElements, translate, type FormContext } from "./jsonforms.ts";
+import { controlInfo, isLayoutElement, readElements, stripElements, translate, type FormContext } from "./jsonforms/controls.ts";
+import { humanize, resolveScope } from "./jsonforms/schema.ts";
 import { wrapLines } from "../core/layout.ts";
 
 const PAGE_PADDING = 24;

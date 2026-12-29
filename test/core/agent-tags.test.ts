@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { describeLayers, layerPath, resolveMentions, tasksOf } from "../../src/core/agent-tags.ts";
-import { parseDesign, serializeDesign } from "../../src/core/format.ts";
+import { parseDesign } from "../../src/core/format/parse.ts";
+import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { computeLayout } from "../../src/core/layout.ts";
 import { findNode, walkNodes, type DesignDoc, type DesignNode } from "../../src/core/model.ts";
 import { Editor } from "../../src/core/state.ts";

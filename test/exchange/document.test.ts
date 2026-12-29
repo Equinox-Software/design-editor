@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { findLatex, handleDocumentRequest, pageMarks, type DocumentRequest } from "../../server/document-server.ts";
 import { createProject, projectHistory, writeProjectFile } from "../../server/project-server.ts";
-import { parseDesign } from "../../src/core/format.ts";
+import { parseDesign } from "../../src/core/format/parse.ts";
 import { renderMermaid } from "../../src/exchange/mermaid.ts";
 import { navigationDiagram } from "../../src/exchange/report-diagram.ts";
 import { buildReport, type Report, type ReportOptions } from "../../src/exchange/report.ts";

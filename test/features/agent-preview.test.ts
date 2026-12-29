@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { runAgent } from "../../src/features/agent/agent.ts";
 import { applyAgentChanges, diffDocuments } from "../../src/features/agent/agent-diff.ts";
 import { createDoc, createNode, findNode } from "../../src/core/model.ts";
-import { serializeDesign } from "../../src/core/format.ts";
+import { serializeDesign } from "../../src/core/format/serialize.ts";
 
 function sampleDoc() {
   const doc = createDoc("Preview");

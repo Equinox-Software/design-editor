@@ -3,7 +3,8 @@
 
 import type { DesignDoc, DesignNode } from "./model.ts";
 import { allTokens, cloneNode, createNode, findNode, insertNode, walkNodes } from "./model.ts";
-import { parseDesign, serializeDesign } from "./format.ts";
+import { parseDesign } from "./format/parse.ts";
+import { serializeDesign } from "./format/serialize.ts";
 import { boundsOf, computeLayout } from "./layout.ts";
 import { topMostIds } from "./structure.ts";
 

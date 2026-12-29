@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { checkJson, checkSlate, deletePair, findMatches, formatJson, formatSlate, indentLines, matchingBrackets, moveLines, newLine, replaceMatches, suggestJson, suggestSlate, toggleComment, typeCharacter, type Edit, type Selection } from "../../src/exchange/code-text.ts";
-import { uiSchemaValues } from "../../src/exchange/jsonforms.ts";
-import { parseDesign, serializeDesign, SLATE_PROPERTIES, SLATE_PROPERTIES } from "../../src/core/format.ts";
+import { uiSchemaValues } from "../../src/exchange/jsonforms/controls.ts";
+import { parseDesign } from "../../src/core/format/parse.ts";
+import { serializeDesign } from "../../src/core/format/serialize.ts";
+import { SLATE_PROPERTIES, SLATE_PROPERTIES } from "../../src/core/format/words.ts";
 
 /** Reads "|" as the caret, or two of them as the selection. */
 function parse(marked: string): { text: string; selection: Selection } {
@@ -150,13 +152,6 @@ describe(".slate", () => {
     expect(mistakes(DESIGN.slice(0, -2))[0]).toStartWith('error 4 frame "Home" 0 0 100 100 {: Unclosed block');
   });
 
-  test("knows every property the format reads", async () => {
-    const source = await Bun.file(new URL("../../src/core/format.ts", import.meta.url)).text();
-    const parser = source.slice(source.indexOf("const parseProperty"), source.indexOf("for (let index = 0; index < lines.length"));
-    const read = Array.from(parser.matchAll(/^ {6}case "([\w-]+)":/gm), ([, name]) => name);
-    expect(Object.keys(SLATE_PROPERTIES).sort()).toEqual(read.sort());
-  });
-
   test("tidies up, keeps comments and draws the same design", () => {
     const messy = '# keep  me\nname   "A  b"\n\n\n\nframe "Home"  0 0 100 100{\n\nfill   @ink\n# why\n      text "a  {b" 0 0 10 10 {\nsize 12\n}\n\n}\nframe "Next" 0 0 1 1 {\n}\njf-data {\n{"type":"object",\n"properties":{}}\n}\n';
     const tidy = formatSlate(messy);
@@ -165,12 +160,12 @@ describe(".slate", () => {
     expect(serializeDesign(parseDesign(tidy))).toBe(serializeDesign(parseDesign(messy)));
   });
 
-  test("knows every property the parser reads", async () => {
-    const source = await Bun.file(new URL("../../src/core/format.ts", import.meta.url)).text();
-    const parser = source.slice(source.indexOf("const parseProperty"), source.indexOf("for (let index"));
-    const read = Array.from(parser.matchAll(/^      case "([a-z-]+)":/gm), ([, name]) => name);
+  test("knows exactly the properties the parser reads", async () => {
+    const source = await Bun.file(new URL("../../src/core/format/properties.ts", import.meta.url)).text();
+    const parser = source.slice(source.indexOf("switch (key)"));
+    const read = Array.from(parser.matchAll(/^ {4}case "([\w-]+)":/gm), ([, name]) => name);
     expect(read.length).toBeGreaterThan(40);
-    expect(read.filter((name) => !Object.hasOwn(SLATE_PROPERTIES, name))).toEqual([]);
+    expect(Object.keys(SLATE_PROPERTIES).sort()).toEqual(read.sort());
   });
 
   test("leaves tokens alone that may come from a library", () => {

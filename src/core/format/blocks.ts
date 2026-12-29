@@ -1,0 +1,140 @@
+// Reads what stands beside the layers: data schemas, comments and user stories.
+
+import { type Comment, type DesignDoc, newCommentId, nextId, type Story } from "../model.ts";
+import { LANGUAGE } from "../i18n.ts";
+import { braceDepth, parseNumber, readQuoted, readStoryLine } from "./text.ts";
+import { fail } from "./words.ts";
+
+/** Reads the data schema of the forms, inline or as a block of JSON lines; returns the line it ends on. */
+export function parseDataSchema(doc: DesignDoc, lines: readonly string[], index: number): number {
+  const lineNo = index + 1;
+  const line = lines[index].trim();
+  const rest = line.slice("jf-data".length).trim();
+  if (rest === "{") {
+    // The value runs until a lone `}` at the block's own depth, which is
+    // the delimiter - braces inside the JSON keep the depth above one.
+    const raw: string[] = [];
+    let depth = 1;
+    let end = index;
+    let closed = false;
+    while (end + 1 < lines.length) {
+      end += 1;
+      const chunk = lines[end];
+      if (chunk.trim() === "}" && depth === 1) {
+        closed = true;
+        break;
+      }
+      raw.push(chunk);
+      depth = braceDepth(chunk, depth);
+    }
+    if (!closed) fail(lineNo, 'unclosed jf-data block - missing "}"');
+    try {
+      doc.jsonforms = { ...doc.jsonforms, dataSchema: JSON.parse(raw.join("\n")) };
+    } catch {
+      fail(lineNo, "jf-data block is not valid JSON");
+    }
+    return end;
+  }
+  if (rest === "") fail(lineNo, "jf-data expects a JSON value");
+  try {
+    doc.jsonforms = { ...doc.jsonforms, dataSchema: JSON.parse(rest) };
+  } catch {
+    fail(lineNo, "jf-data expects valid JSON");
+  }
+  return index;
+}
+
+/** Reads a comment, whose text is raw Markdown up to a lone `}`; returns the line it ends on. */
+export function parseComment(doc: DesignDoc, lines: readonly string[], index: number): number {
+  const lineNo = index + 1;
+  const line = lines[index].trim();
+  if (!line.endsWith("{")) fail(lineNo, 'expected "{" at the end of the comment header');
+  const header = line.slice("comment".length, -1).trim();
+  const first = header.match(/^(\S+)\s+(\S+)(?:\s+([\s\S]*))?$/);
+  if (!first) fail(lineNo, "comment expects a position, e.g. comment 120 80 {");
+  const comment: Comment = {
+    id: newCommentId(),
+    x: parseNumber(first[1], lineNo),
+    y: parseNumber(first[2], lineNo),
+    text: "",
+    author: "You",
+    resolved: false,
+  };
+  let rest = first[3] ?? "";
+  while (rest !== "") {
+    if (rest === "resolved") {
+      comment.resolved = true;
+      rest = "";
+      continue;
+    }
+    if (rest === "author" || rest.startsWith("author ")) {
+      const author = readQuoted(rest.slice("author".length).trim(), 0, lineNo);
+      comment.author = author.value;
+      rest = rest.slice("author ".length + author.end).trim();
+      continue;
+    }
+    fail(lineNo, `unexpected "${rest}" in the comment header`);
+  }
+
+  // The body is raw Markdown; a lone `}` at column 0 closes it. Fenced
+  // code is skipped while looking for the closer, so diagrams with braces
+  // stay intact.
+  const body: string[] = [];
+  let fence: string | null = null;
+  let end = index;
+  let closed = false;
+  while (end + 1 < lines.length) {
+    end += 1;
+    const raw = lines[end];
+    const trimmed = raw.trim();
+    const marker = trimmed.match(/^(`{3,}|~{3,})(.*)$/);
+    if (marker) {
+      if (fence === null) fence = marker[1][0];
+      else if (fence === marker[1][0] && marker[2].trim() === "") fence = null;
+    }
+    if (fence === null && raw === "}") {
+      closed = true;
+      break;
+    }
+    body.push(raw.startsWith("  ") ? raw.slice(2) : raw);
+  }
+  if (!closed) fail(lineNo, 'unclosed comment block - missing "}"');
+  while (body.length > 0 && body[body.length - 1].trim() === "") body.pop();
+  while (body.length > 0 && body[0].trim() === "") body.shift();
+  comment.text = body.join("\n");
+  (doc.comments ??= []).push(comment);
+  return end;
+}
+
+/** Reads a user story; returns the line it ends on. */
+export function parseStory(doc: DesignDoc, lines: readonly string[], index: number): number {
+  const lineNo = index + 1;
+  const line = lines[index].trim();
+  if (!line.endsWith("{")) fail(lineNo, 'expected "{" at the end of the story header');
+  const story: Story = { id: nextId(), name: readQuoted(line.slice("story".length, -1).trim(), 0, lineNo).value, steps: [] };
+  for (index += 1; index < lines.length && lines[index].trim() !== "}"; index += 1) {
+    const inner = lines[index].trim();
+    if (inner !== "") readStoryLine(story, inner, index + 1);
+  }
+  if (index >= lines.length) fail(lineNo, 'unclosed story block - missing "}"');
+  (doc.stories ??= []).push(story);
+  return index;
+}
+
+/** Reads the texts of one language, a key and a text on each line; returns the line it ends on. */
+export function parseTranslations(doc: DesignDoc, lines: readonly string[], index: number): number {
+  const lineNo = index + 1;
+  const language = /^translations (\S+) \{$/.exec(lines[index].trim())?.[1];
+  if (!language || !LANGUAGE.test(language)) fail(lineNo, "translations expects a language, e.g. translations de {");
+  const texts: Record<string, string> = {};
+  let end = index + 1;
+  for (; lines[end]?.trim() !== "}"; end += 1) {
+    if (end >= lines.length) fail(lineNo, 'unclosed translations - missing "}"');
+    const entry = lines[end].trim();
+    if (entry === "" || entry.startsWith("#")) continue;
+    const key = readQuoted(entry, 0, end + 1);
+    texts[key.value] = readQuoted(entry.slice(key.end).trim(), 0, end + 1).value;
+  }
+  doc.i18n = { language: doc.i18n?.language ?? "en", texts: { ...doc.i18n?.texts, [language]: texts } };
+  return end;
+}

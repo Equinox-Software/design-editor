@@ -14,9 +14,11 @@
  *
  * The editor's server answers the same messages over HTTP at /mcp.
  */
-import { parseDesign, serializeDesign } from "../src/core/format.ts";
+import { parseDesign } from "../src/core/format/parse.ts";
+import { serializeDesign } from "../src/core/format/serialize.ts";
 import { computeLayout, boundsOf, fitView, type LayoutEntry } from "../src/core/layout.ts";
-import { exportJsonForms, importJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema } from "../src/exchange/jsonforms.ts";
+import { exportJsonForms, jsonformsIssues, parseDataSchema, parseUiSchema } from "../src/exchange/jsonforms/bundle.ts";
+import { importJsonForms } from "../src/exchange/jsonforms/nodes.ts";
 import { DEFAULT_STATE, flowSummary, flowToJson, flowToMermaid, linksOf, readFlow, screenIdOf, screenStateOf, setLinks } from "../src/core/flow.ts";
 import { bpmnXml } from "../src/exchange/bpmn.ts";
 import { screenMapOf } from "../src/exchange/screen-map.ts";

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { parseDesign, serializeDesign } from "../../src/core/format.ts";
+import { parseDesign } from "../../src/core/format/parse.ts";
+import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { createNode, type DesignDoc, type DesignNode } from "../../src/core/model.ts";
 
 /** Strips ids recursively - ids are regenerated on every parse - keeping everything else. */

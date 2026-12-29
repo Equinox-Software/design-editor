@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { addScreen, addScreenState } from "../../src/core/flow.ts";
-import { parseDesign } from "../../src/core/format.ts";
+import { parseDesign } from "../../src/core/format/parse.ts";
 import { computeLayout } from "../../src/core/layout.ts";
 import { createDoc, createNode } from "../../src/core/model.ts";
 import { linkAt, PreviewSession } from "../../src/canvas/preview.ts";
