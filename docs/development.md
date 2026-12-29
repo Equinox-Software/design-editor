@@ -186,7 +186,8 @@ required asset in the Android APK.
 self-contained single file: the stylesheet, client bundle, Slate mark, Docs
 pages and the MUI icon catalog are embedded (the favicon becomes a data URL),
 so you can open `dist/index.html` directly from disk or copy that one file
-somewhere else and run the editor without a server. The canvas, icons, docs,
+somewhere else and run the editor without a server. `npm run build:npm` builds the same
+with only Node.js installed. The canvas, icons, docs,
 preview, checks, themes and local file open/save work this way.
 
 The export also keeps the separate `dist/app.js`, `styles.css`, `favicon.svg`,

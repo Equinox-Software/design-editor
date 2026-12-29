@@ -31,17 +31,49 @@ bun run typecheck
 bun run bench        # render benchmark
 bun run perf:smoke   # real Chromium load, drag and panel-switch budgets
 bun run build        # static export into dist/ (index.html is self-contained)
+npm run build:npm    # the same without Bun installed
 ```
 
 Open <http://localhost:4780>. When that port is taken, the server picks another one
 and prints it; `PORT=5000 bun run dev` sets it yourself. Keep to one port: the browser
 stores settings and unsaved designs per address. `bun run dev` bundles the TypeScript
-on the fly, so there is no build step while developing. `bun run build` also writes a
-self-contained `dist/index.html` that runs by opening it directly from disk or sharing that
-one file; projects, screens from code and Live still need the server. To try Slate or a design on a
+on the fly, so there is no build step while developing. To try Slate or a design on a
 phone or another device on the same Wi-Fi, start with `bun run dev --host` (or
 `HOST=0.0.0.0 bun run dev`), open the printed `Network:` URL, and use **Share on
 local network** to copy a review link on that address.
+
+### Use it from a bookmark, without a server
+
+Slate also builds into a single HTML file that the browser opens straight from disk, also
+offline:
+
+1. Build it. [Node.js](https://nodejs.org) is enough, Bun does not have to be installed:
+
+   ```sh
+   git clone https://github.com/Equinox-Software/design-editor.git
+   cd design-editor
+   npm run build:npm
+   ```
+
+   This gets the dependencies and builds, with a copy of Bun that `npx` downloads for it. The
+   same in single steps is `npx bun install` and `npx bun run build`, and with
+   [Bun](https://bun.sh) installed `bun install` and `bun run build`.
+
+2. Open `dist/index.html` in the browser: double-click it, or drag it into a window. The
+   address starts with `file://`.
+3. Bookmark that page with `Ctrl+D` (`Cmd+D` on a Mac).
+
+To update, run `git pull` and build again. The file stays in the same
+place, so the bookmark keeps working. To keep it elsewhere, copy only `index.html`, since
+nothing else in `dist/` is needed, and bookmark the copy. Do not keep files of your own in
+`dist/`: every build empties it.
+
+The open design and the settings are kept in that browser. Save designs you want to keep as
+`.slate` files (`Ctrl+S` / `Cmd+S`), because clearing the browser data removes them. Projects,
+screens from code, the proxy for live apps, agents and the PDF export need the server
+(`bun run dev`).
+
+### Desktop downloads
 
 GitHub Actions also packages desktop downloads: a Windows `.exe`, a Linux
 `.AppImage` (Fedora-friendly x86_64) and macOS `.dmg` files for arm64 and x64.
@@ -96,7 +128,8 @@ canvas, saving, devices, connections and help.
 - **Checks** - the button in the bottom-left corner shows a tick, a warning triangle
   or an error octagon with the count, and lists low contrast, links, pictures and
   fields without a name, missing translations, cut-off text, small touch targets,
-  clipped layers, missing tokens, broken viewports and flow problems. Click a finding to jump to its layer.
+  clipped layers, missing tokens, broken viewports and flow problems. Each one says what to
+  do, and most can be fixed with one click.
 - **Tokens, themes & usage** - named colors (`@ink`, `@paper`), live token
   updates, light/dark/company themes (`company-theme.json`), and a Usage view
   showing where every color, component and element is used.

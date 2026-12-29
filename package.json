@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "bun run serve.ts",
     "build": "bun run css:build && bun run scripts/build-static.ts",
+    "build:npm": "npx --yes bun@1 install --frozen-lockfile && npx --yes bun@1 run build",
     "css:build": "tailwindcss -i styles/tailwind.css -o styles/tailwind.generated.css",
     "css:watch": "bun run css:build --watch",
     "i18n:build": "paraglide-js compile --project project.inlang --outdir src/paraglide --output-structure locale-modules --strategy localStorage preferredLanguage baseLocale --is-server \"typeof window === 'undefined'\" --is-development false --no-emit-git-ignore --no-emit-prettier-ignore --no-emit-readme",
