@@ -4,7 +4,7 @@
 // docs directory.
 
 import { join, resolve } from "node:path";
-import { embeddedDir, embeddedText } from "./assets.ts";
+import { embeddedDir, embeddedText } from "../workspace/assets.ts";
 
 export const DOCS_DIR = resolve(import.meta.dir, "../docs");
 

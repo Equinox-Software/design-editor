@@ -2,22 +2,11 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  assignPathIds,
-  call,
-  checkDesign,
-  describeNode,
-  exportFlow,
-  exportMockImage,
-  fitDocument,
-  flowOverview,
-  formatTree,
-  linkLayer,
-  loadDesign,
-  placeNode,
-  setScreen,
-  stackFrame,
-} from "../../mcp/slate-layout.ts";
+import { assignPathIds, loadDesign } from "../../mcp/design-source.ts";
+import { call } from "../../mcp/call.ts";
+import { checkDesign, fitDocument, placeNode, stackFrame } from "../../mcp/layout.ts";
+import { describeNode, formatTree } from "../../mcp/describe.ts";
+import { exportFlow, exportMockImage, flowOverview, linkLayer, setScreen } from "../../mcp/flow.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import type { DesignDoc } from "../../src/core/model.ts";
 

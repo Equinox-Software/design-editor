@@ -2,28 +2,13 @@ import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import {
-  browseFolder,
-  connectCodebase,
-  createProject,
-  disconnectCodebase,
-  handleProjectsRequest,
-  importFolderProject,
-  importGitProject,
-  listProjects,
-  listSlateFiles,
-  listTemplates,
-  PROJECT_TEMPLATES,
-  projectCommit,
-  projectHistory,
-  readProject,
-  readProjectFile,
-  repoNameFromUrl,
-  restoreCommit,
-  sanitizeProjectName,
-  setProjectFramework,
-  writeProjectFile,
-} from "../../server/project-server.ts";
+import { browseFolder, createProject, importFolderProject, importGitProject } from "../../workspace/create.ts";
+import { connectCodebase, disconnectCodebase } from "../../workspace/codebase.ts";
+import { handleProjectsRequest } from "../../server/project-server.ts";
+import { listProjects, listSlateFiles, listTemplates, PROJECT_TEMPLATES, readProject, readProjectFile, repoNameFromUrl, sanitizeProjectName } from "../../workspace/files.ts";
+import { projectCommit, projectHistory, restoreCommit } from "../../workspace/versions.ts";
+import { setProjectFramework } from "../../workspace/settings.ts";
+import { writeProjectFile } from "../../workspace/save.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 
 // Most tests start git several times, which takes seconds on Windows.

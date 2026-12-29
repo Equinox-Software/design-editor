@@ -2,7 +2,7 @@
 // part only answers requests from this machine that are addressed to it, so
 // neither another computer nor a website behind a rebound name can reach it.
 
-import { sameOrigin } from "./project-server.ts";
+import { sameOrigin } from "./http.ts";
 import { isLoopbackHostname } from "../src/shared/live-protocol.ts";
 
 const LOOPBACK = /^(?:127\.\d+\.\d+\.\d+|::1|::ffff:127\.\d+\.\d+\.\d+)$/;

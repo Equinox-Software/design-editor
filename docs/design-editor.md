@@ -323,7 +323,7 @@ before the layer tree - see [Comments](comments.md).
 | `server/project-server.ts`, `server/git-remote.ts` | Projects, their versions, and pushing them. |
 | `codebase/` | Reads Java pages, React components and JSONForms forms of a codebase and draws them. |
 | `server/live-server.ts` | Proxy for local apps in the `Live` tab. |
-| `server/agent-server.ts`, `server/editor-context.ts`, `server/t3.ts`, `mcp/` | Coding agents: T3 Code and MCP. |
+| `server/agent-server.ts`, `workspace/editor-context.ts`, `server/t3.ts`, `mcp/` | Coding agents: T3 Code and MCP. |
 | `server/atlassian.ts` | Reads from Jira and Confluence. |
 | `server/document-server.ts` | Typesets the PDF. |
 | `server/local-requests.ts` | Which requests come from this machine. |

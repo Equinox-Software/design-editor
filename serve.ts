@@ -10,7 +10,7 @@ import { handleDocumentRequest } from "./server/document-server.ts";
 import { handleRemoteRequest } from "./server/git-remote.ts";
 import { handleLiveRequest } from "./server/live-server.ts";
 import { handleProjectsRequest } from "./server/project-server.ts";
-import { embeddedFile, isPackaged } from "./server/assets.ts";
+import { embeddedFile, isPackaged } from "./workspace/assets.ts";
 import { buildServerNetworkInfo, isShareHostname, parseServerOptions } from "./src/shared/network.ts";
 
 const root = import.meta.dir;

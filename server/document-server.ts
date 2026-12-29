@@ -7,9 +7,10 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { embeddedFile } from "./assets.ts";
+import { embeddedFile } from "../workspace/assets.ts";
 import { isLocalRequest } from "./local-requests.ts";
-import { projectFileAt, projectHistory, projectsRoot } from "./project-server.ts";
+import { projectFileAt, projectHistory } from "../workspace/versions.ts";
+import { projectsRoot } from "../workspace/files.ts";
 import { parseDesign } from "../src/core/format/parse.ts";
 import { serializeDesign } from "../src/core/format/serialize.ts";
 import { FONT_ROLES, isFontData, type FontRole } from "../src/core/fonts.ts";

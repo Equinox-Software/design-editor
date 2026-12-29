@@ -10,7 +10,10 @@
 
 import { isAbsolute } from "node:path";
 import { isLocalRequest } from "./local-requests.ts";
-import { commitOthersWork, ensureRepo, git, gitAsAuthor, inRepository, jsonBody, projectFolder, projectsRoot, readMeta, updateMeta, type GitResult } from "./project-server.ts";
+import { commitOthersWork } from "../workspace/versions.ts";
+import { ensureRepo, git, gitAsAuthor, inRepository, type GitResult } from "../workspace/git.ts";
+import { jsonBody } from "./http.ts";
+import { projectFolder, projectsRoot, readMeta, updateMeta } from "../workspace/files.ts";
 import { parseDesign } from "../src/core/format/parse.ts";
 import { withoutPassword } from "../src/shared/git-hosts.ts";
 

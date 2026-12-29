@@ -15,10 +15,11 @@
 
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { writeEditorContext, type EditorContext } from "./editor-context.ts";
-import { handleMessage } from "../mcp/slate-layout.ts";
+import { writeEditorContext, type EditorContext } from "../workspace/editor-context.ts";
+import { handleMessage } from "../mcp/rpc.ts";
 import { isLocalRequest } from "./local-requests.ts";
-import { jsonBody, projectsRoot, readProject } from "./project-server.ts";
+import { jsonBody } from "./http.ts";
+import { projectsRoot, readProject } from "../workspace/files.ts";
 import { listThreads, readProgress, runT3, sendToThread, startThread, t3Binary, type T3Run } from "./t3.ts";
 
 export interface AgentServerOptions {

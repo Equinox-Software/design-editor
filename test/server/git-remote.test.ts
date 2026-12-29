@@ -3,7 +3,11 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { exchange, handleRemoteRequest, type Exchange, type RemoteInfo } from "../../server/git-remote.ts";
-import { createProject, git, projectHistory, readProjectFile, writeProjectFile } from "../../server/project-server.ts";
+import { createProject } from "../../workspace/create.ts";
+import { git } from "../../workspace/git.ts";
+import { projectHistory } from "../../workspace/versions.ts";
+import { readProjectFile } from "../../workspace/files.ts";
+import { writeProjectFile } from "../../workspace/save.ts";
 import { commitAddress, hostOf, shortAddress, webAddress, withoutPassword } from "../../src/shared/git-hosts.ts";
 
 // Every test runs dozens of git commands.

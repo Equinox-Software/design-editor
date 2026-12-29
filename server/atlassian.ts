@@ -11,7 +11,8 @@ import { chmod, mkdir, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { isLocalRequest } from "./local-requests.ts";
-import { jsonBody, projectsRoot, readProject } from "./project-server.ts";
+import { jsonBody } from "./http.ts";
+import { projectsRoot, readProject } from "../workspace/files.ts";
 import { ISSUE_KEY, parseSource, readRequirements, type Source, type TrackedItem } from "../src/core/tracking.ts";
 
 export interface SignIn {

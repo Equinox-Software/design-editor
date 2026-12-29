@@ -6,7 +6,7 @@ import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { computeLayout } from "../../src/core/layout.ts";
 import { findNode, walkNodes, type DesignDoc, type DesignNode } from "../../src/core/model.ts";
 import { Editor } from "../../src/core/state.ts";
-import { finishTask, listTasks } from "../../mcp/slate-layout.ts";
+import { finishTask, listTasks } from "../../mcp/describe.ts";
 
 const SOURCE = `name "Shop"
 

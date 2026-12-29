@@ -5,7 +5,7 @@
 
 import { join } from "node:path";
 import { isLoopbackHostname } from "../src/shared/live-protocol.ts";
-import { embeddedText } from "./assets.ts";
+import { embeddedText } from "../workspace/assets.ts";
 
 export const PROXY_PATH = "/api/live/proxy";
 export const BRIDGE_PATH = "/api/live/bridge.js";
