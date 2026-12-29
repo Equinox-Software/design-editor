@@ -16,6 +16,8 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
   of layers is a tree with arrow keys and `F2` to rename. See [Keyboard shortcuts](shortcuts.md#without-a-mouse).
 - **Everything by touch** - holding a finger on a layer opens its menu, on the canvas and in the list of layers, and
   the handles of a selection are easier to catch.
+- **Panels on a phone** - layers, the edit card, the agent, comments, history, projects, the theme and the search
+  open as sheets from the bottom, one at a time. Swipe them down or tap the X to close them.
 - **Keeping projects in order** - add, rename, duplicate and delete designs, rename and remove projects, and
   search them in the list. Deleted designs come back from the history, removed projects wait in `.trash`.
   See [Projects](projects.md#keeping-order).

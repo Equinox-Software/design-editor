@@ -47,6 +47,7 @@ import { createToolbar } from "./app/toolbar.ts";
 import { createToolsSetup } from "./app/tools-setup.ts";
 import { createTopBar } from "./app/top-bar.ts";
 import { attachRegions } from "./app/regions.ts";
+import { createSheets } from "./app/sheets.ts";
 import { createViews } from "./app/views.ts";
 import { greetWithNews, readNews, showWhatsNew } from "./app/whats-new.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas/canvas.ts";
@@ -448,6 +449,7 @@ attachContextMenu($("#layers-list"), (place) => {
   openLayerMenu(place?.clientX ?? box.left + 24, place?.clientY ?? box.bottom);
 });
 attachRegions();
+createSheets();
 attachHover(editor, viewport, render);
 
 window.addEventListener("keydown", (event) => {

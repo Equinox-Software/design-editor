@@ -49,7 +49,8 @@
     opacity: 0.8;
   }
 
-  .btn-square {
+  /* All of one height, so that they line up beside each other. */
+  :is(.btn-sm, .btn-square, .input-sm, .select-sm) {
     --size: 2.125rem;
   }
 

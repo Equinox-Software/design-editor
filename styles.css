@@ -59,4 +59,5 @@
 @import "./styles/devices.css" layer(utilities.slate);
 @import "./styles/messages.css" layer(utilities.slate);
 @import "./styles/markers.css" layer(utilities.slate);
+@import "./styles/sheets.css" layer(utilities.slate);
 @import "./styles/motion.css" layer(utilities.slate);

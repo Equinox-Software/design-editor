@@ -377,7 +377,9 @@
         <aside id="history-panel" class="island panel hidden" aria-label="Undo history">
           <div class="panel-head">
             <span>Undo history</span>
-            <button id="history-close" data-glyph="close" class="btn btn-ghost btn-square btn-sm" type="button" aria-label="Close history">&times;</button>
+            <button id="history-close" data-glyph="close" class="panel-close btn btn-ghost btn-square btn-sm" type="button" aria-label="Close history">
+              &times;
+            </button>
           </div>
           <div id="history-next" class="history-next" role="status"></div>
           <div id="history-list" class="history-list"></div>
@@ -412,7 +414,7 @@
               aria-label="Notify me when an agent is done"
               aria-pressed="false"
             ></button>
-            <button id="agent-close" class="btn btn-ghost btn-square btn-sm" aria-label="Close agent" data-glyph="close"></button>
+            <button id="agent-close" class="panel-close btn btn-ghost btn-square btn-sm" aria-label="Close agent" data-glyph="close"></button>
           </header>
           <div id="agent-tasks" class="hidden"></div>
           <div id="agent-messages"></div>
@@ -455,7 +457,13 @@
         <section id="settings-panel" class="island view-panel hidden" aria-label="Settings">
           <header class="code-head">
             <span>Settings</span>
-            <button id="settings-close" class="btn btn-ghost btn-square btn-sm" type="button" aria-label="Close settings" data-glyph="close"></button>
+            <button
+              id="settings-close"
+              class="panel-close btn btn-ghost btn-square btn-sm"
+              type="button"
+              aria-label="Close settings"
+              data-glyph="close"
+            ></button>
           </header>
           <div id="settings-body"></div>
         </section>
@@ -661,10 +669,20 @@
         <aside id="projects-panel" class="island hidden" aria-label="Projects">
           <header class="code-head projects-panel-head">
             <span class="projects-panel-title">Projects</span>
-            <button id="projects-close" class="btn btn-ghost btn-square btn-sm" type="button" aria-label="Close projects" data-glyph="close"></button>
+            <button
+              id="projects-close"
+              class="panel-close btn btn-ghost btn-square btn-sm"
+              type="button"
+              aria-label="Close projects"
+              data-glyph="close"
+            ></button>
           </header>
           <div id="projects-body"></div>
         </aside>
+
+        <div id="sheet-bar" class="hidden">
+          <button id="sheet-close" class="btn btn-ghost btn-square btn-sm" type="button" aria-label="Close" data-glyph="close"></button>
+        </div>
 
         <section id="docs-panel" class="island view-panel hidden" role="region" aria-label="Documentation">
           <header class="code-head">
@@ -680,7 +698,7 @@
         <section id="theme-panel" class="island hidden" aria-label="Theme and screens">
           <header class="code-head">
             <span>Theme and screens</span>
-            <button id="theme-close" class="btn btn-ghost btn-square btn-sm" aria-label="Close theme and screens" data-glyph="close"></button>
+            <button id="theme-close" class="panel-close btn btn-ghost btn-square btn-sm" aria-label="Close theme and screens" data-glyph="close"></button>
           </header>
           <div id="theme-body">
             <section class="settings-group">

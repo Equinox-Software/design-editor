@@ -47,6 +47,8 @@
   --radius: 12px;
   /* Height of the bars around the canvas. */
   --bar: 42px;
+  /* The buttons in the bottom left corner. */
+  --corner: 36px;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --font: "Slate Own", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;

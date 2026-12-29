@@ -208,7 +208,7 @@
   }
 
   #dock {
-    left: 138px;
+    left: 128px;
     right: 8px;
     bottom: 8px;
     overflow-x: auto;
@@ -221,12 +221,12 @@
 
   #code-open {
     left: 8px;
-    bottom: 8px;
+    bottom: calc(8px + (var(--bar) - var(--corner)) / 2);
   }
 
   #checks-open {
-    left: 56px;
-    bottom: 8px;
+    left: calc(16px + var(--corner));
+    bottom: calc(8px + (var(--bar) - var(--corner)) / 2);
   }
 
   #stage:not([data-view="canvas"]):not([data-view="code"]):not([data-view="jsonforms"]):not([data-view="rust"]) #checks-open {
@@ -237,32 +237,8 @@
     flex: none;
   }
 
-  #agent-panel {
-    left: 8px;
-    right: 8px;
-    bottom: 8px;
-    width: auto;
-    max-width: none;
-    transform: none;
-    max-height: min(420px, 62dvh);
-  }
-
-  #comments-panel,
   #comment-composer {
     width: min(300px, calc(100vw - 24px));
-  }
-
-  #theme-panel,
-  #find-panel {
-    left: 8px;
-    right: 8px;
-    width: auto;
-  }
-
-  #projects-panel {
-    left: 8px;
-    right: 8px;
-    width: auto;
   }
 
   .wizard-backdrop {

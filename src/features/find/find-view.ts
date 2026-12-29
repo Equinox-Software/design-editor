@@ -76,6 +76,7 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
   showGlyph(makeToken, "token", "Make it a token", "Make it a token: defines a color token under the name in the second field and uses it everywhere");
   const close = el("button", "btn btn-ghost btn-sm");
   close.type = "button";
+  close.id = "find-close";
   showGlyph(close, "close", "Close find and replace", "Close");
   const results = el("div", "find-results");
   const head = el("div", "find-head");
