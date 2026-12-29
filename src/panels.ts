@@ -4,10 +4,10 @@
 
 import type { Editor } from "./state.ts";
 import { brandMarkSrc } from "./brand.ts";
-import type { ComponentProperty, DesignNode, IconRef, ImageFit, JsonFormsElement, ResizeRule, SizingMode, StackAlign, StackJustify } from "./model.ts";
+import type { ComponentProperty, DesignDoc, DesignNode, IconRef, ImageFit, JsonFormsElement, ResizeRule, SizingMode, StackAlign, StackJustify } from "./model.ts";
 import { DEVICES, findNode, findParent, IMAGE_URL, imageOf, RESIZE_X, RESIZE_Y, resolveColor, walkNodes } from "./model.ts";
 import { boundsOf, clipsContent, computeLayout, type LayoutEntry } from "./layout.ts";
-import { centeringParent, centerInParent } from "./snap.ts";
+import { centerInParent } from "./snap.ts";
 import { distributeLayers } from "./structure.ts";
 import { componentOf, componentLabel, componentsFor, frameworkLabel, supportsComponent, type Framework } from "./components.ts";
 import { horizontalRule, verticalRule } from "./viewport.ts";
@@ -16,9 +16,9 @@ import type { ListedLayer } from "./layer-drop.ts";
 import { componentObstacle, mastersOf, partKeys, setInstanceProps } from "./instances.ts";
 import { decodeSvgDataUrl, parseSvgLayers } from "./svg-import.ts";
 import { embedImage } from "./image-embed.ts";
-import { countOverrides, createComponent, detachCopy, dissolveComponent, resetCopy, selectedCopy } from "./component-view.ts";
+import { countOverrides, createComponent, detachCopy, dissolveComponent, resetCopy } from "./component-view.ts";
 import { deleteSelection, duplicateSelection, groupSelection } from "./interaction.ts";
-import { colorUsage, componentUsage, elementUsage, usageSummary } from "./overview.ts";
+import { usageReport } from "./overview.ts";
 import { addScreen, addScreenState, flowSummary, flowToJson, flowToMermaid, layoutFlow, readFlow } from "./flow.ts";
 import { iconLabel, icons, isMuiVariant, MUI_VARIANTS, MUI_VARIANT_LABELS } from "./icons.ts";
 import { renderMarkdown } from "./markdown.ts";
@@ -26,8 +26,8 @@ import { renderMermaid } from "./mermaid.ts";
 import {
   controlInfo,
   createElementNode,
-  formContext,
   isLayoutElement,
+  type Messages,
   propertyScopes,
   refreshControlNode,
   refreshLabelNode,
@@ -46,6 +46,29 @@ function stale(container: HTMLElement, key: string): boolean {
   if (panelKeys.get(container) === key) return false;
   panelKeys.set(container, key);
   return true;
+}
+
+/** Panel content keys, so a revision change that leaves the view identical skips the DOM rebuild. */
+const panelContentKeys = new WeakMap<HTMLElement, string>();
+const panelContentOwners = new WeakMap<HTMLElement, Editor>();
+
+function contentCached(container: HTMLElement, editor: Editor, key: string): boolean {
+  return panelContentOwners.get(container) === editor && panelContentKeys.get(container) === key;
+}
+
+function rememberContent(container: HTMLElement, editor: Editor, key: string): void {
+  panelContentOwners.set(container, editor);
+  panelContentKeys.set(container, key);
+}
+
+let flowCache: { doc: DesignDoc; revision: number; report: ReturnType<typeof readFlow> } | null = null;
+
+function editorFlow(editor: Editor): ReturnType<typeof readFlow> {
+  const cache = flowCache;
+  if (cache && cache.doc === editor.doc && cache.revision === editor.docRevision) return cache.report;
+  const report = readFlow(editor.doc);
+  flowCache = { doc: editor.doc, revision: editor.docRevision, report };
+  return report;
 }
 
 function selectionKey(editor: Editor): string {
@@ -345,7 +368,8 @@ function syncChildren(container: HTMLElement, wanted: HTMLElement[]): void {
 // ---------------------------------------------------------------- tokens
 
 export function renderTokens(editor: Editor, container: HTMLElement): void {
-  if (!stale(container, String(editor.docRevision))) return;
+  const tokenKey = JSON.stringify([editor.doc.tokens, editor.doc.library?.tokens ?? null]);
+  if (!stale(container, tokenKey)) return;
   container.replaceChildren();
   const names = Object.keys(editor.doc.tokens).sort();
   const shared = Object.entries(editor.doc.library?.tokens ?? {})
@@ -442,6 +466,17 @@ export function renderTokens(editor: Editor, container: HTMLElement): void {
 
 // ---------------------------------------------------------------- inspector
 
+const fieldInputs = new WeakMap<HTMLElement, HTMLInputElement>();
+const fieldSelects = new WeakMap<HTMLElement, HTMLSelectElement>();
+
+function inputOf(field: HTMLElement): HTMLInputElement | undefined {
+  return fieldInputs.get(field);
+}
+
+function selectOf(field: HTMLElement): HTMLSelectElement | undefined {
+  return fieldSelects.get(field);
+}
+
 function numberField(label: string, value: number, onCommit: (value: number) => void, suffix = ""): HTMLElement {
   const wrap = el("label", "field");
   const span = el("span");
@@ -449,6 +484,7 @@ function numberField(label: string, value: number, onCommit: (value: number) => 
   const input = document.createElement("input");
   input.type = "number";
   input.value = String(Math.round(value * 100) / 100);
+  fieldInputs.set(wrap, input);
   input.addEventListener("change", () => {
     const parsed = Number(input.value);
     if (!Number.isNaN(parsed)) onCommit(parsed);
@@ -487,12 +523,12 @@ function labeledSelect(label: string, options: Array<[string, string]>, value: s
   const span = el("span");
   span.textContent = label;
   wrap.prepend(span);
-  wrap.querySelector("select")?.setAttribute("aria-label", label);
+  selectOf(wrap)?.setAttribute("aria-label", label);
   return wrap;
 }
 
 function stepInput(field: HTMLElement, step: string): HTMLElement {
-  const input = field.querySelector("input");
+  const input = inputOf(field);
   if (input) input.step = step;
   return field;
 }
@@ -522,17 +558,35 @@ function colorField(editor: Editor, rawValue: string, onChange: (value: string) 
   return wrap;
 }
 
+const selectTemplates = new Map<string, HTMLSelectElement>();
+const SELECT_TEMPLATE_LIMIT = 64;
+
+function selectTemplate(options: Array<[string, string]>): HTMLSelectElement {
+  const key = JSON.stringify(options);
+  let template = selectTemplates.get(key);
+  if (!template) {
+    template = document.createElement("select");
+    for (const [optionValue, label] of options) {
+      const option = document.createElement("option");
+      option.value = optionValue;
+      option.textContent = label;
+      template.appendChild(option);
+    }
+    if (selectTemplates.size >= SELECT_TEMPLATE_LIMIT) {
+      const oldest = selectTemplates.keys().next().value;
+      if (oldest !== undefined) selectTemplates.delete(oldest);
+    }
+    selectTemplates.set(key, template);
+  }
+  return template;
+}
+
 function selectField(options: Array<[string, string]>, value: string, onChange: (value: string) => void): HTMLElement {
   const wrap = el("label", "field");
-  const select = document.createElement("select");
-  for (const [optionValue, label] of options) {
-    const option = document.createElement("option");
-    option.value = optionValue;
-    option.textContent = label;
-    if (optionValue === value) option.selected = true;
-    select.appendChild(option);
-  }
+  const select = selectTemplate(options).cloneNode(true) as HTMLSelectElement;
+  select.value = value;
   select.addEventListener("change", () => onChange(select.value));
+  fieldSelects.set(wrap, select);
   wrap.appendChild(select);
   return wrap;
 }
@@ -581,8 +635,7 @@ function align(editor: Editor, mode: "left" | "hcenter" | "right" | "top" | "vce
 // ---------------------------------------------------------------- responsive
 
 /** How the layer behaves at other viewport sizes, and which component it is. */
-function renderResponsiveInspector(editor: Editor, container: HTMLElement, node: DesignNode, framework: Framework): void {
-  const parent = findParent(editor.doc.root, node.id);
+function renderResponsiveInspector(editor: Editor, container: HTMLElement, node: DesignNode, framework: Framework, parent: DesignNode | null): void {
   const box = section(container, "Responsive");
   if (parent) {
     const setRule = (axis: "x" | "y", value: string): void =>
@@ -600,7 +653,7 @@ function renderResponsiveInspector(editor: Editor, container: HTMLElement, node:
     for (const [axis, rules, label] of [["x", RESIZE_X, "Horizontal"], ["y", RESIZE_Y, "Vertical"]] as const) {
       const field = selectField([["", auto[axis]], ...rules.map((rule) => [rule, rule[0].toUpperCase() + rule.slice(1)] as [string, string])], node.resize?.[axis] ?? "", (value) => setRule(axis, value));
       field.title = `${label}: what the layer does when its parent gets another size`;
-      field.querySelector("select")!.setAttribute("aria-label", `${label} resizing`);
+      selectOf(field)!.setAttribute("aria-label", `${label} resizing`);
       row.appendChild(field);
     }
     box.appendChild(row);
@@ -628,7 +681,7 @@ function renderResponsiveInspector(editor: Editor, container: HTMLElement, node:
     box.appendChild(hide);
   }
 
-  const recognized = componentOf({ ...node, component: undefined }, parent === null);
+  const recognized = componentOf(node.component ? { ...node, component: undefined } : node, parent === null);
   const frameworkName = frameworkLabel(framework);
   const autoLabel = recognized === null ? "none" : supportsComponent(framework, recognized) ? recognized : `${componentLabel(recognized)} (not in ${frameworkName})`;
   const available = componentsFor(framework).map((spec) => [spec.id, spec.label] as [string, string]);
@@ -643,7 +696,7 @@ function renderResponsiveInspector(editor: Editor, container: HTMLElement, node:
       }),
   );
   component.title = `What the layer is drawn as in the ${frameworkName} framework`;
-  component.querySelector("select")!.setAttribute("aria-label", "Component");
+  selectOf(component)!.setAttribute("aria-label", "Component");
   box.appendChild(component);
   if (node.component && node.component !== "none" && !supportsComponent(framework, node.component)) {
     const warning = el("small", "framework-missing");
@@ -775,14 +828,24 @@ function renderCheckedAreas(): HTMLElement {
 
 /** Renders the design checks as an audit overview, grouped by kind; a click jumps to the layer. */
 export function renderChecks(editor: Editor, container: HTMLElement, summary: HTMLElement, check: () => CheckFinding[], onJump: (id: string) => void): void {
-  if (!stale(container, String(editor.docRevision))) return;
+  const revisionKey = String(editor.docRevision);
+  if (panelKeys.get(container) === revisionKey) return;
   const findings = check();
+  const contentKey = `checks:${JSON.stringify(findings)}`;
+  panelKeys.set(container, revisionKey);
+  if (contentCached(container, editor, contentKey)) return;
+  rememberContent(container, editor, contentKey);
   container.replaceChildren();
-  const errors = findings.filter((finding) => finding.severity === "error").length;
+  let errors = 0;
+  const kinds = new Map<CheckKind, CheckFinding[]>();
+  for (const finding of findings) {
+    if (finding.severity === "error") errors += 1;
+    const list = kinds.get(finding.kind);
+    if (list) list.push(finding);
+    else kinds.set(finding.kind, [finding]);
+  }
   const warnings = findings.length - errors;
   summary.textContent = `${errors} ${errors === 1 ? "error" : "errors"}, ${warnings} ${warnings === 1 ? "warning" : "warnings"}`;
-  const kinds = new Map<CheckKind, CheckFinding[]>();
-  for (const finding of findings) kinds.set(finding.kind, [...(kinds.get(finding.kind) ?? []), finding]);
   const status = errors > 0 ? "errors" : warnings > 0 ? "warnings" : "ok";
   const areas = findings.length === 0 ? Object.keys(CHECK_GROUPS).length : kinds.size;
   const page = el("div", "checks-page");
@@ -859,6 +922,7 @@ function textField(label: string, value: string, onCommit: (value: string) => vo
   input.placeholder = placeholder;
   input.spellcheck = false;
   input.addEventListener("change", () => onCommit(input.value));
+  fieldInputs.set(wrap, input);
   wrap.append(span, input);
   return wrap;
 }
@@ -887,9 +951,8 @@ function jsonField(label: string, value: string, onCommit: (value: unknown) => v
 }
 
 /** Binding editor for the selected layer: type, scope, label, options, rule. */
-function renderJsonFormsInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
+function renderJsonFormsInspector(editor: Editor, container: HTMLElement, node: DesignNode, dataSchema: unknown, messages: Messages | undefined): void {
   const box = section(container, "JSONForms");
-  const { dataSchema, messages } = formContext(editor.doc, node.id);
   const meta = node.jsonforms;
 
   const apply = (mutate: (target: JsonFormsElement) => void): void => {
@@ -958,7 +1021,7 @@ function renderJsonFormsInspector(editor: Editor, container: HTMLElement, node: 
         option.value = scope;
         list.appendChild(option);
       }
-      scopeField.querySelector("input")?.setAttribute("list", list.id);
+      inputOf(scopeField)?.setAttribute("list", list.id);
       scopeField.appendChild(list);
     }
     box.appendChild(scopeField);
@@ -1148,7 +1211,7 @@ function renderScreenInspector(editor: Editor, container: HTMLElement, node: Des
 /** Navigation target of the selected layer, with a canvas picker. */
 function renderLinkInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
   const box = section(container, "Link");
-  const screens = readFlow(editor.doc).screens;
+  const screens = editorFlow(editor).screens;
   const target = node.link?.screen ?? "";
 
   const options: Array<[string, string]> = [["", "No link"], ...screens.map((screen) => [screen.id, screen.id] as [string, string])];
@@ -1452,7 +1515,7 @@ function renderIconInspector(editor: Editor, container: HTMLElement, node: Desig
         option.value = name;
         list.appendChild(option);
       }
-      nameField.querySelector("input")?.setAttribute("list", list.id);
+      inputOf(nameField)?.setAttribute("list", list.id);
       nameField.appendChild(list);
     }
     box.appendChild(nameField);
@@ -1497,8 +1560,7 @@ function renderIconInspector(editor: Editor, container: HTMLElement, node: Desig
 }
 
 /** What a main version or a copy can do; offered for the parts of a copy too. */
-function renderComponentInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
-  const copy = selectedCopy(editor);
+function renderComponentInspector(editor: Editor, container: HTMLElement, node: DesignNode, copy: DesignNode | null): void {
   if (!node.master && !copy) return;
   const target = section(container, "Component");
   const note = el("p", "insp-note");
@@ -1822,17 +1884,9 @@ function renderCopyProperties(editor: Editor, container: HTMLElement, copy: Desi
 }
 
 /** Marks a frame inside a main version as a named slot. */
-function renderSlotInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
+function renderSlotInspector(editor: Editor, container: HTMLElement, node: DesignNode, ancestors: DesignNode[]): void {
   if (node.type !== "frame") return;
-  let ancestor = findParent(editor.doc.root, node.id);
-  let inMaster = false;
-  while (ancestor) {
-    if (ancestor.master) {
-      inMaster = true;
-      break;
-    }
-    ancestor = findParent(editor.doc.root, ancestor.id);
-  }
+  const inMaster = ancestors.some((ancestor) => Boolean(ancestor.master));
   if (!inMaster && node.slot === undefined) return;
   const box = section(container, "Slot");
   if (inMaster) {
@@ -1856,13 +1910,19 @@ function renderSlotInspector(editor: Editor, container: HTMLElement, node: Desig
 }
 
 /** Shows the position and size of a layer while it is dragged, without rebuilding the inspector. */
+const geometryInputs = new WeakMap<HTMLElement, Partial<Record<"x" | "y" | "w" | "h", HTMLInputElement>>>();
+
 export function syncInspectorGeometry(editor: Editor, container: HTMLElement): void {
   if (editor.selection.size !== 1) return;
   const node = editor.layout().get(editor.selectedIds()[0])?.node;
   if (!node) return;
-  for (const label of ["X", "Y", "W", "H"] as const) {
-    const input = container.querySelector<HTMLInputElement>(`[data-geometry="${label}"] input`);
-    if (input) input.value = String(node[label.toLowerCase() as "x" | "y" | "w" | "h"]);
+  const inputs = geometryInputs.get(container);
+  if (!inputs) return;
+  for (const key of ["x", "y", "w", "h"] as const) {
+    const input = inputs[key];
+    if (!input) continue;
+    const value = String(node[key]);
+    if (input.value !== value) input.value = value;
   }
 }
 
@@ -1903,9 +1963,13 @@ function renderSizingInspector(editor: Editor, container: HTMLElement, node: Des
 }
 
 export function renderInspector(editor: Editor, container: HTMLElement, framework: Framework = "mui"): void {
-  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${editor.cropId ?? ""}:${icons.revision}:${framework}`)) return;
-  container.replaceChildren();
   const ids = editor.selectedIds();
+  const layout = editor.layout();
+  const singleEntry = ids.length === 1 ? layout.get(ids[0]) : undefined;
+  const singleNode = ids.length === 1 ? singleEntry?.node ?? findNode(editor.doc.root, ids[0]) : null;
+  const iconRevision = singleNode?.type === "icon" ? icons.revision : 0;
+  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${editor.cropId ?? ""}:${iconRevision}:${framework}`)) return;
+  container.replaceChildren();
 
   if (ids.length === 0) {
     const empty = el("div", "insp-empty");
@@ -1927,7 +1991,7 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
     name.textContent = `${ids.length} layers`;
     title.appendChild(name);
     container.appendChild(title);
-    const selectedNodes = ids.map((id) => findNode(editor.doc.root, id)).filter((entry): entry is DesignNode => entry !== null);
+    const selectedNodes = ids.map((id) => layout.get(id)?.node ?? findNode(editor.doc.root, id)).filter((entry): entry is DesignNode => entry !== null);
     if (selectedNodes.length > 0) {
       const shared = section(container, "Shared");
       const first = selectedNodes[0];
@@ -2003,8 +2067,19 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
     return;
   }
 
-  const node = findNode(editor.doc.root, ids[0]);
+  const node = singleNode;
   if (!node) return;
+  const entry = layout.get(node.id);
+  const ancestors: DesignNode[] = [];
+  let cursor = entry;
+  while (cursor?.parentId) {
+    const parentEntry = layout.get(cursor.parentId);
+    if (!parentEntry) break;
+    ancestors.push(parentEntry.node);
+    cursor = parentEntry;
+  }
+  const parent = ancestors[0] ?? (entry ? null : findParent(editor.doc.root, node.id));
+  const copy = [...ancestors].reverse().concat(node).find((candidate) => Boolean(candidate.instance)) ?? null;
 
   const title = el("div", "insp-title");
   const nameInput = document.createElement("input");
@@ -2023,18 +2098,16 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
 
   const geometry = section(container, "Position and size");
   const row1 = el("div", "insp-row");
-  row1.append(
-    numberField("X", node.x, (value) => updateSelected(editor, (target) => { target.x = value; })),
-    numberField("Y", node.y, (value) => updateSelected(editor, (target) => { target.y = value; })),
-  );
+  const xField = numberField("X", node.x, (value) => updateSelected(editor, (target) => { target.x = value; }));
+  const yField = numberField("Y", node.y, (value) => updateSelected(editor, (target) => { target.y = value; }));
+  row1.append(xField, yField);
   const row2 = el("div", "insp-row");
-  row2.append(
-    numberField("W", node.w, (value) => updateSelected(editor, (target) => { target.w = Math.max(1, value); })),
-    numberField("H", node.h, (value) => updateSelected(editor, (target) => { target.h = Math.max(1, value); })),
-  );
-  for (const field of [...row1.children, ...row2.children] as HTMLElement[]) field.dataset.geometry = field.textContent ?? "";
+  const wField = numberField("W", node.w, (value) => updateSelected(editor, (target) => { target.w = Math.max(1, value); }));
+  const hField = numberField("H", node.h, (value) => updateSelected(editor, (target) => { target.h = Math.max(1, value); }));
+  row2.append(wField, hField);
+  geometryInputs.set(container, { x: inputOf(xField), y: inputOf(yField), w: inputOf(wField), h: inputOf(hField) });
   geometry.append(row1, row2);
-  if (centeringParent(editor.doc, node.id)) {
+  if (parent && !parent.stack) {
     const centerRow = el("div", "insp-row");
     for (const [axis, label] of [["x", "Center ↔"], ["y", "Center ↕"]] as const) {
       const button = el("button", "ghost-btn") as HTMLButtonElement;
@@ -2301,15 +2374,19 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
     );
   }
 
-  renderComponentInspector(editor, container, node);
-  renderSlotInspector(editor, container, node);
+  renderComponentInspector(editor, container, node, copy);
+  renderSlotInspector(editor, container, node, ancestors);
   if (node.type === "icon") renderIconInspector(editor, container, node);
   if (node.type === "image") renderImageInspector(editor, container, node);
   renderSizingInspector(editor, container, node);
-  renderResponsiveInspector(editor, container, node, framework);
+  renderResponsiveInspector(editor, container, node, framework, parent);
   renderScreenInspector(editor, container, node);
   renderLinkInspector(editor, container, node);
-  renderJsonFormsInspector(editor, container, node);
+  let inheritedSchema = editor.doc.jsonforms?.dataSchema;
+  for (let index = ancestors.length - 1; index >= 0; index -= 1) {
+    if (ancestors[index].formSchema !== undefined) inheritedSchema = ancestors[index].formSchema;
+  }
+  renderJsonFormsInspector(editor, container, node, node.formSchema ?? inheritedSchema, editor.doc.jsonforms?.messages);
 
   const actions = el("div", "insp-actions");
   const duplicate = el("button", "ghost-btn") as HTMLButtonElement;
@@ -2319,7 +2396,10 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
   del.textContent = "Delete";
   del.addEventListener("click", () => deleteSelection(editor));
   actions.append(duplicate, del);
-  if (componentObstacle(editor.doc, node.id) === null) {
+  const componentBlocked = entry
+    ? (entry.parentId === null && node.type === "frame") || copy !== null || Boolean(node.master)
+    : componentObstacle(editor.doc, node.id) !== null;
+  if (!componentBlocked) {
     const component = el("button", "ghost-btn") as HTMLButtonElement;
     component.textContent = "Create component";
     component.addEventListener("click", () => createComponent(editor));
@@ -2331,9 +2411,14 @@ export function renderInspector(editor: Editor, container: HTMLElement, framewor
 // ---------------------------------------------------------------- comments
 
 export function renderComments(editor: Editor, container: HTMLElement): void {
-  if (!stale(container, String(editor.docRevision))) return;
-  container.replaceChildren();
+  const revisionKey = String(editor.docRevision);
+  if (panelKeys.get(container) === revisionKey) return;
   const comments = editor.comments;
+  const contentKey = `comments:${editor.readOnly ? 1 : 0}:${JSON.stringify(comments)}`;
+  panelKeys.set(container, revisionKey);
+  if (contentCached(container, editor, contentKey)) return;
+  rememberContent(container, editor, contentKey);
+  container.replaceChildren();
   const head = el("div", "comments-head");
   const title = el("span");
   title.textContent = `Comments${comments.length > 0 ? ` · ${comments.length}` : ""}`;
@@ -2393,26 +2478,47 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
 
 // ---------------------------------------------------------------- overview
 
-function usageChip(label: string, title: string, onJump: () => void, property?: string): HTMLButtonElement {
-  const chip = el("button", "usage-chip") as HTMLButtonElement;
+const overviewHandlers = new WeakMap<HTMLElement, (id: string) => void>();
+const overviewBound = new WeakSet<HTMLElement>();
+
+interface JumpChipElement extends HTMLButtonElement {
+  jumpId?: string;
+}
+
+function usageChip(label: string, title: string, nodeId: string, property?: string): HTMLButtonElement {
+  const chip = el("button", "usage-chip") as JumpChipElement;
   chip.type = "button";
   chip.title = title;
   chip.textContent = label;
+  chip.jumpId = nodeId;
   if (property) {
     const prop = el("span", "usage-prop");
     prop.textContent = property;
     chip.appendChild(prop);
   }
-  chip.addEventListener("click", onJump);
   return chip;
 }
 
 /** Where every color, component and element is used, as screen/module paths. */
 export function renderOverview(editor: Editor, container: HTMLElement, summary: HTMLElement, onJump: (id: string) => void): void {
-  if (!stale(container, String(editor.docRevision))) return;
+  const revisionKey = String(editor.docRevision);
+  if (panelKeys.get(container) === revisionKey) return;
+  const report = usageReport(editor.doc);
+  const contentKey = `overview:${JSON.stringify(report)}`;
+  panelKeys.set(container, revisionKey);
+  overviewHandlers.set(container, onJump);
+  if (!overviewBound.has(container)) {
+    overviewBound.add(container);
+    container.addEventListener("click", (event) => {
+      const chip = (event.target as HTMLElement | null)?.closest<JumpChipElement>(".usage-chip");
+      if (chip?.jumpId) overviewHandlers.get(container)?.(chip.jumpId);
+    });
+  }
+  const elementCount = report.elements.reduce((total, group) => total + group.usages.length, 0);
+  summary.textContent = `${editor.doc.root.length} screens, ${report.colors.length} colors, ${report.components.length} components, ${elementCount} elements`;
+  if (contentCached(container, editor, contentKey)) return;
+  rememberContent(container, editor, contentKey);
   container.replaceChildren();
-  const counts = usageSummary(editor.doc);
-  summary.textContent = `${counts.screens} screens, ${counts.colors} colors, ${counts.components} components, ${counts.elements} elements`;
 
   const columns = el("div", "overview-columns");
 
@@ -2421,7 +2527,7 @@ export function renderOverview(editor: Editor, container: HTMLElement, summary: 
   const colorHead = el("div", "overview-head");
   colorHead.textContent = "Colors";
   colors.appendChild(colorHead);
-  const colorGroups = colorUsage(editor.doc);
+  const colorGroups = report.colors;
   if (colorGroups.length === 0) {
     const empty = el("div", "empty-note");
     empty.textContent = "No colors in use.";
@@ -2450,7 +2556,7 @@ export function renderOverview(editor: Editor, container: HTMLElement, summary: 
       }
       const rest = usage.path.slice(1);
       const labelText = rest.length > 0 ? rest.join(" › ") : "frame";
-      list.appendChild(usageChip(labelText, usage.path.join(" / "), () => onJump(usage.nodeId), usage.property));
+      list.appendChild(usageChip(labelText, usage.path.join(" / "), usage.nodeId, usage.property));
     }
     row.appendChild(list);
     colors.appendChild(row);
@@ -2462,7 +2568,7 @@ export function renderOverview(editor: Editor, container: HTMLElement, summary: 
   const componentHead = el("div", "overview-head");
   componentHead.textContent = "Components";
   components.appendChild(componentHead);
-  const componentGroups = componentUsage(editor.doc);
+  const componentGroups = report.components;
   if (componentGroups.length === 0) {
     const empty = el("div", "empty-note");
     empty.textContent = "No components yet - controls and nested frames show up here.";
@@ -2490,7 +2596,7 @@ export function renderOverview(editor: Editor, container: HTMLElement, summary: 
     const list = el("div", "usage-list");
     for (const usage of group.usages) {
       const where = usage.path.slice(0, -1);
-      list.appendChild(usageChip(where.length > 0 ? where.join(" › ") : "screen", usage.path.join(" / "), () => onJump(usage.nodeId)));
+      list.appendChild(usageChip(where.length > 0 ? where.join(" › ") : "screen", usage.path.join(" / "), usage.nodeId));
     }
     row.appendChild(list);
     components.appendChild(row);
@@ -2502,7 +2608,7 @@ export function renderOverview(editor: Editor, container: HTMLElement, summary: 
   const elementHead = el("div", "overview-head");
   elementHead.textContent = "Elements";
   elements.appendChild(elementHead);
-  const elementGroups = elementUsage(editor.doc);
+  const elementGroups = report.elements;
   if (elementGroups.length === 0) {
     const empty = el("div", "empty-note");
     empty.textContent = "No elements yet.";
@@ -2526,7 +2632,7 @@ export function renderOverview(editor: Editor, container: HTMLElement, summary: 
     const list = el("div", "usage-list");
     for (const usage of group.usages) {
       const parents = usage.path.slice(0, -1);
-      list.appendChild(usageChip(parents.length > 0 ? parents.join(" › ") : "Canvas", usage.path.join(" / "), () => onJump(usage.nodeId)));
+      list.appendChild(usageChip(parents.length > 0 ? parents.join(" › ") : "Canvas", usage.path.join(" / "), usage.nodeId));
     }
     row.appendChild(list);
     elements.appendChild(row);
@@ -2590,11 +2696,16 @@ export function renderScreens(
   onCopy: (text: string, label: string) => void,
   onExportImage: (frames: Array<{ frameId: string; title?: string }>, name: string) => void,
 ): void {
-  if (!stale(container, String(editor.docRevision))) return;
-  container.replaceChildren();
-  const report = readFlow(editor.doc);
+  const revisionKey = String(editor.docRevision);
+  if (panelKeys.get(container) === revisionKey) return;
+  const report = editorFlow(editor);
+  const contentKey = `screens:${JSON.stringify(report)}`;
+  panelKeys.set(container, revisionKey);
   const counts = flowSummary(report);
   summary.textContent = `${counts.screens} screens · ${counts.states} states · ${counts.edges} links · ${counts.issues} issues`;
+  if (contentCached(container, editor, contentKey)) return;
+  rememberContent(container, editor, contentKey);
+  container.replaceChildren();
 
   const actions = el("div", "screens-actions");
   actions.appendChild(

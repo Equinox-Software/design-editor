@@ -149,6 +149,8 @@ export class IconCatalog {
 
   private mui: MuiIconFile | null = null;
   private muiPending: Promise<void> | null = null;
+  private muiNamesCache: string[] | null = null;
+  private muiGlyphCache = new Map<string, IconGlyph | null>();
   private collectionMap = new Map<string, IconifyCollection>();
   private collectionsPending: Promise<void> | null = null;
   private setNames = new Map<string, string[]>();
@@ -217,11 +219,12 @@ export class IconCatalog {
 
   /** Every MUI icon name, sorted. Empty until the data is loaded. */
   muiNames(): string[] {
-    return this.mui ? Object.keys(this.mui.icons).sort() : [];
+    if (!this.mui) return [];
+    return (this.muiNamesCache ??= Object.keys(this.mui.icons).sort());
   }
 
   loadMui(): Promise<void> {
-    if (this.mui) return Promise.resolve();
+    if (this.mui || this.errors.has("mui")) return Promise.resolve();
     this.muiPending ??= (async () => {
       try {
         const embedded = embeddedAssets()?.muiIconsGzipBase64;
@@ -233,6 +236,8 @@ export class IconCatalog {
           const bytes = new Uint8Array(await response.arrayBuffer());
           this.mui = parseMuiData(await gunzipText(bytes));
         }
+        this.muiNamesCache = null;
+        this.muiGlyphCache.clear();
         this.errors.delete("mui");
       } catch (error) {
         this.errors.set("mui", error instanceof Error ? error.message : String(error));
@@ -247,6 +252,8 @@ export class IconCatalog {
   /** Adopts already-loaded MUI data (a bundled catalog, or a test). */
   useMuiData(data: MuiIconFile): void {
     this.mui = data;
+    this.muiNamesCache = null;
+    this.muiGlyphCache.clear();
     this.errors.delete("mui");
     this.bump();
   }
@@ -258,7 +265,7 @@ export class IconCatalog {
   }
 
   loadCollections(): Promise<void> {
-    if (this.collectionMap.size > 0) return Promise.resolve();
+    if (this.collectionMap.size > 0 || this.errors.has("iconify")) return Promise.resolve();
     this.collectionsPending ??= (async () => {
       try {
         const value = (await this.json(`${this.iconifyApi}/collections`)) as Record<string, Omit<IconifyCollection, "prefix">>;
@@ -287,13 +294,13 @@ export class IconCatalog {
   collectionNames(prefix: string): string[] | null {
     const names = this.setNames.get(prefix);
     if (names) return names;
-    void this.loadCollection(prefix);
+    if (!this.errors.has(prefix)) void this.loadCollection(prefix);
     return null;
   }
 
   loadCollection(prefix: string): Promise<void> {
     const cached = this.setNames.get(prefix);
-    if (cached) return Promise.resolve();
+    if (cached || this.errors.has(prefix)) return Promise.resolve();
     let pending = this.setPending.get(prefix);
     if (pending) return pending;
     pending = (async () => {
@@ -322,13 +329,13 @@ export class IconCatalog {
     const key = `${limit}:${query}`;
     const results = this.searchResults.get(key);
     if (results) return results;
-    void this.loadSearch(query, limit);
+    if (!this.errors.has("search")) void this.loadSearch(query, limit);
     return null;
   }
 
   loadSearch(query: string, limit = 120): Promise<void> {
     const key = `${limit}:${query}`;
-    if (this.searchResults.has(key)) return Promise.resolve();
+    if (this.searchResults.has(key) || this.errors.has("search")) return Promise.resolve();
     let pending = this.searchPending.get(key);
     if (pending) return pending;
     pending = (async () => {
@@ -351,11 +358,15 @@ export class IconCatalog {
   /** The icon's SVG children when already cached. */
   glyph(ref: IconRef): IconGlyph | null {
     if (ref.library === "mui") {
-      const variants = this.mui?.icons[ref.name];
-      if (!variants) return null;
       const variant = isMuiVariant(ref.variant) ? ref.variant : "filled";
-      const body = variants[variant] ?? variants.filled ?? Object.values(variants)[0];
-      return body ? { body, width: 24, height: 24 } : null;
+      const cacheKey = `${ref.name}|${variant}`;
+      const cached = this.muiGlyphCache.get(cacheKey);
+      if (cached !== undefined) return cached;
+      const variants = this.mui?.icons[ref.name];
+      const body = variants ? variants[variant] ?? variants.filled ?? Object.values(variants)[0] : undefined;
+      const glyph = body ? { body, width: 24, height: 24 } : null;
+      this.muiGlyphCache.set(cacheKey, glyph);
+      return glyph;
     }
     return this.glyphs.get(`${ref.set}:${ref.name}`) ?? null;
   }
@@ -383,6 +394,7 @@ export class IconCatalog {
   }
 
   private loadGlyphs(set: string, names: string[]): Promise<void> {
+    if (this.errors.has(set)) return Promise.resolve();
     const missing = names.filter((name) => !this.glyphs.has(`${set}:${name}`));
     if (missing.length === 0) return Promise.resolve();
     const key = `${set}:${missing.sort().join(",")}`;

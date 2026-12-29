@@ -7,7 +7,7 @@ import { imageOf, resolveColor, textOfNode } from "./model.ts";
 import { clipsContent, computeLayout, type LayoutEntry } from "./layout.ts";
 import { icons } from "./icons.ts";
 import { readFlow } from "./flow.ts";
-import { estimateTextWidth, wrapText } from "./text-metrics.ts";
+import { estimateTextWidth, wrapTextSpaced } from "./text-metrics.ts";
 
 export interface MockFrameRef {
   /** Root frame to draw - a screen or one state of it. */
@@ -53,7 +53,7 @@ export function escapeXml(value: string): string {
   return value.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]!);
 }
 
-export { estimateTextWidth, wrapText, type TextWidth } from "./text-metrics.ts";
+export { estimateTextWidth, wrapText, wrapTextSpaced, type TextWidth } from "./text-metrics.ts";
 
 // ------------------------------------------------------------ node renderer
 
@@ -69,8 +69,7 @@ function renderText(node: DesignNode, entry: LayoutEntry, ox: number, oy: number
   const y = entry.y - oy;
   const fullText = textOfNode(node);
   const letterSpacing = node.letterSpacing ?? 0;
-  const measure = (text: string, size: number, weight: number): number => estimateTextWidth(text, size, weight, letterSpacing);
-  const lines = wrapText(fullText, entry.w, node.fontSize, node.fontWeight, measure);
+  const lines = wrapTextSpaced(fullText, entry.w, node.fontSize, node.fontWeight, letterSpacing);
   const anchor = node.align === "center" ? "middle" : node.align === "right" ? "end" : "start";
   const tx = node.align === "center" ? x + entry.w / 2 : node.align === "right" ? x + entry.w : x;
   const lineHeight = node.fontSize * (node.lineHeight ?? LINE_HEIGHT);

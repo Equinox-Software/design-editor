@@ -6,7 +6,7 @@ import { textOfNode, type DesignDoc, type DesignNode, type NodeLink } from "./mo
 import { computeLayout, type LayoutEntry } from "./layout.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas.ts";
 import { findScreenFrame, linkOf, readFlow, screenIdOf, screenStateOf } from "./flow.ts";
-import { estimateTextWidth, wrapText } from "./text-metrics.ts";
+import { wrapText, wrapTextSpaced } from "./text-metrics.ts";
 import { brokenLayers, CUSTOM_WIDTH, customViewport, DEVICE_VIEWPORTS, fitScreen, VIEWPORTS, type CountLines, type Size, type ViewportId, type ViewportPreset } from "./viewport.ts";
 
 // ------------------------------------------------------------ session
@@ -222,7 +222,7 @@ function sizeIn(frame: DesignNode, viewport: ViewportPreset): Size {
 export function browserLineCounter(): CountLines {
   const context = document.createElement("canvas").getContext("2d");
   const fallback = (node: DesignNode, width: number): number =>
-    wrapText(textOfNode(node), width, node.fontSize, node.fontWeight, (text, size, weight) => estimateTextWidth(text, size, weight, node.letterSpacing ?? 0)).length;
+    wrapTextSpaced(textOfNode(node), width, node.fontSize, node.fontWeight, node.letterSpacing ?? 0).length;
   if (!context) return fallback;
   const defaultFamily = getComputedStyle(document.body).fontFamily;
   const known = new Map<string, number>();

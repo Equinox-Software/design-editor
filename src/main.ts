@@ -461,7 +461,7 @@ function render(): void {
   // panels that rebuild the whole document wait for the release.
   if (!editor.isPending()) {
     if (!containsFocus(layersList)) renderLayers(editor, layersList);
-    if (!containsFocus(tokensList)) renderTokens(editor, tokensList);
+    if (!tokensPanel.classList.contains("hidden") && !containsFocus(tokensList)) renderTokens(editor, tokensList);
     if (!commentsPanel.classList.contains("hidden")) renderComments(editor, commentsPanel);
     if (!checksPanel.classList.contains("hidden")) showChecks();
     if (!componentsPanel.classList.contains("hidden")) showComponents();
@@ -476,10 +476,16 @@ function render(): void {
 
   if (!historyPanel.classList.contains("hidden")) renderHistoryList();
   updateChecksButton();
-  zoomLabel.textContent = `${Math.round(editor.view.zoom * 100)}%`;
-  undoButton.disabled = !editor.canUndo();
-  redoButton.disabled = !editor.canRedo();
-  if (document.activeElement !== fileNameInput) fileNameInput.value = `${editor.doc.name || "untitled"}.slate`;
+  const zoomText = `${Math.round(editor.view.zoom * 100)}%`;
+  if (zoomLabel.textContent !== zoomText) zoomLabel.textContent = zoomText;
+  const canUndo = editor.canUndo();
+  if (undoButton.disabled === canUndo) undoButton.disabled = !canUndo;
+  const canRedo = editor.canRedo();
+  if (redoButton.disabled === canRedo) redoButton.disabled = !canRedo;
+  if (document.activeElement !== fileNameInput) {
+    const fileName = `${editor.doc.name || "untitled"}.slate`;
+    if (fileNameInput.value !== fileName) fileNameInput.value = fileName;
+  }
 }
 
 let shownTool: Tool | null = null;
@@ -495,11 +501,19 @@ function renderTool(): void {
 
 let checksRevision = -1;
 let checksCache: CheckFinding[] = [];
+let checksErrors = 0;
+let checksWarnings = 0;
+let checksButtonKey = "";
 
 function currentChecks(): CheckFinding[] {
+  // Panels wait for the drag release; the checks badge follows the same rule
+  // instead of fitting every viewport on each pointer move.
+  if (editor.isPending() && checksRevision !== -1) return checksCache;
   if (checksRevision !== editor.docRevision) {
     checksRevision = editor.docRevision;
-    checksCache = designChecks(editor.doc, countLines);
+    checksCache = designChecks(editor.doc, countLines, editor.layout());
+    checksErrors = checksCache.filter((finding) => finding.severity === "error").length;
+    checksWarnings = checksCache.length - checksErrors;
   }
   return checksCache;
 }
@@ -515,13 +529,16 @@ function plural(count: number, one: string, many: string): string {
 /** Keeps the corner button's colour, symbol and count in step with the design checks. */
 function updateChecksButton(): void {
   const findings = currentChecks();
-  const errors = findings.filter((finding) => finding.severity === "error").length;
-  const warnings = findings.length - errors;
+  const errors = checksErrors;
+  const warnings = checksWarnings;
   const status = errors > 0 ? "errors" : warnings > 0 ? "warnings" : "ok";
+  const summary = errors === 0 && warnings === 0 ? "no problems" : `${plural(errors, "error", "errors")}, ${plural(warnings, "warning", "warnings")}`;
+  const key = `${status}|${findings.length}|${summary}`;
+  if (key === checksButtonKey) return;
+  checksButtonKey = key;
   checksOpenButton.dataset.status = status;
   checksOpenButton.dataset.count = String(findings.length);
   checksBadge.textContent = findings.length > 99 ? "99+" : String(findings.length);
-  const summary = errors === 0 && warnings === 0 ? "no problems" : `${plural(errors, "error", "errors")}, ${plural(warnings, "warning", "warnings")}`;
   checksOpenButton.setAttribute("aria-label", `Checks: ${summary}`);
   checksOpenButton.title = `Checks: ${summary}`;
 }
@@ -1203,6 +1220,7 @@ const setTab = (tab: Tab): void => {
     codeError.textContent = "";
   }
   if (tab === "overview") renderOverview(editor, overviewBody, overviewSummary, jumpToNode);
+  if (tab === "tokens" && !containsFocus(tokensList)) renderTokens(editor, tokensList);
   if (tab === "checks") showChecks();
   if (tab === "screens") renderScreens(editor, screensBody, screensSummary, jumpToNode, copyText, exportScreenImage);
   if (tab === "live") liveView.show();

@@ -17,6 +17,9 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 
 ### Changed
 
+- **Faster editing on large designs** - dragging, panning and selecting stay
+  responsive in big files, text-heavy layouts and design checks run several
+  times faster, and panels reuse their work when nothing visible changed.
 - **Subtle interface polish** - controls respond with gentle hover and press
   transitions, panels, dialogs, menus and toasts open softly, all motion turns
   off with reduced motion, and title hints on controls show as small floating

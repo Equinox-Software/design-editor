@@ -10,7 +10,7 @@ bun run dev --host   # share on the local network and print the Network URL
 bun test             # unit, integration and e2e tests
 bun run test:e2e     # only the dev-server, static-export and target suites
 bun run typecheck
-bun run bench        # render benchmark: canvas, panels and a drag frame
+bun run bench        # mean render timings across canvas, layout, checks and panels
 bun run build        # static export into dist/
 ```
 
@@ -132,12 +132,16 @@ on every push to `main` and attaches it to `v*` releases; download the
 
 ## Large files and performance
 
-Large designs stay responsive through a few targeted caches: the editor layout
-map reuses unchanged root subtrees during drags, the Layers panel renders a
-window of rows around its scroll position for trees with hundreds of layers,
-the icon grid appends new chunks and updates glyphs in place, and heavy panels
-cache on the document revision. Run `bun run bench` to compare layout, canvas
-and panel costs on growing documents before and after a change.
+Large designs stay responsive through incremental rendering and caches: the
+editor layout map reuses unchanged root subtrees during drags, canvas views
+compare geometry and paint fields without rebuilding styles, text measurement
+and wrapping run in linear time, checks reuse layout and text results, the
+Layers panel renders a window of rows around its scroll position for trees with
+hundreds of layers, the icon grid appends new chunks and updates glyphs in
+place, and panels cache both on the document revision and on their rendered
+content. Run `bun run bench` to compare layout, canvas and panel costs on
+growing documents before and after a change; `--samples=N`, `--filter=NAME` and
+`--json` support mean ± SD comparisons across alternating runs.
 
 ## The layout MCP
 

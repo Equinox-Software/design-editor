@@ -12,7 +12,6 @@ import {
   MUI_VARIANTS,
   MUI_VARIANT_LABELS,
   type IconCatalog,
-  type IconifyCollection,
   type MuiVariant,
 } from "./icons.ts";
 import { skeleton } from "./skeleton.ts";
@@ -298,14 +297,14 @@ function syncIconGrid(
 }
 
 function renderMuiGrid(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog, parts: BrowserParts): void {
-  void catalog.loadMui();
   const failure = catalog.failure("mui");
+  if (!catalog.muiReady() && !failure) void catalog.loadMui();
   if (!catalog.muiReady()) {
     content.replaceChildren();
     parts.grid = null;
     summary.textContent = "MUI";
     if (failure) content.appendChild(errorNote("MUI icons", failure, () => { catalog.clearFailure("mui"); void catalog.loadMui(); }));
-    content.appendChild(skeleton("icons", "Loading the MUI icon set…"));
+    if (!failure) content.appendChild(skeleton("icons", "Loading the MUI icon set…"));
     return;
   }
 
@@ -316,80 +315,124 @@ function renderMuiGrid(editor: Editor, content: HTMLElement, summary: HTMLElemen
   syncIconGrid(editor, content, parts, `mui|${state.variant}|${query}`, names, (name) => ({ library: "mui", name, variant: state.variant }), hooks, catalog);
 }
 
-function iconifyCells(refs: IconRef[], hooks: IconBrowserHooks, catalog: IconCatalog): HTMLElement {
-  const grid = el("div", "icon-grid");
-  for (const ref of refs) grid.appendChild(iconCell(ref, hooks, catalog));
-  catalog.ensure(refs);
-  return grid;
-}
-
 function parseIconId(id: string): IconRef | null {
   const [set, ...rest] = id.split(":");
   return set && rest.length > 0 ? { library: "iconify", set, name: rest.join(":") } : null;
 }
 
-function renderCollections(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog): void {
-  void catalog.loadCollections();
+function updateSvgFor(svg: SVGElement, ref: IconRef, catalog: IconCatalog): void {
+  const glyph = catalog.glyph(ref);
+  svg.setAttribute("viewBox", glyph ? `0 0 ${glyph.width} ${glyph.height}` : "0 0 24 24");
+  svg.innerHTML = glyph ? glyph.body : "";
+}
+
+interface SetCardState {
+  card: HTMLButtonElement;
+  samples: HTMLElement;
+  refs: IconRef[];
+}
+
+interface SetGridState {
+  key: string;
+  grid: HTMLElement;
+  cards: SetCardState[];
+}
+
+function renderCollections(
+  editor: Editor,
+  content: HTMLElement,
+  summary: HTMLElement,
+  hooks: IconBrowserHooks,
+  catalog: IconCatalog,
+  parts: BrowserParts,
+): void {
   const failure = catalog.failure("iconify");
-  if (failure) {
-    content.appendChild(
-      errorNote("Iconify", failure, () => {
-        catalog.clearFailure("iconify");
-        void catalog.loadCollections();
-      }),
-    );
-  }
+  if (!failure) void catalog.loadCollections();
   const collections = catalog.collections();
   if (collections.length === 0) {
+    content.replaceChildren();
+    parts.sets = null;
     summary.textContent = "Iconify";
-    content.appendChild(skeleton("icon-sets", "Loading the Iconify collections…"));
+    if (failure) content.appendChild(errorNote("Iconify", failure, () => { catalog.clearFailure("iconify"); void catalog.loadCollections(); }));
+    else content.appendChild(skeleton("icon-sets", "Loading the Iconify collections…"));
     return;
   }
   summary.textContent = `${collections.length} Iconify collections`;
-
+  const key = `${collections.map((collection) => `${collection.prefix}:${collection.name}:${collection.total}:${(collection.samples ?? []).join(",")}`).join("|")}|${failure ? "error" : ""}`;
+  if (parts.sets?.key === key && parts.sets.grid.parentElement === content) {
+    const refs: IconRef[] = [];
+    for (const state of parts.sets.cards) {
+      refs.push(...state.refs);
+      const svgs = state.samples.querySelectorAll<SVGElement>("svg");
+      state.refs.forEach((ref, index) => {
+        if (svgs[index]) updateSvgFor(svgs[index], ref, catalog);
+      });
+    }
+    catalog.ensure(refs);
+    return;
+  }
+  content.replaceChildren();
+  parts.grid = null;
+  if (failure) {
+    content.appendChild(errorNote("Iconify", failure, () => { catalog.clearFailure("iconify"); void catalog.loadCollections(); }));
+  }
   const list = el("div", "icon-set-grid");
+  const cards: SetCardState[] = [];
+  const allRefs: IconRef[] = [];
   for (const collection of collections) {
-    list.appendChild(collectionCard(editor, collection, hooks, catalog));
+    const card = el("button", "icon-set-card") as HTMLButtonElement;
+    card.type = "button";
+    card.title = `${collection.name} - ${collection.total} icons`;
+    const head = el("span", "icon-set-name");
+    head.textContent = collection.name;
+    const meta = el("span", "icon-set-meta");
+    meta.textContent = `${collection.total} icons · ${collection.prefix}`;
+    const samples = el("span", "icon-set-samples");
+    const refs: IconRef[] = (collection.samples ?? []).slice(0, 5).map((name) => ({ library: "iconify", set: collection.prefix, name }));
+    for (const ref of refs) {
+      const svg = svgFor(ref, catalog);
+      samples.appendChild(svg);
+      allRefs.push(ref);
+    }
+    card.append(head, meta, samples);
+    card.addEventListener("click", () => {
+      state.collection = collection.prefix;
+      state.query = "";
+      state.limit = PAGE;
+      saveIconBrowserState();
+      editor.emit();
+    });
+    list.appendChild(card);
+    cards.push({ card, samples, refs });
   }
   content.appendChild(list);
-}
-
-function collectionCard(editor: Editor, collection: IconifyCollection, hooks: IconBrowserHooks, catalog: IconCatalog): HTMLButtonElement {
-  const card = el("button", "icon-set-card") as HTMLButtonElement;
-  card.type = "button";
-  card.title = `${collection.name} - ${collection.total} icons`;
-
-  const head = el("span", "icon-set-name");
-  head.textContent = collection.name;
-  const meta = el("span", "icon-set-meta");
-  meta.textContent = `${collection.total} icons · ${collection.prefix}`;
-
-  const samples = el("span", "icon-set-samples");
-  const refs: IconRef[] = (collection.samples ?? []).slice(0, 5).map((name) => ({ library: "iconify", set: collection.prefix, name }));
-  for (const ref of refs) samples.appendChild(svgFor(ref, catalog));
-  catalog.ensure(refs);
-
-  card.append(head, meta, samples);
-  card.addEventListener("click", () => {
-    state.collection = collection.prefix;
-    state.query = "";
-    state.limit = PAGE;
-    saveIconBrowserState();
-    editor.emit();
-  });
-  return card;
+  parts.sets = { key, grid: list, cards };
+  catalog.ensure(allRefs);
 }
 
 function renderCollectionIcons(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog, parts: BrowserParts): void {
+  const failure = catalog.failure(state.collection);
   const names = catalog.collectionNames(state.collection);
   if (!names) {
     summary.textContent = state.collection;
     content.replaceChildren();
     parts.grid = null;
-    content.appendChild(skeleton("icons", `Loading ${state.collection}…`));
+    if (failure) {
+      content.appendChild(
+        errorNote(state.collection, failure, () => {
+          catalog.clearFailure(state.collection);
+          void catalog.loadCollection(state.collection);
+        }),
+      );
+    } else {
+      content.appendChild(skeleton("icons", `Loading ${state.collection}…`));
+    }
     return;
   }
-  const failure = catalog.failure(state.collection);
+  const query = state.query.trim().toLowerCase();
+  const filtered = query ? names.filter((name) => name.includes(query)) : names;
+  summary.textContent = `${filtered.length} icons in ${state.collection}`;
+  syncIconGrid(editor, content, parts, `iconify|${state.collection}|${query}|${filtered.length}`, filtered, (name) => ({ library: "iconify", set: state.collection, name }), hooks, catalog);
   if (failure) {
     content.appendChild(
       errorNote(state.collection, failure, () => {
@@ -398,20 +441,37 @@ function renderCollectionIcons(editor: Editor, content: HTMLElement, summary: HT
       }),
     );
   }
-  const query = state.query.trim().toLowerCase();
-  const filtered = query ? names.filter((name) => name.includes(query)) : names;
-  summary.textContent = `${filtered.length} icons in ${state.collection}`;
-  syncIconGrid(editor, content, parts, `iconify|${state.collection}|${query}`, filtered, (name) => ({ library: "iconify", set: state.collection, name }), hooks, catalog);
 }
 
-function renderSearch(editor: Editor, content: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog): void {
+function renderSearch(
+  editor: Editor,
+  content: HTMLElement,
+  summary: HTMLElement,
+  hooks: IconBrowserHooks,
+  catalog: IconCatalog,
+  parts: BrowserParts,
+): void {
   const results = catalog.search(state.query, PAGE);
+  const failure = catalog.failure("search");
   if (!results) {
     summary.textContent = "Searching Iconify…";
-    content.appendChild(skeleton("icons", `Searching all Iconify sets for "${state.query}"…`));
+    content.replaceChildren();
+    parts.grid = null;
+    if (failure) {
+      content.appendChild(
+        errorNote("Iconify search", failure, () => {
+          catalog.clearFailure("search");
+          void catalog.loadSearch(state.query, PAGE);
+        }),
+      );
+    } else {
+      content.appendChild(skeleton("icons", `Searching all Iconify sets for "${state.query}"…`));
+    }
     return;
   }
-  const failure = catalog.failure("search");
+  summary.textContent = `${results.length} Iconify results for "${state.query}"`;
+  const valid = results.filter((id) => parseIconId(id) !== null);
+  syncIconGrid(editor, content, parts, `search|${state.query}|${valid.join(",")}`, valid, (id) => parseIconId(id)!, hooks, catalog);
   if (failure) {
     content.appendChild(
       errorNote("Iconify search", failure, () => {
@@ -420,9 +480,6 @@ function renderSearch(editor: Editor, content: HTMLElement, summary: HTMLElement
       }),
     );
   }
-  summary.textContent = `${results.length} Iconify results for "${state.query}"`;
-  const refs = results.map(parseIconId).filter((ref): ref is IconRef => ref !== null);
-  content.appendChild(iconifyCells(refs, hooks, catalog));
 }
 
 // ------------------------------------------------------------ entry point
@@ -433,6 +490,7 @@ interface BrowserParts {
   toolbarKey: string;
   contentKey: string;
   grid: GridState | null;
+  sets: SetGridState | null;
 }
 
 const PARTS = new WeakMap<HTMLElement, BrowserParts>();
@@ -445,7 +503,7 @@ export function renderIconBrowser(editor: Editor, container: HTMLElement, summar
     const toolbar = el("div", "icons-toolbar");
     const content = el("div", "icons-content");
     container.append(toolbar, content);
-    parts = { toolbar, content, toolbarKey: "", contentKey: "", grid: null };
+    parts = { toolbar, content, toolbarKey: "", contentKey: "", grid: null, sets: null };
     PARTS.set(container, parts);
   }
   const current = parts;
@@ -465,15 +523,15 @@ export function renderIconBrowser(editor: Editor, container: HTMLElement, summar
   if (current.contentKey === contentKey) return;
   current.contentKey = contentKey;
 
-  const usesChunkedGrid = state.library === "mui" || Boolean(state.collection);
+  const usesChunkedGrid = state.library === "mui" || Boolean(state.collection) || Boolean(state.query.trim());
   if (!usesChunkedGrid) {
     current.content.replaceChildren();
     current.grid = null;
   }
   if (state.library === "mui") renderMuiGrid(editor, current.content, summary, hooks, catalog, current);
   else if (state.collection) renderCollectionIcons(editor, current.content, summary, hooks, catalog, current);
-  else if (state.query.trim()) renderSearch(editor, current.content, summary, hooks, catalog);
-  else renderCollections(editor, current.content, summary, hooks, catalog);
+  else if (state.query.trim()) renderSearch(editor, current.content, summary, hooks, catalog, current);
+  else renderCollections(editor, current.content, summary, hooks, catalog, current);
 }
 
 /** Only for tests: resets the Browser's state. */

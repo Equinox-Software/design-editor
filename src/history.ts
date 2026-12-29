@@ -25,7 +25,7 @@ const NODE_FIELDS: Array<keyof DesignNode> = [
   "imageFit", "imageFocus", "imageCrop", "properties", "props", "slot",
 ];
 
-const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+const same = (a: unknown, b: unknown): boolean => a === b || JSON.stringify(a) === JSON.stringify(b);
 
 function collect(doc: DesignDoc): { map: Map<string, NodeInfo>; order: string[] } {
   const map = new Map<string, NodeInfo>();

@@ -6,8 +6,8 @@ import { allTokens, resolveColor, textOfNode, type DesignDoc, type DesignNode } 
 import { computeLayout, type LayoutEntry } from "./layout.ts";
 import { linkOf, readFlow, screenIdOf, screenStateOf } from "./flow.ts";
 import { luminance, parseHex } from "./theme.ts";
-import { estimateTextWidth, wrapText } from "./text-metrics.ts";
-import { brokenLayers, fitScreen, VIEWPORTS, type CountLines } from "./viewport.ts";
+import { wrapTextSpaced } from "./text-metrics.ts";
+import { brokenLayers, fitScreen, VIEWPORTS, widthFits, type CountLines } from "./viewport.ts";
 
 export type CheckKind = "Contrast" | "Text" | "Layout" | "Targets" | "Viewports" | "Tokens" | "Flow" | "Libraries";
 
@@ -34,7 +34,7 @@ export function contrastRatio(a: string, b: string): number | null {
 }
 
 /** Color behind a layer: the last filled box drawn before it that covers its center. */
-function backdropOf(doc: DesignDoc, layout: Map<string, LayoutEntry>, screen: DesignNode, target: DesignNode): string | null {
+function backdropOf(doc: DesignDoc, layout: Map<string, LayoutEntry>, screen: DesignNode, target: DesignNode, resolve: (value: string) => string): string | null {
   const at = layout.get(target.id)!;
   const x = at.x + at.w / 2;
   const y = at.y + at.h / 2;
@@ -48,18 +48,50 @@ function backdropOf(doc: DesignDoc, layout: Map<string, LayoutEntry>, screen: De
     const entry = layout.get(node.id)!;
     const covers = x >= entry.x && x <= entry.x + entry.w && y >= entry.y && y <= entry.y + entry.h;
     if (!node.visible || (node.type === "frame" && !covers)) return;
-    if (covers && node.type !== "text" && node.type !== "icon" && node.fill !== "none") color = resolveColor(doc, node.fill);
+    if (covers && node.type !== "text" && node.type !== "icon" && node.fill !== "none") color = resolve(node.fill);
     node.children.forEach(visit);
   };
   visit(screen);
   return color;
 }
 
-export function designChecks(doc: DesignDoc, lines?: CountLines): CheckFinding[] {
+export function designChecks(doc: DesignDoc, lines?: CountLines, layout: Map<string, LayoutEntry> = computeLayout(doc)): CheckFinding[] {
   const findings: CheckFinding[] = [];
-  const layout = computeLayout(doc);
-  const countLines: CountLines = lines ?? ((node, width) =>
-    wrapText(textOfNode(node), width, node.fontSize, node.fontWeight, (text, size, weight) => estimateTextWidth(text, size, weight, node.letterSpacing ?? 0)).length);
+  const colorCache = new Map<string, string>();
+  const resolve = (value: string): string => {
+    let resolved = colorCache.get(value);
+    if (resolved === undefined) {
+      resolved = resolveColor(doc, value);
+      colorCache.set(value, resolved);
+    }
+    return resolved;
+  };
+  const baseLines: CountLines = lines ?? ((node, width) =>
+    wrapTextSpaced(textOfNode(node), width, node.fontSize, node.fontWeight, node.letterSpacing ?? 0).length);
+  const lineCache = new Map<string, Map<number, number>>();
+  const countLines: CountLines = (node, width) => {
+    let byWidth = lineCache.get(node.id);
+    if (!byWidth) {
+      byWidth = new Map();
+      lineCache.set(node.id, byWidth);
+    }
+    let count = byWidth.get(width);
+    if (count === undefined) {
+      count = baseLines(node, width);
+      byWidth.set(width, count);
+    }
+    return count;
+  };
+  const contrastCache = new Map<string, number | null>();
+  const pairContrast = (a: string, b: string): number | null => {
+    const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+    let ratio = contrastCache.get(key);
+    if (ratio === undefined) {
+      ratio = contrastRatio(a, b);
+      contrastCache.set(key, ratio);
+    }
+    return ratio;
+  };
   const add = (kind: CheckKind, severity: CheckFinding["severity"], message: string, nodeId?: string): void => {
     findings.push({ kind, severity, message, ...(nodeId ? { nodeId } : {}) });
   };
@@ -68,47 +100,51 @@ export function designChecks(doc: DesignDoc, lines?: CountLines): CheckFinding[]
   const tokens = allTokens(doc);
   for (const screen of doc.root) {
     if (!screen.visible) continue;
-    const where = screen.type === "frame" ? `${screenIdOf(screen)}${screenStateOf(screen) === "default" ? "" : ` · ${screenStateOf(screen)}`}` : "Canvas";
+    const screenState = screenStateOf(screen);
+    const where = screen.type === "frame" ? `${screenIdOf(screen)}${screenState === "default" ? "" : ` · ${screenState}`}` : "Canvas";
     const visit = (node: DesignNode, parent: DesignNode | null): void => {
       if (!node.visible) return;
       const entry = layout.get(node.id)!;
-      const name = `${where}: "${node.name}"`;
-
-      for (const value of [node.fill, node.textColor, node.border?.color ?? ""]) {
-        if (value.startsWith("@") && tokens[value.slice(1)] === undefined) add("Tokens", "error", `${name} uses the missing token ${value}`, node.id);
-      }
+      const nameOf = (): string => `${where}: "${node.name}"`;
+      const fill = node.fill;
+      if (fill.charCodeAt(0) === 64 && tokens[fill.slice(1)] === undefined) add("Tokens", "error", `${nameOf()} uses the missing token ${fill}`, node.id);
+      const textColor = node.textColor;
+      if (textColor.charCodeAt(0) === 64 && tokens[textColor.slice(1)] === undefined) add("Tokens", "error", `${nameOf()} uses the missing token ${textColor}`, node.id);
+      const borderColor = node.border?.color ?? "";
+      if (borderColor && borderColor.charCodeAt(0) === 64 && tokens[borderColor.slice(1)] === undefined) add("Tokens", "error", `${nameOf()} uses the missing token ${borderColor}`, node.id);
       if (node.type === "text" && textOfNode(node).trim()) {
         const large = node.fontSize >= 24 || (node.fontSize >= 18.66 && node.fontWeight >= 700);
-        const backdrop = backdropOf(doc, layout, screen, node);
-        const ratio = backdrop ? contrastRatio(resolveColor(doc, node.textColor), backdrop) : null;
+        const backdrop = backdropOf(doc, layout, screen, node, resolve);
+        const ratio = backdrop ? pairContrast(resolve(node.textColor), backdrop) : null;
         if (ratio !== null && ratio < (large ? MIN_CONTRAST_LARGE : MIN_CONTRAST)) {
-          add("Contrast", ratio < 2 ? "error" : "warning", `${name} has a contrast of ${ratio.toFixed(2)}:1, needs ${large ? MIN_CONTRAST_LARGE : MIN_CONTRAST}:1`, node.id);
+          add("Contrast", ratio < 2 ? "error" : "warning", `${nameOf()} has a contrast of ${ratio.toFixed(2)}:1, needs ${large ? MIN_CONTRAST_LARGE : MIN_CONTRAST}:1`, node.id);
         }
-        if (node.fontSize < MIN_FONT_SIZE) add("Text", "warning", `${name} is set in ${node.fontSize}px, hard to read below ${MIN_FONT_SIZE}px`, node.id);
+        if (node.fontSize < MIN_FONT_SIZE) add("Text", "warning", `${nameOf()} is set in ${node.fontSize}px, hard to read below ${MIN_FONT_SIZE}px`, node.id);
         // Half a line of tolerance: the last line's descent may stick out unnoticed.
         const lineHeight = node.fontSize * (node.lineHeight ?? DEFAULT_LINE_HEIGHT);
         if (countLines(node, node.w) * lineHeight > node.h + lineHeight / 2) {
-          add("Text", "error", `${name} does not fit its box, the end is cut off`, node.id);
+          add("Text", "error", `${nameOf()} does not fit its box, the end is cut off`, node.id);
         }
       }
       if (linkOf(node) && (entry.w < MIN_TARGET || entry.h < MIN_TARGET)) {
-        add("Targets", "warning", `${name} is ${Math.round(entry.w)} × ${Math.round(entry.h)}, too small to tap (at least ${MIN_TARGET} × ${MIN_TARGET})`, node.id);
+        add("Targets", "warning", `${nameOf()} is ${Math.round(entry.w)} × ${Math.round(entry.h)}, too small to tap (at least ${MIN_TARGET} × ${MIN_TARGET})`, node.id);
       }
       if (parent?.type === "frame") {
         const box = layout.get(parent.id)!;
         const outside = entry.x >= box.x + box.w || entry.y >= box.y + box.h || entry.x + entry.w <= box.x || entry.y + entry.h <= box.y;
         const cut = entry.x < box.x - 1 || entry.y < box.y - 1 || entry.x + entry.w > box.x + box.w + 1 || entry.y + entry.h > box.y + box.h + 1;
-        if (outside) add("Layout", "error", `${name} lies outside ${parent.name} and is not visible`, node.id);
-        else if (cut) add("Layout", "warning", `${name} is cut off by ${parent.name}`, node.id);
+        if (outside) add("Layout", "error", `${nameOf()} lies outside ${parent.name} and is not visible`, node.id);
+        else if (cut) add("Layout", "warning", `${nameOf()} is cut off by ${parent.name}`, node.id);
       }
       for (const child of node.children) visit(child, node);
     };
     visit(screen, null);
 
     if (screen.type !== "frame") continue;
+    const beforeFits = widthFits(screen);
     for (const viewport of VIEWPORTS) {
       if (!viewport.size) continue;
-      const broken = brokenLayers(screen, fitScreen(screen, viewport, countLines));
+      const broken = brokenLayers(screen, fitScreen(screen, viewport, countLines), beforeFits);
       if (broken.length > 0) add("Viewports", "warning", `${where} does not fit ${viewport.label.toLowerCase()}: ${broken.join(", ")}`, screen.id);
     }
   }
@@ -126,10 +162,9 @@ export interface CheckSummary {
 }
 
 export function summarizeChecks(findings: readonly CheckFinding[]): CheckSummary {
-  return {
-    errors: findings.filter((finding) => finding.severity === "error").length,
-    warnings: findings.filter((finding) => finding.severity === "warning").length,
-  };
+  let errors = 0;
+  for (const finding of findings) if (finding.severity === "error") errors += 1;
+  return { errors, warnings: findings.length - errors };
 }
 
 /** Readable text (or JSON) report of design checks, shared by the CLI and MCP. */

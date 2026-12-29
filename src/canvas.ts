@@ -10,7 +10,7 @@ import { imageOf, resolveColor, type TextRun } from "./model.ts";
 import { clipsContent, type LayoutEntry, type View } from "./layout.ts";
 import { controlInfo } from "./jsonforms.ts";
 import { linkOf, screenIdOf, screenStateOf } from "./flow.ts";
-import { iconKey, icons } from "./icons.ts";
+import { iconKey, icons, type IconGlyph } from "./icons.ts";
 import { componentOf, emphasisOf, type Component } from "./components.ts";
 import type { Guide } from "./snap.ts";
 import type { DropPlace } from "./structure.ts";
@@ -72,18 +72,27 @@ function el(tag: string, className?: string): HTMLElement {
   return node;
 }
 
-function applyBoxStyle(style: CSSStyleDeclaration, node: DesignNode, doc: DesignDoc, x: number, y: number, w: number, h: number): void {
-  style.left = `${x}px`;
-  style.top = `${y}px`;
-  style.width = `${w}px`;
-  style.height = `${h}px`;
+type ColorResolver = (value: string) => string;
+
+function createColorResolver(doc: DesignDoc): ColorResolver {
+  const cache = new Map<string, string>();
+  return (value: string): string => {
+    let resolved = cache.get(value);
+    if (resolved === undefined) {
+      resolved = resolveColor(doc, value);
+      cache.set(value, resolved);
+    }
+    return resolved;
+  };
+}
+
+function applyBoxPaint(style: CSSStyleDeclaration, node: DesignNode, resolve: ColorResolver, image: string | null, clearImage = false): void {
   style.borderRadius = `${node.radius}px`;
   style.opacity = String(node.opacity);
   if (node.type !== "text") {
-    const fill = resolveColor(doc, node.fill);
+    const fill = resolve(node.fill);
     style.background = fill === "none" ? "transparent" : fill;
   }
-  const image = imageOf(doc, node);
   if (image) {
     style.backgroundImage = `url("${image}")`;
     style.backgroundRepeat = "no-repeat";
@@ -99,14 +108,24 @@ function applyBoxStyle(style: CSSStyleDeclaration, node: DesignNode, doc: Design
       style.backgroundSize = fit === "fill" ? "100% 100%" : fit;
       style.backgroundPosition = `${Math.max(0, Math.min(1, focus.x)) * 100}% ${Math.max(0, Math.min(1, focus.y)) * 100}%`;
     }
+  } else if (clearImage) {
+    style.backgroundImage = "";
   }
   const shadows: string[] = [];
-  if (node.border) shadows.push(`inset 0 0 0 ${node.border.width}px ${resolveColor(doc, node.border.color)}`);
+  if (node.border) shadows.push(`inset 0 0 0 ${node.border.width}px ${resolve(node.border.color)}`);
   if (node.shadow) {
     const { x, y, blur, spread, color } = node.shadow;
-    shadows.push(`${x}px ${y}px ${blur}px ${spread}px ${resolveColor(doc, color)}`);
+    shadows.push(`${x}px ${y}px ${blur}px ${spread}px ${resolve(color)}`);
   }
   style.boxShadow = shadows.join(", ");
+}
+
+function applyBoxStyle(style: CSSStyleDeclaration, node: DesignNode, resolve: ColorResolver, x: number, y: number, w: number, h: number, image: string | null, clearImage = false): void {
+  style.left = `${x}px`;
+  style.top = `${y}px`;
+  style.width = `${w}px`;
+  style.height = `${h}px`;
+  applyBoxPaint(style, node, resolve, image, clearImage);
 }
 
 // ------------------------------------------------------------ view state
@@ -125,23 +144,73 @@ interface NodeView {
   imagePlaceholder: HTMLElement | null;
   /** Navigation badge (a real element - ::after is the JSONForms badge). */
   link: HTMLElement;
-  /** Last applied box/style signature. */
-  box: string;
+  /** Last applied geometry/paint state, split so drags only write moving boxes. */
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  contentWidth: number;
+  contentHeight: number;
+  contentPaintVersion: number;
+  contentClip: boolean | null;
+  paintVersion: number;
+  paintMain: string | null;
+  paintFontSize: number;
+  paintFontWeight: number;
+  paintFontFamily: string;
+  paintLineHeight: number;
+  paintLetterSpacing: number;
+  paintAlign: string;
+  paintBorder: string | null;
+  paintShadow: string | null;
+  paintClip: boolean | null;
+  paintImageDetails: string | null;
+  hidden: boolean;
   textValue: string;
   titleValue: string;
+  titleDisplay: string;
   jfKey: string;
   linkValue: string;
-  iconSignature: string;
-  componentSig: string;
+  iconKeyValue: string;
+  iconBody: string;
+  iconWidth: number;
+  iconHeight: number;
+  imageName: string | undefined;
+  imageRaw: string | undefined;
+  imageUrl: string | null;
+  componentKind: "" | "plain" | "visual";
+  componentExplicit: string | null;
+  componentType: string;
+  componentName: string;
+  componentW: number;
+  componentH: number;
+  componentFill: string;
+  componentBorder: boolean;
+  componentLink: boolean;
+  componentRoot: boolean;
+  componentVisible: number;
+  componentOnly: string;
   componentValue: Component | null;
   emphasisValue: "filled" | "outlined";
   emphasisTokenKey: string;
+  domComponent: string | null;
+  domEmphasis: "filled" | "outlined" | null;
+  domScreen: string | null;
+  domScreenState: string | null;
+  domStart: boolean | null;
+  placeholderDisplay: string;
+  domHasImage: boolean | null;
+  childElements: HTMLElement[];
+  seen: number;
 }
 
 interface WorldState {
   inner: HTMLElement;
   views: Map<string, NodeView>;
-  seen: Set<string>;
+  generation: number;
+  gridSize: string;
+  gridPosition: string;
+  transform: string;
   /** What the tree was last drawn for. */
   drawn: { doc: DesignDoc; revision: number; icons: number; editingId: string | null; editingTitleId: string | null } | null;
 }
@@ -154,7 +223,7 @@ function worldState(world: HTMLElement): WorldState {
     world.replaceChildren();
     const inner = el("div", "world-inner");
     world.appendChild(inner);
-    state = { inner, views: new Map(), seen: new Set(), drawn: null };
+    state = { inner, views: new Map(), generation: 0, gridSize: "", gridPosition: "", transform: "", drawn: null };
     WORLDS.set(world, state);
   }
   return state;
@@ -204,79 +273,180 @@ function createView(node: DesignNode): NodeView {
   wrapper.appendChild(link);
 
   return {
-    wrapper, content, title, text, runElements: [], icon, imagePlaceholder, link, box: "", textValue: "", titleValue: "", jfKey: "", linkValue: "", iconSignature: "",
-    componentSig: "", componentValue: null, emphasisValue: "outlined", emphasisTokenKey: "",
+    wrapper, content, title, text, runElements: [], icon, imagePlaceholder, link,
+    left: NaN, top: NaN, width: NaN, height: NaN,
+    contentWidth: NaN, contentHeight: NaN, contentPaintVersion: -1, contentClip: null,
+    paintVersion: 0, paintMain: null,
+    paintFontSize: NaN, paintFontWeight: NaN, paintFontFamily: "", paintLineHeight: NaN, paintLetterSpacing: NaN, paintAlign: "",
+    paintBorder: null, paintShadow: null,
+    paintClip: null, paintImageDetails: null, hidden: false,
+    textValue: "", titleValue: "", titleDisplay: "", jfKey: "", linkValue: "",
+    iconKeyValue: "", iconBody: "", iconWidth: 0, iconHeight: 0,
+    imageName: undefined, imageRaw: undefined, imageUrl: null,
+    componentKind: "", componentExplicit: null, componentType: "", componentName: "", componentW: NaN, componentH: NaN,
+    componentFill: "", componentBorder: false, componentLink: false, componentRoot: false, componentVisible: -1, componentOnly: "",
+    componentValue: null, emphasisValue: "outlined", emphasisTokenKey: "",
+    domComponent: null, domEmphasis: null, domScreen: null, domScreenState: null, domStart: null,
+    placeholderDisplay: "", domHasImage: null, childElements: [], seen: 0,
   };
 }
 
-/** Everything that decides the wrapper's (and frame content's) box styles. */
-function boxSignature(node: DesignNode, doc: DesignDoc, entry: LayoutEntry, parentX: number, parentY: number): string {
+function resolveViewImage(view: NodeView, node: DesignNode, doc: DesignDoc): string | null {
+  if (node.image === undefined) {
+    if (view.imageName !== undefined || view.imageRaw !== undefined) {
+      view.imageName = undefined;
+      view.imageRaw = undefined;
+      view.imageUrl = null;
+    }
+    return view.imageUrl;
+  }
+  const raw = doc.images?.[node.image] ?? doc.library?.images?.[node.image];
+  if (view.imageName !== node.image || view.imageRaw !== raw) {
+    view.imageName = node.image;
+    view.imageRaw = raw;
+    view.imageUrl = imageOf(doc, node);
+  }
+  return view.imageUrl;
+}
+
+function applyView(view: NodeView, node: DesignNode, doc: DesignDoc, entry: LayoutEntry, parentX: number, parentY: number, resolve: ColorResolver): void {
   const x = entry.x - parentX;
   const y = entry.y - parentY;
-  let signature = `${x}|${y}|${entry.w}|${entry.h}|${node.radius}|${node.opacity}|${node.visible ? 1 : 0}`;
-  if (node.type === "text") {
-    signature += `|t|${resolveColor(doc, node.textColor)}|${node.fontSize}|${node.fontWeight}|${node.fontFamily ?? ""}|${node.lineHeight ?? 1.3}|${node.letterSpacing ?? 0}|${node.align}`;
-  } else if (node.type === "icon") {
-    signature += `|i|${resolveColor(doc, node.textColor)}`;
-  } else {
-    signature += `|f|${resolveColor(doc, node.fill)}`;
-  }
-  if (node.border) signature += `|b|${resolveColor(doc, node.border.color)}|${node.border.width}`;
-  if (node.shadow) signature += `|s|${node.shadow.x}|${node.shadow.y}|${node.shadow.blur}|${node.shadow.spread}|${resolveColor(doc, node.shadow.color)}`;
-  if (node.type === "frame") signature += `|c|${clipsContent(node) ? 1 : 0}`;
-  if (node.image !== undefined) {
-    signature += `|m|${node.image}|${doc.images?.[node.image]?.length ?? doc.library?.images?.[node.image]?.length ?? 0}`;
-    if (node.imageCrop) signature += `|mc|${node.imageCrop.x},${node.imageCrop.y},${node.imageCrop.w},${node.imageCrop.h}`;
-    else signature += `|mf|${node.imageFit ?? "contain"}|${node.imageFocus ? `${node.imageFocus.x},${node.imageFocus.y}` : ""}`;
-  }
-  return signature;
-}
+  const previousImage = view.imageUrl;
+  const image = resolveViewImage(view, node, doc);
+  const imageChanged = previousImage !== image;
+  const hidden = !node.visible;
+  const hiddenChanged = view.hidden !== hidden;
+  const leftChanged = view.left !== x;
+  const topChanged = view.top !== y;
+  const widthChanged = view.width !== entry.w;
+  const heightChanged = view.height !== entry.h;
 
-function applyView(view: NodeView, node: DesignNode, doc: DesignDoc, entry: LayoutEntry, parentX: number, parentY: number): void {
-  const signature = boxSignature(node, doc, entry, parentX, parentY);
-  if (signature === view.box) return;
-  view.box = signature;
+  const main = node.type === "text" || node.type === "icon" ? resolve(node.textColor) : resolve(node.fill);
+  const fontFamily = node.fontFamily ?? "";
+  const lineHeight = node.lineHeight ?? 1.3;
+  const letterSpacing = node.letterSpacing ?? 0;
+  const textChanged = node.type === "text" &&
+    (view.paintFontSize !== node.fontSize ||
+      view.paintFontWeight !== node.fontWeight ||
+      view.paintFontFamily !== fontFamily ||
+      view.paintLineHeight !== lineHeight ||
+      view.paintLetterSpacing !== letterSpacing ||
+      view.paintAlign !== node.align);
+  const border = node.border ? `${node.border.width}|${resolve(node.border.color)}` : "";
+  const shadow = node.shadow
+    ? `${node.shadow.x}|${node.shadow.y}|${node.shadow.blur}|${node.shadow.spread}|${resolve(node.shadow.color)}`
+    : "";
+  const clip = node.type === "frame" && clipsContent(node);
+  let imageDetails = "";
+  if (node.image !== undefined) {
+    if (node.imageCrop) {
+      const crop = node.imageCrop;
+      imageDetails = `c|${crop.x},${crop.y},${crop.w},${crop.h}`;
+    } else {
+      const fit = node.imageFit ?? "contain";
+      const focus = node.imageFocus;
+      imageDetails = `f|${fit}|${focus ? `${focus.x},${focus.y}` : ""}`;
+    }
+  }
+  const paintChanged =
+    view.paintMain !== main ||
+    textChanged ||
+    view.paintBorder !== border ||
+    view.paintShadow !== shadow ||
+    view.paintClip !== clip ||
+    view.paintImageDetails !== imageDetails ||
+    imageChanged;
+  if (!hiddenChanged && !leftChanged && !topChanged && !widthChanged && !heightChanged && !paintChanged) return;
 
   const { wrapper, content } = view;
-  if (!node.visible) {
-    wrapper.style.display = "none";
+  if (hidden) {
+    if (!view.hidden) {
+      wrapper.style.display = "none";
+      view.hidden = true;
+    }
     return;
   }
-  wrapper.style.display = "";
-  applyBoxStyle(wrapper.style, node, doc, entry.x - parentX, entry.y - parentY, entry.w, entry.h);
+  if (view.hidden) {
+    wrapper.style.display = "";
+    view.hidden = false;
+  }
+  if (leftChanged) {
+    view.left = x;
+    wrapper.style.left = `${x}px`;
+  }
+  if (topChanged) {
+    view.top = y;
+    wrapper.style.top = `${y}px`;
+  }
+  if (widthChanged) {
+    view.width = entry.w;
+    wrapper.style.width = `${entry.w}px`;
+  }
+  if (heightChanged) {
+    view.height = entry.h;
+    wrapper.style.height = `${entry.h}px`;
+  }
+  if (paintChanged) {
+    view.paintMain = main;
+    if (node.type === "text") {
+      view.paintFontSize = node.fontSize;
+      view.paintFontWeight = node.fontWeight;
+      view.paintFontFamily = fontFamily;
+      view.paintLineHeight = lineHeight;
+      view.paintLetterSpacing = letterSpacing;
+      view.paintAlign = node.align;
+    }
+    view.paintBorder = border;
+    view.paintShadow = shadow;
+    view.paintClip = clip;
+    view.paintImageDetails = imageDetails;
+    view.paintVersion += 1;
+    applyBoxPaint(wrapper.style, node, resolve, image, previousImage !== null && image === null);
+    if (node.type === "text") {
+      wrapper.style.fontSize = `${node.fontSize}px`;
+      wrapper.style.fontWeight = String(node.fontWeight);
+      wrapper.style.fontFamily = node.fontFamily ?? "";
+      wrapper.style.lineHeight = String(node.lineHeight ?? 1.3);
+      wrapper.style.letterSpacing = node.letterSpacing ? `${node.letterSpacing}px` : "";
+      wrapper.style.color = resolve(node.textColor);
+      wrapper.style.textAlign = node.align;
+    } else if (node.type === "icon") {
+      wrapper.style.color = resolve(node.textColor);
+    }
+  }
   if (node.type === "frame") {
-    applyBoxStyle(content.style, node, doc, 0, 0, entry.w, entry.h);
-    content.style.position = "absolute";
-    content.style.overflow = clipsContent(node) ? "hidden" : "visible";
-  }
-  if (node.type === "text") {
-    wrapper.style.fontSize = `${node.fontSize}px`;
-    wrapper.style.fontWeight = String(node.fontWeight);
-    wrapper.style.fontFamily = node.fontFamily ?? "";
-    wrapper.style.lineHeight = String(node.lineHeight ?? 1.3);
-    wrapper.style.letterSpacing = node.letterSpacing ? `${node.letterSpacing}px` : "";
-    wrapper.style.color = resolveColor(doc, node.textColor);
-    wrapper.style.textAlign = node.align;
-  }
-  if (node.type === "icon") {
-    wrapper.style.color = resolveColor(doc, node.textColor);
+    if (
+      view.contentWidth !== entry.w ||
+      view.contentHeight !== entry.h ||
+      view.contentPaintVersion !== view.paintVersion ||
+      view.contentClip !== clip
+    ) {
+      view.contentWidth = entry.w;
+      view.contentHeight = entry.h;
+      view.contentPaintVersion = view.paintVersion;
+      view.contentClip = clip;
+      applyBoxStyle(content.style, node, resolve, 0, 0, entry.w, entry.h, image, previousImage !== null && image === null);
+      content.style.position = "absolute";
+      content.style.overflow = clip ? "hidden" : "visible";
+    }
   }
 }
 
-function runStyle(run: TextRun, node: DesignNode, doc: DesignDoc): Partial<CSSStyleDeclaration> {
+function runStyle(run: TextRun, node: DesignNode, resolve: ColorResolver): Partial<CSSStyleDeclaration> {
   return {
     fontWeight: run.bold ? String(Math.max(600, Math.min(900, node.fontWeight + 200))) : "",
-    color: resolveColor(doc, run.color ?? node.textColor),
+    color: resolve(run.color ?? node.textColor),
     fontFamily: run.fontFamily ?? "",
     textDecoration: run.link ? "underline" : "",
   };
 }
 
-function updateText(view: NodeView, node: DesignNode, doc: DesignDoc, editing: boolean): void {
+function updateText(view: NodeView, node: DesignNode, resolve: ColorResolver, editing: boolean): void {
   if (editing) return;
   const runs = node.runs && node.runs.length > 0 ? node.runs : null;
   if (runs) {
-    const signature = JSON.stringify(runs) + "|" + resolveColor(doc, node.textColor) + "|" + node.fontWeight;
+    const signature = JSON.stringify(runs) + "|" + resolve(node.textColor) + "|" + node.fontWeight;
     if (view.textValue === signature) return;
     view.textValue = signature;
     view.text?.remove();
@@ -286,7 +456,7 @@ function updateText(view: NodeView, node: DesignNode, doc: DesignDoc, editing: b
       const span = document.createElement("span");
       span.className = "text-run";
       span.textContent = run.text;
-      const style = runStyle(run, node, doc);
+      const style = runStyle(run, node, resolve);
       if (style.fontWeight) span.style.fontWeight = style.fontWeight;
       if (style.color) span.style.color = style.color;
       if (style.fontFamily) span.style.fontFamily = style.fontFamily;
@@ -310,18 +480,23 @@ function updateText(view: NodeView, node: DesignNode, doc: DesignDoc, editing: b
   view.textValue = node.text;
 }
 
-function updateIcon(view: NodeView, node: DesignNode): void {
+function updateIcon(view: NodeView, node: DesignNode, glyph: IconGlyph | null): void {
   if (!view.icon || !node.icon) return;
-  const glyph = icons.glyph(node.icon);
-  const signature = `${iconKey(node.icon)}|${glyph ? `${glyph.width}x${glyph.height}|${glyph.body}` : ""}`;
-  if (view.iconSignature === signature) return;
-  view.iconSignature = signature;
+  const key = iconKey(node.icon);
+  const body = glyph?.body ?? "";
+  const width = glyph?.width ?? 0;
+  const height = glyph?.height ?? 0;
+  if (view.iconKeyValue === key && view.iconBody === body && view.iconWidth === width && view.iconHeight === height) return;
+  view.iconKeyValue = key;
+  view.iconBody = body;
+  view.iconWidth = width;
+  view.iconHeight = height;
   if (!glyph) {
     view.icon.replaceChildren();
     return;
   }
-  view.icon.setAttribute("viewBox", `0 0 ${glyph.width} ${glyph.height}`);
-  view.icon.innerHTML = glyph.body;
+  view.icon.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  view.icon.innerHTML = body;
 }
 
 function updateTitle(view: NodeView, node: DesignNode, editing: boolean): void {
@@ -331,17 +506,26 @@ function updateTitle(view: NodeView, node: DesignNode, editing: boolean): void {
     view.title.textContent = wanted;
     view.titleValue = wanted;
   }
-  view.title.style.display = node.jsonforms ? "none" : "";
+  const display = node.jsonforms ? "none" : "";
+  if (view.titleDisplay !== display) {
+    view.title.style.display = display;
+    view.titleDisplay = display;
+  }
 }
 
-function updateImagePlaceholder(view: NodeView, node: DesignNode, doc: DesignDoc): void {
+function updateImagePlaceholder(view: NodeView): void {
   if (!view.imagePlaceholder) return;
-  const hasImage = imageOf(doc, node) !== null;
+  const hasImage = view.imageUrl !== null;
   const display = hasImage ? "none" : "";
-  if (view.imagePlaceholder.style.display !== display) view.imagePlaceholder.style.display = display;
-  if (hasImage) {
-    if (view.wrapper.dataset.hasImage !== "true") view.wrapper.dataset.hasImage = "true";
-  } else if (view.wrapper.dataset.hasImage !== undefined) delete view.wrapper.dataset.hasImage;
+  if (view.placeholderDisplay !== display) {
+    view.placeholderDisplay = display;
+    view.imagePlaceholder.style.display = display;
+  }
+  if (view.domHasImage !== hasImage) {
+    view.domHasImage = hasImage;
+    if (hasImage) view.wrapper.dataset.hasImage = "true";
+    else delete view.wrapper.dataset.hasImage;
+  }
 }
 
 function updateBadge(view: NodeView, node: DesignNode, dataSchema: unknown): void {
@@ -369,46 +553,87 @@ function updateBadge(view: NodeView, node: DesignNode, dataSchema: unknown): voi
 
 /** Marks which component a layer stands for, so a component look can style it. */
 function updateComponent(view: NodeView, node: DesignNode, doc: DesignDoc, isRoot: boolean, tokenKey: string): void {
-  const dataset = view.wrapper.dataset;
-  if (!node.component && node.type !== "frame" && node.type !== "rect" && node.type !== "ellipse") {
-    if (view.componentSig === "plain") return;
-    view.componentSig = "plain";
+  const plain = !node.component && node.type !== "frame" && node.type !== "rect" && node.type !== "ellipse";
+  if (plain) {
+    if (view.componentKind === "plain") return;
+    view.componentKind = "plain";
     view.componentValue = null;
-    delete dataset.component;
-    delete dataset.emphasis;
+    if (view.domComponent !== null) {
+      view.domComponent = null;
+      delete view.wrapper.dataset.component;
+    }
+    if (view.domEmphasis !== null) {
+      view.domEmphasis = null;
+      delete view.wrapper.dataset.emphasis;
+    }
     return;
   }
-  let signature: string;
-  if (node.component) {
-    signature = `c:${node.component}|${node.type}|${node.name}|${node.w}|${node.h}|${node.fill}|${node.border !== null ? 1 : 0}|${node.link ? 1 : 0}|${isRoot ? 1 : 0}`;
-  } else {
-    let visible = 0;
-    let only = "";
+  const explicit = node.component || null;
+  let visible = 0;
+  let only = "";
+  if (!explicit) {
     for (const child of node.children) {
       if (!child.visible) continue;
       visible += 1;
       if (visible === 1) only = child.type === "text" ? `text:${child.align}` : child.type;
       if (visible > 1) break;
     }
-    signature = `${isRoot ? 1 : 0}|${node.type}|${node.name}|${node.w}|${node.h}|${node.fill}|${node.border !== null ? 1 : 0}|${node.link ? 1 : 0}|${visible}|${only}`;
   }
-  if (signature !== view.componentSig) {
-    view.componentSig = signature;
+  const border = node.border !== null;
+  const link = Boolean(node.link);
+  if (
+    view.componentKind !== "visual" ||
+    view.componentExplicit !== explicit ||
+    view.componentType !== node.type ||
+    view.componentName !== node.name ||
+    view.componentW !== node.w ||
+    view.componentH !== node.h ||
+    view.componentFill !== node.fill ||
+    view.componentBorder !== border ||
+    view.componentLink !== link ||
+    view.componentRoot !== isRoot ||
+    view.componentVisible !== visible ||
+    view.componentOnly !== only
+  ) {
+    view.componentKind = "visual";
+    view.componentExplicit = explicit;
+    view.componentType = node.type;
+    view.componentName = node.name;
+    view.componentW = node.w;
+    view.componentH = node.h;
+    view.componentFill = node.fill;
+    view.componentBorder = border;
+    view.componentLink = link;
+    view.componentRoot = isRoot;
+    view.componentVisible = visible;
+    view.componentOnly = only;
     view.componentValue = componentOf(node, isRoot);
     view.emphasisTokenKey = "";
   }
   const component = view.componentValue;
   if (!component) {
-    delete dataset.component;
-    delete dataset.emphasis;
+    if (view.domComponent !== null) {
+      view.domComponent = null;
+      delete view.wrapper.dataset.component;
+    }
+    if (view.domEmphasis !== null) {
+      view.domEmphasis = null;
+      delete view.wrapper.dataset.emphasis;
+    }
     return;
   }
   if (view.emphasisTokenKey !== tokenKey) {
     view.emphasisValue = emphasisOf(doc, node);
     view.emphasisTokenKey = tokenKey;
   }
-  if (dataset.component !== component) dataset.component = component;
-  if (dataset.emphasis !== view.emphasisValue) dataset.emphasis = view.emphasisValue;
+  if (view.domComponent !== component) {
+    view.domComponent = component;
+    view.wrapper.dataset.component = component;
+  }
+  if (view.domEmphasis !== view.emphasisValue) {
+    view.domEmphasis = view.emphasisValue;
+    view.wrapper.dataset.emphasis = view.emphasisValue;
+  }
 }
 
 /** Puts `desired` in order, moving only what is out of place. */
@@ -421,8 +646,15 @@ function reconcileChildren(container: HTMLElement, desired: HTMLElement[]): void
   while (container.children.length > desired.length) container.lastElementChild?.remove();
 }
 
+function sameElements(a: HTMLElement[], b: HTMLElement[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let index = 0; index < a.length; index += 1) if (a[index] !== b[index]) return false;
+  return true;
+}
+
 function markSubtree(node: DesignNode, state: WorldState): void {
-  state.seen.add(node.id);
+  const view = state.views.get(node.id);
+  if (view) view.seen = state.generation;
   for (const child of node.children) markSubtree(child, state);
 }
 
@@ -435,6 +667,7 @@ function renderNode(
   parentY: number,
   options: RenderOptions,
   tokenKey: string,
+  resolve: ColorResolver,
   outerSchema: unknown = doc.jsonforms?.dataSchema,
 ): HTMLElement {
   const dataSchema = node.formSchema ?? outerSchema;
@@ -443,7 +676,7 @@ function renderNode(
     view = createView(node);
     state.views.set(node.id, view);
   }
-  state.seen.add(node.id);
+  view.seen = state.generation;
 
   const entry = layout.get(node.id);
   if (!entry) return view.wrapper;
@@ -454,49 +687,67 @@ function renderNode(
     return view.wrapper;
   }
 
-  applyView(view, node, doc, entry, parentX, parentY);
-  if (node.type === "text") updateText(view, node, doc, false);
+  applyView(view, node, doc, entry, parentX, parentY, resolve);
+  if (node.type === "text") updateText(view, node, resolve, false);
   if (node.type === "frame") updateTitle(view, node, options.editingTitleId === node.id);
   if (node.jsonforms || node.link || view.jfKey || view.linkValue) updateBadge(view, node, dataSchema);
-  if (node.type === "image") updateImagePlaceholder(view, node, doc);
+  if (node.type === "image") updateImagePlaceholder(view);
   updateComponent(view, node, doc, entry.parentId === null, tokenKey);
   if (node.type === "icon" && node.icon) {
-    icons.ensure([node.icon]);
-    updateIcon(view, node);
+    const glyph = icons.glyph(node.icon);
+    if (!glyph) icons.ensure([node.icon]);
+    updateIcon(view, node, glyph);
   }
 
   if (node.children.length === 0) {
-    if (view.content.firstChild) reconcileChildren(view.content, []);
+    if (view.childElements.length > 0) {
+      view.childElements = [];
+      reconcileChildren(view.content, []);
+    }
     return view.wrapper;
   }
-  const children = node.children.map((child) => renderNode(child, doc, layout, state, entry.x, entry.y, options, tokenKey, dataSchema));
-  reconcileChildren(view.content, children);
+  const children = new Array<HTMLElement>(node.children.length);
+  for (let index = 0; index < node.children.length; index += 1) {
+    children[index] = renderNode(node.children[index], doc, layout, state, entry.x, entry.y, options, tokenKey, resolve, dataSchema);
+  }
+  if (!sameElements(view.childElements, children)) {
+    view.childElements = children;
+    reconcileChildren(view.content, children);
+  }
   return view.wrapper;
 }
 
 function sweep(state: WorldState): void {
   for (const [id, view] of state.views) {
-    if (!state.seen.has(id)) {
+    if (view.seen !== state.generation) {
       view.wrapper.remove();
       state.views.delete(id);
     }
   }
-  state.seen.clear();
 }
 
 // ------------------------------------------------------------ overlay chrome
 
 const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
+const OVERLAYS = new WeakMap<HTMLElement, Map<string, HTMLElement>>();
 
-function appendScreenBox(overlay: HTMLElement, view: View, box: Rect, className: string): void {
-  const at = worldToScreen(view, box.x, box.y);
-  const element = el("div", className);
-  Object.assign(element.style, { left: `${at.x}px`, top: `${at.y}px`, width: `${box.w * view.zoom}px`, height: `${box.h * view.zoom}px` });
-  overlay.appendChild(element);
+function syncOverlayChildren(overlay: HTMLElement, wanted: HTMLElement[]): void {
+  const keep = new Set<HTMLElement>(wanted);
+  for (const child of [...overlay.children]) if (!keep.has(child as HTMLElement)) child.remove();
+  let current = overlay.firstElementChild;
+  for (const element of wanted) {
+    if (element === current) current = current.nextElementSibling;
+    else overlay.insertBefore(element, current);
+  }
 }
 
 function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view: View, options: RenderOptions): void {
   const { overlay } = refs;
+  let slots = OVERLAYS.get(overlay);
+  if (!slots) {
+    slots = new Map();
+    OVERLAYS.set(overlay, slots);
+  }
   const hasChrome = Boolean(
     options.hoverId ||
       options.selection.length > 0 ||
@@ -509,18 +760,46 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
       options.marquee ||
       (options.showComments && options.comments.some((comment) => !comment.resolved)),
   );
-  if (!hasChrome && overlay.childElementCount === 0) return;
-  overlay.replaceChildren();
+  if (!hasChrome) {
+    if (overlay.childElementCount === 0 && slots.size === 0) return;
+    for (const element of slots.values()) element.remove();
+    slots.clear();
+    overlay.replaceChildren();
+    return;
+  }
+
+  const wanted: HTMLElement[] = [];
+  const used = new Set<string>();
+  const slot = (key: string, tag: "div" | "button" = "div"): HTMLElement => {
+    let element = slots.get(key);
+    if (!element || element.tagName.toLowerCase() !== tag) {
+      element?.remove();
+      element = el(tag, "");
+      slots.set(key, element);
+    }
+    used.add(key);
+    wanted.push(element);
+    return element;
+  };
+  const styleBox = (element: HTMLElement, box: Rect, className: string): HTMLElement => {
+    if (element.className !== className) element.className = className;
+    const at = worldToScreen(view, box.x, box.y);
+    element.style.left = `${at.x}px`;
+    element.style.top = `${at.y}px`;
+    element.style.width = `${box.w * view.zoom}px`;
+    element.style.height = `${box.h * view.zoom}px`;
+    return element;
+  };
 
   // Hover outline.
   if (options.hoverId && !options.selection.includes(options.hoverId)) {
     const entry = layout.get(options.hoverId);
-    if (entry) appendScreenBox(overlay, view, entry, "hover-box");
+    if (entry) styleBox(slot("hover"), entry, "hover-box");
   }
 
   // Selection: one outlined box per node, handles only for a single selection.
   const selected = options.selection.map((id) => layout.get(id)).filter((entry): entry is LayoutEntry => Boolean(entry));
-  for (const entry of selected) appendScreenBox(overlay, view, entry, "sel-box");
+  for (const entry of selected) styleBox(slot(`sel:${entry.node.id}`), entry, "sel-box");
   if (selected.length === 1 && !options.editingId && !options.readOnly && !options.cropId) {
     const entry = selected[0];
     const s = worldToScreen(view, entry.x, entry.y);
@@ -529,16 +808,20 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
     for (const handle of HANDLES) {
       const hx = handle.includes("w") ? 0 : handle.includes("e") ? w : w / 2;
       const hy = handle.includes("n") ? 0 : handle.includes("s") ? h : h / 2;
-      const dot = el("div", `handle handle-${handle}`);
-      Object.assign(dot.style, { left: `${s.x + hx}px`, top: `${s.y + hy}px` });
-      dot.dataset.handle = handle;
-      dot.dataset.id = entry.node.id;
-      overlay.appendChild(dot);
+      const dot = slot(`handle:${entry.node.id}:${handle}`);
+      const className = `handle handle-${handle}`;
+      if (dot.className !== className) dot.className = className;
+      dot.style.left = `${s.x + hx}px`;
+      dot.style.top = `${s.y + hy}px`;
+      if (dot.dataset.handle !== handle) dot.dataset.handle = handle;
+      if (dot.dataset.id !== entry.node.id) dot.dataset.id = entry.node.id;
     }
-    const label = el("div", "size-label");
-    label.textContent = `${Math.round(entry.w)} × ${Math.round(entry.h)}`;
-    Object.assign(label.style, { left: `${s.x}px`, top: `${s.y + h + 6}px` });
-    overlay.appendChild(label);
+    const label = slot("size-label");
+    if (label.className !== "size-label") label.className = "size-label";
+    const text = `${Math.round(entry.w)} × ${Math.round(entry.h)}`;
+    if (label.textContent !== text) label.textContent = text;
+    label.style.left = `${s.x}px`;
+    label.style.top = `${s.y + h + 6}px`;
   }
 
   // Image crop rectangle with its corner handles.
@@ -547,18 +830,20 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
     if (entry && entry.node.type === "image") {
       const crop = entry.node.imageCrop ?? { x: 0, y: 0, w: 1, h: 1 };
       const box = { x: entry.x + crop.x * entry.w, y: entry.y + crop.y * entry.h, w: crop.w * entry.w, h: crop.h * entry.h };
-      appendScreenBox(overlay, view, box, "image-crop-box");
+      styleBox(slot("crop-box"), box, "image-crop-box");
       const s = worldToScreen(view, box.x, box.y);
       const w = box.w * view.zoom;
       const h = box.h * view.zoom;
       for (const handle of ["nw", "ne", "se", "sw"] as const) {
         const hx = handle.includes("w") ? 0 : w;
         const hy = handle.includes("n") ? 0 : h;
-        const dot = el("div", `crop-handle crop-handle-${handle}`);
-        Object.assign(dot.style, { left: `${s.x + hx}px`, top: `${s.y + hy}px` });
-        dot.dataset.cropHandle = handle;
-        dot.dataset.id = entry.node.id;
-        overlay.appendChild(dot);
+        const dot = slot(`crop-handle:${handle}`);
+        const className = `crop-handle crop-handle-${handle}`;
+        if (dot.className !== className) dot.className = className;
+        dot.style.left = `${s.x + hx}px`;
+        dot.style.top = `${s.y + hy}px`;
+        if (dot.dataset.cropHandle !== handle) dot.dataset.cropHandle = handle;
+        if (dot.dataset.id !== entry.node.id) dot.dataset.id = entry.node.id;
       }
     }
   }
@@ -566,71 +851,95 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
   if (options.drop) {
     const { parentId, line } = options.drop;
     const target = parentId ? layout.get(parentId) : undefined;
-    if (target) appendScreenBox(overlay, view, target, "drop-box");
-    if (line) appendScreenBox(overlay, view, line, "drop-line");
+    if (target) styleBox(slot("drop-box"), target, "drop-box");
+    if (line) styleBox(slot("drop-line"), line, "drop-line");
   }
 
-  for (const guide of options.guides ?? []) {
+  (options.guides ?? []).forEach((guide, index) => {
     const vertical = guide.axis === "x";
     const from = vertical ? worldToScreen(view, guide.at, guide.from) : worldToScreen(view, guide.from, guide.at);
     const length = `${(guide.to - guide.from) * view.zoom}px`;
-    const line = el("div", "center-guide");
-    Object.assign(line.style, { left: `${from.x}px`, top: `${from.y}px`, width: vertical ? "1px" : length, height: vertical ? length : "1px" });
-    overlay.appendChild(line);
-  }
+    const line = slot(`guide:${index}`);
+    if (line.className !== "center-guide") line.className = "center-guide";
+    line.style.left = `${from.x}px`;
+    line.style.top = `${from.y}px`;
+    line.style.width = vertical ? "1px" : length;
+    line.style.height = vertical ? length : "1px";
+  });
 
   // Manually placed ruler guides span the viewport.
   for (const guide of options.rulerGuides ?? []) {
-    const line = el("div", `ruler-guide ${guide.axis === "x" ? "vertical" : "horizontal"}`);
-    line.dataset.guideId = guide.id;
-    line.title = "Drag to move, double-click to remove";
+    const line = slot(`ruler:${guide.id}`);
+    const className = `ruler-guide ${guide.axis === "x" ? "vertical" : "horizontal"}`;
+    if (line.className !== className) line.className = className;
+    if (line.dataset.guideId !== guide.id) line.dataset.guideId = guide.id;
+    if (line.title !== "Drag to move, double-click to remove") line.title = "Drag to move, double-click to remove";
     if (guide.axis === "x") {
       const at = worldToScreen(view, guide.at, 0).x;
-      Object.assign(line.style, { left: `${at}px`, top: "0", width: "1px", height: "100%" });
+      line.style.left = `${at}px`;
+      line.style.top = "0";
+      line.style.width = "1px";
+      line.style.height = "100%";
     } else {
       const at = worldToScreen(view, 0, guide.at).y;
-      Object.assign(line.style, { left: "0", top: `${at}px`, width: "100%", height: "1px" });
+      line.style.left = "0";
+      line.style.top = `${at}px`;
+      line.style.width = "100%";
+      line.style.height = "1px";
     }
-    overlay.appendChild(line);
   }
 
   // Spacing measurements while dragging.
-  for (const measurement of options.measurements ?? []) {
+  (options.measurements ?? []).forEach((measurement, index) => {
     const horizontal = measurement.axis === "x";
     const start = horizontal ? worldToScreen(view, measurement.from, measurement.at) : worldToScreen(view, measurement.at, measurement.from);
     const end = horizontal ? worldToScreen(view, measurement.to, measurement.at) : worldToScreen(view, measurement.at, measurement.to);
-    const line = el("div", `measure-line ${measurement.axis}`);
+    const line = slot(`measure:${index}:line`);
+    const className = `measure-line ${measurement.axis}`;
+    if (line.className !== className) line.className = className;
     if (horizontal) {
-      Object.assign(line.style, { left: `${Math.min(start.x, end.x)}px`, top: `${start.y}px`, width: `${Math.abs(end.x - start.x)}px`, height: "1px" });
+      line.style.left = `${Math.min(start.x, end.x)}px`;
+      line.style.top = `${start.y}px`;
+      line.style.width = `${Math.abs(end.x - start.x)}px`;
+      line.style.height = "1px";
     } else {
-      Object.assign(line.style, { left: `${start.x}px`, top: `${Math.min(start.y, end.y)}px`, width: "1px", height: `${Math.abs(end.y - start.y)}px` });
+      line.style.left = `${start.x}px`;
+      line.style.top = `${Math.min(start.y, end.y)}px`;
+      line.style.width = "1px";
+      line.style.height = `${Math.abs(end.y - start.y)}px`;
     }
-    overlay.appendChild(line);
-    const label = el("div", "measure-label");
-    label.textContent = `${measurement.label} px`;
-    Object.assign(label.style, { left: `${(start.x + end.x) / 2}px`, top: `${(start.y + end.y) / 2}px` });
-    overlay.appendChild(label);
-  }
+    const label = slot(`measure:${index}:label`);
+    if (label.className !== "measure-label") label.className = "measure-label";
+    const text = `${measurement.label} px`;
+    if (label.textContent !== text) label.textContent = text;
+    label.style.left = `${(start.x + end.x) / 2}px`;
+    label.style.top = `${(start.y + end.y) / 2}px`;
+  });
 
   // Live x/y/w/h readout near the dragged layer.
   if (options.dragReadout) {
     const first = selected[0];
-    const readout = el("div", "drag-readout");
+    const readout = slot("drag-readout");
+    if (readout.className !== "drag-readout") readout.className = "drag-readout";
     const { x, y, w, h } = options.dragReadout;
-    readout.textContent = `${Math.round(x)}, ${Math.round(y)} · ${Math.round(w)} × ${Math.round(h)}`;
+    const text = `${Math.round(x)}, ${Math.round(y)} · ${Math.round(w)} × ${Math.round(h)}`;
+    if (readout.textContent !== text) readout.textContent = text;
     if (first) {
       const at = worldToScreen(view, first.x, first.y);
-      Object.assign(readout.style, { left: `${at.x}px`, top: `${Math.max(4, at.y - 26)}px` });
+      readout.style.left = `${at.x}px`;
+      readout.style.top = `${Math.max(4, at.y - 26)}px`;
     }
-    overlay.appendChild(readout);
   }
 
   // Marquee rectangle.
   if (options.marquee) {
     const m = options.marquee;
-    const box = el("div", "marquee");
-    Object.assign(box.style, { left: `${m.x}px`, top: `${m.y}px`, width: `${m.w}px`, height: `${m.h}px` });
-    overlay.appendChild(box);
+    const box = slot("marquee");
+    if (box.className !== "marquee") box.className = "marquee";
+    box.style.left = `${m.x}px`;
+    box.style.top = `${m.y}px`;
+    box.style.width = `${m.w}px`;
+    box.style.height = `${m.h}px`;
   }
 
   // Comment pins in screen space.
@@ -638,24 +947,35 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
     options.comments.forEach((pin, index) => {
       if (pin.resolved) return;
       const s = worldToScreen(view, pin.x, pin.y);
-      const dot = el("button", "comment-pin") as HTMLButtonElement;
-      dot.type = "button";
+      const dot = slot(`comment:${pin.id}`, "button") as HTMLButtonElement;
+      if (dot.className !== "comment-pin") dot.className = "comment-pin";
+      if (dot.type !== "button") dot.type = "button";
       dot.style.left = `${s.x}px`;
       dot.style.top = `${s.y}px`;
-      dot.textContent = String(index + 1);
-      dot.dataset.commentId = pin.id;
-      dot.title = `${pin.author}: ${pin.text}`;
-      dot.setAttribute("aria-label", `Comment ${index + 1} by ${pin.author}`);
-      overlay.appendChild(dot);
+      const text = String(index + 1);
+      if (dot.textContent !== text) dot.textContent = text;
+      if (dot.dataset.commentId !== pin.id) dot.dataset.commentId = pin.id;
+      const title = `${pin.author}: ${pin.text}`;
+      if (dot.title !== title) dot.title = title;
+      const label = `Comment ${index + 1} by ${pin.author}`;
+      if (dot.getAttribute("aria-label") !== label) dot.setAttribute("aria-label", label);
     });
   }
+
+  for (const [key, element] of slots) {
+    if (!used.has(key)) {
+      element.remove();
+      slots.delete(key);
+    }
+  }
+  syncOverlayChildren(overlay, wanted);
 }
 
 // ------------------------------------------------------------ entry point
 
 /** Brings the layer elements up to date, skipping whatever cannot have changed. */
-function renderTree(world: HTMLElement, doc: DesignDoc, layout: Map<string, LayoutEntry>, options: RenderOptions): void {
-  const state = worldState(world);
+function renderTree(world: HTMLElement, doc: DesignDoc, layout: Map<string, LayoutEntry>, options: RenderOptions, worldStateArg?: WorldState): void {
+  const state = worldStateArg ?? worldState(world);
   const { revision, changedRoots, editingId } = options;
   const editingTitleId = options.editingTitleId ?? null;
   const { drawn } = state;
@@ -663,40 +983,70 @@ function renderTree(world: HTMLElement, doc: DesignDoc, layout: Map<string, Layo
   if (comparable && drawn.revision === revision) return;
   const untouched = comparable && changedRoots && drawn.revision + 1 === revision ? (node: DesignNode) => !changedRoots.has(node.id) : () => false;
 
+  state.generation += 1;
   const tokenKey = JSON.stringify(doc.tokens) + (doc.library ? JSON.stringify(doc.library.tokens) : "");
-  const roots = doc.root.map((node) => {
+  const resolve = createColorResolver(doc);
+  const roots = new Array<HTMLElement>(doc.root.length);
+  for (let index = 0; index < doc.root.length; index += 1) {
+    const node = doc.root[index];
     const view = untouched(node) ? state.views.get(node.id) : undefined;
-    if (!view) return renderNode(node, doc, layout, state, 0, 0, options, tokenKey);
-    markSubtree(node, state);
-    return view.wrapper;
-  });
+    if (view) {
+      markSubtree(node, state);
+      roots[index] = view.wrapper;
+    } else {
+      roots[index] = renderNode(node, doc, layout, state, 0, 0, options, tokenKey, resolve);
+    }
+  }
   reconcileChildren(state.inner, roots);
   sweep(state);
   state.drawn = revision === undefined ? null : { doc, revision, icons: icons.revision, editingId, editingTitleId };
 
   // Screens are root frames: expose id, state and start for the canvas chrome.
-  doc.root.forEach((node, index) => {
-    const wrapper = roots[index];
-    if (!wrapper || node.type !== "frame") return;
+  for (const node of doc.root) {
+    if (node.type !== "frame") continue;
+    const view = state.views.get(node.id);
+    if (!view) continue;
     const screen = screenIdOf(node);
-    const state = screenStateOf(node);
-    if (wrapper.dataset.screen !== screen) wrapper.dataset.screen = screen;
-    if (wrapper.dataset.state !== state) wrapper.dataset.state = state;
-    if (node.screen?.start) {
-      if (wrapper.dataset.start !== "true") wrapper.dataset.start = "true";
-    } else if (wrapper.dataset.start !== undefined) delete wrapper.dataset.start;
-  });
+    const screenState = screenStateOf(node);
+    const start = Boolean(node.screen?.start);
+    if (view.domScreen !== screen) {
+      view.domScreen = screen;
+      view.wrapper.dataset.screen = screen;
+    }
+    if (view.domScreenState !== screenState) {
+      view.domScreenState = screenState;
+      view.wrapper.dataset.state = screenState;
+    }
+    if (view.domStart !== start) {
+      view.domStart = start;
+      if (start) view.wrapper.dataset.start = "true";
+      else delete view.wrapper.dataset.start;
+    }
+  }
 }
 
 export function renderCanvas(refs: CanvasRefs, doc: DesignDoc, layout: Map<string, LayoutEntry>, view: View, options: RenderOptions): void {
-  const { viewport } = refs;
+  const { viewport, world } = refs;
+  const state = worldState(world);
 
   // Dot grid follows pan and zoom.
   const step = 24 * view.zoom * 2 ** Math.max(0, Math.ceil(Math.log2(0.5 / view.zoom)));
-  viewport.style.backgroundSize = `${step}px ${step}px`;
-  viewport.style.backgroundPosition = `${view.panX}px ${view.panY}px`;
+  const gridSize = `${step}px ${step}px`;
+  if (state.gridSize !== gridSize) {
+    viewport.style.backgroundSize = gridSize;
+    state.gridSize = gridSize;
+  }
+  const gridPosition = `${view.panX}px ${view.panY}px`;
+  if (state.gridPosition !== gridPosition) {
+    viewport.style.backgroundPosition = gridPosition;
+    state.gridPosition = gridPosition;
+  }
 
-  renderTree(refs.world, doc, layout, options);
-  refs.world.style.transform = `translate(${view.panX}px, ${view.panY}px) scale(${view.zoom})`;
+  renderTree(world, doc, layout, options, state);
+  const transform = `translate(${view.panX}px, ${view.panY}px) scale(${view.zoom})`;
+  if (state.transform !== transform) {
+    world.style.transform = transform;
+    state.transform = transform;
+  }
   renderOverlay(refs, layout, view, options);
 }

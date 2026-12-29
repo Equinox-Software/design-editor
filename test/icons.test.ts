@@ -145,6 +145,45 @@ describe("MUI catalog", () => {
     expect(catalog.failure("mui")).toBeNull();
   });
 
+  test("failed loads are not retried automatically, but can be retried after clearing the failure", async () => {
+    const calls: string[] = [];
+    const catalog = new IconCatalog({
+      fetch: async (input: string | URL | Request) => {
+        calls.push(String(input));
+        return new Response("boom", { status: 500, statusText: "Server Error" });
+      },
+    });
+    await catalog.loadMui();
+    expect(calls).toHaveLength(1);
+    await catalog.loadMui();
+    await catalog.loadMui();
+    expect(calls).toHaveLength(1);
+
+    await catalog.loadCollections();
+    expect(calls).toHaveLength(2);
+    await catalog.loadCollections();
+    await catalog.loadCollections();
+    expect(calls).toHaveLength(2);
+
+    catalog.collectionNames("mdi");
+    await catalog.loadCollection("mdi");
+    await catalog.loadCollection("mdi");
+    catalog.collectionNames("mdi");
+    expect(calls).toHaveLength(3);
+    expect(calls.filter((url) => url.includes("/collection?prefix=mdi"))).toHaveLength(1);
+
+    catalog.search("home");
+    await catalog.loadSearch("home");
+    catalog.search("home");
+    await catalog.loadSearch("home");
+    expect(calls).toHaveLength(4);
+    expect(calls.filter((url) => url.includes("/search"))).toHaveLength(1);
+
+    catalog.clearFailure("mui");
+    await catalog.loadMui();
+    expect(calls.filter((url) => url.includes("mui"))).toHaveLength(2);
+  });
+
   test("rejects data that is not an icon map", () => {
     expect(() => parseMuiData("{}")).toThrow(/not MUI icon data/);
     expect(parseMuiData('{"icons":{"Home":{"filled":"<path/>"}}}').icons.Home.filled).toBe("<path/>");
