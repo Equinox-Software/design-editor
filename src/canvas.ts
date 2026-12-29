@@ -155,6 +155,8 @@ interface NodeView {
   contentClip: boolean | null;
   paintVersion: number;
   paintMain: string | null;
+  paintRadius: number;
+  paintOpacity: number;
   paintFontSize: number;
   paintFontWeight: number;
   paintFontFamily: string;
@@ -178,6 +180,7 @@ interface NodeView {
   imageName: string | undefined;
   imageRaw: string | undefined;
   imageUrl: string | null;
+  paintedImage: string | null;
   componentKind: "" | "plain" | "visual";
   componentExplicit: string | null;
   componentType: string;
@@ -276,13 +279,13 @@ function createView(node: DesignNode): NodeView {
     wrapper, content, title, text, runElements: [], icon, imagePlaceholder, link,
     left: NaN, top: NaN, width: NaN, height: NaN,
     contentWidth: NaN, contentHeight: NaN, contentPaintVersion: -1, contentClip: null,
-    paintVersion: 0, paintMain: null,
+    paintVersion: 0, paintMain: null, paintRadius: NaN, paintOpacity: NaN,
     paintFontSize: NaN, paintFontWeight: NaN, paintFontFamily: "", paintLineHeight: NaN, paintLetterSpacing: NaN, paintAlign: "",
     paintBorder: null, paintShadow: null,
     paintClip: null, paintImageDetails: null, hidden: false,
     textValue: "", titleValue: "", titleDisplay: "", jfKey: "", linkValue: "",
     iconKeyValue: "", iconBody: "", iconWidth: 0, iconHeight: 0,
-    imageName: undefined, imageRaw: undefined, imageUrl: null,
+    imageName: undefined, imageRaw: undefined, imageUrl: null, paintedImage: null,
     componentKind: "", componentExplicit: null, componentType: "", componentName: "", componentW: NaN, componentH: NaN,
     componentFill: "", componentBorder: false, componentLink: false, componentRoot: false, componentVisible: -1, componentOnly: "",
     componentValue: null, emphasisValue: "outlined", emphasisTokenKey: "",
@@ -312,7 +315,7 @@ function resolveViewImage(view: NodeView, node: DesignNode, doc: DesignDoc): str
 function applyView(view: NodeView, node: DesignNode, doc: DesignDoc, entry: LayoutEntry, parentX: number, parentY: number, resolve: ColorResolver): void {
   const x = entry.x - parentX;
   const y = entry.y - parentY;
-  const previousImage = view.imageUrl;
+  const previousImage = view.paintedImage;
   const image = resolveViewImage(view, node, doc);
   const imageChanged = previousImage !== image;
   const hidden = !node.visible;
@@ -351,6 +354,8 @@ function applyView(view: NodeView, node: DesignNode, doc: DesignDoc, entry: Layo
   }
   const paintChanged =
     view.paintMain !== main ||
+    view.paintRadius !== node.radius ||
+    view.paintOpacity !== node.opacity ||
     textChanged ||
     view.paintBorder !== border ||
     view.paintShadow !== shadow ||
@@ -389,6 +394,9 @@ function applyView(view: NodeView, node: DesignNode, doc: DesignDoc, entry: Layo
   }
   if (paintChanged) {
     view.paintMain = main;
+    view.paintRadius = node.radius;
+    view.paintOpacity = node.opacity;
+    view.paintedImage = image;
     if (node.type === "text") {
       view.paintFontSize = node.fontSize;
       view.paintFontWeight = node.fontWeight;
@@ -446,7 +454,8 @@ function updateText(view: NodeView, node: DesignNode, resolve: ColorResolver, ed
   if (editing) return;
   const runs = node.runs && node.runs.length > 0 ? node.runs : null;
   if (runs) {
-    const signature = JSON.stringify(runs) + "|" + resolve(node.textColor) + "|" + node.fontWeight;
+    const runColors = runs.map((run) => resolve(run.color ?? node.textColor)).join("\u0001");
+    const signature = JSON.stringify(runs) + "|" + resolve(node.textColor) + "|" + node.fontWeight + "|" + runColors;
     if (view.textValue === signature) return;
     view.textValue = signature;
     view.text?.remove();

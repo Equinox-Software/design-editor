@@ -162,6 +162,57 @@ describe("canvas cache invalidation", () => {
     renderCanvas(r, design, computeLayout(design), view, options());
     expect(wrapper.style.backgroundPosition).toBe("20% 80%");
   });
+
+  test("radius and opacity changes repaint the wrapper", () => {
+    const design = createDoc("radius-opacity");
+    const box = createNode("rect", { name: "Box", w: 80, h: 60, radius: 6, opacity: 1 });
+    design.root.push(box);
+    const r = refs();
+    const render = () => renderCanvas(r, design, computeLayout(design), view, options());
+    render();
+    const wrapper = r.world.querySelector<HTMLElement>(`[data-id="${box.id}"]`)!;
+    expect(wrapper.style.borderRadius).toBe("6px");
+    box.radius = 18;
+    box.opacity = 0.5;
+    render();
+    expect(wrapper.style.borderRadius).toBe("18px");
+    expect(wrapper.style.opacity).toBe("0.5");
+  });
+
+  test("image changes made while hidden paint correctly once shown", () => {
+    const design = createDoc("hidden-image");
+    const data = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+    design.images = { "a.png": data, "b.png": data };
+    const image = createNode("image", { name: "Hero", w: 80, h: 60, image: "a.png" });
+    design.root.push(image);
+    const r = refs();
+    const render = () => renderCanvas(r, design, computeLayout(design), view, options());
+    render();
+    const wrapper = r.world.querySelector<HTMLElement>(`[data-id="${image.id}"]`)!;
+    expect(wrapper.style.backgroundImage).toContain(data);
+    image.visible = false;
+    render();
+    image.image = "b.png";
+    render();
+    image.image = undefined;
+    image.visible = true;
+    render();
+    expect(wrapper.style.backgroundImage).toBe("");
+    expect(wrapper.dataset.hasImage).toBeUndefined();
+  });
+
+  test("rich text run colors follow token changes", () => {
+    const design = createDoc("runs-token");
+    design.tokens = { color: "#112233" };
+    const label = createNode("text", { name: "Label", text: "A", w: 100, h: 30, runs: [{ text: "A", color: "@color" }] });
+    design.root.push(label);
+    const r = refs();
+    renderCanvas(r, design, computeLayout(design), view, options());
+    expect(r.world.querySelector<HTMLElement>(".text-run")?.style.color).toBe("#112233");
+    design.tokens.color = "#445566";
+    renderCanvas(r, design, computeLayout(design), view, options());
+    expect(r.world.querySelector<HTMLElement>(".text-run")?.style.color).toBe("#445566");
+  });
 });
 
 describe("resolveColor fast paths", () => {

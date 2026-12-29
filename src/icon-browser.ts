@@ -452,7 +452,7 @@ function renderSearch(
   parts: BrowserParts,
 ): void {
   const results = catalog.search(state.query, PAGE);
-  const failure = catalog.failure("search");
+  const failure = catalog.searchFailure(state.query, PAGE);
   if (!results) {
     summary.textContent = "Searching Iconify…";
     content.replaceChildren();
@@ -460,7 +460,7 @@ function renderSearch(
     if (failure) {
       content.appendChild(
         errorNote("Iconify search", failure, () => {
-          catalog.clearFailure("search");
+          catalog.clearSearchFailure(state.query, PAGE);
           void catalog.loadSearch(state.query, PAGE);
         }),
       );
@@ -475,7 +475,7 @@ function renderSearch(
   if (failure) {
     content.appendChild(
       errorNote("Iconify search", failure, () => {
-        catalog.clearFailure("search");
+        catalog.clearSearchFailure(state.query, PAGE);
         void catalog.loadSearch(state.query, PAGE);
       }),
     );
@@ -491,21 +491,36 @@ interface BrowserParts {
   contentKey: string;
   grid: GridState | null;
   sets: SetGridState | null;
+  ownerEditor: Editor;
+  ownerCatalog: IconCatalog;
+  hooks: IconBrowserHooks;
 }
 
 const PARTS = new WeakMap<HTMLElement, BrowserParts>();
+const BROWSER_HOOKS = new WeakMap<HTMLElement, IconBrowserHooks>();
 
 /** The Icons tab: library toggle, search and the icon grid. */
 export function renderIconBrowser(editor: Editor, container: HTMLElement, summary: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog = icons): void {
   let parts = PARTS.get(container);
-  if (!parts) {
+  if (!parts || parts.ownerEditor !== editor || parts.ownerCatalog !== catalog) {
     container.replaceChildren();
     const toolbar = el("div", "icons-toolbar");
     const content = el("div", "icons-content");
     container.append(toolbar, content);
-    parts = { toolbar, content, toolbarKey: "", contentKey: "", grid: null, sets: null };
+    parts = {
+      toolbar,
+      content,
+      toolbarKey: "",
+      contentKey: "",
+      grid: null,
+      sets: null,
+      ownerEditor: editor,
+      ownerCatalog: catalog,
+      hooks: { onPick: (ref) => BROWSER_HOOKS.get(container)?.onPick(ref) },
+    };
     PARTS.set(container, parts);
   }
+  BROWSER_HOOKS.set(container, hooks);
   const current = parts;
 
   const toolbarKey = `${state.library}|${state.variant}|${state.collection}|${state.library === "iconify" ? catalog.collections().length : 0}`;
@@ -528,10 +543,10 @@ export function renderIconBrowser(editor: Editor, container: HTMLElement, summar
     current.content.replaceChildren();
     current.grid = null;
   }
-  if (state.library === "mui") renderMuiGrid(editor, current.content, summary, hooks, catalog, current);
-  else if (state.collection) renderCollectionIcons(editor, current.content, summary, hooks, catalog, current);
-  else if (state.query.trim()) renderSearch(editor, current.content, summary, hooks, catalog, current);
-  else renderCollections(editor, current.content, summary, hooks, catalog, current);
+  if (state.library === "mui") renderMuiGrid(editor, current.content, summary, current.hooks, catalog, current);
+  else if (state.collection) renderCollectionIcons(editor, current.content, summary, current.hooks, catalog, current);
+  else if (state.query.trim()) renderSearch(editor, current.content, summary, current.hooks, catalog, current);
+  else renderCollections(editor, current.content, summary, current.hooks, catalog, current);
 }
 
 /** Only for tests: resets the Browser's state. */
