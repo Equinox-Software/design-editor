@@ -76,6 +76,7 @@ import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./ic
 import { isLoopbackHostname } from "./live-protocol.ts";
 import { preferredShareUrl, type ServerNetworkInfo } from "./network.ts";
 import { installTooltips } from "./tooltip.ts";
+import { maybeShowTour, showTour } from "./tour.ts";
 
 const $ = <T extends HTMLElement>(selector: string): T => {
   const node = document.querySelector(selector);
@@ -839,6 +840,7 @@ const settingsView = createSettingsView($<HTMLElement>("#settings-body"), () => 
   docs: () => openDocs(),
   changelog: () => openDocs("changelog"),
   shortcuts: () => showShortcuts(),
+  tour: () => showTour({ storage: browserLocal }),
   theme: () => {
     setTab("canvas");
     if (themePanel.classList.contains("hidden")) themeToggle.click();
@@ -2345,6 +2347,7 @@ fileMenu.addEventListener("click", () => {
       { label: stage.dataset.panels === "off" ? "Show panels" : "Hide panels", shortcut: "\\", run: togglePanels },
       { label: "Search everything", shortcut: keys("K"), run: () => openPalette() },
       { label: "Settings", run: () => setTab("settings") },
+      { label: "Welcome tour", run: () => showTour({ storage: browserLocal }) },
       { label: "Keyboard shortcuts", shortcut: "?", run: showShortcuts },
     ],
     box.left,
@@ -2448,6 +2451,7 @@ function collectCommands(): Command[] {
   add("Action", "Open checks", () => setTab("checks"));
   add("Action", "Documentation", () => openDocs());
   add("Action", "Changelog", () => openDocs("changelog"));
+  add("Action", "Show welcome tour", () => showTour({ storage: browserLocal }));
   add("Action", "Theme and screen sizes", () => {
     if (themePanel.classList.contains("hidden")) themeToggle.click();
   });
@@ -2585,3 +2589,4 @@ installTooltips(document, window);
 renderMessages();
 render();
 fitDesign();
+if (!reviewMode) maybeShowTour({ storage: browserLocal });

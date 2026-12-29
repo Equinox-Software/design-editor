@@ -69,8 +69,11 @@ describe("index.html and main.ts contract", () => {
 describe("styles.css contract", () => {
   test("every custom property used is defined in CSS, the theme or inline by the app", async () => {
     const css = await readFile(join(root, "styles.css"), "utf8");
-    const used = new Set([...css.matchAll(/var\(--([A-Za-z0-9_-]+)/g)].map((match) => match[1]));
+    // Uses with a fallback (var(--x, ...)) are safe without a declaration.
+    const used = new Set([...css.matchAll(/var\(--([A-Za-z0-9_-]+)\s*\)/g)].map((match) => match[1]));
     const defined = new Set([...css.matchAll(/--([A-Za-z0-9_-]+)\s*:/g)].map((match) => match[1]));
+    // Tailwind and daisyUI register many internal custom properties via @property.
+    for (const match of css.matchAll(/@property\s+--([A-Za-z0-9_-]+)/g)) defined.add(match[1]);
     for (const name of THEME_VARS) defined.add(name.slice(2));
     // These are written inline by the renderer or components at runtime.
     const runtime = new Set(["drop-indent"]);

@@ -1,17 +1,20 @@
 # Development
 
 The editor needs [Bun](https://bun.sh) 1.5 and nothing else: the client is
-TypeScript without dependencies.
+TypeScript without runtime dependencies. Tailwind CSS and daisyUI are dev
+dependencies used to compile the stylesheet.
 
 ```sh
 bun install
-bun run dev          # serve the editor, open the printed URL (PORT pins the port)
+bun run dev          # compile CSS, serve the editor and open the printed URL
 bun run dev --host   # share on the local network and print the Network URL
+bun run css:build    # compile src/styles.css into styles.css
+bun run css:watch    # recompile the stylesheet while editing classes or CSS
 bun test             # unit, integration and e2e tests
 bun run test:e2e     # only the dev-server, static-export and target suites
 bun run typecheck
 bun run bench        # mean render timings across canvas, layout, checks and panels
-bun run build        # static export into dist/
+bun run build        # compile CSS and write the static export into dist/
 ```
 
 `serve.ts` bundles the TypeScript on the fly, so there is no build step while
@@ -20,6 +23,35 @@ developing; reload the page after a change. The canvas reconciles its DOM
 cache on the document revision, so re-renders are cheap. New to the codebase?
 The [Performance](performance.md) guide explains the render loop, the cache
 rules and the benchmark workflow step by step.
+
+## Styling with Tailwind CSS and daisyUI
+
+The stylesheet is built from `src/styles.css` with Tailwind CSS 4 and daisyUI 5
+(`bun run css:build` writes the generated `styles.css` served by the app; the
+build script runs it automatically). Styles have three layers:
+
+1. **Tailwind utility classes** in markup and in TypeScript (`flex`, `gap-2`,
+   `rounded-2xl`, ...). The `@theme inline` block in `src/styles.css` maps
+   Tailwind's theme onto Slate's identity: `font-display`, `font-mono`,
+   `shadow-island`, and semantic colors such as `bg-slate-surface`,
+   `text-slate-text`, `text-slate-muted`, `border-slate-border` and
+   `bg-slate-accent`. Because those tokens point at Slate's runtime CSS
+   variables, they follow light, dark and custom company themes automatically.
+   Brand colors are also available as `brand-ink`, `brand-paper`, `brand-stone`,
+   `brand-cobalt`, `brand-cobalt-bright` and `brand-sun`.
+2. **daisyUI components** (`btn`, `btn-primary`, `btn-ghost`, `card`, `badge`,
+   `kbd`, ...) from `@plugin "daisyui"`. Its `light` and `dark` themes are
+   declared in `src/styles.css` and map `base-*`, `primary`, `error`, `warning`
+   and corner radii onto the same Slate variables, so they match the light and
+   dark presets and custom themes instead of daisyUI's default colors.
+3. **Legacy component rules** in `src/legacy.css`, imported into Tailwind's
+   `components` layer. They keep the existing editor chrome working while
+   dialogs, the welcome tour and new UI are written with utilities and daisyUI
+   components; move a component's rules out of `legacy.css` as you convert it.
+
+When you add a new class, run `bun run css:build` (or keep `bun run css:watch`
+open while developing). The generated `styles.css` is committed so the dev
+server and static export work without an extra build step.
 
 ## Sharing on your network
 

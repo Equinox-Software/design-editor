@@ -17,6 +17,13 @@ out. The same page is rendered by the editor's **Docs** view (settings → Chang
 
 ### Changed
 
+- **Themed tour and dialogs** - the new welcome tour and confirmation dialogs
+  are styled with Tailwind CSS and daisyUI using themes matched to Slate's
+  light, dark and custom palettes.
+- **First-run tour** - on the first start of the editor on a system, a short
+  and skippable tour introduces the canvas, tools, layers, inspector and views.
+  It remembers on that browser that it was seen, and can be opened again from
+  Settings, the menu or the command palette.
 - **Faster editing on large designs** - dragging, panning and selecting stay
   responsive in big files, text-heavy layouts and design checks run several
   times faster, and panels reuse their work when nothing visible changed.

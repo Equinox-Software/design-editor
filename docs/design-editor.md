@@ -185,6 +185,13 @@ written by a company. It is chosen in the settings (`⚙`).
   `company-theme.example.json`). It applies only when the user
   has not chosen a theme; the choice is saved in `localStorage` under
   `slate.theme`, and an inline script applies it before the first paint.
+- The stylesheet uses Tailwind CSS and daisyUI on top of those variables.
+  `src/styles.css` defines the Slate Tailwind theme (`font-display`,
+  `bg-slate-surface`, `text-slate-muted`, `border-slate-border`,
+  `bg-slate-accent`, brand colors and the island shadow) and daisyUI `light`
+  and `dark` themes whose `base`, `primary`, `warning` and `error` tokens point
+  at the same variables. That way daisyUI buttons, cards and badges and
+  Tailwind classes follow Light, Dark and Custom themes together.
 
 ## Component looks and frameworks
 

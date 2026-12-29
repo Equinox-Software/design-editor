@@ -195,6 +195,7 @@ export interface SettingsLinks {
   changelog(): void;
   shortcuts?(): void;
   theme?(): void;
+  tour?(): void;
 }
 
 export interface SettingsView {
@@ -415,6 +416,7 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
       const linkGrid = document.createElement("div");
       linkGrid.className = "settings-links";
       const linksToAdd = [
+        linkButton("tour", "Welcome tour", "A short tour of the canvas, layers and inspector", '<path d="M8 1.7l1.9 4.4 4.4 1.9-4.4 1.9L8 14.3l-1.9-4.4L1.7 8l4.4-1.9z"/>', links?.tour),
         linkButton("docs", "Documentation", "All guides in the Docs view", '<path d="M3 2.5h6l4 4v7H3z"/><path d="M9 2.5v4h4M5.5 8.5h5M5.5 11h3.5"/>', links?.docs),
         linkButton("changelog", "Changelog", "What changed and when", '<path d="M8 3.5v9M3.5 8h9"/><circle cx="8" cy="8" r="5.5"/>', links?.changelog),
         linkButton("shortcuts", "Keyboard shortcuts", "Every key in one table", ICONS.keyboard, links?.shortcuts),

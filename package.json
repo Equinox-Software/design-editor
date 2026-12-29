@@ -6,8 +6,10 @@
   "description": "A visual design editor whose designs are readable text files next to the code.",
   "repository": "github:Equinox-Software/design-editor",
   "scripts": {
-    "dev": "bun run serve.ts",
-    "build": "bun run build-static.ts",
+    "dev": "bun run css:build && bun run serve.ts",
+    "build": "bun run css:build && bun run build-static.ts",
+    "css:build": "bun x @tailwindcss/cli -i ./src/styles.css -o ./styles.css",
+    "css:watch": "bun x @tailwindcss/cli -i ./src/styles.css -o ./styles.css --watch",
     "android": "bun run build && cd android && ./gradlew assembleDebug",
     "mcp": "bun run mcp/slate-layout.ts",
     "bench": "bun run bench/render.bench.ts",
@@ -19,8 +21,11 @@
     "slate": "bun run slate.ts"
   },
   "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
     "@types/bun": "latest",
+    "daisyui": "^5.8.3",
     "happy-dom": "^21.0.4",
+    "tailwindcss": "^4.3.5",
     "typescript": "6.0.3"
   }
 }

@@ -9,20 +9,23 @@ export interface Answer<T extends string> {
 /** Asks a question; resolves to the chosen answer, or null when it was closed. */
 export function ask<T extends string>(title: string, text: string, answers: Answer<T>[]): Promise<T | null> {
   const dialog = document.createElement("dialog");
-  dialog.className = "ask";
+  dialog.className = "ask m-auto w-[min(400px,calc(100vw-32px))] rounded-xl border border-base-300 bg-base-100 p-5 text-base-content shadow-island";
   dialog.setAttribute("aria-label", title);
   const heading = document.createElement("h2");
   heading.textContent = title;
+  heading.className = "m-0 mb-1.5 font-display text-[17px] font-bold tracking-[-0.015em]";
   const body = document.createElement("p");
   body.textContent = text;
+  body.className = "m-0 mb-4 text-[13px] leading-relaxed [overflow-wrap:anywhere]";
   const foot = document.createElement("footer");
+  foot.className = "flex flex-wrap justify-end gap-2";
   dialog.append(heading, body, foot);
   return new Promise((resolve) => {
     let chosen: T | null = null;
     for (const answer of [{ id: null, label: "Cancel" }, ...answers] as Array<Partial<Answer<T>> & { label: string }>) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = answer.kind === "primary" ? "primary-btn" : `ghost-btn${answer.kind === "danger" ? " danger" : ""}`;
+      button.className = answer.kind === "primary" ? "btn btn-primary btn-sm" : `btn btn-ghost btn-sm${answer.kind === "danger" ? " text-error" : ""}`;
       button.textContent = answer.label;
       button.addEventListener("click", () => {
         chosen = answer.id ?? null;
