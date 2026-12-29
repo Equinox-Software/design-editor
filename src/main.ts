@@ -90,6 +90,7 @@ import { importSvgIntoDoc, parseSvgLayers } from "./svg-import.ts";
 import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./icon-browser.ts";
 import { isLoopbackHostname } from "./live-protocol.ts";
 import { preferredShareUrl, type ServerNetworkInfo } from "./network.ts";
+import { installTooltips } from "./tooltip.ts";
 
 const $ = <T extends HTMLElement>(selector: string): T => {
   const node = document.querySelector(selector);
@@ -124,7 +125,27 @@ async function gunzip(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 const reviewMode = new URLSearchParams(location.search).get("view") === "review";
 
 const browserLocal = safeLocalStorage();
-const browserDatabase = typeof indexedDB === "undefined" ? null : indexedDbKeyValue(indexedDB);
+const browserDatabase = (() => {
+  try {
+    return typeof indexedDB === "undefined" ? null : indexedDbKeyValue(indexedDB);
+  } catch {
+    return null;
+  }
+})();
+function readLocal(key: string): string | null {
+  try {
+    return browserLocal?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+function writeLocal(key: string, value: string): void {
+  try {
+    browserLocal?.setItem(key, value);
+  } catch {
+    // Storage may be full or unavailable; the choice still applies this session.
+  }
+}
 const designStorage = createDesignStorage({ local: browserLocal, backend: browserDatabase });
 const recoveryStore = createRecoveryStore({ local: browserLocal, backend: browserDatabase, limit: 6, intervalMs: 120_000 });
 
@@ -701,7 +722,7 @@ const projectFrameworks = new Map<string, Framework>();
 let projectLook: Look | null = null;
 
 function storedLook(): Look {
-  const stored = localStorage.getItem(LOOK_KEY);
+  const stored = readLocal(LOOK_KEY);
   return isLook(stored) ? stored : "design";
 }
 
@@ -739,7 +760,7 @@ function setLook(look: Look): void {
 
 /** Changes the look of the designs whose project has none. */
 function setGeneralLook(look: Look): void {
-  localStorage.setItem(LOOK_KEY, look);
+  writeLocal(LOOK_KEY, look);
   if (!lookOfProject()) showLook(look);
 }
 
@@ -789,8 +810,8 @@ previewLook.addEventListener("change", () => setLook(previewLook.value as Look))
 editor.look = storedLook();
 showLook(editor.look);
 
-loadDevices(localStorage);
-let settings = loadSettings(localStorage);
+loadDevices(browserLocal);
+let settings = loadSettings(browserLocal);
 
 function applySettings(next: Settings): void {
   settings = next;
@@ -812,7 +833,7 @@ function changeSettings(next: Settings): void {
     });
   }
   applySettings(next);
-  saveSettings(localStorage, next);
+  saveSettings(browserLocal, next);
 }
 applySettings(settings);
 function openDocs(slug?: string): void {
@@ -853,7 +874,7 @@ const settingsView = createSettingsView($<HTMLElement>("#settings-body"), () => 
   install: installer,
   font: () => createFontRow(fontChanged, toast),
   devices: () => createDeviceList((list) => {
-    setDevices(localStorage, list);
+    setDevices(browserLocal, list);
     preview.render();
     scheduleRender();
   }),
@@ -875,10 +896,10 @@ const PANELS_KEY = "slate.panels";
 function setPanelsShown(shown: boolean): void {
   if (shown) delete stage.dataset.panels;
   else stage.dataset.panels = "off";
-  localStorage.setItem(PANELS_KEY, shown ? "on" : "off");
+  writeLocal(PANELS_KEY, shown ? "on" : "off");
 }
 const togglePanels = (): void => setPanelsShown(stage.dataset.panels === "off");
-setPanelsShown(localStorage.getItem(PANELS_KEY) !== "off");
+setPanelsShown(readLocal(PANELS_KEY) !== "off");
 
 const layersFilter = $<HTMLInputElement>("#layers-filter");
 layersFilter.addEventListener("input", () => setLayerFilter(editor, layersList, layersFilter.value));
@@ -1651,14 +1672,14 @@ $<HTMLButtonElement>("#rust-download").addEventListener("click", () => {
 // ------------------------------------------------------------ theme
 
 const prefersDark = matchMedia("(prefers-color-scheme: dark)");
-const savedTheme = loadTheme(localStorage);
+const savedTheme = loadTheme(browserLocal);
 let themeState: ThemeState = savedTheme ?? defaultTheme(prefersDark.matches);
 /** True while nothing explicit has been chosen, so the system can still flip it. */
 let followsSystem = !savedTheme;
 
 // A company default ships as company-theme.json next to index.html; a user's
-// own choice always wins over it.
-if (!savedTheme) {
+// own choice always wins over it. Local files cannot fetch a sibling file.
+if (!savedTheme && location.protocol !== "file:") {
   try {
     const response = await fetch("./company-theme.json");
     if (response.ok) {
@@ -1718,7 +1739,7 @@ function syncThemePanel(): void {
 function commitTheme(): void {
   followsSystem = false;
   applyTheme(document.documentElement, themeState);
-  saveTheme(localStorage, themeState);
+  saveTheme(browserLocal, themeState);
   syncThemePanel();
 }
 
@@ -2473,6 +2494,7 @@ viewport.addEventListener("pointerleave", () => {
 
 // ------------------------------------------------------------ start
 
+installTooltips(document, window);
 render();
 fitDesign();
 registerApp();

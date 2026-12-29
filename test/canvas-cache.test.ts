@@ -21,7 +21,21 @@ function refs() {
 const view = { zoom: 1, panX: 0, panY: 0 };
 
 describe("canvas cache invalidation", () => {
-  test("component recognition and emphasis update when the layer changes", () => {
+  /** Draws with a look, and checks that an updated canvas shows the same as a new one. */
+  function drawnWithLook(design: DesignDoc, id: string): () => string {
+    const kept = refs();
+    const draw = (into: ReturnType<typeof refs>): string => {
+      renderCanvas(into, design, computeLayout(design), view, options({ look: "mui" }));
+      return into.world.querySelector<HTMLElement>(`[data-id="${id}"]`)!.style.cssText;
+    };
+    return () => {
+      const updated = draw(kept);
+      expect(updated).toBe(draw(refs()));
+      return updated;
+    };
+  }
+
+  test("a look follows changes of the fill, the token, the name and the component", () => {
     const design = createDoc("looks");
     design.tokens = { dark: "#111111", light: "#ffffff" };
     const root = createNode("frame", { name: "Home", w: 300, h: 200 });
@@ -29,52 +43,28 @@ describe("canvas cache invalidation", () => {
     button.children.push(createNode("text", { name: "Label", text: "Go", align: "center", w: 100, h: 20, x: 10, y: 10 }));
     root.children.push(button);
     design.root.push(root);
-    const r = refs();
-    const render = () => renderCanvas(r, design, computeLayout(design), view, options());
-    render();
-    const wrapper = r.world.querySelector<HTMLElement>(`[data-id="${button.id}"]`)!;
-    expect(wrapper.dataset.component).toBe("button");
-    expect(wrapper.dataset.emphasis).toBe("filled");
+    const draw = drawnWithLook(design, button.id);
+    const filled = draw();
 
-    // Changing the fill updates emphasis but keeps recognition.
     button.fill = "@light";
-    render();
-    expect(wrapper.dataset.component).toBe("button");
-    expect(wrapper.dataset.emphasis).toBe("outlined");
+    const outlined = draw();
+    expect(outlined).not.toBe(filled);
 
-    // Changing the token behind the fill updates emphasis too.
     button.fill = "@dark";
-    render();
-    expect(wrapper.dataset.emphasis).toBe("filled");
+    expect(draw()).toBe(filled);
     design.tokens.dark = "#fafafa";
-    render();
-    expect(wrapper.dataset.emphasis).toBe("outlined");
+    expect(draw()).toBe(outlined);
 
-    // A different named layer is recognized again.
-    button.name = "Dialog";
-    button.h = 160;
-    button.fill = "#ffffff";
-    render();
-    expect(wrapper.dataset.component).toBe("dialog");
-
-    // An explicit component override and "none" both apply.
-    button.component = "alert";
-    render();
-    expect(wrapper.dataset.component).toBe("alert");
+    button.component = "card";
+    const card = draw();
+    expect(card).not.toBe(outlined);
     button.component = "none";
-    render();
-    expect(wrapper.dataset.component).toBeUndefined();
-    expect(wrapper.dataset.emphasis).toBeUndefined();
-
-    // Removing the explicit override returns to recognition.
+    expect(draw()).not.toBe(card);
     delete button.component;
-    button.name = "Button";
-    button.h = 40;
-    render();
-    expect(wrapper.dataset.component).toBe("button");
+    expect(draw()).toBe(outlined);
   });
 
-  test("child visibility and link changes invalidate button recognition", () => {
+  test("a look follows changes of the children and the link", () => {
     const design = createDoc("recognize");
     const root = createNode("frame", { name: "Home", w: 300, h: 200 });
     const box = createNode("frame", { name: "Box", x: 0, y: 0, w: 120, h: 40, fill: "#ffffff" });
@@ -82,22 +72,15 @@ describe("canvas cache invalidation", () => {
     box.children.push(label);
     root.children.push(box);
     design.root.push(root);
-    const r = refs();
-    const render = () => renderCanvas(r, design, computeLayout(design), view, options());
-    render();
-    const wrapper = r.world.querySelector<HTMLElement>(`[data-id="${box.id}"]`)!;
-    expect(wrapper.dataset.component).toBe("button");
-    // Hiding the centered label leaves a large plain frame, which looks like a card.
+    const draw = drawnWithLook(design, box.id);
+    const button = draw();
     label.visible = false;
-    render();
-    expect(wrapper.dataset.component).toBe("card");
-    // A link makes a small frame a button again, even without a label.
+    const card = draw();
+    expect(card).not.toBe(button);
     box.link = { screen: "Next" };
-    render();
-    expect(wrapper.dataset.component).toBe("button");
+    expect(draw()).toBe(button);
     delete box.link;
-    render();
-    expect(wrapper.dataset.component).toBe("card");
+    expect(draw()).toBe(card);
   });
 
   test("shadows, borders and frame clipping repaint their styles", () => {

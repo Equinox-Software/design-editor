@@ -18,8 +18,25 @@ import {
 } from "./live-protocol.ts";
 import { installLiveBridge } from "./live-bridge.ts";
 import type { CaptureArea } from "./live-shot.ts";
+import { safeLocalStorage } from "./design-storage.ts";
 
 const LIVE_URL_KEY = "slate.live.url";
+
+function storedLiveUrl(): string | null {
+  try {
+    return safeLocalStorage()?.getItem(LIVE_URL_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberLiveUrl(url: string): void {
+  try {
+    safeLocalStorage()?.setItem(LIVE_URL_KEY, url);
+  } catch {
+    // Storage may be full or unavailable; the Live tab still opens the URL.
+  }
+}
 
 /** Accepts "localhost:5173" as well as full URLs; only http(s) makes sense. */
 export function normalizeLiveUrl(input: string): string | null {
@@ -640,7 +657,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
       return;
     }
     elements.url.value = url;
-    localStorage.setItem(LIVE_URL_KEY, url);
+    rememberLiveUrl(url);
     teardown();
     currentUrl = url;
     const target = new URL(url);
@@ -706,7 +723,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   elements.copyCss.addEventListener("click", () => elements.copy(overridesToCss(applied), "CSS"));
   elements.resetAll.addEventListener("click", () => client?.reset());
 
-  const saved = localStorage.getItem(LIVE_URL_KEY);
+  const saved = storedLiveUrl();
   if (saved) elements.url.value = saved;
   setPicking(true);
   setCaptureControls(false);

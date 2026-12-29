@@ -9,6 +9,7 @@ import type { Editor } from "./state.ts";
 import { iconLabel, icons, type IconCatalog, type IconifyCollection } from "./icons.ts";
 import { isMuiVariant, MUI_SET, MUI_VARIANTS, MUI_VARIANT_LABELS, muiIcon, muiNameOf, type MuiVariant } from "./mui-icons.ts";
 import { skeleton } from "./skeleton.ts";
+import { safeLocalStorage } from "./design-storage.ts";
 
 const MUI_TITLE = "MUI icons (Material)";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -33,8 +34,8 @@ export interface IconBrowserHooks {
 
 const state: BrowserState = { query: "", variant: "filled", collection: MUI_SET, limit: PAGE };
 
-function storage(): Storage | null {
-  return typeof localStorage === "undefined" ? null : localStorage;
+function storage() {
+  return safeLocalStorage();
 }
 
 /** Restores the last collection and style (the query stays empty). */
@@ -50,7 +51,11 @@ export function loadIconBrowserState(): void {
 }
 
 function saveIconBrowserState(): void {
-  storage()?.setItem(STORAGE_KEY, JSON.stringify({ variant: state.variant, collection: state.collection }));
+  try {
+    storage()?.setItem(STORAGE_KEY, JSON.stringify({ variant: state.variant, collection: state.collection }));
+  } catch {
+    // Storage may be full or unavailable; the choice still applies this session.
+  }
 }
 
 /** Points the browser at a reference, e.g. from the inspector. */

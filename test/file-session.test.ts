@@ -89,6 +89,7 @@ function sessionFor(editor: Editor, fetchImpl: typeof fetch) {
     changed: () => {
       changed += 1;
     },
+    saved: () => {},
     compare: (title, before, after) => compares.push({ title, before: before.doc.name, after: after.doc.name }),
   });
   return { session, toasts, compares, changed: () => changed };

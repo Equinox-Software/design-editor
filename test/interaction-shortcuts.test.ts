@@ -326,7 +326,7 @@ describe("canvas keyboard shortcuts", () => {
     expect(findNode(editor.doc.root, editor.selectedIds()[0])).toMatchObject({ type: "ellipse", x: 120, y: 10, w: 30, h: 30 });
   });
 
-  test("link mode links the selected layer to the clicked screen", () => {
+  test("link mode links the selected layer to the clicked screen and its state", () => {
     const { editor, viewport, pointer, key } = setup();
     editor.view = { zoom: 1, panX: 0, panY: 0 };
     const a = editor.doc.root[0].children[0];
@@ -335,7 +335,7 @@ describe("canvas keyboard shortcuts", () => {
     expect(editor.tool).toBe("link");
     // Click inside the second root frame (x 300..400).
     viewport.dispatchEvent(pointer("pointerdown", { clientX: 350, clientY: 50 }));
-    expect(linkOf(findNode(editor.doc.root, a.id)!)).toEqual({ screen: "Second" });
+    expect(linkOf(findNode(editor.doc.root, a.id)!)).toEqual({ screen: "Second", state: "error" });
     expect(editor.tool).toBe("select");
   });
 

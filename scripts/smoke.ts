@@ -50,8 +50,10 @@ export async function smokeServer(input: string, options: SmokeOptions = {}): Pr
   assert((index.headers.get("content-type") ?? "").includes("text/html"), "/ should be HTML");
   const html = await index.text();
   assert(html.includes('id="app"'), "index.html should contain the app shell");
-  assert(html.includes('rel="icon"') && html.includes("favicon.svg"), "index.html should link the favicon");
-  assert(html.includes("app.js") && html.includes("styles.css"), "index.html should load the client bundle and styles");
+  assert(html.includes('rel="icon"') && (html.includes("favicon.svg") || html.includes("data:image/svg+xml")), "index.html should link the favicon");
+  const linkedAssets = html.includes("app.js") && html.includes("styles.css");
+  const inlineAssets = html.includes("<style") && html.includes('type="module"') && html.includes("__SLATE_ASSETS__");
+  assert(linkedAssets || inlineAssets, "index.html should be self-contained or load the client bundle and styles");
   assert(html.includes("brand-lockup") && html.includes("Slate"), "index.html should contain the Slate brand");
   pass("index.html shell, brand and asset links");
 
@@ -75,8 +77,8 @@ export async function smokeServer(input: string, options: SmokeOptions = {}): Pr
   assert((await iconResponse.text()).includes("<svg"), "favicon.svg should be a valid SVG document");
   pass("favicon.svg");
 
-  const icons = await get("data/mui-icons.json.gz");
-  assert(icons.status === 200, `data/mui-icons.json.gz should answer 200, got ${icons.status}`);
+  const icons = await get("data/icons-ic.json.gz");
+  assert(icons.status === 200, `data/icons-ic.json.gz should answer 200, got ${icons.status}`);
   assert((await icons.arrayBuffer()).byteLength > 10_000, "MUI icon catalog should be non-empty");
   pass("MUI icon catalog asset");
 

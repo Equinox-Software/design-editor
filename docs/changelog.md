@@ -3,6 +3,30 @@
 What is new in the Slate design editor and what was fixed, newest first. Each day
 is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
+## 2026-12-29
+
+### Added
+
+- **Single-file static build** - `bun run build` now writes a self-contained
+  `dist/index.html` with the styles, client, Slate mark, docs and MUI icon
+  catalog embedded, so Slate runs by opening that one file from disk or sharing
+  it: canvas, icons, docs, preview, checks, themes and local file open/save work
+  without a server. Projects, screens from code and the Live proxy still need
+  the Bun server.
+
+### Changed
+
+- **Subtle interface polish** - controls respond with gentle hover and press
+  transitions, panels, dialogs, menus and toasts open softly, all motion turns
+  off with reduced motion, and title hints on controls show as small floating
+  tooltips. The command palette gained a shortcut legend, inspector fields show
+  focus clearly and their section headings are crisper, settings sidebar labels
+  no longer truncate, panel headers share the serif title style, template
+  choices show a check mark, and selected layers get a subtle accent edge.
+- **Single-file Projects note** - opening Projects from a single-file copy now
+  explains calmly that workspace projects need the local server instead of
+  showing a connection error.
+
 ## 2026-12-28
 
 ### Added
@@ -139,9 +163,20 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### Changed
 
-- **Settings page** - redesigned into section cards with links to the
-  documentation, changelog, shortcuts and theme panel; Docs is no longer a main
-  tab.
+- **Checks view** - the accessibility and design audit now opens with a status
+  summary (errors, warnings and checked areas), groups findings by area with
+  short explanations and severity pills, adds a clear jump-to-layer action and
+  lists every checked area when the design is clean.
+- **Projects overview** - the Projects panel has a sticky action bar, a
+  workspace summary with project and design counts, serif project names with
+  monogram tiles, grouped file rows with a clear active highlight, tidy
+  framework / codebase / live app rows, separated history actions, a designed
+  empty state and matching loading cards.
+- **Settings** - the settings panel now uses a grouped sidebar (Editor,
+  Projects, Appearance, Help) with one focused section at a time, arrow-key
+  navigation, per-section reset and reset-all controls. Theme and screen sizes
+  live under Appearance, docs, changelog and shortcuts under Help, and Docs is
+  no longer a main tab.
 - **Code and checks in the corners** - the code views and checks moved to icon
   buttons in the bottom-left corner of the canvas; the checks shield turns amber
   for warnings and red with a count for errors.

@@ -75,9 +75,9 @@
             <button id="redo" class="icon-btn" aria-label="Redo" data-glyph="redo"></button>
             <button id="history-open" class="icon-btn" type="button" title="Undo history" aria-label="Undo history" aria-haspopup="dialog" aria-expanded="false" aria-controls="history-panel" data-glyph="history"></button>
             <span class="zoom-group">
-              <button id="zoom-out" class="icon-btn" aria-label="Zoom out" data-glyph="minus"></button>
-              <button id="zoom-label" class="zoom-label" title="Zoom to 100%">100%</button>
-              <button id="zoom-in" class="icon-btn" aria-label="Zoom in" data-glyph="plus"></button>
+              <button id="zoom-out" class="icon-btn" type="button" title="Zoom out (-)" aria-label="Zoom out" data-glyph="minus"></button>
+              <button id="zoom-label" class="zoom-label" type="button" title="Zoom to 100%">100%</button>
+              <button id="zoom-in" class="icon-btn" type="button" title="Zoom in (+)" aria-label="Zoom in" data-glyph="plus"></button>
             </span>
             <button id="palette-open" class="icon-btn" type="button" aria-label="Search commands and layers" data-glyph="search"></button>
             <button id="review-comments" class="ghost-btn review-btn" type="button" aria-pressed="false">Comments</button>
@@ -224,8 +224,14 @@
         </section>
 
         <section id="checks-panel" class="island view-panel hidden" role="region" aria-label="Checks">
-          <header class="code-head">
-            <span>Checks</span>
+          <header class="code-head checks-head">
+            <span class="checks-head-title">
+              <svg class="checks-head-icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 1.7l4.8 1.9v4.1c0 3.1-2 5.3-4.8 6.6-2.8-1.3-4.8-3.5-4.8-6.6V3.6z"/>
+                <path d="M5.5 8l1.8 1.8 3.2-3.4"/>
+              </svg>
+              Checks
+            </span>
             <span id="checks-summary" class="overview-summary"></span>
           </header>
           <div id="checks-body"></div>
@@ -353,8 +359,8 @@
         </section>
 
         <aside id="projects-panel" class="island hidden" aria-label="Projects">
-          <header class="code-head">
-            <span>Projects</span>
+          <header class="code-head projects-panel-head">
+            <span class="projects-panel-title"><img class="brand-mark" src="./favicon.svg" alt="" width="20" height="20" />Projects</span>
             <button id="projects-close" class="icon-btn" type="button" aria-label="Close projects" data-glyph="close"></button>
           </header>
           <div id="projects-body"></div>
@@ -425,6 +431,11 @@
         <dialog id="palette" aria-label="Command palette">
           <input type="text" placeholder="Search commands, screens and layers" aria-label="Search commands, screens and layers" role="combobox" aria-expanded="true" aria-controls="palette-list" spellcheck="false" />
           <div id="palette-list" role="listbox" aria-label="Results"></div>
+          <footer class="palette-foot" aria-hidden="true">
+            <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+            <span><kbd>↵</kbd> Open</span>
+            <span><kbd>Esc</kbd> Close</span>
+          </footer>
         </dialog>
         <input type="file" id="file-input" accept=".slate,.txt,.json" hidden />
         <div id="toast" popover="manual" role="status"></div>

@@ -27,7 +27,7 @@ import {
 import { parseDesign } from "../src/format.ts";
 
 // Most tests start git several times, which takes seconds on Windows.
-setDefaultTimeout(60_000);
+setDefaultTimeout(180_000);
 
 function tempRoot(): string {
   return mkdtempSync(join(tmpdir(), "slate-projects-"));

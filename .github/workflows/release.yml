@@ -114,7 +114,7 @@ jobs:
           apk=android/app/build/outputs/apk/debug/app-debug.apk
           for file in assets/index.html assets/styles.css assets/app.js assets/favicon.svg \
             assets/docs/index.json assets/docs/design-editor.md assets/docs/assets/slate-lockup.svg \
-            assets/data/mui-icons.json.gz; do
+            assets/data/icons-ic.json.gz; do
             unzip -l "$apk" | grep -q "$file"
           done
           unzip -p "$apk" assets/docs/index.json | grep -q '"slug":"README"'

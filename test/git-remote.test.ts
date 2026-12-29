@@ -6,7 +6,8 @@ import { exchange, handleRemoteRequest, type Exchange, type RemoteInfo } from ".
 import { createProject, git, projectHistory, readProjectFile, writeProjectFile } from "../project-server.ts";
 import { commitAddress, hostOf, shortAddress, webAddress, withoutPassword } from "../src/git-hosts.ts";
 
-setDefaultTimeout(60_000);
+// Every test runs dozens of git commands.
+setDefaultTimeout(180_000);
 
 describe("addresses", () => {
   test.each([
@@ -30,9 +31,6 @@ describe("addresses", () => {
     expect(withoutPassword("https://me:secret@github.com/a/b.git")).toBe("https://me@github.com/a/b.git");
   });
 });
-
-// Every test runs dozens of git commands.
-setDefaultTimeout(30_000);
 
 describe("pushing a project", () => {
   let root = "";
@@ -91,7 +89,7 @@ describe("pushing a project", () => {
     expect(await readProjectFile(root, "here", "b.slate")).toContain("Theirs");
     expect(await ask<Exchange>("theirs", "POST", undefined, "/pull")).toMatchObject({ pulled: 2, pushed: 0 });
     expect((await readProjectFile(root, "theirs", "a.slate"))).toContain("#ff0000");
-  }, 30_000);
+  });
 
   test("leaves the project alone when both changed the same place", async () => {
     await ask("here", "PUT", { url: there });
@@ -105,7 +103,7 @@ describe("pushing a project", () => {
     expect(await readProjectFile(root, "here", "a.slate")).toBe(design("#ff0000"));
     expect((await git(join(root, "here"), ["status", "--porcelain"])).stdout).toBe("");
     expect(await writeProjectFile(root, "here", "a.slate", design("#00ff00"))).not.toBeNull();
-  }, 30_000);
+  });
 
   test("does not mix with a branch that holds something else", async () => {
     await ask("here", "PUT", { url: there });

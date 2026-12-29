@@ -59,10 +59,12 @@ dark and company themes.
 - **Search** - `Cmd+K` finds commands, screens and layers; a right click opens the
   menu for the selection.
 - **Checks** - the shield button in the bottom-left corner changes colour and
-  shows a count when the design has warnings or errors, and opens the list of
-  low contrast, cut-off text, small touch targets, clipped layers, layers that
-  break on a device, missing tokens and flow problems; click a finding to jump
-  to its layer.
+  shows a count when the design has warnings or errors, and opens the
+  accessibility and design audit: a status summary, findings grouped by area
+  (low contrast, cut-off text, small touch targets, clipped layers, layers that
+  break on a device, missing tokens, flow and libraries) with explanations, and
+  a click on a finding jumps to its layer. A clean design lists the areas that
+  were checked.
 - **Draw** - frames, rectangles, ellipses, text, icons and image placeholders
   (`F`, `R`, `O`, `T`, `I`, `M`); double-click text to edit, double-click empty
   canvas or a frame to add a text layer right there, or double-click a frame
@@ -117,7 +119,9 @@ dark and company themes.
   the bottom-left corner of the canvas.
 - **Keyboard and touch** - tool keys, undo/redo, duplicate, nudge, zoom and the
   `?` for all [shortcuts](shortcuts.md); the tool bar and tab bar are arrow-navigable single Tab
-  stops. On touch, one finger drags and two fingers pinch-zoom.
+  stops. Controls show concise floating tooltips with their shortcuts, and the
+  command palette footer lists its navigate, open and close keys. On touch, one
+  finger drags and two fingers pinch-zoom.
 - **Every screen size** - side panels on desktop (`\` hides them), drawers on
   tablets and a two-row top bar on phones.
 - **Projects** - the folder at the top left lists projects from the workspace, the

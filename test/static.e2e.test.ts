@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { buildStatic } from "../build-static.ts";
 import { listDocs } from "../docs-server.ts";
 import { smokeServer } from "../scripts/smoke.ts";
+import { parseIconSet } from "../src/icons.ts";
 import { REPO_ROOT, serveStaticExport, type StaticHost } from "./e2e-utils.ts";
 
 setDefaultTimeout(60_000);
@@ -27,7 +28,7 @@ afterAll(async () => {
 
 describe("static export", () => {
   test("contains the full shell, bundle, icons, data and docs", async () => {
-    for (const file of ["index.html", "styles.css", "app.js", "favicon.svg", "vercel.json", "docs/index.json", "docs/assets/slate-lockup.svg", "data/mui-icons.json.gz"]) {
+    for (const file of ["index.html", "styles.css", "app.js", "favicon.svg", "vercel.json", "docs/index.json", "docs/assets/slate-lockup.svg", "data/icons-ic.json.gz"]) {
       const info = await stat(join(out, file));
       expect(info.size).toBeGreaterThan(0);
     }
@@ -36,6 +37,34 @@ describe("static export", () => {
     expect(bundle).not.toStartWith("console.error(");
     const lines = bundle.split("\n").length;
     expect(lines).toBeLessThan(200);
+  });
+
+  test("the exported index.html is a self-contained single file", async () => {
+    const html = await readFile(join(out, "index.html"), "utf8");
+    expect(html).toContain("<style>");
+    expect(html).toContain("--brand-cobalt");
+    expect(html).toContain('rel="icon" href="data:image/svg+xml;base64,');
+    expect(html).not.toContain('href="./styles.css"');
+    expect(html).not.toContain('src="./app.js"');
+    expect(html).not.toContain('src="./favicon.svg"');
+    expect(html).toMatch(/^\s*<script id="slate-embedded-assets">/m);
+    const assetsMatch = html.match(/<script id="slate-embedded-assets">globalThis\.__SLATE_ASSETS__ = ([\s\S]*?);<\/script>/);
+    expect(assetsMatch).toBeTruthy();
+    const assets = JSON.parse(assetsMatch![1]) as {
+      muiIconsGzipBase64: string;
+      docs: { entries: Array<{ slug: string; title: string }>; pages: Record<string, string> };
+    };
+    expect(assets.docs.entries).toHaveLength(pages);
+    expect(assets.docs.entries.some((entry) => entry.slug === "README")).toBe(true);
+    expect(assets.docs.pages.README).toContain("# Slate design editor documentation");
+    expect(assets.docs.pages.changelog).toContain("## 2026-12-28");
+    expect(assets.muiIconsGzipBase64.length).toBeGreaterThan(100_000);
+    const gzip = Buffer.from(assets.muiIconsGzipBase64, "base64");
+    const mui = parseIconSet(new TextDecoder().decode(Bun.gunzipSync(gzip)));
+    expect(Object.keys(mui.icons).length).toBeGreaterThan(2000);
+    // The inline module keeps its own script tags escaped.
+    const inline = html.slice(html.indexOf('<script type="module">'));
+    expect(inline).toContain("<\\/script");
   });
 
   test("pre-renders every documentation page and the Vercel rewrites", async () => {
@@ -85,7 +114,8 @@ describe("static export", () => {
     expect(bundle).toContain("Share on local network");
     expect(bundle).toContain("favicon.svg");
     expect(bundle).toContain("insp-empty-brand");
-    expect(bundle).toContain("Slate · workspace");
+    expect(bundle).toContain("settings-sidebar");
+    expect(bundle).toContain("Workspace settings");
   });
 
   test("requires a fresh source tree to rebuild cleanly", async () => {

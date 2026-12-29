@@ -7,6 +7,7 @@
 // bumps, so an async load can repaint the canvas and the panels.
 
 import type { IconRef } from "./model.ts";
+import { decodeBase64Bytes, embeddedAssets } from "./embedded.ts";
 import { isMuiVariant, MUI_SET, muiIcon, muiNameOf, muiNames } from "./mui-icons.ts";
 
 export const ICONIFY_API = "https://api.iconify.design";
@@ -263,9 +264,7 @@ export class IconCatalog {
     if (pending) return pending;
     pending = (async () => {
       try {
-        const response = await this.request(this.bundledUrls[prefix]);
-        if (!response.ok) throw new Error(`${response.status} ${response.statusText} for ${this.bundledUrls[prefix]}`);
-        this.adopt(parseIconSet(await gunzipText(new Uint8Array(await response.arrayBuffer()))));
+        this.adopt(parseIconSet(await gunzipText(await this.bundledBytes(prefix))));
       } catch (error) {
         this.errors.set(prefix, error instanceof Error ? error.message : String(error));
       } finally {
@@ -275,6 +274,15 @@ export class IconCatalog {
     })();
     this.bundledPending.set(prefix, pending);
     return pending;
+  }
+
+  /** The compressed set: part of the page in a single-file build, else fetched. */
+  private async bundledBytes(prefix: string): Promise<Uint8Array<ArrayBuffer>> {
+    const embedded = prefix === MUI_SET ? embeddedAssets()?.muiIconsGzipBase64 : undefined;
+    if (embedded) return decodeBase64Bytes(embedded);
+    const response = await this.request(this.bundledUrls[prefix]);
+    if (!response.ok) throw new Error(`${response.status} ${response.statusText} for ${this.bundledUrls[prefix]}`);
+    return new Uint8Array(await response.arrayBuffer());
   }
 
   private adopt(data: IconSetData): void {

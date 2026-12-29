@@ -29,13 +29,15 @@ bun run dev          # serves the editor on port 4780 (PORT=xxxx sets another)
 bun test             # unit tests
 bun run typecheck
 bun run bench        # render benchmark
-bun run build        # static export into dist/
+bun run build        # static export into dist/ (index.html is self-contained)
 ```
 
 Open <http://localhost:4780>. When that port is taken, the server picks another one
 and prints it; `PORT=5000 bun run dev` sets it yourself. Keep to one port: the browser
 stores settings and unsaved designs per address. `bun run dev` bundles the TypeScript
-on the fly, so there is no build step while developing. To try Slate or a design on a
+on the fly, so there is no build step while developing. `bun run build` also writes a
+self-contained `dist/index.html` that runs by opening it directly from disk or sharing that
+one file; projects, screens from code and Live still need the server. To try Slate or a design on a
 phone or another device on the same Wi-Fi, start with `bun run dev --host` (or
 `HOST=0.0.0.0 bun run dev`), open the printed `Network:` URL, and use **Share on
 local network** to copy a review link on that address.

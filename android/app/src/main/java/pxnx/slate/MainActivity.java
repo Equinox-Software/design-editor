@@ -314,7 +314,7 @@ public class MainActivity extends Activity {
                             "{\"error\":\"not available in the Slate Android app\"}"
                                     .getBytes(StandardCharsets.UTF_8)));
         }
-        if (path.equals("/data/mui-icons.json.gz")) {
+        if (path.equals("/data/icons-ic.json.gz")) {
             return muiIconsAsset();
         }
         String file = path.equals("/") ? "index.html" : path.substring(1);
@@ -338,11 +338,11 @@ public class MainActivity extends Activity {
                     200,
                     "OK",
                     new HashMap<>(),
-                    getAssets().open("data/mui-icons.json.gz"));
+                    getAssets().open("data/icons-ic.json.gz"));
         } catch (IOException ignored) {
             // fall through to the unpacked asset
         }
-        try (InputStream in = getAssets().open("data/mui-icons.json")) {
+        try (InputStream in = getAssets().open("data/icons-ic.json")) {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             try (GZIPOutputStream gzip = new GZIPOutputStream(bytes)) {
                 byte[] buffer = new byte[8192];
@@ -359,7 +359,7 @@ public class MainActivity extends Activity {
                     new HashMap<>(),
                     new ByteArrayInputStream(bytes.toByteArray()));
         } catch (IOException error) {
-            return notFound("Not found: data/mui-icons.json.gz");
+            return notFound("Not found: data/icons-ic.json.gz");
         }
     }
 

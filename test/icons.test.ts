@@ -107,6 +107,25 @@ describe("MUI names", () => {
     }
   });
 
+  test("uses the embedded catalog in a single-file build without fetching", async () => {
+    const bytes = new Uint8Array(await Bun.file(MATERIAL_ICONS).arrayBuffer());
+    const holder = globalThis as unknown as { __SLATE_ASSETS__?: { muiIconsGzipBase64?: string } };
+    const previous = holder.__SLATE_ASSETS__;
+    holder.__SLATE_ASSETS__ = { muiIconsGzipBase64: Buffer.from(bytes).toString("base64") };
+    try {
+      const { fetch, calls } = fakeFetch([]);
+      const catalog = new IconCatalog({ fetch });
+      await catalog.loadCollection(MUI_SET);
+      expect(calls).toEqual([]);
+      expect(catalog.muiNames()).toHaveLength(2202);
+      expect(catalog.glyph(muiIcon("Home"))?.body).toStartWith("<path");
+    } finally {
+      if (previous === undefined) delete holder.__SLATE_ASSETS__;
+      else holder.__SLATE_ASSETS__ = previous;
+    }
+  });
+
+
   test("brand and newer icons come from other sets", () => {
     expect(muiIcon("GitHub", "outlined")).toEqual({ set: "mdi", name: "github" });
     expect(muiIcon("EditSquare", "outlined")).toEqual({ set: "material-symbols", name: "edit-square-outline" });

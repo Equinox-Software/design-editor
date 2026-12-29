@@ -84,7 +84,7 @@ describe("dev server startup and static serving", () => {
     expect(page.headers.get("content-type")).toContain("text/markdown");
     expect(await page.text()).toContain("Visual identity");
     expect((await fetch(new URL("api/docs/not-a-page", server.url))).status).toBe(404);
-    const icons = await fetch(new URL("data/mui-icons.json.gz", server.url));
+    const icons = await fetch(new URL("data/icons-ic.json.gz", server.url));
     expect(icons.status).toBe(200);
     expect((await icons.arrayBuffer()).byteLength).toBeGreaterThan(10_000);
   });

@@ -57,17 +57,21 @@ export function addDevice(list: readonly DeviceSize[], { label, w, h }: Omit<Dev
 let current: readonly DeviceSize[] = DEFAULT_DEVICES;
 export const devices = (): readonly DeviceSize[] => current;
 
-export function loadDevices(storage: Pick<Storage, "getItem">): void {
+export function loadDevices(storage: Pick<Storage, "getItem"> | null): void {
   try {
-    current = readDevices(JSON.parse(storage.getItem(KEY) ?? "null"));
+    current = readDevices(JSON.parse(storage?.getItem(KEY) ?? "null"));
   } catch {
     current = readDevices(null);
   }
 }
 
-export function setDevices(storage: Pick<Storage, "setItem">, list: readonly DeviceSize[]): void {
+export function setDevices(storage: Pick<Storage, "setItem"> | null, list: readonly DeviceSize[]): void {
   current = readDevices(list);
-  storage.setItem(KEY, JSON.stringify(current));
+  try {
+    storage?.setItem(KEY, JSON.stringify(current));
+  } catch {
+    // Storage may be full or unavailable; the list still applies until the page closes.
+  }
 }
 
 export const sizeText = ({ w, h }: { w: number; h: number }): string => `${w} × ${h}`;

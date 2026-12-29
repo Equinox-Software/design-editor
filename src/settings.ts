@@ -4,6 +4,7 @@
 import type { AgentInfo } from "./coding-agents.ts";
 import type { Look } from "./looks.ts";
 import { lookSelect } from "./projects.ts";
+import { brandMarkSrc } from "./brand.ts";
 
 export interface Settings {
   snapCenters: boolean;
@@ -60,17 +61,21 @@ export function readSettings(raw: unknown): Settings {
 
 const KEY = "slate.settings";
 
-export function loadSettings(storage: Pick<Storage, "getItem">): Settings {
+export function loadSettings(storage: Pick<Storage, "getItem"> | null): Settings {
   try {
-    return readSettings(JSON.parse(storage.getItem(KEY) ?? "null"));
+    return readSettings(JSON.parse(storage?.getItem(KEY) ?? "null"));
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
 }
 
-export function saveSettings(storage: Pick<Storage, "setItem">, settings: Settings): void {
+export function saveSettings(storage: Pick<Storage, "setItem"> | null, settings: Settings): void {
   const changed = Object.entries(settings).filter(([key, value]) => value !== DEFAULT_SETTINGS[key as keyof Settings]);
-  storage.setItem(KEY, JSON.stringify(Object.fromEntries(changed)));
+  try {
+    storage?.setItem(KEY, JSON.stringify(Object.fromEntries(changed)));
+  } catch {
+    // Storage may be full or unavailable (for example from a local file).
+  }
 }
 
 // ------------------------------------------------------------ the page
@@ -84,13 +89,18 @@ interface Row {
   control: { kind: "switch"; key: BooleanKey } | { kind: "number"; key: NumberKey; unit: string } | { kind: "choice"; key: "codeLanguage"; options: Array<{ id: string; label: string }> };
 }
 
+type SectionGroup = "Editor" | "Projects" | "Appearance" | "Help";
+
 interface Section {
   id: string;
+  group: SectionGroup;
   title: string;
   description: string;
   /** Inline SVG body, 16 x 16. */
   icon: string;
   rows: Row[];
+  /** What a section shows besides its rows. */
+  content?: (sources: SettingsSources) => HTMLElement[];
 }
 
 const ICONS = {
@@ -102,12 +112,19 @@ const ICONS = {
   font: '<path d="M4 13 8 3l4 10M5.4 9.5h5.2"/>',
   bell: '<path d="M4 7a4 4 0 0 1 8 0c0 3 1.2 4 1.2 4H2.8S4 10 4 7zM6.7 13.3a1.5 1.5 0 0 0 2.6 0"/>',
   app: '<path d="M8 2.5v7.5M4.8 7 8 10.2 11.2 7M3 13.3h10"/>',
+  appearance: '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11M8 8l3.8-3.8"/>',
+  changelog: '<path d="M8 3.5v9M3.5 8h9"/><circle cx="8" cy="8" r="5.5"/>',
   help: '<circle cx="8" cy="8" r="5.5"/><path d="M6.3 6.3a1.8 1.8 0 1 1 2.7 1.5c-.6.4-1 .8-1 1.7M8 11.4h.1"/>',
 } as const;
+
+const GROUPS: SectionGroup[] = ["Editor", "Projects", "Appearance", "Help"];
+
+const LOOK_HINT = "Shows buttons, fields and other components the way this UI library draws them. The designs keep their own values.";
 
 const PAGE: Section[] = [
   {
     id: "canvas",
+    group: "Editor",
     title: "Canvas",
     description: "Snapping, guides and the dot grid while designing.",
     icon: ICONS.canvas,
@@ -118,9 +135,16 @@ const PAGE: Section[] = [
       { label: "Dot grid", control: { kind: "switch", key: "showGrid" } },
       { label: "Link labels", hint: "Shows on linked layers which screen they lead to.", control: { kind: "switch", key: "showLinks" } },
     ],
+    content: ({ look, project }) => {
+      const general = look?.();
+      if (!general) return [];
+      const select = lookSelect(general.value, (chosen) => chosen && general.set(chosen), null);
+      return [line("Component look", project?.() ? "For designs whose project has no look of its own." : LOOK_HINT, select)];
+    },
   },
   {
     id: "keyboard",
+    group: "Editor",
     title: "Keyboard",
     description: "How far the arrow keys move layers.",
     icon: ICONS.keyboard,
@@ -131,6 +155,7 @@ const PAGE: Section[] = [
   },
   {
     id: "notifications",
+    group: "Editor",
     title: "Notifications",
     description: "What you hear about while you look at something else.",
     icon: ICONS.bell,
@@ -138,6 +163,7 @@ const PAGE: Section[] = [
   },
   {
     id: "files",
+    group: "Projects",
     title: "Project files",
     description: "Saving designs back to their project and noticing other versions.",
     icon: ICONS.files,
@@ -146,6 +172,28 @@ const PAGE: Section[] = [
       { label: "Autosave interval", hint: "Seconds to wait after an edit before saving automatically.", control: { kind: "number", key: "autoSaveInterval", unit: "s" } },
       { label: "Notice changes by others", hint: "Looks for a newer version of the open file when you come back to this window.", control: { kind: "switch", key: "checkFile" } },
     ],
+  },
+  {
+    id: "appearance",
+    group: "Appearance",
+    title: "Theme and screens",
+    description: "Light, dark and company themes, the preview and screens from code.",
+    icon: ICONS.appearance,
+    rows: [],
+    content: ({ links }) => linkList(true, [["theme", "Theme and screens", "Colors, dark mode, preview sizes and screens from code", ICONS.appearance, links?.theme]]),
+  },
+  {
+    id: "resources",
+    group: "Help",
+    title: "Documentation and shortcuts",
+    description: "Guides for every feature, what changed recently and the full shortcut list.",
+    icon: ICONS.help,
+    rows: [],
+    content: ({ links }) => linkList(false, [
+      ["docs", "Documentation", "All guides in the Docs view", ICONS.files, links?.docs],
+      ["changelog", "Changelog", "What changed and when", ICONS.changelog, links?.changelog],
+      ["shortcuts", "Keyboard shortcuts", "Every key in one table", ICONS.keyboard, links?.shortcuts],
+    ]),
   },
 ];
 
@@ -215,8 +263,119 @@ function iconSvg(body: string): SVGSVGElement {
   return svg;
 }
 
+function line(label: string, hint: string | undefined, control: HTMLElement, tag: "label" | "div" = "label"): HTMLElement {
+  const row = document.createElement(tag);
+  row.className = "settings-row";
+  const text = document.createElement("span");
+  text.className = "settings-label";
+  text.textContent = label;
+  if (hint) {
+    const small = document.createElement("small");
+    small.textContent = hint;
+    text.appendChild(small);
+  }
+  row.append(text, control);
+  return row;
+}
+
+function smallButton(text: string, run: () => void): HTMLElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "ghost-btn small";
+  button.textContent = text;
+  button.addEventListener("click", run);
+  return button;
+}
+
+type LinkEntry = [id: string, label: string, hint: string, glyph: string, run: (() => void) | undefined];
+
+function linkButton([id, label, hint, glyph, run]: LinkEntry): HTMLElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "settings-link";
+  button.dataset.link = id;
+  const mark = document.createElement("span");
+  mark.className = "settings-link-icon";
+  mark.appendChild(iconSvg(glyph));
+  const copy = document.createElement("span");
+  const name = document.createElement("strong");
+  name.textContent = label;
+  const small = document.createElement("small");
+  small.textContent = hint;
+  copy.append(name, small);
+  const arrow = document.createElement("span");
+  arrow.className = "settings-link-arrow";
+  arrow.textContent = "›";
+  button.append(mark, copy, arrow);
+  button.addEventListener("click", run!);
+  return button;
+}
+
+/** Links to other places, without those that lead nowhere here. */
+function linkList(isSingle: boolean, entries: LinkEntry[]): HTMLElement[] {
+  const shown = entries.filter(([, , , , run]) => run);
+  if (shown.length === 0) return [];
+  const grid = document.createElement("div");
+  grid.className = `settings-links${isSingle ? " single" : ""}`;
+  grid.append(...shown.map(linkButton));
+  return [grid];
+}
+
+/** Sections that depend on the open design or on what this machine offers. */
+function extraSections(sources: SettingsSources): Section[] {
+  const { devices, font, openRequirements } = sources;
+  const project = sources.project?.();
+  const agents = sources.agents?.();
+  const install = sources.install?.();
+  const found: Section[] = [];
+  const add = (section: Omit<Section, "rows">): void => void found.push({ ...section, rows: [] });
+  if (project) {
+    add({
+      id: "project", group: "Projects", title: `Project ${project.name}`, description: "Kept with the project, for everyone who opens it.", icon: ICONS.files,
+      content: () => {
+        const lines = [line("Component look", LOOK_HINT, lookSelect(project.look, project.setLook, "As in all designs"))];
+        if (project.gitRow) lines.push(line("Git repository", "Pushes the saved versions to GitHub, GitLab, Bitbucket or any other git server.", project.gitRow(), "div"));
+        return lines;
+      },
+    });
+  }
+  if (openRequirements) {
+    add({
+      id: "requirements", group: "Projects", title: "Jira and Confluence", description: "What the screens are built for.", icon: ICONS.files,
+      content: () => [line("Epics, stories and requirements", "Connect your site and see which of them the design covers.", smallButton("Open requirements", openRequirements))],
+    });
+  }
+  if (agents) {
+    add({
+      id: "agents", group: "Projects", title: "Coding agents", description: "Agents that work on designs from outside the editor.", icon: ICONS.code,
+      content: () => {
+        const status = document.createElement("span");
+        status.className = "settings-value";
+        status.textContent = agents.t3 ? "Found" : "Not installed";
+        const copies = mcpSetups(agents).map(({ label, hint, what, text }) => line(`MCP for ${label}`, hint, smallButton(`Copy ${what.toLowerCase()}`, () => sources.copy?.(text, what))));
+        return [line("T3 Code", "Its agents can work on a design of a project: choose T3 Code in the agent panel.", status), ...copies];
+      },
+    });
+  }
+  if (devices) {
+    add({
+      id: "devices", group: "Appearance", title: "Devices", description: "The screens this browser designs for.", icon: ICONS.devices,
+      content: () => [line("Sizes to design for", "For the preview, the checks and screens drawn from code.", devices(), "div")],
+    });
+  }
+  if (font) add({ id: "font", group: "Appearance", title: "Font", description: "The typeface of the editor, of pictures and of PDFs.", icon: ICONS.font, content: () => [font()] });
+  if (install) {
+    add({
+      id: "app", group: "Help", title: "Slate as an app", description: "Its own window and icon.", icon: ICONS.app,
+      content: () => [line("Install", "Opens .slate files, and starts without a network.", smallButton("Install", install))],
+    });
+  }
+  return found;
+}
+
 export function createSettingsView(container: HTMLElement, read: () => Settings, change: (settings: Settings) => void, sources: SettingsSources = {}): SettingsView {
   const set = (values: Partial<Settings>): void => change(readSettings({ ...read(), ...values }));
+  let activeId = PAGE[0].id;
 
   const controlFor = ({ label, control }: Row): HTMLElement => {
     const value = read()[control.key];
@@ -256,165 +415,141 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
     return wrap;
   };
 
-  const card = ({ id, title, description, icon }: Omit<Section, "rows">, lines: HTMLElement[]): HTMLElement => {
-    const element = document.createElement("section");
-    element.className = "settings-card";
-    element.dataset.section = id;
-    const head = document.createElement("header");
-    head.className = "settings-card-head";
-    const mark = document.createElement("span");
-    mark.className = "settings-icon";
-    mark.appendChild(iconSvg(icon));
-    const titles = document.createElement("div");
-    const heading = document.createElement("h3");
-    heading.textContent = title;
-    const text = document.createElement("p");
-    text.textContent = description;
-    titles.append(heading, text);
-    head.append(mark, titles);
-    element.append(head, ...lines);
-    return element;
-  };
+  const render = (focusNav = false): void => {
+    const page = [...PAGE, ...extraSections(sources)];
+    const entry = page.find((section) => section.id === activeId) ?? PAGE[0];
+    const isLinks = entry.id === "appearance" || entry.id === "resources";
 
-  const line = (label: string, hint: string | undefined, control: HTMLElement, tag: "label" | "div" = "label"): HTMLElement => {
-    const row = document.createElement(tag);
-    row.className = "settings-row";
-    const text = document.createElement("span");
-    text.className = "settings-label";
-    text.textContent = label;
-    if (hint) {
-      const small = document.createElement("small");
-      small.textContent = hint;
-      text.appendChild(small);
+    const layout = document.createElement("div");
+    layout.className = "settings-layout";
+
+    const sidebar = document.createElement("aside");
+    sidebar.className = "settings-sidebar";
+    const brand = document.createElement("div");
+    brand.className = "settings-brand";
+    const mark = document.createElement("img");
+    mark.className = "brand-mark";
+    mark.src = brandMarkSrc();
+    mark.alt = "";
+    mark.width = 24;
+    mark.height = 24;
+    const brandText = document.createElement("div");
+    const brandName = document.createElement("strong");
+    brandName.textContent = "Slate";
+    const brandSub = document.createElement("span");
+    brandSub.textContent = "Workspace settings";
+    brandText.append(brandName, brandSub);
+    brand.append(mark, brandText);
+
+    const nav = document.createElement("nav");
+    nav.className = "settings-nav";
+    nav.setAttribute("aria-label", "Workspace settings sections");
+    const navButtons: HTMLButtonElement[] = [];
+    for (const group of GROUPS) {
+      const sections = page.filter((section) => section.group === group);
+      if (sections.length === 0) continue;
+      const groupEl = document.createElement("div");
+      groupEl.className = "settings-nav-group";
+      const label = document.createElement("span");
+      label.className = "settings-nav-group-label";
+      label.textContent = group;
+      groupEl.appendChild(label);
+      for (const section of sections) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "settings-nav-btn";
+        button.dataset.target = section.id;
+        if (section.id === activeId) button.setAttribute("aria-current", "page");
+        const icon = document.createElement("span");
+        icon.className = "settings-nav-icon";
+        icon.appendChild(iconSvg(section.icon));
+        const name = document.createElement("span");
+        name.className = "settings-nav-label";
+        name.textContent = section.title;
+        button.title = section.title;
+        if (section.rows.length > 0) {
+          const meta = document.createElement("span");
+          meta.className = "settings-nav-meta";
+          meta.textContent = String(section.rows.length);
+          button.append(icon, name, meta);
+        } else {
+          button.append(icon, name);
+        }
+        button.addEventListener("click", () => {
+          if (activeId === section.id) return;
+          activeId = section.id;
+          render(true);
+        });
+        groupEl.appendChild(button);
+        navButtons.push(button);
+      }
+      nav.appendChild(groupEl);
     }
-    row.append(text, control);
-    return row;
-  };
+    nav.addEventListener("keydown", (event) => {
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+      const index = navButtons.indexOf(document.activeElement as HTMLButtonElement);
+      if (index < 0) return;
+      event.preventDefault();
+      let next = index;
+      if (event.key === "ArrowDown") next = (index + 1) % navButtons.length;
+      else if (event.key === "ArrowUp") next = (index - 1 + navButtons.length) % navButtons.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = navButtons.length - 1;
+      navButtons[next].focus();
+    });
+    sidebar.append(brand, nav);
 
-  const render = (): void => {
+    const main = document.createElement("div");
+    main.className = "settings-main";
     const header = document.createElement("header");
     header.className = "settings-hero";
     const eyebrow = document.createElement("div");
     eyebrow.className = "settings-eyebrow";
-    const mark = document.createElement("img");
-    mark.className = "brand-mark";
-    mark.src = "./favicon.svg";
-    mark.alt = "";
-    mark.width = 22;
-    mark.height = 22;
     const eyebrowText = document.createElement("span");
-    eyebrowText.textContent = "Slate · workspace";
-    eyebrow.append(mark, eyebrowText);
+    eyebrowText.textContent = `Workspace · ${entry.group}`;
+    eyebrow.appendChild(eyebrowText);
+    const headingRow = document.createElement("div");
+    headingRow.className = "settings-heading";
+    const headingIcon = document.createElement("span");
+    headingIcon.className = "settings-icon settings-icon-heading";
+    headingIcon.appendChild(iconSvg(entry.icon));
+    const headingCopy = document.createElement("div");
+    headingCopy.className = "settings-heading-copy";
     const title = document.createElement("h2");
-    title.textContent = "Workspace settings";
+    title.textContent = entry.title;
     const intro = document.createElement("p");
-    intro.textContent = "Defaults for this browser. Project-specific choices such as the framework live on each project card.";
-    header.append(eyebrow, title, intro);
+    intro.textContent = entry.description;
+    headingCopy.append(title, intro);
+    headingRow.append(headingIcon, headingCopy);
+    header.append(eyebrow, headingRow);
 
-    const grid = document.createElement("div");
-    grid.className = "settings-grid";
-    const open = sources.project?.() ?? null;
-    const general = sources.look?.();
-    const what = "Shows buttons, fields and other components the way this UI library draws them. The designs keep their own values.";
-    if (open) {
-      const lines = [line("Component look", what, lookSelect(open.look, open.setLook, "As in all designs"))];
-      if (open.gitRow) lines.push(line("Git repository", "Pushes the saved versions to GitHub, GitLab, Bitbucket or any other git server.", open.gitRow(), "div"));
-      grid.appendChild(card({ id: "project", title: `Project ${open.name}`, description: "Kept with the project, for everyone who opens it.", icon: ICONS.files }, lines));
-    }
-    for (const entry of PAGE) {
-      const lines = entry.rows.map((row) => line(row.label, row.hint, controlFor(row)));
-      if (entry.id === "canvas" && general) {
-        const select = lookSelect(general.value, (look) => look && general.set(look), null);
-        lines.push(line("Component look", open ? "For designs whose project has no look of its own." : what, select));
-      }
-      grid.appendChild(card(entry, lines));
-    }
-    if (sources.devices) grid.appendChild(card({ id: "devices", title: "Devices", description: "The screens this browser designs for.", icon: ICONS.devices }, [line("Sizes to design for", "For the preview, the checks and screens drawn from code.", sources.devices(), "div")]));
-    if (sources.font) grid.appendChild(card({ id: "font", title: "Font", description: "The typeface of the editor, of pictures and of PDFs.", icon: ICONS.font }, [sources.font()]));
-    const agents = sources.agents?.();
-    if (agents) {
-      const status = document.createElement("span");
-      status.className = "settings-value";
-      status.textContent = agents.t3 ? "Found" : "Not installed";
-      const copies = mcpSetups(agents).map(({ label, hint, what, text }) => {
-        const copy = document.createElement("button");
-        copy.type = "button";
-        copy.className = "ghost-btn small";
-        copy.textContent = `Copy ${what.toLowerCase()}`;
-        copy.addEventListener("click", () => sources.copy?.(text, what));
-        return line(`MCP for ${label}`, hint, copy);
-      });
-      grid.appendChild(card({ id: "agents", title: "Coding agents", description: "Agents that work on designs from outside the editor.", icon: ICONS.code }, [line("T3 Code", "Its agents can work on a design of a project: choose T3 Code in the agent panel.", status), ...copies]));
-    }
-    const opener = (text: string, open: () => void): HTMLElement => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "ghost-btn small";
-      button.textContent = text;
-      button.addEventListener("click", open);
-      return button;
-    };
-    if (sources.openRequirements) {
-      const requirements = line("Epics, stories and requirements", "Connect your site and see which of them the design covers.", opener("Open requirements", sources.openRequirements));
-      grid.appendChild(card({ id: "requirements", title: "Jira and Confluence", description: "What the screens are built for.", icon: ICONS.files }, [requirements]));
-    }
-
-    const install = sources.install?.();
-    if (install) grid.appendChild(card({ id: "app", title: "Slate as an app", description: "Its own window and icon.", icon: ICONS.app }, [line("Install", "Opens .slate files, and starts without a network.", opener("Install", install))]));
-
-    const help = document.createElement("section");
-    help.className = "settings-card settings-card-help";
-    help.dataset.section = "resources";
-    const helpHead = document.createElement("header");
-    helpHead.className = "settings-card-head";
-    const helpIcon = document.createElement("span");
-    helpIcon.className = "settings-icon";
-    helpIcon.appendChild(iconSvg(ICONS.help));
-    const helpTitles = document.createElement("div");
-    const helpTitle = document.createElement("h3");
-    helpTitle.textContent = "Documentation and resources";
-    const helpDescription = document.createElement("p");
-    helpDescription.textContent = "Guides for every feature, what changed recently and the full shortcut list.";
-    helpTitles.append(helpTitle, helpDescription);
-    helpHead.append(helpIcon, helpTitles);
-    help.appendChild(helpHead);
-    const linkGrid = document.createElement("div");
-    linkGrid.className = "settings-links";
-    const addLink = (id: string, label: string, hint: string, glyph: string, run?: () => void): void => {
-      if (!run) return;
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "settings-link";
-      button.dataset.link = id;
-      const mark = document.createElement("span");
-      mark.className = "settings-link-icon";
-      mark.appendChild(iconSvg(glyph));
-      const copy = document.createElement("span");
-      const name = document.createElement("strong");
-      name.textContent = label;
-      const small = document.createElement("small");
-      small.textContent = hint;
-      copy.append(name, small);
-      const arrow = document.createElement("span");
-      arrow.className = "settings-link-arrow";
-      arrow.textContent = "›";
-      button.append(mark, copy, arrow);
-      button.addEventListener("click", run);
-      linkGrid.appendChild(button);
-    };
-    addLink("docs", "Documentation", "All guides in the Docs view", '<path d="M3 2.5h6l4 4v7H3z"/><path d="M9 2.5v4h4M5.5 8.5h5M5.5 11h3.5"/>', sources.links?.docs);
-    addLink("changelog", "Changelog", "What changed and when", '<path d="M8 3.5v9M3.5 8h9"/><circle cx="8" cy="8" r="5.5"/>', sources.links?.changelog);
-    addLink("shortcuts", "Keyboard shortcuts", "Every key in one table", ICONS.keyboard, sources.links?.shortcuts);
-    addLink("theme", "Theme and screens", "Colors, dark mode, preview sizes and screens from code", '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11M8 8l3.8-3.8"/>', sources.links?.theme);
-    if (linkGrid.childElementCount > 0) help.appendChild(linkGrid);
-    grid.appendChild(help);
-    if (linkGrid.childElementCount === 0) help.remove();
+    const card = document.createElement("section");
+    card.className = `settings-card ${isLinks ? "settings-card-single" : "settings-section-card"}`;
+    card.dataset.section = entry.id;
+    card.append(...entry.rows.map((row) => line(row.label, row.hint, controlFor(row))), ...(entry.content?.(sources) ?? []));
 
     const footer = document.createElement("footer");
     footer.className = "settings-footer";
     const note = document.createElement("span");
     note.className = "settings-saved";
     note.textContent = "Changes are saved automatically in this browser.";
+    const actions = document.createElement("div");
+    actions.className = "settings-footer-actions";
+    if (entry.rows.length > 0) {
+      const resetSection = document.createElement("button");
+      resetSection.type = "button";
+      resetSection.className = "ghost-btn";
+      resetSection.textContent = "Reset this section";
+      const current = read();
+      resetSection.disabled = entry.rows.every((row) => current[row.control.key] === DEFAULT_SETTINGS[row.control.key]);
+      resetSection.addEventListener("click", () => {
+        const values: Record<string, unknown> = {};
+        for (const row of entry.rows) values[row.control.key] = DEFAULT_SETTINGS[row.control.key];
+        change(readSettings({ ...read(), ...values }));
+        render();
+      });
+      actions.appendChild(resetSection);
+    }
     const reset = document.createElement("button");
     reset.type = "button";
     reset.className = "ghost-btn";
@@ -423,8 +558,12 @@ export function createSettingsView(container: HTMLElement, read: () => Settings,
       change({ ...DEFAULT_SETTINGS });
       render();
     });
-    footer.append(note, reset);
-    container.replaceChildren(header, grid, footer);
+    actions.appendChild(reset);
+    footer.append(note, actions);
+    main.append(header, card, footer);
+    layout.append(sidebar, main);
+    container.replaceChildren(layout);
+    if (focusNav) nav.querySelector<HTMLButtonElement>(`[data-target="${activeId}"]`)?.focus();
   };
   return {
     render,

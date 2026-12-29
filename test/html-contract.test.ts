@@ -51,6 +51,7 @@ describe("index.html and main.ts contract", () => {
     expect(html).toContain('class="brand-lockup"');
     expect(html).toContain('class="brand-mark"');
     expect(html).toContain('class="brand-word">Slate</span>');
+    expect(html).toContain('class="palette-foot"');
     expect(html).toContain('id="ruler-top"');
     expect(html).toContain('id="ruler-left"');
     for (const file of ["styles.css", "favicon.svg"]) {

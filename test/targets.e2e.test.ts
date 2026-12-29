@@ -75,7 +75,7 @@ describe("desktop packaging assets", () => {
     expect(bridge.length).toBeGreaterThan(100);
     expect(bridge).toContain("slate-live");
     expect(bridge).not.toMatch(/^\s*import\s/m);
-    expect((await stat(join(assets, "data", "mui-icons.json.gz"))).size).toBeGreaterThan(10_000);
+    expect((await stat(join(assets, "data", "icons-ic.json.gz"))).size).toBeGreaterThan(10_000);
     const samples = await readdir(join(assets, "samples"));
     expect(samples).toContain("moonbox.slate");
     expect(samples).toContain("shop-flow.slate");
@@ -154,7 +154,7 @@ describe("Android app and static asset contract", () => {
     expect(java).toContain("a[download]");
     expect(java).toContain('"docs/index.json"');
     expect(java).toContain('"docs/" + slug + ".md"');
-    expect(java).toContain('"data/mui-icons.json.gz"');
+    expect(java).toContain('"data/icons-ic.json.gz"');
     expect(java).toContain('file.contains("..")');
     expect(java).toContain("not available in the Slate Android app");
     expect(java).toContain("GZIPOutputStream");
@@ -162,7 +162,7 @@ describe("Android app and static asset contract", () => {
 
   test("the static build contains every asset file MainActivity expects", async () => {
     const entries = await listDocs(join(REPO_ROOT, "docs"));
-    for (const file of ["index.html", "styles.css", "app.js", "favicon.svg", "docs/index.json", "data/mui-icons.json.gz", "docs/assets/slate-lockup.svg"]) {
+    for (const file of ["index.html", "styles.css", "app.js", "favicon.svg", "docs/index.json", "data/icons-ic.json.gz", "docs/assets/slate-lockup.svg"]) {
       expect((await stat(join(staticOut, file))).size).toBeGreaterThan(0);
     }
     for (const entry of entries) {
@@ -190,7 +190,7 @@ describe("Android app and static asset contract", () => {
 
   test("the Android payload checks app.js, docs, brand and icons in CI", async () => {
     const workflow = await readFile(join(REPO_ROOT, ".github", "workflows", "release.yml"), "utf8");
-    for (const file of ["assets/index.html", "assets/styles.css", "assets/app.js", "assets/favicon.svg", "assets/docs/index.json", "assets/data/mui-icons.json.gz"]) {
+    for (const file of ["assets/index.html", "assets/styles.css", "assets/app.js", "assets/favicon.svg", "assets/docs/index.json", "assets/data/icons-ic.json.gz"]) {
       expect(workflow).toContain(file);
     }
     expect(workflow).toContain('assets/docs/index.json | grep -q');

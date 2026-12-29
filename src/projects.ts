@@ -4,6 +4,7 @@
 // workspace's git history and the codebase it is connected to, and the wizard
 // creates a project from a template or imports one from git or a local folder.
 
+import { brandMarkSrc } from "./brand.ts";
 import { FRAMEWORKS, frameworkLabel, type Framework } from "./components.ts";
 import { alertBox, say, type Toast } from "./alert.ts";
 import { devices } from "./devices.ts";
@@ -233,6 +234,32 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
   return node;
 }
 
+const ICON_PATHS = {
+  file: "M4.2 1.8h5l3 3v9.4H4.2zM9.2 1.8v3h3",
+  folder: "M1.8 12.6V3.6c0-.5.4-.9.9-.9h3.4l1.5 1.7h5.7c.5 0 .9.4.9.9v7.3c0 .5-.4.9-.9.9H2.7a.9.9 0 0 1-.9-.9z",
+  refresh: "M13.2 8a5.2 5.2 0 1 1-1.5-3.6M13.2 2.4v3.2H10",
+  history: "M8 2.2a5.8 5.8 0 1 0 0 11.6A5.8 5.8 0 0 0 8 2.2zM8 4.8V8l2.1 1.4",
+};
+
+function icon(name: keyof typeof ICON_PATHS, className = "projects-icon"): SVGSVGElement {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg") as SVGSVGElement;
+  svg.setAttribute("class", className);
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", ICON_PATHS[name]);
+  svg.appendChild(path);
+  return svg;
+}
+
+function projectInitial(name: string): string {
+  return (name.match(/[A-Za-z0-9]/)?.[0] ?? name.trim().charAt(0) ?? "#").toUpperCase();
+}
+
+function isFileProtocol(): boolean {
+  return typeof location !== "undefined" && location.protocol === "file:";
+}
+
 function field(label: string, control: HTMLElement): HTMLElement {
   const wrap = el("label", "wizard-field");
   wrap.appendChild(el("span", "wizard-label", label));
@@ -381,11 +408,14 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     for (const entry of entries) {
       const item = el("li", "history-entry");
       const row = el("div", "history-row");
-      row.append(
+      const main = el("div", "history-main");
+      main.append(
         el("span", "history-hash", entry.short),
         el("span", "history-subject", entry.subject),
         el("span", "history-date", formatRelativeDate(entry.date)),
       );
+      const actions = el("div", "history-actions");
+      row.append(main);
 
       const body = el("pre", "history-diff");
       body.hidden = true;
@@ -452,9 +482,10 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
             (cause) => hooks.toast(message(cause), "error"),
           );
         });
-        row.append(compare);
+        actions.append(compare);
       }
-      row.append(diff, restore);
+      actions.append(diff, restore);
+      row.append(actions);
       item.append(row, body);
       list.appendChild(item);
     }
@@ -780,34 +811,40 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
   /** Opens the running web app, or asks where it runs. */
   const renderLive = (project: ProjectInfo): HTMLElement => {
     const row = el("div", "project-live");
+    row.appendChild(el("span", "codebase-label", "Live app"));
+    const body = el("div", "project-live-value");
     const edit = (): void => {
-      const form = el("form", "project-live");
+      const form = el("form", "project-live-form");
       const input = el("input", "code-filter");
       Object.assign(input, { type: "text", placeholder: "http://localhost:3000", value: project.liveUrl ?? "", spellcheck: false });
       input.setAttribute("aria-label", `Address of the running web app of ${project.name}`);
       const save = el("button", "ghost-btn small", "Save");
       save.type = "submit";
-      form.append(input, save);
+      const cancel = el("button", "link-btn", "Cancel");
+      cancel.type = "button";
+      cancel.addEventListener("click", () => form.replaceWith(body));
+      form.append(input, save, cancel);
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         void setLiveUrl(project.name, input.value);
       });
-      row.replaceWith(form);
+      body.replaceWith(form);
       input.focus();
     };
     const action = el("button", project.liveUrl ? "ghost-btn small" : "link-btn", project.liveUrl ? "Open live app" : "Add live app address");
     action.type = "button";
     action.addEventListener("click", () => (project.liveUrl ? hooks.openLive?.(project.liveUrl) : edit()));
-    row.append(action);
+    body.append(action);
     if (project.liveUrl) {
-      const address = el("code", "codebase-path", project.liveUrl);
+      const address = el("code", "codebase-path project-live-url", project.liveUrl);
       address.title = project.liveUrl;
       const change = el("button", "link-btn");
       change.type = "button";
       showGlyph(change, "pencil", "Change the address");
       change.addEventListener("click", edit);
-      row.append(address, change);
+      body.append(address, change);
     }
+    row.appendChild(body);
     return row;
   };
 
@@ -817,64 +854,135 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
     container.replaceChildren();
     const active = hooks.active();
 
-    const actions = el("div", "projects-actions");
-    const create = el("button", "primary-btn", "New project");
-    create.type = "button";
-    create.addEventListener("click", () => openWizard("new"));
-    const importProject = el("button", "ghost-btn");
-    showGlyph(importProject, "import", "Import project");
-    importProject.type = "button";
-    importProject.addEventListener("click", () => openWizard("git"));
-    const refresh = el("button", "ghost-btn");
-    showGlyph(refresh, "refresh", "Refresh");
-    refresh.type = "button";
-    refresh.addEventListener("click", () => void reload());
-    actions.append(create, importProject, refresh);
-    container.appendChild(actions);
-
-    if (payload) {
-      const root = el("div", "projects-root");
-      const count = payload.projects.length;
-      const path = el("code", undefined, payload.root);
-      path.title = payload.root;
-      root.append("Workspace", path, `${count} ${count === 1 ? "project" : "projects"}`);
-      container.appendChild(root);
+    if (!isFileProtocol()) {
+      const toolbar = el("div", "projects-toolbar");
+      const actions = el("div", "projects-actions");
+      const create = el("button", "primary-btn", "New project");
+      create.type = "button";
+      create.addEventListener("click", () => openWizard("new"));
+      const importProject = el("button", "ghost-btn");
+      showGlyph(importProject, "import", "Import project");
+      importProject.type = "button";
+      importProject.addEventListener("click", () => openWizard("git"));
+      const refresh = el("button", "icon-btn projects-refresh");
+      refresh.type = "button";
+      refresh.title = "Refresh projects";
+      refresh.setAttribute("aria-label", "Refresh projects");
+      refresh.appendChild(icon("refresh"));
+      refresh.addEventListener("click", () => void reload());
+      actions.append(create, importProject, refresh);
+      toolbar.appendChild(actions);
+      container.appendChild(toolbar);
     }
 
+    const content = el("div", "projects-content");
+    container.appendChild(content);
+
     if (loading && !payload) {
-      container.appendChild(skeleton("projects"));
+      content.appendChild(skeleton("projects"));
       return;
     }
     if (error) {
-      const note = alertBox("error", `Could not load projects: ${error}. Is the editor running through serve.ts?`);
-      container.appendChild(note);
+      if (isFileProtocol()) {
+        const box = el("div", "projects-offline");
+        const mark = el("span", "projects-offline-mark");
+        mark.setAttribute("aria-hidden", "true");
+        mark.appendChild(icon("folder", "projects-icon projects-offline-icon"));
+        const copy = el("div", "projects-offline-body");
+        const title = el("strong", "projects-offline-title", "Projects need the local server");
+        const text = el("p", "projects-offline-text", "This single-file copy works on its own. Workspace projects, versions and codebases need the Slate server - run ");
+        text.append(el("code", "projects-offline-command", "bun run dev"), " and open the editor there.");
+        copy.append(title, text);
+        box.append(mark, copy);
+        content.appendChild(box);
+        return;
+      }
+            const retry = el("button", "ghost-btn small", "Try again");
+      retry.type = "button";
+      retry.addEventListener("click", () => void reload());
+      content.appendChild(alertBox("error", `Could not load projects: ${error}. Is the editor running through serve.ts?`, retry));
       return;
     }
     if (!payload) return;
+
+    const count = payload.projects.length;
+    const designs = payload.projects.reduce((total, project) => total + project.files.length, 0);
+    const summary = el("section", "projects-summary");
+    summary.setAttribute("aria-label", "Workspace");
+    const summaryTop = el("div", "projects-summary-top");
+    summaryTop.appendChild(el("span", "projects-eyebrow", "Workspace"));
+    const stats = el("div", "projects-stats");
+    stats.append(
+      el("span", "projects-count", `${count} ${count === 1 ? "project" : "projects"}`),
+      el("span", "projects-stat-sep", "·"),
+      el("span", "projects-design-count", `${designs} ${designs === 1 ? "design" : "designs"}`),
+    );
+    summaryTop.appendChild(stats);
+    const rootRow = el("div", "projects-path-row");
+    const rootPath = el("code", "projects-root", payload.root);
+    rootPath.title = payload.root;
+    rootRow.append(icon("folder", "projects-icon projects-path-icon"), rootPath);
+    summary.append(summaryTop, rootRow);
+    content.appendChild(summary);
+
     if (payload.projects.length === 0) {
-      container.appendChild(el("div", "projects-note", "No projects yet. Create one from a template, or connect the code of an app to design with its real screens."));
+      const empty = el("div", "projects-empty");
+      const mark = el("img", "brand-mark projects-empty-mark") as HTMLImageElement;
+      mark.src = brandMarkSrc();
+      mark.alt = "";
+      mark.width = 36;
+      mark.height = 36;
+      empty.append(
+        mark,
+        el("strong", "projects-empty-title", "No projects yet"),
+        el("p", "projects-empty-copy", "Create one from a template, or connect the code of an app to design with its real screens."),
+      );
+      content.appendChild(empty);
       return;
     }
 
     const list = el("div", "projects-list");
     for (const project of payload.projects) {
+      const isActiveProject = active?.project === project.name;
       const card = el("section", "project-card");
+      card.classList.toggle("active", isActiveProject);
       const head = el("header", "project-head");
-      head.append(el("span", "project-name", project.name));
-      head.append(el("span", "project-meta", `${project.files.length} ${project.files.length === 1 ? "design" : "designs"}`));
+      const avatar = el("span", "project-avatar", projectInitial(project.name));
+      avatar.setAttribute("aria-hidden", "true");
+      const heading = el("div", "project-heading");
+      const totalSize = project.files.reduce((total, file) => total + file.size, 0);
+      const designMeta = `${project.files.length} ${project.files.length === 1 ? "design" : "designs"}`;
+      heading.append(
+        el("span", "project-name", project.name),
+        el("span", "project-meta", totalSize > 0 ? `${designMeta} · ${formatSize(totalSize)}` : designMeta),
+      );
+      head.append(avatar, heading);
+      if (isActiveProject) head.appendChild(el("span", "project-open-chip", "Open"));
       card.appendChild(head);
+
       if (project.files.length === 0) {
         card.appendChild(el("div", "project-empty", "No .slate designs in this project."));
+      } else {
+        const files = el("div", "project-files");
+        for (const file of project.files) {
+          const row = el("button", "project-file");
+          row.type = "button";
+          const isActiveFile = active?.project === project.name && active.path === file.path;
+          row.classList.toggle("active", isActiveFile);
+          if (isActiveFile) row.setAttribute("aria-current", "true");
+          row.append(
+            icon("file", "projects-icon project-file-icon"),
+            el("span", "project-file-name", file.path),
+            el("span", "project-file-size", formatSize(file.size)),
+          );
+          row.title = `${project.path}/${file.path}`;
+          row.addEventListener("click", () => void openProjectFile(project.name, file.path));
+          files.appendChild(row);
+        }
+        card.appendChild(files);
       }
-      for (const file of project.files) {
-        const row = el("button", "project-file");
-        row.type = "button";
-        row.classList.toggle("active", active?.project === project.name && active.path === file.path);
-        row.append(el("span", "project-file-name", file.path), el("span", "project-file-size", formatSize(file.size)));
-        row.title = `${project.path}/${file.path}`;
-        row.addEventListener("click", () => void openProjectFile(project.name, file.path));
-        card.appendChild(row);
-      }
+
+      const details = el("div", "project-details");
 
       const settings = el("div", "project-settings");
       settings.appendChild(el("span", "codebase-label", "Framework"));
@@ -890,16 +998,18 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
       }
       frameworkSelect.addEventListener("change", () => void changeFramework(project, frameworkSelect.value as Framework, frameworkSelect));
       settings.append(frameworkSelect);
-      card.appendChild(settings);
+      details.appendChild(settings);
 
       const codebase = el("div", "project-codebase");
+      codebase.appendChild(el("span", "codebase-label", "Codebase"));
+      const codebaseValue = el("div", "project-codebase-value");
       const connected = project.codebase;
       if (connected) {
-        const label = el("span", "codebase-label", "Codebase");
         const path = el("code", "codebase-path", connected.path);
         path.title = connected.path;
-        codebase.append(label, path);
-        if (!connected.exists) codebase.appendChild(el("span", "codebase-missing", "missing"));
+        codebaseValue.appendChild(path);
+        if (!connected.exists) codebaseValue.appendChild(el("span", "codebase-missing", "missing"));
+        const rowActions = el("span", "project-row-actions");
         const change = el("button", "link-btn");
         change.type = "button";
         showGlyph(change, "pencil", "Change", "Choose another folder");
@@ -908,27 +1018,31 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         remove.type = "button";
         showGlyph(remove, "unlink", "Disconnect", "Disconnect the codebase");
         remove.addEventListener("click", () => void disconnectCodebase(project.name));
-        codebase.append(change, remove);
+        rowActions.append(change, remove);
+        codebaseValue.appendChild(rowActions);
       } else {
         const connect = el("button", "ghost-btn small", "Connect codebase");
         connect.type = "button";
         connect.addEventListener("click", () => openCodebasePicker(project.name, ""));
-        codebase.appendChild(connect);
+        codebaseValue.appendChild(connect);
       }
-      card.appendChild(codebase);
+      codebase.appendChild(codebaseValue);
+      details.appendChild(codebase);
+
       if (connected?.exists && hooks.code) {
         const screens = el("div", "project-code");
         renderCode(screens, project);
-        card.appendChild(screens);
+        details.appendChild(screens);
       }
-      card.appendChild(renderLook(project));
-      if (hooks.openLive) card.appendChild(renderLive(project));
+      details.appendChild(renderLook(project));
+      if (hooks.openLive) details.appendChild(renderLive(project));
 
       if (hooks.gitRow) card.appendChild(hooks.gitRow(project.name));
 
       const versions = el("div", "project-history");
-      const historyButton = el("button", "ghost-btn small", "History");
+      const historyButton = el("button", "history-toggle");
       historyButton.type = "button";
+      historyButton.append(icon("history", "projects-icon history-toggle-icon"), el("span", "history-toggle-label", "History"));
       historyButton.setAttribute("aria-expanded", String(historyOpen.has(project.name)));
       const holder = el("div", "history-holder");
       historyButton.addEventListener("click", () => {
@@ -946,21 +1060,28 @@ export function createProjectsView(container: HTMLElement, hooks: ProjectHooks, 
         historyInto(holder, project.name);
       });
       versions.appendChild(historyButton);
-      card.appendChild(versions);
+      details.appendChild(versions);
       if (historyOpen.has(project.name)) {
         card.classList.add("history-open");
         versions.appendChild(holder);
         historyInto(holder, project.name);
       }
 
+      card.appendChild(details);
       list.appendChild(card);
     }
-    container.appendChild(list);
+    content.appendChild(list);
   };
 
   const reload = async (): Promise<void> => {
     if (pending) return pending;
     historyEntries.clear();
+    if (isFileProtocol()) {
+      loading = false;
+      error = "local-file";
+      render();
+      return;
+    }
     loading = true;
     error = null;
     render();

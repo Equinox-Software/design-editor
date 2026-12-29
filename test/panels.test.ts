@@ -4,6 +4,7 @@ import { createDoc, createNode } from "../src/model.ts";
 import { icons, parseIconSet } from "../src/icons.ts";
 import { join } from "node:path";
 import { Editor } from "../src/state.ts";
+import type { CheckFinding, CheckKind } from "../src/checks.ts";
 
 // panels.ts builds real elements - give it a DOM without a browser.
 function setupDom(): Document {
@@ -18,7 +19,7 @@ function setupDom(): Document {
 const doc = setupDom();
 const materialIcons = parseIconSet(new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "..", "data", "icons-ic.json.gz")).bytes())));
 icons.useSet(materialIcons);
-const { renderComments, renderInspector, renderLayers, renderScreens, renderTokens } = await import("../src/panels.ts");
+const { renderChecks, renderComments, renderInspector, renderLayers, renderScreens, renderTokens } = await import("../src/panels.ts");
 
 function makeEditor(): Editor {
   const design = createDoc("panels");
@@ -392,5 +393,108 @@ describe("adding in the screens panel", () => {
     const input = submit(container, ".add-screen", "Cart");
     expect(input.validationMessage).toContain("already a screen");
     expect(editor.doc.root).toHaveLength(2);
+  });
+});
+
+describe("checks panel", () => {
+  test("a clean design shows an all-clear overview and checked areas", () => {
+    const editor = makeEditor();
+    const container = div();
+    const summary = div();
+    renderChecks(editor, container, summary, () => [], () => {});
+    expect(summary.textContent).toBe("0 errors, 0 warnings");
+    const overview = container.querySelector<HTMLElement>(".checks-overview")!;
+    expect(overview).toBeTruthy();
+    expect(overview.dataset.status).toBe("ok");
+    expect(overview.querySelector(".checks-eyebrow")?.textContent).toBe("Accessibility audit");
+    expect(overview.querySelector(".checks-overview-title")?.textContent).toBe("All clear");
+    expect(overview.querySelector(".checks-overview-copy")?.textContent).toContain("No findings - contrast, text, sizes, links and viewports look fine.");
+    expect([...overview.querySelectorAll(".checks-stat")].map((chip) => chip.textContent)).toEqual(["0 errors", "0 warnings", "8 areas"]);
+    expect(container.querySelectorAll(".check-group")).toHaveLength(0);
+    expect(container.querySelector(".checks-covered-title")?.textContent).toBe("Checked areas");
+    expect([...container.querySelectorAll(".checks-covered-item strong")].map((item) => item.textContent)).toEqual([
+      "Contrast",
+      "Text",
+      "Layout",
+      "Targets",
+      "Viewports",
+      "Tokens",
+      "Flow",
+      "Libraries",
+    ]);
+  });
+
+  test("findings are grouped by area with severity pills and layer jumps", () => {
+    const editor = makeEditor();
+    const container = div();
+    const summary = div();
+    const jumped: string[] = [];
+    const findings: CheckFinding[] = [
+      { kind: "Contrast", severity: "error", message: 'Home: "Buy" has a contrast of 1.50:1', nodeId: "n1" },
+      { kind: "Contrast", severity: "warning", message: 'Home: "Hint" is low contrast', nodeId: "n2" },
+      { kind: "Flow", severity: "warning", message: "No start screen - mark one with `start`" },
+    ];
+    renderChecks(editor, container, summary, () => findings, (id) => jumped.push(id));
+    expect(summary.textContent).toBe("1 error, 2 warnings");
+    const overview = container.querySelector<HTMLElement>(".checks-overview")!;
+    expect(overview.dataset.status).toBe("errors");
+    expect(overview.querySelector(".checks-overview-title")?.textContent).toBe("Needs attention");
+    expect(overview.querySelector(".checks-overview-copy")?.textContent).toContain("1 error, 2 warnings across 2 areas");
+    expect([...overview.querySelectorAll(".checks-stat")].map((chip) => chip.textContent)).toEqual(["1 error", "2 warnings", "2 areas"]);
+    expect(overview.querySelector(".checks-stat.error")?.classList.contains("is-zero")).toBe(false);
+    expect(overview.querySelector(".checks-stat.neutral")?.classList.contains("is-zero")).toBe(false);
+
+    const groups = [...container.querySelectorAll<HTMLElement>(".check-group")];
+    expect(groups.map((group) => group.dataset.kind)).toEqual(["Contrast", "Flow"]);
+    expect(groups[0].querySelector(".check-group-title")?.textContent).toBe("Contrast 2");
+    expect(groups[0].querySelector(".check-group-count")?.getAttribute("aria-label")).toBe("2 findings");
+    expect(groups[0].querySelector(".check-group-copy")?.textContent).toContain("WCAG 2.2 AA");
+    const rows = [...groups[0].querySelectorAll<HTMLButtonElement>(".check-row")];
+    expect(rows).toHaveLength(2);
+    expect(rows[0].className).toBe("check-row error");
+    expect(rows[0].querySelector(".check-severity")?.textContent).toBe("Error");
+    expect(rows[0].querySelector(".check-message")?.textContent).toContain("contrast of 1.50:1");
+    expect(rows[0].getAttribute("title")).toBe("Jump to layer");
+    expect(rows[0].querySelector(".check-jump svg")).toBeTruthy();
+    rows[0].click();
+    rows[1].click();
+    expect(jumped).toEqual(["n1", "n2"]);
+
+    const flowRow = groups[1].querySelector<HTMLButtonElement>(".check-row")!;
+    expect(flowRow.disabled).toBe(true);
+    expect(flowRow.querySelector(".check-jump")).toBeNull();
+    expect(groups[1].querySelector(".check-group-copy")?.textContent).toContain("Links");
+    expect(container.querySelector(".checks-covered")).toBeNull();
+  });
+
+  test("warnings without errors use the review status", () => {
+    const editor = makeEditor();
+    const container = div();
+    const summary = div();
+    const findings: CheckFinding[] = [{ kind: "Targets", severity: "warning", message: 'Home: "Dot" is 12 x 12, too small to tap', nodeId: "dot" }];
+    renderChecks(editor, container, summary, () => findings, () => {});
+    expect(summary.textContent).toBe("0 errors, 1 warning");
+    const overview = container.querySelector<HTMLElement>(".checks-overview")!;
+    expect(overview.dataset.status).toBe("warnings");
+    expect(overview.querySelector(".checks-overview-title")?.textContent).toBe("Worth a look");
+    expect(overview.querySelector(".checks-overview-copy")?.textContent).toContain("1 warning across 1 area");
+    expect([...overview.querySelectorAll(".checks-stat")].map((chip) => chip.textContent)).toEqual(["0 errors", "1 warning", "1 area"]);
+    expect(overview.querySelector(".checks-stat.error")?.classList.contains("is-zero")).toBe(true);
+    expect(container.querySelector(".check-group-title")?.textContent).toBe("Targets 1");
+  });
+
+  test("every check area has a title, icon and explanation", () => {
+    const kinds: CheckKind[] = ["Contrast", "Text", "Layout", "Targets", "Viewports", "Tokens", "Flow", "Libraries"];
+    const editor = makeEditor();
+    const container = div();
+    const findings: CheckFinding[] = kinds.map((kind) => ({ kind, severity: "warning", message: `${kind} finding`, nodeId: "n1" }));
+    renderChecks(editor, container, div(), () => findings, () => {});
+    const groups = [...container.querySelectorAll<HTMLElement>(".check-group")];
+    expect(groups.map((group) => group.dataset.kind)).toEqual(kinds);
+    for (const group of groups) {
+      expect(group.querySelector(".check-group-icon svg")).toBeTruthy();
+      expect(group.querySelector(".check-group-copy")?.textContent?.length).toBeGreaterThan(15);
+      expect(group.querySelector(".check-jump svg")).toBeTruthy();
+    }
   });
 });
