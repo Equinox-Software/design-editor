@@ -14,6 +14,7 @@ import { colorField, inRange, numberField, opacityField, section } from "../../u
 import { glyph, type Glyph, glyphButton } from "../../ui/glyphs.ts";
 import { keepingFocus } from "../../ui/keep-focus.ts";
 import { SCRUB_END, SCRUB_START } from "../../ui/number-input.ts";
+import { showsShortcuts } from "../../ui/shortcut-label.ts";
 import { selectionKey, stale } from "../../ui/stale.ts";
 import { renderComponentInspector, renderSlotInspector } from "./component.ts";
 import { renderIconInspector, renderImageInspector } from "./images.ts";
@@ -207,8 +208,10 @@ function emptyHint(): HTMLElement {
     `<div class="insp-empty-brand"><img src="${brandSrc}" alt="" width="24" height="24" /><strong>Slate</strong></div>` +
     '<p class="insp-empty-tagline">Design lives next to code</p>' +
     '<p class="insp-empty-hint">Select a layer on the canvas to edit its layout, type and style.</p>' +
-    '<div class="insp-empty-keys"><kbd>V</kbd> select &nbsp; <kbd>R</kbd> rectangle &nbsp; <kbd>T</kbd> text<br />' +
-    "<kbd>Space</kbd>+drag to pan &nbsp; <kbd>Ctrl</kbd>+scroll to zoom<br />" +
-    "<kbd>?</kbd> all shortcuts</div>";
+    (showsShortcuts()
+      ? '<div class="insp-empty-keys"><kbd>V</kbd> select &nbsp; <kbd>R</kbd> rectangle &nbsp; <kbd>T</kbd> text<br />' +
+        "<kbd>Space</kbd>+drag to pan &nbsp; <kbd>Ctrl</kbd>+scroll to zoom<br />" +
+        "<kbd>?</kbd> all shortcuts</div>"
+      : "");
   return empty;
 }

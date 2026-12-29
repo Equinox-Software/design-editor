@@ -3,6 +3,7 @@
 
 import { brandMarkSrc } from "../../ui/brand.ts";
 import { removeAfterExit } from "../../ui/leave.ts";
+import { showsShortcuts } from "../../ui/shortcut-label.ts";
 import { safeLocalStorage, type StorageLike } from "../../platform/design-storage.ts";
 import { m } from "../../paraglide/messages.js";
 
@@ -225,8 +226,9 @@ export function showTour(options: TourOptions = {}): TourHandle {
     heading.textContent = step.title;
     copy.textContent = step.copy;
     icon.innerHTML = step.icon;
+    const shownTips = step.tips.filter((tip) => !tip.keys || showsShortcuts());
     tips.replaceChildren(
-      ...step.tips.map((tip) => {
+      ...shownTips.map((tip) => {
         const li = document.createElement("li");
         li.className = "flex flex-wrap items-center gap-1.5 text-[12.5px] leading-snug";
         if (tip.keys) {
@@ -241,7 +243,7 @@ export function showTour(options: TourOptions = {}): TourHandle {
         return li;
       }),
     );
-    tips.hidden = step.tips.length === 0;
+    tips.hidden = shownTips.length === 0;
     dots.replaceChildren(
       ...TOUR_STEPS.map((_entry, at) => {
         const dot = document.createElement("span");

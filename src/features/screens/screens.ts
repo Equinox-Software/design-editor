@@ -1,5 +1,6 @@
 // The screens of the app, and how they lead to each other.
 
+import { showsShortcuts } from "../../ui/shortcut-label.ts";
 import { addScreen, addScreenState, flowOf, flowSummary, flowToJson, flowToMermaid, screenOfNode } from "../../core/flow.ts";
 import type { Editor } from "../../core/state.ts";
 import { bpmnXml, drawBpmn } from "../../exchange/bpmn.ts";
@@ -191,7 +192,9 @@ export function renderScreens(
   container.appendChild(mapWrap);
 
   const hint = el("div", "flow-hint");
-  hint.textContent = "Select a layer and press L to link it to a screen; double-click a linked layer to follow it.";
+  hint.textContent = showsShortcuts()
+    ? "Select a layer and press L to link it to a screen; double-click a linked layer to follow it."
+    : "Select a layer and pick the screen it leads to under Link in the edit panel.";
   container.appendChild(hint);
 
   // One card per screen: states, connections out and in.

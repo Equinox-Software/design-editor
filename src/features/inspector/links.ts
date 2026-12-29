@@ -1,5 +1,6 @@
 // Where the selected layer leads.
 
+import { showsShortcuts } from "../../ui/shortcut-label.ts";
 import { flowOf, linksOf, type Outcome, screenOfNode, setLinks } from "../../core/flow.ts";
 import { type DesignNode, findNode } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
@@ -91,7 +92,7 @@ export function renderLinkInspector(editor: Editor, container: HTMLElement, node
 
   if (outcomes.length === 0) {
     const note = el("div", "jf-insp-note");
-    note.textContent = "Pick a screen, or press L and click one on the canvas.";
+    note.textContent = showsShortcuts() ? "Pick a screen, or press L and click one on the canvas." : "Pick a screen.";
     box.append(note);
   }
 }

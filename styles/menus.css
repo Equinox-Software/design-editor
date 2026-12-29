@@ -113,6 +113,12 @@
   font-size: 11px;
 }
 
+@media (pointer: coarse) {
+  .palette-foot {
+    display: none;
+  }
+}
+
 .palette-foot span {
   display: inline-flex;
   align-items: center;

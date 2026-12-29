@@ -121,6 +121,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 ### Fixed
 
 - The rulers lie beside the panels, where they can be seen and grabbed, instead of behind them.
+- Phones and tablets no longer show keyboard shortcuts.
 - Dragging layers is smoother: the browser no longer checks the whole page again in every frame.
 - The color field of the inspector stays in one line, and its picker shows the colors without
   their names on top of each other.

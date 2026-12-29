@@ -2,6 +2,7 @@
 
 import { safeLocalStorage, type StorageLike } from "../platform/design-storage.ts";
 import { el } from "../ui/dom.ts";
+import { showsShortcuts } from "../ui/shortcut-label.ts";
 import { m } from "./i18n.ts";
 
 export const HINTS_STORAGE_KEY = "slate.hints.v1";
@@ -33,7 +34,7 @@ export const FEATURE_HINTS: readonly FeatureHintDefinition[] = [
       return m.hint_screens_title();
     },
     get copy() {
-      return m.hint_screens_copy();
+      return showsShortcuts() ? m.hint_screens_copy() : m.hint_screens_copy_touch();
     },
     target: () =>
       document.querySelector<HTMLElement>("#screens-panel .flow-chart-switch") ??

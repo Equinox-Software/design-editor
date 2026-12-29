@@ -571,7 +571,7 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     const outcomes = linksOf(node);
     if (outcomes.length === 1) return go(node, outcomes[0]);
     menu.open(
-      outcomes.map((outcome) => ({ label: outcome.when ? `When ${outcome.when}` : `Otherwise`, shortcut: stepName(outcome), run: () => go(node, outcome) })),
+      outcomes.map((outcome) => ({ label: outcome.when ? `When ${outcome.when}` : `Otherwise`, hint: stepName(outcome), run: () => go(node, outcome) })),
       x,
       y,
     );

@@ -2,6 +2,7 @@
 
 import { m } from "../paraglide/messages.js";
 import { searchCommands, type Command } from "./commands.ts";
+import { showsShortcuts } from "./shortcut-label.ts";
 
 /** Opens the palette; the commands are collected when it opens, so they match the design. */
 export function createPalette(dialog: HTMLDialogElement, collect: () => Command[]): () => void {
@@ -47,7 +48,7 @@ export function createPalette(dialog: HTMLDialogElement, collect: () => Command[
         detail.className = "palette-detail";
         detail.textContent = command.detail;
         option.append(title, detail);
-        if (command.shortcut) {
+        if (command.shortcut && showsShortcuts()) {
           const key = document.createElement("kbd");
           key.textContent = command.shortcut;
           option.append(key);

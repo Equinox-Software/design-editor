@@ -8,7 +8,7 @@ import { walkNodes } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { viewports } from "../core/viewport.ts";
 import type { Command } from "../ui/commands.ts";
-import { keys } from "../ui/shortcut-label.ts";
+import { keys, showsShortcuts } from "../ui/shortcut-label.ts";
 import type { Actions } from "./actions.ts";
 import { m } from "./i18n.ts";
 import type { Views } from "./views.ts";
@@ -58,7 +58,7 @@ function editorCommands(editor: Editor, actions: Actions, views: Views): Command
     action(m.cmd_welcome_tour(), actions.welcomeTour),
     ...(actions.whatsNew ? [action(m.whats_new(), actions.whatsNew)] : []),
     action(m.cmd_reset_hints(), actions.resetFeatureHints),
-    action(m.cmd_shortcuts(), () => actions.docs("shortcuts"), "?"),
+    ...(showsShortcuts() ? [action(m.cmd_shortcuts(), () => actions.docs("shortcuts"), "?")] : []),
   ];
 }
 

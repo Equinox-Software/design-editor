@@ -2620,6 +2620,13 @@ export const hint_screens_copy: ((inputs?: Hint_Screens_CopyInputs, options?: { 
 /**
 * | output |
 * | --- |
+* | "Every root frame is a screen. Tap a card to jump to it. To connect a layer to another screen, select it and pick the screen in the edit panel." |
+*
+*/
+export const hint_screens_copy_touch: ((inputs?: Hint_Screens_Copy_TouchInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Hint_Screens_Copy_TouchInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Screens" |
 *
 */
@@ -4377,7 +4384,7 @@ export const settings_autosave: ((inputs?: Settings_AutosaveInputs, options?: { 
 /**
 * | output |
 * | --- |
-* | "For designs that belong to a project. Every save is a version you can go back to. Ctrl+S saves at any time." |
+* | "For designs that belong to a project. Every save is a version you can go back to." |
 *
 */
 export const settings_autosave_hint: ((inputs?: Settings_Autosave_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Autosave_HintInputs, { locale?: "en" | "de" }, {}>;
@@ -4395,6 +4402,13 @@ export const settings_autosave_interval: ((inputs?: Settings_Autosave_IntervalIn
 *
 */
 export const settings_autosave_interval_hint: ((inputs?: Settings_Autosave_Interval_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Autosave_Interval_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{key} saves at any time." |
+*
+*/
+export const settings_autosave_key: ((inputs: Settings_Autosave_KeyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Autosave_KeyInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -6156,6 +6170,7 @@ export type Hint_Preview_CopyInputs = {};
 export type Hint_Preview_LabelInputs = {};
 export type Hint_Preview_TitleInputs = {};
 export type Hint_Screens_CopyInputs = {};
+export type Hint_Screens_Copy_TouchInputs = {};
 export type Hint_Screens_LabelInputs = {};
 export type Hint_Screens_TitleInputs = {};
 export type History_ClearedInputs = {};
@@ -6410,6 +6425,7 @@ export type Settings_AutosaveInputs = {};
 export type Settings_Autosave_HintInputs = {};
 export type Settings_Autosave_IntervalInputs = {};
 export type Settings_Autosave_Interval_HintInputs = {};
+export type Settings_Autosave_KeyInputs = { key: NonNullable<unknown> };
 export type Settings_Big_NudgeInputs = {};
 export type Settings_Canvas_DescInputs = {};
 export type Settings_Canvas_TitleInputs = {};

@@ -1,6 +1,9 @@
 // A popup menu for the file menu and the canvas context menu.
 
-export type MenuItem = { label: string; shortcut?: string; disabled?: boolean; run(): void } | "separator";
+import { showsShortcuts } from "./shortcut-label.ts";
+
+/** The hint stands where other entries have their shortcut. */
+export type MenuItem = { label: string; shortcut?: string; hint?: string; disabled?: boolean; run(): void } | "separator";
 
 export interface Menu {
   open(items: MenuItem[], x: number, y: number): void;
@@ -40,7 +43,7 @@ export function createMenu(root: HTMLElement): Menu {
         const label = document.createElement("span");
         label.textContent = item.label;
         const key = document.createElement("kbd");
-        key.textContent = item.shortcut ?? "";
+        key.textContent = item.hint ?? (showsShortcuts() ? (item.shortcut ?? "") : "");
         button.append(label, key);
         button.addEventListener("click", () => {
           close();

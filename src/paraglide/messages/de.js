@@ -374,6 +374,7 @@
 /** @typedef {{}} Hint_Preview_LabelInputs */
 /** @typedef {{}} Hint_Preview_TitleInputs */
 /** @typedef {{}} Hint_Screens_CopyInputs */
+/** @typedef {{}} Hint_Screens_Copy_TouchInputs */
 /** @typedef {{}} Hint_Screens_LabelInputs */
 /** @typedef {{}} Hint_Screens_TitleInputs */
 /** @typedef {{}} History_ClearedInputs */
@@ -628,6 +629,7 @@
 /** @typedef {{}} Settings_Autosave_HintInputs */
 /** @typedef {{}} Settings_Autosave_IntervalInputs */
 /** @typedef {{}} Settings_Autosave_Interval_HintInputs */
+/** @typedef {{ key: NonNullable<unknown> }} Settings_Autosave_KeyInputs */
 /** @typedef {{}} Settings_Big_NudgeInputs */
 /** @typedef {{}} Settings_Canvas_DescInputs */
 /** @typedef {{}} Settings_Canvas_TitleInputs */
@@ -2324,6 +2326,10 @@ export const hint_screens_copy = /** @type {(inputs: Hint_Screens_CopyInputs) =>
 	return /** @type {LocalizedString} */ (`Jeder oberste Rahmen ist ein Bildschirm. Klicke eine Karte an, um dorthin zu springen, fahre darüber für Links, oder wähle eine Ebene und drücke L, um sie mit einem anderen Bildschirm zu verbinden.`)
 };
 
+export const hint_screens_copy_touch = /** @type {(inputs: Hint_Screens_Copy_TouchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Jeder oberste Rahmen ist ein Bildschirm. Tippe eine Karte an, um dorthin zu springen. Um eine Ebene mit einem anderen Bildschirm zu verbinden, wähle sie aus und lege den Bildschirm im Bearbeitungsbereich fest.`)
+};
+
 export const hint_screens_label = /** @type {(inputs: Hint_Screens_LabelInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Bildschirme`)
 };
@@ -3329,7 +3335,7 @@ export const settings_autosave = /** @type {(inputs: Settings_AutosaveInputs) =>
 };
 
 export const settings_autosave_hint = /** @type {(inputs: Settings_Autosave_HintInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Für Designs in einem Projekt. Jede Speicherung ist eine Version, zu der du zurückkehren kannst. Strg+S speichert jederzeit.`)
+	return /** @type {LocalizedString} */ (`Für Designs in einem Projekt. Jede Speicherung ist eine Version, zu der du zurückkehren kannst.`)
 };
 
 export const settings_autosave_interval = /** @type {(inputs: Settings_Autosave_IntervalInputs) => LocalizedString} */ () => {
@@ -3338,6 +3344,10 @@ export const settings_autosave_interval = /** @type {(inputs: Settings_Autosave_
 
 export const settings_autosave_interval_hint = /** @type {(inputs: Settings_Autosave_Interval_HintInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Speichert so oft, solange ungespeicherte Änderungen bestehen.`)
+};
+
+export const settings_autosave_key = /** @type {(inputs: Settings_Autosave_KeyInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.key} speichert jederzeit.`)
 };
 
 export const settings_big_nudge = /** @type {(inputs: Settings_Big_NudgeInputs) => LocalizedString} */ () => {

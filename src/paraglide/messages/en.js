@@ -374,6 +374,7 @@
 /** @typedef {{}} Hint_Preview_LabelInputs */
 /** @typedef {{}} Hint_Preview_TitleInputs */
 /** @typedef {{}} Hint_Screens_CopyInputs */
+/** @typedef {{}} Hint_Screens_Copy_TouchInputs */
 /** @typedef {{}} Hint_Screens_LabelInputs */
 /** @typedef {{}} Hint_Screens_TitleInputs */
 /** @typedef {{}} History_ClearedInputs */
@@ -628,6 +629,7 @@
 /** @typedef {{}} Settings_Autosave_HintInputs */
 /** @typedef {{}} Settings_Autosave_IntervalInputs */
 /** @typedef {{}} Settings_Autosave_Interval_HintInputs */
+/** @typedef {{ key: NonNullable<unknown> }} Settings_Autosave_KeyInputs */
 /** @typedef {{}} Settings_Big_NudgeInputs */
 /** @typedef {{}} Settings_Canvas_DescInputs */
 /** @typedef {{}} Settings_Canvas_TitleInputs */
@@ -2324,6 +2326,10 @@ export const hint_screens_copy = /** @type {(inputs: Hint_Screens_CopyInputs) =>
 	return /** @type {LocalizedString} */ (`Every root frame is a screen. Click a card to jump to it, hover to see its links, and select a layer and press L to connect it to another screen.`)
 };
 
+export const hint_screens_copy_touch = /** @type {(inputs: Hint_Screens_Copy_TouchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Every root frame is a screen. Tap a card to jump to it. To connect a layer to another screen, select it and pick the screen in the edit panel.`)
+};
+
 export const hint_screens_label = /** @type {(inputs: Hint_Screens_LabelInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Screens`)
 };
@@ -3329,7 +3335,7 @@ export const settings_autosave = /** @type {(inputs: Settings_AutosaveInputs) =>
 };
 
 export const settings_autosave_hint = /** @type {(inputs: Settings_Autosave_HintInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`For designs that belong to a project. Every save is a version you can go back to. Ctrl+S saves at any time.`)
+	return /** @type {LocalizedString} */ (`For designs that belong to a project. Every save is a version you can go back to.`)
 };
 
 export const settings_autosave_interval = /** @type {(inputs: Settings_Autosave_IntervalInputs) => LocalizedString} */ () => {
@@ -3338,6 +3344,10 @@ export const settings_autosave_interval = /** @type {(inputs: Settings_Autosave_
 
 export const settings_autosave_interval_hint = /** @type {(inputs: Settings_Autosave_Interval_HintInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Saves this often while there are unsaved changes.`)
+};
+
+export const settings_autosave_key = /** @type {(inputs: Settings_Autosave_KeyInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.key} saves at any time.`)
 };
 
 export const settings_big_nudge = /** @type {(inputs: Settings_Big_NudgeInputs) => LocalizedString} */ () => {

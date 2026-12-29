@@ -8,6 +8,7 @@ import { button, el } from "../../ui/dom.ts";
 import { lookSelect } from "../../ui/look-select.ts";
 import type { BooleanKey, NumberKey } from "./settings.ts";
 import { glyphButton, type Glyph } from "../../ui/glyphs.ts";
+import { keys, showsShortcuts } from "../../ui/shortcut-label.ts";
 
 export type Control =
   | { kind: "switch"; key: BooleanKey }
@@ -190,7 +191,11 @@ function savingSection(): Section {
     cards: [
       {
         rows: [
-          { label: m.settings_autosave(), hint: m.settings_autosave_hint(), control: { kind: "switch", key: "autoSave" } },
+          {
+            label: m.settings_autosave(),
+            hint: [m.settings_autosave_hint(), ...(showsShortcuts() ? [m.settings_autosave_key({ key: keys("S") })] : [])].join(" "),
+            control: { kind: "switch", key: "autoSave" },
+          },
           {
             label: m.settings_autosave_interval(),
             hint: m.settings_autosave_interval_hint(),
@@ -255,7 +260,7 @@ function connectionsSection({ openRequirements, agents, copy }: SettingsSources)
 function helpSection(links: SettingsLinks): Section | null {
   const entries: Array<[id: string, label: string, hint: string, run: (() => void) | undefined]> = [
     ["docs", m.settings_link_docs(), m.settings_link_docs_hint(), links.docs],
-    ["shortcuts", m.settings_link_shortcuts(), m.settings_link_shortcuts_hint(), links.shortcuts],
+    ["shortcuts", m.settings_link_shortcuts(), m.settings_link_shortcuts_hint(), showsShortcuts() ? links.shortcuts : undefined],
     ["tour", m.settings_link_tour(), m.settings_link_tour_hint(), links.tour],
     ["news", m.whats_new(), m.settings_link_news_hint(), links.whatsNew],
     ["changelog", m.settings_link_changelog(), m.settings_link_changelog_hint(), links.changelog],

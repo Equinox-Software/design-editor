@@ -9,7 +9,7 @@ import { importJsonForms } from "../core/jsonforms/nodes.ts";
 import { readJsonFormsBundle } from "../core/jsonforms/bundle.ts";
 import type { FileSession } from "../features/projects/file-session.ts";
 import { openLaunchedFiles } from "../platform/app-shell.ts";
-import { keys } from "../ui/shortcut-label.ts";
+import { keys, showsShortcuts } from "../ui/shortcut-label.ts";
 import { errorMessage } from "../shared/text.ts";
 import type { Camera } from "./camera.ts";
 import { downloadText } from "./downloads.ts";
@@ -61,7 +61,7 @@ export function createFiles(editor: Editor, session: FileSession, camera: Camera
     editor.replaceDoc(doc, { file: null, label: "New design" });
     views.open("canvas");
     camera.fitDesign();
-    toast(`New design - ${keys("Z")} brings the last one back`);
+    toast(showsShortcuts() ? `New design - ${keys("Z")} brings the last one back` : "New design - Undo brings the last one back");
   }
 
   return {

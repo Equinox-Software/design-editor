@@ -376,6 +376,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Hint_Preview_LabelInputs */
 /** @typedef {{}} Hint_Preview_TitleInputs */
 /** @typedef {{}} Hint_Screens_CopyInputs */
+/** @typedef {{}} Hint_Screens_Copy_TouchInputs */
 /** @typedef {{}} Hint_Screens_LabelInputs */
 /** @typedef {{}} Hint_Screens_TitleInputs */
 /** @typedef {{}} History_ClearedInputs */
@@ -630,6 +631,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Settings_Autosave_HintInputs */
 /** @typedef {{}} Settings_Autosave_IntervalInputs */
 /** @typedef {{}} Settings_Autosave_Interval_HintInputs */
+/** @typedef {{ key: NonNullable<unknown> }} Settings_Autosave_KeyInputs */
 /** @typedef {{}} Settings_Big_NudgeInputs */
 /** @typedef {{}} Settings_Canvas_DescInputs */
 /** @typedef {{}} Settings_Canvas_TitleInputs */
@@ -6069,6 +6071,20 @@ export const hint_screens_copy = /** @type {((inputs?: Hint_Screens_CopyInputs, 
 /**
 * | output |
 * | --- |
+* | "Every root frame is a screen. Tap a card to jump to it. To connect a layer to another screen, select it and pick the screen in the edit panel." |
+*
+* @param {Hint_Screens_Copy_TouchInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const hint_screens_copy_touch = /** @type {((inputs?: Hint_Screens_Copy_TouchInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Hint_Screens_Copy_TouchInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.hint_screens_copy_touch(inputs)
+	return __en.hint_screens_copy_touch(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Screens" |
 *
 * @param {Hint_Screens_LabelInputs} inputs
@@ -9583,7 +9599,7 @@ export const settings_autosave = /** @type {((inputs?: Settings_AutosaveInputs, 
 /**
 * | output |
 * | --- |
-* | "For designs that belong to a project. Every save is a version you can go back to. Ctrl+S saves at any time." |
+* | "For designs that belong to a project. Every save is a version you can go back to." |
 *
 * @param {Settings_Autosave_HintInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -9621,6 +9637,20 @@ export const settings_autosave_interval_hint = /** @type {((inputs?: Settings_Au
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.settings_autosave_interval_hint(inputs)
 	return __en.settings_autosave_interval_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{key} saves at any time." |
+*
+* @param {Settings_Autosave_KeyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_autosave_key = /** @type {((inputs: Settings_Autosave_KeyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Autosave_KeyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_autosave_key(inputs)
+	return __en.settings_autosave_key(inputs)
 });
 /**
 * | output |

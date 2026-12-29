@@ -6,7 +6,7 @@ import { findNode } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { countOverrides, detachCopy, dissolveComponent, resetCopy, selectedCopy } from "../canvas/component-actions.ts";
 import { createMenu, type MenuItem } from "../ui/menu.ts";
-import { keys } from "../ui/shortcut-label.ts";
+import { keys, showsShortcuts } from "../ui/shortcut-label.ts";
 import type { Actions } from "./actions.ts";
 import { m } from "./i18n.ts";
 import { $ } from "./page.ts";
@@ -109,7 +109,7 @@ function fileItems(editor: Editor, actions: Actions, views: Views, arePanelsShow
     { label: m.menu_welcome_tour(), run: actions.welcomeTour },
     ...(actions.whatsNew ? [{ label: m.whats_new(), run: actions.whatsNew }] : []),
     { label: m.menu_reset_hints(), run: actions.resetFeatureHints },
-    { label: m.menu_keyboard_shortcuts(), shortcut: "?", run: () => actions.docs("shortcuts") },
+    ...(showsShortcuts() ? [{ label: m.menu_keyboard_shortcuts(), shortcut: "?", run: () => actions.docs("shortcuts") }] : []),
   ];
 }
 
