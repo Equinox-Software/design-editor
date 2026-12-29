@@ -1,0 +1,40 @@
+/* ---------- devices ---------- */
+
+.settings-row:has(> .device-list) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.device-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.device-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px auto 76px auto auto;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.device-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.font-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.link-actions {
+  flex-wrap: nowrap;
+}
+
+.link-actions .ghost-btn {
+  min-width: 0;
+}

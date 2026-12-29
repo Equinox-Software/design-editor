@@ -6,6 +6,7 @@
 
 import { chmod, cp, mkdir, readdir, rename, rm, symlink } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { readStylesheet } from "../server/stylesheet.ts";
 
 const ROOT = resolve(import.meta.dir, "..");
 const DIST = join(ROOT, "dist", "package");
@@ -72,7 +73,8 @@ export async function prepareAssets(options: { root?: string; out?: string } = {
   if (!bridge.success) throw new Error(`bridge build failed\n${bridge.logs.map(String).join("\n")}`);
   await Bun.write(join(assets, "bridge.js"), bridge.outputs[0]);
 
-  for (const file of ["index.html", "styles.css", "favicon.svg", "sw.js", "manifest.webmanifest", "company-theme.example.json"]) {
+  await Bun.write(join(assets, "styles.css"), await readStylesheet(join(root, "styles.css")));
+  for (const file of ["index.html", "favicon.svg", "sw.js", "manifest.webmanifest", "company-theme.example.json"]) {
     await cp(join(root, file), join(assets, file));
   }
   if (await Bun.file(join(root, "company-theme.json")).exists()) {

@@ -1,0 +1,246 @@
+/* ---------------------------------------------------------------- responsive chrome */
+
+:root {
+  --projects-width: 340px;
+  --chrome-top: 60px;
+  --view-top: var(--chrome-top);
+}
+
+#stage[data-group] {
+  --view-top: calc(var(--chrome-top) + 44px);
+}
+
+/* Drawer toggles only exist where their panels become drawers. */
+.dock-narrow,
+.dock-phone {
+  display: none;
+}
+
+/* Tablet: the layers panel slides in from the left instead of disappearing. */
+@media (max-width: 1180px) {
+  /* The dock grows by the drawer buttons and would cover centered tools. */
+  #toolbar {
+    left: auto;
+    right: 12px;
+    transform: none;
+  }
+
+  .dock-narrow {
+    display: inline-block;
+  }
+
+  #left-panel {
+    display: flex;
+    position: absolute;
+    left: 12px;
+    top: var(--chrome-top);
+    bottom: 72px;
+    width: min(300px, calc(100vw - 40px));
+    z-index: 12;
+    transform: translateX(calc(-100% - 24px));
+  }
+
+  #left-panel.drawer-open {
+    transform: none;
+  }
+}
+
+@media (max-width: 1180px) and (prefers-reduced-motion: no-preference) {
+  #left-panel,
+  #inspector {
+    transition: transform 0.18s ease;
+  }
+}
+
+/* Small tablet and phone: the top bar takes two rows, the inspector becomes a
+   right-hand drawer and every full-screen panel starts below the chrome. */
+@media (max-width: 900px) {
+  /* The dock takes most of the bottom row, so the tools sit above it. */
+  #toolbar {
+    left: 50%;
+    right: auto;
+    bottom: 68px;
+    transform: translateX(-50%);
+  }
+
+  :root {
+    --chrome-top: 104px;
+  }
+
+  #topbar {
+    flex-wrap: wrap;
+  }
+
+  #tabs {
+    order: 3;
+    flex: 1 1 100%;
+  }
+
+  .dock-phone {
+    display: inline-block;
+  }
+
+  #inspector {
+    display: flex;
+    position: absolute;
+    right: 12px;
+    top: var(--chrome-top);
+    bottom: 72px;
+    width: min(320px, calc(100vw - 40px));
+    max-height: none;
+    z-index: 12;
+    transform: translateX(calc(100% + 24px));
+  }
+
+  #inspector.drawer-open {
+    transform: none;
+  }
+
+  #theme-panel {
+    top: var(--chrome-top);
+  }
+
+  #find-panel {
+    right: 12px;
+  }
+}
+
+/* Phone: a bottom tool bar, a compact brand, and panels that fill the width. */
+@media (max-width: 720px) {
+  #topbar {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    gap: 6px;
+  }
+
+  #brand-island {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .brand-word {
+    display: none;
+  }
+
+  #file-name {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+
+  #project-badge {
+    max-width: 90px;
+    min-width: 0;
+  }
+
+  #actions {
+    flex: none;
+  }
+
+  .zoom-group {
+    display: none;
+  }
+
+  #toolbar {
+    top: auto;
+    bottom: 60px;
+    max-width: calc(100vw - 16px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  #toolbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  #dock {
+    left: 138px;
+    right: 8px;
+    bottom: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  #dock::-webkit-scrollbar {
+    display: none;
+  }
+
+  #code-open {
+    left: 8px;
+    bottom: 8px;
+  }
+
+  #checks-open {
+    left: 56px;
+    bottom: 8px;
+  }
+
+  #stage:not([data-view="canvas"]):not([data-view="code"]):not([data-view="jsonforms"]):not([data-view="rust"]) #checks-open {
+    left: 8px;
+  }
+
+  .dock-btn {
+    flex: none;
+  }
+
+  #agent-panel {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-width: none;
+    transform: none;
+    max-height: min(420px, 62dvh);
+  }
+
+  #comments-panel,
+  #comment-composer {
+    width: min(300px, calc(100vw - 24px));
+  }
+
+  #theme-panel,
+  #find-panel {
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+
+  #projects-panel {
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+
+  .wizard-backdrop {
+    padding: 10px;
+  }
+}
+
+/* Very small phones: shorten the action bar so the brand keeps its space. */
+@media (max-width: 400px) {
+  #actions {
+    gap: 1px;
+  }
+
+  #actions .ghost-btn,
+  #actions .primary-btn {
+    padding: 5px 7px;
+    font-size: 11.5px;
+  }
+
+  #actions .icon-btn {
+    width: 24px;
+  }
+
+  .dock-btn {
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 900px) {
+  #history-panel {
+    right: 12px;
+  }
+}

@@ -10,6 +10,7 @@ import { handleDocumentRequest } from "./server/document-server.ts";
 import { handleRemoteRequest } from "./server/git-remote.ts";
 import { handleLiveRequest } from "./server/live-server.ts";
 import { handleProjectsRequest } from "./server/project-server.ts";
+import { readStylesheet } from "./server/stylesheet.ts";
 import { embeddedFile, isPackaged } from "./workspace/assets.ts";
 import { buildServerNetworkInfo, isShareHostname, parseServerOptions } from "./src/shared/network.ts";
 
@@ -146,6 +147,10 @@ const start = (port: number) => Bun.serve({
     const filePath = resolve(join(root, wanted.slice(1)));
     if (!PAGE_FILES.some((entry) => filePath === join(root, entry) || filePath.startsWith(join(root, entry) + sep))) {
       return new Response("Not found", { status: 404 });
+    }
+    if (wanted === "/styles.css") {
+      const css = await readStylesheet(filePath);
+      return fresh(request, css, { "content-type": TYPES.css }, () => css);
     }
     const file = Bun.file(filePath);
     if (await file.exists()) {

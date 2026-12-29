@@ -1,0 +1,260 @@
+/* ---------- requirements ---------- */
+
+#requirements-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+  padding: 12px 16px 16px;
+}
+
+.track-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.track-note a {
+  color: var(--accent);
+}
+
+.track-connect {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 380px;
+}
+
+.track-connect h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.track-connect .primary-btn {
+  align-self: flex-start;
+}
+
+.track-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.track-field input,
+.track-add input,
+.track-search,
+.track-field-box input {
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.track-sources,
+.track-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.track-tools {
+  justify-content: space-between;
+}
+
+.track-tools .seg button {
+  padding: 3px 10px;
+}
+
+.track-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 3px 4px 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.track-source.failed {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.track-source button {
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+.track-add {
+  display: flex;
+  flex: 1 1 260px;
+  gap: 6px;
+}
+
+.track-add input {
+  flex: 1;
+}
+
+.track-search {
+  flex: 0 1 220px;
+}
+
+.track-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.track-group {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.track-group summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.track-group summary::before {
+  content: "▸";
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.track-group[open] summary::before {
+  content: "▾";
+}
+
+.track-type,
+.track-count {
+  flex: none;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+.track-group progress {
+  flex: none;
+  width: 72px;
+  height: 5px;
+  margin-left: auto;
+}
+
+.track-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.track-key {
+  flex: none;
+  min-width: 68px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a.track-key:hover {
+  text-decoration: underline;
+}
+
+.track-title {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.track-group summary .track-title {
+  flex: 0 1 auto;
+}
+
+.track-status {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.track-status.doing {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.track-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.track-actions .link-btn {
+  white-space: nowrap;
+}
+
+.track-places {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-left: 78px;
+}
+
+.track-field-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.track-field-box .agent-tag,
+.track-places .agent-tag {
+  max-width: 100%;
+}
+
+.track-field-box a {
+  color: inherit;
+}
+
+.track-field-box input {
+  width: 100%;
+}
+
+.track-field-box input.invalid {
+  border-color: var(--danger);
+}
+
+@media (max-width: 600px) {
+  .track-places {
+    padding-left: 0;
+  }
+
+  .track-group progress {
+    display: none;
+  }
+}

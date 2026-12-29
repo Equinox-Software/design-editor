@@ -1,0 +1,26 @@
+/* ---------- outcomes of a link ---------- */
+
+.link-outcome {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.link-outcome + .link-outcome {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.link-when {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.link-when input {
+  flex: 1;
+  min-width: 0;
+}

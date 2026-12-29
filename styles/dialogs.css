@@ -1,0 +1,298 @@
+/* ---------------------------------------------------------------- dialogs */
+
+.ask,
+.compare {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-island);
+}
+
+.ask::backdrop,
+.compare::backdrop {
+  background: rgba(20, 20, 18, 0.38);
+}
+
+.ask {
+  width: min(400px, calc(100vw - 32px));
+  padding: 18px 20px 16px;
+}
+
+.ask h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.ask p {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ask footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ghost-btn.danger {
+  color: var(--danger);
+}
+
+.compare {
+  width: calc(100vw - 48px);
+  height: calc(100dvh - 48px);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+}
+
+.compare[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.compare-head h2 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.compare-head .seg {
+  margin-left: auto;
+}
+
+.compare-head .seg button {
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.compare-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr) 260px;
+}
+
+.compare-list,
+.compare-changes {
+  overflow: auto;
+  padding: 8px;
+}
+
+.compare-list {
+  border-right: 1px solid var(--border);
+}
+
+.compare-changes {
+  border-left: 1px solid var(--border);
+}
+
+.compare-screen,
+.compare-change {
+  width: 100%;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  font-size: 12.5px;
+}
+
+.compare-screen {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+}
+
+.compare-screen span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compare-screen small {
+  flex: none;
+  color: var(--muted);
+}
+
+.compare-screen:hover,
+.compare-change:hover {
+  background: var(--surface-2);
+}
+
+.compare-screen[aria-current="true"],
+.compare-change[aria-pressed="true"] {
+  background: var(--accent-soft);
+}
+
+.compare-list summary {
+  padding: 8px 8px 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.compare-changes h3 {
+  margin: 6px 8px;
+  font-size: 12px;
+}
+
+.compare-change {
+  display: block;
+  padding: 5px 8px;
+}
+
+.compare-change strong {
+  display: block;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.compare-change span {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.compare-token {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  font-size: 11.5px;
+}
+
+.compare-swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+}
+
+.compare-stage {
+  position: relative;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: safe center;
+  gap: 24px;
+  padding: 12px 24px 24px;
+  background: var(--bg);
+}
+
+.compare-stage .empty-note {
+  align-self: center;
+}
+
+.compare-pane {
+  flex: none;
+  margin: 0;
+}
+
+.compare-pane figcaption {
+  height: 24px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.compare-page {
+  position: relative;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.compare-marks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.compare-mark {
+  --mark: var(--warning);
+  position: absolute;
+  border-radius: 2px;
+  outline: 1.5px solid var(--mark);
+  background: color-mix(in srgb, var(--mark) 9%, transparent);
+}
+
+.compare-mark.added {
+  --mark: #2e8b57;
+}
+
+.compare-mark.removed {
+  --mark: var(--danger);
+}
+
+.compare-mark.picked {
+  outline-width: 3px;
+  background: color-mix(in srgb, var(--mark) 24%, transparent);
+}
+
+/* Both pictures lie on top of each other; the captions stay apart. */
+.compare-stage:is([data-mode="slider"], [data-mode="difference"]) {
+  display: grid;
+  grid-template-columns: max-content;
+}
+
+.compare-stage:is([data-mode="slider"], [data-mode="difference"]) .compare-pane {
+  grid-area: 1 / 1;
+}
+
+.compare-stage:is([data-mode="slider"], [data-mode="difference"]) .compare-after figcaption {
+  text-align: right;
+}
+
+.compare-stage[data-mode="difference"] .compare-pane {
+  isolation: auto;
+}
+
+.compare-stage[data-mode="difference"] .compare-after .compare-page {
+  mix-blend-mode: difference;
+}
+
+.compare-stage:is([data-mode="slider"], [data-mode="difference"]) .compare-marks {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  .compare-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 30%);
+  }
+
+  .compare-list {
+    display: flex;
+    gap: 4px;
+    border: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-list .compare-screen {
+    width: auto;
+    flex: none;
+  }
+
+  .compare-changes {
+    border: none;
+    border-top: 1px solid var(--border);
+  }
+}

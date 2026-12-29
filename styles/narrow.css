@@ -1,0 +1,14 @@
+/* ---------- narrow screens ---------- */
+
+@media (max-width: 720px) {
+  #topbar {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 1180px) {
+  #left-panel {
+    display: none;
+  }
+}

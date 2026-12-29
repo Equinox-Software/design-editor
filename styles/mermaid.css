@@ -1,0 +1,160 @@
+/* ---------- mermaid diagrams ---------- */
+
+.mermaid-block {
+  margin: 6px 0;
+}
+
+.mermaid-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.mermaid-svg text {
+  font-family: var(--font);
+}
+
+.mermaid-svg .mm-shape {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.2;
+}
+
+.mermaid-svg .mm-stadium .mm-shape,
+.mermaid-svg .mm-circle .mm-shape {
+  fill: var(--accent-soft);
+  stroke: color-mix(in srgb, var(--accent) 45%, var(--surface));
+}
+
+.mermaid-svg .mm-diamond .mm-shape {
+  fill: color-mix(in srgb, var(--warning) 14%, var(--surface));
+  stroke: color-mix(in srgb, var(--warning) 55%, var(--surface));
+}
+
+.mermaid-svg .mm-label {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.mermaid-svg .mm-edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.mermaid-svg .mm-edge.mm-thick {
+  stroke-width: 2.6;
+}
+
+.mermaid-svg .mm-dashed {
+  stroke-dasharray: 5 4;
+}
+
+.mermaid-svg .mm-arrow-head {
+  fill: var(--muted);
+}
+
+.mermaid-svg .mm-arrow-open {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+}
+
+.mermaid-svg .mm-edge-label rect {
+  fill: var(--surface);
+}
+
+.mermaid-svg .mm-edge-text {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.mermaid-svg .mm-when {
+  fill: var(--warning);
+  font-style: italic;
+}
+
+.mermaid-svg .mm-participant rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+
+.mermaid-svg .mm-participant-label {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mermaid-svg .mm-lifeline {
+  stroke: var(--border);
+  stroke-dasharray: 4 4;
+}
+
+.mermaid-svg .mm-message {
+  stroke: var(--text);
+  stroke-width: 1.3;
+}
+
+.mermaid-svg .mm-message-label {
+  fill: var(--text);
+  font-size: 11.5px;
+}
+
+.mermaid-svg .mm-note rect {
+  fill: color-mix(in srgb, var(--warning) 16%, var(--surface));
+  stroke: var(--warning);
+}
+
+.mermaid-svg .mm-note-label {
+  fill: var(--text);
+  font-size: 11.5px;
+}
+
+.mermaid-svg .mm-frame rect {
+  fill: none;
+  stroke: var(--border-strong);
+}
+
+.mermaid-svg .mm-frame-label {
+  fill: var(--muted);
+  font-size: 10.5px;
+}
+
+.mermaid-svg .mm-frame-divider {
+  stroke: var(--border);
+  stroke-dasharray: 3 3;
+}
+
+.mermaid-svg .mm-title {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mermaid-svg .mm-legend-label {
+  fill: var(--text);
+  font-size: 11.5px;
+}
+
+.mermaid-svg .mm-legend-value {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.mermaid-svg .mm-pie-slice {
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.align-left {
+  text-align: left;
+}
+
+.align-center {
+  text-align: center;
+}
+
+.align-right {
+  text-align: right;
+}

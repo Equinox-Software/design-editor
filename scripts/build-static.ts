@@ -7,6 +7,7 @@
 
 import { cp, mkdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { readStylesheet } from "../server/stylesheet.ts";
 import { listDocs, readDoc } from "../server/docs-server.ts";
 
 export interface StaticBuildOptions {
@@ -71,11 +72,12 @@ export async function buildStatic(options: StaticBuildOptions = {}): Promise<Sta
 
   const [shell, styles, favicon, iconBytes] = await Promise.all([
     Bun.file(join(root, "index.html")).text(),
-    Bun.file(join(root, "styles.css")).text(),
+    readStylesheet(join(root, "styles.css")),
     Bun.file(join(root, "favicon.svg")).text(),
     Bun.file(join(root, "data", "icons-ic.json.gz")).arrayBuffer(),
   ]);
-  for (const file of ["styles.css", "favicon.svg", "sw.js", "manifest.webmanifest"]) await cp(join(root, file), join(out, file));
+  await Bun.write(join(out, "styles.css"), styles);
+  for (const file of ["favicon.svg", "sw.js", "manifest.webmanifest"]) await cp(join(root, file), join(out, file));
   for (const folder of ["icons", "fonts"]) await cp(join(root, folder), join(out, folder), { recursive: true });
   // The icon catalogs are data, not code: the browser fetches them on demand.
   await cp(join(root, "data"), join(out, "data"), { recursive: true });

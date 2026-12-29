@@ -1,0 +1,67 @@
+/* ---------- measurements and ruler guides ---------- */
+
+.ruler-guide {
+  position: absolute;
+  pointer-events: auto;
+  background: var(--accent);
+  opacity: 0.65;
+}
+.ruler-guide.vertical {
+  cursor: ew-resize;
+}
+.ruler-guide.horizontal {
+  cursor: ns-resize;
+}
+.ruler-guide:hover {
+  opacity: 1;
+}
+.measure-line {
+  position: absolute;
+  background: #d9480f;
+  pointer-events: none;
+}
+.measure-label,
+.drag-readout {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #d9480f;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 3px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.drag-readout {
+  transform: translate(0, -100%);
+  background: var(--text);
+  color: var(--on-text);
+}
+.text-run {
+  white-space: pre-wrap;
+}
+.ruler {
+  position: absolute;
+  z-index: 4;
+  background: color-mix(in srgb, var(--border) 65%, transparent);
+}
+.ruler-top {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 8px;
+  cursor: ns-resize;
+}
+.ruler-left {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 8px;
+  cursor: ew-resize;
+}
+.ruler:hover {
+  background: var(--accent);
+}

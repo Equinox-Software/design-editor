@@ -1,0 +1,300 @@
+/* ---------------------------------------------------------------- texts and translations */
+
+#texts-panel {
+  max-width: 1160px;
+}
+
+#texts-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: auto;
+  padding: 14px 16px 18px;
+}
+
+#texts-body > * {
+  flex: none;
+}
+
+.texts-languages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.texts-source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.texts-languages select,
+.texts-file-controls :is(select, input) {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.texts-language {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+}
+
+.texts-language strong {
+  font-weight: 600;
+}
+
+.texts-count {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.texts-language progress {
+  appearance: none;
+  width: 64px;
+  height: 5px;
+  border: none;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.texts-language progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.texts-language progress::-webkit-progress-value {
+  background: var(--warning);
+}
+
+.texts-language progress::-moz-progress-bar {
+  background: var(--warning);
+}
+
+.texts-language.done progress::-webkit-progress-value {
+  background: var(--success);
+}
+
+.texts-language.done progress::-moz-progress-bar {
+  background: var(--success);
+}
+
+.texts-languages .add-form {
+  margin: 0;
+}
+
+.texts-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-size: 12.5px;
+}
+
+.texts-tools input[type="search"] {
+  flex: 1 1 220px;
+  max-width: 360px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+}
+
+.texts-only {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.texts-table-wrap {
+  overflow-x: auto;
+}
+
+.texts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.texts-table th {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.texts-table td {
+  min-width: 170px;
+  padding: 4px 8px 4px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.texts-table :is(input, textarea) {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.texts-table textarea {
+  display: block;
+  field-sizing: content;
+  min-height: 32px;
+  resize: vertical;
+}
+
+.texts-table textarea.missing {
+  border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+  background: color-mix(in srgb, var(--warning) 7%, transparent);
+}
+
+.texts-table :is(input, textarea):is(:hover, :focus) {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.texts-table :is(input, textarea):focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.texts-table ::placeholder {
+  color: var(--muted);
+}
+
+.texts-key input {
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.texts-table .texts-original {
+  padding: 10px 8px;
+}
+
+.texts-original small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.texts-jump {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font-size: 12.5px;
+  text-align: left;
+  white-space: pre-line;
+}
+
+.texts-jump:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.texts-files {
+  padding: 12px 16px 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.texts-files h2 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.texts-file-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.texts-file-controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.preview-language {
+  max-width: 130px;
+}
+
+.switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 32px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.switch:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.switch:checked::before {
+  background: var(--on-accent);
+  transform: translateX(14px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .switch::before {
+    transition: transform 0.12s ease;
+  }
+}
+
+@media (forced-colors: active) {
+  .switch::before {
+    background: ButtonText;
+  }
+}
+
+#stage.no-grid #viewport {
+  background-image: none;
+}
+
+#stage.no-links .link-badge {
+  display: none;
+}

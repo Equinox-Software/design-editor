@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { readStylesheet } from "../../server/stylesheet.ts";
 import { welcomeDoc } from "../../src/features/projects/welcome.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
@@ -69,7 +70,7 @@ describe("index.html and main.ts contract", () => {
 
 describe("styles.css contract", () => {
   test("every custom property used is defined in CSS, the theme or inline by the app", async () => {
-    const css = await readFile(join(root, "styles.css"), "utf8");
+    const css = await readStylesheet(join(root, "styles.css"));
     const used = new Set([...css.matchAll(/var\(--([A-Za-z0-9_-]+)/g)].map((match) => match[1]));
     const defined = new Set([...css.matchAll(/--([A-Za-z0-9_-]+)\s*:/g)].map((match) => match[1]));
     for (const name of THEME_VARS) defined.add(name.slice(2));
@@ -79,7 +80,7 @@ describe("styles.css contract", () => {
   });
 
   test("has light, dark, reduced-motion and touch breakpoints", async () => {
-    const css = await readFile(join(root, "styles.css"), "utf8");
+    const css = await readStylesheet(join(root, "styles.css"));
     expect(css).toContain(':root[data-theme="dark"]');
     expect(css).toContain("prefers-reduced-motion");
     expect(css).toContain("@media (max-width: 720px)");
@@ -89,8 +90,14 @@ describe("styles.css contract", () => {
     expect(css).toContain("--brand-sun");
   });
 
+  test("lists every file of styles", async () => {
+    const list = await readFile(join(root, "styles.css"), "utf8");
+    const listed = [...list.matchAll(/"\.\/styles\/([^"]+)"/g)].map((match) => match[1]);
+    expect(listed.sort()).toEqual((await readdir(join(root, "styles"))).sort());
+  });
+
   test("all CSS brace blocks close", async () => {
-    const css = await readFile(join(root, "styles.css"), "utf8");
+    const css = await readStylesheet(join(root, "styles.css"));
     let depth = 0;
     let minDepth = 0;
     for (const char of css) {

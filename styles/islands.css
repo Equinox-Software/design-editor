@@ -1,0 +1,150 @@
+/* ---------- islands ---------- */
+
+.island {
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--border) 88%, var(--text) 6%);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-island);
+}
+
+.hidden {
+  display: none !important;
+}
+
+#topbar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+#topbar > .island {
+  pointer-events: auto;
+}
+
+#brand-island {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 8px;
+}
+
+#brand-island .brand-lockup + .icon-btn {
+  margin-left: 2px;
+}
+
+#file-name {
+  border: none;
+  background: transparent;
+  width: 118px;
+  padding: 3px 5px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  min-width: 0;
+}
+
+#file-name:hover,
+#file-name:focus {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+#tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  /* The tab strip gives way first: on a narrow window it scrolls instead of
+     pushing the actions island off-screen. */
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+#tabs::-webkit-scrollbar {
+  display: none;
+}
+
+#tabs .tab {
+  flex: none;
+}
+
+.tab {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.tab:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.tab[aria-selected="true"] {
+  background: var(--text);
+  color: var(--on-text);
+}
+
+/* A shape as well as a color, so the selection survives forced colors. */
+.tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 9px 3px;
+  border-block-end: 2px solid currentColor;
+}
+
+.tab-sep {
+  flex: none;
+  width: 1px;
+  margin: 6px 4px;
+  background: var(--border);
+}
+
+/* Every view except the canvas fills the space below the top bar. */
+.view-panel {
+  position: absolute;
+  inset: var(--view-top) 12px 12px;
+  margin-inline: auto;
+  max-width: 1080px;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+  overflow: hidden;
+}
+
+#live-panel {
+  max-width: none;
+}
+
+#subtabs {
+  position: absolute;
+  top: var(--chrome-top);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  z-index: 10;
+}
+
+/* With the panels away only the design, the top bar and the tools are left. */
+#stage[data-panels="off"] :is(#left-panel, #inspector) {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  #inspector:has(> .insp-empty) {
+    display: none;
+  }
+}

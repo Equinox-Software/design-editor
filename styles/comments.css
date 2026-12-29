@@ -1,0 +1,252 @@
+/* ---------- dock, comments ---------- */
+
+#dock {
+  position: absolute;
+  left: 142px;
+  bottom: 12px;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+}
+
+.dock-btn {
+  border: none;
+  background: transparent;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+}
+
+.dock-btn:hover {
+  background: var(--surface-2);
+}
+
+.dock-btn.active {
+  background: var(--text);
+  color: var(--on-text);
+}
+
+#comments-panel {
+  position: absolute;
+  left: 12px;
+  bottom: 64px;
+  width: 300px;
+  max-height: min(440px, calc(100dvh - 180px));
+  overflow: auto;
+  padding: 6px;
+}
+
+.comments-head {
+  position: sticky;
+  top: -6px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.comment-item {
+  padding: 8px;
+  border-radius: 7px;
+  font-size: 12.5px;
+}
+
+.comment-item + .comment-item {
+  border-top: 1px solid var(--border);
+}
+
+.comment-item.resolved {
+  opacity: 0.5;
+}
+
+.comment-item.flash {
+  background: var(--accent-soft);
+}
+
+.comment-meta {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+
+.comment-body,
+.comment-preview {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.comment-body > :first-child,
+.comment-preview > :first-child {
+  margin-top: 0;
+}
+
+.comment-body > :last-child,
+.comment-preview > :last-child {
+  margin-bottom: 0;
+}
+
+.comment-body p,
+.comment-preview p {
+  margin: 4px 0;
+}
+
+.comment-body h1,
+.comment-body h2,
+.comment-body h3,
+.comment-body h4,
+.comment-preview h1,
+.comment-preview h2,
+.comment-preview h3,
+.comment-preview h4 {
+  font-size: 13px;
+  margin: 10px 0 4px;
+}
+
+.comment-body ul,
+.comment-body ol,
+.comment-preview ul,
+.comment-preview ol {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+.comment-body li,
+.comment-preview li {
+  margin: 1px 0;
+}
+
+.comment-body a,
+.comment-preview a {
+  color: var(--accent);
+}
+
+.comment-body code,
+.comment-preview code {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 3px;
+}
+
+.comment-body pre,
+.comment-preview pre {
+  margin: 6px 0;
+  padding: 7px 8px;
+  overflow: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.comment-body pre code,
+.comment-preview pre code {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+.comment-body table,
+.comment-preview table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 6px 0;
+  font-size: 11px;
+}
+
+.comment-body th,
+.comment-body td,
+.comment-preview th,
+.comment-preview td {
+  border: 1px solid var(--border);
+  padding: 2px 5px;
+}
+
+.comment-body blockquote,
+.comment-preview blockquote {
+  margin: 4px 0;
+  padding: 1px 8px;
+  border-left: 2px solid var(--border);
+  color: var(--muted);
+}
+
+.comment-body img,
+.comment-preview img {
+  max-width: 100%;
+}
+
+.comment-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.comment-item .resolve-btn {
+  margin-top: 5px;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 11.5px;
+  padding: 0;
+}
+
+.comment-item .resolve-btn.danger {
+  color: var(--danger);
+  margin-left: auto;
+}
+
+#comment-composer {
+  position: absolute;
+  width: 300px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 20;
+}
+
+.composer-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.composer-hint {
+  font-weight: 400;
+  font-size: 10px;
+}
+
+#comment-composer textarea {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px 8px;
+  font-size: 12.5px;
+  resize: vertical;
+  background: var(--surface);
+}
+
+.comment-preview {
+  max-height: 180px;
+  overflow: auto;
+  padding: 6px 8px;
+  border: 1px dashed var(--border);
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.composer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}

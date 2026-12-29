@@ -1,0 +1,60 @@
+/* ---------------------------------------------------------------- touch */
+
+#viewport {
+  /* Touch drives the canvas itself: dragging and pinching must not scroll. */
+  touch-action: none;
+}
+
+@media (pointer: coarse) {
+  .tool-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .tab {
+    padding: 8px 10px;
+  }
+
+  .dock-btn {
+    padding: 9px 12px;
+  }
+
+  .layer-row {
+    min-height: 40px;
+  }
+
+  /* Hover reveals the eye on desktop; on touch there is no hover. */
+  .layer-eye {
+    opacity: 0.8;
+  }
+
+  .icon-btn {
+    min-width: 34px;
+    min-height: 34px;
+  }
+
+  .handle {
+    width: 14px;
+    height: 14px;
+  }
+
+  .usage-chip {
+    padding: 4px 8px;
+  }
+
+  .field {
+    padding: 7px 8px;
+  }
+
+  .field input,
+  .field select {
+    font-size: 14px;
+  }
+
+  .icons-search,
+  .wizard-input,
+  .jf-field .code-field {
+    font-size: 15px;
+    line-height: 22px;
+  }
+}

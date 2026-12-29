@@ -1,0 +1,129 @@
+/* Editor chrome: floating islands over an edge-to-edge canvas. */
+
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/InterVariable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light;
+  /* Native controls (color pickers, checkboxes, sliders) follow the theme. */
+  accent-color: var(--accent);
+  --bg: #eceae4;
+  --surface: #faf9f6;
+  --surface-2: #f0eee7;
+  --text: #1b1b1a;
+  --muted: #5f5d57;
+  --border: #dcd9d0;
+  --accent: #3f57d4;
+  --accent-soft: #e6e9fc;
+  --danger: #a8372d;
+  /* Dependent chrome colors: presets set them here, a custom theme derives
+     them in src/theme.ts and overrides them inline. */
+  --on-text: #fff;
+  --on-accent: #fff;
+  --text-hover: #33332f;
+  --border-strong: #c3bfb5;
+  --grid-dot: #d3d0c7;
+  --scroll-thumb: #d3d0c7;
+  --warning: #8a5d0f;
+  --info: #0b74a8;
+  --success: #2f7a3c;
+  --pin: #f2b84b;
+  --pin-ring: #fff;
+  --hairline: rgba(0, 0, 0, 0.14);
+  --handle: #fff;
+  --shadow-island: 0 1px 2px rgba(20, 20, 18, 0.05), 0 10px 30px rgba(20, 20, 18, 0.07);
+  --shadow-pin: 0 1px 4px rgba(20, 20, 18, 0.25);
+  --radius: 12px;
+  --font: "Slate Own", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* Slate identity: warm paper, ink, cobalt selection, sun highlights. */
+  --brand-ink: #17181c;
+  --brand-paper: #fbfaf7;
+  --brand-stone: #e9e4d8;
+  --brand-cobalt: #3f57d4;
+  --brand-cobalt-bright: #4f6bf0;
+  --brand-sun: #f2b84b;
+}
+
+/* Dark mode keeps the warm, papery character of the light theme. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17181c;
+  --surface: #1f2026;
+  --surface-2: #272930;
+  --text: #ecebe6;
+  --muted: #9d9a93;
+  --border: #34363f;
+  --accent: #91a3ff;
+  --accent-soft: #2a2f4d;
+  --danger: #ff8f80;
+  --on-text: #17181c;
+  --on-accent: #14151f;
+  --text-hover: #f7f6f1;
+  --border-strong: #4b4d57;
+  --grid-dot: #2e3038;
+  --scroll-thumb: #3e404a;
+  --warning: #e2b45c;
+  --info: #63bdf0;
+  --success: #7fc98a;
+  --pin: #f2b84b;
+  --pin-ring: #1f2026;
+  --hairline: rgba(255, 255, 255, 0.16);
+  --handle: #14151f;
+  --shadow-island: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.5);
+  --shadow-pin: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.skip-link {
+  position: absolute;
+  top: -60px;
+  left: 12px;
+  z-index: 100;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-island);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--bg);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  color: var(--text);
+}

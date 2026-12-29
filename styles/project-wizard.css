@@ -1,0 +1,234 @@
+/* The project wizard: a modal over everything, including panels. */
+.wizard-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 20, 18, 0.38);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 100;
+}
+
+.wizard {
+  width: min(560px, 100%);
+  max-height: min(680px, calc(100vh - 40px));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-island);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.wizard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 8px;
+}
+
+.wizard-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.wizard-modes {
+  margin: 0 14px;
+}
+
+.wizard-modes .seg-btn {
+  cursor: pointer;
+}
+
+.wizard-body {
+  padding: 14px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 190px;
+}
+
+.wizard-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.wizard-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.wizard-input {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  padding: 7px 10px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.wizard-input:focus-visible {
+  border-color: var(--accent);
+}
+
+.wizard-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.wizard-status {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.folder-path {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  outline: none;
+}
+
+.folder-path:focus-visible {
+  border-color: var(--accent);
+}
+
+.folder-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  max-height: 220px;
+  overflow: auto;
+}
+
+.folder-row {
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.folder-row + .folder-row {
+  border-top: 1px solid var(--border);
+}
+
+.folder-row:hover,
+.folder-row:focus-visible {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+/* Template choices when a workspace is created. */
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+
+.template-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 8px 28px 8px 10px;
+}
+
+.template-card::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.template-card::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  right: 12px;
+  z-index: 1;
+  width: 6px;
+  height: 3.5px;
+  border-left: 1.5px solid var(--on-accent);
+  border-bottom: 1.5px solid var(--on-accent);
+  transform: rotate(-45deg) scale(0);
+}
+
+.template-card:hover,
+.template-card:focus-visible {
+  border-color: var(--accent);
+}
+
+.template-card[aria-checked="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.template-card[aria-checked="true"]::after {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.template-card[aria-checked="true"]::before {
+  transform: rotate(-45deg) scale(1);
+}
+
+.template-label {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.template-desc {
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.template-card[aria-checked="true"] .template-desc {
+  color: inherit;
+  opacity: 0.8;
+}

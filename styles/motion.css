@@ -1,0 +1,171 @@
+/* ---------------------------------------------------------------- motion and micro-interactions */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+.app-tooltip {
+  position: fixed;
+  z-index: 120;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: var(--brand-ink);
+  color: var(--brand-paper);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16), 0 8px 24px rgba(0, 0, 0, 0.16);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.app-tooltip[hidden] {
+  display: none;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+    scale: 0.985;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+    scale: 0.97;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.97;
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    translate: 0 3px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(
+    .icon-btn,
+    .ghost-btn,
+    .primary-btn,
+    .tab,
+    .tool-btn,
+    .dock-btn,
+    .seg button,
+    .link-btn,
+    .settings-nav-btn,
+    .settings-link,
+    .folder-row,
+    .history-toggle,
+    .template-card,
+    .field,
+    .token-row,
+    .layer-row,
+    .history-row,
+    .project-file,
+    .projects-refresh,
+    #menu button,
+    #palette-list [role="option"]
+  ) {
+    transition:
+      background-color 0.14s ease,
+      border-color 0.14s ease,
+      color 0.14s ease,
+      box-shadow 0.14s ease,
+      opacity 0.14s ease,
+      scale 0.1s ease-out;
+  }
+
+  :where(
+    .icon-btn,
+    .ghost-btn,
+    .primary-btn,
+    .tab,
+    .tool-btn,
+    .dock-btn,
+    .seg button,
+    .link-btn,
+    .settings-nav-btn,
+    .settings-link,
+    .folder-row,
+    .history-toggle,
+    .projects-refresh
+  ):not(:disabled):active {
+    scale: 0.97;
+  }
+
+  .view-panel:not(.hidden),
+  #projects-panel:not(.hidden),
+  #theme-panel:not(.hidden),
+  #find-panel:not(.hidden),
+  #history-panel:not(.hidden),
+  #agent-panel:not(.hidden),
+  #comments-panel:not(.hidden) {
+    animation: panel-in 160ms ease-out both;
+  }
+
+  #menu:not(.hidden) {
+    transform-origin: top left;
+    animation: menu-in 120ms ease-out both;
+  }
+
+  dialog[open] {
+    animation: dialog-in 160ms ease-out both;
+  }
+
+  dialog[open]::backdrop,
+  #palette::backdrop,
+  .wizard-backdrop {
+    animation: backdrop-in 140ms ease-out both;
+  }
+
+  .wizard {
+    animation: dialog-in 180ms ease-out both;
+  }
+
+  .app-tooltip:not([hidden]) {
+    animation: tooltip-in 120ms ease-out both;
+  }
+
+  .template-card::after {
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+  }
+
+  .template-card::before {
+    transition: transform 0.14s ease;
+  }
+}
+
+.ask::backdrop,
+.compare::backdrop,
+#palette::backdrop,
+.wizard-backdrop {
+  backdrop-filter: blur(2px);
+}

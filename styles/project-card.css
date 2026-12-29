@@ -1,0 +1,298 @@
+/* Project settings: the component framework the designs are built for. */
+.project-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 2px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+}
+
+.project-details > * + * {
+  border-top: 1px solid color-mix(in srgb, var(--border) 48%, transparent);
+}
+
+.project-settings,
+.project-codebase,
+.project-live {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 0;
+  border: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.project-framework {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 7px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.project-framework:hover {
+  border-color: var(--border-strong);
+}
+
+.project-framework:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.codebase-label {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.project-codebase-value {
+  display: flex;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+}
+
+.project-codebase-value .ghost-btn.small,
+.project-live-value .ghost-btn.small {
+  flex: none;
+}
+
+.codebase-path {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.codebase-missing {
+  flex: none;
+  color: var(--warning);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.project-row-actions {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 1px;
+}
+
+.project-history {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 0 2px;
+}
+
+.history-toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  margin-left: -4px;
+  padding: 4px 7px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.history-toggle:hover {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.history-toggle[aria-expanded="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.history-toggle-icon {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+.framework-missing {
+  display: block;
+  margin-top: 6px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--warning);
+}
+
+.ghost-btn.small {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.link-btn {
+  border: none;
+  background: none;
+  padding: 2px 5px;
+  border-radius: 5px;
+  color: var(--accent);
+  font: inherit;
+  font-size: 10.5px;
+}
+
+.link-btn:hover,
+.link-btn:focus-visible {
+  background: var(--accent-soft);
+}
+
+.link-btn.danger {
+  color: var(--danger);
+}
+
+.link-btn.danger:hover,
+.link-btn.armed {
+  background: var(--danger);
+  color: var(--on-text);
+}
+
+.project-card.history-open {
+  grid-column: 1 / -1;
+}
+
+.history-holder {
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.project-history .history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow: visible;
+}
+
+.project-history .history-entry {
+  min-width: 0;
+}
+
+.project-history .history-entry + .history-entry {
+  margin-top: 2px;
+  padding-top: 5px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+}
+
+.project-history .history-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  padding: 3px 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: default;
+}
+
+.project-history .history-row:hover {
+  background: transparent;
+}
+
+.project-history .history-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.project-history .history-hash {
+  flex: none;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  line-height: 1.5;
+}
+
+.project-history .history-subject {
+  flex: 1 1 110px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.project-history .history-date {
+  flex: none;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.project-history .history-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.history-diff {
+  margin: 4px 0;
+  padding: 8px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.5;
+  white-space: pre;
+  overflow: auto;
+  max-height: 260px;
+}
+
+.codebase-picker {
+  padding: 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.codebase-picker::backdrop {
+  background: rgba(20, 20, 18, 0.38);
+}

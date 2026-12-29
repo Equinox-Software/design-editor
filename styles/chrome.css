@@ -1,0 +1,340 @@
+/* The canvas tools step aside while another view is open. */
+/* Review-only share links: viewing, panning, comments and checks only. */
+.review-btn {
+  display: none;
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+#stage.review .review-btn {
+  display: inline-flex;
+  align-items: center;
+}
+
+#stage.review :is(#projects-toggle, #file-menu, #tabs, #undo, #redo, #history-open, #history-panel, #palette-open, #theme-toggle, #settings-open, #project-badge, #subtabs, #toolbar, #dock, #left-panel, #inspector, #code-open) {
+  display: none !important;
+}
+
+#stage.review #file-name {
+  width: auto;
+  max-width: 260px;
+  pointer-events: none;
+  background: transparent;
+  color: var(--text);
+}
+
+#stage.review #comments-panel {
+  top: var(--view-top);
+  bottom: auto;
+  max-height: calc(100% - var(--view-top) - 60px);
+}
+
+#stage:not([data-view="canvas"]) :is(#toolbar, #left-panel, #inspector, #dock, #history-panel) {
+  display: none;
+}
+
+/* Keeps its space, so the tabs do not shift when switching views. */
+#stage:not([data-view="canvas"]) .zoom-group {
+  visibility: hidden;
+}
+
+#actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+}
+
+.icon-btn {
+  width: 27px;
+  height: 27px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.glyph {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Without specificity, so that a rule that hides one of them still wins. */
+:where(.with-glyph:is(.ghost-btn, .primary-btn, .link-btn, .dock-btn, .state-export)) {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}
+
+.with-glyph:is(.ghost-btn, .primary-btn) {
+  padding: 5px 7px;
+}
+
+.with-glyph.ghost-btn.small {
+  padding: 3px 5px;
+}
+
+.with-glyph.link-btn {
+  padding: 3px;
+}
+
+.with-glyph.link-btn .glyph,
+.with-glyph.small .glyph,
+.state-export .glyph {
+  width: 14px;
+  height: 14px;
+}
+
+.with-glyph.is-busy .glyph {
+  animation: glyph-turn 0.9s linear infinite;
+}
+
+@keyframes glyph-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .with-glyph.is-busy .glyph {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
+}
+
+.icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.icon-btn:disabled:hover {
+  background: transparent;
+}
+
+.zoom-group {
+  display: flex;
+  align-items: center;
+  margin: 0 2px;
+}
+
+.zoom-label {
+  min-width: 46px;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 2px;
+  border-radius: 5px;
+}
+
+.zoom-label:hover {
+  background: var(--surface-2);
+}
+
+.ghost-btn,
+.primary-btn,
+.link-btn,
+.dock-btn,
+.tab {
+  white-space: nowrap;
+}
+
+.ghost-btn {
+  border: 1px solid var(--border);
+  background: transparent;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+}
+
+.ghost-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.primary-btn {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
+  padding: 5px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.primary-btn:hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--text));
+  border-color: color-mix(in srgb, var(--accent) 86%, var(--text));
+}
+
+/* ---------- toolbar ---------- */
+
+#code-open,
+#checks-open {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  z-index: 4;
+}
+
+#checks-open {
+  left: 60px;
+}
+
+#code-open svg,
+#checks-open svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The symbol says by its shape, not only by its color, what was found. */
+#checks-open {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  min-width: 40px;
+  padding: 0 10px;
+}
+
+#checks-open svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+#checks-open .shape {
+  fill: currentColor;
+}
+
+#checks-open .shape + path {
+  stroke: var(--surface);
+  stroke-width: 1.8;
+}
+
+#checks-open[data-status="ok"] :is(.checks-warnings, .checks-errors),
+#checks-open[data-status="warnings"] :is(.checks-ok, .checks-errors),
+#checks-open[data-status="errors"] :is(.checks-ok, .checks-warnings) {
+  display: none;
+}
+
+#checks-open[data-status="ok"] svg {
+  color: var(--success);
+}
+
+#code-open:hover,
+#checks-open:hover {
+  background: var(--surface-2);
+}
+
+#code-open.active {
+  background: var(--text);
+  color: var(--on-text);
+  border-color: var(--text);
+}
+
+#checks-open[data-status="warnings"] svg {
+  color: var(--warning);
+}
+
+#checks-open[data-status="errors"] svg {
+  color: var(--danger);
+}
+
+#checks-open.active {
+  border-color: var(--text);
+  box-shadow: 0 0 0 1px var(--text);
+}
+
+.checks-badge {
+  font: 650 12px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+#checks-open[data-count="0"] .checks-badge {
+  display: none;
+}
+
+#stage:not([data-view="canvas"]):not([data-view="code"]):not([data-view="jsonforms"]):not([data-view="rust"]) #code-open {
+  display: none;
+}
+
+#stage:not([data-view="canvas"]):not([data-view="checks"]):not([data-view="code"]):not([data-view="jsonforms"]):not([data-view="rust"]) #checks-open {
+  display: none;
+}
+
+#stage:not([data-view="canvas"]):not([data-view="code"]):not([data-view="jsonforms"]):not([data-view="rust"]) #checks-open {
+  left: 12px;
+}
+
+#toolbar {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+}
+
+.tool-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+}
+
+.tool-btn:hover {
+  background: var(--surface-2);
+}
+
+.tool-btn.active {
+  background: var(--text);
+  color: var(--on-text);
+}
+
+.tool-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tool-sep {
+  width: 1px;
+  background: var(--border);
+  margin: 6px 3px;
+}

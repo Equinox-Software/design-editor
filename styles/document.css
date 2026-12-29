@@ -1,0 +1,106 @@
+/* ---------- document export ---------- */
+
+.document-export {
+  width: min(1080px, calc(100vw - 32px));
+  height: min(760px, calc(100dvh - 32px));
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-island);
+  overflow: hidden;
+}
+
+.document-export::backdrop {
+  background: rgba(20, 20, 18, 0.38);
+}
+
+.document-export form {
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  height: 100%;
+}
+
+.document-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px 16px;
+  overflow: auto;
+}
+
+.document-options h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.document-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.document-options .settings-row {
+  min-height: 28px;
+  padding: 0;
+  font-size: 12.5px;
+}
+
+.document-options footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.document-preview {
+  position: relative;
+  min-height: 0;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.document-preview iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* The last pages stay visible, but pale, until the next ones are ready. */
+.document-preview.busy iframe {
+  opacity: 0.25;
+}
+
+.document-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 0 15%;
+  color: var(--text);
+  font-size: 13px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.document-preview:not(.busy) .document-message {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .document-export form {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .document-preview {
+    border-top: 1px solid var(--border);
+    border-left: none;
+  }
+}
