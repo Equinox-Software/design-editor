@@ -187,8 +187,12 @@ export function readElements(element: JsonFormsElement): JsonFormsElement[] {
   return elements.filter((child): child is JsonFormsElement => isObject(child) && typeof child.type === "string");
 }
 
-/** The element without its `elements`: the visual tree holds the children. */
+/**
+ * The element without its `elements`: the visual tree holds the children.
+ * An empty list marks their place when other keys follow.
+ */
 export function stripElements(element: JsonFormsElement): JsonFormsElement {
-  const { elements: _elements, ...meta } = element as JsonFormsElement & { elements?: unknown };
+  if ("elements" in element && Object.keys(element).at(-1) !== "elements") return { ...element, elements: [] };
+  const { elements: _elements, ...meta } = element;
   return meta;
 }

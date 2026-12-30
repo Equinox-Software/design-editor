@@ -195,3 +195,64 @@ describe("checks of a module", () => {
     expect(importForm(sample())).toContain("jf-module");
   });
 });
+
+describe("the definition stays as its service wrote it", () => {
+  /** The way a Java service writes elements: what they hold comes before their options. */
+  const published = (): string =>
+    JSON.stringify({
+      formatVersion: 1,
+      schema: {
+        $schema: "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
+        properties: {
+          tool: {
+            type: "object",
+            properties: { name: { type: "string" }, amount: { type: "integer", minimum: 0 } },
+            links: [{ rel: "self", href: "/api/tools/{id}" }],
+          },
+        },
+      },
+      uischema: {
+        type: "Categorization",
+        elements: [
+          {
+            type: "Category",
+            label: "Tool",
+            elements: [
+              {
+                type: "VerticalLayout",
+                elements: [
+                  {
+                    type: "Group",
+                    label: "Details",
+                    elements: [
+                      {
+                        type: "AdvancedHorizontalLayout",
+                        elements: [{ type: "Control", scope: "#/properties/tool/properties/name", label: "Name", options: { readonly: true, hideHint: true } }],
+                        options: { xs: 12, sm: 6, md: 4 },
+                      },
+                    ],
+                  },
+                ],
+                options: { emptyMessage: "No such tool" },
+              },
+            ],
+            options: { id: "tool", icon: "BuildIcon", route: "tool/{id}" },
+          },
+        ],
+        options: { variant: "navigation" },
+      },
+    });
+
+  test("in the order of its keys, also from its .slate file", () => {
+    const doc = open(JSON.parse(published()) as ModuleFile);
+    expect(JSON.stringify(exported(doc))).toBe(published());
+    expect(JSON.stringify(exported(parseDesign(serializeDesign(doc))))).toBe(published());
+  });
+
+  test("with the content of elements only the app knows", () => {
+    const file = sample();
+    file.uischema.elements[2].elements.push({ type: "Carousel", elements: [{ type: "Label", text: "First" }], options: { speed: 2 } });
+    expect(JSON.stringify(exported(open(file)))).toBe(JSON.stringify(file));
+  });
+});

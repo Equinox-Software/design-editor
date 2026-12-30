@@ -277,8 +277,10 @@ export function importJsonForms(uiSchema: unknown, dataSchema?: unknown, name = 
 
 function elementFor(node: DesignNode): JsonFormsElement {
   const meta = node.jsonforms!;
-  if (!isLayoutElement(meta)) return { ...meta };
-  return { ...meta, elements: node.children.flatMap(boundElements) };
+  const elements = node.children.flatMap(boundElements);
+  if (isLayoutElement(meta) || elements.length > 0) return { ...meta, elements };
+  const { elements: _elements, ...own } = meta;
+  return own;
 }
 
 export function boundElements(node: DesignNode): JsonFormsElement[] {

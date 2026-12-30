@@ -406,10 +406,10 @@ frame "Filters" 0 0 480 120 {
     expect(doc.root[0].children[0].jsonforms).toEqual({ scope: "#/properties/query", type: "Control" });
   });
 
-  test("serializes metadata with sorted keys", () => {
+  test("serializes metadata in the order of its keys", () => {
     const source = serializeDesign(parseDesign(SOURCE));
-    expect(source).toContain('jf {"scope":"#/properties/query","type":"Control"}');
-    expect(source.indexOf('"properties"')).toBeLessThan(source.indexOf('"type"'));
+    expect(source).toContain('jf {"type":"HorizontalLayout","options":{"align":"center"}}');
+    expect(source.indexOf('"type"')).toBeLessThan(source.indexOf('"properties"'));
     expect(source).toContain('  "type": "object"');
   });
 

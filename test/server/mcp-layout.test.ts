@@ -244,7 +244,7 @@ describe("slate-layout MCP", () => {
     expect(text).toContain("imported 3 element(s), 2 control(s)");
     expect(text).toContain("no issues");
     expect(text).toContain("jf-data {");
-    expect(text).toContain('jf {"scope":"#/properties/query","type":"Control"}');
+    expect(text).toContain('jf {"type":"Control","scope":"#/properties/query"');
   });
 
   test("form_export reads the design back to the ui schema", async () => {

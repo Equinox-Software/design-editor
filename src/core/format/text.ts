@@ -141,7 +141,7 @@ export function formatNumber(value: number): string {
 }
 
 /** Copies JSON with object keys sorted, so metadata serializes deterministically. */
-export function sortJson(value: unknown): unknown {
+function sortJson(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sortJson);
   if (value !== null && typeof value === "object") {
     const sorted: Record<string, unknown> = {};

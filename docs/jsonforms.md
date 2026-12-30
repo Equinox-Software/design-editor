@@ -164,7 +164,8 @@ frame "Find a place" 64 64 480 200 {
 `elements` are not written out: the layer's children are the elements, in
 order. On export a layout becomes `{ ...meta, elements: [...] }`, a control
 keeps its meta, and several bound roots are wrapped in a `VerticalLayout`.
-The metadata is stored with sorted keys, so the text format is deterministic.
+The metadata keeps the order of its keys, so an unchanged form is exported as it was
+imported. An empty `elements` marks the place of the children when other keys follow it.
 
 ## Checks
 

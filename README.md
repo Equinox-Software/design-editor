@@ -312,8 +312,8 @@ a browser.
 | `render_png`                                               | Render a screen/state as PNG image content (or to a file)             |
 | `i18n_export`                                              | Export the texts in one language as `messages.json` or `.properties`  |
 
-- **Invariants:** `.slate` serialization is deterministic (sorted keys, stable
-  numbers); pure modules (`model`, `layout`, `format`, `flow`, `checks`,
+- **Invariants:** `.slate` serialization is deterministic (sorted keys,
+  JSONForms metadata in its own order, stable numbers); pure modules (`model`, `layout`, `format`, `flow`, `checks`,
   `components`, `viewport`, `i18n`, `agent`) have no DOM dependencies; the
   editor is dependency-free TypeScript served by Bun.
 - **Test/verify:** `bun test` (unit tests in `test/`), `bun run typecheck`,

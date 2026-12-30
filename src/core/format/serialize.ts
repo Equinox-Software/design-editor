@@ -2,7 +2,7 @@
 
 import { mastersOf, OVERRIDABLE, type Override, overridesOf, partKeys } from "../components/instances.ts";
 import { createNode, type DesignDoc, type DesignNode, DEVICES, type IconRef, type NodeLink, type NodeType, OWN_AUTHOR, walkNodes } from "../design/model.ts";
-import { escapeQuoted, formatNumber, requirementLine, sortJson, stableJson, storyLines } from "./text.ts";
+import { escapeQuoted, formatNumber, requirementLine, stableJson, storyLines } from "./text.ts";
 
 /** The property lines that turn a component's layer into a copy's one. */
 function overrideLines(changes: Override, node: DesignNode): string[] {
@@ -186,8 +186,8 @@ function serializeNode(node: DesignNode, depth: number, lines: string[], masters
     );
   if (node.selector) push(`selector "${escapeQuoted(node.selector)}"`);
   if (node.liveUrl) push(`live-url "${escapeQuoted(node.liveUrl)}"`);
-  if (node.formSchema !== undefined) push(`jf-schema ${stableJson(node.formSchema)}`);
-  if (node.jsonforms) push(`jf ${stableJson(node.jsonforms)}`);
+  if (node.formSchema !== undefined) push(`jf-schema ${JSON.stringify(node.formSchema)}`);
+  if (node.jsonforms) push(`jf ${JSON.stringify(node.jsonforms)}`);
   if (node.screen) {
     if (node.screen.id !== undefined) push(`screen "${escapeQuoted(node.screen.id)}"`);
     if (node.screen.state !== undefined) push(`state "${escapeQuoted(node.screen.state)}"`);
@@ -222,11 +222,11 @@ export function serializeDesign(doc: DesignDoc): string {
   if (doc.jsonforms?.dataSchema !== undefined) {
     lines.push("");
     lines.push("jf-data {");
-    for (const line of JSON.stringify(sortJson(doc.jsonforms.dataSchema), null, 2).split("\n")) lines.push(`  ${line}`);
+    for (const line of JSON.stringify(doc.jsonforms.dataSchema, null, 2).split("\n")) lines.push(`  ${line}`);
     lines.push("}");
   }
 
-  if (doc.jsonforms?.module) lines.push("", `jf-module ${stableJson(doc.jsonforms.module)}`);
+  if (doc.jsonforms?.module) lines.push("", `jf-module ${JSON.stringify(doc.jsonforms.module)}`);
 
   if (doc.jsonforms?.messages && Object.keys(doc.jsonforms.messages).length > 0) lines.push("", `jf-messages ${stableJson(doc.jsonforms.messages)}`);
 
