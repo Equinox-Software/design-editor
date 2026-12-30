@@ -1919,19 +1919,23 @@
 /** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Undo_Named_TitleInputs */
 /** @typedef {{ key: NonNullable<unknown> }} Undo_TitleInputs */
 /** @typedef {{}} UntitledInputs */
+/** @typedef {{}} Update_AgainInputs */
 /** @typedef {{}} Update_AutomaticInputs */
 /** @typedef {{}} Update_Automatic_HintInputs */
 /** @typedef {{}} Update_CheckInputs */
 /** @typedef {{ time: NonNullable<unknown> }} Update_Checked_AtInputs */
 /** @typedef {{}} Update_CheckingInputs */
 /** @typedef {{}} Update_DownloadingInputs */
-/** @typedef {{}} Update_How_DownloadInputs */
-/** @typedef {{}} Update_How_PickInputs */
+/** @typedef {{}} Update_FailedInputs */
+/** @typedef {{}} Update_KeepingInputs */
+/** @typedef {{}} Update_KeptInputs */
+/** @typedef {{}} Update_Kept_DropInputs */
+/** @typedef {{}} Update_Kept_HintInputs */
+/** @typedef {{}} Update_Kept_SaveInputs */
+/** @typedef {{}} Update_LaterInputs */
 /** @typedef {{}} Update_No_NewsInputs */
-/** @typedef {{}} Update_Not_AllowedInputs */
 /** @typedef {{}} Update_NowInputs */
-/** @typedef {{ date: NonNullable<unknown> }} Update_ReadyInputs */
-/** @typedef {{}} Update_ReloadInputs */
+/** @typedef {{}} Update_ReadyInputs */
 /** @typedef {{}} Update_Save_FirstInputs */
 /** @typedef {{}} Update_SettingsInputs */
 /** @typedef {{}} Update_ShowInputs */
@@ -1939,10 +1943,10 @@
 /** @typedef {{}} Update_Source_BranchInputs */
 /** @typedef {{}} Update_Source_HintInputs */
 /** @typedef {{}} Update_Source_UrlInputs */
+/** @typedef {{}} Update_StartingInputs */
 /** @typedef {{}} Update_State_AvailableInputs */
 /** @typedef {{}} Update_State_CurrentInputs */
 /** @typedef {{}} Update_State_UnknownInputs */
-/** @typedef {{}} Update_Then_ReloadInputs */
 /** @typedef {{}} Update_TitleInputs */
 /** @typedef {{}} Update_Trouble_HostInputs */
 /** @typedef {{}} Update_Trouble_MismatchInputs */
@@ -1950,8 +1954,6 @@
 /** @typedef {{}} Update_Trouble_OfflineInputs */
 /** @typedef {{}} Update_VersionInputs */
 /** @typedef {{ from: NonNullable<unknown>, to: NonNullable<unknown> }} Update_VersionsInputs */
-/** @typedef {{}} Update_WritingInputs */
-/** @typedef {{}} Update_Wrong_FileInputs */
 /** @typedef {{}} Versions_All_SavedInputs */
 /** @typedef {{}} Versions_BackInputs */
 /** @typedef {{}} Versions_Bring_BackInputs */
@@ -9754,6 +9756,10 @@ export const untitled = /** @type {(inputs: UntitledInputs) => LocalizedString} 
 	return /** @type {LocalizedString} */ (`untitled`)
 };
 
+export const update_again = /** @type {(inputs: Update_AgainInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Try again`)
+};
+
 export const update_automatic = /** @type {(inputs: Update_AutomaticInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Look for updates`)
 };
@@ -9778,32 +9784,44 @@ export const update_downloading = /** @type {(inputs: Update_DownloadingInputs) 
 	return /** @type {LocalizedString} */ (`Downloading the new version…`)
 };
 
-export const update_how_download = /** @type {(inputs: Update_How_DownloadInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`This browser does not let Slate replace its own file. Save the download over this file, then reload:`)
+export const update_failed = /** @type {(inputs: Update_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`The update did not work`)
 };
 
-export const update_how_pick = /** @type {(inputs: Update_How_PickInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Slate replaces the file it was opened from. The browser asks for it once, so choose this file:`)
+export const update_keeping = /** @type {(inputs: Update_KeepingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Saving your design…`)
+};
+
+export const update_kept = /** @type {(inputs: Update_KeptInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kept in this browser`)
+};
+
+export const update_kept_drop = /** @type {(inputs: Update_Kept_DropInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Back to the file's version`)
+};
+
+export const update_kept_hint = /** @type {(inputs: Update_Kept_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Slate runs the version it updated to. The file on disk is older; save this version to use it elsewhere.`)
+};
+
+export const update_kept_save = /** @type {(inputs: Update_Kept_SaveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Save as a file`)
+};
+
+export const update_later = /** @type {(inputs: Update_LaterInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Later`)
 };
 
 export const update_no_news = /** @type {(inputs: Update_No_NewsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`What is new is not written down for this version.`)
 };
 
-export const update_not_allowed = /** @type {(inputs: Update_Not_AllowedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Nothing was changed. Choose the file and allow changing it to update.`)
-};
-
 export const update_now = /** @type {(inputs: Update_NowInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Update now`)
 };
 
-export const update_ready = /** @type {(inputs: Update_ReadyInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`A new version of Slate is ready: ${i?.date}. Update it with the button at the top.`)
-};
-
-export const update_reload = /** @type {(inputs: Update_ReloadInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Reload`)
+export const update_ready = /** @type {(inputs: Update_ReadyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`A new version is ready`)
 };
 
 export const update_save_first = /** @type {(inputs: Update_Save_FirstInputs) => LocalizedString} */ () => {
@@ -9834,6 +9852,10 @@ export const update_source_url = /** @type {(inputs: Update_Source_UrlInputs) =>
 	return /** @type {LocalizedString} */ (`Git address of the updates`)
 };
 
+export const update_starting = /** @type {(inputs: Update_StartingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Starting the new version…`)
+};
+
 export const update_state_available = /** @type {(inputs: Update_State_AvailableInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`A new version is ready`)
 };
@@ -9844,10 +9866,6 @@ export const update_state_current = /** @type {(inputs: Update_State_CurrentInpu
 
 export const update_state_unknown = /** @type {(inputs: Update_State_UnknownInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Not checked yet`)
-};
-
-export const update_then_reload = /** @type {(inputs: Update_Then_ReloadInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Downloaded. Move it over the old file, then reload.`)
 };
 
 export const update_title = /** @type {(inputs: Update_TitleInputs) => LocalizedString} */ () => {
@@ -9875,15 +9893,7 @@ export const update_version = /** @type {(inputs: Update_VersionInputs) => Local
 };
 
 export const update_versions = /** @type {(inputs: Update_VersionsInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`From the version of ${i?.from} to the one of ${i?.to}.`)
-};
-
-export const update_writing = /** @type {(inputs: Update_WritingInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Replacing the file…`)
-};
-
-export const update_wrong_file = /** @type {(inputs: Update_Wrong_FileInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`That is not the file this page was opened from. Nothing was changed.`)
+	return /** @type {LocalizedString} */ (`${i?.from} → ${i?.to}`)
 };
 
 export const versions_all_saved = /** @type {(inputs: Versions_All_SavedInputs) => LocalizedString} */ () => {

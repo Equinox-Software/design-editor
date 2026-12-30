@@ -3,6 +3,19 @@
 What is new in the Slate design editor and what was fixed, newest first. Each day
 is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
+## 2026-12-30 · Updates in one click
+
+### New
+
+- **Updates without a file** - Slate changes to a new version by itself, in every browser. Nobody has to pick, replace or
+  open `index.html` again, and the open design stays. A version that does not start makes way for the one before. See
+  [Updates](design-editor.md#updates).
+- **A card in the corner** tells that a new version is ready and shows how far the update is.
+
+### Changed
+
+- **What's new** has colors for what is new, changed and fixed.
+
 ## 2026-12-30 · One look for every dialog
 
 ### Changed

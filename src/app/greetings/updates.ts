@@ -1,13 +1,15 @@
 // Looks for a newer version of the page that was opened from disk, tells about
-// it once, and starts replacing it. Pages from a server are current after a reload.
+// it, and changes to it. Pages from a server are current after a reload.
 
 import { downloadVersion, readNewest, readNewestChangelog } from "../../api/updates.ts";
 import { itemKeys, parseChangelog, unseenNews } from "../../core/product/changelog.ts";
 import { embeddedAssets } from "../../core/design/embedded.ts";
-import { buildMark, isNewer, type PublishedVersion, readPublished, type UpdateSource } from "../../core/product/updates.ts";
+import { isNewer, type PublishedVersion, readPublished, type UpdateSource } from "../../core/product/updates.ts";
 import type { UpdateSettings } from "../../features/settings/update-settings.ts";
 import { openUpdateDialog, updateProblem, versionDate } from "../../features/updates/update-dialog.ts";
-import { pageFile } from "../../platform/page-file.ts";
+import { arrive, changePage } from "../../features/updates/page-change.ts";
+import { showUpdateNotice, type UpdateNotice } from "../../features/updates/update-notice.ts";
+import { brokenVersion, dropPage, keepPage, keptVersion, pageCameUp, readKeptPage } from "../../platform/kept-page.ts";
 import { downloadFile } from "../../platform/rasterize.ts";
 import { button } from "../../ui/dom.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
@@ -16,7 +18,6 @@ import { m } from "../base/i18n.ts";
 import { $, isReview } from "../base/page.ts";
 import type { Preferences } from "../settings/preferences.ts";
 import { readLocal, writeLocal } from "../base/storage.ts";
-import { toast } from "../base/toast.ts";
 
 const KEY = "slate.update";
 const DAY = 24 * 60 * 60 * 1000;
@@ -29,7 +30,7 @@ interface Remembered {
   from: string;
   checkedAt: number;
   newest: PublishedVersion | null;
-  /** The commit the person was told about. */
+  /** The commit the person does not want to hear about for now. */
   told?: string;
 }
 
@@ -69,23 +70,43 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
   let state: "idle" | "checking" | "failed" = "idle";
   let problem = "";
 
-  const newer = (): PublishedVersion | null => (known.newest && isNewer(known.newest, build) ? known.newest : null);
+  const newer = (): PublishedVersion | null => (known.newest && isNewer(known.newest, build) && known.newest.commit !== brokenVersion() ? known.newest : null);
+  let notice: { commit: string; card: UpdateNotice } | null = null;
 
   const open = (): void => {
     const newest = newer();
     if (!newest) return;
-    const from = source();
+    const { changelog = "" } = docs?.pages ?? {};
     openUpdateDialog({
       own: build,
       newest,
-      file: pageFile(location.href),
-      news: readNewestChangelog(from).then((markdown) => unseenNews(parseChangelog(markdown), itemKeys(parseChangelog(docs?.pages.changelog ?? "")))),
-      download: (progress) => downloadVersion(from, newest, progress),
-      isPageOf: (text, version) => text.includes(buildMark(version)),
-      keepDesign: hooks.keepDesign,
-      save: downloadFile,
-      reload: () => location.reload(),
+      news: readNewestChangelog(source()).then((markdown) => unseenNews(parseChangelog(markdown), itemKeys(parseChangelog(changelog)))),
+      update: () => void showNotice(newest).update(),
     });
+  };
+
+  const showNotice = (newest: PublishedVersion): UpdateNotice => {
+    if (notice?.commit === newest.commit) return notice.card;
+    notice?.card.close();
+    const card = showUpdateNotice({
+      date: versionDate(newest),
+      showNews: open,
+      problem: updateProblem,
+      async update(progress) {
+        const page = await downloadVersion(source(), newest, (share) => progress("download", share));
+        progress("keep", 0);
+        await hooks.keepDesign();
+        await keepPage(newest, await page.text());
+        progress("start", 1);
+        await changePage();
+      },
+      dismissed() {
+        notice = null;
+        remember({ ...known, told: newest.commit });
+      },
+    });
+    notice = { commit: newest.commit, card };
+    return card;
   };
 
   const pill = button(
@@ -107,9 +128,7 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
 
   const tell = (): void => {
     const newest = newer();
-    if (!newest || known.told === newest.commit) return;
-    toast(m.update_ready({ date: versionDate(newest) }), "info");
-    remember({ ...known, told: newest.commit });
+    if (newest && known.told !== newest.commit) showNotice(newest);
   };
 
   const check = async (): Promise<void> => {
@@ -133,7 +152,12 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
   const checkWhenDue = (): void => {
     if (preferences.get().checkUpdates && Date.now() - known.checkedAt >= DAY) void check();
   };
-  window.setTimeout(checkWhenDue, START_DELAY);
+  arrive();
+  pageCameUp(build);
+  window.setTimeout(() => {
+    tell();
+    checkWhenDue();
+  }, START_DELAY);
   window.setInterval(checkWhenDue, HOUR);
   pill.classList.toggle("hidden", !newer());
 
@@ -154,6 +178,13 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
         },
         check: () => void check(),
         open,
+        kept:
+          keptVersion()?.commit === build.commit
+            ? {
+                save: () => void readKeptPage(build).then((page) => downloadFile("index.html", new Blob([page], { type: "text/html" }))),
+                drop: () => void hooks.keepDesign().then(dropPage).then(changePage),
+              }
+            : null,
       };
     },
     get open() {

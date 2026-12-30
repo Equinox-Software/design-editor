@@ -16,7 +16,7 @@ const ALLOWED: Record<string, string[]> = {
 };
 
 /** What a person, an agent or a page starts. */
-const ENTRIES = ["src/main.ts", "src/features/live/live-bridge-entry.ts", "serve.ts", "slate.ts", "mcp/slate-layout.ts"];
+const ENTRIES = ["src/main.ts", "src/app/page-start.ts", "src/features/live/live-bridge-entry.ts", "serve.ts", "slate.ts", "mcp/slate-layout.ts"];
 
 const files = new Map<string, string>();
 for (const pattern of ["*.ts", "{src,codebase,workspace,mcp,server,cli,scripts,bench,tools,test}/**/*.ts"])

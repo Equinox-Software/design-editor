@@ -13459,6 +13459,13 @@ export const untitled: ((inputs?: UntitledInputs, options?: { locale?: "en" | "d
 /**
 * | output |
 * | --- |
+* | "Try again" |
+*
+*/
+export const update_again: ((inputs?: Update_AgainInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_AgainInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Look for updates" |
 *
 */
@@ -13501,17 +13508,52 @@ export const update_downloading: ((inputs?: Update_DownloadingInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "This browser does not let Slate replace its own file. Save the download over this file, then reload:" |
+* | "The update did not work" |
 *
 */
-export const update_how_download: ((inputs?: Update_How_DownloadInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_How_DownloadInputs, { locale?: "en" | "de" }, {}>;
+export const update_failed: ((inputs?: Update_FailedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_FailedInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
-* | "Slate replaces the file it was opened from. The browser asks for it once, so choose this file:" |
+* | "Saving your design…" |
 *
 */
-export const update_how_pick: ((inputs?: Update_How_PickInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_How_PickInputs, { locale?: "en" | "de" }, {}>;
+export const update_keeping: ((inputs?: Update_KeepingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_KeepingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Kept in this browser" |
+*
+*/
+export const update_kept: ((inputs?: Update_KeptInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_KeptInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Back to the file's version" |
+*
+*/
+export const update_kept_drop: ((inputs?: Update_Kept_DropInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Kept_DropInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Slate runs the version it updated to. The file on disk is older; save this version to use it elsewhere." |
+*
+*/
+export const update_kept_hint: ((inputs?: Update_Kept_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Kept_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Save as a file" |
+*
+*/
+export const update_kept_save: ((inputs?: Update_Kept_SaveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Kept_SaveInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Later" |
+*
+*/
+export const update_later: ((inputs?: Update_LaterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_LaterInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -13522,13 +13564,6 @@ export const update_no_news: ((inputs?: Update_No_NewsInputs, options?: { locale
 /**
 * | output |
 * | --- |
-* | "Nothing was changed. Choose the file and allow changing it to update." |
-*
-*/
-export const update_not_allowed: ((inputs?: Update_Not_AllowedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Not_AllowedInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Update now" |
 *
 */
@@ -13536,17 +13571,10 @@ export const update_now: ((inputs?: Update_NowInputs, options?: { locale?: "en" 
 /**
 * | output |
 * | --- |
-* | "A new version of Slate is ready: {date}. Update it with the button at the top." |
+* | "A new version is ready" |
 *
 */
-export const update_ready: ((inputs: Update_ReadyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_ReadyInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Reload" |
-*
-*/
-export const update_reload: ((inputs?: Update_ReloadInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_ReloadInputs, { locale?: "en" | "de" }, {}>;
+export const update_ready: ((inputs?: Update_ReadyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_ReadyInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -13599,6 +13627,13 @@ export const update_source_url: ((inputs?: Update_Source_UrlInputs, options?: { 
 /**
 * | output |
 * | --- |
+* | "Starting the new version…" |
+*
+*/
+export const update_starting: ((inputs?: Update_StartingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_StartingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "A new version is ready" |
 *
 */
@@ -13617,13 +13652,6 @@ export const update_state_current: ((inputs?: Update_State_CurrentInputs, option
 *
 */
 export const update_state_unknown: ((inputs?: Update_State_UnknownInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_State_UnknownInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Downloaded. Move it over the old file, then reload." |
-*
-*/
-export const update_then_reload: ((inputs?: Update_Then_ReloadInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Then_ReloadInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -13669,24 +13697,10 @@ export const update_version: ((inputs?: Update_VersionInputs, options?: { locale
 /**
 * | output |
 * | --- |
-* | "From the version of {from} to the one of {to}." |
+* | "{from} → {to}" |
 *
 */
 export const update_versions: ((inputs: Update_VersionsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_VersionsInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Replacing the file…" |
-*
-*/
-export const update_writing: ((inputs?: Update_WritingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_WritingInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "That is not the file this page was opened from. Nothing was changed." |
-*
-*/
-export const update_wrong_file: ((inputs?: Update_Wrong_FileInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Wrong_FileInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -15965,19 +15979,23 @@ export type Undo_HistoryInputs = {};
 export type Undo_Named_TitleInputs = { label: NonNullable<unknown>, key: NonNullable<unknown> };
 export type Undo_TitleInputs = { key: NonNullable<unknown> };
 export type UntitledInputs = {};
+export type Update_AgainInputs = {};
 export type Update_AutomaticInputs = {};
 export type Update_Automatic_HintInputs = {};
 export type Update_CheckInputs = {};
 export type Update_Checked_AtInputs = { time: NonNullable<unknown> };
 export type Update_CheckingInputs = {};
 export type Update_DownloadingInputs = {};
-export type Update_How_DownloadInputs = {};
-export type Update_How_PickInputs = {};
+export type Update_FailedInputs = {};
+export type Update_KeepingInputs = {};
+export type Update_KeptInputs = {};
+export type Update_Kept_DropInputs = {};
+export type Update_Kept_HintInputs = {};
+export type Update_Kept_SaveInputs = {};
+export type Update_LaterInputs = {};
 export type Update_No_NewsInputs = {};
-export type Update_Not_AllowedInputs = {};
 export type Update_NowInputs = {};
-export type Update_ReadyInputs = { date: NonNullable<unknown> };
-export type Update_ReloadInputs = {};
+export type Update_ReadyInputs = {};
 export type Update_Save_FirstInputs = {};
 export type Update_SettingsInputs = {};
 export type Update_ShowInputs = {};
@@ -15985,10 +16003,10 @@ export type Update_SourceInputs = {};
 export type Update_Source_BranchInputs = {};
 export type Update_Source_HintInputs = {};
 export type Update_Source_UrlInputs = {};
+export type Update_StartingInputs = {};
 export type Update_State_AvailableInputs = {};
 export type Update_State_CurrentInputs = {};
 export type Update_State_UnknownInputs = {};
-export type Update_Then_ReloadInputs = {};
 export type Update_TitleInputs = {};
 export type Update_Trouble_HostInputs = {};
 export type Update_Trouble_MismatchInputs = {};
@@ -15996,8 +16014,6 @@ export type Update_Trouble_MissingInputs = {};
 export type Update_Trouble_OfflineInputs = {};
 export type Update_VersionInputs = {};
 export type Update_VersionsInputs = { from: NonNullable<unknown>, to: NonNullable<unknown> };
-export type Update_WritingInputs = {};
-export type Update_Wrong_FileInputs = {};
 export type Versions_All_SavedInputs = {};
 export type Versions_BackInputs = {};
 export type Versions_Bring_BackInputs = {};

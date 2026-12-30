@@ -4,10 +4,10 @@ import { type ChangelogRelease, itemKeys, parseChangelog, unseenNews } from "../
 import { embeddedAssets } from "../../core/design/embedded.ts";
 import { safeLocalStorage, type StorageLike } from "../../platform/design-storage.ts";
 import { createDialog } from "../../ui/dialog.ts";
-import { button, el } from "../../ui/dom.ts";
+import { button } from "../../ui/dom.ts";
 import { getLocale } from "../../paraglide/runtime.js";
 import { m } from "../base/i18n.ts";
-import { newsList } from "../../ui/news-list.ts";
+import { colorHead, newsList } from "../../ui/news-list.ts";
 
 export const WHATS_NEW_KEY = "slate.whats-new.items";
 
@@ -71,9 +71,7 @@ export function showWhatsNew(release: ChangelogRelease, options: Pick<WhatsNewOp
     return active;
   }
   const dialog = createDialog({ title: release.title, size: "medium", className: "whats-new", onClose: () => (active = null) });
-  const kicker = el("span", "basis-full text-primary text-xs font-bold tracking-[0.08em] uppercase");
-  kicker.textContent = `${options.isUpdate ? m.whats_new_updated() : m.whats_new()}${release.date ? ` · ${dayOf(release.date)}` : ""}`;
-  dialog.head.prepend(kicker);
+  colorHead(dialog, `${options.isUpdate ? m.whats_new_updated() : m.whats_new()}${release.date ? ` · ${dayOf(release.date)}` : ""}`);
   if (options.openChangelog)
     dialog.foot.append(
       button("btn btn-outline btn-sm", m.open_changelog(), () => {

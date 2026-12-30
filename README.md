@@ -62,9 +62,8 @@ offline:
    address starts with `file://`.
 3. Bookmark that page with `Ctrl+D` (`Cmd+D` on a Mac).
 
-The page tells when a newer version is published and replaces its own file, see
-[Updates](docs/design-editor.md#updates). Or get the newest version of this folder and build again. The file stays in the
-same place, so the bookmark keeps working. To keep it elsewhere, copy only `index.html`, since
+The page tells when a newer version is published and changes to it by itself, see
+[Updates](docs/design-editor.md#updates). The file and the bookmark stay as they are. To keep it elsewhere, copy only `index.html`, since
 nothing else in `dist/` is needed, and bookmark the copy. Do not keep files of your own in
 `dist/`: every build empties it.
 

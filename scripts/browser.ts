@@ -286,7 +286,7 @@ export async function launchBrowser(binary: string): Promise<Browser> {
   const close = async (): Promise<void> => {
     proc.kill();
     await proc.exited;
-    rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    rmSync(profile, { recursive: true, force: true, maxRetries: 50, retryDelay: 100 });
   };
   try {
     const address = await readDevToolsAddress(proc.stderr);

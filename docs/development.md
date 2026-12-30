@@ -313,6 +313,10 @@ push to `main`, CI puts the three files on the branch `web`, which only ever hol
 disk read them there. A page looks in the repository it was built from, the remote `origin`; `SLATE_UPDATE_URL` and
 `SLATE_UPDATE_BRANCH` set another one for the build. `src/core/product/updates.ts` maps git addresses to addresses a page can read.
 
+A page keeps a newer one in IndexedDB (`src/platform/kept-page.ts`). `src/app/page-start.ts` runs in the head of the file
+and writes the kept page in place of the file when it is newer. A page has to call `pageCameUp` once it runs. One that
+does not is dropped after three starts.
+
 ## Desktop builds
 
 The editor can be packaged as a self-contained local app for people who prefer

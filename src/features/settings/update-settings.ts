@@ -18,6 +18,8 @@ export interface UpdateSettings {
   choose(source: UpdateSource): void;
   check(): void;
   open(): void;
+  /** What can be done while the page comes from the browser instead of the file; null when it does not. */
+  kept: { save(): void; drop(): void } | null;
 }
 
 export function updateControl({ state, detail, check, open }: UpdateSettings): HTMLElement {
@@ -38,6 +40,12 @@ export function updateControl({ state, detail, check, open }: UpdateSettings): H
   const act = state === "available" ? button("btn btn-primary btn-sm", m.update_show(), open) : button("btn btn-outline btn-sm", m.update_check(), check);
   act.disabled = state === "checking";
   box.append(status, act);
+  return box;
+}
+
+export function keptPageControl({ save, drop }: NonNullable<UpdateSettings["kept"]>): HTMLElement {
+  const box = el("div", "flex flex-wrap justify-end gap-2 max-sm:justify-start");
+  box.append(button("btn btn-outline btn-sm", m.update_kept_save(), save), button("btn btn-ghost btn-sm", m.update_kept_drop(), drop));
   return box;
 }
 

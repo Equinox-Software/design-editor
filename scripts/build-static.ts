@@ -147,7 +147,15 @@ export async function buildStatic(options: StaticBuildOptions = {}): Promise<Sta
     muiIconsGzipBase64: Buffer.from(iconBytes).toString("base64"),
     docs: { entries, pages },
   };
-  let single = shell;
+  const start = await Bun.build({
+    entrypoints: [join(root, "src/app/page-start.ts")],
+    target: "browser",
+    format: "iife",
+    minify: true,
+    define: { OWN_VERSION: JSON.stringify({ commit: info.commit, date: info.date }) },
+  });
+  // After the theme is set, so that the background is right while a kept page is read.
+  let single = replaceOnce(shell, "</head>", `<script id="slate-page-start">${inlineScript((await start.outputs[0].text()).trim())}</script>\n  </head>`);
   single = replaceOnce(
     single,
     '<link rel="icon" href="./favicon.svg" type="image/svg+xml" />',

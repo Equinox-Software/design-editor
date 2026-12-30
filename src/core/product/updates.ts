@@ -32,9 +32,6 @@ export type UpdateFile = "index.html" | "version.json" | "changelog.md";
 export const isNewer = (published: Version, own: Version): boolean =>
   published.commit !== own.commit && Date.parse(published.date) > (Date.parse(own.date) || 0);
 
-/** The text only the page of this build has in it. */
-export const buildMark = ({ commit, date }: Version): string => `"build":{"commit":${JSON.stringify(commit)},"date":${JSON.stringify(date)}`;
-
 export function readPublished(raw: unknown): PublishedVersion | null {
   const { commit, date, sha256, size } = (raw ?? {}) as Partial<PublishedVersion>;
   const isValid =

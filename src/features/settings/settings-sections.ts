@@ -9,7 +9,7 @@ import { SEGMENTS } from "../../ui/classes.ts";
 import { button, el } from "../../ui/dom.ts";
 import { lookSelect } from "../../ui/look-select.ts";
 import { claudeControls } from "./claude-settings.ts";
-import { updateControl, type UpdateSettings, updateSourceControl } from "./update-settings.ts";
+import { keptPageControl, updateControl, type UpdateSettings, updateSourceControl } from "./update-settings.ts";
 import type { BooleanKey, NumberKey } from "./settings.ts";
 import { glyphButton, type Glyph } from "../../ui/glyphs.ts";
 import { keys, showsShortcuts } from "../../ui/shortcut-label.ts";
@@ -305,6 +305,7 @@ function updatesSection(updates: UpdateSettings): Section {
       {
         rows: [
           element(m.update_version(), updates.version, updateControl(updates)),
+          ...(updates.kept ? [element(m.update_kept(), m.update_kept_hint(), keptPageControl(updates.kept))] : []),
           { label: m.update_automatic(), hint: m.update_automatic_hint(), control: { kind: "switch", key: "checkUpdates" } },
           element(m.update_source(), m.update_source_hint(), updateSourceControl(updates)),
         ],

@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import axe from "axe-core";
+import type { Version } from "../../src/core/product/updates.ts";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -242,6 +244,78 @@ describe.skipIf(!binary)("the editor in a browser", () => {
     const page = await openEditor({}, address);
     for (const view of VIEWS.filter((name) => name !== "icons")) await showView(page, view);
     expect([...new Set(page.requests.filter((url) => !/^(?:data|blob):/.test(url)))]).toEqual([address]);
+  });
+
+  describe("a page from disk updates itself", () => {
+    const COMMIT = "f".repeat(40);
+    const DATE = "2099-01-02T10:00:00.000Z";
+    const versionOf = "globalThis.__SLATE_ASSETS__?.build.commit";
+    let address = "";
+    let newer = "";
+    let own = "";
+
+    beforeAll(async () => {
+      address = pathToFileURL(join(folder, "dist/index.html")).href;
+      const [page, version] = await Promise.all(["index.html", "version.json"].map((file) => readFile(join(folder, "dist", file), "utf8")));
+      const { commit, date } = JSON.parse(version) as Version;
+      own = commit;
+      newer = page.replaceAll(commit, COMMIT).replaceAll(date, DATE);
+    });
+
+    /** A page whose repository offers the given version. */
+    async function openWithUpdate(offered: string): Promise<BrowserPage> {
+      const files: Record<string, string> = {
+        "index.html": offered,
+        "version.json": JSON.stringify({
+          commit: COMMIT,
+          date: DATE,
+          sha256: createHash("sha256").update(offered).digest("hex"),
+          size: Buffer.byteLength(offered),
+        }),
+        "changelog.md": "# Changelog\n\n## 2099-01-02 · Tomorrow\n\n### New\n\n- **Flying layers** - they fly.\n",
+      };
+      const page = await browser.open({ storage: { ...GREETED, "slate.settings": JSON.stringify({ updateUrl: "https://github.com/acme/slate.git" }) } });
+      pages.push(page);
+      page.on("Fetch.requestPaused", ({ requestId, request }) => {
+        const body = files[(request as { url: string }).url.split("/").at(-1)!];
+        void page.send("Fetch.fulfillRequest", {
+          requestId,
+          responseCode: body === undefined ? 404 : 200,
+          responseHeaders: [{ name: "Access-Control-Allow-Origin", value: "*" }],
+          body: Buffer.from(body ?? "").toString("base64"),
+        });
+      });
+      await page.send("Fetch.enable", { patterns: [{ urlPattern: "https://*" }] });
+      await page.goto(address);
+      await page.until("document.querySelector('dialog.whats-new[open]')");
+      await page.press("Escape");
+      return page;
+    }
+
+    test("tells in the corner, keeps the design and runs the new version, also the next time", async () => {
+      const page = await openWithUpdate(newer);
+      await page.until("document.querySelector('.update-notice')");
+      const before = await layerNames(page);
+      await page.click(".update-notice .btn-primary");
+      await page.until(`${versionOf} === "${COMMIT}" && document.querySelector("#world .node")`);
+      expect(await layerNames(page)).toEqual(before);
+      expect(await page.evaluate<string>("location.href")).toBe(address);
+      await page.goto(address);
+      await page.until(`${versionOf} === "${COMMIT}" && document.querySelector("#world .node")`);
+      expect(await countOf(page, ".update-notice")).toBe(0);
+    });
+
+    test("goes back to the file when the new version does not come up", async () => {
+      const page = await openWithUpdate(newer.replace("<title>", "<title>Broken ").replace('<script type="module">', '<script type="module">throw 0;'));
+      await page.click(".update-notice .btn-primary");
+      for (let starts = 1; starts <= 3; starts += 1) {
+        await page.until("document.title.startsWith('Broken') && document.readyState === 'complete'");
+        await page.goto(address);
+      }
+      await page.until(`${versionOf} === "${own}" && document.querySelector("#world .node")`);
+      page.errors.length = 0;
+      expect(await page.evaluate<string>("localStorage.getItem('slate.page.broken')")).toBe(COMMIT);
+    });
   });
 
   describe.each([

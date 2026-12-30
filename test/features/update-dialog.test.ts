@@ -3,12 +3,10 @@ import { createHash } from "node:crypto";
 import { Window } from "../window.ts";
 import type { UpdateError } from "../../src/api/updates.ts";
 import { downloadVersion, readNewest } from "../../src/api/updates.ts";
-import { buildMark, type PublishedVersion } from "../../src/core/product/updates.ts";
-import type { PageFile } from "../../src/platform/page-file.ts";
-import { pathOf } from "../../src/platform/page-file.ts";
+import type { PublishedVersion } from "../../src/core/product/updates.ts";
 
 const own = { commit: "old", date: "2026-12-29T10:00:00Z" };
-const PAGE = `<html>{${buildMark({ commit: "new", date: "2026-12-30T10:00:00Z" })}}</html>`;
+const PAGE = "<html>new</html>";
 const newest: PublishedVersion = { commit: "new", date: "2026-12-30T10:00:00Z", sha256: createHash("sha256").update(PAGE).digest("hex"), size: PAGE.length };
 const source = { url: "https://github.com/acme/slate.git", branch: "web" };
 
@@ -59,87 +57,54 @@ test("takes a page only when it is the announced one", async () => {
   expect(await troubleOf(downloadVersion(source, newest, () => {}))).toBe("mismatch");
 });
 
-test("a page knows its place on disk", () => {
-  expect(pathOf("file:///C:/My%20tools/index.html#x")).toBe("C:\\My tools\\index.html");
-  expect(pathOf("file:///home/ann/index.html")).toBe("/home/ann/index.html");
-  expect(pathOf("file://server/share/index.html")).toBe("\\\\server\\share\\index.html");
-});
+const settle = (): Promise<void> => new Promise((done) => setTimeout(done, 5));
+const find = <T extends HTMLElement>(selector: string): T => document.querySelector<T>(selector)!;
 
-interface Trial {
-  log: string[];
-  status(): string;
-  press(): Promise<void>;
-}
-
-async function open(text: string | null, canReplace = true): Promise<Trial> {
+test("the dialog shows what is new, makes way and starts the update", async () => {
   const { openUpdateDialog } = await import("../../src/features/updates/update-dialog.ts");
-  const log: string[] = [];
-  const file: PageFile = {
-    name: "index.html",
-    path: "C:\\slate\\index.html",
-    canReplace,
-    isKnown: async () => false,
-    open: async () => text,
-    replace: async () => void log.push("replace"),
-    forget: async () => void log.push("forget"),
-  };
-  openUpdateDialog({
-    own,
-    newest,
-    file,
-    news: Promise.resolve(null),
-    download: async () => {
-      log.push("download");
-      return new Blob([PAGE]);
-    },
-    isPageOf: (content, version) => content.includes(buildMark(version)),
-    keepDesign: async () => void log.push("keep"),
-    save: (name) => void log.push(`save ${name}`),
-    reload: () => void log.push("reload"),
-  });
-  const settle = (): Promise<void> => new Promise((done) => setTimeout(done, 5));
+  let updates = 0;
+  const item = { section: "New", title: "Snappy canvas", detail: "Zooming is faster." };
+  const news = { id: "2026-12-30", date: "2026-12-30", title: "Speed", sections: [{ heading: "New", items: [item] }], items: [item] };
+  openUpdateDialog({ own, newest, news: Promise.resolve(news), update: () => (updates += 1) });
   await settle();
-  return {
-    log,
-    status: () => document.querySelector(".update .connect-status")!.textContent,
-    async press() {
-      document.querySelector<HTMLButtonElement>(".update footer .btn-primary")!.click();
-      await settle();
+  expect(find(".update .dialog-head").textContent).toContain("December 29, 2026 → December 30, 2026");
+  expect(find(".update .whats-new-item").textContent).toContain("Snappy canvas");
+  find(".update footer .btn-primary").click();
+  expect([updates, document.querySelector(".update")]).toEqual([1, null]);
+});
+
+test("the notice shows every step, and lets the person try again", async () => {
+  const { showUpdateNotice } = await import("../../src/features/updates/update-notice.ts");
+  const seen: string[] = [];
+  const read = (): string => `${find(".update-notice strong").textContent} ${find(".update-notice [role=progressbar]").getAttribute("aria-valuenow")}`;
+  let isOffline = true;
+  const log: string[] = [];
+  showUpdateNotice({
+    date: "December 30, 2026",
+    showNews: () => log.push("news"),
+    problem: () => "No connection.",
+    dismissed: () => log.push("dismissed"),
+    async update(progress) {
+      progress("download", 0.5);
+      seen.push(read());
+      if (isOffline) throw new Error("offline");
+      progress("keep", 0);
+      seen.push(read());
+      progress("start", 1);
+      seen.push(read());
     },
-  };
-}
-const OWN_PAGE = `{${buildMark(own)}}`;
-
-test("replaces the file, keeps the design and reloads", async () => {
-  const { log, press } = await open(OWN_PAGE);
-  expect(document.querySelector(".update-how")!.textContent).toContain("C:\\slate\\index.html");
-  await press();
-  expect(log).toEqual(["download", "replace", "keep", "reload"]);
-});
-
-test("a file another window updated is only loaded", async () => {
-  const { log, press } = await open(PAGE);
-  await press();
-  expect(log).toEqual(["keep", "reload"]);
-});
-
-test("leaves another file, and a file it may not change, alone", async () => {
-  const wrong = await open("<html>Something else</html>");
-  await wrong.press();
-  expect(wrong.log).toEqual(["forget"]);
-  expect(wrong.status()).toContain("not the file");
-  document.querySelector(".update")!.remove();
-  const refused = await open(null);
-  await refused.press();
-  expect(refused.log).toEqual([]);
-  expect(refused.status()).toContain("Nothing was changed");
-});
-
-test("hands out the file where the browser cannot replace it", async () => {
-  const { log, press, status } = await open(null, false);
-  await press();
-  expect(log).toEqual(["download", "save index.html", "keep"]);
-  expect(status()).toContain("reload");
-  await press();
-  expect(log.at(-1)).toBe("reload");
+  });
+  const [news, start] = document.querySelectorAll<HTMLButtonElement>(".update-notice .btn-ghost.flex-1, .update-notice .btn-primary");
+  news.click();
+  start.click();
+  await settle();
+  expect(find(".update-notice .alert-text").textContent).toBe("No connection.");
+  expect([start.textContent, find(".update-notice [role=progressbar]").classList.contains("hidden")]).toEqual(["Try again", true]);
+  isOffline = false;
+  start.click();
+  await settle();
+  expect(seen).toEqual(["Downloading the new version… 43", "Downloading the new version… 43", "Saving your design… 86", "Starting the new version… 100"]);
+  expect(start.parentElement!.classList.contains("hidden")).toBe(true);
+  find(".update-notice [aria-label=Later]").click();
+  expect([log, document.querySelector(".update-notice")]).toEqual([["news", "dismissed"], null]);
 });

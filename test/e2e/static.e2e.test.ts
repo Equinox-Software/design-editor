@@ -6,7 +6,7 @@ import { join, relative } from "node:path";
 import { buildStatic } from "../../scripts/build-static.ts";
 import { listDocs } from "../../workspace/docs.ts";
 import { smokeServer } from "../../scripts/smoke.ts";
-import { buildMark, readPublished } from "../../src/core/product/updates.ts";
+import { readPublished } from "../../src/core/product/updates.ts";
 import { parseIconSet } from "../../src/core/icons/icons.ts";
 import { REPO_ROOT, serveStaticExport, type StaticHost } from "./e2e-utils.ts";
 
@@ -136,7 +136,7 @@ describe("static export", () => {
     const [page, version, changelog] = await Promise.all(["index.html", "version.json", "changelog.md"].map((file) => readFile(join(out, file), "utf8")));
     const published = readPublished(JSON.parse(version))!;
     expect(published).toMatchObject({ size: Buffer.byteLength(page), sha256: createHash("sha256").update(page).digest("hex") });
-    expect(page).toContain(buildMark(published));
+    expect(page).toContain(`"build":{"commit":"${published.commit}","date":"${published.date}"`);
     expect(changelog).toStartWith("# Changelog");
   });
 

@@ -210,14 +210,16 @@ without its server or a network; projects need the server.
 
 ### Updates
 
-The single file `index.html` looks once a day for a newer version. When there is one, a button appears in the top bar.
-It shows what is new and replaces the file:
+The single file `index.html` looks once a day for a newer version. When there is one, a card in the bottom right corner
+tells about it. `What's new` lists the changes, and `Update now` gets the version, shows how far it is and changes to it.
+The open design stays, and a dialog tells what has changed. Close the card to update later: the button in the top bar
+stays.
 
-- **Chrome and Edge** ask once for the file the page was opened from. The dialog shows where it lies. Slate changes
-  nothing when another file is chosen, and only writes a download that is complete and the announced one.
-- **Other browsers** download the new file. Save it over the old one and press `Reload`.
-
-The open design stays. After the update a dialog tells what has changed.
+The browser keeps the new version, in place of the file on disk, so the same file or bookmark opens it from then on.
+Slate only takes a download that is complete and the announced one. When a version does not come up three times in a
+row, the one of the file opens again. Another browser or computer starts with the version of the file, and so does this
+one after its data is cleared. `Settings` > `Updates` saves the kept version as a file, or goes back to the version of the
+file.
 
 `Settings` > `Updates` checks right away, turns the check off, or takes another git repository and branch. It has to be
 public on GitHub, GitLab or Bitbucket Cloud, since a page cannot sign in or read a Bitbucket server. Only these files are
