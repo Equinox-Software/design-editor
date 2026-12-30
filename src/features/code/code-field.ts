@@ -73,6 +73,7 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
 
   const status = el("button", "code-status");
   status.type = "button";
+  status.hidden = true;
   let checkTimer: ReturnType<typeof setTimeout> | undefined;
   let checkTime = 0;
 
@@ -81,6 +82,7 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
     status.className = `code-status ${worst?.severity ?? ""}`;
     status.textContent = worst ? `Line ${worst.line}: ${worst.message}${problems.length > 1 ? ` (+${problems.length - 1})` : ""}` : "";
     if (worst) status.prepend(levelIcon(worst.severity));
+    status.hidden = !worst;
     status.title = problems.map(({ line, message }) => `Line ${line}: ${message}`).join("\n");
   };
 

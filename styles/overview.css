@@ -115,6 +115,7 @@
   border: none;
   background: transparent;
   font-size: var(--type-note);
+  min-height: 24px;
   padding: 1px 5px;
   margin-left: 6px;
   border-radius: var(--round-s);

@@ -65,7 +65,7 @@ function layerRow(node: DesignNode, depth: number): HTMLElement {
   row.id = `layer-${node.id}`;
   row.setAttribute("role", "treeitem");
   row.setAttribute("aria-level", String(depth + 1));
-  row.setAttribute("aria-label", node.name);
+  row.setAttribute("aria-label", node.link ? `${node.name} → ${linkLabel(node)}` : node.name);
   row.setAttribute("aria-selected", "false");
   if (node.children.length > 0) row.setAttribute("aria-expanded", String(!collapsed.has(node.id)));
   if (!node.visible) row.classList.add("hidden-node");
@@ -80,9 +80,6 @@ function layerRow(node: DesignNode, depth: number): HTMLElement {
 
   const icon = el("span", "layer-icon");
   const shape = el("span", `shape shape-${node.type}`);
-  if (node.type === "text") shape.textContent = "T";
-  if (node.type === "icon") shape.textContent = "✦";
-  if (node.type === "image") shape.textContent = "▧";
   icon.appendChild(shape);
   row.appendChild(icon);
 
@@ -106,12 +103,12 @@ function layerRow(node: DesignNode, depth: number): HTMLElement {
     glyphButton(
       "layer-lock",
       node.locked ? "unlock" : "lock",
-      node.locked ? "Unlock layer" : "Lock layer",
-      node.locked ? "Unlock layer" : "Lock layer",
+      node.locked ? m.layers_unlock() : m.layers_lock(),
+      node.locked ? m.layers_unlock() : m.layers_lock(),
       () => {},
     ),
   );
-  const eyeLabel = node.visible ? "Hide layer" : "Show layer";
+  const eyeLabel = node.visible ? m.layers_hide() : m.layers_show();
   row.appendChild(glyphButton("layer-eye", node.visible ? "eye" : "eye-off", eyeLabel, eyeLabel, () => {}));
   // The list is one stop of the Tab key; the arrow keys lead through it.
   for (const button of row.querySelectorAll("button")) button.tabIndex = -1;

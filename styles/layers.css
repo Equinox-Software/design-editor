@@ -120,6 +120,18 @@
   font-weight: 600;
 }
 
+.layer-icon .shape-text::before {
+  content: "T";
+}
+
+.layer-icon .shape-icon::before {
+  content: "✦";
+}
+
+.layer-icon .shape-image::before {
+  content: "▧";
+}
+
 .layer-name {
   flex: 1;
   overflow: hidden;

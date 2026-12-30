@@ -15,6 +15,7 @@ export class ApiError extends Error {
 }
 
 export async function apiRequest<T>(request: typeof fetch, path: string, init?: RequestInit): Promise<T> {
+  if (globalThis.location?.protocol === "file:") throw new Error("A page opened from disk has no server");
   return readResponse<T>(await request(path, init));
 }
 

@@ -397,7 +397,7 @@ describe("icons", () => {
     const container = div();
     renderLayers(editor, container);
     const row = container.querySelector(".layer-row")!;
-    expect(row.querySelector(".shape-icon")?.textContent).toBe("✦");
+    expect(row.querySelector(".shape-icon")).not.toBeNull();
   });
 
   test("the inspector previews the icon and edits its theme", () => {
