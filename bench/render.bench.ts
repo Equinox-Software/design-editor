@@ -9,7 +9,7 @@
 import { Window } from "happy-dom";
 
 const window = new Window();
-(globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
+Object.assign(globalThis, { window, document: window.document });
 
 const { renderCanvas } = await import("../src/canvas/canvas.ts");
 const { createDoc, createNode, resolveColor } = await import("../src/core/model.ts");
@@ -300,16 +300,9 @@ for (const frames of [100, 300]) {
   scenarios.push(
     inlineScenario("600 nodes: checks panel", 30, () => {
       const target = make();
-      const summary = make();
       return () => {
         editor.docRevision += 1;
-        renderChecks(
-          editor,
-          target,
-          summary,
-          () => findings,
-          () => {},
-        );
+        renderChecks(editor, target, () => findings);
       };
     }),
   );
@@ -324,13 +317,11 @@ for (const frames of [100, 300]) {
     inlineScenario("24 screens: screens panel", 12, () => {
       const editor2 = new Editor(screensDoc);
       const target = make();
-      const summary = make();
       return () => {
         editor2.docRevision += 1;
         renderScreens(
           editor2,
           target,
-          summary,
           () => {},
           () => {},
           () => {},
@@ -342,10 +333,9 @@ for (const frames of [100, 300]) {
   scenarios.push(
     inlineScenario("600 nodes: overview panel", 12, () => {
       const target = make();
-      const summary = make();
       return () => {
         editor.docRevision += 1;
-        renderOverview(editor, target, summary, () => {});
+        renderOverview(editor, target, () => {});
       };
     }),
   );
