@@ -90,9 +90,9 @@ export function createProjectFiles(
   /** Asks about unsaved changes before another design takes the place of this one. */
   const mayLeaveDesign = async (): Promise<boolean> => {
     if (!session.isDirty()) return true;
-    const answer = await ask("Save your changes first?", `${editor.file!.path} has unsaved changes.`, [
-      { id: "discard", label: "Do not save", kind: "danger" },
-      { id: "save", label: "Save", kind: "primary" },
+    const answer = await ask(m.app_leave_ask(), m.app_leave_text({ path: editor.file!.path }), [
+      { id: "discard", label: m.app_leave_discard(), kind: "danger" },
+      { id: "save", label: m.app_leave_save(), kind: "primary" },
     ]);
     return answer === "discard" || (answer === "save" && (await session.save()));
   };
@@ -112,9 +112,11 @@ export function createProjectFiles(
         views.open("canvas");
         camera.fitDesign();
         const warning = editor.doc.library?.errors?.[0];
-        toast(warning ? `Opened ${project}/${path} - ${warning}` : `Opened ${project}/${path}`, warning ? "warning" : "info");
+        const name = `${project}/${path}`;
+        if (warning) toast(m.app_opened_warning({ name, warning }), "warning");
+        else toast(m.toast_opened_file({ name }));
       } catch (error) {
-        toast(`Could not open ${project}/${path}: ${errorMessage(error)}`, "error");
+        toast(m.app_file_not_opened({ name: `${project}/${path}`, error: errorMessage(error) }), "error");
       }
     },
     openCode: async (project, path, result, mode) => {
@@ -127,7 +129,7 @@ export function createProjectFiles(
     compareVersion: (project, path, entry, text) => {
       void parseInProject(project, path, text).then(
         (doc) => comparisons.withVersion(entry, doc),
-        (error) => toast(`Could not read that version: ${errorMessage(error)}`, "error"),
+        (error) => toast(m.app_version_unreadable({ error: errorMessage(error) }), "error"),
       );
     },
     confirmFrameworkChange: (project, framework) => confirmFrameworkChange(editor, project, framework),
@@ -149,7 +151,7 @@ export function createProjectFiles(
         camera.fitDesign();
         return true;
       } catch (error) {
-        toast(`Could not open ${example.project}/${example.path}: ${errorMessage(error)}`, "error");
+        toast(m.app_file_not_opened({ name: `${example.project}/${example.path}`, error: errorMessage(error) }), "error");
       }
     }
     const doc = welcomeDoc();
@@ -178,13 +180,9 @@ export function createProjectFiles(
     badge.classList.toggle("hidden", !file);
     badge.classList.toggle("unsaved", isDirty);
     badge.textContent = file ? `${file.project} / ${file.path.replace(/\.slate$/i, "")}` : "";
-    badge.title = !file
-      ? ""
-      : isDirty
-        ? `Unsaved changes in ${file.path}. Click to compare with the saved version.`
-        : `${file.path} is saved. Click for its project.`;
+    badge.title = !file ? "" : isDirty ? m.app_file_unsaved_title({ path: file.path }) : m.app_file_saved_title({ path: file.path });
     if (isShown(historyPanel) && !(document.activeElement instanceof HTMLInputElement && containsFocus(historyPanel))) history.render();
-    document.title = `${isDirty ? "• " : ""}${editor.doc.name || "Untitled"} · Slate`;
+    document.title = `${isDirty ? "• " : ""}${editor.doc.name || m.app_untitled()} · Slate`;
   }
 
   /** Shows or hides the projects beside the canvas, in place of the layers. */

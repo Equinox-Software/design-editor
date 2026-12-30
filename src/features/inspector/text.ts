@@ -1,17 +1,18 @@
 // The selected text.
 
-import { type DesignNode, resolveColor } from "../../core/model.ts";
+import { DEFAULT_TEXT, type DesignNode, resolveColor } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
 import { el } from "../../ui/dom.ts";
 import { colorField, ghostButton, hexOr, inRange, numberField, section, segmented, selectField, stepInput, textField } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";
+import { m } from "../../paraglide/messages.js";
 
 /** Font, color and alignment of the selected text. */
 export function renderTextInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
-  const textSection = section(container, "Text");
+  const textSection = section(container, m.inspector_text());
   textSection.append(
     textField(
-      "Font",
+      m.inspector_font(),
       node.fontFamily ?? "",
       (value) =>
         updateSelected(editor, (target) => {
@@ -25,7 +26,7 @@ export function renderTextInspector(editor: Editor, container: HTMLElement, node
   const size = el("div", "insp-row");
   size.append(
     inRange(
-      numberField("Size", node.fontSize, (value) =>
+      numberField(m.inspector_font_size(), node.fontSize, (value) =>
         updateSelected(editor, (target) => {
           target.fontSize = Math.max(1, value);
         }),
@@ -42,7 +43,7 @@ export function renderTextInspector(editor: Editor, container: HTMLElement, node
   spacing.append(
     stepInput(
       inRange(
-        numberField("Line height", node.lineHeight ?? 1.3, (value) =>
+        numberField(m.inspector_line_height(), node.lineHeight ?? 1.3, (value) =>
           updateSelected(editor, (target) => {
             if (!(value > 0)) return;
             if (value === 1.3) delete target.lineHeight;
@@ -54,7 +55,7 @@ export function renderTextInspector(editor: Editor, container: HTMLElement, node
       "0.1",
     ),
     stepInput(
-      numberField("Letter spacing", node.letterSpacing ?? 0, (value) =>
+      numberField(m.inspector_letter_spacing(), node.letterSpacing ?? 0, (value) =>
         updateSelected(editor, (target) => {
           if (value === 0) delete target.letterSpacing;
           else target.letterSpacing = value;
@@ -71,11 +72,11 @@ export function renderTextInspector(editor: Editor, container: HTMLElement, node
       }),
     ),
     segmented(
-      "Text alignment",
+      m.inspector_text_align(),
       [
-        { value: "left", label: "Align left", icon: "text-left" },
-        { value: "center", label: "Align center", icon: "text-center" },
-        { value: "right", label: "Align right", icon: "text-right" },
+        { value: "left", label: m.inspector_text_left(), icon: "text-left" },
+        { value: "center", label: m.inspector_text_center(), icon: "text-center" },
+        { value: "right", label: m.inspector_text_right(), icon: "text-right" },
       ],
       node.align,
       (value) =>
@@ -88,27 +89,27 @@ export function renderTextInspector(editor: Editor, container: HTMLElement, node
   textSection.appendChild(node.runs?.length ? runsEditor(editor, node) : richTextButton(editor));
 }
 
-const WEIGHTS: ReadonlyArray<[number, string]> = [
-  [100, "Thin"],
-  [200, "Extra light"],
-  [300, "Light"],
-  [400, "Regular"],
-  [500, "Medium"],
-  [600, "Semibold"],
-  [700, "Bold"],
-  [800, "Extra bold"],
-  [900, "Black"],
+const WEIGHTS: ReadonlyArray<[number, () => string]> = [
+  [100, m.inspector_weight_100],
+  [200, m.inspector_weight_200],
+  [300, m.inspector_weight_300],
+  [400, m.inspector_weight_400],
+  [500, m.inspector_weight_500],
+  [600, m.inspector_weight_600],
+  [700, m.inspector_weight_700],
+  [800, m.inspector_weight_800],
+  [900, m.inspector_weight_900],
 ];
 
 /** The weights by name; one in between shows as its number. */
 function weightField(weight: number, onChange: (weight: number) => void): HTMLElement {
-  const named = WEIGHTS.map(([value, name]) => [String(value), name] as [string, string]);
+  const named = WEIGHTS.map(([value, name]) => [String(value), name()] as [string, string]);
   if (!WEIGHTS.some(([value]) => value === weight)) named.unshift([String(weight), String(weight)]);
-  return selectField("Weight", named, String(weight), (value) => onChange(Number(value)));
+  return selectField(m.inspector_weight(), named, String(weight), (value) => onChange(Number(value)));
 }
 
 function richTextButton(editor: Editor): HTMLElement {
-  return ghostButton("Make rich text", "Style parts of this text differently", () =>
+  return ghostButton(m.inspector_rich_text(), m.inspector_rich_text_title(), () =>
     updateSelected(editor, (target) => {
       target.runs = [{ text: target.text }];
     }),
@@ -127,7 +128,7 @@ function runsEditor(editor: Editor, node: DesignNode): HTMLElement {
     const textInput = el("input", "input input-xs");
     textInput.type = "text";
     textInput.value = run.text;
-    textInput.setAttribute("aria-label", "Run text");
+    textInput.setAttribute("aria-label", m.inspector_run_text());
     textInput.addEventListener("change", () =>
       updateSelected(editor, (target) => {
         if (!target.runs?.[index]) return;
@@ -136,11 +137,11 @@ function runsEditor(editor: Editor, node: DesignNode): HTMLElement {
       }),
     );
     const boldLabel = el("label", "run-bold");
-    boldLabel.title = "Bold";
+    boldLabel.title = m.inspector_weight_700();
     const boldInput = document.createElement("input");
     boldInput.type = "checkbox";
     boldInput.checked = run.bold === true;
-    boldInput.setAttribute("aria-label", "Bold run");
+    boldInput.setAttribute("aria-label", m.inspector_run_bold());
     boldInput.addEventListener("change", () =>
       updateSelected(editor, (target) => {
         const entry = target.runs?.[index];
@@ -149,13 +150,13 @@ function runsEditor(editor: Editor, node: DesignNode): HTMLElement {
         else delete entry.bold;
       }),
     );
-    boldLabel.append(boldInput, document.createTextNode("B"));
+    boldLabel.append(boldInput, m.inspector_run_bold_mark());
     const runColor = document.createElement("input");
     runColor.type = "color";
     runColor.className = "run-color";
     runColor.value = hexOr(resolveColor(editor.doc, run.color ?? node.textColor), "#000000");
-    runColor.title = "Run color";
-    runColor.setAttribute("aria-label", "Run color");
+    runColor.title = m.inspector_run_color();
+    runColor.setAttribute("aria-label", m.inspector_run_color());
     runColor.addEventListener("input", () =>
       updateSelected(editor, (target) => {
         if (target.runs?.[index]) target.runs[index].color = runColor.value;
@@ -163,10 +164,10 @@ function runsEditor(editor: Editor, node: DesignNode): HTMLElement {
     );
     const linkInput = el("input", "input input-xs");
     linkInput.type = "text";
-    linkInput.placeholder = "Link";
+    linkInput.placeholder = m.inspector_link();
     linkInput.value = run.link ?? "";
-    linkInput.title = "Screen or URL the run links to";
-    linkInput.setAttribute("aria-label", "Run link");
+    linkInput.title = m.inspector_run_link_title();
+    linkInput.setAttribute("aria-label", m.inspector_run_link());
     linkInput.addEventListener("change", () =>
       updateSelected(editor, (target) => {
         const entry = target.runs?.[index];
@@ -176,7 +177,7 @@ function runsEditor(editor: Editor, node: DesignNode): HTMLElement {
         else delete entry.link;
       }),
     );
-    const remove = ghostButton("×", "Remove run", () =>
+    const remove = ghostButton("×", m.inspector_run_remove(), () =>
       updateSelected(editor, (target) => {
         if (!target.runs?.[index]) return;
         target.runs.splice(index, 1);
@@ -191,14 +192,14 @@ function runsEditor(editor: Editor, node: DesignNode): HTMLElement {
   });
   const runActions = el("div", "insp-row");
   runActions.append(
-    ghostButton("Add run", "Add another run", () =>
+    ghostButton(m.inspector_run_add(), m.inspector_run_add_title(), () =>
       updateSelected(editor, (target) => {
         target.runs ??= [];
-        target.runs.push({ text: "Text" });
+        target.runs.push({ text: DEFAULT_TEXT });
         syncRunText(target);
       }),
     ),
-    ghostButton("Clear rich text", "Go back to one plain text", () =>
+    ghostButton(m.inspector_plain_text(), m.inspector_plain_text_title(), () =>
       updateSelected(editor, (target) => {
         delete target.runs;
       }),

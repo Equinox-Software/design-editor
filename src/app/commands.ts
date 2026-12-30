@@ -8,7 +8,8 @@ import { walkNodes } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { viewports } from "../core/viewport.ts";
 import type { Command } from "../ui/commands.ts";
-import { keys, showsShortcuts } from "../ui/shortcut-label.ts";
+import { altKey, keys, showsShortcuts } from "../ui/shortcut-label.ts";
+import { viewportInText } from "../ui/device-names.ts";
 import type { Actions } from "./actions.ts";
 import { m } from "./i18n.ts";
 import type { Views } from "./views.ts";
@@ -27,8 +28,8 @@ function editorCommands(editor: Editor, actions: Actions, views: Views): Command
     action(m.cmd_copy_review(), () => actions.shareLink(true)),
     action(m.cmd_share_options(), actions.shareOptions),
     action(m.cmd_share_network(), actions.shareOnNetwork),
-    action(m.cmd_copy_style(), actions.copyStyle, "Alt+C"),
-    action(m.cmd_paste_style(), actions.pasteStyle, "Alt+V"),
+    action(m.cmd_copy_style(), actions.copyStyle, altKey("C")),
+    action(m.cmd_paste_style(), actions.pasteStyle, altKey("V")),
     action(m.cmd_lock_selection(), actions.lockSelection),
     action(m.cmd_unlock_all(), actions.unlockAll),
     action(m.cmd_hide_others(), actions.hideOthers),
@@ -81,7 +82,7 @@ export function collectCommands(editor: Editor, actions: Actions, views: Views, 
     ...editorCommands(editor, actions, views),
     ...[...mastersOf(editor.doc).keys()].map((name) => named(m.cmd_component(), m.cmd_insert_copy({ name }), () => actions.insertCopy(name))),
     ...componentsFor(framework).map(({ id, label }) => named(m.cmd_component(), m.cmd_add_component({ label }), () => actions.insertComponent(id))),
-    ...viewports(devices()).map(({ id, label }) => named(m.preview(), m.cmd_preview_on({ label: label.toLowerCase() }), () => actions.previewAt(id))),
+    ...viewports(devices()).map((preset) => named(m.preview(), m.cmd_preview_on({ label: viewportInText(preset) }), () => actions.previewAt(preset.id))),
     named(m.preview(), m.cmd_compare_sizes(), () => actions.previewAt("all")),
     ...editor.doc.root
       .filter((frame) => frame.type === "frame")

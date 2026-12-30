@@ -21,15 +21,15 @@ import { downloadText } from "./downloads.ts";
 import { $ } from "./page.ts";
 import { toast } from "./toast.ts";
 import type { View } from "./views.ts";
+import { m } from "./i18n.ts";
 
-const NOTHING_BOUND = "Nothing is bound to JSONForms on the canvas yet";
 const pretty = (value: unknown): string => JSON.stringify(value, null, 2);
 const fileSlug = (name: string | undefined): string => (name || "form").replace(/[^\w.-]+/g, "-");
 
 /** Says where JSON is broken; the browser's own message only counts characters. */
 function requireJson(text: string): void {
   const problem = text.trim() && checkJson(text).find(({ severity }) => severity === "error");
-  if (problem) throw new SyntaxError(`line ${problem.line}: ${problem.message}`);
+  if (problem) throw new SyntaxError(m.app_form_line({ line: problem.line, message: problem.message }));
 }
 
 export function createJsonFormsView(editor: Editor, showCanvas: () => void): View {
@@ -53,7 +53,7 @@ export function createJsonFormsView(editor: Editor, showCanvas: () => void): Vie
   function showIssues(issues: ReturnType<typeof jsonformsIssues>): void {
     jfIssues.replaceChildren();
     if (issues.length === 0) {
-      jfIssues.appendChild(alertBox("success", "No issues - this form is ready for JSONForms."));
+      jfIssues.appendChild(alertBox("success", m.app_form_no_issues()));
       return;
     }
     for (const issue of issues) {
@@ -85,7 +85,7 @@ export function createJsonFormsView(editor: Editor, showCanvas: () => void): Vie
       requireJson(jfDataInput.value);
       data = parseDataSchema(jfDataInput.value);
     } catch (error) {
-      throw new Error(`Data schema: ${errorMessage(error)}`, { cause: error });
+      throw new Error(m.app_form_in_data({ error: errorMessage(error) }), { cause: error });
     }
     let ui: JsonFormsElement | null = null;
     let formatVersion = editor.doc.jsonforms?.module?.formatVersion;
@@ -97,7 +97,7 @@ export function createJsonFormsView(editor: Editor, showCanvas: () => void): Vie
         data = bundle.dataSchema ?? data;
         formatVersion = bundle.formatVersion ?? formatVersion;
       } catch (error) {
-        throw new Error(`UI schema: ${errorMessage(error)}`, { cause: error });
+        throw new Error(m.app_form_in_ui({ error: errorMessage(error) }), { cause: error });
       }
     }
     let messages: Record<string, string> = {};
@@ -106,7 +106,7 @@ export function createJsonFormsView(editor: Editor, showCanvas: () => void): Vie
         requireJson(jfMessagesInput.value);
         messages = parseMessagesJson(jfMessagesInput.value);
       } catch (error) {
-        throw new Error(`Messages: ${errorMessage(error)}`, { cause: error });
+        throw new Error(m.app_form_in_messages({ error: errorMessage(error) }), { cause: error });
       }
     }
     return { ui, data, messages, formatVersion };
@@ -124,7 +124,7 @@ export function createJsonFormsView(editor: Editor, showCanvas: () => void): Vie
       const isBroken = error instanceof Error && error.cause instanceof SyntaxError;
       say(jfError, isBroken ? "" : errorMessage(error), "error");
       jfIssues.replaceChildren();
-      jfStatus.textContent = isBroken ? "Not valid JSON yet" : "";
+      jfStatus.textContent = isBroken ? m.app_form_invalid_json() : "";
     }
   }
 
@@ -143,10 +143,10 @@ export function createJsonFormsView(editor: Editor, showCanvas: () => void): Vie
   $<HTMLButtonElement>("#jf-import").addEventListener("click", () => {
     try {
       const { ui, data, messages, formatVersion } = readSchemas();
-      if (!ui) throw new Error("Paste a UI schema first");
-      editor.replaceDoc(importJsonForms(ui, data, editor.doc.name || "JSONForms", messages, formatVersion), { label: "Imported form" });
+      if (!ui) throw new Error(m.app_form_paste_first());
+      editor.replaceDoc(importJsonForms(ui, data, editor.doc.name || "JSONForms", messages, formatVersion), { label: m.app_form_step() });
       showCanvas();
-      toast("Imported the JSONForms layout", "success");
+      toast(m.app_form_imported(), "success");
     } catch (error) {
       say(jfError, errorMessage(error), "error");
     }
@@ -154,18 +154,18 @@ export function createJsonFormsView(editor: Editor, showCanvas: () => void): Vie
 
   $<HTMLButtonElement>("#jf-export").addEventListener("click", () => {
     if (!exportJsonForms(editor.doc)) {
-      say(jfError, NOTHING_BOUND, "info");
+      say(jfError, m.app_form_nothing_bound(), "info");
       return;
     }
     showJsonForms();
-    toast("Exported the canvas to the UI schema", "success");
+    toast(m.app_form_exported(), "success");
   });
 
   const download = (button: string, ending: string, content: () => unknown): void => {
     $<HTMLButtonElement>(button).addEventListener("click", () => {
       const value = content();
       if (value) downloadText(`${fileSlug(editor.doc.name)}.${ending}`, `${pretty(value)}\n`);
-      else say(jfError, NOTHING_BOUND, "info");
+      else say(jfError, m.app_form_nothing_bound(), "info");
     });
   };
   download("#jf-download", "ui.json", () => exportJsonForms(editor.doc));
@@ -175,7 +175,7 @@ export function createJsonFormsView(editor: Editor, showCanvas: () => void): Vie
     $<HTMLButtonElement>(button).addEventListener("click", () => {
       const messages = editor.doc.jsonforms?.messages ?? {};
       const isEmpty = Object.keys(messages).length === 0;
-      say(jfError, isEmpty ? "There are no messages on this form yet" : "", "info");
+      say(jfError, isEmpty ? m.app_form_no_messages() : "", "info");
       if (!isEmpty) downloadText(`${fileSlug(editor.doc.name)}.messages.${ending}`, write(messages), type);
     });
   };

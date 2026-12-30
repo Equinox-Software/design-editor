@@ -10,6 +10,9 @@ import type { IconRef } from "./model.ts";
 import { decodeBase64Bytes, embeddedAssets } from "./embedded.ts";
 import { isMuiVariant, MUI_SET, muiIcon, muiNameOf, muiNames } from "./mui-icons.ts";
 
+/** What an icon layer shows until somebody picks an icon. */
+export const DEFAULT_ICON: IconRef = muiIcon("Star");
+
 const ICONIFY_API = "https://api.iconify.design";
 /** Sets that ship with the editor, in Iconify's JSON format, and work offline. */
 const BUNDLED_SETS: Readonly<Record<string, string>> = { [MUI_SET]: "./data/icons-ic.json.gz" };
@@ -224,7 +227,7 @@ export class IconCatalog {
   private glyphs = new Map<string, IconGlyph>();
   private glyphPending = new Map<string, Promise<void>>();
   private errors = new Map<string, string>();
-  private last: IconRef = muiIcon("Star");
+  private last: IconRef = DEFAULT_ICON;
 
   constructor(options: IconCatalogOptions = {}) {
     this.fetchImpl = options.fetch ?? ((input, init) => fetch(input, init));

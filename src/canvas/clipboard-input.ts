@@ -8,6 +8,7 @@ import { deleteSelection, pasteIntoEditor } from "./actions.ts";
 import { importImageFile, importImageFiles } from "./image-import.ts";
 import { ownsKeyboard } from "./keyboard.ts";
 import { pointerPlace } from "./pointer.ts";
+import { m } from "../paraglide/messages.js";
 
 const isImage = (file: File): boolean => file.type.startsWith("image/") || /\.(svg|png|jpe?g|gif|webp)$/i.test(file.name);
 
@@ -26,11 +27,11 @@ export function attachClipboardInput(editor: Editor, viewport: HTMLElement, toas
     if (files.length === 0) {
       const design = dropped.find(({ name }) => isDesignFile(name));
       if (design) openDesign(design);
-      else toast("Drop pictures, .slate designs or form JSON files here", "warning");
+      else toast(m.canvas_drop_hint(), "warning");
       return;
     }
     void importImageFiles(editor, viewport, files, pointerPlace(editor, viewport, event).world).then(({ ok, message }) => {
-      if (!ok) toast(message ?? "Could not add those images", "error");
+      if (!ok) toast(message ?? m.canvas_images_not_added(), "error");
       else if (message) toast(message);
     });
   });
@@ -54,10 +55,10 @@ export function attachClipboardInput(editor: Editor, viewport: HTMLElement, toas
     if (file) {
       void importImageFile(editor, viewport, file).then(({ ok, message }) => {
         if (message) toast(message);
-        else if (!ok) toast("Could not paste that image", "error");
+        else if (!ok) toast(m.canvas_image_not_pasted(), "error");
       });
       return;
     }
-    if (!pasteIntoEditor(editor, viewport, event.clipboardData?.getData("text/plain") ?? "")) toast("Nothing to paste", "warning");
+    if (!pasteIntoEditor(editor, viewport, event.clipboardData?.getData("text/plain") ?? "")) toast(m.canvas_nothing_to_paste(), "warning");
   });
 }

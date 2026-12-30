@@ -1,7 +1,7 @@
 // Writes a design as .slate text, always in the same way, so versions differ only in what was changed.
 
 import { mastersOf, OVERRIDABLE, type Override, overridesOf, partKeys } from "../instances.ts";
-import { createNode, type DesignDoc, type DesignNode, DEVICES, type IconRef, type NodeLink, type NodeType, walkNodes } from "../model.ts";
+import { createNode, type DesignDoc, type DesignNode, DEVICES, type IconRef, type NodeLink, type NodeType, OWN_AUTHOR, walkNodes } from "../model.ts";
 import { escapeQuoted, formatNumber, requirementLine, sortJson, stableJson, storyLines } from "./text.ts";
 
 /** The property lines that turn a component's layer into a copy's one. */
@@ -265,7 +265,7 @@ export function serializeDesign(doc: DesignDoc): string {
     comments.forEach((comment, index) => {
       if (index > 0) lines.push("");
       const meta: string[] = [];
-      if (comment.author !== "You") meta.push(`author "${escapeQuoted(comment.author)}"`);
+      if (comment.author !== OWN_AUTHOR) meta.push(`author "${escapeQuoted(comment.author)}"`);
       if (comment.resolved) meta.push("resolved");
       lines.push(`comment ${formatNumber(comment.x)} ${formatNumber(comment.y)}${meta.length > 0 ? ` ${meta.join(" ")}` : ""} {`);
       for (const bodyLine of comment.text.split("\n")) if (comment.text !== "") lines.push(bodyLine === "" ? "" : `  ${bodyLine}`);

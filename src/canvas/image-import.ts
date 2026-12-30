@@ -7,6 +7,7 @@ import { dropPlace, moveInto } from "../core/structure.ts";
 import { importSvgIntoDoc, parseSvgLayers } from "../exchange/svg-import.ts";
 import { screenToWorld } from "./canvas.ts";
 import type { Point } from "./pointer.ts";
+import { m } from "../paraglide/messages.js";
 
 export interface ImageImportResult {
   ok: boolean;
@@ -18,7 +19,7 @@ function readFileDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result ?? ""));
-    reader.onerror = () => reject(new Error("Could not read that file."));
+    reader.onerror = () => reject(new Error(m.canvas_file_unreadable()));
     reader.readAsDataURL(file);
   });
 }
@@ -31,8 +32,8 @@ async function readFileText(file: File): Promise<string> {
 
 /** Adds a pasted, dropped or picked image or SVG file at a point of the canvas. */
 export async function importImageFile(editor: Editor, viewport: HTMLElement, file: File, at?: Point): Promise<ImageImportResult> {
-  if (editor.readOnly) return { ok: false, message: "This design is read-only" };
-  if (file.size > 4_000_000) return { ok: false, message: "That image is larger than 4 MB" };
+  if (editor.readOnly) return { ok: false, message: m.canvas_read_only() };
+  if (file.size > 4_000_000) return { ok: false, message: m.canvas_image_too_large() };
   const width = viewport.clientWidth || 800;
   const height = viewport.clientHeight || 600;
   const center = at ?? screenToWorld(editor.view, width / 2, height / 2);
@@ -40,7 +41,7 @@ export async function importImageFile(editor: Editor, viewport: HTMLElement, fil
   try {
     if (isSvg) {
       const source = await readFileText(file);
-      if (!/<svg[\s>]/i.test(source)) return { ok: false, message: "That file is not an SVG." };
+      if (!/<svg[\s>]/i.test(source)) return { ok: false, message: m.canvas_not_svg() };
       const base = file.name.replace(/\.[^.]+$/, "") || "SVG";
       const parsed = parseSvgLayers(source, { name: base });
       const x = Math.round(center.x - parsed.width / 2);
@@ -51,7 +52,7 @@ export async function importImageFile(editor: Editor, viewport: HTMLElement, fil
           ids = importSvgIntoDoc(doc, source, { name: base, x, y, width: parsed.width, height: parsed.height }).ids;
         });
         if (ids.length > 0) editor.select(ids);
-        return { ok: true, fallback: true, message: "That SVG uses gradients, clip paths or other features Slate cannot edit yet - added it as an image" };
+        return { ok: true, fallback: true, message: m.canvas_svg_as_image() };
       }
       const frame = parsed.frame;
       frame.x = x;
@@ -62,18 +63,19 @@ export async function importImageFile(editor: Editor, viewport: HTMLElement, fil
         if (place.parentId !== null || place.index !== undefined) moveInto(doc, [frame.id], place);
       });
       editor.select([frame.id]);
-      return { ok: true, message: `Imported ${base} as editable layers` };
+      return { ok: true, message: m.canvas_svg_imported({ name: base }) };
     }
     if (!file.type.startsWith("image/") && !/\.(png|jpe?g|gif|webp)$/i.test(file.name)) {
-      return { ok: false, message: "That file is not an image" };
+      return { ok: false, message: m.canvas_not_image() };
     }
     const dataUrl = await readFileDataUrl(file);
-    if (!/^data:image\/(?:png|jpeg|gif|webp|svg\+xml);base64,/.test(dataUrl)) return { ok: false, message: "That file is not a supported image" };
+    if (!/^data:image\/(?:png|jpeg|gif|webp|svg\+xml);base64,/.test(dataUrl)) return { ok: false, message: m.canvas_image_unsupported() };
+    const title = file.name.replace(/\.[^.]+$/, "");
     let created = "";
     editor.update((doc) => {
       const name = embedImage(doc, file.name || "image.png", dataUrl);
       const node = createNode("image", {
-        name: (file.name || "Image").replace(/\.[^.]+$/, "") || "Image",
+        ...(title ? { name: title } : {}),
         x: Math.round(center.x - 120),
         y: Math.round(center.y - 80),
         w: 240,
@@ -88,7 +90,7 @@ export async function importImageFile(editor: Editor, viewport: HTMLElement, fil
     if (created) editor.select([created]);
     return { ok: true };
   } catch (cause) {
-    return { ok: false, message: cause instanceof Error ? cause.message : "Could not read that file." };
+    return { ok: false, message: cause instanceof Error ? cause.message : m.canvas_file_unreadable() };
   }
 }
 
@@ -99,14 +101,14 @@ export async function importImageFiles(editor: Editor, viewport: HTMLElement, fi
   for (const file of files) {
     const point = at ? { x: at.x + added * 18, y: at.y + added * 18 } : at;
     const result = await importImageFile(editor, viewport, file, point);
-    if (!result.ok) return { ok: false, message: result.message ?? "Could not add that image" };
+    if (!result.ok) return { ok: false, message: result.message ?? m.canvas_image_not_added() };
     added += 1;
     fallback ||= result.fallback === true;
   }
-  if (added === 0) return { ok: false, message: "Those files are not images" };
+  if (added === 0) return { ok: false, message: m.canvas_not_images() };
   return {
     ok: true,
     fallback,
-    message: added > 1 ? `Added ${added} images` : fallback ? "That SVG uses features Slate cannot edit yet - added it as an image" : undefined,
+    message: added > 1 ? m.canvas_images_added({ count: added }) : fallback ? m.canvas_svg_as_image_short() : undefined,
   };
 }

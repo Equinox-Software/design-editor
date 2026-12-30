@@ -5,6 +5,7 @@ import { addRequirements, findItems, ownItems } from "../../core/requirements.ts
 import type { Editor } from "../../core/state.ts";
 import { addReference, coverageOf, isReference, parseSource, type Reference, removeReference, sourceText, type TrackedItem } from "../../core/tracking.ts";
 import { button, el } from "../../ui/dom.ts";
+import { m } from "../../paraglide/messages.js";
 
 const MAX_SHOWN = 30;
 
@@ -31,8 +32,8 @@ function choicesFor(editor: Editor, query: string, linked: ReadonlySet<Reference
   const source = parseSource(text);
   const ref = source ? sourceText(source) : text;
   if (isReference(ref)) {
-    if (!linked.has(ref) && !items.some((item) => item.ref === ref)) choices.push({ key: ref, title: "Link this key", refOf: () => ref });
-  } else choices.push({ key: "New", title: text, refOf: (doc) => addRequirements(doc, text)[0] });
+    if (!linked.has(ref) && !items.some((item) => item.ref === ref)) choices.push({ key: ref, title: m.inspector_track_key(), refOf: () => ref });
+  } else choices.push({ key: m.inspector_track_new(), title: text, refOf: (doc) => addRequirements(doc, text)[0] });
   return choices;
 }
 
@@ -42,10 +43,10 @@ export function trackingField(editor: Editor, ids: readonly string[]): HTMLEleme
   const chips = el("div", "track-chips");
   const field = el("input", "track-pick");
   const list = el("ul", "track-options hidden");
-  Object.assign(field, { type: "text", placeholder: "Link or write a requirement", spellcheck: false, autocomplete: "off" });
+  Object.assign(field, { type: "text", placeholder: m.inspector_track_placeholder(), spellcheck: false, autocomplete: "off" });
   for (const [name, value] of Object.entries({
     role: "combobox",
-    "aria-label": "Link a requirement",
+    "aria-label": m.inspector_track_label(),
     "aria-expanded": "false",
     "aria-controls": "track-options",
     "aria-autocomplete": "list",
@@ -53,7 +54,7 @@ export function trackingField(editor: Editor, ids: readonly string[]): HTMLEleme
     field.setAttribute(name, value);
   list.id = "track-options";
   list.setAttribute("role", "listbox");
-  list.setAttribute("aria-label", "Requirements");
+  list.setAttribute("aria-label", m.inspector_requirements());
 
   const layersOf = (doc: DesignDoc): DesignNode[] => ids.flatMap((id) => findNode(doc.root, id) ?? []);
   const linkedRefs = (): Set<Reference> => new Set(layersOf(editor.doc).flatMap((node) => node.tracks ?? []));
@@ -72,7 +73,7 @@ export function trackingField(editor: Editor, ids: readonly string[]): HTMLEleme
           editor.update((doc) => layersOf(doc).forEach((node) => removeReference(node, ref)));
           drawChips();
         });
-        remove.setAttribute("aria-label", `Does not cover ${ref}`);
+        remove.setAttribute("aria-label", m.inspector_track_remove({ ref }));
         chip.append(label, remove);
         return chip;
       }),
@@ -114,7 +115,7 @@ export function trackingField(editor: Editor, ids: readonly string[]): HTMLEleme
         const option = el("li", choice.isCovered ? "covered" : "");
         option.id = `track-option-${index}`;
         option.setAttribute("role", "option");
-        option.title = choice.isCovered ? `${choice.title} · already designed` : choice.title;
+        option.title = choice.isCovered ? m.inspector_track_covered({ title: choice.title }) : choice.title;
         option.append(el("span", "track-key", choice.key), el("span", "track-title", choice.title));
         // The press must not take the focus out of the field, which would close the list first.
         option.addEventListener("mousedown", (event) => event.preventDefault());

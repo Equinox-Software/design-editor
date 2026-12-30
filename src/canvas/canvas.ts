@@ -6,7 +6,7 @@
 // That makes a render cheap enough to run on every pointer move.
 
 import { el } from "../ui/dom.ts";
-import { imageOf, resolveColor, type Comment, type DesignDoc, type DesignNode, type RulerGuide, type TextRun } from "../core/model.ts";
+import { imageOf, OWN_AUTHOR, resolveColor, type Comment, type DesignDoc, type DesignNode, type RulerGuide, type TextRun } from "../core/model.ts";
 import { type Bounds, clipsContent, type LayoutEntry, type View } from "../core/layout.ts";
 import { controlInfo } from "../core/jsonforms/controls.ts";
 import { linkOf, screenIdOf, screenStateOf } from "../core/flow.ts";
@@ -16,6 +16,7 @@ import type { Guide } from "../core/snap.ts";
 import type { DropPlace } from "../core/structure.ts";
 import type { Measurement } from "../core/measurements.ts";
 import type { FocusRole } from "../core/accessibility-preview.ts";
+import { m } from "../paraglide/messages.js";
 
 export { fitView } from "../core/layout.ts";
 export type { View } from "../core/layout.ts";
@@ -258,7 +259,8 @@ function createView(node: DesignNode): NodeView {
     if (node.type === "image") {
       imagePlaceholder = el("span", "image-placeholder");
       imagePlaceholder.innerHTML =
-        '<span class="image-placeholder-card"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.8 17l5.2-4.4 3.8 3.2 2.6-2.2 3 2.8"/></svg><span>Image</span></span>';
+        '<span class="image-placeholder-card"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.8 17l5.2-4.4 3.8 3.2 2.6-2.2 3 2.8"/></svg></span>';
+      imagePlaceholder.firstElementChild!.append(el("span", "", m.tool_image()));
       wrapper.appendChild(imagePlaceholder);
     }
     content = el("div", "node-children");
@@ -874,7 +876,7 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
     const className = `ruler-guide ${vertical ? "vertical" : "horizontal"}`;
     if (line.className !== className) line.className = className;
     if (line.dataset.guideId !== guide.id) line.dataset.guideId = guide.id;
-    const title = `${vertical ? "Vertical" : "Horizontal"} guide at ${Math.round(guide.at)} px · drag to move, double-click to remove`;
+    const title = (vertical ? m.canvas_guide_vertical : m.canvas_guide_horizontal)({ at: Math.round(guide.at) });
     if (line.title !== title) line.title = title;
     const at = vertical ? worldToScreen(view, guide.at, 0).x : worldToScreen(view, 0, guide.at).y;
     if (vertical) {
@@ -985,9 +987,10 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
       const text = String(index + 1);
       if (dot.textContent !== text) dot.textContent = text;
       if (dot.dataset.commentId !== pin.id) dot.dataset.commentId = pin.id;
-      const title = `${pin.author}: ${pin.text}`;
+      const isOwn = pin.author === OWN_AUTHOR;
+      const title = `${isOwn ? m.canvas_comment_you() : pin.author}: ${pin.text}`;
       if (dot.title !== title) dot.title = title;
-      const label = `Comment ${index + 1} by ${pin.author}`;
+      const label = isOwn ? m.canvas_comment_own({ number: index + 1 }) : m.canvas_comment_by({ number: index + 1, author: pin.author });
       if (dot.getAttribute("aria-label") !== label) dot.setAttribute("aria-label", label);
     });
   }

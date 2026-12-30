@@ -17,6 +17,7 @@ import type { Editor } from "../core/state.ts";
 import { alertBox } from "../ui/alert.ts";
 import { ask } from "../ui/dialog.ts";
 import { el } from "../ui/dom.ts";
+import { m } from "./i18n.ts";
 
 /** Names shown per component; the rest is a number. */
 const MOST_NAMES = 4;
@@ -49,12 +50,12 @@ function usedList(missing: readonly MissingComponent[]): HTMLElement {
   const list = el("ul", "framework-missing");
   for (const { component, layers } of missing) {
     const names = [...new Set(layers)];
-    const more = names.length > MOST_NAMES ? ` and ${names.length - MOST_NAMES} more` : "";
+    const shown = names.slice(0, MOST_NAMES).join(", ");
     const row = el("li");
     row.append(
       el("strong", "", componentLabel(component)),
       el("span", "framework-count", `${layers.length} ×`),
-      el("small", "", `${names.slice(0, MOST_NAMES).join(", ")}${more}`),
+      el("small", "", names.length > MOST_NAMES ? m.app_framework_more({ names: shown, count: names.length - MOST_NAMES }) : shown),
     );
     list.append(row);
   }
@@ -73,14 +74,16 @@ export async function confirmFrameworkChange(editor: Editor, project: ProjectInf
   const body = el("div", "framework-switch");
   if (count > 0) {
     body.append(
-      alertBox("warning", `${count === 1 ? "1 layer uses a component" : `${count} layers use components`} that ${name} does not have.`),
+      alertBox("warning", count === 1 ? m.app_framework_layers_one({ name }) : m.app_framework_layers_many({ count, name })),
       usedList(missing),
-      el("p", "", `Nothing is deleted: the layers stay as designed, but ${name} has no look for them and whoever builds the screen has to make them by hand.`),
+      el("p", "", m.app_framework_kept({ name })),
     );
-  } else body.append(el("p", "", `The designs of ${project.name} use nothing that ${name} lacks.`));
+  } else body.append(el("p", "", m.app_framework_fits({ project: project.name, name })));
   const unused = lost.filter(({ id }) => !missing.some(({ component }) => component === id));
-  if (unused.length > 0) body.append(el("p", "framework-lost", `The Library no longer offers: ${unused.map(({ label }) => label).join(", ")}.`));
+  if (unused.length > 0) body.append(el("p", "framework-lost", m.app_framework_lost({ components: unused.map(({ label }) => label).join(", ") })));
 
-  const answer = await ask(`Switch ${project.name} to ${name}?`, body, [{ id: "switch", label: `Switch to ${name}`, kind: "primary" }]);
+  const answer = await ask(m.app_framework_ask({ project: project.name, name }), body, [
+    { id: "switch", label: m.app_framework_switch({ name }), kind: "primary" },
+  ]);
   return answer === "switch";
 }

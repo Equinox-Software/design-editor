@@ -197,6 +197,9 @@ export interface Translations {
   texts: Record<string, Record<string, string>>;
 }
 
+/** The author of comments written here, as it is in the file. */
+export const OWN_AUTHOR = "You";
+
 /** A reply in a review thread. Its text is Markdown. */
 export interface CommentReply {
   id: string;
@@ -367,6 +370,9 @@ export function newCommentId(): string {
   return `c${Date.now().toString(36)}-${commentCounter.toString(36)}`;
 }
 
+/** What a new text says until somebody writes in it. */
+export const DEFAULT_TEXT = "Text";
+
 export function createNode(type: NodeType, partial: Partial<DesignNode> = {}): DesignNode {
   const defaults: DesignNode = {
     id: nextId(),
@@ -383,7 +389,7 @@ export function createNode(type: NodeType, partial: Partial<DesignNode> = {}): D
     border: null,
     visible: true,
     stack: null,
-    text: type === "text" ? "Text" : "",
+    text: type === "text" ? DEFAULT_TEXT : "",
     fontSize: 16,
     fontWeight: 400,
     textColor: "#1A1C22",

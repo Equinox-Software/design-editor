@@ -11,6 +11,7 @@ import type { Camera } from "./camera.ts";
 import type { Version } from "./comparisons.ts";
 import { toast } from "./toast.ts";
 import type { Views } from "./views.ts";
+import { m } from "./i18n.ts";
 
 export interface CodeScreensHooks {
   options(): CodeOptions;
@@ -27,10 +28,13 @@ export interface CodeScreens {
 const reportFailed = ({ failed }: CodeDesign): string =>
   failed.length === 0
     ? ""
-    : `, ${failed.length} could not be drawn: ${failed
-        .slice(0, 3)
-        .map((entry) => entry.name)
-        .join(", ")}${failed.length > 3 ? "…" : ""}`;
+    : `, ${m.app_drawn_failed({
+        count: failed.length,
+        names: `${failed
+          .slice(0, 3)
+          .map((entry) => entry.name)
+          .join(", ")}${failed.length > 3 ? "…" : ""}`,
+      })}`;
 
 /** The screen size most pages of the design were drawn for, so only real changes show up. */
 function sizeOfPages(doc: DesignDoc): { width: number; height: number } | null {
@@ -46,7 +50,7 @@ export function createCodeScreens(editor: Editor, camera: Camera, views: Views, 
     const drawn = parseDesign(result.design);
     const count = drawn.root.length;
     if (count === 0) {
-      toast(`Nothing was drawn${reportFailed(result)}`, "warning");
+      toast(`${m.app_drawn_nothing()}${reportFailed(result)}`, "warning");
       return;
     }
     if (mode === "open") {
@@ -63,7 +67,7 @@ export function createCodeScreens(editor: Editor, camera: Camera, views: Views, 
     views.open("canvas");
     if (mode === "open") camera.fitDesign();
     else camera.fitSelection();
-    toast(`${count === 1 ? "1 screen" : `${count} screens`} from code${reportFailed(result)}`, result.failed.length > 0 ? "warning" : "success");
+    toast(`${count === 1 ? m.app_drawn_one() : m.app_drawn_many({ count })}${reportFailed(result)}`, result.failed.length > 0 ? "warning" : "success");
   }
 
   /** Draws the screens of the design again from the code as it is now, and shows what differs. */
@@ -71,27 +75,27 @@ export function createCodeScreens(editor: Editor, camera: Camera, views: Views, 
     const ids = [...new Set(editor.doc.root.flatMap((node) => node.source ?? []))];
     const project = editor.file?.project;
     if (ids.length === 0 || !project) {
-      toast(ids.length === 0 ? "No screen of this design came from code" : "Save the design to a project with connected code first", "warning");
+      toast(ids.length === 0 ? m.app_compare_no_code() : m.app_compare_no_codebase(), "warning");
       return;
     }
-    toast(`Drawing ${ids.length === 1 ? "1 screen" : `${ids.length} screens`} from code…`);
+    toast(ids.length === 1 ? m.app_drawing_one() : m.app_drawing_many({ count: ids.length }));
     try {
       const result = await drawCodeScreens(project, ids, { ...hooks.options(), ...sizeOfPages(editor.doc) }, editor.doc.name);
       const code = parseDesign(result.design);
       // Screens that never came from code are no difference.
       const mine = { ...editor.doc, root: editor.doc.root.filter((node) => node.source) };
-      if (compareDesigns(mine, code).screens.every((screen) => screen.kind === "same")) toast("The design matches the code", "success");
+      if (compareDesigns(mine, code).screens.every((screen) => screen.kind === "same")) toast(m.app_compare_code_same(), "success");
       else
         hooks.compare(
-          `Changes in the code${reportFailed(result)}`,
+          `${m.app_compare_code_title()}${reportFailed(result)}`,
           {
-            label: "Code now",
+            label: m.app_compare_code_now(),
             doc: { ...code, tokens: { ...editor.doc.tokens, ...code.tokens }, root: [...code.root, ...editor.doc.root.filter((node) => !node.source)] },
           },
           true,
         );
     } catch (error) {
-      toast(`Could not draw the screens: ${errorMessage(error)}`, "error");
+      toast(m.app_drawing_failed({ error: errorMessage(error) }), "error");
     }
   }
 

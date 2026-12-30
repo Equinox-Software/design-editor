@@ -2,14 +2,9 @@
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
 /** @typedef {{}} Accessibility_CloseInputs */
 /** @typedef {{}} Accessibility_EmptyInputs */
-/** @typedef {{}} Accessibility_IssueInputs */
-/** @typedef {{}} Accessibility_IssuesInputs */
 /** @typedef {{}} Accessibility_NextInputs */
 /** @typedef {{}} Accessibility_PrevInputs */
 /** @typedef {{}} Accessibility_PreviewInputs */
-/** @typedef {{}} Accessibility_StopInputs */
-/** @typedef {{}} Accessibility_StopsInputs */
-/** @typedef {{ stops: NonNullable<unknown>, stopWord: NonNullable<unknown>, issues: NonNullable<unknown>, issueWord: NonNullable<unknown> }} Accessibility_SummaryInputs */
 /** @typedef {{}} Add_CommentInputs */
 /** @typedef {{}} Add_FrameInputs */
 /** @typedef {{}} Add_TokenInputs */
@@ -164,15 +159,177 @@
 /** @typedef {{}} Align_HcenterInputs */
 /** @typedef {{}} Align_LeftInputs */
 /** @typedef {{}} Align_RightInputs */
-/** @typedef {{}} Align_ToolbarInputs */
 /** @typedef {{}} Align_TopInputs */
 /** @typedef {{}} Align_VcenterInputs */
+/** @typedef {{ count: NonNullable<unknown> }} App_Checks_Errors_ManyInputs */
+/** @typedef {{}} App_Checks_Errors_OneInputs */
+/** @typedef {{}} App_Checks_NoneInputs */
+/** @typedef {{ errors: NonNullable<unknown>, warnings: NonNullable<unknown> }} App_Checks_SummaryInputs */
+/** @typedef {{ count: NonNullable<unknown> }} App_Checks_Warnings_ManyInputs */
+/** @typedef {{}} App_Checks_Warnings_OneInputs */
+/** @typedef {{}} App_Code_AppliedInputs */
+/** @typedef {{}} App_Code_ChangedInputs */
+/** @typedef {{}} App_Code_StepInputs */
+/** @typedef {{}} App_Compare_Code_NowInputs */
+/** @typedef {{}} App_Compare_Code_SameInputs */
+/** @typedef {{}} App_Compare_Code_TitleInputs */
+/** @typedef {{}} App_Compare_No_CodeInputs */
+/** @typedef {{}} App_Compare_No_CodebaseInputs */
+/** @typedef {{}} App_Compare_No_ProjectInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Compare_Not_AppliedInputs */
+/** @typedef {{}} App_Compare_OpenInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Compare_RemovedInputs */
+/** @typedef {{}} App_Compare_Restore_LayerInputs */
+/** @typedef {{}} App_Compare_Restore_ScreenInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Compare_RestoredInputs */
+/** @typedef {{}} App_Compare_SavedInputs */
+/** @typedef {{}} App_Compare_Saved_TitleInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Compare_Saved_UnreadableInputs */
+/** @typedef {{}} App_Compare_Take_LayerInputs */
+/** @typedef {{}} App_Compare_Take_ScreenInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Compare_TookInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Compare_VersionInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Component_AddedInputs */
+/** @typedef {{}} App_Component_CreatedInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Component_MissingInputs */
+/** @typedef {{ label: NonNullable<unknown> }} App_CopiedInputs */
+/** @typedef {{}} App_Copy_FailedInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Drawing_FailedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} App_Drawing_ManyInputs */
+/** @typedef {{}} App_Drawing_OneInputs */
+/** @typedef {{ count: NonNullable<unknown>, names: NonNullable<unknown> }} App_Drawn_FailedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} App_Drawn_ManyInputs */
+/** @typedef {{}} App_Drawn_NothingInputs */
+/** @typedef {{}} App_Drawn_OneInputs */
+/** @typedef {{}} App_Egui_CopyInputs */
+/** @typedef {{}} App_Egui_ImportedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} App_Egui_LinesInputs */
+/** @typedef {{}} App_Egui_StepInputs */
+/** @typedef {{}} App_Export_EmptyInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Export_FailedInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_ExportedInputs */
+/** @typedef {{ name: NonNullable<unknown>, error: NonNullable<unknown> }} App_File_Not_OpenedInputs */
+/** @typedef {{ path: NonNullable<unknown> }} App_File_Saved_TitleInputs */
+/** @typedef {{ path: NonNullable<unknown> }} App_File_Unsaved_TitleInputs */
+/** @typedef {{}} App_Focus_Issue_ControlInputs */
+/** @typedef {{}} App_Focus_Issue_FieldInputs */
+/** @typedef {{}} App_Focus_Issue_GenericInputs */
+/** @typedef {{}} App_Focus_Issue_LinkInputs */
+/** @typedef {{ count: NonNullable<unknown> }} App_Focus_Issues_ManyInputs */
+/** @typedef {{}} App_Focus_Issues_OneInputs */
+/** @typedef {{}} App_Form_ExportedInputs */
+/** @typedef {{}} App_Form_ImportedInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Form_In_DataInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Form_In_MessagesInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Form_In_UiInputs */
+/** @typedef {{}} App_Form_Invalid_JsonInputs */
+/** @typedef {{ line: NonNullable<unknown>, message: NonNullable<unknown> }} App_Form_LineInputs */
+/** @typedef {{}} App_Form_No_IssuesInputs */
+/** @typedef {{}} App_Form_No_MessagesInputs */
+/** @typedef {{}} App_Form_Nothing_BoundInputs */
+/** @typedef {{}} App_Form_Paste_FirstInputs */
+/** @typedef {{}} App_Form_StepInputs */
+/** @typedef {{ project: NonNullable<unknown>, name: NonNullable<unknown> }} App_Framework_AskInputs */
+/** @typedef {{ project: NonNullable<unknown>, name: NonNullable<unknown> }} App_Framework_FitsInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Framework_KeptInputs */
+/** @typedef {{ count: NonNullable<unknown>, name: NonNullable<unknown> }} App_Framework_Layers_ManyInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Framework_Layers_OneInputs */
+/** @typedef {{ components: NonNullable<unknown> }} App_Framework_LostInputs */
+/** @typedef {{ names: NonNullable<unknown>, count: NonNullable<unknown> }} App_Framework_MoreInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Framework_SwitchInputs */
+/** @typedef {{}} App_Guide_Add_XInputs */
+/** @typedef {{}} App_Guide_Add_YInputs */
+/** @typedef {{}} App_Guide_ClearInputs */
+/** @typedef {{}} App_Guide_Move_XInputs */
+/** @typedef {{}} App_Guide_Move_YInputs */
+/** @typedef {{}} App_Guide_RemoveInputs */
+/** @typedef {{}} App_Image_CopiedInputs */
+/** @typedef {{}} App_Leave_AskInputs */
+/** @typedef {{}} App_Leave_DiscardInputs */
+/** @typedef {{}} App_Leave_SaveInputs */
+/** @typedef {{ path: NonNullable<unknown> }} App_Leave_TextInputs */
+/** @typedef {{}} App_Linking_BeforeInputs */
+/** @typedef {{ count: NonNullable<unknown> }} App_Linking_CountInputs */
+/** @typedef {{}} App_Linking_Done_TitleInputs */
+/** @typedef {{}} App_Live_CapturedInputs */
+/** @typedef {{}} App_Live_Captured_CutInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Live_Not_SavedInputs */
+/** @typedef {{}} App_Live_NothingInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Live_SavedInputs */
+/** @typedef {{}} App_Live_UpdatedInputs */
+/** @typedef {{}} App_New_Design_StepInputs */
+/** @typedef {{}} App_New_Design_UndoInputs */
+/** @typedef {{}} App_No_NotificationsInputs */
+/** @typedef {{}} App_Not_SvgInputs */
+/** @typedef {{}} App_Opened_File_StepInputs */
+/** @typedef {{}} App_Opened_Form_StepInputs */
+/** @typedef {{ name: NonNullable<unknown>, warning: NonNullable<unknown> }} App_Opened_WarningInputs */
+/** @typedef {{}} App_Save_AutosaveInputs */
+/** @typedef {{}} App_Save_Too_BigInputs */
+/** @typedef {{}} App_Setup_DocumentsInputs */
+/** @typedef {{}} App_Setup_PushingInputs */
+/** @typedef {{}} App_Setup_TitleInputs */
+/** @typedef {{}} App_Setup_VersionsInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Style_CopiedInputs */
+/** @typedef {{}} App_Style_Copy_FirstInputs */
+/** @typedef {{}} App_Style_Select_CopyInputs */
+/** @typedef {{}} App_Style_Select_PasteInputs */
+/** @typedef {{}} App_Style_StepInputs */
+/** @typedef {{}} App_Svg_ChooseInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Svg_UnreadableInputs */
+/** @typedef {{}} App_Theme_AccentInputs */
+/** @typedef {{}} App_Theme_Accent_SoftInputs */
+/** @typedef {{}} App_Theme_AppliedInputs */
+/** @typedef {{}} App_Theme_BgInputs */
+/** @typedef {{}} App_Theme_BorderInputs */
+/** @typedef {{}} App_Theme_CopiedInputs */
+/** @typedef {{}} App_Theme_DangerInputs */
+/** @typedef {{ example: NonNullable<unknown> }} App_Theme_InvalidInputs */
+/** @typedef {{}} App_Theme_MutedInputs */
+/** @typedef {{}} App_Theme_Not_CopiedInputs */
+/** @typedef {{}} App_Theme_SurfaceInputs */
+/** @typedef {{}} App_Theme_Surface_2Inputs */
+/** @typedef {{}} App_Theme_TextInputs */
 /** @typedef {{}} App_TitleInputs */
+/** @typedef {{}} App_UntitledInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Version_UnreadableInputs */
 /** @typedef {{}} ApplyInputs */
 /** @typedef {{}} Apply_To_CanvasInputs */
 /** @typedef {{}} BackInputs */
 /** @typedef {{}} Back_To_SettingsInputs */
 /** @typedef {{}} Back_To_Settings_LabelInputs */
+/** @typedef {{ number: NonNullable<unknown>, author: NonNullable<unknown> }} Canvas_Comment_ByInputs */
+/** @typedef {{ number: NonNullable<unknown> }} Canvas_Comment_OwnInputs */
+/** @typedef {{}} Canvas_Comment_YouInputs */
+/** @typedef {{}} Canvas_Component_CopyInputs */
+/** @typedef {{}} Canvas_Component_MasterInputs */
+/** @typedef {{}} Canvas_Component_ScreenInputs */
+/** @typedef {{}} Canvas_Copy_FollowsInputs */
+/** @typedef {{}} Canvas_Drop_HintInputs */
+/** @typedef {{}} Canvas_File_UnreadableInputs */
+/** @typedef {{}} Canvas_Group_FirstInputs */
+/** @typedef {{ at: NonNullable<unknown> }} Canvas_Guide_HorizontalInputs */
+/** @typedef {{ at: NonNullable<unknown> }} Canvas_Guide_VerticalInputs */
+/** @typedef {{}} Canvas_Image_Not_AddedInputs */
+/** @typedef {{}} Canvas_Image_Not_PastedInputs */
+/** @typedef {{}} Canvas_Image_Too_LargeInputs */
+/** @typedef {{}} Canvas_Image_UnsupportedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Canvas_Images_AddedInputs */
+/** @typedef {{}} Canvas_Images_Not_AddedInputs */
+/** @typedef {{}} Canvas_Not_ImageInputs */
+/** @typedef {{}} Canvas_Not_ImagesInputs */
+/** @typedef {{}} Canvas_Not_SvgInputs */
+/** @typedef {{}} Canvas_Nothing_To_PasteInputs */
+/** @typedef {{}} Canvas_Read_OnlyInputs */
+/** @typedef {{}} Canvas_Select_FirstInputs */
+/** @typedef {{}} Canvas_Step_Hid_OthersInputs */
+/** @typedef {{}} Canvas_Step_LockedInputs */
+/** @typedef {{}} Canvas_Step_Showed_AllInputs */
+/** @typedef {{}} Canvas_Step_UnlockedInputs */
+/** @typedef {{}} Canvas_Step_Unlocked_AllInputs */
+/** @typedef {{}} Canvas_Svg_As_ImageInputs */
+/** @typedef {{}} Canvas_Svg_As_Image_ShortInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Canvas_Svg_ImportedInputs */
 /** @typedef {{}} CaptureInputs */
 /** @typedef {{}} Capture_BoxInputs */
 /** @typedef {{}} Capture_FullInputs */
@@ -463,7 +620,6 @@
 /** @typedef {{}} Doc_AllInputs */
 /** @typedef {{}} Doc_ColorsInputs */
 /** @typedef {{}} Doc_CommentsInputs */
-/** @typedef {{}} Doc_Comments_AllInputs */
 /** @typedef {{}} Doc_Comments_NoneInputs */
 /** @typedef {{}} Doc_Comments_OpenInputs */
 /** @typedef {{}} Doc_DownloadInputs */
@@ -513,7 +669,6 @@
 /** @typedef {{}} Field_Color_ValueInputs */
 /** @typedef {{ white: NonNullable<unknown>, black: NonNullable<unknown> }} Field_ContrastInputs */
 /** @typedef {{}} Field_Contrast_ChooseInputs */
-/** @typedef {{ white: NonNullable<unknown>, black: NonNullable<unknown> }} Field_Contrast_PrefixInputs */
 /** @typedef {{}} Field_RecentInputs */
 /** @typedef {{}} Field_Show_ColorsInputs */
 /** @typedef {{}} Field_TokensInputs */
@@ -631,25 +786,264 @@
 /** @typedef {{}} Icons_SetInputs */
 /** @typedef {{}} Import_Into_CanvasInputs */
 /** @typedef {{}} InspectorInputs */
+/** @typedef {{}} Inspector_Add_ButtonInputs */
+/** @typedef {{}} Inspector_Add_ColumnInputs */
+/** @typedef {{}} Inspector_Add_DialogInputs */
+/** @typedef {{}} Inspector_Add_FieldInputs */
+/** @typedef {{}} Inspector_Add_GroupInputs */
+/** @typedef {{}} Inspector_Add_LabelInputs */
+/** @typedef {{}} Inspector_Add_PropertyInputs */
+/** @typedef {{}} Inspector_Add_Property_TitleInputs */
+/** @typedef {{}} Inspector_Add_RowInputs */
+/** @typedef {{}} Inspector_Add_StateInputs */
+/** @typedef {{}} Inspector_AlignInputs */
 /** @typedef {{}} Inspector_AppearanceInputs */
+/** @typedef {{}} Inspector_AutoInputs */
+/** @typedef {{ rule: NonNullable<unknown> }} Inspector_Auto_RuleInputs */
+/** @typedef {{}} Inspector_Browse_IconsInputs */
 /** @typedef {{}} Inspector_Center_HInputs */
 /** @typedef {{}} Inspector_Center_H_TitleInputs */
 /** @typedef {{}} Inspector_Center_VInputs */
 /** @typedef {{}} Inspector_Center_V_TitleInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Inspector_ChoicesInputs */
+/** @typedef {{}} Inspector_Choose_ImageInputs */
+/** @typedef {{}} Inspector_Choose_Image_AriaInputs */
+/** @typedef {{}} Inspector_Choose_Image_TitleInputs */
+/** @typedef {{}} Inspector_ClipInputs */
+/** @typedef {{}} Inspector_ComponentInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Inspector_Component_AutoInputs */
+/** @typedef {{}} Inspector_Component_Auto_NoneInputs */
+/** @typedef {{ framework: NonNullable<unknown>, name: NonNullable<unknown> }} Inspector_Component_LackingInputs */
+/** @typedef {{}} Inspector_Component_NameInputs */
+/** @typedef {{}} Inspector_Component_NoneInputs */
+/** @typedef {{ name: NonNullable<unknown>, framework: NonNullable<unknown> }} Inspector_Component_Not_InInputs */
+/** @typedef {{ framework: NonNullable<unknown> }} Inspector_Component_TitleInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Inspector_Copy_OfInputs */
+/** @typedef {{ name: NonNullable<unknown>, count: NonNullable<unknown> }} Inspector_Copy_Of_ManyInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Inspector_Copy_Of_OneInputs */
 /** @typedef {{}} Inspector_Create_ComponentInputs */
+/** @typedef {{}} Inspector_CropInputs */
+/** @typedef {{}} Inspector_Crop_DoneInputs */
+/** @typedef {{}} Inspector_Crop_HInputs */
+/** @typedef {{}} Inspector_Crop_ResetInputs */
+/** @typedef {{}} Inspector_Crop_Reset_TitleInputs */
+/** @typedef {{}} Inspector_Crop_TitleInputs */
+/** @typedef {{}} Inspector_Crop_WInputs */
+/** @typedef {{}} Inspector_Crop_XInputs */
+/** @typedef {{}} Inspector_Crop_YInputs */
+/** @typedef {{}} Inspector_DefaultInputs */
+/** @typedef {{}} Inspector_Default_PlaceholderInputs */
+/** @typedef {{}} Inspector_Default_ValueInputs */
 /** @typedef {{}} Inspector_DeleteInputs */
+/** @typedef {{}} Inspector_Delete_TitleInputs */
+/** @typedef {{}} Inspector_DirectionInputs */
+/** @typedef {{}} Inspector_Direction_ColumnInputs */
+/** @typedef {{}} Inspector_Direction_FreeInputs */
+/** @typedef {{}} Inspector_Direction_RowInputs */
 /** @typedef {{}} Inspector_DuplicateInputs */
+/** @typedef {{}} Inspector_Element_NoteInputs */
+/** @typedef {{}} Inspector_Element_TypeInputs */
 /** @typedef {{}} Inspector_Empty_HintInputs */
+/** @typedef {{}} Inspector_Empty_PanInputs */
+/** @typedef {{}} Inspector_Empty_RectangleInputs */
+/** @typedef {{}} Inspector_Empty_SelectInputs */
+/** @typedef {{}} Inspector_Empty_ShortcutsInputs */
+/** @typedef {{}} Inspector_Empty_TextInputs */
+/** @typedef {{}} Inspector_Empty_ZoomInputs */
+/** @typedef {{}} Inspector_FillInputs */
+/** @typedef {{}} Inspector_FitInputs */
+/** @typedef {{}} Inspector_Fit_ContainInputs */
+/** @typedef {{}} Inspector_Fit_CoverInputs */
+/** @typedef {{}} Inspector_Fit_FillInputs */
+/** @typedef {{}} Inspector_Focus_XInputs */
+/** @typedef {{}} Inspector_Focus_YInputs */
+/** @typedef {{}} Inspector_FontInputs */
+/** @typedef {{}} Inspector_Font_SizeInputs */
+/** @typedef {{}} Inspector_GapInputs */
+/** @typedef {{}} Inspector_Go_To_MainInputs */
 /** @typedef {{}} Inspector_GroupInputs */
 /** @typedef {{}} Inspector_Group_TitleInputs */
+/** @typedef {{}} Inspector_HInputs */
+/** @typedef {{}} Inspector_HeightInputs */
+/** @typedef {{ device: NonNullable<unknown> }} Inspector_Hidden_OnInputs */
+/** @typedef {{}} Inspector_Icon_ExampleInputs */
+/** @typedef {{}} Inspector_Icon_FilledInputs */
+/** @typedef {{}} Inspector_Icon_OutlinedInputs */
+/** @typedef {{}} Inspector_Icon_RoundedInputs */
+/** @typedef {{}} Inspector_Icon_SharpInputs */
+/** @typedef {{}} Inspector_Icon_StyleInputs */
+/** @typedef {{}} Inspector_Icon_Two_ToneInputs */
+/** @typedef {{}} Inspector_Image_NameInputs */
+/** @typedef {{}} Inspector_Image_Too_LargeInputs */
+/** @typedef {{}} Inspector_Image_UnreadableInputs */
+/** @typedef {{}} Inspector_Image_UnsupportedInputs */
+/** @typedef {{}} Inspector_Invalid_JsonInputs */
+/** @typedef {{}} Inspector_JustifyInputs */
+/** @typedef {{}} Inspector_LabelInputs */
 /** @typedef {{}} Inspector_Layer_NameInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Inspector_Layers_CountInputs */
+/** @typedef {{}} Inspector_LayoutInputs */
+/** @typedef {{}} Inspector_Letter_SpacingInputs */
+/** @typedef {{}} Inspector_Line_HeightInputs */
+/** @typedef {{}} Inspector_LinkInputs */
+/** @typedef {{}} Inspector_Link_AddInputs */
+/** @typedef {{}} Inspector_Link_Add_TitleInputs */
+/** @typedef {{}} Inspector_Link_AlwaysInputs */
+/** @typedef {{}} Inspector_Link_Any_StateInputs */
+/** @typedef {{}} Inspector_Link_ClearInputs */
+/** @typedef {{}} Inspector_Link_ConditionInputs */
+/** @typedef {{}} Inspector_Link_Condition_ExampleInputs */
+/** @typedef {{}} Inspector_Link_GoInputs */
+/** @typedef {{}} Inspector_Link_NoneInputs */
+/** @typedef {{}} Inspector_Link_PickInputs */
+/** @typedef {{}} Inspector_Link_Pick_TitleInputs */
+/** @typedef {{}} Inspector_Link_StateInputs */
+/** @typedef {{}} Inspector_Link_ToInputs */
+/** @typedef {{}} Inspector_Link_WhenInputs */
+/** @typedef {{}} Inspector_Lock_StepInputs */
+/** @typedef {{}} Inspector_Main_LayerInputs */
+/** @typedef {{}} Inspector_Main_NoteInputs */
+/** @typedef {{}} Inspector_Max_HInputs */
+/** @typedef {{}} Inspector_Max_WInputs */
+/** @typedef {{}} Inspector_Min_HInputs */
+/** @typedef {{}} Inspector_Min_WInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Inspector_MissingInputs */
+/** @typedef {{}} Inspector_New_StateInputs */
+/** @typedef {{}} Inspector_New_State_NameInputs */
+/** @typedef {{}} Inspector_No_IconInputs */
+/** @typedef {{}} Inspector_No_PictureInputs */
+/** @typedef {{ devices: NonNullable<unknown> }} Inspector_Not_OnInputs */
+/** @typedef {{}} Inspector_OptionsInputs */
+/** @typedef {{}} Inspector_Options_InvalidInputs */
+/** @typedef {{}} Inspector_PadInputs */
+/** @typedef {{}} Inspector_Pad_BottomInputs */
+/** @typedef {{}} Inspector_Pad_LeftInputs */
+/** @typedef {{}} Inspector_Pad_RightInputs */
+/** @typedef {{}} Inspector_Pad_TopInputs */
+/** @typedef {{ part: NonNullable<unknown>, slot: NonNullable<unknown> }} Inspector_Part_SlotInputs */
+/** @typedef {{}} Inspector_Place_BetweenInputs */
+/** @typedef {{}} Inspector_Place_CenterInputs */
+/** @typedef {{}} Inspector_Place_EndInputs */
+/** @typedef {{}} Inspector_Place_StartInputs */
+/** @typedef {{}} Inspector_Place_StretchInputs */
+/** @typedef {{}} Inspector_Plain_TextInputs */
+/** @typedef {{}} Inspector_Plain_Text_TitleInputs */
 /** @typedef {{}} Inspector_Position_SizeInputs */
+/** @typedef {{}} Inspector_PropertiesInputs */
+/** @typedef {{}} Inspector_Properties_NoteInputs */
+/** @typedef {{}} Inspector_Property_DefaultInputs */
+/** @typedef {{}} Inspector_Property_FieldInputs */
+/** @typedef {{}} Inspector_Property_Field_AutoInputs */
+/** @typedef {{}} Inspector_Property_Field_TitleInputs */
+/** @typedef {{}} Inspector_Property_NameInputs */
+/** @typedef {{}} Inspector_Property_OptionsInputs */
+/** @typedef {{}} Inspector_Property_Options_ExampleInputs */
+/** @typedef {{}} Inspector_Property_Options_TitleInputs */
+/** @typedef {{}} Inspector_Property_PartInputs */
+/** @typedef {{}} Inspector_Property_Part_TitleInputs */
+/** @typedef {{}} Inspector_Property_TypeInputs */
+/** @typedef {{}} Inspector_Property_Type_BooleanInputs */
+/** @typedef {{}} Inspector_Property_Type_ColorInputs */
+/** @typedef {{}} Inspector_Property_Type_ImageInputs */
+/** @typedef {{}} Inspector_Property_Type_SizeInputs */
+/** @typedef {{}} Inspector_Property_Type_TextInputs */
+/** @typedef {{}} Inspector_Property_ValuesInputs */
+/** @typedef {{ example: NonNullable<unknown> }} Inspector_Property_Values_ExampleInputs */
+/** @typedef {{}} Inspector_Property_Values_TitleInputs */
+/** @typedef {{}} Inspector_RadiusInputs */
+/** @typedef {{}} Inspector_Remove_BindingInputs */
+/** @typedef {{}} Inspector_Remove_PictureInputs */
+/** @typedef {{}} Inspector_Remove_Picture_TitleInputs */
+/** @typedef {{}} Inspector_Remove_PropertyInputs */
+/** @typedef {{}} Inspector_Replace_ImageInputs */
+/** @typedef {{}} Inspector_RequiredInputs */
 /** @typedef {{}} Inspector_RequirementsInputs */
+/** @typedef {{}} Inspector_Reset_ChangesInputs */
+/** @typedef {{}} Inspector_Resize_XInputs */
+/** @typedef {{}} Inspector_Resize_X_TitleInputs */
+/** @typedef {{}} Inspector_Resize_YInputs */
+/** @typedef {{}} Inspector_Resize_Y_TitleInputs */
+/** @typedef {{}} Inspector_ResponsiveInputs */
+/** @typedef {{}} Inspector_Rich_TextInputs */
+/** @typedef {{}} Inspector_Rich_Text_TitleInputs */
+/** @typedef {{}} Inspector_RuleInputs */
+/** @typedef {{}} Inspector_Rule_BottomInputs */
+/** @typedef {{}} Inspector_Rule_CenterInputs */
+/** @typedef {{}} Inspector_Rule_LeftInputs */
+/** @typedef {{}} Inspector_Rule_No_EffectInputs */
+/** @typedef {{ key: NonNullable<unknown> }} Inspector_Rule_No_ScopeInputs */
+/** @typedef {{}} Inspector_Rule_RightInputs */
+/** @typedef {{}} Inspector_Rule_StretchInputs */
+/** @typedef {{}} Inspector_Rule_TopInputs */
+/** @typedef {{}} Inspector_Run_AddInputs */
+/** @typedef {{}} Inspector_Run_Add_TitleInputs */
+/** @typedef {{}} Inspector_Run_BoldInputs */
+/** @typedef {{}} Inspector_Run_Bold_MarkInputs */
+/** @typedef {{}} Inspector_Run_ColorInputs */
+/** @typedef {{}} Inspector_Run_LinkInputs */
+/** @typedef {{}} Inspector_Run_Link_TitleInputs */
+/** @typedef {{}} Inspector_Run_RemoveInputs */
+/** @typedef {{}} Inspector_Run_TextInputs */
+/** @typedef {{}} Inspector_ScopeInputs */
+/** @typedef {{}} Inspector_ScreenInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Inspector_Screen_PlaceInputs */
+/** @typedef {{}} Inspector_SharedInputs */
+/** @typedef {{}} Inspector_Show_OnInputs */
+/** @typedef {{ device: NonNullable<unknown> }} Inspector_Shown_OnInputs */
+/** @typedef {{}} Inspector_SizingInputs */
+/** @typedef {{}} Inspector_Sizing_FillInputs */
+/** @typedef {{}} Inspector_Sizing_FixedInputs */
+/** @typedef {{}} Inspector_Sizing_Hint_FillInputs */
+/** @typedef {{}} Inspector_Sizing_Hint_FixedInputs */
+/** @typedef {{}} Inspector_Sizing_Hint_HugInputs */
+/** @typedef {{}} Inspector_Sizing_HugInputs */
+/** @typedef {{}} Inspector_SlotInputs */
+/** @typedef {{}} Inspector_Slot_ExampleInputs */
+/** @typedef {{}} Inspector_Slot_NameInputs */
+/** @typedef {{}} Inspector_Slot_NoteInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Inspector_Slot_OfInputs */
+/** @typedef {{}} Inspector_Space_XInputs */
+/** @typedef {{}} Inspector_Space_X_TitleInputs */
+/** @typedef {{}} Inspector_Space_YInputs */
+/** @typedef {{}} Inspector_Space_Y_TitleInputs */
+/** @typedef {{}} Inspector_SpacingInputs */
+/** @typedef {{}} Inspector_Start_ScreenInputs */
+/** @typedef {{}} Inspector_StateInputs */
+/** @typedef {{}} Inspector_TextInputs */
+/** @typedef {{}} Inspector_Text_AlignInputs */
+/** @typedef {{}} Inspector_Text_CenterInputs */
+/** @typedef {{}} Inspector_Text_LeftInputs */
+/** @typedef {{}} Inspector_Text_RightInputs */
+/** @typedef {{}} Inspector_To_LayersInputs */
+/** @typedef {{}} Inspector_To_Layers_FailedInputs */
+/** @typedef {{}} Inspector_To_Layers_TitleInputs */
+/** @typedef {{ title: NonNullable<unknown> }} Inspector_Track_CoveredInputs */
+/** @typedef {{}} Inspector_Track_KeyInputs */
+/** @typedef {{}} Inspector_Track_LabelInputs */
+/** @typedef {{}} Inspector_Track_NewInputs */
+/** @typedef {{}} Inspector_Track_PlaceholderInputs */
+/** @typedef {{ ref: NonNullable<unknown> }} Inspector_Track_RemoveInputs */
+/** @typedef {{}} Inspector_Type_EllipseInputs */
+/** @typedef {{}} Inspector_Type_FrameInputs */
+/** @typedef {{}} Inspector_Type_IconInputs */
+/** @typedef {{}} Inspector_Type_ImageInputs */
+/** @typedef {{}} Inspector_Type_RectInputs */
+/** @typedef {{}} Inspector_Type_TextInputs */
+/** @typedef {{}} Inspector_WInputs */
+/** @typedef {{}} Inspector_WeightInputs */
+/** @typedef {{}} Inspector_Weight_100Inputs */
+/** @typedef {{}} Inspector_Weight_200Inputs */
+/** @typedef {{}} Inspector_Weight_300Inputs */
+/** @typedef {{}} Inspector_Weight_400Inputs */
+/** @typedef {{}} Inspector_Weight_500Inputs */
+/** @typedef {{}} Inspector_Weight_600Inputs */
+/** @typedef {{}} Inspector_Weight_700Inputs */
+/** @typedef {{}} Inspector_Weight_800Inputs */
+/** @typedef {{}} Inspector_Weight_900Inputs */
+/** @typedef {{}} Inspector_WidthInputs */
+/** @typedef {{}} Inspector_WrapInputs */
 /** @typedef {{}} Key_CtrlInputs */
 /** @typedef {{}} LanguageInputs */
-/** @typedef {{}} Language_DeInputs */
-/** @typedef {{}} Language_EnInputs */
 /** @typedef {{}} Language_FrInputs */
 /** @typedef {{}} Language_NlInputs */
 /** @typedef {{}} Language_TitleInputs */
@@ -810,14 +1204,27 @@
 /** @typedef {{}} Preview_EmptyInputs */
 /** @typedef {{}} Preview_LanguageInputs */
 /** @typedef {{}} Preview_LightInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Preview_No_FrameInputs */
+/** @typedef {{}} Preview_OtherwiseInputs */
+/** @typedef {{}} Preview_Record_HintInputs */
+/** @typedef {{}} Preview_RecordingInputs */
 /** @typedef {{}} Preview_RegionInputs */
 /** @typedef {{}} Preview_ScreenInputs */
 /** @typedef {{ names: NonNullable<unknown> }} Preview_Size_TitleInputs */
 /** @typedef {{}} Preview_StateInputs */
+/** @typedef {{}} Preview_Step_BeforeInputs */
+/** @typedef {{}} Preview_Step_NextInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Preview_Story_ElsewhereInputs */
+/** @typedef {{}} Preview_Story_EmptyInputs */
+/** @typedef {{}} Preview_Story_EndInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Preview_Story_No_ScreenInputs */
+/** @typedef {{ from: NonNullable<unknown>, to: NonNullable<unknown> }} Preview_Story_No_WayInputs */
+/** @typedef {{ step: NonNullable<unknown>, count: NonNullable<unknown> }} Preview_Story_PlaceInputs */
 /** @typedef {{}} Preview_ThemeInputs */
 /** @typedef {{}} Preview_TitleInputs */
 /** @typedef {{}} Preview_ViewportInputs */
 /** @typedef {{}} Preview_Viewport_TitleInputs */
+/** @typedef {{ condition: NonNullable<unknown> }} Preview_WhenInputs */
 /** @typedef {{}} Preview_WidthInputs */
 /** @typedef {{}} Preview_Width_TitleInputs */
 /** @typedef {{}} Project_FileInputs */
@@ -1415,6 +1822,43 @@
 /** @typedef {{}} Track_Typed_ProjectInputs */
 /** @typedef {{ reason: NonNullable<unknown> }} Track_UnreadableInputs */
 /** @typedef {{}} Try_AgainInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Ui_Days_AgoInputs */
+/** @typedef {{}} Ui_Device_DesignInputs */
+/** @typedef {{}} Ui_Device_DesktopInputs */
+/** @typedef {{}} Ui_Device_In_Text_DesignInputs */
+/** @typedef {{}} Ui_Device_In_Text_DesktopInputs */
+/** @typedef {{}} Ui_Device_In_Text_PhoneInputs */
+/** @typedef {{}} Ui_Device_In_Text_TabletInputs */
+/** @typedef {{}} Ui_Device_PhoneInputs */
+/** @typedef {{}} Ui_Device_TabletInputs */
+/** @typedef {{}} Ui_DoneInputs */
+/** @typedef {{}} Ui_Field_AutoInputs */
+/** @typedef {{}} Ui_Field_OpacityInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Ui_Hours_AgoInputs */
+/** @typedef {{}} Ui_Just_NowInputs */
+/** @typedef {{}} Ui_Key_AltInputs */
+/** @typedef {{}} Ui_Key_CtrlInputs */
+/** @typedef {{}} Ui_Key_DeleteInputs */
+/** @typedef {{}} Ui_Key_EnterInputs */
+/** @typedef {{}} Ui_Key_ShiftInputs */
+/** @typedef {{}} Ui_Key_SpaceInputs */
+/** @typedef {{}} Ui_Level_NoteInputs */
+/** @typedef {{}} Ui_LoadingInputs */
+/** @typedef {{}} Ui_Loading_ChangesInputs */
+/** @typedef {{}} Ui_Loading_Code_ScreensInputs */
+/** @typedef {{}} Ui_Loading_DiffInputs */
+/** @typedef {{}} Ui_Loading_DocInputs */
+/** @typedef {{}} Ui_Loading_DocsInputs */
+/** @typedef {{}} Ui_Loading_FoldersInputs */
+/** @typedef {{}} Ui_Loading_HistoryInputs */
+/** @typedef {{}} Ui_Loading_Icon_SetsInputs */
+/** @typedef {{}} Ui_Loading_IconsInputs */
+/** @typedef {{}} Ui_Loading_ProjectsInputs */
+/** @typedef {{}} Ui_Loading_RequirementsInputs */
+/** @typedef {{}} Ui_Loading_VersionsInputs */
+/** @typedef {{}} Ui_Loading_Web_PageInputs */
+/** @typedef {{}} Ui_Look_UnsetInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Ui_Minutes_AgoInputs */
 /** @typedef {{}} Ui_SchemaInputs */
 /** @typedef {{}} UndoInputs */
 /** @typedef {{}} Undo_HistoryInputs */
@@ -1516,14 +1960,6 @@ export const accessibility_empty = /** @type {(inputs: Accessibility_EmptyInputs
 	return /** @type {LocalizedString} */ (`Noch keine Links, Buttons oder Felder. Füge interaktive Ebenen hinzu, um ihre Fokusreihenfolge zu sehen.`)
 };
 
-export const accessibility_issue = /** @type {(inputs: Accessibility_IssueInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Problem`)
-};
-
-export const accessibility_issues = /** @type {(inputs: Accessibility_IssuesInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Probleme`)
-};
-
 export const accessibility_next = /** @type {(inputs: Accessibility_NextInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Nächstes Ziel`)
 };
@@ -1534,18 +1970,6 @@ export const accessibility_prev = /** @type {(inputs: Accessibility_PrevInputs) 
 
 export const accessibility_preview = /** @type {(inputs: Accessibility_PreviewInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Barrierefreiheits-Vorschau`)
-};
-
-export const accessibility_stop = /** @type {(inputs: Accessibility_StopInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`ziel`)
-};
-
-export const accessibility_stops = /** @type {(inputs: Accessibility_StopsInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`ziele`)
-};
-
-export const accessibility_summary = /** @type {(inputs: Accessibility_SummaryInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`${i?.stops} Fokus${i?.stopWord} · ${i?.issues} ${i?.issueWord}`)
 };
 
 export const add_comment = /** @type {(inputs: Add_CommentInputs) => LocalizedString} */ () => {
@@ -2176,10 +2600,6 @@ export const align_right = /** @type {(inputs: Align_RightInputs) => LocalizedSt
 	return /** @type {LocalizedString} */ (`Rechtsbündig`)
 };
 
-export const align_toolbar = /** @type {(inputs: Align_ToolbarInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Auswahl ausrichten und verteilen`)
-};
-
 export const align_top = /** @type {(inputs: Align_TopInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Oben ausrichten`)
 };
@@ -2188,8 +2608,532 @@ export const align_vcenter = /** @type {(inputs: Align_VcenterInputs) => Localiz
 	return /** @type {LocalizedString} */ (`Vertikal zentrieren`)
 };
 
+export const app_checks_errors_many = /** @type {(inputs: App_Checks_Errors_ManyInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} Fehler`)
+};
+
+export const app_checks_errors_one = /** @type {(inputs: App_Checks_Errors_OneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`1 Fehler`)
+};
+
+export const app_checks_none = /** @type {(inputs: App_Checks_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Prüfungen: keine Probleme`)
+};
+
+export const app_checks_summary = /** @type {(inputs: App_Checks_SummaryInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Prüfungen: ${i?.errors}, ${i?.warnings}`)
+};
+
+export const app_checks_warnings_many = /** @type {(inputs: App_Checks_Warnings_ManyInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} Warnungen`)
+};
+
+export const app_checks_warnings_one = /** @type {(inputs: App_Checks_Warnings_OneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`1 Warnung`)
+};
+
+export const app_code_applied = /** @type {(inputs: App_Code_AppliedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Design aus dem Code aktualisiert`)
+};
+
+export const app_code_changed = /** @type {(inputs: App_Code_ChangedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Das Design hat sich geändert, seit du das geschrieben hast. „Anwenden“ ersetzt es, „Zurücksetzen“ verwirft deinen Text.`)
+};
+
+export const app_code_step = /** @type {(inputs: App_Code_StepInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Code angewendet`)
+};
+
+export const app_compare_code_now = /** @type {(inputs: App_Compare_Code_NowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Code jetzt`)
+};
+
+export const app_compare_code_same = /** @type {(inputs: App_Compare_Code_SameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Das Design entspricht dem Code`)
+};
+
+export const app_compare_code_title = /** @type {(inputs: App_Compare_Code_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Änderungen im Code`)
+};
+
+export const app_compare_no_code = /** @type {(inputs: App_Compare_No_CodeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kein Bildschirm dieses Designs stammt aus Code`)
+};
+
+export const app_compare_no_codebase = /** @type {(inputs: App_Compare_No_CodebaseInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Speichere das Design zuerst in einem Projekt mit verbundenem Code`)
+};
+
+export const app_compare_no_project = /** @type {(inputs: App_Compare_No_ProjectInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses Design gehört noch zu keinem Projekt`)
+};
+
+export const app_compare_not_applied = /** @type {(inputs: App_Compare_Not_AppliedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} konnte nicht übernommen werden`)
+};
+
+export const app_compare_open = /** @type {(inputs: App_Compare_OpenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Offenes Design`)
+};
+
+export const app_compare_removed = /** @type {(inputs: App_Compare_RemovedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} entfernt`)
+};
+
+export const app_compare_restore_layer = /** @type {(inputs: App_Compare_Restore_LayerInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Ebene wiederherstellen`)
+};
+
+export const app_compare_restore_screen = /** @type {(inputs: App_Compare_Restore_ScreenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diesen Bildschirm wiederherstellen`)
+};
+
+export const app_compare_restored = /** @type {(inputs: App_Compare_RestoredInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} wiederhergestellt`)
+};
+
+export const app_compare_saved = /** @type {(inputs: App_Compare_SavedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gespeichert`)
+};
+
+export const app_compare_saved_title = /** @type {(inputs: App_Compare_Saved_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Änderungen seit dem letzten Speichern`)
+};
+
+export const app_compare_saved_unreadable = /** @type {(inputs: App_Compare_Saved_UnreadableInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Das gespeicherte Design konnte nicht gelesen werden: ${i?.error}`)
+};
+
+export const app_compare_take_layer = /** @type {(inputs: App_Compare_Take_LayerInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Ebene übernehmen`)
+};
+
+export const app_compare_take_screen = /** @type {(inputs: App_Compare_Take_ScreenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diesen Bildschirm übernehmen`)
+};
+
+export const app_compare_took = /** @type {(inputs: App_Compare_TookInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} übernommen`)
+};
+
+export const app_compare_version = /** @type {(inputs: App_Compare_VersionInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Version ${i?.name}`)
+};
+
+export const app_component_added = /** @type {(inputs: App_Component_AddedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} zur Leinwand hinzugefügt`)
+};
+
+export const app_component_created = /** @type {(inputs: App_Component_CreatedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Komponente erstellt – füge Kopien über ihr Menü oder die Bibliothek ein`)
+};
+
+export const app_component_missing = /** @type {(inputs: App_Component_MissingInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Die Komponente ${i?.name} gibt es nicht`)
+};
+
+export const app_copied = /** @type {(inputs: App_CopiedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.label} kopiert`)
+};
+
+export const app_copy_failed = /** @type {(inputs: App_Copy_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kopieren in die Zwischenablage nicht möglich`)
+};
+
+export const app_drawing_failed = /** @type {(inputs: App_Drawing_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Die Bildschirme konnten nicht gezeichnet werden: ${i?.error}`)
+};
+
+export const app_drawing_many = /** @type {(inputs: App_Drawing_ManyInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} Bildschirme werden aus dem Code gezeichnet…`)
+};
+
+export const app_drawing_one = /** @type {(inputs: App_Drawing_OneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`1 Bildschirm wird aus dem Code gezeichnet…`)
+};
+
+export const app_drawn_failed = /** @type {(inputs: App_Drawn_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} nicht gezeichnet: ${i?.names}`)
+};
+
+export const app_drawn_many = /** @type {(inputs: App_Drawn_ManyInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} Bildschirme aus dem Code`)
+};
+
+export const app_drawn_nothing = /** @type {(inputs: App_Drawn_NothingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Es wurde nichts gezeichnet`)
+};
+
+export const app_drawn_one = /** @type {(inputs: App_Drawn_OneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`1 Bildschirm aus dem Code`)
+};
+
+export const app_egui_copy = /** @type {(inputs: App_Egui_CopyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`egui-Code`)
+};
+
+export const app_egui_imported = /** @type {(inputs: App_Egui_ImportedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`egui-Layout importiert`)
+};
+
+export const app_egui_lines = /** @type {(inputs: App_Egui_LinesInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} Zeilen · Ziel: egui`)
+};
+
+export const app_egui_step = /** @type {(inputs: App_Egui_StepInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`egui importiert`)
+};
+
+export const app_export_empty = /** @type {(inputs: App_Export_EmptyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nichts zu exportieren`)
+};
+
+export const app_export_failed = /** @type {(inputs: App_Export_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Export fehlgeschlagen: ${i?.error}`)
+};
+
+export const app_exported = /** @type {(inputs: App_ExportedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} exportiert`)
+};
+
+export const app_file_not_opened = /** @type {(inputs: App_File_Not_OpenedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} konnte nicht geöffnet werden: ${i?.error}`)
+};
+
+export const app_file_saved_title = /** @type {(inputs: App_File_Saved_TitleInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.path} ist gespeichert. Klicke für das Projekt.`)
+};
+
+export const app_file_unsaved_title = /** @type {(inputs: App_File_Unsaved_TitleInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Ungespeicherte Änderungen in ${i?.path}. Klicke, um mit der gespeicherten Version zu vergleichen.`)
+};
+
+export const app_focus_issue_control = /** @type {(inputs: App_Focus_Issue_ControlInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses Steuerelement hat keinen sichtbaren Text. Füge eine Beschriftung hinzu oder benenne es danach, was es tut.`)
+};
+
+export const app_focus_issue_field = /** @type {(inputs: App_Focus_Issue_FieldInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses Feld ist nicht klar beschriftet. Füge eine Beschriftung hinzu oder benenne es für Screenreader um.`)
+};
+
+export const app_focus_issue_generic = /** @type {(inputs: App_Focus_Issue_GenericInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Ebene hat einen allgemeinen Namen. Benenne sie danach, was sie tut.`)
+};
+
+export const app_focus_issue_link = /** @type {(inputs: App_Focus_Issue_LinkInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieser Link hat keinen sichtbaren Text. Füge eine Beschriftung hinzu oder benenne ihn danach, was er tut.`)
+};
+
+export const app_focus_issues_many = /** @type {(inputs: App_Focus_Issues_ManyInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} Probleme`)
+};
+
+export const app_focus_issues_one = /** @type {(inputs: App_Focus_Issues_OneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`1 Problem`)
+};
+
+export const app_form_exported = /** @type {(inputs: App_Form_ExportedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Leinwand in das UI-Schema exportiert`)
+};
+
+export const app_form_imported = /** @type {(inputs: App_Form_ImportedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`JSONForms-Layout importiert`)
+};
+
+export const app_form_in_data = /** @type {(inputs: App_Form_In_DataInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Datenschema: ${i?.error}`)
+};
+
+export const app_form_in_messages = /** @type {(inputs: App_Form_In_MessagesInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Texte: ${i?.error}`)
+};
+
+export const app_form_in_ui = /** @type {(inputs: App_Form_In_UiInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`UI-Schema: ${i?.error}`)
+};
+
+export const app_form_invalid_json = /** @type {(inputs: App_Form_Invalid_JsonInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch kein gültiges JSON`)
+};
+
+export const app_form_line = /** @type {(inputs: App_Form_LineInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Zeile ${i?.line}: ${i?.message}`)
+};
+
+export const app_form_no_issues = /** @type {(inputs: App_Form_No_IssuesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Keine Probleme – dieses Formular ist bereit für JSONForms.`)
+};
+
+export const app_form_no_messages = /** @type {(inputs: App_Form_No_MessagesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses Formular hat noch keine Texte`)
+};
+
+export const app_form_nothing_bound = /** @type {(inputs: App_Form_Nothing_BoundInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Auf der Leinwand ist noch nichts an JSONForms gebunden`)
+};
+
+export const app_form_paste_first = /** @type {(inputs: App_Form_Paste_FirstInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Füge zuerst ein UI-Schema ein`)
+};
+
+export const app_form_step = /** @type {(inputs: App_Form_StepInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Formular importiert`)
+};
+
+export const app_framework_ask = /** @type {(inputs: App_Framework_AskInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.project} auf ${i?.name} umstellen?`)
+};
+
+export const app_framework_fits = /** @type {(inputs: App_Framework_FitsInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Die Designs von ${i?.project} verwenden nichts, was ${i?.name} fehlt.`)
+};
+
+export const app_framework_kept = /** @type {(inputs: App_Framework_KeptInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Es wird nichts gelöscht: Die Ebenen bleiben wie gestaltet, aber ${i?.name} hat kein Aussehen für sie, und wer den Bildschirm baut, muss sie von Hand umsetzen.`)
+};
+
+export const app_framework_layers_many = /** @type {(inputs: App_Framework_Layers_ManyInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} Ebenen verwenden Komponenten, die es in ${i?.name} nicht gibt.`)
+};
+
+export const app_framework_layers_one = /** @type {(inputs: App_Framework_Layers_OneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`1 Ebene verwendet eine Komponente, die es in ${i?.name} nicht gibt.`)
+};
+
+export const app_framework_lost = /** @type {(inputs: App_Framework_LostInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Die Bibliothek bietet dann nicht mehr an: ${i?.components}.`)
+};
+
+export const app_framework_more = /** @type {(inputs: App_Framework_MoreInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.names} und ${i?.count} weitere`)
+};
+
+export const app_framework_switch = /** @type {(inputs: App_Framework_SwitchInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Auf ${i?.name} umstellen`)
+};
+
+export const app_guide_add_x = /** @type {(inputs: App_Guide_Add_XInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vertikale Hilfslinie hinzugefügt`)
+};
+
+export const app_guide_add_y = /** @type {(inputs: App_Guide_Add_YInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Horizontale Hilfslinie hinzugefügt`)
+};
+
+export const app_guide_clear = /** @type {(inputs: App_Guide_ClearInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hilfslinien gelöscht`)
+};
+
+export const app_guide_move_x = /** @type {(inputs: App_Guide_Move_XInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vertikale Hilfslinie verschoben`)
+};
+
+export const app_guide_move_y = /** @type {(inputs: App_Guide_Move_YInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Horizontale Hilfslinie verschoben`)
+};
+
+export const app_guide_remove = /** @type {(inputs: App_Guide_RemoveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hilfslinie entfernt`)
+};
+
+export const app_image_copied = /** @type {(inputs: App_Image_CopiedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bild kopiert`)
+};
+
+export const app_leave_ask = /** @type {(inputs: App_Leave_AskInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Änderungen zuerst speichern?`)
+};
+
+export const app_leave_discard = /** @type {(inputs: App_Leave_DiscardInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nicht speichern`)
+};
+
+export const app_leave_save = /** @type {(inputs: App_Leave_SaveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Speichern`)
+};
+
+export const app_leave_text = /** @type {(inputs: App_Leave_TextInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.path} hat ungespeicherte Änderungen.`)
+};
+
+export const app_linking_before = /** @type {(inputs: App_Linking_BeforeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Klicke die Ebenen oder Bildschirmtitel an, die das abdecken: `)
+};
+
+export const app_linking_count = /** @type {(inputs: App_Linking_CountInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} verknüpft`)
+};
+
+export const app_linking_done_title = /** @type {(inputs: App_Linking_Done_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zurück zu den Anforderungen (Esc)`)
+};
+
+export const app_live_captured = /** @type {(inputs: App_Live_CapturedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Seite als Bildschirm aufgenommen`)
+};
+
+export const app_live_captured_cut = /** @type {(inputs: App_Live_Captured_CutInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Seite ohne ihre letzten Ebenen aufgenommen – sie hat zu viele`)
+};
+
+export const app_live_not_saved = /** @type {(inputs: App_Live_Not_SavedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Screenshot konnte nicht gespeichert werden: ${i?.error}`)
+};
+
+export const app_live_nothing = /** @type {(inputs: App_Live_NothingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Auf der Seite gab es nichts aufzunehmen`)
+};
+
+export const app_live_saved = /** @type {(inputs: App_Live_SavedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} gespeichert`)
+};
+
+export const app_live_updated = /** @type {(inputs: App_Live_UpdatedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Aufgenommener Bildschirm von der Live-Seite aktualisiert`)
+};
+
+export const app_new_design_step = /** @type {(inputs: App_New_Design_StepInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neues Design`)
+};
+
+export const app_new_design_undo = /** @type {(inputs: App_New_Design_UndoInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neues Design – „Rückgängig“ bringt das letzte zurück`)
+};
+
+export const app_no_notifications = /** @type {(inputs: App_No_NotificationsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieser Browser erlaubt keine Benachrichtigungen dieser Seite`)
+};
+
+export const app_not_svg = /** @type {(inputs: App_Not_SvgInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Datei ist kein SVG`)
+};
+
+export const app_opened_file_step = /** @type {(inputs: App_Opened_File_StepInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Datei geöffnet`)
+};
+
+export const app_opened_form_step = /** @type {(inputs: App_Opened_Form_StepInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Formular geöffnet`)
+};
+
+export const app_opened_warning = /** @type {(inputs: App_Opened_WarningInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} geöffnet – ${i?.warning}`)
+};
+
+export const app_save_autosave = /** @type {(inputs: App_Save_AutosaveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Automatisch gespeichert`)
+};
+
+export const app_save_too_big = /** @type {(inputs: App_Save_Too_BigInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses Design ist zu groß für den Browser – speichere es in einem Projekt oder als Datei`)
+};
+
+export const app_setup_documents = /** @type {(inputs: App_Setup_DocumentsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Für PDF-Dokumente wird LaTeX gebraucht`)
+};
+
+export const app_setup_pushing = /** @type {(inputs: App_Setup_PushingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zum Pushen wird Git gebraucht`)
+};
+
+export const app_setup_title = /** @type {(inputs: App_Setup_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Slate einrichten`)
+};
+
+export const app_setup_versions = /** @type {(inputs: App_Setup_VersionsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Versionen mit Git aufbewahren?`)
+};
+
+export const app_style_copied = /** @type {(inputs: App_Style_CopiedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Stil von „${i?.name}“ kopiert`)
+};
+
+export const app_style_copy_first = /** @type {(inputs: App_Style_Copy_FirstInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kopiere zuerst einen Stil`)
+};
+
+export const app_style_select_copy = /** @type {(inputs: App_Style_Select_CopyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wähle eine Ebene aus, um ihren Stil zu kopieren`)
+};
+
+export const app_style_select_paste = /** @type {(inputs: App_Style_Select_PasteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wähle eine Ebene aus, um den Stil einzufügen`)
+};
+
+export const app_style_step = /** @type {(inputs: App_Style_StepInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Stil eingefügt`)
+};
+
+export const app_svg_choose = /** @type {(inputs: App_Svg_ChooseInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ein SVG als Ebenen importieren`)
+};
+
+export const app_svg_unreadable = /** @type {(inputs: App_Svg_UnreadableInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Dieses SVG konnte nicht gelesen werden: ${i?.error}`)
+};
+
+export const app_theme_accent = /** @type {(inputs: App_Theme_AccentInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Akzent`)
+};
+
+export const app_theme_accent_soft = /** @type {(inputs: App_Theme_Accent_SoftInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sanfter Akzent`)
+};
+
+export const app_theme_applied = /** @type {(inputs: App_Theme_AppliedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Design angewendet`)
+};
+
+export const app_theme_bg = /** @type {(inputs: App_Theme_BgInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hintergrund`)
+};
+
+export const app_theme_border = /** @type {(inputs: App_Theme_BorderInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rand`)
+};
+
+export const app_theme_copied = /** @type {(inputs: App_Theme_CopiedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Design-JSON kopiert`)
+};
+
+export const app_theme_danger = /** @type {(inputs: App_Theme_DangerInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gefahr`)
+};
+
+export const app_theme_invalid = /** @type {(inputs: App_Theme_InvalidInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Kein Design – erwartet wird ${i?.example}`)
+};
+
+export const app_theme_muted = /** @type {(inputs: App_Theme_MutedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gedämpfter Text`)
+};
+
+export const app_theme_not_copied = /** @type {(inputs: App_Theme_Not_CopiedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Design konnte nicht kopiert werden`)
+};
+
+export const app_theme_surface = /** @type {(inputs: App_Theme_SurfaceInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fläche`)
+};
+
+export const app_theme_surface_2 = /** @type {(inputs: App_Theme_Surface_2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fläche 2`)
+};
+
+export const app_theme_text = /** @type {(inputs: App_Theme_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Text`)
+};
+
 export const app_title = /** @type {(inputs: App_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Slate — Design lebt neben Code`)
+};
+
+export const app_untitled = /** @type {(inputs: App_UntitledInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Unbenannt`)
+};
+
+export const app_version_unreadable = /** @type {(inputs: App_Version_UnreadableInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Diese Version konnte nicht gelesen werden: ${i?.error}`)
 };
 
 export const apply = /** @type {(inputs: ApplyInputs) => LocalizedString} */ () => {
@@ -2210,6 +3154,134 @@ export const back_to_settings = /** @type {(inputs: Back_To_SettingsInputs) => L
 
 export const back_to_settings_label = /** @type {(inputs: Back_To_Settings_LabelInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`← Einstellungen`)
+};
+
+export const canvas_comment_by = /** @type {(inputs: Canvas_Comment_ByInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Kommentar ${i?.number} von ${i?.author}`)
+};
+
+export const canvas_comment_own = /** @type {(inputs: Canvas_Comment_OwnInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Dein Kommentar ${i?.number}`)
+};
+
+export const canvas_comment_you = /** @type {(inputs: Canvas_Comment_YouInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Du`)
+};
+
+export const canvas_component_copy = /** @type {(inputs: Canvas_Component_CopyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Ebene gehört schon zu einer Kopie`)
+};
+
+export const canvas_component_master = /** @type {(inputs: Canvas_Component_MasterInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Ebene ist schon eine Komponente`)
+};
+
+export const canvas_component_screen = /** @type {(inputs: Canvas_Component_ScreenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ein Bildschirm kann keine Komponente sein – wähle eine Ebene darin`)
+};
+
+export const canvas_copy_follows = /** @type {(inputs: Canvas_Copy_FollowsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ebenen in einer Kopie folgen der Hauptversion – löse die Kopie ab, um sie zu ändern`)
+};
+
+export const canvas_drop_hint = /** @type {(inputs: Canvas_Drop_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Lege hier Bilder, .slate-Designs oder JSON-Dateien von Formularen ab`)
+};
+
+export const canvas_file_unreadable = /** @type {(inputs: Canvas_File_UnreadableInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Datei konnte nicht gelesen werden.`)
+};
+
+export const canvas_group_first = /** @type {(inputs: Canvas_Group_FirstInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gruppiere zuerst die Ebenen und mache dann die Gruppe zur Komponente`)
+};
+
+export const canvas_guide_horizontal = /** @type {(inputs: Canvas_Guide_HorizontalInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Horizontale Hilfslinie bei ${i?.at} px · ziehen zum Verschieben, Doppelklick zum Entfernen`)
+};
+
+export const canvas_guide_vertical = /** @type {(inputs: Canvas_Guide_VerticalInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Vertikale Hilfslinie bei ${i?.at} px · ziehen zum Verschieben, Doppelklick zum Entfernen`)
+};
+
+export const canvas_image_not_added = /** @type {(inputs: Canvas_Image_Not_AddedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses Bild konnte nicht hinzugefügt werden`)
+};
+
+export const canvas_image_not_pasted = /** @type {(inputs: Canvas_Image_Not_PastedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses Bild konnte nicht eingefügt werden`)
+};
+
+export const canvas_image_too_large = /** @type {(inputs: Canvas_Image_Too_LargeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses Bild ist größer als 4 MB`)
+};
+
+export const canvas_image_unsupported = /** @type {(inputs: Canvas_Image_UnsupportedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses Bildformat wird nicht unterstützt`)
+};
+
+export const canvas_images_added = /** @type {(inputs: Canvas_Images_AddedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} Bilder hinzugefügt`)
+};
+
+export const canvas_images_not_added = /** @type {(inputs: Canvas_Images_Not_AddedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Bilder konnten nicht hinzugefügt werden`)
+};
+
+export const canvas_not_image = /** @type {(inputs: Canvas_Not_ImageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Datei ist kein Bild`)
+};
+
+export const canvas_not_images = /** @type {(inputs: Canvas_Not_ImagesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Dateien sind keine Bilder`)
+};
+
+export const canvas_not_svg = /** @type {(inputs: Canvas_Not_SvgInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Datei ist kein SVG.`)
+};
+
+export const canvas_nothing_to_paste = /** @type {(inputs: Canvas_Nothing_To_PasteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nichts zum Einfügen da`)
+};
+
+export const canvas_read_only = /** @type {(inputs: Canvas_Read_OnlyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses Design ist schreibgeschützt`)
+};
+
+export const canvas_select_first = /** @type {(inputs: Canvas_Select_FirstInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wähle zuerst eine Ebene aus`)
+};
+
+export const canvas_step_hid_others = /** @type {(inputs: Canvas_Step_Hid_OthersInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Andere Ebenen ausgeblendet`)
+};
+
+export const canvas_step_locked = /** @type {(inputs: Canvas_Step_LockedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ebenen gesperrt`)
+};
+
+export const canvas_step_showed_all = /** @type {(inputs: Canvas_Step_Showed_AllInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Alle Ebenen eingeblendet`)
+};
+
+export const canvas_step_unlocked = /** @type {(inputs: Canvas_Step_UnlockedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ebenen entsperrt`)
+};
+
+export const canvas_step_unlocked_all = /** @type {(inputs: Canvas_Step_Unlocked_AllInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Alle Ebenen entsperrt`)
+};
+
+export const canvas_svg_as_image = /** @type {(inputs: Canvas_Svg_As_ImageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses SVG enthält Verläufe, Beschneidungspfade oder anderes, das Slate noch nicht bearbeiten kann – es wurde als Bild hinzugefügt`)
+};
+
+export const canvas_svg_as_image_short = /** @type {(inputs: Canvas_Svg_As_Image_ShortInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses SVG enthält etwas, das Slate noch nicht bearbeiten kann – es wurde als Bild hinzugefügt`)
+};
+
+export const canvas_svg_imported = /** @type {(inputs: Canvas_Svg_ImportedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} als bearbeitbare Ebenen importiert`)
 };
 
 export const capture = /** @type {(inputs: CaptureInputs) => LocalizedString} */ () => {
@@ -3384,10 +4456,6 @@ export const doc_comments = /** @type {(inputs: Doc_CommentsInputs) => Localized
 	return /** @type {LocalizedString} */ (`Kommentare`)
 };
 
-export const doc_comments_all = /** @type {(inputs: Doc_Comments_AllInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Alle`)
-};
-
 export const doc_comments_none = /** @type {(inputs: Doc_Comments_NoneInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Keine`)
 };
@@ -3582,10 +4650,6 @@ export const field_contrast = /** @type {(inputs: Field_ContrastInputs) => Local
 
 export const field_contrast_choose = /** @type {(inputs: Field_Contrast_ChooseInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Kontrast: Wähle eine Hex-Farbe zum Vergleichen`)
-};
-
-export const field_contrast_prefix = /** @type {(inputs: Field_Contrast_PrefixInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`Kontrast: ${i?.white}:1 auf Weiß · ${i?.black}:1 auf Schwarz`)
 };
 
 export const field_recent = /** @type {(inputs: Field_RecentInputs) => LocalizedString} */ () => {
@@ -4068,8 +5132,64 @@ export const inspector = /** @type {(inputs: InspectorInputs) => LocalizedString
 	return /** @type {LocalizedString} */ (`Inspektor`)
 };
 
+export const inspector_add_button = /** @type {(inputs: Inspector_Add_ButtonInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`+ Button`)
+};
+
+export const inspector_add_column = /** @type {(inputs: Inspector_Add_ColumnInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`+ Spalte`)
+};
+
+export const inspector_add_dialog = /** @type {(inputs: Inspector_Add_DialogInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`+ Dialog`)
+};
+
+export const inspector_add_field = /** @type {(inputs: Inspector_Add_FieldInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`+ Feld`)
+};
+
+export const inspector_add_group = /** @type {(inputs: Inspector_Add_GroupInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`+ Gruppe`)
+};
+
+export const inspector_add_label = /** @type {(inputs: Inspector_Add_LabelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`+ Text`)
+};
+
+export const inspector_add_property = /** @type {(inputs: Inspector_Add_PropertyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Eigenschaft hinzufügen`)
+};
+
+export const inspector_add_property_title = /** @type {(inputs: Inspector_Add_Property_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Einen Wert anbieten, den Kopien setzen können`)
+};
+
+export const inspector_add_row = /** @type {(inputs: Inspector_Add_RowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`+ Zeile`)
+};
+
+export const inspector_add_state = /** @type {(inputs: Inspector_Add_StateInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zustand hinzufügen`)
+};
+
+export const inspector_align = /** @type {(inputs: Inspector_AlignInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ausrichten`)
+};
+
 export const inspector_appearance = /** @type {(inputs: Inspector_AppearanceInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Darstellung`)
+};
+
+export const inspector_auto = /** @type {(inputs: Inspector_AutoInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Auto`)
+};
+
+export const inspector_auto_rule = /** @type {(inputs: Inspector_Auto_RuleInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Auto (${i?.rule})`)
+};
+
+export const inspector_browse_icons = /** @type {(inputs: Inspector_Browse_IconsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Alle Icons durchsuchen`)
 };
 
 export const inspector_center_h = /** @type {(inputs: Inspector_Center_HInputs) => LocalizedString} */ () => {
@@ -4088,20 +5208,228 @@ export const inspector_center_v_title = /** @type {(inputs: Inspector_Center_V_T
 	return /** @type {LocalizedString} */ (`Im übergeordneten Rahmen vertikal zentrieren`)
 };
 
+export const inspector_choices = /** @type {(inputs: Inspector_ChoicesInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} zur Auswahl`)
+};
+
+export const inspector_choose_image = /** @type {(inputs: Inspector_Choose_ImageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bild auswählen…`)
+};
+
+export const inspector_choose_image_aria = /** @type {(inputs: Inspector_Choose_Image_AriaInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ein Bild auswählen`)
+};
+
+export const inspector_choose_image_title = /** @type {(inputs: Inspector_Choose_Image_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ein Bild in das Design einbetten`)
+};
+
+export const inspector_clip = /** @type {(inputs: Inspector_ClipInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Inhalt abschneiden`)
+};
+
+export const inspector_component = /** @type {(inputs: Inspector_ComponentInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Komponente`)
+};
+
+export const inspector_component_auto = /** @type {(inputs: Inspector_Component_AutoInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Komponente: auto (${i?.name})`)
+};
+
+export const inspector_component_auto_none = /** @type {(inputs: Inspector_Component_Auto_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Komponente: auto (keine)`)
+};
+
+export const inspector_component_lacking = /** @type {(inputs: Inspector_Component_LackingInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.framework} hat keine Komponente „${i?.name}“ – wähle eine unterstützte Komponente oder wechsle das Framework des Projekts.`)
+};
+
+export const inspector_component_name = /** @type {(inputs: Inspector_Component_NameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Name`)
+};
+
+export const inspector_component_none = /** @type {(inputs: Inspector_Component_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Keine Komponente`)
+};
+
+export const inspector_component_not_in = /** @type {(inputs: Inspector_Component_Not_InInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} (nicht in ${i?.framework})`)
+};
+
+export const inspector_component_title = /** @type {(inputs: Inspector_Component_TitleInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Als was die Ebene im Framework ${i?.framework} gezeichnet wird`)
+};
+
+export const inspector_copy_of = /** @type {(inputs: Inspector_Copy_OfInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Kopie von ${i?.name}. Texte, Farben und Links können abweichen, der Rest folgt der Hauptversion.`)
+};
+
+export const inspector_copy_of_many = /** @type {(inputs: Inspector_Copy_Of_ManyInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Kopie von ${i?.name}, ${i?.count} Ebenen weichen ab. Texte, Farben und Links können abweichen, der Rest folgt der Hauptversion.`)
+};
+
+export const inspector_copy_of_one = /** @type {(inputs: Inspector_Copy_Of_OneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Kopie von ${i?.name}, 1 Ebene weicht ab. Texte, Farben und Links können abweichen, der Rest folgt der Hauptversion.`)
+};
+
 export const inspector_create_component = /** @type {(inputs: Inspector_Create_ComponentInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Komponente erstellen`)
+};
+
+export const inspector_crop = /** @type {(inputs: Inspector_CropInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Auf der Leinwand zuschneiden`)
+};
+
+export const inspector_crop_done = /** @type {(inputs: Inspector_Crop_DoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zuschneiden beenden`)
+};
+
+export const inspector_crop_h = /** @type {(inputs: Inspector_Crop_HInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ausschnitt H`)
+};
+
+export const inspector_crop_reset = /** @type {(inputs: Inspector_Crop_ResetInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ausschnitt zurücksetzen`)
+};
+
+export const inspector_crop_reset_title = /** @type {(inputs: Inspector_Crop_Reset_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wieder das ganze Bild zeigen`)
+};
+
+export const inspector_crop_title = /** @type {(inputs: Inspector_Crop_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Den Ausschnitt mit den Griffen auf der Leinwand ziehen`)
+};
+
+export const inspector_crop_w = /** @type {(inputs: Inspector_Crop_WInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ausschnitt B`)
+};
+
+export const inspector_crop_x = /** @type {(inputs: Inspector_Crop_XInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ausschnitt X`)
+};
+
+export const inspector_crop_y = /** @type {(inputs: Inspector_Crop_YInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ausschnitt Y`)
+};
+
+export const inspector_default = /** @type {(inputs: Inspector_DefaultInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Standard`)
+};
+
+export const inspector_default_placeholder = /** @type {(inputs: Inspector_Default_PlaceholderInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Standard`)
+};
+
+export const inspector_default_value = /** @type {(inputs: Inspector_Default_ValueInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Standardwert`)
 };
 
 export const inspector_delete = /** @type {(inputs: Inspector_DeleteInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Löschen`)
 };
 
+export const inspector_delete_title = /** @type {(inputs: Inspector_Delete_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Löschen (Entf)`)
+};
+
+export const inspector_direction = /** @type {(inputs: Inspector_DirectionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Richtung`)
+};
+
+export const inspector_direction_column = /** @type {(inputs: Inspector_Direction_ColumnInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Spalte`)
+};
+
+export const inspector_direction_free = /** @type {(inputs: Inspector_Direction_FreeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Frei`)
+};
+
+export const inspector_direction_row = /** @type {(inputs: Inspector_Direction_RowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zeile`)
+};
+
 export const inspector_duplicate = /** @type {(inputs: Inspector_DuplicateInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Duplizieren`)
 };
 
+export const inspector_element_note = /** @type {(inputs: Inspector_Element_NoteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wähle einen Elementtyp, um diese Ebene zu binden.`)
+};
+
+export const inspector_element_type = /** @type {(inputs: Inspector_Element_TypeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Elementtyp`)
+};
+
 export const inspector_empty_hint = /** @type {(inputs: Inspector_Empty_HintInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Wähle eine Ebene auf der Leinwand aus, um Layout, Typografie und Stil zu bearbeiten.`)
+	return /** @type {LocalizedString} */ (`Wähle eine Ebene aus, um sie zu bearbeiten.`)
+};
+
+export const inspector_empty_pan = /** @type {(inputs: Inspector_Empty_PanInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ziehen zum Verschieben`)
+};
+
+export const inspector_empty_rectangle = /** @type {(inputs: Inspector_Empty_RectangleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rechteck`)
+};
+
+export const inspector_empty_select = /** @type {(inputs: Inspector_Empty_SelectInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Auswählen`)
+};
+
+export const inspector_empty_shortcuts = /** @type {(inputs: Inspector_Empty_ShortcutsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Alle Tastenkürzel`)
+};
+
+export const inspector_empty_text = /** @type {(inputs: Inspector_Empty_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Text`)
+};
+
+export const inspector_empty_zoom = /** @type {(inputs: Inspector_Empty_ZoomInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Scrollen zum Zoomen`)
+};
+
+export const inspector_fill = /** @type {(inputs: Inspector_FillInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Füllung`)
+};
+
+export const inspector_fit = /** @type {(inputs: Inspector_FitInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Einpassen`)
+};
+
+export const inspector_fit_contain = /** @type {(inputs: Inspector_Fit_ContainInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ganz zeigen`)
+};
+
+export const inspector_fit_cover = /** @type {(inputs: Inspector_Fit_CoverInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ausfüllen`)
+};
+
+export const inspector_fit_fill = /** @type {(inputs: Inspector_Fit_FillInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dehnen`)
+};
+
+export const inspector_focus_x = /** @type {(inputs: Inspector_Focus_XInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fokus X`)
+};
+
+export const inspector_focus_y = /** @type {(inputs: Inspector_Focus_YInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fokus Y`)
+};
+
+export const inspector_font = /** @type {(inputs: Inspector_FontInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Schrift`)
+};
+
+export const inspector_font_size = /** @type {(inputs: Inspector_Font_SizeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Größe`)
+};
+
+export const inspector_gap = /** @type {(inputs: Inspector_GapInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Abstand`)
+};
+
+export const inspector_go_to_main = /** @type {(inputs: Inspector_Go_To_MainInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zur Hauptversion`)
 };
 
 export const inspector_group = /** @type {(inputs: Inspector_GroupInputs) => LocalizedString} */ () => {
@@ -4112,6 +5440,74 @@ export const inspector_group_title = /** @type {(inputs: Inspector_Group_TitleIn
 	return /** @type {LocalizedString} */ (`Gruppieren: Ebenen in einen Rahmen packen (Strg/Cmd+G)`)
 };
 
+export const inspector_h = /** @type {(inputs: Inspector_HInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`H`)
+};
+
+export const inspector_height = /** @type {(inputs: Inspector_HeightInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Höhe`)
+};
+
+export const inspector_hidden_on = /** @type {(inputs: Inspector_Hidden_OnInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Auf ${i?.device} ausgeblendet`)
+};
+
+export const inspector_icon_example = /** @type {(inputs: Inspector_Icon_ExampleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Home oder mdi:home`)
+};
+
+export const inspector_icon_filled = /** @type {(inputs: Inspector_Icon_FilledInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gefüllt`)
+};
+
+export const inspector_icon_outlined = /** @type {(inputs: Inspector_Icon_OutlinedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kontur`)
+};
+
+export const inspector_icon_rounded = /** @type {(inputs: Inspector_Icon_RoundedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Abgerundet`)
+};
+
+export const inspector_icon_sharp = /** @type {(inputs: Inspector_Icon_SharpInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Eckig`)
+};
+
+export const inspector_icon_style = /** @type {(inputs: Inspector_Icon_StyleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Icon-Stil`)
+};
+
+export const inspector_icon_two_tone = /** @type {(inputs: Inspector_Icon_Two_ToneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zweifarbig`)
+};
+
+export const inspector_image_name = /** @type {(inputs: Inspector_Image_NameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bildname`)
+};
+
+export const inspector_image_too_large = /** @type {(inputs: Inspector_Image_Too_LargeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses Bild ist größer als 4 MB – wähle ein kleineres.`)
+};
+
+export const inspector_image_unreadable = /** @type {(inputs: Inspector_Image_UnreadableInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses Bild konnte nicht gelesen werden.`)
+};
+
+export const inspector_image_unsupported = /** @type {(inputs: Inspector_Image_UnsupportedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Datei ist kein Bild im Format PNG, JPEG, GIF, WebP oder SVG.`)
+};
+
+export const inspector_invalid_json = /** @type {(inputs: Inspector_Invalid_JsonInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ungültiges JSON`)
+};
+
+export const inspector_justify = /** @type {(inputs: Inspector_JustifyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Verteilen`)
+};
+
+export const inspector_label = /** @type {(inputs: Inspector_LabelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Beschriftung`)
+};
+
 export const inspector_layer_name = /** @type {(inputs: Inspector_Layer_NameInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Ebenenname`)
 };
@@ -4120,12 +5516,644 @@ export const inspector_layers_count = /** @type {(inputs: Inspector_Layers_Count
 	return /** @type {LocalizedString} */ (`${i?.count} Ebenen`)
 };
 
+export const inspector_layout = /** @type {(inputs: Inspector_LayoutInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Layout`)
+};
+
+export const inspector_letter_spacing = /** @type {(inputs: Inspector_Letter_SpacingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zeichenabstand`)
+};
+
+export const inspector_line_height = /** @type {(inputs: Inspector_Line_HeightInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zeilenhöhe`)
+};
+
+export const inspector_link = /** @type {(inputs: Inspector_LinkInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Link`)
+};
+
+export const inspector_link_add = /** @type {(inputs: Inspector_Link_AddInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Weiteres Ziel`)
+};
+
+export const inspector_link_add_title = /** @type {(inputs: Inspector_Link_Add_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Unter einer anderen Bedingung woandershin führen`)
+};
+
+export const inspector_link_always = /** @type {(inputs: Inspector_Link_AlwaysInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`immer`)
+};
+
+export const inspector_link_any_state = /** @type {(inputs: Inspector_Link_Any_StateInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Beliebiger Zustand`)
+};
+
+export const inspector_link_clear = /** @type {(inputs: Inspector_Link_ClearInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Link entfernen`)
+};
+
+export const inspector_link_condition = /** @type {(inputs: Inspector_Link_ConditionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bedingung`)
+};
+
+export const inspector_link_condition_example = /** @type {(inputs: Inspector_Link_Condition_ExampleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`das Passwort falsch ist`)
+};
+
+export const inspector_link_go = /** @type {(inputs: Inspector_Link_GoInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zum Ziel`)
+};
+
+export const inspector_link_none = /** @type {(inputs: Inspector_Link_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kein Link`)
+};
+
+export const inspector_link_pick = /** @type {(inputs: Inspector_Link_PickInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ziel auswählen`)
+};
+
+export const inspector_link_pick_title = /** @type {(inputs: Inspector_Link_Pick_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ziel auswählen: Klicke auf der Leinwand einen Bildschirm an (L)`)
+};
+
+export const inspector_link_state = /** @type {(inputs: Inspector_Link_StateInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zustand, zu dem er führt`)
+};
+
+export const inspector_link_to = /** @type {(inputs: Inspector_Link_ToInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Führt zu`)
+};
+
+export const inspector_link_when = /** @type {(inputs: Inspector_Link_WhenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wenn`)
+};
+
+export const inspector_lock_step = /** @type {(inputs: Inspector_Lock_StepInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sperre geändert`)
+};
+
+export const inspector_main_layer = /** @type {(inputs: Inspector_Main_LayerInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`(Hauptebene)`)
+};
+
+export const inspector_main_note = /** @type {(inputs: Inspector_Main_NoteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Jede Änderung hier gilt auch für alle Kopien.`)
+};
+
+export const inspector_max_h = /** @type {(inputs: Inspector_Max_HInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Max. H`)
+};
+
+export const inspector_max_w = /** @type {(inputs: Inspector_Max_WInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Max. B`)
+};
+
+export const inspector_min_h = /** @type {(inputs: Inspector_Min_HInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Min. H`)
+};
+
+export const inspector_min_w = /** @type {(inputs: Inspector_Min_WInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Min. B`)
+};
+
+export const inspector_missing = /** @type {(inputs: Inspector_MissingInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} (fehlt)`)
+};
+
+export const inspector_new_state = /** @type {(inputs: Inspector_New_StateInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neuer Zustand`)
+};
+
+export const inspector_new_state_name = /** @type {(inputs: Inspector_New_State_NameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Name des neuen Zustands`)
+};
+
+export const inspector_no_icon = /** @type {(inputs: Inspector_No_IconInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch kein Icon`)
+};
+
+export const inspector_no_picture = /** @type {(inputs: Inspector_No_PictureInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch kein Bild`)
+};
+
+export const inspector_not_on = /** @type {(inputs: Inspector_Not_OnInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`nicht auf ${i?.devices}`)
+};
+
+export const inspector_options = /** @type {(inputs: Inspector_OptionsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Optionen`)
+};
+
+export const inspector_options_invalid = /** @type {(inputs: Inspector_Options_InvalidInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Optionen müssen ein JSON-Objekt sein`)
+};
+
+export const inspector_pad = /** @type {(inputs: Inspector_PadInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Innen`)
+};
+
+export const inspector_pad_bottom = /** @type {(inputs: Inspector_Pad_BottomInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Innen unten`)
+};
+
+export const inspector_pad_left = /** @type {(inputs: Inspector_Pad_LeftInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Innen links`)
+};
+
+export const inspector_pad_right = /** @type {(inputs: Inspector_Pad_RightInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Innen rechts`)
+};
+
+export const inspector_pad_top = /** @type {(inputs: Inspector_Pad_TopInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Innen oben`)
+};
+
+export const inspector_part_slot = /** @type {(inputs: Inspector_Part_SlotInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.part} · Slot ${i?.slot}`)
+};
+
+export const inspector_place_between = /** @type {(inputs: Inspector_Place_BetweenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gleichmäßig`)
+};
+
+export const inspector_place_center = /** @type {(inputs: Inspector_Place_CenterInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Mitte`)
+};
+
+export const inspector_place_end = /** @type {(inputs: Inspector_Place_EndInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ende`)
+};
+
+export const inspector_place_start = /** @type {(inputs: Inspector_Place_StartInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anfang`)
+};
+
+export const inspector_place_stretch = /** @type {(inputs: Inspector_Place_StretchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dehnen`)
+};
+
+export const inspector_plain_text = /** @type {(inputs: Inspector_Plain_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Formatierung entfernen`)
+};
+
+export const inspector_plain_text_title = /** @type {(inputs: Inspector_Plain_Text_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zurück zu einem einfachen Text`)
+};
+
 export const inspector_position_size = /** @type {(inputs: Inspector_Position_SizeInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Position und Größe`)
 };
 
+export const inspector_properties = /** @type {(inputs: Inspector_PropertiesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Eigenschaften`)
+};
+
+export const inspector_properties_note = /** @type {(inputs: Inspector_Properties_NoteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kopien können diese Werte setzen, ohne die Verbindung zur Hauptversion zu verlieren.`)
+};
+
+export const inspector_property_default = /** @type {(inputs: Inspector_Property_DefaultInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Standard der Eigenschaft`)
+};
+
+export const inspector_property_field = /** @type {(inputs: Inspector_Property_FieldInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Feld der Eigenschaft`)
+};
+
+export const inspector_property_field_auto = /** @type {(inputs: Inspector_Property_Field_AutoInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Feld (auto)`)
+};
+
+export const inspector_property_field_title = /** @type {(inputs: Inspector_Property_Field_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Feld dieser Ebene`)
+};
+
+export const inspector_property_name = /** @type {(inputs: Inspector_Property_NameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Name der Eigenschaft`)
+};
+
+export const inspector_property_options = /** @type {(inputs: Inspector_Property_OptionsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Optionen der Eigenschaft`)
+};
+
+export const inspector_property_options_example = /** @type {(inputs: Inspector_Property_Options_ExampleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Optionen: klein, mittel, groß`)
+};
+
+export const inspector_property_options_title = /** @type {(inputs: Inspector_Property_Options_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Optionen der Varianten, durch Kommas getrennt`)
+};
+
+export const inspector_property_part = /** @type {(inputs: Inspector_Property_PartInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ebene der Eigenschaft`)
+};
+
+export const inspector_property_part_title = /** @type {(inputs: Inspector_Property_Part_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ebene, die die Eigenschaft ändert`)
+};
+
+export const inspector_property_type = /** @type {(inputs: Inspector_Property_TypeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Art der Eigenschaft`)
+};
+
+export const inspector_property_type_boolean = /** @type {(inputs: Inspector_Property_Type_BooleanInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ja/Nein`)
+};
+
+export const inspector_property_type_color = /** @type {(inputs: Inspector_Property_Type_ColorInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Farbe`)
+};
+
+export const inspector_property_type_image = /** @type {(inputs: Inspector_Property_Type_ImageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bild`)
+};
+
+export const inspector_property_type_size = /** @type {(inputs: Inspector_Property_Type_SizeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Größe`)
+};
+
+export const inspector_property_type_text = /** @type {(inputs: Inspector_Property_Type_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Text`)
+};
+
+export const inspector_property_values = /** @type {(inputs: Inspector_Property_ValuesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Werte der Eigenschaft`)
+};
+
+export const inspector_property_values_example = /** @type {(inputs: Inspector_Property_Values_ExampleInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Werte: ${i?.example}`)
+};
+
+export const inspector_property_values_title = /** @type {(inputs: Inspector_Property_Values_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Optionen als JSON den Werten der Ebene zuordnen`)
+};
+
+export const inspector_radius = /** @type {(inputs: Inspector_RadiusInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Radius`)
+};
+
+export const inspector_remove_binding = /** @type {(inputs: Inspector_Remove_BindingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bindung entfernen`)
+};
+
+export const inspector_remove_picture = /** @type {(inputs: Inspector_Remove_PictureInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bild entfernen`)
+};
+
+export const inspector_remove_picture_title = /** @type {(inputs: Inspector_Remove_Picture_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Das eingebettete Bild entfernen`)
+};
+
+export const inspector_remove_property = /** @type {(inputs: Inspector_Remove_PropertyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Eigenschaft entfernen`)
+};
+
+export const inspector_replace_image = /** @type {(inputs: Inspector_Replace_ImageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bild ersetzen…`)
+};
+
+export const inspector_required = /** @type {(inputs: Inspector_RequiredInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Pflichtfeld`)
+};
+
 export const inspector_requirements = /** @type {(inputs: Inspector_RequirementsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Anforderungen`)
+};
+
+export const inspector_reset_changes = /** @type {(inputs: Inspector_Reset_ChangesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Änderungen zurücksetzen`)
+};
+
+export const inspector_resize_x = /** @type {(inputs: Inspector_Resize_XInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Horizontale Anpassung`)
+};
+
+export const inspector_resize_x_title = /** @type {(inputs: Inspector_Resize_X_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Horizontal: was die Ebene tut, wenn ihr Rahmen eine andere Größe bekommt`)
+};
+
+export const inspector_resize_y = /** @type {(inputs: Inspector_Resize_YInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vertikale Anpassung`)
+};
+
+export const inspector_resize_y_title = /** @type {(inputs: Inspector_Resize_Y_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vertikal: was die Ebene tut, wenn ihr Rahmen eine andere Größe bekommt`)
+};
+
+export const inspector_responsive = /** @type {(inputs: Inspector_ResponsiveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Responsiv`)
+};
+
+export const inspector_rich_text = /** @type {(inputs: Inspector_Rich_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Teile formatieren`)
+};
+
+export const inspector_rich_text_title = /** @type {(inputs: Inspector_Rich_Text_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Teile dieses Textes unterschiedlich formatieren`)
+};
+
+export const inspector_rule = /** @type {(inputs: Inspector_RuleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Regel`)
+};
+
+export const inspector_rule_bottom = /** @type {(inputs: Inspector_Rule_BottomInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Unten`)
+};
+
+export const inspector_rule_center = /** @type {(inputs: Inspector_Rule_CenterInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Mittig`)
+};
+
+export const inspector_rule_left = /** @type {(inputs: Inspector_Rule_LeftInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Links`)
+};
+
+export const inspector_rule_no_effect = /** @type {(inputs: Inspector_Rule_No_EffectInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die Regel braucht einen Effekt: SHOW, HIDE, ENABLE oder DISABLE`)
+};
+
+export const inspector_rule_no_scope = /** @type {(inputs: Inspector_Rule_No_ScopeInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Die Regel braucht ${i?.key}`)
+};
+
+export const inspector_rule_right = /** @type {(inputs: Inspector_Rule_RightInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rechts`)
+};
+
+export const inspector_rule_stretch = /** @type {(inputs: Inspector_Rule_StretchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dehnen`)
+};
+
+export const inspector_rule_top = /** @type {(inputs: Inspector_Rule_TopInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Oben`)
+};
+
+export const inspector_run_add = /** @type {(inputs: Inspector_Run_AddInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Abschnitt hinzufügen`)
+};
+
+export const inspector_run_add_title = /** @type {(inputs: Inspector_Run_Add_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Einen weiteren Abschnitt hinzufügen`)
+};
+
+export const inspector_run_bold = /** @type {(inputs: Inspector_Run_BoldInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Abschnitt fett`)
+};
+
+export const inspector_run_bold_mark = /** @type {(inputs: Inspector_Run_Bold_MarkInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`F`)
+};
+
+export const inspector_run_color = /** @type {(inputs: Inspector_Run_ColorInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Farbe des Abschnitts`)
+};
+
+export const inspector_run_link = /** @type {(inputs: Inspector_Run_LinkInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Link des Abschnitts`)
+};
+
+export const inspector_run_link_title = /** @type {(inputs: Inspector_Run_Link_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bildschirm oder URL, zu der der Abschnitt führt`)
+};
+
+export const inspector_run_remove = /** @type {(inputs: Inspector_Run_RemoveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Abschnitt entfernen`)
+};
+
+export const inspector_run_text = /** @type {(inputs: Inspector_Run_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Text des Abschnitts`)
+};
+
+export const inspector_scope = /** @type {(inputs: Inspector_ScopeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Scope`)
+};
+
+export const inspector_screen = /** @type {(inputs: Inspector_ScreenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bildschirm`)
+};
+
+export const inspector_screen_place = /** @type {(inputs: Inspector_Screen_PlaceInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Wo ${i?.name} zwischen den Bildschirmen liegt`)
+};
+
+export const inspector_shared = /** @type {(inputs: Inspector_SharedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gemeinsam`)
+};
+
+export const inspector_show_on = /** @type {(inputs: Inspector_Show_OnInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anzeigen auf`)
+};
+
+export const inspector_shown_on = /** @type {(inputs: Inspector_Shown_OnInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Auf ${i?.device} sichtbar, klicken zum Ausblenden`)
+};
+
+export const inspector_sizing = /** @type {(inputs: Inspector_SizingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Größe und Grenzen`)
+};
+
+export const inspector_sizing_fill = /** @type {(inputs: Inspector_Sizing_FillInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Füllen`)
+};
+
+export const inspector_sizing_fixed = /** @type {(inputs: Inspector_Sizing_FixedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fest`)
+};
+
+export const inspector_sizing_hint_fill = /** @type {(inputs: Inspector_Sizing_Hint_FillInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`füllen`)
+};
+
+export const inspector_sizing_hint_fixed = /** @type {(inputs: Inspector_Sizing_Hint_FixedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`fest`)
+};
+
+export const inspector_sizing_hint_hug = /** @type {(inputs: Inspector_Sizing_Hint_HugInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`nach Inhalt`)
+};
+
+export const inspector_sizing_hug = /** @type {(inputs: Inspector_Sizing_HugInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nach Inhalt`)
+};
+
+export const inspector_slot = /** @type {(inputs: Inspector_SlotInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Slot`)
+};
+
+export const inspector_slot_example = /** @type {(inputs: Inspector_Slot_ExampleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Inhalt`)
+};
+
+export const inspector_slot_name = /** @type {(inputs: Inspector_Slot_NameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Name des Slots`)
+};
+
+export const inspector_slot_note = /** @type {(inputs: Inspector_Slot_NoteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Slot-Rahmen lassen sich in Kopien durch anderen Inhalt ersetzen.`)
+};
+
+export const inspector_slot_of = /** @type {(inputs: Inspector_Slot_OfInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Slot „${i?.name}“ aus der Hauptversion.`)
+};
+
+export const inspector_space_x = /** @type {(inputs: Inspector_Space_XInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Horizontal gleichmäßig verteilen`)
+};
+
+export const inspector_space_x_title = /** @type {(inputs: Inspector_Space_X_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Horizontal gleichmäßig verteilen: gleiche Abstände zwischen den äußersten Ebenen`)
+};
+
+export const inspector_space_y = /** @type {(inputs: Inspector_Space_YInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vertikal gleichmäßig verteilen`)
+};
+
+export const inspector_space_y_title = /** @type {(inputs: Inspector_Space_Y_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vertikal gleichmäßig verteilen: gleiche Abstände zwischen den äußersten Ebenen`)
+};
+
+export const inspector_spacing = /** @type {(inputs: Inspector_SpacingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zeichenabstand`)
+};
+
+export const inspector_start_screen = /** @type {(inputs: Inspector_Start_ScreenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Startbildschirm`)
+};
+
+export const inspector_state = /** @type {(inputs: Inspector_StateInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zustand`)
+};
+
+export const inspector_text = /** @type {(inputs: Inspector_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Text`)
+};
+
+export const inspector_text_align = /** @type {(inputs: Inspector_Text_AlignInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Textausrichtung`)
+};
+
+export const inspector_text_center = /** @type {(inputs: Inspector_Text_CenterInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zentriert`)
+};
+
+export const inspector_text_left = /** @type {(inputs: Inspector_Text_LeftInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Linksbündig`)
+};
+
+export const inspector_text_right = /** @type {(inputs: Inspector_Text_RightInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rechtsbündig`)
+};
+
+export const inspector_to_layers = /** @type {(inputs: Inspector_To_LayersInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`In bearbeitbare Ebenen umwandeln`)
+};
+
+export const inspector_to_layers_failed = /** @type {(inputs: Inspector_To_Layers_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses SVG lässt sich noch nicht in Ebenen zerlegen`)
+};
+
+export const inspector_to_layers_title = /** @type {(inputs: Inspector_To_Layers_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses SVG in Rahmen, Formen und Text umwandeln`)
+};
+
+export const inspector_track_covered = /** @type {(inputs: Inspector_Track_CoveredInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.title} · schon gestaltet`)
+};
+
+export const inspector_track_key = /** @type {(inputs: Inspector_Track_KeyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diesen Schlüssel verknüpfen`)
+};
+
+export const inspector_track_label = /** @type {(inputs: Inspector_Track_LabelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Eine Anforderung verknüpfen`)
+};
+
+export const inspector_track_new = /** @type {(inputs: Inspector_Track_NewInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neu`)
+};
+
+export const inspector_track_placeholder = /** @type {(inputs: Inspector_Track_PlaceholderInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anforderung verknüpfen oder schreiben`)
+};
+
+export const inspector_track_remove = /** @type {(inputs: Inspector_Track_RemoveInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Deckt ${i?.ref} nicht ab`)
+};
+
+export const inspector_type_ellipse = /** @type {(inputs: Inspector_Type_EllipseInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ellipse`)
+};
+
+export const inspector_type_frame = /** @type {(inputs: Inspector_Type_FrameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rahmen`)
+};
+
+export const inspector_type_icon = /** @type {(inputs: Inspector_Type_IconInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Icon`)
+};
+
+export const inspector_type_image = /** @type {(inputs: Inspector_Type_ImageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bild`)
+};
+
+export const inspector_type_rect = /** @type {(inputs: Inspector_Type_RectInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rechteck`)
+};
+
+export const inspector_type_text = /** @type {(inputs: Inspector_Type_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Text`)
+};
+
+export const inspector_w = /** @type {(inputs: Inspector_WInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`B`)
+};
+
+export const inspector_weight = /** @type {(inputs: Inspector_WeightInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Stärke`)
+};
+
+export const inspector_weight_100 = /** @type {(inputs: Inspector_Weight_100Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dünn`)
+};
+
+export const inspector_weight_200 = /** @type {(inputs: Inspector_Weight_200Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Extraleicht`)
+};
+
+export const inspector_weight_300 = /** @type {(inputs: Inspector_Weight_300Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Leicht`)
+};
+
+export const inspector_weight_400 = /** @type {(inputs: Inspector_Weight_400Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Normal`)
+};
+
+export const inspector_weight_500 = /** @type {(inputs: Inspector_Weight_500Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Mittel`)
+};
+
+export const inspector_weight_600 = /** @type {(inputs: Inspector_Weight_600Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Halbfett`)
+};
+
+export const inspector_weight_700 = /** @type {(inputs: Inspector_Weight_700Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fett`)
+};
+
+export const inspector_weight_800 = /** @type {(inputs: Inspector_Weight_800Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Extrafett`)
+};
+
+export const inspector_weight_900 = /** @type {(inputs: Inspector_Weight_900Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Schwarz`)
+};
+
+export const inspector_width = /** @type {(inputs: Inspector_WidthInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Breite`)
+};
+
+export const inspector_wrap = /** @type {(inputs: Inspector_WrapInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`In die nächste Zeile umbrechen`)
 };
 
 export const key_ctrl = /** @type {(inputs: Key_CtrlInputs) => LocalizedString} */ () => {
@@ -4134,14 +6162,6 @@ export const key_ctrl = /** @type {(inputs: Key_CtrlInputs) => LocalizedString} 
 
 export const language = /** @type {(inputs: LanguageInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Sprache`)
-};
-
-export const language_de = /** @type {(inputs: Language_DeInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Deutsch`)
-};
-
-export const language_en = /** @type {(inputs: Language_EnInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Englisch`)
 };
 
 export const language_fr = /** @type {(inputs: Language_FrInputs) => LocalizedString} */ () => {
@@ -4784,6 +6804,22 @@ export const preview_light = /** @type {(inputs: Preview_LightInputs) => Localiz
 	return /** @type {LocalizedString} */ (`Hell`)
 };
 
+export const preview_no_frame = /** @type {(inputs: Preview_No_FrameInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Kein Rahmen für den Bildschirm ${i?.name}`)
+};
+
+export const preview_otherwise = /** @type {(inputs: Preview_OtherwiseInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sonst`)
+};
+
+export const preview_record_hint = /** @type {(inputs: Preview_Record_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Klicke dich durch das Design, wie es die Person tun würde.`)
+};
+
+export const preview_recording = /** @type {(inputs: Preview_RecordingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Aufnahme`)
+};
+
 export const preview_region = /** @type {(inputs: Preview_RegionInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Vorschau`)
 };
@@ -4800,6 +6836,38 @@ export const preview_state = /** @type {(inputs: Preview_StateInputs) => Localiz
 	return /** @type {LocalizedString} */ (`Bildschirmzustand`)
 };
 
+export const preview_step_before = /** @type {(inputs: Preview_Step_BeforeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vorheriger Schritt`)
+};
+
+export const preview_step_next = /** @type {(inputs: Preview_Step_NextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nächster Schritt`)
+};
+
+export const preview_story_elsewhere = /** @type {(inputs: Preview_Story_ElsewhereInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Die Story geht bei ${i?.name} weiter`)
+};
+
+export const preview_story_empty = /** @type {(inputs: Preview_Story_EmptyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Story hat noch keine Schritte.`)
+};
+
+export const preview_story_end = /** @type {(inputs: Preview_Story_EndInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Story beenden`)
+};
+
+export const preview_story_no_screen = /** @type {(inputs: Preview_Story_No_ScreenInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Den Bildschirm „${i?.name}“ gibt es nicht`)
+};
+
+export const preview_story_no_way = /** @type {(inputs: Preview_Story_No_WayInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Keine Ebene von „${i?.from}“ führt zu „${i?.to}“. Verlinke den Bildschirm selbst, wenn es von allein weitergeht`)
+};
+
+export const preview_story_place = /** @type {(inputs: Preview_Story_PlaceInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.step} von ${i?.count}`)
+};
+
 export const preview_theme = /** @type {(inputs: Preview_ThemeInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Vorschau-Design`)
 };
@@ -4814,6 +6882,10 @@ export const preview_viewport = /** @type {(inputs: Preview_ViewportInputs) => L
 
 export const preview_viewport_title = /** @type {(inputs: Preview_Viewport_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Vorschau: Ansicht, Bildschirm und Zustand`)
+};
+
+export const preview_when = /** @type {(inputs: Preview_WhenInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Wenn ${i?.condition}`)
 };
 
 export const preview_width = /** @type {(inputs: Preview_WidthInputs) => LocalizedString} */ () => {
@@ -7211,6 +9283,154 @@ export const track_unreadable = /** @type {(inputs: Track_UnreadableInputs) => L
 
 export const try_again = /** @type {(inputs: Try_AgainInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Erneut versuchen`)
+};
+
+export const ui_days_ago = /** @type {(inputs: Ui_Days_AgoInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`vor ${i?.count} Tg.`)
+};
+
+export const ui_device_design = /** @type {(inputs: Ui_Device_DesignInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Design`)
+};
+
+export const ui_device_desktop = /** @type {(inputs: Ui_Device_DesktopInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Desktop`)
+};
+
+export const ui_device_in_text_design = /** @type {(inputs: Ui_Device_In_Text_DesignInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Design`)
+};
+
+export const ui_device_in_text_desktop = /** @type {(inputs: Ui_Device_In_Text_DesktopInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Desktop`)
+};
+
+export const ui_device_in_text_phone = /** @type {(inputs: Ui_Device_In_Text_PhoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Handy`)
+};
+
+export const ui_device_in_text_tablet = /** @type {(inputs: Ui_Device_In_Text_TabletInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Tablet`)
+};
+
+export const ui_device_phone = /** @type {(inputs: Ui_Device_PhoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Handy`)
+};
+
+export const ui_device_tablet = /** @type {(inputs: Ui_Device_TabletInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Tablet`)
+};
+
+export const ui_done = /** @type {(inputs: Ui_DoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fertig`)
+};
+
+export const ui_field_auto = /** @type {(inputs: Ui_Field_AutoInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`auto`)
+};
+
+export const ui_field_opacity = /** @type {(inputs: Ui_Field_OpacityInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Deckkraft`)
+};
+
+export const ui_hours_ago = /** @type {(inputs: Ui_Hours_AgoInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`vor ${i?.count} Std.`)
+};
+
+export const ui_just_now = /** @type {(inputs: Ui_Just_NowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`gerade eben`)
+};
+
+export const ui_key_alt = /** @type {(inputs: Ui_Key_AltInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Alt`)
+};
+
+export const ui_key_ctrl = /** @type {(inputs: Ui_Key_CtrlInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Strg`)
+};
+
+export const ui_key_delete = /** @type {(inputs: Ui_Key_DeleteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Entf`)
+};
+
+export const ui_key_enter = /** @type {(inputs: Ui_Key_EnterInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Eingabe`)
+};
+
+export const ui_key_shift = /** @type {(inputs: Ui_Key_ShiftInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Umschalt`)
+};
+
+export const ui_key_space = /** @type {(inputs: Ui_Key_SpaceInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Leertaste`)
+};
+
+export const ui_level_note = /** @type {(inputs: Ui_Level_NoteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hinweis`)
+};
+
+export const ui_loading = /** @type {(inputs: Ui_LoadingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wird geladen`)
+};
+
+export const ui_loading_changes = /** @type {(inputs: Ui_Loading_ChangesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Änderungen werden gelesen…`)
+};
+
+export const ui_loading_code_screens = /** @type {(inputs: Ui_Loading_Code_ScreensInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bildschirme werden gesucht…`)
+};
+
+export const ui_loading_diff = /** @type {(inputs: Ui_Loading_DiffInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Unterschiede werden geladen…`)
+};
+
+export const ui_loading_doc = /** @type {(inputs: Ui_Loading_DocInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Seite wird geladen…`)
+};
+
+export const ui_loading_docs = /** @type {(inputs: Ui_Loading_DocsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Seiten werden geladen…`)
+};
+
+export const ui_loading_folders = /** @type {(inputs: Ui_Loading_FoldersInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ordner werden geladen…`)
+};
+
+export const ui_loading_history = /** @type {(inputs: Ui_Loading_HistoryInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Verlauf wird geladen…`)
+};
+
+export const ui_loading_icon_sets = /** @type {(inputs: Ui_Loading_Icon_SetsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Icon-Sets werden geladen…`)
+};
+
+export const ui_loading_icons = /** @type {(inputs: Ui_Loading_IconsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Icons werden geladen…`)
+};
+
+export const ui_loading_projects = /** @type {(inputs: Ui_Loading_ProjectsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Projekte werden geladen…`)
+};
+
+export const ui_loading_requirements = /** @type {(inputs: Ui_Loading_RequirementsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anforderungen werden geladen…`)
+};
+
+export const ui_loading_versions = /** @type {(inputs: Ui_Loading_VersionsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Versionen werden geladen…`)
+};
+
+export const ui_loading_web_page = /** @type {(inputs: Ui_Loading_Web_PageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die Seite wird geladen…`)
+};
+
+export const ui_look_unset = /** @type {(inputs: Ui_Look_UnsetInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nicht festgelegt`)
+};
+
+export const ui_minutes_ago = /** @type {(inputs: Ui_Minutes_AgoInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`vor ${i?.count} Min.`)
 };
 
 export const ui_schema = /** @type {(inputs: Ui_SchemaInputs) => LocalizedString} */ () => {

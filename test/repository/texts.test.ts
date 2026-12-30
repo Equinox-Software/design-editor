@@ -14,7 +14,8 @@ async function sources(pattern: string): Promise<Map<string, string>> {
 
 describe("texts for people", () => {
   test("are told apart from other strings", () => {
-    const code = 'button("Save", key === "Open", "btn-primary"); if (k === "Enter") throw new Error("Not so"); toast(`Saved ${name}`); on("Escape");';
+    const code =
+      'button("Save", key === "Open", "btn-primary"); if (k === "Enter") throw new Error("Not so"); toast(`Saved ${name}`); on("Escape"); types.includes("Files"); font("Inter, sans-serif");';
     expect(literalTexts("a.ts", code)).toEqual(["Save", "Saved "]);
   });
 

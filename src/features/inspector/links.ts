@@ -6,6 +6,7 @@ import type { Editor } from "../../core/state.ts";
 import { el } from "../../ui/dom.ts";
 import { section, selectField } from "../../ui/fields.ts";
 import { showGlyph, type Glyph } from "../../ui/glyphs.ts";
+import { m } from "../../paraglide/messages.js";
 
 export function goToScreen(screen: string, state?: string): void {
   window.dispatchEvent(new CustomEvent("editor:navigate", { detail: { screen, state } }));
@@ -15,7 +16,7 @@ export function goToScreen(screen: string, state?: string): void {
 export function renderLinkInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
   const { screens } = flowOf(editor);
   const outcomes = linksOf(node);
-  const box = section(container, "Link", { hint: outcomes.map(({ screen }) => screen).join(", ") });
+  const box = section(container, m.inspector_link(), { hint: outcomes.map(({ screen }) => screen).join(", ") });
 
   const change = (run: (outcomes: Outcome[]) => Outcome[]): void =>
     editor.update((doc) => {
@@ -40,19 +41,19 @@ export function renderLinkInspector(editor: Editor, container: HTMLElement, node
         if (!next.when) delete next.when;
         return Object.assign([...all], { [index]: next });
       });
-    const options: Array<[string, string]> = [["", "No link"], ...screens.map((screen) => [screen.id, screen.id] as [string, string])];
-    if (target && !screens.some((screen) => screen.id === target)) options.push([target, `${target} (missing)`]);
+    const options: Array<[string, string]> = [["", m.inspector_link_none()], ...screens.map((screen) => [screen.id, screen.id] as [string, string])];
+    if (target && !screens.some((screen) => screen.id === target)) options.push([target, m.inspector_missing({ name: target })]);
     const row = el("div", "insp-row");
     const statesOf = (id: string): string[] => screens.find((screen) => screen.id === id)?.states.map((state) => state.name) ?? [];
     row.append(
-      selectField("Leads to", options, target, (value) =>
+      selectField(m.inspector_link_to(), options, target, (value) =>
         value
           ? set({ screen: value, state: outcome?.state && statesOf(value).includes(outcome.state) ? outcome.state : undefined })
           : change((all) => all.filter((_, other) => other !== index)),
       ),
       selectField(
-        "State it leads to",
-        [["", "any state"], ...statesOf(target).map((state) => [state, state] as [string, string])],
+        m.inspector_link_state(),
+        [["", m.inspector_link_any_state()], ...statesOf(target).map((state) => [state, state] as [string, string])],
         outcome?.state ?? "",
         (value) => outcome && set({ state: value || undefined }),
       ),
@@ -61,10 +62,10 @@ export function renderLinkInspector(editor: Editor, container: HTMLElement, node
     if (!outcome) return group;
     const when = el("label", "link-when");
     const input = el("input", "input input-xs");
-    Object.assign(input, { value: outcome.when ?? "", placeholder: outcomes.length > 1 ? "the password is wrong" : "always" });
-    input.setAttribute("aria-label", "Condition");
+    Object.assign(input, { value: outcome.when ?? "", placeholder: outcomes.length > 1 ? m.inspector_link_condition_example() : m.inspector_link_always() });
+    input.setAttribute("aria-label", m.inspector_link_condition());
     input.addEventListener("change", () => set({ when: input.value.trim() || undefined }));
-    when.append("When", input);
+    when.append(m.inspector_link_when(), input);
     group.append(when);
     return group;
   };
@@ -72,7 +73,7 @@ export function renderLinkInspector(editor: Editor, container: HTMLElement, node
 
   const actions = el("div", "insp-row link-actions");
   actions.append(
-    button("pointer", "Pick target", "Pick the target: click a screen on the canvas (L)", () => {
+    button("pointer", m.inspector_link_pick(), m.inspector_link_pick_title(), () => {
       editor.tool = "link";
       editor.emit();
     }),
@@ -80,11 +81,11 @@ export function renderLinkInspector(editor: Editor, container: HTMLElement, node
   if (outcomes.length > 0) {
     const [{ screen, state }] = outcomes;
     actions.append(
-      button("plus", "Another outcome", "Lead somewhere else under another condition", () =>
+      button("plus", m.inspector_link_add(), m.inspector_link_add_title(), () =>
         change((all) => [...all, { screen: screenOfNode(editor.doc, node.id) ?? screen }]),
       ),
-      button("target", "Go to the target", "Go to the target", () => goToScreen(screen, state)),
-      button("unlink", "Clear the link", "Clear the link", () => change(() => [])),
+      button("target", m.inspector_link_go(), m.inspector_link_go(), () => goToScreen(screen, state)),
+      button("unlink", m.inspector_link_clear(), m.inspector_link_clear(), () => change(() => [])),
     );
   }
   box.append(actions);

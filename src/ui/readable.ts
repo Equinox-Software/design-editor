@@ -1,5 +1,7 @@
 // Sizes and dates the way people read them.
 
+import { m } from "../paraglide/messages.js";
+
 export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -11,12 +13,12 @@ export function formatRelativeDate(iso: string, now: number = Date.now()): strin
   const time = Date.parse(iso);
   if (Number.isNaN(time)) return "";
   const seconds = Math.max(0, Math.round((now - time) / 1000));
-  if (seconds < 45) return "just now";
+  if (seconds < 45) return m.ui_just_now();
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 60) return m.ui_minutes_ago({ count: minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
+  if (hours < 24) return m.ui_hours_ago({ count: hours });
   const days = Math.round(hours / 24);
-  if (days < 30) return `${days} d ago`;
+  if (days < 30) return m.ui_days_ago({ count: days });
   return new Date(time).toLocaleDateString();
 }

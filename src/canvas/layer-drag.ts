@@ -4,6 +4,7 @@ import type { Toast } from "../ui/alert.ts";
 import type { Editor } from "../core/state.ts";
 import { canDrag, layerDropAt, type LayerDrop, type ListedLayer } from "../core/layer-drop.ts";
 import { moveInto, topMostIds } from "../core/structure.ts";
+import { m } from "../paraglide/messages.js";
 
 export interface LayerDragHooks {
   /** The rows as listed, from top to bottom. */
@@ -74,7 +75,7 @@ export function attachLayerDrag(editor: Editor, list: HTMLElement, hooks: LayerD
     if (!editor.selection.has(id)) editor.select([id]);
     moving = topMostIds(editor.doc, editor.selection);
     if (!moving.every((entry) => canDrag(editor.doc, entry))) {
-      hooks.toast("Layers inside a copy follow the main version - detach the copy to change them", "warning");
+      hooks.toast(m.canvas_copy_follows(), "warning");
       stop();
       return;
     }

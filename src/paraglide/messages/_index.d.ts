@@ -16,20 +16,6 @@ export const accessibility_empty: ((inputs?: Accessibility_EmptyInputs, options?
 /**
 * | output |
 * | --- |
-* | "issue" |
-*
-*/
-export const accessibility_issue: ((inputs?: Accessibility_IssueInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Accessibility_IssueInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "issues" |
-*
-*/
-export const accessibility_issues: ((inputs?: Accessibility_IssuesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Accessibility_IssuesInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Next stop" |
 *
 */
@@ -48,27 +34,6 @@ export const accessibility_prev: ((inputs?: Accessibility_PrevInputs, options?: 
 *
 */
 export const accessibility_preview: ((inputs?: Accessibility_PreviewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Accessibility_PreviewInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "stop" |
-*
-*/
-export const accessibility_stop: ((inputs?: Accessibility_StopInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Accessibility_StopInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "stops" |
-*
-*/
-export const accessibility_stops: ((inputs?: Accessibility_StopsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Accessibility_StopsInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "{stops} focus {stopWord} · {issues} {issueWord}" |
-*
-*/
-export const accessibility_summary: ((inputs: Accessibility_SummaryInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Accessibility_SummaryInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -1154,13 +1119,6 @@ export const align_right: ((inputs?: Align_RightInputs, options?: { locale?: "en
 /**
 * | output |
 * | --- |
-* | "Align and distribute selection" |
-*
-*/
-export const align_toolbar: ((inputs?: Align_ToolbarInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Align_ToolbarInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Align top" |
 *
 */
@@ -1175,10 +1133,927 @@ export const align_vcenter: ((inputs?: Align_VcenterInputs, options?: { locale?:
 /**
 * | output |
 * | --- |
+* | "{count} errors" |
+*
+*/
+export const app_checks_errors_many: ((inputs: App_Checks_Errors_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Checks_Errors_ManyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "1 error" |
+*
+*/
+export const app_checks_errors_one: ((inputs?: App_Checks_Errors_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Checks_Errors_OneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Checks: no problems" |
+*
+*/
+export const app_checks_none: ((inputs?: App_Checks_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Checks_NoneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Checks: {errors}, {warnings}" |
+*
+*/
+export const app_checks_summary: ((inputs: App_Checks_SummaryInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Checks_SummaryInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{count} warnings" |
+*
+*/
+export const app_checks_warnings_many: ((inputs: App_Checks_Warnings_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Checks_Warnings_ManyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "1 warning" |
+*
+*/
+export const app_checks_warnings_one: ((inputs?: App_Checks_Warnings_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Checks_Warnings_OneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Design updated from code" |
+*
+*/
+export const app_code_applied: ((inputs?: App_Code_AppliedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Code_AppliedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "The design changed since you typed this. Apply replaces it, Revert drops your text." |
+*
+*/
+export const app_code_changed: ((inputs?: App_Code_ChangedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Code_ChangedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Applied code" |
+*
+*/
+export const app_code_step: ((inputs?: App_Code_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Code_StepInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Code now" |
+*
+*/
+export const app_compare_code_now: ((inputs?: App_Compare_Code_NowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_Code_NowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "The design matches the code" |
+*
+*/
+export const app_compare_code_same: ((inputs?: App_Compare_Code_SameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_Code_SameInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changes in the code" |
+*
+*/
+export const app_compare_code_title: ((inputs?: App_Compare_Code_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_Code_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No screen of this design came from code" |
+*
+*/
+export const app_compare_no_code: ((inputs?: App_Compare_No_CodeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_No_CodeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Save the design to a project with connected code first" |
+*
+*/
+export const app_compare_no_codebase: ((inputs?: App_Compare_No_CodebaseInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_No_CodebaseInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This design is not part of a project yet" |
+*
+*/
+export const app_compare_no_project: ((inputs?: App_Compare_No_ProjectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_No_ProjectInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not apply {name}" |
+*
+*/
+export const app_compare_not_applied: ((inputs: App_Compare_Not_AppliedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_Not_AppliedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Open design" |
+*
+*/
+export const app_compare_open: ((inputs?: App_Compare_OpenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_OpenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Removed {name}" |
+*
+*/
+export const app_compare_removed: ((inputs: App_Compare_RemovedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_RemovedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Restore this layer" |
+*
+*/
+export const app_compare_restore_layer: ((inputs?: App_Compare_Restore_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_Restore_LayerInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Restore this screen" |
+*
+*/
+export const app_compare_restore_screen: ((inputs?: App_Compare_Restore_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_Restore_ScreenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Restored {name}" |
+*
+*/
+export const app_compare_restored: ((inputs: App_Compare_RestoredInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_RestoredInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Saved" |
+*
+*/
+export const app_compare_saved: ((inputs?: App_Compare_SavedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_SavedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changes since the last save" |
+*
+*/
+export const app_compare_saved_title: ((inputs?: App_Compare_Saved_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_Saved_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not read the saved design: {error}" |
+*
+*/
+export const app_compare_saved_unreadable: ((inputs: App_Compare_Saved_UnreadableInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_Saved_UnreadableInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Take this layer" |
+*
+*/
+export const app_compare_take_layer: ((inputs?: App_Compare_Take_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_Take_LayerInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Take this screen over" |
+*
+*/
+export const app_compare_take_screen: ((inputs?: App_Compare_Take_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_Take_ScreenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Took over {name}" |
+*
+*/
+export const app_compare_took: ((inputs: App_Compare_TookInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_TookInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Version {name}" |
+*
+*/
+export const app_compare_version: ((inputs: App_Compare_VersionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Compare_VersionInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{name} added to the canvas" |
+*
+*/
+export const app_component_added: ((inputs: App_Component_AddedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Component_AddedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Component created - insert copies from its menu or the Library" |
+*
+*/
+export const app_component_created: ((inputs?: App_Component_CreatedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Component_CreatedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "There is no component {name}" |
+*
+*/
+export const app_component_missing: ((inputs: App_Component_MissingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Component_MissingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{label} copied" |
+*
+*/
+export const app_copied: ((inputs: App_CopiedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_CopiedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not copy to the clipboard" |
+*
+*/
+export const app_copy_failed: ((inputs?: App_Copy_FailedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Copy_FailedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not draw the screens: {error}" |
+*
+*/
+export const app_drawing_failed: ((inputs: App_Drawing_FailedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Drawing_FailedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Drawing {count} screens from code…" |
+*
+*/
+export const app_drawing_many: ((inputs: App_Drawing_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Drawing_ManyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Drawing 1 screen from code…" |
+*
+*/
+export const app_drawing_one: ((inputs?: App_Drawing_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Drawing_OneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{count} could not be drawn: {names}" |
+*
+*/
+export const app_drawn_failed: ((inputs: App_Drawn_FailedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Drawn_FailedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{count} screens from code" |
+*
+*/
+export const app_drawn_many: ((inputs: App_Drawn_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Drawn_ManyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Nothing was drawn" |
+*
+*/
+export const app_drawn_nothing: ((inputs?: App_Drawn_NothingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Drawn_NothingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "1 screen from code" |
+*
+*/
+export const app_drawn_one: ((inputs?: App_Drawn_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Drawn_OneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "egui code" |
+*
+*/
+export const app_egui_copy: ((inputs?: App_Egui_CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Egui_CopyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Imported the egui layout" |
+*
+*/
+export const app_egui_imported: ((inputs?: App_Egui_ImportedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Egui_ImportedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{count} lines · egui target" |
+*
+*/
+export const app_egui_lines: ((inputs: App_Egui_LinesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Egui_LinesInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Imported egui" |
+*
+*/
+export const app_egui_step: ((inputs?: App_Egui_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Egui_StepInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Nothing to export" |
+*
+*/
+export const app_export_empty: ((inputs?: App_Export_EmptyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Export_EmptyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not export: {error}" |
+*
+*/
+export const app_export_failed: ((inputs: App_Export_FailedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Export_FailedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Exported {name}" |
+*
+*/
+export const app_exported: ((inputs: App_ExportedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_ExportedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not open {name}: {error}" |
+*
+*/
+export const app_file_not_opened: ((inputs: App_File_Not_OpenedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_File_Not_OpenedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{path} is saved. Click for its project." |
+*
+*/
+export const app_file_saved_title: ((inputs: App_File_Saved_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_File_Saved_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Unsaved changes in {path}. Click to compare with the saved version." |
+*
+*/
+export const app_file_unsaved_title: ((inputs: App_File_Unsaved_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_File_Unsaved_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This control has no visible text; add a label or name it after what it does." |
+*
+*/
+export const app_focus_issue_control: ((inputs?: App_Focus_Issue_ControlInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Focus_Issue_ControlInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This field has no clear label; add a label or rename it for screen readers." |
+*
+*/
+export const app_focus_issue_field: ((inputs?: App_Focus_Issue_FieldInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Focus_Issue_FieldInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This layer has a generic name; name it after what it does." |
+*
+*/
+export const app_focus_issue_generic: ((inputs?: App_Focus_Issue_GenericInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Focus_Issue_GenericInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This link has no visible text; add a label or name it after what it does." |
+*
+*/
+export const app_focus_issue_link: ((inputs?: App_Focus_Issue_LinkInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Focus_Issue_LinkInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{count} issues" |
+*
+*/
+export const app_focus_issues_many: ((inputs: App_Focus_Issues_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Focus_Issues_ManyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "1 issue" |
+*
+*/
+export const app_focus_issues_one: ((inputs?: App_Focus_Issues_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Focus_Issues_OneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Exported the canvas to the UI schema" |
+*
+*/
+export const app_form_exported: ((inputs?: App_Form_ExportedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Form_ExportedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Imported the JSONForms layout" |
+*
+*/
+export const app_form_imported: ((inputs?: App_Form_ImportedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Form_ImportedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Data schema: {error}" |
+*
+*/
+export const app_form_in_data: ((inputs: App_Form_In_DataInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Form_In_DataInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Messages: {error}" |
+*
+*/
+export const app_form_in_messages: ((inputs: App_Form_In_MessagesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Form_In_MessagesInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "UI schema: {error}" |
+*
+*/
+export const app_form_in_ui: ((inputs: App_Form_In_UiInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Form_In_UiInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Not valid JSON yet" |
+*
+*/
+export const app_form_invalid_json: ((inputs?: App_Form_Invalid_JsonInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Form_Invalid_JsonInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "line {line}: {message}" |
+*
+*/
+export const app_form_line: ((inputs: App_Form_LineInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Form_LineInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No issues - this form is ready for JSONForms." |
+*
+*/
+export const app_form_no_issues: ((inputs?: App_Form_No_IssuesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Form_No_IssuesInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "There are no messages on this form yet" |
+*
+*/
+export const app_form_no_messages: ((inputs?: App_Form_No_MessagesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Form_No_MessagesInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Nothing is bound to JSONForms on the canvas yet" |
+*
+*/
+export const app_form_nothing_bound: ((inputs?: App_Form_Nothing_BoundInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Form_Nothing_BoundInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Paste a UI schema first" |
+*
+*/
+export const app_form_paste_first: ((inputs?: App_Form_Paste_FirstInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Form_Paste_FirstInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Imported form" |
+*
+*/
+export const app_form_step: ((inputs?: App_Form_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Form_StepInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Switch {project} to {name}?" |
+*
+*/
+export const app_framework_ask: ((inputs: App_Framework_AskInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Framework_AskInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "The designs of {project} use nothing that {name} lacks." |
+*
+*/
+export const app_framework_fits: ((inputs: App_Framework_FitsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Framework_FitsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Nothing is deleted: the layers stay as designed, but {name} has no look for them and whoever builds the screen has to make them by hand." |
+*
+*/
+export const app_framework_kept: ((inputs: App_Framework_KeptInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Framework_KeptInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{count} layers use components that {name} does not have." |
+*
+*/
+export const app_framework_layers_many: ((inputs: App_Framework_Layers_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Framework_Layers_ManyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "1 layer uses a component that {name} does not have." |
+*
+*/
+export const app_framework_layers_one: ((inputs: App_Framework_Layers_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Framework_Layers_OneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "The Library no longer offers: {components}." |
+*
+*/
+export const app_framework_lost: ((inputs: App_Framework_LostInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Framework_LostInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{names} and {count} more" |
+*
+*/
+export const app_framework_more: ((inputs: App_Framework_MoreInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Framework_MoreInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Switch to {name}" |
+*
+*/
+export const app_framework_switch: ((inputs: App_Framework_SwitchInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Framework_SwitchInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Add vertical guide" |
+*
+*/
+export const app_guide_add_x: ((inputs?: App_Guide_Add_XInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Guide_Add_XInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Add horizontal guide" |
+*
+*/
+export const app_guide_add_y: ((inputs?: App_Guide_Add_YInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Guide_Add_YInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Clear guides" |
+*
+*/
+export const app_guide_clear: ((inputs?: App_Guide_ClearInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Guide_ClearInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Move vertical guide" |
+*
+*/
+export const app_guide_move_x: ((inputs?: App_Guide_Move_XInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Guide_Move_XInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Move horizontal guide" |
+*
+*/
+export const app_guide_move_y: ((inputs?: App_Guide_Move_YInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Guide_Move_YInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Remove guide" |
+*
+*/
+export const app_guide_remove: ((inputs?: App_Guide_RemoveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Guide_RemoveInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Image copied" |
+*
+*/
+export const app_image_copied: ((inputs?: App_Image_CopiedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Image_CopiedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Save your changes first?" |
+*
+*/
+export const app_leave_ask: ((inputs?: App_Leave_AskInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Leave_AskInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Do not save" |
+*
+*/
+export const app_leave_discard: ((inputs?: App_Leave_DiscardInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Leave_DiscardInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Save" |
+*
+*/
+export const app_leave_save: ((inputs?: App_Leave_SaveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Leave_SaveInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{path} has unsaved changes." |
+*
+*/
+export const app_leave_text: ((inputs: App_Leave_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Leave_TextInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Click the layers or screen titles that cover" |
+*
+*/
+export const app_linking_before: ((inputs?: App_Linking_BeforeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Linking_BeforeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{count} linked" |
+*
+*/
+export const app_linking_count: ((inputs: App_Linking_CountInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Linking_CountInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Back to the requirements (Esc)" |
+*
+*/
+export const app_linking_done_title: ((inputs?: App_Linking_Done_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Linking_Done_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Captured the page as a screen" |
+*
+*/
+export const app_live_captured: ((inputs?: App_Live_CapturedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Live_CapturedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Captured the page, without its last layers - it has too many" |
+*
+*/
+export const app_live_captured_cut: ((inputs?: App_Live_Captured_CutInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Live_Captured_CutInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not save the screenshot: {error}" |
+*
+*/
+export const app_live_not_saved: ((inputs: App_Live_Not_SavedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Live_Not_SavedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "There was nothing on the page to capture" |
+*
+*/
+export const app_live_nothing: ((inputs?: App_Live_NothingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Live_NothingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Saved {name}" |
+*
+*/
+export const app_live_saved: ((inputs: App_Live_SavedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Live_SavedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Updated the captured screen from the live page" |
+*
+*/
+export const app_live_updated: ((inputs?: App_Live_UpdatedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Live_UpdatedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "New design" |
+*
+*/
+export const app_new_design_step: ((inputs?: App_New_Design_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_New_Design_StepInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "New design - Undo brings the last one back" |
+*
+*/
+export const app_new_design_undo: ((inputs?: App_New_Design_UndoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_New_Design_UndoInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This browser does not allow notifications of this page" |
+*
+*/
+export const app_no_notifications: ((inputs?: App_No_NotificationsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_No_NotificationsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "That file is not an SVG" |
+*
+*/
+export const app_not_svg: ((inputs?: App_Not_SvgInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Not_SvgInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Opened file" |
+*
+*/
+export const app_opened_file_step: ((inputs?: App_Opened_File_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Opened_File_StepInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Opened form" |
+*
+*/
+export const app_opened_form_step: ((inputs?: App_Opened_Form_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Opened_Form_StepInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Opened {name} - {warning}" |
+*
+*/
+export const app_opened_warning: ((inputs: App_Opened_WarningInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Opened_WarningInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Autosave" |
+*
+*/
+export const app_save_autosave: ((inputs?: App_Save_AutosaveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Save_AutosaveInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This design is too big to keep in the browser - save it to a project or a file" |
+*
+*/
+export const app_save_too_big: ((inputs?: App_Save_Too_BigInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Save_Too_BigInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "PDF documents need LaTeX" |
+*
+*/
+export const app_setup_documents: ((inputs?: App_Setup_DocumentsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Setup_DocumentsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Pushing needs Git" |
+*
+*/
+export const app_setup_pushing: ((inputs?: App_Setup_PushingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Setup_PushingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Set up Slate" |
+*
+*/
+export const app_setup_title: ((inputs?: App_Setup_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Setup_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Keep versions with Git?" |
+*
+*/
+export const app_setup_versions: ((inputs?: App_Setup_VersionsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Setup_VersionsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Copied style of \"{name}\"" |
+*
+*/
+export const app_style_copied: ((inputs: App_Style_CopiedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Style_CopiedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Copy a style first" |
+*
+*/
+export const app_style_copy_first: ((inputs?: App_Style_Copy_FirstInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Style_Copy_FirstInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Select a layer to copy its style" |
+*
+*/
+export const app_style_select_copy: ((inputs?: App_Style_Select_CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Style_Select_CopyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Select a layer to paste the style on" |
+*
+*/
+export const app_style_select_paste: ((inputs?: App_Style_Select_PasteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Style_Select_PasteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Pasted style" |
+*
+*/
+export const app_style_step: ((inputs?: App_Style_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Style_StepInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Import an SVG as layers" |
+*
+*/
+export const app_svg_choose: ((inputs?: App_Svg_ChooseInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Svg_ChooseInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not read that SVG: {error}" |
+*
+*/
+export const app_svg_unreadable: ((inputs: App_Svg_UnreadableInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Svg_UnreadableInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Accent" |
+*
+*/
+export const app_theme_accent: ((inputs?: App_Theme_AccentInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Theme_AccentInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Accent soft" |
+*
+*/
+export const app_theme_accent_soft: ((inputs?: App_Theme_Accent_SoftInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Theme_Accent_SoftInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Theme applied" |
+*
+*/
+export const app_theme_applied: ((inputs?: App_Theme_AppliedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Theme_AppliedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Background" |
+*
+*/
+export const app_theme_bg: ((inputs?: App_Theme_BgInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Theme_BgInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Border" |
+*
+*/
+export const app_theme_border: ((inputs?: App_Theme_BorderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Theme_BorderInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Theme JSON copied" |
+*
+*/
+export const app_theme_copied: ((inputs?: App_Theme_CopiedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Theme_CopiedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Danger" |
+*
+*/
+export const app_theme_danger: ((inputs?: App_Theme_DangerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Theme_DangerInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Not a theme - expected {example}" |
+*
+*/
+export const app_theme_invalid: ((inputs: App_Theme_InvalidInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Theme_InvalidInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Muted text" |
+*
+*/
+export const app_theme_muted: ((inputs?: App_Theme_MutedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Theme_MutedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not copy the theme" |
+*
+*/
+export const app_theme_not_copied: ((inputs?: App_Theme_Not_CopiedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Theme_Not_CopiedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Surface" |
+*
+*/
+export const app_theme_surface: ((inputs?: App_Theme_SurfaceInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Theme_SurfaceInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Surface 2" |
+*
+*/
+export const app_theme_surface_2: ((inputs?: App_Theme_Surface_2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Theme_Surface_2Inputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Text" |
+*
+*/
+export const app_theme_text: ((inputs?: App_Theme_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Theme_TextInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Slate — design lives next to code" |
 *
 */
 export const app_title: ((inputs?: App_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Untitled" |
+*
+*/
+export const app_untitled: ((inputs?: App_UntitledInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_UntitledInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not read that version: {error}" |
+*
+*/
+export const app_version_unreadable: ((inputs: App_Version_UnreadableInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<App_Version_UnreadableInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -1214,6 +2089,230 @@ export const back_to_settings: ((inputs?: Back_To_SettingsInputs, options?: { lo
 *
 */
 export const back_to_settings_label: ((inputs?: Back_To_Settings_LabelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Back_To_Settings_LabelInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Comment {number} by {author}" |
+*
+*/
+export const canvas_comment_by: ((inputs: Canvas_Comment_ByInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Comment_ByInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Comment {number} by You" |
+*
+*/
+export const canvas_comment_own: ((inputs: Canvas_Comment_OwnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Comment_OwnInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "You" |
+*
+*/
+export const canvas_comment_you: ((inputs?: Canvas_Comment_YouInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Comment_YouInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This layer is part of a copy already" |
+*
+*/
+export const canvas_component_copy: ((inputs?: Canvas_Component_CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Component_CopyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This layer is a component already" |
+*
+*/
+export const canvas_component_master: ((inputs?: Canvas_Component_MasterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Component_MasterInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "A screen cannot be a component - pick a layer inside it" |
+*
+*/
+export const canvas_component_screen: ((inputs?: Canvas_Component_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Component_ScreenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Layers inside a copy follow the main version - detach the copy to change them" |
+*
+*/
+export const canvas_copy_follows: ((inputs?: Canvas_Copy_FollowsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Copy_FollowsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Drop pictures, .slate designs or form JSON files here" |
+*
+*/
+export const canvas_drop_hint: ((inputs?: Canvas_Drop_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Drop_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not read that file." |
+*
+*/
+export const canvas_file_unreadable: ((inputs?: Canvas_File_UnreadableInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_File_UnreadableInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Group the layers first, then make the group a component" |
+*
+*/
+export const canvas_group_first: ((inputs?: Canvas_Group_FirstInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Group_FirstInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Horizontal guide at {at} px · drag to move, double-click to remove" |
+*
+*/
+export const canvas_guide_horizontal: ((inputs: Canvas_Guide_HorizontalInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Guide_HorizontalInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Vertical guide at {at} px · drag to move, double-click to remove" |
+*
+*/
+export const canvas_guide_vertical: ((inputs: Canvas_Guide_VerticalInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Guide_VerticalInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not add that image" |
+*
+*/
+export const canvas_image_not_added: ((inputs?: Canvas_Image_Not_AddedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Image_Not_AddedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not paste that image" |
+*
+*/
+export const canvas_image_not_pasted: ((inputs?: Canvas_Image_Not_PastedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Image_Not_PastedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "That image is larger than 4 MB" |
+*
+*/
+export const canvas_image_too_large: ((inputs?: Canvas_Image_Too_LargeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Image_Too_LargeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "That file is not a supported image" |
+*
+*/
+export const canvas_image_unsupported: ((inputs?: Canvas_Image_UnsupportedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Image_UnsupportedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Added {count} images" |
+*
+*/
+export const canvas_images_added: ((inputs: Canvas_Images_AddedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Images_AddedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not add those images" |
+*
+*/
+export const canvas_images_not_added: ((inputs?: Canvas_Images_Not_AddedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Images_Not_AddedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "That file is not an image" |
+*
+*/
+export const canvas_not_image: ((inputs?: Canvas_Not_ImageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Not_ImageInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Those files are not images" |
+*
+*/
+export const canvas_not_images: ((inputs?: Canvas_Not_ImagesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Not_ImagesInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "That file is not an SVG." |
+*
+*/
+export const canvas_not_svg: ((inputs?: Canvas_Not_SvgInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Not_SvgInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Nothing to paste" |
+*
+*/
+export const canvas_nothing_to_paste: ((inputs?: Canvas_Nothing_To_PasteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Nothing_To_PasteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This design is read-only" |
+*
+*/
+export const canvas_read_only: ((inputs?: Canvas_Read_OnlyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Read_OnlyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Select a layer first" |
+*
+*/
+export const canvas_select_first: ((inputs?: Canvas_Select_FirstInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Select_FirstInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Hid other layers" |
+*
+*/
+export const canvas_step_hid_others: ((inputs?: Canvas_Step_Hid_OthersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Step_Hid_OthersInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Locked layers" |
+*
+*/
+export const canvas_step_locked: ((inputs?: Canvas_Step_LockedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Step_LockedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Showed all layers" |
+*
+*/
+export const canvas_step_showed_all: ((inputs?: Canvas_Step_Showed_AllInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Step_Showed_AllInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Unlocked layers" |
+*
+*/
+export const canvas_step_unlocked: ((inputs?: Canvas_Step_UnlockedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Step_UnlockedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Unlocked all layers" |
+*
+*/
+export const canvas_step_unlocked_all: ((inputs?: Canvas_Step_Unlocked_AllInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Step_Unlocked_AllInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "That SVG uses gradients, clip paths or other features Slate cannot edit yet - added it as an image" |
+*
+*/
+export const canvas_svg_as_image: ((inputs?: Canvas_Svg_As_ImageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Svg_As_ImageInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "That SVG uses features Slate cannot edit yet - added it as an image" |
+*
+*/
+export const canvas_svg_as_image_short: ((inputs?: Canvas_Svg_As_Image_ShortInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Svg_As_Image_ShortInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Imported {name} as editable layers" |
+*
+*/
+export const canvas_svg_imported: ((inputs: Canvas_Svg_ImportedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Canvas_Svg_ImportedInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -3251,13 +4350,6 @@ export const doc_comments: ((inputs?: Doc_CommentsInputs, options?: { locale?: "
 /**
 * | output |
 * | --- |
-* | "All" |
-*
-*/
-export const doc_comments_all: ((inputs?: Doc_Comments_AllInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Doc_Comments_AllInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "None" |
 *
 */
@@ -3598,13 +4690,6 @@ export const field_contrast: ((inputs: Field_ContrastInputs, options?: { locale?
 *
 */
 export const field_contrast_choose: ((inputs?: Field_Contrast_ChooseInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Field_Contrast_ChooseInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Contrast: {white}:1 on white · {black}:1 on black" |
-*
-*/
-export const field_contrast_prefix: ((inputs: Field_Contrast_PrefixInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Field_Contrast_PrefixInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4431,10 +5516,108 @@ export const inspector: ((inputs?: InspectorInputs, options?: { locale?: "en" | 
 /**
 * | output |
 * | --- |
+* | "+ Button" |
+*
+*/
+export const inspector_add_button: ((inputs?: Inspector_Add_ButtonInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Add_ButtonInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "+ Column" |
+*
+*/
+export const inspector_add_column: ((inputs?: Inspector_Add_ColumnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Add_ColumnInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "+ Dialog" |
+*
+*/
+export const inspector_add_dialog: ((inputs?: Inspector_Add_DialogInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Add_DialogInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "+ Field" |
+*
+*/
+export const inspector_add_field: ((inputs?: Inspector_Add_FieldInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Add_FieldInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "+ Group" |
+*
+*/
+export const inspector_add_group: ((inputs?: Inspector_Add_GroupInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Add_GroupInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "+ Label" |
+*
+*/
+export const inspector_add_label: ((inputs?: Inspector_Add_LabelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Add_LabelInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Add property" |
+*
+*/
+export const inspector_add_property: ((inputs?: Inspector_Add_PropertyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Add_PropertyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Expose a value copies can set" |
+*
+*/
+export const inspector_add_property_title: ((inputs?: Inspector_Add_Property_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Add_Property_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "+ Row" |
+*
+*/
+export const inspector_add_row: ((inputs?: Inspector_Add_RowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Add_RowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Add state" |
+*
+*/
+export const inspector_add_state: ((inputs?: Inspector_Add_StateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Add_StateInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Align" |
+*
+*/
+export const inspector_align: ((inputs?: Inspector_AlignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_AlignInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Appearance" |
 *
 */
 export const inspector_appearance: ((inputs?: Inspector_AppearanceInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_AppearanceInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Auto" |
+*
+*/
+export const inspector_auto: ((inputs?: Inspector_AutoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_AutoInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Auto ({rule})" |
+*
+*/
+export const inspector_auto_rule: ((inputs: Inspector_Auto_RuleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Auto_RuleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Browse all icons" |
+*
+*/
+export const inspector_browse_icons: ((inputs?: Inspector_Browse_IconsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Browse_IconsInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4466,10 +5649,206 @@ export const inspector_center_v_title: ((inputs?: Inspector_Center_V_TitleInputs
 /**
 * | output |
 * | --- |
+* | "{count} choices" |
+*
+*/
+export const inspector_choices: ((inputs: Inspector_ChoicesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_ChoicesInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Choose image…" |
+*
+*/
+export const inspector_choose_image: ((inputs?: Inspector_Choose_ImageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Choose_ImageInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Choose an image" |
+*
+*/
+export const inspector_choose_image_aria: ((inputs?: Inspector_Choose_Image_AriaInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Choose_Image_AriaInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Embed a picture in the design" |
+*
+*/
+export const inspector_choose_image_title: ((inputs?: Inspector_Choose_Image_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Choose_Image_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Clip content" |
+*
+*/
+export const inspector_clip: ((inputs?: Inspector_ClipInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_ClipInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Component" |
+*
+*/
+export const inspector_component: ((inputs?: Inspector_ComponentInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_ComponentInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Component: auto ({name})" |
+*
+*/
+export const inspector_component_auto: ((inputs: Inspector_Component_AutoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Component_AutoInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Component: auto (none)" |
+*
+*/
+export const inspector_component_auto_none: ((inputs?: Inspector_Component_Auto_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Component_Auto_NoneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{framework} does not have a {name} - pick a supported component or switch the project framework." |
+*
+*/
+export const inspector_component_lacking: ((inputs: Inspector_Component_LackingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Component_LackingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Name" |
+*
+*/
+export const inspector_component_name: ((inputs?: Inspector_Component_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Component_NameInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No component" |
+*
+*/
+export const inspector_component_none: ((inputs?: Inspector_Component_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Component_NoneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{name} (not in {framework})" |
+*
+*/
+export const inspector_component_not_in: ((inputs: Inspector_Component_Not_InInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Component_Not_InInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "What the layer is drawn as in the {framework} framework" |
+*
+*/
+export const inspector_component_title: ((inputs: Inspector_Component_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Component_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Copy of {name}. Texts, colors and links can differ; the rest follows the main version." |
+*
+*/
+export const inspector_copy_of: ((inputs: Inspector_Copy_OfInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Copy_OfInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Copy of {name}, {count} layers set differently. Texts, colors and links can differ; the rest follows the main version." |
+*
+*/
+export const inspector_copy_of_many: ((inputs: Inspector_Copy_Of_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Copy_Of_ManyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Copy of {name}, 1 layer set differently. Texts, colors and links can differ; the rest follows the main version." |
+*
+*/
+export const inspector_copy_of_one: ((inputs: Inspector_Copy_Of_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Copy_Of_OneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Create component" |
 *
 */
 export const inspector_create_component: ((inputs?: Inspector_Create_ComponentInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Create_ComponentInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Crop on canvas" |
+*
+*/
+export const inspector_crop: ((inputs?: Inspector_CropInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_CropInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Done cropping" |
+*
+*/
+export const inspector_crop_done: ((inputs?: Inspector_Crop_DoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Crop_DoneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Crop H" |
+*
+*/
+export const inspector_crop_h: ((inputs?: Inspector_Crop_HInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Crop_HInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Reset crop" |
+*
+*/
+export const inspector_crop_reset: ((inputs?: Inspector_Crop_ResetInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Crop_ResetInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Show the whole picture again" |
+*
+*/
+export const inspector_crop_reset_title: ((inputs?: Inspector_Crop_Reset_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Crop_Reset_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Drag the crop handles on the canvas" |
+*
+*/
+export const inspector_crop_title: ((inputs?: Inspector_Crop_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Crop_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Crop W" |
+*
+*/
+export const inspector_crop_w: ((inputs?: Inspector_Crop_WInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Crop_WInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Crop X" |
+*
+*/
+export const inspector_crop_x: ((inputs?: Inspector_Crop_XInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Crop_XInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Crop Y" |
+*
+*/
+export const inspector_crop_y: ((inputs?: Inspector_Crop_YInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Crop_YInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Default" |
+*
+*/
+export const inspector_default: ((inputs?: Inspector_DefaultInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_DefaultInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "default" |
+*
+*/
+export const inspector_default_placeholder: ((inputs?: Inspector_Default_PlaceholderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Default_PlaceholderInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Default value" |
+*
+*/
+export const inspector_default_value: ((inputs?: Inspector_Default_ValueInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Default_ValueInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4480,6 +5859,41 @@ export const inspector_delete: ((inputs?: Inspector_DeleteInputs, options?: { lo
 /**
 * | output |
 * | --- |
+* | "Delete (Del)" |
+*
+*/
+export const inspector_delete_title: ((inputs?: Inspector_Delete_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Delete_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Direction" |
+*
+*/
+export const inspector_direction: ((inputs?: Inspector_DirectionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_DirectionInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Column" |
+*
+*/
+export const inspector_direction_column: ((inputs?: Inspector_Direction_ColumnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Direction_ColumnInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Free" |
+*
+*/
+export const inspector_direction_free: ((inputs?: Inspector_Direction_FreeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Direction_FreeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Row" |
+*
+*/
+export const inspector_direction_row: ((inputs?: Inspector_Direction_RowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Direction_RowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Duplicate" |
 *
 */
@@ -4487,10 +5901,143 @@ export const inspector_duplicate: ((inputs?: Inspector_DuplicateInputs, options?
 /**
 * | output |
 * | --- |
-* | "Select a layer on the canvas to edit its layout, type and style." |
+* | "Pick an element type to bind this layer." |
+*
+*/
+export const inspector_element_note: ((inputs?: Inspector_Element_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Element_NoteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Element type" |
+*
+*/
+export const inspector_element_type: ((inputs?: Inspector_Element_TypeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Element_TypeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Select a layer to edit it." |
 *
 */
 export const inspector_empty_hint: ((inputs?: Inspector_Empty_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Empty_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "drag to pan" |
+*
+*/
+export const inspector_empty_pan: ((inputs?: Inspector_Empty_PanInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Empty_PanInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "rectangle" |
+*
+*/
+export const inspector_empty_rectangle: ((inputs?: Inspector_Empty_RectangleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Empty_RectangleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "select" |
+*
+*/
+export const inspector_empty_select: ((inputs?: Inspector_Empty_SelectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Empty_SelectInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "all shortcuts" |
+*
+*/
+export const inspector_empty_shortcuts: ((inputs?: Inspector_Empty_ShortcutsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Empty_ShortcutsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "text" |
+*
+*/
+export const inspector_empty_text: ((inputs?: Inspector_Empty_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Empty_TextInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "scroll to zoom" |
+*
+*/
+export const inspector_empty_zoom: ((inputs?: Inspector_Empty_ZoomInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Empty_ZoomInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Fill" |
+*
+*/
+export const inspector_fill: ((inputs?: Inspector_FillInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_FillInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Fit" |
+*
+*/
+export const inspector_fit: ((inputs?: Inspector_FitInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_FitInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Contain" |
+*
+*/
+export const inspector_fit_contain: ((inputs?: Inspector_Fit_ContainInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Fit_ContainInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Cover" |
+*
+*/
+export const inspector_fit_cover: ((inputs?: Inspector_Fit_CoverInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Fit_CoverInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Stretch" |
+*
+*/
+export const inspector_fit_fill: ((inputs?: Inspector_Fit_FillInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Fit_FillInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Focus X" |
+*
+*/
+export const inspector_focus_x: ((inputs?: Inspector_Focus_XInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Focus_XInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Focus Y" |
+*
+*/
+export const inspector_focus_y: ((inputs?: Inspector_Focus_YInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Focus_YInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Font" |
+*
+*/
+export const inspector_font: ((inputs?: Inspector_FontInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_FontInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Size" |
+*
+*/
+export const inspector_font_size: ((inputs?: Inspector_Font_SizeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Font_SizeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Gap" |
+*
+*/
+export const inspector_gap: ((inputs?: Inspector_GapInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_GapInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Go to main version" |
+*
+*/
+export const inspector_go_to_main: ((inputs?: Inspector_Go_To_MainInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Go_To_MainInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4508,6 +6055,125 @@ export const inspector_group_title: ((inputs?: Inspector_Group_TitleInputs, opti
 /**
 * | output |
 * | --- |
+* | "H" |
+*
+*/
+export const inspector_h: ((inputs?: Inspector_HInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_HInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Height" |
+*
+*/
+export const inspector_height: ((inputs?: Inspector_HeightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_HeightInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Hidden on {device}" |
+*
+*/
+export const inspector_hidden_on: ((inputs: Inspector_Hidden_OnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Hidden_OnInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Home or mdi:home" |
+*
+*/
+export const inspector_icon_example: ((inputs?: Inspector_Icon_ExampleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Icon_ExampleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Filled" |
+*
+*/
+export const inspector_icon_filled: ((inputs?: Inspector_Icon_FilledInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Icon_FilledInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Outlined" |
+*
+*/
+export const inspector_icon_outlined: ((inputs?: Inspector_Icon_OutlinedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Icon_OutlinedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Rounded" |
+*
+*/
+export const inspector_icon_rounded: ((inputs?: Inspector_Icon_RoundedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Icon_RoundedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Sharp" |
+*
+*/
+export const inspector_icon_sharp: ((inputs?: Inspector_Icon_SharpInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Icon_SharpInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Icon style" |
+*
+*/
+export const inspector_icon_style: ((inputs?: Inspector_Icon_StyleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Icon_StyleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Two-tone" |
+*
+*/
+export const inspector_icon_two_tone: ((inputs?: Inspector_Icon_Two_ToneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Icon_Two_ToneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "image name" |
+*
+*/
+export const inspector_image_name: ((inputs?: Inspector_Image_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Image_NameInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "That image is larger than 4 MB - pick a smaller one." |
+*
+*/
+export const inspector_image_too_large: ((inputs?: Inspector_Image_Too_LargeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Image_Too_LargeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Could not read that image." |
+*
+*/
+export const inspector_image_unreadable: ((inputs?: Inspector_Image_UnreadableInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Image_UnreadableInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "That file is not a PNG, JPEG, GIF, WebP or SVG image." |
+*
+*/
+export const inspector_image_unsupported: ((inputs?: Inspector_Image_UnsupportedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Image_UnsupportedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "invalid JSON" |
+*
+*/
+export const inspector_invalid_json: ((inputs?: Inspector_Invalid_JsonInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Invalid_JsonInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Justify" |
+*
+*/
+export const inspector_justify: ((inputs?: Inspector_JustifyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_JustifyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Label" |
+*
+*/
+export const inspector_label: ((inputs?: Inspector_LabelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_LabelInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Layer name" |
 *
 */
@@ -4522,6 +6188,328 @@ export const inspector_layers_count: ((inputs: Inspector_Layers_CountInputs, opt
 /**
 * | output |
 * | --- |
+* | "Layout" |
+*
+*/
+export const inspector_layout: ((inputs?: Inspector_LayoutInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_LayoutInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Letter spacing" |
+*
+*/
+export const inspector_letter_spacing: ((inputs?: Inspector_Letter_SpacingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Letter_SpacingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Line height" |
+*
+*/
+export const inspector_line_height: ((inputs?: Inspector_Line_HeightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Line_HeightInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Link" |
+*
+*/
+export const inspector_link: ((inputs?: Inspector_LinkInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_LinkInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Another outcome" |
+*
+*/
+export const inspector_link_add: ((inputs?: Inspector_Link_AddInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Link_AddInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Lead somewhere else under another condition" |
+*
+*/
+export const inspector_link_add_title: ((inputs?: Inspector_Link_Add_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Link_Add_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "always" |
+*
+*/
+export const inspector_link_always: ((inputs?: Inspector_Link_AlwaysInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Link_AlwaysInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "any state" |
+*
+*/
+export const inspector_link_any_state: ((inputs?: Inspector_Link_Any_StateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Link_Any_StateInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Clear the link" |
+*
+*/
+export const inspector_link_clear: ((inputs?: Inspector_Link_ClearInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Link_ClearInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Condition" |
+*
+*/
+export const inspector_link_condition: ((inputs?: Inspector_Link_ConditionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Link_ConditionInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "the password is wrong" |
+*
+*/
+export const inspector_link_condition_example: ((inputs?: Inspector_Link_Condition_ExampleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Link_Condition_ExampleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Go to the target" |
+*
+*/
+export const inspector_link_go: ((inputs?: Inspector_Link_GoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Link_GoInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No link" |
+*
+*/
+export const inspector_link_none: ((inputs?: Inspector_Link_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Link_NoneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Pick target" |
+*
+*/
+export const inspector_link_pick: ((inputs?: Inspector_Link_PickInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Link_PickInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Pick the target: click a screen on the canvas (L)" |
+*
+*/
+export const inspector_link_pick_title: ((inputs?: Inspector_Link_Pick_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Link_Pick_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "State it leads to" |
+*
+*/
+export const inspector_link_state: ((inputs?: Inspector_Link_StateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Link_StateInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Leads to" |
+*
+*/
+export const inspector_link_to: ((inputs?: Inspector_Link_ToInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Link_ToInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "When" |
+*
+*/
+export const inspector_link_when: ((inputs?: Inspector_Link_WhenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Link_WhenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed lock" |
+*
+*/
+export const inspector_lock_step: ((inputs?: Inspector_Lock_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Lock_StepInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "(main layer)" |
+*
+*/
+export const inspector_main_layer: ((inputs?: Inspector_Main_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Main_LayerInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Every change here is made in all copies as well." |
+*
+*/
+export const inspector_main_note: ((inputs?: Inspector_Main_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Main_NoteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Max H" |
+*
+*/
+export const inspector_max_h: ((inputs?: Inspector_Max_HInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Max_HInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Max W" |
+*
+*/
+export const inspector_max_w: ((inputs?: Inspector_Max_WInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Max_WInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Min H" |
+*
+*/
+export const inspector_min_h: ((inputs?: Inspector_Min_HInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Min_HInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Min W" |
+*
+*/
+export const inspector_min_w: ((inputs?: Inspector_Min_WInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Min_WInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{name} (missing)" |
+*
+*/
+export const inspector_missing: ((inputs: Inspector_MissingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_MissingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "new state" |
+*
+*/
+export const inspector_new_state: ((inputs?: Inspector_New_StateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_New_StateInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "New state name" |
+*
+*/
+export const inspector_new_state_name: ((inputs?: Inspector_New_State_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_New_State_NameInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No icon yet" |
+*
+*/
+export const inspector_no_icon: ((inputs?: Inspector_No_IconInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_No_IconInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No picture yet" |
+*
+*/
+export const inspector_no_picture: ((inputs?: Inspector_No_PictureInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_No_PictureInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "not on {devices}" |
+*
+*/
+export const inspector_not_on: ((inputs: Inspector_Not_OnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Not_OnInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Options" |
+*
+*/
+export const inspector_options: ((inputs?: Inspector_OptionsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_OptionsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "options must be a JSON object" |
+*
+*/
+export const inspector_options_invalid: ((inputs?: Inspector_Options_InvalidInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Options_InvalidInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Pad" |
+*
+*/
+export const inspector_pad: ((inputs?: Inspector_PadInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_PadInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Pad bottom" |
+*
+*/
+export const inspector_pad_bottom: ((inputs?: Inspector_Pad_BottomInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Pad_BottomInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Pad left" |
+*
+*/
+export const inspector_pad_left: ((inputs?: Inspector_Pad_LeftInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Pad_LeftInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Pad right" |
+*
+*/
+export const inspector_pad_right: ((inputs?: Inspector_Pad_RightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Pad_RightInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Pad top" |
+*
+*/
+export const inspector_pad_top: ((inputs?: Inspector_Pad_TopInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Pad_TopInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{part} · slot {slot}" |
+*
+*/
+export const inspector_part_slot: ((inputs: Inspector_Part_SlotInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Part_SlotInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Space between" |
+*
+*/
+export const inspector_place_between: ((inputs?: Inspector_Place_BetweenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Place_BetweenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Center" |
+*
+*/
+export const inspector_place_center: ((inputs?: Inspector_Place_CenterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Place_CenterInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "End" |
+*
+*/
+export const inspector_place_end: ((inputs?: Inspector_Place_EndInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Place_EndInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Start" |
+*
+*/
+export const inspector_place_start: ((inputs?: Inspector_Place_StartInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Place_StartInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Stretch" |
+*
+*/
+export const inspector_place_stretch: ((inputs?: Inspector_Place_StretchInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Place_StretchInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Clear rich text" |
+*
+*/
+export const inspector_plain_text: ((inputs?: Inspector_Plain_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Plain_TextInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Go back to one plain text" |
+*
+*/
+export const inspector_plain_text_title: ((inputs?: Inspector_Plain_Text_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Plain_Text_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Position and size" |
 *
 */
@@ -4529,10 +6517,794 @@ export const inspector_position_size: ((inputs?: Inspector_Position_SizeInputs, 
 /**
 * | output |
 * | --- |
+* | "Properties" |
+*
+*/
+export const inspector_properties: ((inputs?: Inspector_PropertiesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_PropertiesInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Copies can set these values without losing the link to the main version." |
+*
+*/
+export const inspector_properties_note: ((inputs?: Inspector_Properties_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Properties_NoteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Property default" |
+*
+*/
+export const inspector_property_default: ((inputs?: Inspector_Property_DefaultInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_DefaultInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Property field" |
+*
+*/
+export const inspector_property_field: ((inputs?: Inspector_Property_FieldInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_FieldInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "field (auto)" |
+*
+*/
+export const inspector_property_field_auto: ((inputs?: Inspector_Property_Field_AutoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_Field_AutoInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Field on that layer" |
+*
+*/
+export const inspector_property_field_title: ((inputs?: Inspector_Property_Field_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_Field_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Property name" |
+*
+*/
+export const inspector_property_name: ((inputs?: Inspector_Property_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_NameInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Property options" |
+*
+*/
+export const inspector_property_options: ((inputs?: Inspector_Property_OptionsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_OptionsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "options: small, medium, large" |
+*
+*/
+export const inspector_property_options_example: ((inputs?: Inspector_Property_Options_ExampleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_Options_ExampleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Variant options, separated by commas" |
+*
+*/
+export const inspector_property_options_title: ((inputs?: Inspector_Property_Options_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_Options_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Property part" |
+*
+*/
+export const inspector_property_part: ((inputs?: Inspector_Property_PartInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_PartInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Layer the property sets" |
+*
+*/
+export const inspector_property_part_title: ((inputs?: Inspector_Property_Part_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_Part_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Property type" |
+*
+*/
+export const inspector_property_type: ((inputs?: Inspector_Property_TypeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_TypeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "boolean" |
+*
+*/
+export const inspector_property_type_boolean: ((inputs?: Inspector_Property_Type_BooleanInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_Type_BooleanInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "color" |
+*
+*/
+export const inspector_property_type_color: ((inputs?: Inspector_Property_Type_ColorInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_Type_ColorInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "image" |
+*
+*/
+export const inspector_property_type_image: ((inputs?: Inspector_Property_Type_ImageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_Type_ImageInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "size" |
+*
+*/
+export const inspector_property_type_size: ((inputs?: Inspector_Property_Type_SizeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_Type_SizeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "text" |
+*
+*/
+export const inspector_property_type_text: ((inputs?: Inspector_Property_Type_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_Type_TextInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Property values" |
+*
+*/
+export const inspector_property_values: ((inputs?: Inspector_Property_ValuesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_ValuesInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "values: {example}" |
+*
+*/
+export const inspector_property_values_example: ((inputs: Inspector_Property_Values_ExampleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_Values_ExampleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Map options to layer values as JSON" |
+*
+*/
+export const inspector_property_values_title: ((inputs?: Inspector_Property_Values_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Property_Values_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Radius" |
+*
+*/
+export const inspector_radius: ((inputs?: Inspector_RadiusInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_RadiusInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Remove binding" |
+*
+*/
+export const inspector_remove_binding: ((inputs?: Inspector_Remove_BindingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Remove_BindingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Remove picture" |
+*
+*/
+export const inspector_remove_picture: ((inputs?: Inspector_Remove_PictureInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Remove_PictureInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Remove the embedded picture" |
+*
+*/
+export const inspector_remove_picture_title: ((inputs?: Inspector_Remove_Picture_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Remove_Picture_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Remove property" |
+*
+*/
+export const inspector_remove_property: ((inputs?: Inspector_Remove_PropertyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Remove_PropertyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Replace image…" |
+*
+*/
+export const inspector_replace_image: ((inputs?: Inspector_Replace_ImageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Replace_ImageInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "required" |
+*
+*/
+export const inspector_required: ((inputs?: Inspector_RequiredInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_RequiredInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Requirements" |
 *
 */
 export const inspector_requirements: ((inputs?: Inspector_RequirementsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_RequirementsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Reset changes" |
+*
+*/
+export const inspector_reset_changes: ((inputs?: Inspector_Reset_ChangesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Reset_ChangesInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Horizontal resizing" |
+*
+*/
+export const inspector_resize_x: ((inputs?: Inspector_Resize_XInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Resize_XInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Horizontal: what the layer does when its parent gets another size" |
+*
+*/
+export const inspector_resize_x_title: ((inputs?: Inspector_Resize_X_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Resize_X_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Vertical resizing" |
+*
+*/
+export const inspector_resize_y: ((inputs?: Inspector_Resize_YInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Resize_YInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Vertical: what the layer does when its parent gets another size" |
+*
+*/
+export const inspector_resize_y_title: ((inputs?: Inspector_Resize_Y_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Resize_Y_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Responsive" |
+*
+*/
+export const inspector_responsive: ((inputs?: Inspector_ResponsiveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_ResponsiveInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Make rich text" |
+*
+*/
+export const inspector_rich_text: ((inputs?: Inspector_Rich_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Rich_TextInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Style parts of this text differently" |
+*
+*/
+export const inspector_rich_text_title: ((inputs?: Inspector_Rich_Text_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Rich_Text_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Rule" |
+*
+*/
+export const inspector_rule: ((inputs?: Inspector_RuleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_RuleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Bottom" |
+*
+*/
+export const inspector_rule_bottom: ((inputs?: Inspector_Rule_BottomInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Rule_BottomInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Center" |
+*
+*/
+export const inspector_rule_center: ((inputs?: Inspector_Rule_CenterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Rule_CenterInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Left" |
+*
+*/
+export const inspector_rule_left: ((inputs?: Inspector_Rule_LeftInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Rule_LeftInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "rule needs an effect: SHOW, HIDE, ENABLE or DISABLE" |
+*
+*/
+export const inspector_rule_no_effect: ((inputs?: Inspector_Rule_No_EffectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Rule_No_EffectInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "rule needs {key}" |
+*
+*/
+export const inspector_rule_no_scope: ((inputs: Inspector_Rule_No_ScopeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Rule_No_ScopeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Right" |
+*
+*/
+export const inspector_rule_right: ((inputs?: Inspector_Rule_RightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Rule_RightInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Stretch" |
+*
+*/
+export const inspector_rule_stretch: ((inputs?: Inspector_Rule_StretchInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Rule_StretchInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Top" |
+*
+*/
+export const inspector_rule_top: ((inputs?: Inspector_Rule_TopInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Rule_TopInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Add run" |
+*
+*/
+export const inspector_run_add: ((inputs?: Inspector_Run_AddInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Run_AddInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Add another run" |
+*
+*/
+export const inspector_run_add_title: ((inputs?: Inspector_Run_Add_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Run_Add_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Bold run" |
+*
+*/
+export const inspector_run_bold: ((inputs?: Inspector_Run_BoldInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Run_BoldInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "B" |
+*
+*/
+export const inspector_run_bold_mark: ((inputs?: Inspector_Run_Bold_MarkInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Run_Bold_MarkInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Run color" |
+*
+*/
+export const inspector_run_color: ((inputs?: Inspector_Run_ColorInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Run_ColorInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Run link" |
+*
+*/
+export const inspector_run_link: ((inputs?: Inspector_Run_LinkInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Run_LinkInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Screen or URL the run links to" |
+*
+*/
+export const inspector_run_link_title: ((inputs?: Inspector_Run_Link_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Run_Link_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Remove run" |
+*
+*/
+export const inspector_run_remove: ((inputs?: Inspector_Run_RemoveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Run_RemoveInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Run text" |
+*
+*/
+export const inspector_run_text: ((inputs?: Inspector_Run_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Run_TextInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Scope" |
+*
+*/
+export const inspector_scope: ((inputs?: Inspector_ScopeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_ScopeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Screen" |
+*
+*/
+export const inspector_screen: ((inputs?: Inspector_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_ScreenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Where {name} sits among the screens" |
+*
+*/
+export const inspector_screen_place: ((inputs: Inspector_Screen_PlaceInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Screen_PlaceInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Shared" |
+*
+*/
+export const inspector_shared: ((inputs?: Inspector_SharedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_SharedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Show on" |
+*
+*/
+export const inspector_show_on: ((inputs?: Inspector_Show_OnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Show_OnInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Shown on {device}, click to hide it there" |
+*
+*/
+export const inspector_shown_on: ((inputs: Inspector_Shown_OnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Shown_OnInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Sizing and constraints" |
+*
+*/
+export const inspector_sizing: ((inputs?: Inspector_SizingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_SizingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Fill" |
+*
+*/
+export const inspector_sizing_fill: ((inputs?: Inspector_Sizing_FillInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Sizing_FillInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Fixed" |
+*
+*/
+export const inspector_sizing_fixed: ((inputs?: Inspector_Sizing_FixedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Sizing_FixedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "fill" |
+*
+*/
+export const inspector_sizing_hint_fill: ((inputs?: Inspector_Sizing_Hint_FillInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Sizing_Hint_FillInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "fixed" |
+*
+*/
+export const inspector_sizing_hint_fixed: ((inputs?: Inspector_Sizing_Hint_FixedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Sizing_Hint_FixedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "hug" |
+*
+*/
+export const inspector_sizing_hint_hug: ((inputs?: Inspector_Sizing_Hint_HugInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Sizing_Hint_HugInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Hug" |
+*
+*/
+export const inspector_sizing_hug: ((inputs?: Inspector_Sizing_HugInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Sizing_HugInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Slot" |
+*
+*/
+export const inspector_slot: ((inputs?: Inspector_SlotInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_SlotInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "content" |
+*
+*/
+export const inspector_slot_example: ((inputs?: Inspector_Slot_ExampleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Slot_ExampleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Slot name" |
+*
+*/
+export const inspector_slot_name: ((inputs?: Inspector_Slot_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Slot_NameInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Slot frames can be swapped for other content in copies." |
+*
+*/
+export const inspector_slot_note: ((inputs?: Inspector_Slot_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Slot_NoteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Slot \"{name}\" from the main version." |
+*
+*/
+export const inspector_slot_of: ((inputs: Inspector_Slot_OfInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Slot_OfInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Space evenly, horizontally" |
+*
+*/
+export const inspector_space_x: ((inputs?: Inspector_Space_XInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Space_XInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Space evenly, horizontally: equal gaps between the outermost layers" |
+*
+*/
+export const inspector_space_x_title: ((inputs?: Inspector_Space_X_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Space_X_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Space evenly, vertically" |
+*
+*/
+export const inspector_space_y: ((inputs?: Inspector_Space_YInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Space_YInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Space evenly, vertically: equal gaps between the outermost layers" |
+*
+*/
+export const inspector_space_y_title: ((inputs?: Inspector_Space_Y_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Space_Y_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Spacing" |
+*
+*/
+export const inspector_spacing: ((inputs?: Inspector_SpacingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_SpacingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Start screen" |
+*
+*/
+export const inspector_start_screen: ((inputs?: Inspector_Start_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Start_ScreenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "State" |
+*
+*/
+export const inspector_state: ((inputs?: Inspector_StateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_StateInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Text" |
+*
+*/
+export const inspector_text: ((inputs?: Inspector_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_TextInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Text alignment" |
+*
+*/
+export const inspector_text_align: ((inputs?: Inspector_Text_AlignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Text_AlignInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Align center" |
+*
+*/
+export const inspector_text_center: ((inputs?: Inspector_Text_CenterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Text_CenterInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Align left" |
+*
+*/
+export const inspector_text_left: ((inputs?: Inspector_Text_LeftInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Text_LeftInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Align right" |
+*
+*/
+export const inspector_text_right: ((inputs?: Inspector_Text_RightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Text_RightInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Convert to editable layers" |
+*
+*/
+export const inspector_to_layers: ((inputs?: Inspector_To_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_To_LayersInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This SVG cannot be split into layers yet" |
+*
+*/
+export const inspector_to_layers_failed: ((inputs?: Inspector_To_Layers_FailedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_To_Layers_FailedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Turn this SVG into frames, shapes and text" |
+*
+*/
+export const inspector_to_layers_title: ((inputs?: Inspector_To_Layers_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_To_Layers_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{title} · already designed" |
+*
+*/
+export const inspector_track_covered: ((inputs: Inspector_Track_CoveredInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Track_CoveredInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Link this key" |
+*
+*/
+export const inspector_track_key: ((inputs?: Inspector_Track_KeyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Track_KeyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Link a requirement" |
+*
+*/
+export const inspector_track_label: ((inputs?: Inspector_Track_LabelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Track_LabelInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "New" |
+*
+*/
+export const inspector_track_new: ((inputs?: Inspector_Track_NewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Track_NewInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Link or write a requirement" |
+*
+*/
+export const inspector_track_placeholder: ((inputs?: Inspector_Track_PlaceholderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Track_PlaceholderInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Does not cover {ref}" |
+*
+*/
+export const inspector_track_remove: ((inputs: Inspector_Track_RemoveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Track_RemoveInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "ellipse" |
+*
+*/
+export const inspector_type_ellipse: ((inputs?: Inspector_Type_EllipseInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Type_EllipseInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "frame" |
+*
+*/
+export const inspector_type_frame: ((inputs?: Inspector_Type_FrameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Type_FrameInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "icon" |
+*
+*/
+export const inspector_type_icon: ((inputs?: Inspector_Type_IconInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Type_IconInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "image" |
+*
+*/
+export const inspector_type_image: ((inputs?: Inspector_Type_ImageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Type_ImageInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "rect" |
+*
+*/
+export const inspector_type_rect: ((inputs?: Inspector_Type_RectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Type_RectInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "text" |
+*
+*/
+export const inspector_type_text: ((inputs?: Inspector_Type_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Type_TextInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "W" |
+*
+*/
+export const inspector_w: ((inputs?: Inspector_WInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_WInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Weight" |
+*
+*/
+export const inspector_weight: ((inputs?: Inspector_WeightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_WeightInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Thin" |
+*
+*/
+export const inspector_weight_100: ((inputs?: Inspector_Weight_100Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Weight_100Inputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Extra light" |
+*
+*/
+export const inspector_weight_200: ((inputs?: Inspector_Weight_200Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Weight_200Inputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Light" |
+*
+*/
+export const inspector_weight_300: ((inputs?: Inspector_Weight_300Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Weight_300Inputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Regular" |
+*
+*/
+export const inspector_weight_400: ((inputs?: Inspector_Weight_400Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Weight_400Inputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Medium" |
+*
+*/
+export const inspector_weight_500: ((inputs?: Inspector_Weight_500Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Weight_500Inputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Semibold" |
+*
+*/
+export const inspector_weight_600: ((inputs?: Inspector_Weight_600Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Weight_600Inputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Bold" |
+*
+*/
+export const inspector_weight_700: ((inputs?: Inspector_Weight_700Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Weight_700Inputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Extra bold" |
+*
+*/
+export const inspector_weight_800: ((inputs?: Inspector_Weight_800Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Weight_800Inputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Black" |
+*
+*/
+export const inspector_weight_900: ((inputs?: Inspector_Weight_900Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_Weight_900Inputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Width" |
+*
+*/
+export const inspector_width: ((inputs?: Inspector_WidthInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_WidthInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Wrap to the next line" |
+*
+*/
+export const inspector_wrap: ((inputs?: Inspector_WrapInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Inspector_WrapInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4547,20 +7319,6 @@ export const key_ctrl: ((inputs?: Key_CtrlInputs, options?: { locale?: "en" | "d
 *
 */
 export const language: ((inputs?: LanguageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<LanguageInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "German" |
-*
-*/
-export const language_de: ((inputs?: Language_DeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Language_DeInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "English" |
-*
-*/
-export const language_en: ((inputs?: Language_EnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Language_EnInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -5684,6 +8442,34 @@ export const preview_light: ((inputs?: Preview_LightInputs, options?: { locale?:
 /**
 * | output |
 * | --- |
+* | "No frame for screen {name}" |
+*
+*/
+export const preview_no_frame: ((inputs: Preview_No_FrameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Preview_No_FrameInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Otherwise" |
+*
+*/
+export const preview_otherwise: ((inputs?: Preview_OtherwiseInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Preview_OtherwiseInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Click through the design as the person would." |
+*
+*/
+export const preview_record_hint: ((inputs?: Preview_Record_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Preview_Record_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Recording" |
+*
+*/
+export const preview_recording: ((inputs?: Preview_RecordingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Preview_RecordingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Preview" |
 *
 */
@@ -5712,6 +8498,62 @@ export const preview_state: ((inputs?: Preview_StateInputs, options?: { locale?:
 /**
 * | output |
 * | --- |
+* | "Step before" |
+*
+*/
+export const preview_step_before: ((inputs?: Preview_Step_BeforeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Preview_Step_BeforeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Next step" |
+*
+*/
+export const preview_step_next: ((inputs?: Preview_Step_NextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Preview_Step_NextInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "The story goes on at {name}" |
+*
+*/
+export const preview_story_elsewhere: ((inputs: Preview_Story_ElsewhereInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Preview_Story_ElsewhereInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This story has no steps yet." |
+*
+*/
+export const preview_story_empty: ((inputs?: Preview_Story_EmptyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Preview_Story_EmptyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "End story" |
+*
+*/
+export const preview_story_end: ((inputs?: Preview_Story_EndInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Preview_Story_EndInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "There is no screen \"{name}\"" |
+*
+*/
+export const preview_story_no_screen: ((inputs: Preview_Story_No_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Preview_Story_No_ScreenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No layer of \"{from}\" leads to \"{to}\". Link the screen itself if it goes on alone" |
+*
+*/
+export const preview_story_no_way: ((inputs: Preview_Story_No_WayInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Preview_Story_No_WayInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{step} of {count}" |
+*
+*/
+export const preview_story_place: ((inputs: Preview_Story_PlaceInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Preview_Story_PlaceInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Preview theme" |
 *
 */
@@ -5737,6 +8579,13 @@ export const preview_viewport: ((inputs?: Preview_ViewportInputs, options?: { lo
 *
 */
 export const preview_viewport_title: ((inputs?: Preview_Viewport_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Preview_Viewport_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "When {condition}" |
+*
+*/
+export const preview_when: ((inputs: Preview_WhenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Preview_WhenInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -9922,6 +12771,265 @@ export const try_again: ((inputs?: Try_AgainInputs, options?: { locale?: "en" | 
 /**
 * | output |
 * | --- |
+* | "{count} d ago" |
+*
+*/
+export const ui_days_ago: ((inputs: Ui_Days_AgoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Days_AgoInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Design" |
+*
+*/
+export const ui_device_design: ((inputs?: Ui_Device_DesignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Device_DesignInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Desktop" |
+*
+*/
+export const ui_device_desktop: ((inputs?: Ui_Device_DesktopInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Device_DesktopInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "design" |
+*
+*/
+export const ui_device_in_text_design: ((inputs?: Ui_Device_In_Text_DesignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Device_In_Text_DesignInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "desktop" |
+*
+*/
+export const ui_device_in_text_desktop: ((inputs?: Ui_Device_In_Text_DesktopInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Device_In_Text_DesktopInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "phone" |
+*
+*/
+export const ui_device_in_text_phone: ((inputs?: Ui_Device_In_Text_PhoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Device_In_Text_PhoneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "tablet" |
+*
+*/
+export const ui_device_in_text_tablet: ((inputs?: Ui_Device_In_Text_TabletInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Device_In_Text_TabletInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Phone" |
+*
+*/
+export const ui_device_phone: ((inputs?: Ui_Device_PhoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Device_PhoneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Tablet" |
+*
+*/
+export const ui_device_tablet: ((inputs?: Ui_Device_TabletInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Device_TabletInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Done" |
+*
+*/
+export const ui_done: ((inputs?: Ui_DoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_DoneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "auto" |
+*
+*/
+export const ui_field_auto: ((inputs?: Ui_Field_AutoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Field_AutoInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Opacity" |
+*
+*/
+export const ui_field_opacity: ((inputs?: Ui_Field_OpacityInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Field_OpacityInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{count} h ago" |
+*
+*/
+export const ui_hours_ago: ((inputs: Ui_Hours_AgoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Hours_AgoInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "just now" |
+*
+*/
+export const ui_just_now: ((inputs?: Ui_Just_NowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Just_NowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Alt" |
+*
+*/
+export const ui_key_alt: ((inputs?: Ui_Key_AltInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Key_AltInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Ctrl" |
+*
+*/
+export const ui_key_ctrl: ((inputs?: Ui_Key_CtrlInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Key_CtrlInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Del" |
+*
+*/
+export const ui_key_delete: ((inputs?: Ui_Key_DeleteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Key_DeleteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Enter" |
+*
+*/
+export const ui_key_enter: ((inputs?: Ui_Key_EnterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Key_EnterInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Shift" |
+*
+*/
+export const ui_key_shift: ((inputs?: Ui_Key_ShiftInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Key_ShiftInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Space" |
+*
+*/
+export const ui_key_space: ((inputs?: Ui_Key_SpaceInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Key_SpaceInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Note" |
+*
+*/
+export const ui_level_note: ((inputs?: Ui_Level_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Level_NoteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Loading" |
+*
+*/
+export const ui_loading: ((inputs?: Ui_LoadingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_LoadingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Reading the changes…" |
+*
+*/
+export const ui_loading_changes: ((inputs?: Ui_Loading_ChangesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Loading_ChangesInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Looking for screens…" |
+*
+*/
+export const ui_loading_code_screens: ((inputs?: Ui_Loading_Code_ScreensInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Loading_Code_ScreensInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Loading diff…" |
+*
+*/
+export const ui_loading_diff: ((inputs?: Ui_Loading_DiffInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Loading_DiffInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Loading page…" |
+*
+*/
+export const ui_loading_doc: ((inputs?: Ui_Loading_DocInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Loading_DocInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Loading pages…" |
+*
+*/
+export const ui_loading_docs: ((inputs?: Ui_Loading_DocsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Loading_DocsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Loading folders…" |
+*
+*/
+export const ui_loading_folders: ((inputs?: Ui_Loading_FoldersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Loading_FoldersInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Loading history…" |
+*
+*/
+export const ui_loading_history: ((inputs?: Ui_Loading_HistoryInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Loading_HistoryInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Loading icon sets…" |
+*
+*/
+export const ui_loading_icon_sets: ((inputs?: Ui_Loading_Icon_SetsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Loading_Icon_SetsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Loading icons…" |
+*
+*/
+export const ui_loading_icons: ((inputs?: Ui_Loading_IconsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Loading_IconsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Loading projects…" |
+*
+*/
+export const ui_loading_projects: ((inputs?: Ui_Loading_ProjectsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Loading_ProjectsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Loading requirements…" |
+*
+*/
+export const ui_loading_requirements: ((inputs?: Ui_Loading_RequirementsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Loading_RequirementsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Loading versions…" |
+*
+*/
+export const ui_loading_versions: ((inputs?: Ui_Loading_VersionsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Loading_VersionsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Loading the page…" |
+*
+*/
+export const ui_loading_web_page: ((inputs?: Ui_Loading_Web_PageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Loading_Web_PageInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Not set" |
+*
+*/
+export const ui_look_unset: ((inputs?: Ui_Look_UnsetInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Look_UnsetInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{count} min ago" |
+*
+*/
+export const ui_minutes_ago: ((inputs: Ui_Minutes_AgoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ui_Minutes_AgoInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "UI schema" |
 *
 */
@@ -10553,14 +13661,9 @@ export const zoom_reset_title: ((inputs?: Zoom_Reset_TitleInputs, options?: { lo
 export type LocalizedString = import("../runtime.js").LocalizedString;
 export type Accessibility_CloseInputs = {};
 export type Accessibility_EmptyInputs = {};
-export type Accessibility_IssueInputs = {};
-export type Accessibility_IssuesInputs = {};
 export type Accessibility_NextInputs = {};
 export type Accessibility_PrevInputs = {};
 export type Accessibility_PreviewInputs = {};
-export type Accessibility_StopInputs = {};
-export type Accessibility_StopsInputs = {};
-export type Accessibility_SummaryInputs = { stops: NonNullable<unknown>, stopWord: NonNullable<unknown>, issues: NonNullable<unknown>, issueWord: NonNullable<unknown> };
 export type Add_CommentInputs = {};
 export type Add_FrameInputs = {};
 export type Add_TokenInputs = {};
@@ -10715,15 +13818,177 @@ export type Align_BottomInputs = {};
 export type Align_HcenterInputs = {};
 export type Align_LeftInputs = {};
 export type Align_RightInputs = {};
-export type Align_ToolbarInputs = {};
 export type Align_TopInputs = {};
 export type Align_VcenterInputs = {};
+export type App_Checks_Errors_ManyInputs = { count: NonNullable<unknown> };
+export type App_Checks_Errors_OneInputs = {};
+export type App_Checks_NoneInputs = {};
+export type App_Checks_SummaryInputs = { errors: NonNullable<unknown>, warnings: NonNullable<unknown> };
+export type App_Checks_Warnings_ManyInputs = { count: NonNullable<unknown> };
+export type App_Checks_Warnings_OneInputs = {};
+export type App_Code_AppliedInputs = {};
+export type App_Code_ChangedInputs = {};
+export type App_Code_StepInputs = {};
+export type App_Compare_Code_NowInputs = {};
+export type App_Compare_Code_SameInputs = {};
+export type App_Compare_Code_TitleInputs = {};
+export type App_Compare_No_CodeInputs = {};
+export type App_Compare_No_CodebaseInputs = {};
+export type App_Compare_No_ProjectInputs = {};
+export type App_Compare_Not_AppliedInputs = { name: NonNullable<unknown> };
+export type App_Compare_OpenInputs = {};
+export type App_Compare_RemovedInputs = { name: NonNullable<unknown> };
+export type App_Compare_Restore_LayerInputs = {};
+export type App_Compare_Restore_ScreenInputs = {};
+export type App_Compare_RestoredInputs = { name: NonNullable<unknown> };
+export type App_Compare_SavedInputs = {};
+export type App_Compare_Saved_TitleInputs = {};
+export type App_Compare_Saved_UnreadableInputs = { error: NonNullable<unknown> };
+export type App_Compare_Take_LayerInputs = {};
+export type App_Compare_Take_ScreenInputs = {};
+export type App_Compare_TookInputs = { name: NonNullable<unknown> };
+export type App_Compare_VersionInputs = { name: NonNullable<unknown> };
+export type App_Component_AddedInputs = { name: NonNullable<unknown> };
+export type App_Component_CreatedInputs = {};
+export type App_Component_MissingInputs = { name: NonNullable<unknown> };
+export type App_CopiedInputs = { label: NonNullable<unknown> };
+export type App_Copy_FailedInputs = {};
+export type App_Drawing_FailedInputs = { error: NonNullable<unknown> };
+export type App_Drawing_ManyInputs = { count: NonNullable<unknown> };
+export type App_Drawing_OneInputs = {};
+export type App_Drawn_FailedInputs = { count: NonNullable<unknown>, names: NonNullable<unknown> };
+export type App_Drawn_ManyInputs = { count: NonNullable<unknown> };
+export type App_Drawn_NothingInputs = {};
+export type App_Drawn_OneInputs = {};
+export type App_Egui_CopyInputs = {};
+export type App_Egui_ImportedInputs = {};
+export type App_Egui_LinesInputs = { count: NonNullable<unknown> };
+export type App_Egui_StepInputs = {};
+export type App_Export_EmptyInputs = {};
+export type App_Export_FailedInputs = { error: NonNullable<unknown> };
+export type App_ExportedInputs = { name: NonNullable<unknown> };
+export type App_File_Not_OpenedInputs = { name: NonNullable<unknown>, error: NonNullable<unknown> };
+export type App_File_Saved_TitleInputs = { path: NonNullable<unknown> };
+export type App_File_Unsaved_TitleInputs = { path: NonNullable<unknown> };
+export type App_Focus_Issue_ControlInputs = {};
+export type App_Focus_Issue_FieldInputs = {};
+export type App_Focus_Issue_GenericInputs = {};
+export type App_Focus_Issue_LinkInputs = {};
+export type App_Focus_Issues_ManyInputs = { count: NonNullable<unknown> };
+export type App_Focus_Issues_OneInputs = {};
+export type App_Form_ExportedInputs = {};
+export type App_Form_ImportedInputs = {};
+export type App_Form_In_DataInputs = { error: NonNullable<unknown> };
+export type App_Form_In_MessagesInputs = { error: NonNullable<unknown> };
+export type App_Form_In_UiInputs = { error: NonNullable<unknown> };
+export type App_Form_Invalid_JsonInputs = {};
+export type App_Form_LineInputs = { line: NonNullable<unknown>, message: NonNullable<unknown> };
+export type App_Form_No_IssuesInputs = {};
+export type App_Form_No_MessagesInputs = {};
+export type App_Form_Nothing_BoundInputs = {};
+export type App_Form_Paste_FirstInputs = {};
+export type App_Form_StepInputs = {};
+export type App_Framework_AskInputs = { project: NonNullable<unknown>, name: NonNullable<unknown> };
+export type App_Framework_FitsInputs = { project: NonNullable<unknown>, name: NonNullable<unknown> };
+export type App_Framework_KeptInputs = { name: NonNullable<unknown> };
+export type App_Framework_Layers_ManyInputs = { count: NonNullable<unknown>, name: NonNullable<unknown> };
+export type App_Framework_Layers_OneInputs = { name: NonNullable<unknown> };
+export type App_Framework_LostInputs = { components: NonNullable<unknown> };
+export type App_Framework_MoreInputs = { names: NonNullable<unknown>, count: NonNullable<unknown> };
+export type App_Framework_SwitchInputs = { name: NonNullable<unknown> };
+export type App_Guide_Add_XInputs = {};
+export type App_Guide_Add_YInputs = {};
+export type App_Guide_ClearInputs = {};
+export type App_Guide_Move_XInputs = {};
+export type App_Guide_Move_YInputs = {};
+export type App_Guide_RemoveInputs = {};
+export type App_Image_CopiedInputs = {};
+export type App_Leave_AskInputs = {};
+export type App_Leave_DiscardInputs = {};
+export type App_Leave_SaveInputs = {};
+export type App_Leave_TextInputs = { path: NonNullable<unknown> };
+export type App_Linking_BeforeInputs = {};
+export type App_Linking_CountInputs = { count: NonNullable<unknown> };
+export type App_Linking_Done_TitleInputs = {};
+export type App_Live_CapturedInputs = {};
+export type App_Live_Captured_CutInputs = {};
+export type App_Live_Not_SavedInputs = { error: NonNullable<unknown> };
+export type App_Live_NothingInputs = {};
+export type App_Live_SavedInputs = { name: NonNullable<unknown> };
+export type App_Live_UpdatedInputs = {};
+export type App_New_Design_StepInputs = {};
+export type App_New_Design_UndoInputs = {};
+export type App_No_NotificationsInputs = {};
+export type App_Not_SvgInputs = {};
+export type App_Opened_File_StepInputs = {};
+export type App_Opened_Form_StepInputs = {};
+export type App_Opened_WarningInputs = { name: NonNullable<unknown>, warning: NonNullable<unknown> };
+export type App_Save_AutosaveInputs = {};
+export type App_Save_Too_BigInputs = {};
+export type App_Setup_DocumentsInputs = {};
+export type App_Setup_PushingInputs = {};
+export type App_Setup_TitleInputs = {};
+export type App_Setup_VersionsInputs = {};
+export type App_Style_CopiedInputs = { name: NonNullable<unknown> };
+export type App_Style_Copy_FirstInputs = {};
+export type App_Style_Select_CopyInputs = {};
+export type App_Style_Select_PasteInputs = {};
+export type App_Style_StepInputs = {};
+export type App_Svg_ChooseInputs = {};
+export type App_Svg_UnreadableInputs = { error: NonNullable<unknown> };
+export type App_Theme_AccentInputs = {};
+export type App_Theme_Accent_SoftInputs = {};
+export type App_Theme_AppliedInputs = {};
+export type App_Theme_BgInputs = {};
+export type App_Theme_BorderInputs = {};
+export type App_Theme_CopiedInputs = {};
+export type App_Theme_DangerInputs = {};
+export type App_Theme_InvalidInputs = { example: NonNullable<unknown> };
+export type App_Theme_MutedInputs = {};
+export type App_Theme_Not_CopiedInputs = {};
+export type App_Theme_SurfaceInputs = {};
+export type App_Theme_Surface_2Inputs = {};
+export type App_Theme_TextInputs = {};
 export type App_TitleInputs = {};
+export type App_UntitledInputs = {};
+export type App_Version_UnreadableInputs = { error: NonNullable<unknown> };
 export type ApplyInputs = {};
 export type Apply_To_CanvasInputs = {};
 export type BackInputs = {};
 export type Back_To_SettingsInputs = {};
 export type Back_To_Settings_LabelInputs = {};
+export type Canvas_Comment_ByInputs = { number: NonNullable<unknown>, author: NonNullable<unknown> };
+export type Canvas_Comment_OwnInputs = { number: NonNullable<unknown> };
+export type Canvas_Comment_YouInputs = {};
+export type Canvas_Component_CopyInputs = {};
+export type Canvas_Component_MasterInputs = {};
+export type Canvas_Component_ScreenInputs = {};
+export type Canvas_Copy_FollowsInputs = {};
+export type Canvas_Drop_HintInputs = {};
+export type Canvas_File_UnreadableInputs = {};
+export type Canvas_Group_FirstInputs = {};
+export type Canvas_Guide_HorizontalInputs = { at: NonNullable<unknown> };
+export type Canvas_Guide_VerticalInputs = { at: NonNullable<unknown> };
+export type Canvas_Image_Not_AddedInputs = {};
+export type Canvas_Image_Not_PastedInputs = {};
+export type Canvas_Image_Too_LargeInputs = {};
+export type Canvas_Image_UnsupportedInputs = {};
+export type Canvas_Images_AddedInputs = { count: NonNullable<unknown> };
+export type Canvas_Images_Not_AddedInputs = {};
+export type Canvas_Not_ImageInputs = {};
+export type Canvas_Not_ImagesInputs = {};
+export type Canvas_Not_SvgInputs = {};
+export type Canvas_Nothing_To_PasteInputs = {};
+export type Canvas_Read_OnlyInputs = {};
+export type Canvas_Select_FirstInputs = {};
+export type Canvas_Step_Hid_OthersInputs = {};
+export type Canvas_Step_LockedInputs = {};
+export type Canvas_Step_Showed_AllInputs = {};
+export type Canvas_Step_UnlockedInputs = {};
+export type Canvas_Step_Unlocked_AllInputs = {};
+export type Canvas_Svg_As_ImageInputs = {};
+export type Canvas_Svg_As_Image_ShortInputs = {};
+export type Canvas_Svg_ImportedInputs = { name: NonNullable<unknown> };
 export type CaptureInputs = {};
 export type Capture_BoxInputs = {};
 export type Capture_FullInputs = {};
@@ -11014,7 +14279,6 @@ export type Distribute_YInputs = {};
 export type Doc_AllInputs = {};
 export type Doc_ColorsInputs = {};
 export type Doc_CommentsInputs = {};
-export type Doc_Comments_AllInputs = {};
 export type Doc_Comments_NoneInputs = {};
 export type Doc_Comments_OpenInputs = {};
 export type Doc_DownloadInputs = {};
@@ -11064,7 +14328,6 @@ export type Field_ColorInputs = {};
 export type Field_Color_ValueInputs = {};
 export type Field_ContrastInputs = { white: NonNullable<unknown>, black: NonNullable<unknown> };
 export type Field_Contrast_ChooseInputs = {};
-export type Field_Contrast_PrefixInputs = { white: NonNullable<unknown>, black: NonNullable<unknown> };
 export type Field_RecentInputs = {};
 export type Field_Show_ColorsInputs = {};
 export type Field_TokensInputs = {};
@@ -11182,25 +14445,264 @@ export type Icons_SearchingInputs = { query: NonNullable<unknown> };
 export type Icons_SetInputs = {};
 export type Import_Into_CanvasInputs = {};
 export type InspectorInputs = {};
+export type Inspector_Add_ButtonInputs = {};
+export type Inspector_Add_ColumnInputs = {};
+export type Inspector_Add_DialogInputs = {};
+export type Inspector_Add_FieldInputs = {};
+export type Inspector_Add_GroupInputs = {};
+export type Inspector_Add_LabelInputs = {};
+export type Inspector_Add_PropertyInputs = {};
+export type Inspector_Add_Property_TitleInputs = {};
+export type Inspector_Add_RowInputs = {};
+export type Inspector_Add_StateInputs = {};
+export type Inspector_AlignInputs = {};
 export type Inspector_AppearanceInputs = {};
+export type Inspector_AutoInputs = {};
+export type Inspector_Auto_RuleInputs = { rule: NonNullable<unknown> };
+export type Inspector_Browse_IconsInputs = {};
 export type Inspector_Center_HInputs = {};
 export type Inspector_Center_H_TitleInputs = {};
 export type Inspector_Center_VInputs = {};
 export type Inspector_Center_V_TitleInputs = {};
+export type Inspector_ChoicesInputs = { count: NonNullable<unknown> };
+export type Inspector_Choose_ImageInputs = {};
+export type Inspector_Choose_Image_AriaInputs = {};
+export type Inspector_Choose_Image_TitleInputs = {};
+export type Inspector_ClipInputs = {};
+export type Inspector_ComponentInputs = {};
+export type Inspector_Component_AutoInputs = { name: NonNullable<unknown> };
+export type Inspector_Component_Auto_NoneInputs = {};
+export type Inspector_Component_LackingInputs = { framework: NonNullable<unknown>, name: NonNullable<unknown> };
+export type Inspector_Component_NameInputs = {};
+export type Inspector_Component_NoneInputs = {};
+export type Inspector_Component_Not_InInputs = { name: NonNullable<unknown>, framework: NonNullable<unknown> };
+export type Inspector_Component_TitleInputs = { framework: NonNullable<unknown> };
+export type Inspector_Copy_OfInputs = { name: NonNullable<unknown> };
+export type Inspector_Copy_Of_ManyInputs = { name: NonNullable<unknown>, count: NonNullable<unknown> };
+export type Inspector_Copy_Of_OneInputs = { name: NonNullable<unknown> };
 export type Inspector_Create_ComponentInputs = {};
+export type Inspector_CropInputs = {};
+export type Inspector_Crop_DoneInputs = {};
+export type Inspector_Crop_HInputs = {};
+export type Inspector_Crop_ResetInputs = {};
+export type Inspector_Crop_Reset_TitleInputs = {};
+export type Inspector_Crop_TitleInputs = {};
+export type Inspector_Crop_WInputs = {};
+export type Inspector_Crop_XInputs = {};
+export type Inspector_Crop_YInputs = {};
+export type Inspector_DefaultInputs = {};
+export type Inspector_Default_PlaceholderInputs = {};
+export type Inspector_Default_ValueInputs = {};
 export type Inspector_DeleteInputs = {};
+export type Inspector_Delete_TitleInputs = {};
+export type Inspector_DirectionInputs = {};
+export type Inspector_Direction_ColumnInputs = {};
+export type Inspector_Direction_FreeInputs = {};
+export type Inspector_Direction_RowInputs = {};
 export type Inspector_DuplicateInputs = {};
+export type Inspector_Element_NoteInputs = {};
+export type Inspector_Element_TypeInputs = {};
 export type Inspector_Empty_HintInputs = {};
+export type Inspector_Empty_PanInputs = {};
+export type Inspector_Empty_RectangleInputs = {};
+export type Inspector_Empty_SelectInputs = {};
+export type Inspector_Empty_ShortcutsInputs = {};
+export type Inspector_Empty_TextInputs = {};
+export type Inspector_Empty_ZoomInputs = {};
+export type Inspector_FillInputs = {};
+export type Inspector_FitInputs = {};
+export type Inspector_Fit_ContainInputs = {};
+export type Inspector_Fit_CoverInputs = {};
+export type Inspector_Fit_FillInputs = {};
+export type Inspector_Focus_XInputs = {};
+export type Inspector_Focus_YInputs = {};
+export type Inspector_FontInputs = {};
+export type Inspector_Font_SizeInputs = {};
+export type Inspector_GapInputs = {};
+export type Inspector_Go_To_MainInputs = {};
 export type Inspector_GroupInputs = {};
 export type Inspector_Group_TitleInputs = {};
+export type Inspector_HInputs = {};
+export type Inspector_HeightInputs = {};
+export type Inspector_Hidden_OnInputs = { device: NonNullable<unknown> };
+export type Inspector_Icon_ExampleInputs = {};
+export type Inspector_Icon_FilledInputs = {};
+export type Inspector_Icon_OutlinedInputs = {};
+export type Inspector_Icon_RoundedInputs = {};
+export type Inspector_Icon_SharpInputs = {};
+export type Inspector_Icon_StyleInputs = {};
+export type Inspector_Icon_Two_ToneInputs = {};
+export type Inspector_Image_NameInputs = {};
+export type Inspector_Image_Too_LargeInputs = {};
+export type Inspector_Image_UnreadableInputs = {};
+export type Inspector_Image_UnsupportedInputs = {};
+export type Inspector_Invalid_JsonInputs = {};
+export type Inspector_JustifyInputs = {};
+export type Inspector_LabelInputs = {};
 export type Inspector_Layer_NameInputs = {};
 export type Inspector_Layers_CountInputs = { count: NonNullable<unknown> };
+export type Inspector_LayoutInputs = {};
+export type Inspector_Letter_SpacingInputs = {};
+export type Inspector_Line_HeightInputs = {};
+export type Inspector_LinkInputs = {};
+export type Inspector_Link_AddInputs = {};
+export type Inspector_Link_Add_TitleInputs = {};
+export type Inspector_Link_AlwaysInputs = {};
+export type Inspector_Link_Any_StateInputs = {};
+export type Inspector_Link_ClearInputs = {};
+export type Inspector_Link_ConditionInputs = {};
+export type Inspector_Link_Condition_ExampleInputs = {};
+export type Inspector_Link_GoInputs = {};
+export type Inspector_Link_NoneInputs = {};
+export type Inspector_Link_PickInputs = {};
+export type Inspector_Link_Pick_TitleInputs = {};
+export type Inspector_Link_StateInputs = {};
+export type Inspector_Link_ToInputs = {};
+export type Inspector_Link_WhenInputs = {};
+export type Inspector_Lock_StepInputs = {};
+export type Inspector_Main_LayerInputs = {};
+export type Inspector_Main_NoteInputs = {};
+export type Inspector_Max_HInputs = {};
+export type Inspector_Max_WInputs = {};
+export type Inspector_Min_HInputs = {};
+export type Inspector_Min_WInputs = {};
+export type Inspector_MissingInputs = { name: NonNullable<unknown> };
+export type Inspector_New_StateInputs = {};
+export type Inspector_New_State_NameInputs = {};
+export type Inspector_No_IconInputs = {};
+export type Inspector_No_PictureInputs = {};
+export type Inspector_Not_OnInputs = { devices: NonNullable<unknown> };
+export type Inspector_OptionsInputs = {};
+export type Inspector_Options_InvalidInputs = {};
+export type Inspector_PadInputs = {};
+export type Inspector_Pad_BottomInputs = {};
+export type Inspector_Pad_LeftInputs = {};
+export type Inspector_Pad_RightInputs = {};
+export type Inspector_Pad_TopInputs = {};
+export type Inspector_Part_SlotInputs = { part: NonNullable<unknown>, slot: NonNullable<unknown> };
+export type Inspector_Place_BetweenInputs = {};
+export type Inspector_Place_CenterInputs = {};
+export type Inspector_Place_EndInputs = {};
+export type Inspector_Place_StartInputs = {};
+export type Inspector_Place_StretchInputs = {};
+export type Inspector_Plain_TextInputs = {};
+export type Inspector_Plain_Text_TitleInputs = {};
 export type Inspector_Position_SizeInputs = {};
+export type Inspector_PropertiesInputs = {};
+export type Inspector_Properties_NoteInputs = {};
+export type Inspector_Property_DefaultInputs = {};
+export type Inspector_Property_FieldInputs = {};
+export type Inspector_Property_Field_AutoInputs = {};
+export type Inspector_Property_Field_TitleInputs = {};
+export type Inspector_Property_NameInputs = {};
+export type Inspector_Property_OptionsInputs = {};
+export type Inspector_Property_Options_ExampleInputs = {};
+export type Inspector_Property_Options_TitleInputs = {};
+export type Inspector_Property_PartInputs = {};
+export type Inspector_Property_Part_TitleInputs = {};
+export type Inspector_Property_TypeInputs = {};
+export type Inspector_Property_Type_BooleanInputs = {};
+export type Inspector_Property_Type_ColorInputs = {};
+export type Inspector_Property_Type_ImageInputs = {};
+export type Inspector_Property_Type_SizeInputs = {};
+export type Inspector_Property_Type_TextInputs = {};
+export type Inspector_Property_ValuesInputs = {};
+export type Inspector_Property_Values_ExampleInputs = { example: NonNullable<unknown> };
+export type Inspector_Property_Values_TitleInputs = {};
+export type Inspector_RadiusInputs = {};
+export type Inspector_Remove_BindingInputs = {};
+export type Inspector_Remove_PictureInputs = {};
+export type Inspector_Remove_Picture_TitleInputs = {};
+export type Inspector_Remove_PropertyInputs = {};
+export type Inspector_Replace_ImageInputs = {};
+export type Inspector_RequiredInputs = {};
 export type Inspector_RequirementsInputs = {};
+export type Inspector_Reset_ChangesInputs = {};
+export type Inspector_Resize_XInputs = {};
+export type Inspector_Resize_X_TitleInputs = {};
+export type Inspector_Resize_YInputs = {};
+export type Inspector_Resize_Y_TitleInputs = {};
+export type Inspector_ResponsiveInputs = {};
+export type Inspector_Rich_TextInputs = {};
+export type Inspector_Rich_Text_TitleInputs = {};
+export type Inspector_RuleInputs = {};
+export type Inspector_Rule_BottomInputs = {};
+export type Inspector_Rule_CenterInputs = {};
+export type Inspector_Rule_LeftInputs = {};
+export type Inspector_Rule_No_EffectInputs = {};
+export type Inspector_Rule_No_ScopeInputs = { key: NonNullable<unknown> };
+export type Inspector_Rule_RightInputs = {};
+export type Inspector_Rule_StretchInputs = {};
+export type Inspector_Rule_TopInputs = {};
+export type Inspector_Run_AddInputs = {};
+export type Inspector_Run_Add_TitleInputs = {};
+export type Inspector_Run_BoldInputs = {};
+export type Inspector_Run_Bold_MarkInputs = {};
+export type Inspector_Run_ColorInputs = {};
+export type Inspector_Run_LinkInputs = {};
+export type Inspector_Run_Link_TitleInputs = {};
+export type Inspector_Run_RemoveInputs = {};
+export type Inspector_Run_TextInputs = {};
+export type Inspector_ScopeInputs = {};
+export type Inspector_ScreenInputs = {};
+export type Inspector_Screen_PlaceInputs = { name: NonNullable<unknown> };
+export type Inspector_SharedInputs = {};
+export type Inspector_Show_OnInputs = {};
+export type Inspector_Shown_OnInputs = { device: NonNullable<unknown> };
+export type Inspector_SizingInputs = {};
+export type Inspector_Sizing_FillInputs = {};
+export type Inspector_Sizing_FixedInputs = {};
+export type Inspector_Sizing_Hint_FillInputs = {};
+export type Inspector_Sizing_Hint_FixedInputs = {};
+export type Inspector_Sizing_Hint_HugInputs = {};
+export type Inspector_Sizing_HugInputs = {};
+export type Inspector_SlotInputs = {};
+export type Inspector_Slot_ExampleInputs = {};
+export type Inspector_Slot_NameInputs = {};
+export type Inspector_Slot_NoteInputs = {};
+export type Inspector_Slot_OfInputs = { name: NonNullable<unknown> };
+export type Inspector_Space_XInputs = {};
+export type Inspector_Space_X_TitleInputs = {};
+export type Inspector_Space_YInputs = {};
+export type Inspector_Space_Y_TitleInputs = {};
+export type Inspector_SpacingInputs = {};
+export type Inspector_Start_ScreenInputs = {};
+export type Inspector_StateInputs = {};
+export type Inspector_TextInputs = {};
+export type Inspector_Text_AlignInputs = {};
+export type Inspector_Text_CenterInputs = {};
+export type Inspector_Text_LeftInputs = {};
+export type Inspector_Text_RightInputs = {};
+export type Inspector_To_LayersInputs = {};
+export type Inspector_To_Layers_FailedInputs = {};
+export type Inspector_To_Layers_TitleInputs = {};
+export type Inspector_Track_CoveredInputs = { title: NonNullable<unknown> };
+export type Inspector_Track_KeyInputs = {};
+export type Inspector_Track_LabelInputs = {};
+export type Inspector_Track_NewInputs = {};
+export type Inspector_Track_PlaceholderInputs = {};
+export type Inspector_Track_RemoveInputs = { ref: NonNullable<unknown> };
+export type Inspector_Type_EllipseInputs = {};
+export type Inspector_Type_FrameInputs = {};
+export type Inspector_Type_IconInputs = {};
+export type Inspector_Type_ImageInputs = {};
+export type Inspector_Type_RectInputs = {};
+export type Inspector_Type_TextInputs = {};
+export type Inspector_WInputs = {};
+export type Inspector_WeightInputs = {};
+export type Inspector_Weight_100Inputs = {};
+export type Inspector_Weight_200Inputs = {};
+export type Inspector_Weight_300Inputs = {};
+export type Inspector_Weight_400Inputs = {};
+export type Inspector_Weight_500Inputs = {};
+export type Inspector_Weight_600Inputs = {};
+export type Inspector_Weight_700Inputs = {};
+export type Inspector_Weight_800Inputs = {};
+export type Inspector_Weight_900Inputs = {};
+export type Inspector_WidthInputs = {};
+export type Inspector_WrapInputs = {};
 export type Key_CtrlInputs = {};
 export type LanguageInputs = {};
-export type Language_DeInputs = {};
-export type Language_EnInputs = {};
 export type Language_FrInputs = {};
 export type Language_NlInputs = {};
 export type Language_TitleInputs = {};
@@ -11361,14 +14863,27 @@ export type Preview_DarkInputs = {};
 export type Preview_EmptyInputs = {};
 export type Preview_LanguageInputs = {};
 export type Preview_LightInputs = {};
+export type Preview_No_FrameInputs = { name: NonNullable<unknown> };
+export type Preview_OtherwiseInputs = {};
+export type Preview_Record_HintInputs = {};
+export type Preview_RecordingInputs = {};
 export type Preview_RegionInputs = {};
 export type Preview_ScreenInputs = {};
 export type Preview_Size_TitleInputs = { names: NonNullable<unknown> };
 export type Preview_StateInputs = {};
+export type Preview_Step_BeforeInputs = {};
+export type Preview_Step_NextInputs = {};
+export type Preview_Story_ElsewhereInputs = { name: NonNullable<unknown> };
+export type Preview_Story_EmptyInputs = {};
+export type Preview_Story_EndInputs = {};
+export type Preview_Story_No_ScreenInputs = { name: NonNullable<unknown> };
+export type Preview_Story_No_WayInputs = { from: NonNullable<unknown>, to: NonNullable<unknown> };
+export type Preview_Story_PlaceInputs = { step: NonNullable<unknown>, count: NonNullable<unknown> };
 export type Preview_ThemeInputs = {};
 export type Preview_TitleInputs = {};
 export type Preview_ViewportInputs = {};
 export type Preview_Viewport_TitleInputs = {};
+export type Preview_WhenInputs = { condition: NonNullable<unknown> };
 export type Preview_WidthInputs = {};
 export type Preview_Width_TitleInputs = {};
 export type Project_FileInputs = {};
@@ -11966,6 +15481,43 @@ export type Track_Typed_PageInputs = {};
 export type Track_Typed_ProjectInputs = {};
 export type Track_UnreadableInputs = { reason: NonNullable<unknown> };
 export type Try_AgainInputs = {};
+export type Ui_Days_AgoInputs = { count: NonNullable<unknown> };
+export type Ui_Device_DesignInputs = {};
+export type Ui_Device_DesktopInputs = {};
+export type Ui_Device_In_Text_DesignInputs = {};
+export type Ui_Device_In_Text_DesktopInputs = {};
+export type Ui_Device_In_Text_PhoneInputs = {};
+export type Ui_Device_In_Text_TabletInputs = {};
+export type Ui_Device_PhoneInputs = {};
+export type Ui_Device_TabletInputs = {};
+export type Ui_DoneInputs = {};
+export type Ui_Field_AutoInputs = {};
+export type Ui_Field_OpacityInputs = {};
+export type Ui_Hours_AgoInputs = { count: NonNullable<unknown> };
+export type Ui_Just_NowInputs = {};
+export type Ui_Key_AltInputs = {};
+export type Ui_Key_CtrlInputs = {};
+export type Ui_Key_DeleteInputs = {};
+export type Ui_Key_EnterInputs = {};
+export type Ui_Key_ShiftInputs = {};
+export type Ui_Key_SpaceInputs = {};
+export type Ui_Level_NoteInputs = {};
+export type Ui_LoadingInputs = {};
+export type Ui_Loading_ChangesInputs = {};
+export type Ui_Loading_Code_ScreensInputs = {};
+export type Ui_Loading_DiffInputs = {};
+export type Ui_Loading_DocInputs = {};
+export type Ui_Loading_DocsInputs = {};
+export type Ui_Loading_FoldersInputs = {};
+export type Ui_Loading_HistoryInputs = {};
+export type Ui_Loading_Icon_SetsInputs = {};
+export type Ui_Loading_IconsInputs = {};
+export type Ui_Loading_ProjectsInputs = {};
+export type Ui_Loading_RequirementsInputs = {};
+export type Ui_Loading_VersionsInputs = {};
+export type Ui_Loading_Web_PageInputs = {};
+export type Ui_Look_UnsetInputs = {};
+export type Ui_Minutes_AgoInputs = { count: NonNullable<unknown> };
 export type Ui_SchemaInputs = {};
 export type UndoInputs = {};
 export type Undo_HistoryInputs = {};

@@ -8,6 +8,7 @@ import { createCompareView } from "../features/versions/compare-view.ts";
 import { errorMessage } from "../shared/text.ts";
 import { parseInProject } from "./storage.ts";
 import { toast } from "./toast.ts";
+import { m } from "./i18n.ts";
 
 export interface Version {
   label: string;
@@ -34,7 +35,7 @@ export function createComparisons(editor: Editor): Comparisons {
 
   /** Compares another version with the open design, from which single screens can be taken over. */
   function compareWithOpen(title: string, other: Version, isOtherNewer: boolean): void {
-    const mine: Version = { label: "Open design", doc: editor.doc };
+    const mine: Version = { label: m.app_compare_open(), doc: editor.doc };
     const [before, after] = isOtherNewer ? [mine, other] : [other, mine];
     const wantedSide = isOtherNewer ? "after" : "before";
     const currentSide = isOtherNewer ? "before" : "after";
@@ -43,7 +44,7 @@ export function createComparisons(editor: Editor): Comparisons {
       before,
       after,
       take: {
-        label: isOtherNewer ? "Take this screen over" : "Restore this screen",
+        label: isOtherNewer ? m.app_compare_take_screen() : m.app_compare_restore_screen(),
         run: (change) => {
           const [current, wanted] = isOtherNewer ? [change.before, change.after] : [change.after, change.before];
           editor.update((doc) => {
@@ -54,11 +55,11 @@ export function createComparisons(editor: Editor): Comparisons {
             } else if (current) doc.root = doc.root.filter((node) => node.id !== current.id);
           });
           mine.doc = editor.doc;
-          toast(wanted ? `Took over ${change.name}` : `Removed ${change.name}`, "success");
+          toast(wanted ? m.app_compare_took({ name: change.name }) : m.app_compare_removed({ name: change.name }), "success");
         },
       },
       takeLayer: {
-        label: isOtherNewer ? "Take this layer" : "Restore this layer",
+        label: isOtherNewer ? m.app_compare_take_layer() : m.app_compare_restore_layer(),
         run: (screen, change) => {
           let applied = false;
           editor.update((doc) => {
@@ -67,7 +68,8 @@ export function createComparisons(editor: Editor): Comparisons {
           });
           mine.doc = editor.doc;
           const name = change.path.split(" / ").pop() ?? change.path;
-          toast(applied ? `${isOtherNewer ? "Took over" : "Restored"} ${name}` : `Could not apply ${name}`, applied ? "success" : "error");
+          if (!applied) toast(m.app_compare_not_applied({ name }), "error");
+          else toast(isOtherNewer ? m.app_compare_took({ name }) : m.app_compare_restored({ name }), "success");
         },
       },
     });
@@ -76,21 +78,21 @@ export function createComparisons(editor: Editor): Comparisons {
   async function compareWithSaved(): Promise<void> {
     const { file } = editor;
     if (!file) {
-      toast("This design is not part of a project yet", "warning");
+      toast(m.app_compare_no_project(), "warning");
       return;
     }
     try {
       const { text } = await readProjectFile(file.project, file.path);
-      compareWithOpen("Changes since the last save", { label: "Saved", doc: await parseInProject(file.project, file.path, text) }, false);
+      compareWithOpen(m.app_compare_saved_title(), { label: m.app_compare_saved(), doc: await parseInProject(file.project, file.path, text) }, false);
     } catch (error) {
-      toast(`Could not read the saved design: ${errorMessage(error)}`, "error");
+      toast(m.app_compare_saved_unreadable({ error: errorMessage(error) }), "error");
     }
   }
 
   return {
     withOpen: compareWithOpen,
     withVersion: (entry, doc) =>
-      compareWithOpen(`${entry.subject} · ${new Date(entry.date).toLocaleString()}`, { label: `Version ${entry.short}`, doc }, false),
+      compareWithOpen(`${entry.subject} · ${new Date(entry.date).toLocaleString()}`, { label: m.app_compare_version({ name: entry.short }), doc }, false),
     withSaved: compareWithSaved,
     between(title, before, after) {
       if (after.doc === editor.doc) compareWithOpen(title, before, true);

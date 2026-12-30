@@ -1,6 +1,6 @@
 // Reads what stands beside the layers: data schemas, comments and user stories.
 
-import { type Comment, type CommentReply, type DesignDoc, newCommentId, nextId, type Story, type UiModuleMeta } from "../model.ts";
+import { type Comment, type CommentReply, type DesignDoc, newCommentId, nextId, OWN_AUTHOR, type Story, type UiModuleMeta } from "../model.ts";
 import { LANGUAGE } from "../i18n.ts";
 import { braceDepth, parseNumber, readQuoted, readStoryLine } from "./text.ts";
 import { fail } from "./words.ts";
@@ -71,7 +71,7 @@ export function parseComment(doc: DesignDoc, lines: readonly string[], index: nu
     x: parseNumber(first[1], lineNo),
     y: parseNumber(first[2], lineNo),
     text: "",
-    author: "You",
+    author: OWN_AUTHOR,
     resolved: false,
   };
   let rest = first[3] ?? "";

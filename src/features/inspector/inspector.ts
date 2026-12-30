@@ -27,6 +27,16 @@ import { renderSelectionInspector } from "./several.ts";
 import { renderSizingInspector } from "./sizing.ts";
 import { renderTextInspector } from "./text.ts";
 import { trackingField } from "./tracking-field.ts";
+import { m } from "../../paraglide/messages.js";
+
+const LAYER_TYPES: Record<DesignNode["type"], () => string> = {
+  frame: m.inspector_type_frame,
+  rect: m.inspector_type_rect,
+  ellipse: m.inspector_type_ellipse,
+  text: m.inspector_type_text,
+  icon: m.inspector_type_icon,
+  image: m.inspector_type_image,
+};
 
 /** Shows the position and size of a layer while it is dragged, without rebuilding the inspector. */
 export function syncInspectorGeometry(editor: Editor, container: HTMLElement): void {
@@ -108,7 +118,7 @@ function renderLayer(editor: Editor, container: HTMLElement, node: DesignNode, f
   renderSizingInspector(editor, container, node);
   renderResponsiveInspector(editor, container, node, framework);
   const covered = node.tracks?.length ?? 0;
-  section(container, "Requirements", { open: covered > 0, hint: covered > 0 ? String(covered) : "" }).append(trackingField(editor, [node.id]));
+  section(container, m.inspector_requirements(), { open: covered > 0, hint: covered > 0 ? String(covered) : "" }).append(trackingField(editor, [node.id]));
   renderJsonFormsInspector(editor, container, node);
 }
 
@@ -118,11 +128,11 @@ function renderTitle(editor: Editor, node: DesignNode): HTMLElement {
   const kind = glyph(node.type === "image" ? "image" : `layer-${node.type}`);
   kind.removeAttribute("aria-hidden");
   kind.setAttribute("role", "img");
-  kind.setAttribute("aria-label", node.type);
+  kind.setAttribute("aria-label", LAYER_TYPES[node.type]());
   const name = el("input", "insp-name");
   name.defaultValue = node.name;
   name.title = node.name;
-  name.setAttribute("aria-label", "Layer name");
+  name.setAttribute("aria-label", m.inspector_layer_name());
   name.addEventListener("change", () => {
     editor.update((doc) => {
       const target = findNode(doc.root, node.id);
@@ -130,36 +140,36 @@ function renderTitle(editor: Editor, node: DesignNode): HTMLElement {
     });
   });
   const action = (icon: Glyph, label: string, run: () => void, hint = label): HTMLButtonElement => glyphButton("btn btn-ghost btn-xs", icon, label, hint, run);
-  const lock = action(node.locked ? "lock" : "unlock", node.locked ? "Unlock layer" : "Lock layer", () =>
+  const lock = action(node.locked ? "lock" : "unlock", node.locked ? m.layers_unlock() : m.layers_lock(), () =>
     editor.update((doc) => {
       const target = findNode(doc.root, node.id);
       if (!target) return;
       if (target.locked) delete target.locked;
       else target.locked = true;
-    }, "Changed lock"),
+    }, m.inspector_lock_step()),
   );
   lock.setAttribute("aria-pressed", String(node.locked === true));
   title.append(kind, name, lock);
-  if (componentObstacle(editor.doc, node.id) === null) title.append(action("component", "Create component", () => createComponent(editor)));
+  if (componentObstacle(editor.doc, node.id) === null) title.append(action("component", m.inspector_create_component(), () => createComponent(editor)));
   title.append(
-    action("duplicate", "Duplicate", () => duplicateSelection(editor)),
-    action("trash", "Delete", () => deleteSelection(editor), "Delete (Del)"),
+    action("duplicate", m.inspector_duplicate(), () => duplicateSelection(editor)),
+    action("trash", m.inspector_delete(), () => deleteSelection(editor), m.inspector_delete_title()),
   );
   return title;
 }
 
 function renderAppearance(editor: Editor, container: HTMLElement, node: DesignNode): void {
-  const appearance = section(container, "Appearance");
+  const appearance = section(container, m.inspector_appearance());
   const fill = colorField(editor, node.fill, (value) =>
     updateSelected(editor, (target) => {
       target.fill = value;
     }),
   );
-  fill.prepend(el("span", "", "Fill"));
+  fill.prepend(el("span", "", m.inspector_fill()));
   const row = el("div", "insp-row");
   row.append(
     inRange(
-      numberField("Radius", node.radius, (value) =>
+      numberField(m.inspector_radius(), node.radius, (value) =>
         updateSelected(editor, (target) => {
           target.radius = Math.max(0, value);
         }),
@@ -177,37 +187,38 @@ function renderAppearance(editor: Editor, container: HTMLElement, node: DesignNo
 
 /** Position and size, and centering in the parent frame. */
 function renderGeometry(editor: Editor, container: HTMLElement, node: DesignNode): void {
-  const geometry = section(container, "Position and size");
+  const geometry = section(container, m.inspector_position_size());
   const grid = el("div", "insp-row insp-geometry");
-  const field = (key: "x" | "y" | "w" | "h", least?: number): HTMLElement => {
-    const label = key.toUpperCase();
+  const field = (key: "x" | "y" | "w" | "h", label: string, least?: number): HTMLElement => {
     const made = numberField(label, node[key], (value) =>
       updateSelected(editor, (target) => {
         target[key] = least === undefined ? value : Math.max(least, value);
       }),
     );
-    made.dataset.geometry = label;
+    made.dataset.geometry = key.toUpperCase();
     return least === undefined ? made : inRange(made, least);
   };
-  const center = (axis: "x" | "y", label: string): HTMLElement =>
-    glyphButton("btn btn-ghost btn-xs", `center-${axis}`, label, `${label} in the parent frame`, () =>
-      editor.update((doc) => centerInParent(doc, node.id, axis)),
-    );
+  const center = (axis: "x" | "y", label: string, title: string): HTMLElement =>
+    glyphButton("btn btn-ghost btn-xs", `center-${axis}`, label, title, () => editor.update((doc) => centerInParent(doc, node.id, axis)));
   const canCenter = centeringParent(editor.doc, node.id) !== null;
   grid.classList.toggle("with-centering", canCenter);
-  grid.append(field("x"), field("y"), ...(canCenter ? [center("x", "Center horizontally")] : []));
-  grid.append(field("w", 1), field("h", 1), ...(canCenter ? [center("y", "Center vertically")] : []));
+  grid.append(field("x", "X"), field("y", "Y"), ...(canCenter ? [center("x", m.inspector_center_h(), m.inspector_center_h_title())] : []));
+  grid.append(
+    field("w", m.inspector_w(), 1),
+    field("h", m.inspector_h(), 1),
+    ...(canCenter ? [center("y", m.inspector_center_v(), m.inspector_center_v_title())] : []),
+  );
   geometry.append(grid);
 }
 
 function emptyHint(): HTMLElement {
   const empty = el("div", "insp-empty");
   empty.innerHTML =
-    '<p class="insp-empty-hint">Select a layer to edit it.</p>' +
+    `<p class="insp-empty-hint">${m.inspector_empty_hint()}</p>` +
     (showsShortcuts()
-      ? '<div class="insp-empty-keys"><kbd>V</kbd> select &nbsp; <kbd>R</kbd> rectangle &nbsp; <kbd>T</kbd> text<br />' +
-        "<kbd>Space</kbd>+drag to pan &nbsp; <kbd>Ctrl</kbd>+scroll to zoom<br />" +
-        "<kbd>?</kbd> all shortcuts</div>"
+      ? `<div class="insp-empty-keys"><kbd>V</kbd> ${m.inspector_empty_select()} &nbsp; <kbd>R</kbd> ${m.inspector_empty_rectangle()} &nbsp; <kbd>T</kbd> ${m.inspector_empty_text()}<br />` +
+        `<kbd>${m.ui_key_space()}</kbd>+${m.inspector_empty_pan()} &nbsp; <kbd>${m.ui_key_ctrl()}</kbd>+${m.inspector_empty_zoom()}<br />` +
+        `<kbd>?</kbd> ${m.inspector_empty_shortcuts()}</div>`
       : "");
   return empty;
 }

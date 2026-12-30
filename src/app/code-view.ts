@@ -11,6 +11,7 @@ import { $ } from "./page.ts";
 import { parseInProject } from "./storage.ts";
 import { toast } from "./toast.ts";
 import type { View } from "./views.ts";
+import { m } from "./i18n.ts";
 
 export function createCodeView(editor: Editor): View {
   const codeInput = createCodeField($<HTMLTextAreaElement>("#code-input"), {
@@ -30,12 +31,12 @@ export function createCodeView(editor: Editor): View {
   /** Shows the design as text, but keeps text that was typed and not applied yet. */
   function showCode(): void {
     const text = serializeDesign(editor.doc);
-    const name = editor.file ? `${editor.file.project}/${editor.file.path}` : `${editor.doc.name || "Untitled"}.slate`;
+    const name = editor.file ? `${editor.file.project}/${editor.file.path}` : `${editor.doc.name || m.app_untitled()}.slate`;
     const isSame = name === shownCodeName;
     shownCodeName = $("#code-file-name").textContent = name;
     say(codeError, "");
     if (!isSame || codeInput.value === shownCode || codeInput.value === text) codeInput.value = shownCode = text;
-    else if (text !== shownCode) say(codeError, "The design changed since you typed this. Apply replaces it, Revert drops your text.", "warning");
+    else if (text !== shownCode) say(codeError, m.app_code_changed(), "warning");
   }
 
   async function applyCode(): Promise<void> {
@@ -47,9 +48,9 @@ export function createCodeView(editor: Editor): View {
     try {
       const { file } = editor;
       const doc = file ? await parseInProject(file.project, file.path, codeInput.value) : await parseWithLibraries(codeInput.value, null, async () => null);
-      editor.replaceDoc(doc, { label: "Applied code" });
+      editor.replaceDoc(doc, { label: m.app_code_step() });
       revertCode();
-      toast("Design updated from code", "success");
+      toast(m.app_code_applied(), "success");
     } catch (error) {
       say(codeError, errorMessage(error), "error");
     }

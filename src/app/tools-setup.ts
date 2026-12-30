@@ -4,6 +4,7 @@
 import { createSetup } from "../features/setup/setup.ts";
 import { isReview } from "./page.ts";
 import { readLocal, writeLocal } from "./storage.ts";
+import { m } from "./i18n.ts";
 
 const ASKED_KEY = "slate.setup";
 
@@ -29,15 +30,15 @@ export function createToolsSetup(): ToolsSetup {
   return {
     async firstStart() {
       if (isReview || readLocal(ASKED_KEY)) return;
-      const found = await setup.offer(["git", "latex"], "Set up Slate");
+      const found = await setup.offer(["git", "latex"], m.app_setup_title());
       if (found === null) return;
       hasAskedForGit = true;
       writeLocal(ASKED_KEY, "asked");
     },
     async forVersions() {
-      if (!hasAskedForGit) await askForGit("Keep versions with Git?");
+      if (!hasAskedForGit) await askForGit(m.app_setup_versions());
     },
-    forPushing: () => askForGit("Pushing needs Git"),
-    forDocuments: async () => (await setup.offer(["latex"], "PDF documents need LaTeX")) === true,
+    forPushing: () => askForGit(m.app_setup_pushing()),
+    forDocuments: async () => (await setup.offer(["latex"], m.app_setup_documents())) === true,
   };
 }

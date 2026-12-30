@@ -55,7 +55,7 @@ export function createAutoSave(
         lastKeptAt = Date.now();
         savedRevision = Math.max(savedRevision, revision);
       } catch {
-        if (isKept) toast("This design is too big to keep in the browser - save it to a project or a file", "warning");
+        if (isKept) toast(m.app_save_too_big(), "warning");
         isKept = false;
       }
       changed();
@@ -87,7 +87,7 @@ export function createAutoSave(
     keepInBrowser(text, revision);
     session.check(text);
     const step = editor.history().find((item) => item.current)?.label;
-    void recoveryStore.record(text, { name: editor.doc.name, label: step && step !== "Start" ? step : "Autosave" }).then((isTaken) => {
+    void recoveryStore.record(text, { name: editor.doc.name, label: step && step !== "Start" ? step : m.app_save_autosave() }).then((isTaken) => {
       if (isTaken) {
         lastSnapshotAt = Date.now();
         snapshotTaken();

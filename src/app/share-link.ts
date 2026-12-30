@@ -8,6 +8,7 @@ import { devices } from "../core/devices.ts";
 import { viewports } from "../core/viewport.ts";
 import { isLoopbackHostname } from "../shared/live-protocol.ts";
 import { preferredShareUrl, type ServerNetworkInfo } from "../shared/network.ts";
+import { viewportName } from "../ui/device-names.ts";
 import { el } from "../ui/dom.ts";
 import { createDialog } from "../ui/dialog.ts";
 import { m } from "./i18n.ts";
@@ -181,7 +182,7 @@ export function openShareOptions(editor: Editor): void {
   viewportSelect.append(option(m.share_as_designed(), ""));
   for (const preset of viewports(devices())) {
     if (preset.size === null) continue;
-    viewportSelect.append(option(`${preset.label} · ${preset.size.w} × ${preset.size.h}`, preset.id));
+    viewportSelect.append(option(`${viewportName(preset)} · ${preset.size.w} × ${preset.size.h}`, preset.id));
   }
   viewportLabel.append(viewportSelect);
 

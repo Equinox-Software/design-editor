@@ -1,6 +1,6 @@
 // Comments on the canvas: the pins, the panel and the field for a new one.
 
-import { newCommentId } from "../core/model.ts";
+import { newCommentId, OWN_AUTHOR } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { renderMarkdown } from "../exchange/markdown.ts";
 import { renderMermaid } from "../exchange/mermaid.ts";
@@ -56,7 +56,7 @@ export function createCommentsPanel(editor: Editor, viewport: HTMLElement, overl
     event.preventDefault();
     const text = commentText.value.trim();
     if (!text || !pendingComment) return;
-    const pin = { id: newCommentId(), x: pendingComment.x, y: pendingComment.y, text, resolved: false, author: "You" };
+    const pin = { id: newCommentId(), x: pendingComment.x, y: pendingComment.y, text, resolved: false, author: OWN_AUTHOR };
     editor.update((doc) => {
       (doc.comments ??= []).push(pin);
     });

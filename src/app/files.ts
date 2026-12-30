@@ -14,6 +14,7 @@ import { downloadText } from "./downloads.ts";
 import { $ } from "./page.ts";
 import { toast } from "./toast.ts";
 import type { Views } from "./views.ts";
+import { m } from "./i18n.ts";
 
 export interface Files {
   /** Saves to the project the design was opened from; any other design becomes a .slate file. */
@@ -32,12 +33,12 @@ export function createFiles(editor: Editor, session: FileSession, camera: Camera
   async function openLocalFile(file: File): Promise<void> {
     try {
       const doc = await readDesignFile(file.name, await file.text());
-      editor.replaceDoc(doc, { file: null, label: isFormFile(file.name) ? "Opened form" : "Opened file" });
+      editor.replaceDoc(doc, { file: null, label: isFormFile(file.name) ? m.app_opened_form_step() : m.app_opened_file_step() });
       views.open("canvas");
       camera.fitDesign();
-      toast(`Opened ${file.name}`);
+      toast(m.toast_opened_file({ name: file.name }));
     } catch (error) {
-      toast(`Could not open: ${errorMessage(error)}`, "error");
+      toast(m.toast_could_not_open({ error: errorMessage(error) }), "error");
     }
   }
 
@@ -49,12 +50,12 @@ export function createFiles(editor: Editor, session: FileSession, camera: Camera
   openLaunchedFiles((file) => void openLocalFile(file));
 
   function newDesign(): void {
-    const doc = createDoc("Untitled");
+    const doc = createDoc();
     addScreen(doc, "Home");
-    editor.replaceDoc(doc, { file: null, label: "New design" });
+    editor.replaceDoc(doc, { file: null, label: m.app_new_design_step() });
     views.open("canvas");
     camera.fitDesign();
-    toast(showsShortcuts() ? `New design - ${keys("Z")} brings the last one back` : "New design - Undo brings the last one back");
+    toast(showsShortcuts() ? m.toast_new_design({ key: keys("Z") }) : m.app_new_design_undo());
   }
 
   return {

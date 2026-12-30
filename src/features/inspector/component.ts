@@ -8,12 +8,26 @@ import { el } from "../../ui/dom.ts";
 import { checkboxField, colorField, ghostButton, labeledSelect, numberField, section, textField } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";
 import { glyphButton, type Glyph } from "../../ui/glyphs.ts";
+import { m } from "../../paraglide/messages.js";
+
+const PROPERTY_TYPES: Record<ComponentProperty["type"], () => string> = {
+  text: m.inspector_property_type_text,
+  image: m.inspector_property_type_image,
+  color: m.inspector_property_type_color,
+  boolean: m.inspector_property_type_boolean,
+  size: m.inspector_property_type_size,
+};
+
+function copyNote(name: string, count: number): string {
+  if (count === 0) return m.inspector_copy_of({ name });
+  return count === 1 ? m.inspector_copy_of_one({ name }) : m.inspector_copy_of_many({ name, count });
+}
 
 /** What a main version or a copy can do; offered for the parts of a copy too. */
 export function renderComponentInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
   const copy = selectedCopy(editor);
   if (!node.master && !copy) return;
-  const target = section(container, "Component");
+  const target = section(container, m.inspector_component());
   const note = el("p", "insp-note");
   const actions = el("div", "insp-buttons");
   const button = (icon: Glyph, label: string, run: () => void, isDisabled = false): void => {
@@ -24,19 +38,19 @@ export function renderComponentInspector(editor: Editor, container: HTMLElement,
   if (copy) {
     const master = mastersOf(editor.doc).get(copy.instance!);
     const count = countOverrides(editor, copy);
-    note.textContent = `Copy of ${copy.instance}${count > 0 ? `, ${count} ${count === 1 ? "layer" : "layers"} set differently` : ""}. Texts, colors and links can differ; the rest follows the main version.`;
-    button("target", "Go to main version", () => {
+    note.textContent = copyNote(copy.instance!, count);
+    button("target", m.inspector_go_to_main(), () => {
       if (master) window.dispatchEvent(new CustomEvent("editor:jump", { detail: { id: master.id } }));
     });
-    button("restore", "Reset changes", () => resetCopy(editor, copy.id), count === 0 && copy.w === master?.w && copy.h === master?.h);
-    button("unlink", "Detach copy", () => detachCopy(editor, copy.id));
+    button("restore", m.inspector_reset_changes(), () => resetCopy(editor, copy.id), count === 0 && copy.w === master?.w && copy.h === master?.h);
+    button("unlink", m.menu_detach_copy(), () => detachCopy(editor, copy.id));
     target.append(note, actions);
     if (master?.properties?.length) renderCopyProperties(editor, container, copy, master);
     return;
   }
 
   target.appendChild(
-    textField("Name", node.master!, (value) => {
+    textField(m.inspector_component_name(), node.master!, (value) => {
       const name = value.trim();
       if (!name || name === node.master || mastersOf(editor.doc).has(name)) {
         editor.emit();
@@ -47,23 +61,23 @@ export function renderComponentInspector(editor: Editor, container: HTMLElement,
       });
     }),
   );
-  note.textContent = "Every change here is made in all copies as well.";
-  button("detach", "Dissolve component", () => dissolveComponent(editor, node.master!));
+  note.textContent = m.inspector_main_note();
+  button("detach", m.menu_dissolve_component(), () => dissolveComponent(editor, node.master!));
   target.append(note, actions);
   renderMasterProperties(editor, container, node);
 }
 
 /** Named properties of a main version, with defaults and variant options. */
 function renderMasterProperties(editor: Editor, container: HTMLElement, master: DesignNode): void {
-  const box = section(container, "Properties");
+  const box = section(container, m.inspector_properties());
   const hint = el("p", "insp-note");
-  hint.textContent = "Copies can set these values without losing the link to the main version.";
+  hint.textContent = m.inspector_properties_note();
   box.appendChild(hint);
   const properties = master.properties ?? [];
   const keys = [...partKeys(master)].map(([key, part]) => [key, part] as const);
   const partOptions: Array<[string, string]> = [
-    ["", "(main layer)"],
-    ...keys.map(([key, part]) => [key, part.slot ? `${key} · slot ${part.slot}` : key] as [string, string]),
+    ["", m.inspector_main_layer()],
+    ...keys.map(([key, part]) => [key, part.slot ? m.inspector_part_slot({ part: key, slot: part.slot }) : key] as [string, string]),
   ];
 
   const update = (mutate: (list: ComponentProperty[], target: DesignNode) => void): void => {
@@ -91,8 +105,8 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
     const nameInput = el("input", "input input-xs");
     nameInput.type = "text";
     nameInput.value = property.name;
-    nameInput.title = "Property name";
-    nameInput.setAttribute("aria-label", "Property name");
+    nameInput.title = m.inspector_property_name();
+    nameInput.setAttribute("aria-label", m.inspector_property_name());
     nameInput.addEventListener("change", () => {
       const next = nameInput.value.trim();
       if (!next || (next !== property.name && properties.some((entry) => entry.name === next))) {
@@ -115,12 +129,12 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
       });
     });
     const typeSelect = el("select", "select select-xs");
-    typeSelect.title = "Property type";
-    typeSelect.setAttribute("aria-label", "Property type");
-    for (const type of ["text", "image", "color", "boolean", "size"] as const) {
+    typeSelect.title = m.inspector_property_type();
+    typeSelect.setAttribute("aria-label", m.inspector_property_type());
+    for (const [type, label] of Object.entries(PROPERTY_TYPES)) {
       const option = document.createElement("option");
       option.value = type;
-      option.textContent = type;
+      option.textContent = label();
       if (type === property.type) option.selected = true;
       typeSelect.appendChild(option);
     }
@@ -130,8 +144,8 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
       }),
     );
     const partSelect = el("select", "select select-xs");
-    partSelect.title = "Layer the property sets";
-    partSelect.setAttribute("aria-label", "Property part");
+    partSelect.title = m.inspector_property_part_title();
+    partSelect.setAttribute("aria-label", m.inspector_property_part());
     for (const [value, label] of partOptions) {
       const option = document.createElement("option");
       option.value = value;
@@ -143,7 +157,7 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
     if (property.part && !partOptions.some(([value]) => value === property.part)) {
       const option = document.createElement("option");
       option.value = property.part;
-      option.textContent = `${property.part} (missing)`;
+      option.textContent = m.inspector_missing({ name: property.part });
       option.selected = true;
       partSelect.appendChild(option);
     }
@@ -157,10 +171,10 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
 
     const fieldInput = el("input", "input input-xs");
     fieldInput.type = "text";
-    fieldInput.placeholder = "field (auto)";
+    fieldInput.placeholder = m.inspector_property_field_auto();
     fieldInput.value = property.field ?? "";
-    fieldInput.title = "Field on that layer";
-    fieldInput.setAttribute("aria-label", "Property field");
+    fieldInput.title = m.inspector_property_field_title();
+    fieldInput.setAttribute("aria-label", m.inspector_property_field());
     fieldInput.addEventListener("change", () =>
       update((list) => {
         const field = fieldInput.value.trim();
@@ -172,7 +186,7 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
 
     if (property.type === "boolean") {
       card.appendChild(
-        checkboxField("Default", property.default === true, (value) =>
+        checkboxField(m.inspector_default(), property.default === true, (value) =>
           update((list) => {
             list[index].default = value;
           }),
@@ -189,10 +203,10 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
     } else {
       const defaultInput = el("input", "input input-xs");
       defaultInput.type = "text";
-      defaultInput.placeholder = "default";
+      defaultInput.placeholder = m.inspector_default_placeholder();
       defaultInput.value = property.default === undefined ? "" : String(property.default);
-      defaultInput.title = "Default value";
-      defaultInput.setAttribute("aria-label", "Property default");
+      defaultInput.title = m.inspector_default_value();
+      defaultInput.setAttribute("aria-label", m.inspector_property_default());
       defaultInput.addEventListener("change", () => {
         const raw = defaultInput.value.trim();
         update((list) => {
@@ -206,10 +220,10 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
 
     const optionsInput = el("input", "input input-xs");
     optionsInput.type = "text";
-    optionsInput.placeholder = "options: small, medium, large";
+    optionsInput.placeholder = m.inspector_property_options_example();
     optionsInput.value = (property.options ?? []).join(", ");
-    optionsInput.title = "Variant options, separated by commas";
-    optionsInput.setAttribute("aria-label", "Property options");
+    optionsInput.title = m.inspector_property_options_title();
+    optionsInput.setAttribute("aria-label", m.inspector_property_options());
     optionsInput.addEventListener("change", () =>
       update((list) => {
         const options = optionsInput.value
@@ -224,10 +238,10 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
 
     const valuesInput = el("input", "input input-xs");
     valuesInput.type = "text";
-    valuesInput.placeholder = 'values: {"small":12}';
+    valuesInput.placeholder = m.inspector_property_values_example({ example: '{"small":12}' });
     valuesInput.value = property.values ? JSON.stringify(property.values) : "";
-    valuesInput.title = "Map options to layer values as JSON";
-    valuesInput.setAttribute("aria-label", "Property values");
+    valuesInput.title = m.inspector_property_values_title();
+    valuesInput.setAttribute("aria-label", m.inspector_property_values());
     valuesInput.addEventListener("change", () => {
       const raw = valuesInput.value.trim();
       if (raw === "") {
@@ -253,7 +267,7 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
     card.appendChild(valuesInput);
 
     card.appendChild(
-      ghostButton("×", "Remove property", () =>
+      ghostButton("×", m.inspector_remove_property(), () =>
         update((list) => {
           list.splice(index, 1);
         }),
@@ -264,7 +278,7 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
 
   const add = el("div", "insp-actions");
   add.appendChild(
-    ghostButton("Add property", "Expose a value copies can set", () => {
+    ghostButton(m.inspector_add_property(), m.inspector_add_property_title(), () => {
       const firstText = keys.find(([, part]) => part.type === "text");
       const firstImage = keys.find(([, part]) => part.image !== undefined);
       const choice = (type: ComponentProperty["type"]): ComponentProperty => {
@@ -297,7 +311,7 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
 
 /** Controls for the property values of one copy. */
 function renderCopyProperties(editor: Editor, container: HTMLElement, copy: DesignNode, master: DesignNode): void {
-  const box = section(container, "Properties");
+  const box = section(container, m.inspector_properties());
   const updateProps = (name: string, value: string | number | boolean | undefined, fallback: string | number | boolean | undefined): void => {
     editor.update((doc) => {
       const target = findNode(doc.root, copy.id);
@@ -342,7 +356,7 @@ function renderCopyProperties(editor: Editor, container: HTMLElement, copy: Desi
         property.name,
         current === undefined ? "" : String(current),
         (value) => updateProps(property.name, value, property.default),
-        property.type === "image" ? "image name" : "",
+        property.type === "image" ? m.inspector_image_name() : "",
       );
       box.appendChild(field);
     }
@@ -362,11 +376,11 @@ export function renderSlotInspector(editor: Editor, container: HTMLElement, node
     ancestor = findParent(editor.doc.root, ancestor.id);
   }
   if (!inMaster && node.slot === undefined) return;
-  const box = section(container, "Slot");
+  const box = section(container, m.inspector_slot());
   if (inMaster) {
     box.appendChild(
       textField(
-        "Slot name",
+        m.inspector_slot_name(),
         node.slot ?? "",
         (value) =>
           updateSelected(editor, (target) => {
@@ -374,15 +388,15 @@ export function renderSlotInspector(editor: Editor, container: HTMLElement, node
             if (name) target.slot = name;
             else delete target.slot;
           }),
-        "content",
+        m.inspector_slot_example(),
       ),
     );
     const hint = el("p", "insp-note");
-    hint.textContent = "Slot frames can be swapped for other content in copies.";
+    hint.textContent = m.inspector_slot_note();
     box.appendChild(hint);
   } else {
     const hint = el("p", "insp-note");
-    hint.textContent = `Slot "${node.slot}" from the main version.`;
+    hint.textContent = m.inspector_slot_of({ name: node.slot! });
     box.appendChild(hint);
   }
 }

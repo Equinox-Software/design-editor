@@ -1,19 +1,28 @@
 // The picture or icon of the selected layer.
 
-import { iconKey, iconLabel, iconName, icons, parseIconRef } from "../../core/icons.ts";
+import { DEFAULT_ICON, iconKey, iconLabel, iconName, icons, parseIconRef } from "../../core/icons.ts";
 import { embedImage } from "../../core/image-embed.ts";
 import { type DesignNode, findNode, findParent, type IconRef, IMAGE_URL, type ImageFit, imageOf } from "../../core/model.ts";
-import { isMuiVariant, MUI_VARIANT_LABELS, MUI_VARIANTS, muiIcon, muiNameOf } from "../../core/mui-icons.ts";
+import { isMuiVariant, MUI_VARIANTS, muiIcon, muiNameOf, type MuiVariant } from "../../core/mui-icons.ts";
 import type { Editor } from "../../core/state.ts";
 import { decodeSvgDataUrl, parseSvgLayers } from "../../exchange/svg-import.ts";
 import { el } from "../../ui/dom.ts";
 import { colorField, ghostButton, labeledSelect, numberField, section, selectField, stepInput, textField } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
+import { m } from "../../paraglide/messages.js";
+
+const ICON_STYLES: Record<MuiVariant, () => string> = {
+  filled: m.inspector_icon_filled,
+  outlined: m.inspector_icon_outlined,
+  rounded: m.inspector_icon_rounded,
+  sharp: m.inspector_icon_sharp,
+  twoTone: m.inspector_icon_two_tone,
+};
 
 /** Picture of the selected image layer: upload, replace, fit, crop or convert. */
 export function renderImageInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
-  const box = section(container, "Image");
+  const box = section(container, m.tool_image());
   const url = imageOf(editor.doc, node);
   const preview = el("div", "insp-image-preview");
   if (url) {
@@ -24,7 +33,8 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
   } else {
     const icon = el("span", "insp-image-empty");
     icon.innerHTML =
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.8 17l5.2-4.4 3.8 3.2 2.6-2.2 3 2.8"/></svg><span>No picture yet</span>';
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.8 17l5.2-4.4 3.8 3.2 2.6-2.2 3 2.8"/></svg>';
+    icon.append(el("span", "", m.inspector_no_picture()));
     preview.appendChild(icon);
   }
   box.appendChild(preview);
@@ -33,7 +43,7 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
   input.type = "file";
   input.accept = "image/png,image/jpeg,image/gif,image/webp,image/svg+xml";
   input.className = "sr-only";
-  input.setAttribute("aria-label", "Choose an image");
+  input.setAttribute("aria-label", m.inspector_choose_image_aria());
   const error = el("div", "insp-image-error");
   error.hidden = true;
   const fail = (message: string): void => {
@@ -42,11 +52,11 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
   };
 
   const actions = el("div", "insp-actions");
-  const pick = ghostButton(url ? "Replace image…" : "Choose image…", "Embed a picture in the design", () => input.click());
+  const pick = ghostButton(url ? m.inspector_replace_image() : m.inspector_choose_image(), m.inspector_choose_image_title(), () => input.click());
   actions.appendChild(pick);
   if (url) {
     actions.appendChild(
-      ghostButton("Remove picture", "Remove the embedded picture", () =>
+      ghostButton(m.inspector_remove_picture(), m.inspector_remove_picture_title(), () =>
         updateSelected(editor, (target) => {
           delete target.image;
         }),
@@ -57,11 +67,11 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
 
   box.appendChild(
     labeledSelect(
-      "Fit",
+      m.inspector_fit(),
       [
-        ["contain", "Contain"],
-        ["cover", "Cover"],
-        ["fill", "Stretch"],
+        ["contain", m.inspector_fit_contain()],
+        ["cover", m.inspector_fit_cover()],
+        ["fill", m.inspector_fit_fill()],
       ],
       node.imageFit ?? "contain",
       (value) =>
@@ -82,11 +92,11 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
   const focusRow = el("div", "insp-row");
   focusRow.append(
     stepInput(
-      numberField("Focus X", focus.x, (value) => setFocus("x", value)),
+      numberField(m.inspector_focus_x(), focus.x, (value) => setFocus("x", value)),
       "0.05",
     ),
     stepInput(
-      numberField("Focus Y", focus.y, (value) => setFocus("y", value)),
+      numberField(m.inspector_focus_y(), focus.y, (value) => setFocus("y", value)),
       "0.05",
     ),
   );
@@ -108,22 +118,22 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
   const cropRow = el("div", "insp-row");
   cropRow.append(
     stepInput(
-      numberField("Crop X", crop.x, (value) => setCrop("x", value)),
+      numberField(m.inspector_crop_x(), crop.x, (value) => setCrop("x", value)),
       "0.05",
     ),
     stepInput(
-      numberField("Crop Y", crop.y, (value) => setCrop("y", value)),
+      numberField(m.inspector_crop_y(), crop.y, (value) => setCrop("y", value)),
       "0.05",
     ),
   );
   const cropRow2 = el("div", "insp-row");
   cropRow2.append(
     stepInput(
-      numberField("Crop W", crop.w, (value) => setCrop("w", value)),
+      numberField(m.inspector_crop_w(), crop.w, (value) => setCrop("w", value)),
       "0.05",
     ),
     stepInput(
-      numberField("Crop H", crop.h, (value) => setCrop("h", value)),
+      numberField(m.inspector_crop_h(), crop.h, (value) => setCrop("h", value)),
       "0.05",
     ),
   );
@@ -132,14 +142,14 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
   if (url) {
     const cropActions = el("div", "insp-actions");
     cropActions.appendChild(
-      ghostButton(editor.cropId === node.id ? "Done cropping" : "Crop on canvas", "Drag the crop handles on the canvas", () => {
+      ghostButton(editor.cropId === node.id ? m.inspector_crop_done() : m.inspector_crop(), m.inspector_crop_title(), () => {
         editor.cropId = editor.cropId === node.id ? null : node.id;
         editor.emit();
       }),
     );
     if (node.imageCrop) {
       cropActions.appendChild(
-        ghostButton("Reset crop", "Show the whole picture again", () =>
+        ghostButton(m.inspector_crop_reset(), m.inspector_crop_reset_title(), () =>
           updateSelected(editor, (target) => {
             delete target.imageCrop;
           }),
@@ -150,12 +160,12 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
   }
 
   if (url && /^data:image\/svg\+xml/i.test(url)) {
-    const convert = ghostButton("Convert to editable layers", "Turn this SVG into frames, shapes and text", () => {
+    const convert = ghostButton(m.inspector_to_layers(), m.inspector_to_layers_title(), () => {
       const source = decodeSvgDataUrl(url);
       if (!source) return;
       const parsed = parseSvgLayers(source, { name: node.name, x: node.x, y: node.y, width: node.w, height: node.h });
       if (parsed.fallback || !parsed.frame) {
-        window.dispatchEvent(new CustomEvent("editor:toast", { detail: { message: parsed.reason ?? "This SVG cannot be split into layers yet" } }));
+        window.dispatchEvent(new CustomEvent("editor:toast", { detail: { message: parsed.reason ?? m.inspector_to_layers_failed() } }));
         return;
       }
       const frame = parsed.frame;
@@ -176,7 +186,7 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
     if (!file) return;
     error.hidden = true;
     if (file.size > 4_000_000) {
-      fail("That image is larger than 4 MB - pick a smaller one.");
+      fail(m.inspector_image_too_large());
       input.value = "";
       return;
     }
@@ -184,7 +194,7 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
     reader.onload = () => {
       const value = String(reader.result ?? "");
       if (!IMAGE_URL.test(value)) {
-        fail("That file is not a PNG, JPEG, GIF, WebP or SVG image.");
+        fail(m.inspector_image_unsupported());
         return;
       }
       editor.update((doc) => {
@@ -195,15 +205,15 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
         if (!target.name || target.name === "Image") target.name = file.name.replace(/\.[^.]+$/, "");
       });
     };
-    reader.onerror = () => fail("Could not read that image.");
+    reader.onerror = () => fail(m.inspector_image_unreadable());
     reader.readAsDataURL(file);
   });
 }
 
 /** Icon, style and color of the selected icon layer. */
 export function renderIconInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
-  const box = section(container, "Icon");
-  const ref: IconRef = node.icon ?? muiIcon("Star");
+  const box = section(container, m.tool_icon());
+  const ref: IconRef = node.icon ?? DEFAULT_ICON;
   const mui = muiNameOf(ref);
   void icons.ensure([ref]);
 
@@ -223,18 +233,18 @@ export function renderIconInspector(editor: Editor, container: HTMLElement, node
   preview.setAttribute("viewBox", glyph ? `0 0 ${glyph.width} ${glyph.height}` : "0 0 24 24");
   if (glyph) preview.innerHTML = glyph.body;
   const caption = el("span", "insp-icon-caption");
-  caption.textContent = node.icon ? iconLabel(ref) : "No icon yet";
+  caption.textContent = node.icon ? iconLabel(ref) : m.inspector_no_icon();
   previewRow.append(preview, caption);
   box.appendChild(previewRow);
 
   const iconField = textField(
-    "Icon",
+    m.tool_icon(),
     mui?.name ?? iconKey(ref),
     (value) => {
       const next = parseIconRef(mui && !value.includes(":") ? `mui ${value.trim()} ${mui.variant}` : value);
       if (next && value.trim()) setIcon(next);
     },
-    "Home or mdi:home",
+    m.inspector_icon_example(),
   );
   const options = document.createElement("datalist");
   options.id = "icon-name-options";
@@ -250,8 +260,8 @@ export function renderIconInspector(editor: Editor, container: HTMLElement, node
   if (mui) {
     box.appendChild(
       selectField(
-        "Icon style",
-        MUI_VARIANTS.map((variant) => [variant, MUI_VARIANT_LABELS[variant]] as [string, string]),
+        m.inspector_icon_style(),
+        MUI_VARIANTS.map((variant) => [variant, ICON_STYLES[variant]()] as [string, string]),
         mui.variant,
         (value) => {
           if (isMuiVariant(value)) setIcon(muiIcon(mui.name, value));
@@ -270,7 +280,7 @@ export function renderIconInspector(editor: Editor, container: HTMLElement, node
 
   const browse = el("button", "btn btn-outline btn-sm");
   browse.type = "button";
-  showGlyph(browse, "search", "Browse all icons");
+  showGlyph(browse, "search", m.inspector_browse_icons());
   browse.addEventListener("click", () => window.dispatchEvent(new CustomEvent("editor:open-icons", { detail: { ref } })));
   box.appendChild(browse);
 }

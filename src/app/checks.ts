@@ -4,6 +4,7 @@ import { designChecks, type CheckFinding } from "../core/checks.ts";
 import type { Editor } from "../core/state.ts";
 import { browserLineCounter } from "../canvas/preview.ts";
 import { $ } from "./page.ts";
+import { m } from "./i18n.ts";
 
 export interface Checks {
   findings(): CheckFinding[];
@@ -11,8 +12,12 @@ export interface Checks {
   renderButton(): void;
 }
 
-function plural(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
+function summaryOf(errors: number, warnings: number): string {
+  if (errors + warnings === 0) return m.app_checks_none();
+  return m.app_checks_summary({
+    errors: errors === 1 ? m.app_checks_errors_one() : m.app_checks_errors_many({ count: errors }),
+    warnings: warnings === 1 ? m.app_checks_warnings_one() : m.app_checks_warnings_many({ count: warnings }),
+  });
 }
 
 export function createChecks(editor: Editor): Checks {
@@ -43,9 +48,9 @@ export function createChecks(editor: Editor): Checks {
       button.dataset.status = errors > 0 ? "errors" : warnings > 0 ? "warnings" : "ok";
       button.dataset.count = String(all.length);
       badge.textContent = all.length > 99 ? "99+" : String(all.length);
-      const summary = all.length === 0 ? "no problems" : `${plural(errors, "error", "errors")}, ${plural(warnings, "warning", "warnings")}`;
-      button.setAttribute("aria-label", `Checks: ${summary}`);
-      button.title = `Checks: ${summary}`;
+      const summary = summaryOf(errors, warnings);
+      button.setAttribute("aria-label", summary);
+      button.title = summary;
     },
   };
 }

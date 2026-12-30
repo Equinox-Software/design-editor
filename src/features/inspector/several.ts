@@ -9,38 +9,39 @@ import { colorField, glyphAction, inRange, numberField, opacityField, section, s
 import { glyph, type Glyph, glyphButton } from "../../ui/glyphs.ts";
 import { align, updateSelected } from "./selection.ts";
 import { trackingField } from "./tracking-field.ts";
+import { m } from "../../paraglide/messages.js";
 
 /** What several selected layers can share, and how to arrange them. */
 export function renderSelectionInspector(editor: Editor, container: HTMLElement, ids: string[]): void {
   const title = el("div", "insp-title");
   const name = el("span", "insp-name");
-  name.textContent = `${ids.length} layers`;
+  name.textContent = m.inspector_layers_count({ count: ids.length });
   title.append(
     glyph("layers"),
     name,
-    glyphButton("btn btn-ghost btn-xs", "group", "Group", "Group: wrap the layers in a frame (Ctrl/Cmd+G)", () => groupSelection(editor)),
-    glyphButton("btn btn-ghost btn-xs", "trash", "Delete", "Delete (Del)", () => deleteSelection(editor)),
+    glyphButton("btn btn-ghost btn-xs", "group", m.inspector_group(), m.inspector_group_title(), () => groupSelection(editor)),
+    glyphButton("btn btn-ghost btn-xs", "trash", m.inspector_delete(), m.inspector_delete_title(), () => deleteSelection(editor)),
   );
   container.appendChild(title);
   const selectedNodes = ids.map((id) => findNode(editor.doc.root, id)).filter((entry): entry is DesignNode => entry !== null);
   if (selectedNodes.length > 0) renderShared(editor, container, selectedNodes);
   renderArrange(editor, container, ids);
-  section(container, "Requirements", { open: false }).appendChild(trackingField(editor, ids));
+  section(container, m.inspector_requirements(), { open: false }).appendChild(trackingField(editor, ids));
 }
 
 function renderShared(editor: Editor, container: HTMLElement, selectedNodes: DesignNode[]): void {
-  const shared = section(container, "Shared");
+  const shared = section(container, m.inspector_shared());
   const first = selectedNodes[0];
   const fill = colorField(editor, first.fill, (value) =>
     updateSelected(editor, (target) => {
       target.fill = value;
     }),
   );
-  fill.prepend(el("span", "", "Fill"));
+  fill.prepend(el("span", "", m.inspector_fill()));
   const appearance = el("div", "insp-row");
   appearance.append(
     inRange(
-      numberField("Radius", first.radius, (value) =>
+      numberField(m.inspector_radius(), first.radius, (value) =>
         updateSelected(editor, (target) => {
           target.radius = Math.max(0, value);
         }),
@@ -59,12 +60,12 @@ function renderShared(editor: Editor, container: HTMLElement, selectedNodes: Des
     const firstText = texts[0];
     const typography = el("div", "insp-row");
     typography.append(
-      numberField("Size", firstText.fontSize, (value) =>
+      numberField(m.inspector_font_size(), firstText.fontSize, (value) =>
         updateSelected(editor, (target) => {
           if (target.type === "text") target.fontSize = Math.max(1, value);
         }),
       ),
-      numberField("Weight", firstText.fontWeight, (value) =>
+      numberField(m.inspector_weight(), firstText.fontWeight, (value) =>
         updateSelected(editor, (target) => {
           if (target.type === "text") target.fontWeight = Math.min(900, Math.max(100, value));
         }),
@@ -74,14 +75,14 @@ function renderShared(editor: Editor, container: HTMLElement, selectedNodes: Des
     const spacing = el("div", "insp-row");
     spacing.append(
       stepInput(
-        numberField("Line height", firstText.lineHeight ?? 1.3, (value) =>
+        numberField(m.inspector_line_height(), firstText.lineHeight ?? 1.3, (value) =>
           updateSelected(editor, (target) => {
             if (target.type === "text" && value > 0) target.lineHeight = value;
           }),
         ),
         "0.1",
       ),
-      numberField("Spacing", firstText.letterSpacing ?? 0, (value) =>
+      numberField(m.inspector_spacing(), firstText.letterSpacing ?? 0, (value) =>
         updateSelected(editor, (target) => {
           if (target.type === "text") target.letterSpacing = value;
         }),
@@ -101,15 +102,15 @@ function renderShared(editor: Editor, container: HTMLElement, selectedNodes: Des
 }
 
 function renderArrange(editor: Editor, container: HTMLElement, ids: string[]): void {
-  const sectionAlign = section(container, "Align");
+  const sectionAlign = section(container, m.inspector_align());
   const grid = el("div", "insp-tools");
   const modes: Array<["left" | "hcenter" | "right" | "top" | "vcenter" | "bottom", Glyph, string]> = [
-    ["left", "align-left", "Align left"],
-    ["hcenter", "center-x", "Center horizontally"],
-    ["right", "align-right", "Align right"],
-    ["top", "align-top", "Align top"],
-    ["vcenter", "center-y", "Center vertically"],
-    ["bottom", "align-bottom", "Align bottom"],
+    ["left", "align-left", m.align_left()],
+    ["hcenter", "center-x", m.align_hcenter()],
+    ["right", "align-right", m.align_right()],
+    ["top", "align-top", m.align_top()],
+    ["vcenter", "center-y", m.align_vcenter()],
+    ["bottom", "align-bottom", m.align_bottom()],
   ];
   for (const [mode, icon, label] of modes) {
     grid.appendChild(glyphAction(icon, label, label, () => align(editor, mode)));
@@ -117,15 +118,11 @@ function renderArrange(editor: Editor, container: HTMLElement, ids: string[]): v
   sectionAlign.appendChild(grid);
   if (ids.length > 2) {
     const spacing = el("div", "insp-tools");
-    for (const [axis, label] of [
-      ["x", "Space evenly, horizontally"],
-      ["y", "Space evenly, vertically"],
+    for (const [axis, label, title] of [
+      ["x", m.inspector_space_x(), m.inspector_space_x_title()],
+      ["y", m.inspector_space_y(), m.inspector_space_y_title()],
     ] as const) {
-      spacing.appendChild(
-        glyphAction(`space-${axis}`, label, `${label}: equal gaps between the outermost layers`, () =>
-          editor.update((doc) => distributeLayers(doc, ids, axis)),
-        ),
-      );
+      spacing.appendChild(glyphAction(`space-${axis}`, label, title, () => editor.update((doc) => distributeLayers(doc, ids, axis))));
     }
     sectionAlign.appendChild(spacing);
   }

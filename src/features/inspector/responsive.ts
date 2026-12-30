@@ -5,17 +5,32 @@ import { type DesignNode, DEVICES, findParent, RESIZE_X, RESIZE_Y, type ResizeRu
 import type { Editor } from "../../core/state.ts";
 import { horizontalRule, verticalRule } from "../../core/viewport.ts";
 import { el } from "../../ui/dom.ts";
+import { deviceInText, deviceName } from "../../ui/device-names.ts";
 import { section, selectField } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";
+import { m } from "../../paraglide/messages.js";
+
+const RULES: Record<(typeof RESIZE_X | typeof RESIZE_Y)[number], () => string> = {
+  left: m.inspector_rule_left,
+  center: m.inspector_rule_center,
+  right: m.inspector_rule_right,
+  top: m.inspector_rule_top,
+  bottom: m.inspector_rule_bottom,
+  stretch: m.inspector_rule_stretch,
+};
+const autoRule = (rule: keyof typeof RULES): string => m.inspector_auto_rule({ rule: RULES[rule]().toLowerCase() });
 
 /** How the layer behaves at other viewport sizes, and which component it is. */
 export function renderResponsiveInspector(editor: Editor, container: HTMLElement, node: DesignNode, framework: Framework): void {
   const parent = findParent(editor.doc.root, node.id);
   const isMissing = node.component !== undefined && node.component !== "none" && !supportsComponent(framework, node.component);
-  const hint = [node.hideOn?.length ? `not on ${node.hideOn.join(", ")}` : "", node.component ? componentLabel(node.component) : ""]
+  const hint = [
+    node.hideOn?.length ? m.inspector_not_on({ devices: node.hideOn.map(deviceInText).join(", ") }) : "",
+    node.component ? componentLabel(node.component) : "",
+  ]
     .filter(Boolean)
     .join(" · ");
-  const box = section(container, "Responsive", { open: isMissing || node.resize !== undefined || hint !== "", hint });
+  const box = section(container, m.inspector_responsive(), { open: isMissing || node.resize !== undefined || hint !== "", hint });
   if (parent) {
     const setRule = (axis: "x" | "y", value: string): void =>
       updateSelected(editor, (target) => {
@@ -26,33 +41,36 @@ export function renderResponsiveInspector(editor: Editor, container: HTMLElement
         else delete target.resize;
       });
     const auto = parent.stack
-      ? { x: "Auto", y: "Auto" }
-      : { x: `Auto (${horizontalRule(parent.w, { ...node, resize: undefined })})`, y: `Auto (${verticalRule(parent.h, { ...node, resize: undefined })})` };
+      ? { x: m.inspector_auto(), y: m.inspector_auto() }
+      : {
+          x: autoRule(horizontalRule(parent.w, { ...node, resize: undefined })),
+          y: autoRule(verticalRule(parent.h, { ...node, resize: undefined })),
+        };
     const row = el("div", "insp-row");
-    for (const [axis, rules, label] of [
-      ["x", RESIZE_X, "Horizontal"],
-      ["y", RESIZE_Y, "Vertical"],
+    for (const [axis, rules, label, title] of [
+      ["x", RESIZE_X, m.inspector_resize_x(), m.inspector_resize_x_title()],
+      ["y", RESIZE_Y, m.inspector_resize_y(), m.inspector_resize_y_title()],
     ] as const) {
       const field = selectField(
-        `${label} resizing`,
-        [["", auto[axis]], ...rules.map((rule) => [rule, rule[0].toUpperCase() + rule.slice(1)] as [string, string])],
+        label,
+        [["", auto[axis]], ...rules.map((rule) => [rule, RULES[rule]()] as [string, string])],
         node.resize?.[axis] ?? "",
         (value) => setRule(axis, value),
       );
-      field.title = `${label}: what the layer does when its parent gets another size`;
+      field.title = title;
       row.appendChild(field);
     }
     box.appendChild(row);
 
     const hide = el("div", "seg");
     hide.setAttribute("role", "group");
-    hide.setAttribute("aria-label", "Show on");
+    hide.setAttribute("aria-label", m.inspector_show_on());
     for (const device of DEVICES) {
       const shown = !node.hideOn?.includes(device);
       const button = el("button", shown ? "active" : "");
       button.type = "button";
-      button.textContent = device[0].toUpperCase() + device.slice(1);
-      button.title = shown ? `Shown on ${device}, click to hide it there` : `Hidden on ${device}`;
+      button.textContent = deviceName(device);
+      button.title = shown ? m.inspector_shown_on({ device: deviceInText(device) }) : m.inspector_hidden_on({ device: deviceInText(device) });
       button.setAttribute("aria-pressed", String(shown));
       button.addEventListener("click", () =>
         updateSelected(editor, (target) => {
@@ -69,16 +87,19 @@ export function renderResponsiveInspector(editor: Editor, container: HTMLElement
 
   const recognized = componentOf({ ...node, component: undefined }, parent === null);
   const frameworkName = frameworkLabel(framework);
+  const notIn = (component: string): string => m.inspector_component_not_in({ name: componentLabel(component), framework: frameworkName });
   const autoLabel =
-    recognized === null ? "none" : supportsComponent(framework, recognized) ? recognized : `${componentLabel(recognized)} (not in ${frameworkName})`;
+    recognized === null
+      ? m.inspector_component_auto_none()
+      : m.inspector_component_auto({ name: supportsComponent(framework, recognized) ? recognized : notIn(recognized) });
   const available = componentsFor(framework).map((spec) => [spec.id, spec.label] as [string, string]);
   const current =
     node.component && node.component !== "none" && !supportsComponent(framework, node.component)
-      ? [[node.component, `${componentLabel(node.component)} (not in ${frameworkName})`] as [string, string]]
+      ? [[node.component, notIn(node.component)] as [string, string]]
       : [];
   const component = selectField(
-    "Component",
-    [["", `Component: auto (${autoLabel})`], ...available, ...current, ["none", "No component"]],
+    m.inspector_component(),
+    [["", autoLabel], ...available, ...current, ["none", m.inspector_component_none()]],
     node.component ?? "",
     (value) =>
       updateSelected(editor, (target) => {
@@ -86,11 +107,14 @@ export function renderResponsiveInspector(editor: Editor, container: HTMLElement
         else delete target.component;
       }),
   );
-  component.title = `What the layer is drawn as in the ${frameworkName} framework`;
+  component.title = m.inspector_component_title({ framework: frameworkName });
   box.appendChild(component);
   if (node.component && node.component !== "none" && !supportsComponent(framework, node.component)) {
     const warning = el("small", "framework-missing");
-    warning.textContent = `${frameworkName} does not have a ${componentLabel(node.component).toLowerCase()} - pick a supported component or switch the project framework.`;
+    warning.textContent = m.inspector_component_lacking({
+      framework: frameworkName,
+      name: componentLabel(node.component).toLowerCase(),
+    });
     box.appendChild(warning);
   }
 }

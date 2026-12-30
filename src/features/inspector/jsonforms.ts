@@ -1,6 +1,7 @@
 // The JSONForms element the selected layer stands for.
 
 import { contentOf, controlInfo, formContext, isLayoutElement } from "../../core/jsonforms/controls.ts";
+import { type ChildType, childTypes, elementTypesFor, MODULE_TYPES, newModulePart } from "../../core/jsonforms/element-types.ts";
 import { createElementNode, refreshControlNode, refreshLabelNode, resizeAncestors } from "../../core/jsonforms/nodes.ts";
 import { drawElement } from "../../core/jsonforms/form-layout.ts";
 import { propertyScopes } from "../../core/jsonforms/schema.ts";
@@ -10,10 +11,19 @@ import type { Editor } from "../../core/state.ts";
 import { el } from "../../ui/dom.ts";
 import { section, selectField, textField } from "../../ui/fields.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
+import { m } from "../../paraglide/messages.js";
 
-const JF_TYPES = ["Control", "VerticalLayout", "HorizontalLayout", "Group", "Categorization", "Category", "Label"];
-/** Element types only server-driven modules have. */
-const MODULE_TYPES = ["Button", "Modal", "Icon", "Image"];
+const ADD_LABELS: Record<ChildType, () => string> = {
+  Control: m.inspector_add_field,
+  HorizontalLayout: m.inspector_add_row,
+  VerticalLayout: m.inspector_add_column,
+  Group: m.inspector_add_group,
+  Label: m.inspector_add_label,
+  Button: m.inspector_add_button,
+  Modal: m.inspector_add_dialog,
+};
+
+const EFFECTS = ["SHOW", "HIDE", "ENABLE", "DISABLE"];
 
 /** An input that edits a JSON value; parse/validation errors show inline. */
 function jsonField(label: string, value: string, onCommit: (value: unknown) => void, placeholder = ""): HTMLElement {
@@ -31,20 +41,11 @@ function jsonField(label: string, value: string, onCommit: (value: unknown) => v
       const parsed = input.value.trim() === "" ? undefined : (JSON.parse(input.value) as unknown);
       onCommit(parsed);
     } catch (cause) {
-      error.textContent = cause instanceof Error ? cause.message : "invalid JSON";
+      error.textContent = cause instanceof Error ? cause.message : m.inspector_invalid_json();
     }
   });
   wrap.append(span, input, error);
   return wrap;
-}
-
-/** What a new element of a module starts with. */
-function newModulePart(type: string): Partial<JsonFormsElement> {
-  if (type === "Control") return { label: "Field" };
-  if (type === "Button") return { label: "Button", options: { id: "button", icon: "LaunchIcon", route: "" } };
-  if (type === "Modal") return { label: "Dialog" };
-  if (type === "Label") return { text: "Label" };
-  return {};
 }
 
 /** Binding editor for the selected layer: type, scope, label, options, rule. */
@@ -72,14 +73,14 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
     });
   };
 
-  const allowed = node.type === "text" ? ["Label"] : [...JF_TYPES.filter((type) => type !== "Label"), ...(isModule ? MODULE_TYPES : [])];
+  const allowed = elementTypesFor(node, isModule);
   if (meta && !allowed.includes(meta.type)) allowed.push(meta.type);
 
   if (!meta) {
     const row = el("div", "insp-row");
     row.appendChild(
       selectField(
-        "Element type",
+        m.inspector_element_type(),
         allowed.map((type) => [type, type] as [string, string]),
         allowed[0],
         (value) => {
@@ -102,7 +103,7 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
     );
     box.appendChild(row);
     const note = el("div", "jf-insp-note");
-    note.textContent = "Pick an element type to bind this layer.";
+    note.textContent = m.inspector_element_note();
     box.appendChild(note);
     return;
   }
@@ -110,7 +111,7 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
   const typeRow = el("div", "insp-row");
   typeRow.appendChild(
     selectField(
-      "Element type",
+      m.inspector_element_type(),
       allowed.map((type) => [type, type] as [string, string]),
       meta.type,
       (value) =>
@@ -124,7 +125,7 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
 
   if (meta.type === "Control") {
     const scopeField = textField(
-      "Scope",
+      m.inspector_scope(),
       typeof meta.scope === "string" ? meta.scope : "",
       (value) =>
         apply((target) => {
@@ -149,14 +150,20 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
 
     const info = controlInfo(meta, dataSchema, messages);
     const note = el("div", "jf-insp-note");
-    note.textContent = `${info.mui}${info.required ? " · required" : ""}${info.choices.length > 0 ? ` · ${info.choices.length} choices` : ""}`;
+    note.textContent = [
+      info.mui,
+      info.required ? m.inspector_required() : "",
+      info.choices.length > 0 ? m.inspector_choices({ count: info.choices.length }) : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
     box.appendChild(note);
   }
 
   if (meta.type === "Control" || meta.type === "Group" || meta.type === "Category" || meta.type === "Label" || MODULE_TYPES.includes(meta.type)) {
     const value = meta.type === "Label" ? String(meta.text ?? "") : typeof meta.label === "string" ? meta.label : "";
     box.appendChild(
-      textField(meta.type === "Label" ? "Text" : "Label", value, (next) =>
+      textField(meta.type === "Label" ? m.inspector_text() : m.inspector_label(), value, (next) =>
         apply((target) => {
           if (target.type === "Label") target.text = next;
           else if (next.trim()) target.label = next;
@@ -168,12 +175,12 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
 
   box.appendChild(
     jsonField(
-      "Options",
+      m.inspector_options(),
       meta.options ? JSON.stringify(meta.options) : "",
       (value) =>
         apply((target) => {
           if (value === undefined) delete target.options;
-          else if (value === null || typeof value !== "object" || Array.isArray(value)) throw new Error("options must be a JSON object");
+          else if (value === null || typeof value !== "object" || Array.isArray(value)) throw new Error(m.inspector_options_invalid());
           else target.options = value as Record<string, unknown>;
         }),
       '{"placeholder":"Search"}',
@@ -182,7 +189,7 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
 
   box.appendChild(
     jsonField(
-      "Rule",
+      m.inspector_rule(),
       meta.rule ? JSON.stringify(meta.rule) : "",
       (value) =>
         apply((target) => {
@@ -191,10 +198,10 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
             return;
           }
           const rule = value as { effect?: unknown; condition?: { scope?: unknown; schema?: unknown } };
-          if (!rule || typeof rule !== "object" || typeof rule.effect !== "string" || !["SHOW", "HIDE", "ENABLE", "DISABLE"].includes(rule.effect)) {
-            throw new Error("rule needs an effect: SHOW, HIDE, ENABLE or DISABLE");
+          if (!rule || typeof rule !== "object" || typeof rule.effect !== "string" || !EFFECTS.includes(rule.effect)) {
+            throw new Error(m.inspector_rule_no_effect());
           }
-          if (!rule.condition || typeof rule.condition.scope !== "string") throw new Error("rule needs condition.scope");
+          if (!rule.condition || typeof rule.condition.scope !== "string") throw new Error(m.inspector_rule_no_scope({ key: "condition.scope" }));
           target.rule = {
             effect: rule.effect as "SHOW" | "HIDE" | "ENABLE" | "DISABLE",
             condition: { scope: rule.condition.scope, schema: rule.condition.schema ?? {} },
@@ -206,23 +213,10 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
 
   if (isLayoutElement(meta)) {
     const palette = el("div", "insp-row three");
-    const entries: Array<[string, string]> = [
-      ["Control", "+ Field"],
-      ["HorizontalLayout", "+ Row"],
-      ["VerticalLayout", "+ Column"],
-      ["Group", "+ Group"],
-      ["Label", "+ Label"],
-      ...(isModule
-        ? ([
-            ["Button", "+ Button"],
-            ["Modal", "+ Dialog"],
-          ] as Array<[string, string]>)
-        : []),
-    ];
-    for (const [type, label] of entries) {
+    for (const type of childTypes(isModule)) {
       const button = el("button", "btn btn-outline btn-sm");
       button.type = "button";
-      button.textContent = label;
+      button.textContent = ADD_LABELS[type]();
       button.addEventListener("click", () => {
         editor.update((doc) => {
           const layout = findNode(doc.root, node.id);
@@ -246,7 +240,7 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
 
   const remove = el("button", "btn btn-outline btn-sm");
   remove.type = "button";
-  showGlyph(remove, "unlink", "Remove binding");
+  showGlyph(remove, "unlink", m.inspector_remove_binding());
   remove.addEventListener("click", () => {
     editor.update((doc) => {
       const target = findNode(doc.root, node.id);

@@ -12,6 +12,7 @@ import type { Camera } from "./camera.ts";
 import { $ } from "./page.ts";
 import { toast } from "./toast.ts";
 import type { Views } from "./views.ts";
+import { m } from "./i18n.ts";
 
 export interface Insertion {
   /** Adds a copy of a component of the design. */
@@ -55,7 +56,7 @@ export function createInsertion(editor: Editor, camera: Camera, views: Views): I
 
   const importSvg = (source: string, fileName: string): void => {
     if (!/<svg[\s>]/i.test(source)) {
-      toast("That file is not an SVG", "error");
+      toast(m.app_not_svg(), "error");
       return;
     }
     const name = fileName.replace(/\.[^.]+$/, "") || "SVG";
@@ -69,28 +70,28 @@ export function createInsertion(editor: Editor, camera: Camera, views: Views): I
         ids = importSvgIntoDoc(doc, source, { name, x, y, width, height }).ids;
       });
       if (ids.length > 0) editor.select(ids);
-      toast("That SVG uses gradients, clip paths or other features Slate cannot edit yet - added it as an image", "warning");
+      toast(m.canvas_svg_as_image(), "warning");
       return;
     }
     place(Object.assign(frame, { x, y }), center);
-    toast(`Imported ${name} as editable layers`, "success");
+    toast(m.canvas_svg_imported({ name }), "success");
   };
 
-  const svgField = hiddenFileField(".svg,image/svg+xml", "Import an SVG as layers");
+  const svgField = hiddenFileField(".svg,image/svg+xml", m.app_svg_choose());
   svgField.addEventListener("change", async () => {
     const file = svgField.files?.[0];
     if (!file) return;
     try {
       importSvg(await file.text(), file.name);
     } catch (error) {
-      toast(`Could not read that SVG: ${errorMessage(error)}`, "error");
+      toast(m.app_svg_unreadable({ error: errorMessage(error) }), "error");
     }
     svgField.value = "";
   });
 
   $<HTMLButtonElement>("#add-frame").addEventListener("click", () => {
     const { x, y } = camera.center();
-    const frame = createNode("frame", { name: "Frame", x: Math.round(x - 240), y: Math.round(y - 160), w: 480, h: 320 });
+    const frame = createNode("frame", { x: Math.round(x - 240), y: Math.round(y - 160), w: 480, h: 320 });
     editor.update((doc) => {
       doc.root.push(frame);
     });
@@ -110,13 +111,13 @@ export function createInsertion(editor: Editor, camera: Camera, views: Views): I
 
   return {
     copy(name) {
-      if (insertCopy(editor, name, insertionPoint()) === null) toast(`There is no component ${name}`, "warning");
+      if (insertCopy(editor, name, insertionPoint()) === null) toast(m.app_component_missing({ name }), "warning");
     },
     component(component) {
       const at = insertionPoint();
       views.open("canvas");
       insertKitComponent(editor, component, at);
-      toast(`${componentLabel(component)} added to the canvas`, "success");
+      toast(m.app_component_added({ name: componentLabel(component) }), "success");
     },
     icon(ref) {
       icons.rememberIcon(ref);
@@ -134,7 +135,7 @@ export function createInsertion(editor: Editor, camera: Camera, views: Views): I
     pickSvg: () => svgField.click(),
     makeComponent() {
       const obstacle = createComponent(editor);
-      toast(obstacle ?? "Component created - insert copies from its menu or the Library", obstacle ? "warning" : "success");
+      toast(obstacle ?? m.app_component_created(), obstacle ? "warning" : "success");
     },
   };
 }

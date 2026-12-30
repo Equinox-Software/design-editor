@@ -19,7 +19,7 @@ import { type DesignNode, findNode, findParent, siblingsOf } from "../core/model
 import type { Editor } from "../core/state.ts";
 import { similarLayers } from "../core/structure.ts";
 import type { MenuItem } from "../ui/menu.ts";
-import { keys } from "../ui/shortcut-label.ts";
+import { altKey, keys } from "../ui/shortcut-label.ts";
 import type { Actions } from "./actions.ts";
 import { m } from "./i18n.ts";
 import { isInView } from "./page.ts";
@@ -60,7 +60,7 @@ function cardItems(editor: Editor, actions: Actions, nodes: DesignNode[], node: 
     [
       { label: isLocked ? m.menu_unlock_selection() : m.menu_lock_selection(), shortcut: keys("L", true), run: () => toggleSelectionLocked(editor) },
       { label: m.menu_duplicate(), shortcut: keys("D"), run: () => duplicateSelection(editor) },
-      { label: m.menu_delete(), shortcut: "Del", run: () => deleteSelection(editor) },
+      { label: m.menu_delete(), shortcut: m.ui_key_delete(), run: () => deleteSelection(editor) },
     ],
   ];
 }
@@ -76,7 +76,7 @@ function selectItems(editor: Editor, node: DesignNode | null, under: string[]): 
     run: () => editor.select([id]),
   });
   return [
-    ...(parent ? [select(parent.id, parent.name, "Shift+Enter")] : []),
+    ...(parent ? [select(parent.id, parent.name, `${m.ui_key_shift()}+${m.ui_key_enter()}`)] : []),
     ...others.flatMap((id) => {
       const other = findNode(editor.doc.root, id);
       return other ? [select(id, other.name)] : [];
@@ -107,8 +107,8 @@ function layerItems(editor: Editor, actions: Actions, at: MenuContext | undefine
       { label: m.menu_export_image(), run: actions.exportImage },
     ],
     [
-      { label: m.menu_copy_style(), shortcut: "Alt+C", run: actions.copyStyle },
-      { label: m.menu_paste_style(), shortcut: "Alt+V", run: actions.pasteStyle },
+      { label: m.menu_copy_style(), shortcut: altKey("C"), run: actions.copyStyle },
+      { label: m.menu_paste_style(), shortcut: altKey("V"), run: actions.pasteStyle },
     ],
     selectItems(editor, node, at?.under ?? []),
     [

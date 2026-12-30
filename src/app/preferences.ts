@@ -6,6 +6,7 @@ import { askToNotify } from "../platform/app-shell.ts";
 import { $ } from "./page.ts";
 import { browserLocal } from "./storage.ts";
 import { toast } from "./toast.ts";
+import { m } from "./i18n.ts";
 
 export interface Preferences {
   get(): Settings;
@@ -44,7 +45,7 @@ export function createPreferences(editor: Editor, stage: HTMLElement, hooks: Pre
     if (await askToNotify()) return;
     change({ ...settings, notifyAgent: false });
     hooks.changedElsewhere();
-    toast("This browser does not allow notifications of this page", "warning");
+    toast(m.app_no_notifications(), "warning");
   };
 
   notifyButton.addEventListener("click", () => {

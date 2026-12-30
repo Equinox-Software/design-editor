@@ -4,12 +4,14 @@ import { addRulerGuide, moveRulerGuide, removeRulerGuide } from "../core/measure
 import type { Editor } from "../core/state.ts";
 import type { Camera } from "./camera.ts";
 import { $ } from "./page.ts";
+import { m } from "./i18n.ts";
 
 type Axis = "x" | "y";
 
 const DOUBLE_TAP = { ms: 350, distance: 6 };
 const GAP = 6;
-const nameOf = (axis: Axis): string => (axis === "x" ? "vertical guide" : "horizontal guide");
+const addLabel = (axis: Axis): string => (axis === "x" ? m.app_guide_add_x() : m.app_guide_add_y());
+const moveLabel = (axis: Axis): string => (axis === "x" ? m.app_guide_move_x() : m.app_guide_move_y());
 
 export interface Rulers {
   addGuide(axis: Axis): void;
@@ -35,14 +37,14 @@ export function createRulers(editor: Editor, camera: Camera, overlay: HTMLElemen
   const remove = (id: string): void =>
     editor.update((doc) => {
       removeRulerGuide(doc, id);
-    }, "Remove guide");
+    }, m.app_guide_remove());
 
   const bindRuler = (ruler: HTMLElement, axis: Axis): void => {
     ruler.addEventListener("pointerdown", (event) => {
       if (editor.readOnly || event.button !== 0) return;
       event.preventDefault();
       event.stopPropagation();
-      const label = `Add ${nameOf(axis)}`;
+      const label = addLabel(axis);
       editor.beginHistory(label);
       const guide = addRulerGuide(editor.doc, axis, camera.place(event)[axis]);
       editor.touchDoc();
@@ -78,7 +80,7 @@ export function createRulers(editor: Editor, camera: Camera, overlay: HTMLElemen
       lastTap?.id === tap.id && tap.time - lastTap.time < DOUBLE_TAP.ms && Math.hypot(tap.x - lastTap.x, tap.y - lastTap.y) < DOUBLE_TAP.distance;
     lastTap = isDouble ? null : tap;
     if (isDouble) return remove(guide.id);
-    const label = `Move ${nameOf(guide.axis)}`;
+    const label = moveLabel(guide.axis);
     editor.beginHistory(label);
     drag(guide.id, guide.axis, label);
   });
@@ -92,16 +94,13 @@ export function createRulers(editor: Editor, camera: Camera, overlay: HTMLElemen
   return {
     addGuide(axis) {
       const at = Math.round(camera.center()[axis]);
-      editor.update(
-        (doc) => {
-          addRulerGuide(doc, axis, at);
-        },
-        `Add ${nameOf(axis)}`,
-      );
+      editor.update((doc) => {
+        addRulerGuide(doc, axis, at);
+      }, addLabel(axis));
     },
     clearGuides: () =>
       editor.update((doc) => {
         delete doc.guides;
-      }, "Clear guides"),
+      }, m.app_guide_clear()),
   };
 }

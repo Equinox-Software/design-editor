@@ -6,12 +6,13 @@ import type { Editor } from "../../core/state.ts";
 import { el } from "../../ui/dom.ts";
 import { checkboxField, inRange, labeledSelect, numberField, section, segmented } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";
+import { m } from "../../paraglide/messages.js";
 
 const distanceField = (label: string, value: number, onCommit: (value: number) => void): HTMLElement => inRange(numberField(label, value, onCommit), 0);
 
 /** Whether a frame places its layers in a row or column, and how. */
 export function renderLayoutInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
-  const layoutSection = section(container, "Layout");
+  const layoutSection = section(container, m.inspector_layout());
   const setDirection = (value: "none" | "row" | "column"): void =>
     editor.update((doc) => {
       const target = findNode(doc.root, node.id);
@@ -26,11 +27,11 @@ export function renderLayoutInspector(editor: Editor, container: HTMLElement, no
     });
   layoutSection.append(
     segmented(
-      "Direction",
+      m.inspector_direction(),
       [
-        { value: "none", label: "Free" },
-        { value: "row", label: "Row" },
-        { value: "column", label: "Column" },
+        { value: "none", label: m.inspector_direction_free() },
+        { value: "row", label: m.inspector_direction_row() },
+        { value: "column", label: m.inspector_direction_column() },
       ],
       node.stack?.dir ?? "none",
       setDirection,
@@ -38,7 +39,7 @@ export function renderLayoutInspector(editor: Editor, container: HTMLElement, no
   );
   if (node.stack) renderStack(editor, layoutSection, node.stack);
   layoutSection.appendChild(
-    checkboxField("Clip content", clipsContent(node), (value) =>
+    checkboxField(m.inspector_clip(), clipsContent(node), (value) =>
       updateSelected(editor, (target) => {
         if (value === (target.type === "frame")) delete target.clip;
         else target.clip = value;
@@ -50,12 +51,12 @@ export function renderLayoutInspector(editor: Editor, container: HTMLElement, no
 function renderStack(editor: Editor, layoutSection: HTMLElement, stack: NonNullable<DesignNode["stack"]>): void {
   const stackRow = el("div", "insp-row");
   stackRow.append(
-    distanceField("Gap", stack.gap, (value) =>
+    distanceField(m.inspector_gap(), stack.gap, (value) =>
       updateSelected(editor, (target) => {
         if (target.stack) target.stack.gap = Math.max(0, value);
       }),
     ),
-    distanceField("Pad", stack.pad, (value) =>
+    distanceField(m.inspector_pad(), stack.pad, (value) =>
       updateSelected(editor, (target) => {
         if (target.stack) target.stack.pad = Math.max(0, value);
       }),
@@ -71,24 +72,24 @@ function renderStack(editor: Editor, layoutSection: HTMLElement, stack: NonNulla
     });
   const padRow = el("div", "insp-row");
   padRow.append(
-    distanceField("Pad top", stack.padTop ?? stack.pad, (value) => settingPad("padTop", value)),
-    distanceField("Pad right", stack.padRight ?? stack.pad, (value) => settingPad("padRight", value)),
+    distanceField(m.inspector_pad_top(), stack.padTop ?? stack.pad, (value) => settingPad("padTop", value)),
+    distanceField(m.inspector_pad_right(), stack.padRight ?? stack.pad, (value) => settingPad("padRight", value)),
   );
   const padRow2 = el("div", "insp-row");
   padRow2.append(
-    distanceField("Pad bottom", stack.padBottom ?? stack.pad, (value) => settingPad("padBottom", value)),
-    distanceField("Pad left", stack.padLeft ?? stack.pad, (value) => settingPad("padLeft", value)),
+    distanceField(m.inspector_pad_bottom(), stack.padBottom ?? stack.pad, (value) => settingPad("padBottom", value)),
+    distanceField(m.inspector_pad_left(), stack.padLeft ?? stack.pad, (value) => settingPad("padLeft", value)),
   );
   layoutSection.append(padRow, padRow2);
   const alignmentRow = el("div", "insp-row");
   alignmentRow.append(
     labeledSelect(
-      "Align",
+      m.inspector_align(),
       [
-        ["start", "Start"],
-        ["center", "Center"],
-        ["end", "End"],
-        ["stretch", "Stretch"],
+        ["start", m.inspector_place_start()],
+        ["center", m.inspector_place_center()],
+        ["end", m.inspector_place_end()],
+        ["stretch", m.inspector_place_stretch()],
       ],
       stack.align ?? "start",
       (value) =>
@@ -99,12 +100,12 @@ function renderStack(editor: Editor, layoutSection: HTMLElement, stack: NonNulla
         }),
     ),
     labeledSelect(
-      "Justify",
+      m.inspector_justify(),
       [
-        ["start", "Start"],
-        ["center", "Center"],
-        ["end", "End"],
-        ["between", "Space between"],
+        ["start", m.inspector_place_start()],
+        ["center", m.inspector_place_center()],
+        ["end", m.inspector_place_end()],
+        ["between", m.inspector_place_between()],
       ],
       stack.justify ?? "start",
       (value) =>
@@ -118,7 +119,7 @@ function renderStack(editor: Editor, layoutSection: HTMLElement, stack: NonNulla
   layoutSection.appendChild(alignmentRow);
   if (stack.dir === "row") {
     layoutSection.appendChild(
-      checkboxField("Wrap to the next line", stack.wrap === true, (value) =>
+      checkboxField(m.inspector_wrap(), stack.wrap === true, (value) =>
         updateSelected(editor, (target) => {
           if (!target.stack) return;
           if (value) target.stack.wrap = true;

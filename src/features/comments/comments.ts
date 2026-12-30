@@ -1,6 +1,6 @@
 // The comments of the design.
 
-import { newCommentId } from "../../core/model.ts";
+import { newCommentId, OWN_AUTHOR } from "../../core/model.ts";
 import { m } from "../../paraglide/messages.js";
 import type { Editor } from "../../core/state.ts";
 import { renderMarkdown } from "../../exchange/markdown.ts";
@@ -64,7 +64,7 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
     item.dataset.commentId = pin.id;
     const meta = el("div", "comment-meta");
     const author = el("span");
-    author.textContent = `#${index + 1} · ${pin.author === "You" ? m.comments_you() : pin.author}`;
+    author.textContent = `#${index + 1} · ${pin.author === OWN_AUTHOR ? m.comments_you() : pin.author}`;
     const pos = el("span");
     pos.textContent = `${Math.round(pin.x)}, ${Math.round(pin.y)}`;
     meta.append(author, pos);
@@ -141,7 +141,7 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
       editor.update((doc) => {
         const target = doc.comments?.find((comment) => comment.id === pin.id);
         if (!target) return;
-        (target.replies ??= []).push({ id: newCommentId(), text, author: "You" });
+        (target.replies ??= []).push({ id: newCommentId(), text, author: OWN_AUTHOR });
       }, m.comments_reply_label());
       input.value = "";
     });

@@ -8,6 +8,7 @@ import { dropPlace, groupLayers, hideOthers, moveInto, setLayersLocked, showAllL
 import { screenToWorld } from "./canvas.ts";
 import { rootsOf } from "./drags/drag.ts";
 import type { Point } from "./pointer.ts";
+import { m } from "../paraglide/messages.js";
 
 /** Zooms keeping the world point under (screenX, screenY) fixed. */
 export function zoomAt(editor: Editor, factor: number, screenX: number, screenY: number): void {
@@ -193,7 +194,7 @@ export function setSelectionLocked(editor: Editor, locked: boolean): number {
     (doc) => {
       changed = setLayersLocked(doc, editor.selectedIds(), locked);
     },
-    locked ? "Locked layers" : "Unlocked layers",
+    locked ? m.canvas_step_locked() : m.canvas_step_unlocked(),
   );
   return changed;
 }
@@ -205,7 +206,7 @@ export function unlockAllLayers(editor: Editor): number {
   let changed = 0;
   editor.update((doc) => {
     changed = setLayersLocked(doc, ids, false);
-  }, "Unlocked all layers");
+  }, m.canvas_step_unlocked_all());
   return changed;
 }
 
@@ -220,7 +221,7 @@ export function hideOtherSelection(editor: Editor): number {
   let changed = 0;
   editor.update((doc) => {
     changed = hideOthers(doc, editor.selectedIds());
-  }, "Hid other layers");
+  }, m.canvas_step_hid_others());
   return changed;
 }
 
@@ -228,6 +229,6 @@ export function showAllLayersAction(editor: Editor): number {
   let changed = 0;
   editor.update((doc) => {
     changed = showAllLayers(doc);
-  }, "Showed all layers");
+  }, m.canvas_step_showed_all());
   return changed;
 }

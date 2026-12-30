@@ -8,6 +8,7 @@ import { errorMessage } from "../shared/text.ts";
 import { copyText, downloadMockPng } from "./downloads.ts";
 import { $ } from "./page.ts";
 import { toast } from "./toast.ts";
+import { m } from "./i18n.ts";
 
 /** `show` brings a captured screen into sight. */
 export function createLiveView(editor: Editor, show: (id: string) => void): LiveView {
@@ -19,14 +20,14 @@ export function createLiveView(editor: Editor, show: (id: string) => void): Live
     });
     const result = state.result;
     if (!result) {
-      toast("There was nothing on the page to capture", "warning");
+      toast(m.app_live_nothing(), "warning");
       return;
     }
     const { screen, updated } = result;
     show(screen.id);
     const isCut = (page as { isCut?: unknown }).isCut === true;
-    if (updated) toast("Updated the captured screen from the live page", "success");
-    else toast(isCut ? "Captured the page, without its last layers - it has too many" : "Captured the page as a screen", isCut ? "warning" : "success");
+    if (updated) toast(m.app_live_updated(), "success");
+    else toast(isCut ? m.app_live_captured_cut() : m.app_live_captured(), isCut ? "warning" : "success");
   }
 
   const liveView = createLive({
@@ -57,13 +58,13 @@ export function createLiveView(editor: Editor, show: (id: string) => void): Live
     screenshot: (page, area) => {
       const image = pageMockImage(page, editor.doc, area);
       if (!image) {
-        toast("There was nothing on the page to capture", "warning");
+        toast(m.app_live_nothing(), "warning");
         return;
       }
       const file = `${editor.doc.name || "live"}-${area ? "region" : "screenshot"}`;
       void downloadMockPng(image, file, area ? 2 : 1).then(
-        () => toast(`Saved ${file}.png`, "success"),
-        (error) => toast(`Could not save the screenshot: ${errorMessage(error)}`, "error"),
+        () => toast(m.app_live_saved({ name: `${file}.png` }), "success"),
+        (error) => toast(m.app_live_not_saved({ error: errorMessage(error) }), "error"),
       );
     },
     copy: copyText,

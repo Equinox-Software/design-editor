@@ -18,6 +18,19 @@ import { say } from "../ui/alert.ts";
 import { $, isShown } from "./page.ts";
 import { browserLocal } from "./storage.ts";
 import { toast } from "./toast.ts";
+import { m } from "./i18n.ts";
+
+const COLOR_NAMES: Readonly<Record<string, () => string>> = {
+  bg: m.app_theme_bg,
+  surface: m.app_theme_surface,
+  "surface-2": m.app_theme_surface_2,
+  text: m.app_theme_text,
+  muted: m.app_theme_muted,
+  border: m.app_theme_border,
+  accent: m.app_theme_accent,
+  "accent-soft": m.app_theme_accent_soft,
+  danger: m.app_theme_danger,
+};
 
 export interface StartTheme {
   state: ThemeState;
@@ -87,11 +100,11 @@ export function createThemePanel(start: StartTheme, hooks: ThemePanelHooks): The
     const label = document.createElement("label");
     label.className = "theme-color";
     const name = document.createElement("span");
-    name.textContent = spec.label;
+    name.textContent = COLOR_NAMES[spec.key]?.() ?? spec.label;
     const input = document.createElement("input");
     input.type = "color";
     input.dataset.key = spec.key;
-    input.setAttribute("aria-label", spec.label);
+    input.setAttribute("aria-label", name.textContent);
     input.addEventListener("input", () => {
       themeState = { ...themeState, mode: "custom", colors: { ...themeState.colors, [spec.key]: input.value } };
       if (spec.key === "bg") themeState.base = isDark(input.value) ? "dark" : "light";
@@ -168,9 +181,9 @@ export function createThemePanel(start: StartTheme, hooks: ThemePanelHooks): The
   $<HTMLButtonElement>("#theme-copy").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(themeJson(themeState));
-      toast("Theme JSON copied", "success");
+      toast(m.app_theme_copied(), "success");
     } catch {
-      toast("Could not copy the theme", "error");
+      toast(m.app_theme_not_copied(), "error");
     }
   });
 
@@ -186,13 +199,13 @@ export function createThemePanel(start: StartTheme, hooks: ThemePanelHooks): The
   $<HTMLButtonElement>("#theme-apply").addEventListener("click", () => {
     const parsed = parseThemeJson(themeJsonInput.value);
     if (!parsed) {
-      say(themeStatus, 'Not a theme - expected {"colors":{"bg":"#…"}}', "error");
+      say(themeStatus, m.app_theme_invalid({ example: '{"colors":{"bg":"#…"}}' }), "error");
       return;
     }
     say(themeStatus, "");
     themeState = parsed;
     commitTheme();
-    toast("Theme applied", "success");
+    toast(m.app_theme_applied(), "success");
   });
 
   applyTheme(document.documentElement, themeState);

@@ -4,6 +4,7 @@
 import { alertBox, type Level, type Toast } from "./alert.ts";
 import { glyphButton } from "./glyphs.ts";
 import { removeAfterExit } from "./leave.ts";
+import { m } from "../paraglide/messages.js";
 
 /** How long a toast stays, longer the more there is to do about it. */
 const STAYS: Record<Level, number> = { success: 3500, info: 3500, warning: 6000, error: 10_000 };
@@ -148,7 +149,7 @@ export function createToaster(host: HTMLElement): Toaster {
         alertBox(
           level,
           message,
-          glyphButton("btn btn-ghost btn-square btn-sm alert-close", "close", "Close", "Close", () => close(toast)),
+          glyphButton("btn btn-ghost btn-square btn-sm alert-close", "close", m.close(), m.close(), () => close(toast)),
         ),
       );
       attachSwipe(toast);

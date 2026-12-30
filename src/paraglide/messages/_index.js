@@ -4,14 +4,9 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
 /** @typedef {{}} Accessibility_CloseInputs */
 /** @typedef {{}} Accessibility_EmptyInputs */
-/** @typedef {{}} Accessibility_IssueInputs */
-/** @typedef {{}} Accessibility_IssuesInputs */
 /** @typedef {{}} Accessibility_NextInputs */
 /** @typedef {{}} Accessibility_PrevInputs */
 /** @typedef {{}} Accessibility_PreviewInputs */
-/** @typedef {{}} Accessibility_StopInputs */
-/** @typedef {{}} Accessibility_StopsInputs */
-/** @typedef {{ stops: NonNullable<unknown>, stopWord: NonNullable<unknown>, issues: NonNullable<unknown>, issueWord: NonNullable<unknown> }} Accessibility_SummaryInputs */
 /** @typedef {{}} Add_CommentInputs */
 /** @typedef {{}} Add_FrameInputs */
 /** @typedef {{}} Add_TokenInputs */
@@ -166,15 +161,177 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Align_HcenterInputs */
 /** @typedef {{}} Align_LeftInputs */
 /** @typedef {{}} Align_RightInputs */
-/** @typedef {{}} Align_ToolbarInputs */
 /** @typedef {{}} Align_TopInputs */
 /** @typedef {{}} Align_VcenterInputs */
+/** @typedef {{ count: NonNullable<unknown> }} App_Checks_Errors_ManyInputs */
+/** @typedef {{}} App_Checks_Errors_OneInputs */
+/** @typedef {{}} App_Checks_NoneInputs */
+/** @typedef {{ errors: NonNullable<unknown>, warnings: NonNullable<unknown> }} App_Checks_SummaryInputs */
+/** @typedef {{ count: NonNullable<unknown> }} App_Checks_Warnings_ManyInputs */
+/** @typedef {{}} App_Checks_Warnings_OneInputs */
+/** @typedef {{}} App_Code_AppliedInputs */
+/** @typedef {{}} App_Code_ChangedInputs */
+/** @typedef {{}} App_Code_StepInputs */
+/** @typedef {{}} App_Compare_Code_NowInputs */
+/** @typedef {{}} App_Compare_Code_SameInputs */
+/** @typedef {{}} App_Compare_Code_TitleInputs */
+/** @typedef {{}} App_Compare_No_CodeInputs */
+/** @typedef {{}} App_Compare_No_CodebaseInputs */
+/** @typedef {{}} App_Compare_No_ProjectInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Compare_Not_AppliedInputs */
+/** @typedef {{}} App_Compare_OpenInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Compare_RemovedInputs */
+/** @typedef {{}} App_Compare_Restore_LayerInputs */
+/** @typedef {{}} App_Compare_Restore_ScreenInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Compare_RestoredInputs */
+/** @typedef {{}} App_Compare_SavedInputs */
+/** @typedef {{}} App_Compare_Saved_TitleInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Compare_Saved_UnreadableInputs */
+/** @typedef {{}} App_Compare_Take_LayerInputs */
+/** @typedef {{}} App_Compare_Take_ScreenInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Compare_TookInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Compare_VersionInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Component_AddedInputs */
+/** @typedef {{}} App_Component_CreatedInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Component_MissingInputs */
+/** @typedef {{ label: NonNullable<unknown> }} App_CopiedInputs */
+/** @typedef {{}} App_Copy_FailedInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Drawing_FailedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} App_Drawing_ManyInputs */
+/** @typedef {{}} App_Drawing_OneInputs */
+/** @typedef {{ count: NonNullable<unknown>, names: NonNullable<unknown> }} App_Drawn_FailedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} App_Drawn_ManyInputs */
+/** @typedef {{}} App_Drawn_NothingInputs */
+/** @typedef {{}} App_Drawn_OneInputs */
+/** @typedef {{}} App_Egui_CopyInputs */
+/** @typedef {{}} App_Egui_ImportedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} App_Egui_LinesInputs */
+/** @typedef {{}} App_Egui_StepInputs */
+/** @typedef {{}} App_Export_EmptyInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Export_FailedInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_ExportedInputs */
+/** @typedef {{ name: NonNullable<unknown>, error: NonNullable<unknown> }} App_File_Not_OpenedInputs */
+/** @typedef {{ path: NonNullable<unknown> }} App_File_Saved_TitleInputs */
+/** @typedef {{ path: NonNullable<unknown> }} App_File_Unsaved_TitleInputs */
+/** @typedef {{}} App_Focus_Issue_ControlInputs */
+/** @typedef {{}} App_Focus_Issue_FieldInputs */
+/** @typedef {{}} App_Focus_Issue_GenericInputs */
+/** @typedef {{}} App_Focus_Issue_LinkInputs */
+/** @typedef {{ count: NonNullable<unknown> }} App_Focus_Issues_ManyInputs */
+/** @typedef {{}} App_Focus_Issues_OneInputs */
+/** @typedef {{}} App_Form_ExportedInputs */
+/** @typedef {{}} App_Form_ImportedInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Form_In_DataInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Form_In_MessagesInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Form_In_UiInputs */
+/** @typedef {{}} App_Form_Invalid_JsonInputs */
+/** @typedef {{ line: NonNullable<unknown>, message: NonNullable<unknown> }} App_Form_LineInputs */
+/** @typedef {{}} App_Form_No_IssuesInputs */
+/** @typedef {{}} App_Form_No_MessagesInputs */
+/** @typedef {{}} App_Form_Nothing_BoundInputs */
+/** @typedef {{}} App_Form_Paste_FirstInputs */
+/** @typedef {{}} App_Form_StepInputs */
+/** @typedef {{ project: NonNullable<unknown>, name: NonNullable<unknown> }} App_Framework_AskInputs */
+/** @typedef {{ project: NonNullable<unknown>, name: NonNullable<unknown> }} App_Framework_FitsInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Framework_KeptInputs */
+/** @typedef {{ count: NonNullable<unknown>, name: NonNullable<unknown> }} App_Framework_Layers_ManyInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Framework_Layers_OneInputs */
+/** @typedef {{ components: NonNullable<unknown> }} App_Framework_LostInputs */
+/** @typedef {{ names: NonNullable<unknown>, count: NonNullable<unknown> }} App_Framework_MoreInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Framework_SwitchInputs */
+/** @typedef {{}} App_Guide_Add_XInputs */
+/** @typedef {{}} App_Guide_Add_YInputs */
+/** @typedef {{}} App_Guide_ClearInputs */
+/** @typedef {{}} App_Guide_Move_XInputs */
+/** @typedef {{}} App_Guide_Move_YInputs */
+/** @typedef {{}} App_Guide_RemoveInputs */
+/** @typedef {{}} App_Image_CopiedInputs */
+/** @typedef {{}} App_Leave_AskInputs */
+/** @typedef {{}} App_Leave_DiscardInputs */
+/** @typedef {{}} App_Leave_SaveInputs */
+/** @typedef {{ path: NonNullable<unknown> }} App_Leave_TextInputs */
+/** @typedef {{}} App_Linking_BeforeInputs */
+/** @typedef {{ count: NonNullable<unknown> }} App_Linking_CountInputs */
+/** @typedef {{}} App_Linking_Done_TitleInputs */
+/** @typedef {{}} App_Live_CapturedInputs */
+/** @typedef {{}} App_Live_Captured_CutInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Live_Not_SavedInputs */
+/** @typedef {{}} App_Live_NothingInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Live_SavedInputs */
+/** @typedef {{}} App_Live_UpdatedInputs */
+/** @typedef {{}} App_New_Design_StepInputs */
+/** @typedef {{}} App_New_Design_UndoInputs */
+/** @typedef {{}} App_No_NotificationsInputs */
+/** @typedef {{}} App_Not_SvgInputs */
+/** @typedef {{}} App_Opened_File_StepInputs */
+/** @typedef {{}} App_Opened_Form_StepInputs */
+/** @typedef {{ name: NonNullable<unknown>, warning: NonNullable<unknown> }} App_Opened_WarningInputs */
+/** @typedef {{}} App_Save_AutosaveInputs */
+/** @typedef {{}} App_Save_Too_BigInputs */
+/** @typedef {{}} App_Setup_DocumentsInputs */
+/** @typedef {{}} App_Setup_PushingInputs */
+/** @typedef {{}} App_Setup_TitleInputs */
+/** @typedef {{}} App_Setup_VersionsInputs */
+/** @typedef {{ name: NonNullable<unknown> }} App_Style_CopiedInputs */
+/** @typedef {{}} App_Style_Copy_FirstInputs */
+/** @typedef {{}} App_Style_Select_CopyInputs */
+/** @typedef {{}} App_Style_Select_PasteInputs */
+/** @typedef {{}} App_Style_StepInputs */
+/** @typedef {{}} App_Svg_ChooseInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Svg_UnreadableInputs */
+/** @typedef {{}} App_Theme_AccentInputs */
+/** @typedef {{}} App_Theme_Accent_SoftInputs */
+/** @typedef {{}} App_Theme_AppliedInputs */
+/** @typedef {{}} App_Theme_BgInputs */
+/** @typedef {{}} App_Theme_BorderInputs */
+/** @typedef {{}} App_Theme_CopiedInputs */
+/** @typedef {{}} App_Theme_DangerInputs */
+/** @typedef {{ example: NonNullable<unknown> }} App_Theme_InvalidInputs */
+/** @typedef {{}} App_Theme_MutedInputs */
+/** @typedef {{}} App_Theme_Not_CopiedInputs */
+/** @typedef {{}} App_Theme_SurfaceInputs */
+/** @typedef {{}} App_Theme_Surface_2Inputs */
+/** @typedef {{}} App_Theme_TextInputs */
 /** @typedef {{}} App_TitleInputs */
+/** @typedef {{}} App_UntitledInputs */
+/** @typedef {{ error: NonNullable<unknown> }} App_Version_UnreadableInputs */
 /** @typedef {{}} ApplyInputs */
 /** @typedef {{}} Apply_To_CanvasInputs */
 /** @typedef {{}} BackInputs */
 /** @typedef {{}} Back_To_SettingsInputs */
 /** @typedef {{}} Back_To_Settings_LabelInputs */
+/** @typedef {{ number: NonNullable<unknown>, author: NonNullable<unknown> }} Canvas_Comment_ByInputs */
+/** @typedef {{ number: NonNullable<unknown> }} Canvas_Comment_OwnInputs */
+/** @typedef {{}} Canvas_Comment_YouInputs */
+/** @typedef {{}} Canvas_Component_CopyInputs */
+/** @typedef {{}} Canvas_Component_MasterInputs */
+/** @typedef {{}} Canvas_Component_ScreenInputs */
+/** @typedef {{}} Canvas_Copy_FollowsInputs */
+/** @typedef {{}} Canvas_Drop_HintInputs */
+/** @typedef {{}} Canvas_File_UnreadableInputs */
+/** @typedef {{}} Canvas_Group_FirstInputs */
+/** @typedef {{ at: NonNullable<unknown> }} Canvas_Guide_HorizontalInputs */
+/** @typedef {{ at: NonNullable<unknown> }} Canvas_Guide_VerticalInputs */
+/** @typedef {{}} Canvas_Image_Not_AddedInputs */
+/** @typedef {{}} Canvas_Image_Not_PastedInputs */
+/** @typedef {{}} Canvas_Image_Too_LargeInputs */
+/** @typedef {{}} Canvas_Image_UnsupportedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Canvas_Images_AddedInputs */
+/** @typedef {{}} Canvas_Images_Not_AddedInputs */
+/** @typedef {{}} Canvas_Not_ImageInputs */
+/** @typedef {{}} Canvas_Not_ImagesInputs */
+/** @typedef {{}} Canvas_Not_SvgInputs */
+/** @typedef {{}} Canvas_Nothing_To_PasteInputs */
+/** @typedef {{}} Canvas_Read_OnlyInputs */
+/** @typedef {{}} Canvas_Select_FirstInputs */
+/** @typedef {{}} Canvas_Step_Hid_OthersInputs */
+/** @typedef {{}} Canvas_Step_LockedInputs */
+/** @typedef {{}} Canvas_Step_Showed_AllInputs */
+/** @typedef {{}} Canvas_Step_UnlockedInputs */
+/** @typedef {{}} Canvas_Step_Unlocked_AllInputs */
+/** @typedef {{}} Canvas_Svg_As_ImageInputs */
+/** @typedef {{}} Canvas_Svg_As_Image_ShortInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Canvas_Svg_ImportedInputs */
 /** @typedef {{}} CaptureInputs */
 /** @typedef {{}} Capture_BoxInputs */
 /** @typedef {{}} Capture_FullInputs */
@@ -465,7 +622,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Doc_AllInputs */
 /** @typedef {{}} Doc_ColorsInputs */
 /** @typedef {{}} Doc_CommentsInputs */
-/** @typedef {{}} Doc_Comments_AllInputs */
 /** @typedef {{}} Doc_Comments_NoneInputs */
 /** @typedef {{}} Doc_Comments_OpenInputs */
 /** @typedef {{}} Doc_DownloadInputs */
@@ -515,7 +671,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Field_Color_ValueInputs */
 /** @typedef {{ white: NonNullable<unknown>, black: NonNullable<unknown> }} Field_ContrastInputs */
 /** @typedef {{}} Field_Contrast_ChooseInputs */
-/** @typedef {{ white: NonNullable<unknown>, black: NonNullable<unknown> }} Field_Contrast_PrefixInputs */
 /** @typedef {{}} Field_RecentInputs */
 /** @typedef {{}} Field_Show_ColorsInputs */
 /** @typedef {{}} Field_TokensInputs */
@@ -633,25 +788,264 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Icons_SetInputs */
 /** @typedef {{}} Import_Into_CanvasInputs */
 /** @typedef {{}} InspectorInputs */
+/** @typedef {{}} Inspector_Add_ButtonInputs */
+/** @typedef {{}} Inspector_Add_ColumnInputs */
+/** @typedef {{}} Inspector_Add_DialogInputs */
+/** @typedef {{}} Inspector_Add_FieldInputs */
+/** @typedef {{}} Inspector_Add_GroupInputs */
+/** @typedef {{}} Inspector_Add_LabelInputs */
+/** @typedef {{}} Inspector_Add_PropertyInputs */
+/** @typedef {{}} Inspector_Add_Property_TitleInputs */
+/** @typedef {{}} Inspector_Add_RowInputs */
+/** @typedef {{}} Inspector_Add_StateInputs */
+/** @typedef {{}} Inspector_AlignInputs */
 /** @typedef {{}} Inspector_AppearanceInputs */
+/** @typedef {{}} Inspector_AutoInputs */
+/** @typedef {{ rule: NonNullable<unknown> }} Inspector_Auto_RuleInputs */
+/** @typedef {{}} Inspector_Browse_IconsInputs */
 /** @typedef {{}} Inspector_Center_HInputs */
 /** @typedef {{}} Inspector_Center_H_TitleInputs */
 /** @typedef {{}} Inspector_Center_VInputs */
 /** @typedef {{}} Inspector_Center_V_TitleInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Inspector_ChoicesInputs */
+/** @typedef {{}} Inspector_Choose_ImageInputs */
+/** @typedef {{}} Inspector_Choose_Image_AriaInputs */
+/** @typedef {{}} Inspector_Choose_Image_TitleInputs */
+/** @typedef {{}} Inspector_ClipInputs */
+/** @typedef {{}} Inspector_ComponentInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Inspector_Component_AutoInputs */
+/** @typedef {{}} Inspector_Component_Auto_NoneInputs */
+/** @typedef {{ framework: NonNullable<unknown>, name: NonNullable<unknown> }} Inspector_Component_LackingInputs */
+/** @typedef {{}} Inspector_Component_NameInputs */
+/** @typedef {{}} Inspector_Component_NoneInputs */
+/** @typedef {{ name: NonNullable<unknown>, framework: NonNullable<unknown> }} Inspector_Component_Not_InInputs */
+/** @typedef {{ framework: NonNullable<unknown> }} Inspector_Component_TitleInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Inspector_Copy_OfInputs */
+/** @typedef {{ name: NonNullable<unknown>, count: NonNullable<unknown> }} Inspector_Copy_Of_ManyInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Inspector_Copy_Of_OneInputs */
 /** @typedef {{}} Inspector_Create_ComponentInputs */
+/** @typedef {{}} Inspector_CropInputs */
+/** @typedef {{}} Inspector_Crop_DoneInputs */
+/** @typedef {{}} Inspector_Crop_HInputs */
+/** @typedef {{}} Inspector_Crop_ResetInputs */
+/** @typedef {{}} Inspector_Crop_Reset_TitleInputs */
+/** @typedef {{}} Inspector_Crop_TitleInputs */
+/** @typedef {{}} Inspector_Crop_WInputs */
+/** @typedef {{}} Inspector_Crop_XInputs */
+/** @typedef {{}} Inspector_Crop_YInputs */
+/** @typedef {{}} Inspector_DefaultInputs */
+/** @typedef {{}} Inspector_Default_PlaceholderInputs */
+/** @typedef {{}} Inspector_Default_ValueInputs */
 /** @typedef {{}} Inspector_DeleteInputs */
+/** @typedef {{}} Inspector_Delete_TitleInputs */
+/** @typedef {{}} Inspector_DirectionInputs */
+/** @typedef {{}} Inspector_Direction_ColumnInputs */
+/** @typedef {{}} Inspector_Direction_FreeInputs */
+/** @typedef {{}} Inspector_Direction_RowInputs */
 /** @typedef {{}} Inspector_DuplicateInputs */
+/** @typedef {{}} Inspector_Element_NoteInputs */
+/** @typedef {{}} Inspector_Element_TypeInputs */
 /** @typedef {{}} Inspector_Empty_HintInputs */
+/** @typedef {{}} Inspector_Empty_PanInputs */
+/** @typedef {{}} Inspector_Empty_RectangleInputs */
+/** @typedef {{}} Inspector_Empty_SelectInputs */
+/** @typedef {{}} Inspector_Empty_ShortcutsInputs */
+/** @typedef {{}} Inspector_Empty_TextInputs */
+/** @typedef {{}} Inspector_Empty_ZoomInputs */
+/** @typedef {{}} Inspector_FillInputs */
+/** @typedef {{}} Inspector_FitInputs */
+/** @typedef {{}} Inspector_Fit_ContainInputs */
+/** @typedef {{}} Inspector_Fit_CoverInputs */
+/** @typedef {{}} Inspector_Fit_FillInputs */
+/** @typedef {{}} Inspector_Focus_XInputs */
+/** @typedef {{}} Inspector_Focus_YInputs */
+/** @typedef {{}} Inspector_FontInputs */
+/** @typedef {{}} Inspector_Font_SizeInputs */
+/** @typedef {{}} Inspector_GapInputs */
+/** @typedef {{}} Inspector_Go_To_MainInputs */
 /** @typedef {{}} Inspector_GroupInputs */
 /** @typedef {{}} Inspector_Group_TitleInputs */
+/** @typedef {{}} Inspector_HInputs */
+/** @typedef {{}} Inspector_HeightInputs */
+/** @typedef {{ device: NonNullable<unknown> }} Inspector_Hidden_OnInputs */
+/** @typedef {{}} Inspector_Icon_ExampleInputs */
+/** @typedef {{}} Inspector_Icon_FilledInputs */
+/** @typedef {{}} Inspector_Icon_OutlinedInputs */
+/** @typedef {{}} Inspector_Icon_RoundedInputs */
+/** @typedef {{}} Inspector_Icon_SharpInputs */
+/** @typedef {{}} Inspector_Icon_StyleInputs */
+/** @typedef {{}} Inspector_Icon_Two_ToneInputs */
+/** @typedef {{}} Inspector_Image_NameInputs */
+/** @typedef {{}} Inspector_Image_Too_LargeInputs */
+/** @typedef {{}} Inspector_Image_UnreadableInputs */
+/** @typedef {{}} Inspector_Image_UnsupportedInputs */
+/** @typedef {{}} Inspector_Invalid_JsonInputs */
+/** @typedef {{}} Inspector_JustifyInputs */
+/** @typedef {{}} Inspector_LabelInputs */
 /** @typedef {{}} Inspector_Layer_NameInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Inspector_Layers_CountInputs */
+/** @typedef {{}} Inspector_LayoutInputs */
+/** @typedef {{}} Inspector_Letter_SpacingInputs */
+/** @typedef {{}} Inspector_Line_HeightInputs */
+/** @typedef {{}} Inspector_LinkInputs */
+/** @typedef {{}} Inspector_Link_AddInputs */
+/** @typedef {{}} Inspector_Link_Add_TitleInputs */
+/** @typedef {{}} Inspector_Link_AlwaysInputs */
+/** @typedef {{}} Inspector_Link_Any_StateInputs */
+/** @typedef {{}} Inspector_Link_ClearInputs */
+/** @typedef {{}} Inspector_Link_ConditionInputs */
+/** @typedef {{}} Inspector_Link_Condition_ExampleInputs */
+/** @typedef {{}} Inspector_Link_GoInputs */
+/** @typedef {{}} Inspector_Link_NoneInputs */
+/** @typedef {{}} Inspector_Link_PickInputs */
+/** @typedef {{}} Inspector_Link_Pick_TitleInputs */
+/** @typedef {{}} Inspector_Link_StateInputs */
+/** @typedef {{}} Inspector_Link_ToInputs */
+/** @typedef {{}} Inspector_Link_WhenInputs */
+/** @typedef {{}} Inspector_Lock_StepInputs */
+/** @typedef {{}} Inspector_Main_LayerInputs */
+/** @typedef {{}} Inspector_Main_NoteInputs */
+/** @typedef {{}} Inspector_Max_HInputs */
+/** @typedef {{}} Inspector_Max_WInputs */
+/** @typedef {{}} Inspector_Min_HInputs */
+/** @typedef {{}} Inspector_Min_WInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Inspector_MissingInputs */
+/** @typedef {{}} Inspector_New_StateInputs */
+/** @typedef {{}} Inspector_New_State_NameInputs */
+/** @typedef {{}} Inspector_No_IconInputs */
+/** @typedef {{}} Inspector_No_PictureInputs */
+/** @typedef {{ devices: NonNullable<unknown> }} Inspector_Not_OnInputs */
+/** @typedef {{}} Inspector_OptionsInputs */
+/** @typedef {{}} Inspector_Options_InvalidInputs */
+/** @typedef {{}} Inspector_PadInputs */
+/** @typedef {{}} Inspector_Pad_BottomInputs */
+/** @typedef {{}} Inspector_Pad_LeftInputs */
+/** @typedef {{}} Inspector_Pad_RightInputs */
+/** @typedef {{}} Inspector_Pad_TopInputs */
+/** @typedef {{ part: NonNullable<unknown>, slot: NonNullable<unknown> }} Inspector_Part_SlotInputs */
+/** @typedef {{}} Inspector_Place_BetweenInputs */
+/** @typedef {{}} Inspector_Place_CenterInputs */
+/** @typedef {{}} Inspector_Place_EndInputs */
+/** @typedef {{}} Inspector_Place_StartInputs */
+/** @typedef {{}} Inspector_Place_StretchInputs */
+/** @typedef {{}} Inspector_Plain_TextInputs */
+/** @typedef {{}} Inspector_Plain_Text_TitleInputs */
 /** @typedef {{}} Inspector_Position_SizeInputs */
+/** @typedef {{}} Inspector_PropertiesInputs */
+/** @typedef {{}} Inspector_Properties_NoteInputs */
+/** @typedef {{}} Inspector_Property_DefaultInputs */
+/** @typedef {{}} Inspector_Property_FieldInputs */
+/** @typedef {{}} Inspector_Property_Field_AutoInputs */
+/** @typedef {{}} Inspector_Property_Field_TitleInputs */
+/** @typedef {{}} Inspector_Property_NameInputs */
+/** @typedef {{}} Inspector_Property_OptionsInputs */
+/** @typedef {{}} Inspector_Property_Options_ExampleInputs */
+/** @typedef {{}} Inspector_Property_Options_TitleInputs */
+/** @typedef {{}} Inspector_Property_PartInputs */
+/** @typedef {{}} Inspector_Property_Part_TitleInputs */
+/** @typedef {{}} Inspector_Property_TypeInputs */
+/** @typedef {{}} Inspector_Property_Type_BooleanInputs */
+/** @typedef {{}} Inspector_Property_Type_ColorInputs */
+/** @typedef {{}} Inspector_Property_Type_ImageInputs */
+/** @typedef {{}} Inspector_Property_Type_SizeInputs */
+/** @typedef {{}} Inspector_Property_Type_TextInputs */
+/** @typedef {{}} Inspector_Property_ValuesInputs */
+/** @typedef {{ example: NonNullable<unknown> }} Inspector_Property_Values_ExampleInputs */
+/** @typedef {{}} Inspector_Property_Values_TitleInputs */
+/** @typedef {{}} Inspector_RadiusInputs */
+/** @typedef {{}} Inspector_Remove_BindingInputs */
+/** @typedef {{}} Inspector_Remove_PictureInputs */
+/** @typedef {{}} Inspector_Remove_Picture_TitleInputs */
+/** @typedef {{}} Inspector_Remove_PropertyInputs */
+/** @typedef {{}} Inspector_Replace_ImageInputs */
+/** @typedef {{}} Inspector_RequiredInputs */
 /** @typedef {{}} Inspector_RequirementsInputs */
+/** @typedef {{}} Inspector_Reset_ChangesInputs */
+/** @typedef {{}} Inspector_Resize_XInputs */
+/** @typedef {{}} Inspector_Resize_X_TitleInputs */
+/** @typedef {{}} Inspector_Resize_YInputs */
+/** @typedef {{}} Inspector_Resize_Y_TitleInputs */
+/** @typedef {{}} Inspector_ResponsiveInputs */
+/** @typedef {{}} Inspector_Rich_TextInputs */
+/** @typedef {{}} Inspector_Rich_Text_TitleInputs */
+/** @typedef {{}} Inspector_RuleInputs */
+/** @typedef {{}} Inspector_Rule_BottomInputs */
+/** @typedef {{}} Inspector_Rule_CenterInputs */
+/** @typedef {{}} Inspector_Rule_LeftInputs */
+/** @typedef {{}} Inspector_Rule_No_EffectInputs */
+/** @typedef {{ key: NonNullable<unknown> }} Inspector_Rule_No_ScopeInputs */
+/** @typedef {{}} Inspector_Rule_RightInputs */
+/** @typedef {{}} Inspector_Rule_StretchInputs */
+/** @typedef {{}} Inspector_Rule_TopInputs */
+/** @typedef {{}} Inspector_Run_AddInputs */
+/** @typedef {{}} Inspector_Run_Add_TitleInputs */
+/** @typedef {{}} Inspector_Run_BoldInputs */
+/** @typedef {{}} Inspector_Run_Bold_MarkInputs */
+/** @typedef {{}} Inspector_Run_ColorInputs */
+/** @typedef {{}} Inspector_Run_LinkInputs */
+/** @typedef {{}} Inspector_Run_Link_TitleInputs */
+/** @typedef {{}} Inspector_Run_RemoveInputs */
+/** @typedef {{}} Inspector_Run_TextInputs */
+/** @typedef {{}} Inspector_ScopeInputs */
+/** @typedef {{}} Inspector_ScreenInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Inspector_Screen_PlaceInputs */
+/** @typedef {{}} Inspector_SharedInputs */
+/** @typedef {{}} Inspector_Show_OnInputs */
+/** @typedef {{ device: NonNullable<unknown> }} Inspector_Shown_OnInputs */
+/** @typedef {{}} Inspector_SizingInputs */
+/** @typedef {{}} Inspector_Sizing_FillInputs */
+/** @typedef {{}} Inspector_Sizing_FixedInputs */
+/** @typedef {{}} Inspector_Sizing_Hint_FillInputs */
+/** @typedef {{}} Inspector_Sizing_Hint_FixedInputs */
+/** @typedef {{}} Inspector_Sizing_Hint_HugInputs */
+/** @typedef {{}} Inspector_Sizing_HugInputs */
+/** @typedef {{}} Inspector_SlotInputs */
+/** @typedef {{}} Inspector_Slot_ExampleInputs */
+/** @typedef {{}} Inspector_Slot_NameInputs */
+/** @typedef {{}} Inspector_Slot_NoteInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Inspector_Slot_OfInputs */
+/** @typedef {{}} Inspector_Space_XInputs */
+/** @typedef {{}} Inspector_Space_X_TitleInputs */
+/** @typedef {{}} Inspector_Space_YInputs */
+/** @typedef {{}} Inspector_Space_Y_TitleInputs */
+/** @typedef {{}} Inspector_SpacingInputs */
+/** @typedef {{}} Inspector_Start_ScreenInputs */
+/** @typedef {{}} Inspector_StateInputs */
+/** @typedef {{}} Inspector_TextInputs */
+/** @typedef {{}} Inspector_Text_AlignInputs */
+/** @typedef {{}} Inspector_Text_CenterInputs */
+/** @typedef {{}} Inspector_Text_LeftInputs */
+/** @typedef {{}} Inspector_Text_RightInputs */
+/** @typedef {{}} Inspector_To_LayersInputs */
+/** @typedef {{}} Inspector_To_Layers_FailedInputs */
+/** @typedef {{}} Inspector_To_Layers_TitleInputs */
+/** @typedef {{ title: NonNullable<unknown> }} Inspector_Track_CoveredInputs */
+/** @typedef {{}} Inspector_Track_KeyInputs */
+/** @typedef {{}} Inspector_Track_LabelInputs */
+/** @typedef {{}} Inspector_Track_NewInputs */
+/** @typedef {{}} Inspector_Track_PlaceholderInputs */
+/** @typedef {{ ref: NonNullable<unknown> }} Inspector_Track_RemoveInputs */
+/** @typedef {{}} Inspector_Type_EllipseInputs */
+/** @typedef {{}} Inspector_Type_FrameInputs */
+/** @typedef {{}} Inspector_Type_IconInputs */
+/** @typedef {{}} Inspector_Type_ImageInputs */
+/** @typedef {{}} Inspector_Type_RectInputs */
+/** @typedef {{}} Inspector_Type_TextInputs */
+/** @typedef {{}} Inspector_WInputs */
+/** @typedef {{}} Inspector_WeightInputs */
+/** @typedef {{}} Inspector_Weight_100Inputs */
+/** @typedef {{}} Inspector_Weight_200Inputs */
+/** @typedef {{}} Inspector_Weight_300Inputs */
+/** @typedef {{}} Inspector_Weight_400Inputs */
+/** @typedef {{}} Inspector_Weight_500Inputs */
+/** @typedef {{}} Inspector_Weight_600Inputs */
+/** @typedef {{}} Inspector_Weight_700Inputs */
+/** @typedef {{}} Inspector_Weight_800Inputs */
+/** @typedef {{}} Inspector_Weight_900Inputs */
+/** @typedef {{}} Inspector_WidthInputs */
+/** @typedef {{}} Inspector_WrapInputs */
 /** @typedef {{}} Key_CtrlInputs */
 /** @typedef {{}} LanguageInputs */
-/** @typedef {{}} Language_DeInputs */
-/** @typedef {{}} Language_EnInputs */
 /** @typedef {{}} Language_FrInputs */
 /** @typedef {{}} Language_NlInputs */
 /** @typedef {{}} Language_TitleInputs */
@@ -812,14 +1206,27 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Preview_EmptyInputs */
 /** @typedef {{}} Preview_LanguageInputs */
 /** @typedef {{}} Preview_LightInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Preview_No_FrameInputs */
+/** @typedef {{}} Preview_OtherwiseInputs */
+/** @typedef {{}} Preview_Record_HintInputs */
+/** @typedef {{}} Preview_RecordingInputs */
 /** @typedef {{}} Preview_RegionInputs */
 /** @typedef {{}} Preview_ScreenInputs */
 /** @typedef {{ names: NonNullable<unknown> }} Preview_Size_TitleInputs */
 /** @typedef {{}} Preview_StateInputs */
+/** @typedef {{}} Preview_Step_BeforeInputs */
+/** @typedef {{}} Preview_Step_NextInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Preview_Story_ElsewhereInputs */
+/** @typedef {{}} Preview_Story_EmptyInputs */
+/** @typedef {{}} Preview_Story_EndInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Preview_Story_No_ScreenInputs */
+/** @typedef {{ from: NonNullable<unknown>, to: NonNullable<unknown> }} Preview_Story_No_WayInputs */
+/** @typedef {{ step: NonNullable<unknown>, count: NonNullable<unknown> }} Preview_Story_PlaceInputs */
 /** @typedef {{}} Preview_ThemeInputs */
 /** @typedef {{}} Preview_TitleInputs */
 /** @typedef {{}} Preview_ViewportInputs */
 /** @typedef {{}} Preview_Viewport_TitleInputs */
+/** @typedef {{ condition: NonNullable<unknown> }} Preview_WhenInputs */
 /** @typedef {{}} Preview_WidthInputs */
 /** @typedef {{}} Preview_Width_TitleInputs */
 /** @typedef {{}} Project_FileInputs */
@@ -1417,6 +1824,43 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Track_Typed_ProjectInputs */
 /** @typedef {{ reason: NonNullable<unknown> }} Track_UnreadableInputs */
 /** @typedef {{}} Try_AgainInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Ui_Days_AgoInputs */
+/** @typedef {{}} Ui_Device_DesignInputs */
+/** @typedef {{}} Ui_Device_DesktopInputs */
+/** @typedef {{}} Ui_Device_In_Text_DesignInputs */
+/** @typedef {{}} Ui_Device_In_Text_DesktopInputs */
+/** @typedef {{}} Ui_Device_In_Text_PhoneInputs */
+/** @typedef {{}} Ui_Device_In_Text_TabletInputs */
+/** @typedef {{}} Ui_Device_PhoneInputs */
+/** @typedef {{}} Ui_Device_TabletInputs */
+/** @typedef {{}} Ui_DoneInputs */
+/** @typedef {{}} Ui_Field_AutoInputs */
+/** @typedef {{}} Ui_Field_OpacityInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Ui_Hours_AgoInputs */
+/** @typedef {{}} Ui_Just_NowInputs */
+/** @typedef {{}} Ui_Key_AltInputs */
+/** @typedef {{}} Ui_Key_CtrlInputs */
+/** @typedef {{}} Ui_Key_DeleteInputs */
+/** @typedef {{}} Ui_Key_EnterInputs */
+/** @typedef {{}} Ui_Key_ShiftInputs */
+/** @typedef {{}} Ui_Key_SpaceInputs */
+/** @typedef {{}} Ui_Level_NoteInputs */
+/** @typedef {{}} Ui_LoadingInputs */
+/** @typedef {{}} Ui_Loading_ChangesInputs */
+/** @typedef {{}} Ui_Loading_Code_ScreensInputs */
+/** @typedef {{}} Ui_Loading_DiffInputs */
+/** @typedef {{}} Ui_Loading_DocInputs */
+/** @typedef {{}} Ui_Loading_DocsInputs */
+/** @typedef {{}} Ui_Loading_FoldersInputs */
+/** @typedef {{}} Ui_Loading_HistoryInputs */
+/** @typedef {{}} Ui_Loading_Icon_SetsInputs */
+/** @typedef {{}} Ui_Loading_IconsInputs */
+/** @typedef {{}} Ui_Loading_ProjectsInputs */
+/** @typedef {{}} Ui_Loading_RequirementsInputs */
+/** @typedef {{}} Ui_Loading_VersionsInputs */
+/** @typedef {{}} Ui_Loading_Web_PageInputs */
+/** @typedef {{}} Ui_Look_UnsetInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Ui_Minutes_AgoInputs */
 /** @typedef {{}} Ui_SchemaInputs */
 /** @typedef {{}} UndoInputs */
 /** @typedef {{}} Undo_HistoryInputs */
@@ -1540,34 +1984,6 @@ export const accessibility_empty = /** @type {((inputs?: Accessibility_EmptyInpu
 /**
 * | output |
 * | --- |
-* | "issue" |
-*
-* @param {Accessibility_IssueInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const accessibility_issue = /** @type {((inputs?: Accessibility_IssueInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Accessibility_IssueInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.accessibility_issue(inputs)
-	return __en.accessibility_issue(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "issues" |
-*
-* @param {Accessibility_IssuesInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const accessibility_issues = /** @type {((inputs?: Accessibility_IssuesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Accessibility_IssuesInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.accessibility_issues(inputs)
-	return __en.accessibility_issues(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Next stop" |
 *
 * @param {Accessibility_NextInputs} inputs
@@ -1606,48 +2022,6 @@ export const accessibility_preview = /** @type {((inputs?: Accessibility_Preview
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.accessibility_preview(inputs)
 	return __en.accessibility_preview(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "stop" |
-*
-* @param {Accessibility_StopInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const accessibility_stop = /** @type {((inputs?: Accessibility_StopInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Accessibility_StopInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.accessibility_stop(inputs)
-	return __en.accessibility_stop(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "stops" |
-*
-* @param {Accessibility_StopsInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const accessibility_stops = /** @type {((inputs?: Accessibility_StopsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Accessibility_StopsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.accessibility_stops(inputs)
-	return __en.accessibility_stops(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "{stops} focus {stopWord} · {issues} {issueWord}" |
-*
-* @param {Accessibility_SummaryInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const accessibility_summary = /** @type {((inputs: Accessibility_SummaryInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Accessibility_SummaryInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.accessibility_summary(inputs)
-	return __en.accessibility_summary(inputs)
 });
 /**
 * | output |
@@ -3812,20 +4186,6 @@ export const align_right = /** @type {((inputs?: Align_RightInputs, options?: { 
 /**
 * | output |
 * | --- |
-* | "Align and distribute selection" |
-*
-* @param {Align_ToolbarInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const align_toolbar = /** @type {((inputs?: Align_ToolbarInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Align_ToolbarInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.align_toolbar(inputs)
-	return __en.align_toolbar(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Align top" |
 *
 * @param {Align_TopInputs} inputs
@@ -3854,6 +4214,1812 @@ export const align_vcenter = /** @type {((inputs?: Align_VcenterInputs, options?
 /**
 * | output |
 * | --- |
+* | "{count} errors" |
+*
+* @param {App_Checks_Errors_ManyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_checks_errors_many = /** @type {((inputs: App_Checks_Errors_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Checks_Errors_ManyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_checks_errors_many(inputs)
+	return __en.app_checks_errors_many(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "1 error" |
+*
+* @param {App_Checks_Errors_OneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_checks_errors_one = /** @type {((inputs?: App_Checks_Errors_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Checks_Errors_OneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_checks_errors_one(inputs)
+	return __en.app_checks_errors_one(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Checks: no problems" |
+*
+* @param {App_Checks_NoneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_checks_none = /** @type {((inputs?: App_Checks_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Checks_NoneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_checks_none(inputs)
+	return __en.app_checks_none(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Checks: {errors}, {warnings}" |
+*
+* @param {App_Checks_SummaryInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_checks_summary = /** @type {((inputs: App_Checks_SummaryInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Checks_SummaryInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_checks_summary(inputs)
+	return __en.app_checks_summary(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{count} warnings" |
+*
+* @param {App_Checks_Warnings_ManyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_checks_warnings_many = /** @type {((inputs: App_Checks_Warnings_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Checks_Warnings_ManyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_checks_warnings_many(inputs)
+	return __en.app_checks_warnings_many(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "1 warning" |
+*
+* @param {App_Checks_Warnings_OneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_checks_warnings_one = /** @type {((inputs?: App_Checks_Warnings_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Checks_Warnings_OneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_checks_warnings_one(inputs)
+	return __en.app_checks_warnings_one(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Design updated from code" |
+*
+* @param {App_Code_AppliedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_code_applied = /** @type {((inputs?: App_Code_AppliedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Code_AppliedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_code_applied(inputs)
+	return __en.app_code_applied(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The design changed since you typed this. Apply replaces it, Revert drops your text." |
+*
+* @param {App_Code_ChangedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_code_changed = /** @type {((inputs?: App_Code_ChangedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Code_ChangedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_code_changed(inputs)
+	return __en.app_code_changed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Applied code" |
+*
+* @param {App_Code_StepInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_code_step = /** @type {((inputs?: App_Code_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Code_StepInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_code_step(inputs)
+	return __en.app_code_step(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Code now" |
+*
+* @param {App_Compare_Code_NowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_code_now = /** @type {((inputs?: App_Compare_Code_NowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_Code_NowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_code_now(inputs)
+	return __en.app_compare_code_now(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The design matches the code" |
+*
+* @param {App_Compare_Code_SameInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_code_same = /** @type {((inputs?: App_Compare_Code_SameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_Code_SameInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_code_same(inputs)
+	return __en.app_compare_code_same(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changes in the code" |
+*
+* @param {App_Compare_Code_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_code_title = /** @type {((inputs?: App_Compare_Code_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_Code_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_code_title(inputs)
+	return __en.app_compare_code_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No screen of this design came from code" |
+*
+* @param {App_Compare_No_CodeInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_no_code = /** @type {((inputs?: App_Compare_No_CodeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_No_CodeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_no_code(inputs)
+	return __en.app_compare_no_code(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Save the design to a project with connected code first" |
+*
+* @param {App_Compare_No_CodebaseInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_no_codebase = /** @type {((inputs?: App_Compare_No_CodebaseInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_No_CodebaseInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_no_codebase(inputs)
+	return __en.app_compare_no_codebase(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This design is not part of a project yet" |
+*
+* @param {App_Compare_No_ProjectInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_no_project = /** @type {((inputs?: App_Compare_No_ProjectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_No_ProjectInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_no_project(inputs)
+	return __en.app_compare_no_project(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not apply {name}" |
+*
+* @param {App_Compare_Not_AppliedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_not_applied = /** @type {((inputs: App_Compare_Not_AppliedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_Not_AppliedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_not_applied(inputs)
+	return __en.app_compare_not_applied(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Open design" |
+*
+* @param {App_Compare_OpenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_open = /** @type {((inputs?: App_Compare_OpenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_OpenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_open(inputs)
+	return __en.app_compare_open(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Removed {name}" |
+*
+* @param {App_Compare_RemovedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_removed = /** @type {((inputs: App_Compare_RemovedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_RemovedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_removed(inputs)
+	return __en.app_compare_removed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Restore this layer" |
+*
+* @param {App_Compare_Restore_LayerInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_restore_layer = /** @type {((inputs?: App_Compare_Restore_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_Restore_LayerInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_restore_layer(inputs)
+	return __en.app_compare_restore_layer(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Restore this screen" |
+*
+* @param {App_Compare_Restore_ScreenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_restore_screen = /** @type {((inputs?: App_Compare_Restore_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_Restore_ScreenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_restore_screen(inputs)
+	return __en.app_compare_restore_screen(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Restored {name}" |
+*
+* @param {App_Compare_RestoredInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_restored = /** @type {((inputs: App_Compare_RestoredInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_RestoredInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_restored(inputs)
+	return __en.app_compare_restored(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Saved" |
+*
+* @param {App_Compare_SavedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_saved = /** @type {((inputs?: App_Compare_SavedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_SavedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_saved(inputs)
+	return __en.app_compare_saved(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changes since the last save" |
+*
+* @param {App_Compare_Saved_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_saved_title = /** @type {((inputs?: App_Compare_Saved_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_Saved_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_saved_title(inputs)
+	return __en.app_compare_saved_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not read the saved design: {error}" |
+*
+* @param {App_Compare_Saved_UnreadableInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_saved_unreadable = /** @type {((inputs: App_Compare_Saved_UnreadableInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_Saved_UnreadableInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_saved_unreadable(inputs)
+	return __en.app_compare_saved_unreadable(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Take this layer" |
+*
+* @param {App_Compare_Take_LayerInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_take_layer = /** @type {((inputs?: App_Compare_Take_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_Take_LayerInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_take_layer(inputs)
+	return __en.app_compare_take_layer(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Take this screen over" |
+*
+* @param {App_Compare_Take_ScreenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_take_screen = /** @type {((inputs?: App_Compare_Take_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_Take_ScreenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_take_screen(inputs)
+	return __en.app_compare_take_screen(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Took over {name}" |
+*
+* @param {App_Compare_TookInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_took = /** @type {((inputs: App_Compare_TookInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_TookInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_took(inputs)
+	return __en.app_compare_took(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Version {name}" |
+*
+* @param {App_Compare_VersionInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_compare_version = /** @type {((inputs: App_Compare_VersionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Compare_VersionInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_compare_version(inputs)
+	return __en.app_compare_version(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{name} added to the canvas" |
+*
+* @param {App_Component_AddedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_component_added = /** @type {((inputs: App_Component_AddedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Component_AddedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_component_added(inputs)
+	return __en.app_component_added(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Component created - insert copies from its menu or the Library" |
+*
+* @param {App_Component_CreatedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_component_created = /** @type {((inputs?: App_Component_CreatedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Component_CreatedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_component_created(inputs)
+	return __en.app_component_created(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "There is no component {name}" |
+*
+* @param {App_Component_MissingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_component_missing = /** @type {((inputs: App_Component_MissingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Component_MissingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_component_missing(inputs)
+	return __en.app_component_missing(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{label} copied" |
+*
+* @param {App_CopiedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_copied = /** @type {((inputs: App_CopiedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_CopiedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_copied(inputs)
+	return __en.app_copied(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not copy to the clipboard" |
+*
+* @param {App_Copy_FailedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_copy_failed = /** @type {((inputs?: App_Copy_FailedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Copy_FailedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_copy_failed(inputs)
+	return __en.app_copy_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not draw the screens: {error}" |
+*
+* @param {App_Drawing_FailedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_drawing_failed = /** @type {((inputs: App_Drawing_FailedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Drawing_FailedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_drawing_failed(inputs)
+	return __en.app_drawing_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Drawing {count} screens from code…" |
+*
+* @param {App_Drawing_ManyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_drawing_many = /** @type {((inputs: App_Drawing_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Drawing_ManyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_drawing_many(inputs)
+	return __en.app_drawing_many(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Drawing 1 screen from code…" |
+*
+* @param {App_Drawing_OneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_drawing_one = /** @type {((inputs?: App_Drawing_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Drawing_OneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_drawing_one(inputs)
+	return __en.app_drawing_one(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{count} could not be drawn: {names}" |
+*
+* @param {App_Drawn_FailedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_drawn_failed = /** @type {((inputs: App_Drawn_FailedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Drawn_FailedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_drawn_failed(inputs)
+	return __en.app_drawn_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{count} screens from code" |
+*
+* @param {App_Drawn_ManyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_drawn_many = /** @type {((inputs: App_Drawn_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Drawn_ManyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_drawn_many(inputs)
+	return __en.app_drawn_many(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Nothing was drawn" |
+*
+* @param {App_Drawn_NothingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_drawn_nothing = /** @type {((inputs?: App_Drawn_NothingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Drawn_NothingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_drawn_nothing(inputs)
+	return __en.app_drawn_nothing(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "1 screen from code" |
+*
+* @param {App_Drawn_OneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_drawn_one = /** @type {((inputs?: App_Drawn_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Drawn_OneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_drawn_one(inputs)
+	return __en.app_drawn_one(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "egui code" |
+*
+* @param {App_Egui_CopyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_egui_copy = /** @type {((inputs?: App_Egui_CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Egui_CopyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_egui_copy(inputs)
+	return __en.app_egui_copy(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Imported the egui layout" |
+*
+* @param {App_Egui_ImportedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_egui_imported = /** @type {((inputs?: App_Egui_ImportedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Egui_ImportedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_egui_imported(inputs)
+	return __en.app_egui_imported(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{count} lines · egui target" |
+*
+* @param {App_Egui_LinesInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_egui_lines = /** @type {((inputs: App_Egui_LinesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Egui_LinesInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_egui_lines(inputs)
+	return __en.app_egui_lines(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Imported egui" |
+*
+* @param {App_Egui_StepInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_egui_step = /** @type {((inputs?: App_Egui_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Egui_StepInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_egui_step(inputs)
+	return __en.app_egui_step(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Nothing to export" |
+*
+* @param {App_Export_EmptyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_export_empty = /** @type {((inputs?: App_Export_EmptyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Export_EmptyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_export_empty(inputs)
+	return __en.app_export_empty(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not export: {error}" |
+*
+* @param {App_Export_FailedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_export_failed = /** @type {((inputs: App_Export_FailedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Export_FailedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_export_failed(inputs)
+	return __en.app_export_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Exported {name}" |
+*
+* @param {App_ExportedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_exported = /** @type {((inputs: App_ExportedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_ExportedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_exported(inputs)
+	return __en.app_exported(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not open {name}: {error}" |
+*
+* @param {App_File_Not_OpenedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_file_not_opened = /** @type {((inputs: App_File_Not_OpenedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_File_Not_OpenedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_file_not_opened(inputs)
+	return __en.app_file_not_opened(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{path} is saved. Click for its project." |
+*
+* @param {App_File_Saved_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_file_saved_title = /** @type {((inputs: App_File_Saved_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_File_Saved_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_file_saved_title(inputs)
+	return __en.app_file_saved_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Unsaved changes in {path}. Click to compare with the saved version." |
+*
+* @param {App_File_Unsaved_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_file_unsaved_title = /** @type {((inputs: App_File_Unsaved_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_File_Unsaved_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_file_unsaved_title(inputs)
+	return __en.app_file_unsaved_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This control has no visible text; add a label or name it after what it does." |
+*
+* @param {App_Focus_Issue_ControlInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_focus_issue_control = /** @type {((inputs?: App_Focus_Issue_ControlInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Focus_Issue_ControlInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_focus_issue_control(inputs)
+	return __en.app_focus_issue_control(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This field has no clear label; add a label or rename it for screen readers." |
+*
+* @param {App_Focus_Issue_FieldInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_focus_issue_field = /** @type {((inputs?: App_Focus_Issue_FieldInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Focus_Issue_FieldInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_focus_issue_field(inputs)
+	return __en.app_focus_issue_field(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This layer has a generic name; name it after what it does." |
+*
+* @param {App_Focus_Issue_GenericInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_focus_issue_generic = /** @type {((inputs?: App_Focus_Issue_GenericInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Focus_Issue_GenericInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_focus_issue_generic(inputs)
+	return __en.app_focus_issue_generic(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This link has no visible text; add a label or name it after what it does." |
+*
+* @param {App_Focus_Issue_LinkInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_focus_issue_link = /** @type {((inputs?: App_Focus_Issue_LinkInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Focus_Issue_LinkInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_focus_issue_link(inputs)
+	return __en.app_focus_issue_link(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{count} issues" |
+*
+* @param {App_Focus_Issues_ManyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_focus_issues_many = /** @type {((inputs: App_Focus_Issues_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Focus_Issues_ManyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_focus_issues_many(inputs)
+	return __en.app_focus_issues_many(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "1 issue" |
+*
+* @param {App_Focus_Issues_OneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_focus_issues_one = /** @type {((inputs?: App_Focus_Issues_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Focus_Issues_OneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_focus_issues_one(inputs)
+	return __en.app_focus_issues_one(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Exported the canvas to the UI schema" |
+*
+* @param {App_Form_ExportedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_form_exported = /** @type {((inputs?: App_Form_ExportedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Form_ExportedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_form_exported(inputs)
+	return __en.app_form_exported(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Imported the JSONForms layout" |
+*
+* @param {App_Form_ImportedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_form_imported = /** @type {((inputs?: App_Form_ImportedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Form_ImportedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_form_imported(inputs)
+	return __en.app_form_imported(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Data schema: {error}" |
+*
+* @param {App_Form_In_DataInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_form_in_data = /** @type {((inputs: App_Form_In_DataInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Form_In_DataInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_form_in_data(inputs)
+	return __en.app_form_in_data(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Messages: {error}" |
+*
+* @param {App_Form_In_MessagesInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_form_in_messages = /** @type {((inputs: App_Form_In_MessagesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Form_In_MessagesInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_form_in_messages(inputs)
+	return __en.app_form_in_messages(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "UI schema: {error}" |
+*
+* @param {App_Form_In_UiInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_form_in_ui = /** @type {((inputs: App_Form_In_UiInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Form_In_UiInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_form_in_ui(inputs)
+	return __en.app_form_in_ui(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Not valid JSON yet" |
+*
+* @param {App_Form_Invalid_JsonInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_form_invalid_json = /** @type {((inputs?: App_Form_Invalid_JsonInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Form_Invalid_JsonInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_form_invalid_json(inputs)
+	return __en.app_form_invalid_json(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "line {line}: {message}" |
+*
+* @param {App_Form_LineInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_form_line = /** @type {((inputs: App_Form_LineInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Form_LineInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_form_line(inputs)
+	return __en.app_form_line(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No issues - this form is ready for JSONForms." |
+*
+* @param {App_Form_No_IssuesInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_form_no_issues = /** @type {((inputs?: App_Form_No_IssuesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Form_No_IssuesInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_form_no_issues(inputs)
+	return __en.app_form_no_issues(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "There are no messages on this form yet" |
+*
+* @param {App_Form_No_MessagesInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_form_no_messages = /** @type {((inputs?: App_Form_No_MessagesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Form_No_MessagesInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_form_no_messages(inputs)
+	return __en.app_form_no_messages(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Nothing is bound to JSONForms on the canvas yet" |
+*
+* @param {App_Form_Nothing_BoundInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_form_nothing_bound = /** @type {((inputs?: App_Form_Nothing_BoundInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Form_Nothing_BoundInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_form_nothing_bound(inputs)
+	return __en.app_form_nothing_bound(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Paste a UI schema first" |
+*
+* @param {App_Form_Paste_FirstInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_form_paste_first = /** @type {((inputs?: App_Form_Paste_FirstInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Form_Paste_FirstInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_form_paste_first(inputs)
+	return __en.app_form_paste_first(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Imported form" |
+*
+* @param {App_Form_StepInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_form_step = /** @type {((inputs?: App_Form_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Form_StepInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_form_step(inputs)
+	return __en.app_form_step(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Switch {project} to {name}?" |
+*
+* @param {App_Framework_AskInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_framework_ask = /** @type {((inputs: App_Framework_AskInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Framework_AskInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_framework_ask(inputs)
+	return __en.app_framework_ask(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The designs of {project} use nothing that {name} lacks." |
+*
+* @param {App_Framework_FitsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_framework_fits = /** @type {((inputs: App_Framework_FitsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Framework_FitsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_framework_fits(inputs)
+	return __en.app_framework_fits(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Nothing is deleted: the layers stay as designed, but {name} has no look for them and whoever builds the screen has to make them by hand." |
+*
+* @param {App_Framework_KeptInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_framework_kept = /** @type {((inputs: App_Framework_KeptInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Framework_KeptInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_framework_kept(inputs)
+	return __en.app_framework_kept(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{count} layers use components that {name} does not have." |
+*
+* @param {App_Framework_Layers_ManyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_framework_layers_many = /** @type {((inputs: App_Framework_Layers_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Framework_Layers_ManyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_framework_layers_many(inputs)
+	return __en.app_framework_layers_many(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "1 layer uses a component that {name} does not have." |
+*
+* @param {App_Framework_Layers_OneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_framework_layers_one = /** @type {((inputs: App_Framework_Layers_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Framework_Layers_OneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_framework_layers_one(inputs)
+	return __en.app_framework_layers_one(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The Library no longer offers: {components}." |
+*
+* @param {App_Framework_LostInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_framework_lost = /** @type {((inputs: App_Framework_LostInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Framework_LostInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_framework_lost(inputs)
+	return __en.app_framework_lost(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{names} and {count} more" |
+*
+* @param {App_Framework_MoreInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_framework_more = /** @type {((inputs: App_Framework_MoreInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Framework_MoreInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_framework_more(inputs)
+	return __en.app_framework_more(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Switch to {name}" |
+*
+* @param {App_Framework_SwitchInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_framework_switch = /** @type {((inputs: App_Framework_SwitchInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Framework_SwitchInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_framework_switch(inputs)
+	return __en.app_framework_switch(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add vertical guide" |
+*
+* @param {App_Guide_Add_XInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_guide_add_x = /** @type {((inputs?: App_Guide_Add_XInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Guide_Add_XInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_guide_add_x(inputs)
+	return __en.app_guide_add_x(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add horizontal guide" |
+*
+* @param {App_Guide_Add_YInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_guide_add_y = /** @type {((inputs?: App_Guide_Add_YInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Guide_Add_YInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_guide_add_y(inputs)
+	return __en.app_guide_add_y(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Clear guides" |
+*
+* @param {App_Guide_ClearInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_guide_clear = /** @type {((inputs?: App_Guide_ClearInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Guide_ClearInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_guide_clear(inputs)
+	return __en.app_guide_clear(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Move vertical guide" |
+*
+* @param {App_Guide_Move_XInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_guide_move_x = /** @type {((inputs?: App_Guide_Move_XInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Guide_Move_XInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_guide_move_x(inputs)
+	return __en.app_guide_move_x(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Move horizontal guide" |
+*
+* @param {App_Guide_Move_YInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_guide_move_y = /** @type {((inputs?: App_Guide_Move_YInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Guide_Move_YInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_guide_move_y(inputs)
+	return __en.app_guide_move_y(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Remove guide" |
+*
+* @param {App_Guide_RemoveInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_guide_remove = /** @type {((inputs?: App_Guide_RemoveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Guide_RemoveInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_guide_remove(inputs)
+	return __en.app_guide_remove(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Image copied" |
+*
+* @param {App_Image_CopiedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_image_copied = /** @type {((inputs?: App_Image_CopiedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Image_CopiedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_image_copied(inputs)
+	return __en.app_image_copied(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Save your changes first?" |
+*
+* @param {App_Leave_AskInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_leave_ask = /** @type {((inputs?: App_Leave_AskInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Leave_AskInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_leave_ask(inputs)
+	return __en.app_leave_ask(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Do not save" |
+*
+* @param {App_Leave_DiscardInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_leave_discard = /** @type {((inputs?: App_Leave_DiscardInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Leave_DiscardInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_leave_discard(inputs)
+	return __en.app_leave_discard(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Save" |
+*
+* @param {App_Leave_SaveInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_leave_save = /** @type {((inputs?: App_Leave_SaveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Leave_SaveInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_leave_save(inputs)
+	return __en.app_leave_save(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{path} has unsaved changes." |
+*
+* @param {App_Leave_TextInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_leave_text = /** @type {((inputs: App_Leave_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Leave_TextInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_leave_text(inputs)
+	return __en.app_leave_text(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Click the layers or screen titles that cover" |
+*
+* @param {App_Linking_BeforeInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_linking_before = /** @type {((inputs?: App_Linking_BeforeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Linking_BeforeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_linking_before(inputs)
+	return __en.app_linking_before(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{count} linked" |
+*
+* @param {App_Linking_CountInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_linking_count = /** @type {((inputs: App_Linking_CountInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Linking_CountInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_linking_count(inputs)
+	return __en.app_linking_count(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Back to the requirements (Esc)" |
+*
+* @param {App_Linking_Done_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_linking_done_title = /** @type {((inputs?: App_Linking_Done_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Linking_Done_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_linking_done_title(inputs)
+	return __en.app_linking_done_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Captured the page as a screen" |
+*
+* @param {App_Live_CapturedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_live_captured = /** @type {((inputs?: App_Live_CapturedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Live_CapturedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_live_captured(inputs)
+	return __en.app_live_captured(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Captured the page, without its last layers - it has too many" |
+*
+* @param {App_Live_Captured_CutInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_live_captured_cut = /** @type {((inputs?: App_Live_Captured_CutInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Live_Captured_CutInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_live_captured_cut(inputs)
+	return __en.app_live_captured_cut(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not save the screenshot: {error}" |
+*
+* @param {App_Live_Not_SavedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_live_not_saved = /** @type {((inputs: App_Live_Not_SavedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Live_Not_SavedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_live_not_saved(inputs)
+	return __en.app_live_not_saved(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "There was nothing on the page to capture" |
+*
+* @param {App_Live_NothingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_live_nothing = /** @type {((inputs?: App_Live_NothingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Live_NothingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_live_nothing(inputs)
+	return __en.app_live_nothing(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Saved {name}" |
+*
+* @param {App_Live_SavedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_live_saved = /** @type {((inputs: App_Live_SavedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Live_SavedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_live_saved(inputs)
+	return __en.app_live_saved(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Updated the captured screen from the live page" |
+*
+* @param {App_Live_UpdatedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_live_updated = /** @type {((inputs?: App_Live_UpdatedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Live_UpdatedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_live_updated(inputs)
+	return __en.app_live_updated(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "New design" |
+*
+* @param {App_New_Design_StepInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_new_design_step = /** @type {((inputs?: App_New_Design_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_New_Design_StepInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_new_design_step(inputs)
+	return __en.app_new_design_step(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "New design - Undo brings the last one back" |
+*
+* @param {App_New_Design_UndoInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_new_design_undo = /** @type {((inputs?: App_New_Design_UndoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_New_Design_UndoInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_new_design_undo(inputs)
+	return __en.app_new_design_undo(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This browser does not allow notifications of this page" |
+*
+* @param {App_No_NotificationsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_no_notifications = /** @type {((inputs?: App_No_NotificationsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_No_NotificationsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_no_notifications(inputs)
+	return __en.app_no_notifications(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "That file is not an SVG" |
+*
+* @param {App_Not_SvgInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_not_svg = /** @type {((inputs?: App_Not_SvgInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Not_SvgInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_not_svg(inputs)
+	return __en.app_not_svg(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Opened file" |
+*
+* @param {App_Opened_File_StepInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_opened_file_step = /** @type {((inputs?: App_Opened_File_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Opened_File_StepInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_opened_file_step(inputs)
+	return __en.app_opened_file_step(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Opened form" |
+*
+* @param {App_Opened_Form_StepInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_opened_form_step = /** @type {((inputs?: App_Opened_Form_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Opened_Form_StepInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_opened_form_step(inputs)
+	return __en.app_opened_form_step(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Opened {name} - {warning}" |
+*
+* @param {App_Opened_WarningInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_opened_warning = /** @type {((inputs: App_Opened_WarningInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Opened_WarningInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_opened_warning(inputs)
+	return __en.app_opened_warning(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Autosave" |
+*
+* @param {App_Save_AutosaveInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_save_autosave = /** @type {((inputs?: App_Save_AutosaveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Save_AutosaveInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_save_autosave(inputs)
+	return __en.app_save_autosave(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This design is too big to keep in the browser - save it to a project or a file" |
+*
+* @param {App_Save_Too_BigInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_save_too_big = /** @type {((inputs?: App_Save_Too_BigInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Save_Too_BigInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_save_too_big(inputs)
+	return __en.app_save_too_big(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "PDF documents need LaTeX" |
+*
+* @param {App_Setup_DocumentsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_setup_documents = /** @type {((inputs?: App_Setup_DocumentsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Setup_DocumentsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_setup_documents(inputs)
+	return __en.app_setup_documents(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Pushing needs Git" |
+*
+* @param {App_Setup_PushingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_setup_pushing = /** @type {((inputs?: App_Setup_PushingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Setup_PushingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_setup_pushing(inputs)
+	return __en.app_setup_pushing(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Set up Slate" |
+*
+* @param {App_Setup_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_setup_title = /** @type {((inputs?: App_Setup_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Setup_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_setup_title(inputs)
+	return __en.app_setup_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Keep versions with Git?" |
+*
+* @param {App_Setup_VersionsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_setup_versions = /** @type {((inputs?: App_Setup_VersionsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Setup_VersionsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_setup_versions(inputs)
+	return __en.app_setup_versions(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Copied style of \"{name}\"" |
+*
+* @param {App_Style_CopiedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_style_copied = /** @type {((inputs: App_Style_CopiedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Style_CopiedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_style_copied(inputs)
+	return __en.app_style_copied(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Copy a style first" |
+*
+* @param {App_Style_Copy_FirstInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_style_copy_first = /** @type {((inputs?: App_Style_Copy_FirstInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Style_Copy_FirstInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_style_copy_first(inputs)
+	return __en.app_style_copy_first(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Select a layer to copy its style" |
+*
+* @param {App_Style_Select_CopyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_style_select_copy = /** @type {((inputs?: App_Style_Select_CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Style_Select_CopyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_style_select_copy(inputs)
+	return __en.app_style_select_copy(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Select a layer to paste the style on" |
+*
+* @param {App_Style_Select_PasteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_style_select_paste = /** @type {((inputs?: App_Style_Select_PasteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Style_Select_PasteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_style_select_paste(inputs)
+	return __en.app_style_select_paste(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Pasted style" |
+*
+* @param {App_Style_StepInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_style_step = /** @type {((inputs?: App_Style_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Style_StepInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_style_step(inputs)
+	return __en.app_style_step(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Import an SVG as layers" |
+*
+* @param {App_Svg_ChooseInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_svg_choose = /** @type {((inputs?: App_Svg_ChooseInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Svg_ChooseInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_svg_choose(inputs)
+	return __en.app_svg_choose(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not read that SVG: {error}" |
+*
+* @param {App_Svg_UnreadableInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_svg_unreadable = /** @type {((inputs: App_Svg_UnreadableInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Svg_UnreadableInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_svg_unreadable(inputs)
+	return __en.app_svg_unreadable(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Accent" |
+*
+* @param {App_Theme_AccentInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_theme_accent = /** @type {((inputs?: App_Theme_AccentInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Theme_AccentInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_theme_accent(inputs)
+	return __en.app_theme_accent(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Accent soft" |
+*
+* @param {App_Theme_Accent_SoftInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_theme_accent_soft = /** @type {((inputs?: App_Theme_Accent_SoftInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Theme_Accent_SoftInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_theme_accent_soft(inputs)
+	return __en.app_theme_accent_soft(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Theme applied" |
+*
+* @param {App_Theme_AppliedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_theme_applied = /** @type {((inputs?: App_Theme_AppliedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Theme_AppliedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_theme_applied(inputs)
+	return __en.app_theme_applied(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Background" |
+*
+* @param {App_Theme_BgInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_theme_bg = /** @type {((inputs?: App_Theme_BgInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Theme_BgInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_theme_bg(inputs)
+	return __en.app_theme_bg(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Border" |
+*
+* @param {App_Theme_BorderInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_theme_border = /** @type {((inputs?: App_Theme_BorderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Theme_BorderInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_theme_border(inputs)
+	return __en.app_theme_border(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Theme JSON copied" |
+*
+* @param {App_Theme_CopiedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_theme_copied = /** @type {((inputs?: App_Theme_CopiedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Theme_CopiedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_theme_copied(inputs)
+	return __en.app_theme_copied(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Danger" |
+*
+* @param {App_Theme_DangerInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_theme_danger = /** @type {((inputs?: App_Theme_DangerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Theme_DangerInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_theme_danger(inputs)
+	return __en.app_theme_danger(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Not a theme - expected {example}" |
+*
+* @param {App_Theme_InvalidInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_theme_invalid = /** @type {((inputs: App_Theme_InvalidInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Theme_InvalidInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_theme_invalid(inputs)
+	return __en.app_theme_invalid(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Muted text" |
+*
+* @param {App_Theme_MutedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_theme_muted = /** @type {((inputs?: App_Theme_MutedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Theme_MutedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_theme_muted(inputs)
+	return __en.app_theme_muted(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not copy the theme" |
+*
+* @param {App_Theme_Not_CopiedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_theme_not_copied = /** @type {((inputs?: App_Theme_Not_CopiedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Theme_Not_CopiedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_theme_not_copied(inputs)
+	return __en.app_theme_not_copied(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Surface" |
+*
+* @param {App_Theme_SurfaceInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_theme_surface = /** @type {((inputs?: App_Theme_SurfaceInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Theme_SurfaceInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_theme_surface(inputs)
+	return __en.app_theme_surface(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Surface 2" |
+*
+* @param {App_Theme_Surface_2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_theme_surface_2 = /** @type {((inputs?: App_Theme_Surface_2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Theme_Surface_2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_theme_surface_2(inputs)
+	return __en.app_theme_surface_2(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Text" |
+*
+* @param {App_Theme_TextInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_theme_text = /** @type {((inputs?: App_Theme_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Theme_TextInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_theme_text(inputs)
+	return __en.app_theme_text(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Slate — design lives next to code" |
 *
 * @param {App_TitleInputs} inputs
@@ -3864,6 +6030,34 @@ export const app_title = /** @type {((inputs?: App_TitleInputs, options?: { loca
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.app_title(inputs)
 	return __en.app_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Untitled" |
+*
+* @param {App_UntitledInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_untitled = /** @type {((inputs?: App_UntitledInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_UntitledInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_untitled(inputs)
+	return __en.app_untitled(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not read that version: {error}" |
+*
+* @param {App_Version_UnreadableInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const app_version_unreadable = /** @type {((inputs: App_Version_UnreadableInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<App_Version_UnreadableInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.app_version_unreadable(inputs)
+	return __en.app_version_unreadable(inputs)
 });
 /**
 * | output |
@@ -3934,6 +6128,454 @@ export const back_to_settings_label = /** @type {((inputs?: Back_To_Settings_Lab
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.back_to_settings_label(inputs)
 	return __en.back_to_settings_label(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Comment {number} by {author}" |
+*
+* @param {Canvas_Comment_ByInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_comment_by = /** @type {((inputs: Canvas_Comment_ByInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Comment_ByInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_comment_by(inputs)
+	return __en.canvas_comment_by(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Comment {number} by You" |
+*
+* @param {Canvas_Comment_OwnInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_comment_own = /** @type {((inputs: Canvas_Comment_OwnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Comment_OwnInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_comment_own(inputs)
+	return __en.canvas_comment_own(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "You" |
+*
+* @param {Canvas_Comment_YouInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_comment_you = /** @type {((inputs?: Canvas_Comment_YouInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Comment_YouInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_comment_you(inputs)
+	return __en.canvas_comment_you(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This layer is part of a copy already" |
+*
+* @param {Canvas_Component_CopyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_component_copy = /** @type {((inputs?: Canvas_Component_CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Component_CopyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_component_copy(inputs)
+	return __en.canvas_component_copy(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This layer is a component already" |
+*
+* @param {Canvas_Component_MasterInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_component_master = /** @type {((inputs?: Canvas_Component_MasterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Component_MasterInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_component_master(inputs)
+	return __en.canvas_component_master(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "A screen cannot be a component - pick a layer inside it" |
+*
+* @param {Canvas_Component_ScreenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_component_screen = /** @type {((inputs?: Canvas_Component_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Component_ScreenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_component_screen(inputs)
+	return __en.canvas_component_screen(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Layers inside a copy follow the main version - detach the copy to change them" |
+*
+* @param {Canvas_Copy_FollowsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_copy_follows = /** @type {((inputs?: Canvas_Copy_FollowsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Copy_FollowsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_copy_follows(inputs)
+	return __en.canvas_copy_follows(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Drop pictures, .slate designs or form JSON files here" |
+*
+* @param {Canvas_Drop_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_drop_hint = /** @type {((inputs?: Canvas_Drop_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Drop_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_drop_hint(inputs)
+	return __en.canvas_drop_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not read that file." |
+*
+* @param {Canvas_File_UnreadableInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_file_unreadable = /** @type {((inputs?: Canvas_File_UnreadableInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_File_UnreadableInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_file_unreadable(inputs)
+	return __en.canvas_file_unreadable(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Group the layers first, then make the group a component" |
+*
+* @param {Canvas_Group_FirstInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_group_first = /** @type {((inputs?: Canvas_Group_FirstInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Group_FirstInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_group_first(inputs)
+	return __en.canvas_group_first(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Horizontal guide at {at} px · drag to move, double-click to remove" |
+*
+* @param {Canvas_Guide_HorizontalInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_guide_horizontal = /** @type {((inputs: Canvas_Guide_HorizontalInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Guide_HorizontalInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_guide_horizontal(inputs)
+	return __en.canvas_guide_horizontal(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Vertical guide at {at} px · drag to move, double-click to remove" |
+*
+* @param {Canvas_Guide_VerticalInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_guide_vertical = /** @type {((inputs: Canvas_Guide_VerticalInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Guide_VerticalInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_guide_vertical(inputs)
+	return __en.canvas_guide_vertical(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not add that image" |
+*
+* @param {Canvas_Image_Not_AddedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_image_not_added = /** @type {((inputs?: Canvas_Image_Not_AddedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Image_Not_AddedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_image_not_added(inputs)
+	return __en.canvas_image_not_added(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not paste that image" |
+*
+* @param {Canvas_Image_Not_PastedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_image_not_pasted = /** @type {((inputs?: Canvas_Image_Not_PastedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Image_Not_PastedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_image_not_pasted(inputs)
+	return __en.canvas_image_not_pasted(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "That image is larger than 4 MB" |
+*
+* @param {Canvas_Image_Too_LargeInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_image_too_large = /** @type {((inputs?: Canvas_Image_Too_LargeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Image_Too_LargeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_image_too_large(inputs)
+	return __en.canvas_image_too_large(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "That file is not a supported image" |
+*
+* @param {Canvas_Image_UnsupportedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_image_unsupported = /** @type {((inputs?: Canvas_Image_UnsupportedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Image_UnsupportedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_image_unsupported(inputs)
+	return __en.canvas_image_unsupported(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Added {count} images" |
+*
+* @param {Canvas_Images_AddedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_images_added = /** @type {((inputs: Canvas_Images_AddedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Images_AddedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_images_added(inputs)
+	return __en.canvas_images_added(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not add those images" |
+*
+* @param {Canvas_Images_Not_AddedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_images_not_added = /** @type {((inputs?: Canvas_Images_Not_AddedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Images_Not_AddedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_images_not_added(inputs)
+	return __en.canvas_images_not_added(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "That file is not an image" |
+*
+* @param {Canvas_Not_ImageInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_not_image = /** @type {((inputs?: Canvas_Not_ImageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Not_ImageInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_not_image(inputs)
+	return __en.canvas_not_image(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Those files are not images" |
+*
+* @param {Canvas_Not_ImagesInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_not_images = /** @type {((inputs?: Canvas_Not_ImagesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Not_ImagesInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_not_images(inputs)
+	return __en.canvas_not_images(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "That file is not an SVG." |
+*
+* @param {Canvas_Not_SvgInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_not_svg = /** @type {((inputs?: Canvas_Not_SvgInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Not_SvgInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_not_svg(inputs)
+	return __en.canvas_not_svg(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Nothing to paste" |
+*
+* @param {Canvas_Nothing_To_PasteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_nothing_to_paste = /** @type {((inputs?: Canvas_Nothing_To_PasteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Nothing_To_PasteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_nothing_to_paste(inputs)
+	return __en.canvas_nothing_to_paste(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This design is read-only" |
+*
+* @param {Canvas_Read_OnlyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_read_only = /** @type {((inputs?: Canvas_Read_OnlyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Read_OnlyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_read_only(inputs)
+	return __en.canvas_read_only(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Select a layer first" |
+*
+* @param {Canvas_Select_FirstInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_select_first = /** @type {((inputs?: Canvas_Select_FirstInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Select_FirstInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_select_first(inputs)
+	return __en.canvas_select_first(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Hid other layers" |
+*
+* @param {Canvas_Step_Hid_OthersInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_step_hid_others = /** @type {((inputs?: Canvas_Step_Hid_OthersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Step_Hid_OthersInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_step_hid_others(inputs)
+	return __en.canvas_step_hid_others(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Locked layers" |
+*
+* @param {Canvas_Step_LockedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_step_locked = /** @type {((inputs?: Canvas_Step_LockedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Step_LockedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_step_locked(inputs)
+	return __en.canvas_step_locked(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Showed all layers" |
+*
+* @param {Canvas_Step_Showed_AllInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_step_showed_all = /** @type {((inputs?: Canvas_Step_Showed_AllInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Step_Showed_AllInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_step_showed_all(inputs)
+	return __en.canvas_step_showed_all(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Unlocked layers" |
+*
+* @param {Canvas_Step_UnlockedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_step_unlocked = /** @type {((inputs?: Canvas_Step_UnlockedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Step_UnlockedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_step_unlocked(inputs)
+	return __en.canvas_step_unlocked(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Unlocked all layers" |
+*
+* @param {Canvas_Step_Unlocked_AllInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_step_unlocked_all = /** @type {((inputs?: Canvas_Step_Unlocked_AllInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Step_Unlocked_AllInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_step_unlocked_all(inputs)
+	return __en.canvas_step_unlocked_all(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "That SVG uses gradients, clip paths or other features Slate cannot edit yet - added it as an image" |
+*
+* @param {Canvas_Svg_As_ImageInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_svg_as_image = /** @type {((inputs?: Canvas_Svg_As_ImageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Svg_As_ImageInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_svg_as_image(inputs)
+	return __en.canvas_svg_as_image(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "That SVG uses features Slate cannot edit yet - added it as an image" |
+*
+* @param {Canvas_Svg_As_Image_ShortInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_svg_as_image_short = /** @type {((inputs?: Canvas_Svg_As_Image_ShortInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Svg_As_Image_ShortInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_svg_as_image_short(inputs)
+	return __en.canvas_svg_as_image_short(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Imported {name} as editable layers" |
+*
+* @param {Canvas_Svg_ImportedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const canvas_svg_imported = /** @type {((inputs: Canvas_Svg_ImportedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Canvas_Svg_ImportedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.canvas_svg_imported(inputs)
+	return __en.canvas_svg_imported(inputs)
 });
 /**
 * | output |
@@ -8002,20 +10644,6 @@ export const doc_comments = /** @type {((inputs?: Doc_CommentsInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "All" |
-*
-* @param {Doc_Comments_AllInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const doc_comments_all = /** @type {((inputs?: Doc_Comments_AllInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Doc_Comments_AllInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.doc_comments_all(inputs)
-	return __en.doc_comments_all(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "None" |
 *
 * @param {Doc_Comments_NoneInputs} inputs
@@ -8698,20 +11326,6 @@ export const field_contrast_choose = /** @type {((inputs?: Field_Contrast_Choose
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.field_contrast_choose(inputs)
 	return __en.field_contrast_choose(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Contrast: {white}:1 on white · {black}:1 on black" |
-*
-* @param {Field_Contrast_PrefixInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const field_contrast_prefix = /** @type {((inputs: Field_Contrast_PrefixInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Field_Contrast_PrefixInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.field_contrast_prefix(inputs)
-	return __en.field_contrast_prefix(inputs)
 });
 /**
 * | output |
@@ -10358,6 +12972,160 @@ export const inspector = /** @type {((inputs?: InspectorInputs, options?: { loca
 /**
 * | output |
 * | --- |
+* | "+ Button" |
+*
+* @param {Inspector_Add_ButtonInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_add_button = /** @type {((inputs?: Inspector_Add_ButtonInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Add_ButtonInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_add_button(inputs)
+	return __en.inspector_add_button(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "+ Column" |
+*
+* @param {Inspector_Add_ColumnInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_add_column = /** @type {((inputs?: Inspector_Add_ColumnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Add_ColumnInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_add_column(inputs)
+	return __en.inspector_add_column(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "+ Dialog" |
+*
+* @param {Inspector_Add_DialogInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_add_dialog = /** @type {((inputs?: Inspector_Add_DialogInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Add_DialogInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_add_dialog(inputs)
+	return __en.inspector_add_dialog(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "+ Field" |
+*
+* @param {Inspector_Add_FieldInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_add_field = /** @type {((inputs?: Inspector_Add_FieldInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Add_FieldInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_add_field(inputs)
+	return __en.inspector_add_field(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "+ Group" |
+*
+* @param {Inspector_Add_GroupInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_add_group = /** @type {((inputs?: Inspector_Add_GroupInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Add_GroupInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_add_group(inputs)
+	return __en.inspector_add_group(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "+ Label" |
+*
+* @param {Inspector_Add_LabelInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_add_label = /** @type {((inputs?: Inspector_Add_LabelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Add_LabelInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_add_label(inputs)
+	return __en.inspector_add_label(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add property" |
+*
+* @param {Inspector_Add_PropertyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_add_property = /** @type {((inputs?: Inspector_Add_PropertyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Add_PropertyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_add_property(inputs)
+	return __en.inspector_add_property(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Expose a value copies can set" |
+*
+* @param {Inspector_Add_Property_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_add_property_title = /** @type {((inputs?: Inspector_Add_Property_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Add_Property_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_add_property_title(inputs)
+	return __en.inspector_add_property_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "+ Row" |
+*
+* @param {Inspector_Add_RowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_add_row = /** @type {((inputs?: Inspector_Add_RowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Add_RowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_add_row(inputs)
+	return __en.inspector_add_row(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add state" |
+*
+* @param {Inspector_Add_StateInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_add_state = /** @type {((inputs?: Inspector_Add_StateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Add_StateInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_add_state(inputs)
+	return __en.inspector_add_state(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Align" |
+*
+* @param {Inspector_AlignInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_align = /** @type {((inputs?: Inspector_AlignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_AlignInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_align(inputs)
+	return __en.inspector_align(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Appearance" |
 *
 * @param {Inspector_AppearanceInputs} inputs
@@ -10368,6 +13136,48 @@ export const inspector_appearance = /** @type {((inputs?: Inspector_AppearanceIn
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.inspector_appearance(inputs)
 	return __en.inspector_appearance(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Auto" |
+*
+* @param {Inspector_AutoInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_auto = /** @type {((inputs?: Inspector_AutoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_AutoInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_auto(inputs)
+	return __en.inspector_auto(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Auto ({rule})" |
+*
+* @param {Inspector_Auto_RuleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_auto_rule = /** @type {((inputs: Inspector_Auto_RuleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Auto_RuleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_auto_rule(inputs)
+	return __en.inspector_auto_rule(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Browse all icons" |
+*
+* @param {Inspector_Browse_IconsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_browse_icons = /** @type {((inputs?: Inspector_Browse_IconsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Browse_IconsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_browse_icons(inputs)
+	return __en.inspector_browse_icons(inputs)
 });
 /**
 * | output |
@@ -10428,6 +13238,230 @@ export const inspector_center_v_title = /** @type {((inputs?: Inspector_Center_V
 /**
 * | output |
 * | --- |
+* | "{count} choices" |
+*
+* @param {Inspector_ChoicesInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_choices = /** @type {((inputs: Inspector_ChoicesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_ChoicesInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_choices(inputs)
+	return __en.inspector_choices(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Choose image…" |
+*
+* @param {Inspector_Choose_ImageInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_choose_image = /** @type {((inputs?: Inspector_Choose_ImageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Choose_ImageInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_choose_image(inputs)
+	return __en.inspector_choose_image(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Choose an image" |
+*
+* @param {Inspector_Choose_Image_AriaInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_choose_image_aria = /** @type {((inputs?: Inspector_Choose_Image_AriaInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Choose_Image_AriaInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_choose_image_aria(inputs)
+	return __en.inspector_choose_image_aria(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Embed a picture in the design" |
+*
+* @param {Inspector_Choose_Image_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_choose_image_title = /** @type {((inputs?: Inspector_Choose_Image_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Choose_Image_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_choose_image_title(inputs)
+	return __en.inspector_choose_image_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Clip content" |
+*
+* @param {Inspector_ClipInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_clip = /** @type {((inputs?: Inspector_ClipInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_ClipInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_clip(inputs)
+	return __en.inspector_clip(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Component" |
+*
+* @param {Inspector_ComponentInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_component = /** @type {((inputs?: Inspector_ComponentInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_ComponentInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_component(inputs)
+	return __en.inspector_component(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Component: auto ({name})" |
+*
+* @param {Inspector_Component_AutoInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_component_auto = /** @type {((inputs: Inspector_Component_AutoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Component_AutoInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_component_auto(inputs)
+	return __en.inspector_component_auto(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Component: auto (none)" |
+*
+* @param {Inspector_Component_Auto_NoneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_component_auto_none = /** @type {((inputs?: Inspector_Component_Auto_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Component_Auto_NoneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_component_auto_none(inputs)
+	return __en.inspector_component_auto_none(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{framework} does not have a {name} - pick a supported component or switch the project framework." |
+*
+* @param {Inspector_Component_LackingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_component_lacking = /** @type {((inputs: Inspector_Component_LackingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Component_LackingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_component_lacking(inputs)
+	return __en.inspector_component_lacking(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Name" |
+*
+* @param {Inspector_Component_NameInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_component_name = /** @type {((inputs?: Inspector_Component_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Component_NameInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_component_name(inputs)
+	return __en.inspector_component_name(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No component" |
+*
+* @param {Inspector_Component_NoneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_component_none = /** @type {((inputs?: Inspector_Component_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Component_NoneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_component_none(inputs)
+	return __en.inspector_component_none(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{name} (not in {framework})" |
+*
+* @param {Inspector_Component_Not_InInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_component_not_in = /** @type {((inputs: Inspector_Component_Not_InInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Component_Not_InInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_component_not_in(inputs)
+	return __en.inspector_component_not_in(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "What the layer is drawn as in the {framework} framework" |
+*
+* @param {Inspector_Component_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_component_title = /** @type {((inputs: Inspector_Component_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Component_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_component_title(inputs)
+	return __en.inspector_component_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Copy of {name}. Texts, colors and links can differ; the rest follows the main version." |
+*
+* @param {Inspector_Copy_OfInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_copy_of = /** @type {((inputs: Inspector_Copy_OfInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Copy_OfInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_copy_of(inputs)
+	return __en.inspector_copy_of(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Copy of {name}, {count} layers set differently. Texts, colors and links can differ; the rest follows the main version." |
+*
+* @param {Inspector_Copy_Of_ManyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_copy_of_many = /** @type {((inputs: Inspector_Copy_Of_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Copy_Of_ManyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_copy_of_many(inputs)
+	return __en.inspector_copy_of_many(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Copy of {name}, 1 layer set differently. Texts, colors and links can differ; the rest follows the main version." |
+*
+* @param {Inspector_Copy_Of_OneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_copy_of_one = /** @type {((inputs: Inspector_Copy_Of_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Copy_Of_OneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_copy_of_one(inputs)
+	return __en.inspector_copy_of_one(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Create component" |
 *
 * @param {Inspector_Create_ComponentInputs} inputs
@@ -10438,6 +13472,174 @@ export const inspector_create_component = /** @type {((inputs?: Inspector_Create
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.inspector_create_component(inputs)
 	return __en.inspector_create_component(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Crop on canvas" |
+*
+* @param {Inspector_CropInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_crop = /** @type {((inputs?: Inspector_CropInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_CropInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_crop(inputs)
+	return __en.inspector_crop(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Done cropping" |
+*
+* @param {Inspector_Crop_DoneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_crop_done = /** @type {((inputs?: Inspector_Crop_DoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Crop_DoneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_crop_done(inputs)
+	return __en.inspector_crop_done(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Crop H" |
+*
+* @param {Inspector_Crop_HInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_crop_h = /** @type {((inputs?: Inspector_Crop_HInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Crop_HInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_crop_h(inputs)
+	return __en.inspector_crop_h(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Reset crop" |
+*
+* @param {Inspector_Crop_ResetInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_crop_reset = /** @type {((inputs?: Inspector_Crop_ResetInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Crop_ResetInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_crop_reset(inputs)
+	return __en.inspector_crop_reset(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Show the whole picture again" |
+*
+* @param {Inspector_Crop_Reset_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_crop_reset_title = /** @type {((inputs?: Inspector_Crop_Reset_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Crop_Reset_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_crop_reset_title(inputs)
+	return __en.inspector_crop_reset_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Drag the crop handles on the canvas" |
+*
+* @param {Inspector_Crop_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_crop_title = /** @type {((inputs?: Inspector_Crop_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Crop_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_crop_title(inputs)
+	return __en.inspector_crop_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Crop W" |
+*
+* @param {Inspector_Crop_WInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_crop_w = /** @type {((inputs?: Inspector_Crop_WInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Crop_WInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_crop_w(inputs)
+	return __en.inspector_crop_w(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Crop X" |
+*
+* @param {Inspector_Crop_XInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_crop_x = /** @type {((inputs?: Inspector_Crop_XInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Crop_XInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_crop_x(inputs)
+	return __en.inspector_crop_x(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Crop Y" |
+*
+* @param {Inspector_Crop_YInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_crop_y = /** @type {((inputs?: Inspector_Crop_YInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Crop_YInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_crop_y(inputs)
+	return __en.inspector_crop_y(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Default" |
+*
+* @param {Inspector_DefaultInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_default = /** @type {((inputs?: Inspector_DefaultInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_DefaultInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_default(inputs)
+	return __en.inspector_default(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "default" |
+*
+* @param {Inspector_Default_PlaceholderInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_default_placeholder = /** @type {((inputs?: Inspector_Default_PlaceholderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Default_PlaceholderInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_default_placeholder(inputs)
+	return __en.inspector_default_placeholder(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Default value" |
+*
+* @param {Inspector_Default_ValueInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_default_value = /** @type {((inputs?: Inspector_Default_ValueInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Default_ValueInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_default_value(inputs)
+	return __en.inspector_default_value(inputs)
 });
 /**
 * | output |
@@ -10456,6 +13658,76 @@ export const inspector_delete = /** @type {((inputs?: Inspector_DeleteInputs, op
 /**
 * | output |
 * | --- |
+* | "Delete (Del)" |
+*
+* @param {Inspector_Delete_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_delete_title = /** @type {((inputs?: Inspector_Delete_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Delete_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_delete_title(inputs)
+	return __en.inspector_delete_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Direction" |
+*
+* @param {Inspector_DirectionInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_direction = /** @type {((inputs?: Inspector_DirectionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_DirectionInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_direction(inputs)
+	return __en.inspector_direction(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Column" |
+*
+* @param {Inspector_Direction_ColumnInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_direction_column = /** @type {((inputs?: Inspector_Direction_ColumnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Direction_ColumnInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_direction_column(inputs)
+	return __en.inspector_direction_column(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Free" |
+*
+* @param {Inspector_Direction_FreeInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_direction_free = /** @type {((inputs?: Inspector_Direction_FreeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Direction_FreeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_direction_free(inputs)
+	return __en.inspector_direction_free(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Row" |
+*
+* @param {Inspector_Direction_RowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_direction_row = /** @type {((inputs?: Inspector_Direction_RowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Direction_RowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_direction_row(inputs)
+	return __en.inspector_direction_row(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Duplicate" |
 *
 * @param {Inspector_DuplicateInputs} inputs
@@ -10470,7 +13742,35 @@ export const inspector_duplicate = /** @type {((inputs?: Inspector_DuplicateInpu
 /**
 * | output |
 * | --- |
-* | "Select a layer on the canvas to edit its layout, type and style." |
+* | "Pick an element type to bind this layer." |
+*
+* @param {Inspector_Element_NoteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_element_note = /** @type {((inputs?: Inspector_Element_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Element_NoteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_element_note(inputs)
+	return __en.inspector_element_note(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Element type" |
+*
+* @param {Inspector_Element_TypeInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_element_type = /** @type {((inputs?: Inspector_Element_TypeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Element_TypeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_element_type(inputs)
+	return __en.inspector_element_type(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Select a layer to edit it." |
 *
 * @param {Inspector_Empty_HintInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -10480,6 +13780,244 @@ export const inspector_empty_hint = /** @type {((inputs?: Inspector_Empty_HintIn
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.inspector_empty_hint(inputs)
 	return __en.inspector_empty_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "drag to pan" |
+*
+* @param {Inspector_Empty_PanInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_empty_pan = /** @type {((inputs?: Inspector_Empty_PanInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Empty_PanInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_empty_pan(inputs)
+	return __en.inspector_empty_pan(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "rectangle" |
+*
+* @param {Inspector_Empty_RectangleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_empty_rectangle = /** @type {((inputs?: Inspector_Empty_RectangleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Empty_RectangleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_empty_rectangle(inputs)
+	return __en.inspector_empty_rectangle(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "select" |
+*
+* @param {Inspector_Empty_SelectInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_empty_select = /** @type {((inputs?: Inspector_Empty_SelectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Empty_SelectInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_empty_select(inputs)
+	return __en.inspector_empty_select(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "all shortcuts" |
+*
+* @param {Inspector_Empty_ShortcutsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_empty_shortcuts = /** @type {((inputs?: Inspector_Empty_ShortcutsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Empty_ShortcutsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_empty_shortcuts(inputs)
+	return __en.inspector_empty_shortcuts(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "text" |
+*
+* @param {Inspector_Empty_TextInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_empty_text = /** @type {((inputs?: Inspector_Empty_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Empty_TextInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_empty_text(inputs)
+	return __en.inspector_empty_text(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "scroll to zoom" |
+*
+* @param {Inspector_Empty_ZoomInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_empty_zoom = /** @type {((inputs?: Inspector_Empty_ZoomInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Empty_ZoomInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_empty_zoom(inputs)
+	return __en.inspector_empty_zoom(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Fill" |
+*
+* @param {Inspector_FillInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_fill = /** @type {((inputs?: Inspector_FillInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_FillInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_fill(inputs)
+	return __en.inspector_fill(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Fit" |
+*
+* @param {Inspector_FitInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_fit = /** @type {((inputs?: Inspector_FitInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_FitInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_fit(inputs)
+	return __en.inspector_fit(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Contain" |
+*
+* @param {Inspector_Fit_ContainInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_fit_contain = /** @type {((inputs?: Inspector_Fit_ContainInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Fit_ContainInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_fit_contain(inputs)
+	return __en.inspector_fit_contain(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Cover" |
+*
+* @param {Inspector_Fit_CoverInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_fit_cover = /** @type {((inputs?: Inspector_Fit_CoverInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Fit_CoverInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_fit_cover(inputs)
+	return __en.inspector_fit_cover(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Stretch" |
+*
+* @param {Inspector_Fit_FillInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_fit_fill = /** @type {((inputs?: Inspector_Fit_FillInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Fit_FillInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_fit_fill(inputs)
+	return __en.inspector_fit_fill(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Focus X" |
+*
+* @param {Inspector_Focus_XInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_focus_x = /** @type {((inputs?: Inspector_Focus_XInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Focus_XInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_focus_x(inputs)
+	return __en.inspector_focus_x(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Focus Y" |
+*
+* @param {Inspector_Focus_YInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_focus_y = /** @type {((inputs?: Inspector_Focus_YInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Focus_YInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_focus_y(inputs)
+	return __en.inspector_focus_y(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Font" |
+*
+* @param {Inspector_FontInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_font = /** @type {((inputs?: Inspector_FontInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_FontInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_font(inputs)
+	return __en.inspector_font(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Size" |
+*
+* @param {Inspector_Font_SizeInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_font_size = /** @type {((inputs?: Inspector_Font_SizeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Font_SizeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_font_size(inputs)
+	return __en.inspector_font_size(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Gap" |
+*
+* @param {Inspector_GapInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_gap = /** @type {((inputs?: Inspector_GapInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_GapInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_gap(inputs)
+	return __en.inspector_gap(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Go to main version" |
+*
+* @param {Inspector_Go_To_MainInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_go_to_main = /** @type {((inputs?: Inspector_Go_To_MainInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Go_To_MainInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_go_to_main(inputs)
+	return __en.inspector_go_to_main(inputs)
 });
 /**
 * | output |
@@ -10512,6 +14050,244 @@ export const inspector_group_title = /** @type {((inputs?: Inspector_Group_Title
 /**
 * | output |
 * | --- |
+* | "H" |
+*
+* @param {Inspector_HInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_h = /** @type {((inputs?: Inspector_HInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_HInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_h(inputs)
+	return __en.inspector_h(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Height" |
+*
+* @param {Inspector_HeightInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_height = /** @type {((inputs?: Inspector_HeightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_HeightInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_height(inputs)
+	return __en.inspector_height(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Hidden on {device}" |
+*
+* @param {Inspector_Hidden_OnInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_hidden_on = /** @type {((inputs: Inspector_Hidden_OnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Hidden_OnInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_hidden_on(inputs)
+	return __en.inspector_hidden_on(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Home or mdi:home" |
+*
+* @param {Inspector_Icon_ExampleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_icon_example = /** @type {((inputs?: Inspector_Icon_ExampleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Icon_ExampleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_icon_example(inputs)
+	return __en.inspector_icon_example(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Filled" |
+*
+* @param {Inspector_Icon_FilledInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_icon_filled = /** @type {((inputs?: Inspector_Icon_FilledInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Icon_FilledInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_icon_filled(inputs)
+	return __en.inspector_icon_filled(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Outlined" |
+*
+* @param {Inspector_Icon_OutlinedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_icon_outlined = /** @type {((inputs?: Inspector_Icon_OutlinedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Icon_OutlinedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_icon_outlined(inputs)
+	return __en.inspector_icon_outlined(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Rounded" |
+*
+* @param {Inspector_Icon_RoundedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_icon_rounded = /** @type {((inputs?: Inspector_Icon_RoundedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Icon_RoundedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_icon_rounded(inputs)
+	return __en.inspector_icon_rounded(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Sharp" |
+*
+* @param {Inspector_Icon_SharpInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_icon_sharp = /** @type {((inputs?: Inspector_Icon_SharpInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Icon_SharpInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_icon_sharp(inputs)
+	return __en.inspector_icon_sharp(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Icon style" |
+*
+* @param {Inspector_Icon_StyleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_icon_style = /** @type {((inputs?: Inspector_Icon_StyleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Icon_StyleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_icon_style(inputs)
+	return __en.inspector_icon_style(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Two-tone" |
+*
+* @param {Inspector_Icon_Two_ToneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_icon_two_tone = /** @type {((inputs?: Inspector_Icon_Two_ToneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Icon_Two_ToneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_icon_two_tone(inputs)
+	return __en.inspector_icon_two_tone(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "image name" |
+*
+* @param {Inspector_Image_NameInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_image_name = /** @type {((inputs?: Inspector_Image_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Image_NameInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_image_name(inputs)
+	return __en.inspector_image_name(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "That image is larger than 4 MB - pick a smaller one." |
+*
+* @param {Inspector_Image_Too_LargeInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_image_too_large = /** @type {((inputs?: Inspector_Image_Too_LargeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Image_Too_LargeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_image_too_large(inputs)
+	return __en.inspector_image_too_large(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not read that image." |
+*
+* @param {Inspector_Image_UnreadableInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_image_unreadable = /** @type {((inputs?: Inspector_Image_UnreadableInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Image_UnreadableInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_image_unreadable(inputs)
+	return __en.inspector_image_unreadable(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "That file is not a PNG, JPEG, GIF, WebP or SVG image." |
+*
+* @param {Inspector_Image_UnsupportedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_image_unsupported = /** @type {((inputs?: Inspector_Image_UnsupportedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Image_UnsupportedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_image_unsupported(inputs)
+	return __en.inspector_image_unsupported(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "invalid JSON" |
+*
+* @param {Inspector_Invalid_JsonInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_invalid_json = /** @type {((inputs?: Inspector_Invalid_JsonInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Invalid_JsonInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_invalid_json(inputs)
+	return __en.inspector_invalid_json(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Justify" |
+*
+* @param {Inspector_JustifyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_justify = /** @type {((inputs?: Inspector_JustifyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_JustifyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_justify(inputs)
+	return __en.inspector_justify(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Label" |
+*
+* @param {Inspector_LabelInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_label = /** @type {((inputs?: Inspector_LabelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_LabelInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_label(inputs)
+	return __en.inspector_label(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Layer name" |
 *
 * @param {Inspector_Layer_NameInputs} inputs
@@ -10540,6 +14316,650 @@ export const inspector_layers_count = /** @type {((inputs: Inspector_Layers_Coun
 /**
 * | output |
 * | --- |
+* | "Layout" |
+*
+* @param {Inspector_LayoutInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_layout = /** @type {((inputs?: Inspector_LayoutInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_LayoutInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_layout(inputs)
+	return __en.inspector_layout(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Letter spacing" |
+*
+* @param {Inspector_Letter_SpacingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_letter_spacing = /** @type {((inputs?: Inspector_Letter_SpacingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Letter_SpacingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_letter_spacing(inputs)
+	return __en.inspector_letter_spacing(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Line height" |
+*
+* @param {Inspector_Line_HeightInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_line_height = /** @type {((inputs?: Inspector_Line_HeightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Line_HeightInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_line_height(inputs)
+	return __en.inspector_line_height(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Link" |
+*
+* @param {Inspector_LinkInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_link = /** @type {((inputs?: Inspector_LinkInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_LinkInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_link(inputs)
+	return __en.inspector_link(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Another outcome" |
+*
+* @param {Inspector_Link_AddInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_link_add = /** @type {((inputs?: Inspector_Link_AddInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Link_AddInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_link_add(inputs)
+	return __en.inspector_link_add(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Lead somewhere else under another condition" |
+*
+* @param {Inspector_Link_Add_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_link_add_title = /** @type {((inputs?: Inspector_Link_Add_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Link_Add_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_link_add_title(inputs)
+	return __en.inspector_link_add_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "always" |
+*
+* @param {Inspector_Link_AlwaysInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_link_always = /** @type {((inputs?: Inspector_Link_AlwaysInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Link_AlwaysInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_link_always(inputs)
+	return __en.inspector_link_always(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "any state" |
+*
+* @param {Inspector_Link_Any_StateInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_link_any_state = /** @type {((inputs?: Inspector_Link_Any_StateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Link_Any_StateInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_link_any_state(inputs)
+	return __en.inspector_link_any_state(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Clear the link" |
+*
+* @param {Inspector_Link_ClearInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_link_clear = /** @type {((inputs?: Inspector_Link_ClearInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Link_ClearInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_link_clear(inputs)
+	return __en.inspector_link_clear(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Condition" |
+*
+* @param {Inspector_Link_ConditionInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_link_condition = /** @type {((inputs?: Inspector_Link_ConditionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Link_ConditionInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_link_condition(inputs)
+	return __en.inspector_link_condition(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "the password is wrong" |
+*
+* @param {Inspector_Link_Condition_ExampleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_link_condition_example = /** @type {((inputs?: Inspector_Link_Condition_ExampleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Link_Condition_ExampleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_link_condition_example(inputs)
+	return __en.inspector_link_condition_example(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Go to the target" |
+*
+* @param {Inspector_Link_GoInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_link_go = /** @type {((inputs?: Inspector_Link_GoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Link_GoInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_link_go(inputs)
+	return __en.inspector_link_go(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No link" |
+*
+* @param {Inspector_Link_NoneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_link_none = /** @type {((inputs?: Inspector_Link_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Link_NoneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_link_none(inputs)
+	return __en.inspector_link_none(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Pick target" |
+*
+* @param {Inspector_Link_PickInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_link_pick = /** @type {((inputs?: Inspector_Link_PickInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Link_PickInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_link_pick(inputs)
+	return __en.inspector_link_pick(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Pick the target: click a screen on the canvas (L)" |
+*
+* @param {Inspector_Link_Pick_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_link_pick_title = /** @type {((inputs?: Inspector_Link_Pick_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Link_Pick_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_link_pick_title(inputs)
+	return __en.inspector_link_pick_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "State it leads to" |
+*
+* @param {Inspector_Link_StateInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_link_state = /** @type {((inputs?: Inspector_Link_StateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Link_StateInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_link_state(inputs)
+	return __en.inspector_link_state(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Leads to" |
+*
+* @param {Inspector_Link_ToInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_link_to = /** @type {((inputs?: Inspector_Link_ToInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Link_ToInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_link_to(inputs)
+	return __en.inspector_link_to(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "When" |
+*
+* @param {Inspector_Link_WhenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_link_when = /** @type {((inputs?: Inspector_Link_WhenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Link_WhenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_link_when(inputs)
+	return __en.inspector_link_when(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed lock" |
+*
+* @param {Inspector_Lock_StepInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_lock_step = /** @type {((inputs?: Inspector_Lock_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Lock_StepInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_lock_step(inputs)
+	return __en.inspector_lock_step(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "(main layer)" |
+*
+* @param {Inspector_Main_LayerInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_main_layer = /** @type {((inputs?: Inspector_Main_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Main_LayerInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_main_layer(inputs)
+	return __en.inspector_main_layer(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Every change here is made in all copies as well." |
+*
+* @param {Inspector_Main_NoteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_main_note = /** @type {((inputs?: Inspector_Main_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Main_NoteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_main_note(inputs)
+	return __en.inspector_main_note(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Max H" |
+*
+* @param {Inspector_Max_HInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_max_h = /** @type {((inputs?: Inspector_Max_HInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Max_HInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_max_h(inputs)
+	return __en.inspector_max_h(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Max W" |
+*
+* @param {Inspector_Max_WInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_max_w = /** @type {((inputs?: Inspector_Max_WInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Max_WInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_max_w(inputs)
+	return __en.inspector_max_w(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Min H" |
+*
+* @param {Inspector_Min_HInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_min_h = /** @type {((inputs?: Inspector_Min_HInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Min_HInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_min_h(inputs)
+	return __en.inspector_min_h(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Min W" |
+*
+* @param {Inspector_Min_WInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_min_w = /** @type {((inputs?: Inspector_Min_WInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Min_WInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_min_w(inputs)
+	return __en.inspector_min_w(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{name} (missing)" |
+*
+* @param {Inspector_MissingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_missing = /** @type {((inputs: Inspector_MissingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_MissingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_missing(inputs)
+	return __en.inspector_missing(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "new state" |
+*
+* @param {Inspector_New_StateInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_new_state = /** @type {((inputs?: Inspector_New_StateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_New_StateInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_new_state(inputs)
+	return __en.inspector_new_state(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "New state name" |
+*
+* @param {Inspector_New_State_NameInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_new_state_name = /** @type {((inputs?: Inspector_New_State_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_New_State_NameInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_new_state_name(inputs)
+	return __en.inspector_new_state_name(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No icon yet" |
+*
+* @param {Inspector_No_IconInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_no_icon = /** @type {((inputs?: Inspector_No_IconInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_No_IconInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_no_icon(inputs)
+	return __en.inspector_no_icon(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No picture yet" |
+*
+* @param {Inspector_No_PictureInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_no_picture = /** @type {((inputs?: Inspector_No_PictureInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_No_PictureInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_no_picture(inputs)
+	return __en.inspector_no_picture(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "not on {devices}" |
+*
+* @param {Inspector_Not_OnInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_not_on = /** @type {((inputs: Inspector_Not_OnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Not_OnInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_not_on(inputs)
+	return __en.inspector_not_on(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Options" |
+*
+* @param {Inspector_OptionsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_options = /** @type {((inputs?: Inspector_OptionsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_OptionsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_options(inputs)
+	return __en.inspector_options(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "options must be a JSON object" |
+*
+* @param {Inspector_Options_InvalidInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_options_invalid = /** @type {((inputs?: Inspector_Options_InvalidInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Options_InvalidInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_options_invalid(inputs)
+	return __en.inspector_options_invalid(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Pad" |
+*
+* @param {Inspector_PadInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_pad = /** @type {((inputs?: Inspector_PadInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_PadInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_pad(inputs)
+	return __en.inspector_pad(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Pad bottom" |
+*
+* @param {Inspector_Pad_BottomInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_pad_bottom = /** @type {((inputs?: Inspector_Pad_BottomInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Pad_BottomInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_pad_bottom(inputs)
+	return __en.inspector_pad_bottom(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Pad left" |
+*
+* @param {Inspector_Pad_LeftInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_pad_left = /** @type {((inputs?: Inspector_Pad_LeftInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Pad_LeftInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_pad_left(inputs)
+	return __en.inspector_pad_left(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Pad right" |
+*
+* @param {Inspector_Pad_RightInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_pad_right = /** @type {((inputs?: Inspector_Pad_RightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Pad_RightInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_pad_right(inputs)
+	return __en.inspector_pad_right(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Pad top" |
+*
+* @param {Inspector_Pad_TopInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_pad_top = /** @type {((inputs?: Inspector_Pad_TopInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Pad_TopInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_pad_top(inputs)
+	return __en.inspector_pad_top(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{part} · slot {slot}" |
+*
+* @param {Inspector_Part_SlotInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_part_slot = /** @type {((inputs: Inspector_Part_SlotInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Part_SlotInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_part_slot(inputs)
+	return __en.inspector_part_slot(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Space between" |
+*
+* @param {Inspector_Place_BetweenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_place_between = /** @type {((inputs?: Inspector_Place_BetweenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Place_BetweenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_place_between(inputs)
+	return __en.inspector_place_between(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Center" |
+*
+* @param {Inspector_Place_CenterInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_place_center = /** @type {((inputs?: Inspector_Place_CenterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Place_CenterInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_place_center(inputs)
+	return __en.inspector_place_center(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "End" |
+*
+* @param {Inspector_Place_EndInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_place_end = /** @type {((inputs?: Inspector_Place_EndInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Place_EndInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_place_end(inputs)
+	return __en.inspector_place_end(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Start" |
+*
+* @param {Inspector_Place_StartInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_place_start = /** @type {((inputs?: Inspector_Place_StartInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Place_StartInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_place_start(inputs)
+	return __en.inspector_place_start(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Stretch" |
+*
+* @param {Inspector_Place_StretchInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_place_stretch = /** @type {((inputs?: Inspector_Place_StretchInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Place_StretchInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_place_stretch(inputs)
+	return __en.inspector_place_stretch(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Clear rich text" |
+*
+* @param {Inspector_Plain_TextInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_plain_text = /** @type {((inputs?: Inspector_Plain_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Plain_TextInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_plain_text(inputs)
+	return __en.inspector_plain_text(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Go back to one plain text" |
+*
+* @param {Inspector_Plain_Text_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_plain_text_title = /** @type {((inputs?: Inspector_Plain_Text_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Plain_Text_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_plain_text_title(inputs)
+	return __en.inspector_plain_text_title(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Position and size" |
 *
 * @param {Inspector_Position_SizeInputs} inputs
@@ -10554,6 +14974,398 @@ export const inspector_position_size = /** @type {((inputs?: Inspector_Position_
 /**
 * | output |
 * | --- |
+* | "Properties" |
+*
+* @param {Inspector_PropertiesInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_properties = /** @type {((inputs?: Inspector_PropertiesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_PropertiesInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_properties(inputs)
+	return __en.inspector_properties(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Copies can set these values without losing the link to the main version." |
+*
+* @param {Inspector_Properties_NoteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_properties_note = /** @type {((inputs?: Inspector_Properties_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Properties_NoteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_properties_note(inputs)
+	return __en.inspector_properties_note(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Property default" |
+*
+* @param {Inspector_Property_DefaultInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_default = /** @type {((inputs?: Inspector_Property_DefaultInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_DefaultInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_default(inputs)
+	return __en.inspector_property_default(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Property field" |
+*
+* @param {Inspector_Property_FieldInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_field = /** @type {((inputs?: Inspector_Property_FieldInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_FieldInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_field(inputs)
+	return __en.inspector_property_field(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "field (auto)" |
+*
+* @param {Inspector_Property_Field_AutoInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_field_auto = /** @type {((inputs?: Inspector_Property_Field_AutoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_Field_AutoInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_field_auto(inputs)
+	return __en.inspector_property_field_auto(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Field on that layer" |
+*
+* @param {Inspector_Property_Field_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_field_title = /** @type {((inputs?: Inspector_Property_Field_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_Field_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_field_title(inputs)
+	return __en.inspector_property_field_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Property name" |
+*
+* @param {Inspector_Property_NameInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_name = /** @type {((inputs?: Inspector_Property_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_NameInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_name(inputs)
+	return __en.inspector_property_name(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Property options" |
+*
+* @param {Inspector_Property_OptionsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_options = /** @type {((inputs?: Inspector_Property_OptionsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_OptionsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_options(inputs)
+	return __en.inspector_property_options(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "options: small, medium, large" |
+*
+* @param {Inspector_Property_Options_ExampleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_options_example = /** @type {((inputs?: Inspector_Property_Options_ExampleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_Options_ExampleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_options_example(inputs)
+	return __en.inspector_property_options_example(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Variant options, separated by commas" |
+*
+* @param {Inspector_Property_Options_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_options_title = /** @type {((inputs?: Inspector_Property_Options_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_Options_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_options_title(inputs)
+	return __en.inspector_property_options_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Property part" |
+*
+* @param {Inspector_Property_PartInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_part = /** @type {((inputs?: Inspector_Property_PartInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_PartInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_part(inputs)
+	return __en.inspector_property_part(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Layer the property sets" |
+*
+* @param {Inspector_Property_Part_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_part_title = /** @type {((inputs?: Inspector_Property_Part_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_Part_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_part_title(inputs)
+	return __en.inspector_property_part_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Property type" |
+*
+* @param {Inspector_Property_TypeInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_type = /** @type {((inputs?: Inspector_Property_TypeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_TypeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_type(inputs)
+	return __en.inspector_property_type(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "boolean" |
+*
+* @param {Inspector_Property_Type_BooleanInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_type_boolean = /** @type {((inputs?: Inspector_Property_Type_BooleanInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_Type_BooleanInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_type_boolean(inputs)
+	return __en.inspector_property_type_boolean(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "color" |
+*
+* @param {Inspector_Property_Type_ColorInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_type_color = /** @type {((inputs?: Inspector_Property_Type_ColorInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_Type_ColorInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_type_color(inputs)
+	return __en.inspector_property_type_color(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "image" |
+*
+* @param {Inspector_Property_Type_ImageInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_type_image = /** @type {((inputs?: Inspector_Property_Type_ImageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_Type_ImageInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_type_image(inputs)
+	return __en.inspector_property_type_image(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "size" |
+*
+* @param {Inspector_Property_Type_SizeInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_type_size = /** @type {((inputs?: Inspector_Property_Type_SizeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_Type_SizeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_type_size(inputs)
+	return __en.inspector_property_type_size(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "text" |
+*
+* @param {Inspector_Property_Type_TextInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_type_text = /** @type {((inputs?: Inspector_Property_Type_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_Type_TextInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_type_text(inputs)
+	return __en.inspector_property_type_text(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Property values" |
+*
+* @param {Inspector_Property_ValuesInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_values = /** @type {((inputs?: Inspector_Property_ValuesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_ValuesInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_values(inputs)
+	return __en.inspector_property_values(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "values: {example}" |
+*
+* @param {Inspector_Property_Values_ExampleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_values_example = /** @type {((inputs: Inspector_Property_Values_ExampleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_Values_ExampleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_values_example(inputs)
+	return __en.inspector_property_values_example(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Map options to layer values as JSON" |
+*
+* @param {Inspector_Property_Values_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_property_values_title = /** @type {((inputs?: Inspector_Property_Values_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Property_Values_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_property_values_title(inputs)
+	return __en.inspector_property_values_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Radius" |
+*
+* @param {Inspector_RadiusInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_radius = /** @type {((inputs?: Inspector_RadiusInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_RadiusInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_radius(inputs)
+	return __en.inspector_radius(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Remove binding" |
+*
+* @param {Inspector_Remove_BindingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_remove_binding = /** @type {((inputs?: Inspector_Remove_BindingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Remove_BindingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_remove_binding(inputs)
+	return __en.inspector_remove_binding(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Remove picture" |
+*
+* @param {Inspector_Remove_PictureInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_remove_picture = /** @type {((inputs?: Inspector_Remove_PictureInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Remove_PictureInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_remove_picture(inputs)
+	return __en.inspector_remove_picture(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Remove the embedded picture" |
+*
+* @param {Inspector_Remove_Picture_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_remove_picture_title = /** @type {((inputs?: Inspector_Remove_Picture_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Remove_Picture_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_remove_picture_title(inputs)
+	return __en.inspector_remove_picture_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Remove property" |
+*
+* @param {Inspector_Remove_PropertyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_remove_property = /** @type {((inputs?: Inspector_Remove_PropertyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Remove_PropertyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_remove_property(inputs)
+	return __en.inspector_remove_property(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Replace image…" |
+*
+* @param {Inspector_Replace_ImageInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_replace_image = /** @type {((inputs?: Inspector_Replace_ImageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Replace_ImageInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_replace_image(inputs)
+	return __en.inspector_replace_image(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "required" |
+*
+* @param {Inspector_RequiredInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_required = /** @type {((inputs?: Inspector_RequiredInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_RequiredInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_required(inputs)
+	return __en.inspector_required(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Requirements" |
 *
 * @param {Inspector_RequirementsInputs} inputs
@@ -10564,6 +15376,1182 @@ export const inspector_requirements = /** @type {((inputs?: Inspector_Requiremen
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.inspector_requirements(inputs)
 	return __en.inspector_requirements(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Reset changes" |
+*
+* @param {Inspector_Reset_ChangesInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_reset_changes = /** @type {((inputs?: Inspector_Reset_ChangesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Reset_ChangesInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_reset_changes(inputs)
+	return __en.inspector_reset_changes(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Horizontal resizing" |
+*
+* @param {Inspector_Resize_XInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_resize_x = /** @type {((inputs?: Inspector_Resize_XInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Resize_XInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_resize_x(inputs)
+	return __en.inspector_resize_x(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Horizontal: what the layer does when its parent gets another size" |
+*
+* @param {Inspector_Resize_X_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_resize_x_title = /** @type {((inputs?: Inspector_Resize_X_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Resize_X_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_resize_x_title(inputs)
+	return __en.inspector_resize_x_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Vertical resizing" |
+*
+* @param {Inspector_Resize_YInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_resize_y = /** @type {((inputs?: Inspector_Resize_YInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Resize_YInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_resize_y(inputs)
+	return __en.inspector_resize_y(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Vertical: what the layer does when its parent gets another size" |
+*
+* @param {Inspector_Resize_Y_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_resize_y_title = /** @type {((inputs?: Inspector_Resize_Y_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Resize_Y_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_resize_y_title(inputs)
+	return __en.inspector_resize_y_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Responsive" |
+*
+* @param {Inspector_ResponsiveInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_responsive = /** @type {((inputs?: Inspector_ResponsiveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_ResponsiveInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_responsive(inputs)
+	return __en.inspector_responsive(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Make rich text" |
+*
+* @param {Inspector_Rich_TextInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_rich_text = /** @type {((inputs?: Inspector_Rich_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Rich_TextInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_rich_text(inputs)
+	return __en.inspector_rich_text(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Style parts of this text differently" |
+*
+* @param {Inspector_Rich_Text_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_rich_text_title = /** @type {((inputs?: Inspector_Rich_Text_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Rich_Text_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_rich_text_title(inputs)
+	return __en.inspector_rich_text_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Rule" |
+*
+* @param {Inspector_RuleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_rule = /** @type {((inputs?: Inspector_RuleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_RuleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_rule(inputs)
+	return __en.inspector_rule(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Bottom" |
+*
+* @param {Inspector_Rule_BottomInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_rule_bottom = /** @type {((inputs?: Inspector_Rule_BottomInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Rule_BottomInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_rule_bottom(inputs)
+	return __en.inspector_rule_bottom(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Center" |
+*
+* @param {Inspector_Rule_CenterInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_rule_center = /** @type {((inputs?: Inspector_Rule_CenterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Rule_CenterInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_rule_center(inputs)
+	return __en.inspector_rule_center(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Left" |
+*
+* @param {Inspector_Rule_LeftInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_rule_left = /** @type {((inputs?: Inspector_Rule_LeftInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Rule_LeftInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_rule_left(inputs)
+	return __en.inspector_rule_left(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "rule needs an effect: SHOW, HIDE, ENABLE or DISABLE" |
+*
+* @param {Inspector_Rule_No_EffectInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_rule_no_effect = /** @type {((inputs?: Inspector_Rule_No_EffectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Rule_No_EffectInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_rule_no_effect(inputs)
+	return __en.inspector_rule_no_effect(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "rule needs {key}" |
+*
+* @param {Inspector_Rule_No_ScopeInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_rule_no_scope = /** @type {((inputs: Inspector_Rule_No_ScopeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Rule_No_ScopeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_rule_no_scope(inputs)
+	return __en.inspector_rule_no_scope(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Right" |
+*
+* @param {Inspector_Rule_RightInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_rule_right = /** @type {((inputs?: Inspector_Rule_RightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Rule_RightInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_rule_right(inputs)
+	return __en.inspector_rule_right(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Stretch" |
+*
+* @param {Inspector_Rule_StretchInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_rule_stretch = /** @type {((inputs?: Inspector_Rule_StretchInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Rule_StretchInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_rule_stretch(inputs)
+	return __en.inspector_rule_stretch(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Top" |
+*
+* @param {Inspector_Rule_TopInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_rule_top = /** @type {((inputs?: Inspector_Rule_TopInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Rule_TopInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_rule_top(inputs)
+	return __en.inspector_rule_top(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add run" |
+*
+* @param {Inspector_Run_AddInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_run_add = /** @type {((inputs?: Inspector_Run_AddInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Run_AddInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_run_add(inputs)
+	return __en.inspector_run_add(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add another run" |
+*
+* @param {Inspector_Run_Add_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_run_add_title = /** @type {((inputs?: Inspector_Run_Add_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Run_Add_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_run_add_title(inputs)
+	return __en.inspector_run_add_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Bold run" |
+*
+* @param {Inspector_Run_BoldInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_run_bold = /** @type {((inputs?: Inspector_Run_BoldInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Run_BoldInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_run_bold(inputs)
+	return __en.inspector_run_bold(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "B" |
+*
+* @param {Inspector_Run_Bold_MarkInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_run_bold_mark = /** @type {((inputs?: Inspector_Run_Bold_MarkInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Run_Bold_MarkInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_run_bold_mark(inputs)
+	return __en.inspector_run_bold_mark(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Run color" |
+*
+* @param {Inspector_Run_ColorInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_run_color = /** @type {((inputs?: Inspector_Run_ColorInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Run_ColorInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_run_color(inputs)
+	return __en.inspector_run_color(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Run link" |
+*
+* @param {Inspector_Run_LinkInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_run_link = /** @type {((inputs?: Inspector_Run_LinkInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Run_LinkInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_run_link(inputs)
+	return __en.inspector_run_link(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Screen or URL the run links to" |
+*
+* @param {Inspector_Run_Link_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_run_link_title = /** @type {((inputs?: Inspector_Run_Link_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Run_Link_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_run_link_title(inputs)
+	return __en.inspector_run_link_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Remove run" |
+*
+* @param {Inspector_Run_RemoveInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_run_remove = /** @type {((inputs?: Inspector_Run_RemoveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Run_RemoveInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_run_remove(inputs)
+	return __en.inspector_run_remove(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Run text" |
+*
+* @param {Inspector_Run_TextInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_run_text = /** @type {((inputs?: Inspector_Run_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Run_TextInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_run_text(inputs)
+	return __en.inspector_run_text(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Scope" |
+*
+* @param {Inspector_ScopeInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_scope = /** @type {((inputs?: Inspector_ScopeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_ScopeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_scope(inputs)
+	return __en.inspector_scope(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Screen" |
+*
+* @param {Inspector_ScreenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_screen = /** @type {((inputs?: Inspector_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_ScreenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_screen(inputs)
+	return __en.inspector_screen(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Where {name} sits among the screens" |
+*
+* @param {Inspector_Screen_PlaceInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_screen_place = /** @type {((inputs: Inspector_Screen_PlaceInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Screen_PlaceInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_screen_place(inputs)
+	return __en.inspector_screen_place(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Shared" |
+*
+* @param {Inspector_SharedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_shared = /** @type {((inputs?: Inspector_SharedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_SharedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_shared(inputs)
+	return __en.inspector_shared(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Show on" |
+*
+* @param {Inspector_Show_OnInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_show_on = /** @type {((inputs?: Inspector_Show_OnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Show_OnInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_show_on(inputs)
+	return __en.inspector_show_on(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Shown on {device}, click to hide it there" |
+*
+* @param {Inspector_Shown_OnInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_shown_on = /** @type {((inputs: Inspector_Shown_OnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Shown_OnInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_shown_on(inputs)
+	return __en.inspector_shown_on(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Sizing and constraints" |
+*
+* @param {Inspector_SizingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_sizing = /** @type {((inputs?: Inspector_SizingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_SizingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_sizing(inputs)
+	return __en.inspector_sizing(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Fill" |
+*
+* @param {Inspector_Sizing_FillInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_sizing_fill = /** @type {((inputs?: Inspector_Sizing_FillInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Sizing_FillInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_sizing_fill(inputs)
+	return __en.inspector_sizing_fill(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Fixed" |
+*
+* @param {Inspector_Sizing_FixedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_sizing_fixed = /** @type {((inputs?: Inspector_Sizing_FixedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Sizing_FixedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_sizing_fixed(inputs)
+	return __en.inspector_sizing_fixed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "fill" |
+*
+* @param {Inspector_Sizing_Hint_FillInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_sizing_hint_fill = /** @type {((inputs?: Inspector_Sizing_Hint_FillInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Sizing_Hint_FillInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_sizing_hint_fill(inputs)
+	return __en.inspector_sizing_hint_fill(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "fixed" |
+*
+* @param {Inspector_Sizing_Hint_FixedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_sizing_hint_fixed = /** @type {((inputs?: Inspector_Sizing_Hint_FixedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Sizing_Hint_FixedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_sizing_hint_fixed(inputs)
+	return __en.inspector_sizing_hint_fixed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "hug" |
+*
+* @param {Inspector_Sizing_Hint_HugInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_sizing_hint_hug = /** @type {((inputs?: Inspector_Sizing_Hint_HugInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Sizing_Hint_HugInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_sizing_hint_hug(inputs)
+	return __en.inspector_sizing_hint_hug(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Hug" |
+*
+* @param {Inspector_Sizing_HugInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_sizing_hug = /** @type {((inputs?: Inspector_Sizing_HugInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Sizing_HugInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_sizing_hug(inputs)
+	return __en.inspector_sizing_hug(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Slot" |
+*
+* @param {Inspector_SlotInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_slot = /** @type {((inputs?: Inspector_SlotInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_SlotInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_slot(inputs)
+	return __en.inspector_slot(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "content" |
+*
+* @param {Inspector_Slot_ExampleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_slot_example = /** @type {((inputs?: Inspector_Slot_ExampleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Slot_ExampleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_slot_example(inputs)
+	return __en.inspector_slot_example(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Slot name" |
+*
+* @param {Inspector_Slot_NameInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_slot_name = /** @type {((inputs?: Inspector_Slot_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Slot_NameInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_slot_name(inputs)
+	return __en.inspector_slot_name(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Slot frames can be swapped for other content in copies." |
+*
+* @param {Inspector_Slot_NoteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_slot_note = /** @type {((inputs?: Inspector_Slot_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Slot_NoteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_slot_note(inputs)
+	return __en.inspector_slot_note(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Slot \"{name}\" from the main version." |
+*
+* @param {Inspector_Slot_OfInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_slot_of = /** @type {((inputs: Inspector_Slot_OfInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Slot_OfInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_slot_of(inputs)
+	return __en.inspector_slot_of(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Space evenly, horizontally" |
+*
+* @param {Inspector_Space_XInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_space_x = /** @type {((inputs?: Inspector_Space_XInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Space_XInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_space_x(inputs)
+	return __en.inspector_space_x(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Space evenly, horizontally: equal gaps between the outermost layers" |
+*
+* @param {Inspector_Space_X_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_space_x_title = /** @type {((inputs?: Inspector_Space_X_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Space_X_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_space_x_title(inputs)
+	return __en.inspector_space_x_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Space evenly, vertically" |
+*
+* @param {Inspector_Space_YInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_space_y = /** @type {((inputs?: Inspector_Space_YInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Space_YInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_space_y(inputs)
+	return __en.inspector_space_y(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Space evenly, vertically: equal gaps between the outermost layers" |
+*
+* @param {Inspector_Space_Y_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_space_y_title = /** @type {((inputs?: Inspector_Space_Y_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Space_Y_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_space_y_title(inputs)
+	return __en.inspector_space_y_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Spacing" |
+*
+* @param {Inspector_SpacingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_spacing = /** @type {((inputs?: Inspector_SpacingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_SpacingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_spacing(inputs)
+	return __en.inspector_spacing(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Start screen" |
+*
+* @param {Inspector_Start_ScreenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_start_screen = /** @type {((inputs?: Inspector_Start_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Start_ScreenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_start_screen(inputs)
+	return __en.inspector_start_screen(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "State" |
+*
+* @param {Inspector_StateInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_state = /** @type {((inputs?: Inspector_StateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_StateInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_state(inputs)
+	return __en.inspector_state(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Text" |
+*
+* @param {Inspector_TextInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_text = /** @type {((inputs?: Inspector_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_TextInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_text(inputs)
+	return __en.inspector_text(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Text alignment" |
+*
+* @param {Inspector_Text_AlignInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_text_align = /** @type {((inputs?: Inspector_Text_AlignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Text_AlignInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_text_align(inputs)
+	return __en.inspector_text_align(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Align center" |
+*
+* @param {Inspector_Text_CenterInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_text_center = /** @type {((inputs?: Inspector_Text_CenterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Text_CenterInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_text_center(inputs)
+	return __en.inspector_text_center(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Align left" |
+*
+* @param {Inspector_Text_LeftInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_text_left = /** @type {((inputs?: Inspector_Text_LeftInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Text_LeftInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_text_left(inputs)
+	return __en.inspector_text_left(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Align right" |
+*
+* @param {Inspector_Text_RightInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_text_right = /** @type {((inputs?: Inspector_Text_RightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Text_RightInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_text_right(inputs)
+	return __en.inspector_text_right(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Convert to editable layers" |
+*
+* @param {Inspector_To_LayersInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_to_layers = /** @type {((inputs?: Inspector_To_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_To_LayersInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_to_layers(inputs)
+	return __en.inspector_to_layers(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This SVG cannot be split into layers yet" |
+*
+* @param {Inspector_To_Layers_FailedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_to_layers_failed = /** @type {((inputs?: Inspector_To_Layers_FailedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_To_Layers_FailedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_to_layers_failed(inputs)
+	return __en.inspector_to_layers_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Turn this SVG into frames, shapes and text" |
+*
+* @param {Inspector_To_Layers_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_to_layers_title = /** @type {((inputs?: Inspector_To_Layers_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_To_Layers_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_to_layers_title(inputs)
+	return __en.inspector_to_layers_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{title} · already designed" |
+*
+* @param {Inspector_Track_CoveredInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_track_covered = /** @type {((inputs: Inspector_Track_CoveredInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Track_CoveredInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_track_covered(inputs)
+	return __en.inspector_track_covered(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Link this key" |
+*
+* @param {Inspector_Track_KeyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_track_key = /** @type {((inputs?: Inspector_Track_KeyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Track_KeyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_track_key(inputs)
+	return __en.inspector_track_key(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Link a requirement" |
+*
+* @param {Inspector_Track_LabelInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_track_label = /** @type {((inputs?: Inspector_Track_LabelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Track_LabelInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_track_label(inputs)
+	return __en.inspector_track_label(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "New" |
+*
+* @param {Inspector_Track_NewInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_track_new = /** @type {((inputs?: Inspector_Track_NewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Track_NewInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_track_new(inputs)
+	return __en.inspector_track_new(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Link or write a requirement" |
+*
+* @param {Inspector_Track_PlaceholderInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_track_placeholder = /** @type {((inputs?: Inspector_Track_PlaceholderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Track_PlaceholderInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_track_placeholder(inputs)
+	return __en.inspector_track_placeholder(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Does not cover {ref}" |
+*
+* @param {Inspector_Track_RemoveInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_track_remove = /** @type {((inputs: Inspector_Track_RemoveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Track_RemoveInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_track_remove(inputs)
+	return __en.inspector_track_remove(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "ellipse" |
+*
+* @param {Inspector_Type_EllipseInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_type_ellipse = /** @type {((inputs?: Inspector_Type_EllipseInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Type_EllipseInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_type_ellipse(inputs)
+	return __en.inspector_type_ellipse(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "frame" |
+*
+* @param {Inspector_Type_FrameInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_type_frame = /** @type {((inputs?: Inspector_Type_FrameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Type_FrameInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_type_frame(inputs)
+	return __en.inspector_type_frame(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "icon" |
+*
+* @param {Inspector_Type_IconInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_type_icon = /** @type {((inputs?: Inspector_Type_IconInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Type_IconInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_type_icon(inputs)
+	return __en.inspector_type_icon(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "image" |
+*
+* @param {Inspector_Type_ImageInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_type_image = /** @type {((inputs?: Inspector_Type_ImageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Type_ImageInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_type_image(inputs)
+	return __en.inspector_type_image(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "rect" |
+*
+* @param {Inspector_Type_RectInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_type_rect = /** @type {((inputs?: Inspector_Type_RectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Type_RectInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_type_rect(inputs)
+	return __en.inspector_type_rect(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "text" |
+*
+* @param {Inspector_Type_TextInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_type_text = /** @type {((inputs?: Inspector_Type_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Type_TextInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_type_text(inputs)
+	return __en.inspector_type_text(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "W" |
+*
+* @param {Inspector_WInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_w = /** @type {((inputs?: Inspector_WInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_WInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_w(inputs)
+	return __en.inspector_w(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Weight" |
+*
+* @param {Inspector_WeightInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_weight = /** @type {((inputs?: Inspector_WeightInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_WeightInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_weight(inputs)
+	return __en.inspector_weight(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Thin" |
+*
+* @param {Inspector_Weight_100Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_weight_100 = /** @type {((inputs?: Inspector_Weight_100Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Weight_100Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_weight_100(inputs)
+	return __en.inspector_weight_100(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Extra light" |
+*
+* @param {Inspector_Weight_200Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_weight_200 = /** @type {((inputs?: Inspector_Weight_200Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Weight_200Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_weight_200(inputs)
+	return __en.inspector_weight_200(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Light" |
+*
+* @param {Inspector_Weight_300Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_weight_300 = /** @type {((inputs?: Inspector_Weight_300Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Weight_300Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_weight_300(inputs)
+	return __en.inspector_weight_300(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Regular" |
+*
+* @param {Inspector_Weight_400Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_weight_400 = /** @type {((inputs?: Inspector_Weight_400Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Weight_400Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_weight_400(inputs)
+	return __en.inspector_weight_400(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Medium" |
+*
+* @param {Inspector_Weight_500Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_weight_500 = /** @type {((inputs?: Inspector_Weight_500Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Weight_500Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_weight_500(inputs)
+	return __en.inspector_weight_500(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Semibold" |
+*
+* @param {Inspector_Weight_600Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_weight_600 = /** @type {((inputs?: Inspector_Weight_600Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Weight_600Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_weight_600(inputs)
+	return __en.inspector_weight_600(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Bold" |
+*
+* @param {Inspector_Weight_700Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_weight_700 = /** @type {((inputs?: Inspector_Weight_700Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Weight_700Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_weight_700(inputs)
+	return __en.inspector_weight_700(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Extra bold" |
+*
+* @param {Inspector_Weight_800Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_weight_800 = /** @type {((inputs?: Inspector_Weight_800Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Weight_800Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_weight_800(inputs)
+	return __en.inspector_weight_800(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Black" |
+*
+* @param {Inspector_Weight_900Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_weight_900 = /** @type {((inputs?: Inspector_Weight_900Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_Weight_900Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_weight_900(inputs)
+	return __en.inspector_weight_900(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Width" |
+*
+* @param {Inspector_WidthInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_width = /** @type {((inputs?: Inspector_WidthInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_WidthInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_width(inputs)
+	return __en.inspector_width(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Wrap to the next line" |
+*
+* @param {Inspector_WrapInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const inspector_wrap = /** @type {((inputs?: Inspector_WrapInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Inspector_WrapInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.inspector_wrap(inputs)
+	return __en.inspector_wrap(inputs)
 });
 /**
 * | output |
@@ -10592,34 +16580,6 @@ export const language = /** @type {((inputs?: LanguageInputs, options?: { locale
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.language(inputs)
 	return __en.language(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "German" |
-*
-* @param {Language_DeInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const language_de = /** @type {((inputs?: Language_DeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Language_DeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.language_de(inputs)
-	return __en.language_de(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "English" |
-*
-* @param {Language_EnInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const language_en = /** @type {((inputs?: Language_EnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Language_EnInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.language_en(inputs)
-	return __en.language_en(inputs)
 });
 /**
 * | output |
@@ -12864,6 +18824,62 @@ export const preview_light = /** @type {((inputs?: Preview_LightInputs, options?
 /**
 * | output |
 * | --- |
+* | "No frame for screen {name}" |
+*
+* @param {Preview_No_FrameInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const preview_no_frame = /** @type {((inputs: Preview_No_FrameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Preview_No_FrameInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.preview_no_frame(inputs)
+	return __en.preview_no_frame(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Otherwise" |
+*
+* @param {Preview_OtherwiseInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const preview_otherwise = /** @type {((inputs?: Preview_OtherwiseInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Preview_OtherwiseInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.preview_otherwise(inputs)
+	return __en.preview_otherwise(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Click through the design as the person would." |
+*
+* @param {Preview_Record_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const preview_record_hint = /** @type {((inputs?: Preview_Record_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Preview_Record_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.preview_record_hint(inputs)
+	return __en.preview_record_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Recording" |
+*
+* @param {Preview_RecordingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const preview_recording = /** @type {((inputs?: Preview_RecordingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Preview_RecordingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.preview_recording(inputs)
+	return __en.preview_recording(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Preview" |
 *
 * @param {Preview_RegionInputs} inputs
@@ -12920,6 +18936,118 @@ export const preview_state = /** @type {((inputs?: Preview_StateInputs, options?
 /**
 * | output |
 * | --- |
+* | "Step before" |
+*
+* @param {Preview_Step_BeforeInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const preview_step_before = /** @type {((inputs?: Preview_Step_BeforeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Preview_Step_BeforeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.preview_step_before(inputs)
+	return __en.preview_step_before(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Next step" |
+*
+* @param {Preview_Step_NextInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const preview_step_next = /** @type {((inputs?: Preview_Step_NextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Preview_Step_NextInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.preview_step_next(inputs)
+	return __en.preview_step_next(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The story goes on at {name}" |
+*
+* @param {Preview_Story_ElsewhereInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const preview_story_elsewhere = /** @type {((inputs: Preview_Story_ElsewhereInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Preview_Story_ElsewhereInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.preview_story_elsewhere(inputs)
+	return __en.preview_story_elsewhere(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This story has no steps yet." |
+*
+* @param {Preview_Story_EmptyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const preview_story_empty = /** @type {((inputs?: Preview_Story_EmptyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Preview_Story_EmptyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.preview_story_empty(inputs)
+	return __en.preview_story_empty(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "End story" |
+*
+* @param {Preview_Story_EndInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const preview_story_end = /** @type {((inputs?: Preview_Story_EndInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Preview_Story_EndInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.preview_story_end(inputs)
+	return __en.preview_story_end(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "There is no screen \"{name}\"" |
+*
+* @param {Preview_Story_No_ScreenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const preview_story_no_screen = /** @type {((inputs: Preview_Story_No_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Preview_Story_No_ScreenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.preview_story_no_screen(inputs)
+	return __en.preview_story_no_screen(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No layer of \"{from}\" leads to \"{to}\". Link the screen itself if it goes on alone" |
+*
+* @param {Preview_Story_No_WayInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const preview_story_no_way = /** @type {((inputs: Preview_Story_No_WayInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Preview_Story_No_WayInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.preview_story_no_way(inputs)
+	return __en.preview_story_no_way(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{step} of {count}" |
+*
+* @param {Preview_Story_PlaceInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const preview_story_place = /** @type {((inputs: Preview_Story_PlaceInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Preview_Story_PlaceInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.preview_story_place(inputs)
+	return __en.preview_story_place(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Preview theme" |
 *
 * @param {Preview_ThemeInputs} inputs
@@ -12972,6 +19100,20 @@ export const preview_viewport_title = /** @type {((inputs?: Preview_Viewport_Tit
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.preview_viewport_title(inputs)
 	return __en.preview_viewport_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "When {condition}" |
+*
+* @param {Preview_WhenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const preview_when = /** @type {((inputs: Preview_WhenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Preview_WhenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.preview_when(inputs)
+	return __en.preview_when(inputs)
 });
 /**
 * | output |
@@ -21333,6 +27475,524 @@ export const try_again = /** @type {((inputs?: Try_AgainInputs, options?: { loca
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.try_again(inputs)
 	return __en.try_again(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{count} d ago" |
+*
+* @param {Ui_Days_AgoInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_days_ago = /** @type {((inputs: Ui_Days_AgoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Days_AgoInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_days_ago(inputs)
+	return __en.ui_days_ago(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Design" |
+*
+* @param {Ui_Device_DesignInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_device_design = /** @type {((inputs?: Ui_Device_DesignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Device_DesignInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_device_design(inputs)
+	return __en.ui_device_design(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Desktop" |
+*
+* @param {Ui_Device_DesktopInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_device_desktop = /** @type {((inputs?: Ui_Device_DesktopInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Device_DesktopInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_device_desktop(inputs)
+	return __en.ui_device_desktop(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "design" |
+*
+* @param {Ui_Device_In_Text_DesignInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_device_in_text_design = /** @type {((inputs?: Ui_Device_In_Text_DesignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Device_In_Text_DesignInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_device_in_text_design(inputs)
+	return __en.ui_device_in_text_design(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "desktop" |
+*
+* @param {Ui_Device_In_Text_DesktopInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_device_in_text_desktop = /** @type {((inputs?: Ui_Device_In_Text_DesktopInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Device_In_Text_DesktopInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_device_in_text_desktop(inputs)
+	return __en.ui_device_in_text_desktop(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "phone" |
+*
+* @param {Ui_Device_In_Text_PhoneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_device_in_text_phone = /** @type {((inputs?: Ui_Device_In_Text_PhoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Device_In_Text_PhoneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_device_in_text_phone(inputs)
+	return __en.ui_device_in_text_phone(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "tablet" |
+*
+* @param {Ui_Device_In_Text_TabletInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_device_in_text_tablet = /** @type {((inputs?: Ui_Device_In_Text_TabletInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Device_In_Text_TabletInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_device_in_text_tablet(inputs)
+	return __en.ui_device_in_text_tablet(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Phone" |
+*
+* @param {Ui_Device_PhoneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_device_phone = /** @type {((inputs?: Ui_Device_PhoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Device_PhoneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_device_phone(inputs)
+	return __en.ui_device_phone(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Tablet" |
+*
+* @param {Ui_Device_TabletInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_device_tablet = /** @type {((inputs?: Ui_Device_TabletInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Device_TabletInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_device_tablet(inputs)
+	return __en.ui_device_tablet(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Done" |
+*
+* @param {Ui_DoneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_done = /** @type {((inputs?: Ui_DoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_DoneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_done(inputs)
+	return __en.ui_done(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "auto" |
+*
+* @param {Ui_Field_AutoInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_field_auto = /** @type {((inputs?: Ui_Field_AutoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Field_AutoInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_field_auto(inputs)
+	return __en.ui_field_auto(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Opacity" |
+*
+* @param {Ui_Field_OpacityInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_field_opacity = /** @type {((inputs?: Ui_Field_OpacityInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Field_OpacityInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_field_opacity(inputs)
+	return __en.ui_field_opacity(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{count} h ago" |
+*
+* @param {Ui_Hours_AgoInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_hours_ago = /** @type {((inputs: Ui_Hours_AgoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Hours_AgoInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_hours_ago(inputs)
+	return __en.ui_hours_ago(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "just now" |
+*
+* @param {Ui_Just_NowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_just_now = /** @type {((inputs?: Ui_Just_NowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Just_NowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_just_now(inputs)
+	return __en.ui_just_now(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Alt" |
+*
+* @param {Ui_Key_AltInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_key_alt = /** @type {((inputs?: Ui_Key_AltInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Key_AltInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_key_alt(inputs)
+	return __en.ui_key_alt(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Ctrl" |
+*
+* @param {Ui_Key_CtrlInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_key_ctrl = /** @type {((inputs?: Ui_Key_CtrlInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Key_CtrlInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_key_ctrl(inputs)
+	return __en.ui_key_ctrl(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Del" |
+*
+* @param {Ui_Key_DeleteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_key_delete = /** @type {((inputs?: Ui_Key_DeleteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Key_DeleteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_key_delete(inputs)
+	return __en.ui_key_delete(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Enter" |
+*
+* @param {Ui_Key_EnterInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_key_enter = /** @type {((inputs?: Ui_Key_EnterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Key_EnterInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_key_enter(inputs)
+	return __en.ui_key_enter(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Shift" |
+*
+* @param {Ui_Key_ShiftInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_key_shift = /** @type {((inputs?: Ui_Key_ShiftInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Key_ShiftInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_key_shift(inputs)
+	return __en.ui_key_shift(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Space" |
+*
+* @param {Ui_Key_SpaceInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_key_space = /** @type {((inputs?: Ui_Key_SpaceInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Key_SpaceInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_key_space(inputs)
+	return __en.ui_key_space(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Note" |
+*
+* @param {Ui_Level_NoteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_level_note = /** @type {((inputs?: Ui_Level_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Level_NoteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_level_note(inputs)
+	return __en.ui_level_note(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Loading" |
+*
+* @param {Ui_LoadingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_loading = /** @type {((inputs?: Ui_LoadingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_LoadingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_loading(inputs)
+	return __en.ui_loading(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Reading the changes…" |
+*
+* @param {Ui_Loading_ChangesInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_loading_changes = /** @type {((inputs?: Ui_Loading_ChangesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Loading_ChangesInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_loading_changes(inputs)
+	return __en.ui_loading_changes(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Looking for screens…" |
+*
+* @param {Ui_Loading_Code_ScreensInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_loading_code_screens = /** @type {((inputs?: Ui_Loading_Code_ScreensInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Loading_Code_ScreensInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_loading_code_screens(inputs)
+	return __en.ui_loading_code_screens(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Loading diff…" |
+*
+* @param {Ui_Loading_DiffInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_loading_diff = /** @type {((inputs?: Ui_Loading_DiffInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Loading_DiffInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_loading_diff(inputs)
+	return __en.ui_loading_diff(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Loading page…" |
+*
+* @param {Ui_Loading_DocInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_loading_doc = /** @type {((inputs?: Ui_Loading_DocInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Loading_DocInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_loading_doc(inputs)
+	return __en.ui_loading_doc(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Loading pages…" |
+*
+* @param {Ui_Loading_DocsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_loading_docs = /** @type {((inputs?: Ui_Loading_DocsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Loading_DocsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_loading_docs(inputs)
+	return __en.ui_loading_docs(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Loading folders…" |
+*
+* @param {Ui_Loading_FoldersInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_loading_folders = /** @type {((inputs?: Ui_Loading_FoldersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Loading_FoldersInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_loading_folders(inputs)
+	return __en.ui_loading_folders(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Loading history…" |
+*
+* @param {Ui_Loading_HistoryInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_loading_history = /** @type {((inputs?: Ui_Loading_HistoryInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Loading_HistoryInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_loading_history(inputs)
+	return __en.ui_loading_history(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Loading icon sets…" |
+*
+* @param {Ui_Loading_Icon_SetsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_loading_icon_sets = /** @type {((inputs?: Ui_Loading_Icon_SetsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Loading_Icon_SetsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_loading_icon_sets(inputs)
+	return __en.ui_loading_icon_sets(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Loading icons…" |
+*
+* @param {Ui_Loading_IconsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_loading_icons = /** @type {((inputs?: Ui_Loading_IconsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Loading_IconsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_loading_icons(inputs)
+	return __en.ui_loading_icons(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Loading projects…" |
+*
+* @param {Ui_Loading_ProjectsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_loading_projects = /** @type {((inputs?: Ui_Loading_ProjectsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Loading_ProjectsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_loading_projects(inputs)
+	return __en.ui_loading_projects(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Loading requirements…" |
+*
+* @param {Ui_Loading_RequirementsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_loading_requirements = /** @type {((inputs?: Ui_Loading_RequirementsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Loading_RequirementsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_loading_requirements(inputs)
+	return __en.ui_loading_requirements(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Loading versions…" |
+*
+* @param {Ui_Loading_VersionsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_loading_versions = /** @type {((inputs?: Ui_Loading_VersionsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Loading_VersionsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_loading_versions(inputs)
+	return __en.ui_loading_versions(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Loading the page…" |
+*
+* @param {Ui_Loading_Web_PageInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_loading_web_page = /** @type {((inputs?: Ui_Loading_Web_PageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Loading_Web_PageInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_loading_web_page(inputs)
+	return __en.ui_loading_web_page(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Not set" |
+*
+* @param {Ui_Look_UnsetInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_look_unset = /** @type {((inputs?: Ui_Look_UnsetInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Look_UnsetInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_look_unset(inputs)
+	return __en.ui_look_unset(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{count} min ago" |
+*
+* @param {Ui_Minutes_AgoInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ui_minutes_ago = /** @type {((inputs: Ui_Minutes_AgoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ui_Minutes_AgoInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ui_minutes_ago(inputs)
+	return __en.ui_minutes_ago(inputs)
 });
 /**
 * | output |

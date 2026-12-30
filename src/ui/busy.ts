@@ -1,6 +1,7 @@
 // A pulsing bar at the top of the window while something loads that has no place of its own to say so.
 
 import { el } from "./dom.ts";
+import { m } from "../paraglide/messages.js";
 
 /** Work that is done sooner shows nothing, so the bar does not flicker. */
 const SHOWN_AFTER = 150;
@@ -12,7 +13,7 @@ let bar: HTMLElement | null = null;
 function show(): void {
   bar = el("div", "busy-bar");
   bar.setAttribute("role", "progressbar");
-  bar.setAttribute("aria-label", "Loading");
+  bar.setAttribute("aria-label", m.ui_loading());
   document.body.append(bar);
 }
 

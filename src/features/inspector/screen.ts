@@ -8,11 +8,12 @@ import { el } from "../../ui/dom.ts";
 import { checkboxField, section, textField } from "../../ui/fields.ts";
 import { goToScreen } from "./links.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
+import { m } from "../../paraglide/messages.js";
 
 /** Screen id, state, start and state variants - only for root frames. */
 export function renderScreenInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
   if (node.type !== "frame" || !editor.doc.root.includes(node)) return;
-  const box = section(container, "Screen");
+  const box = section(container, m.inspector_screen());
 
   const place = placeOnMap(screenMapOf(flowOf(editor), editor.doc), screenIdOf(node), { w: 250, h: 170 });
   if (place) {
@@ -20,7 +21,7 @@ export function renderScreenInspector(editor: Editor, container: HTMLElement, no
     picture.innerHTML = place.svg;
     const svg = picture.querySelector("svg")!;
     svg.setAttribute("role", "group");
-    svg.setAttribute("aria-label", `Where ${screenIdOf(node)} sits among the screens`);
+    svg.setAttribute("aria-label", m.inspector_screen_place({ name: screenIdOf(node) }));
     svg.querySelectorAll<SVGGElement>(".map-screen").forEach((card) => {
       const id = card.querySelector("title")!.textContent;
       if (id === screenIdOf(node)) return;
@@ -35,7 +36,7 @@ export function renderScreenInspector(editor: Editor, container: HTMLElement, no
   }
 
   box.appendChild(
-    textField("Screen", node.screen?.id ?? "", (value) =>
+    textField(m.inspector_screen(), node.screen?.id ?? "", (value) =>
       editor.update((doc) => {
         const target = findNode(doc.root, node.id);
         if (!target) return;
@@ -47,7 +48,7 @@ export function renderScreenInspector(editor: Editor, container: HTMLElement, no
   );
 
   box.appendChild(
-    textField("State", node.screen?.state ?? "", (value) =>
+    textField(m.inspector_state(), node.screen?.state ?? "", (value) =>
       editor.update((doc) => {
         const target = findNode(doc.root, node.id);
         if (!target) return;
@@ -59,7 +60,7 @@ export function renderScreenInspector(editor: Editor, container: HTMLElement, no
   );
 
   box.appendChild(
-    checkboxField("Start screen", node.screen?.start === true, (value) =>
+    checkboxField(m.inspector_start_screen(), node.screen?.start === true, (value) =>
       editor.update((doc) => {
         for (const frame of doc.root) {
           if (!frame.screen?.start) continue;
@@ -74,11 +75,11 @@ export function renderScreenInspector(editor: Editor, container: HTMLElement, no
 
   const addRow = el("div", "insp-add");
   const stateInput = el("input", "input input-sm");
-  stateInput.placeholder = "new state";
-  stateInput.setAttribute("aria-label", "New state name");
+  stateInput.placeholder = m.inspector_new_state();
+  stateInput.setAttribute("aria-label", m.inspector_new_state_name());
   const add = el("button", "btn btn-outline btn-sm");
   add.type = "button";
-  showGlyph(add, "plus", "Add state");
+  showGlyph(add, "plus", m.inspector_add_state());
   add.addEventListener("click", () => {
     const state = stateInput.value.trim();
     if (!state) return;

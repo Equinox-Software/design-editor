@@ -427,15 +427,17 @@ export function freeComponentName(doc: DesignDoc, wanted: string): string {
   return name;
 }
 
+export type ComponentObstacle = "is-screen" | "in-copy" | "is-component";
+
 /** Why a layer cannot become a component, or null when it can. */
-export function componentObstacle(doc: DesignDoc, id: string): string | null {
-  if (doc.root.some((node) => node.id === id && node.type === "frame")) return "A screen cannot be a component - pick a layer inside it";
-  if (instanceAround(doc, id)) return "This layer is part of a copy already";
+export function componentObstacle(doc: DesignDoc, id: string): ComponentObstacle | null {
+  if (doc.root.some((node) => node.id === id && node.type === "frame")) return "is-screen";
+  if (instanceAround(doc, id)) return "in-copy";
   let isMaster = false;
   walkNodes(doc.root, (node) => {
     if (node.id === id && node.master) isMaster = true;
   });
-  return isMaster ? "This layer is a component already" : null;
+  return isMaster ? "is-component" : null;
 }
 
 export function createInstance(master: DesignNode, at: { x: number; y: number }): DesignNode {

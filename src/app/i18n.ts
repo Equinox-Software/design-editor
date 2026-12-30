@@ -5,8 +5,8 @@ import { m } from "../paraglide/messages.js";
 
 export { m, locales, getLocale, type Locale };
 
-/** Names of the supported interface languages, in their own language. */
-const LANGUAGE_NAMES: Record<string, string> = { en: "English", de: "Deutsch" };
+/** The name of a language in that language. */
+const ownName = (locale: Locale): string => new Intl.DisplayNames([locale], { type: "language" }).of(locale) ?? locale;
 
 export function applyLanguageToDocument(doc: Document = document): void {
   const locale = getLocale();
@@ -28,7 +28,7 @@ export function createLanguageSelect(): HTMLSelectElement {
   for (const locale of locales) {
     const option = document.createElement("option");
     option.value = locale;
-    option.textContent = LANGUAGE_NAMES[locale] ?? locale;
+    option.textContent = ownName(locale);
     select.appendChild(option);
   }
   select.value = getLocale();

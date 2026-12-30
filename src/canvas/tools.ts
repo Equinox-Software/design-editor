@@ -21,7 +21,7 @@ export interface Press extends PointerPlace {
 type Use = (editor: Editor, press: Press) => Drag | void;
 
 export function addText(editor: Editor, at: Point): void {
-  const node = createNode("text", { x: Math.round(at.x), y: Math.round(at.y), w: 220, h: 28, text: "Text", name: "Text", fontSize: 20, fontWeight: 500 });
+  const node = createNode("text", { x: Math.round(at.x), y: Math.round(at.y), w: 220, h: 28, fontSize: 20, fontWeight: 500 });
   placeLayer(editor, node, at);
   enterTextEdit(editor, node.id);
 }
@@ -66,7 +66,7 @@ export const TOOL_USES: Partial<Record<Tool, Use>> = {
     const icon = icons.lastIcon();
     placeLayer(editor, createNode("icon", { x: Math.round(world.x), y: Math.round(world.y), icon, name: iconName(icon) }), world);
   },
-  image: (editor, { world }) => placeLayer(editor, createNode("image", { x: Math.round(world.x - 120), y: Math.round(world.y - 80), name: "Image" }), world),
+  image: (editor, { world }) => placeLayer(editor, createNode("image", { x: Math.round(world.x - 120), y: Math.round(world.y - 80) }), world),
   rect: (editor, { world }) => startShape(editor, world, "rect"),
   ellipse: (editor, { world }) => startShape(editor, world, "ellipse"),
   frame: (editor, { world }) => startShape(editor, world, "frame"),

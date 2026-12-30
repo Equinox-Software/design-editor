@@ -4,6 +4,7 @@ import type { Editor } from "../core/state.ts";
 import { coverageOf, type Reference } from "../core/tracking.ts";
 import { button, el } from "../ui/dom.ts";
 import type { Views } from "./views.ts";
+import { m } from "./i18n.ts";
 
 export interface Linking {
   /** Shows the canvas, where each click links a layer to the requirement or takes the link away. */
@@ -19,7 +20,7 @@ export function createLinking(editor: Editor, stage: HTMLElement, viewport: HTML
     editor.setLinking(null);
     views.open("requirements");
   };
-  bar.append(text, button("btn btn-primary btn-sm", "Done", stop, "Back to the requirements (Esc)"));
+  bar.append(text, button("btn btn-primary btn-sm", m.ui_done(), stop, m.app_linking_done_title()));
   stage.append(bar);
 
   window.addEventListener(
@@ -46,7 +47,7 @@ export function createLinking(editor: Editor, stage: HTMLElement, viewport: HTML
       if (ref === null) return;
       const title = editor.requirements().find((item) => item.ref === ref)?.title ?? "";
       const count = coverageOf(editor.doc).get(ref)?.length ?? 0;
-      text.replaceChildren("Click the layers or screen titles that cover ", el("b", "", ref), ` ${title}`, el("span", "linking-count", `${count} linked`));
+      text.replaceChildren(m.app_linking_before(), el("b", "", ref), ` ${title}`, el("span", "linking-count", m.app_linking_count({ count })));
     },
   };
 }

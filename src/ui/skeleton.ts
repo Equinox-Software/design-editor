@@ -1,6 +1,8 @@
 // Pulsing layout placeholders for views whose content loads asynchronously.
 // Each kind mirrors the shape of the real content so the layout does not jump.
 
+import { m } from "../paraglide/messages.js";
+
 export type SkeletonKind =
   | "projects"
   | "history"
@@ -49,7 +51,7 @@ function wrapper(kind: SkeletonKind, label: string): HTMLElement {
 }
 
 function projects(): HTMLElement {
-  const root = wrapper("projects", "Loading projects…");
+  const root = wrapper("projects", m.ui_loading_projects());
   const grid = make("div", "skeleton-project-grid");
   grid.setAttribute("aria-hidden", "true");
   for (let index = 0; index < 3; index += 1) {
@@ -67,7 +69,7 @@ function projects(): HTMLElement {
 }
 
 function history(): HTMLElement {
-  const root = wrapper("history", "Loading history…");
+  const root = wrapper("history", m.ui_loading_history());
   const list = make("div", "skeleton-list");
   list.setAttribute("aria-hidden", "true");
   for (let index = 0; index < 3; index += 1) {
@@ -78,7 +80,7 @@ function history(): HTMLElement {
 }
 
 function folders(): HTMLElement {
-  const root = wrapper("folders", "Loading folders…");
+  const root = wrapper("folders", m.ui_loading_folders());
   const list = make("div", "skeleton-folder-list");
   list.setAttribute("aria-hidden", "true");
   for (const width of ["34%", "48%", "28%", "56%", "40%"]) {
@@ -89,7 +91,7 @@ function folders(): HTMLElement {
 }
 
 function codeScreens(): HTMLElement {
-  const root = wrapper("code-screens", "Looking for screens…");
+  const root = wrapper("code-screens", m.ui_loading_code_screens());
   const body = make("div", "skeleton-code-list");
   body.setAttribute("aria-hidden", "true");
   body.append(
@@ -108,7 +110,7 @@ function codeScreens(): HTMLElement {
 }
 
 function diff(): HTMLElement {
-  const root = wrapper("diff", "Loading diff…");
+  const root = wrapper("diff", m.ui_loading_diff());
   const body = make("div", "skeleton-diff");
   body.setAttribute("aria-hidden", "true");
   for (const [width, indent] of [
@@ -128,7 +130,7 @@ function diff(): HTMLElement {
 }
 
 function docs(): HTMLElement {
-  const root = wrapper("docs", "Loading page…");
+  const root = wrapper("docs", m.ui_loading_doc());
   const body = make("div", "skeleton-doc");
   body.setAttribute("aria-hidden", "true");
   body.append(block("46%", 24), block("28%", 10));
@@ -141,7 +143,7 @@ function docs(): HTMLElement {
 }
 
 function docsNav(): HTMLElement {
-  const root = wrapper("docs-nav", "Loading pages…");
+  const root = wrapper("docs-nav", m.ui_loading_docs());
   const nav = make("div", "skeleton-doc-nav");
   nav.setAttribute("aria-hidden", "true");
   for (const width of ["68%", "52%", "76%", "60%", "44%", "70%"]) nav.appendChild(block(width, 12));
@@ -150,7 +152,7 @@ function docsNav(): HTMLElement {
 }
 
 function icons(): HTMLElement {
-  const root = wrapper("icons", "Loading icons…");
+  const root = wrapper("icons", m.ui_loading_icons());
   const grid = make("div", "skeleton-icon-grid");
   grid.setAttribute("aria-hidden", "true");
   for (let index = 0; index < 30; index += 1) grid.appendChild(block(undefined, undefined, "skeleton-icon"));
@@ -159,7 +161,7 @@ function icons(): HTMLElement {
 }
 
 function iconSets(): HTMLElement {
-  const root = wrapper("icon-sets", "Loading icon sets…");
+  const root = wrapper("icon-sets", m.ui_loading_icon_sets());
   const grid = make("div", "skeleton-set-grid");
   grid.setAttribute("aria-hidden", "true");
   for (let index = 0; index < 6; index += 1) {
@@ -176,7 +178,7 @@ function iconSets(): HTMLElement {
 }
 
 function versions(): HTMLElement {
-  const root = wrapper("versions", "Loading versions…");
+  const root = wrapper("versions", m.ui_loading_versions());
   const list = make("div", "skeleton-stack");
   list.setAttribute("aria-hidden", "true");
   for (const width of ["42%", "30%", "54%", "36%"]) {
@@ -189,7 +191,7 @@ function versions(): HTMLElement {
 }
 
 function changes(): HTMLElement {
-  const root = wrapper("changes", "Reading the changes…");
+  const root = wrapper("changes", m.ui_loading_changes());
   const lines = make("div", "skeleton-stack");
   lines.setAttribute("aria-hidden", "true");
   lines.append(block("52%", 9), block("36%", 9));
@@ -198,7 +200,7 @@ function changes(): HTMLElement {
 }
 
 function requirements(): HTMLElement {
-  const root = wrapper("requirements", "Loading requirements…");
+  const root = wrapper("requirements", m.ui_loading_requirements());
   const list = make("div", "skeleton-stack");
   list.setAttribute("aria-hidden", "true");
   for (const items of [3, 2]) {
@@ -212,7 +214,7 @@ function requirements(): HTMLElement {
 }
 
 function webPage(): HTMLElement {
-  const root = wrapper("web-page", "Loading the page…");
+  const root = wrapper("web-page", m.ui_loading_web_page());
   const page = make("div", "skeleton-page");
   page.setAttribute("aria-hidden", "true");
   const cards = row(

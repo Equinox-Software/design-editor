@@ -21,7 +21,17 @@ export interface FocusStop {
   screen: string;
   /** Something to improve before handing the screen over. */
   issue?: string;
+  /** The kind of the issue. */
+  problem?: FocusProblem;
 }
+
+export type FocusProblem = "link" | "control" | "field" | "generic";
+const ISSUES: Record<FocusProblem, string> = {
+  link: "This link has no visible text; add a label or name it after what it does.",
+  control: "This control has no visible text; add a label or name it after what it does.",
+  field: "This field has no clear label; add a label or rename it for screen readers.",
+  generic: "This layer has a generic name; name it after what it does.",
+};
 
 const FIELDS = new Set(["input", "textarea", "select", "number-field", "autocomplete", "date-picker", "file-input"]);
 const CONTROLS = new Set(["checkbox", "radio", "switch", "slider", "knob", "rating", "color-button"]);
@@ -58,16 +68,19 @@ export function focusStops(doc: DesignDoc, layout: ReadonlyMap<string, LayoutEnt
       if (!role) return;
       const words = visibleWords(node);
       const label = words || node.name;
-      let issue: string | undefined;
-      if (linkOf(node) !== null && !words)
-        issue =
-          role === "link"
-            ? "This link has no visible text; add a label or name it after what it does."
-            : "This control has no visible text; add a label or name it after what it does.";
-      else if (role === "field" && (!words || GENERIC.test(words)) && GENERIC.test(label.trim()))
-        issue = "This field has no clear label; add a label or rename it for screen readers.";
-      else if (GENERIC.test(label.trim())) issue = "This layer has a generic name; name it after what it does.";
-      stops.push({ index: stops.length + 1, nodeId: node.id, name: node.name, label, role, screen: screenName, ...(issue ? { issue } : {}) });
+      let problem: FocusProblem | undefined;
+      if (linkOf(node) !== null && !words) problem = role === "link" ? "link" : "control";
+      else if (role === "field" && (!words || GENERIC.test(words)) && GENERIC.test(label.trim())) problem = "field";
+      else if (GENERIC.test(label.trim())) problem = "generic";
+      stops.push({
+        index: stops.length + 1,
+        nodeId: node.id,
+        name: node.name,
+        label,
+        role,
+        screen: screenName,
+        ...(problem ? { problem, issue: ISSUES[problem] } : {}),
+      });
     });
   }
   return stops;

@@ -17,6 +17,7 @@ import {
 } from "./actions.ts";
 import type { PointerInput } from "./pointer-input.ts";
 import { enterTextEdit } from "./text-editing.ts";
+import { m } from "../paraglide/messages.js";
 
 export interface KeyboardHooks {
   focusAgent(): void;
@@ -120,7 +121,7 @@ export function attachKeyboard(
     d: () => duplicateSelection(editor),
     g: ({ shiftKey }) => {
       if (shiftKey) ungroupSelection(editor);
-      else if (!groupSelection(editor)) hooks.toast("Only layers of the same frame can be grouped, screens cannot", "warning");
+      else if (!groupSelection(editor)) hooks.toast(m.menu_group_warning(), "warning");
     },
     a: () => editor.select(editor.doc.root.map((node) => node.id)),
     "0": hooks.fit,

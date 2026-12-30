@@ -8,6 +8,7 @@ import { findNode } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { copyStyle, pasteStyle, type NodeStyle } from "../core/style-clipboard.ts";
 import { toast } from "./toast.ts";
+import { m } from "./i18n.ts";
 
 export interface Clipboard {
   copySelection(): void;
@@ -45,27 +46,27 @@ export function createClipboard(editor: Editor, viewport: HTMLElement): Clipboar
       // Image clipboard access may be refused; fall back to text.
     }
     const text = await (navigator.clipboard?.readText() ?? Promise.reject()).catch(() => ownClipboard);
-    if (!pasteIntoEditor(editor, viewport, text, at)) toast("Nothing to paste", "warning");
+    if (!pasteIntoEditor(editor, viewport, text, at)) toast(m.canvas_nothing_to_paste(), "warning");
   };
 
   const copySelectedStyle = (): void => {
     const [id] = editor.selectedIds();
     const node = id ? findNode(editor.doc.root, id) : null;
     if (!node) {
-      toast("Select a layer to copy its style", "warning");
+      toast(m.app_style_select_copy(), "warning");
       return;
     }
     ownStyle = copyStyle(node);
-    toast(`Copied style of "${node.name}"`, "success");
+    toast(m.app_style_copied({ name: node.name }), "success");
   };
   const pasteSelectedStyle = (): void => {
     const ids = editor.selectedIds();
     if (!ownStyle) {
-      toast("Copy a style first", "warning");
+      toast(m.app_style_copy_first(), "warning");
       return;
     }
     if (ids.length === 0) {
-      toast("Select a layer to paste the style on", "warning");
+      toast(m.app_style_select_paste(), "warning");
       return;
     }
     editor.update((doc) => {
@@ -73,7 +74,7 @@ export function createClipboard(editor: Editor, viewport: HTMLElement): Clipboar
         const node = findNode(doc.root, id);
         if (node) pasteStyle(node, ownStyle!);
       }
-    }, "Pasted style");
+    }, m.app_style_step());
   };
 
   return { copySelection, pasteSelection, copyStyle: copySelectedStyle, pasteStyle: pasteSelectedStyle };

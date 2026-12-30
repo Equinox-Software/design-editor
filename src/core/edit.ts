@@ -24,9 +24,9 @@ import {
 } from "./model.ts";
 import type { Outcome } from "./flow.ts";
 import { messageFile, sourceLanguage, targetLanguages, textRows } from "./translations.ts";
-import { componentObstacle, freeComponentName } from "./instances.ts";
+import { type ComponentObstacle, componentObstacle, freeComponentName } from "./instances.ts";
 import { COMPONENTS, type ComponentId } from "./components.ts";
-import { parseIconRef } from "./icons.ts";
+import { DEFAULT_ICON, parseIconRef } from "./icons.ts";
 import { isMuiVariant, MUI_VARIANTS, muiIcon } from "./mui-icons.ts";
 
 const NODE_TYPES: NodeType[] = ["frame", "rect", "ellipse", "text", "icon", "image"];
@@ -507,7 +507,7 @@ export function addNode(doc: DesignDoc, spec: Loose): AddedNode {
     if (rawType === undefined) throw new Error("type is required (frame, rect, ellipse, text, icon, image, or a component id)");
     const type = parseNodeType(rawType);
     node = createNode(type);
-    if (type === "icon" && spec.icon === undefined) node.icon = muiIcon("Star");
+    if (type === "icon" && spec.icon === undefined) node.icon = DEFAULT_ICON;
   }
   const parentRaw = spec.parent ?? spec.parentId ?? spec.into;
   const parentId = parentRaw === undefined || parentRaw === null || parentRaw === "" ? null : stringValue(parentRaw, "parent");
@@ -599,6 +599,12 @@ export interface ComponentResult {
   name: string;
 }
 
+const OBSTACLES: Record<ComponentObstacle, string> = {
+  "is-screen": "A screen cannot be a component - pick a layer inside it",
+  "in-copy": "This layer is part of a copy already",
+  "is-component": "This layer is a component already",
+};
+
 /** Turns an existing layer (or a spec inside a parent) into a reusable component master. */
 export function createComponent(doc: DesignDoc, args: Loose): ComponentResult {
   let node: DesignNode | null;
@@ -618,7 +624,7 @@ export function createComponent(doc: DesignDoc, args: Loose): ComponentResult {
     throw new Error("pass id (the layer to make a component) or a layer spec with type");
   }
   const obstacle = componentObstacle(doc, node.id);
-  if (obstacle) throw new Error(obstacle);
+  if (obstacle) throw new Error(OBSTACLES[obstacle]);
   const name = freeComponentName(doc, typeof args.name === "string" && args.name.trim() ? args.name.trim() : node.name);
   node.master = name;
   return { node, name };

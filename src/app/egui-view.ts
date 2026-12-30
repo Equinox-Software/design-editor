@@ -9,6 +9,7 @@ import { copyText, downloadText } from "./downloads.ts";
 import { $ } from "./page.ts";
 import { toast } from "./toast.ts";
 import type { View } from "./views.ts";
+import { m } from "./i18n.ts";
 
 export function createEguiView(editor: Editor, showCanvas: () => void): View {
   const rustCode = createCodeField($<HTMLTextAreaElement>("#rust-code"), { language: "rust", comment: "//" });
@@ -19,21 +20,21 @@ export function createEguiView(editor: Editor, showCanvas: () => void): View {
     rustCode.value = exportEgui(editor.doc);
     say(rustError, "");
     const lines = rustCode.value.split("\n").length;
-    rustStatus.textContent = `${lines} lines · egui target`;
+    rustStatus.textContent = m.app_egui_lines({ count: lines });
   }
 
   $<HTMLButtonElement>("#rust-export").addEventListener("click", generateEgui);
   $<HTMLButtonElement>("#rust-import").addEventListener("click", () => {
     try {
-      editor.replaceDoc(importEgui(rustCode.value, editor.doc.name || "egui"), { label: "Imported egui" });
+      editor.replaceDoc(importEgui(rustCode.value, editor.doc.name || "egui"), { label: m.app_egui_step() });
       say(rustError, "");
       showCanvas();
-      toast("Imported the egui layout", "success");
+      toast(m.app_egui_imported(), "success");
     } catch (error) {
       say(rustError, errorMessage(error), "error");
     }
   });
-  $<HTMLButtonElement>("#rust-copy").addEventListener("click", () => copyText(rustCode.value, "egui code"));
+  $<HTMLButtonElement>("#rust-copy").addEventListener("click", () => copyText(rustCode.value, m.app_egui_copy()));
   $<HTMLButtonElement>("#rust-download").addEventListener("click", () => {
     downloadText(`${(editor.doc.name || "design").replace(/[^\w.-]+/g, "_")}_ui.rs`, rustCode.value, "text/rust");
   });

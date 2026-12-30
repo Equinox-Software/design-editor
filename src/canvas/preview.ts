@@ -6,15 +6,16 @@ import { m } from "../paraglide/messages.js";
 import { el } from "../ui/dom.ts";
 import { levelIcon, type Toast } from "../ui/alert.ts";
 import { languageName, sourceLanguage, targetLanguages, translated } from "../core/translations.ts";
-import { textOfNode, type DesignDoc, type DesignNode } from "../core/model.ts";
+import { textOfNode, type DesignDoc, type DesignNode, type Story } from "../core/model.ts";
 import { computeLayout, type LayoutEntry } from "../core/layout.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas.ts";
 import type { Look } from "../core/looks.ts";
 import { devices, sizeText } from "../core/devices.ts";
 import { findScreenFrame, linksOf, readFlow, screenIdOf, screenStateOf, type Outcome } from "../core/flow.ts";
 import { glyphButton } from "../ui/glyphs.ts";
+import { viewportName } from "../ui/device-names.ts";
 import { createMenu } from "../ui/menu.ts";
-import { findStory, stepAt, stepFrame, stepName, storyGaps, wayThrough } from "../core/stories.ts";
+import { findStory, stepAt, stepFrame, stepName, type StoryGap, storyGaps, wayThrough } from "../core/stories.ts";
 import { wrapText, wrapTextSpaced } from "../core/text-metrics.ts";
 import {
   brokenLayers,
@@ -187,7 +188,7 @@ function createControls(container: HTMLElement, hooks: ControlHooks): (doc: Desi
     sizes.classList.toggle("hidden", !isLong);
     segments.classList.toggle("hidden", isLong);
     if (isLong) {
-      const options = known.map((preset) => option(preset.size ? `${preset.label}, ${sizeText(preset.size)}` : preset.label, preset.id));
+      const options = known.map((preset) => option(preset.size ? `${viewportName(preset)}, ${sizeText(preset.size)}` : viewportName(preset), preset.id));
       if (session.viewportId === "custom") options.push(option(m.preview_custom(), "custom"));
       sizes.replaceChildren(...options);
       sizes.value = session.viewportId;
@@ -195,7 +196,7 @@ function createControls(container: HTMLElement, hooks: ControlHooks): (doc: Desi
       refill(
         segments,
         known.map((preset) => {
-          const button = segmentButton(preset.label, preset.id === session.viewportId, () => hooks.pickViewport(preset.id));
+          const button = segmentButton(viewportName(preset), preset.id === session.viewportId, () => hooks.pickViewport(preset.id));
           if (preset.id === "all") button.title = m.preview_all_devices();
           else button.title = preset.size ? sizeText(preset.size) : m.preview_as_designed();
           return button;
@@ -209,7 +210,10 @@ function createControls(container: HTMLElement, hooks: ControlHooks): (doc: Desi
     languages.replaceChildren(option(languageName(sourceLanguage(doc)), ""), ...targets.map((language) => option(languageName(language), language)));
     languages.value = session.language ?? "";
 
-    refill(previewTheme, [segmentButton("Light", !session.dark, () => hooks.pickDark(false)), segmentButton("Dark", session.dark, () => hooks.pickDark(true))]);
+    refill(previewTheme, [
+      segmentButton(m.preview_light(), !session.dark, () => hooks.pickDark(false)),
+      segmentButton(m.preview_dark(), session.dark, () => hooks.pickDark(true)),
+    ]);
 
     const frame = session.frame(doc);
     if (session.viewportId !== "all") width.value = String(session.viewports[0].size?.w ?? frame?.w ?? session.customWidth);
@@ -363,7 +367,7 @@ function createDeviceView(follow: (node: DesignNode, at: { x: number; y: number 
     const size = sizeIn(frame, viewport);
     const screen = fitScreen(frame, viewport, lines);
     const broken = brokenLayers(frame, screen);
-    caption.textContent = `${m.preview_caption({ label: viewport.label, w: size.w, h: size.h })}${broken.length > 0 ? ` · ${m.preview_cut_off({ count: broken.length })}` : ""}`;
+    caption.textContent = `${m.preview_caption({ label: viewportName(viewport), w: size.w, h: size.h })}${broken.length > 0 ? ` · ${m.preview_cut_off({ count: broken.length })}` : ""}`;
     caption.classList.toggle("hidden", !titled);
 
     device.style.width = `${size.w * scale}px`;
@@ -467,6 +471,11 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     open();
   };
 
+  const gapText = (told: Story, { kind, step }: StoryGap): string => {
+    const name = stepName(told.steps[step]);
+    return kind === "missing" ? m.preview_story_no_screen({ name }) : m.preview_story_no_way({ from: name, to: stepName(told.steps[step + 1]) });
+  };
+
   const renderStory = (): void => {
     const box = elements.story;
     const doc = design();
@@ -489,35 +498,35 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     };
     if (story.mode === "record") {
       text.append(
-        el("strong", "story-recording", "Recording"),
-        el("span", "", `${told.name} · ${told.steps.length} ${told.steps.length === 1 ? "step" : "steps"}`),
-        el("span", "story-hint", "Click through the design as the person would."),
+        el("strong", "story-recording", m.preview_recording()),
+        el("span", "", `${told.name} · ${told.steps.length === 1 ? m.story_step() : m.story_steps({ count: told.steps.length })}`),
+        el("span", "story-hint", m.preview_record_hint()),
       );
-      actions.append(leave("Done"));
+      actions.append(leave(m.ui_done()));
       box.replaceChildren(text, actions);
       return;
     }
     const at = Math.min(story.step, told.steps.length - 1);
     const step = told.steps[at];
     if (!step) {
-      text.append(el("strong", "", told.name), el("span", "story-hint", "This story has no steps yet."));
-      actions.append(leave("Close"));
+      text.append(el("strong", "", told.name), el("span", "story-hint", m.preview_story_empty()));
+      actions.append(leave(m.close()));
       box.replaceChildren(text, actions);
       return;
     }
-    text.append(el("strong", "", told.name), el("span", "story-count", `${at + 1} of ${told.steps.length}`));
-    if (stepFrame(doc, step) !== shownFrame()) text.append(el("span", "story-hint", `The story goes on at ${stepName(step)}`));
+    text.append(el("strong", "", told.name), el("span", "story-count", m.preview_story_place({ step: at + 1, count: told.steps.length })));
+    if (stepFrame(doc, step) !== shownFrame()) text.append(el("span", "story-hint", m.preview_story_elsewhere({ name: stepName(step) })));
     else {
       if (step.expect) text.append(el("span", "story-expect", step.expect));
       if (step.action) text.append(el("span", "story-action", step.action));
     }
     const gap = storyGaps(doc, told).find((entry) => entry.step === at);
-    if (gap) text.append(el("span", "story-gap", gap.message));
-    const previous = glyphButton("btn btn-outline btn-sm", "back", "Step before", "Step before", () => toStep(at - 1));
+    if (gap) text.append(el("span", "story-gap", gapText(told, gap)));
+    const previous = glyphButton("btn btn-outline btn-sm", "back", m.preview_step_before(), m.preview_step_before(), () => toStep(at - 1));
     previous.disabled = at === 0;
-    const next = glyphButton("btn btn-outline btn-sm", "next", "Next step", "Next step", () => toStep(at + 1));
+    const next = glyphButton("btn btn-outline btn-sm", "next", m.preview_step_next(), m.preview_step_next(), () => toStep(at + 1));
     next.disabled = at === told.steps.length - 1;
-    actions.append(previous, next, leave("End story"));
+    actions.append(previous, next, leave(m.preview_story_end()));
     box.replaceChildren(text, actions);
   };
 
@@ -553,7 +562,7 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
   const go = (by: DesignNode, { screen, state, when }: Outcome): void => {
     const from = shownFrame();
     if (!session.go(design(), screen, state)) {
-      hooks.toast(`No frame for screen ${screen}`, "warning");
+      hooks.toast(m.preview_no_frame({ name: screen }), "warning");
       return;
     }
     advance(from, by, when);
@@ -571,7 +580,11 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     const outcomes = linksOf(node);
     if (outcomes.length === 1) return go(node, outcomes[0]);
     menu.open(
-      outcomes.map((outcome) => ({ label: outcome.when ? `When ${outcome.when}` : `Otherwise`, hint: stepName(outcome), run: () => go(node, outcome) })),
+      outcomes.map((outcome) => ({
+        label: outcome.when ? m.preview_when({ condition: outcome.when }) : m.preview_otherwise(),
+        hint: stepName(outcome),
+        run: () => go(node, outcome),
+      })),
       x,
       y,
     );

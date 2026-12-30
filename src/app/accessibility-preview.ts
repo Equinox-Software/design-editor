@@ -1,7 +1,7 @@
 // The accessibility preview panel: keyboard focus order with roles, labels and
 // issues, paired with numbered rings drawn on the canvas by the main view.
 
-import { focusStops, type FocusRole, type FocusStop } from "../core/accessibility-preview.ts";
+import { type FocusProblem, focusStops, type FocusRole, type FocusStop } from "../core/accessibility-preview.ts";
 import type { Editor } from "../core/state.ts";
 import { el } from "../ui/dom.ts";
 import { glyphButton } from "../ui/glyphs.ts";
@@ -13,6 +13,13 @@ export interface AccessibilityPreview {
   isOpen(): boolean;
   render(): void;
 }
+
+const PROBLEMS: Record<FocusProblem, () => string> = {
+  link: m.app_focus_issue_link,
+  control: m.app_focus_issue_control,
+  field: m.app_focus_issue_field,
+  generic: m.app_focus_issue_generic,
+};
 
 function roleLabel(role: FocusRole): string {
   if (role === "link") return m.role_link();
@@ -48,7 +55,7 @@ export function createAccessibilityPreview(editor: Editor, host: HTMLElement, ju
   };
 
   const stopButton = (stop: FocusStop): HTMLButtonElement => {
-    const row = el("button", `accessibility-stop ${stop.role}${stop.issue ? " has-issue" : ""}`);
+    const row = el("button", `accessibility-stop ${stop.role}${stop.problem ? " has-issue" : ""}`);
     row.type = "button";
     row.dataset.stop = String(stop.index);
     row.dataset.node = stop.nodeId;
@@ -64,9 +71,9 @@ export function createAccessibilityPreview(editor: Editor, host: HTMLElement, ju
     const meta = el("small", "accessibility-stop-meta");
     meta.textContent = `${stop.screen} · ${stop.name}`;
     copy.append(head, meta);
-    if (stop.issue) {
+    if (stop.problem) {
       const issue = el("small", "accessibility-stop-issue");
-      issue.textContent = stop.issue;
+      issue.textContent = PROBLEMS[stop.problem]();
       copy.append(issue);
     }
     row.append(number, copy);
@@ -82,7 +89,7 @@ export function createAccessibilityPreview(editor: Editor, host: HTMLElement, ju
     }
     panel.classList.remove("hidden");
     const stops = focusStops(editor.doc, editor.layout());
-    const issues = stops.filter((stop) => stop.issue).length;
+    const issues = stops.filter((stop) => stop.problem).length;
     const key = JSON.stringify(stops);
     if (key === shownKey) return;
     shownKey = key;
@@ -90,12 +97,12 @@ export function createAccessibilityPreview(editor: Editor, host: HTMLElement, ju
     panel.replaceChildren();
     const head = el("header", "accessibility-head");
     const heading = el("div", "accessibility-heading");
-    const title = el("strong", "", "Accessibility preview");
+    const title = el("strong", "", m.accessibility_preview());
     heading.append(title);
-    if (issues > 0) heading.append(el("span", "accessibility-summary", `${issues} ${issues === 1 ? "issue" : "issues"}`));
+    if (issues > 0) heading.append(el("span", "accessibility-summary", issues === 1 ? m.app_focus_issues_one() : m.app_focus_issues_many({ count: issues })));
     head.append(
       heading,
-      glyphButton("btn btn-ghost btn-square btn-sm", "close", "Close accessibility preview", "Close accessibility preview", () => setOpen(false)),
+      glyphButton("btn btn-ghost btn-square btn-sm", "close", m.accessibility_close(), m.accessibility_close(), () => setOpen(false)),
     );
     panel.appendChild(head);
 

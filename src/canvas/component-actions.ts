@@ -3,6 +3,7 @@
 import { createComponentLayer } from "../core/component-layers.ts";
 import type { ComponentId } from "../core/components.ts";
 import {
+  type ComponentObstacle,
   componentObstacle,
   createInstance,
   freeComponentName,
@@ -16,13 +17,20 @@ import {
 import { type DesignNode, findNode, walkNodes } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { dropPlace, moveInto } from "../core/structure.ts";
+import { m } from "../paraglide/messages.js";
+
+const OBSTACLES: Record<ComponentObstacle, () => string> = {
+  "is-screen": m.canvas_component_screen,
+  "in-copy": m.canvas_component_copy,
+  "is-component": m.canvas_component_master,
+};
 
 /** Makes the selected layer the main version of a new component; returns why not when it cannot be. */
 export function createComponent(editor: Editor): string | null {
   const ids = editor.selectedIds();
-  if (ids.length !== 1) return ids.length === 0 ? "Select a layer first" : "Group the layers first, then make the group a component";
+  if (ids.length !== 1) return ids.length === 0 ? m.canvas_select_first() : m.canvas_group_first();
   const obstacle = componentObstacle(editor.doc, ids[0]);
-  if (obstacle) return obstacle;
+  if (obstacle) return OBSTACLES[obstacle]();
   editor.update((doc) => {
     const node = findNode(doc.root, ids[0])!;
     node.master = freeComponentName(doc, node.name);

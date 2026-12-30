@@ -6,11 +6,12 @@ import { renderLayersImage, renderMockImage, type MockImage } from "../exchange/
 import { downloadFile, rasterize } from "../platform/rasterize.ts";
 import { errorMessage } from "../shared/text.ts";
 import { toast } from "./toast.ts";
+import { m } from "./i18n.ts";
 
 export function copyText(text: string, label: string): void {
   navigator.clipboard.writeText(text).then(
-    () => toast(`${label} copied`, "success"),
-    () => toast("Could not copy to the clipboard", "error"),
+    () => toast(m.app_copied({ label }), "success"),
+    () => toast(m.app_copy_failed(), "error"),
   );
 }
 
@@ -27,15 +28,15 @@ export function copyLayersImage(doc: DesignDoc, look: Look, ids: readonly string
   // The browser wants the item while the click is still being handled, and waits for its picture.
   const item = new ClipboardItem({ "image/png": rasterize(svg, width, height, 2) });
   navigator.clipboard.write([item]).then(
-    () => toast("Image copied", "success"),
-    () => toast("Could not copy to the clipboard", "error"),
+    () => toast(m.app_image_copied(), "success"),
+    () => toast(m.app_copy_failed(), "error"),
   );
 }
 
 export function exportLayersImage(doc: DesignDoc, look: Look, ids: readonly string[], name: string): void {
   void downloadMockPng(renderLayersImage(doc, ids, { look }), name).then(
-    () => toast(`Exported ${name}.png`, "success"),
-    (error) => toast(`Could not export: ${errorMessage(error)}`, "error"),
+    () => toast(m.app_exported({ name: `${name}.png` }), "success"),
+    (error) => toast(m.app_export_failed({ error: errorMessage(error) }), "error"),
   );
 }
 
@@ -43,12 +44,12 @@ export function exportLayersImage(doc: DesignDoc, look: Look, ids: readonly stri
 export function exportScreens(doc: DesignDoc, look: Look, frames: Array<{ frameId: string; title?: string }>, name: string): void {
   const image = renderMockImage(doc, frames, { look });
   if (image.frameCount === 0) {
-    toast("Nothing to export", "warning");
+    toast(m.app_export_empty(), "warning");
     return;
   }
   const file = `${doc.name || "mock"} ${name}`;
   void downloadMockPng(image, file).then(
-    () => toast(`Exported ${file}.png`, "success"),
-    (error) => toast(`Could not export: ${errorMessage(error)}`, "error"),
+    () => toast(m.app_exported({ name: `${file}.png` }), "success"),
+    (error) => toast(m.app_export_failed({ error: errorMessage(error) }), "error"),
   );
 }

@@ -51,7 +51,7 @@ export function optionalNumberField(label: string, value: number | undefined, on
   span.textContent = label;
   const input = document.createElement("input");
   input.type = "number";
-  input.placeholder = "auto";
+  input.placeholder = m.ui_field_auto();
   input.min = "0";
   input.defaultValue = value === undefined ? "" : String(Math.round(value * 100) / 100);
   const commit = (): void => {
@@ -93,7 +93,7 @@ export function inRange(field: HTMLElement, min: number, max?: number): HTMLElem
 /** An opacity between 0 and 1, shown in percent. */
 export function opacityField(value: number, onCommit: (value: number) => void): HTMLElement {
   return inRange(
-    numberField("Opacity", value * 100, (percent) => onCommit(Math.min(1, Math.max(0, percent / 100))), "%"),
+    numberField(m.ui_field_opacity(), value * 100, (percent) => onCommit(Math.min(1, Math.max(0, percent / 100))), "%"),
     0,
     100,
   );
@@ -195,13 +195,13 @@ export function colorField(editor: Editor, rawValue: string, onChange: (value: s
   const swatch = document.createElement("input");
   swatch.type = "color";
   swatch.value = hexOr(resolveColor(editor.doc, rawValue), "#000000");
-  swatch.setAttribute("aria-label", "Color");
+  swatch.setAttribute("aria-label", m.field_color());
   const text = document.createElement("input");
   text.type = "text";
   text.defaultValue = rawValue;
   text.spellcheck = false;
-  text.setAttribute("aria-label", "Color value or token");
-  const toggle = glyphButton("color-toggle", "chevron", "Show colors and tokens", "Show colors and tokens", () => {});
+  text.setAttribute("aria-label", m.field_color_value());
+  const toggle = glyphButton("color-toggle", "chevron", m.field_show_colors(), m.field_show_colors(), () => {});
   toggle.setAttribute("aria-haspopup", "true");
   toggle.setAttribute("aria-expanded", "false");
   const popover = el("div", "color-popover hidden");
