@@ -121,7 +121,7 @@ link to skip to the canvas.
 
 ### Say that something is coming
 
-**Problem:** Overview, checks, Texts and the command search block for 250 to 420 ms on large designs before they show anything.
+**Problem:** on large designs the command search blocks for about 200 ms before it shows anything, Overview, checks and Texts for 100 to 160 ms.
 
 **First slice:** switch the tab at once, paint the existing skeleton, and fill it in the next frame when the design has more than
 1,200 layers. Do the work in pieces with `scheduler.yield()` where there is one.
@@ -274,9 +274,7 @@ of the touched screens, and a small picture.
 
 **Problem:** every layer is an element of the page, also when it lies far outside or is smaller than a pixel.
 
-**First slice:** below about 25 % zoom show screens that are not selected as pictures, kept until the screen changes, and leave out
-screens outside of the window with some margin. Try `content-visibility: auto` on root frames first, since it is one
-line. Details and the order of trials are in [performance.md](docs/performance.md#next-steps).
+**First slice:** below about 25 % zoom show screens that are not selected as pictures, kept until the screen changes. Screens outside of the window are skipped already. Details and the order of trials are in [performance.md](docs/performance.md#next-steps).
 
 **Why:** time then depends on what is on screen, not on the size of the file.
 

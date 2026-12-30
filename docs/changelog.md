@@ -12,6 +12,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 - **Calmer interface** - one set of text sizes, corners and panel titles, shorter texts, and a file menu that only lists
   what is possible. The tour and the news are in the settings, under Help.
 - **Checks** - an explanation shows once for a kind of finding instead of with each of them.
+- **Large designs** - zooming, arrow keys, undo, Overview, the checks and Texts react two to four times as fast.
 
 ### Fixed
 

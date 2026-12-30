@@ -145,7 +145,7 @@ They are useful but expensive if done naively, so:
   compare against precomputed width fits.
 - Checks are deferred while a drag is in progress. The corner checks badge
   keeps showing its last result until the drag finishes, so pointer movement
-  never pays for running the full audit.
+  never pays for running the full audit. A large design also has to rest first.
 
 ### Panels (`src/features/`, `src/ui/stale.ts`)
 
@@ -333,21 +333,38 @@ important thing is that the old and new numbers were measured the same way.
 ## Large designs, measured
 
 Measured on 2026-12-30 with the single-file page in headless Chrome, 1400 x 850, on a design of 60 screens and 7,260 layers.
-One run on one computer: good for comparing the rows with each other, not as limits.
+Medians of three runs that alternate between the page before and after the changes below, on a busy computer: good for
+comparing the two columns, not as limits. Restyled elements are the same on every computer.
 
-| What                                        | Time                              | Where it goes                         |
-| ------------------------------------------- | --------------------------------- | ------------------------------------- |
-| Read the file, layout, all checks, write it | 23 ms, 3 ms, 66 ms, 18 ms         | `src/core/`, without a page           |
-| Open the file until its layers are there    | 421 ms                            | making 24,241 elements below `#world` |
-| Zoom with the wheel                         | about 100 ms for a frame          | not yet known, see step 1 below       |
-| Pan                                         | about 24 ms for a frame           |                                       |
-| Select a layer                              | one block of 91 ms                | edit card and lists                   |
-| Arrow key, undo                             | 74 to 86 ms for each press, 56 ms | the whole loop for one changed layer  |
-| Open Overview, checks, search, Texts        | 424, 371, 279, 258 ms             | building long lists at once           |
-| Open Components, Tokens, Requirements       | no block above 50 ms              |                                       |
+| What                                         | Before | After  | Elements restyled, before and after |
+| -------------------------------------------- | ------ | ------ | ----------------------------------- |
+| One step of the wheel, whole design          | 163 ms | 68 ms  | 23,650 and 309                      |
+| One step of the wheel, at 100 %              | 122 ms | 33 ms  | 23,650 and 309                      |
+| Pan by one step, whole design, at 100 %      | 68, 32 | 62, 32 | 7 and 7                             |
+| Arrow key, until the page can go on          | 133 ms | 51 ms  | about 500 for both                  |
+| Undo, until the page can go on               | 105 ms | 32 ms  | about 500 for both                  |
+| Select a layer                               | 18 ms  | 20 ms  | about 500 for both                  |
+| Open Overview, until it is painted           | 700 ms | 160 ms | 70,830 and 9,549                    |
+| Open the checks, until they are painted      | 212 ms | 99 ms  | 24,617 and 955                      |
+| Open Texts, until they are painted           | 471 ms | 133 ms | 25,102 and 1,440                    |
+| Open the command search, until it is painted | 181 ms | 197 ms | 24,952 and 25,015                   |
 
-The core needs less than a tenth of a second for everything. What is slow is the page: how many elements there are, and
-how much of it is built before the browser may paint.
+Without a page, reading the file takes 23 ms, the layout 3 ms, all checks 66 ms and writing the file 18 ms. Opening the file
+until its layers are there took 421 ms, most of it for 24,241 elements below `#world`.
+
+What made the difference:
+
+- **No inherited property changes above the layers.** `--zoom` on `#world`, `--ruler-x` on `#viewport` and `visibility`
+  on `#world` each restyled every layer. `--zoom` ends at the content of a screen, the rulers carry their own place, and
+  another view hides the canvas with `content-visibility`.
+- **Screens outside of the window are skipped** (`content-visibility: auto` on the content of screens that clip). Titles and
+  selection frames lie outside of the content.
+- **The checks of a large design wait until it rests** for 300 ms (`src/app/checks.ts`), from 1,200 layers on. Until then the
+  badge and the edit card show the last findings, and none when another document took the place of the checked one.
+  Who asks for the findings, such as the checks page, gets them at once.
+- **An arrow key names the screen it stays within** (`Editor.update`), as a drag does, so layout and canvas skip the others.
+- **Overview fills in portions** (`src/ui/fill.ts`): the first rows at once, the rest while the browser is idle, in parts it can skip.
+- **`textRows` finds the key of a text without searching all rows**, which took time with the square of the number of texts.
 
 The single file has 3.46 MB: 1.46 MB icons, 0.93 MB script, 0.59 MB fonts and 0.26 MB styles, the rest is mostly documentation. It loads
 in 340 to 450 ms from disk.
@@ -356,26 +373,27 @@ in 340 to 450 ms from disk.
 
 One at a time, each measured before and after, and dropped when it does not help:
 
-1. **Find out what zooming costs.** Record it in the Performance tab. If it is painting, `will-change: transform` while the
-   wheel turns and a sharp picture afterwards may be enough. If it is style, look for rules that depend on the zoom.
-2. **`content-visibility: auto` with `contain-intrinsic-size` on root frames.** The browser then skips screens outside of
-   the window. Frame titles and selection frames lie outside of a frame and have to be checked.
-3. **Pictures instead of layers when zoomed out.** Below 25 % nobody can edit a layer inside of a screen. `src/canvas/screen-picture.ts`
+1. **Pictures instead of layers when zoomed out.** With the whole design in view, most of a step of the wheel is drawing its
+   pixels. Below 25 % nobody can edit a layer inside of a screen. `src/canvas/screen-picture.ts`
    already draws a screen; keep the picture until a layer of that root changes (`changedRoots`).
-4. **Do less for one changed layer.** An arrow key changes one root, but the lists of layers, checks badge, save status and rulers
-   look at the whole document. Measure each part of `render()` in `src/main.ts` with `performance.mark`, then let the
-   parts that need everything wait until the keys rest, as they do for a drag.
-5. **Show the first screen of a list and the rest as it is scrolled to** in Overview and Texts, as the list of layers does.
-6. **Checks in a worker.** The core has no page in it, so `designChecks` runs there unchanged. The document goes over as
+2. **Open the command search without a modal dialog.** `showModal` makes everything behind it inert, which restyles every
+   layer in view; collecting and listing the commands takes about 10 ms. Needs its own way to hold the focus and to keep screen readers inside.
+3. **Do less for the history.** An arrow key writes the whole document as text twice and reads it once to name the step.
+   That is about half of what is left of it.
+4. **Checks in a worker.** The core has no page in it, so `designChecks` runs there unchanged. The document goes over as
    text, which takes about 40 ms to write and read, but not on the thread that paints. Only worth it above 1,200 layers.
-7. **Load icons when they are needed.** They are the largest part of the single file and are used by one tab and the icon layers.
-   Unpacking already waits; reading 1.46 MB of Base64 as script does not. A `<script type="text/plain">` is not parsed.
+
+Tried, and not worth it:
+
+- **`will-change: transform` on `#world`** draws fewer pixels while the wheel turns, but at 100 % a step took longer (46 instead of 34 ms),
+  and the picture would have to be made sharp again afterwards.
+- **Icons as `<script type="text/plain">`** instead of a string in a script save 3.5 ms of 210 ms at load.
 
 ### Limits that do not depend on the computer
 
 Times differ from run to run, so CI can only have generous limits for them. Counts are the same everywhere and
-catch most mistakes earlier: elements below `#world` for each layer (3.3 now), elements changed by one arrow key (seen with a
-`MutationObserver`), calls of `computeLayout` and `designChecks` for one action, and the bytes of each part of the page.
+catch most mistakes earlier: elements below `#world` for each layer (3.3 now), elements restyled by one step of the wheel (from a trace, see
+`test/e2e/browser.e2e.test.ts`), elements changed by one arrow key (seen with a `MutationObserver`), calls of `computeLayout` and `designChecks` for one action, and the bytes of each part of the page.
 `ideas.md` in the repository lists them with the other planned checks.
 
 ## Where to look when something feels slow

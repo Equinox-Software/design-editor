@@ -29,7 +29,8 @@ In the order of the most effect for the least work. "P" is the number in [pain-p
 
 ## Speed
 
-- [ ] Work through the [next steps](docs/performance.md#next-steps) for large designs (P7 to P9).
+- [ ] Work through what is left of the [next steps](docs/performance.md#next-steps) for large designs (P7 to P9): pictures of
+      screens when zoomed out, then the command search.
 
 ## Later
 

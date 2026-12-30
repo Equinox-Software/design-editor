@@ -38,12 +38,15 @@ and the speed of large designs in [docs/performance.md](docs/performance.md#larg
 
 ## Large designs
 
-7. **Zooming stutters.** At 7,260 layers a frame takes about 100 ms while zooming with the wheel; panning takes about 24 ms.
+7. **Zooming stutters. Partly fixed**: a step of the wheel restyles 309 elements instead of 23,650 and takes 33 ms at 100 % and 68 ms
+   with the whole design in view, where drawing the pixels is left. At 7,260 layers a frame takes about 100 ms while zooming with the wheel; panning takes about 24 ms.
    Every layer is in the page (24,241 elements), also those too small to read. See
    [the measurements](docs/performance.md#large-designs-measured).
 8. **Each press of an arrow key blocks for about 80 ms**, and undo for 56 ms. Moving with a held key lags behind.
+   **Partly fixed**: both take about a third of that time, as the checks wait until the design rests. Writing the history is left.
 9. **Opening Overview takes 424 ms, the checks 371 ms, the command search 279 ms and Texts 258 ms** without any sign that
-   something is coming.
+   something is coming. **Partly fixed**: Overview, the checks and Texts show in a quarter to a half of the time, and Overview fills in
+   the rest while nothing else happens. The command search is as slow as before.
 10. **The badge of the checks says "99+"** on a design where one mistake is repeated in each row. Fix: count causes, as the
     checks page does with its cards, not layers.
 
