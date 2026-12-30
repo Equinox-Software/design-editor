@@ -167,7 +167,7 @@ export class BrowserPage {
   }
 
   /** Waits until an expression of the page is true. */
-  async until(expression: string, timeoutMs = 10_000): Promise<void> {
+  async until(expression: string, timeoutMs = 30_000): Promise<void> {
     const end = performance.now() + timeoutMs;
     while (!(await this.evaluate<boolean>(`Boolean(${expression})`))) {
       if (performance.now() > end) throw new Error(`Timed out waiting for ${expression}`);
