@@ -35,7 +35,6 @@ const layerScrollBound = new WeakSet<HTMLElement>();
 interface LayerDescriptor {
   node: DesignNode;
   depth: number;
-  signature: string;
 }
 
 function linkLabel(node: DesignNode): string {
@@ -277,7 +276,7 @@ function layerDescriptors(editor: Editor, filter: string): LayerDescriptor[] {
     // Topmost layers first, like every design tool.
     for (const node of nodes.toReversed()) {
       if (shown && !shown.has(node.id)) continue;
-      descriptors.push({ node, depth, signature: layerSignature(node, depth) });
+      descriptors.push({ node, depth });
       if (shown || !collapsed.has(node.id)) visit(node.children, depth + 1);
     }
   };
@@ -341,7 +340,8 @@ export function renderLayers(editor: Editor, container: HTMLElement): void {
         wanted.push(spacer);
       }
       for (let index = window.start; index < window.end; index += 1) {
-        const { node, depth, signature } = descriptors[index];
+        const { node, depth } = descriptors[index];
+        const signature = layerSignature(node, depth);
         let row = rows.get(node.id);
         if (row?.signature !== signature) {
           row = { element: layerRow(node, depth), signature };

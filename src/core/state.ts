@@ -173,13 +173,17 @@ export class Editor {
     this.docRevision += 1;
   }
 
-  /** Mutates the document as one undoable step and notifies listeners. */
-  update(mutator: (doc: DesignDoc) => void, label?: string): void {
+  /**
+   * Mutates the document as one undoable step and notifies listeners.
+   * The step can name the root layers it stays within, as in `touchDoc`.
+   */
+  update(mutator: (doc: DesignDoc) => void, label?: string, roots?: ReadonlySet<string>): void {
+    const { docRevision } = this;
     this.beginHistory(label);
     mutator(this.doc);
     this.commitHistory(label);
-    this.docRevision += 1;
-    this.emit();
+    const hasFollowers = this.docRevision !== docRevision;
+    this.touchDoc(hasFollowers ? undefined : roots);
   }
 
   /**

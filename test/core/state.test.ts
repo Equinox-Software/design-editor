@@ -159,6 +159,41 @@ describe("Editor render bookkeeping", () => {
     expect(during!.get(state.doc.root[0].id)).toMatchObject({ x: 30, y: 0 });
   });
 
+  test("a step that names its root resolves only that one, and undo everything", () => {
+    const design = createDoc("Two screens");
+    design.root.push(...["a", "b"].map((id) => createNode("frame", { id, w: 100, h: 100, children: [createNode("rect", { id: `${id}1`, w: 10, h: 10 })] })));
+    const editor = new Editor(design);
+    const before = editor.layout();
+    let after = before;
+    const announced: Array<ReadonlySet<string> | null> = [];
+    const stop = editor.onChange(() => {
+      announced.push(editor.changedRoots);
+      after = editor.layout();
+    });
+    editor.update((doc) => void (doc.root[0].children[0].x += 5), undefined, new Set(["a"]));
+    expect(announced).toEqual([new Set(["a"])]);
+    expect(after.get("b1")).toBe(before.get("b1"));
+    expect(after.get("a1")!.x).toBe(before.get("a1")!.x + 5);
+    editor.undo();
+    expect(announced.at(-1)).toBeNull();
+    expect(after.get("a1")!.x).toBe(before.get("a1")!.x);
+    stop();
+  });
+
+  test("a step that copies of a component follow can be anywhere", () => {
+    const design = createDoc("Copies");
+    const main = createNode("frame", { id: "main", master: "Card", children: [createNode("rect", { id: "part", w: 10, h: 10 })] });
+    const copy = createNode("frame", { id: "copy", instance: "Card", children: [createNode("rect", { id: "copied", part: "part", w: 10, h: 10 })] });
+    design.root.push(main, copy);
+    const editor = new Editor(design);
+    editor.layout();
+    const announced: Array<ReadonlySet<string> | null> = [];
+    editor.onChange(() => announced.push(editor.changedRoots));
+    editor.update((doc) => void (doc.root[0].children[0].w = 50), undefined, new Set(["main"]));
+    expect(announced.at(-1)).toBeNull();
+    expect(editor.layout().get("copied")!.w).toBe(50);
+  });
+
   test("isPending is true between begin and commit", () => {
     const state = editor();
     expect(state.isPending()).toBe(false);

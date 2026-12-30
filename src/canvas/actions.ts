@@ -153,7 +153,7 @@ export function createArrowKeys(editor: Editor): ArrowKeys {
       if (ids.length === 0) return;
       const change = resizes ? resizedBy(x, y) : movedBy(x, y);
       if (!isRepeated) {
-        editor.update((doc) => changeSelected(editor, doc, change));
+        editor.update((doc) => changeSelected(editor, doc, change), undefined, rootsOf(editor, ids));
         return;
       }
       if (!isHeld) editor.beginHistory();
