@@ -3,6 +3,7 @@
 import { componentOf } from "../core/components/components.ts";
 import type { LayoutEntry } from "../core/geometry/layout.ts";
 import type { Editor } from "../core/editing/state.ts";
+import { isFormField } from "../core/jsonforms/controls.ts";
 
 const CONTROLS: ReadonlySet<string | null> = new Set([
   "button",
@@ -33,7 +34,7 @@ export function pickLayer(editor: Editor, hit: LayoutEntry | null, deep = false)
   for (let entry: LayoutEntry | undefined = hit; entry; entry = parentOf(entry)) if (entry.node.locked) return null;
   let control: LayoutEntry | null = null;
   for (let entry: LayoutEntry | undefined = hit; entry; entry = parentOf(entry)) {
-    if (CONTROLS.has(componentOf(entry.node, entry.parentId === null))) control = entry;
+    if (CONTROLS.has(componentOf(entry.node, entry.parentId === null)) || isFormField(entry.node)) control = entry;
   }
   if (!control) return hit;
   for (const id of editor.selection) {

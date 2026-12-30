@@ -4,6 +4,7 @@ import { pickLayer } from "../../src/canvas/pick-layer.ts";
 import { computeLayout } from "../../src/core/geometry/layout.ts";
 import { Editor } from "../../src/core/editing/state.ts";
 import { cloneNode, createDoc, createNode, findNode, type DesignDoc, type DesignNode } from "../../src/core/design/model.ts";
+import { layerDropAt } from "../../src/core/editing/layer-drop.ts";
 import { distributeLayers, dropPlace, groupLayers, moveInto, similarLayers, topMostIds, ungroupLayer } from "../../src/core/editing/structure.ts";
 
 function setup() {
@@ -146,6 +147,38 @@ test("a control is picked as a whole until one of its parts is selected", () => 
   expect(pick(label, true)).toBe("Label");
   editor.select([label.id]);
   expect(pick(label)).toBe("Label");
+});
+
+test("a form field is picked as a whole, a group is not", () => {
+  const label = createNode("text", { name: "Label", text: "City", w: 80, h: 20 });
+  const field = createNode("frame", { name: "City", y: 30, w: 200, h: 48, jsonforms: { type: "Control", scope: "#/properties/city" }, children: [label] });
+  const title = createNode("text", { name: "Label", text: "Place", w: 80, h: 20 });
+  const group = createNode("frame", { name: "Place", w: 200, h: 100, jsonforms: { type: "Group", label: "Place" }, children: [title, field] });
+  const doc = createDoc();
+  doc.root.push(createNode("frame", { name: "Home", w: 300, h: 300, children: [group] }));
+  const editor = new Editor(doc);
+  const pick = (node: DesignNode, deep = false) => pickLayer(editor, editor.layout().get(node.id)!, deep)!.node.id;
+  expect(pick(label)).toBe(field.id);
+  expect(pick(label, true)).toBe(label.id);
+  expect(pick(title)).toBe(title.id);
+});
+
+test("a layer dropped on a form field lands beside it", () => {
+  const field = (name: string): DesignNode => createNode("frame", { name, w: 200, h: 48, jsonforms: { type: "Control", scope: `#/properties/${name}` } });
+  const [city, street] = [field("city"), field("street")];
+  const group = createNode("frame", {
+    name: "Place",
+    w: 200,
+    h: 200,
+    stack: { dir: "column", gap: 0, pad: 0 },
+    jsonforms: { type: "Group" },
+    children: [city, street],
+  });
+  const doc = createDoc();
+  doc.root.push(group);
+  expect(dropPlace(doc, computeLayout(doc), ["other"], 50, 60)).toMatchObject({ parentId: group.id, index: 1 });
+  const rows = [{ id: city.id, depth: 1, isOpen: false }];
+  expect(layerDropAt(doc, rows, 0, 0.5, 1, [street.id])?.parentId).toBe(group.id);
 });
 
 test("similar layers share kind and look, wherever they are", () => {

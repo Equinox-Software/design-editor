@@ -4,6 +4,7 @@
 import type { DesignDoc, DesignNode } from "../design/model.ts";
 import { findNode, findParent, siblingsOf, walkNodes } from "../design/model.ts";
 import { instanceAround } from "../components/instances.ts";
+import { isFormField } from "../jsonforms/controls.ts";
 
 export interface ListedLayer {
   id: string;
@@ -31,7 +32,8 @@ function canDropInto(doc: DesignDoc, moving: string[], parentId: string | null):
   if (layers.some((node) => node.type === "frame" && doc.root.includes(node))) return false;
   if (layers.some((node) => findNode([node], parentId))) return false;
   if (instanceAround(doc, parentId)) return false;
-  if (findNode(doc.root, parentId)?.type !== "frame") return false;
+  const parent = findNode(doc.root, parentId);
+  if (parent?.type !== "frame" || isFormField(parent)) return false;
   const around = new Set<string>();
   for (let node: DesignNode | null = findNode(doc.root, parentId); node; node = findParent(doc.root, node.id)) if (node.master) around.add(node.master);
   let containsItself = false;

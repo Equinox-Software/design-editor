@@ -181,6 +181,9 @@ export function isLayoutElement(element: JsonFormsElement): boolean {
   return LAYOUT_TYPES.has(element.type) || /(Layout|Group)$/.test(element.type);
 }
 
+/** Whether the layer is a whole element of a form, whose own layers only draw it. */
+export const isFormField = ({ jsonforms }: DesignNode): boolean => jsonforms !== undefined && !isLayoutElement(jsonforms);
+
 export function readElements(element: JsonFormsElement): JsonFormsElement[] {
   const elements = element.elements;
   if (!Array.isArray(elements)) return [];

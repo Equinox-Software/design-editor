@@ -3,6 +3,7 @@
 
 import type { DesignDoc, DesignNode } from "../design/model.ts";
 import { createNode, findNode, findParent, insertNode, removeNode, siblingsOf, walkNodes } from "../design/model.ts";
+import { isFormField } from "../jsonforms/controls.ts";
 import { boundsOf, computeLayout, type LayoutEntry } from "../geometry/layout.ts";
 
 /** Drops ids whose ancestor is in the list as well. */
@@ -91,6 +92,7 @@ export function dropPlace(doc: DesignDoc, layout: Map<string, LayoutEntry>, drag
       const entry = layout.get(node.id);
       if (!entry || !node.visible || moving.has(node.id)) continue;
       if (x < entry.x || x > entry.x + entry.w || y < entry.y || y > entry.y + entry.h) continue;
+      if (isFormField(node)) return true;
       if (node.type === "frame") frame = entry;
       if (visit(node.children) || node.type === "frame") return true;
     }
