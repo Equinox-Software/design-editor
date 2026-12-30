@@ -4,11 +4,11 @@
 
 import { LANGUAGE, type Messages } from "../format/i18n.ts";
 import { formContext } from "../jsonforms/controls.ts";
-import { refreshControlNode, refreshLabelNode } from "../jsonforms/nodes.ts";
 import { redrawModuleElement, refreshUiModule } from "../jsonforms/ui-module.ts";
 import { textOfNode, type DesignDoc, type DesignNode } from "../design/model.ts";
 import { walkNodes } from "../design/tree.ts";
 import { screenIdOf } from "../flow/screens.ts";
+import { refreshControlNode, refreshLabelNode } from "../jsonforms/control-preview.ts";
 
 const DEFAULT_LANGUAGE = "en";
 

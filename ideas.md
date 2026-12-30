@@ -318,7 +318,7 @@ Ideas of the first list that are built. Their history is in the [changelog](docs
 | ---------------------------------------------- | ----------------------------------------------------------------- |
 | Real stack layout: fill, hug and constraints   | `src/core/geometry/stack-layout.ts`, sizing in the edit card      |
 | Rich text and typography controls              | `runs` of a text layer, text part of the edit card                |
-| Component properties, slots and variants       | `src/core/components/components.ts`, Library                      |
+| Component properties, slots and variants       | `src/core/components/component-properties.ts`, Library            |
 | Measurements, guides and multi-select editing  | rulers, distances while dragging, edit card for several layers    |
 | Image fit, crop and paste-to-image             | `src/canvas/image-import.ts`                                      |
 | SVG import as editable layers                  | `src/exchange/image/svg-import.ts`                                |

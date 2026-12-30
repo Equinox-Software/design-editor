@@ -7,6 +7,7 @@ import { parseDesign } from "../format/parse.ts";
 import { serializeDesign } from "../format/serialize.ts";
 import { computeLayout } from "../geometry/layout.ts";
 import { topMostIds } from "./structure.ts";
+import { DEFAULT_LINE_HEIGHT } from "../design/text-metrics.ts";
 import { allTokens } from "../design/tokens.ts";
 import { cloneNode, findNode, insertNode, walkNodes } from "../design/tree.ts";
 import { boundsOf } from "../geometry/box.ts";
@@ -80,7 +81,7 @@ function parseClipboard(text: string): Pick<DesignDoc, "tokens" | "images" | "ro
   const content = text.trim();
   if (!content) return null;
   const lines = content.split(/\r?\n/);
-  const node = createNode("text", { name: lines[0].slice(0, 40), text: lines.join("\n"), w: 280, h: Math.ceil(lines.length * 16 * 1.3) });
+  const node = createNode("text", { name: lines[0].slice(0, 40), text: lines.join("\n"), w: 280, h: Math.ceil(lines.length * 16 * DEFAULT_LINE_HEIGHT) });
   return { tokens: {}, root: [node] };
 }
 

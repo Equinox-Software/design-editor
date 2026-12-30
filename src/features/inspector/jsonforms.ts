@@ -2,7 +2,7 @@
 
 import { contentOf, controlInfo, formContext, isLayoutElement } from "../../core/jsonforms/controls.ts";
 import { type ChildType, childTypes, elementTypesFor, MODULE_TYPES, newModulePart } from "../../core/jsonforms/element-types.ts";
-import { createElementNode, refreshControlNode, refreshLabelNode, resizeAncestors } from "../../core/jsonforms/nodes.ts";
+import { createElementNode, resizeAncestors } from "../../core/jsonforms/nodes.ts";
 import { drawElement } from "../../core/jsonforms/form-layout.ts";
 import { propertyScopes } from "../../core/jsonforms/schema.ts";
 import { adoptCanvasEdits, bindPage, redrawModuleElement, refreshUiModule } from "../../core/jsonforms/ui-module.ts";
@@ -14,6 +14,7 @@ import { section, selectField, textField } from "../../ui/fields.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
 import { m } from "../../paraglide/messages.js";
 import { findNode } from "../../core/design/tree.ts";
+import { refreshControlNode, refreshLabelNode } from "../../core/jsonforms/control-preview.ts";
 
 const ADD_LABELS: Record<ChildType, () => string> = {
   Control: m.inspector_add_field,

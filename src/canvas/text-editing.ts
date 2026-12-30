@@ -3,7 +3,7 @@
 import { findNode } from "../core/design/tree.ts";
 import { instanceAround } from "../core/components/instances.ts";
 import type { Editor } from "../core/editing/state.ts";
-import { relabelElement } from "../core/jsonforms/nodes.ts";
+import { relabelElement } from "../core/jsonforms/control-preview.ts";
 
 export function enterTextEdit(editor: Editor, id: string): void {
   editor.editingId = id;

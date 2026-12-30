@@ -177,8 +177,6 @@ export function unlinkInstance(node: DesignNode): void {
   });
 }
 
-// ------------------------------------------------------------ actions
-
 export function freeComponentName(doc: DesignDoc, wanted: string): string {
   const taken = mastersOf(doc);
   const base = wanted.trim() || "Component";

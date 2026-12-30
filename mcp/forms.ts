@@ -2,11 +2,12 @@
 
 import { serializeDesign } from "../src/core/format/serialize.ts";
 import type { DesignDoc, JsonFormsElement } from "../src/core/design/model.ts";
-import { exportJsonForms, exportJsonFormsBundle, jsonformsIssues } from "../src/core/jsonforms/bundle.ts";
+import { exportJsonForms, exportJsonFormsBundle } from "../src/core/jsonforms/bundle.ts";
 import { importJsonForms } from "../src/core/jsonforms/nodes.ts";
 import { formArgs, optionalText } from "./args.ts";
 import { loadDesign } from "./design-source.ts";
 import { DESIGN_INPUT, type Tool } from "./tool.ts";
+import { jsonformsIssues } from "../src/core/jsonforms/form-checks.ts";
 
 function countElements(element: JsonFormsElement): { elements: number; controls: number } {
   const children = Array.isArray(element.elements) ? (element.elements as JsonFormsElement[]) : [];

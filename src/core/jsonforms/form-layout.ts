@@ -4,24 +4,21 @@
 
 import { createNode, type DesignNode, type JsonFormsElement } from "../design/model.ts";
 import { CONTENT_LAYERS, controlInfo, isLayoutElement, readElements, stripElements, translate, type FormContext } from "./controls.ts";
-import { COLORS, line, type Options, optionsOf, plainFrame, text } from "./form-parts.ts";
+import { COLORS, type Options, optionsOf, plainFrame, text } from "./form-parts.ts";
 import { drawButton, drawCollection, drawIcon, drawImage, drawSearchButton } from "./module-parts.ts";
 import { humanize, isObject, resolveScope } from "./schema.ts";
 import { walkNodes } from "../design/tree.ts";
 import { wrapLines } from "../geometry/row-wrapping.ts";
+import { drawCheckbox, drawInput, drawRadios, drawReadonly, drawSwitch, drawTable, FIELD_HEIGHT, type Field } from "./form-fields.ts";
+import { initialState } from "./form-rules.ts";
 
 const PAGE_PADDING = 24;
 const COLUMN_GAP = 19;
 const ROW_GAP = 16;
 const GRID_GAP = 8;
 const GRID_COLUMNS = 12;
-const FIELD_HEIGHT = 48;
-const READONLY_HEIGHT = 44;
-
 /** Width of the form area on a desktop page. */
 const FORM_WIDTH = 1270;
-
-// ------------------------------------------------------------ controls
 
 const PART_NAMES = new Set(["Underline", "Value", "Choice"]);
 
@@ -30,107 +27,41 @@ export function isFormControl(node: DesignNode): boolean {
   return node.children.some((child) => PART_NAMES.has(child.name));
 }
 
-const GLYPHS: Partial<Record<string, string>> = { select: "▾", autocomplete: "▾", date: "▦" };
+function choiceTitle(schema: Record<string, unknown> | undefined, value: unknown): string | undefined {
+  const variants = Array.isArray(schema?.oneOf) ? schema.oneOf : [];
+  const match = variants.find((variant) => isObject(variant) && variant.const === value) as Record<string, unknown> | undefined;
+  return typeof match?.title === "string" ? match.title : undefined;
+}
 
 /** Fills a control's layer for a width; its height follows from the kind. */
-export function drawFormControl(
-  node: DesignNode,
-  width: number,
-  { dataSchema, messages, isReadonly: isShownOnly = false }: FormContext,
-  isEnabled = true,
-): void {
-  const element = node.jsonforms!;
-  const options = optionsOf(element);
-  const info = controlInfo(element, dataSchema, messages);
-  const schema = resolveScope(dataSchema, element.scope);
-  const isReadonly = isShownOnly || options.readonly === true || options.readOnly === true || schema?.readOnly === true;
-  const label = info.label && info.required ? `${info.label}*` : info.label;
-  const preset = schema?.default;
-  const value = preset === undefined || typeof preset === "object" ? "" : translate(choiceTitle(schema, preset) ?? String(preset), messages);
-  const children: DesignNode[] = [];
-  let height = FIELD_HEIGHT;
-
-  if (info.kind === "checkbox" || info.kind === "switch") {
-    if (info.kind === "checkbox") {
-      children.push(
-        createNode("rect", {
-          name: "Box",
-          x: 3,
-          y: 15,
-          w: 18,
-          h: 18,
-          radius: 2,
-          fill: preset === true ? COLORS.accent : "#FFFFFF",
-          border: { color: preset === true ? COLORS.accent : COLORS.label, width: 2 },
-        }),
-      );
-    } else {
-      const track = createNode("rect", { name: "Track", x: 0, y: 17, w: 34, h: 14, radius: 7, fill: preset === true ? "#7FA2B5" : "#9E9E9E" });
-      track.children.push(
-        createNode("ellipse", {
-          name: "Knob",
-          x: preset === true ? 17 : -3,
-          y: -3,
-          w: 20,
-          h: 20,
-          fill: preset === true ? COLORS.accent : "#FAFAFA",
-          border: { color: COLORS.rule, width: 1 },
-        }),
-      );
-      children.push(track);
-    }
-    const left = info.kind === "checkbox" ? 32 : 46;
-    children.push(text("Choice", label, left, 13, width - left, 16));
-  } else if (info.kind === "radio") {
-    if (label) children.push(text("Label", label, 0, 0, width, 12, { textColor: COLORS.label }));
-    let x = 0;
-    let y = label ? 20 : 4;
-    for (const choice of info.choices.length > 0 ? info.choices.slice(0, 8) : ["Option A", "Option B"]) {
-      const optionWidth = Math.min(width, Math.ceil(choice.length * 8.5) + 52);
-      if (x > 0 && x + optionWidth > width) {
-        x = 0;
-        y += 36;
-      }
-      children.push(createNode("ellipse", { name: "Radio", x: x + 2, y: y + 2, w: 18, h: 18, fill: "#FFFFFF", border: { color: COLORS.label, width: 2 } }));
-      children.push(text("Choice", choice, x + 28, y, optionWidth - 28, 16));
-      x += optionWidth;
-    }
-    height = y + 28;
-  } else if (info.kind === "array" && Array.isArray(options.columns)) {
-    height = drawCollection(children, element, width, { dataSchema, messages });
-    height = drawDetail(children, element, width, height, { dataSchema, messages });
-  } else if (info.kind === "array") {
-    height = drawTable(children, label, schema, width, messages);
-  } else if (isReadonly) {
-    if (label) children.push(text("Label", label.replace(/\*$/, ""), 0, 0, width, 12, { textColor: COLORS.label, resize: { x: "stretch" } }));
-    children.push(text("Value", value || "-", 0, label ? 19 : 11, width, 16, { resize: { x: "stretch" } }));
-    height = READONLY_HEIGHT;
-  } else {
-    const glyph = GLYPHS[info.kind];
-    const inner = glyph ? width - 28 : width;
-    height = info.kind === "textarea" ? 94 : FIELD_HEIGHT;
-    if (value) {
-      children.push(
-        text("Label", label, 0, 0, inner, 12, { textColor: COLORS.label, resize: { x: "stretch" } }),
-        text("Value", value, 0, 20, inner, 16, { resize: { x: "stretch" } }),
-      );
-    } else {
-      children.push(text("Label", label, 0, 20, inner, 16, { textColor: COLORS.label, resize: { x: "stretch" } }));
-    }
-    if (glyph)
-      children.push(text("Glyph", glyph, width - 26, 17, 20, 20, { textColor: COLORS.label, align: "right", resize: { x: "right" }, visible: isEnabled }));
-    children.push({ ...line("Underline", height - 1, width, COLORS.line), visible: isEnabled });
-  }
-
+export function drawFormControl(node: DesignNode, width: number, context: FormContext, isEnabled = true): void {
+  const { children, height } = drawField(node.jsonforms!, width, context, isEnabled);
   node.w = width;
   node.h = height;
   node.children = children;
 }
 
-function choiceTitle(schema: Record<string, unknown> | undefined, value: unknown): string | undefined {
-  const variants = Array.isArray(schema?.oneOf) ? schema.oneOf : [];
-  const match = variants.find((variant) => isObject(variant) && variant.const === value) as Record<string, unknown> | undefined;
-  return typeof match?.title === "string" ? match.title : undefined;
+function drawField(element: JsonFormsElement, width: number, context: FormContext, isEnabled: boolean): Field {
+  const { dataSchema, messages } = context;
+  const options = optionsOf(element);
+  const { kind, choices, ...info } = controlInfo(element, dataSchema, messages);
+  const schema = resolveScope(dataSchema, element.scope);
+  const label = info.label && info.required ? `${info.label}*` : info.label;
+  const preset = schema?.default;
+  if (kind === "checkbox") return drawCheckbox(label, preset === true, width);
+  if (kind === "switch") return drawSwitch(label, preset === true, width);
+  if (kind === "radio") return drawRadios(label, choices, width);
+  if (kind === "array") return Array.isArray(options.columns) ? drawRows(element, width, { dataSchema, messages }) : drawTable(label, schema, width, messages);
+  const value = preset === undefined || typeof preset === "object" ? "" : translate(choiceTitle(schema, preset) ?? String(preset), messages);
+  const isReadonly = context.isReadonly || options.readonly === true || options.readOnly === true || schema?.readOnly === true;
+  return isReadonly ? drawReadonly(label, value, width) : drawInput(kind, label, value, width, isEnabled);
+}
+
+/** The rows a server delivers, with the details of the selected one below them. */
+function drawRows(element: JsonFormsElement, width: number, context: FormContext): Field {
+  const children: DesignNode[] = [];
+  const height = drawCollection(children, element, width, context);
+  return { children, height: drawDetail(children, element, width, height, context) };
 }
 
 /** What a table shows below itself for the selected row. Its scopes are relative to the row. */
@@ -147,95 +78,6 @@ function drawDetail(children: DesignNode[], table: JsonFormsElement, width: numb
   children.push(paper);
   return y + 12 + paper.h;
 }
-
-const MAX_COLUMNS = 10;
-
-function drawTable(
-  children: DesignNode[],
-  label: string,
-  schema: Record<string, unknown> | undefined,
-  width: number,
-  messages: FormContext["messages"],
-): number {
-  let y = 0;
-  if (label) {
-    children.push(text("Label", label, 0, 0, width, 16, { fontWeight: 600 }));
-    y = 30;
-  }
-  const items = isObject(schema?.items) ? schema.items : {};
-  const columns = Object.entries(isObject(items.properties) ? items.properties : {}).slice(0, MAX_COLUMNS);
-  const titles = columns.map(([key, column]) => (isObject(column) && typeof column.title === "string" ? translate(column.title, messages) : humanize(key)));
-  const cell = width / Math.max(1, titles.length);
-  const head = createNode("rect", { name: "Table header", x: 0, y, w: width, h: 40, radius: 0, fill: COLORS.bar });
-  titles.forEach((title, index) => head.children.push(text("Column", title, Math.round(index * cell) + 8, 11, Math.floor(cell) - 16, 13, { fontWeight: 600 })));
-  const row = createNode("rect", { name: "Row", x: 0, y: y + 40, w: width, h: 44, radius: 0, fill: "#FFFFFF" });
-  (titles.length > 0 ? titles : [""]).forEach((_title, index) =>
-    row.children.push(text("Cell", "-", Math.round(index * cell) + 8, 13, Math.max(1, Math.floor(cell) - 16), 13)),
-  );
-  children.push(head, row, line("Underline", y + 84, width, COLORS.rule));
-  return y + 85;
-}
-
-// ------------------------------------------------------------ rules
-
-/** Validates like a JSON schema validator does, for the keywords conditions are written with. */
-export function accepts(schema: unknown, value: unknown): boolean {
-  if (!isObject(schema)) return schema !== false;
-  const all = (key: string): unknown[] => (Array.isArray(schema[key]) ? schema[key] : []);
-  if ("const" in schema && JSON.stringify(schema.const) !== JSON.stringify(value)) return false;
-  if (Array.isArray(schema.enum) && !schema.enum.includes(value)) return false;
-  if (schema.type !== undefined && ![schema.type].flat().some((type) => isOfType(type, value))) return false;
-  if ("not" in schema && accepts(schema.not, value)) return false;
-  if (all("allOf").some((part) => !accepts(part, value))) return false;
-  if (all("anyOf").length > 0 && !all("anyOf").some((part) => accepts(part, value))) return false;
-  if (all("oneOf").length > 0 && all("oneOf").filter((part) => accepts(part, value)).length !== 1) return false;
-  if (typeof value === "string") {
-    if (typeof schema.minLength === "number" && value.length < schema.minLength) return false;
-    if (typeof schema.maxLength === "number" && value.length > schema.maxLength) return false;
-  }
-  if (typeof value === "number") {
-    if (typeof schema.minimum === "number" && value < schema.minimum) return false;
-    if (typeof schema.maximum === "number" && value > schema.maximum) return false;
-  }
-  if (Array.isArray(value) && typeof schema.minItems === "number" && value.length < schema.minItems) return false;
-  if (isObject(value)) {
-    if (all("required").some((key) => value[String(key)] === undefined)) return false;
-    for (const [key, part] of Object.entries(isObject(schema.properties) ? schema.properties : {}))
-      if (value[key] !== undefined && !accepts(part, value[key])) return false;
-  }
-  return true;
-}
-
-function isOfType(type: unknown, value: unknown): boolean {
-  if (type === "null") return value === null;
-  if (type === "array") return Array.isArray(value);
-  if (type === "object") return isObject(value);
-  if (type === "integer") return Number.isInteger(value);
-  return typeof value === type;
-}
-
-/** What a new form holds: the defaults of its schema. */
-function initialData(schema: unknown): unknown {
-  if (!isObject(schema)) return undefined;
-  if (schema.default !== undefined) return schema.default;
-  if (!isObject(schema.properties)) return undefined;
-  const entries = Object.entries(schema.properties).map(([key, part]) => [key, initialData(part)] as const);
-  return Object.fromEntries(entries.filter(([, value]) => value !== undefined));
-}
-
-/** How a rule leaves an element in a form nobody has filled in yet. */
-function initialState(element: JsonFormsElement, dataSchema: unknown): { isShown: boolean; isEnabled: boolean } {
-  const { effect, condition } = element.rule ?? {};
-  if (!condition || condition.schema === undefined) return { isShown: true, isEnabled: true };
-  const scoped = condition.scope === "#" ? (dataSchema as Record<string, unknown> | undefined) : resolveScope(dataSchema, condition.scope);
-  const holds = accepts(condition.schema, initialData(scoped));
-  return {
-    isShown: effect === "SHOW" ? holds : effect === "HIDE" ? !holds : true,
-    isEnabled: effect === "ENABLE" ? holds : effect === "DISABLE" ? !holds : true,
-  };
-}
-
-// ------------------------------------------------------------ layouts
 
 function stackHeight(node: DesignNode): number {
   const shown = node.children.filter((child) => child.visible);

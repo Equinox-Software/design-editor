@@ -194,7 +194,7 @@ A part of the edit card is a `section` from `src/ui/fields.ts`; close it by defa
 set in it, with a `hint` that says what is. Its number fields change by dragging their label, which
 `attachInspector` turns into one undo step, so change layers with `updateSelected`.
 
-A design check in `src/core/checks/checks.ts` names its `rule`; the title and advice for it are in
+A design check in `src/core/checks/` names its `rule`; the title and advice for it are in
 `src/features/checks/findings.ts`. Give it a `fix` that changes as little as possible, and
 `alternatives` where there is a choice.
 
@@ -216,9 +216,9 @@ Where a change goes:
 
 - **A property of a layer**: the field in `src/core/design/model.ts`, the line that
   reads it in the `*-lines.ts` files of `src/core/format/` and the one that writes it in
-  `serialize.ts`, its name in `src/core/format/words.ts`, what agents can pass in
+  `layer-writer.ts`, its name in `src/core/format/words.ts`, what agents can pass in
   `src/core/editing/node-patch.ts`, how it looks in `src/canvas/canvas.ts` and
-  `src/exchange/image/export-image.ts`, and the input in `src/features/inspector/`.
+  `src/exchange/image/svg-node.ts`, and the input in `src/features/inspector/`.
 - **A tool on the canvas**: `src/canvas/tools.ts`, and `src/canvas/drags/` when it is dragged.
 - **A command**: `src/app/commands/actions.ts` and `src/main.ts` for what it does, `src/app/commands/commands.ts` and `src/app/commands/menus.ts` for where it is offered.
 - **A keyboard shortcut**: `src/canvas/keyboard.ts`.

@@ -7,7 +7,6 @@ import {
   exportJsonForms,
   exportJsonFormsBundle,
   type JsonFormsBundle,
-  jsonformsIssues,
   parseDataSchema,
   parseUiSchema,
   readJsonFormsBundle,
@@ -23,6 +22,7 @@ import type { View } from "../shell/views.ts";
 import { m } from "../base/i18n.ts";
 import { checkJson, formatJson } from "../../exchange/code/json-text.ts";
 import { suggestJson } from "../../exchange/code/suggestions.ts";
+import { jsonformsIssues } from "../../core/jsonforms/form-checks.ts";
 
 const pretty = (value: unknown): string => JSON.stringify(value, null, 2);
 const fileSlug = (name: string | undefined): string => (name || "form").replace(/[^\w.-]+/g, "-");

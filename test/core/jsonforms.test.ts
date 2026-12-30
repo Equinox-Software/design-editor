@@ -6,7 +6,6 @@ import { createElementNode, importJsonForms, resizeAncestors, sizeStack } from "
 import {
   exportJsonForms,
   exportJsonFormsBundle,
-  jsonformsIssues,
   looksLikeUiSchema,
   parseDataSchema,
   parseUiSchema,
@@ -14,7 +13,9 @@ import {
 } from "../../src/core/jsonforms/bundle.ts";
 import { humanize, propertyScopes, resolveScope, scopeInfo } from "../../src/core/jsonforms/schema.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
-import { type DesignDoc, type DesignNode, type JsonFormsElement, createNode } from "../../src/core/design/model.ts";
+import type { DesignDoc, DesignNode, JsonFormsElement } from "../../src/core/design/model.ts";
+import { createNode } from "../../src/core/design/model.ts";
+import { jsonformsIssues } from "../../src/core/jsonforms/form-checks.ts";
 
 const samples = join(import.meta.dir, "../..", "samples");
 const dataSchema: unknown = JSON.parse(readFileSync(join(samples, "search-form.data.json"), "utf8"));
