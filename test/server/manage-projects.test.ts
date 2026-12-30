@@ -17,6 +17,7 @@ import {
   renameProject,
 } from "../../workspace/manage.ts";
 import { projectHistory, restoreCommit } from "../../workspace/versions.ts";
+import { preparedProject } from "./prepared.ts";
 
 setDefaultTimeout(180_000);
 
@@ -36,7 +37,7 @@ describe("design paths", () => {
 describe("designs of a project", () => {
   test("are added, renamed, copied and removed, each as a version", async () => {
     const root = tempRoot();
-    await createProject(root, { name: "app" });
+    await preparedProject(root, "app");
     expect(await addBlankDesign(root, "app", 'The "cart"')).toEqual(["The -cart-.slate"]);
     expect(await addDesigns(root, "app", [{ path: "app.slate", text: 'name "Other"' }])).toEqual(["app-2.slate"]);
     expect(await readProjectFile(root, "app", "app.slate")).toContain('name "app"');
@@ -54,7 +55,7 @@ describe("designs of a project", () => {
 
   test("a rename never replaces another design, and only designs can be changed", async () => {
     const root = tempRoot();
-    await createProject(root, { name: "app" });
+    await preparedProject(root, "app");
     await addDesigns(root, "app", [{ path: "two", text: 'name "Two"' }]);
     await expect(renameDesign(root, "app", "two.slate", "app")).rejects.toThrow("already exists");
     await expect(renameDesign(root, "app", "missing.slate", "x")).rejects.toThrow('no design "missing.slate"');
@@ -84,7 +85,7 @@ describe("projects", () => {
   test("are renamed with their versions and settings", async () => {
     const root = tempRoot();
     await createProject(root, { name: "old", template: "egui-app" });
-    await createProject(root, { name: "taken" });
+    await preparedProject(root, "taken");
     await expect(renameProject(root, "old", "taken")).rejects.toThrow("already exists");
     const renamed = await renameProject(root, "old", "New name");
     expect([renamed.name, renamed.look]).toEqual(["New-name", "egui"]);
@@ -95,7 +96,7 @@ describe("projects", () => {
   test("go to the trash, where nothing is replaced", async () => {
     const root = tempRoot();
     for (const expected of ["app", "app-2"]) {
-      await createProject(root, { name: "app" });
+      await preparedProject(root, "app");
       const trash = await removeProject(root, "app");
       expect(basename(trash)).toBe(expected);
       expect(existsSync(join(trash, "app.slate"))).toBe(true);
@@ -108,7 +109,7 @@ describe("projects", () => {
 
 test("the HTTP API manages designs and projects", async () => {
   const root = tempRoot();
-  await createProject(root, { name: "app" });
+  await preparedProject(root, "app");
   const call = async (method: string, path: string, body?: unknown): Promise<{ status: number; answer: Record<string, unknown> }> => {
     const request = new Request(`http://localhost${path}`, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
     const response = (await handleProjectsRequest(request, root))!;

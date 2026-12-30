@@ -64,6 +64,9 @@ before you commit.
 a temporary folder and removes that at the end. A test that starts a program without `env: process.env` fails, because Bun
 would give the program the real home. `test/repository/own-home.test.ts` proves both.
 
+Git takes long to start on Windows. A test that only needs a project to begin with takes `preparedProject` from
+`test/server/prepared.ts`, which makes it once and copies it; `copyOf` does the same for any other folder.
+
 The browser tests use an installed Chrome or Chromium, or the one in `CHROME_PATH`, through `scripts/browser.ts`. Without
 one they are skipped, except in CI, where that is an error.
 

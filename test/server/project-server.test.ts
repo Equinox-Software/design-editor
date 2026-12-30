@@ -1,7 +1,7 @@
 import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { browseFolder, createProject, importFolderProject, importGitProject } from "../../workspace/create.ts";
 import { connectCodebase, disconnectCodebase } from "../../workspace/codebase.ts";
 import { handleProjectsRequest } from "../../server/project-server.ts";
@@ -11,6 +11,7 @@ import { projectCommit, projectFileAt, projectHistory, restoreCommit } from "../
 import { setProjectFramework } from "../../workspace/settings.ts";
 import { writeProjectFile } from "../../workspace/save.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
+import { preparedProject } from "./prepared.ts";
 
 // Most tests start git several times, which takes seconds on Windows.
 setDefaultTimeout(180_000);
@@ -56,7 +57,7 @@ describe("project files", () => {
 
   test("files are read and written inside the project only", async () => {
     const root = tempRoot();
-    await createProject(root, { name: "demo" });
+    await preparedProject(root, "demo");
 
     await writeProjectFile(root, "demo", "nested/notes.txt", "hello");
     expect(await readProjectFile(root, "demo", "nested/notes.txt")).toBe("hello");
@@ -94,7 +95,7 @@ describe("creating and importing", () => {
 
   test("an existing name is refused", async () => {
     const root = tempRoot();
-    await createProject(root, { name: "demo" });
+    await preparedProject(root, "demo");
     await expect(createProject(root, { name: "demo" })).rejects.toThrow(/already exists/);
   });
 
@@ -150,26 +151,16 @@ describe("creating and importing", () => {
   });
 
   test("a git URL clones into a project", async () => {
-    const repo = tempRoot();
-    const git = (...args: string[]): void => {
-      const proc = Bun.spawnSync(["git", ...args], { windowsHide: true, env: process.env, cwd: repo, stdout: "pipe", stderr: "pipe" });
-      if (proc.exitCode !== 0) throw new Error(proc.stderr.toString());
-    };
-    git("init", "-q");
-    git("config", "user.email", "test@example.com");
-    git("config", "user.name", "Test");
-    write(join(repo, "design.slate"), 'name "Cloned"');
-    git("add", ".");
-    git("commit", "-q", "-m", "init");
+    const repo = await preparedProject(tempRoot(), "demo");
 
     const root = tempRoot();
     const project = await importGitProject(root, { url: repo, name: "cloned" });
     expect(project.name).toBe("cloned");
-    expect(project.files.map((file) => file.path)).toEqual(["design.slate"]);
+    expect(project.files.map((file) => file.path)).toEqual(["demo.slate"]);
 
     // Without a name the folder is named after the URL's last segment.
     const again = await importGitProject(root, { url: repo });
-    expect(again.name).toBe(basename(repo));
+    expect(again.name).toBe("demo");
   });
 
   test("a failed clone leaves nothing behind", async () => {
@@ -180,8 +171,8 @@ describe("creating and importing", () => {
 
   test("projects are listed sorted with their files", async () => {
     const root = tempRoot();
-    await createProject(root, { name: "beta" });
-    await createProject(root, { name: "alpha" });
+    await preparedProject(root, "beta");
+    await preparedProject(root, "alpha");
     const projects = await listProjects(root);
     expect(projects.map((project) => project.name)).toEqual(["alpha", "beta"]);
     expect((await readProject(root, "alpha")).files).toHaveLength(1);
@@ -218,7 +209,7 @@ describe("workspace versioning", () => {
 
   test("a version shows its patch and can be restored", async () => {
     const root = tempRoot();
-    await createProject(root, { name: "demo" });
+    await preparedProject(root, "demo");
     await writeProjectFile(root, "demo", "demo.slate", 'name "Changed"');
 
     const history = await projectHistory(root, "demo");
@@ -238,7 +229,7 @@ describe("workspace versioning", () => {
 
   test("unknown commits are refused", async () => {
     const root = tempRoot();
-    await createProject(root, { name: "demo" });
+    await preparedProject(root, "demo");
     await expect(projectCommit(root, "demo", "not-a-hash")).rejects.toThrow(/is not a commit/);
     await expect(projectCommit(root, "demo", "deadbeef")).rejects.toThrow(/no commit/);
     await expect(restoreCommit(root, "demo", "deadbeef")).rejects.toThrow(/no commit/);
@@ -250,7 +241,7 @@ describe("workspace versioning", () => {
 
   test("a save without a change does not end a merge somebody has begun", async () => {
     const root = tempRoot();
-    const { path: dir } = await createProject(root, { name: "demo" });
+    const dir = await preparedProject(root, "demo");
     const [{ hash }] = await projectHistory(root, "demo");
     await Bun.write(join(dir, ".git", "MERGE_HEAD"), `${hash}\n`);
     expect(await writeProjectFile(root, "demo", "demo.slate", await readProjectFile(root, "demo", "demo.slate"))).toBeNull();
@@ -259,7 +250,7 @@ describe("workspace versioning", () => {
 
   test("the versioning data and workspace settings are not design files", async () => {
     const root = tempRoot();
-    await createProject(root, { name: "demo" });
+    await preparedProject(root, "demo");
     await expect(readProjectFile(root, "demo", ".git/config")).rejects.toThrow(/not a design file/);
     await expect(writeProjectFile(root, "demo", ".slate-workspace.json", "{}")).rejects.toThrow(/managed/);
   });
@@ -268,7 +259,7 @@ describe("workspace versioning", () => {
 describe("project settings", () => {
   test("remembers the framework and refuses an unknown one", async () => {
     const root = tempRoot();
-    await createProject(root, { name: "ui" });
+    await preparedProject(root, "ui");
     expect((await readProject(root, "ui")).framework).toBeNull();
 
     const updated = await setProjectFramework(root, "ui", "daisyui");
@@ -280,7 +271,7 @@ describe("project settings", () => {
 
   test("the framework is workspace settings, not a versioned UI change", async () => {
     const root = tempRoot();
-    await createProject(root, { name: "api" });
+    await preparedProject(root, "api");
     const before = await projectHistory(root, "api");
     await setProjectFramework(root, "api", "egui");
     expect(await projectHistory(root, "api")).toHaveLength(before.length);
@@ -291,7 +282,7 @@ describe("codebase connection", () => {
   test("connects, lists and disconnects a codebase", async () => {
     const root = tempRoot();
     const codebase = tempRoot();
-    await createProject(root, { name: "ui" });
+    await preparedProject(root, "ui");
 
     const connected = await connectCodebase(root, "ui", codebase);
     expect(connected.codebase).toMatchObject({ path: codebase, exists: true });
@@ -308,7 +299,7 @@ describe("codebase connection", () => {
 
   test("a missing folder is refused", async () => {
     const root = tempRoot();
-    await createProject(root, { name: "ui" });
+    await preparedProject(root, "ui");
     await expect(connectCodebase(root, "ui", join(root, "nope"))).rejects.toThrow(/not a folder/);
     await expect(connectCodebase(root, "ui", "  ")).rejects.toThrow(/required/);
     await expect(disconnectCodebase(root, "ui")).rejects.toThrow(/no connected codebase/);
@@ -353,7 +344,7 @@ describe("the HTTP API", () => {
 
   test("saves a file and refuses escapes", async () => {
     const root = tempRoot();
-    await createProject(root, { name: "demo" });
+    await preparedProject(root, "demo");
 
     const saved = await call(root, "/api/projects/demo/file?path=screen.slate", { method: "PUT", body: 'name "Screen"' });
     expect(saved.status).toBe(200);
@@ -367,7 +358,7 @@ describe("the HTTP API", () => {
 
   test("serves the workspace history and codebase over the API", async () => {
     const root = tempRoot();
-    await createProject(root, { name: "api" });
+    await preparedProject(root, "api");
     await writeProjectFile(root, "api", "api.slate", 'name "Api"');
 
     const history = (await (await call(root, "/api/projects/api/history")).json()) as { entries: Array<{ hash: string; subject: string }> };
@@ -394,7 +385,7 @@ describe("the HTTP API", () => {
 
   test("saves the project framework over the API", async () => {
     const root = tempRoot();
-    await createProject(root, { name: "api" });
+    await preparedProject(root, "api");
     const response = await call(root, "/api/projects/api/framework", {
       method: "PUT",
       headers: { "content-type": "application/json" },

@@ -18,7 +18,6 @@ In the order of the most effect for the least work. "P" is the number in [pain-p
 
 ## Checks that cannot be forgotten
 
-- [ ] Reuse prepared repositories in the git tests (P22).
 - [ ] Refuse or keep properties of a `.slate` file that Slate does not know.
 
 ## Speed

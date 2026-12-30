@@ -3,11 +3,11 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { exchange, handleRemoteRequest, type Exchange, type RemoteInfo } from "../../server/git-remote.ts";
-import { createProject } from "../../workspace/create.ts";
 import { git } from "../../workspace/git.ts";
 import { projectHistory } from "../../workspace/versions.ts";
 import { readProjectFile } from "../../workspace/files.ts";
 import { writeProjectFile } from "../../workspace/save.ts";
+import { copyOf, preparedProject } from "./prepared.ts";
 import { commitAddress, hostOf, shortAddress, webAddress, withoutPassword } from "../../src/shared/git-hosts.ts";
 
 // Every test runs dozens of git commands.
@@ -49,7 +49,7 @@ describe("pushing a project", () => {
   // As on a computer where nobody told git their name.
   beforeAll(async () => {
     config = await mkdtemp(join(tmpdir(), "slate-git-config-"));
-    await Bun.write(join(config, "config"), "[user]\n\tuseConfigOnly = true\n");
+    await Bun.write(join(config, "config"), "[user]\n\tuseConfigOnly = true\n[maintenance]\n\tauto = false\n");
     Object.assign(process.env, { GIT_CONFIG_GLOBAL: join(config, "config"), GIT_CONFIG_NOSYSTEM: "1" });
   });
   afterAll(async () => {
@@ -67,12 +67,37 @@ describe("pushing a project", () => {
     return (await (await handleRemoteRequest(request, { address, root }))!.json()) as T;
   };
 
-  beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), "slate-remote-"));
+  const workIn = (folder: string): void => {
+    root = folder;
     there = join(root, ".there.git");
-    await git(root, ["init", "-q", "--bare", "-b", "main", there]);
-    for (const name of ["here", "other"]) await createProject(root, { name });
-  });
+  };
+
+  const start = async (folder: string): Promise<void> => {
+    workIn(folder);
+    await copyOf(there, async (parent) => {
+      await git(parent, ["init", "-q", "--bare", "-b", "main", "empty.git"]);
+      return join(parent, "empty.git");
+    });
+    for (const name of ["here", "other"]) await preparedProject(root, name);
+  };
+
+  /** Goes on where `here` has been pushed with a design in it. */
+  const startPublished = async (): Promise<void> => {
+    const own = root;
+    await rm(own, { recursive: true, force: true });
+    const publish = async (folder: string): Promise<string> => {
+      await start(folder);
+      await ask("here", "PUT", { url: there });
+      await writeProjectFile(root, "here", "a.slate", design("#ffffff"));
+      expect(await ask<Exchange>("here", "POST", undefined, "/push")).toMatchObject({ pushed: 2 });
+      return folder;
+    };
+    await copyOf(own, publish, "published");
+    workIn(own);
+    await git(join(root, "here"), ["remote", "set-url", "origin", there]);
+  };
+
+  beforeEach(async () => start(await mkdtemp(join(tmpdir(), "slate-remote-"))));
   afterEach(() => rm(root, { recursive: true, force: true }));
 
   /** A second copy of the project, as somebody else has it. */
@@ -97,15 +122,12 @@ describe("pushing a project", () => {
   });
 
   test("the workspace settings stay here", async () => {
-    await ask("here", "PUT", { url: there });
-    await ask("here", "POST", undefined, "/push");
+    await startPublished();
     expect((await git(there, ["ls-tree", "--name-only", "main"])).stdout).not.toContain(".slate-workspace.json");
   });
 
   test("brings in what others pushed before pushing", async () => {
-    await ask("here", "PUT", { url: there });
-    await writeProjectFile(root, "here", "a.slate", design("#ffffff"));
-    await ask("here", "POST", undefined, "/push");
+    await startPublished();
     await copyOfOthers();
     await writeProjectFile(root, "theirs", "b.slate", design("#000000", "Theirs"));
     expect(await ask<Exchange>("theirs", "POST", undefined, "/push")).toMatchObject({ pushed: 1 });
@@ -117,9 +139,7 @@ describe("pushing a project", () => {
   });
 
   test("leaves the project alone when both changed the same place", async () => {
-    await ask("here", "PUT", { url: there });
-    await writeProjectFile(root, "here", "a.slate", design("#ffffff"));
-    await ask("here", "POST", undefined, "/push");
+    await startPublished();
     await copyOfOthers();
     await writeProjectFile(root, "theirs", "a.slate", design("#000000"));
     await ask("theirs", "POST", undefined, "/push");
@@ -131,8 +151,7 @@ describe("pushing a project", () => {
   });
 
   test("does not mix with a branch that holds something else", async () => {
-    await ask("here", "PUT", { url: there });
-    await ask("here", "POST", undefined, "/push");
+    await startPublished();
     await writeProjectFile(root, "other", "x.slate", design("#123456"));
     await ask("other", "PUT", { url: there });
     expect((await ask("other", "POST", undefined, "/push")).error).toContain("already holds something else");
@@ -141,8 +160,7 @@ describe("pushing a project", () => {
   });
 
   test("suggests the repository a project came from, on a branch of its own", async () => {
-    await ask("here", "PUT", { url: there });
-    await ask("here", "POST", undefined, "/push");
+    await startPublished();
     await git(root, ["clone", "-q", there, join(root, "cloned")]);
     expect(await ask("cloned")).toMatchObject({ url: null, suggested: there, branch: "slate-designs" });
   });

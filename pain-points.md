@@ -84,9 +84,9 @@ and the speed of large designs in [docs/performance.md](docs/performance.md#larg
 21. **Fixed.** One scenario of the benchmark measures nothing: `checks panel` takes 0.001 ms, because the panel sees the same
     findings and returns early, and so do the screens and the overview. Now each of them gets something new in every run and
     has a cached scenario beside it, and the benchmark fails and names a scenario that does nothing.
-22. **The slow tests are very slow on Windows.** The server suite took 141 s and the end-to-end suite 115 s side by side; both
-    start many git processes. The groups have names now (`test:unit`, `test:server`, `test:e2e`). Fix that remains: reuse a
-    prepared repository instead of making one for each test.
+22. **Fixed.** The slow tests are very slow on Windows: the server suite took 141 s and the end-to-end suite 115 s side by
+    side, because both start many git processes. Now they copy prepared repositories, and saving, restoring and pushing ask
+    git less often: 467 processes instead of 1,132 in the four suites that use git.
 23. **Fixed.** A trial of the Claude setup changed the real `~/.claude.json` of the machine, because a started program did not
     see a changed `process.env`. Now every suite has a temporary home, and fails when it starts a program with the real one.
 
