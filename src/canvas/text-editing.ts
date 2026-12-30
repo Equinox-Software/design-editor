@@ -3,6 +3,7 @@
 import { instanceAround } from "../core/components/instances.ts";
 import { findNode } from "../core/design/model.ts";
 import type { Editor } from "../core/editing/state.ts";
+import { relabelElement } from "../core/jsonforms/nodes.ts";
 
 export function enterTextEdit(editor: Editor, id: string): void {
   editor.editingId = id;
@@ -120,11 +121,13 @@ export function commitTextEdit(editor: Editor, id: string, extras: readonly Elem
   editor.update((doc) => {
     const target = findNode(doc.root, id);
     if (!target) return;
+    const isCopied = instanceAround(doc, id) !== null;
+    const isLabel = !isCopied && text !== target.text && relabelElement(doc, target, text);
     target.text = text;
     delete target.runs;
     // In a copy the main version decides names and sizes.
-    if (instanceAround(doc, id)) return;
-    if (text.trim()) target.name = text.trim().slice(0, 40);
+    if (isCopied) return;
+    if (text.trim() && (!isLabel || target.jsonforms)) target.name = text.trim().slice(0, 40);
     target.h = Math.max(target.h, measuredHeight || target.h);
   });
 }

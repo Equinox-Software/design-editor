@@ -1,9 +1,19 @@
 // Draws a form as layers, and keeps them in step with their schema.
 
 import { wrapLines } from "../geometry/layout.ts";
-import { createDoc, createNode, type DesignDoc, type DesignNode, type JsonFormsElement } from "../design/model.ts";
+import { createDoc, createNode, findParent, type DesignDoc, type DesignNode, type JsonFormsElement } from "../design/model.ts";
 import { drawFormControl, isFormControl } from "./form-layout.ts";
-import { controlInfo, type ControlKind, isLayoutElement, isModulePage, type Messages, readElements, stripElements, translate } from "./controls.ts";
+import {
+  controlInfo,
+  type ControlKind,
+  formContext,
+  isLayoutElement,
+  isModulePage,
+  type Messages,
+  readElements,
+  stripElements,
+  translate,
+} from "./controls.ts";
 import { isObject } from "./schema.ts";
 import { importUiModule, isUiModule } from "./ui-module.ts";
 
@@ -25,8 +35,13 @@ function controlWidth(kind: ControlKind): number {
 
 const hasLabelNode = (type: string): boolean => type.endsWith("Group") || type === "Category";
 
-/** Keeps a Group/Category's decorative label in sync with its metadata. */
+/** Keeps the text of a Label and the decorative label of a Group/Category in sync with their metadata. */
 export function refreshLabelNode(node: DesignNode, messages?: Messages): void {
+  if (node.type === "text" && node.jsonforms?.type === "Label") {
+    node.text = translate(String(node.jsonforms.text ?? node.jsonforms.label ?? ""), messages);
+    node.name = node.text || "Label";
+    return;
+  }
   if (!node.jsonforms || !hasLabelNode(node.jsonforms.type) || isModulePage(node.jsonforms)) return;
   const label = typeof node.jsonforms.label === "string" ? translate(node.jsonforms.label, messages) : "";
   const bar = node.children.find((child) => child.name === "Header" && !child.jsonforms);
@@ -45,6 +60,31 @@ export function refreshLabelNode(node: DesignNode, messages?: Messages): void {
   } else {
     node.children.unshift(textNode("Label", label, 0, 0, 240, 18, { fontSize: 13, fontWeight: 600 }));
   }
+}
+
+/** Takes a text edited on the canvas over into the element that shows it; false when it is only decoration. */
+export function relabelElement(doc: DesignDoc, node: DesignNode, content: string): boolean {
+  if (node.jsonforms) {
+    if (node.jsonforms.type !== "Label") return false;
+    node.jsonforms[typeof node.jsonforms.text === "string" ? "text" : "label"] = content;
+    return true;
+  }
+  let owner = findParent(doc.root, node.id);
+  while (owner && !owner.jsonforms) owner = findParent(doc.root, owner.id);
+  if (!owner?.jsonforms || isModulePage(owner.jsonforms)) return false;
+  const { dataSchema, messages } = formContext(doc, owner.id);
+  const element = owner.jsonforms;
+  const labelOf = (value: unknown): string | undefined => (typeof value === "string" ? translate(value, messages) : undefined);
+  const columns = isObject(element.options) && Array.isArray(element.options.columns) ? element.options.columns.filter(isObject) : [];
+  const column = columns.find(({ label }) => labelOf(label) === node.text);
+  const shown = element.type === "Control" ? controlInfo(element, dataSchema, messages).label : labelOf(element.label);
+  const label = content.replace(/\*$/, "").trim();
+  if (column) column.label = label;
+  else if (shown && node.text.replace(/\*$/, "") === shown) {
+    element.label = label;
+    if (owner.name === shown) owner.name = label || element.type;
+  } else return false;
+  return true;
 }
 
 /** Rebuilds a control's decorative children and size from its metadata. */

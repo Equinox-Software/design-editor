@@ -31,6 +31,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 - **Fields of a form** are picked as a whole, and a layer dropped on one lands beside it instead of inside it.
 - **A new field in a search** is no longer reported as a field of another resource.
 - **Long titles in server-driven forms** - tables and the navigation make room for them instead of cutting them off.
+- **Texts of a form edited on the canvas** are part of its export: labels of fields, groups, buttons and columns.
 
 ## 2026-12-30 · Updates and connections
 

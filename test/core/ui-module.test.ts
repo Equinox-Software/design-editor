@@ -9,7 +9,7 @@ import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { exportJsonFormsBundle, jsonformsIssues, readJsonFormsBundle } from "../../src/core/jsonforms/bundle.ts";
 import { formContext } from "../../src/core/jsonforms/controls.ts";
 import { moduleIcon } from "../../src/core/jsonforms/module-parts.ts";
-import { importJsonForms } from "../../src/core/jsonforms/nodes.ts";
+import { importJsonForms, refreshLabelNode, relabelElement } from "../../src/core/jsonforms/nodes.ts";
 import { adoptCanvasEdits, bindPage, leadsTo, pageAt, redrawModuleElement, refreshUiModule } from "../../src/core/jsonforms/ui-module.ts";
 import { createNode, type DesignDoc, type DesignNode, type JsonFormsElement, walkNodes } from "../../src/core/design/model.ts";
 
@@ -281,5 +281,30 @@ describe("texts of a module", () => {
       options!.columns = Array.from({ length: count }, (_all, index) => ({ ...column, renderer: "date", label: `Commission per storehouse ${index}` }));
       expect(designChecks(open(file)).filter(({ rule }) => rule === "text-cut")).toEqual([]);
     }
+  });
+
+  test("edited on the canvas end up in the module", () => {
+    const doc = open();
+    const textOf = (text: string): DesignNode => all(doc, (node) => node.type === "text" && node.text === text)[0];
+    const edit = (from: string, to: string): void => {
+      const node = textOf(from);
+      expect(relabelElement(doc, node, to)).toBe(true);
+      node.text = to;
+    };
+    edit("Item", "Find by");
+    edit("Show history", "Changes");
+    edit("{item.id} {item.name}", "{item.name}");
+    edit("Created on", "Since");
+    const text = JSON.stringify(exported(doc));
+    for (const label of ['"label":"Find by"', '"label":"Changes"', '"text":"{item.name}"', '"label":"Since"']) expect(text).toContain(label);
+    expect(relabelElement(doc, textOf("Text 1"), "Bolt")).toBe(false);
+  });
+
+  test("of a label follow its element", () => {
+    const doc = open();
+    const label = bound(doc, "Label");
+    label.jsonforms!.text = "{item.name}";
+    refreshLabelNode(label);
+    expect(label.text).toBe("{item.name}");
   });
 });
