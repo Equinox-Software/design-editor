@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { bpmnXml } from "../../src/exchange/bpmn.ts";
 import { readFlow } from "../../src/core/flow.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
+import { createDoc, createNode } from "../../src/core/model.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { screenMapOf } from "../../src/exchange/screen-map.ts";
 import {
@@ -39,6 +40,22 @@ frame "Login" 0 0 320 480 {
   }
 }
 `;
+
+test("looks at each text of a design a few times, however many there are", () => {
+  const readsPerText = (count: number): number => {
+    const design = createDoc("Many");
+    let reads = 0;
+    const texts = Array.from({ length: count }, (_, index) => {
+      const node = createNode("text", { text: `Text ${index}`, name: `Text ${index}` });
+      const { id } = node;
+      return Object.defineProperty(node, "id", { get: () => ((reads += 1), id) });
+    });
+    design.root.push(createNode("frame", { name: "Home", children: texts }));
+    expect(textRows(design)).toHaveLength(count);
+    return reads / count;
+  };
+  expect(readsPerText(400)).toBe(readsPerText(20));
+});
 
 describe("translations", () => {
   test("languages, keys and texts survive a round trip", () => {

@@ -95,13 +95,14 @@ export function textRows(doc: DesignDoc): TextRow[] {
   const layers = textLayers(doc);
   const byId = new Map(layers.map(({ node }) => [node.id, node]));
   const rows = new Map<string, TextRow>();
-  const place = (wanted: string, { node, screen }: TextLayer): void => {
+  const place = (wanted: string, { node, screen }: TextLayer): string => {
     const source = textOfNode(node);
     let key = wanted;
     for (let count = 2; rows.has(key) && rows.get(key)!.source !== source; count += 1) key = `${wanted}${count}`;
     const row = rows.get(key);
     if (row) row.nodeIds.push(node.id);
     else rows.set(key, { key, source, nodeIds: [node.id], screen });
+    return key;
   };
   for (const [key, source] of Object.entries(doc.jsonforms?.messages ?? {})) rows.set(key, { key, source, nodeIds: [], screen: "Form" });
   const open: TextLayer[] = [];
@@ -119,8 +120,8 @@ export function textRows(doc: DesignDoc): TextRow[] {
   for (const layer of open) {
     const origin = originOf(layer);
     const own = byId.get(origin)?.textKey ?? parts.get(origin) ?? suggestKey(layer.screen, layer.node.name);
-    place(own, layer);
-    if (!parts.has(origin)) parts.set(origin, [...rows.values()].find((row) => row.nodeIds.includes(layer.node.id))!.key);
+    const key = place(own, layer);
+    if (!parts.has(origin)) parts.set(origin, key);
   }
   const order = new Map(layers.map(({ node }, index) => [node.id, index]));
   const first = (row: TextRow): number => order.get(row.nodeIds[0]) ?? layers.length;
