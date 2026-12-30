@@ -156,6 +156,28 @@ describe("panel caching", () => {
     expect(container.textContent).toContain("#222222");
   });
 
+  test("overview shows a large design in portions, and only the latest one", async () => {
+    const editor = makeEditor();
+    const addTexts = (fill: string): void =>
+      editor.update((doc) => {
+        doc.root[0].children = Array.from({ length: 800 }, () => createNode("text", { name: "Many", text: "a", textColor: fill }));
+      });
+    addTexts("#123456");
+    const container = div();
+    renderOverview(editor, container, () => {});
+    const chips = (): number => container.querySelectorAll(".usage-chip").length;
+    expect(chips()).toBeWithin(1, 181);
+
+    addTexts("#654321");
+    renderOverview(editor, container, () => {});
+    for (let turn = 0; turn < 200 && chips() < 1602; turn += 1) await Bun.sleep(5);
+    expect(container.textContent).toContain("#654321");
+    expect(container.textContent).not.toContain("#123456");
+    const [colors, , elements] = [...container.querySelectorAll(".overview-section")].map((section) => section.querySelectorAll(".usage-chip").length);
+    expect(colors).toBeGreaterThanOrEqual(800);
+    expect(elements).toBe(800);
+  });
+
   test("comments reuse DOM when unrelated document edits bump the revision", () => {
     const editor = makeEditor();
     editor.comments.push({ id: "c1", x: 0, y: 0, author: "You", resolved: false, text: "note" });

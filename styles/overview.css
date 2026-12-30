@@ -100,9 +100,15 @@
 .usage-list {
   margin-top: 3px;
   padding-left: 21px;
+}
+
+.usage-part {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  content-visibility: auto;
+  /* Room for the focus ring of the first and last row. */
+  overflow-clip-margin: 4px;
 }
 
 .usage-screen {
