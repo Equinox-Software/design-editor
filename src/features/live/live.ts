@@ -257,7 +257,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
       const win = elements.frame.contentWindow;
       try {
         const doc = win?.document;
-        if (!win || !doc || !doc.body) throw new Error("no document");
+        if (!win || !doc?.body) throw new Error("no document");
         if (doc.body.dataset.slateLiveError) {
           setStatus("could not reach the page - is the dev server running?", "error");
           return;

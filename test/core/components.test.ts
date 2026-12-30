@@ -1,5 +1,5 @@
 import { createComponentLayer } from "../../src/core/component-layers.ts";
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import {
   COMPONENTS,
   componentsFor,

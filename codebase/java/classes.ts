@@ -69,7 +69,7 @@ export class JavaClasses {
   lineage(cls: ClassInfo): { chain: ClassInfo[]; base: string | null } {
     const chain = [cls];
     for (;;) {
-      const last = chain[chain.length - 1];
+      const last = chain.at(-1)!;
       const parent = this.parentOf(last);
       if (!parent || chain.includes(parent)) return { chain, base: last.decl.parent };
       chain.push(parent);

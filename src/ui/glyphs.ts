@@ -134,6 +134,6 @@ export function glyphButton(className: string, name: Glyph, label: string, title
 export function showPageGlyphs(root: ParentNode): void {
   for (const button of root.querySelectorAll<HTMLButtonElement>("button[data-glyph]")) {
     const name = button.dataset.glyph!;
-    if (isGlyph(name)) showGlyph(button, name, button.getAttribute("aria-label") ?? button.textContent!.trim());
+    if (isGlyph(name)) showGlyph(button, name, button.getAttribute("aria-label") ?? button.textContent.trim());
   }
 }

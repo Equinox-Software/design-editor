@@ -4,29 +4,28 @@ import type { PageCapture } from "../../src/shared/live-protocol.ts";
 import { createDoc, createNode, findNode } from "../../src/core/model.ts";
 
 const PICTURE = "data:image/png;base64,AAAA";
-const page = (): PageCapture =>
-  ({
-    title: "Orders",
-    width: 1000,
-    height: 700,
-    background: "#FAFAFA",
-    isCut: false,
-    layers: [
-      {
-        kind: "box",
-        name: "Card",
-        x: 10,
-        y: 20,
-        w: 300,
-        h: 100,
-        fill: "#FFFFFF",
-        radius: 4,
-        border: { color: "#CCCCCC", width: 1 },
-        children: [{ kind: "text", name: "Total", x: 8, y: 8, w: 60, h: 20, text: "Total", fontSize: 14, fontWeight: 700, color: "#222222", align: "left" }],
-      },
-      { kind: "image", name: "Logo", x: 400, y: 0, w: 64, h: 64, fill: "#E3E6EC", source: "http://localhost:3000/logo.png" },
-    ],
-  }) as PageCapture;
+const page = (): PageCapture => ({
+  title: "Orders",
+  width: 1000,
+  height: 700,
+  background: "#FAFAFA",
+  isCut: false,
+  layers: [
+    {
+      kind: "box",
+      name: "Card",
+      x: 10,
+      y: 20,
+      w: 300,
+      h: 100,
+      fill: "#FFFFFF",
+      radius: 4,
+      border: { color: "#CCCCCC", width: 1 },
+      children: [{ kind: "text", name: "Total", x: 8, y: 8, w: 60, h: 20, text: "Total", fontSize: 14, fontWeight: 700, color: "#222222", align: "left" }],
+    },
+    { kind: "image", name: "Logo", x: 400, y: 0, w: 64, h: 64, fill: "#E3E6EC", source: "http://localhost:3000/logo.png" },
+  ],
+});
 
 describe("capturing a page", () => {
   test("colors of computed styles are read with their opacity", () => {
@@ -78,7 +77,7 @@ describe("capturing a page", () => {
     expect(parseShadow("rgb(10, 20, 30) 1px 2px 3px")).toEqual({ x: 1, y: 2, blur: 3, spread: 0, color: "#0A141E" });
     expect(parseShadow("inset 0 1px 2px #000")).toBeNull();
     expect(parseShadow("none")).toBeNull();
-    const capture = page() as PageCapture;
+    const capture = page();
     capture.url = "http://localhost:3000/orders";
     capture.layers[0].selector = "#orders > .card";
     capture.layers[0].shadow = { x: 0, y: 4, blur: 12, spread: 0, color: "#00000033" };
@@ -140,7 +139,7 @@ describe("binding repeated captures to layers", () => {
     next.layers[0].x = 24;
     next.layers[0].w = 260;
     next.layers[0].shadow = { x: 0, y: 2, blur: 8, spread: 0, color: "#00000022" };
-    (next.layers[0].children as Array<Record<string, unknown>>)[0].text = "Orders · 2";
+    next.layers[0].children![0].text = "Orders · 2";
     next.layers.push({ kind: "box", name: "Footer", selector: "#orders > footer", x: 0, y: 120, w: 400, h: 30, fill: "#EEEEEE" });
     const second = captureIntoDesign(doc, next)!;
     expect(second.updated).toBe(true);

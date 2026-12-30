@@ -29,6 +29,7 @@ export interface GitResult {
 
 export async function git(dir: string, args: string[], timeout?: number): Promise<GitResult> {
   const proc = Bun.spawn(["git", "--no-optional-locks", ...args], {
+    windowsHide: true,
     cwd: dir,
     stdout: "pipe",
     stderr: "pipe",

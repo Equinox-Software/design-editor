@@ -12,8 +12,8 @@ let design = "";
 let broken = "";
 let warn = "";
 
-function cli(args: string[]): { code: number; stdout: string; stderr: string } {
-  const result = Bun.spawnSync([process.execPath, SLATE, ...args], { cwd: dir, stdout: "pipe", stderr: "pipe" });
+function cli(args: string[]): { code: number | null; stdout: string; stderr: string } {
+  const result = Bun.spawnSync([process.execPath, SLATE, ...args], { windowsHide: true, cwd: dir, stdout: "pipe", stderr: "pipe" });
   return { code: result.exitCode, stdout: result.stdout.toString(), stderr: result.stderr.toString() };
 }
 

@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import type { HistoryEntry, ProjectInfo } from "../../src/api/projects.ts";
 import type { ProjectHooks } from "../../src/features/projects/context.ts";
 
 function setupDom(): void {
   const window = new Window();
-  (globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
+  (globalThis as unknown as { document: Document }).document = window.document;
   (globalThis as unknown as { window: unknown }).window = window;
   (globalThis as unknown as { Event: unknown }).Event = window.Event;
 }
@@ -100,14 +100,14 @@ async function setup(overrides: Record<string, () => Response> = {}, extraHooks:
     container,
     {
       openFile: (project, path, text) => opened.push({ project, path, text }),
-      active: () => (opened.length > 0 ? { project: opened[opened.length - 1].project, path: opened[opened.length - 1].path } : null),
+      active: () => (opened.length > 0 ? { project: opened.at(-1)!.project, path: opened.at(-1)!.path } : null),
       toast: (message) => toasts.push(message),
       ...extraHooks,
     },
     { request: fakeFetch(calls, overrides) },
   );
   await view.reload();
-  return { container, calls, opened, toasts, view, wizard: () => document.querySelector(".wizard form") as HTMLElement | null };
+  return { container, calls, opened, toasts, view, wizard: () => document.querySelector<HTMLElement>(".wizard form") };
 }
 
 const click = (element: Element | null | undefined): void => {
@@ -116,8 +116,7 @@ const click = (element: Element | null | undefined): void => {
 };
 
 const button = (scope: ParentNode, label: string): HTMLButtonElement | undefined =>
-  [...scope.querySelectorAll("button")].find((candidate) => candidate.textContent === label || candidate.getAttribute("aria-label") === label) as
-    HTMLButtonElement | undefined;
+  [...scope.querySelectorAll("button")].find((candidate) => candidate.textContent === label || candidate.getAttribute("aria-label") === label);
 
 describe("projects view", () => {
   beforeEach(() => {
@@ -229,7 +228,7 @@ describe("projects view", () => {
 
     click(dialog.querySelector(".folder-row"));
     await flush();
-    expect(h.calls.filter((call) => call.url.startsWith("api/fs/browse")).length).toBe(2);
+    expect(h.calls.filter((call) => call.url.startsWith("api/fs/browse"))).toHaveLength(2);
 
     dialog.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("submit"));
     await flush();
@@ -279,9 +278,9 @@ describe("projects view", () => {
     const view = createProjectsView(container, { openFile: () => {}, active: () => null, toast: () => {} }, { request });
     const loading = view.reload();
     expect(container.querySelector(".skeleton-projects")).toBeTruthy();
-    expect(container.querySelectorAll(".skeleton-card").length).toBe(3);
-    expect(container.querySelectorAll(".skeleton-avatar").length).toBe(3);
-    expect(container.querySelectorAll(".skeleton-files").length).toBe(3);
+    expect(container.querySelectorAll(".skeleton-card")).toHaveLength(3);
+    expect(container.querySelectorAll(".skeleton-avatar")).toHaveLength(3);
+    expect(container.querySelectorAll(".skeleton-files")).toHaveLength(3);
     finish!(Response.json({ root: "/workspace", templates: [], projects: [PROJECT] }));
     await loading;
     expect(container.querySelector(".skeleton-projects")).toBeNull();
@@ -477,7 +476,7 @@ describe("managing projects", () => {
     openDialog().querySelector("input")!.value = name;
     openDialog()
       .querySelector("form")!
-      .dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("submit") as unknown as Event);
+      .dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("submit"));
     await flush();
   };
   const pick = async (h: Harness, more: string, label: string): Promise<void> => {
@@ -558,7 +557,7 @@ describe("managing projects", () => {
     const search = h.container.querySelector<HTMLInputElement>(".projects-search")!;
     const find = (query: string): void => {
       search.value = query;
-      search.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("input") as unknown as Event);
+      search.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("input"));
     };
     find("gamma-2");
     expect([names(), h.container.querySelectorAll(".project-file").length]).toEqual([["gamma"], 1]);
@@ -586,7 +585,7 @@ describe("managing projects", () => {
     expect([...dialog.querySelectorAll(".picked-file > span")].map((entry) => entry.textContent)).toEqual(["order.slate", "b.slate"]);
     expect(dialog.querySelector(".picked-problems")?.textContent).toContain("photo.txt.exe is neither");
     expect(dialog.querySelector<HTMLInputElement>("#wizard-files-name")!.value).toBe("order");
-    dialog.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("submit") as unknown as Event);
+    dialog.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("submit"));
     await flush();
     const body = JSON.parse(h.calls.find((call) => call.url === "api/projects/import")!.body) as {
       kind: string;
@@ -604,7 +603,7 @@ describe("managing projects", () => {
     const type = (id: string, value: string): void => {
       const input = dialog.querySelector<HTMLInputElement>(id)!;
       input.value = value;
-      input.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("input") as unknown as Event);
+      input.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("input"));
     };
     type("#wizard-git-url", "https://example.com/team/demo.git");
     expect(dialog.querySelector<HTMLInputElement>("#wizard-git-name")!.value).toBe("demo");

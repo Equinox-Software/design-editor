@@ -111,7 +111,7 @@ export async function smokeServer(input: string, options: SmokeOptions = {}): Pr
     assert(typeof network.localUrl === "string" && network.localUrl.startsWith("http"), "api/network should return a localUrl");
     assert(Array.isArray(network.networkUrls), "api/network should return networkUrls");
     if (options.requireNetwork) {
-      assert(network.shared === true && network.networkUrls!.length > 0, "api/network should advertise a LAN address when started with --host");
+      assert(network.shared === true && network.networkUrls.length > 0, "api/network should advertise a LAN address when started with --host");
     }
     pass("api/network");
 
@@ -219,7 +219,7 @@ export async function smokeExecutable(
   };
   // An AppImage runs the app in a child process, which has to stop as well.
   const isPosix = process.platform !== "win32";
-  const proc = Bun.spawn([exe, ...(options.args ?? [])], { env, stdout: "pipe", stderr: "pipe", detached: isPosix });
+  const proc = Bun.spawn([exe, ...(options.args ?? [])], { env, stdout: "pipe", stderr: "pipe", detached: isPosix, windowsHide: true });
   const decoder = new TextDecoder();
   let log = "";
   let stdoutText = "";
@@ -245,8 +245,8 @@ export async function smokeExecutable(
       }
     }
   };
-  void collect(proc.stdout as ReadableStream<Uint8Array>, true);
-  void collect(proc.stderr as ReadableStream<Uint8Array>, false);
+  void collect(proc.stdout, true);
+  void collect(proc.stderr, false);
   const timeoutMs = options.timeoutMs ?? 20_000;
   const timer = setTimeout(() => {
     if (fail) {

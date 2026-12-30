@@ -129,7 +129,7 @@ describe("renderMarkdown extended", () => {
   test("hands mermaid blocks to the renderer and falls back to code", () => {
     const source = "flowchart TD\n  A --> B";
     const calls: string[] = [];
-    const html = renderMarkdown("```mermaid\n" + source + "\n```", {
+    const html = renderMarkdown(`\`\`\`mermaid\n${source}\n\`\`\``, {
       mermaid: (code) => {
         calls.push(code);
         return '<svg class="diagram"></svg>';
@@ -138,7 +138,7 @@ describe("renderMarkdown extended", () => {
     expect(calls).toEqual([source]);
     expect(html).toBe('<div class="mermaid-block"><svg class="diagram"></svg></div>');
 
-    const fallback = renderMarkdown("```mermaid\n" + source + "\n```", { mermaid: () => null });
+    const fallback = renderMarkdown(`\`\`\`mermaid\n${source}\n\`\`\``, { mermaid: () => null });
     expect(fallback).toBe(`<pre><code class="language-mermaid">${source.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code></pre>`);
     // Without an option, mermaid is just another language.
     expect(renderMarkdown("```mermaid\nA\n```")).toContain('class="language-mermaid"');

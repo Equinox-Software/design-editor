@@ -563,7 +563,7 @@ class Parser {
     const body: Stmt[] = [];
     if (this.take("(")) {
       while (!this.is(")")) {
-        body.push(...(this.declaration() ?? [{ k: "expr", expr: this.expression() } as Stmt]));
+        body.push(...(this.declaration() ?? [{ k: "expr" as const, expr: this.expression() }]));
         if (!this.take(";")) break;
       }
       this.expect(")");
@@ -587,7 +587,7 @@ class Parser {
       }
       const type = this.type();
       if (this.token.kind !== "id" || !["=", ";", ",", "["].includes(this.peek().text)) return null;
-      return this.variables(this.identifier()).map((variable) => ({ k: "var", type, ...variable }) as Stmt);
+      return this.variables(this.identifier()).map((variable) => ({ k: "var" as const, type, ...variable }));
     });
   }
 

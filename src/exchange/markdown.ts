@@ -171,7 +171,7 @@ function renderList(lines: string[], start: number, options: MarkdownOptions): {
     }
     if (item && item.indent > base) {
       // A nested item belongs to the current item, dedented to its own level.
-      items[items.length - 1].push(line.slice(base + 2));
+      items.at(-1)!.push(line.slice(base + 2));
       index++;
       continue;
     }
@@ -180,7 +180,7 @@ function renderList(lines: string[], start: number, options: MarkdownOptions): {
       while (next < lines.length && lines[next].trim() === "") next++;
       const following = next < lines.length ? matchList(lines[next]) : null;
       if (following && following.indent >= base) {
-        items[items.length - 1].push("");
+        items.at(-1)!.push("");
         index++;
         continue;
       }
@@ -188,7 +188,7 @@ function renderList(lines: string[], start: number, options: MarkdownOptions): {
     }
     if (/^\s+/.test(line)) {
       const spaces = line.match(/^\s*/)![0].length;
-      items[items.length - 1].push(line.slice(Math.min(base + 2, spaces)));
+      items.at(-1)!.push(line.slice(Math.min(base + 2, spaces)));
       index++;
       continue;
     }
@@ -251,7 +251,7 @@ function renderBlocks(lines: string[], options: MarkdownOptions): string {
         code.push(lines[i].replace(/^ {4}/, ""));
         i++;
       }
-      while (code.length > 0 && code[code.length - 1].trim() === "") code.pop();
+      while (code.length > 0 && code.at(-1)!.trim() === "") code.pop();
       out.push(codeBlock(code.join("\n"), ""));
       continue;
     }

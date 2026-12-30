@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { createSetup } from "../../src/features/setup/setup.ts";
 import type { ToolId, ToolInfo } from "../../src/shared/tools.ts";
 
 const window = new Window();
 Object.assign(globalThis, { document: window.document, window, Event: window.Event });
-const page = window.document as unknown as Document;
+const page = window.document;
 
 beforeEach(() => page.body.replaceChildren());
 
@@ -64,7 +64,7 @@ describe("offering missing programs", () => {
     void setup.offer(["git", "latex"], "Set up");
     const git = (await dialog()).querySelector("input")!;
     git.checked = false;
-    git.dispatchEvent(new window.Event("change", { bubbles: true }) as unknown as Event);
+    git.dispatchEvent(new window.Event("change", { bubbles: true }));
     await press("Install");
     expect(asked).toEqual(["latex"]);
   });

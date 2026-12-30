@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import type { ProjectInfo } from "../../src/api/projects.ts";
 import type { ComponentId, Framework } from "../../src/core/components.ts";
 import { createDoc, createNode } from "../../src/core/model.ts";
@@ -33,7 +33,7 @@ test("the kit follows the framework, finds by name and says what is not there", 
 
   const search = body.querySelector<HTMLInputElement>(".kit-search")!;
   search.value = "stepper";
-  search.dispatchEvent(new window.Event("input") as unknown as Event);
+  search.dispatchEvent(new window.Event("input"));
   expect([...body.querySelectorAll<HTMLElement>(".kit-item:not(.hidden)")].map((shown) => shown.dataset.component)).toEqual(["stepper"]);
 
   framework = "egui";
@@ -48,7 +48,7 @@ test("switching the framework warns about what the designs use and what the Libr
   Object.assign(window.HTMLDialogElement.prototype, {
     showModal() {},
     close(this: HTMLElement) {
-      this.dispatchEvent(new window.Event("close") as unknown as Event);
+      this.dispatchEvent(new window.Event("close"));
     },
   });
   const editor = new Editor(createDoc());

@@ -445,7 +445,7 @@ function starterField(templates: ProjectTemplate[], choices: Choices): HTMLEleme
   none.value = "";
   select.append(none);
   for (const { category, items } of groupTemplates(templates)) {
-    const group = el("optgroup") as HTMLOptGroupElement;
+    const group = el("optgroup");
     group.label = category.label;
     for (const { id, label } of items) {
       const option = el("option", "", label);

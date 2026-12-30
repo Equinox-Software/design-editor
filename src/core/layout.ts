@@ -193,7 +193,7 @@ export function wrapLines(children: DesignNode[], innerWidth: number, gap: numbe
   const lines: DesignNode[][] = [];
   let used = 0;
   for (const child of children) {
-    const line = lines[lines.length - 1];
+    const line = lines.at(-1);
     if (line && used + gap + child.w <= innerWidth + 0.5) {
       line.push(child);
       used += gap + child.w;

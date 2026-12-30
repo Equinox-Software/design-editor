@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { createDoc, createNode, findNode } from "../../src/core/model.ts";
 import { Editor } from "../../src/core/state.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
-const doc = window.document as unknown as Document;
+const doc = window.document;
 Object.assign(globalThis, {
   window,
   document: doc,
@@ -62,6 +62,7 @@ function setup() {
       jump: (id) => jumps.push(id),
       save: async () => true,
       refresh: async () => {},
+      finished: () => {},
     },
   );
   editor.onChange(view.render);
@@ -120,7 +121,7 @@ describe("agent starter prompts, per-change choices and task history", () => {
   test("saved tasks appear in the task history and can be undone", () => {
     const { editor, byId } = setup();
     editor.select(["box"]);
-    byId("input").value = "Make this box interactive";
+    byId<HTMLTextAreaElement>("input").value = "Make this box interactive";
     byId("task").click();
     const item = byId("history").querySelector<HTMLElement>(".agent-history-item")!;
     expect(item.querySelector(".agent-history-title")?.textContent).toBe("Make this box interactive");

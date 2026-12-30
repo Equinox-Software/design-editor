@@ -22,7 +22,7 @@ export function renderScreenInspector(editor: Editor, container: HTMLElement, no
     svg.setAttribute("role", "group");
     svg.setAttribute("aria-label", `Where ${screenIdOf(node)} sits among the screens`);
     svg.querySelectorAll<SVGGElement>(".map-screen").forEach((card) => {
-      const id = card.querySelector("title")!.textContent!;
+      const id = card.querySelector("title")!.textContent;
       if (id === screenIdOf(node)) return;
       card.setAttribute("role", "button");
       card.setAttribute("tabindex", "0");

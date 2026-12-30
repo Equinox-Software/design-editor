@@ -79,7 +79,7 @@ export function hexColor(value: string): [number, number, number] | null {
   const match = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(value.trim());
   if (!match) return null;
   const hex = match[1].length === 3 ? [...match[1]].map((char) => char + char).join("") : match[1];
-  return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
+  return [Number.parseInt(hex.slice(0, 2), 16), Number.parseInt(hex.slice(2, 4), 16), Number.parseInt(hex.slice(4, 6), 16)];
 }
 
 const indent = (depth: number): string => "    ".repeat(depth);
@@ -214,7 +214,7 @@ export function exportEgui(doc: DesignDoc): string {
         .replace(/^([0-9])/, "_$1") || "TOKEN";
     lines.push(`pub const ${constant}: egui::Color32 = egui::Color32::from_rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]});`);
   }
-  if (lines[lines.length - 1] !== "") lines.push("");
+  if (lines.at(-1) !== "") lines.push("");
 
   const screens: Array<{ node: DesignNode; fn: string }> = [];
   const used = new Set<string>();
@@ -253,7 +253,7 @@ export function exportEgui(doc: DesignDoc): string {
     lines.push("}");
   }
 
-  while (lines.length > 0 && lines[lines.length - 1] === "") lines.pop();
+  while (lines.length > 0 && lines.at(-1) === "") lines.pop();
   return `${lines.join("\n")}\n`;
 }
 
@@ -276,7 +276,7 @@ function stringLiteral(text: string): string | null {
   const match = /"((?:[^"\\]|\\.)*)"/.exec(text);
   if (!match) return null;
   return match[1].replace(/\\(u\{([0-9a-f]+)\}|.)/gi, (_all, code: string, hex?: string) => {
-    if (hex) return String.fromCodePoint(parseInt(hex, 16));
+    if (hex) return String.fromCodePoint(Number.parseInt(hex, 16));
     if (code === "n") return "\n";
     if (code === "t") return "\t";
     if (code === "r") return "\r";

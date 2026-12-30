@@ -5,7 +5,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
-import type { DesignDoc, JsonFormsElement } from "../src/core/model.ts";
+import type { DesignDoc } from "../src/core/model.ts";
 import { parseDesign } from "../src/core/format/parse.ts";
 import { serializeDesign } from "../src/core/format/serialize.ts";
 import { parseWithLibraries } from "../src/core/library.ts";
@@ -369,7 +369,7 @@ async function commandConvert(args: string[], io: CliIo, cwd: string): Promise<n
     let messages = bundle.messages;
     if (options.values.has("messages")) messages = await readMessagesFile(cwd, options.values.get("messages")!);
     const name = options.values.get("name") ?? (basename(input).replace(/(?:\.ui)?\.json$/i, "") || "JSONForms");
-    const doc = importJsonForms(bundle.uiSchema as JsonFormsElement, data, name, messages, bundle.formatVersion);
+    const doc = importJsonForms(bundle.uiSchema, data, name, messages, bundle.formatVersion);
     await outputText(io, cwd, out, serializeDesign(doc));
     return 0;
   }

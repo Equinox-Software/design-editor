@@ -253,7 +253,7 @@ function gridSpans(element: JsonFormsElement, children: JsonFormsElement[]): num
   const common = [lg, md, sm, xs].find((entry) => typeof entry === "number");
   const share = Math.max(1, Math.round(GRID_COLUMNS / Math.max(1, children.length)));
   return children.map((child, index) => {
-    const sizes = { ...(isObject(widths[index]) ? widths[index] : {}), ...optionsOf(child) } as Options;
+    const sizes: Options = { ...(isObject(widths[index]) ? widths[index] : {}), ...optionsOf(child) };
     const size =
       [sizes.lg, sizes.md, sizes.sm, sizes.xs].find((entry) => typeof entry === "number") ?? (typeof widths[index] === "number" ? widths[index] : undefined);
     return Math.min(GRID_COLUMNS, Math.max(1, Number(size ?? common ?? share)));

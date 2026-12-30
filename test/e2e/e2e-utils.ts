@@ -18,6 +18,7 @@ export async function spawnServe(
   options: { env?: Record<string, string | undefined>; cwd?: string; timeoutMs?: number } = {},
 ): Promise<RunningServe> {
   const proc = Bun.spawn([process.execPath, join(REPO_ROOT, "serve.ts"), ...args], {
+    windowsHide: true,
     cwd: options.cwd ?? REPO_ROOT,
     env: { ...process.env, SLATE_NO_OPEN: "1", SLATE_PROJECTS: join(tmpdir(), "slate-e2e-projects"), ...options.env },
     stdout: "pipe",
@@ -55,8 +56,8 @@ export async function spawnServe(
       // The stream closes when the process is stopped.
     }
   };
-  void collect(proc.stdout as ReadableStream<Uint8Array>, true);
-  void collect(proc.stderr as ReadableStream<Uint8Array>, false);
+  void collect(proc.stdout, true);
+  void collect(proc.stderr, false);
   void proc.exited.then((code) => {
     if (!settled) rejectUrl(new Error(`serve.ts exited with ${code}\n${log}`));
   });
@@ -116,7 +117,7 @@ export async function serveStaticExport(outDir: string): Promise<StaticHost> {
       let path = decodeURIComponent(url.pathname);
       for (const rewrite of config.rewrites) {
         if (rewrite.source.endsWith("/:slug")) {
-          const prefix = rewrite.source.slice(0, -"/:slug".length) + "/";
+          const prefix = `${rewrite.source.slice(0, -"/:slug".length)}/`;
           if (path.startsWith(prefix)) {
             const slug = path.slice(prefix.length);
             if (slug && !slug.includes("/")) {
@@ -141,7 +142,7 @@ export async function serveStaticExport(outDir: string): Promise<StaticHost> {
   return {
     url: `http://localhost:${server.port}/`,
     stop: async () => {
-      server.stop(true);
+      await server.stop(true);
     },
   };
 }

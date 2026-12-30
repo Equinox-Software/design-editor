@@ -1,17 +1,16 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { ask, askName, createDialog } from "../../src/ui/dialog.ts";
 
 const window = new Window();
 Object.assign(globalThis, { document: window.document, window, Event: window.Event });
-const page = window.document as unknown as Document;
+const page = window.document;
 
 beforeEach(() => page.body.replaceChildren());
 
 const open = (): HTMLDialogElement => page.querySelector("dialog")!;
 const cross = (): HTMLButtonElement => open().querySelector(".dialog-close")!;
-const send = (target: Element, type: string): void =>
-  void target.dispatchEvent(new window.Event(type, { bubbles: true, cancelable: true }) as unknown as Event);
+const send = (target: Element, type: string): void => void target.dispatchEvent(new window.Event(type, { bubbles: true, cancelable: true }));
 const clickBeside = (): void => {
   send(open(), "pointerdown");
   send(open(), "click");

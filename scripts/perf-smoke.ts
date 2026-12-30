@@ -93,6 +93,7 @@ interface RunningServer {
 async function startServer(): Promise<RunningServer> {
   const root = resolve(import.meta.dir, "..");
   const proc = Bun.spawn([process.execPath, join(root, "serve.ts"), "--port", "0"], {
+    windowsHide: true,
     cwd: root,
     env: { ...process.env, SLATE_NO_OPEN: "1", SLATE_PROJECTS: join(tmpdir(), "slate-perf-projects") },
     stdout: "pipe",
@@ -119,8 +120,8 @@ async function startServer(): Promise<RunningServer> {
         // Closed when the process stops.
       }
     };
-    void collect(proc.stdout as ReadableStream<Uint8Array>, true);
-    void collect(proc.stderr as ReadableStream<Uint8Array>, false);
+    void collect(proc.stdout, true);
+    void collect(proc.stderr, false);
     void proc.exited.then((code) => {
       clearTimeout(timer);
       rejectUrl(new Error(`serve.ts exited with ${code}\n${log}`));
@@ -311,7 +312,7 @@ async function launchPage(browser: string, url: string, profile: string): Promis
     `--user-data-dir=${profile}`,
     "about:blank",
   ];
-  const proc = Bun.spawn([browser, ...args], { stdout: "pipe", stderr: "pipe" });
+  const proc = Bun.spawn([browser, ...args], { windowsHide: true, stdout: "pipe", stderr: "pipe" });
   let log = "";
   const decoder = new TextDecoder();
   const wsUrl = await new Promise<string>((resolveWs, rejectWs) => {

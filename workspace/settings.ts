@@ -50,7 +50,7 @@ export async function setProjectFramework(root: string, name: string, framework:
 export async function setLook(root: string, name: string, look: unknown): Promise<ProjectInfo> {
   const dir = projectDir(root, name);
   if (!(await exists(dir))) throw new Error(`no project named "${name}"`);
-  if (look !== null && !isLook(look)) throw new Error(`"${look}" is not a look - expected ${LOOKS.map(({ id }) => id).join(", ")}`);
+  if (look !== null && !isLook(look)) throw new Error(`"${String(look)}" is not a look - expected ${LOOKS.map(({ id }) => id).join(", ")}`);
   const { look: _old, ...meta } = await readMeta(dir);
   await writeMeta(dir, look === null ? meta : { ...meta, look });
   return readProject(root, name);

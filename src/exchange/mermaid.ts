@@ -458,7 +458,7 @@ function renderSequence(source: string): string | null {
       stack.push(frame);
       y += 20;
     } else if (item.kind === "else") {
-      const frame = stack[stack.length - 1];
+      const frame = stack.at(-1);
       if (frame) {
         frame.sections.push({ label: item.label || "else", y });
         y += 18;

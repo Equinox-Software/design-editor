@@ -100,7 +100,7 @@ function inline(text: string): string {
   for (const match of text.matchAll(INLINE)) {
     out += tex(text.slice(at, match.index));
     const [whole, strong, alsoStrong, code, emphasis, label, target] = match;
-    if (strong ?? alsoStrong) out += `\\textbf{${inline((strong ?? alsoStrong)!)}}`;
+    if (strong ?? alsoStrong) out += `\\textbf{${inline(strong ?? alsoStrong)}}`;
     else if (code) out += `\\texttt{${tex(code)}}`;
     else if (emphasis) out += `\\emph{${inline(emphasis)}}`;
     else out += link(target, tex(label || target));

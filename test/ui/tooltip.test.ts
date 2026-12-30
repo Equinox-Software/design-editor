@@ -1,17 +1,17 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { installTooltips } from "../../src/ui/tooltip.ts";
 
 function setup() {
   const window = new Window({ width: 800, height: 600, url: "http://localhost/" });
-  const doc = window.document as unknown as Document;
+  const doc = window.document;
   const button = doc.createElement("button");
   button.type = "button";
   button.textContent = "Undo";
   button.setAttribute("title", "Undo (Ctrl+Z)");
   button.setAttribute("aria-label", "Undo");
   doc.body.appendChild(button);
-  const cleanup = installTooltips(doc, window as unknown as Window, { delay: 0 });
+  const cleanup = installTooltips(doc, window, { delay: 0 });
   return { window, doc, button, cleanup };
 }
 

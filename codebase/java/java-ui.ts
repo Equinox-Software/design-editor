@@ -466,7 +466,7 @@ export class JavaUi {
     if (target instanceof Obj) return target.fields.has(name) ? target.fields.get(name) : new Unknown(name);
     if (Array.isArray(target)) return target.length;
     if (isTagged(target, "area")) return name === "x" || name === "width" ? target.w : target.h;
-    if (isTagged(target, "gridData")) return GRID_DATA_FIELDS[name] ? (target[GRID_DATA_FIELDS[name]] as Value) : new Unknown(name);
+    if (isTagged(target, "gridData")) return GRID_DATA_FIELDS[name] ? target[GRID_DATA_FIELDS[name]] : new Unknown(name);
     return new Unknown(name);
   }
 
@@ -540,7 +540,7 @@ export class JavaUi {
   /** What a call outside the sources makes of the pictures, paths and colors it is given. */
   private pictureFrom(name: string, args: Value[], target: Value, cls: ClassInfo): Picture | null {
     const known = args.find((arg) => isTagged(arg, "picture"));
-    if (known) return known as Picture;
+    if (known) return known;
     const path = args.find((arg): arg is string => typeof arg === "string" && IMAGE_FILE.test(arg));
     if (path !== undefined) {
       const loader = target instanceof ClassRef && target.info ? target.info : cls;
@@ -549,7 +549,7 @@ export class JavaUi {
       this.loaded = { picture, count: this.loaded.count + 1 };
       return picture;
     }
-    const color = args.find((arg) => isTagged(arg, "color")) as Color | undefined;
+    const color = args.find((arg): arg is Color => isTagged(arg, "color"));
     if (!color || !IMAGE_MAKER.test(name)) return null;
     const last = args.at(-1);
     const arc = typeof last === "number" ? last : last === true ? 22 : 0;

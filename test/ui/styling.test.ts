@@ -13,7 +13,12 @@ describe("Tailwind and daisyUI", () => {
     const folder = await mkdtemp(join(tmpdir(), "slate-css-"));
     try {
       const out = join(folder, "out.css");
-      const run = Bun.spawn([process.execPath, "run", "tailwindcss", "-i", "styles/tailwind.css", "-o", out], { cwd: root, stdout: "ignore", stderr: "pipe" });
+      const run = Bun.spawn([process.execPath, "run", "tailwindcss", "-i", "styles/tailwind.css", "-o", out], {
+        windowsHide: true,
+        cwd: root,
+        stdout: "ignore",
+        stderr: "pipe",
+      });
       expect(await run.exited).toBe(0);
       expect(lines(await readFile(out, "utf8"))).toBe(lines(await readFile(generatedPath, "utf8")));
     } finally {

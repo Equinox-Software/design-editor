@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { say } from "../../src/ui/alert.ts";
 import { whileBusy } from "../../src/ui/busy.ts";
 
 const before = globalThis.document;
 beforeEach(() => {
-  globalThis.document = new Window().document as unknown as Document;
+  globalThis.document = new Window().document;
 });
 afterEach(() => {
   globalThis.document = before;

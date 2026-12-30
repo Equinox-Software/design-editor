@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { designChecks } from "../../src/core/checks.ts";
 import { createDoc, createNode, type DesignNode, findNode } from "../../src/core/model.ts";
 import { Editor } from "../../src/core/state.ts";
@@ -7,14 +7,13 @@ import { Editor } from "../../src/core/state.ts";
 const window = new Window();
 const names = ["document", "window", "CustomEvent", "Event", "HTMLInputElement", "HTMLTextAreaElement", "localStorage"] as const;
 for (const name of names) (globalThis as Record<string, unknown>)[name] = name === "window" ? window : (window as unknown as Record<string, unknown>)[name];
-const page = window.document as unknown as Document;
+const page = window.document;
 const { attachInspector, renderInspector } = await import("../../src/features/inspector/inspector.ts");
 const { applyFixes, issuesOf, layerIssues, offersFor } = await import("../../src/features/checks/findings.ts");
 const { isEntering } = await import("../../src/ui/keep-focus.ts");
 
-const pointer = (type: string, clientX: number): Event =>
-  Object.assign(new window.Event(type, { bubbles: true }), { button: 0, pointerId: 1, clientX }) as unknown as Event;
-const key = (name: string, shiftKey = false): Event => new window.KeyboardEvent("keydown", { key: name, shiftKey, bubbles: true }) as unknown as Event;
+const pointer = (type: string, clientX: number): Event => Object.assign(new window.Event(type, { bubbles: true }), { button: 0, pointerId: 1, clientX });
+const key = (name: string, shiftKey = false): Event => new window.KeyboardEvent("keydown", { key: name, shiftKey, bubbles: true });
 
 function open(node: DesignNode): { editor: Editor; card: HTMLElement; current: () => DesignNode; input: (label: string) => HTMLInputElement } {
   const design = createDoc("card");
@@ -114,7 +113,7 @@ describe("recommendations", () => {
     const findings = designChecks(design).filter(({ kind }) => kind === "Accessibility");
     const box = layerIssues(design, findings, (fixes) => applyFixes(design, fixes))!;
     box.querySelector("input")!.value = "Oak table";
-    box.querySelector("form")!.dispatchEvent(new window.Event("submit", { cancelable: true }) as unknown as Event);
+    box.querySelector("form")!.dispatchEvent(new window.Event("submit", { cancelable: true }));
     expect(findNode(design.root, picture.id)!.name).toBe("Oak table");
     expect(layerIssues(design, [], () => {})).toBeNull();
   });

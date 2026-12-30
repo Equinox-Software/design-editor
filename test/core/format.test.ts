@@ -57,7 +57,7 @@ describe("parseDesign", () => {
     const doc = parseDesign(SAMPLE);
     expect(doc.name).toBe("Moonbox");
     expect(doc.tokens).toEqual({ surface: "#16181D", ink: "#F5F6F8" });
-    expect(doc.root.length).toBe(1);
+    expect(doc.root).toHaveLength(1);
 
     const screen = doc.root[0];
     expect(screen.type).toBe("frame");
@@ -68,13 +68,13 @@ describe("parseDesign", () => {
     expect(screen.opacity).toBe(0.95);
     expect(screen.border).toEqual({ color: "#FFFFFF22", width: 1 });
     expect(screen.stack).toEqual({ dir: "column", gap: 12, pad: 16 });
-    expect(screen.children.length).toBe(2);
+    expect(screen.children).toHaveLength(2);
 
     const card = screen.children[0];
     expect(card.name).toBe("Card");
     expect([card.x, card.y, card.w, card.h]).toEqual([16, 80, 343, 420]);
     expect(card.visible).toBe(false);
-    expect(card.children.length).toBe(2);
+    expect(card.children).toHaveLength(2);
 
     const headline = card.children[0];
     expect(headline.type).toBe("text");
@@ -158,7 +158,7 @@ frame "A" {
 
 # trailing comment
 `);
-    expect(doc.root.length).toBe(1);
+    expect(doc.root).toHaveLength(1);
     expect(doc.root[0].fill).toBe("#112233");
     expect(doc.root[0].radius).toBe(4);
   });

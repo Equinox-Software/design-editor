@@ -135,7 +135,7 @@ function renderText({ node, font, uppercase }: Dressed, entry: LayoutEntry, ox: 
       const attrs = `x="${fmt(tx)}" y="${fmt(ty)}" font-weight="${weight}" fill="${color}"${segmentFamily}`;
       const content = `<tspan ${attrs}${style?.link ? ' text-decoration="underline"' : ""}>${escapeXml(segment.text)}</tspan>`;
       const safeLink = style?.link && /^(https?:|mailto:|#|\/|\.{0,2}\/)/i.test(style.link);
-      tspans.push(safeLink ? `<a href="${escapeXml(style!.link!)}">${content}</a>` : content);
+      tspans.push(safeLink ? `<a href="${escapeXml(style.link!)}">${content}</a>` : content);
     }
   });
   return `<text font-size="${fmt(node.fontSize)}" font-weight="${node.fontWeight}" fill="${baseFill}"${family}${spacing} text-anchor="${anchor}" xml:space="preserve">${tspans.join("")}</text>`;

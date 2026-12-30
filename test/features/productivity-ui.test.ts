@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { createDoc, createNode, findNode } from "../../src/core/model.ts";
 import { Editor } from "../../src/core/state.ts";
 import { designChecks } from "../../src/core/checks.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
-const doc = window.document as unknown as Document;
+const doc = window.document;
 Object.assign(globalThis, {
   window,
   document: doc,
@@ -94,8 +94,8 @@ describe("color picker", () => {
     design.tokens = { accent: "#FF0000" };
     design.root.push(createNode("frame", { name: "Frame", fill: "#123456" }));
     const editor = new Editor(design);
-    rememberColor("#ABCDEF", window.localStorage as unknown as Storage);
-    expect(recentColors(window.localStorage as unknown as Storage)[0]).toBe("#ABCDEF");
+    rememberColor("#ABCDEF", window.localStorage);
+    expect(recentColors(window.localStorage)[0]).toBe("#ABCDEF");
     expect(documentColors(editor)).toEqual(["#123456"]);
     const picked: string[] = [];
     const field = colorField(editor, "#123456", (value) => picked.push(value));
@@ -157,7 +157,7 @@ describe("save status", () => {
     doc.body.append(button, historyOpen, historyPanel);
     const editor = new Editor(createDoc());
     let dirty = false;
-    let listener: (() => void) | null = null;
+    let listener = (): void => {};
     let saves = 0;
     const session = {
       isDirty: () => dirty,
@@ -168,7 +168,7 @@ describe("save status", () => {
       save: async () => {
         saves += 1;
         dirty = false;
-        listener?.();
+        listener();
         return true;
       },
     };
@@ -186,7 +186,7 @@ describe("save status", () => {
     status = { ...status, keptInBrowser: true, pending: false };
     editor.file = { project: "demo", path: "home.slate", version: "1", saved: null };
     dirty = true;
-    listener?.();
+    listener();
     expect(button.textContent).toBe("Unsaved changes");
     expect(button.dataset.tone).toBe("warning");
     button.click();
@@ -255,9 +255,9 @@ describe("preview play mode", () => {
     const controls = div();
     const themeControls = div();
     const info = div();
-    const back = doc.createElement("button") as HTMLButtonElement;
-    const restart = doc.createElement("button") as HTMLButtonElement;
-    const close = doc.createElement("button") as HTMLButtonElement;
+    const back = doc.createElement("button");
+    const restart = doc.createElement("button");
+    const close = doc.createElement("button");
     const story = div();
     const preview = createPreview(
       { root, stage, controls, themeControls, info, back, restart, close, story },

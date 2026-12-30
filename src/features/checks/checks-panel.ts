@@ -53,7 +53,7 @@ function checkKindLabel(kind: CheckKind): string {
 }
 
 function checkIcon(name: CheckIconName, className = "checks-icon"): SVGSVGElement {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg") as SVGSVGElement;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", className);
   svg.setAttribute("viewBox", "0 0 16 16");
   svg.setAttribute("aria-hidden", "true");

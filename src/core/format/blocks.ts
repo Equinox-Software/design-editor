@@ -99,7 +99,7 @@ export function parseComment(doc: DesignDoc, lines: readonly string[], index: nu
   let end = index;
   let closed = false;
   const trimBlank = (entries: string[]): string => {
-    while (entries.length > 0 && entries[entries.length - 1].trim() === "") entries.pop();
+    while (entries.length > 0 && entries.at(-1)!.trim() === "") entries.pop();
     while (entries.length > 0 && entries[0].trim() === "") entries.shift();
     return entries.join("\n");
   };

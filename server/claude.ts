@@ -94,7 +94,7 @@ export async function tryServer({ command, args }: McpCommand, timeout = 15_000)
       { id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "slate-editor", version: "1" } } },
       { id: 2, method: "tools/list" },
     ];
-    child.stdin.write(messages.map((message) => `${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`).join(""));
+    void child.stdin.write(messages.map((message) => `${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`).join(""));
     await child.stdin.end();
     const lines = (await new Response(child.stdout).text()).split("\n").filter(Boolean);
     const answers = lines.map((line) => JSON.parse(line) as { id?: number; result?: { tools?: unknown[] } });

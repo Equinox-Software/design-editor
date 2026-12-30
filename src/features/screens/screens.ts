@@ -40,7 +40,7 @@ function connectionRows(arrow: string, ways: Array<{ target: string; detail: str
 
 /** A name field with a submit button; `onAdd` returns an error to show, or null. */
 function addForm(className: string, placeholder: string, buttonLabel: string, onAdd: (name: string) => string | null): HTMLFormElement {
-  const form = el("form", `add-form ${className}`) as HTMLFormElement;
+  const form = el("form", `add-form ${className}`);
   const input = el("input", "input input-sm");
   input.placeholder = placeholder;
   input.setAttribute("aria-label", placeholder);

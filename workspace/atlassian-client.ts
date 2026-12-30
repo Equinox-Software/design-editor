@@ -247,7 +247,7 @@ export class AtlassianClient {
       title: summary ?? "",
       status: status?.name ?? null,
       progress: PROGRESS[status?.statusCategory?.key ?? ""] ?? null,
-      url: `https://${this.signIn.site}/browse/${key}`,
+      url: `https://${this.signIn.site}/browse/${String(key)}`,
       parent: parent?.key ?? null,
     };
   }

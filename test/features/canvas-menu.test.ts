@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import type { Actions } from "../../src/app/actions.ts";
 import { layersAt } from "../../src/canvas/tools.ts";
 import { createDoc, createNode, findNode } from "../../src/core/model.ts";

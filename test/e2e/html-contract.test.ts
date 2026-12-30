@@ -19,7 +19,7 @@ describe("index.html and app shell contract", () => {
     const html = await readFile(join(root, "index.html"), "utf8");
     const allIds = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
     const ids = new Set(allIds);
-    expect(allIds.length).toBe(ids.size);
+    expect(allIds).toHaveLength(ids.size);
     const refs = new Set<string>();
     for (const match of shellCode.matchAll(/(?:P|\$)(?:\s*<[^>]+>)?\(\s*"#([A-Za-z0-9_-]+)/g)) refs.add(match[1]);
     for (const match of shellCode.matchAll(/querySelector(?:<[^>]+>)?\(\s*"#([A-Za-z0-9_-]+)/g)) refs.add(match[1]);

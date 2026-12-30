@@ -30,7 +30,7 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
       continue;
     }
 
-    const current = stack[stack.length - 1] ?? null;
+    const current = stack.at(-1) ?? null;
 
     if (current === null && line.startsWith("jf-messages ")) {
       try {
@@ -141,7 +141,7 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
     fail(lineNo, `unexpected line "${line}"`);
   }
 
-  if (openLines.length > 0) fail(openLines[openLines.length - 1], 'unclosed block - missing "}"');
+  if (openLines.length > 0) fail(openLines.at(-1)!, 'unclosed block - missing "}"');
   fillInstances(doc, partLines);
   return doc;
 }

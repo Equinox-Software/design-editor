@@ -62,7 +62,7 @@ export function createComparisons(editor: Editor): Comparisons {
         run: (screen, change) => {
           let applied = false;
           editor.update((doc) => {
-            const currentScreen = screen[currentSide] ? (findNode(doc.root, screen[currentSide]!.id) ?? null) : null;
+            const currentScreen = screen[currentSide] ? (findNode(doc.root, screen[currentSide].id) ?? null) : null;
             applied = applyLayerChange(doc, currentScreen, change, other.doc, wantedSide);
           });
           mine.doc = editor.doc;

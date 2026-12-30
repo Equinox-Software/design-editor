@@ -6,8 +6,7 @@
 // That makes a render cheap enough to run on every pointer move.
 
 import { el } from "../ui/dom.ts";
-import type { Comment, DesignDoc, DesignNode } from "../core/model.ts";
-import { imageOf, resolveColor, type TextRun } from "../core/model.ts";
+import { imageOf, resolveColor, type Comment, type DesignDoc, type DesignNode, type RulerGuide, type TextRun } from "../core/model.ts";
 import { type Bounds, clipsContent, type LayoutEntry, type View } from "../core/layout.ts";
 import { controlInfo } from "../core/jsonforms/controls.ts";
 import { linkOf, screenIdOf, screenStateOf } from "../core/flow.ts";
@@ -16,7 +15,6 @@ import { dressNode, type Dressed, type Inherited, type Look, type Shadow } from 
 import type { Guide } from "../core/snap.ts";
 import type { DropPlace } from "../core/structure.ts";
 import type { Measurement } from "../core/measurements.ts";
-import type { RulerGuide } from "../core/model.ts";
 import type { FocusRole } from "../core/accessibility-preview.ts";
 
 export { fitView } from "../core/layout.ts";
@@ -252,7 +250,7 @@ function createView(node: DesignNode): NodeView {
       wrapper.appendChild(text);
     }
     if (node.type === "icon") {
-      icon = document.createElementNS("http://www.w3.org/2000/svg", "svg") as SVGSVGElement;
+      icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       icon.setAttribute("class", "icon-glyph");
       icon.setAttribute("aria-hidden", "true");
       wrapper.appendChild(icon);
@@ -282,23 +280,23 @@ function createView(node: DesignNode): NodeView {
     icon,
     imagePlaceholder,
     link,
-    left: NaN,
-    top: NaN,
-    width: NaN,
-    height: NaN,
-    contentWidth: NaN,
-    contentHeight: NaN,
+    left: Number.NaN,
+    top: Number.NaN,
+    width: Number.NaN,
+    height: Number.NaN,
+    contentWidth: Number.NaN,
+    contentHeight: Number.NaN,
     contentPaintVersion: -1,
     contentClip: null,
     paintVersion: 0,
     paintMain: null,
-    paintRadius: NaN,
-    paintOpacity: NaN,
-    paintFontSize: NaN,
-    paintFontWeight: NaN,
+    paintRadius: Number.NaN,
+    paintOpacity: Number.NaN,
+    paintFontSize: Number.NaN,
+    paintFontWeight: Number.NaN,
     paintFontFamily: "",
-    paintLineHeight: NaN,
-    paintLetterSpacing: NaN,
+    paintLineHeight: Number.NaN,
+    paintLetterSpacing: Number.NaN,
     paintAlign: "",
     paintBorder: null,
     paintShadow: null,
@@ -387,7 +385,7 @@ function applyView(
       view.paintUppercase !== uppercase);
   const border = node.border ? `${node.border.width}|${resolve(node.border.color)}` : "";
   const drops = node.shadow ? [...lookShadow, node.shadow] : lookShadow;
-  const shadow = drops.map((drop) => `${"x" in drop ? drop.x : 0}|${drop.y}|${drop.blur}|${drop.spread}|${resolve(drop.color)}`).join(";");
+  const shadow = drops.map((drop) => `${"x" in drop ? Number(drop.x) : 0}|${drop.y}|${drop.blur}|${drop.spread}|${resolve(drop.color)}`).join(";");
   const clip = node.type === "frame" && clipsContent(node);
   let imageDetails = "";
   if (node.image !== undefined) {
@@ -509,7 +507,7 @@ function updateText(view: NodeView, node: DesignNode, resolve: ColorResolver, ed
   const runs = node.runs && node.runs.length > 0 ? node.runs : null;
   if (runs) {
     const runColors = runs.map((run) => resolve(run.color ?? node.textColor)).join("\u0001");
-    const signature = JSON.stringify(runs) + "|" + resolve(node.textColor) + "|" + node.fontWeight + "|" + runColors;
+    const signature = `${JSON.stringify(runs)}|${resolve(node.textColor)}|${node.fontWeight}|${runColors}`;
     if (view.textValue === signature) return;
     view.textValue = signature;
     view.text?.remove();
@@ -687,7 +685,7 @@ function renderNode(
   if (node.type === "image") updateImagePlaceholder(view);
   if (node.type === "icon" && node.icon) {
     const glyph = icons.glyph(node.icon);
-    if (!glyph) icons.ensure([node.icon]);
+    if (!glyph) void icons.ensure([node.icon]);
     updateIcon(view, node, glyph);
   }
 

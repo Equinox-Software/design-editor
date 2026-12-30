@@ -8,7 +8,7 @@ export function enterTextEdit(editor: Editor, id: string): void {
   editor.editingId = id;
   // Render first: a fresh text node only exists in the DOM after this.
   editor.emit();
-  const element = document.querySelector(`#world [data-id="${id}"]`) as HTMLElement | null;
+  const element = document.querySelector<HTMLElement>(`#world [data-id="${id}"]`);
   if (!element) {
     editor.editingId = null;
     return;
@@ -46,7 +46,7 @@ export function enterTitleEdit(editor: Editor, id: string): void {
   if (!node || node.type !== "frame") return;
   editor.titleEditingId = id;
   editor.select([id]);
-  const element = document.querySelector(`#world [data-id="${id}"] > .frame-title`) as HTMLElement | null;
+  const element = document.querySelector<HTMLElement>(`#world [data-id="${id}"] > .frame-title`);
   if (!element) {
     editor.titleEditingId = null;
     return;
@@ -84,7 +84,7 @@ export function enterTitleEdit(editor: Editor, id: string): void {
 
 /** Ends an inline frame title edit and stores the new name. */
 export function commitTitleEdit(editor: Editor, id: string): void {
-  const element = document.querySelector(`#world [data-id="${id}"] > .frame-title`) as HTMLElement | null;
+  const element = document.querySelector<HTMLElement>(`#world [data-id="${id}"] > .frame-title`);
   if (editor.titleEditingId === id) editor.titleEditingId = null;
   const node = findNode(editor.doc.root, id);
   if (!element || !node) {
@@ -105,7 +105,7 @@ export function commitTitleEdit(editor: Editor, id: string): void {
 }
 
 export function commitTextEdit(editor: Editor, id: string, extras: readonly Element[] = []): void {
-  const element = document.querySelector(`#world [data-id="${id}"]`) as HTMLElement | null;
+  const element = document.querySelector<HTMLElement>(`#world [data-id="${id}"]`);
   const node = findNode(editor.doc.root, id);
   if (editor.editingId === id) editor.editingId = null;
   if (!element || !node) {

@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { createDoc, createNode } from "../../src/core/model.ts";
 import { Editor } from "../../src/core/state.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
-const doc = window.document as unknown as Document;
+const doc = window.document;
 Object.assign(globalThis, { window, document: doc, Event: window.Event, KeyboardEvent: window.KeyboardEvent });
 const { createAccessibilityPreview } = await import("../../src/app/accessibility-preview.ts");
 

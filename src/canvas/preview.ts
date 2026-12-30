@@ -441,8 +441,8 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     if (stage.children.length !== wanted.length || wanted.some((element, index) => stage.children[index] !== element)) stage.replaceChildren(...wanted);
 
     const style = getComputedStyle(stage);
-    const availableW = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - DEVICE_GAP * (viewports.length - 1);
-    const availableH = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - (titled ? CAPTION_HEIGHT : 0);
+    const availableW = stage.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight) - DEVICE_GAP * (viewports.length - 1);
+    const availableH = stage.clientHeight - Number.parseFloat(style.paddingTop) - Number.parseFloat(style.paddingBottom) - (titled ? CAPTION_HEIGHT : 0);
     const sizes = viewports.map((viewport) => sizeIn(frame, viewport));
     const totalW = sizes.reduce((total, size) => total + size.w, 0);
     const scale = Math.max(0.05, Math.min(1, availableW / totalW, availableH / Math.max(...sizes.map((size) => size.h))));

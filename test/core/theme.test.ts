@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import {
   applyTheme,
   defaultTheme,
@@ -179,7 +179,7 @@ describe("theme state", () => {
 
 describe("applyTheme", () => {
   const window = new Window();
-  const root = window.document.documentElement as unknown as HTMLElement;
+  const root = window.document.documentElement;
   // happy-dom exposes getComputedStyle on the window; browsers have it global.
   (globalThis as unknown as { getComputedStyle: typeof window.getComputedStyle }).getComputedStyle = window.getComputedStyle.bind(window);
 

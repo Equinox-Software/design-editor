@@ -222,7 +222,7 @@ function syncIconGrid(
     }
     grid = { key, grid: element, cells, refs, total: wantedRefs.length, more };
     parts.grid = grid;
-    catalog.ensure(refs);
+    void catalog.ensure(refs);
     return;
   }
 
@@ -237,7 +237,7 @@ function syncIconGrid(
       appended.push(ref);
       grid.grid.appendChild(cell);
     }
-    if (appended.length > 0) catalog.ensure(appended);
+    if (appended.length > 0) void catalog.ensure(appended);
   } else if (wanted < grid.cells.length) {
     for (const cell of grid.cells.slice(wanted)) cell.remove();
     grid.cells = grid.cells.slice(0, wanted);
@@ -246,7 +246,7 @@ function syncIconGrid(
 
   // Catalog chunks arrive asynchronously: repaint the cells already placed.
   for (let index = 0; index < grid.cells.length; index += 1) updateIconCell(grid.cells[index], grid.refs[index], catalog);
-  catalog.ensure(grid.refs);
+  void catalog.ensure(grid.refs);
 
   const hidden = wantedRefs.length - grid.cells.length;
   if (hidden > 0) {
@@ -312,7 +312,7 @@ function renderCollections(editor: Editor, content: HTMLElement, catalog: IconCa
       samples.querySelectorAll<SVGElement>("svg").forEach((svg, index) => updateSvgFor(svg, refs[index], catalog));
     }
   }
-  catalog.ensure(parts.sets.cards.flatMap(({ refs }) => refs));
+  void catalog.ensure(parts.sets.cards.flatMap(({ refs }) => refs));
 }
 
 function collectionCard(editor: Editor, collection: IconifyCollection, catalog: IconCatalog): SetCard {
@@ -462,7 +462,7 @@ export function renderIconBrowser(editor: Editor, container: HTMLElement, hooks:
   } else {
     // The toolbar is reused: follow queries set from elsewhere (the inspector),
     // but never overwrite what the user is typing.
-    const search = current.toolbar.querySelector(".icons-search") as HTMLInputElement | null;
+    const search = current.toolbar.querySelector<HTMLInputElement>(".icons-search");
     if (search && document.activeElement !== search && search.value !== state.query) search.value = state.query;
   }
 

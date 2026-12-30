@@ -90,7 +90,7 @@ describe("SVG import as layers", () => {
     const url = imageOf(doc, node);
     expect(url).toStartWith("data:image/svg+xml;base64,");
     expect(decodeSvgDataUrl(url!)).toContain("linearGradient");
-    expect(node.image && doc.images?.[node.image]).toBe(url);
+    expect(node.image && doc.images?.[node.image]).toBe(url!);
   });
 
   test("falls back on rotated transforms and empty SVGs", () => {

@@ -149,22 +149,22 @@ const option = (label: string, value: string): HTMLOptionElement => {
 /** Opens a small dialog to pick what the share link includes. */
 export function openShareOptions(editor: Editor): void {
   const includeComments = el("label", "checkbox-field");
-  const commentsInput = el("input") as HTMLInputElement;
+  const commentsInput = el("input");
   commentsInput.type = "checkbox";
   commentsInput.checked = true;
   includeComments.append(commentsInput, el("span", "", m.share_comments()));
   const reviewLabel = el("label", "checkbox-field");
-  const reviewInput = el("input") as HTMLInputElement;
+  const reviewInput = el("input");
   reviewInput.type = "checkbox";
   reviewLabel.append(reviewInput, el("span", "", m.share_review()));
   const playLabel = el("label", "checkbox-field");
-  const playInput = el("input") as HTMLInputElement;
+  const playInput = el("input");
   playInput.type = "checkbox";
   playLabel.append(playInput, el("span", "", m.share_play()));
 
   const startLabel = el("label", "field");
   startLabel.append(el("span", "", m.share_start()));
-  const startSelect = el("select", "select select-sm") as HTMLSelectElement;
+  const startSelect = el("select", "select select-sm");
   startSelect.setAttribute("aria-label", m.share_start());
   startSelect.append(option(m.share_as_designed(), ""));
   for (const frame of editor.doc.root.filter((node) => node.type === "frame")) {
@@ -176,7 +176,7 @@ export function openShareOptions(editor: Editor): void {
 
   const viewportLabel = el("label", "field");
   viewportLabel.append(el("span", "", m.share_preview_size()));
-  const viewportSelect = el("select", "select select-sm") as HTMLSelectElement;
+  const viewportSelect = el("select", "select select-sm");
   viewportSelect.setAttribute("aria-label", m.share_preview_size());
   viewportSelect.append(option(m.share_as_designed(), ""));
   for (const preset of viewports(devices())) {

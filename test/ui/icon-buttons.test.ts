@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { glyphButton, showPageGlyphs } from "../../src/ui/glyphs.ts";
 
 const before = globalThis.document;
 
 beforeAll(() => {
-  globalThis.document = new Window().document as unknown as Document;
+  globalThis.document = new Window().document;
 });
 
 afterAll(() => {

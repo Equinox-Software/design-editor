@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { attachContextMenu, type MenuPlace } from "../../src/ui/context-menu.ts";
 
 let window: Window;
@@ -16,7 +16,7 @@ beforeEach(() => {
 });
 
 const send = (type: string, init: Record<string, unknown> = {}): void =>
-  void element.dispatchEvent(new window.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, ...init }) as unknown as Event);
+  void element.dispatchEvent(new window.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, ...init }));
 
 test("a held finger opens the menu once, also where the browser asks too", async () => {
   send("pointerdown", { pointerType: "touch", clientX: 5, clientY: 7 });
@@ -41,7 +41,7 @@ test("a moving finger, a second finger and a short tap do not", async () => {
 test("the mouse has a place, the menu key has none", () => {
   send("pointerdown", { pointerType: "mouse", button: 2 });
   send("contextmenu", { clientX: 9, clientY: 9 });
-  element.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ContextMenu", bubbles: true }) as unknown as Event);
+  element.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ContextMenu", bubbles: true }));
   send("contextmenu");
   expect(places.map((place) => place?.clientX ?? null)).toEqual([9, null]);
 });

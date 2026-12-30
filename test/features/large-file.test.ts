@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { createDoc, createNode, findNode } from "../../src/core/model.ts";
 import { Editor } from "../../src/core/state.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
-const doc = window.document as unknown as Document;
+const doc = window.document;
 Object.assign(globalThis, { window, document: doc, Event: window.Event });
 const { createLargeFileNotice } = await import("../../src/app/large-file.ts");
 
@@ -74,6 +74,6 @@ describe("large design notice", () => {
     const fresh = createLargeFileNotice(editor, host, { hidePanels: () => {}, focusLayers: () => {} }, { storage, threshold: 4 });
     fresh.render();
     const notices = host.querySelectorAll<HTMLElement>(".large-file-notice");
-    expect(notices[notices.length - 1].classList.contains("hidden")).toBe(true);
+    expect([...notices].at(-1)!.classList.contains("hidden")).toBe(true);
   });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { createDoc, createNode, findNode, type DesignDoc } from "../../src/core/model.ts";
-import { Editor } from "../../src/core/state.ts";
+import { Editor, type Tool } from "../../src/core/state.ts";
 import { linkOf } from "../../src/core/flow.ts";
 import { pickLayer } from "../../src/canvas/pick-layer.ts";
 import { commitTextEdit } from "../../src/canvas/text-editing.ts";
@@ -11,14 +11,14 @@ const { attachInteractions } = await import("../../src/canvas/interaction.ts");
 
 function setup(design: DesignDoc = sampleDoc()) {
   const window = new Window({ url: "http://localhost:3000/" });
-  (globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
+  (globalThis as unknown as { document: Document }).document = window.document;
   (globalThis as unknown as { window: unknown }).window = window;
   (globalThis as unknown as { Event: unknown }).Event = window.Event;
   (globalThis as unknown as { CustomEvent: unknown }).CustomEvent = window.CustomEvent;
   (globalThis as unknown as { PointerEvent: unknown }).PointerEvent = (window as unknown as { PointerEvent?: unknown }).PointerEvent ?? window.MouseEvent;
-  const doc = window.document as unknown as Document;
+  const doc = window.document;
   const viewport = doc.createElement("div") as unknown as HTMLElement;
-  doc.body.appendChild(viewport as unknown as Node);
+  doc.body.appendChild(viewport);
   const editor = new Editor(design);
   const calls: Record<string, number> = {};
   const toasts: string[] = [];
@@ -39,6 +39,8 @@ function setup(design: DesignDoc = sampleDoc()) {
     find: hook("find"),
     component: hook("component"),
     togglePanels: hook("togglePanels"),
+    tag: hook("tag"),
+    openDesign: hook("openDesign"),
     contextMenu: (x: number, y: number) => contexts.push({ x, y }),
     toast: (message: string) => toasts.push(message),
     zoomIn: hook("zoomIn"),
@@ -168,7 +170,7 @@ describe("the canvas without a pointer", () => {
     const { doc, editor, keyEvent } = setup();
     const button = doc.createElement("button");
     doc.body.append(button);
-    button.matches = () => true;
+    Object.assign(button, { matches: () => true });
     expect(keyEvent(" ", { code: "Space" }, button).defaultPrevented).toBe(false);
     keyEvent("Enter", {}, button);
     expect(editor.selection.size).toBe(0);
@@ -178,7 +180,7 @@ describe("the canvas without a pointer", () => {
 describe("canvas keyboard shortcuts", () => {
   test("tool keys switch tools and Escape resets them", () => {
     const { editor, key } = setup();
-    const tools: Array<[string, string]> = [
+    const tools: Array<[string, Tool]> = [
       ["h", "hand"],
       ["f", "frame"],
       ["r", "rect"],
@@ -243,7 +245,7 @@ describe("canvas keyboard shortcuts", () => {
   test("save works even while typing in a field", () => {
     const { doc, calls, keyEvent, key } = setup();
     const input = doc.createElement("input");
-    doc.body.appendChild(input as unknown as Node);
+    doc.body.appendChild(input);
     const event = keyEvent("s", { ctrlKey: true }, input);
     expect(calls.save).toBe(1);
     expect(event.defaultPrevented).toBe(true);
@@ -258,7 +260,7 @@ describe("canvas keyboard shortcuts", () => {
     const area = doc.createElement("textarea");
     const editable = doc.createElement("div");
     editable.setAttribute("contenteditable", "true");
-    doc.body.append(input as unknown as Node, area as unknown as Node, editable as unknown as Node);
+    doc.body.append(input, area, editable);
     const a = editor.doc.root[0].children[0];
     editor.select([a.id]);
     for (const target of [input, area, editable]) key("r", {}, target);
@@ -425,7 +427,7 @@ describe("canvas keyboard shortcuts", () => {
     window.dispatchEvent(pointer("pointerup", { clientX: 80, clientY: 100 }));
     const rect = findNode(editor.doc.root, editor.selectedIds()[0])!;
     expect(rect).toMatchObject({ type: "rect", x: 10, y: 20, w: 70, h: 80 });
-    expect(editor.tool).toBe("select");
+    expect<Tool>(editor.tool).toBe("select");
 
     editor.tool = "ellipse";
     viewport.dispatchEvent(pointer("pointerdown", { clientX: 120, clientY: 10 }));
@@ -451,7 +453,7 @@ describe("canvas keyboard shortcuts", () => {
     const { editor, viewport, pointer, window } = setup();
     editor.view = { zoom: 2, panX: 10, panY: 20 };
     editor.tool = "comment";
-    const events: Array<{ worldX: number; worldY: number }> = [];
+    const events: Array<{ screenX: number; screenY: number; worldX: number; worldY: number }> = [];
     window.addEventListener("editor:comment-request", (event) => events.push((event as CustomEvent).detail));
     viewport.dispatchEvent(pointer("pointerdown", { clientX: 50, clientY: 70 }));
     expect(events).toEqual([{ screenX: 50, screenY: 70, worldX: 20, worldY: 25 }]);

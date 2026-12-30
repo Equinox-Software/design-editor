@@ -127,7 +127,7 @@ function parseXml(source: string): XmlNode | null {
     consumed = match.index + match[0].length;
     const [, closing, tag, attrText, selfClosing, text] = match;
     if (text !== undefined) {
-      if (text.trim()) stack[stack.length - 1].children.push(decodeEntities(text));
+      if (text.trim()) stack.at(-1)!.children.push(decodeEntities(text));
       continue;
     }
     if (!tag) continue;
@@ -141,7 +141,7 @@ function parseXml(source: string): XmlNode | null {
       continue;
     }
     const node: XmlNode = { tag, attrs: parseAttributes(attrText ?? ""), children: [] };
-    stack[stack.length - 1].children.push(node);
+    stack.at(-1)!.children.push(node);
     if (!selfClosing) stack.push(node);
   }
   if (consumed < cleaned.trimEnd().length && root.children.length === 0) return null;
@@ -176,7 +176,7 @@ function parseLength(value: string | undefined): number | null {
   return number;
 }
 
-function parseColor(value: string | undefined, style: InheritedStyle): string | "none" | null {
+function parseColor(value: string | undefined, style: InheritedStyle): string | null {
   if (value === undefined) return null;
   const token = value.trim();
   if (!token || token === "none" || token === "transparent") return "none";

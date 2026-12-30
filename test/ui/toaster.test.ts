@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { createToaster, type Toaster } from "../../src/ui/toaster.ts";
 
 let window: Window;
@@ -19,7 +19,7 @@ const shown = (): Array<string | null> => [...host.querySelectorAll(".alert-text
 const pointer = (type: string, clientX: number, timeStamp: number): Event =>
   Object.defineProperty(new window.PointerEvent(type, { bubbles: true, button: 0, clientX, pointerId: 1 }), "timeStamp", {
     value: timeStamp,
-  }) as unknown as Event;
+  });
 
 describe("toasts", () => {
   test("pile up to three, the newest in front, each once", () => {
@@ -46,8 +46,7 @@ describe("toasts", () => {
     button.focus();
     expect(toaster.focus()).toBe(true);
     expect(host.hasAttribute("data-open")).toBe(true);
-    const escape = (): void =>
-      void document.activeElement!.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }) as unknown as Event);
+    const escape = (): void => void document.activeElement!.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     escape();
     expect(shown()).toEqual(["one"]);
     expect(host.contains(document.activeElement)).toBe(true);

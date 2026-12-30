@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
+import type * as Alerts from "../../src/ui/alert.ts";
 
-let alerts: typeof import("../../src/ui/alert.ts");
+let alerts: typeof Alerts;
 beforeAll(async () => {
   const window = new Window();
   Object.assign(globalThis, { window, document: window.document });

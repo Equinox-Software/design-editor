@@ -207,7 +207,7 @@ function selectedNodes(doc: DesignDoc, selection: string[]): DesignNode[] {
 
 /** Places a new root node near the existing content (or at 80,80 when empty). */
 function placeRoot(doc: DesignDoc, node: DesignNode): void {
-  const last = doc.root[doc.root.length - 1];
+  const last = doc.root.at(-1);
   if (last) {
     node.x = last.x + 40;
     node.y = last.y + 40;

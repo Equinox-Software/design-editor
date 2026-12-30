@@ -15,7 +15,6 @@ import {
   type DesignDoc,
   type DesignNode,
   type IconRef,
-  type ImageFit,
   type NodeLink,
   type NodeType,
   type ScreenMeta,
@@ -188,7 +187,7 @@ function parseComponentProperties(value: unknown): ComponentProperty[] | null {
       ...(typeof entry.part === "string" ? { part: entry.part } : {}),
       ...(typeof entry.field === "string" ? { field: entry.field } : {}),
       ...(typeof entry.default === "string" || typeof entry.default === "number" || typeof entry.default === "boolean" ? { default: entry.default } : {}),
-      ...(Array.isArray(entry.options) ? { options: entry.options as string[] } : {}),
+      ...(Array.isArray(entry.options) ? { options: entry.options } : {}),
       ...(isObject(entry.values)
         ? {
             values: Object.fromEntries(
@@ -408,7 +407,7 @@ export function applyNodePatch(node: DesignNode, input: Loose): AppliedPatch {
   if (patch.imageFit !== undefined) {
     if (patch.imageFit === null || patch.imageFit === "contain") remove("imageFit");
     else if (!["contain", "cover", "fill"].includes(String(patch.imageFit))) throw new Error('imageFit must be "contain", "cover" or "fill"');
-    else set("imageFit", patch.imageFit as ImageFit);
+    else set("imageFit", patch.imageFit);
   }
   if (patch.imageFocus !== undefined) {
     if (patch.imageFocus === null) remove("imageFocus");

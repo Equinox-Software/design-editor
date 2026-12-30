@@ -307,7 +307,7 @@ export function addScreen(doc: DesignDoc, name = ""): DesignNode | null {
   for (let number = taken.size + 1; !id; number++) {
     if (!taken.has(`Screen ${number}`)) id = `Screen ${number}`;
   }
-  const last = doc.root[doc.root.length - 1];
+  const last = doc.root.at(-1);
   const frame = createNode("frame", {
     name: id,
     x: last ? Math.max(...doc.root.map((node) => node.x + node.w)) + 40 : 80,

@@ -24,7 +24,7 @@ export function parseProperties(source: string): Messages {
     const match = line.match(/^\s*([^#!\s=:][^=:\s]*)\s*[=:]?\s*(.*)$/);
     if (match) {
       texts[match[1]] = match[2]
-        .replace(/\\u([0-9a-fA-F]{4})/g, (_all, code: string) => String.fromCharCode(parseInt(code, 16)))
+        .replace(/\\u([0-9a-fA-F]{4})/g, (_all, code: string) => String.fromCharCode(Number.parseInt(code, 16)))
         .replace(/\\n/g, "\n")
         .replace(/\\(.)/g, "$1");
     }

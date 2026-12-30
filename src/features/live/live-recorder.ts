@@ -5,7 +5,7 @@ import type { Level } from "../../ui/alert.ts";
 /** Records only an element of this tab, where the browser can (Chromium). */
 async function cropToElement(track: MediaStreamTrack | undefined, element: HTMLElement): Promise<void> {
   const { CropTarget } = window as unknown as { CropTarget?: { fromElement(element: Element): Promise<unknown> } };
-  const croppable = track as (MediaStreamTrack & { cropTo?: (target: unknown) => Promise<void> }) | undefined;
+  const croppable: (MediaStreamTrack & { cropTo?: (target: unknown) => Promise<void> }) | undefined = track;
   if (!CropTarget || !croppable?.cropTo) return;
   // Rejects when another tab or a window was chosen, which is then recorded whole.
   await CropTarget.fromElement(element)

@@ -4,8 +4,7 @@
 import type { Comment, DesignDoc } from "./model.ts";
 import { walkNodes } from "./model.ts";
 import { followMasters, hasComponents, snapshotComponents, type ComponentsBefore } from "./instances.ts";
-import type { Bounds, View } from "./layout.ts";
-import { computeLayout, updateLayout, type LayoutEntry } from "./layout.ts";
+import { computeLayout, updateLayout, type Bounds, type LayoutEntry, type View } from "./layout.ts";
 import type { Guide, SnapKinds } from "./snap.ts";
 import type { DropPlace } from "./structure.ts";
 import { inferActionLabel, type HistoryItem } from "./history.ts";

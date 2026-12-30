@@ -316,7 +316,7 @@ describe("the server", () => {
     await Promise.all([ask(items), ask(items)]);
     const first = sent.length;
     expect((await ask(items)).body.readAt).toBe(1000);
-    expect(sent.length).toBe(first);
+    expect(sent).toHaveLength(first);
     now += 1000;
     expect((await ask(`${items}&fresh=1`)).body.readAt).toBe(2000);
     now += 10 * 60_000;

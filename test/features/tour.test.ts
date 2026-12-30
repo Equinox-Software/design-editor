@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import {
   TOUR_STEPS,
   TOUR_STORAGE_KEY,
@@ -12,7 +12,7 @@ import {
 } from "../../src/features/tour/tour.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
-const doc = window.document as unknown as Document;
+const doc = window.document;
 (globalThis as unknown as { document: Document }).document = doc;
 (globalThis as unknown as { window: unknown }).window = window;
 (globalThis as unknown as { Event: unknown }).Event = window.Event;
@@ -91,8 +91,8 @@ describe("welcome tour", () => {
     expect(dialog.querySelector("h2")?.textContent).toBe(TOUR_STEPS[1].title);
     expect(dialog.querySelector(".tour-dots")?.getAttribute("aria-label")).toBe(`2 of ${TOUR_STEPS.length}`);
     expect(back.classList.contains("hidden")).toBe(false);
-    expect(dialog.querySelectorAll(".tour-tips li").length).toBe(TOUR_STEPS[1].tips.length);
-    expect(dialog.querySelectorAll(".tour-dots .tour-dot").length).toBe(TOUR_STEPS.length);
+    expect(dialog.querySelectorAll(".tour-tips li")).toHaveLength(TOUR_STEPS[1].tips.length);
+    expect(dialog.querySelectorAll(".tour-dots .tour-dot")).toHaveLength(TOUR_STEPS.length);
 
     back.click();
     expect(dialog.querySelector(".tour-dots")?.getAttribute("aria-label")).toBe(`1 of ${TOUR_STEPS.length}`);

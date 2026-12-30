@@ -69,7 +69,7 @@ export function describeNode(doc: DesignDoc, id: string): string {
     lines.push(`children (${node.children.length}):`);
     for (const child of node.children) {
       const childEntry = layout.get(child.id);
-      if (childEntry) lines.push("  " + nodeLine(childEntry, 1));
+      if (childEntry) lines.push(`  ${nodeLine(childEntry, 1)}`);
     }
   }
   return lines.join("\n");

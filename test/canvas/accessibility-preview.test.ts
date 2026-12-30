@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { createDoc, createNode } from "../../src/core/model.ts";
 import { computeLayout } from "../../src/core/layout.ts";
 
 const window = new Window();
 (globalThis as unknown as { window: unknown }).window = window;
-(globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
-const doc = window.document as unknown as Document;
+(globalThis as unknown as { document: Document }).document = window.document;
+const doc = window.document;
 const { renderCanvas } = await import("../../src/canvas/canvas.ts");
 
 describe("accessibility focus rings on the canvas", () => {

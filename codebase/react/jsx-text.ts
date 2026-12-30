@@ -151,14 +151,8 @@ export function readBraces(source: string, openIndex: number): { close: number; 
 }
 
 export function isOnlyComments(text: string): boolean {
-  let cursor = 0;
-  while (cursor < text.length) {
-    cursor = skipTrivia(text, cursor);
-    if (cursor >= text.length) return true;
-    if (text[cursor] === ";" && text.slice(cursor).trim() === ";") return true;
-    return false;
-  }
-  return true;
+  const rest = text.slice(skipTrivia(text, 0)).trim();
+  return rest === "" || rest === ";";
 }
 
 export function unescapeString(raw: string, quote: string): string {
@@ -200,7 +194,7 @@ export function readStringLiteral(text: string): string | null {
   if (text.length < 2) return null;
   const quote = text[0];
   if (quote !== '"' && quote !== "'") return null;
-  if (text[text.length - 1] !== quote) return null;
+  if (text.at(-1) !== quote) return null;
   let cursor = 1;
   while (cursor < text.length - 1) {
     if (text[cursor] === "\\") cursor += 2;

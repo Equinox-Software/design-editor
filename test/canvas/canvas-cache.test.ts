@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
-import { createDoc, createNode, resolveColor } from "../../src/core/model.ts";
+import { Window } from "../window.ts";
+import { createDoc, createNode, resolveColor, type DesignDoc } from "../../src/core/model.ts";
 import { computeLayout } from "../../src/core/layout.ts";
 
 function setupDom(): Document {
   const window = new Window();
-  (globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
-  return window.document as unknown as Document;
+  (globalThis as unknown as { document: Document }).document = window.document;
+  return window.document;
 }
 const doc = setupDom();
 const { renderCanvas } = await import("../../src/canvas/canvas.ts");

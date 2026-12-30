@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { LIVE_CHANNEL, isLiveCommand, isLiveEvent, isLoopbackHostname, overridesToCss, type LiveOverride } from "../../src/shared/live-protocol.ts";
 import { installLiveBridge, isAllowedBridgeParent, selectorFor } from "../../src/features/live/live-bridge.ts";
 import { toHexColor } from "../../src/features/live/live-styles.ts";
@@ -81,14 +81,14 @@ describe("live bridge", () => {
     const window = setupWindow(`<div id="hero"><h1 class="title">Hello</h1></div><ul class="list"><li>a</li><li>b</li></ul>`);
     const document = window.document;
     expect(selectorFor(document.querySelector("h1")!)).toBe("#hero > h1.title");
-    expect(selectorFor(document.querySelectorAll("li")[1]!)).toBe("body > ul.list > li:nth-of-type(2)");
+    expect(selectorFor(document.querySelectorAll("li")[1])).toBe("body > ul.list > li:nth-of-type(2)");
   });
 
   test("picks elements and applies live overrides", () => {
     const window = setupWindow(`<div id="hero"><h1 class="title">Hello</h1></div>`);
     const picks: Array<{ tag: string; selector: string }> = [];
     const overrideLists: LiveOverride[][] = [];
-    const bridge = installLiveBridge(window as unknown as Window, {
+    const bridge = installLiveBridge(window, {
       handlers: {
         onSelect: (info) => {
           if (info) picks.push({ tag: info.tag, selector: info.selector });
@@ -114,7 +114,7 @@ describe("live bridge", () => {
 
   test("clicks are only swallowed while picking", () => {
     const window = setupWindow(`<button id="go">Go</button>`);
-    const bridge = installLiveBridge(window as unknown as Window, {});
+    const bridge = installLiveBridge(window, {});
     const button = window.document.querySelector("button")!;
     bridge.pick(true);
     expect(button.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }))).toBe(false);
@@ -124,7 +124,7 @@ describe("live bridge", () => {
 
   test("interaction dots mark presses, holds and keys in the page", () => {
     const window = setupWindow(`<button id="go">Go</button>`);
-    const bridge = installLiveBridge(window as unknown as Window, {});
+    const bridge = installLiveBridge(window, {});
     bridge.dots(true);
     const document = window.document;
     expect(document.querySelector(".slate-interaction-layer")).toBeTruthy();
@@ -140,7 +140,7 @@ describe("live bridge", () => {
 
   test("reset restores the original inline styles", () => {
     const window = setupWindow(`<p id="note" style="color: blue">hi</p>`);
-    const bridge = installLiveBridge(window as unknown as Window, {});
+    const bridge = installLiveBridge(window, {});
     const note = window.document.querySelector("p") as unknown as HTMLElement;
     bridge.pick(true);
     note.click();
@@ -157,8 +157,8 @@ describe("live bridge", () => {
 
   test("installing twice returns the same bridge", () => {
     const window = setupWindow(`<div>x</div>`);
-    const first = installLiveBridge(window as unknown as Window, {});
-    const second = installLiveBridge(window as unknown as Window, {});
+    const first = installLiveBridge(window, {});
+    const second = installLiveBridge(window, {});
     expect(second).toBe(first);
   });
 
@@ -169,7 +169,7 @@ describe("live bridge", () => {
     child.document.body.innerHTML = `<h1 id="title">Hi</h1>`;
     const events: Array<{ type?: string; info?: { selector?: string } }> = [];
     parent.addEventListener("message", (event) => events.push(event.data as { type?: string }));
-    installLiveBridge(child as unknown as Window, { parent: true }).pick(true);
+    installLiveBridge(child, { parent: true }).pick(true);
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(events.map((event) => event.type)).toContain("ready");
 
@@ -222,7 +222,7 @@ describe("live proxy", () => {
       expect(html).not.toContain("Content-Security-Policy");
       expect(html).toContain("hello");
     } finally {
-      server.stop(true);
+      await server.stop(true);
     }
   });
 

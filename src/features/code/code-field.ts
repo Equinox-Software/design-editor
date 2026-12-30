@@ -259,7 +259,7 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
   element.addEventListener("input", (event) => {
     read();
     if (source !== "history") {
-      const { inputType = "" } = event as InputEvent;
+      const { inputType = "" } = event;
       history.remember(
         { text: value, start: element.selectionStart, end: element.selectionEnd },
         source === "typing" && /^(?:insertText|deleteContent)/.test(inputType),

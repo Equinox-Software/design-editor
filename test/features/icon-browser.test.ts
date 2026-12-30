@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { join } from "node:path";
 import { createDoc } from "../../src/core/model.ts";
 import type { IconRef } from "../../src/core/model.ts";
@@ -8,11 +8,11 @@ import { IconCatalog, parseIconSet } from "../../src/core/icons.ts";
 
 function setupDom(): Document {
   const window = new Window();
-  (globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
+  (globalThis as unknown as { document: Document }).document = window.document;
   (globalThis as unknown as { window: unknown }).window = window;
   (globalThis as unknown as { CustomEvent: unknown }).CustomEvent = window.CustomEvent;
   (globalThis as unknown as { Event: unknown }).Event = window.Event;
-  return window.document as unknown as Document;
+  return window.document;
 }
 const doc = setupDom();
 const { renderIconBrowser, resetIconBrowserState } = await import("../../src/features/icons/icon-browser.ts");
@@ -48,7 +48,7 @@ async function catalog(): Promise<IconCatalog> {
   return instance;
 }
 
-const div = (): HTMLElement => doc.createElement("div") as unknown as HTMLElement;
+const div = (): HTMLElement => doc.createElement("div");
 const fire = (element: HTMLElement, type: string): void => {
   element.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event(type));
 };

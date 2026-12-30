@@ -268,7 +268,7 @@ describe("live preview proxy over HTTP", () => {
       const refused = await fetch(new URL(`api/live/proxy?url=${encodeURIComponent("http://example.com/")}`, server.url));
       expect(refused.status).toBe(400);
     } finally {
-      upstream.stop(true);
+      await upstream.stop(true);
     }
   });
 });
@@ -289,7 +289,11 @@ describe("startup flags and modes", () => {
   });
 
   test("--help prints usage and exits cleanly", () => {
-    const result = Bun.spawnSync([process.execPath, join(import.meta.dir, "../..", "serve.ts"), "--help"], { stdout: "pipe", stderr: "pipe" });
+    const result = Bun.spawnSync([process.execPath, join(import.meta.dir, "../..", "serve.ts"), "--help"], {
+      stdout: "pipe",
+      stderr: "pipe",
+      windowsHide: true,
+    });
     expect(result.exitCode).toBe(0);
     const output = result.stdout.toString();
     expect(output).toContain("Usage: bun run dev");
@@ -298,7 +302,11 @@ describe("startup flags and modes", () => {
   });
 
   test("an invalid port fails instead of silently binding another port", () => {
-    const result = Bun.spawnSync([process.execPath, join(import.meta.dir, "../..", "serve.ts"), "--port", "nope"], { stdout: "pipe", stderr: "pipe" });
+    const result = Bun.spawnSync([process.execPath, join(import.meta.dir, "../..", "serve.ts"), "--port", "nope"], {
+      stdout: "pipe",
+      stderr: "pipe",
+      windowsHide: true,
+    });
     expect(result.exitCode).not.toBe(0);
     expect(result.stderr.toString()).toContain("invalid port");
   });

@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { importImageFile, importImageFiles } from "../../src/canvas/image-import.ts";
 import { createDoc, imageOf } from "../../src/core/model.ts";
 import { Editor } from "../../src/core/state.ts";
 
 const window = new Window();
-(globalThis as unknown as { File: typeof File }).File = window.File as unknown as typeof File;
-(globalThis as unknown as { FileReader: typeof FileReader }).FileReader = window.FileReader as unknown as typeof FileReader;
+(globalThis as unknown as { File: typeof File }).File = window.File;
+(globalThis as unknown as { FileReader: typeof FileReader }).FileReader = window.FileReader;
 
 const PICTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z0i8AAAAASUVORK5CYII=";
 const PNG_BYTES = Uint8Array.from(atob(PICTURE.split(",")[1]), (char) => char.charCodeAt(0));
@@ -17,14 +17,14 @@ function viewport(): HTMLElement {
   const element = window.document.createElement("div");
   Object.defineProperty(element, "clientWidth", { value: 800 });
   Object.defineProperty(element, "clientHeight", { value: 600 });
-  return element as unknown as HTMLElement;
+  return element;
 }
 
 describe("pasted and dropped image files", () => {
   test("embeds a pasted PNG as an image layer", async () => {
     const editor = new Editor(createDoc("paste"));
     const file = new window.File([PNG_BYTES], "shot.png", { type: "image/png" });
-    const result = await importImageFile(editor, viewport(), file as unknown as File);
+    const result = await importImageFile(editor, viewport(), file);
     expect(result).toEqual({ ok: true });
     expect(editor.doc.root).toHaveLength(1);
     const node = editor.doc.root[0];
@@ -37,7 +37,7 @@ describe("pasted and dropped image files", () => {
   test("imports an SVG as editable layers at the drop point", async () => {
     const editor = new Editor(createDoc("svg-drop"));
     const file = new window.File([SIMPLE_SVG], "icon.svg", { type: "image/svg+xml" });
-    const result = await importImageFile(editor, viewport(), file as unknown as File, { x: 100, y: 80 });
+    const result = await importImageFile(editor, viewport(), file, { x: 100, y: 80 });
     expect(result.ok).toBe(true);
     expect(result.message).toContain("editable layers");
     expect(editor.doc.root).toHaveLength(1);
@@ -50,7 +50,7 @@ describe("pasted and dropped image files", () => {
     const editor = new Editor(createDoc("drop-many"));
     const svg = new window.File([GRADIENT_SVG], "grad.svg", { type: "image/svg+xml" });
     const png = new window.File([PNG_BYTES], "one.png", { type: "image/png" });
-    const result = await importImageFiles(editor, viewport(), [svg as unknown as File, png as unknown as File], { x: 200, y: 200 });
+    const result = await importImageFiles(editor, viewport(), [svg, png], { x: 200, y: 200 });
     expect(result.ok).toBe(true);
     expect(result.fallback).toBe(true);
     expect(editor.doc.root).toHaveLength(2);
@@ -61,7 +61,7 @@ describe("pasted and dropped image files", () => {
   test("rejects non-image files", async () => {
     const editor = new Editor(createDoc("reject"));
     const file = new window.File(["hello"], "notes.txt", { type: "text/plain" });
-    const result = await importImageFile(editor, viewport(), file as unknown as File);
+    const result = await importImageFile(editor, viewport(), file);
     expect(result.ok).toBe(false);
     expect(editor.doc.root).toHaveLength(0);
   });

@@ -1,16 +1,16 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { createDoc, createNode, findNode } from "../../src/core/model.ts";
 import { createInstance, mastersOf } from "../../src/core/instances.ts";
 import { svgDataUrl } from "../../src/exchange/svg-import.ts";
 import { Editor } from "../../src/core/state.ts";
 
 const window = new Window();
-(globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
+(globalThis as unknown as { document: Document }).document = window.document;
 (globalThis as unknown as { window: unknown }).window = window;
 (globalThis as unknown as { CustomEvent: unknown }).CustomEvent = window.CustomEvent;
 (globalThis as unknown as { Event: unknown }).Event = window.Event;
-const doc = window.document as unknown as Document;
+const doc = window.document;
 const { renderInspector } = await import("../../src/features/inspector/inspector.ts");
 
 const PICTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z0i8AAAAASUVORK5CYII=";

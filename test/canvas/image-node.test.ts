@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { createDoc, createNode } from "../../src/core/model.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
@@ -7,8 +7,8 @@ import { renderMockImage } from "../../src/exchange/export-image.ts";
 
 function setupDom(): Document {
   const window = new Window();
-  (globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
-  return window.document as unknown as Document;
+  (globalThis as unknown as { document: Document }).document = window.document;
+  return window.document;
 }
 setupDom();
 const { renderCanvas } = await import("../../src/canvas/canvas.ts");

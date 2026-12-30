@@ -16,7 +16,7 @@ export function applyLanguageToDocument(doc: Document = document): void {
 
 export function switchLanguage(locale: string): void {
   if (!isLocale(locale) || locale === getLocale()) return;
-  setLocale(locale);
+  void setLocale(locale);
 }
 
 /** A language picker for the settings panel. */

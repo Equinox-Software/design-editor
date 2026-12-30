@@ -108,7 +108,7 @@ function partsOf(instance: DesignNode): Map<string, DesignNode> {
 function difference(from: DesignNode, to: DesignNode, isRoot: boolean): Override {
   const changes: Record<string, unknown> = {};
   for (const key of OVERRIDABLE) if (!(isRoot && OWN_SET.has(key)) && !same(from[key], to[key])) changes[key] = to[key];
-  return changes as Override;
+  return changes;
 }
 
 function propertyField(property: ComponentProperty): string {
@@ -141,7 +141,7 @@ function propertyValue(property: ComponentProperty, value: string | number | boo
     return value !== "false" && value !== "" && value !== 0;
   }
   if (property.type === "size") {
-    if (property.values && property.values[String(value)] !== undefined) return property.values[String(value)];
+    if (property.values?.[String(value)] !== undefined) return property.values[String(value)];
     if (typeof value === "number") return value;
     if (typeof value === "string" && /^-?\d+(?:\.\d+)?$/.test(value)) return Number(value);
     if (typeof value === "string") {
@@ -195,13 +195,13 @@ function assignProperty(node: DesignNode, field: string, raw: unknown): void {
  * A master with its declared property defaults and a copy's property values
  * applied, without touching explicit per-layer overrides.
  */
-export function applyComponentProperties(master: DesignNode, props?: Record<string, string | number | boolean>): DesignNode {
+export function applyComponentProperties(master: DesignNode, props?: Record<string, string | number | boolean | undefined>): DesignNode {
   const copy = structuredClone(master);
   const properties = master.properties;
   if (!properties || properties.length === 0) return copy;
   const keys = partKeys(copy);
   for (const property of properties) {
-    const value = props && props[property.name] !== undefined ? props[property.name] : property.default;
+    const value = props?.[property.name] !== undefined ? props[property.name] : property.default;
     if (value === undefined) continue;
     const target = !property.part || property.part === "" ? copy : keys.get(property.part);
     if (!target) continue;

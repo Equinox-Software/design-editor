@@ -63,7 +63,7 @@ export function distributeLayers(doc: DesignDoc, ids: string[], axis: "x" | "y")
   const size = axis === "x" ? "w" : "h";
   const entries = ids.flatMap((id) => layout.get(id) ?? []).sort((a, b) => a[axis] - b[axis]);
   if (entries.length < 3) return;
-  const last = entries[entries.length - 1];
+  const last = entries.at(-1)!;
   const span = last[axis] + last[size] - entries[0][axis];
   const gap = (span - entries.reduce((total, entry) => total + entry[size], 0)) / (entries.length - 1);
   let cursor = entries[0][axis];

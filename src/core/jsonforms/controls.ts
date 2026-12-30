@@ -117,7 +117,7 @@ export function controlInfo(control: JsonFormsElement, dataSchema?: unknown, mes
                 ? "HH:mm"
                 : "YYYY-MM-DD"
             : kind === "slider"
-              ? `${schema?.minimum ?? 0} - ${schema?.maximum ?? 100}`
+              ? `${Number(schema?.minimum ?? 0)} - ${Number(schema?.maximum ?? 100)}`
               : "";
 
   return {

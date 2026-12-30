@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { describeLayers, layerPath, resolveMentions, tasksOf } from "../../src/core/agent-tags.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
@@ -138,15 +138,15 @@ describe("the agent panel", () => {
   const $ = (id: string): HTMLElement => panel.getElementById(id) as HTMLElement;
   const send = (text: string, id = "send"): void => {
     ($("input") as HTMLTextAreaElement).value = text;
-    if (id === "send") $("form").dispatchEvent(new (panel.defaultView as unknown as Window).Event("submit") as unknown as Event);
+    if (id === "send") $("form").dispatchEvent(new (panel.defaultView as unknown as Window).Event("submit"));
     else $(id).click();
   };
   const press = (label: string): void =>
-    ([...$("messages").querySelectorAll("button")].find((button) => button.textContent!.startsWith(label)) as HTMLElement).click();
+    ([...$("messages").querySelectorAll("button")].find((button) => button.textContent.startsWith(label)) as HTMLElement).click();
 
   beforeEach(async () => {
     const window = new Window();
-    panel = window.document as unknown as Document;
+    panel = window.document;
     (globalThis as unknown as { document: Document }).document = panel;
     panel.body.innerHTML = `<button id="toggle"></button><div id="panel" class="hidden"><select id="target"></select><button id="close"></button><div id="tasks"></div><div id="messages"></div>
       <form id="form"><div id="tags"></div><textarea id="input"></textarea><button id="pick" type="button"></button><span id="hint"></span><button id="task" type="button"></button></form></div>`;
@@ -170,7 +170,14 @@ describe("the agent panel", () => {
         pick: get("pick"),
         task: get("task"),
       },
-      { toast: (message) => toasts.push(message), copy: (text) => (copied = text), jump: () => {}, save: async () => saves(), refresh: async () => {} },
+      {
+        toast: (message) => toasts.push(message),
+        copy: (text) => (copied = text),
+        jump: () => {},
+        save: async () => saves(),
+        refresh: async () => {},
+        finished: () => {},
+      },
     );
     editor.onChange(view.render);
     editor.select([named(editor.doc, "Pay button").id]);

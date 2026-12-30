@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { Editor } from "../../src/core/state.ts";
 
@@ -21,7 +21,7 @@ beforeEach(() => {
 });
 afterEach(() => window.close());
 
-const send = (target: Element, event: InstanceType<typeof window.Event>): void => void target.dispatchEvent(event as unknown as Event);
+const send = (target: Element, event: InstanceType<typeof window.Event>): void => void target.dispatchEvent(event);
 const type = (field: HTMLInputElement, value: string): void => {
   field.value = value;
   send(field, new window.Event("input"));
@@ -33,7 +33,7 @@ describe("the search for requirements in the inspector", () => {
     const { trackingField } = await import("../../src/features/inspector/tracking-field.ts");
     const box = trackingField(editor, [editor.doc.root[0].id]);
     document.body.append(box);
-    return { box, input: box.querySelector("input")!, options: () => [...box.querySelectorAll('[role="option"]')].map((option) => option.textContent!) };
+    return { box, input: box.querySelector("input")!, options: () => [...box.querySelectorAll('[role="option"]')].map((option) => option.textContent) };
   };
 
   test("offers what is not linked yet and links with the keyboard", async () => {

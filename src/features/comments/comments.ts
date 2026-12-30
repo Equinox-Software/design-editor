@@ -127,7 +127,7 @@ export function renderComments(editor: Editor, container: HTMLElement): void {
     item.appendChild(actions);
 
     const replyForm = el("form", "comment-reply-form");
-    const input = el("textarea", "textarea textarea-xs comment-reply-input") as HTMLTextAreaElement;
+    const input = el("textarea", "textarea textarea-xs comment-reply-input");
     input.rows = 2;
     input.placeholder = m.comments_reply_placeholder();
     input.setAttribute("aria-label", m.comments_reply_aria({ number: index + 1 }));

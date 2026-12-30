@@ -111,7 +111,7 @@ describe("SVG mock export edge cases", () => {
     const image = renderMockImage(doc, [{ frameId: screen.id }]);
     expect(image.svg).toContain("<ellipse");
     expect(image.svg).toContain("feDropShadow");
-    expect((image.svg.match(/>Image<\/text>/g) ?? []).length).toBe(2);
+    expect(image.svg.match(/>Image<\/text>/g) ?? []).toHaveLength(2);
     expect(image.svg).toContain('font-family="Georgia"');
     expect(image.svg).toContain('letter-spacing="1"');
     expect((image.svg.match(/<tspan/g) ?? []).length).toBeGreaterThan(2);

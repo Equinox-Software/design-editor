@@ -11,10 +11,14 @@ bun run dev --host   # share on the local network and print the Network URL
 bun run css:build    # generate the styles of the controls from the classes in use
 bun run i18n:build   # turn messages/*.json into the texts of the editor
 bun run css:watch    # generate the styles after every change
-bun test             # unit, integration and e2e tests
-bun run test:e2e     # only the dev-server, static-export and target suites
-bun run typecheck
+bun run check        # everything CI asks for before the build: types, lint, format and all tests
+bun test             # unit, integration and e2e tests; --parallel=4 is faster
+bun run test:unit    # without the suites that start servers, git or a browser
+bun run test:server  # projects, git and the servers of the editor
+bun run test:e2e     # the running editor, the static export and the command line
+bun run typecheck    # the tests too
 bun run lint         # find problems with the linter built into Bun
+bun run lint:fix     # and repair what can be repaired safely
 bun run fmt          # format everything as set up in bunfig.toml
 bun run fmt:check    # only list the files that need formatting
 bun run bench        # mean render timings across canvas, layout, checks and panels
@@ -28,6 +32,12 @@ developing; reload the page after a change. The canvas reconciles its DOM
 cache on the document revision, so re-renders are cheap. New to the codebase?
 The [Performance](performance.md) guide explains the render loop, the cache
 rules and the benchmark workflow step by step.
+
+## Lint and format
+
+Both come with Bun and are set up in `bunfig.toml`; warnings count as errors. The linter also reads the types, so it finds
+promises nobody waits for and `switch` statements that forget a case. Tests are part of the type check and need `Window`
+from `test/window.ts`: a happy-dom page with the types of a browser window.
 
 ## Interface languages
 

@@ -1,11 +1,11 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { Editor } from "../../src/core/state.ts";
 import { createDoc, createNode } from "../../src/core/model.ts";
 import { fingerprint, createFileSession, storedFile } from "../../src/features/projects/file-session.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
-const doc = window.document as unknown as Document;
+const doc = window.document;
 (globalThis as unknown as { document: Document }).document = doc;
 (globalThis as unknown as { window: unknown }).window = window;
 (globalThis as unknown as { Event: unknown }).Event = window.Event;
@@ -23,7 +23,7 @@ if (Dialog) {
 }
 
 const originalFetch = globalThis.fetch;
-const storage = window.localStorage as unknown as Storage;
+const storage = window.localStorage;
 (globalThis as unknown as { localStorage: Storage }).localStorage = storage;
 
 interface MockFile {
@@ -333,7 +333,7 @@ describe("conflicts and newer versions", () => {
     expect(session.isDirty()).toBe(true);
     const calls = server.requests.length;
     await session.refresh();
-    expect(server.requests.length).toBe(calls + 1);
+    expect(server.requests).toHaveLength(calls + 1);
     expect(doc.querySelector("dialog.ask")).toBeNull();
     expect(editor.doc.name).toBe("Mine");
   });
@@ -367,7 +367,7 @@ describe("conflicts and newer versions", () => {
     expect(editor.doc.name).toBe("Mine");
 
     // Server errors are ignored rather than thrown.
-    globalThis.fetch = (async () => new Response("offline", { status: 503 })) as typeof fetch;
+    globalThis.fetch = (async () => new Response("offline", { status: 503 })) as unknown as typeof fetch;
     await expect(session.refresh()).resolves.toBeUndefined();
   });
 
@@ -378,7 +378,7 @@ describe("conflicts and newer versions", () => {
     await session.opened("shop", "home.slate", 'name "Home"\n', "v1");
     const before = server.requests.length;
     await session.refresh();
-    expect(server.requests.length).toBe(before + 1);
+    expect(server.requests).toHaveLength(before + 1);
     expect(editor.doc.name).toBe("Home");
     expect(doc.querySelector("dialog.ask")).toBeNull();
   });

@@ -1,14 +1,14 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { createDoc, createNode } from "../../src/core/model.ts";
 import { Editor } from "../../src/core/state.ts";
 
 const window = new Window();
-(globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
+(globalThis as unknown as { document: Document }).document = window.document;
 (globalThis as unknown as { window: unknown }).window = window;
 (globalThis as unknown as { Event: unknown }).Event = window.Event;
 (globalThis as unknown as { PointerEvent: unknown }).PointerEvent = (window as unknown as { PointerEvent?: unknown }).PointerEvent ?? window.MouseEvent;
-const doc = window.document as unknown as Document;
+const doc = window.document;
 const { attachInteractions } = await import("../../src/canvas/interaction.ts");
 
 function hooks() {
@@ -24,6 +24,8 @@ function hooks() {
     find() {},
     component() {},
     togglePanels() {},
+    tag() {},
+    openDesign() {},
     contextMenu() {},
     toast() {},
     zoomIn() {},
@@ -44,7 +46,7 @@ describe("canvas drag interactions", () => {
     design.root.push(a, b);
     const editor = new Editor(design);
     const viewport = doc.createElement("div") as unknown as HTMLElement;
-    doc.body.appendChild(viewport as unknown as Node);
+    doc.body.appendChild(viewport);
     attachInteractions(editor, viewport, hooks());
     editor.view = { zoom: 1, panX: 0, panY: 0 };
     editor.select([a.id]);
@@ -69,7 +71,7 @@ describe("canvas drag interactions", () => {
     design.root.push(image);
     const editor = new Editor(design);
     const viewport = doc.createElement("div") as unknown as HTMLElement;
-    doc.body.appendChild(viewport as unknown as Node);
+    doc.body.appendChild(viewport);
     attachInteractions(editor, viewport, hooks());
     editor.view = { zoom: 1, panX: 0, panY: 0 };
     editor.select([image.id]);
@@ -78,7 +80,7 @@ describe("canvas drag interactions", () => {
     handle.className = "crop-handle crop-handle-se";
     handle.dataset.cropHandle = "se";
     handle.dataset.id = image.id;
-    viewport.appendChild(handle as unknown as Node);
+    viewport.appendChild(handle);
 
     handle.dispatchEvent(pointer("pointerdown", { clientX: 200, clientY: 100 }));
     window.dispatchEvent(pointer("pointermove", { clientX: 150, clientY: 50 }));

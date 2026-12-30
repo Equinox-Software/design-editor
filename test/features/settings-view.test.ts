@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import type { SettingsSources } from "../../src/features/settings/settings-sections.ts";
 import { createSettingsView } from "../../src/features/settings/settings-view.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../../src/features/settings/settings.ts";
@@ -43,8 +43,7 @@ function setup(initial: Partial<Settings> = {}, sources: SettingsSources = {}) {
   };
 }
 
-const press = (target: Element, key: string): boolean =>
-  target.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }) as unknown as Event);
+const press = (target: Element, key: string): boolean => target.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
 
 function choose(input: HTMLInputElement, value: string | boolean): void {
   if (typeof value === "boolean") input.checked = value;

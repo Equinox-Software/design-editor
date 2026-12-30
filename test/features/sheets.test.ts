@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 
 const page = new Window({ url: "http://localhost/" });
 Object.assign(globalThis, { window: page, document: page.document, location: page.location });
@@ -38,7 +38,7 @@ const isBarShown = (): boolean => !byId("sheet-bar").classList.contains("hidden"
 const pointer = (type: string, clientY: number, timeStamp: number): void => {
   const event = new window.PointerEvent(type, { bubbles: true, clientY, pointerId: 1 });
   Object.defineProperty(event, "timeStamp", { value: timeStamp });
-  byId("sheet-bar").dispatchEvent(event as unknown as Event);
+  byId("sheet-bar").dispatchEvent(event);
 };
 
 test("the bar closes the open sheet, and a second sheet takes the place of the first", async () => {

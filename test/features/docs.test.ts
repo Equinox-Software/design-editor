@@ -1,10 +1,10 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { createDocsView, docsUrl } from "../../src/features/docs/docs.ts";
 import type { EmbeddedAssets } from "../../src/core/embedded.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
-(globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
+(globalThis as unknown as { document: Document }).document = window.document;
 
 const originalFetch = globalThis.fetch;
 afterAll(() => {
@@ -24,7 +24,7 @@ function stubFetch(pages: Record<string, string>): void {
   globalThis.fetch = (async (input: string | URL | Request) => {
     const page = pages[new URL(String(input), "http://localhost").pathname];
     return page === undefined ? new Response("not found", { status: 404 }) : new Response(page);
-  }) as typeof fetch;
+  }) as unknown as typeof fetch;
 }
 
 function elements(): { nav: HTMLElement; article: HTMLElement } {
@@ -102,7 +102,7 @@ describe("docs view", () => {
   test("shows an error when the index cannot be loaded", async () => {
     globalThis.fetch = (async () => {
       throw new Error("offline");
-    }) as typeof fetch;
+    }) as unknown as typeof fetch;
     const { nav, article } = elements();
     createDocsView(nav, article).show();
     await flush();
@@ -163,7 +163,7 @@ describe("docs embedded in a single-file build", () => {
     };
     globalThis.fetch = (async () => {
       throw new Error("offline");
-    }) as typeof fetch;
+    }) as unknown as typeof fetch;
     try {
       const { nav, article } = elements();
       const view = createDocsView(nav, article);
@@ -193,7 +193,7 @@ describe("docs embedded in a single-file build", () => {
     };
     globalThis.fetch = (async () => {
       throw new Error("offline");
-    }) as typeof fetch;
+    }) as unknown as typeof fetch;
     try {
       const { nav, article } = elements();
       const view = createDocsView(nav, article);

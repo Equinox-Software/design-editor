@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { createDoc, createNode } from "../../src/core/model.ts";
 import { icons, parseIconSet } from "../../src/core/icons.ts";
 import { join } from "node:path";
@@ -9,12 +9,12 @@ import type { CheckFinding, CheckKind } from "../../src/core/checks.ts";
 // panels.ts builds real elements - give it a DOM without a browser.
 function setupDom(): Document {
   const window = new Window();
-  (globalThis as unknown as { document: Document; window: unknown }).document = window.document as unknown as Document;
+  (globalThis as unknown as { document: Document; window: unknown }).document = window.document;
   (globalThis as unknown as { window: unknown }).window = window;
   // Code under test builds events with the global constructor; happy-dom only
   // dispatches its own Event class.
   (globalThis as unknown as { CustomEvent: unknown }).CustomEvent = window.CustomEvent;
-  return window.document as unknown as Document;
+  return window.document;
 }
 const doc = setupDom();
 const materialIcons = parseIconSet(
@@ -122,8 +122,8 @@ describe("panel caching", () => {
     expect(secondWindow.some((row) => row.dataset.id === firstWindow.at(-1)!.dataset.id)).toBe(false);
     const spacers = [...container.querySelectorAll<HTMLElement>(".layer-spacer")];
     expect(spacers).toHaveLength(2);
-    expect(parseInt(spacers[0].style.height)).toBeGreaterThan(0);
-    expect(parseInt(spacers[1].style.height)).toBeGreaterThan(0);
+    expect(Number.parseInt(spacers[0].style.height, 10)).toBeGreaterThan(0);
+    expect(Number.parseInt(spacers[1].style.height, 10)).toBeGreaterThan(0);
   });
 
   test("overview reuses identical content across revisions and jumps from chips", () => {
@@ -139,7 +139,7 @@ describe("panel caching", () => {
     expect(container.querySelectorAll(".usage-chip").length).toBeGreaterThan(0);
     const columns = container.querySelector(".overview-columns");
     (container.querySelector(".usage-chip") as HTMLButtonElement).click();
-    expect(jumps.length).toBe(1);
+    expect(jumps).toHaveLength(1);
     expect([frame.id, ...frame.children.map((child) => child.id)]).toContain(jumps[0]);
 
     editor.update((doc) => {
@@ -199,6 +199,8 @@ describe("screens", () => {
       container,
       () => {},
       () => {},
+      () => {},
+      () => {},
     );
 
     expect(container.querySelectorAll(".flow-map .map-screen")).toHaveLength(2);
@@ -217,6 +219,8 @@ describe("screens", () => {
       editor,
       container,
       (id) => jumps.push(id),
+      () => {},
+      () => {},
       () => {},
     );
 
@@ -238,6 +242,8 @@ describe("screens", () => {
       container,
       (id) => jumps.push(id),
       () => {},
+      () => {},
+      () => {},
     );
     const rows = [...container.querySelectorAll<HTMLButtonElement>(".screen-link")];
     expect(rows.map((row) => row.textContent)).toEqual(["→ItemOpen ×3", "←ListOpen ×3"]);
@@ -254,8 +260,10 @@ describe("screens", () => {
         container,
         () => {},
         () => {},
+        () => {},
+        () => {},
       );
-    const cards = (name: string): string[] => [...container.querySelectorAll(`.map-card.${name} title`)].map((title) => title.textContent!);
+    const cards = (name: string): string[] => [...container.querySelectorAll(`.map-card.${name} title`)].map((title) => title.textContent);
     draw();
     expect([cards("current"), cards("far")]).toEqual([[], []]);
     editor.select([editor.doc.root[0].children[0].id]);
@@ -285,6 +293,8 @@ describe("screens", () => {
       container,
       () => {},
       (text, label) => copied.push({ text, label }),
+      () => {},
+      () => {},
     );
 
     const buttons = [...container.querySelectorAll(".screens-actions button")] as HTMLButtonElement[];
@@ -302,11 +312,15 @@ describe("screens", () => {
       container,
       () => {},
       () => {},
+      () => {},
+      () => {},
     );
     const graph = container.querySelector(".flow-map svg");
     renderScreens(
       editor,
       container,
+      () => {},
+      () => {},
       () => {},
       () => {},
     );
@@ -329,6 +343,8 @@ describe("screens", () => {
     renderScreens(
       editor,
       container,
+      () => {},
+      () => {},
       () => {},
       () => {},
     );
@@ -502,6 +518,7 @@ describe("adding in the screens panel", () => {
       renderScreens(
         editor,
         container,
+        () => {},
         () => {},
         () => {},
         () => {},

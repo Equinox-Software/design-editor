@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { showTour } from "../../src/features/tour/tour.ts";
 import { createMenu } from "../../src/ui/menu.ts";
 import { createPalette } from "../../src/ui/palette.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
-const doc = window.document as unknown as Document;
+const doc = window.document;
 Object.assign(globalThis, {
   window,
   document: doc,
@@ -101,7 +101,7 @@ describe("keyboard-only audit", () => {
   test("the command palette closes with Escape and returns focus", () => {
     const opener = doc.createElement("button");
     opener.textContent = "Commands";
-    const dialog = doc.createElement("dialog") as HTMLDialogElement;
+    const dialog = doc.createElement("dialog");
     const input = doc.createElement("input");
     const list = doc.createElement("div");
     list.setAttribute("role", "listbox");

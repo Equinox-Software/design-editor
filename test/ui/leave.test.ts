@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { removeAfterExit } from "../../src/ui/leave.ts";
 
 beforeAll(() => {

@@ -101,7 +101,7 @@ export function moduleIssues(uiSchema: JsonFormsElement, dataSchema: unknown): I
       ["id", page.id],
       ["route", page.route],
     ]) {
-      const key = `${kind} ${String(value)}`;
+      const key = `${String(kind)} ${String(value)}`;
       if (value && seen.has(key)) report("error", `Two pages have the ${key}`, path);
       seen.add(key);
     }

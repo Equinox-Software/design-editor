@@ -93,7 +93,7 @@ describe("slate-layout MCP", () => {
   let nextId = 1;
 
   const send = (message: unknown): void => {
-    (proc.stdin as { write: (data: string) => void }).write(JSON.stringify(message) + "\n");
+    (proc.stdin as { write: (data: string) => void }).write(`${JSON.stringify(message)}\n`);
   };
 
   const next = async (): Promise<JsonRpc> => {
@@ -126,7 +126,7 @@ describe("slate-layout MCP", () => {
   };
 
   beforeAll(() => {
-    proc = Bun.spawn(["bun", script], { stdin: "pipe", stdout: "pipe", stderr: "pipe" });
+    proc = Bun.spawn(["bun", script], { stdin: "pipe", stdout: "pipe", stderr: "pipe", windowsHide: true });
     reader = (proc.stdout as ReadableStream<Uint8Array>).getReader();
   });
 

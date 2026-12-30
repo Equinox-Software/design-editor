@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 
 let window: Window;
 let answers: Record<string, () => Response>;
@@ -31,9 +31,9 @@ afterEach(() => {
 const refuse = (trouble: string) => () => Response.json({ error: "No", trouble }, { status: 400 });
 const settle = (ms = 5): Promise<void> => new Promise((done) => setTimeout(done, ms));
 const field = (index = 0): HTMLInputElement => document.querySelectorAll<HTMLInputElement>(".connect input")[index];
-const step = (): string => document.querySelector('.connect [aria-current="step"]')!.textContent!;
+const step = (): string => document.querySelector('.connect [aria-current="step"]')!.textContent;
 const submit = async (): Promise<void> => {
-  document.querySelector(".connect form")!.dispatchEvent(new window.Event("submit", { cancelable: true }) as unknown as Event);
+  document.querySelector(".connect form")!.dispatchEvent(new window.Event("submit", { cancelable: true }));
   await settle();
 };
 
@@ -64,9 +64,9 @@ test("leads from the site to what is tracked", async () => {
   expect(document.querySelectorAll(".connect-product.on")).toHaveLength(1);
 
   field().value = "check";
-  field().dispatchEvent(new window.Event("input") as unknown as Event);
+  field().dispatchEvent(new window.Event("input"));
   await settle(260);
-  field().dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter" }) as unknown as Event);
+  field().dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter" }));
   await settle();
   expect(tracked).toEqual(["SHOP-1"]);
   expect(document.querySelector(".connect-chosen")!.textContent).toContain("SHOP-1");

@@ -115,7 +115,7 @@ describe("LaTeX", () => {
   test("keeps lists, code and safe links of comments", () => {
     const source = markdownToTex("Look:\n- **a**\n  - b\n1. c\n\n```\nx  {y}\n```\n[ok](https://x.dev/a_b?c=1%25) [bad](javascript:alert(1))");
     expect(source.match(/\\begin\{itemize\}/g)).toHaveLength(2);
-    expect(source.match(/\\begin/g)!.length).toBe(source.match(/\\end/g)!.length);
+    expect(source.match(/\\begin/g)!).toHaveLength(source.match(/\\end/g)!.length);
     expect(source).toContain("x~~\\{y\\}");
     expect(source).toContain("\\href{https://x.dev/a\\_b?c=1\\%25}{ok}");
     expect(source).not.toContain("javascript");

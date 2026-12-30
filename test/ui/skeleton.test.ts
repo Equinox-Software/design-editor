@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { skeleton } from "../../src/ui/skeleton.ts";
 
 const window = new Window();
-(globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
+(globalThis as unknown as { document: Document }).document = window.document;
 
 describe("loading skeletons", () => {
   test("every kind builds pulsing boxes with a status label", () => {
@@ -30,8 +30,8 @@ describe("loading skeletons", () => {
       expect(root.querySelector(".sr-only")?.textContent?.length).toBeGreaterThan(0);
       expect(root.getAttribute("aria-label")?.length).toBeGreaterThan(0);
     }
-    expect(skeleton("code-screens").querySelectorAll(".skeleton-screen-row").length).toBe(3);
-    expect(skeleton("icons").querySelectorAll(".skeleton-icon").length).toBe(30);
+    expect(skeleton("code-screens").querySelectorAll(".skeleton-screen-row")).toHaveLength(3);
+    expect(skeleton("icons").querySelectorAll(".skeleton-icon")).toHaveLength(30);
     expect(skeleton("docs", "Loading custom page").getAttribute("aria-label")).toBe("Loading custom page");
     expect(skeleton("docs", "Loading custom page").querySelector(".sr-only")?.textContent).toBe("Loading custom page");
   });

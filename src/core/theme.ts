@@ -69,7 +69,7 @@ export function parseHex(value: unknown): string | null {
 
 export function channels(hex: string): [number, number, number] {
   const value = parseHex(hex) ?? "#000000";
-  return [parseInt(value.slice(1, 3), 16), parseInt(value.slice(3, 5), 16), parseInt(value.slice(5, 7), 16)];
+  return [Number.parseInt(value.slice(1, 3), 16), Number.parseInt(value.slice(3, 5), 16), Number.parseInt(value.slice(5, 7), 16)];
 }
 
 function toHex(value: number): string {

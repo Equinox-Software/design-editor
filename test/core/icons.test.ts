@@ -17,7 +17,7 @@ import { MUI_SET, MUI_VARIANTS, muiIcon, muiNameOf, muiNames } from "../../src/c
 const MATERIAL_ICONS = join(import.meta.dir, "../..", "data", "icons-ic.json.gz");
 const materialIcons = parseIconSet(new TextDecoder().decode(Bun.gunzipSync(await Bun.file(MATERIAL_ICONS).bytes())));
 
-type Route = [string, unknown | Response | (() => Response)];
+type Route = [string, unknown];
 
 /** A fetch that answers by URL prefix and records the requested URLs. */
 function fakeFetch(routes: Route[]): { fetch: NonNullable<IconCatalogOptions["fetch"]>; calls: string[] } {
@@ -281,7 +281,7 @@ describe("Iconify catalog", () => {
     expect(catalog.search("home", 8)).toBeNull();
     await catalog.loadSearch("home", 8);
     expect(catalog.search("home", 8)).toEqual(["mdi:home", "lucide:star"]);
-    expect(calls.filter((url) => url.includes("/search")).length).toBe(1);
+    expect(calls.filter((url) => url.includes("/search"))).toHaveLength(1);
   });
 
   test("keeps an error per source and still bumps the revision", async () => {

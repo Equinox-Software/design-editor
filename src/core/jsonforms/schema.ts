@@ -41,7 +41,7 @@ export interface ScopeInfo {
 
 /** Resolves a JSONForms scope ("#/properties/city") against a data schema. */
 export function scopeInfo(dataSchema: unknown, scope: string | undefined): ScopeInfo {
-  if (!scope || !scope.startsWith("#")) return {};
+  if (!scope?.startsWith("#")) return {};
   const segments = scope
     .slice(1)
     .split("/")
@@ -130,6 +130,6 @@ export function humanize(key: string): string {
 export function scopeTail(scope: string | undefined): string {
   if (!scope) return "";
   const segments = scope.split("/").filter(Boolean);
-  const last = segments[segments.length - 1] ?? "";
+  const last = segments.at(-1) ?? "";
   return humanize(last);
 }

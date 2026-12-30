@@ -37,7 +37,7 @@ export function createHistoryPanel(editor: Editor): HistoryPanel {
       ? `${m.history_undo_prefix({ label: nextUndo })}${nextRedo ? ` · ${m.history_redo_prefix({ label: nextRedo })}` : ""}`
       : m.history_nothing_undo();
     if (historyNext.textContent !== nextText) historyNext.textContent = nextText;
-    const key = currentIndex + "|" + items.map((item) => `${item.index}:${item.label}:${item.current ? 1 : 0}`).join("|");
+    const key = `${currentIndex}|${items.map((item) => `${item.index}:${item.label}:${item.current ? 1 : 0}`).join("|")}`;
     if (historyList.dataset.key === key) return;
     historyList.dataset.key = key;
     historyList.replaceChildren();

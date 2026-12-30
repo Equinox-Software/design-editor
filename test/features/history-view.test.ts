@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { compareDesigns } from "../../src/core/compare.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import type { HistoryEntry } from "../../src/api/projects.ts";

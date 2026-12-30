@@ -429,9 +429,8 @@ export function parseProperty(node: DesignNode, line: string, lineNo: number, pa
       return;
     case "start":
       node.screen = { ...node.screen, start: true };
-      return;
+      break;
     default:
-      // Unknown properties are ignored for forward compatibility.
-      return;
+    // Unknown properties are ignored for forward compatibility.
   }
 }

@@ -42,7 +42,7 @@ describe("overview", () => {
   test("elements group text by glyph and shapes by name, frames excluded", () => {
     const { doc, play } = sample();
     const groups = elementUsage(doc);
-    expect(groups.some((group) => group.type === "frame")).toBe(false);
+    expect(groups.map((group): string => group.type).includes("frame")).toBe(false);
 
     const glyph = groups.find((group) => group.key === "text:▶")!;
     expect(glyph.usages).toHaveLength(1);

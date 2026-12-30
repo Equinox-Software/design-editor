@@ -77,7 +77,7 @@ describe("shared libraries", () => {
     expect(saved).toContain('instance "Button"');
     expect(saved).not.toContain("token accent");
     const again = await parseWithLibraries(saved, "screens/home.slate", readMap({ "design-system.slate": LIBRARY }));
-    expect(again.root[0].children[0].children.length).toBe(save.children.length);
+    expect(again.root[0].children[0].children).toHaveLength(save.children.length);
   });
 
   test("local tokens override library tokens and nested libraries merge", async () => {

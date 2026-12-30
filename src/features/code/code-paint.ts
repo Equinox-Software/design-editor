@@ -104,10 +104,10 @@ export function createCodePaint(element: HTMLTextAreaElement, language: Language
 
   const draw = (): void => {
     request = 0;
-    const height = parseFloat(getComputedStyle(element).lineHeight) || 18;
+    const height = Number.parseFloat(getComputedStyle(element).lineHeight) || 18;
     const first = Math.max(0, Math.floor(element.scrollTop / height) - SPARE_LINES);
     const last = Math.min(lines.length, Math.ceil((element.scrollTop + element.clientHeight) / height) + SPARE_LINES);
-    while (states.length <= first) states.push(tokenizeLine(language, lines[states.length - 1], states[states.length - 1]).state);
+    while (states.length <= first) states.push(tokenizeLine(language, lines[states.length - 1], states.at(-1)).state);
     const wanted = marksNow();
     const byLine = new Map<number, Problem>();
     for (const problem of wanted.problems) if (byLine.get(problem.line - 1)?.severity !== "error") byLine.set(problem.line - 1, problem);
@@ -153,11 +153,15 @@ export function createCodePaint(element: HTMLTextAreaElement, language: Language
 
   const pointOf = (at: number): { x: number; y: number; height: number } => {
     const style = getComputedStyle(element);
-    const height = parseFloat(style.lineHeight) || 18;
+    const height = Number.parseFloat(style.lineHeight) || 18;
     const line = lineOf(at);
     if (measure) measure.font = style.font || `${style.fontSize} ${style.fontFamily}`;
     const width = measure?.measureText(lines[line].slice(0, at - starts[line]).replaceAll("\t", "  ")).width ?? 0;
-    return { x: parseFloat(style.paddingLeft) + width - element.scrollLeft, y: parseFloat(style.paddingTop) + line * height - element.scrollTop, height };
+    return {
+      x: Number.parseFloat(style.paddingLeft) + width - element.scrollLeft,
+      y: Number.parseFloat(style.paddingTop) + line * height - element.scrollTop,
+      height,
+    };
   };
 
   return { area, text, setText, draw, schedule, lineOf, pointOf };

@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { enterTextEdit, enterTitleEdit } from "../../src/canvas/text-editing.ts";
 import { createDoc, createNode } from "../../src/core/model.ts";
 import { Editor } from "../../src/core/state.ts";
@@ -20,7 +20,7 @@ beforeEach(() => {
   enterTitleEdit(editor, frame.id);
 });
 
-const press = (key: string): void => void title.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true }) as unknown as Event);
+const press = (key: string): void => void title.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true }));
 
 describe("renaming a frame on its title", () => {
   test("Enter stores the new name as one step that can be undone", () => {
@@ -54,7 +54,7 @@ test("the badges of a text are neither edited nor read as its words", () => {
   const element = document.querySelector<HTMLElement>(`[data-id="${text.id}"]`)!;
   expect(element.textContent).toBe("Pay");
   element.textContent = "Pay now";
-  element.dispatchEvent(new window.Event("blur") as unknown as Event);
+  element.dispatchEvent(new window.Event("blur"));
   expect(editor.doc.root[1].text).toBe("Pay now");
   expect(element.querySelectorAll(".link-badge, .track-badge")).toHaveLength(2);
 });

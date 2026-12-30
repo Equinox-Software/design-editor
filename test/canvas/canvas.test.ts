@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { renderCanvas, screenToWorld, worldToScreen, type CanvasRefs, type RenderOptions } from "../../src/canvas/canvas.ts";
 import { createDoc, createNode, type DesignDoc } from "../../src/core/model.ts";
 import { computeLayout } from "../../src/core/layout.ts";
@@ -14,8 +14,8 @@ icons.useSet(materialIcons);
 // canvas.ts builds real elements - give it a DOM without a browser.
 function setupDom(): Document {
   const window = new Window();
-  (globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
-  return window.document as unknown as Document;
+  (globalThis as unknown as { document: Document }).document = window.document;
+  return window.document;
 }
 
 const doc = setupDom();

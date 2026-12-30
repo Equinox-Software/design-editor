@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { addRulerGuide, moveRulerGuide, removeRulerGuide, spacingMeasurements } from "../../src/core/measurements.ts";
 import { createDoc, createNode } from "../../src/core/model.ts";
 
 function setupDom(): Document {
   const window = new Window();
-  (globalThis as unknown as { document: Document }).document = window.document as unknown as Document;
+  (globalThis as unknown as { document: Document }).document = window.document;
   (globalThis as unknown as { window: unknown }).window = window;
-  return window.document as unknown as Document;
+  return window.document;
 }
 const doc = setupDom();
 const { renderCanvas } = await import("../../src/canvas/canvas.ts");

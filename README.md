@@ -26,8 +26,8 @@ dependency-free TypeScript running in the browser on Bun.
 ```sh
 bun install
 bun run dev          # serves the editor on port 4780 (PORT=xxxx sets another)
-bun test             # unit tests
-bun run typecheck
+bun run check        # types, lint, format and all tests
+bun test             # only the tests
 bun run bench        # render benchmark
 bun run perf:smoke   # real Chromium load, drag and panel-switch budgets
 bun run build        # static export into dist/ (index.html is self-contained)

@@ -152,7 +152,7 @@ describe("creating and importing", () => {
   test("a git URL clones into a project", async () => {
     const repo = tempRoot();
     const git = (...args: string[]): void => {
-      const proc = Bun.spawnSync(["git", ...args], { cwd: repo, stdout: "pipe", stderr: "pipe" });
+      const proc = Bun.spawnSync(["git", ...args], { windowsHide: true, cwd: repo, stdout: "pipe", stderr: "pipe" });
       if (proc.exitCode !== 0) throw new Error(proc.stderr.toString());
     };
     git("init", "-q");
@@ -227,7 +227,7 @@ describe("workspace versioning", () => {
     expect(detail.patch).toContain('name "Changed"');
     expect(detail.files.map((file) => file.path)).toContain("demo.slate");
 
-    const first = history[history.length - 1];
+    const first = history.at(-1)!;
     await restoreCommit(root, "demo", first.hash);
     expect(await readProjectFile(root, "demo", "demo.slate")).toContain('name "demo"');
     const after = await projectHistory(root, "demo");

@@ -66,7 +66,7 @@ describe("export to egui", () => {
     expect(code).toContain("home_screen(ui);");
   });
 
-  it("keeps the design name in the header and quotes it safely", () => {
+  test("keeps the design name in the header and quotes it safely", () => {
     expect(exportEgui(sampleDoc())).toContain('// Generated from "Shop \\"Pro\\"" by Slate.');
   });
 
@@ -171,6 +171,6 @@ describe("round trip", () => {
     expect(code).toContain('ui.heading("Settings");');
     expect(code).toContain('if ui.button("Save").clicked() {');
     // Every block that opens is closed again.
-    expect((code.match(/\{/g) ?? []).length).toBe((code.match(/\}/g) ?? []).length);
+    expect(code.match(/\{/g) ?? []).toHaveLength((code.match(/\}/g) ?? []).length);
   });
 });

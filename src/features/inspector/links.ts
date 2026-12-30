@@ -35,7 +35,7 @@ export function renderLinkInspector(editor: Editor, container: HTMLElement, node
     const group = el("div", "link-outcome");
     const set = (values: Partial<Outcome>): void =>
       change((all) => {
-        const next = { ...all[index], ...values } as Outcome;
+        const next = { ...all[index], ...values };
         if (!next.state) delete next.state;
         if (!next.when) delete next.when;
         return Object.assign([...all], { [index]: next });

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { greetWithNews, readNews, showWhatsNew, WHATS_NEW_KEY, type WhatsNewHandle } from "../../src/app/whats-new.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
-const doc = window.document as unknown as Document;
+const doc = window.document;
 (globalThis as unknown as { window: unknown }).window = window;
 (globalThis as unknown as { document: Document }).document = doc;
 (globalThis as unknown as { Event: unknown }).Event = window.Event;

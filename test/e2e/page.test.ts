@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
+import { runInNewContext } from "node:vm";
 import { isGlyph } from "../../src/ui/glyphs.ts";
 
 const root = join(import.meta.dir, "../..");
@@ -22,7 +23,7 @@ describe("the page", () => {
 
   test("the service worker never keeps answers about projects, agents or sign-ins", async () => {
     const source = await Bun.file(join(root, "sw.js")).text();
-    const isPageFile = new Function("path", `return ${/isPageFile = \(path\) =>\s*(.*);/.exec(source)![1]}`) as (path: string) => boolean;
+    const isPageFile = runInNewContext(`(path) => ${/isPageFile = \(path\) =>\s*(.*);/.exec(source)![1]}`, { URL }) as (path: string) => boolean;
     for (const path of ["", "app.js", "styles.css", "api/docs", "api/docs/changelog", "icons/icon.svg"]) expect(isPageFile(path)).toBe(true);
     for (const path of ["api/projects", "api/projects/demo/file", "api/atlassian", "api/agent/places", "api/live/bridge.js", "api/docs/../projects"])
       expect(isPageFile(path)).toBe(false);

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { Window } from "happy-dom";
+import { Window } from "../window.ts";
 import { createMenu } from "../../src/ui/menu.ts";
 
 const window = new Window();

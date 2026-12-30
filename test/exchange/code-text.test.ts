@@ -21,7 +21,7 @@ import {
 import { uiSchemaValues } from "../../src/core/jsonforms/controls.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { SLATE_PROPERTIES, SLATE_PROPERTIES } from "../../src/core/format/words.ts";
+import { SLATE_PROPERTIES } from "../../src/core/format/words.ts";
 
 /** Reads "|" as the caret, or two of them as the selection. */
 function parse(marked: string): { text: string; selection: Selection } {
@@ -137,7 +137,6 @@ describe("JSON", () => {
       "[1 2]",
       '{"a" 1}',
       '{"a":1,}',
-      "",
       '{"a":{"b":[{}]}}',
       "tru e",
       "[",
@@ -152,7 +151,7 @@ describe("JSON", () => {
       } catch {
         isValid = false;
       }
-      if (text) expect([text, checkJson(text).every(({ severity }) => severity === "warning")]).toEqual([text, isValid]);
+      expect([text, checkJson(text).every(({ severity }) => severity === "warning")]).toEqual([text, isValid]);
     }
   });
 

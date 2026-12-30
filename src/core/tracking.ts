@@ -55,7 +55,7 @@ const decode = (html: string): string =>
   html
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/g, " ")
-    .replace(/&#(x?)([\da-f]+);/gi, (_, hex: string, code: string) => String.fromCodePoint(Math.min(0x10ffff, parseInt(code, hex ? 16 : 10))))
+    .replace(/&#(x?)([\da-f]+);/gi, (_, hex: string, code: string) => String.fromCodePoint(Math.min(0x10ffff, Number.parseInt(code, hex ? 16 : 10))))
     .replace(
       /&(lt|gt|quot|apos|amp|auml|ouml|uuml|Auml|Ouml|Uuml|szlig|ndash|mdash|rsquo|lsquo|ldquo|rdquo|bdquo|hellip|rarr);/g,
       (_, name: string) => ENTITIES[name],
