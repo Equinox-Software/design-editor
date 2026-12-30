@@ -5,8 +5,18 @@
 // across renders, and only the properties that actually changed are written.
 // That makes a render cheap enough to run on every pointer move.
 
-import { el } from "../ui/dom.ts";
-import { imageOf, OWN_AUTHOR, resolveColor, type Comment, type DesignDoc, type DesignNode, type RulerGuide, type TextRun } from "../core/design/model.ts";
+import { el, setClass } from "../ui/dom.ts";
+import {
+  imageOf,
+  OWN_AUTHOR,
+  resolveColor,
+  type Comment,
+  type DesignDoc,
+  type DesignNode,
+  type NodeType,
+  type RulerGuide,
+  type TextRun,
+} from "../core/design/model.ts";
 import { type Bounds, clipsContent, type LayoutEntry, type View } from "../core/geometry/layout.ts";
 import { controlInfo } from "../core/jsonforms/controls.ts";
 import { linkOf, screenIdOf, screenStateOf } from "../core/flow/flow.ts";
@@ -221,7 +231,7 @@ function worldState(world: HTMLElement): WorldState {
   let state = WORLDS.get(world);
   if (!state) {
     world.replaceChildren();
-    const inner = el("div", "world-inner");
+    const inner = el("div", "world-inner absolute top-0 left-0");
     world.appendChild(inner);
     state = { inner, views: new Map(), generation: 0, gridSize: "", gridPosition: "", transform: "", drawn: null };
     WORLDS.set(world, state);
@@ -229,8 +239,17 @@ function worldState(world: HTMLElement): WorldState {
   return state;
 }
 
+const LAYERS: Record<NodeType, string> = {
+  frame: "overflow-visible",
+  rect: "",
+  ellipse: "",
+  text: "whitespace-pre-wrap wrap-anywhere leading-[1.3] p-0 overflow-hidden [&.editing]:outline-[1.5px] [&.editing]:outline-primary [&.editing]:cursor-text [&.editing]:select-text",
+  icon: "grid place-items-center overflow-hidden",
+  image: "",
+};
+
 function createView(node: DesignNode): NodeView {
-  const wrapper = el("div", `node node-${node.type}`);
+  const wrapper = el("div", `node node-${node.type} absolute select-none ${LAYERS[node.type]}`);
   wrapper.dataset.id = node.id;
   let content: HTMLElement;
   let title: HTMLElement | null = null;
@@ -239,9 +258,15 @@ function createView(node: DesignNode): NodeView {
   let imagePlaceholder: HTMLElement | null = null;
 
   if (node.type === "frame") {
-    title = el("span", "frame-title");
+    title = el(
+      "span",
+      "frame-title absolute bottom-full left-0 max-w-[calc(100%_*_var(--zoom,1))] transform-[scale(calc(1_/_var(--zoom,1)))] origin-bottom-left mb-[calc(4px_/_var(--zoom,1))] py-px px-1 text-xs text-muted bg-canvas truncate cursor-text rounded-sm [&.editing]:outline-[1.5px] [&.editing]:outline-primary [&.editing]:text-base-content [&.editing]:bg-base-100 [&.editing]:cursor-text [&.editing]:select-text [&.editing]:overflow-visible [&.editing]:max-w-none [&.editing]:text-clip [&.editing]:z-2 [.frame-content_&]:hidden [.preview-world_&]:hidden! [.node[data-state]:not([data-state=default])>&]:after:content-['_·_'_attr(data-state)] [.node[data-state]:not([data-state=default])>&]:after:opacity-55 [.node[data-start=true]>&]:before:content-['▶_'] [.node[data-start=true]>&]:before:text-primary",
+    );
     wrapper.appendChild(title);
-    content = el("div", "frame-content");
+    content = el(
+      "div",
+      "frame-content [box-shadow:inherit] [.world-inner>.node>&]:[--zoom:initial] [#world>.world-inner>.node>&]:[&.is-clipped]:[content-visibility:auto]",
+    );
     content.style.position = "absolute";
     content.style.overflow = clipsContent(node) ? "hidden" : "visible";
     wrapper.appendChild(content);
@@ -252,24 +277,30 @@ function createView(node: DesignNode): NodeView {
     }
     if (node.type === "icon") {
       icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      icon.setAttribute("class", "icon-glyph");
+      icon.setAttribute("class", "icon-glyph size-full block fill-current pointer-events-none");
       icon.setAttribute("aria-hidden", "true");
       wrapper.appendChild(icon);
     }
     if (node.type === "image") {
-      imagePlaceholder = el("span", "image-placeholder");
+      imagePlaceholder = el(
+        "span",
+        "image-placeholder absolute inset-0 flex items-center justify-center p-2 pointer-events-none [&_svg]:size-7 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-[1.5] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:opacity-80",
+      );
       imagePlaceholder.innerHTML =
-        '<span class="image-placeholder-card"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.8 17l5.2-4.4 3.8 3.2 2.6-2.2 3 2.8"/></svg></span>';
+        '<span class="flex items-center gap-1.75 max-w-full py-1.5 px-2.5 border border-base-300 rounded-lg bg-base-100 text-muted text-xs leading-[1.2] shadow-island"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.8 17l5.2-4.4 3.8 3.2 2.6-2.2 3 2.8"/></svg></span>';
       imagePlaceholder.firstElementChild!.append(el("span", "", m.tool_image()));
       wrapper.appendChild(imagePlaceholder);
     }
-    content = el("div", "node-children");
+    content = el("div", "node-children [.world-inner>.node>&]:[--zoom:initial]");
     content.style.position = "absolute";
     content.style.inset = "0";
     wrapper.appendChild(content);
   }
 
-  const link = el("span", "link-badge");
+  const link = el(
+    "span",
+    "link-badge [.preview-world_&]:hidden! absolute right-0 bottom-0 max-w-full py-0 px-1 rounded-sm bg-primary-soft text-primary font-mono text-xs leading-3.5 truncate pointer-events-none [#stage.no-links_&]:hidden",
+  );
   link.style.display = "none";
   wrapper.appendChild(link);
 
@@ -518,7 +549,7 @@ function updateText(view: NodeView, node: DesignNode, resolve: ColorResolver, ed
     for (const element of view.runElements) element.remove();
     view.runElements = runs.map((run) => {
       const span = document.createElement("span");
-      span.className = "text-run";
+      span.className = "text-run whitespace-pre-wrap";
       span.textContent = run.text;
       const style = runStyle(run, node, resolve);
       if (style.fontWeight) span.style.fontWeight = style.fontWeight;
@@ -598,7 +629,10 @@ function updateTracks(view: NodeView, node: DesignNode): void {
   if (wanted === view.tracksValue) return;
   view.tracksValue = wanted;
   if (!view.tracks) {
-    view.tracks = el("span", "track-badge");
+    view.tracks = el(
+      "span",
+      "track-badge [.preview-world_&]:hidden! [#stage.no-links_&]:hidden absolute top-0 right-0 py-0 px-1 rounded-sm bg-brand-sun text-[color:#1b1b1a] font-mono text-xs leading-3.5 text-left whitespace-nowrap pointer-events-none [#world>*>.node>&]:top-auto [#world>*>.node>&]:bottom-full [#world>*>.node>&]:mb-[calc(5px_/_var(--zoom,1))] [#world>*>.node>&]:transform-[scale(calc(1_/_var(--zoom,1)))] [#world>*>.node>&]:origin-bottom-right",
+    );
     view.wrapper.append(view.tracks);
   }
   view.tracks.textContent = wanted;
@@ -722,6 +756,16 @@ function sweep(state: WorldState): void {
 // ------------------------------------------------------------ overlay chrome
 
 const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
+const RESIZE_CURSORS: Record<(typeof HANDLES)[number], string> = {
+  nw: "cursor-nwse-resize",
+  n: "cursor-ns-resize",
+  ne: "cursor-nesw-resize",
+  e: "cursor-ew-resize",
+  se: "cursor-nwse-resize",
+  s: "cursor-ns-resize",
+  sw: "cursor-nesw-resize",
+  w: "cursor-ew-resize",
+};
 const OVERLAYS = new WeakMap<HTMLElement, Map<string, HTMLElement>>();
 
 function syncOverlayChildren(overlay: HTMLElement, wanted: HTMLElement[]): void {
@@ -777,7 +821,7 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
     return element;
   };
   const styleBox = (element: HTMLElement, box: Bounds, className: string): HTMLElement => {
-    if (element.className !== className) element.className = className;
+    setClass(element, className);
     const at = worldToScreen(view, box.x, box.y);
     element.style.left = `${at.x}px`;
     element.style.top = `${at.y}px`;
@@ -789,12 +833,12 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
   // Hover outline.
   if (options.hoverId && !options.selection.includes(options.hoverId)) {
     const entry = layout.get(options.hoverId);
-    if (entry) styleBox(slot("hover"), entry, "hover-box");
+    if (entry) styleBox(slot("hover"), entry, "hover-box absolute outline outline-primary/50");
   }
 
   // Selection: one outlined box per node, handles only for a single selection.
   const selected = options.selection.map((id) => layout.get(id)).filter((entry): entry is LayoutEntry => Boolean(entry));
-  for (const entry of selected) styleBox(slot(`sel:${entry.node.id}`), entry, "sel-box");
+  for (const entry of selected) styleBox(slot(`sel:${entry.node.id}`), entry, "sel-box absolute outline-[1.5px] outline-primary -outline-offset-1");
   if (selected.length === 1 && !options.editingId && !options.readOnly && !options.cropId && !selected[0].node.locked) {
     const entry = selected[0];
     const s = worldToScreen(view, entry.x, entry.y);
@@ -804,15 +848,17 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
       const hx = handle.includes("w") ? 0 : handle.includes("e") ? w : w / 2;
       const hy = handle.includes("n") ? 0 : handle.includes("s") ? h : h / 2;
       const dot = slot(`handle:${entry.node.id}:${handle}`);
-      const className = `handle handle-${handle}`;
-      if (dot.className !== className) dot.className = className;
+      setClass(
+        dot,
+        `handle absolute size-2 -translate-x-1/2 -translate-y-1/2 bg-handle border-[1.5px] border-primary rounded-xs pointer-events-auto after:absolute after:-inset-1 pointer-coarse:size-3.5 pointer-coarse:after:-inset-2.5 ${RESIZE_CURSORS[handle]}`,
+      );
       dot.style.left = `${s.x + hx}px`;
       dot.style.top = `${s.y + hy}px`;
       if (dot.dataset.handle !== handle) dot.dataset.handle = handle;
       if (dot.dataset.id !== entry.node.id) dot.dataset.id = entry.node.id;
     }
     const label = slot("size-label");
-    if (label.className !== "size-label") label.className = "size-label";
+    setClass(label, "size-label absolute py-px px-1.25 rounded-sm bg-primary text-primary-content text-xs whitespace-nowrap pointer-events-none");
     const text = `${Math.round(entry.w)} × ${Math.round(entry.h)}`;
     if (label.textContent !== text) label.textContent = text;
     label.style.left = `${s.x}px`;
@@ -825,7 +871,7 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
     if (entry && entry.node.type === "image") {
       const crop = entry.node.imageCrop ?? { x: 0, y: 0, w: 1, h: 1 };
       const box = { x: entry.x + crop.x * entry.w, y: entry.y + crop.y * entry.h, w: crop.w * entry.w, h: crop.h * entry.h };
-      styleBox(slot("crop-box"), box, "image-crop-box");
+      styleBox(slot("crop-box"), box, "absolute outline-[1.5px] outline-dashed outline-primary bg-primary/8 pointer-events-none");
       const s = worldToScreen(view, box.x, box.y);
       const w = box.w * view.zoom;
       const h = box.h * view.zoom;
@@ -833,8 +879,10 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
         const hx = handle.includes("w") ? 0 : w;
         const hy = handle.includes("n") ? 0 : h;
         const dot = slot(`crop-handle:${handle}`);
-        const className = `crop-handle crop-handle-${handle}`;
-        if (dot.className !== className) dot.className = className;
+        setClass(
+          dot,
+          `crop-handle absolute size-3 -translate-x-1/2 -translate-y-1/2 bg-handle border-2 border-primary rounded-full pointer-events-auto shadow-[0_1px_3px_rgba(0,0,0,0.25)] ${RESIZE_CURSORS[handle]}`,
+        );
         dot.style.left = `${s.x + hx}px`;
         dot.style.top = `${s.y + hy}px`;
         if (dot.dataset.cropHandle !== handle) dot.dataset.cropHandle = handle;
@@ -845,8 +893,10 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
   options.tags?.forEach((id, index) => {
     const entry = layout.get(id);
     if (!entry) return;
-    const box = styleBox(slot(`tag:${id}`), entry, "tag-box");
-    const label = box.firstElementChild ?? box.appendChild(el("span", "tag-label"));
+    const box = styleBox(slot(`tag:${id}`), entry, "tag-box absolute outline-[1.5px] outline-dashed outline-primary outline-offset-2");
+    const label =
+      box.firstElementChild ??
+      box.appendChild(el("span", "absolute -top-2.5 -right-2 py-px px-1.25 rounded-lg bg-primary text-white text-xs font-[650] leading-[1.4]"));
     const text = `@${index + 1}`;
     if (label.textContent !== text) label.textContent = text;
   });
@@ -854,8 +904,8 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
   if (options.drop) {
     const { parentId, line } = options.drop;
     const target = parentId ? layout.get(parentId) : undefined;
-    if (target) styleBox(slot("drop-box"), target, "drop-box");
-    if (line) styleBox(slot("drop-line"), line, "drop-line");
+    if (target) styleBox(slot("drop-box"), target, "absolute outline-2 outline-primary bg-primary/8");
+    if (line) styleBox(slot("drop-line"), line, "absolute outline-[1.5px] outline-primary");
   }
 
   (options.guides ?? []).forEach((guide, index) => {
@@ -863,7 +913,7 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
     const from = vertical ? worldToScreen(view, guide.at, guide.from) : worldToScreen(view, guide.from, guide.at);
     const length = `${(guide.to - guide.from) * view.zoom}px`;
     const line = slot(`guide:${index}`);
-    if (line.className !== "center-guide") line.className = "center-guide";
+    setClass(line, "absolute bg-error");
     line.style.left = `${from.x}px`;
     line.style.top = `${from.y}px`;
     line.style.width = vertical ? "1px" : length;
@@ -874,8 +924,7 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
   for (const guide of options.rulerGuides ?? []) {
     const vertical = guide.axis === "x";
     const line = slot(`ruler:${guide.id}`);
-    const className = `ruler-guide ${vertical ? "vertical" : "horizontal"}`;
-    if (line.className !== className) line.className = className;
+    setClass(line, `ruler-guide absolute pointer-events-auto bg-primary opacity-65 hover:opacity-100 ${vertical ? "cursor-ew-resize" : "cursor-ns-resize"}`);
     if (line.dataset.guideId !== guide.id) line.dataset.guideId = guide.id;
     const title = (vertical ? m.canvas_guide_vertical : m.canvas_guide_horizontal)({ at: Math.round(guide.at) });
     if (line.title !== title) line.title = title;
@@ -892,8 +941,10 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
       line.style.height = "1px";
     }
     const label = slot(`ruler-label:${guide.id}`);
-    const labelClass = `ruler-guide-label ${vertical ? "vertical" : "horizontal"}`;
-    if (label.className !== labelClass) label.className = labelClass;
+    setClass(
+      label,
+      "absolute pointer-events-none z-2 py-0.5 px-1.25 rounded-sm bg-primary text-primary-content font-mono text-xs font-semibold leading-[1.2] tabular-nums shadow-pin",
+    );
     if (label.dataset.guideId !== guide.id) label.dataset.guideId = guide.id;
     const text = String(Math.round(guide.at));
     if (label.textContent !== text) label.textContent = text;
@@ -910,12 +961,18 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
   for (const stop of options.focusRings ?? []) {
     const entry = layout.get(stop.id);
     if (!entry) continue;
-    const box = styleBox(slot(`focus:${stop.id}`), entry, `focus-ring ${stop.role}`);
+    const box = styleBox(
+      slot(`focus:${stop.id}`),
+      entry,
+      `focus-ring absolute pointer-events-none border-2 border-solid border-primary rounded-lg bg-primary/10 ring-2 ring-primary/26 [&.field]:border-brand-sun [&.field]:bg-brand-sun/12 [&.link]:border-dashed ${stop.role}`,
+    );
     box.dataset.focusIndex = String(stop.index);
     const s = worldToScreen(view, entry.x, entry.y);
     const badge = slot(`focus-label:${stop.id}`);
-    const badgeClass = `focus-order ${stop.role}`;
-    if (badge.className !== badgeClass) badge.className = badgeClass;
+    setClass(
+      badge,
+      `focus-order absolute grid place-items-center min-w-4.5 h-4.5 py-0 px-1 rounded-xl bg-primary text-primary-content font-mono text-xs font-bold leading-none pointer-events-none shadow-pin [&.field]:bg-brand-sun [&.field]:text-brand-ink [&.link]:bg-base-100 [&.link]:text-primary [&.link]:ring [&.link]:shadow-[0_0_0_1px_var(--accent),var(--shadow-pin)] ${stop.role}`,
+    );
     const text = String(stop.index);
     if (badge.textContent !== text) badge.textContent = text;
     badge.style.left = `${s.x - 8}px`;
@@ -928,8 +985,7 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
     const start = horizontal ? worldToScreen(view, measurement.from, measurement.at) : worldToScreen(view, measurement.at, measurement.from);
     const end = horizontal ? worldToScreen(view, measurement.to, measurement.at) : worldToScreen(view, measurement.at, measurement.to);
     const line = slot(`measure:${index}:line`);
-    const className = `measure-line ${measurement.axis}`;
-    if (line.className !== className) line.className = className;
+    setClass(line, "measure-line absolute bg-[color:#d9480f] pointer-events-none");
     if (horizontal) {
       line.style.left = `${Math.min(start.x, end.x)}px`;
       line.style.top = `${start.y}px`;
@@ -942,7 +998,10 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
       line.style.height = `${Math.abs(end.y - start.y)}px`;
     }
     const label = slot(`measure:${index}:label`);
-    if (label.className !== "measure-label") label.className = "measure-label";
+    setClass(
+      label,
+      "measure-label absolute -translate-x-1/2 -translate-y-1/2 bg-[color:#d9480f] text-white text-xs font-semibold leading-none py-0.75 px-1.25 rounded-sm whitespace-nowrap pointer-events-none tabular-nums",
+    );
     const text = `${measurement.label} px`;
     if (label.textContent !== text) label.textContent = text;
     label.style.left = `${(start.x + end.x) / 2}px`;
@@ -953,7 +1012,10 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
   if (options.dragReadout) {
     const first = selected[0];
     const readout = slot("drag-readout");
-    if (readout.className !== "drag-readout") readout.className = "drag-readout";
+    setClass(
+      readout,
+      "drag-readout absolute -translate-x-1/2 text-xs font-semibold leading-none py-0.75 px-1.25 rounded-sm whitespace-nowrap pointer-events-none tabular-nums -translate-y-full bg-base-content text-inverse",
+    );
     const { x, y, w, h } = options.dragReadout;
     const text = `${Math.round(x)}, ${Math.round(y)} · ${Math.round(w)} × ${Math.round(h)}`;
     if (readout.textContent !== text) readout.textContent = text;
@@ -968,7 +1030,7 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
   if (options.marquee) {
     const m = options.marquee;
     const box = slot("marquee");
-    if (box.className !== "marquee") box.className = "marquee";
+    setClass(box, "marquee absolute bg-primary/8 border border-primary");
     box.style.left = `${m.x}px`;
     box.style.top = `${m.y}px`;
     box.style.width = `${m.w}px`;
@@ -981,7 +1043,10 @@ function renderOverlay(refs: CanvasRefs, layout: Map<string, LayoutEntry>, view:
       if (pin.resolved) return;
       const s = worldToScreen(view, pin.x, pin.y);
       const dot = slot(`comment:${pin.id}`, "button") as HTMLButtonElement;
-      if (dot.className !== "comment-pin") dot.className = "comment-pin";
+      setClass(
+        dot,
+        "comment-pin absolute grid place-items-center size-5.5 rounded-[50%_50%_50%_var(--radius-sm)] bg-pin border-2 border-pin-ring shadow-pin -translate-x-1 -translate-y-4.5 cursor-pointer pointer-events-auto p-0 text-[color:#1b1b1a] text-xs font-bold leading-none select-none",
+      );
       if (dot.type !== "button") dot.type = "button";
       dot.style.left = `${s.x}px`;
       dot.style.top = `${s.y}px`;

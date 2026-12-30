@@ -189,6 +189,7 @@ describe("borders", () => {
       "codebase/scan.ts",
       "server/claude.ts",
       "server/document-server.ts",
+      "server/stylesheet.ts",
       "server/t3.ts",
       "workspace/create.ts",
       "workspace/git.ts",
@@ -201,16 +202,8 @@ describe("borders", () => {
   });
 });
 
-test("every stylesheet is part of the page", async () => {
-  const listed = [...(await Bun.file(join(root, "styles.css")).text()).matchAll(/"\.\/(styles\/[^"]+)"/g)].map(([, path]) => path).sort();
-  const present = [...new Bun.Glob("styles/*.css").scanSync({ cwd: root })].map((path) => path.replaceAll("\\", "/"));
-  expect(listed).toEqual(present.filter((path) => path !== "styles/tailwind.css").sort());
-});
-
-test("no style asks what is somewhere in the stage", async () => {
-  // Every change of a layer would make the browser look through the whole stage again, in each frame of a drag.
-  const wrong: string[] = [];
-  for await (const file of new Bun.Glob("styles/*.css").scan({ cwd: root }))
-    if ((await Bun.file(join(root, file)).text()).includes("#stage:has(")) wrong.push(file);
-  expect(wrong).toEqual([]);
+test("there is one stylesheet", async () => {
+  const found = ["*.css", "{src,server,scripts}/**/*.css"].flatMap((places) => [...new Bun.Glob(places).scanSync({ cwd: root })]);
+  // The page gets styles.css, which is made from the other one and not in the repository.
+  expect(found.map((file) => file.replaceAll("\\", "/")).filter((file) => file !== "styles.css")).toEqual(["src/styles.css"]);
 });

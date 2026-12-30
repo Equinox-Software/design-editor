@@ -33,10 +33,10 @@ interface Field {
 }
 
 function field(label: string, hint: string, settings: Partial<HTMLInputElement>): Field {
-  const box = el("label", "connect-field");
+  const box = el("label", "flex flex-col gap-1.25 [&_.input]:w-full [&_.input[aria-invalid]]:border-error [&_small]:text-muted [&_small]:text-sm");
   const input = el("input", "input");
   Object.assign(input, { required: true, spellcheck: false, ...settings });
-  box.append(el("span", "connect-label", label), input);
+  box.append(el("span", "text-sm font-semibold", label), input);
   if (hint) box.append(el("small", "", hint));
   return { box, input };
 }
@@ -46,15 +46,21 @@ export function openConnectDialog(options: ConnectOptions): void {
   const dialog = createDialog({
     title: m.connect_title(),
     size: "medium",
-    className: "connect",
+    className: "connect [&_.dialog-foot_.btn-ghost]:mr-auto",
     onSubmit: () => {
       if (!next.disabled) void proceed();
     },
   });
   const names: Record<Step, string> = { site: m.connect_step_site(), account: m.connect_step_account(), sources: m.connect_step_sources() };
-  const progress = el("ol", "connect-steps");
-  const body = el("div", "connect-body");
-  const status = el("p", "connect-status");
+  const progress = el(
+    "ol",
+    "flex gap-1.5 mt-0.5 mb-4 mx-0 p-0 list-none [&_li]:flex [&_li]:flex-1 [&_li]:items-center [&_li]:gap-1.75 [&_li]:pt-2.25 [&_li]:border-t-2 [&_li]:border-t-base-300 [&_li]:text-muted [&_li]:text-sm [&_li.done]:border-primary [&_li.done]:text-base-content [&_li[aria-current]]:border-primary [&_li[aria-current]]:text-base-content [&_li[aria-current]]:font-semibold max-sm:[&_li:not([aria-current])]:flex-none max-sm:[&_li:not([aria-current])]:text-[0]",
+  );
+  const body = el(
+    "div",
+    "flex flex-col gap-3 min-h-37.5 [&_p]:m-0 motion-safe:[&>*]:[transition:opacity_0.16s_ease-out,translate_0.18s_var(--ease-out)] motion-safe:starting:[&>*]:opacity-0 motion-safe:starting:[&>*]:[translate:0_4px]",
+  );
+  const status = el("p", "connect-status [.connect_&]:my-3 [.connect_&]:mx-0 empty:hidden");
   status.setAttribute("role", "status");
   const back = button("btn btn-ghost btn-sm", m.back(), () => show(step === "sources" ? "account" : "site"));
   const next = el("button", "btn btn-primary btn-sm");
@@ -72,18 +78,21 @@ export function openConnectDialog(options: ConnectOptions): void {
   const drawSite = (): HTMLElement[] => [el("p", "", m.connect_intro()), site.box];
 
   const drawAccount = (): HTMLElement[] => {
-    const how = el("ol", "connect-how");
+    const how = el("ol", "grid gap-1.75 m-0 py-3 pr-3 pl-7.5 rounded-lg bg-base-200 text-base [&_.btn]:ml-2.5");
     const open = el("a", "btn btn-outline btn-sm", m.connect_token_open());
     Object.assign(open, { href: TOKEN_PAGE, target: "_blank", rel: "noreferrer" });
     open.prepend(glyph("open"));
     const first = el("li", "", m.connect_how_open());
     first.append(open);
     how.append(first, el("li", "", m.connect_how_create()), el("li", "", m.connect_how_paste()));
-    return [email.box, how, token.box, el("p", "connect-safe", m.connect_safe())];
+    return [email.box, how, token.box, el("p", "connect-safe [.connect_&]:text-muted [.connect_&]:text-sm", m.connect_safe())];
   };
 
   const drawSources = (): HTMLElement[] => {
-    const who = el("div", "connect-who");
+    const who = el(
+      "div",
+      "flex flex-wrap items-center gap-2 py-2.5 px-3 border border-base-300 rounded-lg text-base [&>svg]:text-success [&>div]:grid [&>div]:flex-[1_1_160px] [&>div]:min-w-0 [&_div_small]:wrap-anywhere [&_div_small]:text-muted",
+    );
     const words = el("div");
     words.append(el("strong", "", m.connect_done({ name: connection?.name || connection?.email || "" })), el("small", "", connection?.site ?? ""));
     who.append(glyph("success"), words);
@@ -91,13 +100,20 @@ export function openConnectDialog(options: ConnectOptions): void {
       ["Jira", connection?.jira],
       ["Confluence", connection?.confluence],
     ] as const) {
-      const state = el("span", `connect-product${isOpen ? " on" : ""}`, name);
+      const state = el(
+        "span",
+        `inline-flex gap-1.25 py-0.5 px-2.25 border border-base-300 rounded-xl text-muted text-sm [&.on]:border-transparent [&.on]:bg-primary-soft [&.on]:text-primary connect-product${isOpen ? " on" : ""}`,
+        name,
+      );
       state.title = isOpen ? m.connect_product_on({ name }) : m.connect_product_off({ name });
       if (!isOpen) state.append(el("small", "", m.connect_product_none()));
       who.append(state);
     }
     if (!project) return [who, el("p", "", m.connect_no_project())];
-    const chosen = el("ul", "connect-chosen");
+    const chosen = el(
+      "ul",
+      "connect-chosen grid gap-1.25 m-0 p-0 list-none text-base [&_li]:flex [&_li]:items-center [&_li]:gap-1.75 [&_svg]:flex-none [&_svg]:text-success",
+    );
     const drawChosen = (): void => {
       chosen.replaceChildren(
         ...options.sources().map((source) => {
@@ -124,7 +140,7 @@ export function openConnectDialog(options: ConnectOptions): void {
       ...STEPS.map((id, index) => {
         const item = el("li", index < place ? "done" : "");
         if (index === place) item.setAttribute("aria-current", "step");
-        const mark = el("span", "connect-number");
+        const mark = el("span", "grid flex-none size-4.5 place-items-center rounded-full bg-primary-soft text-primary text-xs font-semibold [&_svg]:size-2.75");
         mark.append(index < place ? glyph("check") : String(index + 1));
         item.append(mark, names[id]);
         return item;

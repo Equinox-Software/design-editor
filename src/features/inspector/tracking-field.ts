@@ -4,6 +4,7 @@ import { type DesignDoc, type DesignNode, findNode } from "../../core/design/mod
 import { addRequirements, findItems, ownItems } from "../../core/flow/requirements.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { addReference, coverageOf, isReference, parseSource, type Reference, removeReference, sourceText, type TrackedItem } from "../../core/flow/tracking.ts";
+import { CHIP, SOURCE_LINK } from "../../ui/classes.ts";
 import { button, el } from "../../ui/dom.ts";
 import { m } from "../../paraglide/messages.js";
 
@@ -39,10 +40,13 @@ function choicesFor(editor: Editor, query: string, linked: ReadonlySet<Reference
 
 /** Chips of what the layers cover, and a search to link more or to write a new requirement. */
 export function trackingField(editor: Editor, ids: readonly string[]): HTMLElement {
-  const box = el("div", "track-field-box");
-  const chips = el("div", "track-chips");
-  const field = el("input", "track-pick");
-  const list = el("ul", "track-options hidden");
+  const box = el("div", "track-field-box flex flex-col items-start gap-1.25 [&_a]:[color:inherit] [&_input]:w-full relative");
+  const chips = el("div", "flex flex-wrap gap-1 max-w-full empty:hidden");
+  const field = el("input", "input input-sm track-pick");
+  const list = el(
+    "ul",
+    "track-options hidden w-full max-h-55 m-0 p-1 overflow-auto border border-base-300 rounded-lg bg-base-100 list-none [&_li]:flex [&_li]:gap-1.5 [&_li]:py-1.25 [&_li]:px-1.5 [&_li]:rounded-lg [&_li]:cursor-pointer [&_li]:text-sm [&_.track-title]:flex-1 [&_.track-title]:overflow-hidden [&_.track-title]:text-ellipsis [&_.track-title]:whitespace-nowrap [&_li]:hover:bg-primary-soft [&_li[aria-selected=true]]:bg-primary-soft",
+  );
   Object.assign(field, { type: "text", placeholder: m.inspector_track_placeholder(), spellcheck: false, autocomplete: "off" });
   for (const [name, value] of Object.entries({
     role: "combobox",
@@ -65,11 +69,13 @@ export function trackingField(editor: Editor, ids: readonly string[]): HTMLEleme
       ...[...linkedRefs()].map((ref) => {
         const item = items.get(ref);
         const name = item ? `${keyOf(item)} ${item.title}` : ref;
-        const chip = el("span", "agent-tag");
-        const label = item?.url ? el("a", "agent-tag-name", name) : el("span", "agent-tag-name", name);
+        const chip = el("span", CHIP);
+        const label = item?.url
+          ? el("a", "agent-tag-name min-w-0 py-0.5 px-1.5 truncate", name)
+          : el("span", "agent-tag-name min-w-0 py-0.5 px-1.5 truncate", name);
         if (item?.url) Object.assign(label, { href: item.url, target: "_blank", rel: "noreferrer" });
         label.title = item?.status ? `${name} · ${item.status}` : name;
-        const remove = button("agent-tag-remove", "×", () => {
+        const remove = button("min-w-6 min-h-6 -my-0.75 p-0", "×", () => {
           editor.update((doc) => layersOf(doc).forEach((node) => removeReference(node, ref)));
           drawChips();
         });
@@ -112,11 +118,11 @@ export function trackingField(editor: Editor, ids: readonly string[]): HTMLEleme
     choices = choicesFor(editor, field.value, linkedRefs());
     list.replaceChildren(
       ...choices.map((choice, index) => {
-        const option = el("li", choice.isCovered ? "covered" : "");
+        const option = el("li", choice.isCovered ? "covered [.track-options_&]:[&_.track-title]:text-muted" : "");
         option.id = `track-option-${index}`;
         option.setAttribute("role", "option");
         option.title = choice.isCovered ? m.inspector_track_covered({ title: choice.title }) : choice.title;
-        option.append(el("span", "track-key", choice.key), el("span", "track-title", choice.title));
+        option.append(el("span", SOURCE_LINK, choice.key), el("span", "track-title flex-[1_1_200px] min-w-0", choice.title));
         // The press must not take the focus out of the field, which would close the list first.
         option.addEventListener("mousedown", (event) => event.preventDefault());
         option.addEventListener("click", () => pick(choice));

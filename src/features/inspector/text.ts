@@ -23,7 +23,7 @@ export function renderTextInspector(editor: Editor, container: HTMLElement, node
       "Inter, sans-serif",
     ),
   );
-  const size = el("div", "insp-row");
+  const size = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
   size.append(
     inRange(
       numberField(m.inspector_font_size(), node.fontSize, (value) =>
@@ -39,7 +39,7 @@ export function renderTextInspector(editor: Editor, container: HTMLElement, node
       }),
     ),
   );
-  const spacing = el("div", "insp-row");
+  const spacing = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
   spacing.append(
     stepInput(
       inRange(
@@ -64,7 +64,7 @@ export function renderTextInspector(editor: Editor, container: HTMLElement, node
       "0.1",
     ),
   );
-  const look = el("div", "insp-row");
+  const look = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
   look.append(
     colorField(editor, node.textColor, (value) =>
       updateSelected(editor, (target) => {
@@ -122,9 +122,12 @@ function syncRunText(target: DesignNode): void {
 
 /** The differently formatted pieces of a text. */
 function runsEditor(editor: Editor, node: DesignNode): HTMLElement {
-  const runsBox = el("div", "runs-editor");
+  const runsBox = el("div", "flex flex-col gap-1.25 mt-1.5");
   node.runs?.forEach((run, index) => {
-    const row = el("div", "run-row");
+    const row = el(
+      "div",
+      "run-row p-1.5 border border-base-300 rounded-lg bg-base-200 flex flex-wrap items-center gap-1 [&_input[type=text]]:flex-[1_1_110px]",
+    );
     const textInput = el("input", "input input-xs");
     textInput.type = "text";
     textInput.value = run.text;
@@ -136,7 +139,7 @@ function runsEditor(editor: Editor, node: DesignNode): HTMLElement {
         syncRunText(target);
       }),
     );
-    const boldLabel = el("label", "run-bold");
+    const boldLabel = el("label", "inline-flex items-center gap-0.75 text-sm font-bold cursor-pointer");
     boldLabel.title = m.inspector_weight_700();
     const boldInput = document.createElement("input");
     boldInput.type = "checkbox";
@@ -153,7 +156,7 @@ function runsEditor(editor: Editor, node: DesignNode): HTMLElement {
     boldLabel.append(boldInput, m.inspector_run_bold_mark());
     const runColor = document.createElement("input");
     runColor.type = "color";
-    runColor.className = "run-color";
+    runColor.className = "run-color w-6 h-5.5 p-0 border border-base-300 rounded-sm bg-transparent";
     runColor.value = hexOr(resolveColor(editor.doc, run.color ?? node.textColor), "#000000");
     runColor.title = m.inspector_run_color();
     runColor.setAttribute("aria-label", m.inspector_run_color());
@@ -190,7 +193,7 @@ function runsEditor(editor: Editor, node: DesignNode): HTMLElement {
     row.append(textInput, boldLabel, runColor, linkInput, remove);
     runsBox.appendChild(row);
   });
-  const runActions = el("div", "insp-row");
+  const runActions = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
   runActions.append(
     ghostButton(m.inspector_run_add(), m.inspector_run_add_title(), () =>
       updateSelected(editor, (target) => {

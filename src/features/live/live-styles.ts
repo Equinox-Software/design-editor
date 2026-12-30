@@ -62,7 +62,7 @@ export function createStylePanel(
     elements.overrides.replaceChildren();
     if (applied.length === 0) {
       const empty = document.createElement("div");
-      empty.className = "empty-note";
+      empty.className = "empty-note pt-0.5 pb-1.5 px-1.5 text-muted text-sm leading-[1.5]";
       empty.textContent = m.live_no_changes();
       elements.overrides.appendChild(empty);
       return;
@@ -75,19 +75,21 @@ export function createStylePanel(
     }
     for (const [selector, list] of groups) {
       const group = document.createElement("div");
-      group.className = "live-override-group";
+      group.className = "live-override-group mb-2";
       const title = document.createElement("code");
-      title.className = "live-override-selector";
+      title.className = "block mb-0.5 text-primary font-mono text-xs truncate";
       title.textContent = selector;
       group.appendChild(title);
       for (const override of list) {
         const chip = document.createElement("div");
-        chip.className = "live-override";
+        chip.className =
+          "live-override flex items-center justify-between gap-1.5 py-px px-0 font-mono text-xs text-base-content [&_span]:overflow-hidden [&_span]:text-ellipsis [&_span]:whitespace-nowrap";
         const declaration = document.createElement("span");
         declaration.textContent = `${override.prop}: ${override.value}`;
         const remove = document.createElement("button");
         remove.type = "button";
-        remove.className = "live-clear";
+        remove.className =
+          "live-clear bg-transparent text-muted cursor-pointer text-base leading-none py-0.5 px-1 rounded-sm hover:text-error hover:bg-base-200";
         remove.textContent = "×";
         remove.title = m.live_change_remove();
         remove.addEventListener("click", () => changes.clear(override.prop, override.selector));
@@ -101,7 +103,8 @@ export function createStylePanel(
   const styleRow = (prop: string, label: string, kind: string | undefined, computed: string): HTMLElement => {
     const override = overriddenFor(prop);
     const row = document.createElement("div");
-    row.className = "live-row";
+    row.className =
+      "grid grid-cols-[82px_minmax(0,1fr)_auto_auto] items-center gap-1.25 py-px px-0 [&_label]:text-xs [&_label]:text-muted [&_label]:overflow-hidden [&_label]:text-ellipsis [&_label]:whitespace-nowrap [&_input[type=text]]:font-mono [&_input[type=color]]:size-5 [&_input[type=color]]:p-0 [&_input[type=color]]:border [&_input[type=color]]:border-base-300 [&_input[type=color]]:rounded-sm [&_input[type=color]]:bg-transparent";
     row.dataset.prop = prop;
     const name = document.createElement("label");
     name.textContent = label;
@@ -125,7 +128,7 @@ export function createStylePanel(
     }
     const clear = document.createElement("button");
     clear.type = "button";
-    clear.className = "live-clear";
+    clear.className = "live-clear bg-transparent text-muted cursor-pointer text-base leading-none py-0.5 px-1 rounded-sm hover:text-error hover:bg-base-200";
     clear.textContent = "×";
     clear.title = m.live_style_clear({ property: prop });
     clear.classList.toggle("hidden", !override);
@@ -144,22 +147,23 @@ export function createStylePanel(
     const { info, styles } = selection;
     elements.selection.replaceChildren();
     const head = document.createElement("div");
-    head.className = "live-element";
+    head.className =
+      "flex items-baseline justify-between gap-2 text-base-content font-mono text-sm [&_strong]:font-semibold [&_strong]:overflow-hidden [&_strong]:text-ellipsis [&_strong]:whitespace-nowrap";
     const tag = document.createElement("strong");
     tag.textContent = `<${info.tag}${info.id ? `#${info.id}` : ""}${info.classes.map((name) => `.${name}`).join("")}>`;
     const meta = document.createElement("span");
-    meta.className = "live-element-meta";
+    meta.className = "flex-none text-muted text-xs";
     meta.textContent = `${Math.round(info.rect.w)} × ${Math.round(info.rect.h)}`;
     head.append(tag, meta);
     const path = document.createElement("code");
-    path.className = "live-selector";
+    path.className = "block mt-0.5 text-primary font-mono text-xs truncate";
     path.textContent = info.selector;
     path.title = info.text;
     elements.selection.append(head, path);
 
     for (const group of LIVE_STYLE_GROUPS) {
       const title = document.createElement("div");
-      title.className = "live-group-title";
+      title.className = "mt-2.5 mb-1 mx-0 text-base-content text-sm font-semibold";
       title.textContent = group.title;
       elements.controls.appendChild(title);
       for (const prop of group.props) {
@@ -170,7 +174,7 @@ export function createStylePanel(
     }
 
     const custom = document.createElement("form");
-    custom.className = "live-custom";
+    custom.className = "[&_input]:font-mono grid grid-cols-[1fr_1fr_auto] gap-1.25 mt-3";
     const propInput = document.createElement("input");
     propInput.className = "input input-xs";
     propInput.type = "text";

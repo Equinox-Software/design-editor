@@ -25,21 +25,30 @@ function written(tag: "strong" | "span", className: string, markdown: string): H
 }
 
 function entry({ title, detail }: ChangelogItem): HTMLElement {
-  const row = el("li", "whats-new-item");
+  const row = el(
+    "li",
+    "whats-new-item flex flex-col gap-0.5 outline-none [&_code]:py-px [&_code]:px-1 [&_code]:rounded-sm [&_code]:bg-base-200 [&_code]:text-[0.92em]",
+  );
   // An entry without a name of its own is called like its first sentence.
   const isNamed = detail === "" || !detail.startsWith(title);
-  row.append(written("strong", "whats-new-item-title", isNamed ? title : detail));
-  if (isNamed && detail) row.append(written("span", "whats-new-item-detail", detail));
+  row.append(written("strong", "whats-new-item-title text-base leading-[1.35]", isNamed ? title : detail));
+  if (isNamed && detail) row.append(written("span", "block text-muted text-base leading-[1.5] [&::first-letter]:uppercase", detail));
   return row;
 }
 
 export function newsList({ sections }: ChangelogRelease): HTMLElement {
-  const box = el("div", "whats-new-list");
+  const box = el("div", "flex flex-col gap-5 [.update-news_&]:pt-0 [.update-news_&]:pb-1 [.update-news_&]:px-1 [.update-news_&]:overflow-visible");
   for (const { heading, items } of sections) {
     if (items.length === 0) continue;
     const kind = KINDS[heading];
-    const group = el("section", "whats-new-group");
-    const title = el("h3", `whats-new-badge kind-${heading.toLowerCase().replace(/\W+/g, "-")}`);
+    const group = el(
+      "section",
+      "[&_ul]:flex [&_ul]:flex-col [&_ul]:gap-3 [&_ul]:m-0 [&_ul]:py-0 [&_ul]:pr-0 [&_ul]:pl-3.5 [&_ul]:border-l-2 [&_ul]:border-l-base-300 [&_ul]:list-none",
+    );
+    const title = el(
+      "h3",
+      `whats-new-badge inline-flex items-center gap-1.5 mt-0 mb-2.5 mx-0 py-0.75 pr-2.25 pl-1.75 rounded-xl bg-base-200 text-base-content text-sm font-semibold [&_svg]:size-3.25 [&.kind-new]:bg-primary-soft [&.kind-new]:text-primary kind-${heading.toLowerCase().replace(/\W+/g, "-")}`,
+    );
     if (kind) title.append(glyph(kind.icon));
     title.append(kind?.label() ?? heading);
     const list = el("ul");
@@ -47,7 +56,7 @@ export function newsList({ sections }: ChangelogRelease): HTMLElement {
     group.append(title, list);
     const rest = items.slice(FIRST_SHOWN);
     if (rest.length > 0) {
-      const more = button("btn btn-ghost btn-xs whats-new-more", m.news_more({ count: String(rest.length) }), () => {
+      const more = button("btn btn-ghost btn-xs mt-2 mb-0 mr-0 ml-1.5", m.news_more({ count: String(rest.length) }), () => {
         const rows = rest.map(entry);
         list.append(...rows);
         more.remove();

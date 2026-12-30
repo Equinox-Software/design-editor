@@ -167,22 +167,28 @@ export function createFeatureHints(options: FeatureHintsOptions = {}): FeatureHi
   const show = (definition: FeatureHintDefinition, target: HTMLElement): void => {
     close();
     markHintSeen(definition.id, storage);
-    const layer = el("div", "feature-hint-layer");
+    const layer = el("div", "feature-hint-layer fixed inset-0 z-80 pointer-events-none");
     layer.dataset.hint = definition.id;
-    const spotlight = el("div", "feature-hint-spotlight");
+    const spotlight = el(
+      "div",
+      "feature-hint-spotlight fixed border-2 border-primary rounded-lg shadow-[0_0_0_9999px_rgba(20,20,18,0.28)] pointer-events-none",
+    );
     spotlight.setAttribute("aria-hidden", "true");
-    const card = el("div", "feature-hint-card");
+    const card = el(
+      "div",
+      "fixed z-1 flex flex-col gap-1.25 pt-3 pb-2.75 px-3.25 border border-[color:color-mix(in_srgb,var(--accent)_30%,var(--border))] rounded-xl bg-base-100 text-base-content shadow-island pointer-events-auto",
+    );
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-labelledby", `feature-hint-title-${definition.id}`);
-    const kicker = el("span", "feature-hint-kicker");
+    const kicker = el("span", "text-primary text-xs font-bold tracking-[0.06em] uppercase");
     kicker.textContent = m.quick_tip({ label: definition.label });
-    const title = el("strong", "feature-hint-title");
+    const title = el("strong", "feature-hint-title font-display text-lg font-bold leading-[1.25]");
     title.id = `feature-hint-title-${definition.id}`;
     title.textContent = definition.title;
-    const copy = el("p", "feature-hint-copy");
+    const copy = el("p", "m-0 text-muted text-sm leading-[1.5]");
     copy.textContent = definition.copy;
-    const foot = el("footer", "feature-hint-foot");
-    const skip = el("button", "btn btn-outline btn-xs feature-hint-skip", m.skip_all_tips());
+    const foot = el("footer", "flex items-center justify-between gap-2 mt-1");
+    const skip = el("button", "btn btn-outline btn-xs feature-hint-skip px-0 text-muted", m.skip_all_tips());
     skip.type = "button";
     const got = el("button", "btn btn-primary btn-xs feature-hint-got", m.got_it());
     got.type = "button";

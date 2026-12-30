@@ -4,6 +4,7 @@ import { countOverrides, detachCopy, dissolveComponent, resetCopy, selectedCopy 
 import { mastersOf, partKeys, setInstanceProps } from "../../core/components/instances.ts";
 import { type ComponentProperty, type DesignNode, findNode, findParent, walkNodes } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
+import { SECTION_ACTIONS } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
 import { checkboxField, colorField, ghostButton, labeledSelect, numberField, section, textField } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";
@@ -28,8 +29,8 @@ export function renderComponentInspector(editor: Editor, container: HTMLElement,
   const copy = selectedCopy(editor);
   if (!node.master && !copy) return;
   const target = section(container, m.inspector_component());
-  const note = el("p", "insp-note");
-  const actions = el("div", "insp-buttons");
+  const note = el("p", "my-1.5 mx-0 text-muted text-sm leading-[1.45]");
+  const actions = el("div", "flex flex-wrap gap-1.5");
   const button = (icon: Glyph, label: string, run: () => void, isDisabled = false): void => {
     const element = glyphButton("btn btn-outline btn-sm", icon, label, label, run);
     element.disabled = isDisabled;
@@ -70,7 +71,7 @@ export function renderComponentInspector(editor: Editor, container: HTMLElement,
 /** Named properties of a main version, with defaults and variant options. */
 function renderMasterProperties(editor: Editor, container: HTMLElement, master: DesignNode): void {
   const box = section(container, m.inspector_properties());
-  const hint = el("p", "insp-note");
+  const hint = el("p", "my-1.5 mx-0 text-muted text-sm leading-[1.45]");
   hint.textContent = m.inspector_properties_note();
   box.appendChild(hint);
   const properties = master.properties ?? [];
@@ -101,7 +102,10 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
   };
 
   properties.forEach((property, index) => {
-    const card = el("div", "prop-card");
+    const card = el(
+      "div",
+      "prop-card flex flex-col gap-1.25 mt-1.5 p-1.5 border border-base-300 rounded-lg bg-base-200 [&_input[type=number]]:flex-[1_1_96px] [&_select]:flex-[1_1_96px] [&_input[type=text]]:flex-[1_1_110px] [&_.field]:flex-[1_1_100px] [&_.btn-outline]:self-end",
+    );
     const nameInput = el("input", "input input-xs");
     nameInput.type = "text";
     nameInput.value = property.name;
@@ -276,7 +280,7 @@ function renderMasterProperties(editor: Editor, container: HTMLElement, master: 
     box.appendChild(card);
   });
 
-  const add = el("div", "insp-actions");
+  const add = el("div", SECTION_ACTIONS);
   add.appendChild(
     ghostButton(m.inspector_add_property(), m.inspector_add_property_title(), () => {
       const firstText = keys.find(([, part]) => part.type === "text");
@@ -329,8 +333,8 @@ function renderCopyProperties(editor: Editor, container: HTMLElement, copy: Desi
     if (property.type === "boolean") {
       box.appendChild(checkboxField(property.name, Boolean(current), (value) => updateProps(property.name, value, property.default)));
     } else if (property.type === "color") {
-      const row = el("div", "insp-row");
-      const label = el("div", "insp-note");
+      const row = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
+      const label = el("div", "my-1.5 mx-0 text-muted text-sm leading-[1.45]");
       label.style.gridColumn = "1 / -1";
       label.style.margin = "0";
       label.textContent = property.name;
@@ -391,11 +395,11 @@ export function renderSlotInspector(editor: Editor, container: HTMLElement, node
         m.inspector_slot_example(),
       ),
     );
-    const hint = el("p", "insp-note");
+    const hint = el("p", "my-1.5 mx-0 text-muted text-sm leading-[1.45]");
     hint.textContent = m.inspector_slot_note();
     box.appendChild(hint);
   } else {
-    const hint = el("p", "insp-note");
+    const hint = el("p", "my-1.5 mx-0 text-muted text-sm leading-[1.45]");
     hint.textContent = m.inspector_slot_of({ name: node.slot! });
     box.appendChild(hint);
   }

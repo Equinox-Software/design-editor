@@ -45,7 +45,7 @@ export function createPalette(dialog: HTMLDialogElement, collect: () => Command[
         const title = document.createElement("span");
         title.textContent = command.title;
         const detail = document.createElement("span");
-        detail.className = "palette-detail";
+        detail.className = "flex-1 text-muted text-sm";
         detail.textContent = command.detail;
         option.append(title, detail);
         if (command.shortcut && showsShortcuts()) {
@@ -62,7 +62,7 @@ export function createPalette(dialog: HTMLDialogElement, collect: () => Command[
     );
     if (results.length === 0) {
       const none = document.createElement("div");
-      none.className = "empty-note";
+      none.className = "empty-note pt-0.5 pb-1.5 px-1.5 text-muted text-sm leading-[1.5]";
       none.textContent = m.palette_nothing_found();
       list.append(none);
     }

@@ -5,6 +5,7 @@ import type { Connection } from "../../api/atlassian.ts";
 import type { Look } from "../../core/components/looks.ts";
 import type { ThemeMode } from "../../core/product/theme.ts";
 import { m } from "../../paraglide/messages.js";
+import { SEGMENTS } from "../../ui/classes.ts";
 import { button, el } from "../../ui/dom.ts";
 import { lookSelect } from "../../ui/look-select.ts";
 import { claudeControls } from "./claude-settings.ts";
@@ -111,8 +112,8 @@ const element = (label: string, hint: string | undefined, made: HTMLElement, isW
 const iconButton = (icon: Glyph, label: string, run: () => void): HTMLElement => glyphButton("btn btn-outline btn-sm", icon, label, label, run);
 
 function themeControl({ mode, set, customize }: ThemeSettings): HTMLElement {
-  const box = el("div", "settings-theme");
-  const modes = el("div", "seg");
+  const box = el("div", "flex items-center flex-wrap justify-end gap-2 [&_.seg_button]:py-1 [&_.seg_button]:px-2.75 [&_.seg_button]:text-sm");
+  const modes = el("div", SEGMENTS);
   modes.setAttribute("role", "group");
   modes.setAttribute("aria-label", m.theme());
   const labels: Array<[ThemeMode, string]> = [
@@ -242,15 +243,27 @@ function mcpSetups({ mcp }: AgentInfo): Array<{ label: string; hint: string; wha
 }
 
 function atlassianControl({ connection, connect, disconnect, openRequirements }: AtlassianSettings): HTMLElement {
-  const box = el("div", "claude-control");
+  const box = el("div", "flex flex-wrap items-center justify-end gap-y-2 gap-x-2.5 max-sm:justify-start");
   if (connection?.connected) {
     const names = [...(connection.jira === false ? [] : ["Jira"]), ...(connection.confluence === false ? [] : ["Confluence"])].join(", ");
     box.append(
-      el("span", "settings-state on", m.settings_jira_connected({ site: connection.site ?? "", products: names })),
+      el(
+        "span",
+        "on inline-flex items-center gap-1.75 text-muted text-sm before:size-1.75 before:rounded-full before:bg-success",
+        m.settings_jira_connected({ site: connection.site ?? "", products: names }),
+      ),
       button("btn btn-outline btn-sm", m.settings_open_requirements(), openRequirements),
       iconButton("unlink", m.track_disconnect(), disconnect),
     );
-  } else box.append(el("span", "settings-state", m.claude_not_connected()), button("btn btn-primary btn-sm", m.track_connect(), connect));
+  } else
+    box.append(
+      el(
+        "span",
+        "inline-flex items-center gap-1.75 text-muted text-sm before:size-1.75 before:rounded-full before:bg-line-strong [&.on]:before:bg-success",
+        m.claude_not_connected(),
+      ),
+      button("btn btn-primary btn-sm", m.track_connect(), connect),
+    );
   return box;
 }
 
@@ -260,7 +273,11 @@ function connectionsSection({ atlassian, agents, copy }: SettingsSources): Secti
   const jira = found && atlassian?.();
   if (jira) cards.push({ rows: [element(m.settings_jira_title(), m.settings_jira_row_hint(), atlassianControl(jira))] });
   if (found) {
-    const state = el("span", `settings-state${found.t3 ? " on" : ""}`, found.t3 ? m.settings_t3_found() : m.settings_t3_missing());
+    const state = el(
+      "span",
+      `inline-flex items-center gap-1.75 text-muted text-sm before:size-1.75 before:rounded-full before:bg-line-strong [&.on]:before:bg-success${found.t3 ? " on" : ""}`,
+      found.t3 ? m.settings_t3_found() : m.settings_t3_missing(),
+    );
     const setups = mcpSetups(found).map(({ label, hint, what, text }) =>
       element(
         m.settings_mcp_for({ label }),

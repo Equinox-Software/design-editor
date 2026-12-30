@@ -1,6 +1,7 @@
 // One line of the settings page: what it is called, and what changes it.
 
 import { m } from "../../paraglide/messages.js";
+import { SETTINGS_LABEL, SETTINGS_ROW } from "../../ui/classes.ts";
 import { button, el } from "../../ui/dom.ts";
 import { glyph, glyphButton } from "../../ui/glyphs.ts";
 import type { Control, Row } from "./settings-sections.ts";
@@ -40,7 +41,7 @@ function valueOf(control: StoredControl, field: Field): boolean | number | strin
 }
 
 function labelFor(text: string, hint: string | undefined, fieldId?: string): HTMLElement {
-  const box = el("div", "settings-label");
+  const box = el("div", SETTINGS_LABEL);
   const name = el(fieldId ? "label" : "span", "settings-name", text);
   if (fieldId) name.setAttribute("for", fieldId);
   box.append(name);
@@ -53,7 +54,11 @@ function labelFor(text: string, hint: string | undefined, fieldId?: string): HTM
 }
 
 function linkRow({ label, hint }: Row, id: string, run: () => void): HTMLElement {
-  const row = button("settings-row settings-link", "", run);
+  const row = button(
+    "settings-row settings-link flex items-center justify-between gap-4.5 min-h-10.5 py-1.75 px-0 text-base [.settings-row+&]:border-t [.settings-row+&]:border-t-base-300/60 border-0 bg-transparent text-base-content text-left hover:bg-base-200 [&_.glyph]:flex-none [&_.glyph]:size-3.5 [&_.glyph]:text-muted focus-visible:-outline-offset-2 max-sm:flex-nowrap control-motion press",
+    "",
+    run,
+  );
   row.dataset.link = id;
   row.append(labelFor(label, hint), glyph("next"));
   return row;
@@ -63,8 +68,11 @@ function linkRow({ label, hint }: Row, id: string, run: () => void): HTMLElement
 export function settingRow(row: Row, { read, set }: SettingsAccess, changed: () => void): HTMLElement {
   const { label, hint, needs, control } = row;
   if (control.kind === "link") return linkRow(row, control.id, control.run);
-  const box = el("div", "settings-row");
-  const holder = el("div", "settings-control");
+  const box = el("div", SETTINGS_ROW);
+  const holder = el(
+    "div",
+    "[&_.codebase-label]:hidden flex items-center flex-initial min-w-0 gap-2 [.wide>&]:[&>*]:flex-1 [.wide>&]:[&>*]:min-w-0 [&_select]:w-auto [&_select]:max-w-52.5 [&>input[type=number]]:max-w-52.5 [&>input[type=number]]:w-17 [&>input[type=number]]:text-right",
+  );
   if (control.kind === "element") {
     box.classList.toggle("wide", control.isWide === true);
     if (control.element.matches("select, input") && !control.element.hasAttribute("aria-label")) control.element.setAttribute("aria-label", label);
@@ -77,11 +85,17 @@ export function settingRow(row: Row, { read, set }: SettingsAccess, changed: () 
   field.id = `setting-${++ids}`;
   field.setAttribute("aria-label", label);
   if (hint) field.setAttribute("aria-describedby", `${field.id}-hint`);
-  const undo = glyphButton("btn btn-ghost btn-square btn-sm settings-undo", "restore", m.settings_reset_one({ label }), m.settings_reset_one({ label }), () => {
-    set({ [control.key]: DEFAULT_SETTINGS[control.key] });
-    field.focus();
-    changed();
-  });
+  const undo = glyphButton(
+    "btn btn-ghost btn-square btn-sm text-muted [&[hidden]]:hidden",
+    "restore",
+    m.settings_reset_one({ label }),
+    m.settings_reset_one({ label }),
+    () => {
+      set({ [control.key]: DEFAULT_SETTINGS[control.key] });
+      field.focus();
+      changed();
+    },
+  );
   const sync = (): void => {
     const settings = read();
     const value = settings[control.key];
@@ -98,7 +112,7 @@ export function settingRow(row: Row, { read, set }: SettingsAccess, changed: () 
   box.addEventListener("settings-sync", sync);
   sync();
   holder.append(undo, field);
-  if (control.kind === "number") holder.append(el("span", "settings-unit", control.unit));
+  if (control.kind === "number") holder.append(el("span", "w-4 text-muted text-sm", control.unit));
   box.append(labelFor(label, hint, field.id), holder);
   return box;
 }

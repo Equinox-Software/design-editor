@@ -52,7 +52,10 @@ function checkKindLabel(kind: CheckKind): string {
   return m.checks_kind_libraries();
 }
 
-function checkIcon(name: CheckIconName, className = "checks-icon"): SVGSVGElement {
+function checkIcon(
+  name: CheckIconName,
+  className = "checks-icon fill-none stroke-current stroke-[1.4] [stroke-linecap:round] [stroke-linejoin:round] [.check-group-icon_&]:size-3.75 [.checks-covered-icon_&]:size-3.5",
+): SVGSVGElement {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", className);
   svg.setAttribute("viewBox", "0 0 16 16");
@@ -66,13 +69,21 @@ function checkIcon(name: CheckIconName, className = "checks-icon"): SVGSVGElemen
 }
 
 function renderCheckOverview(status: "ok" | "warnings" | "errors", errors: number, warnings: number): HTMLElement {
-  const card = el("section", "checks-overview");
+  const card = el("section", "checks-overview flex items-center gap-3.5 py-1 px-0.5");
   card.dataset.status = status;
-  const mark = el("span", "checks-overview-mark");
-  mark.appendChild(checkIcon(status === "errors" ? "error" : status === "warnings" ? "warning" : "ok", "checks-icon checks-overview-icon"));
-  const body = el("div", "checks-overview-body");
+  const mark = el(
+    "span",
+    "flex-none grid place-items-center size-11 rounded-xl bg-[color:color-mix(in_srgb,var(--success)_12%,var(--surface))] text-success [.checks-overview[data-status=warnings]_&]:bg-[color:color-mix(in_srgb,var(--warning)_12%,var(--surface))] [.checks-overview[data-status=warnings]_&]:text-warning [.checks-overview[data-status=errors]_&]:bg-[color:color-mix(in_srgb,var(--danger)_12%,var(--surface))] [.checks-overview[data-status=errors]_&]:text-error max-sm:size-9.5 max-sm:rounded-lg",
+  );
+  mark.appendChild(
+    checkIcon(
+      status === "errors" ? "error" : status === "warnings" ? "warning" : "ok",
+      "checks-icon checks-overview-icon fill-none stroke-current stroke-[1.4] [stroke-linecap:round] [stroke-linejoin:round] [.check-group-icon_&]:size-3.75 [.checks-covered-icon_&]:size-3.5 size-6 max-sm:size-5",
+    ),
+  );
+  const body = el("div", "flex-1 min-w-0 flex flex-col gap-1");
   const title = document.createElement("h2");
-  title.className = "checks-overview-title";
+  title.className = "checks-overview-title m-0 font-display text-xl font-bold leading-[1.15] tracking-[-0.02em] max-sm:text-xl";
   title.tabIndex = -1;
   title.textContent = status === "errors" ? m.checks_needs_attention() : status === "warnings" ? m.checks_worth_look() : m.checks_all_clear();
   body.append(title);
@@ -80,27 +91,33 @@ function renderCheckOverview(status: "ok" | "warnings" | "errors", errors: numbe
     ...(errors > 0 ? [`${errors} ${errors === 1 ? m.checks_error_one() : m.checks_error_many()}`] : []),
     ...(warnings > 0 ? [`${warnings} ${warnings === 1 ? m.checks_warning_one() : m.checks_warning_many()}`] : []),
   ];
-  if (found.length > 0) body.append(el("p", "checks-overview-copy", found.join(", ")));
+  if (found.length > 0) body.append(el("p", "checks-overview-copy m-0 max-w-[64ch] text-muted text-sm leading-[1.5]", found.join(", ")));
   card.append(mark, body);
   return card;
 }
 
 function renderCheckedAreas(): HTMLElement {
-  const box = el("section", "checks-covered");
+  const box = el(
+    "section",
+    "checks-covered flex flex-col gap-2.5 p-3.5 border border-base-300 rounded-xl bg-base-200 shadow-[0_1px_2px_color-mix(in_srgb,var(--text)_4%,transparent)]",
+  );
   box.setAttribute("aria-labelledby", "checks-covered-title");
-  const head = el("header", "checks-covered-head");
+  const head = el("header", "flex items-baseline justify-between gap-2.5 flex-wrap");
   const title = document.createElement("h3");
-  title.className = "checks-covered-title";
+  title.className = "checks-covered-title m-0 font-display text-lg font-bold tracking-[-0.01em]";
   title.id = "checks-covered-title";
   title.textContent = m.checks_checked_areas();
   head.append(title);
-  const grid = el("div", "checks-covered-grid");
+  const grid = el("div", "grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-2 max-sm:grid-cols-1");
   for (const kind of Object.keys(CHECK_GROUPS) as CheckKind[]) {
     const info = CHECK_GROUPS[kind];
-    const item = el("div", "checks-covered-item");
-    const icon = el("span", "checks-covered-icon");
+    const item = el("div", "checks-covered-item flex items-start gap-2.25 py-2.25 px-2.5 border border-base-300/72 rounded-lg bg-base-100");
+    const icon = el("span", "checks-covered-icon flex-none grid place-items-center size-6.5 rounded-lg bg-primary-soft text-primary");
     icon.appendChild(checkIcon(info.icon));
-    const text = el("span", "checks-covered-text");
+    const text = el(
+      "span",
+      "flex flex-col gap-px min-w-0 [&_strong]:text-base-content [&_strong]:text-sm [&_strong]:font-semibold [&_small]:text-muted [&_small]:text-xs [&_small]:leading-[1.35]",
+    );
     const name = document.createElement("strong");
     name.textContent = checkKindLabel(kind);
     const description = document.createElement("small");
@@ -118,20 +135,27 @@ const NEVER_IN_BULK: ReadonlySet<CheckKind> = new Set(["Layout"]);
 
 function renderGroup(editor: Editor, kind: CheckKind, findings: readonly CheckFinding[], actions: FindingActions): HTMLElement {
   const info = CHECK_GROUPS[kind];
-  const box = el("section", "check-group");
+  const box = el("section", "check-group border border-base-300 rounded-xl overflow-hidden");
   box.dataset.kind = kind;
   const titleId = `check-group-${kind.toLowerCase()}`;
   box.setAttribute("aria-labelledby", titleId);
-  const icon = el("span", "check-group-icon");
+  const icon = el(
+    "span",
+    "check-group-icon flex-none grid place-items-center size-7 border border-[color:color-mix(in_srgb,var(--accent)_20%,var(--border))] rounded-lg bg-primary-soft text-primary",
+  );
   icon.append(checkIcon(info.icon));
-  const title = el("h3", "check-group-title");
+  const title = el("h3", "check-group-title m-0 flex items-center gap-1.75 font-display text-lg font-bold leading-[1.2] tracking-[-0.01em]");
   title.id = titleId;
-  const count = el("span", "check-group-count", String(findings.length));
+  const count = el(
+    "span",
+    "check-group-count inline-grid place-items-center min-w-4.75 h-4.75 py-0 px-1.5 border border-base-300 rounded-xl bg-base-100 text-muted font-sans text-xs font-semibold tabular-nums",
+    String(findings.length),
+  );
   count.setAttribute("aria-label", `${findings.length} ${findings.length === 1 ? m.checks_finding_one() : m.checks_finding_many()}`);
-  title.append(el("span", "check-group-name", checkKindLabel(kind)), " ", count);
-  const heading = el("div", "check-group-heading");
+  title.append(el("span", "", checkKindLabel(kind)), " ", count);
+  const heading = el("div", "flex-1 min-w-0 flex flex-col gap-0.5");
   heading.append(title);
-  const head = el("header", "check-group-head");
+  const head = el("header", "flex items-start gap-2.5 pt-3 pb-2.5 px-3.5");
   head.append(icon, heading);
 
   const issues = issuesOf(findings);
@@ -144,7 +168,7 @@ function renderGroup(editor: Editor, kind: CheckKind, findings: readonly CheckFi
   if (fix && fixable.length > 1 && !NEVER_IN_BULK.has(kind)) {
     const fixed = fixable.reduce((sum, { count: found }) => sum + found, 0);
     head.append(
-      button("btn btn-outline btn-xs check-fix-all", m.checks_fix_all(), () =>
+      button("btn btn-outline btn-xs check-fix-all flex-none", m.checks_fix_all(), () =>
         fix(
           fixable.flatMap(({ offer }) => offer.fixes),
           m.checks_fix_all_done({ count: fixed }),
@@ -152,7 +176,7 @@ function renderGroup(editor: Editor, kind: CheckKind, findings: readonly CheckFi
       ),
     );
   }
-  const list = el("ul", "check-list");
+  const list = el("ul", "list-none m-0 p-0 grid grid-cols-[repeat(auto-fill,minmax(min(100%,480px),1fr))]");
   list.append(
     ...issues.map((issue, index) => issueCard(editor.doc, issue, actions, issue[0].rule !== undefined && issue[0].rule === issues[index - 1]?.[0].rule)),
   );
@@ -185,12 +209,12 @@ export function renderChecks(editor: Editor, container: HTMLElement, check: () =
   const status = errors > 0 ? "errors" : warnings > 0 ? "warnings" : "ok";
   const { fix } = actions;
   const kept: FindingActions = { ...actions, ...(fix ? { fix: (fixes, label) => keepPlace(container, () => fix(fixes, label)) } : {}) };
-  const page = el("div", "checks-page");
+  const page = el("div", "flex flex-col gap-3.5");
   page.append(renderCheckOverview(status, errors, warnings));
   if (findings.length === 0) {
     page.append(renderCheckedAreas());
   } else {
-    const groups = el("div", "check-groups");
+    const groups = el("div", "flex flex-col gap-3");
     groups.append(...[...kinds].map(([kind, group]) => renderGroup(editor, kind, group, kept)));
     page.append(groups);
   }

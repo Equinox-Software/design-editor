@@ -10,7 +10,8 @@ export interface TooltipOptions {
 export function installTooltips(doc: Document = document, win: Window = window, options: TooltipOptions = {}): () => void {
   const delay = options.delay ?? 320;
   const bubble = doc.createElement("div");
-  bubble.className = "app-tooltip";
+  bubble.className =
+    "app-tooltip fixed z-120 max-w-[min(280px,calc(100vw_-_16px))] py-1.25 px-2 rounded-lg bg-brand-ink text-brand-paper shadow-[0_2px_6px_rgba(0,0,0,0.16),0_8px_24px_rgba(0,0,0,0.16)] font-sans text-xs font-medium leading-[1.35] wrap-anywhere pointer-events-none [&[hidden]]:hidden [transition:opacity_0.14s_ease-out,translate_0.18s_var(--ease-out)] starting:opacity-0 motion-safe:starting:[translate:0_3px]";
   bubble.id = "app-tooltip";
   bubble.setAttribute("role", "tooltip");
   bubble.hidden = true;

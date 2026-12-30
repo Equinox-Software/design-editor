@@ -4,6 +4,7 @@
 import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { createDialog } from "../../ui/dialog.ts";
+import { CODEBASE_PATH, SEGMENTS, SETTINGS_LABEL, SETTINGS_ROW } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
 import { say, type Toast } from "../../ui/alert.ts";
 import { GIT_HOSTS, hostOf, shortAddress, webAddress, type GitHost } from "../../shared/git-hosts.ts";
@@ -102,14 +103,14 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     if (!value) return;
     if (!value.url) {
       row.replaceChildren(
-        el("span", "codebase-label", "Git"),
-        el("span", "codebase-none", m.git_local()),
+        el("span", "codebase-label flex-none min-w-17 text-muted text-sm", "Git"),
+        el("span", "text-muted text-sm", m.git_local()),
         glyphButton("btn btn-link btn-xs", "upload", m.git_set_up(), m.git_set_up(), () => void setUp(project)),
       );
       return;
     }
     const web = webAddress(value.url);
-    const address = el(web ? "a" : "code", "codebase-path", shortAddress(value.url));
+    const address = el(web ? "a" : "code", CODEBASE_PATH, shortAddress(value.url));
     if (web) Object.assign(address, { href: web, target: "_blank", rel: "noreferrer" });
     address.title = m.git_address_title({ address: value.url, branch: value.branch });
     const isBusy = busy.has(project);
@@ -130,9 +131,13 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     const pull = glyphButton("btn btn-link btn-xs", "pull", m.git_pull(), m.git_pull_title(), () => void exchange(project, "pull"));
     for (const button of [push, pull]) button.disabled = isBusy;
     row.replaceChildren(
-      el("span", "codebase-label", "Git"),
+      el("span", "codebase-label flex-none min-w-17 text-muted text-sm", "Git"),
       address,
-      el("span", `git-state${isBusy ? " loading" : value.ahead > 0 ? " waiting" : ""}`, state),
+      el(
+        "span",
+        `flex-none ml-auto pl-1 text-muted text-xs whitespace-nowrap [&.waiting]:text-primary${isBusy ? " loading" : value.ahead > 0 ? " waiting" : ""}`,
+        state,
+      ),
       push,
       pull,
       glyphButton("btn btn-link btn-xs", "pencil", m.projects_change(), m.git_change_title(), () => void setUp(project)),
@@ -146,7 +151,7 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     let host: GitHost = start ? hostOf(start) : "github";
 
     const field = (label: string, value: string): { wrap: HTMLLabelElement; input: HTMLInputElement } => {
-      const wrap = el("label", "track-field");
+      const wrap = el("label", "flex flex-col gap-1 text-muted text-sm");
       const input = el("input", "input input-sm");
       Object.assign(input, { type: "text", value, required: true, spellcheck: false });
       wrap.append(el("span", "", label), input);
@@ -154,13 +159,13 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     };
     const url = field(m.git_address(), start);
     const branch = field(m.git_branch(), current.branch);
-    const auto = el("label", "settings-row");
+    const auto = el("label", SETTINGS_ROW);
     const autoInput = el("input", "toggle toggle-sm");
     Object.assign(autoInput, { type: "checkbox", checked: current.autoPush });
     autoInput.setAttribute("role", "switch");
-    auto.append(el("span", "settings-label", m.git_auto()), autoInput);
+    auto.append(el("span", SETTINGS_LABEL, m.git_auto()), autoInput);
 
-    const hosts = el("div", "seg");
+    const hosts = el("div", SEGMENTS);
     hosts.setAttribute("role", "group");
     hosts.setAttribute("aria-label", m.git_provider());
     const create = el("a", "btn btn-link btn-xs", m.git_create());
@@ -192,14 +197,15 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     });
     showHost();
 
-    const status = el("p", "track-note");
+    const status = el("p", "track-note m-0 text-muted text-sm leading-[1.5] [&_a]:text-primary");
     status.setAttribute("role", "status");
-    const stop = el("button", "btn btn-outline btn-error btn-sm", m.git_stop());
+    const stop = el("button", "btn btn-outline btn-error btn-sm [.git-setup_.dialog-foot_&]:mr-auto", m.git_stop());
     const save = el("button", "btn btn-primary btn-sm", m.git_save());
     stop.type = "button";
     const dialog = createDialog({
       title: m.git_dialog({ project }),
-      className: "git-setup",
+      className:
+        "git-setup [&_.dialog-body]:flex [&_.dialog-body]:flex-col [&_.dialog-body]:gap-3 [&_.settings-row]:min-h-0 [&_.settings-row]:p-0 [&_.settings-row]:text-base [&_.btn-link]:self-start [&_.btn-link]:-mt-1.5 [&_.btn-link]:text-sm [&_[role=status]]:empty:hidden",
       onSubmit: () =>
         void act(async () => {
           say(status, m.git_pushing(), "busy");
@@ -213,7 +219,15 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     });
     if (current.url) dialog.foot.append(stop);
     dialog.foot.append(save);
-    dialog.body.append(hosts, url.wrap, create, branch.wrap, auto, el("p", "track-note", m.git_sign_in_note()), status);
+    dialog.body.append(
+      hosts,
+      url.wrap,
+      create,
+      branch.wrap,
+      auto,
+      el("p", "track-note m-0 text-muted text-sm leading-[1.5] [&_a]:text-primary", m.git_sign_in_note()),
+      status,
+    );
 
     const act = async (work: () => Promise<void>): Promise<void> => {
       for (const button of [stop, save]) button.disabled = true;
@@ -233,7 +247,10 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
   return {
     info,
     row(project) {
-      const row = el("div", "project-git hidden");
+      const row = el(
+        "div",
+        "project-git hidden flex items-center gap-1 min-w-0 [&_.codebase-label]:mr-1 [.settings-row_&]:justify-end [.settings-row_&]:[&_.codebase-label]:hidden",
+      );
       rows.set(project, [...(rows.get(project) ?? []).filter((other) => other.isConnected), row]);
       void draw(project);
       return row;

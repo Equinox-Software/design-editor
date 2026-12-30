@@ -6,6 +6,7 @@ import { type DesignNode, findNode, findParent, type IconRef, IMAGE_URL, type Im
 import { isMuiVariant, MUI_VARIANTS, muiIcon, muiNameOf, type MuiVariant } from "../../core/icons/mui-icons.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { decodeSvgDataUrl, parseSvgLayers } from "../../exchange/image/svg-import.ts";
+import { SECTION_ACTIONS } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
 import { colorField, ghostButton, labeledSelect, numberField, section, selectField, stepInput, textField } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";
@@ -24,14 +25,20 @@ const ICON_STYLES: Record<MuiVariant, () => string> = {
 export function renderImageInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {
   const box = section(container, m.tool_image());
   const url = imageOf(editor.doc, node);
-  const preview = el("div", "insp-image-preview");
+  const preview = el(
+    "div",
+    "grid place-items-center min-h-30 border border-base-300 rounded-lg bg-base-200 overflow-hidden mb-2 [&_img]:block [&_img]:max-w-full [&_img]:max-h-42.5",
+  );
   if (url) {
     const img = document.createElement("img");
     img.src = url;
     img.alt = node.name;
     preview.appendChild(img);
   } else {
-    const icon = el("span", "insp-image-empty");
+    const icon = el(
+      "span",
+      "[&_svg]:size-7 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-[1.5] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:opacity-80 flex flex-col items-center gap-1.5 p-4.5 text-muted text-sm",
+    );
     icon.innerHTML =
       '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.8 17l5.2-4.4 3.8 3.2 2.6-2.2 3 2.8"/></svg>';
     icon.append(el("span", "", m.inspector_no_picture()));
@@ -42,16 +49,16 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
   const input = document.createElement("input");
   input.type = "file";
   input.accept = "image/png,image/jpeg,image/gif,image/webp,image/svg+xml";
-  input.className = "sr-only";
+  input.className = "sr-only absolute size-px p-0 -m-px overflow-hidden [clip:rect(0,0,0,0)] whitespace-nowrap";
   input.setAttribute("aria-label", m.inspector_choose_image_aria());
-  const error = el("div", "insp-image-error");
+  const error = el("div", "mt-1.5 text-error text-xs leading-[1.4]");
   error.hidden = true;
   const fail = (message: string): void => {
     error.textContent = message;
     error.hidden = false;
   };
 
-  const actions = el("div", "insp-actions");
+  const actions = el("div", SECTION_ACTIONS);
   const pick = ghostButton(url ? m.inspector_replace_image() : m.inspector_choose_image(), m.inspector_choose_image_title(), () => input.click());
   actions.appendChild(pick);
   if (url) {
@@ -89,7 +96,7 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
       else target.imageFocus = next;
     });
   };
-  const focusRow = el("div", "insp-row");
+  const focusRow = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
   focusRow.append(
     stepInput(
       numberField(m.inspector_focus_x(), focus.x, (value) => setFocus("x", value)),
@@ -115,7 +122,7 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
         target.imageCrop = { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, w: Math.round(w * 1000) / 1000, h: Math.round(h * 1000) / 1000 };
     });
   };
-  const cropRow = el("div", "insp-row");
+  const cropRow = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
   cropRow.append(
     stepInput(
       numberField(m.inspector_crop_x(), crop.x, (value) => setCrop("x", value)),
@@ -126,7 +133,7 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
       "0.05",
     ),
   );
-  const cropRow2 = el("div", "insp-row");
+  const cropRow2 = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
   cropRow2.append(
     stepInput(
       numberField(m.inspector_crop_w(), crop.w, (value) => setCrop("w", value)),
@@ -140,7 +147,7 @@ export function renderImageInspector(editor: Editor, container: HTMLElement, nod
   box.append(cropRow, cropRow2);
 
   if (url) {
-    const cropActions = el("div", "insp-actions");
+    const cropActions = el("div", SECTION_ACTIONS);
     cropActions.appendChild(
       ghostButton(editor.cropId === node.id ? m.inspector_crop_done() : m.inspector_crop(), m.inspector_crop_title(), () => {
         editor.cropId = editor.cropId === node.id ? null : node.id;
@@ -226,13 +233,13 @@ export function renderIconInspector(editor: Editor, container: HTMLElement, node
     });
   };
 
-  const previewRow = el("div", "insp-icon-preview");
+  const previewRow = el("div", "insp-icon-preview flex items-center gap-2.5 pt-1 pb-2 px-px [&_svg]:size-7 [&_svg]:flex-none [&_svg]:fill-current");
   const preview = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   preview.setAttribute("aria-hidden", "true");
   const glyph = icons.glyph(ref);
   preview.setAttribute("viewBox", glyph ? `0 0 ${glyph.width} ${glyph.height}` : "0 0 24 24");
   if (glyph) preview.innerHTML = glyph.body;
-  const caption = el("span", "insp-icon-caption");
+  const caption = el("span", "text-muted text-xs truncate");
   caption.textContent = node.icon ? iconLabel(ref) : m.inspector_no_icon();
   previewRow.append(preview, caption);
   box.appendChild(previewRow);

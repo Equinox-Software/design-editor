@@ -8,6 +8,7 @@ import { propertyScopes } from "../../core/jsonforms/schema.ts";
 import { adoptCanvasEdits, bindPage, redrawModuleElement, refreshUiModule } from "../../core/jsonforms/ui-module.ts";
 import { type DesignNode, findNode, type JsonFormsElement } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
+import { FIELD } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
 import { section, selectField, textField } from "../../ui/fields.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
@@ -27,14 +28,14 @@ const EFFECTS = ["SHOW", "HIDE", "ENABLE", "DISABLE"];
 
 /** An input that edits a JSON value; parse/validation errors show inline. */
 function jsonField(label: string, value: string, onCommit: (value: unknown) => void, placeholder = ""): HTMLElement {
-  const wrap = el("label", "field");
+  const wrap = el("label", FIELD);
   const span = el("span");
   span.textContent = label;
   const input = document.createElement("input");
   input.value = value;
   input.placeholder = placeholder;
   input.spellcheck = false;
-  const error = el("span", "field-error");
+  const error = el("span", "basis-full text-xs text-error");
   input.addEventListener("change", () => {
     error.textContent = "";
     try {
@@ -77,7 +78,7 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
   if (meta && !allowed.includes(meta.type)) allowed.push(meta.type);
 
   if (!meta) {
-    const row = el("div", "insp-row");
+    const row = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
     row.appendChild(
       selectField(
         m.inspector_element_type(),
@@ -102,13 +103,13 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
       ),
     );
     box.appendChild(row);
-    const note = el("div", "jf-insp-note");
+    const note = el("div", "text-xs text-muted pt-0.5 pb-1 px-px");
     note.textContent = m.inspector_element_note();
     box.appendChild(note);
     return;
   }
 
-  const typeRow = el("div", "insp-row");
+  const typeRow = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
   typeRow.appendChild(
     selectField(
       m.inspector_element_type(),
@@ -149,7 +150,7 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
     box.appendChild(scopeField);
 
     const info = controlInfo(meta, dataSchema, messages);
-    const note = el("div", "jf-insp-note");
+    const note = el("div", "text-xs text-muted pt-0.5 pb-1 px-px");
     note.textContent = [
       info.mui,
       info.required ? m.inspector_required() : "",
@@ -212,7 +213,7 @@ export function renderJsonFormsInspector(editor: Editor, container: HTMLElement,
   );
 
   if (isLayoutElement(meta)) {
-    const palette = el("div", "insp-row three");
+    const palette = el("div", "three grid gap-1.5 grid-cols-[1fr_1fr_1fr]");
     for (const type of childTypes(isModule)) {
       const button = el("button", "btn btn-outline btn-sm");
       button.type = "button";

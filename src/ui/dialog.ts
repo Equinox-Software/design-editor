@@ -33,19 +33,41 @@ export interface Dialog {
 
 const FIELDS = "input:not([type=checkbox], [type=radio], :disabled), textarea, select";
 
+const SIZES: Record<NonNullable<DialogOptions["size"]>, string> = {
+  small: "[--dialog-width:400px]",
+  medium: "[--dialog-width:520px]",
+  large: "[--dialog-width:640px]",
+  full: "[--dialog-width:1600px] h-[calc(100dvh_-_24px)] max-h-none",
+};
+
 let count = 0;
 
 export function createDialog({ title: text, size = "small", className = "", onClose, onSubmit }: DialogOptions): Dialog {
-  const element = el("dialog", `dialog dialog-${size}${className ? ` ${className}` : ""}`);
-  const title = el("h2", "dialog-title", text);
+  const element = el(
+    "dialog",
+    `dialog w-[min(var(--dialog-width),calc(100vw_-_24px))] max-w-none max-h-[min(720px,calc(100dvh_-_24px))] p-0 overflow-hidden border border-base-300 rounded-xl bg-base-100 text-base-content shadow-island backdrop:bg-[color:rgba(20,20,18,0.34)] backdrop:backdrop-blur-[2px] ${SIZES[size]}${className ? ` ${className}` : ""}`,
+  );
+  const title = el("h2", "dialog-title m-0 font-display text-xl font-bold tracking-[-0.015em] leading-[1.3] wrap-anywhere", text);
   title.id = `dialog-title-${++count}`;
   element.setAttribute("aria-labelledby", title.id);
-  const cross = glyphButton("btn btn-ghost btn-sm dialog-close", "close", m.close(), m.close(), () => close());
-  const head = el("header", "dialog-head");
+  const cross = glyphButton(
+    "btn btn-ghost btn-sm dialog-close absolute top-3 right-3 motion-safe:[&.nudge]:animate-[nudge_0.36s_var(--ease-out)]",
+    "close",
+    m.close(),
+    m.close(),
+    () => close(),
+  );
+  const head = el("header", "dialog-head flex flex-none flex-wrap items-center gap-y-1 gap-x-2.5 pt-3.5 pb-2.5 pr-13.5 pl-5 max-sm:pl-4");
   head.append(title, cross);
-  const body = el("div", "dialog-body");
-  const foot = el("footer", "dialog-foot");
-  const frame = el(onSubmit ? "form" : "div", "dialog-frame");
+  const body = el(
+    "div",
+    "dialog-body flex-auto min-h-0 pt-0.5 pb-4.5 px-5 overflow-auto overscroll-contain outline-none text-base leading-[1.5] [:where(&)>p]:m-0 [:where(&)>p]:wrap-anywhere max-sm:px-4",
+  );
+  const foot = el(
+    "footer",
+    `dialog-foot flex flex-none flex-wrap items-center justify-end gap-2 px-5 empty:hidden max-sm:px-4 ${size === "small" ? "pb-4.5" : "py-3 border-t border-t-base-300"}`,
+  );
+  const frame = el(onSubmit ? "form" : "div", "flex flex-col h-full max-h-[inherit]");
   frame.append(head, body, foot);
   element.append(frame);
 
@@ -122,7 +144,7 @@ export interface Answer<T extends string> {
 export function ask<T extends string>(title: string, content: string | HTMLElement, answers: Answer<T>[]): Promise<T | null> {
   return new Promise((resolve) => {
     let chosen: T | null = null;
-    const dialog = createDialog({ title, className: "ask", onClose: () => resolve(chosen) });
+    const dialog = createDialog({ title, className: "ask has-[.framework-switch]:[--dialog-width:520px]", onClose: () => resolve(chosen) });
     dialog.body.append(typeof content === "string" ? el("p", "", content) : content);
     for (const { id, label, kind } of answers) {
       const look = kind === "primary" ? "btn-primary" : kind === "danger" ? "btn-outline btn-error" : "btn-outline";
@@ -147,13 +169,13 @@ export function askName(
 ): Promise<string | null> {
   return new Promise((resolve) => {
     let chosen: string | null = null;
-    const input = el("input", "input ask-name");
+    const input = el("input", "input w-full");
     Object.assign(input, { value, spellcheck: false });
     input.setAttribute("aria-label", label);
     input.addEventListener("input", () => input.setCustomValidity(""));
     const dialog = createDialog({
       title,
-      className: "ask",
+      className: "ask has-[.framework-switch]:[--dialog-width:520px]",
       onClose: () => resolve(chosen),
       onSubmit: () => {
         const name = input.value.trim();

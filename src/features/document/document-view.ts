@@ -3,6 +3,7 @@
 
 import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
+import { SEGMENTS, SETTINGS_LABEL, SETTINGS_ROW } from "../../ui/classes.ts";
 import { button, el } from "../../ui/dom.ts";
 import { say, type Toast } from "../../ui/alert.ts";
 import { createDialog } from "../../ui/dialog.ts";
@@ -171,13 +172,19 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
   const makePicture = pictureMaker();
   const canPreview = navigator.pdfViewerEnabled !== false;
 
-  const preview = el("div", "document-preview");
+  const preview = el(
+    "div",
+    "document-preview relative min-h-0 border-l border-l-base-300 bg-base-100 [&_iframe]:block [&_iframe]:size-full [&_iframe]:border-0 [&.busy]:[&_iframe]:opacity-25 max-sm:border-t max-sm:border-t-base-300 max-sm:border-l-0",
+  );
   const frame = el("iframe");
   frame.title = m.doc_preview_title();
-  const message = el("p", "document-message");
+  const message = el(
+    "p",
+    "absolute inset-0 grid place-content-center justify-items-center m-0 py-0 px-[15%] text-base-content text-base text-center text-balance [.document-preview:not(.busy)_&]:hidden [&.alert]:top-0 [&.alert]:bottom-auto [&.alert]:right-auto [&.alert]:left-1/2 [&.alert]:flex [&.alert]:w-max [&.alert]:max-w-[calc(100%_-_48px)] [&.alert]:mt-6 [&.alert]:py-2.5 [&.alert]:px-3.5 [&.alert]:-translate-x-1/2 [&.alert]:text-left",
+  );
   message.setAttribute("role", "status");
   preview.append(frame, message);
-  const summary = el("p", "track-note");
+  const summary = el("p", "track-note m-0 text-muted text-sm leading-[1.5] [&_a]:text-primary");
   const save = el("button", "btn btn-primary btn-sm", m.doc_download());
   save.disabled = true;
 
@@ -251,8 +258,8 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
   };
 
   const segment = <T extends string>(label: string, options: ReadonlyArray<{ id: T; label: string }>, value: () => T, change: (id: T) => void): HTMLElement => {
-    const group = el("div", "document-option");
-    const seg = el("div", "seg");
+    const group = el("div", "flex flex-col gap-1 text-muted text-sm");
+    const seg = el("div", SEGMENTS);
     seg.setAttribute("role", "group");
     seg.setAttribute("aria-label", label);
     for (const option of options) {
@@ -273,12 +280,12 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
     return group;
   };
 
-  const options = el("div", "document-options");
+  const options = el("div", "flex flex-col gap-2.5 py-3.5 px-5 overflow-auto [&_.settings-row]:min-h-7 [&_.settings-row]:p-0 [&_.settings-row]:text-base");
   const switchInputs = new Map<"stories" | "flow" | "tasks" | "tokens", HTMLInputElement>();
   const presetButtons: HTMLButtonElement[] = [];
-  const presetsBox = el("div", "document-option document-presets");
+  const presetsBox = el("div", "flex flex-col gap-1 text-muted text-sm [&_.seg]:grid [&_.seg]:grid-cols-[1fr_1fr]");
   presetsBox.append(el("span", "", m.doc_preset()));
-  const presetSeg = el("div", "seg");
+  const presetSeg = el("div", SEGMENTS);
   presetSeg.setAttribute("role", "group");
   presetSeg.setAttribute("aria-label", m.doc_preset_label());
   for (const preset of DOCUMENT_PRESETS) {
@@ -316,7 +323,7 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
   );
   options.append(commentsControl);
   for (const { key, label } of PARTS) {
-    const row = el("label", "settings-row");
+    const row = el("label", SETTINGS_ROW);
     const input = el("input", "toggle toggle-sm");
     Object.assign(input, { type: "checkbox", checked: choice[key] });
     input.setAttribute("role", "switch");
@@ -325,7 +332,7 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
       draw();
     });
     switchInputs.set(key, input);
-    row.append(el("span", "settings-label", label), input);
+    row.append(el("span", SETTINGS_LABEL, label), input);
     options.append(row);
   }
   const syncControls = (): void => {
@@ -347,7 +354,8 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
   const dialog = createDialog({
     title: m.doc_export_title(),
     size: "full",
-    className: "document-export",
+    className:
+      "[--dialog-width:1080px] h-[min(760px,calc(100dvh_-_24px))] [&_.dialog-body]:grid [&_.dialog-body]:grid-cols-[290px_1fr] [&_.dialog-body]:p-0 [&_.dialog-body]:border-t [&_.dialog-body]:border-t-base-300 [&_.dialog-body]:overflow-hidden [&_.track-note]:flex-1 [&_.track-note]:m-0 max-sm:[&_.dialog-body]:grid-cols-[1fr] max-sm:[&_.dialog-body]:grid-rows-[auto_1fr]",
     onSubmit: () => {
       if (!pdf) return;
       const name = `${(doc.name || "design").replace(/[\\/:*?"<>|]+/g, "-").trim() || "design"}.pdf`;

@@ -111,7 +111,7 @@ export async function buildStatic(options: StaticBuildOptions = {}): Promise<Sta
 
   const [shell, styles, favicon, iconBytes] = await Promise.all([
     Bun.file(join(root, "index.html")).text(),
-    readStylesheet(join(root, "styles.css")),
+    readStylesheet(root),
     Bun.file(join(root, "favicon.svg")).text(),
     Bun.file(join(root, "data", "icons-ic.json.gz")).arrayBuffer(),
   ]);

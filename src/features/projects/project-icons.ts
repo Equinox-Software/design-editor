@@ -7,7 +7,10 @@ const ICON_PATHS = {
   history: "M8 2.2a5.8 5.8 0 1 0 0 11.6A5.8 5.8 0 0 0 8 2.2zM8 4.8V8l2.1 1.4",
 };
 
-export function icon(name: keyof typeof ICON_PATHS, className = "projects-icon"): SVGSVGElement {
+export function icon(
+  name: keyof typeof ICON_PATHS,
+  className = "projects-icon size-3.5 fill-none stroke-current stroke-[1.35] [stroke-linecap:round] [stroke-linejoin:round]",
+): SVGSVGElement {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", className);
   svg.setAttribute("viewBox", "0 0 16 16");

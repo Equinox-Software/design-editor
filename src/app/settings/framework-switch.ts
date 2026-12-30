@@ -16,6 +16,7 @@ import type { DesignDoc } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { alertBox } from "../../ui/alert.ts";
 import { ask } from "../../ui/dialog.ts";
+import { FRAMEWORK_MISSING } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
 import { m } from "../base/i18n.ts";
 
@@ -47,14 +48,14 @@ function missingInAll(docs: readonly DesignDoc[], framework: Framework): Missing
 }
 
 function usedList(missing: readonly MissingComponent[]): HTMLElement {
-  const list = el("ul", "framework-missing");
+  const list = el("ul", FRAMEWORK_MISSING);
   for (const { component, layers } of missing) {
     const names = [...new Set(layers)];
     const shown = names.slice(0, MOST_NAMES).join(", ");
     const row = el("li");
     row.append(
       el("strong", "", componentLabel(component)),
-      el("span", "framework-count", `${layers.length} ×`),
+      el("span", "text-muted tabular-nums", `${layers.length} ×`),
       el("small", "", names.length > MOST_NAMES ? m.app_framework_more({ names: shown, count: names.length - MOST_NAMES }) : shown),
     );
     list.append(row);
@@ -71,7 +72,7 @@ export async function confirmFrameworkChange(editor: Editor, project: ProjectInf
 
   const name = frameworkLabel(framework);
   const count = missing.reduce((total, { layers }) => total + layers.length, 0);
-  const body = el("div", "framework-switch");
+  const body = el("div", "framework-switch [&_.alert]:mb-2.5");
   if (count > 0) {
     body.append(
       alertBox("warning", count === 1 ? m.app_framework_layers_one({ name }) : m.app_framework_layers_many({ count, name })),
@@ -80,7 +81,7 @@ export async function confirmFrameworkChange(editor: Editor, project: ProjectInf
     );
   } else body.append(el("p", "", m.app_framework_fits({ project: project.name, name })));
   const unused = lost.filter(({ id }) => !missing.some(({ component }) => component === id));
-  if (unused.length > 0) body.append(el("p", "framework-lost", m.app_framework_lost({ components: unused.map(({ label }) => label).join(", ") })));
+  if (unused.length > 0) body.append(el("p", "framework-lost text-muted", m.app_framework_lost({ components: unused.map(({ label }) => label).join(", ") })));
 
   const answer = await ask(m.app_framework_ask({ project: project.name, name }), body, [
     { id: "switch", label: m.app_framework_switch({ name }), kind: "primary" },

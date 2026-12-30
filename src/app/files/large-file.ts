@@ -45,7 +45,10 @@ export function createLargeFileNotice(editor: Editor, host: HTMLElement, hooks: 
   const storage = options.storage === undefined ? safeLocalStorage() : options.storage;
   const threshold = options.threshold ?? LARGE_DESIGN_LAYERS;
   const dismissed = readDismissed(storage);
-  const notice = el("div", "island large-file-notice hidden");
+  const notice = el(
+    "div",
+    "island large-file-notice hidden border rounded-xl absolute bottom-[calc(24px_+_var(--bar))] left-1/2 -translate-x-1/2 z-8 flex items-center gap-2.25 max-w-[min(680px,calc(100%_-_32px))] py-2 pr-2.5 pl-2.75 border-[color:color-mix(in_srgb,var(--warning)_36%,var(--border))] bg-[color:color-mix(in_srgb,var(--warning)_8%,var(--surface))] shadow-island [#stage:not([data-view=canvas])_&]:hidden",
+  );
   notice.setAttribute("role", "status");
   notice.setAttribute("aria-live", "polite");
   host.appendChild(notice);
@@ -68,17 +71,17 @@ export function createLargeFileNotice(editor: Editor, host: HTMLElement, hooks: 
     if (key === shownKey) return;
     shownKey = key;
     notice.replaceChildren();
-    const mark = el("span", "large-file-mark");
+    const mark = el("span", "flex-none text-warning text-sm");
     mark.setAttribute("aria-hidden", "true");
     mark.textContent = "◆";
-    const copy = el("div", "large-file-copy");
-    const title = el("strong", "large-file-title");
+    const copy = el("div", "flex flex-col gap-px min-w-0");
+    const title = el("strong", "text-sm leading-[1.3]");
     const locale = getLocale() === "de" ? "de-DE" : "en-US";
     title.textContent = m.large_design({ layers: size.layers.toLocaleString(locale) });
-    const text = el("span", "large-file-text");
+    const text = el("span", "text-muted text-xs leading-[1.35]");
     text.textContent = m.large_design_note();
     copy.append(title, text);
-    const actions = el("div", "large-file-actions");
+    const actions = el("div", "flex flex-none gap-1");
     const hide = el("button", "btn btn-outline btn-xs", m.large_design_hide_panels());
     hide.type = "button";
     hide.addEventListener("click", () => {

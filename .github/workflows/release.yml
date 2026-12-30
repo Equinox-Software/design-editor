@@ -22,6 +22,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.x
+      - run: bun install --frozen-lockfile
       - name: Build Slate.exe
         run: bun run package --target=windows-x64
       - name: Smoke test Slate.exe
@@ -40,6 +41,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.x
+      - run: bun install --frozen-lockfile
       - name: Install appimagetool
         run: |
           curl -fsSL -o "$RUNNER_TEMP/appimagetool" \
@@ -65,6 +67,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.x
+      - run: bun install --frozen-lockfile
       - name: Build Slate.app and DMGs
         run: |
           bun run package --target=darwin-arm64

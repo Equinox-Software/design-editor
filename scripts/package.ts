@@ -73,7 +73,7 @@ export async function prepareAssets(options: { root?: string; out?: string } = {
   if (!bridge.success) throw new Error(`bridge build failed\n${bridge.logs.map(String).join("\n")}`);
   await Bun.write(join(assets, "bridge.js"), bridge.outputs[0]);
 
-  await Bun.write(join(assets, "styles.css"), await readStylesheet(join(root, "styles.css")));
+  await Bun.write(join(assets, "styles.css"), await readStylesheet(root));
   for (const file of ["index.html", "favicon.svg", "sw.js", "manifest.webmanifest", "company-theme.example.json"]) {
     await cp(join(root, file), join(assets, file));
   }

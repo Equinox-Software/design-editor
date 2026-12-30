@@ -33,7 +33,10 @@ export function renderLinkInspector(editor: Editor, container: HTMLElement, node
 
   const outcomeFields = (outcome: Outcome | null, index: number): HTMLElement => {
     const target = outcome?.screen ?? "";
-    const group = el("div", "link-outcome");
+    const group = el(
+      "div",
+      "link-outcome flex flex-col gap-1.5 [.link-outcome+&]:mt-1 [.link-outcome+&]:pt-2.5 [.link-outcome+&]:border-t [.link-outcome+&]:border-dashed [.link-outcome+&]:border-t-base-300",
+    );
     const set = (values: Partial<Outcome>): void =>
       change((all) => {
         const next = { ...all[index], ...values };
@@ -43,7 +46,7 @@ export function renderLinkInspector(editor: Editor, container: HTMLElement, node
       });
     const options: Array<[string, string]> = [["", m.inspector_link_none()], ...screens.map((screen) => [screen.id, screen.id] as [string, string])];
     if (target && !screens.some((screen) => screen.id === target)) options.push([target, m.inspector_missing({ name: target })]);
-    const row = el("div", "insp-row");
+    const row = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
     const statesOf = (id: string): string[] => screens.find((screen) => screen.id === id)?.states.map((state) => state.name) ?? [];
     row.append(
       selectField(m.inspector_link_to(), options, target, (value) =>
@@ -60,7 +63,7 @@ export function renderLinkInspector(editor: Editor, container: HTMLElement, node
     );
     group.append(row);
     if (!outcome) return group;
-    const when = el("label", "link-when");
+    const when = el("label", "[&_input]:w-full flex items-center gap-1.5 text-muted text-sm [&_input]:flex-1 [&_input]:min-w-0");
     const input = el("input", "input input-xs");
     Object.assign(input, { value: outcome.when ?? "", placeholder: outcomes.length > 1 ? m.inspector_link_condition_example() : m.inspector_link_always() });
     input.setAttribute("aria-label", m.inspector_link_condition());
@@ -71,7 +74,7 @@ export function renderLinkInspector(editor: Editor, container: HTMLElement, node
   };
   box.append(...(outcomes.length > 0 ? outcomes : [null]).map(outcomeFields));
 
-  const actions = el("div", "insp-row link-actions");
+  const actions = el("div", "grid gap-1.5 grid-cols-[auto_1fr_1fr] flex-nowrap");
   actions.append(
     button("pointer", m.inspector_link_pick(), m.inspector_link_pick_title(), () => {
       editor.tool = "link";

@@ -176,7 +176,7 @@ const start = (port: number) =>
         return new Response("Not found", { status: 404 });
       }
       if (wanted === "/styles.css") {
-        const css = await readStylesheet(filePath);
+        const css = await readStylesheet(root);
         return fresh(request, css, { "content-type": TYPES.css }, () => css);
       }
       const file = Bun.file(filePath);

@@ -58,13 +58,13 @@ export function createJsonFormsView(editor: Editor, showCanvas: () => void): Vie
     }
     for (const issue of issues) {
       const row = document.createElement("div");
-      row.className = `jf-issue ${issue.severity}`;
+      row.className = `jf-issue flex items-start gap-1.75 text-sm leading-[1.4] ${issue.severity}`;
       const message = document.createElement("span");
       message.textContent = issue.message;
       row.append(levelIcon(issue.severity), message);
       if (issue.path) {
         const path = document.createElement("span");
-        path.className = "jf-path";
+        path.className = "text-muted font-mono text-xs";
         path.textContent = issue.path;
         row.appendChild(path);
       }

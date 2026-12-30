@@ -98,7 +98,8 @@ export function createThemePanel(start: StartTheme, hooks: ThemePanelHooks): The
   const themeColorInputs = new Map<string, HTMLInputElement>();
   for (const spec of THEME_COLORS) {
     const label = document.createElement("label");
-    label.className = "theme-color";
+    label.className =
+      "flex items-center gap-1.5 text-xs text-muted min-w-0 [&_span]:flex-1 [&_span]:overflow-hidden [&_span]:text-ellipsis [&_span]:whitespace-nowrap [&_input[type=color]]:w-6 [&_input[type=color]]:h-5 [&_input[type=color]]:p-0 [&_input[type=color]]:border [&_input[type=color]]:border-hairline [&_input[type=color]]:rounded-sm [&_input[type=color]]:bg-transparent [&_input[type=color]]:flex-none";
     const name = document.createElement("span");
     name.textContent = COLOR_NAMES[spec.key]?.() ?? spec.label;
     const input = document.createElement("input");

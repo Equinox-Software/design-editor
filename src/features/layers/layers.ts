@@ -7,6 +7,7 @@ import { type DesignNode, findNode, walkNodes } from "../../core/design/model.ts
 import type { Editor } from "../../core/editing/state.ts";
 import { el } from "../../ui/dom.ts";
 import { glyph, glyphButton } from "../../ui/glyphs.ts";
+import { layerShape } from "../../ui/layer-shape.ts";
 import { selectionKey, stale } from "../../ui/stale.ts";
 
 const collapsed = new Set<string>();
@@ -58,7 +59,10 @@ function layerSignature(node: DesignNode, depth: number): string {
 }
 
 function layerRow(node: DesignNode, depth: number): HTMLElement {
-  const row = el("div", "layer-row");
+  const row = el(
+    "div",
+    "layer-row select-none flex items-center gap-1.25 h-6.75 py-0 px-1.25 rounded-lg text-base whitespace-nowrap hover:bg-base-200 [&.selected]:bg-primary-soft [&.selected]:shadow-[inset_2px_0_0_var(--accent)] [-webkit-tap-highlight-color:transparent] touch-manipulation [-webkit-touch-callout:none] pointer-coarse:h-10 relative [&.dragged]:opacity-45 data-[drop=inside]:bg-primary-soft data-[drop=inside]:shadow-[inset_0_0_0_1.5px_var(--accent)] data-[drop=above]:before:absolute data-[drop=above]:before:left-[var(--drop-indent,5px)] data-[drop=above]:before:right-1 data-[drop=above]:before:-top-px data-[drop=above]:before:h-0.5 data-[drop=above]:before:rounded-[1px] data-[drop=above]:before:bg-primary data-[drop=below]:before:absolute data-[drop=below]:before:left-[var(--drop-indent,5px)] data-[drop=below]:before:right-1 data-[drop=below]:before:h-0.5 data-[drop=below]:before:rounded-[1px] data-[drop=below]:before:bg-primary data-[drop=below]:before:top-auto data-[drop=below]:before:-bottom-px control-motion",
+  );
   row.style.paddingLeft = `${5 + depth * 13}px`;
   row.dataset.id = node.id;
   row.id = `layer-${node.id}`;
@@ -70,37 +74,39 @@ function layerRow(node: DesignNode, depth: number): HTMLElement {
   if (!node.visible) row.classList.add("hidden-node");
   if (node.locked) row.classList.add("locked-node");
 
-  const caret = el("button", "layer-caret");
+  const caret = el(
+    "button",
+    "layer-caret size-3 bg-transparent p-0 grid place-items-center text-muted flex-none [&_.glyph]:size-3 aria-[expanded=false]:[&_.glyph]:-rotate-90 [&.empty]:invisible",
+  );
   caret.type = "button";
   caret.setAttribute("aria-label", collapsed.has(node.id) ? m.layers_expand() : m.layers_collapse());
   caret.append(glyph("chevron"));
   if (node.children.length === 0) caret.classList.add("empty");
   row.appendChild(caret);
 
-  const icon = el("span", "layer-icon");
-  const shape = el("span", `shape shape-${node.type}`);
-  icon.appendChild(shape);
+  const icon = el("span", "size-3.25 flex-none grid place-items-center text-muted");
+  icon.appendChild(layerShape(node.type));
   row.appendChild(icon);
 
-  const name = el("span", "layer-name");
+  const name = el("span", "layer-name flex-1 overflow-hidden text-ellipsis [.layer-row.locked-node_&]:italic [.layer-row.hidden-node_&]:opacity-45");
   name.textContent = node.name;
   row.appendChild(name);
 
   if (node.master || node.instance) {
-    const badge = el("span", "layer-component");
+    const badge = el("span", "flex-none text-primary text-xs");
     badge.textContent = node.master ? "◆" : "◇";
     badge.title = node.master ? m.layers_main_version({ name: node.master }) : m.layers_copy_of({ name: node.instance! });
     row.appendChild(badge);
   }
   if (node.link) {
-    const link = el("span", "layer-link");
+    const link = el("span", "flex-initial min-w-0 font-mono text-xs text-primary bg-primary-soft rounded-sm py-0 px-1 truncate");
     link.textContent = `→ ${linkLabel(node)}`;
     link.title = m.layers_links_to({ target: linkLabel(node) });
     row.appendChild(link);
   }
   row.appendChild(
     glyphButton(
-      "layer-lock",
+      "layer-lock [.layer-row:hover_&]:opacity-80 [.layer-row.locked-node_&]:opacity-80 flex-none size-6 -ml-1.25 bg-transparent p-0.5 text-muted opacity-0 rounded-sm grid place-items-center [&_.glyph]:size-3 [&_.glyph]:fill-none [&_.glyph]:stroke-current [&_.glyph]:stroke-[1.4] [&_.glyph]:[stroke-linecap:round] [&_.glyph]:[stroke-linejoin:round] [.layer-row.locked-node_&]:text-primary",
       node.locked ? "unlock" : "lock",
       node.locked ? m.layers_unlock() : m.layers_lock(),
       node.locked ? m.layers_unlock() : m.layers_lock(),
@@ -108,7 +114,15 @@ function layerRow(node: DesignNode, depth: number): HTMLElement {
     ),
   );
   const eyeLabel = node.visible ? m.layers_hide() : m.layers_show();
-  row.appendChild(glyphButton("layer-eye", node.visible ? "eye" : "eye-off", eyeLabel, eyeLabel, () => {}));
+  row.appendChild(
+    glyphButton(
+      "layer-eye flex-none size-6 -ml-1.25 bg-transparent p-0.5 text-muted opacity-0 rounded-sm grid place-items-center [.layer-row:hover_&]:opacity-80 [.layer-row.hidden-node_&]:opacity-80 [&_.glyph]:size-3 [&_.glyph]:fill-none [&_.glyph]:stroke-current [&_.glyph]:stroke-[1.4] [&_.glyph]:[stroke-linecap:round] [&_.glyph]:[stroke-linejoin:round] pointer-coarse:opacity-80",
+      node.visible ? "eye" : "eye-off",
+      eyeLabel,
+      eyeLabel,
+      () => {},
+    ),
+  );
   // The list is one stop of the Tab key; the arrow keys lead through it.
   for (const button of row.querySelectorAll("button")) button.tabIndex = -1;
   return row;
@@ -118,7 +132,7 @@ function renameLayer(editor: Editor, id: string, name: HTMLElement): void {
   const before = findNode(editor.doc.root, id)?.name ?? "";
   const input = document.createElement("input");
   input.value = before;
-  input.className = "layer-rename";
+  input.className = "layer-rename w-full py-px px-0.75 rounded-sm bg-base-100 [font:inherit]";
   name.replaceChildren(input);
   input.focus();
   input.select();
@@ -329,12 +343,12 @@ export function renderLayers(editor: Editor, container: HTMLElement): void {
     const wanted: HTMLElement[] = [];
     const used = new Set<string>();
     if (descriptors.length === 0) {
-      const empty = el("div", "empty-note");
+      const empty = el("div", "empty-note pt-0.5 pb-1.5 px-1.5 text-muted text-sm leading-[1.5]");
       empty.textContent = filter ? m.layers_no_match() : m.layers_empty();
       wanted.push(empty);
     } else {
       if (window.start > 0) {
-        const spacer = el("div", "layer-spacer");
+        const spacer = el("div", "layer-spacer flex-none pointer-events-none");
         spacer.style.height = `${window.start * rowHeight()}px`;
         spacer.setAttribute("aria-hidden", "true");
         wanted.push(spacer);
@@ -351,7 +365,7 @@ export function renderLayers(editor: Editor, container: HTMLElement): void {
         wanted.push(row.element);
       }
       if (window.end < descriptors.length) {
-        const spacer = el("div", "layer-spacer");
+        const spacer = el("div", "layer-spacer flex-none pointer-events-none");
         spacer.style.height = `${(descriptors.length - window.end) * rowHeight()}px`;
         spacer.setAttribute("aria-hidden", "true");
         wanted.push(spacer);

@@ -45,9 +45,12 @@ describe("loading", () => {
   });
 
   test("the pulse also runs with reduced motion", async () => {
-    const css = await Bun.file(new URL("../../styles/skeletons.css", import.meta.url)).text();
-    const reduced = /@media \(prefers-reduced-motion[^]*?\n}\n/.exec(css)![0];
-    expect(css).toContain("@keyframes loading-pulse");
-    expect(reduced).not.toMatch(/\.skeleton|\.loading|\.busy-bar/);
+    const css = await Bun.file(new URL("../../src/styles.css", import.meta.url)).text();
+    expect(css).toContain("--animate-loading: loading");
+    for (const file of ["busy.ts", "skeleton.ts"]) {
+      const code = await Bun.file(new URL(`../../src/ui/${file}`, import.meta.url)).text();
+      expect(code).toContain("animate-");
+      expect(code).not.toMatch(/motion-(?:safe|reduce):\S*animate-/);
+    }
   });
 });

@@ -1,5 +1,8 @@
 node_modules/
 dist/
+# Made from src/styles.css by server/stylesheet.ts
+/styles.css
+/styles.css.*
 *.log
 .vercel/
 .spannercg/

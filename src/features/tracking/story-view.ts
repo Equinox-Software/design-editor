@@ -2,6 +2,7 @@
 // and the screens on the way as pictures, with what to do and to expect on each.
 
 import { m } from "../../paraglide/messages.js";
+import { SOURCE_LINK } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
 import { alertBox, type Toast } from "../../ui/alert.ts";
 import type { DesignDoc, DesignNode, Story, StoryStep } from "../../core/design/model.ts";
@@ -35,7 +36,7 @@ const PICTURE_WIDTH = 132;
 const PICTURE_HEIGHT = 200;
 
 export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
-  const element = el("section", "stories");
+  const element = el("section", "stories flex flex-col gap-2 mb-5.5");
   /** Kept by name, as ids change whenever the design is read again. */
   const open = new Set<string>();
 
@@ -76,9 +77,15 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
   };
 
   const stepCard = (story: Story, step: StoryStep, index: number, gap: string | undefined): HTMLElement => {
-    const card = el("li", "story-card");
+    const card = el(
+      "li",
+      "relative flex flex-[0_0_172px] flex-col gap-1.5 after:content-['→'] after:absolute after:top-30 after:-right-5.5 after:text-muted after:text-lg [&_.alert]:py-1.5 [&_.alert]:px-2 [&_.alert]:gap-1.5 [&_.alert]:text-sm",
+    );
     const frame = stepFrame(editor.doc, step);
-    const picture = el("button", "story-picture");
+    const picture = el(
+      "button",
+      "grid h-53 p-1.25 place-items-center border border-base-300 rounded-lg bg-base-200 cursor-pointer overflow-hidden hover:not-[:disabled]:border-line-strong",
+    );
     picture.type = "button";
     picture.setAttribute("aria-label", m.story_go_to({ name: stepName(step) }));
     if (frame) {
@@ -87,10 +94,10 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
       picture.append(drawn.element);
       picture.addEventListener("click", () => hooks.jump(frame.id));
     } else {
-      picture.append(el("span", "story-missing", m.story_no_screen()));
+      picture.append(el("span", "text-error text-sm", m.story_no_screen()));
       picture.disabled = true;
     }
-    const head = el("div", "story-card-head");
+    const head = el("div", "flex items-center gap-0.5");
     const move = (by: number): void =>
       change(story, ({ steps }) => {
         const [taken] = steps.splice(index, 1);
@@ -101,7 +108,7 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
     const right = glyphButton("btn btn-ghost btn-square btn-sm", "next", m.story_step_later({ step: String(index + 1) }), m.story_later(), () => move(1));
     right.disabled = index === story.steps.length - 1;
     head.append(
-      el("b", "story-number", String(index + 1)),
+      el("b", "grid size-5 mr-auto place-items-center rounded-full bg-base-content text-inverse text-xs", String(index + 1)),
       left,
       right,
       glyphButton("btn btn-ghost btn-square btn-sm", "trash", m.story_step_remove({ step: String(index + 1) }), m.story_remove_step(), () =>
@@ -162,25 +169,28 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
   };
 
   const storyBox = (story: Story): HTMLElement => {
-    const box = el("details", "track-group story");
+    const box = el(
+      "details",
+      "story border border-base-300 rounded-lg [&_summary]:flex [&_summary]:items-center [&_summary]:gap-2 [&_summary]:py-2 [&_summary]:px-3 [&_summary]:cursor-pointer [&_summary]:text-base [&_summary]:font-semibold [&_summary]:before:flex-none [&_summary]:before:size-1.25 [&_summary]:before:my-0 [&_summary]:before:mr-0.75 [&_summary]:before:ml-px [&_summary]:before:border-r-[1.5px] [&_summary]:before:border-r-muted [&_summary]:before:border-b-[1.5px] [&_summary]:before:border-b-muted [&_summary]:before:-rotate-45 open:[&_summary]:before:rotate-45 [&_progress]:flex-none [&_progress]:w-18 [&_progress]:h-1.25 [&_progress]:ml-auto [&_ul]:m-0 [&_ul]:p-0 [&_ul]:list-none [&_summary_.track-title]:flex-initial max-[601px]:[&_progress]:hidden",
+    );
     box.open = open.has(story.name);
     const gaps = storyGaps(editor.doc, story);
     const title = el("summary");
-    title.append(el("span", "track-title", story.name));
+    title.append(el("span", "track-title flex-[1_1_200px] min-w-0", story.name));
     for (const ref of story.tracks ?? []) {
       const url = hooks.address(ref);
-      const key = el(url ? "a" : "span", "track-key", ref);
+      const key = el(url ? "a" : "span", SOURCE_LINK, ref);
       if (url) Object.assign(key, { href: url, target: "_blank", rel: "noreferrer" });
       title.append(key);
     }
     title.append(
       el(
         "span",
-        `track-count${gaps.length > 0 ? " warning" : ""}`,
+        `flex-none text-muted text-sm font-normal [&.warning]:text-warning track-count${gaps.length > 0 ? " warning" : ""}`,
         gaps.length > 0 ? counted(gaps.length, m.story_gap, m.story_gaps) : counted(story.steps.length, m.story_step, m.story_steps),
       ),
     );
-    const actions = el("span", "track-actions");
+    const actions = el("span", "flex gap-2");
     const act = (button: HTMLButtonElement): HTMLButtonElement => {
       // Inside of a summary, a click would open or close the box too.
       button.addEventListener("click", (event) => event.preventDefault());
@@ -204,15 +214,15 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
     title.append(actions);
     box.append(title);
     const fill = (): void => {
-      const body = el("div", "story-body");
-      const who = el("div", "story-who");
+      const body = el("div", "story-body pt-1 pb-3.5 px-3.5 [&_input]:w-full [&_select]:w-full [&_textarea]:w-full");
+      const who = el("div", "grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-y-2 gap-x-3 mb-3.5");
       for (const [key, label, placeholder] of [
         ["name", m.story_name(), m.story_name_hint()],
         ["as", m.story_as(), m.story_as_hint()],
         ["want", m.story_want(), m.story_want_hint()],
         ["so", m.story_so(), m.story_so_hint()],
       ] as const) {
-        const row = el("label", "story-field");
+        const row = el("label", "flex flex-col gap-0.75 text-muted text-xs");
         row.append(
           el("span", "", label),
           field(story[key] ?? "", label, placeholder, (value) => {
@@ -225,9 +235,9 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
         );
         who.append(row);
       }
-      const strip = el("ol", "story-strip");
+      const strip = el("ol", "story-strip flex gap-7.5 my-0 -mx-3.5 pt-1 pb-2.5 px-3.5 overflow-x-auto list-none");
       strip.append(...story.steps.map((step, index) => stepCard(story, step, index, gaps.find((gap) => gap.step === index)?.message)));
-      const more = el("li", "story-more");
+      const more = el("li", "flex flex-none items-center");
       const add = el("button", "btn btn-outline btn-sm");
       add.type = "button";
       showGlyph(add, "plus", m.story_add_step(), m.story_add_step_hint());
@@ -259,14 +269,14 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
     if (!isForced && shown === editor.docRevision) return;
     shown = editor.docRevision;
     const stories = editor.doc.stories ?? [];
-    const head = el("div", "story-head");
+    const head = el("div", "flex items-center justify-between gap-3 mb-2 [&_h3]:m-0 [&_h3]:text-base");
     const create = el("button", "btn btn-outline btn-sm");
     create.type = "button";
     create.append(glyph("plus"), m.story_new());
     create.addEventListener("click", () => add(m.story_new()));
     head.append(el("h3", "", m.story_title()), create);
     const parts: HTMLElement[] = [head, ...stories.map(storyBox)];
-    if (stories.length === 0) parts.push(el("p", "track-note", m.story_none()));
+    if (stories.length === 0) parts.push(el("p", "track-note m-0 text-muted text-sm leading-[1.5] [&_a]:text-primary", m.story_none()));
     const strips = [...element.querySelectorAll(".story-strip")].map((strip) => strip.scrollLeft);
     element.replaceChildren(...parts);
     element.querySelectorAll(".story-strip").forEach((strip, index) => (strip.scrollLeft = strips[index] ?? 0));

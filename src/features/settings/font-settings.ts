@@ -15,7 +15,7 @@ const ROLE_NAMES: Record<FontRole, () => string> = {
 };
 
 export function createFontControl(changed: () => void, toast: Toast): HTMLElement {
-  const box = el("div", "font-control");
+  const box = el("div", "flex items-center flex-wrap justify-end gap-2");
   const render = (): void => {
     const files = ownFont();
     const input = el("input");
@@ -30,7 +30,7 @@ export function createFontControl(changed: () => void, toast: Toast): HTMLElemen
       render();
     };
     input.addEventListener("change", () => input.files?.length && void use(() => readFontFiles(input.files!)));
-    const name = el("span", "font-name", files.length > 0 ? files[0].name : "Inter");
+    const name = el("span", "max-w-45 truncate text-muted text-sm", files.length > 0 ? files[0].name : "Inter");
     name.title = files.map((file) => `${ROLE_NAMES[file.role]()}: ${file.name}`).join("\n");
     box.replaceChildren(name, input);
     if (files.length > 0)

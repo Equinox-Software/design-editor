@@ -88,9 +88,9 @@ describe("ruler guides", () => {
       },
     );
     expect(r.overlay.querySelectorAll(".ruler-guide")).toHaveLength(2);
-    expect(r.overlay.querySelector<HTMLElement>(".ruler-guide.vertical")?.dataset.guideId).toBe("g1");
-    expect(r.overlay.querySelector<HTMLElement>(".ruler-guide.vertical")?.style.left).toBe("50px");
-    expect(r.overlay.querySelector<HTMLElement>(".ruler-guide.horizontal")?.style.top).toBe("80px");
+    expect(r.overlay.querySelector<HTMLElement>('.ruler-guide[data-guide-id="g1"]')?.dataset.guideId).toBe("g1");
+    expect(r.overlay.querySelector<HTMLElement>('.ruler-guide[data-guide-id="g1"]')?.style.left).toBe("50px");
+    expect(r.overlay.querySelector<HTMLElement>('.ruler-guide[data-guide-id="g2"]')?.style.top).toBe("80px");
     expect(r.overlay.querySelector(".measure-line")).toBeTruthy();
     expect(r.overlay.querySelector(".measure-label")?.textContent).toBe("30 px");
     expect(r.overlay.querySelector(".drag-readout")?.textContent).toBe("10, 20 · 30 × 40");

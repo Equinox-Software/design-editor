@@ -143,7 +143,8 @@ export function createToaster(host: HTMLElement): Toaster {
         same.remove();
       }
       const toast = document.createElement("div");
-      toast.className = "toast-card";
+      toast.className =
+        "toast-card [-webkit-tap-highlight-color:transparent] absolute top-auto bottom-0 inset-x-0 h-(--front) transform-[translate(var(--swipe,0),calc(var(--index)_*_-10px))_scale(calc(1_-_var(--index)_*_0.05))] origin-top rounded-xl shadow-island overflow-hidden pointer-events-auto touch-pan-y cursor-default [#toast[data-open]_&]:h-auto [#toast[data-open]_&]:transform-[translate(var(--swipe,0),calc(var(--offset)_*_-1))] [&>.alert]:min-h-full [&>.alert]:border-[color:color-mix(in_srgb,var(--level)_30%,var(--surface))] data-behind:[&>.alert>*]:opacity-0 [#toast[data-open]_&]:[&>.alert>*]:opacity-100 [transition:opacity_0.16s_ease-out,box-shadow_0.16s_ease-out] starting:opacity-0 [&.leaving]:opacity-0 [&.leaving]:pointer-events-none [&>.alert>*]:[transition:opacity_0.16s_ease-out] motion-safe:[transition:opacity_0.2s_ease-out,transform_0.28s_var(--ease-out)] motion-safe:[&.swiping]:[transition:none] motion-safe:starting:translate-y-full";
       toast.dataset.level = level;
       toast.append(
         alertBox(

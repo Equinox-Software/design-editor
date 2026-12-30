@@ -8,9 +8,9 @@ needed to build the stylesheet of the controls.
 bun install
 bun run dev          # serve the editor on http://localhost:4780 (PORT sets another port)
 bun run dev --host   # share on the local network and print the Network URL
-bun run css:build    # generate the styles of the controls from the classes in use
+bun run css:build    # make styles.css from src/styles.css and the classes in use
 bun run i18n:build   # turn messages/*.json into the texts of the editor
-bun run css:watch    # generate the styles after every change
+bun run css:watch    # make it after every change
 bun run check        # everything CI asks for before the build: types, lint, format and all tests
 bun test             # unit, integration and e2e tests; --parallel=4 is faster
 bun run test:unit    # without the suites that start servers, git or a browser
@@ -138,8 +138,11 @@ from one folder to the next in the same way:
 | `server/`    | Answers the requests of the editor. `serve.ts` puts the parts together.                                     |
 | `cli/`       | The `slate` command.                                                                                        |
 
-`styles.css` lists the stylesheets in `styles/`, one for each area. The server and
-the builds join them into one file.
+Elements get their look from [Tailwind CSS](https://tailwindcss.com/docs) classes in `index.html`
+and `src/`, and `src/styles.css` is the only stylesheet. The server and the builds make `styles.css`
+from both when it is older than them, so it is not in the repository. A class that is put together at
+run time does not get there: write out whole classes, in a table when there are several, such as
+`SHAPES` in `src/ui/layer-shape.ts`. Looks that more than one file needs are in `src/ui/classes.ts`.
 
 Buttons, fields, switches and messages are [daisyUI](https://daisyui.com/components/)
 components, written with its class names:
@@ -168,18 +171,19 @@ A design check in `src/core/checks/checks.ts` names its `rule`; the title and ad
 `src/features/checks/findings.ts`. Give it a `fix` that changes as little as possible, and
 `alternatives` where there is a choice.
 
-Motion is in `styles/motion.css` and `styles/markers.css`. Elements come and go with transitions,
-`@starting-style` and `allow-discrete`, so toggling `hidden` or closing a dialog is enough. Use
-`removeAfterExit` from `src/ui/leave.ts` for an element that leaves the page for good. Movement
-belongs in `@media (prefers-reduced-motion: no-preference)`; without it, elements only fade.
+Elements come and go with transitions, `@starting-style` and `allow-discrete`, so toggling `hidden`
+or closing a dialog is enough. The class `panel-motion` does that for a panel, `control-motion` and
+`press` answer the pointer. Use `removeAfterExit` from `src/ui/leave.ts` for an element that leaves
+the page for good. Movement belongs in `motion-safe:`; without it, elements only fade.
 
-`styles/tailwind.css` maps the colors, fonts and corners of Tailwind and daisyUI to Slate's
-variables, so they follow light, dark and company themes, and `styles/controls.css` has the
-rest of the look. The cascade layers go from the components of daisyUI (`utilities.daisyui`)
-to Slate's stylesheets (`utilities.slate`) to the utilities of Tailwind, each winning over the
-one before. After using a class for the first time, run `bun run css:build` and commit
-`styles/tailwind.generated.css`; a test fails when it is out of date. A daisyUI component
-has to be in `include` too. `menu`, `tab`, `skeleton` and `loading` are Slate's own classes.
+`src/styles.css` maps the colors, fonts, sizes and corners of Tailwind and daisyUI to Slate's
+variables, so they follow light, dark and company themes. Rules in it are for what has no class to
+put them on: defaults of elements, daisyUI components, and text and drawings made from Markdown and
+code. The cascade layers go from the components of daisyUI (`utilities.daisyui`) to these rules
+(`utilities.slate`) to the utilities of Tailwind, each winning over the one before. A daisyUI
+component has to be in `include` too. `hidden` wins over every other display, so hide an element at
+some widths with `max-sm:hidden` or `lg:hidden` instead of showing a hidden one. `menu`, `tab` and
+`skeleton` are names of Slate, not of daisyUI.
 
 Where a change goes:
 
@@ -194,7 +198,7 @@ Where a change goes:
   in `workspace/`, and the function that calls it in `src/api/`.
 - **A tool for agents**: its description in `mcp/definitions.ts`, and the code in the
   file of its topic.
-- **A panel**: a folder in `src/features/`, a stylesheet in `styles/`, and an entry in `views.add` of `src/main.ts`. What two
+- **A panel**: a folder in `src/features/` and an entry in `views.add` of `src/main.ts`. What two
   panels need goes to `src/ui/`, `src/api/` or `src/core/`.
 
 ## Real-browser performance smoke

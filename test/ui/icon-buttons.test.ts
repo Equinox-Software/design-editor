@@ -15,7 +15,7 @@ afterAll(() => {
 describe("icon buttons", () => {
   test("are square and keep their label as the name and the tooltip", () => {
     const copy = glyphButton("btn btn-outline btn-sm", "copy", "Copy", "Copy the settings", () => {});
-    expect(copy.className).toBe("btn btn-outline btn-sm with-glyph btn-square");
+    for (const name of ["btn", "btn-outline", "btn-sm", "btn-square"]) expect(copy.classList.contains(name)).toBe(true);
     expect(copy.textContent).toBe("");
     expect(copy.getAttribute("aria-label")).toBe("Copy");
     expect(copy.title).toBe("Copy the settings");

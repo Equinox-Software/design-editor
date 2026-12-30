@@ -5,6 +5,7 @@ import { m } from "../../paraglide/messages.js";
 import { safeLocalStorage } from "../../platform/design-storage.ts";
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox } from "../../ui/alert.ts";
+import { LIST_NOTE } from "../../ui/classes.ts";
 import { button, el } from "../../ui/dom.ts";
 import { glyph, glyphButton } from "../../ui/glyphs.ts";
 import { skeleton } from "../../ui/skeleton.ts";
@@ -23,7 +24,7 @@ const isHidden = (name: string): boolean => name.startsWith(".");
 
 /** Picks a folder of the server, beginning where somebody last looked unless told otherwise. */
 export function createFolderBrowser(request: typeof fetch, initial: string, onNavigate?: (path: string) => void): FolderBrowser {
-  const element = el("div", "folder-browser");
+  const element = el("div", "flex flex-col gap-2");
   const storage = safeLocalStorage();
   const remembered = storage?.getItem(LAST_FOLDER_KEY) ?? "";
   let folder: FolderListing | null = null;
@@ -59,7 +60,7 @@ export function createFolderBrowser(request: typeof fetch, initial: string, onNa
       if (folder?.parent) void browse(folder.parent);
     });
     up.disabled = !folder?.parent;
-    const path = el("input", "input input-sm folder-path");
+    const path = el("input", "input input-sm folder-path flex-1 font-mono");
     path.value = folder?.path ?? "";
     path.spellcheck = false;
     path.setAttribute("aria-label", m.projects_folder_path());
@@ -68,35 +69,43 @@ export function createFolderBrowser(request: typeof fetch, initial: string, onNa
       event.preventDefault();
       void browse(path.value);
     });
-    const bar = el("div", "folder-bar");
+    const bar = el("div", "flex items-center gap-2");
     bar.append(up, path);
     return bar;
   };
 
   const drawFolders = ({ dirs, designs }: FolderListing): HTMLElement[] => {
-    const rows = el("div", "folder-list");
+    const rows = el("div", "flex flex-col border border-base-300 rounded-lg bg-base-200 max-h-55 overflow-auto");
     const shown = dirs.filter(({ name }) => isHiddenShown || !isHidden(name));
     const fill = (query: string): void => {
       const found = shown.filter(({ name }) => name.toLowerCase().includes(query.trim().toLowerCase()));
       rows.replaceChildren(
         ...found.map((dir) => {
-          const row = button("folder-row", "", () => void browse(dir.path));
+          const row = button(
+            "folder-row flex flex-none items-center gap-2 text-left border-0 bg-transparent py-1.5 px-2.5 text-sm text-base-content border-t border-t-base-300 [&_.glyph]:flex-none [&_.glyph]:text-muted hover:bg-base-100 hover:text-primary focus-visible:bg-base-100 focus-visible:text-primary control-motion press",
+            "",
+            () => void browse(dir.path),
+          );
           row.append(glyph("folder"), el("span", "", dir.name));
           return row;
         }),
       );
-      if (found.length === 0) rows.append(el("div", "projects-note", shown.length === 0 ? m.projects_folder_empty() : m.projects_folder_no_match()));
+      if (found.length === 0) rows.append(el("div", LIST_NOTE, shown.length === 0 ? m.projects_folder_empty() : m.projects_folder_no_match()));
     };
     fill("");
 
-    const foot = el("div", "folder-foot");
+    const foot = el("div", "flex justify-between gap-2 min-h-4 text-muted text-xs");
     foot.append(el("span", "", designs > 0 ? m.projects_folder_designs({ count: designs }) : ""));
     const hidden = dirs.filter(({ name }) => isHidden(name)).length;
     if (hidden > 0) {
-      const toggle = button("text-link", isHiddenShown ? m.projects_folder_hide_hidden() : m.projects_folder_show_hidden({ count: hidden }), () => {
-        isHiddenShown = !isHiddenShown;
-        render();
-      });
+      const toggle = button(
+        "p-0 bg-transparent text-primary [font:inherit] underline underline-offset-2",
+        isHiddenShown ? m.projects_folder_hide_hidden() : m.projects_folder_show_hidden({ count: hidden }),
+        () => {
+          isHiddenShown = !isHiddenShown;
+          render();
+        },
+      );
       foot.append(toggle);
     }
     if (shown.length < FILTER_FROM) return [rows, foot];

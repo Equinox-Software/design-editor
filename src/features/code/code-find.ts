@@ -37,11 +37,14 @@ function button(className: string, text: string, title: string, run: () => void)
 export function createFindBar(element: HTMLTextAreaElement, host: FindHost): FindBar {
   let matches: Selection[] = [];
   let currentMatch = -1;
-  const bar = el("div", "code-find hidden");
+  const bar = el(
+    "div",
+    "hidden flex flex-none items-center gap-1 py-1 px-2 border-b border-b-base-300 font-sans text-sm leading-[1.4] [&.hidden]:hidden flex-wrap [&_input]:flex-[1_1_130px] [&_input]:max-w-60 [&_input]:font-mono [&_.active]:border-primary [&_.active]:bg-primary-soft [&_.active]:text-primary",
+  );
   bar.setAttribute("role", "search");
   const query = el("input", "input input-xs");
   const replacement = el("input", "input input-xs");
-  const count = el("span", "code-find-count");
+  const count = el("span", "min-w-15.5 text-muted text-sm whitespace-nowrap");
   count.setAttribute("aria-live", "polite");
   const how: FindOptions = { isCase: false, isRegex: false };
 

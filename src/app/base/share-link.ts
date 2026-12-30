@@ -9,6 +9,7 @@ import { viewports } from "../../core/geometry/viewport.ts";
 import { isLoopbackHostname } from "../../shared/live-protocol.ts";
 import { preferredShareUrl, type ServerNetworkInfo } from "../../shared/network.ts";
 import { viewportName } from "../../ui/device-names.ts";
+import { FIELD } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
 import { createDialog } from "../../ui/dialog.ts";
 import { m } from "./i18n.ts";
@@ -149,21 +150,30 @@ const option = (label: string, value: string): HTMLOptionElement => {
 
 /** Opens a small dialog to pick what the share link includes. */
 export function openShareOptions(editor: Editor): void {
-  const includeComments = el("label", "checkbox-field");
+  const includeComments = el(
+    "label",
+    "checkbox-field cursor-pointer [&_input]:w-auto [&_input]:flex-none [.share-dialog_&]:flex [.share-dialog_&]:items-center [.share-dialog_&]:gap-1.75 [.share-dialog_&]:text-base",
+  );
   const commentsInput = el("input");
   commentsInput.type = "checkbox";
   commentsInput.checked = true;
   includeComments.append(commentsInput, el("span", "", m.share_comments()));
-  const reviewLabel = el("label", "checkbox-field");
+  const reviewLabel = el(
+    "label",
+    "checkbox-field cursor-pointer [&_input]:w-auto [&_input]:flex-none [.share-dialog_&]:flex [.share-dialog_&]:items-center [.share-dialog_&]:gap-1.75 [.share-dialog_&]:text-base",
+  );
   const reviewInput = el("input");
   reviewInput.type = "checkbox";
   reviewLabel.append(reviewInput, el("span", "", m.share_review()));
-  const playLabel = el("label", "checkbox-field");
+  const playLabel = el(
+    "label",
+    "checkbox-field cursor-pointer [&_input]:w-auto [&_input]:flex-none [.share-dialog_&]:flex [.share-dialog_&]:items-center [.share-dialog_&]:gap-1.75 [.share-dialog_&]:text-base",
+  );
   const playInput = el("input");
   playInput.type = "checkbox";
   playLabel.append(playInput, el("span", "", m.share_play()));
 
-  const startLabel = el("label", "field");
+  const startLabel = el("label", FIELD);
   startLabel.append(el("span", "", m.share_start()));
   const startSelect = el("select", "select select-sm");
   startSelect.setAttribute("aria-label", m.share_start());
@@ -175,7 +185,7 @@ export function openShareOptions(editor: Editor): void {
   }
   startLabel.append(startSelect);
 
-  const viewportLabel = el("label", "field");
+  const viewportLabel = el("label", FIELD);
   viewportLabel.append(el("span", "", m.share_preview_size()));
   const viewportSelect = el("select", "select select-sm");
   viewportSelect.setAttribute("aria-label", m.share_preview_size());
@@ -190,7 +200,7 @@ export function openShareOptions(editor: Editor): void {
   copy.type = "submit";
   const dialog = createDialog({
     title: m.share_title(),
-    className: "share-dialog",
+    className: "share-dialog [&_.dialog-body]:flex [&_.dialog-body]:flex-col [&_.dialog-body]:gap-2.5",
     onSubmit: () => {
       const options: ShareOptions = {
         review: reviewInput.checked,

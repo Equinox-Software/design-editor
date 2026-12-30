@@ -4,6 +4,7 @@ import { deleteSelection, groupSelection } from "../../canvas/actions.ts";
 import { type DesignNode, findNode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { distributeLayers } from "../../core/editing/structure.ts";
+import { CARD_NAME, CARD_TITLE } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
 import { colorField, glyphAction, inRange, numberField, opacityField, section, stepInput } from "../../ui/fields.ts";
 import { glyph, type Glyph, glyphButton } from "../../ui/glyphs.ts";
@@ -13,8 +14,8 @@ import { m } from "../../paraglide/messages.js";
 
 /** What several selected layers can share, and how to arrange them. */
 export function renderSelectionInspector(editor: Editor, container: HTMLElement, ids: string[]): void {
-  const title = el("div", "insp-title");
-  const name = el("span", "insp-name");
+  const title = el("div", CARD_TITLE);
+  const name = el("span", CARD_NAME);
   name.textContent = m.inspector_layers_count({ count: ids.length });
   title.append(
     glyph("layers"),
@@ -38,7 +39,7 @@ function renderShared(editor: Editor, container: HTMLElement, selectedNodes: Des
     }),
   );
   fill.prepend(el("span", "", m.inspector_fill()));
-  const appearance = el("div", "insp-row");
+  const appearance = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
   appearance.append(
     inRange(
       numberField(m.inspector_radius(), first.radius, (value) =>
@@ -58,7 +59,7 @@ function renderShared(editor: Editor, container: HTMLElement, selectedNodes: Des
   const texts = selectedNodes.filter((entry) => entry.type === "text");
   if (texts.length > 0) {
     const firstText = texts[0];
-    const typography = el("div", "insp-row");
+    const typography = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
     typography.append(
       numberField(m.inspector_font_size(), firstText.fontSize, (value) =>
         updateSelected(editor, (target) => {
@@ -72,7 +73,7 @@ function renderShared(editor: Editor, container: HTMLElement, selectedNodes: Des
       ),
     );
     shared.appendChild(typography);
-    const spacing = el("div", "insp-row");
+    const spacing = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
     spacing.append(
       stepInput(
         numberField(m.inspector_line_height(), firstText.lineHeight ?? 1.3, (value) =>
@@ -89,7 +90,7 @@ function renderShared(editor: Editor, container: HTMLElement, selectedNodes: Des
       ),
     );
     shared.appendChild(spacing);
-    const textColorRow = el("div", "insp-row");
+    const textColorRow = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
     textColorRow.appendChild(
       colorField(editor, firstText.textColor, (value) =>
         updateSelected(editor, (target) => {
@@ -103,7 +104,7 @@ function renderShared(editor: Editor, container: HTMLElement, selectedNodes: Des
 
 function renderArrange(editor: Editor, container: HTMLElement, ids: string[]): void {
   const sectionAlign = section(container, m.inspector_align());
-  const grid = el("div", "insp-tools");
+  const grid = el("div", "flex gap-1");
   const modes: Array<["left" | "hcenter" | "right" | "top" | "vcenter" | "bottom", Glyph, string]> = [
     ["left", "align-left", m.align_left()],
     ["hcenter", "center-x", m.align_hcenter()],
@@ -117,7 +118,7 @@ function renderArrange(editor: Editor, container: HTMLElement, ids: string[]): v
   }
   sectionAlign.appendChild(grid);
   if (ids.length > 2) {
-    const spacing = el("div", "insp-tools");
+    const spacing = el("div", "flex gap-1");
     for (const [axis, label, title] of [
       ["x", m.inspector_space_x(), m.inspector_space_x_title()],
       ["y", m.inspector_space_y(), m.inspector_space_y_title()],

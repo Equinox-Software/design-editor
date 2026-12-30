@@ -1,6 +1,7 @@
 // The find and replace panel over the canvas.
 
 import { m } from "../../paraglide/messages.js";
+import { SUMMARY } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
 import type { Toast } from "../../ui/alert.ts";
 import type { Editor } from "../../core/editing/state.ts";
@@ -54,7 +55,10 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
   const find = el("input", "input input-sm");
   const replacement = el("input", "input input-sm");
   for (const input of [find, replacement]) Object.assign(input, { type: "text", spellcheck: false });
-  const options = el("div", "find-options");
+  const options = el(
+    "div",
+    "flex flex-wrap gap-y-1 gap-x-3 text-sm text-muted [&_label]:flex [&_label]:items-center [&_label]:gap-1.25 [&_input]:m-0 [&.no-words]:[&_label:not(:last-child)]:hidden",
+  );
   const toggle = (label: string): HTMLInputElement => {
     const wrap = el("label");
     const input = el("input");
@@ -67,22 +71,22 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
   const matchCase = toggle(m.find_match_case());
   const wholeWord = toggle(m.find_whole_words());
   const inSelection = toggle(m.find_in_selection());
-  const colors = el("div", "find-colors");
-  const status = el("span", "overview-summary");
+  const colors = el("div", "flex flex-wrap gap-1");
+  const status = el("span", SUMMARY);
   status.setAttribute("role", "status");
   const replaceAll = el("button", "btn btn-primary btn-sm", m.find_replace_all());
   replaceAll.type = "submit";
   const makeToken = el("button", "btn btn-outline btn-sm");
   makeToken.type = "button";
   showGlyph(makeToken, "token", m.find_make_token(), m.find_make_token_title());
-  const close = el("button", "btn btn-ghost btn-sm");
+  const close = el("button", "btn btn-ghost btn-sm max-sm:hidden");
   close.type = "button";
   close.id = "find-close";
   showGlyph(close, "close", m.find_close(), m.close());
-  const results = el("div", "find-results");
-  const head = el("div", "find-head");
+  const results = el("div", "overflow-auto min-h-0 my-0 -mx-1");
+  const head = el("div", "flex items-center gap-2 [&_.overview-summary]:flex-1");
   head.append(kinds, status, close);
-  const actions = el("div", "find-actions");
+  const actions = el("div", "flex justify-end gap-1.5");
   actions.append(makeToken, replaceAll);
   form.append(head, find, replacement, options, colors, actions, results);
   root.replaceChildren(form);
@@ -125,7 +129,10 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
         .sort((a, b) => b[1] - a[1])
         .slice(0, 24)
         .map(([value, uses]) => {
-          const swatch = el("button", "find-swatch");
+          const swatch = el(
+            "button",
+            "size-5 p-0 border border-hairline rounded-sm aria-pressed:outline-2 aria-pressed:outline-primary aria-pressed:outline-offset-1",
+          );
           swatch.type = "button";
           swatch.title = m.find_color_uses({ color: value, count: uses });
           swatch.setAttribute("aria-label", swatch.title);
@@ -160,8 +167,11 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
     makeToken.disabled = matches.length === 0 || find.value.trim().startsWith("@") || normalColor(find.value) === "none";
     results.replaceChildren(
       ...matches.slice(0, MAX_ROWS).map((match) => {
-        const row = el("div", "find-row");
-        const go = el("button", "find-match");
+        const row = el("div", "flex items-center gap-1.5 py-0 px-1 rounded-lg hover:bg-base-200");
+        const go = el(
+          "button",
+          "flex-1 min-w-0 py-1 px-0 bg-transparent text-left text-base [&_span]:block [&_span]:overflow-hidden [&_span]:text-ellipsis [&_span]:whitespace-nowrap [&_small]:block [&_small]:overflow-hidden [&_small]:text-ellipsis [&_small]:whitespace-nowrap [&_small]:text-muted [&_small]:text-xs",
+        );
         go.type = "button";
         go.append(
           el(
@@ -182,7 +192,8 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
         return row;
       }),
     );
-    if (matches.length > MAX_ROWS) results.appendChild(el("p", "empty-note", m.find_more({ count: matches.length - MAX_ROWS })));
+    if (matches.length > MAX_ROWS)
+      results.appendChild(el("p", "empty-note pt-0.5 pb-1.5 px-1.5 text-muted text-sm leading-[1.5]", m.find_more({ count: matches.length - MAX_ROWS })));
   };
 
   const hide = (): void => {

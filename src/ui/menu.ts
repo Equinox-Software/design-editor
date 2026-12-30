@@ -32,7 +32,7 @@ export function createMenu(root: HTMLElement): Menu {
       ...items.map((item) => {
         if (item === "separator") {
           const line = document.createElement("div");
-          line.className = "menu-sep";
+          line.className = "h-px my-1 mx-1.5 bg-base-300";
           line.setAttribute("role", "separator");
           return line;
         }

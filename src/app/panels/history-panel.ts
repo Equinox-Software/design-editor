@@ -1,5 +1,6 @@
 // The panel of the undo history and of snapshots to go back to.
 
+import { HISTORY_TIME } from "../../ui/classes.ts";
 import { parseWithLibraries } from "../../core/format/library.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import type { RecoverySnapshot } from "../../features/versions/recovery.ts";
@@ -44,17 +45,17 @@ export function createHistoryPanel(editor: Editor): HistoryPanel {
     for (const item of items) {
       const row = document.createElement("button");
       row.type = "button";
-      row.className = `history-row${item.current ? " current" : ""}${item.index > currentIndex ? " future" : ""}`;
+      row.className = `flex items-center justify-between gap-2 w-full rounded-lg py-1.25 px-1.75 bg-transparent text-base-content text-left text-sm leading-[1.35] cursor-pointer hover:bg-base-200 [&.current]:bg-primary-soft [&.current]:text-primary [&.current]:before:content-['●'] [&.current]:before:text-xs [&.current]:before:mr-px [&.future]:opacity-62 control-motion history-row${item.current ? " current" : ""}${item.index > currentIndex ? " future" : ""}`;
       if (item.current) row.setAttribute("aria-current", "step");
       row.title =
         item.index === 0
           ? m.history_jump_start()
           : `${item.index > currentIndex ? m.history_redo_to({ label: item.label }) : m.history_undo_to({ label: item.label })}${item.time === null ? "" : ` · ${formatSnapshotTime(item.time)}`}`;
       const label = document.createElement("span");
-      label.className = "history-label";
+      label.className = "[.history-row.current_&]:flex-1 min-w-0 truncate [.history-recovery-info_&]:whitespace-normal";
       label.textContent = item.label;
       const time = document.createElement("span");
-      time.className = "history-time";
+      time.className = HISTORY_TIME;
       time.textContent = item.time === null ? "" : formatSnapshotTime(item.time);
       row.append(label, time);
       row.addEventListener("click", () => {
@@ -70,21 +71,22 @@ export function createHistoryPanel(editor: Editor): HistoryPanel {
     recoveryList.replaceChildren();
     if (recoverySnapshots.length === 0) {
       const empty = document.createElement("div");
-      empty.className = "empty-note";
+      empty.className = "empty-note pt-0.5 pb-1.5 px-1.5 text-muted text-sm leading-[1.5]";
       empty.textContent = m.history_snapshots_empty();
       recoveryList.appendChild(empty);
       return;
     }
     for (const snapshot of recoverySnapshots) {
       const row = document.createElement("div");
-      row.className = "history-row recovery-row";
+      row.className =
+        "history-row flex justify-between gap-2 w-full rounded-lg py-1.25 px-1.75 bg-transparent text-base-content text-left text-sm leading-[1.35] hover:bg-base-200 [&.current]:bg-primary-soft [&.current]:text-primary [&.current]:before:content-['●'] [&.current]:before:text-xs [&.current]:before:mr-px [&.future]:opacity-62 cursor-default items-start control-motion";
       const info = document.createElement("span");
-      info.className = "history-recovery-info";
+      info.className = "history-recovery-info flex flex-col gap-px min-w-0";
       const label = document.createElement("span");
-      label.className = "history-label";
+      label.className = "[.history-row.current_&]:flex-1 min-w-0 truncate [.history-recovery-info_&]:whitespace-normal";
       label.textContent = snapshot.label;
       const meta = document.createElement("span");
-      meta.className = "history-time";
+      meta.className = HISTORY_TIME;
       meta.textContent = `${snapshot.name} · ${formatSnapshotTime(snapshot.time)}`;
       info.append(label, meta);
       const restore = glyphButton("btn btn-outline btn-xs", "restore", m.history_restore(), m.history_restore(), () => void restoreRecovery(snapshot));

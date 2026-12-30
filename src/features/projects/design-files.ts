@@ -82,9 +82,9 @@ export interface FilePicker {
 }
 
 export function createFilePicker(onAdd: (designs: NewDesign[]) => void): FilePicker {
-  const element = el("div", "file-picker");
-  const list = el("ul", "picked-files");
-  const problems = el("div", "picked-problems");
+  const element = el("div", "flex flex-col gap-2");
+  const list = el("ul", "flex flex-col gap-0.5 max-h-45 m-0 p-0 overflow-auto list-none");
+  const problems = el("div", "picked-problems empty:hidden");
   let picked: NewDesign[] = [];
 
   const add = async (files: File[]): Promise<void> => {
@@ -99,7 +99,10 @@ export function createFilePicker(onAdd: (designs: NewDesign[]) => void): FilePic
   const draw = (): void => {
     list.replaceChildren(
       ...picked.map((design) => {
-        const row = el("li", "picked-file");
+        const row = el(
+          "li",
+          "picked-file flex items-center gap-2 py-0.5 pr-1 pl-2 rounded-lg bg-base-200 text-sm [&>span]:flex-1 [&>span]:min-w-0 [&>span]:overflow-hidden [&>span]:text-ellipsis [&>span]:whitespace-nowrap [&>.glyph]:flex-none [&>.glyph]:text-muted",
+        );
         const remove = glyphButton("btn btn-ghost btn-xs", "close", m.projects_file_leave_out_of({ file: design.path }), m.projects_file_leave_out(), () => {
           picked = picked.filter((other) => other !== design);
           draw();
@@ -110,7 +113,11 @@ export function createFilePicker(onAdd: (designs: NewDesign[]) => void): FilePic
     );
   };
 
-  const zone = button("drop-zone", "", () => chooseFiles((files) => void add(files)));
+  const zone = button(
+    "drop-zone flex flex-col items-center gap-1 py-6.5 px-4 border-[1.5px] border-dashed border-line-strong rounded-lg bg-base-200 text-muted text-sm [&_strong]:text-base-content [&_strong]:text-base [&_strong]:font-semibold [&_.glyph]:size-5 hover:border-primary hover:[&_.glyph]:text-primary",
+    "",
+    () => chooseFiles((files) => void add(files)),
+  );
   zone.append(glyph("upload"), el("strong", "", m.projects_file_drop()), el("span", "", m.projects_file_kinds()));
   acceptFiles(zone, (files) => void add(files));
   element.append(zone, list, problems);

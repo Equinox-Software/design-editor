@@ -34,7 +34,7 @@ export function renderSizingInspector(editor: Editor, container: HTMLElement, no
     });
   };
   const options = Object.entries(MODES).map(([mode, label]): [string, string] => [mode, label()]);
-  const sizingRow = el("div", "insp-row");
+  const sizingRow = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
   sizingRow.append(
     labeledSelect(m.inspector_width(), options, node.sizing?.x ?? "fixed", (value) => setSizing("x", value as SizingMode)),
     labeledSelect(m.inspector_height(), options, node.sizing?.y ?? "fixed", (value) => setSizing("y", value as SizingMode)),
@@ -46,12 +46,12 @@ export function renderSizingInspector(editor: Editor, container: HTMLElement, no
       else target[key] = Math.max(0, value);
     });
   };
-  const widthLimits = el("div", "insp-row");
+  const widthLimits = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
   widthLimits.append(
     optionalNumberField(m.inspector_min_w(), node.minW, (value) => setLimit("minW", value)),
     optionalNumberField(m.inspector_max_w(), node.maxW, (value) => setLimit("maxW", value)),
   );
-  const heightLimits = el("div", "insp-row");
+  const heightLimits = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
   heightLimits.append(
     optionalNumberField(m.inspector_min_h(), node.minH, (value) => setLimit("minH", value)),
     optionalNumberField(m.inspector_max_h(), node.maxH, (value) => setLimit("maxH", value)),

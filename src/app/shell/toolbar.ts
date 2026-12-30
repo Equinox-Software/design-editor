@@ -37,12 +37,13 @@ export function createToolbar(editor: Editor, viewport: HTMLElement): () => void
   for (const [index, entry] of TOOLS.entries()) {
     if (index === 2) {
       const separator = document.createElement("div");
-      separator.className = "tool-sep";
+      separator.className = "w-px h-5 bg-base-300 my-0 mx-0.75";
       toolbar.appendChild(separator);
     }
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "tool-btn";
+    button.className =
+      "tool-btn size-8 bg-transparent rounded-lg grid place-items-center text-base-content hover:bg-base-200 [&.active]:bg-base-content [&.active]:text-inverse [&_svg]:size-4 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-[1.5] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] pointer-coarse:size-10 control-motion press";
     button.dataset.tool = entry.tool;
     const label = entry.label();
     button.title = `${label} (${entry.shortcut})`;

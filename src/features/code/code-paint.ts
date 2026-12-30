@@ -11,6 +11,14 @@ interface Mark extends Selection {
 }
 
 /** What is marked in the text right now. */
+const MARKS: Record<Mark["kind"], string> = {
+  match: "mark-match bg-pin/38",
+  current: "mark-current bg-pin/85",
+  bracket: "mark-bracket bg-primary-soft outline outline-primary",
+  warning: "mark-warning bg-transparent underline decoration-wavy decoration-warning underline-offset-3 [text-decoration-skip-ink:none]",
+  error: "mark-error bg-error/16 underline decoration-wavy decoration-error underline-offset-3 [text-decoration-skip-ink:none]",
+};
+
 export interface Marks {
   problems: Problem[];
   matches: Selection[];
@@ -48,11 +56,20 @@ function firstAbove(length: number, valueAt: (index: number) => number, wanted: 
 }
 
 export function createCodePaint(element: HTMLTextAreaElement, language: Language, marksNow: () => Marks): CodePaint {
-  const area = el("div", "code-area");
-  const gutter = el("pre", "code-gutter");
-  const text = el("div", "code-text");
-  const underlay = el("pre", "code-marks");
-  const paint = el("pre", "code-paint");
+  const area = el(
+    "div",
+    "flex flex-1 min-h-0 overflow-hidden [&_textarea]:m-0 [&_textarea]:border-0 [&_textarea]:bg-transparent [&_textarea]:py-2 [&_textarea]:pr-3 [&_textarea]:pl-2 [&_textarea]:[font:inherit] [&_textarea]:tracking-[normal] [&_textarea]:[tab-size:2] [&_textarea]:whitespace-pre [&_pre]:m-0 [&_pre]:border-0 [&_pre]:bg-transparent [&_pre]:py-2 [&_pre]:pr-3 [&_pre]:pl-2 [&_pre]:[font:inherit] [&_pre]:tracking-[normal] [&_pre]:[tab-size:2] [&_pre]:whitespace-pre",
+  );
+  const gutter = el(
+    "pre",
+    "flex-none self-start py-2 pr-2! pl-0! text-muted text-right pointer-events-none [&_.active]:text-base-content [&_.error]:text-error [&_.error]:font-bold [&_.warning]:text-warning [&_.warning]:font-bold",
+  );
+  const text = el(
+    "div",
+    "relative flex-1 min-w-0 overflow-hidden [&>pre]:absolute [&>pre]:top-0 [&>pre]:left-0 [&>pre]:pointer-events-none [&>textarea]:relative [&>textarea]:block [&>textarea]:size-full [&>textarea]:outline-none [&>textarea]:resize-none [&>textarea]:text-transparent [&>textarea]:caret-base-content [&>textarea]:placeholder:text-muted [&>textarea::selection]:bg-primary/28 [&>textarea::selection]:text-transparent forced-colors:[&>pre]:hidden forced-colors:[&>textarea]:[color:CanvasText]",
+  );
+  const underlay = el("pre", "text-transparent [&_mark]:rounded-xs [&_mark]:[color:inherit]");
+  const paint = el("pre", "");
   for (const layer of [gutter, underlay, paint]) layer.setAttribute("aria-hidden", "true");
   text.append(underlay, paint, element);
   area.append(gutter, text);
@@ -86,7 +103,7 @@ export function createCodePaint(element: HTMLTextAreaElement, language: Language
       .slice(0, -1)
       .map((cut, index) => {
         const next = cuts[index + 1];
-        const kinds = own.filter(({ start, end }) => start - from <= cut && end - from >= next).map(({ kind }) => `mark-${kind}`);
+        const kinds = own.filter(({ start, end }) => start - from <= cut && end - from >= next).map(({ kind }) => MARKS[kind]);
         const piece = escapeHtml(line.slice(cut, next));
         return kinds.length > 0 ? `<mark class="${kinds.join(" ")}">${piece}</mark>` : piece;
       })
@@ -120,7 +137,10 @@ export function createCodePaint(element: HTMLTextAreaElement, language: Language
       const { tokens, state } = tokenizeLine(language, lines[index], states[index]);
       states[index + 1] = state;
       const problem = byLine.get(index);
-      const note = problem && lines[index].length < 400 ? `<span class="code-note ${problem.severity}">${escapeHtml(problem.message)}</span>` : "";
+      const note =
+        problem && lines[index].length < 400
+          ? `<span class="code-note ml-6 font-sans text-xs ${problem.severity === "error" ? "text-error" : "text-warning"}">${escapeHtml(problem.message)}</span>`
+          : "";
       colored.push(tokensToHtml(tokens) + note);
       marked.push(markedLine(lines[index], starts[index], marks));
       const kind = problem?.severity ?? (index === active ? "active" : "");

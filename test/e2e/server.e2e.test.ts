@@ -40,8 +40,8 @@ describe("dev server startup and static serving", () => {
     expect(html).toContain("<title>Slate — design lives next to code</title>");
     expect(html).toContain('rel="icon"');
     expect(html).toContain("favicon.svg");
-    expect(html).toContain('class="brand-lockup"');
-    expect(html).toContain("brand-word");
+    expect(html).toMatch(/class="brand-lockup\b/);
+    expect(html).toContain(">Slate</span>");
     expect(html).toContain("app.js");
   });
 

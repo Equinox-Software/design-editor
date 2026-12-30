@@ -36,7 +36,7 @@ export function createTaskList(editor: Editor, container: HTMLElement, host: Tas
         { file },
       );
     };
-    const head = el("div", "agent-tasks-head");
+    const head = el("div", "flex items-center justify-between gap-2 text-muted text-xs [&>span]:flex-1");
     head.append(
       el("span", "", tasks.length === 1 ? m.agent_task_count_one() : m.agent_task_count({ count: tasks.length })),
       glyphButton("btn btn-link btn-xs", "copy", m.copy(), m.copy(), () => host.copy(describe(), what)),
@@ -49,9 +49,12 @@ export function createTaskList(editor: Editor, container: HTMLElement, host: Tas
       head.append(send);
     }
     const rows = tasks.map((task) => {
-      const row = el("div", "agent-task");
-      const go = button("agent-task-go", "", () => host.jump(task.node.id));
-      go.append(el("span", "agent-task-text", task.text), el("small", "", task.path));
+      const row = el(
+        "div",
+        "flex items-center justify-between gap-2 [&_small]:overflow-hidden [&_small]:text-muted [&_small]:text-ellipsis [&_small]:whitespace-nowrap",
+      );
+      const go = button("grid flex-1 min-w-0 py-1 px-0 bg-transparent text-left text-base", "", () => host.jump(task.node.id));
+      go.append(el("span", "whitespace-pre-line", task.text), el("small", "", task.path));
       row.append(
         go,
         glyphButton("btn btn-link btn-xs", "check", m.agent_task_done(), m.agent_task_done(), () => finishTask(task.node.id)),

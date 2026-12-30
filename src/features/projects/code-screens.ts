@@ -6,6 +6,7 @@ import { m } from "../../paraglide/messages.js";
 import { getLocale } from "../../paraglide/runtime.js";
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox } from "../../ui/alert.ts";
+import { LIST_NOTE } from "../../ui/classes.ts";
 import { button, el } from "../../ui/dom.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 import type { ProjectHooks, ProjectsContext } from "./context.ts";
@@ -64,10 +65,14 @@ export function createCodeScreenList(context: ProjectsContext, code: CodeHooks):
     const state = stateOf(project.name);
     const { holder, found } = state;
     if (!holder) return;
-    const toggle = button("code-toggle", m.projects_code(), () => {
-      state.isOpen = !state.isOpen;
-      draw(project);
-    });
+    const toggle = button(
+      "code-toggle [.project-code_&]:my-0 [.project-code_&]:-mx-1 [.project-code_&]:p-1 [.project-code_&]:w-[calc(100%_+_8px)] [.project-code_&]:text-sm flex items-center gap-1.5 my-0 -mx-1.5 py-1.25 px-1.5 rounded-lg bg-transparent text-sm font-medium text-left before:flex-none before:size-1.25 before:[margin-inline:2px_1px] before:border-muted before:border-r-[1.5px] before:border-b-[1.5px] before:transform-[rotate(-45deg)] aria-expanded:before:transform-[rotate(45deg)] hover:bg-base-100 [&_small]:ml-auto [&_small]:text-muted [&_small]:text-xs [&_small]:font-normal [&_small]:tabular-nums",
+      m.projects_code(),
+      () => {
+        state.isOpen = !state.isOpen;
+        draw(project);
+      },
+    );
     toggle.setAttribute("aria-expanded", String(state.isOpen));
     if (found) toggle.append(el("small", "", String(found.screens.length)));
     holder.replaceChildren(toggle);
@@ -87,7 +92,7 @@ export function createCodeScreenList(context: ProjectsContext, code: CodeHooks):
     }
     if (found.screens.length === 0) {
       holder.append(
-        el("div", "projects-note", m.projects_code_none()),
+        el("div", LIST_NOTE, m.projects_code_none()),
         glyphButton("btn btn-outline btn-xs", "refresh", m.projects_code_look_again(), m.projects_code_look_again(), () => void load(project, true)),
       );
       return;
@@ -127,7 +132,7 @@ function drawOptions(code: CodeHooks, languages: string[], load: (isFresh: boole
   const names = new Intl.DisplayNames([getLocale()], { type: "language" });
   const allLanguages = [...new Set([...languages, "en", lang])].sort();
   const refresh = glyphButton("btn btn-ghost btn-sm", "refresh", m.projects_code_look_new(), m.projects_code_look_new(), () => load(true));
-  const bar = el("div", "code-options");
+  const bar = el("div", "flex gap-1.5 [&_select]:flex-[1_1_0]");
   bar.append(
     choice(
       m.projects_code_language(),
@@ -154,15 +159,21 @@ function freePath(project: ProjectInfo): string {
 
 /** The filter, the screens by module, and what to do with the chosen ones. */
 function drawChooser({ request, hooks }: ProjectsContext, code: CodeHooks, project: ProjectInfo, state: CodeState, screens: CodeScreen[]): HTMLElement[] {
-  const filter = el("input", "input input-sm code-filter");
+  const filter = el("input", "input input-sm code-filter [.project-live-form_&]:flex-1 [.project-live-form_&]:min-w-0");
   Object.assign(filter, { type: "search", placeholder: m.projects_code_filter({ count: screens.length }), value: state.filter, spellcheck: false });
   filter.setAttribute("aria-label", m.projects_code_filter_label());
-  const list = el("div", "code-list");
-  const foot = el("div", "code-foot");
+  const list = el("div", "code-list max-h-[min(46vh,460px)] overflow-auto my-0 -mx-1.5");
+  const foot = el("div", "code-foot flex flex-wrap items-center gap-1.5");
 
   const drawDesign = async (ids: string[], mode: "open" | "add"): Promise<void> => {
     for (const element of foot.querySelectorAll("button")) element.disabled = true;
-    foot.prepend(el("span", "projects-note loading", m.projects_code_drawing({ count: ids.length })));
+    foot.prepend(
+      el(
+        "span",
+        "loading text-muted text-sm py-2 px-0.5 [&.error]:text-error [.projects-error_&]:[&.error]:p-0 [.projects-error_&]:[&.error]:leading-[1.45] [.code-foot_&]:flex-[1_1_100%] [.code-foot_&]:p-0",
+        m.projects_code_drawing({ count: ids.length }),
+      ),
+    );
     try {
       const result = await drawCodeScreens(project.name, ids, code.options(), project.name, request);
       hooks.openCode?.(project.name, freePath(project), result, mode);
@@ -209,7 +220,7 @@ function drawChooser({ request, hooks }: ProjectsContext, code: CodeHooks, proje
         return group;
       }),
     );
-    if (modules.size === 0) list.append(el("div", "projects-note", m.projects_code_no_match()));
+    if (modules.size === 0) list.append(el("div", LIST_NOTE, m.projects_code_no_match()));
   };
 
   filter.addEventListener("input", () => {
@@ -228,7 +239,10 @@ function drawModule(
   { picked, openModules }: CodeState,
   on: { chosen(): void; open(id: string): void },
 ): HTMLDetailsElement {
-  const group = el("details", "code-module");
+  const group = el(
+    "details",
+    "code-module [&>summary]:before:flex-none [&>summary]:before:size-1.25 [&>summary]:before:[margin-inline:2px_1px] [&>summary]:before:border-muted [&>summary]:before:border-r-[1.5px] [&>summary]:before:border-b-[1.5px] [&>summary]:before:transform-[rotate(-45deg)] open:[&>summary]:before:transform-[rotate(45deg)] [&>summary_small]:ml-auto [&>summary_small]:text-muted [&>summary_small]:text-xs [&>summary_small]:font-normal [&>summary_small]:tabular-nums [&>summary]:sticky [&>summary]:top-0 [&>summary]:flex [&>summary]:items-center [&>summary]:gap-1.5 [&>summary]:py-1 [&>summary]:px-1.5 [&>summary]:bg-base-200 [&>summary]:text-sm [&>summary]:cursor-pointer [&>summary]:list-none [&>summary::-webkit-details-marker]:hidden [&>summary_span]:overflow-hidden [&>summary_span]:text-ellipsis [&>summary_span]:whitespace-nowrap [&_input]:flex-none [&_input]:m-0 motion-safe:details-content:[interpolate-size:allow-keywords] motion-safe:details-content:overflow-clip motion-safe:details-content:[contain:layout] motion-safe:details-content:[transition:block-size_0.18s_var(--ease-out),content-visibility_0.18s] motion-safe:details-content:transition-discrete motion-safe:not-open:details-content:[block-size:0]",
+  );
   group.addEventListener("toggle", () => {
     if (group.open) openModules.add(module);
     else openModules.delete(module);
@@ -267,7 +281,10 @@ function drawModule(
     const label = el("label");
     label.append(boxes[index], el("span", "", screen.name));
     label.title = screen.file;
-    const row = el("div", "code-screen");
+    const row = el(
+      "div",
+      "code-screen [&_label_span]:overflow-hidden [&_label_span]:text-ellipsis [&_label_span]:whitespace-nowrap [&_input]:flex-none [&_input]:m-0 flex items-center py-0 pr-1 pl-4.5 rounded-lg hover:bg-base-100 [&_label]:flex-1 [&_label]:flex [&_label]:items-center [&_label]:gap-1.75 [&_label]:min-w-0 [&_label]:py-1 [&_label]:px-0 [&_label]:text-sm",
+    );
     row.append(
       label,
       glyphButton("btn btn-link btn-xs", "open", m.open(), m.projects_code_open({ name: screen.name }), () => on.open(screen.id)),

@@ -7,7 +7,7 @@ import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
 
 export function createDeviceList(change: (list: readonly DeviceSize[]) => void): HTMLElement {
   const box = document.createElement("div");
-  box.className = "device-list";
+  box.className = "flex flex-col gap-1.5";
 
   const input = (type: string, value: string, label: string, run: (value: string) => void): HTMLInputElement => {
     const field = document.createElement("input");
@@ -28,7 +28,7 @@ export function createDeviceList(change: (list: readonly DeviceSize[]) => void):
     const edit = (id: string, values: Partial<DeviceSize>): void => save(list.map((device) => (device.id === id ? { ...device, ...values } : device)));
     const rows = list.map(({ id, label, w, h }) => {
       const row = document.createElement("div");
-      row.className = "device-row";
+      row.className = "device-row [&_input]:w-full grid grid-cols-[minmax(0,1fr)_76px_auto_76px_auto_auto] items-center gap-1.5 text-muted";
       const by = document.createElement("span");
       by.textContent = "×";
       const remove = glyphButton("btn btn-ghost btn-square btn-sm", "trash", m.device_remove({ label }), m.device_remove({ label }), () =>
@@ -61,7 +61,7 @@ export function createDeviceList(change: (list: readonly DeviceSize[]) => void):
       if (list.length < devices().length) box.querySelector<HTMLInputElement>(".device-row:last-of-type input")?.select();
     });
     const foot = document.createElement("div");
-    foot.className = "device-foot";
+    foot.className = "flex items-center gap-3";
     foot.append(add);
     if (JSON.stringify(list) !== JSON.stringify(DEFAULT_DEVICES)) {
       const reset = document.createElement("button");

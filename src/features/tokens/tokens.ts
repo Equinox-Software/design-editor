@@ -20,12 +20,13 @@ export function renderTokens(editor: Editor, container: HTMLElement): void {
     return;
   }
   for (const name of names) {
-    const row = el("div", "token-row");
+    const row = el("div", "token-row flex items-center gap-2.5 py-2 px-2.5 border border-base-300 rounded-lg text-base hover:bg-base-200 control-motion");
     const value = editor.doc.tokens[name];
 
     const swatch = document.createElement("input");
     swatch.type = "color";
-    swatch.className = "token-swatch";
+    swatch.className =
+      "size-7 rounded-lg border border-hairline flex-none p-0 cursor-pointer [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch]:rounded-lg";
     swatch.value = hexOr(value, "#000000");
     swatch.setAttribute("aria-label", m.tokens_color_of({ name }));
     swatch.addEventListener("input", () => {
@@ -35,7 +36,7 @@ export function renderTokens(editor: Editor, container: HTMLElement): void {
     });
     row.appendChild(swatch);
 
-    const nameEl = el("span", "token-name");
+    const nameEl = el("span", "flex-1 overflow-hidden text-ellipsis");
     nameEl.textContent = name;
     nameEl.title = m.tokens_rename_title();
     nameEl.addEventListener("dblclick", () => {
@@ -71,11 +72,15 @@ export function renderTokens(editor: Editor, container: HTMLElement): void {
     });
     row.appendChild(nameEl);
 
-    const valueEl = el("span", "token-value");
+    const valueEl = el("span", "font-mono text-xs text-muted");
     valueEl.textContent = value;
     row.appendChild(valueEl);
 
-    const del = iconButton("token-delete", m.tokens_delete({ name }), "×");
+    const del = iconButton(
+      "bg-transparent text-muted text-sm py-0 px-0.5 opacity-0 rounded-sm focus-visible:opacity-80 [.token-row:hover_&]:opacity-80",
+      m.tokens_delete({ name }),
+      "×",
+    );
     del.addEventListener("click", () => {
       editor.update((doc) => {
         delete doc.tokens[name];
@@ -85,16 +90,22 @@ export function renderTokens(editor: Editor, container: HTMLElement): void {
     container.appendChild(row);
   }
   if (shared.length > 0) {
-    const head = el("div", "token-shared-head");
+    const head = el("div", "mt-3 mb-1 mx-1 text-base-content text-sm font-semibold [#tokens-list>&]:col-span-full");
     head.textContent = m.tokens_shared();
     container.appendChild(head);
     for (const [name, value] of shared) {
-      const row = el("div", "token-row shared");
-      const swatch = el("span", "token-swatch token-shared-swatch");
+      const row = el(
+        "div",
+        "token-row shared flex items-center gap-2.5 py-2 px-2.5 border border-base-300 rounded-lg text-base hover:bg-base-200 opacity-85 control-motion",
+      );
+      const swatch = el(
+        "span",
+        "size-7 rounded-lg border border-hairline flex-none p-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch]:rounded-lg cursor-default",
+      );
       swatch.style.background = hexOr(value, "#000000");
-      const nameEl = el("span", "token-name");
+      const nameEl = el("span", "flex-1 overflow-hidden text-ellipsis");
       nameEl.textContent = name;
-      const valueEl = el("span", "token-value");
+      const valueEl = el("span", "font-mono text-xs text-muted");
       valueEl.textContent = value;
       row.append(swatch, nameEl, valueEl);
       container.appendChild(row);

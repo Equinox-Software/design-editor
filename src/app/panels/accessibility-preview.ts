@@ -29,7 +29,10 @@ function roleLabel(role: FocusRole): string {
 }
 
 export function createAccessibilityPreview(editor: Editor, host: HTMLElement, jump: (id: string) => void): AccessibilityPreview {
-  const panel = el("aside", "island accessibility-preview hidden");
+  const panel = el(
+    "aside",
+    "island accessibility-preview hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-16 right-72 w-70 max-h-[calc(100%_-_148px)] p-0 flex flex-col overflow-hidden z-9 [#stage:not([data-view=canvas])_&]:hidden",
+  );
   panel.setAttribute("aria-label", m.accessibility_preview());
   panel.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
@@ -55,24 +58,33 @@ export function createAccessibilityPreview(editor: Editor, host: HTMLElement, ju
   };
 
   const stopButton = (stop: FocusStop): HTMLButtonElement => {
-    const row = el("button", `accessibility-stop ${stop.role}${stop.problem ? " has-issue" : ""}`);
+    const row = el(
+      "button",
+      `accessibility-stop w-full flex items-start gap-1.75 p-1.5 border border-transparent rounded-lg bg-transparent text-base-content text-left text-sm leading-[1.35] hover:border-[color:color-mix(in_srgb,var(--accent)_30%,var(--border))] hover:bg-base-200 focus-visible:border-[color:color-mix(in_srgb,var(--accent)_30%,var(--border))] focus-visible:bg-base-200 ${stop.role}${stop.problem ? " has-issue" : ""}`,
+    );
     row.type = "button";
     row.dataset.stop = String(stop.index);
     row.dataset.node = stop.nodeId;
-    const number = el("span", "accessibility-stop-number");
+    const number = el(
+      "span",
+      "flex-none grid place-items-center size-4.5 rounded-xl bg-base-200 text-muted font-mono text-xs font-bold [.accessibility-stop.field_&]:bg-brand-sun [.accessibility-stop.field_&]:text-brand-ink [.accessibility-stop.link_&]:border [.accessibility-stop.link_&]:border-dashed [.accessibility-stop.link_&]:border-primary [.accessibility-stop.link_&]:text-primary",
+    );
     number.textContent = String(stop.index);
-    const copy = el("span", "accessibility-stop-copy");
-    const head = el("span", "accessibility-stop-head");
-    const badge = el("span", `accessibility-role ${stop.role}`);
+    const copy = el("span", "flex flex-col gap-0.5 min-w-0");
+    const head = el("span", "flex items-center gap-1.25 flex-wrap");
+    const badge = el(
+      "span",
+      `py-px px-1.25 rounded-sm bg-primary-soft text-primary text-xs font-bold tracking-[0.04em] uppercase [&.field]:bg-[color:color-mix(in_srgb,var(--brand-sun)_24%,var(--surface))] [&.field]:text-brand-ink ${stop.role}`,
+    );
     badge.textContent = roleLabel(stop.role);
-    const label = el("strong", "accessibility-stop-label");
+    const label = el("strong", "wrap-anywhere");
     label.textContent = stop.label;
     head.append(badge, label);
-    const meta = el("small", "accessibility-stop-meta");
+    const meta = el("small", "text-muted text-xs wrap-anywhere");
     meta.textContent = `${stop.screen} · ${stop.name}`;
     copy.append(head, meta);
     if (stop.problem) {
-      const issue = el("small", "accessibility-stop-issue");
+      const issue = el("small", "text-warning text-xs leading-[1.35]");
       issue.textContent = PROBLEMS[stop.problem]();
       copy.append(issue);
     }
@@ -95,11 +107,18 @@ export function createAccessibilityPreview(editor: Editor, host: HTMLElement, ju
     shownKey = key;
 
     panel.replaceChildren();
-    const head = el("header", "accessibility-head");
-    const heading = el("div", "accessibility-heading");
+    const head = el("header", "flex items-start justify-between gap-2 pt-2.5 pb-2 pr-2.5 pl-3 border-b border-b-base-300");
+    const heading = el("div", "flex flex-col gap-0.5 min-w-0 [&_strong]:font-display [&_strong]:text-lg [&_strong]:font-bold");
     const title = el("strong", "", m.accessibility_preview());
     heading.append(title);
-    if (issues > 0) heading.append(el("span", "accessibility-summary", issues === 1 ? m.app_focus_issues_one() : m.app_focus_issues_many({ count: issues })));
+    if (issues > 0)
+      heading.append(
+        el(
+          "span",
+          "accessibility-summary text-muted text-xs tabular-nums",
+          issues === 1 ? m.app_focus_issues_one() : m.app_focus_issues_many({ count: issues }),
+        ),
+      );
     head.append(
       heading,
       glyphButton("btn btn-ghost btn-square btn-sm", "close", m.accessibility_close(), m.accessibility_close(), () => setOpen(false)),
@@ -107,11 +126,11 @@ export function createAccessibilityPreview(editor: Editor, host: HTMLElement, ju
     panel.appendChild(head);
 
     if (stops.length === 0) {
-      panel.appendChild(el("div", "empty-note", m.accessibility_empty()));
+      panel.appendChild(el("div", "empty-note pt-0.5 pb-1.5 px-1.5 text-muted text-sm leading-[1.5]", m.accessibility_empty()));
       return;
     }
 
-    const list = el("ol", "accessibility-stops");
+    const list = el("ol", "list-none m-0 p-1.5 overflow-auto flex flex-col gap-0.75");
     list.append(...stops.map(stopButton));
     panel.appendChild(list);
 
@@ -121,7 +140,7 @@ export function createAccessibilityPreview(editor: Editor, host: HTMLElement, ju
       const next = now < 0 ? (delta > 0 ? 0 : stops.length - 1) : (now + delta + stops.length) % stops.length;
       goTo(stops[next]);
     };
-    const nav = el("footer", "accessibility-nav");
+    const nav = el("footer", "accessibility-nav flex justify-between gap-1.5 pt-2 pb-2.5 px-2.5 border-t border-t-base-300 [&_button]:flex-1");
     const prev = glyphButton("btn btn-outline btn-xs", "back", m.accessibility_prev(), m.accessibility_prev(), () => step(-1));
     const next = glyphButton("btn btn-outline btn-xs", "next", m.accessibility_next(), m.accessibility_next(), () => step(1));
     nav.append(prev, next);

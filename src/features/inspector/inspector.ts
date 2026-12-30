@@ -8,6 +8,7 @@ import { componentObstacle } from "../../core/components/instances.ts";
 import { type DesignNode, findNode } from "../../core/design/model.ts";
 import { centeringParent, centerInParent } from "../../core/geometry/snap.ts";
 import type { Editor } from "../../core/editing/state.ts";
+import { CARD_NAME, CARD_TITLE } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
 import { colorField, inRange, numberField, opacityField, section } from "../../ui/fields.ts";
 import { glyph, type Glyph, glyphButton } from "../../ui/glyphs.ts";
@@ -132,12 +133,12 @@ function renderLayer(editor: Editor, container: HTMLElement, node: DesignNode, f
 
 /** The name of the layer, and what can be done with all of it. */
 function renderTitle(editor: Editor, node: DesignNode): HTMLElement {
-  const title = el("div", "insp-title");
+  const title = el("div", CARD_TITLE);
   const kind = glyph(node.type === "image" ? "image" : `layer-${node.type}`);
   kind.removeAttribute("aria-hidden");
   kind.setAttribute("role", "img");
   kind.setAttribute("aria-label", LAYER_TYPES[node.type]());
-  const name = el("input", "insp-name");
+  const name = el("input", CARD_NAME);
   name.defaultValue = node.name;
   name.title = node.name;
   name.setAttribute("aria-label", m.inspector_layer_name());
@@ -174,7 +175,7 @@ function renderAppearance(editor: Editor, container: HTMLElement, node: DesignNo
     }),
   );
   fill.prepend(el("span", "", m.inspector_fill()));
-  const row = el("div", "insp-row");
+  const row = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
   row.append(
     inRange(
       numberField(m.inspector_radius(), node.radius, (value) =>
@@ -196,7 +197,7 @@ function renderAppearance(editor: Editor, container: HTMLElement, node: DesignNo
 /** Position and size, and centering in the parent frame. */
 function renderGeometry(editor: Editor, container: HTMLElement, node: DesignNode): void {
   const geometry = section(container, m.inspector_position_size());
-  const grid = el("div", "insp-row insp-geometry");
+  const grid = el("div", "grid grid-cols-[1fr_1fr] gap-1.5 [&.with-centering]:grid-cols-[1fr_1fr_24px]");
   const field = (key: "x" | "y" | "w" | "h", label: string, least?: number): HTMLElement => {
     const made = numberField(label, node[key], (value) =>
       updateSelected(editor, (target) => {
@@ -220,11 +221,14 @@ function renderGeometry(editor: Editor, container: HTMLElement, node: DesignNode
 }
 
 function emptyHint(): HTMLElement {
-  const empty = el("div", "insp-empty");
+  const empty = el(
+    "div",
+    "insp-empty py-4 px-3.25 text-base text-muted leading-[1.55] [&_kbd]:font-mono [&_kbd]:text-xs [&_kbd]:bg-base-200 [&_kbd]:rounded-sm [&_kbd]:py-px [&_kbd]:px-1.25",
+  );
   empty.innerHTML =
-    `<p class="insp-empty-hint">${m.inspector_empty_hint()}</p>` +
+    `<p class="insp-empty-hint mt-0 mb-2.5 mx-0 text-muted">${m.inspector_empty_hint()}</p>` +
     (showsShortcuts()
-      ? `<div class="insp-empty-keys"><kbd>V</kbd> ${m.inspector_empty_select()} &nbsp; <kbd>R</kbd> ${m.inspector_empty_rectangle()} &nbsp; <kbd>T</kbd> ${m.inspector_empty_text()}<br />` +
+      ? `<div class="pt-2.5 border-t border-t-base-300 text-muted"><kbd>V</kbd> ${m.inspector_empty_select()} &nbsp; <kbd>R</kbd> ${m.inspector_empty_rectangle()} &nbsp; <kbd>T</kbd> ${m.inspector_empty_text()}<br />` +
         `<kbd>${m.ui_key_space()}</kbd>+${m.inspector_empty_pan()} &nbsp; <kbd>${m.ui_key_ctrl()}</kbd>+${m.inspector_empty_zoom()}<br />` +
         `<kbd>?</kbd> ${m.inspector_empty_shortcuts()}</div>`
       : "");

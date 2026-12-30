@@ -14,12 +14,17 @@ export interface ClaudeRow {
 
 /** Two controls that keep themselves up to date. `copyCommand` is the way for a terminal. */
 export function claudeControls(copyCommand: () => void): ClaudeRow {
-  const slate = el("div", "claude-control");
-  const atlassian = el("div", "claude-control");
-  const status = el("p", "claude-status");
+  const slate = el("div", "flex flex-wrap items-center justify-end gap-y-2 gap-x-2.5 max-sm:justify-start");
+  const atlassian = el("div", "flex flex-wrap items-center justify-end gap-y-2 gap-x-2.5 max-sm:justify-start");
+  const status = el("p", "empty:hidden basis-full m-0 text-sm");
   status.setAttribute("role", "status");
 
-  const state = (isOn: boolean, text: string): HTMLElement => el("span", `settings-state${isOn ? " on" : ""}`, text);
+  const state = (isOn: boolean, text: string): HTMLElement =>
+    el(
+      "span",
+      `inline-flex items-center gap-1.75 text-muted text-sm before:size-1.75 before:rounded-full before:bg-line-strong [&.on]:before:bg-success${isOn ? " on" : ""}`,
+      text,
+    );
 
   const work = async (busy: string, run: () => Promise<string>): Promise<void> => {
     for (const control of [...slate.querySelectorAll("button"), ...atlassian.querySelectorAll("button")]) control.disabled = true;

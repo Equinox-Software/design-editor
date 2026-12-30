@@ -30,7 +30,7 @@ export interface Insertion {
 /** A file field that is only opened from commands. */
 function hiddenFileField(accept: string, label: string): HTMLInputElement {
   const field = document.createElement("input");
-  Object.assign(field, { type: "file", accept, className: "sr-only" });
+  Object.assign(field, { type: "file", accept, className: "sr-only absolute size-px p-0 -m-px overflow-hidden [clip:rect(0,0,0,0)] whitespace-nowrap" });
   field.setAttribute("aria-label", label);
   document.body.append(field);
   return field;

@@ -17,10 +17,16 @@ let ids = 0;
 
 /** `pick` is given the source as a project keeps it. */
 export function sourcePicker(pick: (source: string) => Promise<void> | void, tracked: () => readonly string[]): HTMLElement {
-  const box = el("div", "source-picker");
+  const box = el(
+    "div",
+    "relative flex-[1_1_260px] [&>svg]:absolute [&>svg]:z-1 [&>svg]:top-2.25 [&>svg]:left-2.5 [&>svg]:text-muted [&>svg]:pointer-events-none [&.is-busy]:[&>svg]:animate-[loading-pulse_1s_ease-in-out_infinite] [&_.input]:w-full [&_.input]:pl-8 [.connect_&]:flex-none",
+  );
   const field = el("input", "input input-sm");
-  const list = el("ul", "source-options hidden");
-  const status = el("p", "source-status");
+  const list = el(
+    "ul",
+    "hidden absolute z-5 top-[calc(100%_+_4px)] right-0 left-0 max-h-75 m-0 p-1 overflow-auto border border-base-300 rounded-lg bg-base-100 shadow-island list-none [&_li]:flex [&_li]:items-center [&_li]:gap-2.25 [&_li]:py-1.5 [&_li]:px-2 [&_li]:rounded-lg [&_li]:cursor-pointer [&_li[aria-selected=true]]:bg-primary-soft [&_li]:hover:bg-primary-soft [&_svg]:flex-none [&_svg]:text-muted [.connect_&]:static [.connect_&]:max-h-60 [.connect_&]:mt-1",
+  );
+  const status = el("p", "empty:hidden mt-1.5 mb-0 mx-0 text-muted text-sm");
   list.id = `source-options-${++ids}`;
   Object.assign(field, { type: "text", placeholder: m.track_find_placeholder(), spellcheck: false, autocomplete: "off" });
   for (const [name, value] of Object.entries({
@@ -86,10 +92,13 @@ export function sourcePicker(pick: (source: string) => Promise<void> | void, tra
         const row = el("li");
         row.id = `${list.id}-${index}`;
         row.setAttribute("role", "option");
-        const words = el("span", "source-words");
-        words.append(el("span", "source-title", option.title), el("small", "", option.detail));
+        const words = el(
+          "span",
+          "grid flex-1 min-w-0 [&_small]:overflow-hidden [&_small]:text-ellipsis [&_small]:whitespace-nowrap [&_small]:text-muted [&_small]:text-sm",
+        );
+        words.append(el("span", "truncate text-base", option.title), el("small", "", option.detail));
         row.append(glyph(KINDS[option.kind]), words);
-        if (known.has(option.source)) row.append(el("span", "source-known", m.track_already()));
+        if (known.has(option.source)) row.append(el("span", "text-muted text-sm", m.track_already()));
         // The press must not take the focus out of the field, which would close the list first.
         row.addEventListener("mousedown", (event) => event.preventDefault());
         row.addEventListener("click", () => void choose(option));

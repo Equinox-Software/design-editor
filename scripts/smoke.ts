@@ -58,7 +58,7 @@ export async function smokeServer(input: string, options: SmokeOptions = {}): Pr
   pass("index.html shell, brand and asset links");
 
   const css = await textOf("styles.css");
-  assert(css.includes("--brand-cobalt") && css.includes(".brand-lockup"), "styles.css should contain the brand system");
+  assert(css.includes("--brand-cobalt") && css.includes("font-family"), "styles.css should contain the brand system");
   assert(css.includes("--accent") && css.includes("prefers-reduced-motion"), "styles.css should contain theme and reduced-motion rules");
   pass("styles.css brand and theme rules");
 

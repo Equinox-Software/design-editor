@@ -4,6 +4,7 @@
 import { m } from "../../paraglide/messages.js";
 import { getLocale } from "../../paraglide/runtime.js";
 import { errorMessage } from "../../shared/text.ts";
+import { HISTORY_HASH, HISTORY_TIME } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
 import { emptyState } from "../../ui/empty.ts";
 import { skeleton } from "../../ui/skeleton.ts";
@@ -114,7 +115,10 @@ export function createHistoryView(editor: Editor, container: HTMLElement, hooks:
   const pictures = (doc: DesignDoc, { screens }: Comparison): HTMLElement[] => {
     const wanted = screens.filter(({ kind, after }) => after && (kind === "added" || kind === "changed"));
     const drawn = wanted.slice(0, MAX_PICTURES).map(({ name, after }) => {
-      const figure = el("figure", "history-picture");
+      const figure = el(
+        "figure",
+        "history-picture m-0 [&_figcaption]:max-w-37.5 [&_figcaption]:mt-0.75 [&_figcaption]:overflow-hidden [&_figcaption]:text-muted [&_figcaption]:text-xs [&_figcaption]:text-ellipsis [&_figcaption]:whitespace-nowrap",
+      );
       const picture = createScreenPicture();
       picture.draw(doc, after!, Math.min(1, PICTURE_HEIGHT / after!.h, 150 / after!.w), editor.look);
       picture.element.inert = true;
@@ -122,14 +126,14 @@ export function createHistoryView(editor: Editor, container: HTMLElement, hooks:
       figure.append(picture.element, el("figcaption", "", name));
       return figure;
     });
-    if (wanted.length > MAX_PICTURES) drawn.push(el("span", "history-more", `+${wanted.length - MAX_PICTURES}`));
+    if (wanted.length > MAX_PICTURES) drawn.push(el("span", "self-center text-muted text-sm", `+${wanted.length - MAX_PICTURES}`));
     return drawn;
   };
 
   const describe = (doc: DesignDoc, before: DesignDoc | null, isFirst: boolean): HTMLElement[] => {
     const comparison = compareDesigns(before ?? { ...doc, root: [], tokens: doc.tokens }, doc);
     const lines = isFirst && !before ? [m.versions_first({ count: doc.root.length })] : changeLines(comparison);
-    const list = el("ul", "history-changes");
+    const list = el("ul", "history-changes mt-1 mb-0 mx-0 p-0 text-muted text-sm leading-[1.55] list-none wrap-anywhere [&_.btn-link]:pl-0");
     list.append(...lines.slice(0, MAX_LINES).map((line) => el("li", "", line)));
     if (lines.length === 0) list.append(el("li", "", m.versions_no_change()));
     if (lines.length > MAX_LINES) {
@@ -143,7 +147,7 @@ export function createHistoryView(editor: Editor, container: HTMLElement, hooks:
       item.append(more);
       list.append(item);
     }
-    const strip = el("div", "history-pictures");
+    const strip = el("div", "flex flex-wrap items-start gap-2.5 mt-2");
     strip.append(...pictures(doc, comparison));
     return strip.childElementCount > 0 ? [list, strip] : [list];
   };
@@ -181,15 +185,20 @@ export function createHistoryView(editor: Editor, container: HTMLElement, hooks:
   };
 
   const row = (entry: HistoryEntry): { item: HTMLElement; holder: HTMLElement } => {
-    const item = el("li", "history-version");
-    const head = el("div", "history-version-head");
+    const item = el("li", "history-version pt-2.5 pb-3 px-0 border-b border-b-base-300");
+    const head = el("div", "history-version-head flex items-center gap-2 text-base");
     const isPlain = /^(?:Save|Update) \S+\.slate$/.test(entry.subject);
-    const time = el("time", "history-time", new Date(entry.date).toLocaleTimeString(dateLocale(), { hour: "2-digit", minute: "2-digit" }));
+    const time = el("time", HISTORY_TIME, new Date(entry.date).toLocaleTimeString(dateLocale(), { hour: "2-digit", minute: "2-digit" }));
     time.dateTime = entry.date;
     const web = remote && commitAddress(remote, entry.hash);
-    const hash = el(web ? "a" : "span", "history-hash", entry.short);
+    const hash = el(web ? "a" : "span", HISTORY_HASH, entry.short);
     if (web) Object.assign(hash, { href: web, target: "_blank", rel: "noreferrer", title: m.versions_open_provider() });
-    head.append(time, el("strong", "history-note", isPlain ? m.versions_saved() : entry.subject), el("span", "history-author", entry.author), hash);
+    head.append(
+      time,
+      el("strong", "history-note min-w-0 truncate font-semibold", isPlain ? m.versions_saved() : entry.subject),
+      el("span", "flex-1 min-w-0 truncate text-muted text-sm max-[601px]:invisible", entry.author),
+      hash,
+    );
     head.append(
       glyphButton(
         "btn btn-link btn-xs",
@@ -200,14 +209,14 @@ export function createHistoryView(editor: Editor, container: HTMLElement, hooks:
       ),
       glyphButton("btn btn-link btn-xs", "restore", m.versions_bring_back(), m.versions_bring_back_title(), () => void bringBack(entry)),
     );
-    const holder = el("div", "history-what");
+    const holder = el("div", "history-what pl-12 max-[601px]:pl-0");
     holder.append(skeleton("changes"));
     item.append(head, holder);
     return { item, holder };
   };
 
   const saveForm = (): HTMLElement => {
-    const form = el("form", "history-save");
+    const form = el("form", "flex gap-2 [&_input]:flex-1");
     const isDirty = hooks.isDirty();
     const note = el("input", "input input-sm");
     Object.assign(note, { type: "text", placeholder: isDirty ? m.versions_note_placeholder() : m.versions_all_saved(), disabled: !isDirty, maxLength: 200 });
@@ -246,8 +255,8 @@ export function createHistoryView(editor: Editor, container: HTMLElement, hooks:
     for (const entry of entries?.slice(0, limit) ?? []) {
       if (dayOf(entry.date) !== day || !list) {
         day = dayOf(entry.date);
-        list = el("ol", "history-day");
-        parts.push(el("h3", "history-date-head", day), list);
+        list = el("ol", "m-0 p-0 list-none");
+        parts.push(el("h3", "mt-4.5 mb-0.5 mx-0 text-muted text-sm font-semibold", day), list);
       }
       const { item, holder } = row(entry);
       holders.set(entry.hash, holder);

@@ -4,6 +4,7 @@
 // view's cache key, so the grid fills in as data arrives.
 
 import { m } from "../../paraglide/messages.js";
+import { SEGMENTS } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
 import { alertBox } from "../../ui/alert.ts";
 import type { IconRef } from "../../core/design/model.ts";
@@ -89,7 +90,10 @@ function updateIconCell(button: HTMLButtonElement, ref: IconRef, catalog: IconCa
 }
 
 function iconCell(ref: IconRef, hooks: IconBrowserHooks, catalog: IconCatalog): HTMLButtonElement {
-  const button = el("button", "icon-cell");
+  const button = el(
+    "button",
+    "icon-cell aspect-square grid place-items-center border border-transparent rounded-lg bg-base-200 text-base-content p-2 hover:border-primary hover:text-primary [&.pending]:opacity-35 [&_svg]:size-full [&_svg]:fill-current",
+  );
   button.type = "button";
   button.title = iconLabel(ref);
   button.setAttribute("aria-label", iconLabel(ref));
@@ -104,7 +108,7 @@ function errorNote(source: string, message: string, retry: () => void): HTMLElem
 }
 
 function moreButton(editor: Editor, hidden: number): HTMLButtonElement {
-  const button = el("button", "btn btn-outline btn-sm icons-more");
+  const button = el("button", "btn btn-outline btn-sm flex mt-3.5 mb-1 mx-auto");
   button.type = "button";
   button.textContent = m.show_more({ count: Math.min(PAGE, hidden) });
   button.addEventListener("click", () => {
@@ -128,7 +132,7 @@ function renderToolbar(editor: Editor, toolbar: HTMLElement, catalog: IconCatalo
 
   void catalog.loadCollections();
   const select = document.createElement("select");
-  select.className = "select select-sm icons-set-select";
+  select.className = "select select-sm icons-set-select max-w-60";
   select.setAttribute("aria-label", m.icons_set());
   select.append(optionFor(MUI_SET, m.icons_mui()), optionFor("", m.icons_all_sets()));
   for (const collection of catalog.collections()) {
@@ -146,7 +150,7 @@ function renderToolbar(editor: Editor, toolbar: HTMLElement, catalog: IconCatalo
 
   const search = document.createElement("input");
   search.type = "search";
-  search.className = "input input-sm icons-search";
+  search.className = "input input-sm icons-search flex-1 pointer-coarse:text-lg pointer-coarse:leading-5.5";
   search.placeholder =
     state.collection === MUI_SET ? m.icons_search_mui() : state.collection ? m.icons_search_set({ set: state.collection }) : m.icons_search_all();
   search.setAttribute("aria-label", m.icons_search());
@@ -161,7 +165,7 @@ function renderToolbar(editor: Editor, toolbar: HTMLElement, catalog: IconCatalo
   toolbar.appendChild(search);
 
   if (state.collection !== MUI_SET) return;
-  const variants = el("div", "seg");
+  const variants = el("div", SEGMENTS);
   for (const variant of MUI_VARIANTS) {
     const button = el("button", state.variant === variant ? "active" : "");
     button.type = "button";
@@ -205,7 +209,7 @@ function syncIconGrid(
   let grid = parts.grid?.key === key && parts.grid.grid.parentElement === content ? parts.grid : null;
   if (!grid || grid.total !== wantedRefs.length) {
     content.replaceChildren();
-    const element = el("div", "icon-grid");
+    const element = el("div", "grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-1.5");
     const refs: IconRef[] = [];
     const cells: HTMLButtonElement[] = [];
     for (let index = 0; index < wanted; index += 1) {
@@ -304,7 +308,7 @@ function renderCollections(editor: Editor, content: HTMLElement, catalog: IconCa
   if (parts.sets?.key !== key || parts.sets.grid.parentElement !== content) {
     const isMui = (collection: IconifyCollection): number => (collection.prefix === MUI_SET ? 0 : 1);
     const cards = [...collections].sort((a, b) => isMui(a) - isMui(b)).map((collection) => collectionCard(editor, collection, catalog));
-    const grid = el("div", "icon-set-grid");
+    const grid = el("div", "grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2");
     grid.append(...cards.map(({ card }) => card));
     content.replaceChildren(...(failure ? [retryNote(failure)] : []), grid);
     parts.sets = { key, grid, cards };
@@ -317,16 +321,19 @@ function renderCollections(editor: Editor, content: HTMLElement, catalog: IconCa
 }
 
 function collectionCard(editor: Editor, collection: IconifyCollection, catalog: IconCatalog): SetCard {
-  const card = el("button", "icon-set-card");
+  const card = el(
+    "button",
+    "icon-set-card flex flex-col items-start gap-1 border border-base-300 rounded-lg bg-base-200 py-2.5 px-3 text-left hover:border-primary",
+  );
   card.type = "button";
   card.title = collection.name;
 
-  const head = el("span", "icon-set-name");
+  const head = el("span", "font-semibold text-base");
   head.textContent = collection.prefix === MUI_SET ? m.icons_mui() : collection.name;
-  const meta = el("span", "icon-set-meta");
+  const meta = el("span", "text-muted text-xs font-mono");
   meta.textContent = collection.prefix;
 
-  const samples = el("span", "icon-set-samples");
+  const samples = el("span", "flex gap-1.5 mt-0.5 [&_svg]:size-4 [&_svg]:fill-current");
   const refs: IconRef[] = (collection.samples ?? []).slice(0, 5).map((name) => ({ set: collection.prefix, name }));
   for (const ref of refs) samples.appendChild(svgFor(ref, catalog));
 
@@ -435,8 +442,11 @@ export function renderIconBrowser(editor: Editor, container: HTMLElement, hooks:
   let parts = PARTS.get(container);
   if (!parts || parts.ownerEditor !== editor || parts.ownerCatalog !== catalog) {
     container.replaceChildren();
-    const toolbar = el("div", "icons-toolbar");
-    const content = el("div", "icons-content");
+    const toolbar = el(
+      "div",
+      "icons-toolbar [&_.seg_button]:py-0.75 [&_.seg_button]:px-2 flex flex-wrap items-center gap-2 py-2.5 px-3 border-b border-b-base-300",
+    );
+    const content = el("div", "flex-1 min-h-0 overflow-auto p-3");
     container.append(toolbar, content);
     parts = {
       toolbar,

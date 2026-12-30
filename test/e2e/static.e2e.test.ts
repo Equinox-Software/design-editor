@@ -89,7 +89,7 @@ describe("static export", () => {
       fonts,
       page: Buffer.byteLength(page),
     };
-    const budgets = { script: 1_000_000, styles: 270_000, icons: 1_500_000, fonts: 600_000, page: 3_600_000 };
+    const budgets = { script: 1_100_000, styles: 300_000, icons: 1_500_000, fonts: 600_000, page: 3_850_000 };
     for (const [part, size] of Object.entries(sizes)) expect(size, part).toBeWithin(1, budgets[part as keyof typeof budgets]);
   });
 

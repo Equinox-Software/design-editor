@@ -99,7 +99,7 @@ export const isGlyph = (name: string): name is Glyph => Object.hasOwn(PATHS, nam
 export function glyph(name: Glyph): SVGSVGElement {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 16 16");
-  svg.setAttribute("class", "glyph");
+  svg.setAttribute("class", "glyph block size-4 in-[.btn-xs]:size-3.5 fill-none stroke-current stroke-[1.4] [stroke-linecap:round] [stroke-linejoin:round]");
   svg.setAttribute("aria-hidden", "true");
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
   path.setAttribute("d", PATHS[name]);
@@ -115,7 +115,11 @@ export function showGlyph(
   title = button.title || label,
 ): void {
   button.replaceChildren(glyph(name));
-  button.classList.add("with-glyph");
+  button.classList.add(
+    "with-glyph",
+    "[&.is-busy]:[&_.glyph]:animate-[glyph-turn_0.9s_linear_infinite]",
+    "motion-reduce:[&.is-busy]:[&_.glyph]:animate-loading",
+  );
   if (button.classList.contains("btn")) button.classList.add("btn-square");
   button.setAttribute("aria-label", label);
   button.title = title;

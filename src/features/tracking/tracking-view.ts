@@ -23,6 +23,7 @@ import { getLocale } from "../../paraglide/runtime.js";
 import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox, type Toast } from "../../ui/alert.ts";
+import { CHIP, SEGMENTS, SOURCE_LINK } from "../../ui/classes.ts";
 import { button, el } from "../../ui/dom.ts";
 import { emptyState } from "../../ui/empty.ts";
 import { glyph, glyphButton, showGlyph } from "../../ui/glyphs.ts";
@@ -176,7 +177,10 @@ export function createTrackingView(editor: Editor, container: HTMLElement, hooks
   };
 
   const connectCard = (): HTMLElement => {
-    const card = el("section", "track-connect");
+    const card = el(
+      "section",
+      "flex flex-wrap items-center gap-3 py-3.5 px-4 border border-base-300 rounded-xl bg-base-200 [&>svg]:flex-none [&>svg]:text-primary [&>div]:flex-[1_1_240px] [&_h3]:m-0 [&_h3]:text-base [&_p]:mt-0.5 [&_p]:mb-0 [&_p]:mx-0 [&_p]:text-muted [&_p]:text-base [&_p]:leading-[1.5]",
+    );
     const words = el("div");
     words.append(el("h3", "", m.track_connect_title()), el("p", "", m.track_connect_hint()));
     const start = button("btn btn-primary btn-sm", m.track_connect(), connect);
@@ -185,12 +189,15 @@ export function createTrackingView(editor: Editor, container: HTMLElement, hooks
   };
 
   const sourceBar = (): HTMLElement => {
-    const bar = el("div", "track-sources");
+    const bar = el("div", "flex flex-wrap items-center gap-1.5");
     for (const source of sources) {
       const title = titleOf(source);
       const reason = failed.find((entry) => entry.source === source)?.reason;
-      const chip = el("span", `track-source${reason ? " failed" : ""}`);
-      const name = el("span", "track-source-name", title);
+      const chip = el(
+        "span",
+        `inline-flex items-center gap-1 max-w-full py-0.75 pr-1 pl-2.25 border border-base-300 rounded-lg text-sm wrap-anywhere [&.failed]:border-error [&.failed]:text-error${reason ? " failed" : ""}`,
+      );
+      const name = el("span", "truncate max-w-65", title);
       name.title = reason ? `${source}: ${reason}` : source;
       const remove = glyphButton(
         "btn btn-ghost btn-xs",
@@ -223,8 +230,8 @@ export function createTrackingView(editor: Editor, container: HTMLElement, hooks
   ];
 
   const tools = (): HTMLElement => {
-    const bar = el("div", "track-tools");
-    const seg = el("div", "seg");
+    const bar = el("div", "flex flex-wrap items-center gap-1.5 justify-between [&_.seg_button]:py-0.75 [&_.seg_button]:px-2.5");
+    const seg = el("div", SEGMENTS);
     seg.setAttribute("role", "group");
     seg.setAttribute("aria-label", m.req_show());
     for (const [id, label] of [
@@ -239,7 +246,7 @@ export function createTrackingView(editor: Editor, container: HTMLElement, hooks
       choice.setAttribute("aria-pressed", String(filter === id));
       seg.append(choice);
     }
-    const field = el("input", "input input-sm track-search");
+    const field = el("input", "input input-sm flex-[0_1_220px]");
     Object.assign(field, { type: "search", placeholder: m.req_search(), value: search });
     field.setAttribute("aria-label", m.req_search_label());
     field.addEventListener("input", () => {
@@ -274,17 +281,17 @@ export function createTrackingView(editor: Editor, container: HTMLElement, hooks
   };
 
   const places = (ref: Reference, covered: Coverage[]): HTMLElement => {
-    const list = el("span", "track-places");
+    const list = el("span", "track-places flex flex-[1_0_100%] flex-wrap gap-1 pl-19.5 max-[601px]:pl-0");
     for (const { id, name, story } of covered) {
-      const chip = el("span", "agent-tag");
-      const remove = button("agent-tag-remove", "×", () =>
+      const chip = el("span", CHIP);
+      const remove = button("min-w-6 min-h-6 -my-0.75 p-0", "×", () =>
         editor.update((doc) => {
           const node = findNode(doc.root, id);
           if (node) removeReference(node, ref);
         }),
       );
       remove.setAttribute("aria-label", m.req_unlink({ name, ref }));
-      chip.append(button("agent-tag-name", name, () => hooks.jump(id), story ? m.req_story_step({ name }) : name));
+      chip.append(button("agent-tag-name min-w-0 py-0.5 px-1.5 truncate", name, () => hooks.jump(id), story ? m.req_story_step({ name }) : name));
       if (!story) chip.append(remove);
       list.append(chip);
     }
@@ -292,18 +299,28 @@ export function createTrackingView(editor: Editor, container: HTMLElement, hooks
   };
 
   const row = (item: TrackedItem, covered: Coverage[]): HTMLElement => {
-    const line = el("li", `track-item${covered.length > 0 ? " covered" : ""}`);
+    const line = el(
+      "li",
+      `flex flex-wrap items-center gap-y-1 gap-x-2.5 py-1.75 px-3 border-t border-t-base-300 text-base track-item${covered.length > 0 ? " covered [.track-options_&]:[&_.track-title]:text-muted" : ""}`,
+    );
     const mine = isOwnRequirement(item.ref) ? findRequirement(editor.doc, item.ref) : undefined;
-    const key = el(item.url ? "a" : "span", "track-key", item.kind === "requirement" ? item.type : item.ref);
+    const key = el(item.url ? "a" : "span", SOURCE_LINK, item.kind === "requirement" ? item.type : item.ref);
     if (item.url) {
       Object.assign(key, { href: item.url, target: "_blank", rel: "noreferrer" });
       key.title = m.req_open_in({ type: item.type, place: item.ref.startsWith("page:") ? "Confluence" : "Jira" });
     }
-    const title = mine ? own.title(mine) : el("span", "track-title", item.title);
+    const title = mine ? own.title(mine) : el("span", "track-title flex-[1_1_200px] min-w-0", item.title);
     title.title = item.title;
     line.append(key, title);
-    if (item.status) line.append(el("span", `track-status ${item.progress ?? ""}`, item.status));
-    const actions = el("span", "track-actions");
+    if (item.status)
+      line.append(
+        el(
+          "span",
+          `py-px px-1.75 rounded-lg bg-base-200 text-muted text-xs whitespace-nowrap [&.doing]:bg-primary-soft [&.doing]:text-primary ${item.progress ?? ""}`,
+          item.status,
+        ),
+      );
+    const actions = el("span", "flex gap-2");
     actions.append(glyphButton("btn btn-link btn-xs", "pointer", m.req_link_canvas(), m.req_link_canvas_hint(), () => hooks.linkOnCanvas(item.ref)));
     if (editor.selection.size > 0)
       actions.append(glyphButton("btn btn-link btn-xs", "link", m.req_link_selection(), m.req_link_selection_hint(), () => link(item.ref)));
@@ -332,22 +349,29 @@ export function createTrackingView(editor: Editor, container: HTMLElement, hooks
     const members = items.length > 0 || !head ? items : [head];
     const rows = members.filter(fits);
     if (rows.length === 0) return null;
-    const box = el("details", "track-group");
+    const box = el(
+      "details",
+      "border border-base-300 rounded-lg [&_summary]:flex [&_summary]:items-center [&_summary]:gap-2 [&_summary]:py-2 [&_summary]:px-3 [&_summary]:cursor-pointer [&_summary]:text-base [&_summary]:font-semibold [&_summary]:before:flex-none [&_summary]:before:size-1.25 [&_summary]:before:my-0 [&_summary]:before:mr-0.75 [&_summary]:before:ml-px [&_summary]:before:border-r-[1.5px] [&_summary]:before:border-r-muted [&_summary]:before:border-b-[1.5px] [&_summary]:before:border-b-muted [&_summary]:before:-rotate-45 open:[&_summary]:before:rotate-45 [&_progress]:flex-none [&_progress]:w-18 [&_progress]:h-1.25 [&_progress]:ml-auto [&_ul]:m-0 [&_ul]:p-0 [&_ul]:list-none [&_summary_.track-title]:flex-initial max-[601px]:[&_progress]:hidden",
+    );
     const key = head?.ref ?? null;
     box.open = opened.get(key) ?? (wanted !== "" || !isLong);
     const title = el("summary");
-    title.append(el("span", "track-type", head?.type ?? ""), el("span", "track-title", !head ? m.req_no_epic() : isUngrouped(head) ? m.req_own() : head.title));
+    title.append(
+      el("span", "flex-none text-muted text-sm font-normal", head?.type ?? ""),
+      el("span", "track-title flex-[1_1_200px] min-w-0", !head ? m.req_no_epic() : isUngrouped(head) ? m.req_own() : head.title),
+    );
     if (items.length > 0) {
       const bar = el("progress");
       Object.assign(bar, { max: items.length, value: designed });
       bar.setAttribute("aria-label", m.req_designed());
-      title.append(bar, el("span", "track-count", `${designed} / ${items.length}`));
+      title.append(bar, el("span", "track-count flex-none text-muted text-sm font-normal [&.warning]:text-warning", `${designed} / ${items.length}`));
     }
     const list = el("ul");
     const fill = (): void => {
       if (!box.open || list.childElementCount > 0) return;
       list.append(...rows.slice(0, MOST_ROWS).map((item) => row(item, coverage.get(item.ref) ?? [])));
-      if (rows.length > MOST_ROWS) list.append(el("li", "track-note", m.track_more({ count: String(rows.length - MOST_ROWS) })));
+      if (rows.length > MOST_ROWS)
+        list.append(el("li", "track-note m-0 text-muted text-sm leading-[1.5] [&_a]:text-primary", m.track_more({ count: String(rows.length - MOST_ROWS) })));
     };
     fill();
     title.addEventListener("click", () => opened.set(key, !box.open));
@@ -356,7 +380,7 @@ export function createTrackingView(editor: Editor, container: HTMLElement, hooks
     return box;
   };
 
-  const groupsBox = el("div", "track-groups");
+  const groupsBox = el("div", "flex flex-col gap-2.5");
   const renderGroups = (): void => {
     const coverage = coverageOf(editor.doc);
     const all = editor.requirements();
@@ -367,24 +391,34 @@ export function createTrackingView(editor: Editor, container: HTMLElement, hooks
       if (boxes.length >= MOST_GROUPS) left += 1;
       else boxes.push(...[group(entry, coverage, all.length > MANY) ?? []].flat());
     }
-    if (left > 0) boxes.push(el("p", "track-note", m.track_more_groups({ count: String(left) })));
+    if (left > 0) boxes.push(el("p", "track-note m-0 text-muted text-sm leading-[1.5] [&_a]:text-primary", m.track_more_groups({ count: String(left) })));
     const known = new Set(all.map((item) => item.ref));
     const strange = [...coverage].filter(([ref]) => !known.has(ref));
     if (strange.length > 0 && filter !== "open" && !search) {
-      const box = el("details", "track-group");
+      const box = el(
+        "details",
+        "border border-base-300 rounded-lg [&_summary]:flex [&_summary]:items-center [&_summary]:gap-2 [&_summary]:py-2 [&_summary]:px-3 [&_summary]:cursor-pointer [&_summary]:text-base [&_summary]:font-semibold [&_summary]:before:flex-none [&_summary]:before:size-1.25 [&_summary]:before:my-0 [&_summary]:before:mr-0.75 [&_summary]:before:ml-px [&_summary]:before:border-r-[1.5px] [&_summary]:before:border-r-muted [&_summary]:before:border-b-[1.5px] [&_summary]:before:border-b-muted [&_summary]:before:-rotate-45 open:[&_summary]:before:rotate-45 [&_progress]:flex-none [&_progress]:w-18 [&_progress]:h-1.25 [&_progress]:ml-auto [&_ul]:m-0 [&_ul]:p-0 [&_ul]:list-none [&_summary_.track-title]:flex-initial max-[601px]:[&_progress]:hidden",
+      );
       box.open = true;
       const list = el("ul");
       for (const [ref, covered] of strange) {
-        const line = el("li", "track-item covered");
+        const line = el(
+          "li",
+          "track-item covered flex flex-wrap items-center gap-y-1 gap-x-2.5 py-1.75 px-3 border-t border-t-base-300 text-base [.track-options_&]:[&_.track-title]:text-muted",
+        );
         line.append(
-          el("span", "track-key", ref),
-          el("span", "track-title", isOwnRequirement(ref) ? m.req_gone() : connection?.connected ? m.req_not_found() : m.req_connect_for_title()),
+          el("span", SOURCE_LINK, ref),
+          el(
+            "span",
+            "track-title flex-[1_1_200px] min-w-0",
+            isOwnRequirement(ref) ? m.req_gone() : connection?.connected ? m.req_not_found() : m.req_connect_for_title(),
+          ),
           places(ref, covered),
         );
         list.append(line);
       }
       const title = el("summary");
-      title.append(el("span", "track-title", m.req_only_here()));
+      title.append(el("span", "track-title flex-[1_1_200px] min-w-0", m.req_only_here()));
       box.append(title, list);
       boxes.push(box);
     }
@@ -408,7 +442,7 @@ export function createTrackingView(editor: Editor, container: HTMLElement, hooks
     if (!isLoading && !isForced && loadedFor !== project()) return void load();
     shown = state;
     stories.render();
-    const parts: HTMLElement[] = [stories.element, el("h3", "track-heading", m.req_title()), own.composer];
+    const parts: HTMLElement[] = [stories.element, el("h3", "mt-1 -mb-1 mx-0 text-base", m.req_title()), own.composer];
     if (connection?.connected && project()) parts.push(sourceBar(), ...notices());
     if (editor.requirements().length > 0) parts.push(tools());
     renderGroups();
@@ -419,7 +453,11 @@ export function createTrackingView(editor: Editor, container: HTMLElement, hooks
     else if (connection?.connected && !project()) parts.push(alertBox("info", m.track_needs_project()));
     if (connection && !connection.connected) parts.push(connectCard());
     if (connection?.connected) {
-      const foot = el("p", "track-note", `${m.track_connected({ site: connection.site ?? "", name: connection.name || connection.email || "" })} `);
+      const foot = el(
+        "p",
+        "track-note m-0 text-muted text-sm leading-[1.5] [&_a]:text-primary",
+        `${m.track_connected({ site: connection.site ?? "", name: connection.name || connection.email || "" })} `,
+      );
       foot.append(glyphButton("btn btn-link btn-xs", "unlink", m.track_disconnect(), m.track_disconnect(), () => void disconnect()));
       parts.push(foot);
     }

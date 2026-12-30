@@ -39,7 +39,7 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement): DocsView
   const note = (text: string, extra = ""): void => {
     article.replaceChildren();
     const paragraph = document.createElement("p");
-    paragraph.className = `docs-note${extra ? ` ${extra}` : ""}`;
+    paragraph.className = `text-muted${extra ? ` ${extra}` : ""}`;
     paragraph.textContent = text;
     article.appendChild(paragraph);
   };

@@ -60,7 +60,7 @@ describe("what changed card", () => {
     expect(greetWithNews(await newsOf(RELEASE_A), { storage })).toBeNull();
     open = greetWithNews(await newsOf(RELEASE_B), { storage });
     expect(doc.querySelector(".dialog-title")?.textContent).toBe("Next update");
-    expect([...doc.querySelectorAll(".whats-new-item")].map((item) => item.innerHTML)).toEqual([
+    expect([...doc.querySelectorAll(".whats-new-item")].map((item) => item.innerHTML.replace(/(whats-new-item-title)[^"]*/, "$1"))).toEqual([
       '<strong class="whats-new-item-title">Pasting <code>code</code> keeps its place.</strong>',
     ]);
   });

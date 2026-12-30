@@ -3,6 +3,7 @@
 // the screen's state can be switched from the preview bar or the settings.
 
 import { m } from "../paraglide/messages.js";
+import { MENU, SEGMENTS } from "../ui/classes.ts";
 import { el } from "../ui/dom.ts";
 import { levelIcon, type Toast } from "../ui/alert.ts";
 import { languageName, sourceLanguage, targetLanguages, translated } from "../core/texts/translations.ts";
@@ -119,7 +120,7 @@ export function linkAt(doc: DesignDoc, layout: Map<string, LayoutEntry>, x: numb
 // ------------------------------------------------------------ controls
 
 function segment(label: string): HTMLElement {
-  const group = el("div", "seg");
+  const group = el("div", SEGMENTS);
   group.setAttribute("role", "group");
   group.setAttribute("aria-label", label);
   return group;
@@ -155,21 +156,30 @@ interface ControlHooks {
 /** Viewport, screen and state pickers - shown in the preview bar and the settings panel. */
 function createControls(container: HTMLElement, hooks: ControlHooks): (doc: DesignDoc, session: PreviewSession) => void {
   const segments = segment(m.preview_viewport());
-  const sizes = el("select", "preview-size");
+  const sizes = el(
+    "select",
+    "max-w-50 h-6.5 ps-2 border border-base-300 rounded-lg bg-base-100 text-sm [#theme-preview_&]:flex-[1_1_100%] [#theme-preview_&]:max-w-none",
+  );
   sizes.setAttribute("aria-label", m.preview_viewport());
   sizes.addEventListener("change", () => hooks.pickViewport(sizes.value));
-  const width = el("input", "preview-width");
+  const width = el("input", "preview-width w-30 self-center [#theme-preview_&]:flex-[1_1_100%]");
   width.type = "range";
   width.min = String(CUSTOM_WIDTH.min);
   width.max = String(CUSTOM_WIDTH.max);
   width.setAttribute("aria-label", m.preview_width());
   width.title = m.preview_width_title();
   width.addEventListener("input", () => hooks.pickWidth(Number(width.value)));
-  const screens = el("select", "preview-screen");
+  const screens = el(
+    "select",
+    "max-w-50 h-6.5 ps-2 border border-base-300 rounded-lg bg-base-100 text-sm [#theme-preview_&]:flex-[1_1_100%] [#theme-preview_&]:max-w-none",
+  );
   screens.setAttribute("aria-label", m.preview_screen());
   screens.addEventListener("change", () => hooks.pickScreen(screens.value));
   const states = segment(m.preview_state());
-  const languages = el("select", "preview-screen preview-language");
+  const languages = el(
+    "select",
+    "preview-language h-6.5 ps-2 border border-base-300 rounded-lg bg-base-100 text-sm [#theme-preview_&]:flex-[1_1_100%] [#theme-preview_&]:max-w-none max-w-32.5",
+  );
   languages.setAttribute("aria-label", m.preview_language());
   languages.addEventListener("change", () => hooks.pickLanguage(languages.value || null));
   const previewTheme = segment(m.preview_theme());
@@ -331,11 +341,14 @@ export function browserLineCounter(): CountLines {
 }
 
 function createDeviceView(follow: (node: DesignNode, at: { x: number; y: number }) => void, lines: CountLines, look: () => Look): DeviceView {
-  const element = el("figure", "preview-figure");
-  const caption = el("figcaption", "preview-caption");
-  const device = el("div", "preview-device");
-  const page = el("div", "preview-page");
-  const world = el("div", "preview-world");
+  const element = el("figure", "flex-none self-center-safe m-0");
+  const caption = el("figcaption", "h-6 text-sm text-muted whitespace-nowrap");
+  const device = el(
+    "div",
+    "preview-device overflow-x-hidden overflow-y-auto [scrollbar-width:none] bg-base-100 shadow-[0_0_0_1px_var(--border),var(--shadow-island)] [#preview.preview-dark_&]:bg-[color:#111216]",
+  );
+  const page = el("div", "relative overflow-hidden");
+  const world = el("div", "preview-world absolute inset-0 origin-top-left [&_.node[data-jf]]:after:hidden!");
   page.appendChild(world);
   device.appendChild(page);
   element.append(caption, device);
@@ -412,7 +425,7 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
   const session = new PreviewSession();
   const lines = browserLineCounter();
   const views: DeviceView[] = [];
-  const empty = el("div", "empty-note", m.preview_empty());
+  const empty = el("div", "empty-note pt-0.5 pb-1.5 px-1.5 text-muted text-sm leading-[1.5]", m.preview_empty());
 
   let inLanguage: { from: DesignDoc; revision: number; language: string; doc: DesignDoc } | null = null;
   /** The design in the language that was picked. */
@@ -485,8 +498,8 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
       story = null;
       return;
     }
-    const text = el("div", "story-step");
-    const actions = el("div", "story-nav");
+    const text = el("div", "flex flex-wrap items-baseline gap-y-1 gap-x-3 min-w-0");
+    const actions = el("div", "flex flex-none gap-1.5");
     const leave = (label: string): HTMLButtonElement => {
       const button = el("button", "btn btn-outline btn-xs", label);
       button.type = "button";
@@ -498,9 +511,9 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     };
     if (story.mode === "record") {
       text.append(
-        el("strong", "story-recording", m.preview_recording()),
+        el("strong", "text-error", m.preview_recording()),
         el("span", "", `${told.name} · ${told.steps.length === 1 ? m.story_step() : m.story_steps({ count: told.steps.length })}`),
-        el("span", "story-hint", m.preview_record_hint()),
+        el("span", "text-muted", m.preview_record_hint()),
       );
       actions.append(leave(m.ui_done()));
       box.replaceChildren(text, actions);
@@ -509,19 +522,19 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     const at = Math.min(story.step, told.steps.length - 1);
     const step = told.steps[at];
     if (!step) {
-      text.append(el("strong", "", told.name), el("span", "story-hint", m.preview_story_empty()));
+      text.append(el("strong", "", told.name), el("span", "text-muted", m.preview_story_empty()));
       actions.append(leave(m.close()));
       box.replaceChildren(text, actions);
       return;
     }
-    text.append(el("strong", "", told.name), el("span", "story-count", m.preview_story_place({ step: at + 1, count: told.steps.length })));
-    if (stepFrame(doc, step) !== shownFrame()) text.append(el("span", "story-hint", m.preview_story_elsewhere({ name: stepName(step) })));
+    text.append(el("strong", "", told.name), el("span", "text-muted", m.preview_story_place({ step: at + 1, count: told.steps.length })));
+    if (stepFrame(doc, step) !== shownFrame()) text.append(el("span", "text-muted", m.preview_story_elsewhere({ name: stepName(step) })));
     else {
-      if (step.expect) text.append(el("span", "story-expect", step.expect));
-      if (step.action) text.append(el("span", "story-action", step.action));
+      if (step.expect) text.append(el("span", "story-expect before:content-['✓_'] before:text-primary", step.expect));
+      if (step.action) text.append(el("span", "story-action before:content-['→_'] before:text-primary", step.action));
     }
     const gap = storyGaps(doc, told).find((entry) => entry.step === at);
-    if (gap) text.append(el("span", "story-gap", gapText(told, gap)));
+    if (gap) text.append(el("span", "", gapText(told, gap)));
     const previous = glyphButton("btn btn-outline btn-sm", "back", m.preview_step_before(), m.preview_step_before(), () => toStep(at - 1));
     previous.disabled = at === 0;
     const next = glyphButton("btn btn-outline btn-sm", "next", m.preview_step_next(), m.preview_step_next(), () => toStep(at + 1));
@@ -569,7 +582,7 @@ export function createPreview(elements: PreviewElements, hooks: PreviewHooks): P
     render();
   };
 
-  const choices = el("div", "island menu hidden");
+  const choices = el("div", MENU);
   root.append(choices);
   const menu = createMenu(choices);
   root.addEventListener("pointerdown", (event) => {

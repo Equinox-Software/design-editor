@@ -23,7 +23,10 @@ export interface SelectionToolbar {
 }
 
 export function createSelectionToolbar(editor: Editor, viewport: HTMLElement): SelectionToolbar {
-  const bar = el("div", "island selection-toolbar hidden");
+  const bar = el(
+    "div",
+    "island selection-toolbar hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute z-6 flex items-center gap-0.5 p-1 -translate-x-1/2 whitespace-nowrap [#stage:not([data-view=canvas])_&]:hidden",
+  );
   bar.setAttribute("role", "toolbar");
   bar.setAttribute("aria-label", m.selection_toolbar());
   bar.addEventListener("pointerdown", (event) => event.stopPropagation());
@@ -32,7 +35,7 @@ export function createSelectionToolbar(editor: Editor, viewport: HTMLElement): S
     const text = label();
     bar.appendChild(glyphButton("btn btn-outline btn-xs", icon, text, text, () => align(editor, mode)));
   }
-  bar.appendChild(el("span", "selection-toolbar-sep"));
+  bar.appendChild(el("span", "selection-toolbar-sep w-px h-4.5 my-0 mx-0.75 bg-base-300"));
   for (const axis of ["x", "y"] as const) {
     const label = axis === "x" ? m.distribute_x() : m.distribute_y();
     const button = glyphButton(`btn btn-outline btn-xs space-${axis}`, `space-${axis}`, label, label, () =>

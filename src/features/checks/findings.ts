@@ -133,7 +133,7 @@ export function applyFixes(doc: DesignDoc, fixes: readonly LayerFix[]): boolean 
 }
 
 function colorSample({ color, backdrop }: { color: string; backdrop: string }): HTMLElement {
-  const sample = el("span", "check-sample", "Aa");
+  const sample = el("span", "flex-none grid place-items-center w-8.5 h-6 border border-hairline rounded-lg text-sm font-semibold leading-none", "Aa");
   sample.setAttribute("aria-hidden", "true");
   sample.style.color = color;
   sample.style.background = backdrop;
@@ -143,33 +143,42 @@ function colorSample({ color, backdrop }: { color: string; backdrop: string }): 
 function layerList(issue: Issue, jump: (id: string) => void): HTMLElement | null {
   const places = issue.filter((finding) => finding.nodeId);
   if (places.length === 0) return null;
-  const list = el("div", "check-layers");
+  const list = el("div", "flex flex-wrap gap-1");
   const chipOf = (finding: CheckFinding): HTMLElement => {
-    const chip = button("check-layer", finding.layer ?? m.checks_show_layer(), () => jump(finding.nodeId!), m.checks_show_layer());
+    const chip = button(
+      "check-layer inline-flex items-baseline gap-1.25 max-w-65 min-h-6 py-0.75 px-2 border border-base-300 rounded-lg bg-base-100 text-base-content text-sm truncate [&_small]:text-muted [&_small]:text-xs hover:border-primary hover:text-primary",
+      finding.layer ?? m.checks_show_layer(),
+      () => jump(finding.nodeId!),
+      m.checks_show_layer(),
+    );
     if (finding.screen && finding.screen !== finding.layer) chip.append(el("small", "", finding.screen));
     return chip;
   };
   list.append(...places.slice(0, MOST_LAYERS).map(chipOf));
   const rest = places.slice(MOST_LAYERS);
   if (rest.length > 0) {
-    const more = button("check-layer more", m.checks_more_layers({ count: rest.length }), () => {
-      const chips = rest.map(chipOf);
-      more.replaceWith(...chips);
-      chips[0].focus();
-    });
+    const more = button(
+      "check-layer more inline-flex items-baseline gap-1.25 max-w-65 min-h-6 py-0.75 px-2 border border-base-300 rounded-lg bg-base-100 truncate [&_small]:text-muted [&_small]:text-xs text-muted text-xs hover:border-primary hover:text-primary",
+      m.checks_more_layers({ count: rest.length }),
+      () => {
+        const chips = rest.map(chipOf);
+        more.replaceWith(...chips);
+        chips[0].focus();
+      },
+    );
     list.append(more);
   }
   return list;
 }
 
 function offerRow(offer: Offer, isBest: boolean, fix: NonNullable<FindingActions["fix"]>): HTMLElement {
-  const row = el("div", "check-offer");
+  const row = el("div", "check-offer flex items-center gap-2.25 max-w-140 py-1.5 pr-1.5 pl-2 rounded-lg bg-base-200 text-sm [.check-offer+&]:-mt-1");
   if (offer.sample) row.append(colorSample(offer.sample));
-  const words = el("span", "check-offer-words", offer.label);
+  const words = el("span", "flex-1 min-w-0 flex flex-col leading-[1.35] wrap-anywhere [&_small]:text-muted [&_small]:text-xs", offer.label);
   const ratio = offer.sample && contrastRatio(offer.sample.color, offer.sample.backdrop);
   const note = [offer.note, ratio ? `${ratio.toFixed(1)}:1` : undefined].filter(Boolean).join(" · ");
   if (note) words.append(el("small", "", note));
-  const apply = button(`btn btn-xs check-fix ${isBest ? "btn-primary" : "btn-outline"}`, isBest ? m.checks_fix() : m.checks_apply(), () =>
+  const apply = button(`btn btn-xs check-fix flex-none ${isBest ? "btn-primary" : "btn-outline"}`, isBest ? m.checks_fix() : m.checks_apply(), () =>
     fix(offer.fixes, offer.label),
   );
   apply.setAttribute("aria-label", m.checks_fix_aria({ label: offer.label }));
@@ -178,12 +187,12 @@ function offerRow(offer: Offer, isBest: boolean, fix: NonNullable<FindingActions
 }
 
 function nameForm(finding: CheckFinding, fix: NonNullable<FindingActions["fix"]>): HTMLElement {
-  const form = el("form", "check-name");
+  const form = el("form", "flex items-center gap-1.5 max-w-105 [&_input]:flex-1 [&_input]:min-w-0");
   const input = el("input", "input input-sm");
   const suggestion = finding.fix?.kind === "rename" ? finding.fix.name : "";
   Object.assign(input, { value: suggestion, placeholder: m.checks_name_example(), required: true });
   input.setAttribute("aria-label", m.checks_name_layer());
-  const apply = el("button", "btn btn-primary btn-xs check-fix", m.checks_apply());
+  const apply = el("button", "btn btn-primary btn-xs check-fix flex-none", m.checks_apply());
   apply.type = "submit";
   form.append(input, apply);
   form.addEventListener("submit", (event) => {
@@ -197,7 +206,7 @@ function nameForm(finding: CheckFinding, fix: NonNullable<FindingActions["fix"]>
 }
 
 function severityIcon(severity: CheckFinding["severity"]): HTMLElement {
-  const box = el("span", "check-severity");
+  const box = el("span", "check-severity flex-none grid mt-px");
   const icon = levelIcon(severity);
   icon.setAttribute("aria-label", severity === "error" ? m.checks_error() : m.checks_warning());
   box.append(icon);
@@ -207,11 +216,11 @@ function severityIcon(severity: CheckFinding["severity"]): HTMLElement {
 function contrastLine(issue: Issue): HTMLElement {
   const { color, backdrop, needed, shown } = issue[0].contrast!;
   const lowest = Math.min(...issue.map((finding) => finding.contrast!.ratio));
-  const line = el("p", "check-contrast");
+  const line = el("p", "[&_code]:text-muted [&_code]:font-mono [&_code]:text-xs [&_code]:font-normal flex flex-wrap items-center gap-y-1 gap-x-2 text-sm");
   line.append(
     colorSample(shown),
     el("code", "", `${color} / ${backdrop}`),
-    el("span", "check-ratio", m.checks_ratio({ ratio: lowest.toFixed(2), needed: String(needed) })),
+    el("span", "text-base-content tabular-nums", m.checks_ratio({ ratio: lowest.toFixed(2), needed: String(needed) })),
   );
   return line;
 }
@@ -220,12 +229,12 @@ function contrastLine(issue: Issue): HTMLElement {
 export function issueCard(doc: DesignDoc, issue: Issue, { jump, fix }: FindingActions, isExplained = false): HTMLElement {
   const [first] = issue;
   const rule = first.rule && RULES[first.rule];
-  const title = el("p", "check-message", rule ? rule.title() : first.message);
-  if (first.value) title.append(" ", el("code", "check-value", first.value));
-  if (rule?.criterion) title.append(" ", el("span", "check-criterion", `WCAG ${rule.criterion}`));
-  const body = el("div", "check-body");
+  const title = el("p", "check-message text-base-content text-base font-semibold leading-[1.45] wrap-anywhere", rule ? rule.title() : first.message);
+  if (first.value) title.append(" ", el("code", "text-muted font-mono text-xs font-normal", first.value));
+  if (rule?.criterion) title.append(" ", el("span", "ml-1 text-muted text-xs font-normal whitespace-nowrap", `WCAG ${rule.criterion}`));
+  const body = el("div", "flex-1 min-w-0 flex flex-col items-stretch gap-2 [&_p]:m-0 [.insp-issues_&]:gap-1.5");
   body.append(title);
-  if (rule && !isExplained) body.append(el("p", "check-how", rule.how()));
+  if (rule && !isExplained) body.append(el("p", "max-w-[68ch] -mt-1.5! text-muted text-sm leading-[1.45] [.insp-issues_&]:-mt-1!", rule.how()));
   if (first.contrast) body.append(contrastLine(issue));
   const layers = jump && layerList(issue, jump);
   if (layers) body.append(layers);
@@ -233,7 +242,10 @@ export function issueCard(doc: DesignDoc, issue: Issue, { jump, fix }: FindingAc
     if (NAMED.has(first.rule)) body.append(nameForm(first, fix));
     else body.append(...offersFor(doc, issue).map((offer, index) => offerRow(offer, index === 0, fix)));
   }
-  const card = el("li", `check-item ${first.severity}`);
+  const card = el(
+    "li",
+    `check-item flex items-start gap-2.5 min-w-0 py-3 px-3.5 border-t border-t-hairline [.insp-issues_&]:py-2.5 [.insp-issues_&]:px-3 [.insp-issues_&]:gap-2 [.insp-issues_&]:first:border-t-0 ${first.severity}`,
+  );
   card.append(severityIcon(first.severity), body);
   return card;
 }
@@ -241,18 +253,21 @@ export function issueCard(doc: DesignDoc, issue: Issue, { jump, fix }: FindingAc
 /** The same in short, for the selected layer: the explanation shows only where there is no fix to click. */
 function shortCard(doc: DesignDoc, finding: CheckFinding, fix: NonNullable<FindingActions["fix"]>): HTMLElement {
   const rule = finding.rule && RULES[finding.rule];
-  const title = el("p", "check-message", rule ? rule.title() : finding.message);
+  const title = el("p", "check-message text-base-content text-base font-semibold leading-[1.45] wrap-anywhere", rule ? rule.title() : finding.message);
   const value = finding.contrast ? `${finding.contrast.ratio.toFixed(2)}:1` : finding.value;
-  if (value) title.append(" ", el("code", "check-value", value));
-  const body = el("div", "check-body");
+  if (value) title.append(" ", el("code", "text-muted font-mono text-xs font-normal", value));
+  const body = el("div", "flex-1 min-w-0 flex flex-col items-stretch gap-2 [&_p]:m-0 [.insp-issues_&]:gap-1.5");
   body.append(title);
   const [best] = offersFor(doc, [finding]);
   const isNamed = NAMED.has(finding.rule);
   if (rule && best && !isNamed) title.title = rule.how();
-  else if (rule) body.append(el("p", "check-how", rule.how()));
+  else if (rule) body.append(el("p", "max-w-[68ch] -mt-1.5! text-muted text-sm leading-[1.45] [.insp-issues_&]:-mt-1!", rule.how()));
   if (isNamed) body.append(nameForm(finding, fix));
   else if (best) body.append(offerRow(best, true, fix));
-  const card = el("li", `check-item ${finding.severity}`);
+  const card = el(
+    "li",
+    `check-item flex items-start gap-2.5 min-w-0 py-3 px-3.5 border-t border-t-hairline [.insp-issues_&]:py-2.5 [.insp-issues_&]:px-3 [.insp-issues_&]:gap-2 [.insp-issues_&]:first:border-t-0 ${finding.severity}`,
+  );
   card.append(severityIcon(finding.severity), body);
   return card;
 }
@@ -260,9 +275,9 @@ function shortCard(doc: DesignDoc, finding: CheckFinding, fix: NonNullable<Findi
 /** What to improve about the selected layer, for the inspector; nothing when it is fine. */
 export function layerIssues(doc: DesignDoc, findings: readonly CheckFinding[], fix: NonNullable<FindingActions["fix"]>): HTMLElement | null {
   if (findings.length === 0) return null;
-  const box = el("section", "insp-issues");
+  const box = el("section", "insp-issues border-b border-b-base-300");
   box.setAttribute("aria-label", m.checks_issues());
-  const list = el("ul", "check-list");
+  const list = el("ul", "list-none m-0 p-0 grid grid-cols-[repeat(auto-fill,minmax(min(100%,480px),1fr))]");
   list.append(...findings.map((finding) => shortCard(doc, finding, fix)));
   box.append(list);
   return box;

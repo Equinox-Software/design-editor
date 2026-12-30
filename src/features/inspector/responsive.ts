@@ -4,6 +4,7 @@ import { componentLabel, componentOf, componentsFor, type Framework, frameworkLa
 import { type DesignNode, DEVICES, findParent, RESIZE_X, RESIZE_Y, type ResizeRule } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { horizontalRule, verticalRule } from "../../core/geometry/viewport.ts";
+import { FRAMEWORK_MISSING, SEGMENTS } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
 import { deviceInText, deviceName } from "../../ui/device-names.ts";
 import { section, selectField } from "../../ui/fields.ts";
@@ -46,7 +47,7 @@ export function renderResponsiveInspector(editor: Editor, container: HTMLElement
           x: autoRule(horizontalRule(parent.w, { ...node, resize: undefined })),
           y: autoRule(verticalRule(parent.h, { ...node, resize: undefined })),
         };
-    const row = el("div", "insp-row");
+    const row = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
     for (const [axis, rules, label, title] of [
       ["x", RESIZE_X, m.inspector_resize_x(), m.inspector_resize_x_title()],
       ["y", RESIZE_Y, m.inspector_resize_y(), m.inspector_resize_y_title()],
@@ -62,7 +63,7 @@ export function renderResponsiveInspector(editor: Editor, container: HTMLElement
     }
     box.appendChild(row);
 
-    const hide = el("div", "seg");
+    const hide = el("div", SEGMENTS);
     hide.setAttribute("role", "group");
     hide.setAttribute("aria-label", m.inspector_show_on());
     for (const device of DEVICES) {
@@ -110,7 +111,7 @@ export function renderResponsiveInspector(editor: Editor, container: HTMLElement
   component.title = m.inspector_component_title({ framework: frameworkName });
   box.appendChild(component);
   if (node.component && node.component !== "none" && !supportsComponent(framework, node.component)) {
-    const warning = el("small", "framework-missing");
+    const warning = el("small", FRAMEWORK_MISSING);
     warning.textContent = m.inspector_component_lacking({
       framework: frameworkName,
       name: componentLabel(node.component).toLowerCase(),

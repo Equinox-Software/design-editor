@@ -71,7 +71,7 @@ export function showWhatsNew(release: ChangelogRelease, options: Pick<WhatsNewOp
     return active;
   }
   const dialog = createDialog({ title: release.title, size: "medium", className: "whats-new", onClose: () => (active = null) });
-  const kicker = el("span", "whats-new-kicker");
+  const kicker = el("span", "basis-full text-primary text-xs font-bold tracking-[0.08em] uppercase");
   kicker.textContent = `${options.isUpdate ? m.whats_new_updated() : m.whats_new()}${release.date ? ` · ${dayOf(release.date)}` : ""}`;
   dialog.head.prepend(kicker);
   if (options.openChangelog)

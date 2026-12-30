@@ -6,6 +6,7 @@ import type { Look } from "../../core/components/looks.ts";
 import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { say } from "../../ui/alert.ts";
+import { DIALOG_STATUS } from "../../ui/classes.ts";
 import { button, el } from "../../ui/dom.ts";
 import { lookSelect } from "../../ui/look-select.ts";
 import type { ProjectsContext } from "./context.ts";
@@ -91,7 +92,10 @@ function groupTemplates(templates: ProjectTemplate[]): Array<{ category: Templat
 }
 
 function templateIcon(category: TemplateCategory): HTMLElement {
-  const mark = el("span", "template-icon");
+  const mark = el(
+    "span",
+    "grid place-items-center size-5.5 border border-base-300 rounded-lg bg-base-100 text-muted [.template-card>&]:[grid-area:icon] [&_svg]:size-3.5 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-[1.4] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [.template-card[aria-checked=true]_&]:border-primary/40 [.template-card[aria-checked=true]_&]:bg-base-100 [.template-card[aria-checked=true]_&]:text-primary",
+  );
   mark.setAttribute("aria-hidden", "true");
   mark.innerHTML = `<svg viewBox="0 0 16 16"><path d="${category.icon}"/></svg>`;
   return mark;
@@ -110,13 +114,13 @@ interface Page {
 const folderName = (path: string): string => path.split(/[/\\]/).filter(Boolean).pop() ?? "";
 
 function field(label: string, control: HTMLElement): HTMLElement {
-  const wrap = el("label", "wizard-field");
-  wrap.append(el("span", "wizard-label", label), control);
+  const wrap = el("label", "[.wizard-more>&]:mt-2 flex flex-col gap-1.5 text-sm text-muted");
+  wrap.append(el("span", "text-base-content text-sm font-semibold", label), control);
   return wrap;
 }
 
 function textInput(settings: { id?: string; name?: string; value?: string; placeholder: string }): HTMLInputElement {
-  return Object.assign(el("input", "input wizard-input"), { spellcheck: false, ...settings });
+  return Object.assign(el("input", "input wizard-input pointer-coarse:text-lg pointer-coarse:leading-5.5"), { spellcheck: false, ...settings });
 }
 
 const nameInput = (id: string, value = ""): HTMLInputElement => textInput({ id, name: "name", value, placeholder: m.project_wizard_name() });
@@ -159,23 +163,30 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
     const isImport = initial !== "new";
     const title = isImport ? m.project_wizard_import_title() : m.project_wizard_new();
 
-    const modes = el("div", "wizard-sources");
+    const modes = el("div", "grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-2 mb-3.5");
     modes.setAttribute("role", "group");
     modes.setAttribute("aria-label", m.project_wizard_from());
     for (const { id, label, hint, icon } of isImport ? SOURCES : []) {
-      const choose = button("source-card", "", () => {
-        if (isBusy || mode === id) return;
-        mode = id;
-        draw();
-        page?.focus();
-      });
+      const choose = button(
+        "grid grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-2 py-2.25 px-2.5 border border-base-300 rounded-lg bg-base-100 text-base-content text-left [&_strong]:text-base [&_strong]:font-semibold [&_span]:col-span-full [&_span]:mt-0.75 [&_span]:text-muted [&_span]:text-xs [&_span]:leading-[1.35] [&_.glyph]:text-muted hover:border-line-strong hover:bg-base-200 aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:[&_strong]:text-primary aria-pressed:[&_.glyph]:text-primary aria-pressed:[&_span]:text-base-content",
+        "",
+        () => {
+          if (isBusy || mode === id) return;
+          mode = id;
+          draw();
+          page?.focus();
+        },
+      );
       choose.append(glyph(icon), el("strong", "", label()), el("span", "", hint()));
       choose.dataset.mode = id;
       modes.append(choose);
     }
 
-    const body = el("div", "wizard-body");
-    const status = el("span", "dialog-status");
+    const body = el(
+      "div",
+      "flex flex-col gap-2.5 min-h-47.5 motion-safe:[&>*]:[transition:opacity_0.16s_ease-out,translate_0.18s_var(--ease-out)] motion-safe:starting:[&>*]:opacity-0 motion-safe:starting:[&>*]:[translate:0_4px]",
+    );
+    const status = el("span", DIALOG_STATUS);
     const submit = el("button", "btn btn-primary btn-sm");
     submit.type = "submit";
     const dialog = createDialog({
@@ -198,7 +209,10 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
       submit.textContent = SOURCES.find(({ id }) => id === mode)?.submit() ?? m.project_wizard_create();
       say(status, "");
       page = PAGES[mode](request, templates(), choices);
-      const more = el("details", "wizard-more");
+      const more = el(
+        "details",
+        "wizard-more text-sm [&>summary]:w-fit [&>summary]:py-1 [&>summary]:px-0 [&>summary]:text-muted [&>summary]:cursor-pointer [&>summary]:hover:text-base-content",
+      );
       const lookField = field(
         m.projects_look(),
         lookSelect(look, (chosen) => (look = chosen), m.projects_look_unset()),
@@ -306,7 +320,11 @@ const PAGES: Record<WizardMode, DrawPage> = {
     suggest("");
     address.addEventListener("input", () => suggest(repoNameFromUrl(address.value)));
     return {
-      fields: [field(m.project_wizard_address(), address), el("p", "wizard-hint", m.project_wizard_address_hint()), field(m.project_wizard_name(), name)],
+      fields: [
+        field(m.project_wizard_address(), address),
+        el("p", "m-0 text-muted text-sm leading-[1.5]", m.project_wizard_address_hint()),
+        field(m.project_wizard_name(), name),
+      ],
       more: starterField(templates, choices),
       name,
       focus: () => address.focus(),
@@ -323,7 +341,7 @@ const PAGES: Record<WizardMode, DrawPage> = {
     const { browser, name, focus } = folderFields(request, choices);
     const live = textInput({ id: "wizard-live-url", placeholder: "http://localhost:3000" });
     return {
-      fields: [el("p", "wizard-hint", m.project_wizard_hint_code()), browser.element, field(m.project_wizard_name(), name)],
+      fields: [el("p", "m-0 text-muted text-sm leading-[1.5]", m.project_wizard_hint_code()), browser.element, field(m.project_wizard_name(), name)],
       more: [field(m.project_wizard_live_url(), live)],
       name,
       focus,
@@ -371,17 +389,17 @@ function folderFields(request: typeof fetch, choices: Choices): { browser: Folde
 }
 
 function templateCards(templates: ProjectTemplate[], choices: Choices): HTMLElement {
-  const wrap = el("div", "wizard-field template-gallery");
-  wrap.append(el("span", "wizard-label", m.project_wizard_starter()));
-  const searchRow = el("div", "template-search-row");
-  const search = el("input", "input input-sm template-search");
+  const wrap = el("div", "[.wizard-more>&]:mt-2 flex flex-col text-sm text-muted gap-2");
+  wrap.append(el("span", "text-base-content text-sm font-semibold", m.project_wizard_starter()));
+  const searchRow = el("div", "flex items-center gap-2");
+  const search = el("input", "input input-sm template-search flex-1");
   search.type = "search";
   search.placeholder = m.project_wizard_search();
   search.spellcheck = false;
   search.setAttribute("aria-label", m.project_wizard_search());
   searchRow.append(search);
 
-  const gallery = el("div", "template-gallery-groups");
+  const gallery = el("div", "grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2");
   gallery.id = "wizard-template";
   gallery.setAttribute("role", "radiogroup");
   gallery.setAttribute("aria-label", m.project_wizard_starter());
@@ -391,31 +409,36 @@ function templateCards(templates: ProjectTemplate[], choices: Choices): HTMLElem
       card.setAttribute("aria-checked", String(card.dataset.template === choices.template));
   };
   for (const { category, items } of groupTemplates(templates)) {
-    const section = el("section", "template-group");
+    const section = el("section", "template-group contents");
     section.dataset.category = category.id;
-    const heading = el("h3", "template-group-title");
+    const heading = el("h3", "template-group-title absolute size-px overflow-hidden [clip-path:inset(50%)] whitespace-nowrap");
     heading.append(templateIcon(category), el("span", "", category.label()));
-    const grid = el("div", "template-grid");
+    const grid = el("div", "contents");
     for (const template of items) {
       const { id } = template;
       const { label, description } = templateTexts(template);
-      const card = button("template-card", "", () => {
-        choices.template = id;
-        showChosen();
-      });
+      const card = button(
+        "template-card relative grid [grid-template-areas:'icon_label'_'icon_desc'] grid-cols-[22px_1fr] gap-x-2.25 content-center items-center text-left border border-base-300 rounded-lg bg-base-100 text-base-content py-2.5 pr-7 pl-2.5 after:absolute after:top-2 after:right-2 after:size-3.5 after:border after:border-base-300 after:rounded-full after:bg-base-100 before:absolute before:top-2.75 before:right-3 before:z-1 before:w-1.5 before:h-[3.5px] before:border-l-[1.5px] before:border-l-primary-content before:border-b-[1.5px] before:border-b-primary-content before:transform-[rotate(-45deg)_scale(0)] hover:border-primary focus-visible:border-primary aria-checked:border-primary aria-checked:bg-primary-soft aria-checked:text-primary aria-checked:after:border-primary aria-checked:after:bg-primary aria-checked:before:transform-[rotate(-45deg)_scale(1)] control-motion motion-safe:after:[transition:background-color_0.14s_ease,border-color_0.14s_ease] motion-safe:before:[transition:transform_0.14s_ease]",
+        "",
+        () => {
+          choices.template = id;
+          showChosen();
+        },
+      );
       card.dataset.template = id;
       card.dataset.category = category.id;
       card.dataset.search = `${label} ${description ?? ""} ${category.label()}`.toLowerCase();
       card.setAttribute("role", "radio");
-      card.append(templateIcon(category), el("span", "template-label", label));
-      if (description) card.append(el("span", "template-desc", description));
+      card.append(templateIcon(category), el("span", "[grid-area:label] text-sm font-semibold", label));
+      if (description)
+        card.append(el("span", "[grid-area:desc] text-xs leading-[1.35] text-muted [.template-card[aria-checked=true]_&]:text-base-content", description));
       entries.push(card);
       grid.append(card);
     }
     section.append(heading, grid);
     gallery.append(section);
   }
-  const empty = el("p", "empty-note template-empty hidden", m.project_wizard_no_match());
+  const empty = el("p", "empty-note template-empty hidden text-muted text-sm leading-[1.5] my-0.5 mx-0 p-2", m.project_wizard_no_match());
   const applyFilter = (): void => {
     const query = search.value.trim().toLowerCase();
     let shown = 0;
@@ -441,7 +464,7 @@ function templateCards(templates: ProjectTemplate[], choices: Choices): HTMLElem
 /** An imported project can start with a design from a template too. */
 function starterField(templates: ProjectTemplate[], choices: Choices): HTMLElement[] {
   if (templates.length === 0) return [];
-  const select = el("select", "select wizard-input");
+  const select = el("select", "select wizard-input pointer-coarse:text-lg pointer-coarse:leading-5.5");
   select.id = "wizard-import-template";
   const none = el("option", "", m.project_wizard_no_starter());
   none.value = "";

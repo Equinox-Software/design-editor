@@ -17,7 +17,20 @@ function put(input: HTMLInputElement, value: number): void {
 
 /** `commit` applies what the input shows. */
 export function makeAdjustable(label: HTMLElement, input: HTMLInputElement, commit: () => void): void {
-  label.classList.add("scrub");
+  label.classList.add(
+    "scrub",
+    "self-stretch",
+    "flex",
+    "items-center",
+    "-my-0.75",
+    "mr-0",
+    "-ml-2",
+    "pl-2",
+    "cursor-ew-resize",
+    "touch-none",
+    "select-none",
+    "[.field:hover>&]:text-base-content",
+  );
   input.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
     event.preventDefault();

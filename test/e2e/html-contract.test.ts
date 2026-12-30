@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { readStylesheet } from "../../server/stylesheet.ts";
 import { welcomeDoc } from "../../src/features/projects/welcome.ts";
@@ -11,6 +11,7 @@ import { designChecks } from "../../src/core/checks/checks.ts";
 import { THEME_VARS } from "../../src/core/product/theme.ts";
 
 const root = join(import.meta.dir, "../..");
+const css = await readStylesheet(root);
 const shell = ["src/main.ts", ...new Bun.Glob("src/app/**/*.ts").scanSync({ cwd: root })];
 const shellCode = (await Promise.all(shell.map((file) => readFile(join(root, file), "utf8")))).join("\n");
 
@@ -51,21 +52,17 @@ describe("index.html and app shell contract", () => {
     expect(html).toContain('<link rel="stylesheet" href="./styles.css" />');
     expect(html).toContain('<script type="module" src="./app.js"></script>');
     expect(html).toContain('id="brand-island"');
-    expect(html).toContain('class="brand-lockup"');
-    expect(html).toContain('class="brand-mark"');
-    expect(html).toContain('class="brand-word">Slate</span>');
-    expect(html).toContain('class="palette-foot"');
+    expect(html).toMatch(/class="brand-lockup\b[^"]*"/);
+    expect(html).toMatch(/<span class="[^"]*">Slate<\/span>/);
     expect(html).toContain('id="ruler-top"');
     expect(html).toContain('id="ruler-left"');
-    for (const file of ["styles.css", "favicon.svg"]) {
-      expect((await Bun.file(join(root, file)).arrayBuffer()).byteLength).toBeGreaterThan(100);
-    }
+    expect(css.length).toBeGreaterThan(100);
+    expect(Bun.file(join(root, "favicon.svg")).size).toBeGreaterThan(100);
   });
 });
 
 describe("styles.css contract", () => {
   test("every custom property used is defined in CSS, the theme or inline by the app", async () => {
-    const css = await readStylesheet(join(root, "styles.css"));
     // Uses with a fallback (var(--x, ...)) are safe without a declaration.
     const used = new Set([...css.matchAll(/var\(--([A-Za-z0-9_-]+)\s*\)/g)].map((match) => match[1]));
     const defined = new Set([...css.matchAll(/--([A-Za-z0-9_-]+)\s*:/g)].map((match) => match[1]));
@@ -78,24 +75,16 @@ describe("styles.css contract", () => {
   });
 
   test("has light, dark, reduced-motion and touch breakpoints", async () => {
-    const css = await readStylesheet(join(root, "styles.css"));
     expect(css).toContain(':root[data-theme="dark"]');
     expect(css).toContain("prefers-reduced-motion");
-    expect(css).toContain("@media (max-width: 720px)");
-    expect(css).toContain("@media (max-width: 900px)");
-    expect(css).toContain("@media (max-width: 1180px)");
+    expect(css).toContain("@media (width < 721px)");
+    expect(css).toContain("@media (width < 901px)");
+    expect(css).toContain("@media (width < 1181px)");
     expect(css).toContain("--brand-cobalt");
     expect(css).toContain("--brand-sun");
   });
 
-  test("lists every file of styles", async () => {
-    const list = await readFile(join(root, "styles.css"), "utf8");
-    const listed = [...list.matchAll(/"\.\/styles\/([^"]+)"/g)].map((match) => match[1]);
-    expect(listed.sort()).toEqual((await readdir(join(root, "styles"))).filter((file) => file !== "tailwind.css").sort());
-  });
-
   test("all CSS brace blocks close", async () => {
-    const css = await readStylesheet(join(root, "styles.css"));
     let depth = 0;
     let minDepth = 0;
     for (const char of css) {

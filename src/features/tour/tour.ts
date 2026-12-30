@@ -135,7 +135,7 @@ export function showTour(options: TourOptions = {}): TourHandle {
   const dialog = createDialog({
     title: "",
     size: "medium",
-    className: "tour",
+    className: "tour [&_.dialog-head]:flex-nowrap [&_.dialog-body]:flex [&_.dialog-body]:flex-col [&_.dialog-body]:gap-3 [&_.dialog-body]:min-h-42.5",
     onClose: () => {
       active = null;
       markTourSeen(storage);
@@ -143,24 +143,34 @@ export function showTour(options: TourOptions = {}): TourHandle {
     },
   });
 
-  const visual = el("span", "tour-visual");
+  const visual = el(
+    "span",
+    "grid flex-none size-8 place-items-center rounded-lg bg-primary-soft text-primary [&_svg]:size-4.5 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-[1.4] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round]",
+  );
   visual.setAttribute("aria-hidden", "true");
   const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   icon.setAttribute("viewBox", "0 0 16 16");
   visual.append(icon);
   dialog.head.prepend(visual);
 
-  const copy = el("p", "tour-copy");
-  const tips = el("ul", "tour-tips");
+  const copy = el("p", "");
+  const tips = el("ul", "tour-tips flex flex-col gap-2 m-0 p-0 list-none [&[hidden]]:hidden [&_li]:flex [&_li]:flex-wrap [&_li]:items-center [&_li]:gap-1.5");
   dialog.body.setAttribute("aria-live", "polite");
   dialog.body.append(copy);
-  const note = options.example === false ? null : el("p", "tour-example-note", m.tour_example_note());
+  const note = options.example === false ? null : el("p", "tour-example-note text-muted", m.tour_example_note());
   if (note) dialog.body.append(note);
   dialog.body.append(tips);
 
-  const dots = el("span", "tour-dots");
+  const dots = el("span", "tour-dots flex gap-1.5 mr-auto");
   dots.setAttribute("role", "img");
-  dots.append(...TOUR_STEPS.map(() => el("span", "tour-dot")));
+  dots.append(
+    ...TOUR_STEPS.map(() =>
+      el(
+        "span",
+        "tour-dot size-1.5 rounded-xl bg-line-strong [&.active]:w-4.5 [&.active]:bg-primary motion-safe:[transition:width_0.18s_var(--ease-out),background-color_0.18s_ease]",
+      ),
+    ),
+  );
   const back = button("btn btn-ghost btn-sm tour-back", m.tour_back(), () => show(index - 1));
   const next = button("btn btn-primary btn-sm tour-next", m.tour_next(), () => {
     if (index < TOUR_STEPS.length - 1) return show(index + 1);

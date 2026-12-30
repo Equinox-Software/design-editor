@@ -33,27 +33,66 @@
       })();
     </script>
   </head>
-  <body>
-    <a class="skip-link" href="#viewport">Skip to canvas</a>
-    <h1 class="sr-only">Slate design editor</h1>
-    <div id="app">
-      <div id="stage">
-        <div id="viewport" class="tool-select" tabindex="0" role="tabpanel" aria-labelledby="tab-canvas" aria-label="Design canvas">
-          <div id="world"></div>
-          <div id="overlay"></div>
-          <div id="ruler-top" class="ruler ruler-top" title="Drag down to place a horizontal guide" aria-hidden="true"></div>
-          <div id="ruler-left" class="ruler ruler-left" title="Drag right to place a vertical guide" aria-hidden="true"></div>
+  <body class="overflow-hidden bg-canvas font-sans text-base-content antialiased">
+    <a
+      class="skip-link absolute -top-15 left-3 z-100 py-2 px-3 rounded-lg bg-base-100 text-base-content border border-base-300 shadow-island text-base no-underline focus:top-3"
+      href="#viewport"
+      >Skip to canvas</a
+    >
+    <h1 class="sr-only absolute size-px p-0 -m-px overflow-hidden [clip:rect(0,0,0,0)] whitespace-nowrap">Slate design editor</h1>
+    <div id="app" class="h-[100dvh]">
+      <div id="stage" class="h-[100dvh] relative overflow-hidden max-sm:[--sheet:min(62dvh,560px)] max-sm:[--sheet-bar:40px]">
+        <div
+          id="viewport"
+          class="tool-select absolute inset-0 overflow-hidden bg-canvas [background-image:radial-gradient(circle,var(--grid-dot)_1px,transparent_1px)] [&.tool-hand]:cursor-grab [&.can-pan]:cursor-grab [&.is-panning]:cursor-grabbing [&.tool-frame]:cursor-crosshair [&.tool-rect]:cursor-crosshair [&.tool-ellipse]:cursor-crosshair [&.tool-tag]:cursor-crosshair [&.tool-comment]:cursor-crosshair [&.tool-text]:cursor-text focus-visible:-outline-offset-3 [&.tool-link]:cursor-crosshair touch-none [-webkit-touch-callout:none] [#stage.no-grid_&]:[background-image:none] [&.is-linking]:cursor-crosshair [&.is-linking]:[&_*]:cursor-crosshair"
+          tabindex="0"
+          role="tabpanel"
+          aria-labelledby="tab-canvas"
+          aria-label="Design canvas"
+        >
+          <div
+            id="world"
+            class="absolute inset-0 origin-top-left [#stage:not([data-view=canvas])_&]:[content-visibility:hidden] [#stage:not([data-view=canvas])_&]:opacity-0 [transition:opacity_0.16s_ease-out,content-visibility_0.16s] transition-discrete"
+          ></div>
+          <div
+            id="overlay"
+            class="absolute inset-0 pointer-events-none overflow-hidden [#stage:not([data-view=canvas])_&]:invisible [#stage:not([data-view=canvas])_&]:opacity-0 [transition:opacity_0.16s_ease-out,visibility_0.16s]"
+          ></div>
+          <div
+            id="ruler-top"
+            class="ruler ruler-top [#stage:not([data-view=canvas])_&]:invisible [#stage:not([data-view=canvas])_&]:opacity-0 absolute z-4 rounded-sm bg-base-300/85 hover:bg-primary [#stage.review_&]:hidden [transition:opacity_0.16s_ease-out,visibility_0.16s] left-[var(--ruler-x,0)] top-[var(--ruler-y,0)] w-[var(--ruler-w,100%)] h-2 cursor-ns-resize"
+            title="Drag down to place a horizontal guide"
+            aria-hidden="true"
+          ></div>
+          <div
+            id="ruler-left"
+            class="ruler ruler-left [#stage:not([data-view=canvas])_&]:invisible [#stage:not([data-view=canvas])_&]:opacity-0 absolute z-4 rounded-sm bg-base-300/85 hover:bg-primary [#stage.review_&]:hidden [transition:opacity_0.16s_ease-out,visibility_0.16s] top-[calc(var(--ruler-y,0px)_+_10px)] bottom-16 left-[var(--ruler-x,0)] w-2 cursor-ew-resize"
+            title="Drag right to place a vertical guide"
+            aria-hidden="true"
+          ></div>
         </div>
 
-        <header id="topbar">
-          <div class="island" id="brand-island">
-            <span class="brand-lockup" title="Slate — design lives next to code">
-              <img class="brand-mark" src="./favicon.svg" alt="" width="24" height="24" />
-              <span class="brand-word">Slate</span>
+        <header
+          id="topbar"
+          class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 pointer-events-none [&>.island]:items-center [&>.island]:h-(--bar) [&>.island]:pointer-events-auto max-sm:flex-wrap max-sm:justify-start lg:grid lg:grid-cols-[1fr_auto_1fr] max-md:flex-wrap max-sm:top-2 max-sm:left-2 max-sm:right-2 max-sm:gap-1.5"
+        >
+          <div
+            class="island bg-base-100 border border-field-line rounded-xl shadow-island flex items-center gap-1.5 py-0 pr-1.5 pl-2 lg:justify-self-start max-sm:flex-[1_1_0] max-sm:min-w-0"
+            id="brand-island"
+          >
+            <span class="brand-lockup inline-flex items-center gap-1.75 pr-0.5 select-none" title="Slate — design lives next to code">
+              <img
+                class="brand-mark flex-none size-6 rounded-lg shadow-[0_1px_2px_rgba(20,20,18,0.18),0_0_0_1px_var(--hairline)]"
+                src="./favicon.svg"
+                alt=""
+                width="24"
+                height="24"
+              />
+              <span class="brand-word font-display text-xl font-bold leading-none tracking-[-0.035em] text-base-content pt-0.5 max-lg:hidden">Slate</span>
             </span>
             <button
               id="projects-toggle"
-              class="btn btn-ghost btn-square btn-sm"
+              class="btn btn-ghost btn-square btn-sm ml-0.5 [#stage.review_&]:hidden! [&_svg]:size-4 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-[1.4] [&_svg]:[stroke-linejoin:round] [&.active]:bg-primary-soft [&.active]:text-primary max-sm:hidden"
               type="button"
               title="Projects"
               aria-label="Projects"
@@ -66,21 +105,55 @@
             </button>
             <button
               id="file-menu"
-              class="btn btn-ghost btn-square btn-sm"
+              class="btn btn-ghost btn-square btn-sm [#stage.review_&]:hidden!"
               type="button"
               title="Menu"
               aria-label="Menu"
               aria-haspopup="menu"
               data-glyph="menu"
             ></button>
-            <input id="file-name" value="moonbox" aria-label="File name" spellcheck="false" />
-            <button id="project-badge" class="project-badge hidden" type="button" aria-label="Project file"></button>
-            <button id="save-status" class="save-status" type="button" data-tone="ok" title="Saved locally">Saved locally</button>
-          </div>
-          <div class="island" id="tabs" role="tablist" aria-label="Editor views">
-            <button class="tab" id="tab-canvas" data-tab="canvas" role="tab" type="button" aria-selected="true" aria-controls="viewport">Canvas</button>
+            <input
+              id="file-name"
+              value="moonbox"
+              aria-label="File name"
+              spellcheck="false"
+              class="bg-transparent w-29.5 py-0.75 px-1.25 rounded-sm text-base font-medium text-muted min-w-0 supports-[field-sizing:content]:field-sizing-content supports-[field-sizing:content]:w-auto supports-[field-sizing:content]:min-w-10 supports-[field-sizing:content]:max-w-50 hover:bg-base-200 hover:text-base-content focus:bg-base-200 focus:text-base-content [#stage.review_&]:w-auto [#stage.review_&]:max-w-65 [#stage.review_&]:pointer-events-none [#stage.review_&]:bg-transparent [#stage.review_&]:text-base-content max-sm:flex-1 max-sm:w-auto max-sm:min-w-0"
+            />
             <button
-              class="tab"
+              id="project-badge"
+              class="hidden border border-base-300 bg-base-200 text-muted rounded-xl font-mono text-xs leading-4 py-0 px-2 max-w-42.5 truncate hover:border-primary hover:text-primary [&.unsaved]:before:inline-block [&.unsaved]:before:size-1.5 [&.unsaved]:before:mr-1.25 [&.unsaved]:before:rounded-full [&.unsaved]:before:bg-warning [&.unsaved]:before:[vertical-align:1px] [#stage.review_&]:hidden! max-sm:max-w-22.5 max-sm:min-w-0"
+              type="button"
+              aria-label="Project file"
+            ></button>
+            <button
+              id="save-status"
+              class="save-status flex items-center gap-1.5 max-w-47.5 h-6 py-0 px-1.75 overflow-hidden rounded-lg bg-transparent text-muted text-xs whitespace-nowrap before:flex-none before:size-1.75 before:rounded-full before:bg-[color:var(--tone,var(--muted))] before:[transition:background-color_0.2s_ease] hover:bg-base-200 hover:text-base-content data-[tone=ok]:[--tone:var(--success)] data-[tone=warning]:[--tone:var(--warning)] data-[tone=warning]:text-warning [#stage.review_&]:hidden! max-sm:flex-none max-sm:w-6 max-sm:px-2 max-sm:text-[0px]"
+              type="button"
+              data-tone="ok"
+              title="Saved locally"
+            >
+              Saved locally
+            </button>
+          </div>
+          <div
+            class="island bg-base-100 border border-field-line rounded-xl shadow-island flex gap-0.5 py-0 px-1 flex-initial min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&_.tab]:flex-none [#stage.review_&]:hidden! max-lg:[&_.tab]:px-2.25 max-md:order-3 max-md:flex-[1_1_100%]"
+            id="tabs"
+            role="tablist"
+            aria-label="Editor views"
+          >
+            <button
+              class="tab relative bg-transparent py-1.5 px-3 rounded-lg text-base text-muted hover:bg-base-200 hover:text-base-content aria-selected:bg-base-content aria-selected:text-inverse whitespace-nowrap pointer-coarse:py-2 pointer-coarse:px-2.5 forced-colors:aria-selected:after:absolute forced-colors:aria-selected:after:top-auto forced-colors:aria-selected:after:bottom-0.75 forced-colors:aria-selected:after:inset-x-2.25 forced-colors:aria-selected:after:[border-block-end:2px_solid_CanvasText] control-motion press"
+              id="tab-canvas"
+              data-tab="canvas"
+              role="tab"
+              type="button"
+              aria-selected="true"
+              aria-controls="viewport"
+            >
+              Canvas
+            </button>
+            <button
+              class="tab relative bg-transparent py-1.5 px-3 rounded-lg text-base text-muted hover:bg-base-200 hover:text-base-content aria-selected:bg-base-content aria-selected:text-inverse whitespace-nowrap pointer-coarse:py-2 pointer-coarse:px-2.5 forced-colors:aria-selected:after:absolute forced-colors:aria-selected:after:top-auto forced-colors:aria-selected:after:bottom-0.75 forced-colors:aria-selected:after:inset-x-2.25 forced-colors:aria-selected:after:[border-block-end:2px_solid_CanvasText] control-motion press"
               id="tab-flow"
               data-group="flow"
               role="tab"
@@ -92,7 +165,7 @@
               Screens
             </button>
             <button
-              class="tab"
+              class="tab relative bg-transparent py-1.5 px-3 rounded-lg text-base text-muted hover:bg-base-200 hover:text-base-content aria-selected:bg-base-content aria-selected:text-inverse whitespace-nowrap pointer-coarse:py-2 pointer-coarse:px-2.5 forced-colors:aria-selected:after:absolute forced-colors:aria-selected:after:top-auto forced-colors:aria-selected:after:bottom-0.75 forced-colors:aria-selected:after:inset-x-2.25 forced-colors:aria-selected:after:[border-block-end:2px_solid_CanvasText] control-motion press"
               id="tab-library"
               data-group="library"
               role="tab"
@@ -103,17 +176,29 @@
             >
               Library
             </button>
-            <span class="tab-sep" role="presentation"></span>
-            <button class="tab" id="tab-live" data-tab="live" role="tab" type="button" aria-selected="false" tabindex="-1" aria-controls="live-panel">
+            <span class="flex-none w-px my-1.5 mx-1 bg-base-300" role="presentation"></span>
+            <button
+              class="tab relative bg-transparent py-1.5 px-3 rounded-lg text-base text-muted hover:bg-base-200 hover:text-base-content aria-selected:bg-base-content aria-selected:text-inverse whitespace-nowrap pointer-coarse:py-2 pointer-coarse:px-2.5 forced-colors:aria-selected:after:absolute forced-colors:aria-selected:after:top-auto forced-colors:aria-selected:after:bottom-0.75 forced-colors:aria-selected:after:inset-x-2.25 forced-colors:aria-selected:after:[border-block-end:2px_solid_CanvasText] control-motion press"
+              id="tab-live"
+              data-tab="live"
+              role="tab"
+              type="button"
+              aria-selected="false"
+              tabindex="-1"
+              aria-controls="live-panel"
+            >
               Live
             </button>
           </div>
-          <div class="island" id="actions">
-            <button id="undo" class="btn btn-ghost btn-square btn-sm" aria-label="Undo" data-glyph="undo"></button>
-            <button id="redo" class="btn btn-ghost btn-square btn-sm" aria-label="Redo" data-glyph="redo"></button>
+          <div
+            class="island bg-base-100 border border-field-line rounded-xl shadow-island flex items-center gap-0.75 py-0 px-1.5 lg:col-[3] lg:justify-self-end max-sm:flex-none max-[401px]:gap-px max-[401px]:[&_.btn]:[--size:1.5rem]"
+            id="actions"
+          >
+            <button id="undo" class="btn btn-ghost btn-square btn-sm [#stage.review_&]:hidden!" aria-label="Undo" data-glyph="undo"></button>
+            <button id="redo" class="btn btn-ghost btn-square btn-sm [#stage.review_&]:hidden!" aria-label="Redo" data-glyph="redo"></button>
             <button
               id="history-open"
-              class="btn btn-ghost btn-square btn-sm"
+              class="btn btn-ghost btn-square btn-sm [#stage.review_&]:hidden! max-sm:hidden"
               type="button"
               title="Undo history"
               aria-label="Undo history"
@@ -122,7 +207,7 @@
               aria-controls="history-panel"
               data-glyph="history"
             ></button>
-            <span class="zoom-group">
+            <span class="[#stage:not([data-view=canvas])_&]:hidden flex items-center my-0 mx-0.5 max-sm:hidden">
               <button
                 id="zoom-out"
                 class="btn btn-ghost btn-square btn-sm"
@@ -131,24 +216,43 @@
                 aria-label="Zoom out"
                 data-glyph="minus"
               ></button>
-              <button id="zoom-label" class="zoom-label" type="button" title="Zoom to 100%">100%</button>
+              <button
+                id="zoom-label"
+                class="min-w-11.5 bg-transparent text-sm tabular-nums py-1 px-0.5 rounded-sm hover:bg-base-200"
+                type="button"
+                title="Zoom to 100%"
+              >
+                100%
+              </button>
               <button id="zoom-in" class="btn btn-ghost btn-square btn-sm" type="button" title="Zoom in (+)" aria-label="Zoom in" data-glyph="plus"></button>
             </span>
             <button
               id="palette-open"
-              class="btn btn-ghost btn-square btn-sm"
+              class="btn btn-ghost btn-square btn-sm [#stage.review_&]:hidden!"
               type="button"
               aria-label="Search commands and layers"
               data-glyph="search"
             ></button>
-            <button id="review-comments" class="btn btn-outline btn-sm review-btn" type="button" aria-pressed="false">Comments</button>
-            <button id="review-edit" class="btn btn-outline btn-sm review-btn" type="button" title="Open a copy of this design in the editor">
+            <button
+              id="review-comments"
+              class="btn btn-outline btn-sm [#stage:not(.review)_&]:hidden py-1.25 px-2.25 text-sm [.msg_&]:border [.msg_&]:border-base-300 [.msg_&]:bg-base-100 [.msg_&]:rounded-sm [.msg_&]:py-px [.msg_&]:px-1.75 [.msg_&]:text-xs [.msg_&]:[&.done]:border-transparent [.msg_&]:[&.done]:bg-transparent [.msg_&]:[&.done]:text-muted"
+              type="button"
+              aria-pressed="false"
+            >
+              Comments
+            </button>
+            <button
+              id="review-edit"
+              class="btn btn-outline btn-sm [#stage:not(.review)_&]:hidden py-1.25 px-2.25 text-sm [.msg_&]:border [.msg_&]:border-base-300 [.msg_&]:bg-base-100 [.msg_&]:rounded-sm [.msg_&]:py-px [.msg_&]:px-1.75 [.msg_&]:text-xs [.msg_&]:[&.done]:border-transparent [.msg_&]:[&.done]:bg-transparent [.msg_&]:[&.done]:text-muted"
+              type="button"
+              title="Open a copy of this design in the editor"
+            >
               Open editor
             </button>
             <button id="preview-open" class="btn btn-primary btn-sm" title="Preview (P)" aria-label="Preview" data-glyph="play"></button>
             <button
               id="theme-toggle"
-              class="btn btn-ghost btn-square btn-sm"
+              class="btn btn-ghost btn-square btn-sm [#stage.review_&]:hidden! aria-expanded:bg-base-200"
               title="Theme and screens"
               aria-label="Theme and screens"
               aria-expanded="false"
@@ -156,7 +260,7 @@
             ></button>
             <button
               id="settings-open"
-              class="btn btn-ghost btn-square btn-sm"
+              class="btn btn-ghost btn-square btn-sm [#stage.review_&]:hidden!"
               type="button"
               title="Settings"
               aria-label="Settings"
@@ -167,9 +271,14 @@
           </div>
         </header>
 
-        <div id="subtabs" class="hidden" role="tablist" aria-label="Views of this group">
+        <div
+          id="subtabs"
+          class="hidden relative flex flex-initial items-center gap-0.5 min-w-0 -ml-2 overflow-x-auto [scrollbar-width:none] font-sans [&_.tab]:flex-none not-[.hidden]:[&+span:not([id])]:hidden [#stage.review_&]:hidden!"
+          role="tablist"
+          aria-label="Views of this group"
+        >
           <button
-            class="tab"
+            class="tab relative bg-transparent py-1.5 px-3 rounded-lg text-base text-muted hover:bg-base-200 hover:text-base-content aria-selected:bg-base-content aria-selected:text-inverse whitespace-nowrap pointer-coarse:py-2 pointer-coarse:px-2.5 forced-colors:aria-selected:after:absolute forced-colors:aria-selected:after:top-auto forced-colors:aria-selected:after:bottom-0.75 forced-colors:aria-selected:after:inset-x-2.25 forced-colors:aria-selected:after:[border-block-end:2px_solid_CanvasText] control-motion press"
             id="tab-screens"
             data-tab="screens"
             data-group="flow"
@@ -182,7 +291,7 @@
             Screens
           </button>
           <button
-            class="tab"
+            class="tab relative bg-transparent py-1.5 px-3 rounded-lg text-base text-muted hover:bg-base-200 hover:text-base-content aria-selected:bg-base-content aria-selected:text-inverse whitespace-nowrap pointer-coarse:py-2 pointer-coarse:px-2.5 forced-colors:aria-selected:after:absolute forced-colors:aria-selected:after:top-auto forced-colors:aria-selected:after:bottom-0.75 forced-colors:aria-selected:after:inset-x-2.25 forced-colors:aria-selected:after:[border-block-end:2px_solid_CanvasText] control-motion press"
             id="tab-requirements"
             data-tab="requirements"
             data-group="flow"
@@ -195,7 +304,7 @@
             Requirements
           </button>
           <button
-            class="tab"
+            class="tab relative bg-transparent py-1.5 px-3 rounded-lg text-base text-muted hover:bg-base-200 hover:text-base-content aria-selected:bg-base-content aria-selected:text-inverse whitespace-nowrap pointer-coarse:py-2 pointer-coarse:px-2.5 forced-colors:aria-selected:after:absolute forced-colors:aria-selected:after:top-auto forced-colors:aria-selected:after:bottom-0.75 forced-colors:aria-selected:after:inset-x-2.25 forced-colors:aria-selected:after:[border-block-end:2px_solid_CanvasText] control-motion press"
             id="tab-history"
             data-tab="history"
             data-group="flow"
@@ -208,7 +317,7 @@
             History
           </button>
           <button
-            class="tab"
+            class="tab relative bg-transparent py-1.5 px-3 rounded-lg text-base text-muted hover:bg-base-200 hover:text-base-content aria-selected:bg-base-content aria-selected:text-inverse whitespace-nowrap pointer-coarse:py-2 pointer-coarse:px-2.5 forced-colors:aria-selected:after:absolute forced-colors:aria-selected:after:top-auto forced-colors:aria-selected:after:bottom-0.75 forced-colors:aria-selected:after:inset-x-2.25 forced-colors:aria-selected:after:[border-block-end:2px_solid_CanvasText] control-motion press"
             id="tab-components"
             data-tab="components"
             data-group="library"
@@ -221,7 +330,7 @@
             Components
           </button>
           <button
-            class="tab"
+            class="tab relative bg-transparent py-1.5 px-3 rounded-lg text-base text-muted hover:bg-base-200 hover:text-base-content aria-selected:bg-base-content aria-selected:text-inverse whitespace-nowrap pointer-coarse:py-2 pointer-coarse:px-2.5 forced-colors:aria-selected:after:absolute forced-colors:aria-selected:after:top-auto forced-colors:aria-selected:after:bottom-0.75 forced-colors:aria-selected:after:inset-x-2.25 forced-colors:aria-selected:after:[border-block-end:2px_solid_CanvasText] control-motion press"
             id="tab-tokens"
             data-tab="tokens"
             data-group="library"
@@ -234,7 +343,7 @@
             Tokens
           </button>
           <button
-            class="tab"
+            class="tab relative bg-transparent py-1.5 px-3 rounded-lg text-base text-muted hover:bg-base-200 hover:text-base-content aria-selected:bg-base-content aria-selected:text-inverse whitespace-nowrap pointer-coarse:py-2 pointer-coarse:px-2.5 forced-colors:aria-selected:after:absolute forced-colors:aria-selected:after:top-auto forced-colors:aria-selected:after:bottom-0.75 forced-colors:aria-selected:after:inset-x-2.25 forced-colors:aria-selected:after:[border-block-end:2px_solid_CanvasText] control-motion press"
             id="tab-icons"
             data-tab="icons"
             data-group="library"
@@ -247,7 +356,7 @@
             Icons
           </button>
           <button
-            class="tab"
+            class="tab relative bg-transparent py-1.5 px-3 rounded-lg text-base text-muted hover:bg-base-200 hover:text-base-content aria-selected:bg-base-content aria-selected:text-inverse whitespace-nowrap pointer-coarse:py-2 pointer-coarse:px-2.5 forced-colors:aria-selected:after:absolute forced-colors:aria-selected:after:top-auto forced-colors:aria-selected:after:bottom-0.75 forced-colors:aria-selected:after:inset-x-2.25 forced-colors:aria-selected:after:[border-block-end:2px_solid_CanvasText] control-motion press"
             id="tab-texts"
             data-tab="texts"
             data-group="library"
@@ -260,7 +369,7 @@
             Texts
           </button>
           <button
-            class="tab"
+            class="tab relative bg-transparent py-1.5 px-3 rounded-lg text-base text-muted hover:bg-base-200 hover:text-base-content aria-selected:bg-base-content aria-selected:text-inverse whitespace-nowrap pointer-coarse:py-2 pointer-coarse:px-2.5 forced-colors:aria-selected:after:absolute forced-colors:aria-selected:after:top-auto forced-colors:aria-selected:after:bottom-0.75 forced-colors:aria-selected:after:inset-x-2.25 forced-colors:aria-selected:after:[border-block-end:2px_solid_CanvasText] control-motion press"
             id="tab-overview"
             data-tab="overview"
             data-group="library"
@@ -273,7 +382,7 @@
             Usage
           </button>
           <button
-            class="tab"
+            class="tab relative bg-transparent py-1.5 px-3 rounded-lg text-base text-muted hover:bg-base-200 hover:text-base-content aria-selected:bg-base-content aria-selected:text-inverse whitespace-nowrap pointer-coarse:py-2 pointer-coarse:px-2.5 forced-colors:aria-selected:after:absolute forced-colors:aria-selected:after:top-auto forced-colors:aria-selected:after:bottom-0.75 forced-colors:aria-selected:after:inset-x-2.25 forced-colors:aria-selected:after:[border-block-end:2px_solid_CanvasText] control-motion press"
             id="tab-code"
             data-tab="code"
             data-group="source"
@@ -286,7 +395,7 @@
             Slate
           </button>
           <button
-            class="tab"
+            class="tab relative bg-transparent py-1.5 px-3 rounded-lg text-base text-muted hover:bg-base-200 hover:text-base-content aria-selected:bg-base-content aria-selected:text-inverse whitespace-nowrap pointer-coarse:py-2 pointer-coarse:px-2.5 forced-colors:aria-selected:after:absolute forced-colors:aria-selected:after:top-auto forced-colors:aria-selected:after:bottom-0.75 forced-colors:aria-selected:after:inset-x-2.25 forced-colors:aria-selected:after:[border-block-end:2px_solid_CanvasText] control-motion press"
             id="tab-jsonforms"
             data-tab="jsonforms"
             data-group="source"
@@ -299,7 +408,7 @@
             JSONForms
           </button>
           <button
-            class="tab"
+            class="tab relative bg-transparent py-1.5 px-3 rounded-lg text-base text-muted hover:bg-base-200 hover:text-base-content aria-selected:bg-base-content aria-selected:text-inverse whitespace-nowrap pointer-coarse:py-2 pointer-coarse:px-2.5 forced-colors:aria-selected:after:absolute forced-colors:aria-selected:after:top-auto forced-colors:aria-selected:after:bottom-0.75 forced-colors:aria-selected:after:inset-x-2.25 forced-colors:aria-selected:after:[border-block-end:2px_solid_CanvasText] control-motion press"
             id="tab-rust"
             data-tab="rust"
             data-group="source"
@@ -314,11 +423,15 @@
           </button>
         </div>
 
-        <nav id="toolbar" class="island" aria-label="Tools"></nav>
+        <nav
+          id="toolbar"
+          class="island bg-base-100 border border-field-line rounded-xl shadow-island [#stage.review_&]:hidden! [#stage:not([data-view=canvas])_&]:hidden [#stage:not([data-view=canvas])_&]:opacity-0 absolute left-1/2 bottom-3 -translate-x-1/2 flex items-center gap-0.5 h-(--bar) py-0 px-1.25 max-lg:left-auto max-lg:right-3 max-lg:translate-none max-lg:transform-none max-md:left-1/2 max-md:right-auto max-md:bottom-17 max-md:-translate-x-1/2 max-sm:top-auto max-sm:bottom-15 max-sm:max-w-[calc(100vw_-_16px)] max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden [#viewport.is-linking~&]:invisible [transition:opacity_0.12s_ease-out,background-color_0.14s_ease,display_0.12s] transition-discrete starting:opacity-0"
+          aria-label="Tools"
+        ></nav>
 
         <button
           id="code-open"
-          class="corner-btn island"
+          class="corner-btn island rounded-xl shadow-island [#stage.review_&]:hidden! absolute left-3 bottom-[calc(12px_+_(var(--bar)_-_var(--corner))_/_2)] size-(--corner) grid place-items-center border border-base-300 bg-base-100 text-base-content z-4 [&_svg]:size-4 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-[1.5] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] hover:bg-base-200 [&.active]:bg-base-content [&.active]:text-inverse [&.active]:border-base-content [#stage:not([data-view=canvas]):not([data-view=code]):not([data-view=jsonforms]):not([data-view=rust])_&]:hidden [#stage:not([data-view=canvas]):not([data-view=code]):not([data-view=jsonforms]):not([data-view=rust])_&]:opacity-0 max-sm:left-2 max-sm:bottom-[calc(8px_+_(var(--bar)_-_var(--corner))_/_2)] [transition:opacity_0.12s_ease-out,background-color_0.14s_ease,display_0.12s] transition-discrete starting:opacity-0"
           type="button"
           title="Code: Slate, JSONForms and Rust"
           aria-label="Code"
@@ -330,7 +443,7 @@
 
         <button
           id="checks-open"
-          class="corner-btn checks-corner island"
+          class="corner-btn checks-corner island rounded-xl shadow-island absolute bottom-[calc(12px_+_(var(--bar)_-_var(--corner))_/_2)] h-(--corner) place-items-center border border-base-300 bg-base-100 text-base-content z-4 left-[calc(20px_+_var(--corner))] [&_svg]:size-4 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-[1.5] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] flex justify-center gap-1.5 w-auto min-w-(--corner) py-0 px-2.25 [&_svg]:flex-none [&_.shape]:fill-current [&_.shape+path]:stroke-base-100 [&_.shape+path]:stroke-[1.8] data-[status=ok]:[&_svg]:text-success hover:bg-base-200 data-[status=warnings]:[&_svg]:text-warning data-[status=errors]:[&_svg]:text-error [&.active]:border-base-content [&.active]:ring [&.active]:ring-base-content [#stage:not([data-view=canvas]):not([data-view=checks]):not([data-view=code]):not([data-view=jsonforms]):not([data-view=rust])_&]:hidden [#stage:not([data-view=canvas]):not([data-view=checks]):not([data-view=code]):not([data-view=jsonforms]):not([data-view=rust])_&]:opacity-0 [#stage:not([data-view=canvas]):not([data-view=code]):not([data-view=jsonforms]):not([data-view=rust])_&]:left-3 max-sm:left-[calc(16px_+_var(--corner))] max-sm:bottom-[calc(8px_+_(var(--bar)_-_var(--corner))_/_2)] max-sm:[#stage:not([data-view=canvas]):not([data-view=code]):not([data-view=jsonforms]):not([data-view=rust])_&]:left-2 [transition:opacity_0.12s_ease-out,background-color_0.14s_ease,display_0.12s] transition-discrete starting:opacity-0"
           type="button"
           title="Checks"
           aria-label="Checks"
@@ -340,92 +453,183 @@
           data-count="0"
         >
           <svg viewBox="0 0 18 18" aria-hidden="true">
-            <g class="checks-ok">
+            <g class="[#checks-open[data-status=warnings]_&]:hidden [#checks-open[data-status=errors]_&]:hidden">
               <circle cx="9" cy="9" r="7.5" />
               <path d="M5.7 9.3l2.3 2.3 4.4-4.8" />
             </g>
-            <g class="checks-warnings">
+            <g class="[#checks-open[data-status=ok]_&]:hidden [#checks-open[data-status=errors]_&]:hidden">
               <path class="shape" d="M9 2.2 16.6 15.4H1.4z" />
               <path d="M9 7v3.9M9 13.1h.01" />
             </g>
-            <g class="checks-errors">
+            <g class="[#checks-open[data-status=ok]_&]:hidden [#checks-open[data-status=warnings]_&]:hidden">
               <path class="shape" d="M6 1.6h6L16.4 6v6L12 16.4H6L1.6 12V6z" />
               <path d="M9 5.3v4.6M9 12.6h.01" />
             </g>
           </svg>
-          <span class="checks-badge" aria-hidden="true"></span>
+          <span class="checks-badge font-sans text-sm leading-none font-[650] tabular-nums in-data-[count='0']:hidden" aria-hidden="true"></span>
         </button>
 
-        <aside id="left-panel" class="island panel">
-          <div class="panel-head">
+        <aside
+          id="left-panel"
+          class="island panel bg-base-100 border border-field-line rounded-xl shadow-island flex flex-col overflow-hidden [#stage[data-panels=off]_&]:hidden [#stage.review_&]:hidden! [#stage:not([data-view=canvas])_&]:hidden [#stage:not([data-view=canvas])_&]:opacity-0 absolute left-3 top-(--view-top) bottom-16 w-59.5 [#stage.projects-open_&]:hidden max-lg:flex max-lg:absolute max-lg:left-3 max-lg:top-(--chrome-top) max-lg:bottom-18 max-lg:w-[min(300px,calc(100vw_-_40px))] max-lg:z-12 max-lg:transform-[translateX(calc(-100%_-_24px))] max-lg:[&.drawer-open]:translate-none max-lg:[&.drawer-open]:transform-none max-lg:motion-safe:[transition:transform_0.18s_var(--ease-out),opacity_0.12s_ease-out] max-sm:fixed max-sm:top-auto max-sm:bottom-0 max-sm:inset-x-0 max-sm:w-auto max-sm:max-w-none max-sm:h-(--sheet) max-sm:max-h-none max-sm:pb-[env(safe-area-inset-bottom)] max-sm:border-0 max-sm:rounded-none max-sm:shadow-none max-sm:translate-none max-sm:transform-none max-sm:z-42 max-sm:not-[.drawer-open]:transform-[translateY(calc(100%_+_var(--sheet-bar)_+_24px))] max-sm:not-[.drawer-open]:invisible"
+        >
+          <div
+            class="panel-head flex items-center justify-between pt-2.25 pb-1.25 pr-2 pl-3 text-sm font-medium text-muted [&>span]:text-base-content [&>span]:font-display [&>span]:text-lg [&>span]:font-bold [&>span]:tracking-[-0.015em]"
+          >
             <span>Layers</span>
             <button id="add-frame" class="btn btn-ghost btn-square btn-sm" title="Add frame" aria-label="Add frame" data-glyph="plus"></button>
           </div>
-          <input id="layers-filter" type="search" placeholder="Filter layers" aria-label="Filter layers" spellcheck="false" />
-          <div id="layers-list" class="panel-body"></div>
+          <input
+            id="layers-filter"
+            type="search"
+            placeholder="Filter layers"
+            aria-label="Filter layers"
+            spellcheck="false"
+            class="flex-none mt-0 mb-1.5 mx-2 py-1.25 px-2 border border-transparent rounded-lg bg-base-200 text-sm min-w-0"
+          />
+          <div
+            id="layers-list"
+            class="overflow-auto pt-0 pb-2 px-1.5 min-h-0 flex-[2_1_0] focus-visible:outline-none focus-visible:not-[:has(.layer-row.selected)]:outline-2 focus-visible:not-[:has(.layer-row.selected)]:outline-primary focus-visible:not-[:has(.layer-row.selected)]:-outline-offset-2 focus-visible:[&_.layer-row.selected]:outline-2 focus-visible:[&_.layer-row.selected]:outline-primary focus-visible:[&_.layer-row.selected]:-outline-offset-2 [&.is-dragging]:cursor-grabbing [&.is-dragging]:select-none"
+          ></div>
         </aside>
 
-        <aside id="inspector" class="island panel"></aside>
+        <aside
+          id="inspector"
+          class="island panel bg-base-100 border border-field-line rounded-xl shadow-island flex flex-col [#stage[data-panels=off]_&]:hidden md:has-[>.insp-empty]:hidden [#stage.review_&]:hidden! [#stage:not([data-view=canvas])_&]:hidden [#stage:not([data-view=canvas])_&]:opacity-0 absolute right-3 top-(--view-top) w-67 max-h-[calc(100%_-_var(--view-top)_-_12px)] overflow-auto max-lg:motion-safe:[transition:transform_0.18s_var(--ease-out),opacity_0.12s_ease-out] max-md:flex max-md:absolute max-md:right-3 max-md:top-(--chrome-top) max-md:bottom-18 max-md:w-[min(320px,calc(100vw_-_40px))] max-md:max-h-none max-md:z-12 max-md:transform-[translateX(calc(100%_+_24px))] max-md:[&.drawer-open]:translate-none max-md:[&.drawer-open]:transform-none max-sm:fixed max-sm:top-auto max-sm:bottom-0 max-sm:inset-x-0 max-sm:w-auto max-sm:max-w-none max-sm:h-(--sheet) max-sm:max-h-none max-sm:pb-[env(safe-area-inset-bottom)] max-sm:border-0 max-sm:rounded-none max-sm:shadow-none max-sm:translate-none max-sm:transform-none max-sm:z-42 max-sm:not-[.drawer-open]:transform-[translateY(calc(100%_+_var(--sheet-bar)_+_24px))] max-sm:not-[.drawer-open]:invisible starting:not-[:has(>.insp-empty)]:opacity-0"
+        ></aside>
 
-        <div id="dock" class="island">
-          <button id="agent-toggle" class="dock-btn" aria-label="Agent" data-glyph="agent"></button>
-          <button id="comments-toggle" class="dock-btn" aria-label="Comments" data-glyph="comments"></button>
-          <button id="layers-toggle" class="dock-btn dock-narrow" aria-label="Layers" data-glyph="layers"></button>
-          <button id="inspector-toggle" class="dock-btn dock-narrow dock-phone" aria-label="Inspector" data-glyph="settings"></button>
+        <div
+          id="dock"
+          class="island bg-base-100 border border-field-line rounded-xl shadow-island [#stage.review_&]:hidden! [#stage:not([data-view=canvas])_&]:hidden [#stage:not([data-view=canvas])_&]:opacity-0 absolute left-34 bottom-3 flex items-center gap-0.5 h-(--bar) py-0 px-1.25 max-sm:left-32 max-sm:right-2 max-sm:bottom-2 max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden [transition:opacity_0.12s_ease-out,background-color_0.14s_ease,display_0.12s] transition-discrete starting:opacity-0"
+        >
+          <button
+            id="agent-toggle"
+            class="[&.with-glyph]:inline-grid [&.with-glyph]:flex-none [&.with-glyph]:place-items-center whitespace-nowrap bg-transparent py-1.5 px-2.5 rounded-lg text-base hover:bg-base-200 [&.active]:bg-base-content [&.active]:text-inverse pointer-coarse:py-2.25 pointer-coarse:px-3 max-sm:flex-none max-[401px]:py-2.25 max-[401px]:px-2! max-[401px]:text-sm control-motion press"
+            aria-label="Agent"
+            data-glyph="agent"
+          ></button>
+          <button
+            id="comments-toggle"
+            class="[&.with-glyph]:inline-grid [&.with-glyph]:flex-none [&.with-glyph]:place-items-center whitespace-nowrap bg-transparent py-1.5 px-2.5 rounded-lg text-base hover:bg-base-200 [&.active]:bg-base-content [&.active]:text-inverse pointer-coarse:py-2.25 pointer-coarse:px-3 max-sm:flex-none max-[401px]:py-2.25 max-[401px]:px-2! max-[401px]:text-sm control-motion press"
+            aria-label="Comments"
+            data-glyph="comments"
+          ></button>
+          <button
+            id="layers-toggle"
+            class="[&.with-glyph]:inline-grid [&.with-glyph]:flex-none [&.with-glyph]:place-items-center whitespace-nowrap bg-transparent py-1.5 px-2.5 rounded-lg text-base hover:bg-base-200 [&.active]:bg-base-content [&.active]:text-inverse pointer-coarse:py-2.25 pointer-coarse:px-3 max-sm:flex-none max-[401px]:py-2.25 max-[401px]:px-2! max-[401px]:text-sm control-motion press lg:hidden"
+            aria-label="Layers"
+            data-glyph="layers"
+          ></button>
+          <button
+            id="inspector-toggle"
+            class="[&.with-glyph]:inline-grid [&.with-glyph]:flex-none [&.with-glyph]:place-items-center whitespace-nowrap bg-transparent py-1.5 px-2.5 rounded-lg text-base hover:bg-base-200 [&.active]:bg-base-content [&.active]:text-inverse pointer-coarse:py-2.25 pointer-coarse:px-3 max-sm:flex-none max-[401px]:py-2.25 max-[401px]:px-2! max-[401px]:text-sm control-motion press md:hidden"
+            aria-label="Inspector"
+            data-glyph="settings"
+          ></button>
         </div>
 
-        <aside id="history-panel" class="island panel hidden" aria-label="Undo history">
-          <div class="panel-head">
+        <aside
+          id="history-panel"
+          class="island panel hidden bg-base-100 border border-field-line rounded-xl shadow-island [#stage.review_&]:hidden! [#stage:not([data-view=canvas])_&]:hidden [#stage:not([data-view=canvas])_&]:opacity-0 absolute top-(--view-top) right-69 w-67.5 max-h-[calc(100%_-_var(--view-top)_-_78px)] flex flex-col z-10 overflow-hidden max-md:right-3 max-sm:fixed max-sm:top-auto max-sm:bottom-0 max-sm:inset-x-0 max-sm:w-auto max-sm:max-w-none max-sm:h-(--sheet) max-sm:max-h-none max-sm:pb-[env(safe-area-inset-bottom)] max-sm:border-0 max-sm:rounded-none max-sm:shadow-none max-sm:translate-none max-sm:transform-none max-sm:z-42 panel-motion motion-safe:[--away:0_-4px]"
+          aria-label="Undo history"
+        >
+          <div
+            class="panel-head flex items-center justify-between pt-2.25 pb-1.25 pr-2 pl-3 text-sm font-medium text-muted [&>span]:text-base-content [&>span]:font-display [&>span]:text-lg [&>span]:font-bold [&>span]:tracking-[-0.015em]"
+          >
             <span>Undo history</span>
-            <button id="history-close" data-glyph="close" class="panel-close btn btn-ghost btn-square btn-sm" type="button" aria-label="Close history">
+            <button id="history-close" data-glyph="close" class="btn btn-ghost btn-square btn-sm hidden" type="button" aria-label="Close history">
               &times;
             </button>
           </div>
-          <div id="history-next" class="history-next" role="status"></div>
-          <div id="history-list" class="history-list"></div>
-          <div class="history-subhead history-subhead-row">
+          <div id="history-next" class="py-1.5 px-3 border-b border-b-base-300 text-muted text-xs leading-[1.35]" role="status"></div>
+          <div
+            id="history-list"
+            class="overflow-auto p-1.5 flex flex-col gap-0.5 min-h-0 [.history-holder_&]:list-none [.history-holder_&]:m-0 [.history-holder_&]:p-0 [.history-holder_&]:flex [.history-holder_&]:flex-col [.history-holder_&]:gap-0.75 [.history-holder_&]:overflow-visible"
+          ></div>
+          <div
+            class="history-subhead-row pt-2 pb-1 px-3 border-t border-t-base-300 text-xs font-semibold text-base-content flex items-center justify-between gap-1.5"
+          >
             <span>Recovery snapshots</span>
             <button id="recovery-clear" data-glyph="trash" class="btn btn-outline btn-xs" type="button" title="Clear all recovery snapshots">Clear</button>
           </div>
-          <div id="recovery-list" class="history-list recovery-list"></div>
+          <div
+            id="recovery-list"
+            class="overflow-auto p-1.5 flex flex-col gap-0.5 min-h-0 [.history-holder_&]:list-none [.history-holder_&]:m-0 [.history-holder_&]:p-0 [.history-holder_&]:flex [.history-holder_&]:flex-col [.history-holder_&]:gap-0.75 [.history-holder_&]:overflow-visible border-t border-t-base-300 max-h-[38%]"
+          ></div>
         </aside>
 
-        <aside id="comments-panel" class="island panel hidden" aria-label="Comments"></aside>
+        <aside
+          id="comments-panel"
+          class="island panel hidden bg-base-100 border border-field-line rounded-xl shadow-island flex flex-col [#stage.review_&]:top-(--view-top) [#stage.review_&]:bottom-auto [#stage.review_&]:max-h-[calc(100%_-_var(--view-top)_-_60px)] absolute left-3 bottom-16 w-75 max-h-[min(440px,calc(100dvh_-_180px))] overflow-auto p-1.5 [#stage.projects-open_&]:left-[calc(var(--projects-width)_+_24px)] max-sm:fixed max-sm:top-auto max-sm:bottom-0 max-sm:inset-x-0 max-sm:w-auto max-sm:max-w-none max-sm:h-(--sheet) max-sm:max-h-none max-sm:pb-[env(safe-area-inset-bottom)] max-sm:border-0 max-sm:rounded-none max-sm:shadow-none max-sm:translate-none max-sm:transform-none max-sm:z-42 panel-motion motion-safe:[--away:0_6px]"
+          aria-label="Comments"
+        ></aside>
 
-        <form id="comment-composer" class="island hidden">
-          <header class="composer-head">
-            <label for="comment-text" class="composer-label">Comment</label>
+        <form
+          id="comment-composer"
+          class="island hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute w-75 p-2.5 flex flex-col gap-1.5 z-20 max-sm:w-[min(300px,calc(100vw_-_24px))] panel-motion motion-safe:[--away:0_6px]"
+        >
+          <header class="flex items-center justify-between">
+            <label for="comment-text" class="composer-label font-semibold">Comment</label>
             <button type="button" id="comment-cancel" class="btn btn-ghost btn-square btn-sm" aria-label="Close" data-glyph="close"></button>
           </header>
           <textarea id="comment-text" class="textarea textarea-sm" rows="3" placeholder="Leave a comment"></textarea>
-          <div id="comment-preview" class="comment-preview hidden"></div>
-          <div class="composer-actions">
+          <div
+            id="comment-preview"
+            class="hidden leading-[1.5] wrap-anywhere [&>*]:first:mt-0 [&>*]:last:mb-0 [&_p]:my-1 [&_p]:mx-0 [&_h1]:text-base [&_h1]:mt-2.5 [&_h1]:mb-1 [&_h1]:mx-0 [&_h2]:text-base [&_h2]:mt-2.5 [&_h2]:mb-1 [&_h2]:mx-0 [&_h3]:text-base [&_h3]:mt-2.5 [&_h3]:mb-1 [&_h3]:mx-0 [&_h4]:text-base [&_h4]:mt-2.5 [&_h4]:mb-1 [&_h4]:mx-0 [&_ul]:my-1 [&_ul]:mx-0 [&_ul]:pl-4.5 [&_ol]:my-1 [&_ol]:mx-0 [&_ol]:pl-4.5 [&_li]:my-px [&_li]:mx-0 [&_a]:text-primary [&_code]:font-mono [&_code]:text-xs [&_code]:bg-base-200 [&_code]:border [&_code]:border-solid [&_code]:border-base-300 [&_code]:rounded-sm [&_code]:py-0 [&_code]:px-0.75 [&_pre]:my-1.5 [&_pre]:mx-0 [&_pre]:py-1.75 [&_pre]:px-2 [&_pre]:overflow-auto [&_pre]:bg-base-200 [&_pre]:border [&_pre]:border-solid [&_pre]:border-base-300 [&_pre]:rounded-lg [&_pre_code]:border-0 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:border-collapse [&_table]:w-full [&_table]:my-1.5 [&_table]:mx-0 [&_table]:text-xs [&_th]:border [&_th]:border-solid [&_th]:border-base-300 [&_th]:py-0.5 [&_th]:px-1.25 [&_td]:border [&_td]:border-solid [&_td]:border-base-300 [&_td]:py-0.5 [&_td]:px-1.25 [&_blockquote]:my-1 [&_blockquote]:mx-0 [&_blockquote]:py-px [&_blockquote]:px-2 [&_blockquote]:border-l-2 [&_blockquote]:border-solid [&_blockquote]:border-l-base-300 [&_blockquote]:text-muted [&_img]:max-w-full max-h-45 overflow-auto py-1.5 px-2 border border-dashed border-base-300 rounded-lg text-sm"
+          ></div>
+          <div class="flex justify-end gap-1.5">
             <button type="submit" class="btn btn-primary btn-sm">Add comment</button>
           </div>
         </form>
 
-        <section id="agent-panel" class="island hidden">
-          <header class="agent-head">
+        <section
+          id="agent-panel"
+          class="island hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute bottom-16 left-1/2 -translate-x-1/2 w-100 max-w-[calc(100%_-_130px)] max-h-92.5 flex flex-col z-10 max-md:max-w-[calc(100%_-_24px)] max-md:left-3 max-md:right-3 max-md:translate-none max-md:transform-none max-md:w-auto max-sm:fixed max-sm:top-auto max-sm:bottom-0 max-sm:inset-x-0 max-sm:w-auto max-sm:max-w-none max-sm:h-(--sheet) max-sm:max-h-none max-sm:pb-[env(safe-area-inset-bottom)] max-sm:border-0 max-sm:rounded-none max-sm:shadow-none max-sm:translate-none max-sm:transform-none max-sm:z-42 panel-motion motion-safe:[--away:0_6px]"
+        >
+          <header
+            class="agent-head flex items-center justify-between pt-2 pb-1.5 pr-2 pl-3 text-base font-[550] border-b border-b-base-300 [&>span]:text-base-content [&>span]:font-display [&>span]:text-lg [&>span]:font-bold [&>span]:tracking-[-0.015em] [&>span]:mr-auto"
+          >
             <span>Agent</span>
-            <select id="agent-target" class="hidden" aria-label="Who gets the instruction"></select>
+            <select
+              id="agent-target"
+              class="hidden flex-initial min-w-0 max-w-62.5 my-0 mr-1.5 ml-auto py-0.75 pl-1.5 pr-4.5 border border-base-300 rounded-lg bg-base-100 text-sm text-ellipsis"
+              aria-label="Who gets the instruction"
+            ></select>
             <button
               id="agent-notify"
-              class="btn btn-ghost btn-square btn-sm"
+              class="btn btn-ghost btn-square btn-sm text-muted aria-pressed:text-primary"
               type="button"
               data-glyph="bell"
               aria-label="Notify me when an agent is done"
               aria-pressed="false"
             ></button>
-            <button id="agent-close" class="panel-close btn btn-ghost btn-square btn-sm" aria-label="Close agent" data-glyph="close"></button>
+            <button
+              id="agent-close"
+              class="btn btn-ghost btn-square btn-sm [#stage[data-view=canvas]_&]:hidden"
+              aria-label="Close agent"
+              data-glyph="close"
+            ></button>
           </header>
-          <div id="agent-tasks" class="hidden"></div>
-          <div id="agent-messages"></div>
-          <section id="agent-history" class="agent-history hidden" aria-label="Agent task history"></section>
-          <form id="agent-form">
-            <div id="agent-prompts" class="agent-prompts" role="group" aria-label="Starter prompts"></div>
-            <div id="agent-tags" class="agent-tags hidden"></div>
-            <textarea id="agent-input" rows="2" placeholder="Ask the agent to change the design" aria-label="Message to the agent"></textarea>
-            <div class="agent-actions">
+          <div id="agent-tasks" class="hidden max-h-[40%] overflow-auto py-1.5 px-2.5 border-b border-b-base-300"></div>
+          <div id="agent-messages" class="empty:hidden flex-auto overflow-auto py-2 px-2.5 flex flex-col gap-2"></div>
+          <section
+            id="agent-history"
+            class="hidden flex-none max-h-31.5 overflow-auto py-1.5 px-2 border-t border-t-base-300"
+            aria-label="Agent task history"
+          ></section>
+          <form id="agent-form" class="border-t border-t-base-300 p-2 flex flex-col gap-1">
+            <div id="agent-prompts" class="flex flex-wrap gap-1 pb-0.5" role="group" aria-label="Starter prompts"></div>
+            <div id="agent-tags" class="agent-tags hidden flex flex-wrap gap-1 max-h-19 overflow-auto"></div>
+            <textarea
+              id="agent-input"
+              rows="2"
+              placeholder="Ask the agent to change the design"
+              aria-label="Message to the agent"
+              class="bg-transparent resize-none outline-none text-base leading-[1.4]"
+            ></textarea>
+            <div
+              class="flex items-center gap-1.5 [&_.btn-outline.active]:[--btn-bg:var(--accent-soft)] [&_.btn-outline.active]:[--btn-border:var(--accent)] [&_.btn-outline.active]:text-primary"
+            >
               <button
                 id="agent-pick"
                 type="button"
@@ -435,7 +639,7 @@
                 aria-label="Tag layers"
                 data-glyph="mention"
               ></button>
-              <span id="agent-hint" class="hint"></span>
+              <span id="agent-hint" class="hint flex-1 min-w-0 truncate text-xs text-muted"></span>
               <button
                 id="agent-task"
                 type="button"
@@ -449,95 +653,180 @@
           </form>
         </section>
 
-        <section id="components-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-components">
-          <header class="code-head">
+        <section
+          id="components-panel"
+          class="island view-panel hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-(--view-top) bottom-3 inset-x-3 flex flex-col z-10 overflow-hidden [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-base-content [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-display [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-lg [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-bold [&>.code-head>span:not([id]):not(.checks-head-title)]:first:tracking-[-0.015em] lg:[#stage.projects-open_&]:left-[calc(var(--projects-width)_+_24px)] [#stage[data-group=source]_&]:bottom-15.5 [#stage[data-view=checks]_&]:bottom-15.5 panel-motion motion-safe:[--away:0_-4px]"
+          role="tabpanel"
+          aria-labelledby="tab-components"
+        >
+          <header
+            class="code-head flex items-center justify-between gap-2.5 flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap"
+          >
             <span>Components</span>
           </header>
-          <div id="components-body"></div>
+          <div
+            id="components-body"
+            class="flex-1 overflow-auto pt-3.5 pb-4 px-4 flex flex-col gap-5 [&_.empty-note]:max-w-[60ch] [&_.empty-note]:leading-[1.5]"
+          ></div>
         </section>
 
-        <section id="settings-panel" class="island view-panel hidden" aria-label="Settings">
-          <header class="code-head">
+        <section
+          id="settings-panel"
+          class="island view-panel hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-(--view-top) bottom-3 inset-x-3 flex flex-col z-10 overflow-hidden [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-base-content [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-display [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-lg [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-bold [&>.code-head>span:not([id]):not(.checks-head-title)]:first:tracking-[-0.015em] lg:[#stage.projects-open_&]:left-[calc(var(--projects-width)_+_24px)] [#stage[data-group=source]_&]:bottom-15.5 [#stage[data-view=checks]_&]:bottom-15.5 panel-motion motion-safe:[--away:0_-4px] max-w-320 mx-auto"
+          aria-label="Settings"
+        >
+          <header
+            class="code-head flex items-center justify-between gap-2.5 flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap"
+          >
             <span>Settings</span>
-            <button
-              id="settings-close"
-              class="panel-close btn btn-ghost btn-square btn-sm"
-              type="button"
-              aria-label="Close settings"
-              data-glyph="close"
-            ></button>
+            <button id="settings-close" class="btn btn-ghost btn-square btn-sm sm:hidden" type="button" aria-label="Close settings" data-glyph="close"></button>
           </header>
-          <div id="settings-body"></div>
+          <div id="settings-body" class="flex-1 min-h-0"></div>
         </section>
 
-        <aside id="find-panel" class="island hidden" role="search" aria-label="Find and replace"></aside>
+        <aside
+          id="find-panel"
+          class="island hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-(--view-top) right-67 w-77.5 max-h-[calc(100%_-_var(--view-top)_-_76px)] flex z-11 overflow-hidden [#stage:not([data-view=canvas])_&]:right-6 [&_form]:flex-1 [&_form]:flex [&_form]:flex-col [&_form]:gap-1.75 [&_form]:min-w-0 [&_form]:py-2.25 [&_form]:px-2.5 max-md:right-3 max-sm:fixed max-sm:top-auto max-sm:bottom-0 max-sm:inset-x-0 max-sm:w-auto max-sm:max-w-none max-sm:h-(--sheet) max-sm:max-h-none max-sm:pb-[env(safe-area-inset-bottom)] max-sm:border-0 max-sm:rounded-none max-sm:shadow-none max-sm:translate-none max-sm:transform-none max-sm:z-42 panel-motion motion-safe:[--away:0_-4px]"
+          role="search"
+          aria-label="Find and replace"
+        ></aside>
 
-        <section id="tokens-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-tokens">
-          <header class="code-head">
+        <section
+          id="tokens-panel"
+          class="island view-panel hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-(--view-top) bottom-3 inset-x-3 flex flex-col z-10 overflow-hidden [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-base-content [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-display [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-lg [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-bold [&>.code-head>span:not([id]):not(.checks-head-title)]:first:tracking-[-0.015em] lg:[#stage.projects-open_&]:left-[calc(var(--projects-width)_+_24px)] [#stage[data-group=source]_&]:bottom-15.5 [#stage[data-view=checks]_&]:bottom-15.5 panel-motion motion-safe:[--away:0_-4px]"
+          role="tabpanel"
+          aria-labelledby="tab-tokens"
+        >
+          <header
+            class="code-head flex items-center justify-between gap-2.5 flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap"
+          >
             <span>Tokens</span>
             <button id="add-token" data-glyph="plus" class="btn btn-outline btn-sm">Add token</button>
           </header>
-          <div id="tokens-list"></div>
+          <div
+            id="tokens-list"
+            class="[#left-panel_&]:flex-[1_1_0] [#left-panel_&]:border-t [#left-panel_&]:border-t-base-300 flex-1 grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] content-start gap-2 overflow-auto p-4"
+          ></div>
         </section>
 
-        <section id="code-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-code">
-          <header class="code-head">
-            <span id="code-file-name"></span>
-            <span id="code-error" class="code-error"></span>
+        <section
+          id="code-panel"
+          class="island view-panel hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-(--view-top) bottom-3 inset-x-3 flex flex-col z-10 overflow-hidden [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-base-content [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-display [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-lg [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-bold [&>.code-head>span:not([id]):not(.checks-head-title)]:first:tracking-[-0.015em] lg:[#stage.projects-open_&]:left-[calc(var(--projects-width)_+_24px)] [#stage[data-group=source]_&]:bottom-15.5 [#stage[data-view=checks]_&]:bottom-15.5 panel-motion motion-safe:[--away:0_-4px]"
+          role="tabpanel"
+          aria-labelledby="tab-code"
+        >
+          <header
+            class="code-head flex items-center justify-between gap-2.5 flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap"
+          >
+            <span id="code-file-name" class="max-sm:[#subtabs:not(.hidden)~&]:hidden"></span>
+            <span
+              id="code-error"
+              class="code-error text-error font-sans text-sm [&.alert]:py-0.75 [&.alert]:px-2.25 [&.alert]:text-sm [&.alert]:items-center [&.alert]:whitespace-normal"
+            ></span>
           </header>
           <textarea id="code-input" spellcheck="false" aria-label="Slate source"></textarea>
-          <footer class="code-actions">
+          <footer
+            class="flex flex-wrap justify-end gap-1.5 p-2 border-t border-t-base-300 [#rust-panel_&]:flex-wrap [#rust-panel_&]:[&_.code-error]:flex-[1_1_100%] [#rust-panel_&]:[&_button]:flex-none"
+          >
             <button id="code-revert" class="btn btn-outline btn-sm" aria-label="Revert" data-glyph="restore"></button>
             <button id="code-apply" class="btn btn-primary btn-sm">Apply</button>
           </footer>
         </section>
 
-        <section id="overview-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-overview">
-          <header class="code-head">
+        <section
+          id="overview-panel"
+          class="island view-panel hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-(--view-top) bottom-3 inset-x-3 flex flex-col z-10 overflow-hidden [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-base-content [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-display [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-lg [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-bold [&>.code-head>span:not([id]):not(.checks-head-title)]:first:tracking-[-0.015em] lg:[#stage.projects-open_&]:left-[calc(var(--projects-width)_+_24px)] [#stage[data-group=source]_&]:bottom-15.5 [#stage[data-view=checks]_&]:bottom-15.5 panel-motion motion-safe:[--away:0_-4px]"
+          role="tabpanel"
+          aria-labelledby="tab-overview"
+        >
+          <header
+            class="code-head flex items-center justify-between gap-2.5 flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap"
+          >
             <span>Usage</span>
           </header>
-          <div id="overview-body"></div>
+          <div id="overview-body" class="overflow-auto pt-1 pb-3.5 px-4"></div>
         </section>
 
-        <section id="checks-panel" class="island view-panel hidden" role="region" aria-label="Checks">
-          <header class="code-head checks-head">
-            <span class="checks-head-title">
-              <svg class="checks-head-icon" viewBox="0 0 16 16" aria-hidden="true">
+        <section
+          id="checks-panel"
+          class="island view-panel hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-(--view-top) bottom-3 inset-x-3 flex flex-col z-10 overflow-hidden [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-base-content [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-display [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-lg [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-bold [&>.code-head>span:not([id]):not(.checks-head-title)]:first:tracking-[-0.015em] lg:[#stage.projects-open_&]:left-[calc(var(--projects-width)_+_24px)] [#stage[data-group=source]_&]:bottom-15.5 [#stage[data-view=checks]_&]:bottom-15.5 panel-motion motion-safe:[--away:0_-4px]"
+          role="region"
+          aria-label="Checks"
+        >
+          <header
+            class="code-head checks-head flex items-center justify-between gap-2.5 flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap"
+          >
+            <span class="checks-head-title inline-flex items-center gap-2 text-base-content font-display text-lg font-bold tracking-[-0.02em]">
+              <svg class="size-5 fill-none stroke-primary stroke-[1.5] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M8 1.7l4.8 1.9v4.1c0 3.1-2 5.3-4.8 6.6-2.8-1.3-4.8-3.5-4.8-6.6V3.6z" />
                 <path d="M5.5 8l1.8 1.8 3.2-3.4" />
               </svg>
               Checks
             </span>
           </header>
-          <div id="checks-body"></div>
+          <div id="checks-body" class="flex-1 min-h-0 overflow-auto pt-4 pb-6 px-4.5 max-sm:pt-3 max-sm:pb-5 max-sm:px-3"></div>
         </section>
 
-        <section id="screens-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-screens">
-          <header class="code-head">
+        <section
+          id="screens-panel"
+          class="island view-panel hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-(--view-top) bottom-3 inset-x-3 flex flex-col z-10 overflow-hidden [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-base-content [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-display [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-lg [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-bold [&>.code-head>span:not([id]):not(.checks-head-title)]:first:tracking-[-0.015em] lg:[#stage.projects-open_&]:left-[calc(var(--projects-width)_+_24px)] [#stage[data-group=source]_&]:bottom-15.5 [#stage[data-view=checks]_&]:bottom-15.5 panel-motion motion-safe:[--away:0_-4px]"
+          role="tabpanel"
+          aria-labelledby="tab-screens"
+        >
+          <header
+            class="code-head flex items-center justify-between gap-2.5 flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap"
+          >
             <span>Screens</span>
-            <div id="screens-actions" class="screens-actions"></div>
+            <div
+              id="screens-actions"
+              class="screens-actions flex gap-2 justify-end flex-[1_0_auto] flex-nowrap p-0 font-sans max-sm:[.code-head:has(>.screens-actions)>&]:flex-[1_1_100%] max-sm:[.code-head:has(>.screens-actions)>&]:flex-wrap"
+            ></div>
           </header>
-          <div id="screens-body"></div>
+          <div id="screens-body" class="overflow-auto pt-3 pb-4 px-4"></div>
         </section>
 
-        <section id="requirements-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-requirements">
-          <header class="code-head">
+        <section
+          id="requirements-panel"
+          class="island view-panel hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-(--view-top) bottom-3 inset-x-3 flex flex-col z-10 overflow-hidden [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-base-content [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-display [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-lg [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-bold [&>.code-head>span:not([id]):not(.checks-head-title)]:first:tracking-[-0.015em] lg:[#stage.projects-open_&]:left-[calc(var(--projects-width)_+_24px)] [#stage[data-group=source]_&]:bottom-15.5 [#stage[data-view=checks]_&]:bottom-15.5 panel-motion motion-safe:[--away:0_-4px]"
+          role="tabpanel"
+          aria-labelledby="tab-requirements"
+        >
+          <header
+            class="code-head flex items-center justify-between gap-2.5 flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap"
+          >
             <span>Requirements</span>
           </header>
-          <div id="requirements-body"></div>
+          <div id="requirements-body" class="flex flex-col gap-3 overflow-auto pt-3 pb-4 px-4"></div>
         </section>
 
-        <section id="versions-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-history">
-          <header class="code-head">
+        <section
+          id="versions-panel"
+          class="island view-panel hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-(--view-top) bottom-3 inset-x-3 flex flex-col z-10 overflow-hidden [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-base-content [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-display [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-lg [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-bold [&>.code-head>span:not([id]):not(.checks-head-title)]:first:tracking-[-0.015em] lg:[#stage.projects-open_&]:left-[calc(var(--projects-width)_+_24px)] [#stage[data-group=source]_&]:bottom-15.5 [#stage[data-view=checks]_&]:bottom-15.5 panel-motion motion-safe:[--away:0_-4px]"
+          role="tabpanel"
+          aria-labelledby="tab-history"
+        >
+          <header
+            class="code-head flex items-center justify-between gap-2.5 flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap"
+          >
             <span>History</span>
           </header>
-          <div id="history-body"></div>
+          <div
+            id="history-body"
+            class="flex-1 flex flex-col items-stretch overflow-auto pt-3 pb-4 px-4 [&>.btn-outline]:self-center [&>.btn-outline]:mt-3"
+          ></div>
         </section>
 
-        <section id="live-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-live">
-          <header class="code-head live-head">
+        <section
+          id="live-panel"
+          class="island view-panel hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-(--view-top) bottom-3 inset-x-3 flex flex-col z-10 overflow-hidden [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-base-content [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-display [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-lg [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-bold [&>.code-head>span:not([id]):not(.checks-head-title)]:first:tracking-[-0.015em] lg:[#stage.projects-open_&]:left-[calc(var(--projects-width)_+_24px)] [#stage[data-group=source]_&]:bottom-15.5 [#stage[data-view=checks]_&]:bottom-15.5 panel-motion motion-safe:[--away:0_-4px]"
+          role="tabpanel"
+          aria-labelledby="tab-live"
+        >
+          <header
+            class="code-head flex items-center justify-between flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap gap-2"
+          >
             <span>Live</span>
-            <form id="live-form" class="live-form">
+            <form id="live-form" class="live-form flex items-center gap-1.5 flex-1 min-w-0 [&_input]:flex-1 [&_input]:max-w-105 [&_input]:font-mono">
               <input id="live-url" class="input input-sm" type="text" spellcheck="false" placeholder="http://localhost:5173" aria-label="Web app URL" />
               <button type="submit" class="btn btn-primary btn-sm">Open</button>
               <button id="live-reload" class="btn btn-outline btn-sm" type="button" title="Reload the page" aria-label="Reload" data-glyph="refresh"></button>
@@ -560,7 +849,7 @@
               >
                 To canvas
               </button>
-              <div class="live-capture-wrap">
+              <div class="relative flex-none">
                 <button
                   id="live-capture-menu"
                   data-glyph="camera"
@@ -572,61 +861,95 @@
                 >
                   Capture ▾
                 </button>
-                <div id="live-capture-popover" class="island live-capture-popover hidden" role="menu" aria-label="Capture options">
+                <div
+                  id="live-capture-popover"
+                  class="island hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-[calc(100%_+_6px)] right-0 z-20 min-w-52.5 p-1.5 flex flex-col gap-0.5 [&_button]:text-left [&_button]:border-0 [&_button]:bg-transparent [&_button]:py-1.75 [&_button]:px-2.25 [&_button]:rounded-lg [&_button]:text-sm [&_button]:text-base-content [&_button:not(:disabled)]:hover:bg-base-200 [&_button]:focus-visible:bg-base-200 [&_button]:disabled:opacity-45 [&_button]:disabled:cursor-default panel-motion motion-safe:[--away:0_-4px] motion-safe:origin-top motion-safe:[&.hidden]:[scale:0.98] motion-safe:starting:[scale:0.98]"
+                  role="menu"
+                  aria-label="Capture options"
+                >
                   <button type="button" role="menuitem" data-capture="full" disabled>Full page screenshot</button>
                   <button type="button" role="menuitem" data-capture="box" disabled>Draw box screenshot</button>
                   <button type="button" role="menuitem" data-capture="record" disabled>Record video</button>
-                  <label class="live-capture-check"><input id="live-dots" type="checkbox" checked /> Show interaction dots</label>
+                  <label class="flex items-center gap-1.75 mt-1 pt-2 pb-1 px-2.25 border-t border-t-base-300 text-muted text-sm cursor-pointer"
+                    ><input id="live-dots" type="checkbox" checked /> Show interaction dots</label
+                  >
                 </div>
               </div>
-              <button id="live-recording" class="live-recording hidden" type="button" title="Stop recording"></button>
+              <button
+                id="live-recording"
+                class="hidden flex-none inline-flex items-center gap-1.5 py-1.25 px-2.5 border border-error rounded-lg bg-[color:color-mix(in_srgb,var(--danger)_10%,var(--surface))] text-error text-sm font-semibold tabular-nums whitespace-nowrap [&.hidden]:hidden before:size-2.25 before:rounded-xs before:bg-current"
+                type="button"
+                title="Stop recording"
+              ></button>
             </form>
-            <span id="live-status" class="overview-summary" aria-live="polite"></span>
+            <span
+              id="live-status"
+              class="overview-summary [#subtabs~&]:flex-[0_1000_auto] [#subtabs~&]:min-w-0 [#subtabs~&]:overflow-hidden [#subtabs~&]:text-ellipsis [#subtabs~&]:whitespace-nowrap text-muted font-sans text-sm max-sm:[#subtabs:not(.hidden)~&]:hidden [&.alert]:py-0.75 [&.alert]:px-2.25 [&.alert]:text-sm [&.alert]:items-center [&.alert]:whitespace-normal"
+              aria-live="polite"
+            ></span>
           </header>
-          <div class="live-body">
-            <div class="live-frame-wrap">
-              <iframe id="live-frame" title="Live web app"></iframe>
-              <div id="live-loading" class="live-loading hidden"></div>
-              <div id="live-box-overlay" class="live-box-overlay hidden" aria-hidden="true">
-                <div id="live-box-selection" class="live-box-selection hidden"></div>
+          <div class="flex-1 min-h-0 grid grid-cols-[minmax(0,1fr)_330px] max-sm:grid-cols-[1fr] max-sm:grid-rows-[minmax(0,1fr)_minmax(0,40%)]">
+            <div class="relative min-w-0 bg-white border-r border-r-base-300 max-sm:border-r-0 max-sm:border-b max-sm:border-b-base-300">
+              <iframe id="live-frame" title="Live web app" class="block size-full bg-white"></iframe>
+              <div id="live-loading" class="hidden grid absolute inset-0 z-4 overflow-hidden bg-base-100"></div>
+              <div id="live-box-overlay" class="hidden absolute inset-0 z-5 cursor-crosshair touch-none bg-primary/5" aria-hidden="true">
+                <div
+                  id="live-box-selection"
+                  class="hidden absolute border-2 border-primary bg-primary/14 shadow-[0_0_0_9999px_rgba(0,0,0,0.25)] pointer-events-none"
+                ></div>
               </div>
             </div>
-            <aside class="live-side" aria-label="Live styles">
-              <div id="live-hint" class="live-hint hidden"></div>
-              <div id="live-selection" class="live-selection">Click an element in the page to edit it.</div>
-              <div id="live-controls" class="live-controls"></div>
-              <div class="live-overrides-bar">
+            <aside class="live-side flex flex-col min-h-0" aria-label="Live styles">
+              <div id="live-hint" class="hidden flex flex-col gap-1.5 py-2.5 px-3 border-b border-b-base-300 text-sm text-muted"></div>
+              <div id="live-selection" class="py-2 px-3 border-b border-b-base-300 text-sm text-muted">Click an element in the page to edit it.</div>
+              <div id="live-controls" class="flex-1 min-h-0 overflow-auto pt-1 pb-3 px-2.5"></div>
+              <div class="live-overrides-bar flex items-center gap-1.5 py-1.5 px-2.5 border-t border-t-base-300 text-xs text-muted [&_span]:flex-1">
                 <span>Changes</span>
                 <button id="live-copy-css" class="btn btn-outline btn-sm" type="button" disabled aria-label="Copy CSS" data-glyph="copy"></button>
                 <button id="live-reset" class="btn btn-outline btn-sm" type="button" disabled aria-label="Reset" data-glyph="restore"></button>
               </div>
-              <div id="live-overrides" class="live-overrides"></div>
+              <div id="live-overrides" class="max-h-[30%] overflow-auto pt-1.5 pb-2.5 px-2.5"></div>
             </aside>
           </div>
         </section>
 
-        <section id="jsonforms-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-jsonforms">
-          <header class="code-head">
+        <section
+          id="jsonforms-panel"
+          class="island view-panel hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-(--view-top) bottom-3 inset-x-3 flex flex-col z-10 overflow-hidden [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-base-content [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-display [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-lg [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-bold [&>.code-head>span:not([id]):not(.checks-head-title)]:first:tracking-[-0.015em] lg:[#stage.projects-open_&]:left-[calc(var(--projects-width)_+_24px)] [#stage[data-group=source]_&]:bottom-15.5 [#stage[data-view=checks]_&]:bottom-15.5 panel-motion motion-safe:[--away:0_-4px]"
+          role="tabpanel"
+          aria-labelledby="tab-jsonforms"
+        >
+          <header
+            class="code-head flex items-center justify-between gap-2.5 flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap"
+          >
             <span>JSONForms</span>
-            <span id="jf-status" class="overview-summary"></span>
+            <span
+              id="jf-status"
+              class="overview-summary [#subtabs~&]:flex-[0_1000_auto] [#subtabs~&]:min-w-0 [#subtabs~&]:overflow-hidden [#subtabs~&]:text-ellipsis [#subtabs~&]:whitespace-nowrap text-muted font-sans text-sm max-sm:[#subtabs:not(.hidden)~&]:hidden [&.alert]:py-0.75 [&.alert]:px-2.25 [&.alert]:text-sm [&.alert]:items-center [&.alert]:whitespace-normal"
+            ></span>
           </header>
-          <div id="jsonforms-body">
-            <div class="jf-field">
+          <div id="jsonforms-body" class="flex-1 grid grid-cols-[1fr_1fr] gap-3 p-3 min-h-0 max-md:grid-cols-[1fr]">
+            <div class="jf-field flex flex-col gap-1.25 min-h-0 text-sm text-muted">
               <label for="jf-data-input">Data schema</label>
               <textarea id="jf-data-input" spellcheck="false" placeholder='{ "type": "object", "properties": {} }'></textarea>
             </div>
-            <div class="jf-field">
+            <div class="jf-field flex flex-col gap-1.25 min-h-0 text-sm text-muted">
               <label for="jf-ui-input">UI schema</label>
               <textarea id="jf-ui-input" spellcheck="false" placeholder='{ "type": "VerticalLayout", "elements": [] }'></textarea>
             </div>
-            <div class="jf-field jf-field-messages">
+            <div class="jf-field jf-field-messages flex flex-col gap-1.25 min-h-0 text-sm text-muted col-span-full">
               <label for="jf-messages-input">Messages (i18n)</label>
               <textarea id="jf-messages-input" spellcheck="false" placeholder='{ "plant.name": "Plant name" }'></textarea>
             </div>
           </div>
-          <div id="jf-issues" aria-live="polite"></div>
-          <footer class="code-actions">
-            <span id="jf-error" class="code-error"></span>
+          <div id="jf-issues" aria-live="polite" class="max-h-[30%] overflow-auto pt-0 pb-2 px-3 flex flex-col gap-0.75"></div>
+          <footer
+            class="flex flex-wrap justify-end gap-1.5 p-2 border-t border-t-base-300 [#rust-panel_&]:flex-wrap [#rust-panel_&]:[&_.code-error]:flex-[1_1_100%] [#rust-panel_&]:[&_button]:flex-none"
+          >
+            <span
+              id="jf-error"
+              class="code-error text-error font-sans text-sm [&.alert]:py-0.75 [&.alert]:px-2.25 [&.alert]:text-sm [&.alert]:items-center [&.alert]:whitespace-normal"
+            ></span>
             <button id="jf-import" data-glyph="import" class="btn btn-outline btn-sm" type="button">Import into canvas</button>
             <button id="jf-export" data-glyph="export" class="btn btn-outline btn-sm" type="button">Export from canvas</button>
             <button id="jf-download-bundle" data-glyph="package" class="btn btn-outline btn-sm" type="button">Download bundle</button>
@@ -638,14 +961,29 @@
           </footer>
         </section>
 
-        <section id="rust-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-rust">
-          <header class="code-head">
+        <section
+          id="rust-panel"
+          class="island view-panel hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-(--view-top) bottom-3 inset-x-3 flex flex-col z-10 overflow-hidden [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-base-content [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-display [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-lg [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-bold [&>.code-head>span:not([id]):not(.checks-head-title)]:first:tracking-[-0.015em] lg:[#stage.projects-open_&]:left-[calc(var(--projects-width)_+_24px)] [#stage[data-group=source]_&]:bottom-15.5 [#stage[data-view=checks]_&]:bottom-15.5 panel-motion motion-safe:[--away:0_-4px]"
+          role="tabpanel"
+          aria-labelledby="tab-rust"
+        >
+          <header
+            class="code-head flex items-center justify-between gap-2.5 flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap"
+          >
             <span>Rust · egui</span>
-            <span id="rust-status" class="overview-summary"></span>
+            <span
+              id="rust-status"
+              class="overview-summary [#subtabs~&]:flex-[0_1000_auto] [#subtabs~&]:min-w-0 [#subtabs~&]:overflow-hidden [#subtabs~&]:text-ellipsis [#subtabs~&]:whitespace-nowrap text-muted font-sans text-sm max-sm:[#subtabs:not(.hidden)~&]:hidden [&.alert]:py-0.75 [&.alert]:px-2.25 [&.alert]:text-sm [&.alert]:items-center [&.alert]:whitespace-normal"
+            ></span>
           </header>
           <textarea id="rust-code" spellcheck="false" aria-label="egui code"></textarea>
-          <footer class="code-actions">
-            <span id="rust-error" class="code-error"></span>
+          <footer
+            class="flex flex-wrap justify-end gap-1.5 p-2 border-t border-t-base-300 [#rust-panel_&]:flex-wrap [#rust-panel_&]:[&_.code-error]:flex-[1_1_100%] [#rust-panel_&]:[&_button]:flex-none"
+          >
+            <span
+              id="rust-error"
+              class="code-error text-error font-sans text-sm [&.alert]:py-0.75 [&.alert]:px-2.25 [&.alert]:text-sm [&.alert]:items-center [&.alert]:whitespace-normal"
+            ></span>
             <button id="rust-export" data-glyph="export" class="btn btn-outline btn-sm" type="button">Generate from canvas</button>
             <button id="rust-import" data-glyph="import" class="btn btn-outline btn-sm" type="button">Apply to canvas</button>
             <button id="rust-copy" class="btn btn-outline btn-sm" type="button" aria-label="Copy" data-glyph="copy"></button>
@@ -653,88 +991,164 @@
           </footer>
         </section>
 
-        <section id="icons-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-icons">
-          <header class="code-head">
+        <section
+          id="icons-panel"
+          class="island view-panel hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-(--view-top) bottom-3 inset-x-3 flex flex-col z-10 overflow-hidden [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-base-content [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-display [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-lg [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-bold [&>.code-head>span:not([id]):not(.checks-head-title)]:first:tracking-[-0.015em] lg:[#stage.projects-open_&]:left-[calc(var(--projects-width)_+_24px)] [#stage[data-group=source]_&]:bottom-15.5 [#stage[data-view=checks]_&]:bottom-15.5 panel-motion motion-safe:[--away:0_-4px]"
+          role="tabpanel"
+          aria-labelledby="tab-icons"
+        >
+          <header
+            class="code-head flex items-center justify-between gap-2.5 flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap"
+          >
             <span>Icons</span>
           </header>
-          <div id="icons-body"></div>
+          <div id="icons-body" class="flex-1 min-h-0 flex flex-col"></div>
         </section>
 
-        <section id="texts-panel" class="island view-panel hidden" role="tabpanel" aria-labelledby="tab-texts">
-          <header class="code-head">
+        <section
+          id="texts-panel"
+          class="island view-panel hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-(--view-top) bottom-3 inset-x-3 flex flex-col z-10 overflow-hidden [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-base-content [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-display [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-lg [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-bold [&>.code-head>span:not([id]):not(.checks-head-title)]:first:tracking-[-0.015em] lg:[#stage.projects-open_&]:left-[calc(var(--projects-width)_+_24px)] [#stage[data-group=source]_&]:bottom-15.5 [#stage[data-view=checks]_&]:bottom-15.5 panel-motion motion-safe:[--away:0_-4px]"
+          role="tabpanel"
+          aria-labelledby="tab-texts"
+        >
+          <header
+            class="code-head flex items-center justify-between gap-2.5 flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap"
+          >
             <span>Texts and translations</span>
-            <span id="texts-summary" class="overview-summary"></span>
+            <span
+              id="texts-summary"
+              class="overview-summary [#subtabs~&]:flex-[0_1000_auto] [#subtabs~&]:min-w-0 [#subtabs~&]:overflow-hidden [#subtabs~&]:text-ellipsis [#subtabs~&]:whitespace-nowrap text-muted font-sans text-sm max-sm:[#subtabs:not(.hidden)~&]:hidden [&.alert]:py-0.75 [&.alert]:px-2.25 [&.alert]:text-sm [&.alert]:items-center [&.alert]:whitespace-normal"
+            ></span>
           </header>
-          <div id="texts-body"></div>
+          <div id="texts-body" class="flex flex-col gap-3.5 overflow-auto pt-3.5 pb-4.5 px-4 [&>*]:flex-none"></div>
         </section>
 
-        <aside id="projects-panel" class="island hidden" aria-label="Projects">
-          <header class="code-head projects-panel-head">
-            <span class="projects-panel-title">Projects</span>
-            <button
-              id="projects-close"
-              class="panel-close btn btn-ghost btn-square btn-sm"
-              type="button"
-              aria-label="Close projects"
-              data-glyph="close"
-            ></button>
+        <aside
+          id="projects-panel"
+          class="island hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute left-3 top-(--chrome-top) bottom-16 w-(--projects-width) flex flex-col overflow-hidden z-12 max-sm:fixed max-sm:top-auto max-sm:bottom-0 max-sm:inset-x-0 max-sm:w-auto max-sm:max-w-none max-sm:h-(--sheet) max-sm:max-h-none max-sm:pb-[env(safe-area-inset-bottom)] max-sm:border-0 max-sm:rounded-none max-sm:shadow-none max-sm:translate-none max-sm:transform-none max-sm:z-42 panel-motion motion-safe:[--away:-8px_0]"
+          aria-label="Projects"
+        >
+          <header
+            class="code-head projects-panel-head flex items-center justify-between gap-2.5 flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap"
+          >
+            <span class="text-base-content font-display text-lg font-bold tracking-[-0.015em]">Projects</span>
+            <button id="projects-close" class="btn btn-ghost btn-square btn-sm hidden" type="button" aria-label="Close projects" data-glyph="close"></button>
           </header>
-          <div id="projects-body"></div>
+          <div
+            id="projects-body"
+            class="flex-1 min-h-0 overflow-auto p-0 [background:linear-gradient(180deg,color-mix(in_srgb,var(--surface-2)_38%,transparent),transparent_120px),var(--surface)]"
+          ></div>
         </aside>
 
-        <div id="sheet-bar" class="hidden">
-          <button id="sheet-close" class="btn btn-ghost btn-square btn-sm" type="button" aria-label="Close" data-glyph="close"></button>
+        <div
+          id="sheet-bar"
+          class="hidden fixed top-auto bottom-(--sheet) inset-x-0 grid place-items-center h-(--sheet-bar) border-t border-t-base-300 rounded-t-xl bg-base-100 shadow-[0_-8px_28px_rgb(0_0_0_/_0.14)] z-42 touch-none before:w-9 before:h-1 before:rounded-xs before:bg-line-strong sm:hidden"
+        >
+          <button
+            id="sheet-close"
+            class="btn btn-ghost btn-square btn-sm max-sm:absolute max-sm:right-2"
+            type="button"
+            aria-label="Close"
+            data-glyph="close"
+          ></button>
         </div>
 
-        <section id="docs-panel" class="island view-panel hidden" role="region" aria-label="Documentation">
-          <header class="code-head">
+        <section
+          id="docs-panel"
+          class="island view-panel hidden bg-base-100 border border-field-line rounded-xl shadow-island absolute top-(--view-top) bottom-3 inset-x-3 flex flex-col z-10 overflow-hidden [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-base-content [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-display [&>.code-head>span:not([id]):not(.checks-head-title)]:first:text-lg [&>.code-head>span:not([id]):not(.checks-head-title)]:first:font-bold [&>.code-head>span:not([id]):not(.checks-head-title)]:first:tracking-[-0.015em] lg:[#stage.projects-open_&]:left-[calc(var(--projects-width)_+_24px)] [#stage[data-group=source]_&]:bottom-15.5 [#stage[data-view=checks]_&]:bottom-15.5 panel-motion motion-safe:[--away:0_-4px] max-w-320 mx-auto [&_.code-head>span:not(.overview-summary)]:text-base-content [&_.code-head>span:not(.overview-summary)]:font-display [&_.code-head>span:not(.overview-summary)]:text-lg [&_.code-head>span:not(.overview-summary)]:font-bold [&_.code-head>span:not(.overview-summary)]:tracking-[-0.015em] [&_.code-head]:gap-2 max-md:[&_.code-head]:gap-2"
+          role="region"
+          aria-label="Documentation"
+        >
+          <header
+            class="code-head flex items-center justify-between gap-2.5 flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap"
+          >
             <button id="docs-back" data-glyph="back" class="btn btn-outline btn-sm" type="button" title="Back to settings">← Settings</button>
             <span>Docs</span>
           </header>
-          <div class="docs-body">
-            <nav id="docs-nav" class="docs-nav" aria-label="Documentation pages"></nav>
+          <div class="grid grid-cols-[190px_minmax(0,1fr)] flex-1 min-h-0 max-md:grid-cols-[1fr]">
+            <nav
+              id="docs-nav"
+              class="docs-nav flex flex-col gap-0.5 py-2.5 px-2 border-r border-r-base-300 overflow-auto [&_button]:border-0 [&_button]:bg-transparent [&_button]:rounded-lg [&_button]:py-1.5 [&_button]:px-2 [&_button]:text-left [&_button]:text-base [&_button]:text-muted [&_button]:hover:bg-base-200 [&_button]:hover:text-base-content [&_button.active]:bg-primary-soft [&_button.active]:text-primary max-md:flex-row max-md:flex-wrap max-md:border-r-0 max-md:border-b max-md:border-b-base-300"
+              aria-label="Documentation pages"
+            ></nav>
             <article id="docs-article" class="docs-article"></article>
           </div>
         </section>
 
-        <section id="theme-panel" class="island hidden" aria-label="Theme and screens">
-          <header class="code-head">
+        <section
+          id="theme-panel"
+          class="island hidden bg-base-100 border border-field-line rounded-xl shadow-island [&>.code-head>span:not([id])]:first:text-base-content [&>.code-head>span:not([id])]:first:font-display [&>.code-head>span:not([id])]:first:text-lg [&>.code-head>span:not([id])]:first:font-bold [&>.code-head>span:not([id])]:first:tracking-[-0.015em] absolute top-(--chrome-top) right-3 w-75 max-h-[calc(100%_-_80px)] flex flex-col z-41 overflow-hidden max-md:top-(--chrome-top) max-sm:fixed max-sm:top-auto max-sm:bottom-0 max-sm:inset-x-0 max-sm:w-auto max-sm:max-w-none max-sm:h-(--sheet) max-sm:max-h-none max-sm:pb-[env(safe-area-inset-bottom)] max-sm:border-0 max-sm:rounded-none max-sm:shadow-none max-sm:translate-none max-sm:transform-none max-sm:z-42 panel-motion motion-safe:[--away:0_-4px] motion-safe:[&_details]:details-content:[interpolate-size:allow-keywords] motion-safe:[&_details]:details-content:overflow-clip motion-safe:[&_details]:details-content:[contain:layout] motion-safe:[&_details]:details-content:[transition:block-size_0.18s_var(--ease-out),content-visibility_0.18s] motion-safe:[&_details]:details-content:transition-discrete motion-safe:[&_details:not([open])]:details-content:[block-size:0]"
+          aria-label="Theme and screens"
+        >
+          <header
+            class="code-head flex items-center justify-between gap-2.5 flex-none min-h-11.5 py-1.5 pr-2.5 pl-4 border-b border-b-base-300 font-mono text-sm [&>.overview-summary]:last:me-1.5 max-sm:has-[>.screens-actions]:flex-wrap"
+          >
             <span>Theme and screens</span>
-            <button id="theme-close" class="panel-close btn btn-ghost btn-square btn-sm" aria-label="Close theme and screens" data-glyph="close"></button>
+            <button
+              id="theme-close"
+              class="btn btn-ghost btn-square btn-sm [#theme-panel:not(:has(~#preview:not(.hidden)))_&]:hidden"
+              aria-label="Close theme and screens"
+              data-glyph="close"
+            ></button>
           </header>
-          <div id="theme-body">
-            <section class="settings-group">
+          <div id="theme-body" class="overflow-auto pt-2.5 pb-3 px-3 flex flex-col gap-2.5">
+            <section
+              class="settings-group flex flex-col gap-2 [.settings-group+&]:border-t [.settings-group+&]:border-t-base-300 [.settings-group+&]:pt-2.5 [&_h3]:m-0 [&_h3]:text-sm [&_h3]:font-semibold [&_summary]:text-sm [&_summary]:text-muted [&_summary]:cursor-pointer"
+            >
               <h3>Theme</h3>
-              <div id="theme-modes" class="seg" role="group" aria-label="Theme mode">
+              <div
+                id="theme-modes"
+                class="seg flex bg-base-200 rounded-lg p-0.5 gap-0.5 [&_button]:flex-1 [&_button]:inline-flex [&_button]:items-center [&_button]:justify-center [&_button]:border-0 [&_button]:bg-transparent [&_button]:py-0.75 [&_button]:px-1 [&_button]:rounded-[calc(var(--radius-lg)_-_2px)] [&_button]:text-sm [&_button]:text-muted [&_button]:whitespace-nowrap [&_button.active]:bg-base-100 [&_button.active]:text-base-content [&_button.active]:ring [&_button.active]:ring-base-300 [&_button_.glyph]:size-3.5 [&_button]:control-motion [&_button]:press"
+                role="group"
+                aria-label="Theme mode"
+              >
                 <button type="button" data-mode="light">Light</button>
                 <button type="button" data-mode="dark">Dark</button>
                 <button type="button" data-mode="custom">Custom</button>
               </div>
-              <div id="theme-colors" class="theme-colors"></div>
+              <div id="theme-colors" class="grid grid-cols-[1fr_1fr] gap-1.5"></div>
               <details>
                 <summary>Import or export as JSON</summary>
                 <textarea id="theme-json" class="textarea textarea-sm" spellcheck="false" rows="6" aria-label="Company theme JSON"></textarea>
-                <span id="theme-status" class="code-error"></span>
-                <div class="theme-actions">
+                <span
+                  id="theme-status"
+                  class="code-error text-error font-sans text-sm [&.alert]:py-0.75 [&.alert]:px-2.25 [&.alert]:text-sm [&.alert]:items-center [&.alert]:whitespace-normal"
+                ></span>
+                <div class="flex justify-end gap-1.5">
                   <button id="theme-reset" class="btn btn-outline btn-sm" type="button" aria-label="Reset" data-glyph="restore"></button>
                   <button id="theme-copy" class="btn btn-outline btn-sm" type="button" aria-label="Copy" data-glyph="copy"></button>
                   <button id="theme-apply" class="btn btn-primary btn-sm" type="button">Apply</button>
                 </div>
               </details>
             </section>
-            <section class="settings-group">
+            <section
+              class="settings-group flex flex-col gap-2 [.settings-group+&]:border-t [.settings-group+&]:border-t-base-300 [.settings-group+&]:pt-2.5 [&_h3]:m-0 [&_h3]:text-sm [&_h3]:font-semibold [&_summary]:text-sm [&_summary]:text-muted [&_summary]:cursor-pointer"
+            >
               <h3>Screens from code</h3>
-              <div id="theme-code" class="settings-list"></div>
+              <div
+                id="theme-code"
+                class="settings-list [&_.settings-row]:flex-col [&_.settings-row]:items-stretch [&_.settings-row]:gap-1.25 [&_.settings-row]:py-1.5 [&_.settings-row]:px-0"
+              ></div>
             </section>
-            <section class="settings-group">
+            <section
+              class="settings-group flex flex-col gap-2 [.settings-group+&]:border-t [.settings-group+&]:border-t-base-300 [.settings-group+&]:pt-2.5 [&_h3]:m-0 [&_h3]:text-sm [&_h3]:font-semibold [&_summary]:text-sm [&_summary]:text-muted [&_summary]:cursor-pointer"
+            >
               <h3>Preview: viewport, screen and state</h3>
-              <div id="theme-preview" class="preview-controls"></div>
+              <div
+                id="theme-preview"
+                class="flex flex-wrap gap-2 min-w-0 [.preview-bar_&]:flex-auto [&_.seg]:max-w-full [&_.seg]:overflow-x-auto [&_.seg_button]:py-0.75 [&_.seg_button]:px-2.25 [&_.seg_button]:whitespace-nowrap [&_.seg]:flex-[1_1_100%]"
+              ></div>
             </section>
           </div>
         </section>
 
-        <section id="preview" class="hidden" role="region" aria-label="Preview">
-          <header class="preview-bar">
+        <section
+          id="preview"
+          class="hidden absolute inset-0 flex flex-col bg-canvas z-40 [&.preview-dark]:[color-scheme:dark] [&.preview-dark]:[--bg:#17181c] [&.preview-dark]:[--surface:#1f2026] [&.preview-dark]:[--surface-2:#272930] [&.preview-dark]:[--text:#ecebe6] [&.preview-dark]:[--muted:#9d9a93] [&.preview-dark]:[--border:#34363f] [&.preview-dark]:[--accent:#91a3ff] [&.preview-dark]:[--accent-soft:#2a2f4d] [&.preview-dark]:[--danger:#ff8f80] [&.preview-dark]:[--warning:#e2b45c] [&.preview-dark]:[--success:#7fc98a] [&.preview-dark]:[--on-text:#17181c] [&.preview-dark]:[--on-accent:#14151f] [&.preview-dark]:[--hairline:rgba(255,255,255,0.16)] [&.preview-dark]:[--handle:#14151f] [&.preview-dark]:[--shadow-island:0_1px_2px_rgba(0,0,0,0.4),0_10px_30px_rgba(0,0,0,0.5)] panel-motion"
+          role="region"
+          aria-label="Preview"
+        >
+          <header class="preview-bar flex items-center flex-wrap gap-2 py-2 px-3 bg-base-100 border-b border-b-base-300">
             <button id="preview-back" class="btn btn-outline btn-sm" type="button" aria-label="Back" data-glyph="back"></button>
             <button
               id="preview-restart"
@@ -744,8 +1158,15 @@
               aria-label="Restart"
               data-glyph="restart"
             ></button>
-            <div id="preview-controls" class="preview-controls"></div>
-            <span id="preview-info" class="preview-info" aria-live="polite"></span>
+            <div
+              id="preview-controls"
+              class="flex flex-wrap gap-2 min-w-0 [.preview-bar_&]:flex-auto [&_.seg]:max-w-full [&_.seg]:overflow-x-auto [&_.seg_button]:py-0.75 [&_.seg_button]:px-2.25 [&_.seg_button]:whitespace-nowrap"
+            ></div>
+            <span
+              id="preview-info"
+              class="preview-info flex items-center gap-1.25 font-mono text-xs text-muted [&.warning]:text-warning"
+              aria-live="polite"
+            ></span>
             <button
               id="preview-close"
               class="btn btn-primary btn-sm"
@@ -755,12 +1176,26 @@
               data-glyph="close"
             ></button>
           </header>
-          <div id="preview-story" class="preview-story hidden" role="status"></div>
-          <div id="preview-stage"></div>
+          <div
+            id="preview-story"
+            class="hidden flex items-center justify-between gap-4 py-2 px-3.5 border-b border-b-base-300 bg-base-100 text-base [&.hidden]:hidden"
+            role="status"
+          ></div>
+          <div
+            id="preview-stage"
+            class="flex-1 min-h-0 flex items-center justify-center gap-7 p-6 overflow-hidden md:[#theme-panel:not(.hidden)~#preview_&]:pr-84 [#preview.preview-dark_&]:bg-[color:#17181c]"
+          ></div>
         </section>
 
-        <div id="menu" class="island menu hidden"></div>
-        <dialog id="palette" aria-label="Command palette">
+        <div
+          id="menu"
+          class="island menu hidden bg-base-100 border border-field-line rounded-xl shadow-island fixed z-50 min-w-52.5 p-1.25 [&_button]:flex [&_button]:items-center [&_button]:justify-between [&_button]:gap-6 [&_button]:w-full [&_button]:py-1.5 [&_button]:px-2.25 [&_button]:border-0 [&_button]:rounded-lg [&_button]:bg-transparent [&_button]:text-base [&_button]:text-left [&_button:not(:disabled)]:hover:bg-primary-soft [&_button:not(:disabled)]:hover:outline-none [&_button]:focus-visible:bg-primary-soft [&_button]:focus-visible:outline-none [&_button]:disabled:opacity-40 [&_button]:disabled:cursor-default [&_kbd]:font-sans [&_kbd]:text-xs [&_kbd]:text-muted panel-motion motion-safe:[--away:0_-4px] motion-safe:origin-top motion-safe:[&.hidden]:[scale:0.98] motion-safe:starting:[scale:0.98] [&_button]:control-motion"
+        ></div>
+        <dialog
+          id="palette"
+          aria-label="Command palette"
+          class="[&_kbd]:font-sans [&_kbd]:text-xs [&_kbd]:text-muted w-[min(560px,calc(100vw_-_24px))] mt-[12vh] mb-auto mx-auto p-0 border border-base-300 rounded-xl bg-base-100 text-base-content shadow-island overflow-hidden [&_input]:w-full [&_input]:py-3.25 [&_input]:px-4 [&_input]:border-0 [&_input]:border-b [&_input]:border-b-base-300 [&_input]:outline-none [&_input]:bg-transparent [&_input]:text-lg [&_input]:placeholder:text-muted/78 backdrop:bg-[color:rgba(20,20,18,0.34)] backdrop:backdrop-blur-[2px]"
+        >
           <input
             type="text"
             placeholder="Search commands, screens and layers"
@@ -770,15 +1205,28 @@
             aria-controls="palette-list"
             spellcheck="false"
           />
-          <div id="palette-list" role="listbox" aria-label="Results"></div>
-          <footer class="palette-foot" aria-hidden="true">
+          <div
+            id="palette-list"
+            role="listbox"
+            aria-label="Results"
+            class="max-h-[min(380px,60vh)] overflow-auto p-1.5 [&_[role=option]]:flex [&_[role=option]]:items-baseline [&_[role=option]]:gap-2.5 [&_[role=option]]:py-1.75 [&_[role=option]]:px-2.5 [&_[role=option]]:rounded-lg [&_[role=option]]:text-base [&_[role=option]]:cursor-pointer [&_[role=option]>span]:overflow-hidden [&_[role=option]>span]:text-ellipsis [&_[role=option]>span]:whitespace-nowrap [&_[aria-selected=true]]:bg-primary-soft [&_[aria-selected=true]]:shadow-[inset_2px_0_0_var(--accent)] [&_[role=option]]:control-motion"
+          ></div>
+          <footer
+            class="palette-foot flex items-center gap-3 py-2 px-3 border-t border-t-base-300 bg-base-200/65 text-muted text-xs pointer-coarse:hidden [&_span]:inline-flex [&_span]:items-center [&_span]:gap-1 [&_span]:last:ml-auto [&_kbd]:inline-grid [&_kbd]:place-items-center [&_kbd]:min-w-4.25 [&_kbd]:h-4.25 [&_kbd]:py-0 [&_kbd]:px-1 [&_kbd]:border [&_kbd]:border-base-300 [&_kbd]:rounded-sm [&_kbd]:bg-base-100 [&_kbd]:text-muted [&_kbd]:font-sans [&_kbd]:text-xs [&_kbd]:leading-none"
+            aria-hidden="true"
+          >
             <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
             <span><kbd>↵</kbd> Open</span>
             <span><kbd>Esc</kbd> Close</span>
           </footer>
         </dialog>
         <input type="file" id="file-input" accept=".slate,.txt,.json" hidden />
-        <div id="toast" popover="manual" role="status"></div>
+        <div
+          id="toast"
+          popover="manual"
+          role="status"
+          class="fixed top-auto bottom-4 right-4 left-auto w-[min(360px,calc(100vw_-_32px))] h-(--front) m-0 p-0 bg-transparent overflow-visible pointer-events-none data-open:h-(--pile) data-open:pointer-events-auto not-[:popover-open]:hidden empty:hidden max-[1101px]:bottom-[calc(120px_+_env(safe-area-inset-bottom))] max-sm:inset-x-0 max-sm:mx-auto"
+        ></div>
       </div>
     </div>
     <script type="module" src="./app.js"></script>

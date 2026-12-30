@@ -6,6 +6,7 @@ import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox, say } from "../../ui/alert.ts";
 import { whileBusy } from "../../ui/busy.ts";
+import { HISTORY_HASH, LIST_NOTE } from "../../ui/classes.ts";
 import { button, el } from "../../ui/dom.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
 import { formatRelativeDate } from "../../ui/readable.ts";
@@ -43,28 +44,40 @@ export function createVersionList(context: ProjectsContext): VersionList {
 }
 
 function drawVersions(context: ProjectsContext, project: string, entries: HistoryEntry[]): HTMLElement {
-  if (entries.length === 0) return el("div", "projects-note", m.versions_none_in_project());
-  const list = el("ol", "history-list");
+  if (entries.length === 0) return el("div", LIST_NOTE, m.versions_none_in_project());
+  const list = el(
+    "ol",
+    "overflow-auto p-1.5 flex flex-col gap-0.5 min-h-0 [.history-holder_&]:list-none [.history-holder_&]:m-0 [.history-holder_&]:p-0 [.history-holder_&]:flex [.history-holder_&]:flex-col [.history-holder_&]:gap-0.75 [.history-holder_&]:overflow-visible",
+  );
   list.append(...entries.map((entry) => drawVersion(context, project, entry)));
   return list;
 }
 
 function drawVersion(context: ProjectsContext, project: string, entry: HistoryEntry): HTMLElement {
-  const main = el("div", "history-main");
+  const main = el("div", "history-main flex items-center gap-1.5 flex-wrap min-w-0");
   main.append(
-    el("span", "history-hash", entry.short),
-    el("span", "history-subject", entry.subject),
-    el("span", "history-date", formatRelativeDate(entry.date)),
+    el("span", HISTORY_HASH, entry.short),
+    el("span", "history-subject flex-[1_1_110px] min-w-0 truncate text-sm font-medium", entry.subject),
+    el("span", "history-date flex-none text-muted text-xs tabular-nums", formatRelativeDate(entry.date)),
   );
-  const patch = el("pre", "history-diff");
+  const patch = el(
+    "pre",
+    "history-diff my-1 mx-0 py-2 px-2.25 border border-base-300 rounded-lg bg-base-200 font-mono text-xs leading-[1.5] whitespace-pre overflow-auto max-h-65",
+  );
   patch.hidden = true;
-  const actions = el("div", "history-actions");
+  const actions = el("div", "history-actions flex items-center flex-wrap gap-0.5");
   const compare = compareButton(context, project, entry);
   if (compare) actions.append(compare);
   actions.append(patchButton(context, project, entry, patch), restoreButton(context, project, entry));
-  const row = el("div", "history-row");
+  const row = el(
+    "div",
+    "history-row flex items-center justify-between gap-2 w-full rounded-lg py-1.25 px-1.75 bg-transparent text-base-content text-left text-sm leading-[1.35] cursor-pointer hover:bg-base-200 [&.current]:bg-primary-soft [&.current]:text-primary [&.current]:before:content-['●'] [&.current]:before:text-xs [&.current]:before:mr-px [&.future]:opacity-62 control-motion",
+  );
   row.append(main, actions);
-  const item = el("li", "history-entry");
+  const item = el(
+    "li",
+    "history-entry min-w-0 [.history-holder_.history-entry+&]:mt-0.5 [.history-holder_.history-entry+&]:pt-1.25 [.history-holder_.history-entry+&]:border-t [.history-holder_.history-entry+&]:border-t-base-300/55",
+  );
   item.append(row, patch);
   return item;
 }
@@ -94,7 +107,7 @@ function patchButton({ request }: ProjectsContext, project: string, entry: Histo
 /** Restores on a second press, after the first one asked. */
 function restoreButton({ request, hooks, reload, openFile }: ProjectsContext, project: string, entry: HistoryEntry): HTMLButtonElement {
   const label = m.versions_restore({ version: entry.short });
-  const restore = button("btn btn-link btn-error btn-xs", "", () => {
+  const restore = button("btn btn-link btn-error btn-xs [.git-setup_.dialog-foot_&]:mr-auto", "", () => {
     if (!restore.classList.contains("armed")) {
       restore.classList.replace("btn-square", "armed");
       restore.textContent = m.versions_confirm();

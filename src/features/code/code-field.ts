@@ -51,7 +51,10 @@ const isMac = typeof navigator !== "undefined" && /Mac|iP(hone|ad)/.test(navigat
 const keys = (key: string): string => `${isMac ? "⌘" : `${m.key_ctrl()}+`}${key}`;
 
 export function createCodeField(element: HTMLTextAreaElement, options: CodeFieldOptions): CodeField {
-  const holder = el("div", "code-field");
+  const holder = el(
+    "div",
+    "flex flex-1 flex-col min-w-0 min-h-0 text-base-content font-mono text-sm leading-4.75 [.jf-field_&]:min-h-35 [.jf-field_&]:border [.jf-field_&]:border-base-300 [.jf-field_&]:rounded-lg [.jf-field_&]:bg-base-200 [.jf-field_&]:text-sm [.jf-field_&]:leading-4.5 [.jf-field-messages_&]:min-h-22.5 [.jf-field_&]:focus-within:border-primary [#theme-body_&]:h-47.5 [#theme-body_&]:min-h-30 [#theme-body_&]:overflow-hidden [#theme-body_&]:mt-2 [#theme-body_&]:mb-1 [#theme-body_&]:mx-0 [#theme-body_&]:border [#theme-body_&]:border-base-300 [#theme-body_&]:rounded-lg [#theme-body_&]:bg-base-200 [#theme-body_&]:text-xs [#theme-body_&]:leading-4.25 [#theme-body_&]:resize-y pointer-coarse:[.jf-field_&]:text-lg pointer-coarse:[.jf-field_&]:leading-5.5",
+  );
   element.replaceWith(holder);
   element.wrap = "off";
   element.spellcheck = false;
@@ -72,7 +75,7 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
 
   // ---------------------------------------------------------- mistakes
 
-  const status = el("button", "code-status");
+  const status = el("button", "code-status [&.error]:text-error [&.warning]:text-warning flex-1 min-w-0 truncate bg-transparent text-sm text-right");
   status.type = "button";
   status.hidden = true;
   let checkTimer: ReturnType<typeof setTimeout> | undefined;
@@ -80,7 +83,7 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
 
   const showStatus = (): void => {
     const [worst] = problems.filter(({ severity }) => severity === "error").concat(problems);
-    status.className = `code-status ${worst?.severity ?? ""}`;
+    status.className = `code-status [&.error]:text-error [&.warning]:text-warning flex-1 min-w-0 truncate bg-transparent text-sm text-right ${worst?.severity ?? ""}`;
     status.textContent = worst
       ? `${m.code_problem({ line: worst.line, message: worst.message })}${problems.length > 1 ? ` (+${problems.length - 1})` : ""}`
       : "";
@@ -195,7 +198,7 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
     keepInView();
   };
 
-  const tools = el("div", "code-tools");
+  const tools = el("div", "flex flex-none items-center gap-1 py-1 px-2 border-b border-b-base-300 font-sans text-sm leading-[1.4]");
   tools.append(
     undoButton,
     redoButton,

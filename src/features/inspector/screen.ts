@@ -17,7 +17,7 @@ export function renderScreenInspector(editor: Editor, container: HTMLElement, no
 
   const place = placeOnMap(screenMapOf(flowOf(editor), editor.doc), screenIdOf(node), { w: 250, h: 170 });
   if (place) {
-    const picture = el("div", "screen-place");
+    const picture = el("div", "screen-place mb-2.5 p-0.5 rounded-lg bg-base-200");
     picture.innerHTML = place.svg;
     const svg = picture.querySelector("svg")!;
     svg.setAttribute("role", "group");
@@ -73,7 +73,7 @@ export function renderScreenInspector(editor: Editor, container: HTMLElement, no
     ),
   );
 
-  const addRow = el("div", "insp-add");
+  const addRow = el("div", "flex gap-1.5 mt-1.5 [&_input]:flex-1");
   const stateInput = el("input", "input input-sm");
   stateInput.placeholder = m.inspector_new_state();
   stateInput.setAttribute("aria-label", m.inspector_new_state_name());

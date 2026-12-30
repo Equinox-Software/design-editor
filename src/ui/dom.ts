@@ -7,6 +7,11 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = ""
   return node;
 }
 
+/** Sets the classes of an element that is drawn again and again only when they are others. */
+export function setClass(element: HTMLElement, className: string): void {
+  if (element.className !== className) element.className = className;
+}
+
 export function button(className: string, text: string, run: () => void, title = ""): HTMLButtonElement {
   const node = el("button", className, text);
   node.type = "button";

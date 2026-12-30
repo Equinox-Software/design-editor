@@ -4,6 +4,7 @@
 import { m } from "../../paraglide/messages.js";
 import { getLocale } from "../../paraglide/runtime.js";
 import { errorMessage } from "../../shared/text.ts";
+import { SETTINGS_LABEL, SETTINGS_ROW } from "../../ui/classes.ts";
 import { button, el } from "../../ui/dom.ts";
 import { emptyState } from "../../ui/empty.ts";
 import type { Toast } from "../../ui/alert.ts";
@@ -59,8 +60,8 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
   let limit = PAGE;
   let shown = "";
   const fallbacks: Partial<Record<MessageFormat, string>> = {};
-  const languagesBox = el("div", "texts-languages");
-  const tableBox = el("div", "texts-table-wrap");
+  const languagesBox = el("div", "texts-languages flex flex-wrap items-center gap-2.5 text-base");
+  const tableBox = el("div", "overflow-x-auto");
 
   const languageSelect = (label: string, languages: string[], value: string, change: (language: string) => void): HTMLSelectElement => {
     const select = el("select", "select select-sm");
@@ -73,7 +74,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
   const renderLanguages = (rows: TextRow[]): void => {
     const source = sourceLanguage(editor.doc);
     const targets = targetLanguages(editor.doc);
-    const written = el("label", "texts-source");
+    const written = el("label", "flex items-center gap-2");
     written.append(
       m.texts_written_in(),
       languageSelect(
@@ -85,7 +86,10 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     );
     const chips = targets.map((language) => {
       const done = rows.length - missingTexts(editor.doc, language, rows).length;
-      const chip = el("div", `texts-language${done === rows.length ? " done" : ""}`);
+      const chip = el(
+        "div",
+        `flex items-center gap-2 py-1 pr-1.5 pl-2.75 border border-base-300 rounded-lg bg-base-200 [&_strong]:font-semibold [&_progress]:appearance-none [&_progress]:w-16 [&_progress]:h-1.25 [&_progress]:border-0 [&_progress]:rounded-sm [&_progress]:overflow-hidden [&_progress]:bg-base-content/14 [&_progress::-webkit-progress-bar]:bg-transparent [&_progress::-webkit-progress-value]:bg-warning [&_progress::-moz-progress-bar]:bg-warning [&.done]:[&_progress::-webkit-progress-value]:bg-success [&.done]:[&_progress::-moz-progress-bar]:bg-success${done === rows.length ? " done" : ""}`,
+      );
       const name = languageName(language);
       const bar = el("progress");
       Object.assign(bar, { max: Math.max(1, rows.length), value: done });
@@ -97,10 +101,10 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
         hooks.toast(m.texts_removed({ language: name }));
       });
       showGlyph(remove, "trash", m.texts_remove({ language: name }));
-      chip.append(el("strong", "", name), el("span", "texts-count", `${done} / ${rows.length}`), bar, play, remove);
+      chip.append(el("strong", "", name), el("span", "text-muted text-sm tabular-nums", `${done} / ${rows.length}`), bar, play, remove);
       return chip;
     });
-    const form = el("form", "add-form");
+    const form = el("form", "flex items-center gap-1.5 [.texts-languages_&]:m-0");
     const input = el("input", "input input-sm");
     Object.assign(input, { type: "text", placeholder: m.texts_language_example(), autocomplete: "off", spellcheck: false });
     input.setAttribute("aria-label", m.texts_language_to_add());
@@ -175,13 +179,16 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
       );
       return;
     }
-    const table = el("table", "texts-table");
+    const table = el(
+      "table",
+      "texts-table w-full border-collapse text-base [&_th]:py-1.5 [&_th]:px-2 [&_th]:border-b [&_th]:border-b-line-strong [&_th]:text-muted [&_th]:text-sm [&_th]:font-semibold [&_th]:text-left [&_td]:min-w-42.5 [&_td]:py-1 [&_td]:pr-2 [&_td]:pl-0 [&_td]:border-b [&_td]:border-b-base-300 [&_td]:align-top [&_input]:w-full [&_input]:py-1.5 [&_input]:px-2 [&_input]:border [&_input]:border-transparent [&_input]:rounded-lg [&_input]:bg-transparent [&_input]:text-base-content [&_input]:text-base [&_input]:leading-[1.4] [&_textarea]:w-full [&_textarea]:py-1.5 [&_textarea]:px-2 [&_textarea]:border [&_textarea]:border-transparent [&_textarea]:rounded-lg [&_textarea]:bg-transparent [&_textarea]:text-base-content [&_textarea]:text-base [&_textarea]:leading-[1.4] [&_textarea]:block [&_textarea]:field-sizing-content [&_textarea]:min-h-8 [&_textarea]:resize-y [&_textarea.missing]:border-warning/45 [&_textarea.missing]:bg-warning/7 [&_input]:hover:border-line-strong [&_input]:hover:bg-base-100 [&_input]:focus:border-line-strong [&_input]:focus:bg-base-100 [&_textarea]:hover:border-line-strong [&_textarea]:hover:bg-base-100 [&_textarea]:focus:border-line-strong [&_textarea]:focus:bg-base-100 [&_input]:focus-visible:border-primary [&_input]:focus-visible:outline-none [&_textarea]:focus-visible:border-primary [&_textarea]:focus-visible:outline-none [&_*]:placeholder:text-muted",
+    );
     const head = el("tr");
     head.append(...[m.texts_key(), languageName(source), ...targets.map(languageName)].map((title) => Object.assign(el("th", "", title), { scope: "col" })));
     const body = el("tbody");
     for (const row of found.slice(0, limit)) {
       const line = el("tr");
-      const name = el("td", "texts-key");
+      const name = el("td", "[&_input]:font-mono [&_input]:text-sm");
       const key = el("input");
       Object.assign(key, { value: row.key, spellcheck: false, readOnly: row.nodeIds.length === 0 });
       key.setAttribute("aria-label", m.texts_key_of({ text: row.source }));
@@ -193,9 +200,11 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
         render();
       });
       name.append(key);
-      const text = el("td", "texts-original");
+      const text = el("td", "py-2.5! px-2! [&_small]:block [&_small]:text-muted [&_small]:text-xs");
       if (row.nodeIds.length > 0) {
-        const jump = button("texts-jump", row.source, () => hooks.jump(row.nodeIds[0]));
+        const jump = button("p-0 bg-transparent text-base-content text-base text-left whitespace-pre-line hover:text-primary hover:underline", row.source, () =>
+          hooks.jump(row.nodeIds[0]),
+        );
         jump.title = m.texts_show_on({ screen: row.screen });
         text.append(jump);
       } else text.textContent = row.source;
@@ -218,7 +227,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
   };
 
   const tools = (): HTMLElement => {
-    const bar = el("div", "texts-tools");
+    const bar = el("div", "flex flex-wrap items-center gap-3.5 text-base [&_input[type=search]]:flex-[1_1_220px] [&_input[type=search]]:max-w-90");
     const filter = el("input", "input input-sm");
     Object.assign(filter, { type: "search", placeholder: m.texts_filter(), value: search });
     filter.setAttribute("aria-label", m.texts_filter());
@@ -229,7 +238,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     });
     bar.append(filter);
     if (targetLanguages(editor.doc).length > 0) {
-      const only = el("label", "texts-only");
+      const only = el("label", "flex items-center gap-2");
       const box = el("input", "toggle toggle-sm");
       Object.assign(box, { type: "checkbox", checked: onlyMissing });
       box.setAttribute("role", "switch");
@@ -278,7 +287,10 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
   };
 
   const filesCard = (): HTMLElement => {
-    const card = el("section", "texts-files");
+    const card = el(
+      "section",
+      "pt-3 pb-1.5 px-4 border border-base-300 rounded-xl bg-base-200 [&_h2]:mt-0 [&_h2]:mb-1 [&_h2]:mx-0 [&_h2]:text-base [&_h2]:font-[650]",
+    );
     card.append(el("h2", "", m.texts_files()));
     const known = [sourceLanguage(editor.doc), ...targetLanguages(editor.doc)];
     const fallbackOf = (format: MessageFormat): string => {
@@ -286,10 +298,13 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
       return chosen && known.includes(chosen) ? chosen : defaultFileLanguage(editor.doc, format);
     };
     for (const { id, label, files } of FORMATS) {
-      const row = el("div", "settings-row");
-      const text = el("span", "settings-label", label);
+      const row = el("div", SETTINGS_ROW);
+      const text = el("span", SETTINGS_LABEL, label);
       text.append(el("small", "", files));
-      const controls = el("span", "texts-file-controls");
+      const controls = el(
+        "span",
+        "flex flex-wrap justify-end items-center gap-2 [&_label]:flex [&_label]:items-center [&_label]:gap-1.5 [&_label]:text-muted [&_label]:text-sm",
+      );
       const usual = el("label", "", m.texts_unnamed());
       usual.append(languageSelect(m.texts_unnamed_of({ format: label }), known, fallbackOf(id), (language) => (fallbacks[id] = language)));
       controls.append(usual);
@@ -310,8 +325,8 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
       row.append(text, controls);
       card.append(row);
     }
-    const row = el("div", "settings-row");
-    const text = el("span", "settings-label", m.texts_app_files());
+    const row = el("div", SETTINGS_ROW);
+    const text = el("span", SETTINGS_LABEL, m.texts_app_files());
     text.append(el("small", "", m.texts_app_files_hint()));
     const picker = el("input", "hidden");
     Object.assign(picker, { type: "file", multiple: true, accept: ".json,.properties" });

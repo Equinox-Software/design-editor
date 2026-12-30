@@ -90,7 +90,7 @@ describe("renderCanvas", () => {
     expect(r.overlay.querySelectorAll(".sel-box")).toHaveLength(1);
     expect(r.overlay.querySelectorAll(".handle")).toHaveLength(8);
     expect(r.overlay.querySelector(".size-label")?.textContent).toBe("30 × 30");
-    expect(r.overlay.querySelector<HTMLElement>(".handle-se")?.dataset.handle).toBe("se");
+    expect(r.overlay.querySelector<HTMLElement>('.handle[data-handle="se"]')?.dataset.handle).toBe("se");
   });
 
   test("hover, marquee and comment pins are chrome in screen space", () => {

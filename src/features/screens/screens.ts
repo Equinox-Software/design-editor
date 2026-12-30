@@ -14,13 +14,16 @@ import { glyphButton, showGlyph, type Glyph } from "../../ui/glyphs.ts";
 import { stale, staleContent } from "../../ui/stale.ts";
 
 function connectionRow(arrow: string, target: string, detail: string, onJump: () => void): HTMLButtonElement {
-  const row = el("button", "screen-link");
+  const row = el(
+    "button",
+    "screen-link min-h-6 flex items-center gap-1.5 bg-transparent py-0.5 px-1 -ml-1 rounded-sm text-sm text-left min-w-0 hover:bg-base-100 hover:text-primary",
+  );
   row.type = "button";
-  const dir = el("span", "screen-link-dir");
+  const dir = el("span", "text-muted flex-none");
   dir.textContent = arrow;
-  const label = el("span", "screen-link-target");
+  const label = el("span", "font-medium flex-none");
   label.textContent = target;
-  const sub = el("span", "screen-link-detail");
+  const sub = el("span", "text-muted truncate");
   sub.textContent = detail;
   row.append(dir, label, sub);
   row.addEventListener("click", onJump);
@@ -41,7 +44,7 @@ function connectionRows(arrow: string, ways: Array<{ target: string; detail: str
 
 /** A name field with a submit button; `onAdd` returns an error to show, or null. */
 function addForm(className: string, placeholder: string, buttonLabel: string, onAdd: (name: string) => string | null): HTMLFormElement {
-  const form = el("form", `add-form ${className}`);
+  const form = el("form", `flex items-center gap-1.5 [.texts-languages_&]:m-0 ${className}`);
   const input = el("input", "input input-sm");
   input.placeholder = placeholder;
   input.setAttribute("aria-label", placeholder);
@@ -73,7 +76,10 @@ const flowChart = (): FlowChart => (safeLocalStorage()?.getItem(CHART_KEY) === "
 
 /** Switches between the charts of the screens. */
 function chartSwitch(onChange: () => void): HTMLElement {
-  const group = el("div", "seg flow-chart-switch");
+  const group = el(
+    "div",
+    "seg flow-chart-switch flex bg-base-200 rounded-lg p-0.5 gap-0.5 [&_button]:flex-1 [&_button]:inline-flex [&_button]:items-center [&_button]:justify-center [&_button]:border-0 [&_button]:bg-transparent [&_button]:rounded-[calc(var(--radius-lg)_-_2px)] [&_button]:text-sm [&_button]:text-muted [&_button]:whitespace-nowrap [&_button.active]:bg-base-100 [&_button.active]:text-base-content [&_button.active]:ring [&_button.active]:ring-base-300 [&_button_.glyph]:size-3.5 [&_button]:control-motion [&_button]:press [&_button]:py-0.75 [&_button]:px-2.5",
+  );
   group.setAttribute("role", "group");
   group.setAttribute("aria-label", m.screens_chart());
   for (const { id, label, title } of CHARTS) {
@@ -142,10 +148,17 @@ export function renderScreens(
   if (!staleContent(container, JSON.stringify([chart, report, map]), editor)) return markOpenScreen(editor, container);
   container.replaceChildren();
 
-  const actions = bar ?? container.appendChild(el("div", "screens-actions"));
+  const actions =
+    bar ??
+    container.appendChild(
+      el(
+        "div",
+        "screens-actions flex gap-2 justify-end flex-[1_0_auto] flex-nowrap p-0 font-sans max-sm:[.code-head:has(>.screens-actions)>&]:flex-[1_1_100%] max-sm:[.code-head:has(>.screens-actions)>&]:flex-wrap",
+      ),
+    );
   actions.replaceChildren();
   actions.appendChild(
-    addForm("add-screen", m.screens_add_name(), m.screens_add(), (name) => {
+    addForm("add-screen max-sm:flex-1 max-sm:min-w-0 max-sm:[&_.input]:flex-1 max-sm:[&_.input]:min-w-0", m.screens_add_name(), m.screens_add(), (name) => {
       if (report.screens.some((screen) => screen.id === name)) return m.screens_exists({ name });
       let created = "";
       editor.update((doc) => {
@@ -178,7 +191,10 @@ export function renderScreens(
   actions.append(chartSwitch(redraw), ...exports);
 
   const drawn = chart === "bpmn" ? drawBpmn(map) : drawScreenMap(map, { cards: "full", direction: "LR" });
-  const mapWrap = el("div", "flow-map");
+  const mapWrap = el(
+    "div",
+    "flow-map overflow-auto border border-base-300 rounded-xl [background:radial-gradient(circle,var(--grid-dot)_1px,transparent_1.2px)_0_0_/_18px_18px_var(--bg)]",
+  );
   mapWrap.innerHTML = drawn.svg;
   const svg = mapWrap.querySelector("svg")!;
   svg.setAttribute("role", "group");
@@ -206,22 +222,22 @@ export function renderScreens(
 
   if (report.edges.length === 0) {
     const how = showsShortcuts() ? m.screens_link_key() : m.screens_link_touch();
-    container.appendChild(el("div", "flow-hint", how));
+    container.appendChild(el("div", "text-muted text-xs pt-2 pb-0 px-0", how));
   }
 
   // One card per screen: states, connections out and in.
-  const cards = el("div", "screen-cards");
+  const cards = el("div", "grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3 py-3 px-0");
   for (const screen of report.screens) {
-    const card = el("div", "screen-card");
+    const card = el("div", "screen-card border border-base-300 rounded-xl bg-base-200 py-2.5 px-3 min-w-0");
     card.dataset.frame = screen.frames[0];
     card.addEventListener("pointerenter", () => showWays(svg, String(map.screens.findIndex(({ id }) => id === screen.id))));
     card.addEventListener("pointerleave", () => markOpenScreen(editor, container));
-    const head = el("div", "screen-card-head");
-    const title = el("button", "screen-title");
+    const head = el("div", "flex items-center gap-2");
+    const title = el("button", "screen-title min-h-6 bg-transparent p-0 font-semibold text-base text-left truncate hover:text-primary");
     title.type = "button";
     title.textContent = `${screen.start ? "▶ " : ""}${screen.id}`;
     title.addEventListener("click", () => onJump(screen.frames[0]));
-    const exportAll = el("button", "btn btn-outline btn-sm screen-export");
+    const exportAll = el("button", "btn btn-outline btn-sm ml-auto");
     exportAll.type = "button";
     showGlyph(exportAll, "image", m.screens_export_image(), m.screens_export_image_title());
     exportAll.addEventListener("click", () =>
@@ -238,15 +254,21 @@ export function renderScreens(
     head.append(title, exportAll);
     card.appendChild(head);
 
-    const states = el("div", "screen-states");
+    const states = el("div", "flex flex-wrap gap-1.25 pt-1.75 pb-1 px-0");
     for (const state of screen.states) {
-      const row = el("span", "state-row");
-      const chip = el("button", `state-chip${state.name === "default" ? " default" : ""}`);
+      const row = el("span", "state-row inline-flex items-center gap-0.75");
+      const chip = el(
+        "button",
+        `min-h-6 border border-base-300 bg-base-100 rounded-xl py-px px-2 text-xs font-mono hover:border-primary hover:text-primary [&.default]:text-muted${state.name === "default" ? " default" : ""}`,
+      );
       chip.type = "button";
       chip.textContent = `${state.name}${state.frameIds.length > 1 ? ` ×${state.frameIds.length}` : ""}`;
       chip.title = m.screens_state_show({ screen: screen.id, state: state.name });
       chip.addEventListener("click", () => onJump(state.frameIds[0]));
-      const exportState = el("button", "state-export");
+      const exportState = el(
+        "button",
+        "inline-grid flex-none place-items-center [&_.glyph]:size-3.5 min-h-6 min-w-6.5 border border-base-300 bg-transparent text-muted rounded-xl py-px px-1.5 text-xs font-mono hover:border-primary hover:text-primary",
+      );
       exportState.type = "button";
       showGlyph(exportState, "image", m.screens_state_export({ screen: screen.id, state: state.name }));
       exportState.addEventListener("click", () =>
@@ -262,20 +284,25 @@ export function renderScreens(
       states.appendChild(row);
     }
     states.appendChild(
-      addForm("add-state", m.screens_add_state_name(), m.screens_add_state(), (state) => {
-        if (!state) return m.screens_state_missing();
-        if (screen.states.some((entry) => entry.name === state)) return m.screens_state_exists({ screen: screen.id, state });
-        let created = "";
-        editor.update((doc) => {
-          created = addScreenState(doc, screen.frames[0], state)?.id ?? "";
-        });
-        editor.select([created]);
-        return null;
-      }),
+      addForm(
+        "add-state [&_input]:w-21 [&_input]:py-px [&_input]:px-2 [&_input]:rounded-xl [&_input]:text-xs [&_input]:min-h-6",
+        m.screens_add_state_name(),
+        m.screens_add_state(),
+        (state) => {
+          if (!state) return m.screens_state_missing();
+          if (screen.states.some((entry) => entry.name === state)) return m.screens_state_exists({ screen: screen.id, state });
+          let created = "";
+          editor.update((doc) => {
+            created = addScreenState(doc, screen.frames[0], state)?.id ?? "";
+          });
+          editor.select([created]);
+          return null;
+        },
+      ),
     );
     card.appendChild(states);
 
-    const links = el("div", "screen-links");
+    const links = el("div", "flex flex-col gap-0.5 pt-1");
     const outgoing = screen.outgoing.map((edge) => ({ ...edge, target: `${edge.to}${edge.toState ? ` · ${edge.toState}` : ""}`, detail: edge.nodeName }));
     const incoming = screen.incoming.map((edge) => ({ ...edge, target: edge.from, detail: edge.nodeName }));
     links.append(...connectionRows("→", outgoing, onJump), ...connectionRows("←", incoming, onJump));
@@ -285,14 +312,17 @@ export function renderScreens(
   container.appendChild(cards);
 
   if (report.issues.length > 0) {
-    const issues = el("section", "flow-issues");
-    const head = el("div", "overview-head");
+    const issues = el("section", "flow-issues pt-1.5");
+    const head = el("div", "text-sm text-muted pt-2 pb-1 px-0 sticky top-0 bg-base-100 z-1");
     head.textContent = m.screens_issues();
     issues.appendChild(head);
     for (const issue of report.issues) {
-      const row = el("button", `flow-issue ${issue.severity}`);
+      const row = el(
+        "button",
+        `flow-issue flex items-start gap-2 w-full text-left bg-transparent py-1.25 px-1.5 rounded-lg text-sm hover:not-[:disabled]:bg-base-200 disabled:cursor-default ${issue.severity}`,
+      );
       row.type = "button";
-      const message = el("span", "flow-issue-text");
+      const message = el("span", "flex-1 min-w-0");
       message.textContent = issue.message;
       row.append(levelIcon(issue.severity), message);
       if (issue.nodeId) {

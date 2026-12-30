@@ -20,7 +20,10 @@ export interface SetupOptions {
 
 /** Asks for the given missing programs; resolves when the dialog is closed. */
 function askToInstall(title: string, missing: ToolInfo[], { request = fetch, pollMs }: SetupOptions): Promise<void> {
-  const list = el("ul", "setup-tools");
+  const list = el(
+    "ul",
+    "grid gap-2 m-0 p-0 list-none [&_li]:py-2.5 [&_li]:px-3 [&_li]:border [&_li]:border-base-300 [&_li]:rounded-lg [&_label]:grid [&_label]:grid-cols-[auto_minmax(0,1fr)] [&_label]:gap-2.5 [&_label]:items-start [&_label>span]:grid [&_label>span]:gap-0.5 [&_label>span]:text-base [&_label>span]:leading-[1.45] [&_small]:wrap-anywhere [&_small]:text-muted",
+  );
   const install = el("button", "btn btn-primary btn-sm", m.setup_install());
   install.type = "button";
 
@@ -33,7 +36,7 @@ function askToInstall(title: string, missing: ToolInfo[], { request = fetch, pol
     const words = el("span");
     words.append(el("strong", "", name), el("span", "", purpose), el("small", "", tool.offer ?? tool.byHand));
     label.append(box, words);
-    const status = el("p", "setup-status");
+    const status = el("p", "setup-status empty:hidden mt-2 mb-0 mx-0");
     status.setAttribute("role", "status");
     row.append(label, status);
     list.append(row);

@@ -604,7 +604,7 @@ describe("checks panel", () => {
     expect(groups[0].querySelector(".check-group-title")?.textContent).toBe("Contrast 2");
     expect(groups[0].querySelector(".check-group-count")?.getAttribute("aria-label")).toBe("2 findings");
     const rows = [...groups[0].querySelectorAll<HTMLElement>(".check-item")];
-    expect(rows.map((row) => row.className)).toEqual(["check-item error", "check-item warning"]);
+    expect(rows.map((row) => ["error", "warning"].filter((level) => row.classList.contains(level)))).toEqual([["error"], ["warning"]]);
     expect(rows.map((row) => row.querySelector(".check-severity svg")?.getAttribute("aria-label"))).toEqual(["Error", "Warning"]);
     expect(rows[0].querySelector(".check-message")?.textContent).toContain("contrast of 1.50:1");
     for (const row of rows) row.querySelector<HTMLButtonElement>(".check-layer")!.click();

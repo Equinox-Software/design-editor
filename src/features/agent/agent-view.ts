@@ -56,7 +56,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
   let shown = "";
 
   const history = createAgentHistory();
-  const historyHost = elements.history ?? el("section", "agent-history hidden");
+  const historyHost = elements.history ?? el("section", "hidden flex-none max-h-31.5 overflow-auto py-1.5 px-2 border-t border-t-base-300");
   if (!elements.history) {
     historyHost.setAttribute("aria-label", m.agent_task_history());
     panel.insertBefore(historyHost, elements.form);
@@ -75,23 +75,29 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     if (key === historyShown) return;
     historyShown = key;
     historyHost.replaceChildren();
-    const head = el("div", "agent-history-head");
+    const head = el(
+      "div",
+      "flex items-baseline justify-between gap-2 text-muted text-xs font-[650] tracking-[0.05em] uppercase mb-1 [&_small]:font-normal [&_small]:tracking-[0] [&_small]:normal-case",
+    );
     head.append(el("span", "", m.agent_task_history_heading()), el("small", "", m.agent_history_session({ count: entries.length })));
-    const list = el("div", "agent-history-list");
+    const list = el("div", "flex flex-col gap-1");
     for (const entry of entries) {
-      const row = el("div", `agent-history-item${entry.status === "reverted" ? " reverted" : ""}`);
+      const row = el(
+        "div",
+        `flex items-start justify-between gap-2 py-1.25 px-1.5 border border-base-300 rounded-lg bg-base-200 [&.reverted]:opacity-62 agent-history-item${entry.status === "reverted" ? " reverted" : ""}`,
+      );
       row.dataset.entry = entry.id;
-      const copy = el("div", "agent-history-copy");
-      const title = el("strong", "agent-history-title");
+      const copy = el("div", "flex flex-col gap-px min-w-0");
+      const title = el("strong", "agent-history-title text-sm leading-[1.3] wrap-anywhere");
       title.textContent = entry.title;
-      const summary = el("span", "agent-history-summary");
+      const summary = el("span", "agent-history-summary text-muted text-xs leading-[1.35] wrap-anywhere");
       const bits = entry.changes.slice(0, 3).map((change) => `${kindLabel(change.kind)} ${change.name}`);
       if (entry.changes.length > 3) bits.push(`+${entry.changes.length - 3}`);
       summary.textContent = bits.join(" · ") || (entry.kind === "task" ? m.agent_history_saved_task() : m.agent_history_changed());
-      const meta = el("small", "agent-history-meta");
+      const meta = el("small", "agent-history-meta text-muted text-xs");
       meta.textContent = `${entry.status === "reverted" ? m.agent_history_reverted() : entry.kind === "task" ? m.agent_history_task_saved() : m.agent_history_applied()} · ${clock(entry.time)}`;
       copy.append(title, summary, meta);
-      const actions = el("div", "agent-history-actions");
+      const actions = el("div", "agent-history-actions flex flex-none gap-0.75");
       const existing = () => entry.changedIds.filter((id) => findNode(editor.doc.root, id));
       const layersLabel = entry.changedIds.length === 1 ? m.agent_history_show_layer() : m.agent_history_show_layers();
       const showLayers = glyphButton("btn btn-outline btn-xs", "layers", layersLabel, layersLabel, () => {
@@ -176,7 +182,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     elements.tags.replaceChildren(
       ...tagLabels().map((tag, index) => {
         const node = chat.chip(tag, index + 1);
-        const remove = button("agent-tag-remove", "×", () => editor.toggleTag(tag.id));
+        const remove = button("min-w-6 min-h-6 -my-0.75 p-0", "×", () => editor.toggleTag(tag.id));
         remove.setAttribute("aria-label", m.agent_untag({ name: tag.name }));
         node.append(remove);
         return node;
@@ -309,7 +315,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     input.value = prompt;
     void submitPrompt();
   };
-  const promptHost = elements.prompts ?? el("div", "agent-prompts");
+  const promptHost = elements.prompts ?? el("div", "flex flex-wrap gap-1 pb-0.5");
   if (!elements.prompts) {
     promptHost.setAttribute("role", "group");
     promptHost.setAttribute("aria-label", m.starter_prompts());
@@ -318,7 +324,12 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
   promptHost.replaceChildren(
     ...STARTER_PROMPTS.map((prompt) => {
       const label = prompt.label;
-      const chip = button("starter-prompt", label, () => runStarter(prompt.prompt), prompt.title);
+      const chip = button(
+        "starter-prompt border border-base-300 rounded-xl bg-base-100 text-muted py-0.5 px-1.75 text-xs leading-[1.4] whitespace-nowrap hover:border-[color:color-mix(in_srgb,var(--accent)_40%,var(--border))] hover:bg-primary-soft hover:text-primary focus-visible:border-[color:color-mix(in_srgb,var(--accent)_40%,var(--border))] focus-visible:bg-primary-soft focus-visible:text-primary",
+        label,
+        () => runStarter(prompt.prompt),
+        prompt.title,
+      );
       chip.dataset.prompt = prompt.id;
       chip.setAttribute("aria-label", m.agent_starter_aria({ label }));
       return chip;

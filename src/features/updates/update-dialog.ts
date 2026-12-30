@@ -48,21 +48,24 @@ export const updateProblem = (cause: unknown): string =>
 
 export function openUpdateDialog(options: UpdateDialogOptions): void {
   const { own, newest, file } = options;
-  const dialog = createDialog({ title: m.update_title(), size: "medium", className: "update" });
-  const versions = el("p", "update-versions", m.update_versions(versionNames(own, newest)));
+  const dialog = createDialog({ title: m.update_title(), size: "medium", className: "update [&_progress]:w-full [&_progress]:mt-3.5" });
+  const versions = el("p", "update-versions mt-0 mb-3.5 mx-0", m.update_versions(versionNames(own, newest)));
 
-  const news = el("div", "update-news");
+  const news = el("div", "update-news max-h-[min(380px,45dvh)] -mx-1 overflow-auto");
   news.append(skeleton("requirements"));
   options.news.then(
     (release) => news.replaceChildren(release ? newsList(release) : el("p", "", m.update_no_news())),
     () => news.replaceChildren(el("p", "", m.update_no_news())),
   );
 
-  const how = el("p", "update-how");
+  const how = el(
+    "p",
+    "update-how mt-3.5 mb-0 mx-0 text-base empty:hidden [&_code]:block [&_code]:mt-1.5 [&_code]:py-1.75 [&_code]:px-2.5 [&_code]:rounded-lg [&_code]:bg-base-200 [&_code]:text-base-content [&_code]:wrap-anywhere [&_code]:select-all",
+  );
   const place = el("code", "", file.path);
-  const progress = el("progress", "progress progress-primary hidden");
+  const progress = el("progress", "progress hidden");
   progress.setAttribute("aria-label", m.update_downloading());
-  const status = el("p", "connect-status");
+  const status = el("p", "connect-status [.connect_&]:my-3 [.connect_&]:mx-0 empty:hidden");
   status.setAttribute("role", "status");
   const start = button("btn btn-primary btn-sm", m.update_now(), () => void run());
 

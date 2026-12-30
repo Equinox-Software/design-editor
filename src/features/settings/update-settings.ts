@@ -21,15 +21,19 @@ export interface UpdateSettings {
 }
 
 export function updateControl({ state, detail, check, open }: UpdateSettings): HTMLElement {
-  const box = el("div", "claude-control");
+  const box = el("div", "flex flex-wrap items-center justify-end gap-y-2 gap-x-2.5 max-sm:justify-start");
   const words = { unknown: m.update_state_unknown(), checking: m.update_checking(), current: m.update_state_current(), available: m.update_state_available() };
   if (state === "failed") {
-    const problem = el("p", "claude-status");
+    const problem = el("p", "empty:hidden basis-full m-0 text-sm");
     say(problem, detail, "warning");
     box.append(button("btn btn-outline btn-sm", m.update_check(), check), problem);
     return box;
   }
-  const status = el("span", `settings-state${state === "current" ? " on" : ""}`, words[state]);
+  const status = el(
+    "span",
+    `inline-flex items-center gap-1.75 text-muted text-sm before:size-1.75 before:rounded-full before:bg-line-strong [&.on]:before:bg-success${state === "current" ? " on" : ""}`,
+    words[state],
+  );
   status.title = detail;
   const act = state === "available" ? button("btn btn-primary btn-sm", m.update_show(), open) : button("btn btn-outline btn-sm", m.update_check(), check);
   act.disabled = state === "checking";
@@ -38,7 +42,7 @@ export function updateControl({ state, detail, check, open }: UpdateSettings): H
 }
 
 export function updateSourceControl({ original, chosen, choose }: UpdateSettings): HTMLElement {
-  const box = el("div", "update-source");
+  const box = el("div", "grid grid-cols-[minmax(0,260px)_90px] gap-2 max-sm:grid-cols-[minmax(0,1fr)_90px]");
   const field = (key: keyof UpdateSource, label: string): HTMLInputElement => {
     const input = el("input", "input input-sm");
     Object.assign(input, { value: chosen[key], placeholder: original[key], spellcheck: false, autocomplete: "off" });

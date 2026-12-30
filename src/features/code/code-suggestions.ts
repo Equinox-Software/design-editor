@@ -20,7 +20,10 @@ export interface SuggestionList {
 }
 
 export function createSuggestions(element: HTMLTextAreaElement, host: SuggestionHost): SuggestionList {
-  const list = el("ul", "code-suggestions hidden");
+  const list = el(
+    "ul",
+    "hidden absolute z-2 min-w-45 max-w-105 max-h-50 m-0 overflow-auto p-1 border border-base-300 rounded-lg bg-base-100 shadow-island list-none [&.hidden]:hidden [&_li]:flex [&_li]:justify-between [&_li]:gap-4.5 [&_li]:py-px [&_li]:px-2 [&_li]:rounded-sm [&_li]:cursor-pointer [&_li]:whitespace-nowrap [&_li[aria-selected=true]]:bg-primary-soft [&_small]:text-muted [&_small]:font-sans",
+  );
   list.setAttribute("role", "listbox");
   list.id = `${element.id}-suggestions`;
   let suggested: Suggestions | null = null;

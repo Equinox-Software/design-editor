@@ -1,0 +1,1345 @@
+/* The only stylesheet written by hand: Tailwind CSS and daisyUI with Slate's theme. Elements get
+ * their look from classes in index.html and src/. Rules are for what has no class to put them on:
+ * defaults of elements, the daisyUI components, and text and drawings made from Markdown and code.
+ * `bun run css:build` turns this into styles.css.
+ *
+ * Only the daisyUI components in `include` exist. The layers count from left to right, so
+ * utilities win over the rules here, and those over daisyUI.
+ */
+
+@layer theme, base, utilities.daisyui, utilities.slate, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "../index.html";
+@source "./app";
+@source "./canvas";
+@source "./features";
+@source "./ui";
+
+@plugin "daisyui" {
+  themes: false;
+  logs: false;
+  include: button, card, badge, kbd, toggle, input, select, textarea, alert;
+}
+
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: var(--surface);
+  --color-base-200: var(--surface-2);
+  --color-base-300: var(--border);
+  --color-base-content: var(--text);
+  --color-primary: var(--accent);
+  --color-primary-content: var(--on-accent);
+  --color-secondary: var(--brand-ink);
+  --color-secondary-content: var(--brand-paper);
+  --color-accent: var(--brand-sun);
+  --color-accent-content: var(--brand-ink);
+  --color-neutral: var(--brand-ink);
+  --color-neutral-content: var(--brand-paper);
+  --color-info: var(--info);
+  --color-info-content: #ffffff;
+  --color-success: var(--success);
+  --color-success-content: #ffffff;
+  --color-warning: var(--warning);
+  --color-warning-content: #17181c;
+  --color-error: var(--danger);
+  --color-error-content: #ffffff;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.21875rem;
+  --size-field: 0.21875rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "dark";
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: var(--surface);
+  --color-base-200: var(--surface-2);
+  --color-base-300: var(--border);
+  --color-base-content: var(--text);
+  --color-primary: var(--accent);
+  --color-primary-content: var(--on-accent);
+  --color-secondary: var(--brand-ink);
+  --color-secondary-content: var(--brand-paper);
+  --color-accent: var(--brand-sun);
+  --color-accent-content: var(--brand-ink);
+  --color-neutral: var(--brand-ink);
+  --color-neutral-content: var(--brand-paper);
+  --color-info: var(--info);
+  --color-info-content: #14151f;
+  --color-success: var(--success);
+  --color-success-content: #14151f;
+  --color-warning: var(--warning);
+  --color-warning-content: #14151f;
+  --color-error: var(--danger);
+  --color-error-content: #14151f;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.21875rem;
+  --size-field: 0.21875rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* The only sizes of text and corners: labels, notes, text, headings, titles; marks, controls, islands. */
+@theme {
+  --text-*: initial;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-lg: 15px;
+  --text-xl: 18px;
+  --radius-*: initial;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --spacing: 4px;
+  --breakpoint-*: initial;
+  --breakpoint-sm: 721px;
+  --breakpoint-md: 901px;
+  --breakpoint-lg: 1181px;
+  --animate-loading: loading 1.4s ease-in-out infinite;
+
+  @keyframes loading {
+    50% {
+      opacity: 0.3;
+    }
+  }
+}
+
+/* Names for Slate's variables, which follow light, dark and company themes. */
+@theme inline reference {
+  --font-sans: var(--font);
+  --font-display: var(--font-display);
+  --font-mono: var(--mono);
+  --color-canvas: var(--bg);
+  --color-field-line: color-mix(in srgb, var(--border) 88%, var(--text) 6%);
+  --color-row-hover: color-mix(in srgb, var(--surface-2) 72%, var(--surface));
+  --color-muted: var(--muted);
+  --color-primary-soft: var(--accent-soft);
+  --color-line-strong: var(--border-strong);
+  --color-inverse: var(--on-text);
+  --color-text-hover: var(--text-hover);
+  --color-hairline: var(--hairline);
+  --color-handle: var(--handle);
+  --color-pin: var(--pin);
+  --color-pin-ring: var(--pin-ring);
+  --color-grid-dot: var(--grid-dot);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-paper: var(--brand-paper);
+  --color-brand-stone: var(--brand-stone);
+  --color-brand-cobalt: var(--brand-cobalt);
+  --color-brand-sun: var(--brand-sun);
+  --shadow-island: var(--shadow-island);
+  --shadow-pin: var(--shadow-pin);
+}
+
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/InterVariable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light;
+  /* Native controls (color pickers, checkboxes, sliders) follow the theme. */
+  accent-color: var(--accent);
+  --bg: #eceae4;
+  --surface: #faf9f6;
+  --surface-2: #f0eee7;
+  --text: #1b1b1a;
+  --muted: #5f5d57;
+  --border: #dcd9d0;
+  --accent: #3f57d4;
+  --accent-soft: #e6e9fc;
+  --danger: #a8372d;
+  /* Dependent chrome colors: presets set them here, a custom theme derives
+     them in src/core/product/theme.ts and overrides them inline. */
+  --on-text: #fff;
+  --on-accent: #fff;
+  --text-hover: #33332f;
+  --border-strong: #c3bfb5;
+  --grid-dot: #d3d0c7;
+  --scroll-thumb: #d3d0c7;
+  --warning: #8a5d0f;
+  --info: #0b74a8;
+  --success: #2f7a3c;
+  --pin: #f2b84b;
+  --pin-ring: #fff;
+  --hairline: rgba(0, 0, 0, 0.14);
+  --handle: #fff;
+  --shadow-island: 0 1px 2px rgba(20, 20, 18, 0.05), 0 10px 30px rgba(20, 20, 18, 0.07);
+  --shadow-pin: 0 1px 4px rgba(20, 20, 18, 0.25);
+  /* Height of the bars around the canvas. */
+  --bar: 42px;
+  /* The buttons in the bottom left corner. */
+  --corner: 36px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font: "Slate Own", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* Slate identity: warm paper, ink, cobalt selection, sun highlights. */
+  --brand-ink: #17181c;
+  --brand-paper: #fbfaf7;
+  --brand-stone: #e9e4d8;
+  --brand-cobalt: #3f57d4;
+  --brand-cobalt-bright: #4f6bf0;
+  --brand-sun: #f2b84b;
+  --projects-width: 340px;
+  /* Where views and drawers begin below the top bar, which takes two rows on small screens. */
+  --chrome-top: 60px;
+  --view-top: var(--chrome-top);
+
+  @media (width < 901px) {
+    --chrome-top: 104px;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17181c;
+  --surface: #1f2026;
+  --surface-2: #272930;
+  --text: #ecebe6;
+  --muted: #9d9a93;
+  --border: #34363f;
+  --accent: #91a3ff;
+  --accent-soft: #2a2f4d;
+  --danger: #ff8f80;
+  --on-text: #17181c;
+  --on-accent: #14151f;
+  --text-hover: #f7f6f1;
+  --border-strong: #4b4d57;
+  --grid-dot: #2e3038;
+  --scroll-thumb: #3e404a;
+  --warning: #e2b45c;
+  --info: #63bdf0;
+  --success: #7fc98a;
+  --pin: #f2b84b;
+  --pin-ring: #1f2026;
+  --hairline: rgba(255, 255, 255, 0.16);
+  --handle: #14151f;
+  --shadow-island: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.5);
+  --shadow-pin: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  *,
+  ::before,
+  ::after {
+    border: 0 solid;
+  }
+
+  html,
+  body {
+    margin: 0;
+    height: 100%;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  /* Taps act at once instead of waiting for a second one that would zoom the page. */
+  :is(button, a, input, select, summary, label) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 26%, transparent);
+    color: var(--text);
+  }
+}
+
+@layer utilities.slate {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  /* Buttons, fields, switches and messages are daisyUI components. The variables
+     below give them Slate's look. --border is a color in Slate and a width in
+     daisyUI, so in here the color of a border is --color-base-300. */
+  :is(.btn, .badge, .kbd, .card, .toggle, .alert, .input, .select, .textarea) {
+    --border: 1px;
+    --fx-noise: none;
+  }
+
+  .btn {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* Big enough to hit, WCAG 2.2 AA. */
+  .btn-xs {
+    --size: 1.5rem;
+  }
+
+  .btn-outline:not(.btn-error) {
+    --btn-border: var(--color-base-300);
+  }
+
+  .btn:is(.btn-outline, .btn-ghost):not(.btn-error, :disabled):hover {
+    --btn-bg: var(--color-base-200);
+  }
+
+  .btn-outline:not(.btn-error, :disabled):hover {
+    --btn-border: var(--border-strong);
+  }
+
+  .btn-primary:not(:disabled):hover {
+    --btn-bg: color-mix(in srgb, var(--accent) 86%, var(--text));
+  }
+
+  .btn-link {
+    text-decoration-line: none;
+  }
+
+  .btn-link:not(:disabled):is(:hover, :focus-visible) {
+    --btn-bg: var(--accent-soft);
+  }
+
+  .btn-link.btn-error:not(:disabled):is(:hover, .armed) {
+    --btn-bg: var(--danger);
+    color: var(--color-error-content);
+  }
+
+  /* A button that cannot be used still says why in its tooltip. */
+  .btn:disabled {
+    color: color-mix(in srgb, var(--text) 45%, transparent);
+    cursor: default;
+    pointer-events: auto;
+  }
+
+  :is(.input, .select, .textarea) {
+    width: auto;
+    min-width: 0;
+  }
+
+  :is(.input, .select, .textarea):not(:focus) {
+    --input-color: var(--color-base-300);
+  }
+
+  :is(.input, .select, .textarea):focus {
+    --input-color: var(--accent);
+    outline-offset: 0;
+    outline-width: 1px;
+  }
+
+  :is(.input, .select, .textarea).invalid {
+    --input-color: var(--danger);
+  }
+
+  .textarea {
+    min-height: 0;
+  }
+
+  .toggle:checked {
+    border-color: var(--accent);
+    background-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  /* Choices in fields and toolbars have the arrow of the others. */
+  select:not(.select) {
+    appearance: none;
+    padding-inline-end: 18px;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      calc(100% - 9px) 50%,
+      calc(100% - 5px) 50%;
+    background-size: 4px 4px;
+    background-repeat: no-repeat;
+    text-overflow: ellipsis;
+  }
+
+  /* Fingers need more room. */
+  @media (pointer: coarse) {
+    :is(.btn-sm, .btn-square, .input-sm, .select-sm) {
+      --size: 2.125rem;
+    }
+  }
+
+  :is(.btn, .field) {
+    @apply control-motion;
+  }
+
+  .btn {
+    @apply press;
+  }
+
+  /* ---------- scrollbars ---------- */
+
+  /* Thin and without a track; the transparent border keeps the thumb off the edge
+     while the whole width stays easy to grab. */
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    min-height: 36px;
+    min-width: 36px;
+    border: 3px solid transparent;
+    border-radius: var(--radius-lg);
+    background: var(--scroll-thumb) content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    border-width: 2px;
+    background: var(--border-strong) content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    border-width: 2px;
+    background: var(--muted) content-box;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+  }
+
+  dialog {
+    opacity: 0;
+    transition:
+      opacity 0.14s ease-out,
+      translate 0.18s var(--ease-out),
+      scale 0.18s var(--ease-out),
+      overlay 0.14s,
+      display 0.14s;
+    transition-behavior: allow-discrete;
+
+    &:not([open]) {
+      pointer-events: none;
+    }
+
+    &::backdrop {
+      opacity: 0;
+      transition:
+        opacity 0.14s ease-out,
+        overlay 0.14s,
+        display 0.14s;
+      transition-behavior: allow-discrete;
+    }
+
+    &[open],
+    &[open]::backdrop {
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog:not([open]) {
+      translate: 0 4px;
+      scale: 0.985;
+    }
+
+    dialog[open] {
+      @starting-style {
+        translate: 0 6px;
+        scale: 0.985;
+      }
+    }
+  }
+
+  /* A design has thousands of layers, so what only some of them show is not in the classes of each. */
+  .node[data-motion="spin"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 3px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: look-spin 0.8s linear infinite;
+  }
+
+  .node[data-motion="pulse"] {
+    animation: look-pulse 1.4s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .node[data-motion="spin"]::before,
+    .node[data-motion="pulse"] {
+      animation: none;
+    }
+  }
+
+  #world .node[data-jf]:hover:not(:has(.node[data-jf]:hover))::after {
+    content: attr(data-jf);
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0 4px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: var(--text-xs);
+    line-height: 14px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+/* A line through the swatch says that there is no color. */
+  .no-color input[type="color"]::-webkit-color-swatch {
+    background: linear-gradient(to top right, var(--surface) 44%, var(--danger) 46%, var(--danger) 54%, var(--surface) 56%) !important;
+  }
+
+
+  /* Comments, written in Markdown. */
+  .comment-body {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .comment-body > :first-child {
+    margin-top: 0;
+  }
+
+  .comment-body > :last-child {
+    margin-bottom: 0;
+  }
+
+  .comment-body p {
+    margin: 4px 0;
+  }
+
+  .comment-body h1,
+  .comment-body h2,
+  .comment-body h3,
+  .comment-body h4 {
+    font-size: var(--text-base);
+    margin: 10px 0 4px;
+  }
+
+  .comment-body ul,
+  .comment-body ol {
+    margin: 4px 0;
+    padding-left: 18px;
+  }
+
+  .comment-body li {
+    margin: 1px 0;
+  }
+
+  .comment-body a {
+    color: var(--accent);
+  }
+
+  .comment-body code {
+    font-family: var(--mono);
+    font-size: var(--text-xs);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0 3px;
+  }
+
+  .comment-body pre {
+    margin: 6px 0;
+    padding: 7px 8px;
+    overflow: auto;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+
+  .comment-body pre code {
+    border: none;
+    background: transparent;
+    padding: 0;
+  }
+
+  .comment-body table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 6px 0;
+    font-size: var(--text-xs);
+  }
+
+  .comment-body th,
+  .comment-body td {
+    border: 1px solid var(--border);
+    padding: 2px 5px;
+  }
+
+  .comment-body blockquote {
+    margin: 4px 0;
+    padding: 1px 8px;
+    border-left: 2px solid var(--border);
+    color: var(--muted);
+  }
+
+  .comment-body img {
+    max-width: 100%;
+  }
+
+
+  /* Diagrams made by src/exchange/diagrams/. */
+  .mermaid-block {
+    margin: 6px 0;
+  }
+
+  .mermaid-svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .mermaid-svg text {
+    font-family: var(--font);
+  }
+
+  .mermaid-svg .mm-shape {
+    fill: var(--surface);
+    stroke: var(--border-strong);
+    stroke-width: 1.2;
+  }
+
+  .mermaid-svg .mm-stadium .mm-shape,
+  .mermaid-svg .mm-circle .mm-shape {
+    fill: var(--accent-soft);
+    stroke: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  }
+
+  .mermaid-svg .mm-diamond .mm-shape {
+    fill: color-mix(in srgb, var(--warning) 14%, var(--surface));
+    stroke: color-mix(in srgb, var(--warning) 55%, var(--surface));
+  }
+
+  .mermaid-svg .mm-label {
+    fill: var(--text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .mermaid-svg .mm-edge {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.5;
+  }
+
+  .mermaid-svg .mm-edge.mm-thick {
+    stroke-width: 2.6;
+  }
+
+  .mermaid-svg .mm-dashed {
+    stroke-dasharray: 5 4;
+  }
+
+  .mermaid-svg .mm-arrow-head {
+    fill: var(--muted);
+  }
+
+  .mermaid-svg .mm-arrow-open {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.4;
+  }
+
+  .mermaid-svg .mm-edge-label rect {
+    fill: var(--surface);
+  }
+
+  .mermaid-svg .mm-edge-text {
+    fill: var(--muted);
+    font-size: var(--text-xs);
+  }
+
+  .mermaid-svg .mm-when {
+    fill: var(--warning);
+    font-style: italic;
+  }
+
+  .mermaid-svg .mm-participant rect {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+  }
+
+  .mermaid-svg .mm-participant-label {
+    fill: var(--text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .mermaid-svg .mm-lifeline {
+    stroke: var(--border);
+    stroke-dasharray: 4 4;
+  }
+
+  .mermaid-svg .mm-message {
+    stroke: var(--text);
+    stroke-width: 1.3;
+  }
+
+  .mermaid-svg .mm-message-label {
+    fill: var(--text);
+    font-size: var(--text-sm);
+  }
+
+  .mermaid-svg .mm-note rect {
+    fill: color-mix(in srgb, var(--warning) 16%, var(--surface));
+    stroke: var(--warning);
+  }
+
+  .mermaid-svg .mm-note-label {
+    fill: var(--text);
+    font-size: var(--text-sm);
+  }
+
+  .mermaid-svg .mm-frame rect {
+    fill: none;
+    stroke: var(--border-strong);
+  }
+
+  .mermaid-svg .mm-frame-label {
+    fill: var(--muted);
+    font-size: var(--text-xs);
+  }
+
+  .mermaid-svg .mm-frame-divider {
+    stroke: var(--border);
+    stroke-dasharray: 3 3;
+  }
+
+  .mermaid-svg .mm-title {
+    fill: var(--text);
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+
+  .mermaid-svg .mm-legend-label {
+    fill: var(--text);
+    font-size: var(--text-sm);
+  }
+
+  .mermaid-svg .mm-legend-value {
+    fill: var(--muted);
+    font-size: var(--text-xs);
+  }
+
+  .mermaid-svg .mm-pie-slice {
+    stroke: var(--surface);
+    stroke-width: 1.5;
+  }
+
+  .align-left {
+    text-align: left;
+  }
+
+  .align-center {
+    text-align: center;
+  }
+
+  .align-right {
+    text-align: right;
+  }
+
+
+  /* Parts of code, marked by src/exchange/code/highlight.ts. */
+  .hl-key {
+    color: light-dark(#0b6b8a, #7cc7e0);
+  }
+
+  .hl-keyword {
+    color: light-dark(#8a3fb0, #cf9cf0);
+  }
+
+  .hl-string {
+    color: light-dark(#2f7a3c, #9bd19f);
+  }
+
+  .hl-number {
+    color: light-dark(#b0500f, #f0ab78);
+  }
+
+  .hl-color {
+    color: light-dark(#b02a6b, #f294bd);
+  }
+
+  .hl-name {
+    color: light-dark(#3a56c5, #a3b3ff);
+  }
+
+  .hl-comment {
+    color: var(--muted);
+  }
+
+  .hl-added {
+    color: light-dark(#2f7a3c, #9bd19f);
+  }
+
+  .hl-removed {
+    color: light-dark(#b03a2e, #ff9c8f);
+  }
+
+
+  /* Articles of the documentation, written in Markdown. */
+  .docs-article {
+    overflow: auto;
+    padding: 4px 22px 20px;
+    font-size: var(--text-base);
+    line-height: 1.65;
+  }
+
+  .docs-article h1 {
+    font-size: var(--text-xl);
+    margin: 14px 0 8px;
+  }
+
+  .docs-article h2 {
+    font-size: var(--text-lg);
+    margin: 20px 0 6px;
+  }
+
+  .docs-article h3 {
+    font-size: var(--text-lg);
+    margin: 16px 0 4px;
+  }
+
+  .docs-article p {
+    margin: 8px 0;
+  }
+
+  .docs-article ul,
+  .docs-article ol {
+    margin: 8px 0;
+    padding-left: 20px;
+  }
+
+  .docs-article li {
+    margin: 2px 0;
+  }
+
+  .docs-article a {
+    color: var(--accent);
+  }
+
+  .docs-article code {
+    font-family: var(--mono);
+    font-size: var(--text-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0 4px;
+  }
+
+  .docs-article img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+  }
+
+  .docs-article pre {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 10px 12px;
+    overflow: auto;
+  }
+
+  .docs-article pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+  }
+
+  .docs-article blockquote {
+    margin: 8px 0;
+    padding: 2px 12px;
+    border-left: 3px solid var(--border);
+    color: var(--muted);
+  }
+
+  .docs-article table {
+    border-collapse: collapse;
+    margin: 10px 0;
+    width: 100%;
+  }
+
+  .docs-article th,
+  .docs-article td {
+    border: 1px solid var(--border);
+    padding: 5px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .docs-article th {
+    background: var(--surface-2);
+  }
+
+  .docs-article hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 16px 0;
+  }
+
+
+  /* The map of the screens and its BPMN form. */
+  .screen-map {
+    display: block;
+    margin: 0 auto;
+  }
+
+  .screen-map text {
+    font-family: var(--font);
+  }
+
+  .map-box {
+    fill: var(--surface);
+    stroke: var(--border-strong);
+    stroke-width: 1.2;
+  }
+
+  .flow-map .map-box,
+  .flow-map .bpmn-gateway path:first-of-type,
+  .flow-map .bpmn-event circle {
+    filter: drop-shadow(0 1px 1.5px rgba(20, 20, 18, 0.1));
+  }
+
+  .map-tile {
+    fill: var(--accent-soft);
+  }
+
+  .map-icon {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .map-missing .map-tile {
+    fill: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  }
+
+  .map-missing .map-icon {
+    stroke: var(--danger);
+  }
+
+  .map-rest .map-tile {
+    fill: var(--surface-2);
+  }
+
+  .map-rest .map-icon {
+    stroke: var(--muted);
+  }
+
+  .bpmn-event circle,
+  .bpmn-gateway path:first-of-type {
+    fill: var(--surface);
+    stroke-width: 1.6;
+  }
+
+  .bpmn-start circle {
+    stroke: var(--success);
+  }
+
+  .bpmn-end circle {
+    stroke: var(--danger);
+    stroke-width: 3.4;
+  }
+
+  .bpmn-gateway path:first-of-type {
+    stroke: var(--warning);
+  }
+
+  .bpmn-mark {
+    fill: none;
+    stroke: var(--warning);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .bpmn-user {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.2;
+  }
+
+  .bpmn-event.far,
+  .bpmn-gateway.far {
+    opacity: 0.45;
+  }
+
+  .map-name {
+    fill: var(--text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .map-states,
+  .map-note {
+    fill: var(--muted);
+    font-size: var(--text-xs);
+  }
+
+  .map-note {
+    font-weight: 600;
+  }
+
+  .map-line {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.5;
+  }
+
+  .map-arrow {
+    fill: var(--muted);
+  }
+
+  .map-label rect {
+    fill: var(--surface);
+    stroke: var(--border);
+  }
+
+  .map-way,
+  .map-when {
+    font-size: var(--text-xs);
+  }
+
+  .map-way {
+    fill: var(--text);
+    font-weight: 500;
+  }
+
+  .map-when {
+    fill: var(--warning);
+    font-style: italic;
+  }
+
+  .map-way[data-node],
+  .map-when[data-node] {
+    cursor: pointer;
+  }
+
+  .map-way[data-node]:hover {
+    fill: var(--accent);
+  }
+
+  .map-missing .map-box,
+  .map-rest .map-box {
+    fill: none;
+    stroke-dasharray: 4 3;
+  }
+
+  .map-missing .map-box {
+    stroke: var(--danger);
+  }
+
+  .map-rest .map-name {
+    fill: var(--muted);
+    font-weight: 400;
+  }
+
+  .map-badge {
+    fill: var(--accent);
+  }
+
+  .map-badge-text {
+    fill: var(--on-accent);
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+
+  .map-card[role="button"] {
+    cursor: pointer;
+  }
+
+  .map-card:focus {
+    outline: none;
+  }
+
+  .map-card.near .map-box,
+  .map-card[role="button"]:hover .map-box,
+  .map-card:focus-visible .map-box {
+    stroke: var(--accent);
+  }
+
+  .map-card:focus-visible .map-box {
+    stroke-width: 2.5;
+  }
+
+  .map-card.current .map-box {
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+
+  .map-card.far,
+  .map-label.far {
+    opacity: 0.45;
+  }
+
+  .map-line.far {
+    opacity: 0.3;
+  }
+
+  .map-line.near {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  .map-arrow.near {
+    fill: var(--accent);
+  }
+
+  .screen-place .screen-map {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .screen-place .current .map-box {
+    fill: var(--accent);
+  }
+
+  .screen-place .current .map-name {
+    fill: var(--on-accent);
+  }
+
+  .screen-place .current .map-badge {
+    stroke: var(--surface-2);
+  }
+
+
+  /* What is dragged lands here. */
+  .drop-target {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  /* A text that says something is under way. */
+  .loading::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: var(--animate-loading);
+  }
+
+  /* A message has one color, from which daisyUI and the icon take theirs. */
+  .alert {
+    --level: var(--info);
+    --alert-color: var(--level);
+    align-items: start;
+    gap: 9px;
+    margin: 0;
+    padding: 8px 12px;
+    color: color-mix(in srgb, var(--level) 45%, var(--text));
+    font-family: var(--font);
+    font-size: var(--text-base);
+    line-height: 1.45;
+    white-space: normal;
+  }
+
+  .alert-error {
+    --level: var(--danger);
+  }
+
+  .alert-warning {
+    --level: var(--warning);
+  }
+
+  .alert-info {
+    --level: var(--info);
+  }
+
+  .alert-success {
+    --level: var(--success);
+  }
+
+  .alert > .btn {
+    margin: -2px -4px -2px 0;
+  }
+
+  .alert > .alert-close {
+    --size: 1.5rem;
+    color: inherit;
+  }
+}
+
+/* Wins over the look of the chosen button in its classes. */
+@layer utilities {
+  /* One marker for each strip, tied to its chosen button, so that it slides there.
+     Other browsers fill the button itself, and so do strips with several choices. */
+  @supports (anchor-scope: --marker) and (left: anchor(left)) {
+    :is(#tabs, #subtabs, #toolbar, .seg) {
+      anchor-scope: --marker;
+    }
+
+    :is(#tabs, .seg),
+    :is(.tool-btn, .seg button) {
+      position: relative;
+    }
+
+    .tab[aria-selected="true"],
+    .tool-btn.active,
+    .seg:not(:has(.active ~ .active)) > .active {
+      anchor-name: --marker;
+      background: none;
+      box-shadow: none;
+    }
+
+    :is(#tabs, #subtabs):has(> [aria-selected="true"]:not(.hidden))::before,
+    #toolbar:has(> .active)::before,
+    .seg:has(> .active):not(:has(.active ~ .active))::before {
+      content: "";
+      position: absolute;
+      position-anchor: --marker;
+      top: anchor(top);
+      right: anchor(right);
+      bottom: anchor(bottom);
+      left: anchor(left);
+      border-radius: var(--marker-radius, var(--radius-lg));
+      background: var(--marker-color, var(--text));
+      box-shadow: var(--marker-shadow, none);
+    }
+
+    .seg {
+      --marker-radius: calc(var(--radius-lg) - 2px);
+      --marker-color: var(--surface);
+      --marker-shadow: 0 0 0 1px var(--border);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :is(#tabs, #subtabs, #toolbar, .seg)::before {
+        transition: inset 0.2s var(--ease-out);
+      }
+    }
+  }
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Quick answers of a control to the pointer. */
+@utility control-motion {
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color 0.14s ease,
+      border-color 0.14s ease,
+      color 0.14s ease,
+      box-shadow 0.14s ease,
+      opacity 0.14s ease,
+      scale 0.1s ease-out;
+  }
+}
+
+@utility press {
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(:disabled):active {
+      scale: 0.97;
+    }
+  }
+}
+
+/* Panels fade while `hidden` is toggled, also with reduced motion. `--away` says from where they move. */
+@utility panel-motion {
+  transition:
+    opacity 0.12s ease-out,
+    translate 0.16s var(--ease-out),
+    scale 0.16s var(--ease-out),
+    display 0.12s;
+  transition-behavior: allow-discrete;
+
+  &.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &.hidden {
+      translate: var(--away);
+    }
+
+    @starting-style {
+      translate: var(--away);
+    }
+  }
+}
+
+@keyframes nudge {
+  40% {
+    background: var(--accent-soft);
+    color: var(--accent);
+    scale: 1.2;
+  }
+}
+
+@keyframes look-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes look-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes glyph-turn {
+  to {
+    rotate: 1turn;
+  }
+}

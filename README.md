@@ -180,15 +180,15 @@ flowchart LR
 
 ![Lines of code by area](docs/assets/codebase-chart.svg)
 
-| Folder                                               | What it holds                                                                         |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `src/core/`                                          | The design itself: model, `.slate` format, layout, components, screens, checks, texts |
-| `src/exchange/`                                      | Images, PDF, SVG, egui, Mermaid, BPMN and Markdown from and to designs                |
-| `src/canvas/`, `src/features/`, `src/ui/`, `styles/` | The canvas, one folder for each panel, and the parts they share                       |
-| `src/api/`, `src/platform/`, `src/shared/`           | Requests to the server, what the browser offers, and what both sides need             |
-| `server/`, `workspace/`                              | Answering the editor, and projects with their versions on disk                        |
-| `codebase/`                                          | Finding and drawing the screens of Tabris/Java and React apps                         |
-| `mcp/`, `cli/`                                       | Tools for coding agents and the `slate` command                                       |
+| Folder                                     | What it holds                                                                         |
+| ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `src/core/`                                | The design itself: model, `.slate` format, layout, components, screens, checks, texts |
+| `src/exchange/`                            | Images, PDF, SVG, egui, Mermaid, BPMN and Markdown from and to designs                |
+| `src/canvas/`, `src/features/`, `src/ui/`  | The canvas, one folder for each panel, and the parts they share                       |
+| `src/api/`, `src/platform/`, `src/shared/` | Requests to the server, what the browser offers, and what both sides need             |
+| `server/`, `workspace/`                    | Answering the editor, and projects with their versions on disk                        |
+| `codebase/`                                | Finding and drawing the screens of Tabris/Java and React apps                         |
+| `mcp/`, `cli/`                             | Tools for coding agents and the `slate` command                                       |
 
 Which folder may import from which is fixed, and a test checks it. See
 [Architecture](docs/development.md#architecture) for the rules and where a change goes.

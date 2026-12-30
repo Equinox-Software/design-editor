@@ -11,7 +11,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let bar: HTMLElement | null = null;
 
 function show(): void {
-  bar = el("div", "busy-bar");
+  bar = el("div", "busy-bar fixed top-0 bottom-auto inset-x-0 z-1000 h-0.75 bg-primary pointer-events-none animate-loading");
   bar.setAttribute("role", "progressbar");
   bar.setAttribute("aria-label", m.ui_loading());
   document.body.append(bar);
