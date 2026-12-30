@@ -1,8 +1,8 @@
 // Chooses the part of a picture that is shown, by a corner.
 
+import { findNode } from "../../core/design/tree.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { type Drag, rootsOf } from "./drag.ts";
-import { findNode } from "../../core/design/tree.ts";
 
 export type Corner = "nw" | "ne" | "se" | "sw";
 

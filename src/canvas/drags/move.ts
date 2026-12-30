@@ -2,12 +2,12 @@
 
 import { spacingMeasurements } from "../../core/geometry/measurements.ts";
 import type { DesignNode } from "../../core/design/model.ts";
+import { findNode } from "../../core/design/tree.ts";
 import { boxOf, snapBox, snapTargets } from "../../core/geometry/snap.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { canChangeParent, dropPlace, moveInto, topMostIds } from "../../core/editing/structure.ts";
-import type { Point } from "../pointer.ts";
+import type { Point } from "../coordinates.ts";
 import { type Drag, rootsOf } from "./drag.ts";
-import { findNode } from "../../core/design/tree.ts";
 
 interface MovingLayer {
   node: DesignNode;

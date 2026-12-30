@@ -3,10 +3,10 @@
 // capture of another origin is untrusted data and is checked value by value.
 
 import { type BoxShadow, type DesignDoc, type DesignNode, createNode } from "../../core/design/model.ts";
-import type { CapturedLayer, PageCapture } from "../../shared/live-protocol.ts";
-import { estimateTextWidth } from "../../core/design/text-metrics.ts";
 import { IMAGE_URL } from "../../core/design/image-embed.ts";
 import { walkNodes } from "../../core/design/tree.ts";
+import type { CapturedLayer, PageCapture } from "../../shared/live-protocol.ts";
+import { estimateTextWidth } from "../../core/design/text-metrics.ts";
 import { placeBeside } from "../../core/editing/take-changes.ts";
 
 const MAX_LAYERS = 4000;

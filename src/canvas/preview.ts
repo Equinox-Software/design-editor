@@ -10,18 +10,19 @@ import { languageName, sourceLanguage, targetLanguages, translated } from "../co
 import { textOfNode, type DesignDoc, type DesignNode, type Story } from "../core/design/model.ts";
 import { computeLayout, type LayoutEntry } from "../core/geometry/layout.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas.ts";
+import { DESIGN_ONLY } from "./render-options.ts";
 import type { Look } from "../core/components/looks.ts";
 import { devices, sizeText } from "../core/design/devices.ts";
+import { findScreenFrame, screenIdOf, screenStateOf } from "../core/flow/screens.ts";
+import { linksOf, type Outcome } from "../core/flow/links.ts";
 import { readFlow } from "../core/flow/flow.ts";
 import { glyphButton } from "../ui/glyphs.ts";
 import { viewportName } from "../ui/device-names.ts";
 import { createMenu } from "../ui/menu.ts";
 import { findStory, stepAt, stepFrame, stepName, type StoryGap, storyGaps, wayThrough } from "../core/flow/stories.ts";
 import { wrapText, wrapTextSpaced, type CountLines } from "../core/design/text-metrics.ts";
-import { CUSTOM_WIDTH, customViewport, fitScreen, viewports, type Size, type ViewportId, type ViewportPreset } from "../core/geometry/viewport.ts";
 import { brokenLayers } from "../core/geometry/width-fits.ts";
-import { findScreenFrame, screenIdOf, screenStateOf } from "../core/flow/screens.ts";
-import { linksOf, type Outcome } from "../core/flow/links.ts";
+import { CUSTOM_WIDTH, customViewport, fitScreen, viewports, type Size, type ViewportId, type ViewportPreset } from "../core/geometry/viewport.ts";
 
 /** What the preview shows: a frame, how it got there, and the viewport. */
 export class PreviewSession {
@@ -384,21 +385,7 @@ function createDeviceView(follow: (node: DesignNode, at: { x: number; y: number 
 
     const pageDoc: DesignDoc = { ...doc, root: [screen] };
     const layout = computeLayout(pageDoc);
-    renderCanvas(
-      refs,
-      pageDoc,
-      layout,
-      { zoom: scale, panX: 0, panY: 0 },
-      {
-        selection: [],
-        hoverId: null,
-        marquee: null,
-        editingId: null,
-        comments: [],
-        showComments: false,
-        look: look(),
-      },
-    );
+    renderCanvas(refs, pageDoc, layout, { zoom: scale, panX: 0, panY: 0 }, { ...DESIGN_ONLY, look: look() });
     for (const layer of world.querySelectorAll<HTMLElement>("[data-link]")) {
       layer.tabIndex = 0;
       layer.setAttribute("role", "link");

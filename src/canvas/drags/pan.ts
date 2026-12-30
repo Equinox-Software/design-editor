@@ -1,7 +1,7 @@
 // Moves the view, not the design.
 
 import type { Editor } from "../../core/editing/state.ts";
-import type { Point } from "../pointer.ts";
+import type { Point } from "../coordinates.ts";
 import type { Drag } from "./drag.ts";
 
 export function startPan(editor: Editor, viewport: HTMLElement, start: Point): Drag {

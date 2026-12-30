@@ -3,6 +3,7 @@
 import type { DesignDoc, DesignNode } from "../core/design/model.ts";
 import { computeLayout, type LayoutEntry } from "../core/geometry/layout.ts";
 import { renderCanvas } from "./canvas.ts";
+import { DESIGN_ONLY } from "./render-options.ts";
 import type { Look } from "../core/components/looks.ts";
 
 export interface ScreenPicture {
@@ -25,13 +26,7 @@ export function createScreenPicture(): ScreenPicture {
       const layout = computeLayout(page);
       element.style.width = `${node.w * scale}px`;
       element.style.height = `${node.h * scale}px`;
-      renderCanvas(
-        refs,
-        page,
-        layout,
-        { zoom: scale, panX: 0, panY: 0 },
-        { selection: [], hoverId: null, marquee: null, editingId: null, comments: [], showComments: false, look },
-      );
+      renderCanvas(refs, page, layout, { zoom: scale, panX: 0, panY: 0 }, { ...DESIGN_ONLY, look });
       return layout;
     },
   };

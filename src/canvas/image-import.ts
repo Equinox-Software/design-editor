@@ -5,8 +5,7 @@ import { createNode } from "../core/design/model.ts";
 import type { Editor } from "../core/editing/state.ts";
 import { dropPlace, moveInto } from "../core/editing/structure.ts";
 import { importSvgIntoDoc, parseSvgLayers } from "../exchange/image/svg-import.ts";
-import { screenToWorld } from "./canvas.ts";
-import type { Point } from "./pointer.ts";
+import { type Point, screenToWorld } from "./coordinates.ts";
 import { m } from "../paraglide/messages.js";
 
 export interface ImageImportResult {

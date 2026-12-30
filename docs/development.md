@@ -217,7 +217,7 @@ Where a change goes:
 - **A property of a layer**: the field in `src/core/design/model.ts`, the line that
   reads it in the `*-lines.ts` files of `src/core/format/` and the one that writes it in
   `layer-writer.ts`, its name in `src/core/format/words.ts`, what agents can pass in
-  `src/core/editing/node-patch.ts`, how it looks in `src/canvas/canvas.ts` and
+  `src/core/editing/node-patch.ts`, how it looks in `src/canvas/layers/paint.ts` and
   `src/exchange/image/svg-node.ts`, and the input in `src/features/inspector/`.
 - **A tool on the canvas**: `src/canvas/tools.ts`, and `src/canvas/drags/` when it is dragged.
 - **A command**: `src/app/commands/actions.ts` and `src/main.ts` for what it does, `src/app/commands/commands.ts` and `src/app/commands/menus.ts` for where it is offered.

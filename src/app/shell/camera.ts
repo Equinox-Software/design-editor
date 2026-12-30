@@ -1,6 +1,6 @@
 // Where the canvas looks: fitting, centering and turning window positions into places in the design.
 
-import { screenToWorld } from "../../canvas/canvas.ts";
+import { screenToWorld } from "../../canvas/coordinates.ts";
 import { zoomAt } from "../../canvas/actions.ts";
 import { boxOf } from "../../core/geometry/snap.ts";
 import type { Editor } from "../../core/editing/state.ts";

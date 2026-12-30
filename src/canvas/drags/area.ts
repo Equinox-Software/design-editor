@@ -1,14 +1,13 @@
 // Drags that span a box on the canvas: selecting what it touches, or drawing a
 // new shape.
 
+import type { Bounds } from "../../core/geometry/box.ts";
 import { createNode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { topMostIds } from "../../core/editing/structure.ts";
 import { placeLayer } from "../actions.ts";
-import { screenToWorld, worldToScreen } from "../canvas.ts";
-import type { Point } from "../pointer.ts";
+import { type Point, screenToWorld, worldToScreen } from "../coordinates.ts";
 import type { Drag } from "./drag.ts";
-import type { Bounds } from "../../core/geometry/box.ts";
 
 /** Boxes up to this size on the screen are a click with an unsteady hand. */
 const LEAST_MARQUEE = 3;

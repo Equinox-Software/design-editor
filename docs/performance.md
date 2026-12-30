@@ -16,7 +16,7 @@ performance changes.
 - The document is plain data: a tree of layers in `DesignDoc`.
 - Layout turns that tree into rectangles on the canvas (`src/core/geometry/layout.ts`).
 - Rendering compares the new state with what is already on screen and writes
-  only what changed (`src/canvas/canvas.ts` for the canvas, `src/features/` for
+  only what changed (`src/canvas/` for the canvas, `src/features/` for
   the panels).
 - Panels, checks, text measuring and flow reports cache work they already did.
 - `bun run bench` measures all of this with real timings in a simulated DOM.
@@ -93,10 +93,10 @@ in the code later.
 - The layout module stays pure: no DOM, no globals. That makes it easy to
   test and fast to call.
 
-### Canvas DOM rendering (`src/canvas/canvas.ts`)
+### Canvas DOM rendering (`src/canvas/layers/`, `src/canvas/overlay/`)
 
 The canvas keeps one DOM element per layer and reuses it across renders.
-Each element has a small `NodeView` record that remembers what was last
+Each layer has a small `LayerView` record that remembers what was last
 applied (position, size, paint values, text, title, image, icon and so on).
 
 On a render, the code compares the desired state with that record and only
@@ -110,13 +110,14 @@ writes the properties that actually changed:
   layers when sweeping the view map.
 - Child lists are reconciled only when the list of child elements actually
   changes.
-- Selection boxes, handles and guide lines are reused through a slot map
-  instead of recreating overlay elements on every frame.
+- Selection boxes, handles and guide lines have a key and are reused by
+  `OverlayPainter` instead of being created again on every frame.
 - Resolved token colors are cached for the duration of one render.
 
-The same file also handles images, icons, link badges and component looks,
-so whenever you add a new visual property, add it to the per-view comparison
-too. If you forget, the canvas will keep showing the old value.
+A new visual property goes into `Paint` in `src/canvas/layers/paint.ts`, and into
+`paintOf` and `isPaintOf` there. If you forget the comparison, the canvas will keep
+showing the old value. `isPaintOf` runs for every layer on every render and makes no
+objects: one object per layer doubled the time of a full render of 1800 layers.
 
 ### Text measuring and wrapping (`src/core/design/text-metrics.ts`)
 
@@ -405,8 +406,8 @@ catch most mistakes earlier: elements below `#world` for each layer (3.3 now), e
 
 | Symptom                      | Start here                                                                                    | What to check                                                                                              |
 | ---------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Dragging or resizing lags    | `src/canvas/canvas.ts`, `src/main.ts`                                                         | Are panels rebuilding during the drag? Is `changedRoots` passed? Are styles rewritten for unchanged nodes? |
-| Panning lags                 | `src/canvas/canvas.ts`                                                                        | Is the canvas walking the whole tree when revision did not change? Is the overlay rebuilt every frame?     |
+| Dragging or resizing lags    | `src/canvas/layers/tree.ts`, `src/main.ts`                                                    | Are panels rebuilding during the drag? Is `changedRoots` passed? Are styles rewritten for unchanged nodes? |
+| Panning lags                 | `src/canvas/layers/tree.ts`                                                                   | Is the canvas walking the whole tree when revision did not change? Is the overlay rebuilt every frame?     |
 | Selecting a layer feels slow | `src/features/inspector/`, `src/core/editing/state.ts`                                        | Inspector rebuild work, `findNode`/`findParent` walks, layout lookups.                                     |
 | Text-heavy files lag         | `src/core/design/text-metrics.ts`, `src/core/geometry/layout.ts`, `src/core/checks/checks.ts` | Line wrapping called repeatedly, hug sizing, duplicate `computeLayout` calls.                              |
 | Checks take long             | `src/core/checks/checks.ts`, `src/core/geometry/adapt-width.ts`, `src/app/panels/checks.ts`   | Layout passed in once? Line/contrast caches used? Checks deferred during drag?                             |

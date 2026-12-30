@@ -1,7 +1,7 @@
-// Places in the viewport and on the canvas.
+// Places in the viewport and on the canvas, and the way from one to the other.
 
 import type { Editor } from "../core/editing/state.ts";
-import { screenToWorld } from "./canvas.ts";
+import type { View } from "../core/geometry/camera.ts";
 
 export interface Point {
   x: number;
@@ -12,6 +12,14 @@ export interface Point {
 export interface PointerPlace {
   screen: Point;
   world: Point;
+}
+
+export function worldToScreen(view: View, x: number, y: number): Point {
+  return { x: x * view.zoom + view.panX, y: y * view.zoom + view.panY };
+}
+
+export function screenToWorld(view: View, x: number, y: number): Point {
+  return { x: (x - view.panX) / view.zoom, y: (y - view.panY) / view.zoom };
 }
 
 export function screenPoint(viewport: HTMLElement, event: { clientX: number; clientY: number }): Point {

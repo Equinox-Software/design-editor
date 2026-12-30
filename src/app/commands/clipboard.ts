@@ -1,7 +1,7 @@
 // Copying and pasting from menus, where the browser sends no paste event.
 
 import { importImageFile } from "../../canvas/image-import.ts";
-import type { Point } from "../../canvas/pointer.ts";
+import type { Point } from "../../canvas/coordinates.ts";
 import { pasteIntoEditor } from "../../canvas/actions.ts";
 import { copyLayers } from "../../core/editing/clipboard.ts";
 import type { Editor } from "../../core/editing/state.ts";

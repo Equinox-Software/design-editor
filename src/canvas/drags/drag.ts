@@ -2,7 +2,7 @@
 // canvas. Each kind is an object that follows the pointer until it is let go.
 
 import type { Editor } from "../../core/editing/state.ts";
-import type { PointerPlace } from "../pointer.ts";
+import type { PointerPlace } from "../coordinates.ts";
 
 export type DragKeys = Pick<PointerEvent, "shiftKey" | "altKey" | "ctrlKey" | "metaKey">;
 

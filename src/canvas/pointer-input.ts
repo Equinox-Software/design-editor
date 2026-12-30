@@ -1,11 +1,13 @@
 // Mouse, pen and touch on the canvas: selecting, dragging, panning and zooming.
 
+import { linkOf } from "../core/flow/links.ts";
 import type { DesignNode } from "../core/design/model.ts";
+import { findNode } from "../core/design/tree.ts";
 import type { Editor, Tool } from "../core/editing/state.ts";
 import { toggleReference } from "../core/flow/tracking.ts";
 import { zoomAt } from "./actions.ts";
 import { attachContextMenu } from "../ui/context-menu.ts";
-import { screenToWorld, worldToScreen } from "./canvas.ts";
+import { type Point, pointerPlace, screenPoint, screenToWorld, worldToScreen } from "./coordinates.ts";
 import { startMarquee } from "./drags/area.ts";
 import { type Corner, startCrop } from "./drags/crop.ts";
 import type { Drag } from "./drags/drag.ts";
@@ -13,11 +15,8 @@ import { startMove } from "./drags/move.ts";
 import { startPan } from "./drags/pan.ts";
 import { startResize } from "./drags/resize.ts";
 import { pickLayer } from "./pick-layer.ts";
-import { type Point, pointerPlace, screenPoint } from "./pointer.ts";
 import { enterTextEdit, enterTitleEdit } from "./text-editing.ts";
 import { addText, layerAt, layersAt, type Press, TOOL_USES } from "./tools.ts";
-import { findNode } from "../core/design/tree.ts";
-import { linkOf } from "../core/flow/links.ts";
 
 /** What a menu of the canvas was opened on. */
 export interface MenuContext {

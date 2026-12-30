@@ -1,6 +1,6 @@
 // A small floating bar beside a multi-selection with the actions used most.
 
-import { worldToScreen } from "../../canvas/canvas.ts";
+import { worldToScreen } from "../../canvas/coordinates.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { distributeLayers } from "../../core/editing/structure.ts";
 import { el } from "../../ui/dom.ts";

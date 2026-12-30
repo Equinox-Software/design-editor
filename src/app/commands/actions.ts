@@ -1,6 +1,6 @@
 // Everything the user can run by name: from menus, the command search and the keyboard.
 
-import type { Point } from "../../canvas/pointer.ts";
+import type { Point } from "../../canvas/coordinates.ts";
 import type { ComponentId } from "../../core/components/components.ts";
 
 export interface Actions {

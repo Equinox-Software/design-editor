@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { renderCanvas, screenToWorld, worldToScreen, type CanvasRefs, type RenderOptions } from "../../src/canvas/canvas.ts";
+import { renderCanvas, type CanvasRefs } from "../../src/canvas/canvas.ts";
+import { screenToWorld, worldToScreen } from "../../src/canvas/coordinates.ts";
+import type { RenderOptions } from "../../src/canvas/render-options.ts";
 import { createDoc, createNode, type DesignDoc } from "../../src/core/design/model.ts";
 import { computeLayout } from "../../src/core/geometry/layout.ts";
 import { icons } from "../../src/core/icons/icons.ts";

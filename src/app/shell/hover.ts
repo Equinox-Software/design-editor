@@ -1,6 +1,6 @@
 // Marks the layer under the pointer.
 
-import { screenToWorld } from "../../canvas/canvas.ts";
+import { screenToWorld } from "../../canvas/coordinates.ts";
 import { pickLayer } from "../../canvas/pick-layer.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { hitTest } from "../../core/geometry/hit-test.ts";

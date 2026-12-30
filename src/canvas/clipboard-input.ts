@@ -7,7 +7,7 @@ import type { Toast } from "../ui/alert.ts";
 import { deleteSelection, pasteIntoEditor } from "./actions.ts";
 import { importImageFile, importImageFiles } from "./image-import.ts";
 import { ownsKeyboard } from "./keyboard.ts";
-import { pointerPlace } from "./pointer.ts";
+import { pointerPlace } from "./coordinates.ts";
 import { m } from "../paraglide/messages.js";
 
 const isImage = (file: File): boolean => file.type.startsWith("image/") || /\.(svg|png|jpe?g|gif|webp)$/i.test(file.name);
