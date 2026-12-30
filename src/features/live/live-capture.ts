@@ -113,6 +113,53 @@ function mixed(top: { hex: string; alpha: number }, below: string): string {
   return `#${channels.join("")}`.toUpperCase();
 }
 
+/** Reads the colors only a browser can, such as `oklch()` and `color-mix()`. */
+function colorReader(doc: Document): (value: string) => ReturnType<typeof readColor> {
+  const known = new Map<string, ReturnType<typeof readColor>>();
+  let paper: CanvasRenderingContext2D | null | undefined;
+  const paint = (value: string): ReturnType<typeof readColor> => {
+    if (!/^(?:color|okl(?:ch|ab)|l(?:ch|ab)|hsla?)\(/.test(value)) return null;
+    paper ??= Object.assign(doc.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+    if (!paper) return null;
+    paper.clearRect(0, 0, 1, 1);
+    paper.fillStyle = value;
+    paper.fillRect(0, 0, 1, 1);
+    const [red, green, blue, alpha] = paper.getImageData(0, 0, 1, 1).data;
+    return readColor(`rgba(${red}, ${green}, ${blue}, ${alpha / 255})`);
+  };
+  return (value) => {
+    if (!known.has(value)) known.set(value, readColor(value) ?? paint(value));
+    return known.get(value)!;
+  };
+}
+
+/** The one color that comes closest to a gradient, which a layer cannot have. */
+function gradientColor(image: string, read: (value: string) => ReturnType<typeof readColor>): ReturnType<typeof readColor> {
+  if (!/^(?:repeating-)?(?:linear|radial|conic)-gradient\(/.test(image)) return null;
+  const stops = [...splitTopLevel(image)[0].matchAll(/(?:rgba?|color|okl(?:ch|ab)|l(?:ch|ab)|hsla?)\([^()]*\)/g)]
+    .map(([color]) => read(color))
+    .filter((color) => color !== null);
+  const alpha = stops.reduce((sum, stop) => sum + stop.alpha, 0);
+  if (alpha === 0) return null;
+  const channels = [1, 3, 5].map((at) => stops.reduce((sum, { hex, alpha: weight }) => sum + Number.parseInt(hex.slice(at, at + 2), 16) * weight, 0) / alpha);
+  return readColor(`rgba(${channels.map(Math.round).join(", ")}, ${alpha / stops.length})`);
+}
+
+const base64 = (text: string): string => btoa(Array.from(new TextEncoder().encode(text), (byte) => String.fromCharCode(byte)).join(""));
+
+/** The picture behind an element that shows it once, as an icon or a logo does. */
+function backgroundPicture(style: CSSStyleDeclaration): Pick<CapturedLayer, "url" | "source"> | null {
+  const address = /^url\("(.*)"\)$/.exec(style.backgroundImage)?.[1].replace(/\\(.)/g, "$1");
+  if (!address || !(style.backgroundRepeat === "no-repeat" || /cover|contain/.test(style.backgroundSize))) return null;
+  if (!address.startsWith("data:")) return { source: address };
+  const svg = /^data:image\/svg\+xml(?:;(?!base64)[^,]*)?,(.*)$/s.exec(address)?.[1];
+  try {
+    return { url: svg === undefined ? address : `data:image/svg+xml;base64,${base64(decodeURIComponent(svg))}` };
+  } catch {
+    return null;
+  }
+}
+
 function nameOf(element: Element): string {
   const label = element.getAttribute("aria-label") ?? element.getAttribute("title") ?? element.id;
   if (label) return label.slice(0, 60);
@@ -131,8 +178,13 @@ function pictureOf(element: Element, win: Window): string | undefined {
       copy.setAttribute("width", String(width));
       copy.setAttribute("height", String(height));
       copy.setAttribute("style", `color:${color};fill:${fill}`);
-      const bytes = new TextEncoder().encode(new XMLSerializer().serializeToString(copy));
-      return `data:image/svg+xml;base64,${btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""))}`;
+      for (const use of element.querySelectorAll("use")) {
+        const id = (use.getAttribute("href") ?? use.getAttribute("xlink:href") ?? "").replace(/^#/, "");
+        const shape = id && !element.querySelector(`#${CSS.escape(id)}`) ? win.document.getElementById(id) : null;
+        if (shape && !copy.querySelector(`#${CSS.escape(id)}`))
+          copy.appendChild(win.document.createElementNS("http://www.w3.org/2000/svg", "defs")).append(shape.cloneNode(true));
+      }
+      return `data:image/svg+xml;base64,${base64(new XMLSerializer().serializeToString(copy))}`;
     }
     const size =
       tag === "IMG"
@@ -227,6 +279,7 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
   const root = doc.documentElement;
   const width = root.clientWidth;
   const height = Math.min(MAX_HEIGHT, Math.max(root.scrollHeight, root.clientHeight));
+  const colorOf = colorReader(doc);
   let count = 0;
   let isCut = false;
   /** Where the texts of the element at hand end in an ellipsis. */
@@ -272,12 +325,14 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
       ];
     }
 
-    const back = readColor(style.backgroundColor);
-    const fill = back && back.alpha > 0 && isShown ? mixed(back, below) : undefined;
+    const back = colorOf(style.backgroundColor);
+    const gradient = style.backgroundClip === "text" ? null : gradientColor(style.backgroundImage, colorOf);
+    const flat = back && back.alpha > 0 && isShown ? mixed(back, below) : undefined;
+    const fill = gradient && isShown ? mixed(gradient, flat ?? below) : flat;
     const sides = (["Top", "Right", "Bottom", "Left"] as const).map((side) => ({
       side,
       width: style[`border${side}Style`] === "none" ? 0 : Number.parseFloat(style[`border${side}Width`]) || 0,
-      color: readColor(style[`border${side}Color`]),
+      color: colorOf(style[`border${side}Color`]),
     }));
     const drawn = isShown ? sides.filter((side) => side.width > 0 && side.color && side.color.alpha > 0) : [];
     const isFramed = drawn.length === 4;
@@ -297,7 +352,7 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
       paint: CSSStyleDeclaration = style,
     ): void => {
       const value = text.replace(/\s+/g, " ").trim();
-      const ink = readColor(color);
+      const ink = colorOf(color);
       if (!value || !isShown || rect.width < 1 || !ink || ink.alpha === 0) return;
       count += 1;
       const transformed = paint.textTransform === "uppercase" ? value.toUpperCase() : value;
@@ -346,6 +401,12 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
       }
       addText(text, rect, pseudo.color || style.color, `${elementSelector}${which}`, pseudo);
     };
+
+    const picture = isShown && box.width >= 1 && box.height >= 1 ? backgroundPicture(style) : null;
+    if (picture) {
+      count += 1;
+      children.push({ ...place(box, inner), kind: "image", name: base.name, selector: `${elementSelector}::background`, ...picture });
+    }
 
     addPseudo("::before");
 
@@ -429,7 +490,7 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
     return [layer];
   };
 
-  const page = [doc.body, root].map((element) => readColor(win.getComputedStyle(element).backgroundColor)).find((color) => color && color.alpha > 0);
+  const page = [doc.body, root].map((element) => colorOf(win.getComputedStyle(element).backgroundColor)).find((color) => color && color.alpha > 0);
   const background = page ? mixed(page, "#FFFFFF") : "#FFFFFF";
   const top = root.getBoundingClientRect();
   const layers = [...doc.body.children].flatMap((element) => visit(element, { x: top.left, y: top.top }, background, null));

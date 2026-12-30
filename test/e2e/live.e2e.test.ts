@@ -178,11 +178,13 @@ describe.skipIf(!binary)("the live view in a browser", () => {
     const captured = await capture(
       `<label style="display:inline-block;transform:scale(.75)">Name</label>
        <div style="width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">A name that is too long for its column</div>
+       <span style="color:oklch(0.628 0.258 29.23)">Overdue</span>
        <b class="must">City</b><style>.must::after { content: " *" }</style>`,
     );
     const texts = textsOf(captured);
     expect(texts.find(({ text }) => text === "Name")?.fontSize).toBe(12);
     expect(texts.find(({ text }) => text?.startsWith("A name"))).toMatchObject({ text: expect.stringMatching(/^A name.*…$/), w: 90 });
+    expect(texts.find(({ text }) => text === "Overdue")?.color).toBe("#FF0000");
     const [city, star] = [texts.find(({ text }) => text === "City")!, texts.find(({ text }) => text === "*")!];
     expect(star.x).toBeGreaterThanOrEqual(city.x + city.w - 1);
   });
@@ -194,5 +196,18 @@ describe.skipIf(!binary)("the live view in a browser", () => {
       for (const other of boxes.slice(index + 1))
         expect(one.x < other.right - 1 && other.x < one.right - 1 && one.y < other.bottom - 1 && other.y < one.bottom - 1).toBe(false);
     expect(texts.map(({ text }) => text).join(" ")).toBe("Some words before bold ones and enough words after them to fill two more lines");
+  });
+
+  test("captures gradients, background pictures and icons from a sprite", async () => {
+    const PICTURE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
+    const captured = await capture(
+      `<svg width="0" height="0"><symbol id="home" viewBox="0 0 9 9"><path d="M1 2h3"/></symbol></svg>
+       <header style="background:linear-gradient(90deg, #400000, #800000);height:40px"><svg width="20" height="20"><use href="#home"></use></svg></header>
+       <div style="width:30px;height:30px;background:url(&quot;${PICTURE}&quot;) center/contain no-repeat"></div>`,
+    );
+    const layers = allLayers(captured.layers);
+    expect(layers.find(({ name }) => name === "header")?.fill).toBe("#600000");
+    expect(atob(layers.find(({ name }) => name === "Icon")!.url!.split(",")[1])).toContain("M1 2h3");
+    expect(atob(layers.find(({ kind, w }) => kind === "image" && w === 30)!.url!.split(",")[1])).toBe("<svg xmlns='http://www.w3.org/2000/svg'/>");
   });
 });
