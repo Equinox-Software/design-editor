@@ -1,71 +1,68 @@
 name "Icon sheet"
 
+token accent #4f6bf0
 token ink #1b1b1a
 token muted #85827a
 token paper #faf9f6
-token accent #4f6bf0
 
 frame "Icon sheet" 40 40 620 340 {
   fill @paper
   radius 16
   border #dcd9d0 1
-
   text "MUI icons" 28 24 280 24 {
     size 16 600
     color @ink
   }
   icon "Home" 28 60 36 36 {
-    icon iconify ic baseline-home
     color @ink
+    icon iconify ic baseline-home
   }
   icon "Search" 80 60 36 36 {
-    icon iconify ic outline-search
     color @ink
+    icon iconify ic outline-search
   }
   icon "Favorite" 132 60 36 36 {
-    icon iconify ic round-favorite
     color @accent
+    icon iconify ic round-favorite
   }
   icon "Settings" 184 60 36 36 {
-    icon iconify ic sharp-settings
     color @ink
+    icon iconify ic sharp-settings
   }
   icon "Star" 236 60 36 36 {
-    icon iconify ic twotone-star
     color @accent
+    icon iconify ic twotone-star
   }
-
   text "Iconify icons" 28 128 280 24 {
     size 16 600
     color @ink
   }
   icon "mdi:home" 28 164 36 36 {
-    icon iconify mdi home
     color @ink
+    icon iconify mdi home
   }
   icon "mdi:cart" 80 164 36 36 {
-    icon iconify mdi cart-outline
     color @ink
+    icon iconify mdi cart-outline
   }
   icon "lucide:rocket" 132 164 36 36 {
-    icon iconify lucide rocket
     color @accent
+    icon iconify lucide rocket
   }
-
   text "24, 32 and 48 px" 28 248 280 20 {
     size 12
     color @muted
   }
   icon "Small" 28 284 24 24 {
-    icon iconify ic baseline-home
     color @muted
+    icon iconify ic baseline-home
   }
   icon "Medium" 64 280 32 32 {
-    icon iconify ic baseline-home
     color @ink
+    icon iconify ic baseline-home
   }
   icon "Large" 108 272 48 48 {
-    icon iconify ic baseline-home
     color @accent
+    icon iconify ic baseline-home
   }
 }

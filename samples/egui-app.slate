@@ -4,23 +4,20 @@
 
 name "egui app"
 
-token bg #F5F5F3
-token panel #FFFFFF
-token ink #1B1B1A
-token muted #85827A
 token accent #4F6BF0
+token bg #F5F5F3
+token ink #1B1B1A
 token line #DCD9D0
+token muted #85827A
+token panel #FFFFFF
 
 frame "Main window" 60 60 720 480 {
   fill @bg
-  radius 12
   stack column gap 0 pad 0
-
   frame "Top bar" 0 0 720 48 {
     fill @panel
     radius 0
     stack row gap 8 pad 12
-
     text "local-llm" 0 0 96 24 {
       size 16 600
       color @ink
@@ -53,14 +50,11 @@ frame "Main window" 60 60 720 480 {
       }
     }
   }
-
   frame "Body" 0 0 720 432 {
     stack row gap 0 pad 0
-
     frame "Sidebar" 0 0 176 432 {
       fill @panel
       stack column gap 6 pad 12
-
       text "Pages" 0 0 140 20 {
         size 11 600
         color @muted
@@ -86,10 +80,8 @@ frame "Main window" 60 60 720 480 {
         color @ink
       }
     }
-
     frame "Page" 0 0 544 432 {
       stack column gap 8 pad 16
-
       text "Models" 0 0 240 34 {
         size 26 600
         color @ink
@@ -100,7 +92,6 @@ frame "Main window" 60 60 720 480 {
       }
       frame "Actions" 0 0 360 30 {
         stack row gap 8 pad 0
-
         rect "Rescan" 0 0 76 28 {
           fill @panel
           radius 6

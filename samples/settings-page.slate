@@ -2,15 +2,15 @@
 
 name "Account settings"
 
-token paper #FAF9F6
-token surface #FFFFFF
-token ink #1B1B1A
-token muted #67645E
-token line #DCD9D0
 token accent #3F57D4
+token ink #1B1B1A
+token line #DCD9D0
+token muted #67645E
+token paper #FAF9F6
 token soft #E9EDFB
 token success #1E7F4F
 token sun #F2B84B
+token surface #FFFFFF
 
 frame "Settings" 0 0 980 720 {
   fill @paper
@@ -24,7 +24,6 @@ frame "Settings" 0 0 980 720 {
     }
     rect "Active nav" 14 96 222 34 {
       fill @soft
-      radius 8
     }
     text "Profile" 24 102 202 24 {
       size 14 600
@@ -97,7 +96,6 @@ frame "Settings" 0 0 980 720 {
     rect "Display name field" 24 144 592 40 {
       fill @paper
       border @line 1
-      radius 8
       text "Ada Keller" 12 11 560 18 {
         size 13
         color @ink
@@ -110,7 +108,6 @@ frame "Settings" 0 0 980 720 {
     rect "Email field" 24 228 592 40 {
       fill @paper
       border @line 1
-      radius 8
       text "ada@example.com" 12 11 560 18 {
         size 13
         color @ink

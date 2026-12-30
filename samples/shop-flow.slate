@@ -52,7 +52,6 @@ frame "Login" 40 80 320 480 {
     link "Login" state "error"
   }
 }
-
 frame "Login error" 400 80 320 480 {
   fill @paper
   radius 18
@@ -81,7 +80,6 @@ frame "Login error" 400 80 320 480 {
     }
   }
 }
-
 frame "Home" 760 80 320 480 {
   fill @paper
   radius 18
@@ -125,7 +123,6 @@ frame "Home" 760 80 320 480 {
     }
   }
 }
-
 frame "Search" 1120 80 320 480 {
   fill @paper
   radius 18
@@ -168,7 +165,6 @@ frame "Search" 1120 80 320 480 {
     }
   }
 }
-
 frame "Search empty" 1480 80 320 480 {
   fill @paper
   radius 18
@@ -184,7 +180,6 @@ frame "Search empty" 1480 80 320 480 {
     align center
   }
 }
-
 frame "Detail" 40 620 320 480 {
   fill @paper
   radius 18
@@ -212,7 +207,6 @@ frame "Detail" 40 620 320 480 {
     }
   }
 }
-
 frame "Cart" 400 620 320 480 {
   fill @paper
   radius 18
@@ -245,7 +239,6 @@ frame "Cart" 400 620 320 480 {
     }
   }
 }
-
 frame "Checkout" 760 620 320 480 {
   fill @paper
   radius 18
@@ -265,7 +258,6 @@ frame "Checkout" 760 620 320 480 {
     radius 3
   }
 }
-
 frame "Order placed" 1120 620 320 480 {
   fill @paper
   radius 18

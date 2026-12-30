@@ -65,7 +65,7 @@ default-case-last = "error"
 "bun:test/no-identical-title" = "error"
 "bun:test/no-commented-out-tests" = "error"
 "bun:test/no-duplicate-hooks" = "error"
-"bun:test/expect-expect" = ["error", { assertFunctionNames = ["expect", "parseFail"] }]
+"bun:test/expect-expect" = ["error", { assertFunctionNames = ["expect", "expectKnown", "parseFail"] }]
 "bun:test/valid-expect" = "error"
 "bun:test/valid-title" = "error"
 "bun:test/prefer-to-have-length" = "error"

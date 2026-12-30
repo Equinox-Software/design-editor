@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,6 +8,9 @@ import { arrangeScreens, Codebase, schemaFor } from "../../codebase/scan.ts";
 import { createNode, walkNodes, type DesignNode } from "../../src/core/model.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
+
+// Reading a codebase starts git, which takes its time beside other tests.
+setDefaultTimeout(30_000);
 
 // 40 x 30, only the header is read.
 const PNG = Buffer.concat([

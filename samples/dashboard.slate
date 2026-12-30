@@ -2,14 +2,14 @@
 
 name "Operations dashboard"
 
-token bg #F4F6FA
-token surface #FFFFFF
-token ink #14171F
-token muted #5F6B7A
-token line #DDE3EC
 token accent #3F57D4
-token success #1E7F4F
+token bg #F4F6FA
+token ink #14171F
+token line #DDE3EC
+token muted #5F6B7A
 token soft #E9EDFB
+token success #1E7F4F
+token surface #FFFFFF
 
 frame "Overview" 0 0 1180 760 {
   fill @bg
@@ -27,7 +27,6 @@ frame "Overview" 0 0 1180 760 {
     }
     rect "Active item" 24 134 172 34 {
       fill #2A3040
-      radius 8
     }
     text "Overview" 36 141 148 22 {
       size 13 500
