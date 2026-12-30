@@ -1,6 +1,7 @@
 // The chat of the agent panel, with the changes an agent suggests.
 
 import type { ThreadInfo } from "../../api/agents.ts";
+import { THREAD_APPS } from "./agent-kinds.ts";
 import { findNode } from "../../core/design/tree.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { renderMarkdown } from "../../exchange/documents/markdown.ts";
@@ -23,7 +24,7 @@ export interface ChatMessage {
   tags?: TagLabel[];
   status?: "review" | "resolved";
   suggestion?: Suggestion;
-  /** The thread in T3 Code this message is about. */
+  /** The thread this message is about. */
   thread?: ThreadInfo;
 }
 
@@ -52,13 +53,13 @@ const MARKDOWN =
 const FOOT = "flex items-center justify-between gap-2.5 mt-1.25 text-xs text-muted";
 const WORKING = "agent-working before:inline-block before:size-1.75 before:mr-1.5 before:rounded-full before:bg-primary before:animate-loading";
 
-function threadFoot({ isWorking, isWaiting, link }: ThreadInfo): HTMLElement {
+function threadFoot({ kind, isWorking, isWaiting, link }: ThreadInfo): HTMLElement {
   const foot = el("div", FOOT);
   const status = isWorking ? m.agent_working_status() : isWaiting ? m.agent_waiting_status() : m.agent_done_status();
   foot.append(el("span", isWorking ? WORKING : "", status));
   if (link) {
     const open = el("a", "btn btn-link btn-xs");
-    showGlyph(open, "open", m.agent_open_t3());
+    showGlyph(open, "open", THREAD_APPS[kind].open());
     Object.assign(open, { href: link, target: "_blank", rel: "noreferrer" });
     foot.append(open);
   }

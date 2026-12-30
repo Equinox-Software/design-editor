@@ -1,5 +1,5 @@
 // The agent panel: the layers tagged for the next instruction, the chat with
-// the built-in agent or a coding agent in T3 Code, starter prompts, the tasks
+// the built-in agent or a coding agent in a thread, starter prompts, the tasks
 // left on layers and a session history of what was changed.
 
 import { findNode } from "../../core/design/tree.ts";
@@ -9,9 +9,11 @@ import { m } from "../../paraglide/messages.js";
 import { CHIP_REMOVE } from "../../ui/classes.ts";
 import { button } from "../../ui/dom.ts";
 import { type ChatMessage, createAgentChat, type TagLabel } from "./agent-chat.ts";
+import { createAgentChoice, type ThreadTarget } from "./agent-choice.ts";
 import { createAgentHistory, type RecordAgentInput } from "./agent-history.ts";
+import { KIND_TEXTS } from "./agent-kinds.ts";
 import { createTaskList, designPath } from "./agent-tasks.ts";
-import { createAgentThreads, type ThreadHost } from "./agent-threads.ts";
+import { createHandOver, type ThreadHost } from "./agent-threads.ts";
 import { createAgentWork, type Outcome, type Request } from "./agent-work.ts";
 import { createHistoryList } from "./history-list.ts";
 import { starterButtons } from "./starter-prompts.ts";
@@ -34,7 +36,7 @@ export interface AgentElements {
   task: HTMLButtonElement;
 }
 
-export interface AgentHooks extends Omit<ThreadHost, "changed"> {
+export interface AgentHooks extends ThreadHost {
   copy(text: string, what: string): void;
   jump(id: string): void;
 }
@@ -63,18 +65,15 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     jump: hooks.jump,
     applied: ({ prompt, ...change }) => record({ title: prompt, kind: "changes", ...change }),
   });
-  const threads = createAgentThreads(editor, target, chat, {
-    ...hooks,
-    changed() {
-      shown = "";
-      render();
-    },
+  const choice = createAgentChoice(editor, target, () => {
+    shown = "";
+    render();
   });
-  const { usesT3 } = threads;
+  const handOver = createHandOver(editor, choice, chat, hooks);
   const renderTasks = createTaskList(editor, elements.tasks, {
     ...hooks,
-    canSend: () => threads.defaultTarget() !== null,
-    send: (message, title) => threads.handOver(message, { title }, usesT3() ? target.value : threads.defaultTarget()!),
+    canSend: () => choice.usualTarget() !== null,
+    send: (message, title) => handOver(message, { title }, choice.target() ?? choice.usualTarget()!),
   });
 
   // ------------------------------------------------------------ opening
@@ -91,7 +90,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     toggle.setAttribute("aria-expanded", String(open));
     if (open) {
       input.focus();
-      void threads.load();
+      void choice.load();
     } else stopTagging();
     editor.emit();
   };
@@ -109,9 +108,9 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
   };
 
   const hintText = (): string => {
-    if (editor.tags.length > 0) return usesT3() ? m.agent_hint_tagged_t3() : m.agent_hint_tagged();
-    if (editor.selection.size === 0) return "";
-    return usesT3() ? m.agent_hint_selection_t3() : m.agent_hint_selection();
+    const texts = KIND_TEXTS[choice.kind()];
+    if (editor.tags.length > 0) return texts.taggedHint();
+    return editor.selection.size > 0 ? texts.selectionHint() : "";
   };
 
   const renderInput = (): void => {
@@ -119,7 +118,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     elements.tags.replaceChildren(...tagLabels().map(tagChip));
     elements.tags.classList.toggle("hidden", editor.tags.length === 0);
     elements.hint.textContent = hintText();
-    input.placeholder = usesT3() ? m.agent_input_placeholder_t3() : m.agent_input_placeholder();
+    input.placeholder = KIND_TEXTS[choice.kind()].placeholder();
     elements.pick.classList.toggle("active", isTagging);
     elements.pick.setAttribute("aria-pressed", String(isTagging));
     elements.task.disabled = editor.tags.length === 0 && editor.selection.size === 0;
@@ -128,7 +127,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
   const render = (): void => {
     if (!isOpen()) return;
     renderHistory();
-    threads.followProject();
+    choice.followProject();
     const state = `${editor.docRevision}|${editor.tags.join()}|${editor.tool === "tag"}|${editor.selection.size > 0}|${target.value}`;
     if (state === shown) return;
     shown = state;
@@ -164,7 +163,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     return request;
   };
 
-  const askT3 = async (): Promise<void> => {
+  const askThread = async (thread: ThreadTarget): Promise<void> => {
     const request = readInput();
     if (!request) return;
     const { text, named } = request;
@@ -176,7 +175,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
       { file: designPath(editor), prompt: text },
     );
     input.disabled = true;
-    const isSent = await threads.handOver(message, { title: named, said: { text, tags: tagLabels() } }, target.value);
+    const isSent = await handOver(message, { title: named, said: { text, tags: tagLabels() } }, thread);
     input.disabled = false;
     if (!isSent) return;
     clearInput();
@@ -197,7 +196,8 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
   };
 
   const submit = async (): Promise<void> => {
-    if (usesT3()) return askT3();
+    const thread = choice.target();
+    if (thread) return askThread(thread);
     const request = takeInput();
     if (request) showOutcome(work.carryOut(request), request);
   };

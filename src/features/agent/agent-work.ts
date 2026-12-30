@@ -1,4 +1,4 @@
-// What an instruction does to the design, without a T3 Code thread: the built-in agent carries it
+// What an instruction does to the design, without a thread: the built-in agent carries it
 // out, or it stays on the layers as a task. Knows nothing about the panel.
 
 import { findNode } from "../../core/design/tree.ts";
