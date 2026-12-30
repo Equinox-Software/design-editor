@@ -17,6 +17,9 @@ export interface CapturedLayer {
   text?: string;
   fontSize?: number;
   fontWeight?: number;
+  /** Multiple of the font size, for a text of several lines. */
+  lineHeight?: number;
+  letterSpacing?: number;
   color?: string;
   align?: "left" | "center" | "right";
   /** Data URL of a picture. */

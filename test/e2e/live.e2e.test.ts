@@ -55,7 +55,9 @@ function answer(request: Request): Response {
   if (pathname === "/enter")
     return new Response(null, { status: 302, headers: { location: isKnown ? "/shop/first" : "/enter", "set-cookie": "session=1; Path=/; HttpOnly" } });
   if (pathname === "/leave")
-    return new Response(`<body><script>location.href = "http://127.0.0.1:${app.port}/shop/first"</script></body>`, { headers: { "content-type": "text/html" } });
+    return new Response(`<body><script>location.href = "http://127.0.0.1:${app.port}/shop/first"</script></body>`, {
+      headers: { "content-type": "text/html" },
+    });
   return new Response(PAGES[pathname] ?? "", { headers: { "content-type": "text/html", "set-cookie": "session=1; Path=/" } });
 }
 
@@ -142,7 +144,8 @@ describe.skipIf(!binary)("the live view in a browser", () => {
   });
 
   test("the frame of the picked element follows it", async () => {
-    PAGES["/shop/pick"] = `<body style="margin:0"><div id="list" style="height:200px;overflow:auto"><p id="row" style="margin:100px 0 900px;width:80px;height:20px">Row</p></div></body>`;
+    PAGES["/shop/pick"] =
+      `<body style="margin:0"><div id="list" style="height:200px;overflow:auto"><p id="row" style="margin:100px 0 900px;width:80px;height:20px">Row</p></div></body>`;
     await openLive("/shop/pick");
     await page.evaluate(`${APP}.document.querySelector("#row").click()`);
     const isFramed = `(() => {
@@ -169,5 +172,27 @@ describe.skipIf(!binary)("the live view in a browser", () => {
     expect(captured.height).toBeGreaterThan(3050);
     expect(await page.evaluate(`document.querySelector("#live-frame").style.height`)).toBe("");
     expect((await page.evaluate<PageCapture>(`${APP}.__slateLiveBridge.capture(false)`)).height).toBeLessThan(1000);
+  });
+
+  test("captures text as large and as long as the page shows it", async () => {
+    const captured = await capture(
+      `<label style="display:inline-block;transform:scale(.75)">Name</label>
+       <div style="width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">A name that is too long for its column</div>
+       <b class="must">City</b><style>.must::after { content: " *" }</style>`,
+    );
+    const texts = textsOf(captured);
+    expect(texts.find(({ text }) => text === "Name")?.fontSize).toBe(12);
+    expect(texts.find(({ text }) => text?.startsWith("A name"))).toMatchObject({ text: expect.stringMatching(/^A name.*…$/), w: 90 });
+    const [city, star] = [texts.find(({ text }) => text === "City")!, texts.find(({ text }) => text === "*")!];
+    expect(star.x).toBeGreaterThanOrEqual(city.x + city.w - 1);
+  });
+
+  test("captures the lines of a paragraph that is partly bold one by one", async () => {
+    const texts = textsOf(await capture(`<p style="width:200px">Some words before <b>bold ones</b> and enough words after them to fill two more lines</p>`));
+    const boxes = texts.map(({ x, y, w, h }) => ({ x, y, right: x + w, bottom: y + h }));
+    for (const [index, one] of boxes.entries())
+      for (const other of boxes.slice(index + 1))
+        expect(one.x < other.right - 1 && other.x < one.right - 1 && one.y < other.bottom - 1 && other.y < one.bottom - 1).toBe(false);
+    expect(texts.map(({ text }) => text).join(" ")).toBe("Some words before bold ones and enough words after them to fill two more lines");
   });
 });

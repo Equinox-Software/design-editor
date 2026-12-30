@@ -5,6 +5,7 @@
 import type { BoxShadow, DesignDoc, DesignNode } from "../../core/design/model.ts";
 import { createNode, IMAGE_URL, walkNodes } from "../../core/design/model.ts";
 import type { CapturedLayer, PageCapture } from "../../shared/live-protocol.ts";
+import { estimateTextWidth } from "../../core/design/text-metrics.ts";
 import { placeBeside } from "../../core/editing/compare.ts";
 
 const MAX_LAYERS = 4000;
@@ -150,6 +151,52 @@ function pictureOf(element: Element, win: Window): string | undefined {
   }
 }
 
+interface Line {
+  text: string;
+  rect: { left: number; top: number; width: number; height: number };
+}
+
+/** The lines the browser broke a text into. */
+function linesOf(node: Node): Line[] {
+  const lines: Array<{ words: string[]; left: number; top: number; right: number; bottom: number }> = [];
+  const range = node.ownerDocument!.createRange();
+  for (const word of (node.textContent ?? "").matchAll(/\S+/g)) {
+    range.setStart(node, word.index);
+    range.setEnd(node, word.index + word[0].length);
+    const { left, top, right, bottom } = range.getBoundingClientRect();
+    const line = lines.at(-1);
+    if (line && top < (line.top + line.bottom) / 2) {
+      line.words.push(word[0]);
+      line.right = right;
+    } else lines.push({ words: [word[0]], left, top, right, bottom });
+  }
+  return lines.map(({ words, left, top, right, bottom }) => ({ text: words.join(" "), rect: { left, top, width: right - left, height: bottom - top } }));
+}
+
+/** What an ellipsis leaves of a text that would go on beyond `right`. */
+function shortened(node: Node, right: number, ellipsis: number): Line {
+  const text = node.textContent ?? "";
+  const range = node.ownerDocument!.createRange();
+  range.selectNodeContents(node);
+  const { left, top, height } = range.getBoundingClientRect();
+  let [fits, tooLong] = [0, text.length];
+  while (tooLong - fits > 1) {
+    const middle = (fits + tooLong) >> 1;
+    range.setEnd(node, middle);
+    if (range.getBoundingClientRect().right <= right - ellipsis) fits = middle;
+    else tooLong = middle;
+  }
+  return { text: `${text.slice(0, fits).trimEnd()}…`, rect: { left, top, width: right - left, height } };
+}
+
+/** How much larger or smaller than its own size a transform shows an element. */
+function scaleOf(element: Element, box: DOMRect): number {
+  const { offsetWidth, offsetHeight } = element as HTMLElement;
+  if (!offsetWidth || !offsetHeight) return 1;
+  const [scale, other] = [box.width / offsetWidth, box.height / offsetHeight];
+  return Math.abs(scale - other) < 0.05 && Math.abs(scale - 1) > 0.05 ? scale : 1;
+}
+
 /** Gives the frame of a page the height its content needs while `measure` runs, for an app that scrolls a part of itself and not its window. */
 export function withWholePage<T>(win: Window, measure: () => T): T {
   const frame = win.frameElement as HTMLElement | null;
@@ -182,6 +229,8 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
   const height = Math.min(MAX_HEIGHT, Math.max(root.scrollHeight, root.clientHeight));
   let count = 0;
   let isCut = false;
+  /** Where the texts of the element at hand end in an ellipsis. */
+  let ellipsisAt = Infinity;
 
   const place = (box: DOMRect, origin: { x: number; y: number }): Pick<CapturedLayer, "x" | "y" | "w" | "h"> => ({
     x: box.left - origin.x,
@@ -237,6 +286,7 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
     const inner = isBox ? { x: box.left, y: box.top } : origin;
     const behind = fill ?? below;
     const children: CapturedLayer[] = [];
+    const scale = scaleOf(element, box);
 
     let textIndex = 0;
     const addText = (
@@ -253,6 +303,9 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
       const transformed = paint.textTransform === "uppercase" ? value.toUpperCase() : value;
       const align = /center/.test(paint.textAlign) ? "center" : /right|end/.test(paint.textAlign) ? "right" : "left";
       textIndex += 1;
+      const fontSize = (Number.parseFloat(paint.fontSize) || 16) * scale;
+      const lineHeight = (Number.parseFloat(paint.lineHeight) || 0) * scale;
+      const letterSpacing = (Number.parseFloat(paint.letterSpacing) || 0) * scale;
       children.push({
         kind: "text",
         name: value.slice(0, 40),
@@ -262,7 +315,9 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
         h: rect.height,
         selector: selector ?? `${elementSelector}::text${textIndex}`,
         text: transformed,
-        fontSize: Number.parseFloat(paint.fontSize) || 16,
+        fontSize,
+        ...(lineHeight > 0 && rect.height > fontSize * 2 ? { lineHeight: lineHeight / fontSize } : {}),
+        ...(letterSpacing ? { letterSpacing } : {}),
         fontWeight: Number(paint.fontWeight) || 400,
         color: mixed(ink, behind),
         align,
@@ -280,7 +335,16 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
       if ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'"))) text = text.slice(1, -1);
       text = text.replace(/\\([\\"'])/g, "$1").replace(/\\A\s?/gi, "\n");
       if (!text.trim()) return;
-      addText(text, { left: box.left, top: box.top, width: box.width, height: box.height }, pseudo.color || style.color, `${elementSelector}${which}`, pseudo);
+      let rect = { left: box.left, top: box.top, width: box.width, height: box.height };
+      if (which === "::after" && !/absolute|fixed/.test(pseudo.position) && element.childNodes.length > 0) {
+        const range = doc.createRange();
+        range.selectNodeContents(element);
+        const last = [...range.getClientRects()].at(-1);
+        const size = (Number.parseFloat(pseudo.fontSize) || 16) * scale;
+        if (last)
+          rect = { left: last.right + (/^\s/.test(text) ? size * 0.25 : 0), top: last.top, width: estimateTextWidth(text.trim(), size), height: last.height };
+      }
+      addText(text, rect, pseudo.color || style.color, `${elementSelector}${which}`, pseudo);
     };
 
     addPseudo("::before");
@@ -314,15 +378,27 @@ export function capturePage(win: Window, ignore: (element: Element) => boolean =
         text ? style.color : "rgb(117, 117, 117)",
       );
     } else {
+      const outerEllipsisAt = ellipsisAt;
+      if (style.textOverflow === "ellipsis" && clips && element.scrollWidth > element.clientWidth)
+        ellipsisAt = box.right - ((Number.parseFloat(style.paddingRight) || 0) + sides[1].width) * scale;
+      /** Lines that share their place with other texts, which one box around them would cover. */
+      const isMixed = style.display === "inline" || [...element.childNodes].filter((node) => node.nodeType === 1 || node.textContent?.trim()).length > 1;
       for (const node of element.childNodes) {
         if (node.nodeType === 3 && node.textContent?.trim()) {
           const range = doc.createRange();
           range.selectNodeContents(node);
-          addText(node.textContent, range.getBoundingClientRect());
+          const rect = range.getBoundingClientRect();
+          if (rect.right > ellipsisAt + 1) {
+            const line = shortened(node, ellipsisAt, (Number.parseFloat(style.fontSize) || 16) * scale);
+            addText(line.text, line.rect);
+          } else if (isMixed && rect.height > (Number.parseFloat(style.fontSize) || 16) * scale * 2)
+            for (const line of linesOf(node)) addText(line.text, line.rect);
+          else addText(node.textContent, rect);
         } else if (node.nodeType === 1) {
           children.push(...visit(node as Element, inner, behind, clips ? box : clip));
         }
       }
+      ellipsisAt = outerEllipsisAt;
     }
     addPseudo("::after");
     if (!isFramed) {
@@ -442,16 +518,22 @@ export function screenFromCapture(data: unknown, doc: DesignDoc): CapturedScreen
       // Fonts differ a little between the page and the canvas; a line must not wrap because of it.
       const isLine = box.h < fontSize * 2;
       const align = layer.align === "center" || layer.align === "right" ? layer.align : "left";
-      const extra = isLine ? Math.ceil(box.w * 0.08) + 2 : 0;
+      const text = string(layer.text, "");
+      const fontWeight = number(layer.fontWeight, 100, 900, 400);
+      const letterSpacing = number(layer.letterSpacing, -20, 100);
+      const lineHeight = number(layer.lineHeight, 0, 10);
+      const extra = isLine ? Math.ceil(Math.max(box.w * 0.08, estimateTextWidth(text, fontSize, fontWeight, letterSpacing) - box.w)) + 2 : 0;
       const x = box.x - (align === "center" ? Math.floor(extra / 2) : align === "right" ? extra : 0);
       return [
         createNode("text", {
           ...base,
           x,
           w: box.w + extra,
-          text: string(layer.text, ""),
+          text,
           fontSize,
-          fontWeight: number(layer.fontWeight, 100, 900, 400),
+          fontWeight,
+          ...(lineHeight ? { lineHeight: Math.round(lineHeight * 100) / 100 } : {}),
+          ...(letterSpacing ? { letterSpacing: Math.round(letterSpacing * 100) / 100 } : {}),
           textColor: hex(layer.color, "#1A1C22"),
           align,
         }),
