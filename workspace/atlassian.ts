@@ -4,7 +4,7 @@
 import { chmod, mkdir, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { ISSUE_KEY, parseSource, type Source, type TrackedItem } from "../src/core/tracking.ts";
+import { ISSUE_KEY, parseSource, type Source, type TrackedItem } from "../src/core/flow/tracking.ts";
 import { type AtlassianClient, AtlassianError, siteHost, type SignIn } from "./atlassian-client.ts";
 
 export const signInFile = (env: Record<string, string | undefined> = process.env): string =>

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { computeLayout } from "../../src/core/layout.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
-import { centeringParent, centerInParent, resizeBox, snapBox, snapTargets } from "../../src/core/snap.ts";
+import { computeLayout } from "../../src/core/geometry/layout.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
+import { centeringParent, centerInParent, resizeBox, snapBox, snapTargets } from "../../src/core/geometry/snap.ts";
 
 const CENTERS = { centers: true, edges: false };
 const EDGES = { centers: false, edges: true };

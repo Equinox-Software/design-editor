@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { applyLayerChange } from "../../src/core/compare.ts";
+import { applyLayerChange } from "../../src/core/editing/compare.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { createDoc, createNode, type DesignDoc } from "../../src/core/model.ts";
+import { createDoc, createNode, type DesignDoc } from "../../src/core/design/model.ts";
 import type { CompareRequest } from "../../src/features/versions/compare-view.ts";
 
 const window = new Window();

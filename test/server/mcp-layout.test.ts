@@ -8,7 +8,7 @@ import { checkDesign, fitDocument, placeNode, stackFrame } from "../../mcp/layou
 import { describeNode, formatTree } from "../../mcp/describe.ts";
 import { exportFlow, exportMockImage, flowOverview, linkLayer, setScreen } from "../../mcp/flow.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
-import type { DesignDoc } from "../../src/core/model.ts";
+import type { DesignDoc } from "../../src/core/design/model.ts";
 
 const script = join(import.meta.dir, "../..", "mcp", "slate-layout.ts");
 

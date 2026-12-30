@@ -234,11 +234,11 @@ links in settings and has a back button to settings):
    - `GET /api/docs/<slug>` - the Markdown of `docs/<slug>.md`.
      Slugs are restricted to `[a-z0-9-]`, so the endpoints can only read files
      inside `docs/`.
-2. `src/exchange/markdown.ts` renders Markdown - headings, paragraphs, fenced and
+2. `src/exchange/documents/markdown.ts` renders Markdown - headings, paragraphs, fenced and
    indented code, nested lists with task items, tables with alignment,
    blockquotes, rules, links, images, autolinks and inline emphasis - always
    HTML-escaped, so a document can never inject markup. Fenced `mermaid`
-   blocks go through `src/exchange/mermaid.ts` (flowcharts, sequence diagrams, pie) and
+   blocks go through `src/exchange/diagrams/mermaid.ts` (flowcharts, sequence diagrams, pie) and
    fall back to code for unsupported diagram types.
 3. `src/features/docs/docs.ts` builds the sidebar, fetches the selected page and renders it
    into the panel; `src/main.ts` adds it to the views of the window.
@@ -255,7 +255,7 @@ written by a company. It is chosen in the panel `Theme and screens`.
 - Light and dark are CSS presets: `:root` holds the light palette,
   `:root[data-theme="dark"]` the dark one, all as custom properties.
 - A custom theme is nine core colors (`bg`, `surface`, `surface-2`, `text`,
-  `muted`, `border`, `accent`, `accent-soft`, `danger`). `src/core/theme.ts` derives
+  `muted`, `border`, `accent`, `accent-soft`, `danger`). `src/core/product/theme.ts` derives
   every dependent variable from them - readable text on the accent, hover
   shades, the grid dots, shadows, hairlines - and applies them inline on
   `<html>`. The panel's color grid edits them live, and the same colors can be
@@ -303,7 +303,7 @@ designs use that the new framework does not have, on which layers, and what the 
 longer offers. Nothing is deleted. The layers stay as designed, but the framework has no look
 for them and the inspector marks them.
 
-Layers are recognized by name, size and content (`src/core/components.ts`): a layer
+Layers are recognized by name, size and content (`src/core/components/components.ts`): a layer
 named `... button`, a small box with one centered label, or a low linked box is
 a button; `... field`, `Search ...` or `Input` is a text field; `Chip`, `Card`,
 `Dialog`, `Table`, `Divider`, `Progress` and the parts of JSONForms controls
@@ -311,7 +311,7 @@ work the same way. Dark or saturated fills become the library's primary color,
 light ones its neutral variant. If the guess is wrong, choose the component in
 the inspector's `Responsive` section, or write `component button` (or
 `component none`) in the file. Fonts are used only when they are installed;
-nothing is downloaded. The styles are in `src/core/looks.ts`.
+nothing is downloaded. The styles are in `src/core/components/looks.ts`.
 
 ## The .slate format
 

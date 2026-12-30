@@ -4,8 +4,8 @@
 import { m } from "../../paraglide/messages.js";
 import { createDialog } from "../../ui/dialog.ts";
 import { el } from "../../ui/dom.ts";
-import type { DesignDoc } from "../../core/model.ts";
-import { compareDesigns, type Comparison, type LayerChange, type ScreenChange } from "../../core/compare.ts";
+import type { DesignDoc } from "../../core/design/model.ts";
+import { compareDesigns, type Comparison, type LayerChange, type ScreenChange } from "../../core/editing/compare.ts";
 import { createScreenPicture } from "../../canvas/screen-picture.ts";
 
 export interface CompareRequest {

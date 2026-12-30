@@ -1,14 +1,14 @@
 // Deterministic local stand-in for the design agent: a small command
 // interpreter over the design document. No LLM and no network.
 
-import { applyCheckFix, designChecks } from "../../core/checks.ts";
+import { applyCheckFix, designChecks } from "../../core/checks/checks.ts";
 import { m } from "../../paraglide/messages.js";
-import type { DesignDoc, DesignNode } from "../../core/model.ts";
-import { cloneNode, createNode, findNode, findParent, insertNode, removeNode, textOfNode, walkNodes } from "../../core/model.ts";
-import { addScreen, addScreenState, rootFrameOf, screenIdOf } from "../../core/flow.ts";
-import { iconLabel, iconName, parseIconRef } from "../../core/icons.ts";
-import { muiIcon } from "../../core/mui-icons.ts";
-import { horizontalRule, verticalRule } from "../../core/viewport.ts";
+import type { DesignDoc, DesignNode } from "../../core/design/model.ts";
+import { cloneNode, createNode, findNode, findParent, insertNode, removeNode, textOfNode, walkNodes } from "../../core/design/model.ts";
+import { addScreen, addScreenState, rootFrameOf, screenIdOf } from "../../core/flow/flow.ts";
+import { iconLabel, iconName, parseIconRef } from "../../core/icons/icons.ts";
+import { muiIcon } from "../../core/icons/mui-icons.ts";
+import { horizontalRule, verticalRule } from "../../core/geometry/viewport.ts";
 
 export interface AgentResult {
   reply: string;

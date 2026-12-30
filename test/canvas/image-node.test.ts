@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { renderMockImage } from "../../src/exchange/export-image.ts";
+import { renderMockImage } from "../../src/exchange/image/export-image.ts";
 
 function setupDom(): Document {
   const window = new Window();
@@ -12,7 +12,7 @@ function setupDom(): Document {
 }
 setupDom();
 const { renderCanvas } = await import("../../src/canvas/canvas.ts");
-const { computeLayout } = await import("../../src/core/layout.ts");
+const { computeLayout } = await import("../../src/core/geometry/layout.ts");
 
 const PICTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z0i8AAAAASUVORK5CYII=";
 

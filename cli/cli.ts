@@ -5,21 +5,21 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
-import type { DesignDoc } from "../src/core/model.ts";
+import type { DesignDoc } from "../src/core/design/model.ts";
 import { parseDesign } from "../src/core/format/parse.ts";
 import { serializeDesign } from "../src/core/format/serialize.ts";
-import { parseWithLibraries } from "../src/core/library.ts";
-import { designChecks, formatChecks, summarizeChecks } from "../src/core/checks.ts";
-import { flowToJson, flowToMermaid, readFlow } from "../src/core/flow.ts";
+import { parseWithLibraries } from "../src/core/format/library.ts";
+import { designChecks, formatChecks, summarizeChecks } from "../src/core/checks/checks.ts";
+import { flowToJson, flowToMermaid, readFlow } from "../src/core/flow/flow.ts";
 import { exportJsonForms, exportJsonFormsBundle, looksLikeUiSchema, parseDataSchema, readJsonFormsBundle } from "../src/core/jsonforms/bundle.ts";
 import { importJsonForms } from "../src/core/jsonforms/nodes.ts";
-import { exportI18n } from "../src/core/edit.ts";
-import { bpmnXml } from "../src/exchange/bpmn.ts";
-import { screenMapOf } from "../src/exchange/screen-map.ts";
-import { messageFiles } from "../src/core/translations.ts";
-import { messagesToJson, messagesToProperties, parseMessagesJson, parseProperties, type Messages } from "../src/core/i18n.ts";
-import { mockFramesFor, renderMockImage } from "../src/exchange/export-image.ts";
-import { renderScreenPng } from "../src/exchange/raster.ts";
+import { exportI18n } from "../src/core/editing/edit.ts";
+import { bpmnXml } from "../src/exchange/diagrams/bpmn.ts";
+import { screenMapOf } from "../src/exchange/diagrams/screen-map.ts";
+import { messageFiles } from "../src/core/texts/translations.ts";
+import { messagesToJson, messagesToProperties, parseMessagesJson, parseProperties, type Messages } from "../src/core/format/i18n.ts";
+import { mockFramesFor, renderMockImage } from "../src/exchange/image/export-image.ts";
+import { renderScreenPng } from "../src/exchange/raster/raster.ts";
 import { loadIcons } from "../workspace/icons.ts";
 
 export interface CliIo {

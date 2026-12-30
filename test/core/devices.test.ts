@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { addDevice, DEFAULT_DEVICES, devices, loadDevices, readDevices, setDevices } from "../../src/core/devices.ts";
-import { roleOf } from "../../src/core/fonts.ts";
+import { addDevice, DEFAULT_DEVICES, devices, loadDevices, readDevices, setDevices } from "../../src/core/design/devices.ts";
+import { roleOf } from "../../src/core/design/fonts.ts";
 import { PreviewSession } from "../../src/canvas/preview.ts";
 
 describe("devices", () => {

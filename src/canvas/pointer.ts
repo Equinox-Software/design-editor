@@ -1,6 +1,6 @@
 // Places in the viewport and on the canvas.
 
-import type { Editor } from "../core/state.ts";
+import type { Editor } from "../core/editing/state.ts";
 import { screenToWorld } from "./canvas.ts";
 
 export interface Point {

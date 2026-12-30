@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { greetWithNews, readNews, showWhatsNew, WHATS_NEW_KEY, type WhatsNewHandle } from "../../src/app/whats-new.ts";
+import { greetWithNews, readNews, showWhatsNew, WHATS_NEW_KEY, type WhatsNewHandle } from "../../src/app/greetings/whats-new.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
 const doc = window.document;

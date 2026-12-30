@@ -1,7 +1,7 @@
 // The versions of a project under its card, with what each changed.
 
 import { type HistoryEntry, listVersions, readFileAt, readVersion, restoreVersion } from "../../api/projects.ts";
-import { highlightHtml } from "../../exchange/highlight.ts";
+import { highlightHtml } from "../../exchange/code/highlight.ts";
 import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox, say } from "../../ui/alert.ts";

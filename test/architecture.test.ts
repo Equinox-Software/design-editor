@@ -90,6 +90,19 @@ describe("architecture", () => {
     expect(wrong).toEqual([]);
   });
 
+  test("topics of a folder do not need each other in a circle", () => {
+    const topics = new Map<string, string[]>();
+    for (const [file, targets] of readImports()) {
+      const [, layer, topic] = /^(src\/(?:core|exchange|app))\/(.+)\/[^/]+$/.exec(file) ?? [];
+      if (!topic) continue;
+      const others = targets
+        .map((target) => dirname(target).replaceAll("\\", "/"))
+        .filter((folder) => folder.startsWith(`${layer}/`) && folder !== `${layer}/${topic}`);
+      topics.set(`${layer}/${topic}`, [...(topics.get(`${layer}/${topic}`) ?? []), ...others]);
+    }
+    expect(findCycle(topics)).toBeNull();
+  });
+
   test("no file imports itself in a circle", () => {
     expect(findCycle(readImports())).toBeNull();
   });
@@ -140,12 +153,12 @@ describe("borders", () => {
       "mcp",
       "cli",
     ]);
-    expect(found).toEqual(["src/core/fonts.ts", "src/core/theme.ts"]);
+    expect(found).toEqual(["src/core/design/fonts.ts", "src/core/product/theme.ts"]);
   });
 
   test("code of the page does not need Bun or Node", () => {
     const found = filesWith(/from "(?:node:|bun)|\bBun\.|\bprocess\.(?:env|cwd|platform)/, ["src"]);
-    expect(found).toEqual(["src/core/icons.ts", "src/exchange/raster.ts"]);
+    expect(found).toEqual(["src/core/icons/icons.ts", "src/exchange/raster/raster.ts"]);
   });
 
   test("the server is asked through src/api", () => {
@@ -154,11 +167,11 @@ describe("borders", () => {
       BROWSER.filter((folder) => folder !== "src/api"),
     );
     expect(found).toEqual([
-      "src/app/share-link.ts",
-      "src/app/theme-panel.ts",
-      "src/app/whats-new.ts",
-      "src/core/fonts.ts",
-      "src/core/icons.ts",
+      "src/app/base/share-link.ts",
+      "src/app/greetings/whats-new.ts",
+      "src/app/panels/theme-panel.ts",
+      "src/core/design/fonts.ts",
+      "src/core/icons/icons.ts",
       "src/features/agent/shared-context.ts",
       "src/features/docs/docs.ts",
       "src/features/document/document-view.ts",

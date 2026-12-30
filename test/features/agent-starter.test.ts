@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { designChecks } from "../../src/core/checks.ts";
-import { createDoc, createNode, findNode } from "../../src/core/model.ts";
+import { designChecks } from "../../src/core/checks/checks.ts";
+import { createDoc, createNode, findNode } from "../../src/core/design/model.ts";
 import { runAgent, STARTER_PROMPTS } from "../../src/features/agent/agent.ts";
 import { createAgentHistory } from "../../src/features/agent/agent-history.ts";
 

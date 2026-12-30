@@ -1,6 +1,6 @@
 // Reads and writes schemas and bundles, and finds what keeps a form from working.
 
-import type { DesignDoc, JsonFormsElement } from "../model.ts";
+import type { DesignDoc, JsonFormsElement } from "../design/model.ts";
 import { isLayoutElement, LAYOUT_TYPES, type Messages, readElements } from "./controls.ts";
 import { boundElements } from "./nodes.ts";
 import { moduleIssues } from "./module-checks.ts";

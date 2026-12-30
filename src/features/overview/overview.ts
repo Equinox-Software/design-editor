@@ -1,8 +1,8 @@
 // What the design uses: components, colors and forms.
 
 import { m } from "../../paraglide/messages.js";
-import type { Editor } from "../../core/state.ts";
-import { usageReport } from "../../exchange/overview.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import { usageReport } from "../../exchange/diagrams/overview.ts";
 import { el } from "../../ui/dom.ts";
 import { fillGradually } from "../../ui/fill.ts";
 import { stale, staleContent } from "../../ui/stale.ts";

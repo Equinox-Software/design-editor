@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { createDoc, createNode, findNode, type DesignDoc } from "../../src/core/model.ts";
-import { Editor, type Tool } from "../../src/core/state.ts";
-import { linkOf } from "../../src/core/flow.ts";
+import { createDoc, createNode, findNode, type DesignDoc } from "../../src/core/design/model.ts";
+import { Editor, type Tool } from "../../src/core/editing/state.ts";
+import { linkOf } from "../../src/core/flow/flow.ts";
 import { pickLayer } from "../../src/canvas/pick-layer.ts";
 import { commitTextEdit } from "../../src/canvas/text-editing.ts";
 import { zoomAt } from "../../src/canvas/actions.ts";

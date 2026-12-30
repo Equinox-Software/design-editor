@@ -8,12 +8,12 @@ import { createProject } from "../../workspace/create.ts";
 import { projectHistory } from "../../workspace/versions.ts";
 import { writeProjectFile } from "../../workspace/save.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
-import { renderMermaid } from "../../src/exchange/mermaid.ts";
-import { navigationDiagram } from "../../src/exchange/report-diagram.ts";
-import { buildReport, type Report, type ReportOptions } from "../../src/exchange/report.ts";
-import { FLOW_PICTURE, markdownToTex, placePicture, reportToTex, tex, type PrintReport } from "../../src/exchange/report-tex.ts";
-import { readFlow } from "../../src/core/flow.ts";
-import { drawScreenMap, mapAround, placeOnMap, screenMapOf, type ScreenMap } from "../../src/exchange/screen-map.ts";
+import { renderMermaid } from "../../src/exchange/diagrams/mermaid.ts";
+import { navigationDiagram } from "../../src/exchange/documents/report-diagram.ts";
+import { buildReport, type Report, type ReportOptions } from "../../src/exchange/documents/report.ts";
+import { FLOW_PICTURE, markdownToTex, placePicture, reportToTex, tex, type PrintReport } from "../../src/exchange/documents/report-tex.ts";
+import { readFlow } from "../../src/core/flow/flow.ts";
+import { drawScreenMap, mapAround, placeOnMap, screenMapOf, type ScreenMap } from "../../src/exchange/diagrams/screen-map.ts";
 
 const DESIGN = `name "Shop & more"
 

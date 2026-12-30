@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { colorToToken, findMatches, freeTokenName, replaceMatches, replaceObstacle } from "../../src/core/find.ts";
-import { createDoc, createNode, type DesignDoc } from "../../src/core/model.ts";
+import { colorToToken, findMatches, freeTokenName, replaceMatches, replaceObstacle } from "../../src/core/editing/find.ts";
+import { createDoc, createNode, type DesignDoc } from "../../src/core/design/model.ts";
 
 function setup(): DesignDoc {
   const doc = createDoc("Shop");

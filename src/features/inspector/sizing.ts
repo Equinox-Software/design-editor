@@ -1,7 +1,7 @@
 // How the selected layer takes its size in a stack.
 
-import type { DesignNode, SizingMode } from "../../core/model.ts";
-import type { Editor } from "../../core/state.ts";
+import type { DesignNode, SizingMode } from "../../core/design/model.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import { el } from "../../ui/dom.ts";
 import { labeledSelect, optionalNumberField, section } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";

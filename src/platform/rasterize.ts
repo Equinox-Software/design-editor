@@ -1,6 +1,6 @@
 // Turns drawn SVG into pixels, for files that cannot hold it.
 
-import { embeddedFont } from "../core/fonts.ts";
+import { embeddedFont } from "../core/design/fonts.ts";
 
 export async function rasterize(svg: string, width: number, height: number, scale: number): Promise<Blob> {
   const styled = svg.replace(/^([^]*?<svg\b[^>]*>)/, `$1<style>${(await embeddedFont()).replaceAll("$", "$$$$")}</style>`);

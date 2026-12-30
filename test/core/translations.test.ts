@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { bpmnXml } from "../../src/exchange/bpmn.ts";
-import { readFlow } from "../../src/core/flow.ts";
+import { bpmnXml } from "../../src/exchange/diagrams/bpmn.ts";
+import { readFlow } from "../../src/core/flow/flow.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { screenMapOf } from "../../src/exchange/screen-map.ts";
+import { screenMapOf } from "../../src/exchange/diagrams/screen-map.ts";
 import {
   addLanguage,
   messageFile,
@@ -18,8 +18,8 @@ import {
   targetLanguages,
   textRows,
   translated,
-} from "../../src/core/translations.ts";
-import { zipFiles } from "../../src/exchange/zip.ts";
+} from "../../src/core/texts/translations.ts";
+import { zipFiles } from "../../src/exchange/documents/zip.ts";
 
 const DESIGN = `name "App"
 language de

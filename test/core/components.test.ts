@@ -1,4 +1,4 @@
-import { createComponentLayer } from "../../src/core/component-layers.ts";
+import { createComponentLayer } from "../../src/core/components/component-layers.ts";
 import { describe, expect, test } from "bun:test";
 import {
   COMPONENTS,
@@ -10,8 +10,8 @@ import {
   missingComponents,
   supportsComponent,
   type Framework,
-} from "../../src/core/components.ts";
-import { createDoc, createNode, type DesignNode } from "../../src/core/model.ts";
+} from "../../src/core/components/components.ts";
+import { createDoc, createNode, type DesignNode } from "../../src/core/design/model.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 

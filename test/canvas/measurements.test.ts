@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { addRulerGuide, moveRulerGuide, removeRulerGuide, spacingMeasurements } from "../../src/core/measurements.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
+import { addRulerGuide, moveRulerGuide, removeRulerGuide, spacingMeasurements } from "../../src/core/geometry/measurements.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
 
 function setupDom(): Document {
   const window = new Window();
@@ -11,7 +11,7 @@ function setupDom(): Document {
 }
 const doc = setupDom();
 const { renderCanvas } = await import("../../src/canvas/canvas.ts");
-const { computeLayout } = await import("../../src/core/layout.ts");
+const { computeLayout } = await import("../../src/core/geometry/layout.ts");
 
 describe("spacing measurements", () => {
   test("measures gaps to the nearest neighbor on every side", () => {

@@ -1,8 +1,8 @@
 // The keyboard on the canvas: one line of the tables below per shortcut.
 
-import { linkOf } from "../core/flow.ts";
-import { findNode, findParent, siblingsOf } from "../core/model.ts";
-import type { Editor, Tool } from "../core/state.ts";
+import { linkOf } from "../core/flow/flow.ts";
+import { findNode, findParent, siblingsOf } from "../core/design/model.ts";
+import type { Editor, Tool } from "../core/editing/state.ts";
 import type { Toast } from "../ui/alert.ts";
 import {
   createArrowKeys,

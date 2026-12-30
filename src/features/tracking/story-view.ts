@@ -4,12 +4,12 @@
 import { m } from "../../paraglide/messages.js";
 import { el } from "../../ui/dom.ts";
 import { alertBox, type Toast } from "../../ui/alert.ts";
-import type { DesignDoc, DesignNode, Story, StoryStep } from "../../core/model.ts";
-import type { Editor } from "../../core/state.ts";
-import { readFlow, screenIdOf, screenStateOf } from "../../core/flow.ts";
+import type { DesignDoc, DesignNode, Story, StoryStep } from "../../core/design/model.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import { readFlow, screenIdOf, screenStateOf } from "../../core/flow/flow.ts";
 import { glyph, glyphButton, showGlyph } from "../../ui/glyphs.ts";
 import { createScreenPicture } from "../../canvas/screen-picture.ts";
-import { createStory, describeWay, findStory, stepAt, stepFrame, stepName, storyGaps } from "../../core/stories.ts";
+import { createStory, describeWay, findStory, stepAt, stepFrame, stepName, storyGaps } from "../../core/flow/stories.ts";
 import { ask } from "../../ui/dialog.ts";
 
 export interface StoryHooks {

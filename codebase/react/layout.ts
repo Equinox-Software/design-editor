@@ -1,6 +1,6 @@
 // Places children in columns, rows and grids.
 
-import { type Border, type BoxShadow, createNode, type DesignNode } from "../../src/core/model.ts";
+import { type Border, type BoxShadow, createNode, type DesignNode } from "../../src/core/design/model.ts";
 import { humanize } from "../../src/core/jsonforms/schema.ts";
 import { type JsxChild, type JsxElement, readObjectExpression } from "./jsx-tree.ts";
 import { attrPrimitive, cleanInline, copyContext, primitiveRaw, type RenderContext, stringAttrText, valueToString } from "./context.ts";

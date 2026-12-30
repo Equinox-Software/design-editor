@@ -1,8 +1,8 @@
 // What the parts of the projects panel share.
 
 import type { CodeDesign, CodeOptions, HistoryEntry, ProjectInfo } from "../../api/projects.ts";
-import type { Framework } from "../../core/components.ts";
-import type { Look } from "../../core/looks.ts";
+import type { Framework } from "../../core/components/components.ts";
+import type { Look } from "../../core/components/looks.ts";
 import type { Toast } from "../../ui/alert.ts";
 import type { Place } from "./file-session.ts";
 

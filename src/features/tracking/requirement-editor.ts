@@ -1,8 +1,8 @@
 // Writing the requirements of the design: a line to add them, and fields to change one.
 
-import type { Requirement } from "../../core/model.ts";
-import { addRequirements, changeRequirement, removeRequirement } from "../../core/requirements.ts";
-import type { Editor } from "../../core/state.ts";
+import type { Requirement } from "../../core/design/model.ts";
+import { addRequirements, changeRequirement, removeRequirement } from "../../core/flow/requirements.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import { m } from "../../paraglide/messages.js";
 import { button, el } from "../../ui/dom.ts";
 import { glyphButton, showGlyph } from "../../ui/glyphs.ts";

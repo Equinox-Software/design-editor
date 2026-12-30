@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import type { ProjectHooks } from "../../src/features/projects/context.ts";
-import { FRAMEWORKS } from "../../src/core/components.ts";
-import { devices } from "../../src/core/devices.ts";
-import { LOOKS } from "../../src/core/looks.ts";
+import { FRAMEWORKS } from "../../src/core/components/components.ts";
+import { devices } from "../../src/core/design/devices.ts";
+import { LOOKS } from "../../src/core/components/looks.ts";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import { getLocale, overwriteGetLocale } from "../../src/paraglide/runtime.js";

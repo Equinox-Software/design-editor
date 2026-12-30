@@ -3,7 +3,7 @@
 // can name inside the workspace or inside one project folder.
 
 import { resolve } from "node:path";
-import type { Framework } from "../src/core/components.ts";
+import type { Framework } from "../src/core/components/components.ts";
 import { codebaseScreens, connectCodebase, disconnectCodebase, drawCodebaseScreens, languageOf } from "../workspace/codebase.ts";
 import { browseFolder, createProject, importCodebaseProject, importFolderProject, importGitProject } from "../workspace/create.ts";
 import { listProjects, listTemplates, type ProjectInfo, projectsRoot, readProjectFile } from "../workspace/files.ts";

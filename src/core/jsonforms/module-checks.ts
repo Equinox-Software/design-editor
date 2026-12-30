@@ -1,7 +1,7 @@
 // Finds what keeps a server-driven module from working: routes without a page,
 // texts and columns without a field, and data the service cannot deliver.
 
-import type { JsonFormsElement } from "../model.ts";
+import type { JsonFormsElement } from "../design/model.ts";
 import { readElements } from "./controls.ts";
 import { optionsOf } from "./form-parts.ts";
 import { isObject, resolveScope } from "./schema.ts";

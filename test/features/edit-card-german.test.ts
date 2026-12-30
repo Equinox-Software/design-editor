@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { componentsFor } from "../../src/core/components.ts";
+import { componentsFor } from "../../src/core/components/components.ts";
 import { elementTypesFor } from "../../src/core/jsonforms/element-types.ts";
-import { createDoc, createNode, type DesignNode } from "../../src/core/model.ts";
-import { Editor } from "../../src/core/state.ts";
+import { createDoc, createNode, type DesignNode } from "../../src/core/design/model.ts";
+import { Editor } from "../../src/core/editing/state.ts";
 import type { renderInspector } from "../../src/features/inspector/inspector.ts";
 import { getLocale, type Locale, overwriteGetLocale } from "../../src/paraglide/runtime.js";
 

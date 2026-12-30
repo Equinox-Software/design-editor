@@ -9,9 +9,9 @@ import { emptyState } from "../../ui/empty.ts";
 import type { Toast } from "../../ui/alert.ts";
 import { safeLocalStorage } from "../../platform/design-storage.ts";
 import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
-import { LANGUAGE, messagesLanguage, parseMessagesJson, parseProperties } from "../../core/i18n.ts";
+import { LANGUAGE, messagesLanguage, parseMessagesJson, parseProperties } from "../../core/format/i18n.ts";
 import { downloadFile } from "../../platform/rasterize.ts";
-import type { Editor } from "../../core/state.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import {
   addLanguage,
   defaultFileLanguage,
@@ -30,8 +30,8 @@ import {
   textRows,
   type MessageFormat,
   type TextRow,
-} from "../../core/translations.ts";
-import { zipFiles } from "../../exchange/zip.ts";
+} from "../../core/texts/translations.ts";
+import { zipFiles } from "../../exchange/documents/zip.ts";
 
 export interface TranslationsView {
   render(): void;

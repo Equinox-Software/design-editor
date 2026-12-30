@@ -3,7 +3,7 @@ import { Window } from "../window.ts";
 
 const page = new Window({ url: "http://localhost/" });
 Object.assign(globalThis, { window: page, document: page.document, location: page.location });
-const { createSheets } = await import("../../src/app/sheets.ts");
+const { createSheets } = await import("../../src/app/shell/sheets.ts");
 
 const PANELS = {
   "left-panel": "layers-toggle",

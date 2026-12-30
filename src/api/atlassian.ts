@@ -1,6 +1,6 @@
 // Jira and Confluence, read through the server the editor was loaded from.
 
-import type { TrackedItem } from "../core/tracking.ts";
+import type { TrackedItem } from "../core/flow/tracking.ts";
 import { apiRequest, sendJson } from "./http.ts";
 
 export interface Connection {

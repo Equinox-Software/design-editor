@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { createDoc, createNode, findNode } from "../../src/core/model.ts";
-import { Editor } from "../../src/core/state.ts";
+import { createDoc, createNode, findNode } from "../../src/core/design/model.ts";
+import { Editor } from "../../src/core/editing/state.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
 const doc = window.document;

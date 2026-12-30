@@ -2,8 +2,8 @@
 
 import { agentInfo } from "../../api/agents.ts";
 import { sendJson } from "../../api/http.ts";
-import { indexPaths } from "../../core/agent-tags.ts";
-import type { Editor } from "../../core/state.ts";
+import { indexPaths } from "../../core/flow/agent-tags.ts";
+import type { Editor } from "../../core/editing/state.ts";
 
 const CONTEXT_DELAY = 500;
 

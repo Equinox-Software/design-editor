@@ -1,8 +1,8 @@
 // Where the selected layer leads.
 
-import { flowOf, linksOf, type Outcome, screenOfNode, setLinks } from "../../core/flow.ts";
-import { type DesignNode, findNode } from "../../core/model.ts";
-import type { Editor } from "../../core/state.ts";
+import { flowOf, linksOf, type Outcome, screenOfNode, setLinks } from "../../core/flow/flow.ts";
+import { type DesignNode, findNode } from "../../core/design/model.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import { el } from "../../ui/dom.ts";
 import { section, selectField } from "../../ui/fields.ts";
 import { showGlyph, type Glyph } from "../../ui/glyphs.ts";

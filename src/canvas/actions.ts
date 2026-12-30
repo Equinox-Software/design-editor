@@ -1,10 +1,10 @@
 // What can be done with the selected layers, from keys, menus and commands.
 
-import { pasteLayers } from "../core/clipboard.ts";
-import { computeLayout } from "../core/layout.ts";
-import { cloneNode, type DesignDoc, type DesignNode, findNode, findParent, insertNode, removeNode, siblingsOf } from "../core/model.ts";
-import type { Editor } from "../core/state.ts";
-import { dropPlace, groupLayers, hideOthers, moveInto, setLayersLocked, showAllLayers, ungroupLayer } from "../core/structure.ts";
+import { pasteLayers } from "../core/editing/clipboard.ts";
+import { computeLayout } from "../core/geometry/layout.ts";
+import { cloneNode, type DesignDoc, type DesignNode, findNode, findParent, insertNode, removeNode, siblingsOf } from "../core/design/model.ts";
+import type { Editor } from "../core/editing/state.ts";
+import { dropPlace, groupLayers, hideOthers, moveInto, setLayersLocked, showAllLayers, ungroupLayer } from "../core/editing/structure.ts";
 import { screenToWorld } from "./canvas.ts";
 import { rootsOf } from "./drags/drag.ts";
 import type { Point } from "./pointer.ts";

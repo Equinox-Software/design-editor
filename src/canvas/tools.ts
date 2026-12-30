@@ -1,10 +1,10 @@
 // What a press on the canvas does while a tool is chosen.
 
-import { DEFAULT_STATE, linksOf, rootFrameOf, screenIdOf, screenStateOf, setLinks } from "../core/flow.ts";
-import { iconName, icons } from "../core/icons.ts";
-import { hitTest, type LayoutEntry } from "../core/layout.ts";
-import { createNode, findNode } from "../core/model.ts";
-import type { Editor, Tool } from "../core/state.ts";
+import { DEFAULT_STATE, linksOf, rootFrameOf, screenIdOf, screenStateOf, setLinks } from "../core/flow/flow.ts";
+import { iconName, icons } from "../core/icons/icons.ts";
+import { hitTest, type LayoutEntry } from "../core/geometry/layout.ts";
+import { createNode, findNode } from "../core/design/model.ts";
+import type { Editor, Tool } from "../core/editing/state.ts";
 import { placeLayer } from "./actions.ts";
 import { startShape } from "./drags/area.ts";
 import type { Drag } from "./drags/drag.ts";

@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { LARGE_DESIGN_LAYERS } from "../../src/core/large-file.ts";
-import { createDoc, createNode, type DesignDoc } from "../../src/core/model.ts";
-import { Editor } from "../../src/core/state.ts";
+import { LARGE_DESIGN_LAYERS } from "../../src/core/design/large-file.ts";
+import { createDoc, createNode, type DesignDoc } from "../../src/core/design/model.ts";
+import { Editor } from "../../src/core/editing/state.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
 Object.assign(globalThis, { window, document: window.document, location: window.location });
-const { createChecks } = await import("../../src/app/checks.ts");
+const { createChecks } = await import("../../src/app/panels/checks.ts");
 
 const tinyText = () => createNode("text", { name: "Tiny", text: "Tiny", fontSize: 4, w: 80, h: 20 });
 

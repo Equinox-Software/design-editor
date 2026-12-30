@@ -1,7 +1,7 @@
 // Draws a screen: picks for every element what it is and hands it to the right part.
 
-import type { Messages } from "../../src/core/i18n.ts";
-import { createNode, type DesignNode } from "../../src/core/model.ts";
+import type { Messages } from "../../src/core/format/i18n.ts";
+import { createNode, type DesignNode } from "../../src/core/design/model.ts";
 import { humanize } from "../../src/core/jsonforms/schema.ts";
 import type { JsxChild, JsxElement, JsxValue } from "./jsx-tree.ts";
 import { renderAvatar, renderChip, renderDivider, renderImage, renderProgress, renderSkeleton, renderSpinner } from "./basics.ts";

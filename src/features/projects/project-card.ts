@@ -1,8 +1,8 @@
 // One project in the list: its designs, settings, code and versions.
 
 import { disconnectCodebase, type ProjectFile, type ProjectInfo, setProjectFramework, setProjectLiveUrl } from "../../api/projects.ts";
-import { type Framework, frameworkLabel, FRAMEWORKS } from "../../core/components.ts";
-import type { Look } from "../../core/looks.ts";
+import { type Framework, frameworkLabel, FRAMEWORKS } from "../../core/components/components.ts";
+import type { Look } from "../../core/components/looks.ts";
 import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { button, el } from "../../ui/dom.ts";

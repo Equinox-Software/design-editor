@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { designSize, isLargeDesign, LARGE_DESIGN_LAYERS, largestScreenLayers, largeDesignSummary } from "../../src/core/large-file.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
+import { designSize, isLargeDesign, LARGE_DESIGN_LAYERS, largestScreenLayers, largeDesignSummary } from "../../src/core/design/large-file.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
 
 describe("large design measurement", () => {
   test("counts layers, screens and tokens and compares with a threshold", () => {

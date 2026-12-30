@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createDoc } from "../../src/core/model.ts";
+import { createDoc } from "../../src/core/design/model.ts";
 import type { PageCapture } from "../../src/shared/live-protocol.ts";
 import { pageMockImage } from "../../src/features/live/live-shot.ts";
 

@@ -1,6 +1,6 @@
 // Reads and writes single values of a .slate line.
 
-import type { NodeLink, Requirement, Story } from "../model.ts";
+import type { NodeLink, Requirement, Story } from "../design/model.ts";
 import { fail, NUMERIC } from "./words.ts";
 
 /**

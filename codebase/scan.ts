@@ -9,9 +9,9 @@ import { drawForm } from "../src/core/jsonforms/form-layout.ts";
 import { drawReactScreen } from "./react/elements.ts";
 import { findReactScreens, type ReactScreen } from "./react/find.ts";
 import { parseUiSchema } from "../src/core/jsonforms/bundle.ts";
-import { createDoc, type DesignDoc, type DesignNode } from "../src/core/model.ts";
+import { createDoc, type DesignDoc, type DesignNode } from "../src/core/design/model.ts";
 import { JavaProject, PAGE_CLASS } from "./java/java-project.ts";
-import { isMessageFile, mergeMessageFiles, messagesLanguage, type Messages } from "../src/core/i18n.ts";
+import { isMessageFile, mergeMessageFiles, messagesLanguage, type Messages } from "../src/core/format/i18n.ts";
 import { PHONE, type Picture, type ScreenSize } from "./java/widgets.ts";
 import { DEFAULT_LOOK, drawPage, type AppLook, type StoredPicture } from "./java/swt-layout.ts";
 

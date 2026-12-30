@@ -53,7 +53,7 @@ icon on reading: `icon mui Home` becomes `icon iconify ic baseline-home`.
 
 ## MUI names
 
-`src/core/mui-icons.ts` translates between MUI and Iconify names. Most follow a
+`src/core/icons/mui-icons.ts` translates between MUI and Iconify names. Most follow a
 rule (`PlayArrow` outlined is `ic:outline-play-arrow`), the rest are in tables:
 spelled-out numbers (`EightK`), and about 60 icons that `ic` lacks under their
 own name. Those use the closest icon of another set, for example `GitHub` is

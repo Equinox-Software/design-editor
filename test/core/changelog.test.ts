@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { itemKeys, parseChangelog, unseenNews } from "../../src/core/changelog.ts";
+import { itemKeys, parseChangelog, unseenNews } from "../../src/core/product/changelog.ts";
 
 const SAMPLE = `# Changelog
 

@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { copyLayers, pasteLayers } from "../../src/core/clipboard.ts";
-import { createInstance, freeComponentName, instancesOf, mastersOf, resetInstance, unlinkInstance } from "../../src/core/instances.ts";
-import { cloneNode, createDoc, createNode, findNode, insertNode, removeNode, walkNodes, type DesignNode } from "../../src/core/model.ts";
-import { Editor } from "../../src/core/state.ts";
+import { copyLayers, pasteLayers } from "../../src/core/editing/clipboard.ts";
+import { createInstance, freeComponentName, instancesOf, mastersOf, resetInstance, unlinkInstance } from "../../src/core/components/instances.ts";
+import { cloneNode, createDoc, createNode, findNode, insertNode, removeNode, walkNodes, type DesignNode } from "../../src/core/design/model.ts";
+import { Editor } from "../../src/core/editing/state.ts";
 
 function setup() {
   const doc = createDoc("Shop");

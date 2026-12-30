@@ -2,8 +2,8 @@
 // checks it and writes it over the one the browser has open.
 
 import { UpdateError } from "../../api/updates.ts";
-import type { ChangelogRelease } from "../../core/changelog.ts";
-import type { PublishedVersion, Version } from "../../core/updates.ts";
+import type { ChangelogRelease } from "../../core/product/changelog.ts";
+import type { PublishedVersion, Version } from "../../core/product/updates.ts";
 import type { PageFile } from "../../platform/page-file.ts";
 import { m } from "../../paraglide/messages.js";
 import { getLocale } from "../../paraglide/runtime.js";

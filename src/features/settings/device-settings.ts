@@ -1,7 +1,7 @@
 // The list of devices in the settings: name and size of each, adding, turning
 // and removing them.
 
-import { addDevice, DEFAULT_DEVICES, DEVICE_LIMITS, devices, KNOWN_DEVICES, sizeText, type DeviceSize } from "../../core/devices.ts";
+import { addDevice, DEFAULT_DEVICES, DEVICE_LIMITS, devices, KNOWN_DEVICES, sizeText, type DeviceSize } from "../../core/design/devices.ts";
 import { m } from "../../paraglide/messages.js";
 import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
 

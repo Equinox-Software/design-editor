@@ -1,4 +1,4 @@
-import { createDoc, createNode, DEVICES, RESIZE_X, RESIZE_Y, type DesignDoc, type DesignNode, type NodeType } from "../src/core/model.ts";
+import { createDoc, createNode, DEVICES, RESIZE_X, RESIZE_Y, type DesignDoc, type DesignNode, type NodeType } from "../src/core/design/model.ts";
 
 /** Numbers that are the same for a seed on every computer (mulberry32). */
 export class Random {

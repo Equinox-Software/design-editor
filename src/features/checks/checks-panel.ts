@@ -1,8 +1,8 @@
 // What the design checks found, and what they looked at.
 
-import type { CheckFinding, CheckKind } from "../../core/checks.ts";
+import type { CheckFinding, CheckKind } from "../../core/checks/checks.ts";
 import { m } from "../../paraglide/messages.js";
-import type { Editor } from "../../core/state.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import { button, el } from "../../ui/dom.ts";
 import { stale, staleContent } from "../../ui/stale.ts";
 import { type FindingActions, issueCard, issuesOf, offersFor } from "./findings.ts";

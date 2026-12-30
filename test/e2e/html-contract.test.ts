@@ -5,13 +5,13 @@ import { readStylesheet } from "../../server/stylesheet.ts";
 import { welcomeDoc } from "../../src/features/projects/welcome.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { computeLayout } from "../../src/core/layout.ts";
-import { renderMockImage } from "../../src/exchange/export-image.ts";
-import { designChecks } from "../../src/core/checks.ts";
-import { THEME_VARS } from "../../src/core/theme.ts";
+import { computeLayout } from "../../src/core/geometry/layout.ts";
+import { renderMockImage } from "../../src/exchange/image/export-image.ts";
+import { designChecks } from "../../src/core/checks/checks.ts";
+import { THEME_VARS } from "../../src/core/product/theme.ts";
 
 const root = join(import.meta.dir, "../..");
-const shell = ["src/main.ts", ...new Bun.Glob("src/app/*.ts").scanSync({ cwd: root })];
+const shell = ["src/main.ts", ...new Bun.Glob("src/app/**/*.ts").scanSync({ cwd: root })];
 const shellCode = (await Promise.all(shell.map((file) => readFile(join(root, file), "utf8")))).join("\n");
 
 describe("index.html and app shell contract", () => {

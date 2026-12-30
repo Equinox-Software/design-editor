@@ -1,8 +1,8 @@
 // One card per problem: what is wrong, where, and the changes that resolve it.
 
-import { applyCheckFix, type CheckFinding, type CheckFix, type CheckRule } from "../../core/checks.ts";
-import { contrastRatio } from "../../core/contrast.ts";
-import { type DesignDoc, resolveColor } from "../../core/model.ts";
+import { applyCheckFix, type CheckFinding, type CheckFix, type CheckRule } from "../../core/checks/checks.ts";
+import { contrastRatio } from "../../core/checks/contrast.ts";
+import { type DesignDoc, resolveColor } from "../../core/design/model.ts";
 import { m } from "../../paraglide/messages.js";
 import { levelIcon } from "../../ui/alert.ts";
 import { button, el } from "../../ui/dom.ts";

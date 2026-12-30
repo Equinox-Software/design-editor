@@ -1,6 +1,6 @@
 // How wide an element would be on its own.
 
-import type { DesignNode } from "../../src/core/model.ts";
+import type { DesignNode } from "../../src/core/design/model.ts";
 import type { JsxChild, JsxElement } from "./jsx-tree.ts";
 import { buttonMetrics, elementIconName, hasButtonClass } from "./buttons.ts";
 import { cleanInline, elementText, normalizeText, type RenderContext, stringAttr, stringAttrText, textParts, valueToString } from "./context.ts";

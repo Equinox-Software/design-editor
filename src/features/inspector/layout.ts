@@ -1,8 +1,8 @@
 // How a frame places the layers in it.
 
-import { clipsContent } from "../../core/layout.ts";
-import { type DesignNode, findNode, type StackAlign, type StackJustify } from "../../core/model.ts";
-import type { Editor } from "../../core/state.ts";
+import { clipsContent } from "../../core/geometry/layout.ts";
+import { type DesignNode, findNode, type StackAlign, type StackJustify } from "../../core/design/model.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import { el } from "../../ui/dom.ts";
 import { checkboxField, inRange, labeledSelect, numberField, section, segmented } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";

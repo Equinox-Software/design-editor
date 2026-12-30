@@ -1,8 +1,8 @@
 // Reads a .slate file. It throws on a malformed one and names the line.
 
-import { LANGUAGE } from "../i18n.ts";
-import { linkInstance, mastersOf, overridesOf, partKeys, rebuildInstance } from "../instances.ts";
-import { type DesignDoc, type DesignNode, IMAGE_URL, type LibraryData } from "../model.ts";
+import { LANGUAGE } from "./i18n.ts";
+import { linkInstance, mastersOf, overridesOf, partKeys, rebuildInstance } from "../components/instances.ts";
+import { type DesignDoc, type DesignNode, IMAGE_URL, type LibraryData } from "../design/model.ts";
 import { parseComment, parseDataSchema, parseStory, parseTranslations, parseUiModule } from "./blocks.ts";
 import { parseNodeHeader, parseProperty, type PartLines } from "./properties.ts";
 import { parseNumber, readQuoted, readRequirement } from "./text.ts";

@@ -1,8 +1,8 @@
 // Copying, pasting and dropping files on the canvas.
 
-import { isDesignFile } from "../core/design-file.ts";
-import { copyLayers } from "../core/clipboard.ts";
-import type { Editor } from "../core/state.ts";
+import { isDesignFile } from "../core/editing/design-file.ts";
+import { copyLayers } from "../core/editing/clipboard.ts";
+import type { Editor } from "../core/editing/state.ts";
 import type { Toast } from "../ui/alert.ts";
 import { deleteSelection, pasteIntoEditor } from "./actions.ts";
 import { importImageFile, importImageFiles } from "./image-import.ts";

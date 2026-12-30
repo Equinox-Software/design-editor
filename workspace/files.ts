@@ -4,8 +4,8 @@ import { readdir, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, join, resolve, sep } from "node:path";
 import { embeddedText } from "./assets.ts";
-import { type Framework, isFramework } from "../src/core/components.ts";
-import { isLook, type Look } from "../src/core/looks.ts";
+import { type Framework, isFramework } from "../src/core/components/components.ts";
+import { isLook, type Look } from "../src/core/components/looks.ts";
 
 export interface ProjectFile {
   /** Path relative to the project folder, forward slashes. */

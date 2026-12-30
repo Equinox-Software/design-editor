@@ -1,7 +1,7 @@
 // What is known at a place of the JSX tree, and reading attributes and texts there.
 
-import type { Messages } from "../../src/core/i18n.ts";
-import type { BoxShadow, DesignNode } from "../../src/core/model.ts";
+import type { Messages } from "../../src/core/format/i18n.ts";
+import type { BoxShadow, DesignNode } from "../../src/core/design/model.ts";
 import { humanize } from "../../src/core/jsonforms/schema.ts";
 import type { JsxChild, JsxElement, JsxValue } from "./jsx-tree.ts";
 import { readStaticTemplate, readStringLiteral } from "./jsx-text.ts";

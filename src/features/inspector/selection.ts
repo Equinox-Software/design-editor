@@ -1,8 +1,8 @@
 // Changes to all selected layers at once.
 
-import { boundsOf, computeLayout, type LayoutEntry } from "../../core/layout.ts";
-import { type DesignDoc, type DesignNode, findNode } from "../../core/model.ts";
-import type { Editor } from "../../core/state.ts";
+import { boundsOf, computeLayout, type LayoutEntry } from "../../core/geometry/layout.ts";
+import { type DesignDoc, type DesignNode, findNode } from "../../core/design/model.ts";
+import type { Editor } from "../../core/editing/state.ts";
 
 /** Changes every selected layer: as one step, or as part of the drag that is going on. */
 export function updateSelected(editor: Editor, mutate: (node: DesignNode) => void): void {

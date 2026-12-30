@@ -1,11 +1,11 @@
 // The picture or icon of the selected layer.
 
-import { DEFAULT_ICON, iconKey, iconLabel, iconName, icons, parseIconRef } from "../../core/icons.ts";
-import { embedImage } from "../../core/image-embed.ts";
-import { type DesignNode, findNode, findParent, type IconRef, IMAGE_URL, type ImageFit, imageOf } from "../../core/model.ts";
-import { isMuiVariant, MUI_VARIANTS, muiIcon, muiNameOf, type MuiVariant } from "../../core/mui-icons.ts";
-import type { Editor } from "../../core/state.ts";
-import { decodeSvgDataUrl, parseSvgLayers } from "../../exchange/svg-import.ts";
+import { DEFAULT_ICON, iconKey, iconLabel, iconName, icons, parseIconRef } from "../../core/icons/icons.ts";
+import { embedImage } from "../../core/design/image-embed.ts";
+import { type DesignNode, findNode, findParent, type IconRef, IMAGE_URL, type ImageFit, imageOf } from "../../core/design/model.ts";
+import { isMuiVariant, MUI_VARIANTS, muiIcon, muiNameOf, type MuiVariant } from "../../core/icons/mui-icons.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import { decodeSvgDataUrl, parseSvgLayers } from "../../exchange/image/svg-import.ts";
 import { el } from "../../ui/dom.ts";
 import { colorField, ghostButton, labeledSelect, numberField, section, selectField, stepInput, textField } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";

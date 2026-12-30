@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { createDoc, createNode, findNode } from "../../src/core/model.ts";
-import { Editor } from "../../src/core/state.ts";
+import { createDoc, createNode, findNode } from "../../src/core/design/model.ts";
+import { Editor } from "../../src/core/editing/state.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
 const doc = window.document;
 Object.assign(globalThis, { window, document: doc, Event: window.Event });
-const { createLargeFileNotice } = await import("../../src/app/large-file.ts");
+const { createLargeFileNotice } = await import("../../src/app/files/large-file.ts");
 
 function memory() {
   const values = new Map<string, string>();

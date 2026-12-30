@@ -17,7 +17,7 @@ import {
   THEME_COLORS,
   THEME_VARS,
   type ThemeState,
-} from "../../src/core/theme.ts";
+} from "../../src/core/product/theme.ts";
 
 const LIGHT_BASE = {
   bg: "#eceae4",

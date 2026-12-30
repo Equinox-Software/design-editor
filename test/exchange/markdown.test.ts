@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { renderMarkdown } from "../../src/exchange/markdown.ts";
+import { renderMarkdown } from "../../src/exchange/documents/markdown.ts";
 
 describe("renderMarkdown", () => {
   test("renders headings by level", () => {

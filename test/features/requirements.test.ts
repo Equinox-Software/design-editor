@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
-import { Editor } from "../../src/core/state.ts";
+import { Editor } from "../../src/core/editing/state.ts";
 
 const DESIGN = `name "Shop"
 requirement "R-1" title "Pay by card" under "Checkout"

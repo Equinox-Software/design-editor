@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import { renderCanvas, screenToWorld, worldToScreen, type CanvasRefs, type RenderOptions } from "../../src/canvas/canvas.ts";
-import { createDoc, createNode, type DesignDoc } from "../../src/core/model.ts";
-import { computeLayout } from "../../src/core/layout.ts";
-import { icons, parseIconSet } from "../../src/core/icons.ts";
+import { createDoc, createNode, type DesignDoc } from "../../src/core/design/model.ts";
+import { computeLayout } from "../../src/core/geometry/layout.ts";
+import { icons, parseIconSet } from "../../src/core/icons/icons.ts";
 import { join } from "node:path";
 
 const materialIcons = parseIconSet(

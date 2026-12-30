@@ -1,8 +1,8 @@
 // Tools that check and change the layout.
 
 import { serializeDesign } from "../src/core/format/serialize.ts";
-import { boundsOf, computeLayout, fitView, type LayoutEntry } from "../src/core/layout.ts";
-import { type DesignDoc, findNode, walkNodes } from "../src/core/model.ts";
+import { boundsOf, computeLayout, fitView, type LayoutEntry } from "../src/core/geometry/layout.ts";
+import { type DesignDoc, findNode, walkNodes } from "../src/core/design/model.ts";
 import { pathOf, rectText, round } from "./describe.ts";
 
 const intersects = (a: LayoutEntry, b: LayoutEntry): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;

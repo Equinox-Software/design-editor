@@ -1,9 +1,9 @@
 // Labelled inputs, as the inspector and other panels show them.
 
-import { contrastRatio } from "../core/contrast.ts";
+import { contrastRatio } from "../core/checks/contrast.ts";
 import { m } from "../paraglide/messages.js";
-import { allTokens, resolveColor, walkNodes } from "../core/model.ts";
-import type { Editor } from "../core/state.ts";
+import { allTokens, resolveColor, walkNodes } from "../core/design/model.ts";
+import type { Editor } from "../core/editing/state.ts";
 import { safeLocalStorage, type StorageLike } from "../platform/design-storage.ts";
 import { button, el } from "./dom.ts";
 import { glyph, glyphButton, showGlyph, type Glyph } from "./glyphs.ts";

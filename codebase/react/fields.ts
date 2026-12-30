@@ -1,6 +1,6 @@
 // Form fields: inputs, selects, checkboxes, switches and sliders.
 
-import { createNode, type DesignNode } from "../../src/core/model.ts";
+import { createNode, type DesignNode } from "../../src/core/design/model.ts";
 import type { JsxElement } from "./jsx-tree.ts";
 import { attrPrimitive, boolAttr, elementText, type RenderContext, stringAttr, stringAttrText } from "./context.ts";
 import { boxStyleOf } from "./style.ts";

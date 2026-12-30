@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { importForm } from "../../mcp/forms.ts";
-import { readFlow } from "../../src/core/flow.ts";
+import { readFlow } from "../../src/core/flow/flow.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { exportJsonFormsBundle, jsonformsIssues, readJsonFormsBundle } from "../../src/core/jsonforms/bundle.ts";
@@ -10,7 +10,7 @@ import { formContext } from "../../src/core/jsonforms/controls.ts";
 import { moduleIcon } from "../../src/core/jsonforms/module-parts.ts";
 import { importJsonForms } from "../../src/core/jsonforms/nodes.ts";
 import { adoptCanvasEdits, bindPage, leadsTo, pageAt, redrawModuleElement, refreshUiModule } from "../../src/core/jsonforms/ui-module.ts";
-import { createNode, type DesignDoc, type DesignNode, type JsonFormsElement, walkNodes } from "../../src/core/model.ts";
+import { createNode, type DesignDoc, type DesignNode, type JsonFormsElement, walkNodes } from "../../src/core/design/model.ts";
 
 interface ModuleFile {
   formatVersion: number;

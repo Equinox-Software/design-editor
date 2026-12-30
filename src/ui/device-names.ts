@@ -1,7 +1,7 @@
 // What the usual devices are called. Devices people named themselves keep their name.
 
-import { DEFAULT_DEVICES } from "../core/devices.ts";
-import type { ViewportPreset } from "../core/viewport.ts";
+import { DEFAULT_DEVICES } from "../core/design/devices.ts";
+import type { ViewportPreset } from "../core/geometry/viewport.ts";
 import { m } from "../paraglide/messages.js";
 
 const NAMES: Readonly<Record<string, readonly [name: () => string, inText: () => string]>> = {

@@ -5,9 +5,9 @@
 import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox } from "../../ui/alert.ts";
-import { embeddedAssets } from "../../core/embedded.ts";
-import { renderMarkdown } from "../../exchange/markdown.ts";
-import { renderMermaid } from "../../exchange/mermaid.ts";
+import { embeddedAssets } from "../../core/design/embedded.ts";
+import { renderMarkdown } from "../../exchange/documents/markdown.ts";
+import { renderMermaid } from "../../exchange/diagrams/mermaid.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 
 interface DocEntry {

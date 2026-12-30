@@ -1,7 +1,7 @@
 // The entries of the changelog, below each other by what kind of news they are.
 
-import type { ChangelogItem, ChangelogRelease } from "../core/changelog.ts";
-import { renderMarkdown } from "../exchange/markdown.ts";
+import type { ChangelogItem, ChangelogRelease } from "../core/product/changelog.ts";
+import { renderMarkdown } from "../exchange/documents/markdown.ts";
 import { m } from "../paraglide/messages.js";
 import { button, el } from "./dom.ts";
 import { type Glyph, glyph } from "./glyphs.ts";

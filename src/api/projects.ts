@@ -1,8 +1,8 @@
 // What the server offers for projects: their designs, versions, settings and
 // the code they belong to. `request` is injectable so tests can fake the server.
 
-import type { Framework } from "../core/components.ts";
-import type { Look } from "../core/looks.ts";
+import type { Framework } from "../core/components/components.ts";
+import type { Look } from "../core/components/looks.ts";
 import { apiRequest, readResponse, sendJson } from "./http.ts";
 
 export interface ProjectFile {

@@ -1,9 +1,9 @@
 // Screenshots of a live page: the whole page or a drawn rectangle, built from
 // the measured capture and rendered with the mock image renderer.
 
-import type { DesignDoc, DesignNode } from "../../core/model.ts";
+import type { DesignDoc, DesignNode } from "../../core/design/model.ts";
 import { screenFromCapture } from "./live-capture.ts";
-import { renderMockImage, type MockImage } from "../../exchange/export-image.ts";
+import { renderMockImage, type MockImage } from "../../exchange/image/export-image.ts";
 
 export interface CaptureArea {
   x: number;

@@ -1,9 +1,9 @@
 // Draws one layer or screen of a design on its own, outside the canvas.
 
-import type { DesignDoc, DesignNode } from "../core/model.ts";
-import { computeLayout, type LayoutEntry } from "../core/layout.ts";
+import type { DesignDoc, DesignNode } from "../core/design/model.ts";
+import { computeLayout, type LayoutEntry } from "../core/geometry/layout.ts";
 import { renderCanvas } from "./canvas.ts";
-import type { Look } from "../core/looks.ts";
+import type { Look } from "../core/components/looks.ts";
 
 export interface ScreenPicture {
   element: HTMLElement;

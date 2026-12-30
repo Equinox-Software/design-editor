@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { designChecks } from "../../src/core/checks.ts";
+import { designChecks } from "../../src/core/checks/checks.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { expectKnown, moreThan, readKnown } from "./known.ts";

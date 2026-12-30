@@ -13,8 +13,8 @@ import {
   type StackAlign,
   type StackJustify,
   type TextRun,
-} from "../model.ts";
-import { isMuiVariant, MUI_VARIANTS, muiIcon } from "../mui-icons.ts";
+} from "../design/model.ts";
+import { isMuiVariant, MUI_VARIANTS, muiIcon } from "../icons/mui-icons.ts";
 import { parseNumber, readQuoted, readTarget, readWholeQuoted } from "./text.ts";
 import { fail, IMAGE_FITS, isNodeType, isOneOf, SIZING_MODES, STACK_ALIGNS, STACK_JUSTIFIES } from "./words.ts";
 

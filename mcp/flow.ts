@@ -1,11 +1,11 @@
 // Tools for screens, links and pictures.
 
-import { DEFAULT_STATE, flowSummary, flowToJson, flowToMermaid, linksOf, readFlow, screenIdOf, screenStateOf, setLinks } from "../src/core/flow.ts";
+import { DEFAULT_STATE, flowSummary, flowToJson, flowToMermaid, linksOf, readFlow, screenIdOf, screenStateOf, setLinks } from "../src/core/flow/flow.ts";
 import { serializeDesign } from "../src/core/format/serialize.ts";
-import { type DesignDoc, findNode } from "../src/core/model.ts";
-import { bpmnXml } from "../src/exchange/bpmn.ts";
-import { mockFramesFor, renderMockImage } from "../src/exchange/export-image.ts";
-import { screenMapOf } from "../src/exchange/screen-map.ts";
+import { type DesignDoc, findNode } from "../src/core/design/model.ts";
+import { bpmnXml } from "../src/exchange/diagrams/bpmn.ts";
+import { mockFramesFor, renderMockImage } from "../src/exchange/image/export-image.ts";
+import { screenMapOf } from "../src/exchange/diagrams/screen-map.ts";
 
 // ---------------------------------------------------------------- flow
 

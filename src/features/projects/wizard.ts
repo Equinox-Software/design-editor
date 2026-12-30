@@ -2,7 +2,7 @@
 // or the code of an app.
 
 import { createProject, importProject, type NewDesign, type ProjectInfo, type ProjectTemplate, setProjectLook } from "../../api/projects.ts";
-import type { Look } from "../../core/looks.ts";
+import type { Look } from "../../core/components/looks.ts";
 import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { say } from "../../ui/alert.ts";

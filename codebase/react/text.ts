@@ -1,8 +1,8 @@
 // Texts and icons.
 
-import { createNode, type DesignNode } from "../../src/core/model.ts";
-import { muiIcon } from "../../src/core/mui-icons.ts";
-import { estimateTextWidth, wrapText } from "../../src/exchange/export-image.ts";
+import { createNode, type DesignNode } from "../../src/core/design/model.ts";
+import { muiIcon } from "../../src/core/icons/mui-icons.ts";
+import { estimateTextWidth, wrapText } from "../../src/exchange/image/export-image.ts";
 import type { JsxElement } from "./jsx-tree.ts";
 import { elementText, formattedMessageText, type RenderContext, stringAttr } from "./context.ts";
 import { type BoxStyle, boxStyleOf, textAlignValue } from "./style.ts";

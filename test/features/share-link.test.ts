@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
-import { Editor } from "../../src/core/state.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
+import { Editor } from "../../src/core/editing/state.ts";
 import { randomDesign } from "../random-design.ts";
 
 const window = new Window({ url: "https://slate.example/app/?viewport=old" });
@@ -19,7 +19,7 @@ for (const [name, value] of Object.entries({ window, document: window.document, 
   Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
 const toasts = document.body.appendChild(document.createElement("div"));
 toasts.id = "toast";
-const { linkedDesign, openShareOptions, shareLink, unpackDesign } = await import("../../src/app/share-link.ts");
+const { linkedDesign, openShareOptions, shareLink, unpackDesign } = await import("../../src/app/base/share-link.ts");
 
 const design = createDoc("Übersicht 🛋️");
 design.root.push(createNode("frame", { name: "Home", w: 300, h: 500 }), createNode("frame", { name: "Cart", x: 400, w: 300, h: 500 }));

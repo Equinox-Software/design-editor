@@ -3,8 +3,8 @@
 import { m } from "../../paraglide/messages.js";
 import { el } from "../../ui/dom.ts";
 import type { Toast } from "../../ui/alert.ts";
-import type { Editor } from "../../core/state.ts";
-import { resolveColor } from "../../core/model.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import { resolveColor } from "../../core/design/model.ts";
 import {
   colorToToken,
   findMatches,
@@ -15,7 +15,7 @@ import {
   type FindKind,
   type FindMatch,
   type FindQuery,
-} from "../../core/find.ts";
+} from "../../core/editing/find.ts";
 import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
 
 export interface FindView {

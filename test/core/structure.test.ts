@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { copyLayers, pasteLayers } from "../../src/core/clipboard.ts";
+import { copyLayers, pasteLayers } from "../../src/core/editing/clipboard.ts";
 import { pickLayer } from "../../src/canvas/pick-layer.ts";
-import { computeLayout } from "../../src/core/layout.ts";
-import { Editor } from "../../src/core/state.ts";
-import { cloneNode, createDoc, createNode, findNode, type DesignDoc, type DesignNode } from "../../src/core/model.ts";
-import { distributeLayers, dropPlace, groupLayers, moveInto, similarLayers, topMostIds, ungroupLayer } from "../../src/core/structure.ts";
+import { computeLayout } from "../../src/core/geometry/layout.ts";
+import { Editor } from "../../src/core/editing/state.ts";
+import { cloneNode, createDoc, createNode, findNode, type DesignDoc, type DesignNode } from "../../src/core/design/model.ts";
+import { distributeLayers, dropPlace, groupLayers, moveInto, similarLayers, topMostIds, ungroupLayer } from "../../src/core/editing/structure.ts";
 
 function setup() {
   const a = createNode("rect", { name: "A", x: 10, y: 10, w: 20, h: 20, fill: "@accent" });

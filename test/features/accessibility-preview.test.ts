@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
-import { Editor } from "../../src/core/state.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
+import { Editor } from "../../src/core/editing/state.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
 const doc = window.document;
 Object.assign(globalThis, { window, document: doc, Event: window.Event, KeyboardEvent: window.KeyboardEvent });
-const { createAccessibilityPreview } = await import("../../src/app/accessibility-preview.ts");
+const { createAccessibilityPreview } = await import("../../src/app/panels/accessibility-preview.ts");
 
 describe("accessibility preview panel", () => {
   test("shows focus stops, jumps to layers, steps through stops and closes with Escape", () => {

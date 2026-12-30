@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { createDoc, createNode, findNode } from "../../src/core/model.ts";
-import { Editor } from "../../src/core/state.ts";
-import { designChecks } from "../../src/core/checks.ts";
+import { createDoc, createNode, findNode } from "../../src/core/design/model.ts";
+import { Editor } from "../../src/core/editing/state.ts";
+import { designChecks } from "../../src/core/checks/checks.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
 const doc = window.document;
@@ -34,9 +34,9 @@ const { renderChecks } = await import("../../src/features/checks/checks-panel.ts
 const { renderLayers } = await import("../../src/features/layers/layers.ts");
 const { renderComments } = await import("../../src/features/comments/comments.ts");
 const { colorField, rememberColor, recentColors, documentColors } = await import("../../src/ui/fields.ts");
-const { createSelectionToolbar } = await import("../../src/app/selection-toolbar.ts");
-const { createSaveStatus } = await import("../../src/app/save-status.ts");
-const { shareDoc } = await import("../../src/app/share-link.ts");
+const { createSelectionToolbar } = await import("../../src/app/shell/selection-toolbar.ts");
+const { createSaveStatus } = await import("../../src/app/files/save-status.ts");
+const { shareDoc } = await import("../../src/app/base/share-link.ts");
 const { createPreview } = await import("../../src/canvas/preview.ts");
 
 const div = (): HTMLElement => doc.createElement("div");

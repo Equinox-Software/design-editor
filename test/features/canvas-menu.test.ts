@@ -1,15 +1,15 @@
 import { beforeEach, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import type { Actions } from "../../src/app/actions.ts";
+import type { Actions } from "../../src/app/commands/actions.ts";
 import { layersAt } from "../../src/canvas/tools.ts";
-import { createDoc, createNode, findNode } from "../../src/core/model.ts";
-import { Editor } from "../../src/core/state.ts";
+import { createDoc, createNode, findNode } from "../../src/core/design/model.ts";
+import { Editor } from "../../src/core/editing/state.ts";
 import type { MenuItem } from "../../src/ui/menu.ts";
 
 const page = new Window({ url: "http://localhost/" });
 Object.assign(globalThis, { window: page, document: page.document, location: page.location });
 page.document.body.innerHTML = '<div id="toast"></div>';
-const { canvasItems, screenItems } = await import("../../src/app/canvas-menu.ts");
+const { canvasItems, screenItems } = await import("../../src/app/commands/canvas-menu.ts");
 
 const label = createNode("text", { name: "Label", text: "Go", x: 0, y: 0, w: 80, h: 20 });
 const button = createNode("frame", { name: "Button", x: 10, y: 10, w: 80, h: 20, children: [label] });

@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { inflateSync } from "node:zlib";
-import { icons } from "../../src/core/icons.ts";
-import { createDoc, createNode, type DesignNode } from "../../src/core/model.ts";
-import { parseTransform, transformPoint } from "../../src/exchange/affine.ts";
-import { fillCoverage } from "../../src/exchange/fill-coverage.ts";
-import { pathContours, type Contour } from "../../src/exchange/path-contours.ts";
-import { paintIcon } from "../../src/exchange/raster-icon.ts";
-import { renderScreenPng } from "../../src/exchange/raster.ts";
-import { strokeOutline } from "../../src/exchange/stroke-outline.ts";
+import { icons } from "../../src/core/icons/icons.ts";
+import { createDoc, createNode, type DesignNode } from "../../src/core/design/model.ts";
+import { parseTransform, transformPoint } from "../../src/exchange/raster/affine.ts";
+import { fillCoverage } from "../../src/exchange/raster/fill-coverage.ts";
+import { pathContours, type Contour } from "../../src/exchange/raster/path-contours.ts";
+import { paintIcon } from "../../src/exchange/raster/raster-icon.ts";
+import { renderScreenPng } from "../../src/exchange/raster/raster.ts";
+import { strokeOutline } from "../../src/exchange/raster/stroke-outline.ts";
 
 const contoursOf = (data: string): Contour[] => pathContours(data, 0.01)!;
 const pointsOf = (data: string): Contour["points"] => contoursOf(data)[0].points;

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { copyLayers, pasteLayers } from "../../src/core/clipboard.ts";
-import { createDoc, createNode, findNode, walkNodes } from "../../src/core/model.ts";
+import { copyLayers, pasteLayers } from "../../src/core/editing/clipboard.ts";
+import { createDoc, createNode, findNode, walkNodes } from "../../src/core/design/model.ts";
 
 const PICTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z0i8AAAAASUVORK5CYII=";
 

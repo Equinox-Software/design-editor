@@ -1,10 +1,10 @@
 // The tree of layers.
 
-import { linksOf } from "../../core/flow.ts";
+import { linksOf } from "../../core/flow/flow.ts";
 import { m } from "../../paraglide/messages.js";
-import type { ListedLayer } from "../../core/layer-drop.ts";
-import { type DesignNode, findNode, walkNodes } from "../../core/model.ts";
-import type { Editor } from "../../core/state.ts";
+import type { ListedLayer } from "../../core/editing/layer-drop.ts";
+import { type DesignNode, findNode, walkNodes } from "../../core/design/model.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import { el } from "../../ui/dom.ts";
 import { glyph, glyphButton } from "../../ui/glyphs.ts";
 import { selectionKey, stale } from "../../ui/stale.ts";

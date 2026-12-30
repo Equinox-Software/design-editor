@@ -2,7 +2,7 @@
 // while somebody types, and also takes a key, a link or a JQL query.
 
 import { type FoundSource, searchSources } from "../../api/atlassian.ts";
-import { parseSource, sourceText } from "../../core/tracking.ts";
+import { parseSource, sourceText } from "../../core/flow/tracking.ts";
 import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { el } from "../../ui/dom.ts";

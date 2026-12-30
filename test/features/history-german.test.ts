@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import { stepTexts } from "../../src/app/step-texts.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
-import { Editor } from "../../src/core/state.ts";
-import { ENGLISH_STEPS } from "../../src/core/step-texts.ts";
+import { stepTexts } from "../../src/app/base/step-texts.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
+import { Editor } from "../../src/core/editing/state.ts";
+import { ENGLISH_STEPS } from "../../src/core/editing/step-texts.ts";
 import { getLocale, type Locale, overwriteGetLocale } from "../../src/paraglide/runtime.js";
 
 type AnyText = (value: unknown) => string;

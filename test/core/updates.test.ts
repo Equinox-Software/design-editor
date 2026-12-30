@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { isBranchName, isNewer, readPublished, updateAddress } from "../../src/core/updates.ts";
+import { isBranchName, isNewer, readPublished, updateAddress } from "../../src/core/product/updates.ts";
 
 test("a repository tells where a page can read its files", () => {
   const address = (url: string, branch = "web"): string | null => updateAddress({ url, branch }, "version.json");

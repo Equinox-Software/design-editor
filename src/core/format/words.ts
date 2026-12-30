@@ -1,7 +1,7 @@
 // The words of .slate files: layer types, properties and their values.
 
-import { COMPONENTS } from "../components.ts";
-import { DEVICES, type ImageFit, type NodeType, RESIZE_X, RESIZE_Y, type SizingMode, type StackAlign, type StackJustify } from "../model.ts";
+import { COMPONENTS } from "../components/components.ts";
+import { DEVICES, type ImageFit, type NodeType, RESIZE_X, RESIZE_Y, type SizingMode, type StackAlign, type StackJustify } from "../design/model.ts";
 
 const NODE_TYPES: readonly NodeType[] = ["frame", "rect", "ellipse", "text", "icon", "image"];
 export const SIZING_MODES: readonly SizingMode[] = ["fixed", "fill", "hug"];

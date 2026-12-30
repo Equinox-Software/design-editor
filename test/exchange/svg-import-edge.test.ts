@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { parseSvgLayers } from "../../src/exchange/svg-import.ts";
+import { parseSvgLayers } from "../../src/exchange/image/svg-import.ts";
 
 describe("SVG import edge cases", () => {
   test("respects text-anchor, style attributes and transform chains", () => {

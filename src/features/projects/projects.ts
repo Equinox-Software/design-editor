@@ -2,7 +2,7 @@
 // server: the tab lists projects, opens their files and follows the active one.
 
 import { listProjects, type ProjectInfo, type ProjectsPayload, readProjectFile, setProjectLook } from "../../api/projects.ts";
-import type { Look } from "../../core/looks.ts";
+import type { Look } from "../../core/components/looks.ts";
 import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox } from "../../ui/alert.ts";

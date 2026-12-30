@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
-import { Editor } from "../../src/core/state.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
+import { Editor } from "../../src/core/editing/state.ts";
 
 const window = new Window();
 (globalThis as unknown as { document: Document }).document = window.document;

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { Window } from "../window.ts";
 import type { UpdateError } from "../../src/api/updates.ts";
 import { downloadVersion, readNewest } from "../../src/api/updates.ts";
-import { buildMark, type PublishedVersion } from "../../src/core/updates.ts";
+import { buildMark, type PublishedVersion } from "../../src/core/product/updates.ts";
 import type { PageFile } from "../../src/platform/page-file.ts";
 import { pathOf } from "../../src/platform/page-file.ts";
 

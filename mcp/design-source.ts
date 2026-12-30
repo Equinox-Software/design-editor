@@ -2,12 +2,12 @@
 
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { readEditorContext } from "../workspace/editor-context.ts";
-import { describeLayers, tasksOf } from "../src/core/agent-tags.ts";
+import { describeLayers, tasksOf } from "../src/core/flow/agent-tags.ts";
 import { parseDesign } from "../src/core/format/parse.ts";
 import { serializeDesign } from "../src/core/format/serialize.ts";
-import { computeLayout } from "../src/core/layout.ts";
-import { parseWithLibraries } from "../src/core/library.ts";
-import { type DesignDoc, type DesignNode, findNode } from "../src/core/model.ts";
+import { computeLayout } from "../src/core/geometry/layout.ts";
+import { parseWithLibraries } from "../src/core/format/library.ts";
+import { type DesignDoc, type DesignNode, findNode } from "../src/core/design/model.ts";
 import { expandHome, listProjects, projectsRoot } from "../workspace/files.ts";
 import { contentVersion, writeProjectFile } from "../workspace/save.ts";
 

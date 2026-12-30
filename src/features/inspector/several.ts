@@ -1,9 +1,9 @@
 // What several selected layers have in common.
 
 import { deleteSelection, groupSelection } from "../../canvas/actions.ts";
-import { type DesignNode, findNode } from "../../core/model.ts";
-import type { Editor } from "../../core/state.ts";
-import { distributeLayers } from "../../core/structure.ts";
+import { type DesignNode, findNode } from "../../core/design/model.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import { distributeLayers } from "../../core/editing/structure.ts";
 import { el } from "../../ui/dom.ts";
 import { colorField, glyphAction, inRange, numberField, opacityField, section, stepInput } from "../../ui/fields.ts";
 import { glyph, type Glyph, glyphButton } from "../../ui/glyphs.ts";

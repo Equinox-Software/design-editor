@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { compareDesigns } from "../../src/core/compare.ts";
+import { compareDesigns } from "../../src/core/editing/compare.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import type { HistoryEntry } from "../../src/api/projects.ts";
-import { Editor } from "../../src/core/state.ts";
+import { Editor } from "../../src/core/editing/state.ts";
 
 const window = new Window();
 Object.assign(globalThis, { window, document: window.document });

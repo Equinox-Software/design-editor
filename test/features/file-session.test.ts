@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { Editor } from "../../src/core/state.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
+import { Editor } from "../../src/core/editing/state.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
 import { fingerprint, createFileSession, storedFile } from "../../src/features/projects/file-session.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });

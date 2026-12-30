@@ -1,7 +1,7 @@
 // Reads what stands beside the layers: data schemas, comments and user stories.
 
-import { type Comment, type CommentReply, type DesignDoc, newCommentId, nextId, OWN_AUTHOR, type Story, type UiModuleMeta } from "../model.ts";
-import { LANGUAGE } from "../i18n.ts";
+import { type Comment, type CommentReply, type DesignDoc, newCommentId, nextId, OWN_AUTHOR, type Story, type UiModuleMeta } from "../design/model.ts";
+import { LANGUAGE } from "./i18n.ts";
 import { braceDepth, parseNumber, readQuoted, readStoryLine } from "./text.ts";
 import { fail } from "./words.ts";
 

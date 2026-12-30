@@ -1,6 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { createFeatureHints, FEATURE_HINTS, HINTS_STORAGE_KEY, loadHintState, markHintSeen, resetHints, skipAllHints } from "../../src/app/feature-hints.ts";
+import {
+  createFeatureHints,
+  FEATURE_HINTS,
+  HINTS_STORAGE_KEY,
+  loadHintState,
+  markHintSeen,
+  resetHints,
+  skipAllHints,
+} from "../../src/app/greetings/feature-hints.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
 const doc = window.document;

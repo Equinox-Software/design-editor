@@ -1,6 +1,6 @@
 // The lines of the settings about newer versions of the page.
 
-import type { UpdateSource } from "../../core/updates.ts";
+import type { UpdateSource } from "../../core/product/updates.ts";
 import { m } from "../../paraglide/messages.js";
 import { say } from "../../ui/alert.ts";
 import { button, el } from "../../ui/dom.ts";

@@ -1,10 +1,10 @@
 // Puts picture files on the canvas.
 
-import { embedImage } from "../core/image-embed.ts";
-import { createNode } from "../core/model.ts";
-import type { Editor } from "../core/state.ts";
-import { dropPlace, moveInto } from "../core/structure.ts";
-import { importSvgIntoDoc, parseSvgLayers } from "../exchange/svg-import.ts";
+import { embedImage } from "../core/design/image-embed.ts";
+import { createNode } from "../core/design/model.ts";
+import type { Editor } from "../core/editing/state.ts";
+import { dropPlace, moveInto } from "../core/editing/structure.ts";
+import { importSvgIntoDoc, parseSvgLayers } from "../exchange/image/svg-import.ts";
 import { screenToWorld } from "./canvas.ts";
 import type { Point } from "./pointer.ts";
 import { m } from "../paraglide/messages.js";

@@ -1,8 +1,8 @@
 // Draws the colored text, the marks and the line numbers behind a textarea.
 // Only the lines on screen are drawn, so a design of any size stays quick.
 
-import type { Problem, Selection } from "../../exchange/code-text.ts";
-import { START, tokenizeLine, tokensToHtml, type Language, type LineState } from "../../exchange/highlight.ts";
+import type { Problem, Selection } from "../../exchange/code/code-text.ts";
+import { START, tokenizeLine, tokensToHtml, type Language, type LineState } from "../../exchange/code/highlight.ts";
 import { escapeHtml } from "../../shared/text.ts";
 import { el } from "../../ui/dom.ts";
 

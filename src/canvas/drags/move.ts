@@ -1,10 +1,10 @@
 // Moves the selected layers, within their parent or into another one.
 
-import { spacingMeasurements } from "../../core/measurements.ts";
-import { type DesignNode, findNode } from "../../core/model.ts";
-import { boxOf, snapBox, snapTargets } from "../../core/snap.ts";
-import type { Editor } from "../../core/state.ts";
-import { canChangeParent, dropPlace, moveInto, topMostIds } from "../../core/structure.ts";
+import { spacingMeasurements } from "../../core/geometry/measurements.ts";
+import { type DesignNode, findNode } from "../../core/design/model.ts";
+import { boxOf, snapBox, snapTargets } from "../../core/geometry/snap.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import { canChangeParent, dropPlace, moveInto, topMostIds } from "../../core/editing/structure.ts";
 import type { Point } from "../pointer.ts";
 import { type Drag, rootsOf } from "./drag.ts";
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { boundsOf, childPositions, computeLayout, fitView, hitTest, updateLayout } from "../../src/core/layout.ts";
-import { createDoc, createNode, type DesignDoc, type DesignNode } from "../../src/core/model.ts";
+import { boundsOf, childPositions, computeLayout, fitView, hitTest, updateLayout } from "../../src/core/geometry/layout.ts";
+import { createDoc, createNode, type DesignDoc, type DesignNode } from "../../src/core/design/model.ts";
 
 function docWith(...nodes: DesignNode[]): DesignDoc {
   const doc = createDoc("layout");

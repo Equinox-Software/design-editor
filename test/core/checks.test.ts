@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { designChecks } from "../../src/core/checks.ts";
-import { contrastRatio } from "../../src/core/contrast.ts";
+import { designChecks } from "../../src/core/checks/checks.ts";
+import { contrastRatio } from "../../src/core/checks/contrast.ts";
 import { searchCommands } from "../../src/ui/commands.ts";
-import { componentOf } from "../../src/core/components.ts";
+import { componentOf } from "../../src/core/components/components.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { createDoc, createNode, type DesignNode } from "../../src/core/model.ts";
+import { createDoc, createNode, type DesignNode } from "../../src/core/design/model.ts";
 
 function checksFor(...children: DesignNode[]) {
   const doc = createDoc();

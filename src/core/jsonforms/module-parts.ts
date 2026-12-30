@@ -1,7 +1,7 @@
 // Draws the elements a server-driven module adds to JSONForms: buttons, icons, pictures and tables with columns.
 
-import { isMuiVariant, muiIcon } from "../mui-icons.ts";
-import { createNode, type DesignNode, type IconRef, type JsonFormsElement } from "../model.ts";
+import { isMuiVariant, muiIcon } from "../icons/mui-icons.ts";
+import { createNode, type DesignNode, type IconRef, type JsonFormsElement } from "../design/model.ts";
 import { type FormContext, type Messages, translate } from "./controls.ts";
 import { COLORS, line, optionsOf, plainFrame, text } from "./form-parts.ts";
 import { choicesOf, humanize, isObject, resolveScope } from "./schema.ts";

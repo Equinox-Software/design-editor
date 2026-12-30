@@ -2,9 +2,9 @@
 // Jira and Confluence, and which layers cover it.
 
 import { isAbsolute, relative, resolve, sep } from "node:path";
-import { type DesignDoc, type DesignNode, findNode, walkNodes } from "../src/core/model.ts";
-import { addRequirements, isOwnRequirement, linkable, ownItems } from "../src/core/requirements.ts";
-import { addReference, coverageOf, groupItems, isReference, parseSource, removeReference, sourceText, type TrackedItem } from "../src/core/tracking.ts";
+import { type DesignDoc, type DesignNode, findNode, walkNodes } from "../src/core/design/model.ts";
+import { addRequirements, isOwnRequirement, linkable, ownItems } from "../src/core/flow/requirements.ts";
+import { addReference, coverageOf, groupItems, isReference, parseSource, removeReference, sourceText, type TrackedItem } from "../src/core/flow/tracking.ts";
 import { AtlassianClient } from "../workspace/atlassian-client.ts";
 import { readSignIn, readSources, signInFile, SourceCache } from "../workspace/atlassian.ts";
 import { expandHome, projectsRoot, readProject } from "../workspace/files.ts";

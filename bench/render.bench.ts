@@ -13,11 +13,11 @@ const window = new Window();
 Object.assign(globalThis, { window, document: window.document });
 
 const { renderCanvas } = await import("../src/canvas/canvas.ts");
-const { createDoc, createNode, resolveColor } = await import("../src/core/model.ts");
-const { computeLayout, updateLayout } = await import("../src/core/layout.ts");
-const { Editor } = await import("../src/core/state.ts");
-const { designChecks } = await import("../src/core/checks.ts");
-const { estimateTextWidth, wrapText } = await import("../src/core/text-metrics.ts");
+const { createDoc, createNode, resolveColor } = await import("../src/core/design/model.ts");
+const { computeLayout, updateLayout } = await import("../src/core/geometry/layout.ts");
+const { Editor } = await import("../src/core/editing/state.ts");
+const { designChecks } = await import("../src/core/checks/checks.ts");
+const { estimateTextWidth, wrapText } = await import("../src/core/design/text-metrics.ts");
 const { parseDesign } = await import("../src/core/format/parse.ts");
 const { serializeDesign } = await import("../src/core/format/serialize.ts");
 const { renderChecks } = await import("../src/features/checks/checks-panel.ts");

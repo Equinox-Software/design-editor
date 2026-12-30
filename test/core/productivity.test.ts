@@ -1,14 +1,14 @@
 import { describe, expect, test } from "bun:test";
-import { applyCheckFix, designChecks } from "../../src/core/checks.ts";
+import { applyCheckFix, designChecks } from "../../src/core/checks/checks.ts";
 import { pickLayer } from "../../src/canvas/pick-layer.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { computeLayout, hitTest } from "../../src/core/layout.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
-import { Editor } from "../../src/core/state.ts";
-import { copyStyle, pasteStyle } from "../../src/core/style-clipboard.ts";
-import { hideOthers, setLayersLocked, showAllLayers } from "../../src/core/structure.ts";
-import { inferActionLabel } from "../../src/core/history.ts";
+import { computeLayout, hitTest } from "../../src/core/geometry/layout.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
+import { Editor } from "../../src/core/editing/state.ts";
+import { copyStyle, pasteStyle } from "../../src/core/editing/style-clipboard.ts";
+import { hideOthers, setLayersLocked, showAllLayers } from "../../src/core/editing/structure.ts";
+import { inferActionLabel } from "../../src/core/editing/history.ts";
 import { DOCUMENT_PRESETS, presetChoice } from "../../src/features/document/document-view.ts";
 
 describe("actionable checks", () => {

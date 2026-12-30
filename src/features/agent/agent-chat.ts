@@ -1,10 +1,10 @@
 // The chat of the agent panel, with the changes an agent suggests.
 
-import { findNode, type DesignDoc } from "../../core/model.ts";
+import { findNode, type DesignDoc } from "../../core/design/model.ts";
 import { m } from "../../paraglide/messages.js";
-import type { Editor } from "../../core/state.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import type { ThreadInfo } from "../../api/agents.ts";
-import { renderMarkdown } from "../../exchange/markdown.ts";
+import { renderMarkdown } from "../../exchange/documents/markdown.ts";
 import type { Toast } from "../../ui/alert.ts";
 import { button, el } from "../../ui/dom.ts";
 import { applyAgentChanges, kindLabel, type AgentChange } from "./agent-diff.ts";

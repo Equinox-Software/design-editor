@@ -4,11 +4,11 @@
 import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import type { Toast } from "../../ui/alert.ts";
-import type { Editor, OpenFile } from "../../core/state.ts";
+import type { Editor, OpenFile } from "../../core/editing/state.ts";
 import { parseDesign } from "../../core/format/parse.ts";
 import { serializeDesign } from "../../core/format/serialize.ts";
-import { parseWithLibraries } from "../../core/library.ts";
-import type { DesignDoc } from "../../core/model.ts";
+import { parseWithLibraries } from "../../core/format/library.ts";
+import type { DesignDoc } from "../../core/design/model.ts";
 import { ask } from "../../ui/dialog.ts";
 import { SaveConflict } from "../../api/http.ts";
 import { readProjectFile, saveProjectFile } from "../../api/projects.ts";

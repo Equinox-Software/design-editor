@@ -1,6 +1,6 @@
 // The plain layers forms are drawn with, in the colors of the Material renderers.
 
-import { createNode, type DesignNode, type JsonFormsElement } from "../model.ts";
+import { createNode, type DesignNode, type JsonFormsElement } from "../design/model.ts";
 import { isObject } from "./schema.ts";
 
 export const COLORS = { ink: "#1B1B1A", label: "#666666", line: "#949494", bar: "#EEEEEE", rule: "#E0E0E0", accent: "#00456C" };

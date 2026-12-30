@@ -8,7 +8,7 @@ import { parseJava, type JavaFile } from "./parser.ts";
 import { JavaUi } from "./java-ui.ts";
 import { PHONE, type JavaSources, type PageResult, type ScreenSize } from "./widgets.ts";
 import { naturalSize } from "./swt-layout.ts";
-import { mergeMessageFiles, parseProperties } from "../../src/core/i18n.ts";
+import { mergeMessageFiles, parseProperties } from "../../src/core/format/i18n.ts";
 
 export { parseProperties };
 

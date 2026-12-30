@@ -17,7 +17,7 @@ import {
   typeCharacter,
   type Edit,
   type Selection,
-} from "../../src/exchange/code-text.ts";
+} from "../../src/exchange/code/code-text.ts";
 import { uiSchemaValues } from "../../src/core/jsonforms/controls.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";

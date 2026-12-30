@@ -1,9 +1,9 @@
 // How the selected layer behaves at other viewport sizes.
 
-import { componentLabel, componentOf, componentsFor, type Framework, frameworkLabel, supportsComponent } from "../../core/components.ts";
-import { type DesignNode, DEVICES, findParent, RESIZE_X, RESIZE_Y, type ResizeRule } from "../../core/model.ts";
-import type { Editor } from "../../core/state.ts";
-import { horizontalRule, verticalRule } from "../../core/viewport.ts";
+import { componentLabel, componentOf, componentsFor, type Framework, frameworkLabel, supportsComponent } from "../../core/components/components.ts";
+import { type DesignNode, DEVICES, findParent, RESIZE_X, RESIZE_Y, type ResizeRule } from "../../core/design/model.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import { horizontalRule, verticalRule } from "../../core/geometry/viewport.ts";
 import { el } from "../../ui/dom.ts";
 import { deviceInText, deviceName } from "../../ui/device-names.ts";
 import { section, selectField } from "../../ui/fields.ts";

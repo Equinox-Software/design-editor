@@ -1,7 +1,7 @@
 // A short session history of what the agent changed, so a request can be
 // inspected, jumped to and undone without digging through the global undo stack.
 
-import type { DesignDoc } from "../../core/model.ts";
+import type { DesignDoc } from "../../core/design/model.ts";
 import { m } from "../../paraglide/messages.js";
 import { applyAgentChanges, diffDocuments, type AgentChange } from "./agent-diff.ts";
 

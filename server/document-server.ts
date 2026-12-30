@@ -14,9 +14,9 @@ import { projectsRoot } from "../workspace/files.ts";
 import { findLatex } from "../workspace/tools.ts";
 import { parseDesign } from "../src/core/format/parse.ts";
 import { serializeDesign } from "../src/core/format/serialize.ts";
-import { FONT_ROLES, isFontData, type FontRole } from "../src/core/fonts.ts";
-import type { MapArea } from "../src/exchange/screen-map.ts";
-import { reportToTex, type PageMarks, type PrintFonts, type PrintPicture, type PrintReport } from "../src/exchange/report-tex.ts";
+import { FONT_ROLES, isFontData, type FontRole } from "../src/core/design/fonts.ts";
+import type { MapArea } from "../src/exchange/diagrams/screen-map.ts";
+import { reportToTex, type PageMarks, type PrintFonts, type PrintPicture, type PrintReport } from "../src/exchange/documents/report-tex.ts";
 
 export interface DocumentRequest {
   report: PrintReport;

@@ -1,10 +1,10 @@
 // Drags that span a box on the canvas: selecting what it touches, or drawing a
 // new shape.
 
-import type { Bounds } from "../../core/layout.ts";
-import { createNode } from "../../core/model.ts";
-import type { Editor } from "../../core/state.ts";
-import { topMostIds } from "../../core/structure.ts";
+import type { Bounds } from "../../core/geometry/layout.ts";
+import { createNode } from "../../core/design/model.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import { topMostIds } from "../../core/editing/structure.ts";
 import { placeLayer } from "../actions.ts";
 import { screenToWorld, worldToScreen } from "../canvas.ts";
 import type { Point } from "../pointer.ts";

@@ -2,7 +2,7 @@
 // and the reusable components of the design.
 
 import { createScreenPicture } from "../../canvas/screen-picture.ts";
-import { createComponentLayer } from "../../core/component-layers.ts";
+import { createComponentLayer } from "../../core/components/component-layers.ts";
 import {
   COMPONENT_GROUPS,
   type ComponentId,
@@ -11,11 +11,11 @@ import {
   type ComponentSpec,
   type Framework,
   frameworkLabel,
-} from "../../core/components.ts";
-import { mastersOf } from "../../core/instances.ts";
-import { createDoc, createNode, type DesignNode, findNode } from "../../core/model.ts";
-import { icons } from "../../core/icons.ts";
-import type { Editor } from "../../core/state.ts";
+} from "../../core/components/components.ts";
+import { mastersOf } from "../../core/components/instances.ts";
+import { createDoc, createNode, type DesignNode, findNode } from "../../core/design/model.ts";
+import { icons } from "../../core/icons/icons.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import { m } from "../../paraglide/messages.js";
 import { button, el } from "../../ui/dom.ts";
 import { glyphButton } from "../../ui/glyphs.ts";

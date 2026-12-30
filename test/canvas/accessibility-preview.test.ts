@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
-import { computeLayout } from "../../src/core/layout.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
+import { computeLayout } from "../../src/core/geometry/layout.ts";
 
 const window = new Window();
 (globalThis as unknown as { window: unknown }).window = window;

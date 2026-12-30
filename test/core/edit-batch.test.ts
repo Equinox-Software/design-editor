@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { applyNodePatch } from "../../src/core/edit.ts";
-import { createNode } from "../../src/core/model.ts";
+import { applyNodePatch } from "../../src/core/editing/edit.ts";
+import { createNode } from "../../src/core/design/model.ts";
 
 describe("editing new node fields through patches", () => {
   test("applies sizing, constraints, clip, typography and runs", () => {

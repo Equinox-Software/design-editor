@@ -6,10 +6,10 @@
 import { m } from "../../paraglide/messages.js";
 import { el } from "../../ui/dom.ts";
 import { alertBox } from "../../ui/alert.ts";
-import type { IconRef } from "../../core/model.ts";
-import type { Editor } from "../../core/state.ts";
-import { iconLabel, icons, type IconCatalog, type IconifyCollection } from "../../core/icons.ts";
-import { isMuiVariant, MUI_SET, MUI_VARIANTS, MUI_VARIANT_LABELS, muiIcon, muiNameOf, type MuiVariant } from "../../core/mui-icons.ts";
+import type { IconRef } from "../../core/design/model.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import { iconLabel, icons, type IconCatalog, type IconifyCollection } from "../../core/icons/icons.ts";
+import { isMuiVariant, MUI_SET, MUI_VARIANTS, MUI_VARIANT_LABELS, muiIcon, muiNameOf, type MuiVariant } from "../../core/icons/mui-icons.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 import { safeLocalStorage } from "../../platform/design-storage.ts";
 import { glyphButton } from "../../ui/glyphs.ts";

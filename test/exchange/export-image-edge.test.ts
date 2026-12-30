@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { escapeXml, estimateTextWidth, renderMockImage, wrapText } from "../../src/exchange/export-image.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
+import { escapeXml, estimateTextWidth, renderMockImage, wrapText } from "../../src/exchange/image/export-image.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
 
 describe("text wrapping edge cases", () => {
   test("keeps empty lines and splits on explicit newlines", () => {

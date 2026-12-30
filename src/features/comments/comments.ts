@@ -1,10 +1,10 @@
 // The comments of the design.
 
-import { newCommentId, OWN_AUTHOR } from "../../core/model.ts";
+import { newCommentId, OWN_AUTHOR } from "../../core/design/model.ts";
 import { m } from "../../paraglide/messages.js";
-import type { Editor } from "../../core/state.ts";
-import { renderMarkdown } from "../../exchange/markdown.ts";
-import { renderMermaid } from "../../exchange/mermaid.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import { renderMarkdown } from "../../exchange/documents/markdown.ts";
+import { renderMermaid } from "../../exchange/diagrams/mermaid.ts";
 import { el } from "../../ui/dom.ts";
 import { stale, staleContent } from "../../ui/stale.ts";
 import { glyphButton, showGlyph } from "../../ui/glyphs.ts";

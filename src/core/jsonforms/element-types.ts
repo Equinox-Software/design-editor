@@ -1,6 +1,6 @@
 // The kinds of JSONForms elements a layer can stand for, and what new ones start with.
 
-import type { DesignNode, JsonFormsElement } from "../model.ts";
+import type { DesignNode, JsonFormsElement } from "../design/model.ts";
 
 const FORM_TYPES = ["Control", "VerticalLayout", "HorizontalLayout", "Group", "Categorization", "Category"];
 /** Element types only server-driven modules have. */

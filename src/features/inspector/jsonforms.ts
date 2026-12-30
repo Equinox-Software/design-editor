@@ -6,8 +6,8 @@ import { createElementNode, refreshControlNode, refreshLabelNode, resizeAncestor
 import { drawElement } from "../../core/jsonforms/form-layout.ts";
 import { propertyScopes } from "../../core/jsonforms/schema.ts";
 import { adoptCanvasEdits, bindPage, redrawModuleElement, refreshUiModule } from "../../core/jsonforms/ui-module.ts";
-import { type DesignNode, findNode, type JsonFormsElement } from "../../core/model.ts";
-import type { Editor } from "../../core/state.ts";
+import { type DesignNode, findNode, type JsonFormsElement } from "../../core/design/model.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import { el } from "../../ui/dom.ts";
 import { section, selectField, textField } from "../../ui/fields.ts";
 import { showGlyph } from "../../ui/glyphs.ts";

@@ -1,9 +1,9 @@
 // The design shown on first run - a small "Moonbox" music app concept that
 // exercises frames, stacks, text, icons, shapes and tokens.
 
-import type { DesignDoc } from "../../core/model.ts";
-import { createNode } from "../../core/model.ts";
-import { muiIcon } from "../../core/mui-icons.ts";
+import type { DesignDoc } from "../../core/design/model.ts";
+import { createNode } from "../../core/design/model.ts";
+import { muiIcon } from "../../core/icons/mui-icons.ts";
 
 export function welcomeDoc(): DesignDoc {
   const tokens: Record<string, string> = {

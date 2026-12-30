@@ -6,8 +6,8 @@ import { join, relative } from "node:path";
 import { buildStatic } from "../../scripts/build-static.ts";
 import { listDocs } from "../../server/docs-server.ts";
 import { smokeServer } from "../../scripts/smoke.ts";
-import { buildMark, readPublished } from "../../src/core/updates.ts";
-import { parseIconSet } from "../../src/core/icons.ts";
+import { buildMark, readPublished } from "../../src/core/product/updates.ts";
+import { parseIconSet } from "../../src/core/icons/icons.ts";
 import { REPO_ROOT, serveStaticExport, type StaticHost } from "./e2e-utils.ts";
 
 setDefaultTimeout(60_000);

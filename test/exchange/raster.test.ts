@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { inflateSync } from "node:zlib";
-import { parseCssColor } from "../../src/exchange/raster-color.ts";
-import { base64Png, renderMockPng, renderScreenPng } from "../../src/exchange/raster.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
+import { parseCssColor } from "../../src/exchange/raster/raster-color.ts";
+import { base64Png, renderMockPng, renderScreenPng } from "../../src/exchange/raster/raster.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
 
 function pngSize(bytes: Uint8Array): { width: number; height: number } {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

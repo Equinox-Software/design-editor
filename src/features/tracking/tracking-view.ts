@@ -4,10 +4,10 @@
 import { type Connection, disconnectAtlassian, readConnection, readTracked } from "../../api/atlassian.ts";
 import { ApiError } from "../../api/http.ts";
 import { listProjects, setProjectTracking } from "../../api/projects.ts";
-import { addScreen } from "../../core/flow.ts";
-import { findNode } from "../../core/model.ts";
-import { findRequirement, isOwnRequirement, isUngrouped } from "../../core/requirements.ts";
-import type { Editor } from "../../core/state.ts";
+import { addScreen } from "../../core/flow/flow.ts";
+import { findNode } from "../../core/design/model.ts";
+import { findRequirement, isOwnRequirement, isUngrouped } from "../../core/flow/requirements.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import {
   addReference,
   type Coverage,
@@ -18,7 +18,7 @@ import {
   removeReference,
   type TrackedGroup,
   type TrackedItem,
-} from "../../core/tracking.ts";
+} from "../../core/flow/tracking.ts";
 import { getLocale } from "../../paraglide/runtime.js";
 import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";

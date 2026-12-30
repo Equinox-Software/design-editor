@@ -2,10 +2,10 @@
 
 import { m } from "../../paraglide/messages.js";
 import { showsShortcuts } from "../../ui/shortcut-label.ts";
-import { addScreen, addScreenState, flowOf, flowToJson, flowToMermaid, screenOfNode } from "../../core/flow.ts";
-import type { Editor } from "../../core/state.ts";
-import { bpmnXml, drawBpmn } from "../../exchange/bpmn.ts";
-import { drawScreenMap, screenMapOf } from "../../exchange/screen-map.ts";
+import { addScreen, addScreenState, flowOf, flowToJson, flowToMermaid, screenOfNode } from "../../core/flow/flow.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import { bpmnXml, drawBpmn } from "../../exchange/diagrams/bpmn.ts";
+import { drawScreenMap, screenMapOf } from "../../exchange/diagrams/screen-map.ts";
 import { safeLocalStorage } from "../../platform/design-storage.ts";
 import { levelIcon } from "../../ui/alert.ts";
 import { el } from "../../ui/dom.ts";

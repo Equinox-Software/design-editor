@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { addScreen, addScreenState } from "../../src/core/flow.ts";
+import { addScreen, addScreenState } from "../../src/core/flow/flow.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
-import { computeLayout } from "../../src/core/layout.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
+import { computeLayout } from "../../src/core/geometry/layout.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
 import { linkAt, PreviewSession } from "../../src/canvas/preview.ts";
 
 const shop = parseDesign(await Bun.file(join(import.meta.dir, "../..", "samples", "shop-flow.slate")).text());

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { computeLayout, constrainSize, hitTest, hugHeight, hugWidth, stackChildBoxes, updateLayout } from "../../src/core/layout.ts";
-import { createDoc, createNode, type DesignDoc } from "../../src/core/model.ts";
+import { computeLayout, constrainSize, hitTest, hugHeight, hugWidth, stackChildBoxes, updateLayout } from "../../src/core/geometry/layout.ts";
+import { createDoc, createNode, type DesignDoc } from "../../src/core/design/model.ts";
 
 function docWith(...nodes: ReturnType<typeof createNode>[]): DesignDoc {
   const doc = createDoc("edge");

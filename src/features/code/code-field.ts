@@ -18,8 +18,8 @@ import {
   type Problem,
   type Selection,
   type Suggestions,
-} from "../../exchange/code-text.ts";
-import type { Language } from "../../exchange/highlight.ts";
+} from "../../exchange/code/code-text.ts";
+import type { Language } from "../../exchange/code/highlight.ts";
 import { createFindBar } from "./code-find.ts";
 import { createCodePaint } from "./code-paint.ts";
 import { createSuggestions } from "./code-suggestions.ts";

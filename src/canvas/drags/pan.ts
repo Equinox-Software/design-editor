@@ -1,6 +1,6 @@
 // Moves the view, not the design.
 
-import type { Editor } from "../../core/state.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import type { Point } from "../pointer.ts";
 import type { Drag } from "./drag.ts";
 

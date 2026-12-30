@@ -2,7 +2,7 @@
 // followed until it is done.
 
 import { errorMessage } from "../../shared/text.ts";
-import type { Editor } from "../../core/state.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import { agentInfo, agentPlaces, continueThread, followThread, startThread, type AgentPlace, type ThreadInfo, type ThreadProgress } from "../../api/agents.ts";
 import type { Level, Toast } from "../../ui/alert.ts";
 import { m } from "../../paraglide/messages.js";

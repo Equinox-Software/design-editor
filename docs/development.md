@@ -76,7 +76,7 @@ The interface is translated with Paraglide (`@inlang/paraglide-js`) in `messages
 and `messages/de.json`, which need the same keys and placeholders. Run `bun run i18n:build`
 after changing them and commit the result in `src/paraglide/`, so that tests and builds work
 in a fresh checkout. A text with a count has a `plural` variant for one and for more, such as
-`count_layers`. `src/app/i18n.ts` keeps the choice made in the settings and reloads the
+`count_layers`. `src/app/base/i18n.ts` keeps the choice made in the settings and reloads the
 page. `src/core/` stays free of translations, so the CLI and the MCP server work without a
 page.
 
@@ -98,6 +98,34 @@ imports itself in a circle.
 | `src/features/` | One folder for each panel or tab.                                                                                                   |
 | `src/app/`      | The window around the features, one part per file: views, menus, commands, settings, files. A part gets what it needs as arguments. |
 | `src/main.ts`   | Creates the parts and connects them.                                                                                                |
+
+Three of them are divided by topic. `test/architecture.test.ts` also checks that topics do not need each other in a circle.
+
+| Folder                | What belongs there                                                             |
+| --------------------- | ------------------------------------------------------------------------------ |
+| `core/design/`        | What a design is made of: layers, tokens, fonts, devices, the width of texts.  |
+| `core/geometry/`      | Where layers end up: layout, other viewports, snapping, distances.             |
+| `core/format/`        | Reading and writing `.slate` text, shared libraries and message files.         |
+| `core/editing/`       | The `Editor` store with undo, and what changes a design: edits, search, paste. |
+| `core/components/`    | Ready-made components, their looks, and instances of own ones.                 |
+| `core/flow/`          | Screens and the ways between them, stories, requirements, tasks for agents.    |
+| `core/checks/`        | Design checks, contrast and accessibility.                                     |
+| `core/jsonforms/`     | Forms and app modules described in JSON.                                       |
+| `core/icons/`         | Icon catalogs and their names.                                                 |
+| `core/texts/`         | The texts of a design in several languages.                                    |
+| `core/product/`       | The editor itself: its theme, changelog and updates.                           |
+| `exchange/image/`     | SVG, in both directions.                                                       |
+| `exchange/raster/`    | PNG without a browser.                                                         |
+| `exchange/diagrams/`  | Mermaid, BPMN, maps of screens, the overview.                                  |
+| `exchange/documents/` | Markdown, PDF reports, ZIP files.                                              |
+| `exchange/code/`      | `.slate` and egui code in the editor.                                          |
+| `app/base/`           | The page, its storage, language and messages.                                  |
+| `app/shell/`          | The bars, tools and views around the canvas.                                   |
+| `app/commands/`       | What people can run, and the menus and search that offer it.                   |
+| `app/files/`          | Opening, saving, sharing and comparing designs.                                |
+| `app/panels/`         | Connects each panel with the editor.                                           |
+| `app/settings/`       | Preferences and the look of a project.                                         |
+| `app/greetings/`      | Hints, news and updates.                                                       |
 
 The server side builds on `src/shared`, `src/core` and `src/exchange`, and goes
 from one folder to the next in the same way:
@@ -136,7 +164,7 @@ A part of the edit card is a `section` from `src/ui/fields.ts`; close it by defa
 set in it, with a `hint` that says what is. Its number fields change by dragging their label, which
 `attachInspector` turns into one undo step, so change layers with `updateSelected`.
 
-A design check in `src/core/checks.ts` names its `rule`; the title and advice for it are in
+A design check in `src/core/checks/checks.ts` names its `rule`; the title and advice for it are in
 `src/features/checks/findings.ts`. Give it a `fix` that changes as little as possible, and
 `alternatives` where there is a choice.
 
@@ -155,12 +183,12 @@ has to be in `include` too. `menu`, `tab`, `skeleton` and `loading` are Slate's 
 
 Where a change goes:
 
-- **A property of a layer**: the field in `src/core/model.ts`, the lines that read
+- **A property of a layer**: the field in `src/core/design/model.ts`, the lines that read
   and write it in `src/core/format/properties.ts` and `serialize.ts`, its name in
   `src/core/format/words.ts`, how it looks in `src/canvas/canvas.ts` and
-  `src/exchange/export-image.ts`, and the input in `src/features/inspector/`.
+  `src/exchange/image/export-image.ts`, and the input in `src/features/inspector/`.
 - **A tool on the canvas**: `src/canvas/tools.ts`, and `src/canvas/drags/` when it is dragged.
-- **A command**: `src/app/actions.ts` and `src/main.ts` for what it does, `src/app/commands.ts` and `src/app/menus.ts` for where it is offered.
+- **A command**: `src/app/commands/actions.ts` and `src/main.ts` for what it does, `src/app/commands/commands.ts` and `src/app/commands/menus.ts` for where it is offered.
 - **A keyboard shortcut**: `src/canvas/keyboard.ts`.
 - **A request to the server**: the route in `server/project-server.ts`, what it does
   in `workspace/`, and the function that calls it in `src/api/`.
@@ -252,7 +280,7 @@ are set. Create the Vercel project once with `vercel link`, then copy its
 The build writes `version.json` (commit, date, size and SHA-256 of `index.html`) and `changelog.md` beside the page. On every
 push to `main`, CI puts the three files on the branch `web`, which only ever holds the newest build. Pages opened from
 disk read them there. A page looks in the repository it was built from, the remote `origin`; `SLATE_UPDATE_URL` and
-`SLATE_UPDATE_BRANCH` set another one for the build. `src/core/updates.ts` maps git addresses to addresses a page can read.
+`SLATE_UPDATE_BRANCH` set another one for the build. `src/core/product/updates.ts` maps git addresses to addresses a page can read.
 
 ## Desktop builds
 

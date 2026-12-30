@@ -1,8 +1,8 @@
 // Which layer a click means.
 
-import { componentOf } from "../core/components.ts";
-import type { LayoutEntry } from "../core/layout.ts";
-import type { Editor } from "../core/state.ts";
+import { componentOf } from "../core/components/components.ts";
+import type { LayoutEntry } from "../core/geometry/layout.ts";
+import type { Editor } from "../core/editing/state.ts";
 
 const CONTROLS: ReadonlySet<string | null> = new Set([
   "button",

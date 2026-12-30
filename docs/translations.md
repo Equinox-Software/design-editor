@@ -60,4 +60,4 @@ frame "Login page" 0 0 375 640 {
 }
 ```
 
-The code is in `src/core/translations.ts`, `src/features/translations/translations-view.ts` and `src/core/i18n.ts`.
+The code is in `src/core/texts/translations.ts`, `src/features/translations/translations-view.ts` and `src/core/format/i18n.ts`.

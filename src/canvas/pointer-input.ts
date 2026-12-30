@@ -1,9 +1,9 @@
 // Mouse, pen and touch on the canvas: selecting, dragging, panning and zooming.
 
-import { linkOf } from "../core/flow.ts";
-import { type DesignNode, findNode } from "../core/model.ts";
-import type { Editor, Tool } from "../core/state.ts";
-import { toggleReference } from "../core/tracking.ts";
+import { linkOf } from "../core/flow/flow.ts";
+import { type DesignNode, findNode } from "../core/design/model.ts";
+import type { Editor, Tool } from "../core/editing/state.ts";
+import { toggleReference } from "../core/flow/tracking.ts";
 import { zoomAt } from "./actions.ts";
 import { attachContextMenu } from "../ui/context-menu.ts";
 import { screenToWorld, worldToScreen } from "./canvas.ts";

@@ -4,7 +4,7 @@ import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import type { Toast } from "../../ui/alert.ts";
 import { el } from "../../ui/dom.ts";
-import { ownFont, readFontFiles, setOwnFont, type FontFile, type FontRole } from "../../core/fonts.ts";
+import { ownFont, readFontFiles, setOwnFont, type FontFile, type FontRole } from "../../core/design/fonts.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
 
 const ROLE_NAMES: Record<FontRole, () => string> = {

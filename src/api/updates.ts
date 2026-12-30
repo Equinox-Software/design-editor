@@ -1,7 +1,7 @@
 // Reads the newest build of the editor from a git repository. The requests
 // carry nothing about the person or their designs: no cookies and no referrer.
 
-import { type PublishedVersion, readPublished, updateAddress, type UpdateFile, type UpdateSource } from "../core/updates.ts";
+import { type PublishedVersion, readPublished, updateAddress, type UpdateFile, type UpdateSource } from "../core/product/updates.ts";
 
 /** `host`: a page cannot read it. `missing`: no builds there. `offline`: no answer. `mismatch`: not the file that was announced. */
 export type UpdateTrouble = "host" | "missing" | "offline" | "mismatch";

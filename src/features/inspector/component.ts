@@ -1,9 +1,9 @@
 // What a main version, a copy or a slot offers.
 
 import { countOverrides, detachCopy, dissolveComponent, resetCopy, selectedCopy } from "../../canvas/component-actions.ts";
-import { mastersOf, partKeys, setInstanceProps } from "../../core/instances.ts";
-import { type ComponentProperty, type DesignNode, findNode, findParent, walkNodes } from "../../core/model.ts";
-import type { Editor } from "../../core/state.ts";
+import { mastersOf, partKeys, setInstanceProps } from "../../core/components/instances.ts";
+import { type ComponentProperty, type DesignNode, findNode, findParent, walkNodes } from "../../core/design/model.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import { el } from "../../ui/dom.ts";
 import { checkboxField, colorField, ghostButton, labeledSelect, numberField, section, textField } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";

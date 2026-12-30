@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { createDoc, createNode, resolveColor, type DesignDoc } from "../../src/core/model.ts";
-import { computeLayout } from "../../src/core/layout.ts";
+import { createDoc, createNode, resolveColor, type DesignDoc } from "../../src/core/design/model.ts";
+import { computeLayout } from "../../src/core/geometry/layout.ts";
 
 function setupDom(): Document {
   const window = new Window();

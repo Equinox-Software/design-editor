@@ -1,7 +1,7 @@
 // The screens found in the code of a project, to draw as designs.
 
 import { type CodeScreen, type CodeScreens, drawCodeScreens, listCodeScreens, type ProjectInfo } from "../../api/projects.ts";
-import { devices } from "../../core/devices.ts";
+import { devices } from "../../core/design/devices.ts";
 import { m } from "../../paraglide/messages.js";
 import { getLocale } from "../../paraglide/runtime.js";
 import { errorMessage } from "../../shared/text.ts";

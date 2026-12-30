@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { describeLayers } from "../../src/core/agent-tags.ts";
+import { describeLayers } from "../../src/core/flow/agent-tags.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { computeLayout } from "../../src/core/layout.ts";
-import { createDoc } from "../../src/core/model.ts";
-import { addRequirements, changeRequirement, findItems, linkable, ownItems, removeRequirement } from "../../src/core/requirements.ts";
-import { coverageOf, groupItems, toggleReference } from "../../src/core/tracking.ts";
+import { computeLayout } from "../../src/core/geometry/layout.ts";
+import { createDoc } from "../../src/core/design/model.ts";
+import { addRequirements, changeRequirement, findItems, linkable, ownItems, removeRequirement } from "../../src/core/flow/requirements.ts";
+import { coverageOf, groupItems, toggleReference } from "../../src/core/flow/tracking.ts";
 
 const DESIGN = `name "Shop"
 

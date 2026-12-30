@@ -1,6 +1,6 @@
 // The bar to find and replace text in a code field.
 
-import { findMatches, replaceMatches, replacementFor, type Edit, type FindOptions, type Selection } from "../../exchange/code-text.ts";
+import { findMatches, replaceMatches, replacementFor, type Edit, type FindOptions, type Selection } from "../../exchange/code/code-text.ts";
 import { m } from "../../paraglide/messages.js";
 import { el } from "../../ui/dom.ts";
 import { glyphButton } from "../../ui/glyphs.ts";

@@ -1,9 +1,9 @@
 // The tasks left on layers for a coding agent.
 
-import { describeLayers, tasksOf } from "../../core/agent-tags.ts";
-import { findNode } from "../../core/model.ts";
+import { describeLayers, tasksOf } from "../../core/flow/agent-tags.ts";
+import { findNode } from "../../core/design/model.ts";
 import { m } from "../../paraglide/messages.js";
-import type { Editor } from "../../core/state.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import { button, el } from "../../ui/dom.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
 

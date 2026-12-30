@@ -2,8 +2,8 @@
 // an app module, with its navigation, searches, tables and buttons. Every page
 // is a screen of the design, and the routes are links between the screens.
 
-import { NAVIGATION_LAYER, screenIdOf } from "../flow.ts";
-import { createDoc, createNode, type DesignDoc, type DesignNode, type JsonFormsElement, walkNodes } from "../model.ts";
+import { NAVIGATION_LAYER, screenIdOf } from "../flow/flow.ts";
+import { createDoc, createNode, type DesignDoc, type DesignNode, type JsonFormsElement, walkNodes } from "../design/model.ts";
 import { CONTENT_LAYERS, contentOf, type FormContext, isModulePage, type Messages, readElements, stripElements, translate } from "./controls.ts";
 import { drawElement, drawFormControl } from "./form-layout.ts";
 import { COLORS, optionsOf, text } from "./form-parts.ts";

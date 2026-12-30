@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { highlightHtml, START, tokenizeLine, type Language, type LineState } from "../../src/exchange/highlight.ts";
-import { renderMarkdown } from "../../src/exchange/markdown.ts";
+import { highlightHtml, START, tokenizeLine, type Language, type LineState } from "../../src/exchange/code/highlight.ts";
+import { renderMarkdown } from "../../src/exchange/documents/markdown.ts";
 
 /** The colored pieces of a text, as "kind:text". */
 function pieces(language: Language, code: string): string[] {

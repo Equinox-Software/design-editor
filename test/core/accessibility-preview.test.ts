@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { focusRings, focusStops } from "../../src/core/accessibility-preview.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
+import { focusRings, focusStops } from "../../src/core/checks/accessibility-preview.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
 
 function sample() {
   const doc = createDoc("Access");

@@ -5,18 +5,18 @@
 import { m } from "../paraglide/messages.js";
 import { el } from "../ui/dom.ts";
 import { levelIcon, type Toast } from "../ui/alert.ts";
-import { languageName, sourceLanguage, targetLanguages, translated } from "../core/translations.ts";
-import { textOfNode, type DesignDoc, type DesignNode, type Story } from "../core/model.ts";
-import { computeLayout, type LayoutEntry } from "../core/layout.ts";
+import { languageName, sourceLanguage, targetLanguages, translated } from "../core/texts/translations.ts";
+import { textOfNode, type DesignDoc, type DesignNode, type Story } from "../core/design/model.ts";
+import { computeLayout, type LayoutEntry } from "../core/geometry/layout.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas.ts";
-import type { Look } from "../core/looks.ts";
-import { devices, sizeText } from "../core/devices.ts";
-import { findScreenFrame, linksOf, readFlow, screenIdOf, screenStateOf, type Outcome } from "../core/flow.ts";
+import type { Look } from "../core/components/looks.ts";
+import { devices, sizeText } from "../core/design/devices.ts";
+import { findScreenFrame, linksOf, readFlow, screenIdOf, screenStateOf, type Outcome } from "../core/flow/flow.ts";
 import { glyphButton } from "../ui/glyphs.ts";
 import { viewportName } from "../ui/device-names.ts";
 import { createMenu } from "../ui/menu.ts";
-import { findStory, stepAt, stepFrame, stepName, type StoryGap, storyGaps, wayThrough } from "../core/stories.ts";
-import { wrapText, wrapTextSpaced } from "../core/text-metrics.ts";
+import { findStory, stepAt, stepFrame, stepName, type StoryGap, storyGaps, wayThrough } from "../core/flow/stories.ts";
+import { wrapText, wrapTextSpaced } from "../core/design/text-metrics.ts";
 import {
   brokenLayers,
   CUSTOM_WIDTH,
@@ -27,7 +27,7 @@ import {
   type Size,
   type ViewportId,
   type ViewportPreset,
-} from "../core/viewport.ts";
+} from "../core/geometry/viewport.ts";
 
 /** What the preview shows: a frame, how it got there, and the viewport. */
 export class PreviewSession {

@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { clipsContent, computeLayout, constrainSize, hitTest, hugHeight, hugWidth, stackPadding } from "../../src/core/layout.ts";
-import { createDoc, createNode, textOfNode, type DesignDoc } from "../../src/core/model.ts";
+import { clipsContent, computeLayout, constrainSize, hitTest, hugHeight, hugWidth, stackPadding } from "../../src/core/geometry/layout.ts";
+import { createDoc, createNode, textOfNode, type DesignDoc } from "../../src/core/design/model.ts";
 
 function docWith(node: ReturnType<typeof createNode>): DesignDoc {
   const doc = createDoc("stack");

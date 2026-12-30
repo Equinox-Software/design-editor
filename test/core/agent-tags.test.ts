@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { describeLayers, layerPath, resolveMentions, tasksOf } from "../../src/core/agent-tags.ts";
+import { describeLayers, layerPath, resolveMentions, tasksOf } from "../../src/core/flow/agent-tags.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { computeLayout } from "../../src/core/layout.ts";
-import { findNode, walkNodes, type DesignDoc, type DesignNode } from "../../src/core/model.ts";
-import { Editor } from "../../src/core/state.ts";
+import { computeLayout } from "../../src/core/geometry/layout.ts";
+import { findNode, walkNodes, type DesignDoc, type DesignNode } from "../../src/core/design/model.ts";
+import { Editor } from "../../src/core/editing/state.ts";
 import { finishTask, listTasks } from "../../mcp/describe.ts";
 
 const SOURCE = `name "Shop"

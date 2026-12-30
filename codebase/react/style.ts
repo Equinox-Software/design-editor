@@ -1,6 +1,6 @@
 // Turns `sx`, inline styles, props and Tailwind classes into one box style.
 
-import type { Border, BoxShadow } from "../../src/core/model.ts";
+import type { Border, BoxShadow } from "../../src/core/design/model.ts";
 import { type JsxElement, readObjectExpression } from "./jsx-tree.ts";
 import { attrOf, attrPrimitive, boolAttr, primitiveRaw, type RenderContext, stringAttrText } from "./context.ts";
 import { resolveThemeColor } from "./theme.ts";

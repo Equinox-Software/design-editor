@@ -269,8 +269,8 @@ the layout/MCP layer is pure, and every design can be read and written without
 a browser.
 
 - **Read this first:** [`src/core/format/`](src/core/format/) (`.slate` grammar),
-  [`src/core/model.ts`](src/core/model.ts) (document types), [`src/core/layout.ts`](src/core/layout.ts)
-  (resolved rectangles), [`src/core/checks.ts`](src/core/checks.ts) (design findings).
+  [`src/core/design/model.ts`](src/core/design/model.ts) (document types), [`src/core/geometry/layout.ts`](src/core/geometry/layout.ts)
+  (resolved rectangles), [`src/core/checks/checks.ts`](src/core/checks/checks.ts) (design findings).
 - **Use the MCP server:** [`mcp/slate-layout.ts`](mcp/slate-layout.ts) exposes
   layout, editing and export tools over stdio. Tools take a design inline
   (`design`) or from a file (`path`); node ids are index paths (`0`, `0.1`,

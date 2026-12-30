@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { isFontData, readFontFiles } from "../../src/core/fonts.ts";
+import { isFontData, readFontFiles } from "../../src/core/design/fonts.ts";
 
 const TRUETYPE = [0, 1, 0, 0];
 const OPENTYPE = [..."OTTO"].map((letter) => letter.charCodeAt(0));

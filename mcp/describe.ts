@@ -1,10 +1,10 @@
 // Describes designs and open tasks as text.
 
-import { describeLayers, tasksOf } from "../src/core/agent-tags.ts";
+import { describeLayers, tasksOf } from "../src/core/flow/agent-tags.ts";
 import { serializeDesign } from "../src/core/format/serialize.ts";
-import { iconLabel } from "../src/core/icons.ts";
-import { boundsOf, computeLayout, type LayoutEntry } from "../src/core/layout.ts";
-import { type DesignDoc, type DesignNode, findNode } from "../src/core/model.ts";
+import { iconLabel } from "../src/core/icons/icons.ts";
+import { boundsOf, computeLayout, type LayoutEntry } from "../src/core/geometry/layout.ts";
+import { type DesignDoc, type DesignNode, findNode } from "../src/core/design/model.ts";
 
 export const round = (value: number): number => Math.round(value * 10) / 10;
 

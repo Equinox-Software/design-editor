@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { Editor } from "../../src/core/state.ts";
-import { inferActionLabel } from "../../src/core/history.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
+import { Editor } from "../../src/core/editing/state.ts";
+import { inferActionLabel } from "../../src/core/editing/history.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
 import { runAgent } from "../../src/features/agent/agent.ts";
 
 function sample() {

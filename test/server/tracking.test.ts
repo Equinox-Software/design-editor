@@ -17,7 +17,7 @@ import {
   removeReference,
   sourceText,
   type TrackedItem,
-} from "../../src/core/tracking.ts";
+} from "../../src/core/flow/tracking.ts";
 
 const DESIGN =
   'name "Shop"\n\nframe "Cart" 0 0 320 480 {\n  tracks "SHOP-2"\n  rect "Pay" 24 264 272 44 {\n    tracks "SHOP-3"\n    tracks "page:77#R-1"\n  }\n}\n';

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { inferActionLabel } from "../../src/core/history.ts";
-import { createDoc, createNode, type DesignDoc } from "../../src/core/model.ts";
+import { inferActionLabel } from "../../src/core/editing/history.ts";
+import { createDoc, createNode, type DesignDoc } from "../../src/core/design/model.ts";
 
 function base(): DesignDoc {
   const doc = createDoc("History");

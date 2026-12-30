@@ -1,8 +1,8 @@
 // Editing texts and screen titles in place.
 
-import { instanceAround } from "../core/instances.ts";
-import { findNode } from "../core/model.ts";
-import type { Editor } from "../core/state.ts";
+import { instanceAround } from "../core/components/instances.ts";
+import { findNode } from "../core/design/model.ts";
+import type { Editor } from "../core/editing/state.ts";
 
 export function enterTextEdit(editor: Editor, id: string): void {
   editor.editingId = id;

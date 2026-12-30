@@ -2,12 +2,12 @@
 
 import { deleteSelection, duplicateSelection } from "../../canvas/actions.ts";
 import { createComponent } from "../../canvas/component-actions.ts";
-import type { Framework } from "../../core/components.ts";
-import { icons } from "../../core/icons.ts";
-import { componentObstacle } from "../../core/instances.ts";
-import { type DesignNode, findNode } from "../../core/model.ts";
-import { centeringParent, centerInParent } from "../../core/snap.ts";
-import type { Editor } from "../../core/state.ts";
+import type { Framework } from "../../core/components/components.ts";
+import { icons } from "../../core/icons/icons.ts";
+import { componentObstacle } from "../../core/components/instances.ts";
+import { type DesignNode, findNode } from "../../core/design/model.ts";
+import { centeringParent, centerInParent } from "../../core/geometry/snap.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import { el } from "../../ui/dom.ts";
 import { colorField, inRange, numberField, opacityField, section } from "../../ui/fields.ts";
 import { glyph, type Glyph, glyphButton } from "../../ui/glyphs.ts";

@@ -1,6 +1,6 @@
 // Small elements without children: chips, avatars, images, progress and dividers.
 
-import { createNode, type DesignNode } from "../../src/core/model.ts";
+import { createNode, type DesignNode } from "../../src/core/design/model.ts";
 import type { JsxElement } from "./jsx-tree.ts";
 import { backgroundTint, classColorIntent } from "./buttons.ts";
 import { attrPrimitive, elementText, type RenderContext, stringAttr, stringAttrText } from "./context.ts";

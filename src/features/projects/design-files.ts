@@ -1,7 +1,7 @@
 // Picks designs from the computer, by choosing files or dropping them.
 
 import type { NewDesign } from "../../api/projects.ts";
-import { DESIGN_FILES, designNameOf, isDesignFile, readDesignFile } from "../../core/design-file.ts";
+import { DESIGN_FILES, designNameOf, isDesignFile, readDesignFile } from "../../core/editing/design-file.ts";
 import { serializeDesign } from "../../core/format/serialize.ts";
 import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";

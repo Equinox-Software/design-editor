@@ -2,9 +2,9 @@
 
 import { stat } from "node:fs/promises";
 import { resolve } from "node:path";
-import { type Framework, isFramework } from "../src/core/components.ts";
-import { isLook, LOOKS } from "../src/core/looks.ts";
-import { parseSource, sourceText } from "../src/core/tracking.ts";
+import { type Framework, isFramework } from "../src/core/components/components.ts";
+import { isLook, LOOKS } from "../src/core/components/looks.ts";
+import { parseSource, sourceText } from "../src/core/flow/tracking.ts";
 import { exists, expandHome, projectDir, type ProjectInfo, readMeta, readProject, writeMeta } from "./files.ts";
 
 // -------------------------------------------------------------- codebase link

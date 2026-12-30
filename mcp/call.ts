@@ -1,10 +1,10 @@
 // Runs a tool.
 
-import { designChecks, formatChecks } from "../src/core/checks.ts";
-import { addNode, createComponent, deleteNode, exportI18n, setToken, updateNode } from "../src/core/edit.ts";
+import { designChecks, formatChecks } from "../src/core/checks/checks.ts";
+import { addNode, createComponent, deleteNode, exportI18n, setToken, updateNode } from "../src/core/editing/edit.ts";
 import { serializeDesign } from "../src/core/format/serialize.ts";
-import { findNode } from "../src/core/model.ts";
-import { base64Png, renderScreenPng } from "../src/exchange/raster.ts";
+import { findNode } from "../src/core/design/model.ts";
+import { base64Png, renderScreenPng } from "../src/exchange/raster/raster.ts";
 import { expandHome } from "../workspace/files.ts";
 import { loadIcons } from "../workspace/icons.ts";
 import { boolArg, numberArg } from "./args.ts";

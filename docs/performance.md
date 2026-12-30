@@ -14,7 +14,7 @@ performance changes.
 ## The short version
 
 - The document is plain data: a tree of layers in `DesignDoc`.
-- Layout turns that tree into rectangles on the canvas (`src/core/layout.ts`).
+- Layout turns that tree into rectangles on the canvas (`src/core/geometry/layout.ts`).
 - Rendering compares the new state with what is already on screen and writes
   only what changed (`src/canvas/canvas.ts` for the canvas, `src/features/` for
   the panels).
@@ -35,7 +35,7 @@ is a DOM element - the tree is just readable data.
 
 To show that data, Slate does three jobs:
 
-1. **Layout** (`computeLayout` in `src/core/layout.ts`). This walks the tree and
+1. **Layout** (`computeLayout` in `src/core/geometry/layout.ts`). This walks the tree and
    calculates where every layer ends up, including frames that stack their
    children, fill the available width or hug their content. The result is a
    `Map` from node id to a `LayoutEntry` with `x`, `y`, `w`, `h` and parent
@@ -118,7 +118,7 @@ The same file also handles images, icons, link badges and component looks,
 so whenever you add a new visual property, add it to the per-view comparison
 too. If you forget, the canvas will keep showing the old value.
 
-### Text measuring and wrapping (`src/core/text-metrics.ts`)
+### Text measuring and wrapping (`src/core/design/text-metrics.ts`)
 
 Texts are measured very often, so the code:
 
@@ -131,7 +131,7 @@ Texts are measured very often, so the code:
 If you change wrapping, check both `wrapText` and `wrapTextSpaced`; they are
 designed to give the same line breaks for the default width function.
 
-### Design checks and viewports (`src/core/checks.ts`, `src/core/viewport.ts`)
+### Design checks and viewports (`src/core/checks/checks.ts`, `src/core/geometry/viewport.ts`)
 
 Design checks inspect every layer for contrast, text fit, small targets,
 layouts that break on other screen sizes, missing tokens and flow issues.
@@ -168,7 +168,7 @@ checks whether it needs to rebuild at all:
   an endless render loop; the icon browser updates grids incrementally instead
   of rebuilding every cell when more data arrives.
 
-### Small hot paths (`src/core/`, `src/exchange/overview.ts`)
+### Small hot paths (`src/core/`, `src/exchange/diagrams/overview.ts`)
 
 Several helpers are called on every render or panel build, so small savings
 add up:
@@ -364,7 +364,7 @@ What made the difference:
   another view hides the canvas with `content-visibility`.
 - **Screens outside of the window are skipped** (`content-visibility: auto` on the content of screens that clip). Titles and
   selection frames lie outside of the content.
-- **The checks of a large design wait until it rests** for 300 ms (`src/app/checks.ts`), from 1,200 layers on. Until then the
+- **The checks of a large design wait until it rests** for 300 ms (`src/app/panels/checks.ts`), from 1,200 layers on. Until then the
   badge and the edit card show the last findings, and none when another document took the place of the checked one.
   Who asks for the findings, such as the checks page, gets them at once.
 - **An arrow key names the screen it stays within** (`Editor.update`), as a drag does, so layout and canvas skip the others.
@@ -403,15 +403,15 @@ catch most mistakes earlier: elements below `#world` for each layer (3.3 now), e
 
 ## Where to look when something feels slow
 
-| Symptom                      | Start here                                                             | What to check                                                                                              |
-| ---------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Dragging or resizing lags    | `src/canvas/canvas.ts`, `src/main.ts`                                  | Are panels rebuilding during the drag? Is `changedRoots` passed? Are styles rewritten for unchanged nodes? |
-| Panning lags                 | `src/canvas/canvas.ts`                                                 | Is the canvas walking the whole tree when revision did not change? Is the overlay rebuilt every frame?     |
-| Selecting a layer feels slow | `src/features/inspector/`, `src/core/state.ts`                         | Inspector rebuild work, `findNode`/`findParent` walks, layout lookups.                                     |
-| Text-heavy files lag         | `src/core/text-metrics.ts`, `src/core/layout.ts`, `src/core/checks.ts` | Line wrapping called repeatedly, hug sizing, duplicate `computeLayout` calls.                              |
-| Checks take long             | `src/core/checks.ts`, `src/core/viewport.ts`, `src/app/checks.ts`      | Layout passed in once? Line/contrast caches used? Checks deferred during drag?                             |
-| Panel switches stutter       | `src/features/`, `src/ui/stale.ts`                                     | Does the panel cache on revision/content? Is the Layers panel windowing long lists?                        |
-| Loading a file is slow       | `src/core/format/`, `src/core/text-metrics.ts`                         | Unnecessary full-tree walks at startup, eager panel renders, JSON snapshots for history.                   |
+| Symptom                      | Start here                                                                                    | What to check                                                                                              |
+| ---------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Dragging or resizing lags    | `src/canvas/canvas.ts`, `src/main.ts`                                                         | Are panels rebuilding during the drag? Is `changedRoots` passed? Are styles rewritten for unchanged nodes? |
+| Panning lags                 | `src/canvas/canvas.ts`                                                                        | Is the canvas walking the whole tree when revision did not change? Is the overlay rebuilt every frame?     |
+| Selecting a layer feels slow | `src/features/inspector/`, `src/core/editing/state.ts`                                        | Inspector rebuild work, `findNode`/`findParent` walks, layout lookups.                                     |
+| Text-heavy files lag         | `src/core/design/text-metrics.ts`, `src/core/geometry/layout.ts`, `src/core/checks/checks.ts` | Line wrapping called repeatedly, hug sizing, duplicate `computeLayout` calls.                              |
+| Checks take long             | `src/core/checks/checks.ts`, `src/core/geometry/viewport.ts`, `src/app/panels/checks.ts`      | Layout passed in once? Line/contrast caches used? Checks deferred during drag?                             |
+| Panel switches stutter       | `src/features/`, `src/ui/stale.ts`                                                            | Does the panel cache on revision/content? Is the Layers panel windowing long lists?                        |
+| Loading a file is slow       | `src/core/format/`, `src/core/design/text-metrics.ts`                                         | Unnecessary full-tree walks at startup, eager panel renders, JSON snapshots for history.                   |
 
 ## Adding a safe optimization
 

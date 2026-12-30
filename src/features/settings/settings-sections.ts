@@ -2,8 +2,8 @@
 
 import type { AgentInfo } from "../../api/agents.ts";
 import type { Connection } from "../../api/atlassian.ts";
-import type { Look } from "../../core/looks.ts";
-import type { ThemeMode } from "../../core/theme.ts";
+import type { Look } from "../../core/components/looks.ts";
+import type { ThemeMode } from "../../core/product/theme.ts";
 import { m } from "../../paraglide/messages.js";
 import { button, el } from "../../ui/dom.ts";
 import { lookSelect } from "../../ui/look-select.ts";

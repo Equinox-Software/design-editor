@@ -1,7 +1,7 @@
 // Tools for JSONForms.
 
 import { serializeDesign } from "../src/core/format/serialize.ts";
-import type { DesignDoc, JsonFormsElement } from "../src/core/model.ts";
+import type { DesignDoc, JsonFormsElement } from "../src/core/design/model.ts";
 import { exportJsonForms, jsonformsIssues } from "../src/core/jsonforms/bundle.ts";
 import { importJsonForms } from "../src/core/jsonforms/nodes.ts";
 import { formArgs } from "./args.ts";

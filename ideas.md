@@ -237,7 +237,7 @@ fragment and daisyUI theme block from the Tokens panel.
 
 **First slice:** `slate diff <old> <new> --out folder` writes pictures of before and after for each changed screen, with the changed
 layers framed, and a Markdown summary with new findings. A documented CI step puts it into the pull request. The comparison
-of the editor already has the logic in `src/core/compare.ts`.
+of the editor already has the logic in `src/core/editing/compare.ts`.
 
 **Why:** "design lives next to code" pays off at the moment of the review.
 
@@ -316,12 +316,12 @@ Ideas of the first list that are built. Their history is in the [changelog](docs
 
 | Idea                                           | Where it is                                                       |
 | ---------------------------------------------- | ----------------------------------------------------------------- |
-| Real stack layout: fill, hug and constraints   | `src/core/layout.ts`, sizing in the edit card                     |
+| Real stack layout: fill, hug and constraints   | `src/core/geometry/layout.ts`, sizing in the edit card            |
 | Rich text and typography controls              | `runs` of a text layer, text part of the edit card                |
-| Component properties, slots and variants       | `src/core/components.ts`, Library                                 |
+| Component properties, slots and variants       | `src/core/components/components.ts`, Library                      |
 | Measurements, guides and multi-select editing  | rulers, distances while dragging, edit card for several layers    |
 | Image fit, crop and paste-to-image             | `src/canvas/image-import.ts`                                      |
-| SVG import as editable layers                  | `src/exchange/svg-import.ts`                                      |
+| SVG import as editable layers                  | `src/exchange/image/svg-import.ts`                                |
 | Translation workbench                          | Library > Texts                                                   |
 | Design spec export                             | [PDF export](docs/pdf-export.md)                                  |
 | More checks with quick fixes                   | `src/features/checks/`                                            |

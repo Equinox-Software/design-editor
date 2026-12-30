@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
-import { computeLayout } from "../../src/core/layout.ts";
+import { computeLayout } from "../../src/core/geometry/layout.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
-import type { DesignDoc } from "../../src/core/model.ts";
+import type { DesignDoc } from "../../src/core/design/model.ts";
 import { Window } from "../window.ts";
 
 const window = new Window();

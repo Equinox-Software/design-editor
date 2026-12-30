@@ -6,20 +6,20 @@
 // That makes a render cheap enough to run on every pointer move.
 
 import { el } from "../ui/dom.ts";
-import { imageOf, OWN_AUTHOR, resolveColor, type Comment, type DesignDoc, type DesignNode, type RulerGuide, type TextRun } from "../core/model.ts";
-import { type Bounds, clipsContent, type LayoutEntry, type View } from "../core/layout.ts";
+import { imageOf, OWN_AUTHOR, resolveColor, type Comment, type DesignDoc, type DesignNode, type RulerGuide, type TextRun } from "../core/design/model.ts";
+import { type Bounds, clipsContent, type LayoutEntry, type View } from "../core/geometry/layout.ts";
 import { controlInfo } from "../core/jsonforms/controls.ts";
-import { linkOf, screenIdOf, screenStateOf } from "../core/flow.ts";
-import { iconKey, icons, type IconGlyph } from "../core/icons.ts";
-import { dressNode, type Dressed, type Inherited, type Look, type Shadow } from "../core/looks.ts";
-import type { Guide } from "../core/snap.ts";
-import type { DropPlace } from "../core/structure.ts";
-import type { Measurement } from "../core/measurements.ts";
-import type { FocusRole } from "../core/accessibility-preview.ts";
+import { linkOf, screenIdOf, screenStateOf } from "../core/flow/flow.ts";
+import { iconKey, icons, type IconGlyph } from "../core/icons/icons.ts";
+import { dressNode, type Dressed, type Inherited, type Look, type Shadow } from "../core/components/looks.ts";
+import type { Guide } from "../core/geometry/snap.ts";
+import type { DropPlace } from "../core/editing/structure.ts";
+import type { Measurement } from "../core/geometry/measurements.ts";
+import type { FocusRole } from "../core/checks/accessibility-preview.ts";
 import { m } from "../paraglide/messages.js";
 
-export { fitView } from "../core/layout.ts";
-export type { View } from "../core/layout.ts";
+export { fitView } from "../core/geometry/layout.ts";
+export type { View } from "../core/geometry/layout.ts";
 
 export interface RenderOptions {
   selection: string[];

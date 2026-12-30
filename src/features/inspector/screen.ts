@@ -1,9 +1,9 @@
 // The screen and state a frame stands for.
 
-import { addScreenState, flowOf, screenIdOf } from "../../core/flow.ts";
-import { type DesignNode, findNode } from "../../core/model.ts";
-import type { Editor } from "../../core/state.ts";
-import { placeOnMap, screenMapOf } from "../../exchange/screen-map.ts";
+import { addScreenState, flowOf, screenIdOf } from "../../core/flow/flow.ts";
+import { type DesignNode, findNode } from "../../core/design/model.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import { placeOnMap, screenMapOf } from "../../exchange/diagrams/screen-map.ts";
 import { el } from "../../ui/dom.ts";
 import { checkboxField, section, textField } from "../../ui/fields.ts";
 import { goToScreen } from "./links.ts";

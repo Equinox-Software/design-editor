@@ -1,4 +1,4 @@
-import { isLook, LOOKS, type Look } from "../core/looks.ts";
+import { isLook, LOOKS, type Look } from "../core/components/looks.ts";
 import { m } from "../paraglide/messages.js";
 import { el } from "./dom.ts";
 

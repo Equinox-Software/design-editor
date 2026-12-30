@@ -1,6 +1,6 @@
 // Buttons of all component libraries.
 
-import { type Border, createNode, type DesignNode } from "../../src/core/model.ts";
+import { type Border, createNode, type DesignNode } from "../../src/core/design/model.ts";
 import { humanize } from "../../src/core/jsonforms/schema.ts";
 import type { JsxElement } from "./jsx-tree.ts";
 import { boolAttr, elementText, iconNameFor, type RenderContext, stringAttr, stringAttrText } from "./context.ts";

@@ -7,7 +7,7 @@ import {
   messagesToProperties,
   parseMessagesJson,
   parseProperties,
-} from "../../src/core/i18n.ts";
+} from "../../src/core/format/i18n.ts";
 
 describe("message catalogs", () => {
   test("reads flat, nested and react-intl messages.json files", () => {

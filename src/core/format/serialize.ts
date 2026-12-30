@@ -1,7 +1,7 @@
 // Writes a design as .slate text, always in the same way, so versions differ only in what was changed.
 
-import { mastersOf, OVERRIDABLE, type Override, overridesOf, partKeys } from "../instances.ts";
-import { createNode, type DesignDoc, type DesignNode, DEVICES, type IconRef, type NodeLink, type NodeType, OWN_AUTHOR, walkNodes } from "../model.ts";
+import { mastersOf, OVERRIDABLE, type Override, overridesOf, partKeys } from "../components/instances.ts";
+import { createNode, type DesignDoc, type DesignNode, DEVICES, type IconRef, type NodeLink, type NodeType, OWN_AUTHOR, walkNodes } from "../design/model.ts";
 import { escapeQuoted, formatNumber, requirementLine, sortJson, stableJson, storyLines } from "./text.ts";
 
 /** The property lines that turn a component's layer into a copy's one. */

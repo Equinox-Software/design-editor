@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { renderMermaid } from "../../src/exchange/mermaid.ts";
+import { renderMermaid } from "../../src/exchange/diagrams/mermaid.ts";
 
 describe("renderMermaid", () => {
   test("renders a flowchart with labelled edges and shapes", () => {

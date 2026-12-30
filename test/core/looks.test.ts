@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { renderMockImage } from "../../src/exchange/export-image.ts";
-import { createComponentLayer } from "../../src/core/component-layers.ts";
-import type { ComponentId } from "../../src/core/components.ts";
-import { dressNode, isLook, LOOKS, type Look } from "../../src/core/looks.ts";
-import { createDoc, createNode, type DesignNode } from "../../src/core/model.ts";
+import { renderMockImage } from "../../src/exchange/image/export-image.ts";
+import { createComponentLayer } from "../../src/core/components/component-layers.ts";
+import type { ComponentId } from "../../src/core/components/components.ts";
+import { dressNode, isLook, LOOKS, type Look } from "../../src/core/components/looks.ts";
+import { createDoc, createNode, type DesignNode } from "../../src/core/design/model.ts";
 
 const doc = createDoc();
 const label = createNode("text", { text: "Save", align: "center", textColor: "#FF0000", w: 100, h: 20 });

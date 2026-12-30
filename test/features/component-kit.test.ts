@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import type { ProjectInfo } from "../../src/api/projects.ts";
-import type { ComponentId, Framework } from "../../src/core/components.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
-import { Editor } from "../../src/core/state.ts";
+import type { ComponentId, Framework } from "../../src/core/components/components.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
+import { Editor } from "../../src/core/editing/state.ts";
 
 let window: Window;
 beforeEach(() => {
@@ -44,7 +44,7 @@ test("the kit follows the framework, finds by name and says what is not there", 
 });
 
 test("switching the framework warns about what the designs use and what the Library loses", async () => {
-  const { confirmFrameworkChange } = await import("../../src/app/framework-switch.ts");
+  const { confirmFrameworkChange } = await import("../../src/app/settings/framework-switch.ts");
   const editor = new Editor(createDoc());
   editor.doc.root.push(createNode("frame", { name: "Home", children: [createNode("frame", { name: "Steps to pay", component: "stepper" })] }));
   editor.file = { project: "shop", path: "a.slate", version: null, saved: null };

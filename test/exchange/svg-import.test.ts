@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { createDoc, createNode, imageOf } from "../../src/core/model.ts";
-import { decodeSvgDataUrl, importSvgIntoDoc, parseSvgLayers, svgDataUrl } from "../../src/exchange/svg-import.ts";
+import { createDoc, createNode, imageOf } from "../../src/core/design/model.ts";
+import { decodeSvgDataUrl, importSvgIntoDoc, parseSvgLayers, svgDataUrl } from "../../src/exchange/image/svg-import.ts";
 
 const BASIC = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120">
   <g id="Group" transform="translate(10, 5)">

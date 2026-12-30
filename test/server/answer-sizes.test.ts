@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { join } from "node:path";
 import { handleMessage } from "../../mcp/rpc.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { createDoc, createNode } from "../../src/core/model.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
 
 const samples = join(import.meta.dir, "../../samples");
 /** About 5,000 tokens. Longer answers push the task of an agent out of its context. */

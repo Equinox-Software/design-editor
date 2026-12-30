@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { parseJava } from "../../codebase/java/parser.ts";
 import { mergeBundles, parseProperties, registeredPages } from "../../codebase/java/java-project.ts";
 import { arrangeScreens, Codebase, schemaFor } from "../../codebase/scan.ts";
-import { createNode, walkNodes, type DesignNode } from "../../src/core/model.ts";
+import { createNode, walkNodes, type DesignNode } from "../../src/core/design/model.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 

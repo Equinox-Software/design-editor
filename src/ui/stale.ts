@@ -1,7 +1,7 @@
 // Rebuilding a panel is expensive for large designs. Each one remembers what
 // it was last drawn for, and skips identical work.
 
-import type { Editor } from "../core/state.ts";
+import type { Editor } from "../core/editing/state.ts";
 
 function memory(): (container: HTMLElement, key: string, editor?: Editor) => boolean {
   const drawn = new WeakMap<HTMLElement, { key: string; editor?: Editor }>();
