@@ -317,8 +317,8 @@ also check in a browser. Two practical ways are:
 2. Run `bun run perf:smoke`. It starts a temporary server, drives headless
    Chromium over the DevTools protocol and checks load, drag-frame and
    Checks/canvas switch budgets; `--json` gives the raw timings and
-   `PERF_SMOKE_*_MS` environment variables tune the budgets. CI runs it on
-   every push and pull request.
+   `PERF_SMOKE_*_MS` environment variables tune the budgets. It measures
+   once more before it fails. CI runs it on every push and pull request.
 3. For comparing two builds, measure from code with `performance.now()` around
    a synchronous event dispatch, or use a small browser script to alternate
    old and new builds automatically.
