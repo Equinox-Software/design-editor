@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { exportForm, importForm } from "../../mcp/forms.ts";
+import { designChecks } from "../../src/core/checks/checks.ts";
 import { readFlow } from "../../src/core/flow/flow.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
@@ -269,4 +270,16 @@ describe("the definition stays as its service wrote it", () => {
   });
 });
 
-describe("texts of a module", () => {});
+describe("texts of a module", () => {
+  test("fit their boxes, however long they are and however many columns there are", () => {
+    const file = sample();
+    const [, results, item] = file.uischema.elements;
+    item.label = "Measurements of the finished product";
+    const { options } = results.elements[0];
+    const [column] = options!.columns as Array<Record<string, unknown>>;
+    for (const count of [12, 30]) {
+      options!.columns = Array.from({ length: count }, (_all, index) => ({ ...column, renderer: "date", label: `Commission per storehouse ${index}` }));
+      expect(designChecks(open(file)).filter(({ rule }) => rule === "text-cut")).toEqual([]);
+    }
+  });
+});

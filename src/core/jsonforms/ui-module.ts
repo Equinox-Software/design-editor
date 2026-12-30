@@ -6,7 +6,7 @@ import { NAVIGATION_LAYER, screenIdOf } from "../flow/flow.ts";
 import { createDoc, createNode, type DesignDoc, type DesignNode, type JsonFormsElement, walkNodes } from "../design/model.ts";
 import { CONTENT_LAYERS, contentOf, type FormContext, isModulePage, type Messages, readElements, stripElements, translate } from "./controls.ts";
 import { drawElement, drawFormControl } from "./form-layout.ts";
-import { COLORS, optionsOf, text } from "./form-parts.ts";
+import { COLORS, optionsOf, wrappedText } from "./form-parts.ts";
 import { moduleIcon, SEARCH_LAYER } from "./module-parts.ts";
 import { isObject } from "./schema.ts";
 
@@ -73,25 +73,28 @@ function drawNavigation(current: DesignNode, pages: Page[], messages: Messages |
   const screen = screenIdOf(current);
   const known = parametersOf(String(optionsOf(current.jsonforms!).route));
   const entries = pages.filter((page) => page.screen === screen || parametersOf(page.route).every((name) => known.includes(name)));
-  node.children = entries.map((page, index) => {
+  let y = 8;
+  node.children = entries.map((page) => {
     const isCurrent = page.screen === screen;
     const element = page.node.jsonforms!;
     const color = isCurrent ? COLORS.accent : COLORS.ink;
     const label = typeof element.label === "string" ? translate(element.label, messages) : page.screen;
+    const title = wrappedText("Text", label, 52, 12, NAVIGATION_WIDTH - 64, 15, { textColor: color, fontWeight: isCurrent ? 600 : 400 });
     const entry = createNode("frame", {
       name: label,
       x: 0,
-      y: 8 + index * ENTRY_HEIGHT,
+      y,
       w: NAVIGATION_WIDTH,
-      h: ENTRY_HEIGHT,
+      h: Math.max(ENTRY_HEIGHT, title.h + 24),
       fill: isCurrent ? "#E3EBF0" : "none",
       radius: 0,
       ...(isCurrent ? {} : { link: { screen: page.screen } }),
     });
     entry.children = [
       createNode("icon", { name: "Icon", icon: moduleIcon(optionsOf(element).icon, "DescriptionOutlined"), x: 16, y: 10, w: 24, h: 24, textColor: color }),
-      text("Text", label, 52, 12, NAVIGATION_WIDTH - 64, 15, { textColor: color, fontWeight: isCurrent ? 600 : 400 }),
+      title,
     ];
+    y += entry.h;
     return entry;
   });
   return node;
