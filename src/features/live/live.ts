@@ -71,6 +71,17 @@ export function createLiveView(elements: LiveViewElements): LiveView {
 
   const proxyUrlFor = (href: string): string => new URL(`api/live/proxy?url=${encodeURIComponent(href)}`, document.baseURI).href;
 
+  /** The app's own address of the page it shows now; null when the editor cannot tell. */
+  const shownUrl = (): string | null => {
+    if (!direct || !connected || !proxyOrigin) return null;
+    try {
+      const { pathname, search, hash } = elements.frame.contentWindow!.location;
+      return `${proxyOrigin}${pathname}${search}${hash}`;
+    } catch {
+      return null;
+    }
+  };
+
   /** Reads a picture of the opened app through the proxy, which is the only address the editor may read. */
   const readPicture = async (address: string): Promise<string | null> => {
     if (new URL(address).origin !== proxyOrigin) return null;
@@ -255,6 +266,9 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   const connect = (): void => {
     if (!currentUrl) return;
     elements.loading.classList.add("hidden");
+    connected = false;
+    setCaptureControls(false);
+    styles.clear();
     if (direct) {
       const win = elements.frame.contentWindow;
       try {
@@ -265,14 +279,19 @@ export function createLiveView(elements: LiveViewElements): LiveView {
           return;
         }
         client?.destroy();
-        client = createDirectClient(win, handlers, (href) => {
-          try {
-            if (new URL(href).origin !== proxyOrigin) return null;
-            return proxyUrlFor(href);
-          } catch {
-            return null;
-          }
-        });
+        client = createDirectClient(
+          win,
+          handlers,
+          (href) => {
+            try {
+              if (new URL(href).origin !== proxyOrigin) return null;
+              return proxyUrlFor(href);
+            } catch {
+              return null;
+            }
+          },
+          shownUrl,
+        );
         markReady("direct");
         return;
       } catch {
@@ -285,7 +304,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
     setStatus(m.live_bridge_waiting());
     if (connectTimer !== null) window.clearTimeout(connectTimer);
     connectTimer = window.setTimeout(() => {
-      if (!connected) setStatus(m.live_bridge_missing(), "warning");
+      if (!connected) setStatus(direct ? m.live_left() : m.live_bridge_missing(), "warning");
     }, 900);
   };
 
@@ -302,7 +321,8 @@ export function createLiveView(elements: LiveViewElements): LiveView {
     open(elements.url.value);
   });
   elements.reload.addEventListener("click", () => {
-    if (currentUrl) open(currentUrl);
+    const url = shownUrl() ?? currentUrl;
+    if (url) open(url);
   });
   elements.capture.addEventListener("click", () => requestCapture(elements.captured));
   elements.pick.addEventListener("click", () => setPicking(!picking));

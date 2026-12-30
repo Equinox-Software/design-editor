@@ -24,7 +24,12 @@ export interface LiveClient {
 }
 
 /** Drives the bridge installed straight into a same-origin page. */
-export function createDirectClient(win: Window, handlers: LiveClientHandlers, linkProxy?: (href: string) => string | null): LiveClient {
+export function createDirectClient(
+  win: Window,
+  handlers: LiveClientHandlers,
+  linkProxy: (href: string) => string | null,
+  shownUrl: () => string | null,
+): LiveClient {
   const bridge = installLiveBridge(win, {
     linkProxy,
     handlers: {
@@ -37,9 +42,15 @@ export function createDirectClient(win: Window, handlers: LiveClientHandlers, li
     applyStyle: (prop, value) => bridge.applyStyle(prop, value),
     clearStyle: (prop, selector) => bridge.clearStyle(prop, selector),
     reset: () => bridge.reset(),
-    capture: () => handlers.onCapture?.(bridge.capture()),
+    capture: () => handlers.onCapture?.({ ...bridge.capture(), url: shownUrl() ?? undefined }),
     dots: (enabled) => bridge.dots(enabled),
-    destroy: () => bridge.destroy(),
+    destroy: () => {
+      try {
+        bridge.destroy();
+      } catch {
+        // The page left for another origin and took the bridge with it.
+      }
+    },
   };
 }
 

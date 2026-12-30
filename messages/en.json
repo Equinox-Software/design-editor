@@ -285,6 +285,7 @@
   "live_unreachable": "could not reach the page - is the dev server running?",
   "live_bridge_waiting": "waiting for the bridge…",
   "live_bridge_missing": "not connected - add the bridge script",
+  "live_left": "the app went to another site, perhaps to sign in",
   "live_bridge_title": "This page is on another origin",
   "live_bridge_text": "Add the bridge script to the project (or any page you want to edit), then open it again:",
   "live_bridge_copy": "Copy script",

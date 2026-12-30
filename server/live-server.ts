@@ -38,7 +38,7 @@ const scriptString = (value: string): string => JSON.stringify(value).replace(/<
  */
 function historyScript(target: URL): string {
   const path = `${target.pathname}${target.search}`;
-  return `<script>(()=>{for(const name of ["pushState","replaceState"]){const go=history[name].bind(history);history[name]=(state,title,url)=>{if(url==null)return go(state,title);const next=new URL(url,location.href);go(state,title,next.origin===${scriptString(target.origin)}||next.origin===location.origin?location.origin+next.pathname+next.search+next.hash:url)}}history.replaceState(history.state,"",${scriptString(path)}+location.hash)})()</script>`;
+  return `<script>(()=>{for(const name of ["pushState","replaceState"]){const go=history[name].bind(history);history[name]=(state,title,url)=>{if(url==null)return go(state,title);const next=new URL(url,location.href);go(state,title,next.origin===${scriptString(target.origin)}||next.origin===location.origin?location.origin+next.pathname+next.search+next.hash:url)}}history.replaceState(history.state,"",${scriptString(path)}+(location.hash||${scriptString(target.hash)}))})()</script>`;
 }
 
 /**
@@ -130,6 +130,7 @@ export async function handleLiveRequest(request: Request): Promise<Response | nu
   try {
     const upstream = await fetch(target, { redirect: "follow", headers: { accept: request.headers.get("accept") ?? "*/*" } });
     const final = new URL(upstream.url || target.href);
+    final.hash ||= target.hash;
     if (!isLoopbackHostname(final.hostname)) throw new Error(`redirected off this machine to ${final.hostname}`);
     const type = upstream.headers.get("content-type") ?? "";
     if (type.includes("text/html")) lastOrigin = final.origin;

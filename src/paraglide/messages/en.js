@@ -1137,6 +1137,7 @@
 /** @typedef {{}} Live_Connected_BridgeInputs */
 /** @typedef {{}} Live_Empty_TextInputs */
 /** @typedef {{}} Live_Empty_TitleInputs */
+/** @typedef {{}} Live_LeftInputs */
 /** @typedef {{ host: NonNullable<unknown> }} Live_LoadingInputs */
 /** @typedef {{}} Live_Need_UrlInputs */
 /** @typedef {{}} Live_No_ChangesInputs */
@@ -6614,6 +6615,10 @@ export const live_empty_text = /** @type {(inputs: Live_Empty_TextInputs) => Loc
 
 export const live_empty_title = /** @type {(inputs: Live_Empty_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Edit a running web app`)
+};
+
+export const live_left = /** @type {(inputs: Live_LeftInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`the app went to another site, perhaps to sign in`)
 };
 
 export const live_loading = /** @type {(inputs: Live_LoadingInputs) => LocalizedString} */ (i) => {

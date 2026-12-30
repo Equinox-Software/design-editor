@@ -7982,6 +7982,13 @@ export const live_empty_title: ((inputs?: Live_Empty_TitleInputs, options?: { lo
 /**
 * | output |
 * | --- |
+* | "the app went to another site, perhaps to sign in" |
+*
+*/
+export const live_left: ((inputs?: Live_LeftInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Live_LeftInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Loading {host}…" |
 *
 */
@@ -15176,6 +15183,7 @@ export type Live_ConnectedInputs = {};
 export type Live_Connected_BridgeInputs = {};
 export type Live_Empty_TextInputs = {};
 export type Live_Empty_TitleInputs = {};
+export type Live_LeftInputs = {};
 export type Live_LoadingInputs = { host: NonNullable<unknown> };
 export type Live_Need_UrlInputs = {};
 export type Live_No_ChangesInputs = {};

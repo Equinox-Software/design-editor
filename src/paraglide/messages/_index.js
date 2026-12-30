@@ -1139,6 +1139,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Live_Connected_BridgeInputs */
 /** @typedef {{}} Live_Empty_TextInputs */
 /** @typedef {{}} Live_Empty_TitleInputs */
+/** @typedef {{}} Live_LeftInputs */
 /** @typedef {{ host: NonNullable<unknown> }} Live_LoadingInputs */
 /** @typedef {{}} Live_Need_UrlInputs */
 /** @typedef {{}} Live_No_ChangesInputs */
@@ -17944,6 +17945,20 @@ export const live_empty_title = /** @type {((inputs?: Live_Empty_TitleInputs, op
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.live_empty_title(inputs)
 	return __en.live_empty_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "the app went to another site, perhaps to sign in" |
+*
+* @param {Live_LeftInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const live_left = /** @type {((inputs?: Live_LeftInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Live_LeftInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.live_left(inputs)
+	return __en.live_left(inputs)
 });
 /**
 * | output |
