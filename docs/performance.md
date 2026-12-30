@@ -330,6 +330,54 @@ page load dropped from roughly 449 ms to 186 ms, and releasing a drag dropped
 from roughly 271 ms to 23 ms. Exact numbers vary by machine and browser - the
 important thing is that the old and new numbers were measured the same way.
 
+## Large designs, measured
+
+Measured on 2026-12-30 with the single-file page in headless Chrome, 1400 x 850, on a design of 60 screens and 7,260 layers.
+One run on one computer: good for comparing the rows with each other, not as limits.
+
+| What                                        | Time                              | Where it goes                         |
+| ------------------------------------------- | --------------------------------- | ------------------------------------- |
+| Read the file, layout, all checks, write it | 23 ms, 3 ms, 66 ms, 18 ms         | `src/core/`, without a page           |
+| Open the file until its layers are there    | 421 ms                            | making 24,241 elements below `#world` |
+| Zoom with the wheel                         | about 100 ms for a frame          | not yet known, see step 1 below       |
+| Pan                                         | about 24 ms for a frame           |                                       |
+| Select a layer                              | one block of 91 ms                | edit card and lists                   |
+| Arrow key, undo                             | 74 to 86 ms for each press, 56 ms | the whole loop for one changed layer  |
+| Open Overview, checks, search, Texts        | 424, 371, 279, 258 ms             | building long lists at once           |
+| Open Components, Tokens, Requirements       | no block above 50 ms              |                                       |
+
+The core needs less than a tenth of a second for everything. What is slow is the page: how many elements there are, and
+how much of it is built before the browser may paint.
+
+The single file has 3.46 MB: 1.46 MB icons, 0.93 MB script, 0.59 MB fonts and 0.26 MB styles, the rest is mostly documentation. It loads
+in 340 to 450 ms from disk.
+
+### Next steps
+
+One at a time, each measured before and after, and dropped when it does not help:
+
+1. **Find out what zooming costs.** Record it in the Performance tab. If it is painting, `will-change: transform` while the
+   wheel turns and a sharp picture afterwards may be enough. If it is style, look for rules that depend on the zoom.
+2. **`content-visibility: auto` with `contain-intrinsic-size` on root frames.** The browser then skips screens outside of
+   the window. Frame titles and selection frames lie outside of a frame and have to be checked.
+3. **Pictures instead of layers when zoomed out.** Below 25 % nobody can edit a layer inside of a screen. `src/canvas/screen-picture.ts`
+   already draws a screen; keep the picture until a layer of that root changes (`changedRoots`).
+4. **Do less for one changed layer.** An arrow key changes one root, but the lists of layers, checks badge, save status and rulers
+   look at the whole document. Measure each part of `render()` in `src/main.ts` with `performance.mark`, then let the
+   parts that need everything wait until the keys rest, as they do for a drag.
+5. **Show the first screen of a list and the rest as it is scrolled to** in Overview and Texts, as the list of layers does.
+6. **Checks in a worker.** The core has no page in it, so `designChecks` runs there unchanged. The document goes over as
+   text, which takes about 40 ms to write and read, but not on the thread that paints. Only worth it above 1,200 layers.
+7. **Load icons when they are needed.** They are the largest part of the single file and are used by one tab and the icon layers.
+   Unpacking already waits; reading 1.46 MB of Base64 as script does not. A `<script type="text/plain">` is not parsed.
+
+### Limits that do not depend on the computer
+
+Times differ from run to run, so CI can only have generous limits for them. Counts are the same everywhere and
+catch most mistakes earlier: elements below `#world` for each layer (3.3 now), elements changed by one arrow key (seen with a
+`MutationObserver`), calls of `computeLayout` and `designChecks` for one action, and the bytes of each part of the page.
+`ideas.md` in the repository lists them with the other planned checks.
+
 ## Where to look when something feels slow
 
 | Symptom                      | Start here                                                             | What to check                                                                                              |
