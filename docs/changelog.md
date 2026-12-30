@@ -12,6 +12,8 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 - **Calmer interface** - one set of text sizes, corners and panel titles, shorter texts, and a file menu that only lists
   what is possible. The tour and the news are in the settings, under Help.
 - **Checks** - an explanation shows once for a kind of finding instead of with each of them.
+- **German** - the whole edit card, projects, versions, agent, screens, texts, search, messages and the steps of the history
+  are in German when the interface is. Names of components are still in English.
 - **Large designs** - zooming, arrow keys, undo, Overview, the checks and Texts react two to four times as fast.
 
 ### Fixed
@@ -21,6 +23,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 - **The notice about a large design** covered the names of the first screens.
 - **Icons in pictures** - `slate render --svg` and the SVG pictures agents get show the icons instead of placeholders.
 - **Icons in PNG pictures** - `slate render` and the PNG pictures agents get draw the icons that come with Slate as well.
+- **Ellipses in PNG pictures** lost a part of their border when they were further down than right.
 - **Agents** can move a layer to the top level with `parent: null`.
 - **Accessibility** - layers have clear names for screen readers, line numbers in the code view are easier to read, and the
   chips in Overview are large enough to hit.

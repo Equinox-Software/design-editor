@@ -28,11 +28,11 @@ and the speed of large designs in [docs/performance.md](docs/performance.md#larg
 4. **The welcome design is reported as faulty.** `samples/moonbox.slate` opens with a badge of 12 warnings, before the person
    has done anything. Of the eight samples only `dashboard.slate` is clean; `reisetipps.slate` has 21 warnings and
    `shop-flow.slate` 18. It teaches people to ignore the badge. Fix: repair the samples, and test that they stay clean.
-5. **The German interface is half English.** With the browser in German, the whole edit card ("Position and size",
-   "Appearance", "Start screen"), Library, Screens, Texts and many messages ("Opened big.slate") are English. A scan of the
-   source finds about 790 strings in 83 files that look like texts for people; some of them are not. The worst are
-   `agent.ts` (57), `wizard.ts` (44) and `translations-view.ts` (35). About 100 finished translations, such as
-   `project_wizard_*` and `doc_*`, are in the message files but used nowhere. Fix: wire those up first.
+5. **The German interface is half English. Partly fixed**: the texts of every panel, menu, message and undo step come from the
+   message files, and a test finds new ones that do not. The 96 literals left are layer names, product names and prompts for
+   agents. Still English are what the core and the server say: names and descriptions of components, problems in forms and
+   code, reasons of a failed SVG import, errors of the server, and the content of reports and PDFs. Fix: let these name the
+   kind of a problem, as focus problems do, and translate it in the interface.
 6. **News are English in every language.** The dialogs after and before an update quote `docs/changelog.md`. Fix: a short
    German line for each entry, or say in the dialog that details are in English.
 

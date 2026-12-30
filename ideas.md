@@ -286,26 +286,26 @@ Checks that answer yes or no in the same way on each computer. Times are not amo
 with generous limits. Beside these there are formatting, lint, types, the layers of the architecture, and the build and
 smoke tests of the packages. Where each check lives is in [Development](docs/development.md#checks).
 
-| Check                     | What it fails on                                                                      | State today                         |
-| ------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------- |
-| Literal texts             | A text for people in `src/{app,canvas,features,ui}` that does not come from `m`       | checked, 1,097 known in 101 files   |
-| Messages                  | A key or placeholder missing in a language, a key nobody uses                         | checked, 124 known to be unused     |
-| Types of the tests        | Tests that call what is not there any more                                            | checked by `typecheck`              |
-| Unreachable code          | A file nothing imports, an export nobody else uses                                    | checked                             |
-| Borders of the code       | DOM, requests, dialogs, programs or chance in a folder that has no business with them | checked                             |
-| Benchmark runs            | A scenario that throws, or takes no time although it should work                      | throwing is checked, time is not    |
-| Unknown properties        | A line in a `.slate` file that Slate would drop                                       | dropped without a word              |
-| Read and write again      | A random design that is different after writing and reading                           | checked with 200 designs            |
-| Samples                   | A sample with findings, or not in the form `slate fmt` writes                         | checked, 7 have known findings      |
-| Pictures of the samples   | `slate render --svg` gives another picture than the stored one                        | checked                             |
-| Same build                | Two builds of a commit that differ                                                    | checked                             |
-| Size of the page          | Parts above a budget                                                                  | checked                             |
-| Number of elements        | Too many elements for a layer below `#world`                                          | checked                             |
-| Size of answers           | An MCP tool above 20,000 characters, the tool list above 28,600                       | checked, 2 tools known to be longer |
-| Accessibility             | An axe finding in 11 views: light, dark, on a phone and in German                     | checked in Chrome                   |
-| Quiet page                | A request of the page from disk to anything but the update repository                 | checked in Chrome                   |
-| Published version         | `version.json` that does not match its `index.html`                                   | checked before publishing           |
-| Tests stay in their place | A file written outside of the temporary folder of a suite                             | not checked                         |
+| Check                     | What it fails on                                                                      | State today                                |
+| ------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Literal texts             | A text for people in `src/{app,canvas,features,ui}` that does not come from `m`       | checked, 96 known, none of them for people |
+| Messages                  | A key or placeholder missing in a language, a key nobody uses                         | checked                                    |
+| Types of the tests        | Tests that call what is not there any more                                            | checked by `typecheck`                     |
+| Unreachable code          | A file nothing imports, an export nobody else uses                                    | checked                                    |
+| Borders of the code       | DOM, requests, dialogs, programs or chance in a folder that has no business with them | checked                                    |
+| Benchmark runs            | A scenario that throws, or takes no time although it should work                      | throwing is checked, time is not           |
+| Unknown properties        | A line in a `.slate` file that Slate would drop                                       | dropped without a word                     |
+| Read and write again      | A random design that is different after writing and reading                           | checked with 200 designs                   |
+| Samples                   | A sample with findings, or not in the form `slate fmt` writes                         | checked, 7 have known findings             |
+| Pictures of the samples   | `slate render --svg` gives another picture than the stored one                        | checked                                    |
+| Same build                | Two builds of a commit that differ                                                    | checked                                    |
+| Size of the page          | Parts above a budget                                                                  | checked                                    |
+| Number of elements        | Too many elements for a layer below `#world`                                          | checked                                    |
+| Size of answers           | An MCP tool above 20,000 characters, the tool list above 28,600                       | checked, 2 tools known to be longer        |
+| Accessibility             | An axe finding in 11 views: light, dark, on a phone and in German                     | checked in Chrome                          |
+| Quiet page                | A request of the page from disk to anything but the update repository                 | checked in Chrome                          |
+| Published version         | `version.json` that does not match its `index.html`                                   | checked before publishing                  |
+| Tests stay in their place | A file written outside of the temporary folder of a suite                             | not checked                                |
 
 Lists of known exceptions may only get shorter: a check compares with the stored list and also fails when an entry is no
 longer needed. That way each check can start before everything is repaired.

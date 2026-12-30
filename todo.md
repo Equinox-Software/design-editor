@@ -13,15 +13,11 @@ In the order of the most effect for the least work. "P" is the number in [pain-p
 
 ## Translation
 
-- [ ] Connect the finished but unused messages (`project_wizard_*`, `projects_*`, `doc_*`, `screens_*` and others, about 100), or delete those that no longer fit (P5).
-- [ ] Translate the remaining visible English-only UI modules: inspector, messages of `toast`, screens, library, find, history, git, project wizard, PDF export dialog, agent.
-- [ ] Add automated i18n coverage: English/German key parity, placeholder parity, unused keys, literal texts with a list of exceptions, German shell and picker strings, `document.documentElement.lang`, and language switching.
+- [ ] Translate what the core and the server say: components, problems in forms and code, server errors, reports and PDFs (P5).
 - [ ] Decide on the language of the news (P6).
-- [ ] Run a final pass over generated Paraglide output, docs, and changelog once the remaining translations are in.
 
 ## Checks that cannot be forgotten
 
-- [ ] Shorten the lists in `test/repository/known.json`: literal texts, unused messages and findings in the samples.
 - [ ] Let the benchmark scenario `checks panel` do real work, and fail when a scenario takes no time (P21).
 - [ ] Reuse prepared repositories in the git tests (P22).
 - [ ] Fail when a suite writes outside of its temporary folder (P23).
