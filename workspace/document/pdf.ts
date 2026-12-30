@@ -4,10 +4,11 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FONT_ROLES, type FontRole, isFontData } from "../../src/core/design/fonts.ts";
-import { type PageMarks, type PrintFonts, type PrintPicture, reportToTex } from "../../src/exchange/documents/report-tex.ts";
+import { reportToTex } from "../../src/exchange/documents/report-tex.ts";
 import { embeddedFile } from "../assets.ts";
 import { typeset } from "./latex.ts";
 import { type DocumentRequest, pageMarks } from "./marks.ts";
+import type { PageMarks, PrintFonts, PrintPicture } from "../../src/exchange/documents/print-report.ts";
 
 const PNG = [0x89, 0x50, 0x4e, 0x47];
 

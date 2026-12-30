@@ -1,7 +1,8 @@
 // The list of words to choose from while typing.
 
-import type { Edit, Suggestions } from "../../exchange/code/code-text.ts";
 import { el } from "../../ui/dom.ts";
+import type { Edit } from "../../exchange/code/text-edit.ts";
+import type { Suggestions } from "../../exchange/code/suggestions.ts";
 
 export interface SuggestionHost {
   suggest(caret: number): Suggestions | null;

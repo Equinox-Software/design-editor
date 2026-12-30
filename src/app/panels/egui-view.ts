@@ -1,7 +1,6 @@
 // The design as egui code, and designs from such code.
 
 import type { Editor } from "../../core/editing/state.ts";
-import { exportEgui, importEgui } from "../../exchange/code/egui.ts";
 import { createCodeField } from "../../features/code/code-field.ts";
 import { say } from "../../ui/alert.ts";
 import { errorMessage } from "../../shared/text.ts";
@@ -10,6 +9,8 @@ import { $ } from "../base/page.ts";
 import { toast } from "../base/toast.ts";
 import type { View } from "../shell/views.ts";
 import { m } from "../base/i18n.ts";
+import { exportEgui } from "../../exchange/code/egui-export.ts";
+import { importEgui } from "../../exchange/code/egui-import.ts";
 
 export function createEguiView(editor: Editor, showCanvas: () => void): View {
   const rustCode = createCodeField($<HTMLTextAreaElement>("#rust-code"), { language: "rust", comment: "//" });

@@ -2,7 +2,6 @@
 import { messagesToJson, messagesToProperties, parseMessagesJson } from "../../core/format/i18n.ts";
 import type { JsonFormsElement } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
-import { checkJson, formatJson, suggestJson } from "../../exchange/code/code-text.ts";
 import { DATA_SCHEMA_VALUES, uiSchemaValues } from "../../core/jsonforms/controls.ts";
 import {
   exportJsonForms,
@@ -22,6 +21,8 @@ import { $ } from "../base/page.ts";
 import { toast } from "../base/toast.ts";
 import type { View } from "../shell/views.ts";
 import { m } from "../base/i18n.ts";
+import { checkJson, formatJson } from "../../exchange/code/json-text.ts";
+import { suggestJson } from "../../exchange/code/suggestions.ts";
 
 const pretty = (value: unknown): string => JSON.stringify(value, null, 2);
 const fileSlug = (name: string | undefined): string => (name || "form").replace(/[^\w.-]+/g, "-");

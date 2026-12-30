@@ -12,10 +12,13 @@ import { parseDesign } from "../../src/core/format/parse.ts";
 import { renderMermaid } from "../../src/exchange/diagrams/mermaid.ts";
 import { navigationDiagram } from "../../src/exchange/documents/report-diagram.ts";
 import { buildReport, type Report, type ReportOptions } from "../../src/exchange/documents/report.ts";
-import { FLOW_PICTURE, markdownToTex, placePicture, reportToTex, tex, type PrintReport } from "../../src/exchange/documents/report-tex.ts";
+import { reportToTex } from "../../src/exchange/documents/report-tex.ts";
 import { readFlow } from "../../src/core/flow/flow.ts";
 import { mapAround, screenMapOf, type ScreenMap } from "../../src/exchange/diagrams/screen-map.ts";
 import { drawScreenMap, placeOnMap } from "../../src/exchange/diagrams/screen-map-picture.ts";
+import { FLOW_PICTURE, placePicture, type PrintReport } from "../../src/exchange/documents/print-report.ts";
+import { markdownToTex } from "../../src/exchange/documents/tex-markdown.ts";
+import { tex } from "../../src/exchange/documents/tex-text.ts";
 
 const DESIGN = `name "Shop & more"
 

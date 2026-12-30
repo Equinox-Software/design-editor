@@ -3,7 +3,6 @@
 import { serializeDesign } from "../../core/format/serialize.ts";
 import { parseWithLibraries } from "../../core/format/library.ts";
 import type { Editor } from "../../core/editing/state.ts";
-import { checkSlate, formatSlate, suggestSlate } from "../../exchange/code/code-text.ts";
 import { createCodeField } from "../../features/code/code-field.ts";
 import { say } from "../../ui/alert.ts";
 import { errorMessage } from "../../shared/text.ts";
@@ -12,6 +11,9 @@ import { parseInProject } from "../base/storage.ts";
 import { toast } from "../base/toast.ts";
 import type { View } from "../shell/views.ts";
 import { m } from "../base/i18n.ts";
+import { checkSlate } from "../../exchange/code/slate-check.ts";
+import { formatSlate } from "../../exchange/code/slate-format.ts";
+import { suggestSlate } from "../../exchange/code/suggestions.ts";
 
 export function createCodeView(editor: Editor): View {
   const codeInput = createCodeField($<HTMLTextAreaElement>("#code-input"), {

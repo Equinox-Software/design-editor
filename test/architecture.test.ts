@@ -158,7 +158,7 @@ describe("borders", () => {
 
   test("code of the page does not need Bun or Node", () => {
     const found = filesWith(/from "(?:node:|bun)|\bBun\.|\bprocess\.(?:env|cwd|platform)/, ["src"]);
-    expect(found).toEqual(["src/core/icons/icons.ts", "src/exchange/raster/raster.ts"]);
+    expect(found).toEqual(["src/core/icons/icons.ts", "src/exchange/raster/png.ts"]);
   });
 
   test("the server is asked through src/api", () => {

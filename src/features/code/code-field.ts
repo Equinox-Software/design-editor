@@ -6,24 +6,15 @@ import { m } from "../../paraglide/messages.js";
 import { el } from "../../ui/dom.ts";
 import { levelIcon } from "../../ui/alert.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
-import {
-  deletePair,
-  indentLines,
-  matchingBrackets,
-  moveLines,
-  newLine,
-  toggleComment,
-  typeCharacter,
-  type Edit,
-  type Problem,
-  type Selection,
-  type Suggestions,
-} from "../../exchange/code/code-text.ts";
 import type { Language } from "../../exchange/code/highlight.ts";
 import { createFindBar } from "./code-find.ts";
 import { createCodePaint } from "./code-paint.ts";
 import { createSuggestions } from "./code-suggestions.ts";
 import { TextHistory, type Snapshot } from "./text-history.ts";
+import { deletePair, indentLines, matchingBrackets, moveLines, newLine, toggleComment, typeCharacter } from "../../exchange/code/typing.ts";
+import type { Edit, Selection } from "../../exchange/code/text-edit.ts";
+import type { Problem } from "../../exchange/code/problems.ts";
+import type { Suggestions } from "../../exchange/code/suggestions.ts";
 
 export interface CodeFieldOptions {
   language: Language;

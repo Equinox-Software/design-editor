@@ -3,29 +3,17 @@ import { LAYOUT_LINES } from "../../src/core/format/layout-lines.ts";
 import { LOOK_LINES } from "../../src/core/format/look-lines.ts";
 import { ROLE_LINES } from "../../src/core/format/role-lines.ts";
 import { TEXT_LINES } from "../../src/core/format/text-lines.ts";
-import {
-  checkJson,
-  checkSlate,
-  deletePair,
-  findMatches,
-  formatJson,
-  formatSlate,
-  indentLines,
-  matchingBrackets,
-  moveLines,
-  newLine,
-  replaceMatches,
-  suggestJson,
-  suggestSlate,
-  toggleComment,
-  typeCharacter,
-  type Edit,
-  type Selection,
-} from "../../src/exchange/code/code-text.ts";
 import { uiSchemaValues } from "../../src/core/jsonforms/controls.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { SLATE_PROPERTIES } from "../../src/core/format/words.ts";
+import { checkJson, formatJson } from "../../src/exchange/code/json-text.ts";
+import { checkSlate } from "../../src/exchange/code/slate-check.ts";
+import { deletePair, indentLines, matchingBrackets, moveLines, newLine, toggleComment, typeCharacter } from "../../src/exchange/code/typing.ts";
+import { findMatches, replaceMatches } from "../../src/exchange/code/find-text.ts";
+import { formatSlate } from "../../src/exchange/code/slate-format.ts";
+import { suggestJson, suggestSlate } from "../../src/exchange/code/suggestions.ts";
+import type { Edit, Selection } from "../../src/exchange/code/text-edit.ts";
 
 /** Reads "|" as the caret, or two of them as the selection. */
 function parse(marked: string): { text: string; selection: Selection } {

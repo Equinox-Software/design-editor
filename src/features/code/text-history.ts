@@ -1,6 +1,6 @@
 // Undo and redo for a text field that also changes its text itself.
 
-import type { Selection } from "../../exchange/code/code-text.ts";
+import type { Selection } from "../../exchange/code/text-edit.ts";
 
 export interface Snapshot extends Selection {
   text: string;

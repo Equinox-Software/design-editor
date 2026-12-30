@@ -13,10 +13,10 @@ import { ownFont } from "../../core/design/fonts.ts";
 import { downloadFile, rasterize } from "../../platform/rasterize.ts";
 import { buildReport, reportSummary, type Report, type ReportOptions } from "../../exchange/documents/report.ts";
 import { mapDiagram, navigationDiagram, placeDiagram } from "../../exchange/documents/report-diagram.ts";
-import { FLOW_PICTURE, placePicture, stateFlowPicture, type PrintReport } from "../../exchange/documents/report-tex.ts";
 
 import { serializeDesign } from "../../core/format/serialize.ts";
 import type { MapArea } from "../../exchange/diagrams/screen-map-picture.ts";
+import { FLOW_PICTURE, placePicture, stateFlowPicture, type PrintReport } from "../../exchange/documents/print-report.ts";
 
 export type DocumentChoice = Omit<ReportOptions, "frames">;
 type Choice = DocumentChoice;

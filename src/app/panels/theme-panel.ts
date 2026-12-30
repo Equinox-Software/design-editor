@@ -12,13 +12,13 @@ import {
   type ThemeMode,
   type ThemeState,
 } from "../../core/product/theme.ts";
-import { checkJson, formatJson } from "../../exchange/code/code-text.ts";
 import { createCodeField } from "../../features/code/code-field.ts";
 import { say } from "../../ui/alert.ts";
 import { $, isShown } from "../base/page.ts";
 import { browserLocal } from "../base/storage.ts";
 import { toast } from "../base/toast.ts";
 import { m } from "../base/i18n.ts";
+import { checkJson, formatJson } from "../../exchange/code/json-text.ts";
 
 const COLOR_NAMES: Readonly<Record<string, () => string>> = {
   bg: m.app_theme_bg,

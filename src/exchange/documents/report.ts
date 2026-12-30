@@ -2,8 +2,8 @@
 // comments pinned to them, where it leads and what is left to do. Pure data;
 // report-tex.ts writes it down.
 
-import type { Comment, DesignDoc, DesignNode } from "../../core/design/model.ts";
-import { layerChanges } from "../../core/editing/compare.ts";
+import type { DesignDoc, DesignNode, Story } from "../../core/design/model.ts";
+import type { FlowScreen } from "../../core/flow/flow-report.ts";
 import { readFlow } from "../../core/flow/flow.ts";
 import { screenMapOf, type ScreenMap } from "../diagrams/screen-map.ts";
 import { stepFrame, storySentence } from "../../core/flow/stories.ts";
@@ -17,6 +17,8 @@ import type { TrackedItem } from "../../core/flow/tracking.ts";
 import { resolveColor } from "../../core/design/tokens.ts";
 import { walkNodes } from "../../core/design/tree.ts";
 import { DEFAULT_STATE } from "../../core/flow/screens.ts";
+import { notesByFrame, type ReportNote } from "./report-notes.ts";
+import { type StateChanges, changesBetween } from "./state-changes.ts";
 
 export interface ReportOptions {
   comments: "all" | "open" | "none";
@@ -26,15 +28,6 @@ export interface ReportOptions {
   tokens: boolean;
   /** Only the screens these layers are on; all of them when left out. */
   frames?: string[];
-}
-
-export interface ReportNote {
-  /** The number its pin has on the canvas. */
-  number: number;
-  author: string;
-  /** Markdown. */
-  text: string;
-  isResolved: boolean;
 }
 
 /** What happens when somebody uses a layer. */
@@ -71,13 +64,6 @@ export interface ReportCover {
   title: string;
   status: string;
   url: string | null;
-}
-
-/** How a state differs from the first one of its screen. */
-export interface StateChanges {
-  shown: string[];
-  hidden: string[];
-  changed: string[];
 }
 
 export interface ReportState {
@@ -126,44 +112,6 @@ export interface ReportContext {
   tracked?: TrackedItem[];
 }
 
-/** Pins may hang over the edge of the screen they are about. */
-const PIN_MARGIN = 24;
-
-/** The screen a comment is about: the one it is on, else the nearest one it hangs over the edge of. */
-function frameOfComment(frames: DesignNode[], { x, y }: Comment): DesignNode | null {
-  let nearest: DesignNode | null = null;
-  let best = PIN_MARGIN;
-  for (const frame of frames) {
-    const dx = Math.max(frame.x - x, 0, x - (frame.x + frame.w));
-    const dy = Math.max(frame.y - y, 0, y - (frame.y + frame.h));
-    const distance = Math.hypot(dx, dy);
-    if (distance === 0) return frame;
-    if (distance <= best) [nearest, best] = [frame, distance];
-  }
-  return nearest;
-}
-
-const MOST_CHANGES = 8;
-
-/** What a reader sees differently in another state: texts by their words, other layers by name. */
-function changesBetween(before: DesignNode, after: DesignNode): StateChanges {
-  const found: StateChanges = { shown: [], hidden: [], changed: [] };
-  const nameOf = (node: DesignNode): string => (node.type === "text" && node.text.trim() ? `“${node.text.trim()}”` : node.name);
-  const put = (list: string[], text: string): void => void (!list.includes(text) && list.push(text));
-  for (const { kind, before: was, after: is } of layerChanges(before, after)) {
-    if (kind === "added") {
-      if (is!.visible) put(found.shown, nameOf(is!));
-    } else if (kind === "removed") {
-      if (was!.visible) put(found.hidden, nameOf(was!));
-    } else if (was!.visible !== is!.visible) put(is!.visible ? found.shown : found.hidden, nameOf(is!));
-    else if (was!.text !== is!.text) put(found.changed, `${nameOf(was!)} → ${nameOf(is!)}`);
-    else if (was!.fill !== is!.fill || was!.textColor !== is!.textColor) put(found.changed, `${nameOf(is!)}: color`);
-  }
-  for (const list of [found.shown, found.hidden, found.changed])
-    if (list.length > MOST_CHANGES) list.splice(MOST_CHANGES, list.length, `and ${list.length - MOST_CHANGES} more`);
-  return found;
-}
-
 /** The states of one screen and what leads from one to another. */
 function stateFlow(states: string[], links: ReportLink[]): string | null {
   const names = [...new Set(states)];
@@ -182,133 +130,139 @@ function stateFlow(states: string[], links: ReportLink[]): string | null {
   ].join("\n");
 }
 
+/** Tells what a story or a requirement is about by the reference to it. */
+function coverReader(doc: DesignDoc, tracked: TrackedItem[] = []): (ref: string) => ReportCover {
+  const items = new Map([...ownItems(doc), ...tracked].map((item) => [item.ref, item]));
+  return (ref) => {
+    const item = items.get(ref);
+    return { key: item?.kind === "requirement" ? item.type : ref, title: item?.title ?? "", status: item?.status ?? "", url: item?.url || null };
+  };
+}
+
+/** What happens on a screen in the states that are shown, each once. */
+function linksOf(screen: FlowScreen, shownIds: ReadonlySet<string>): ReportLink[] {
+  const shownStates = new Set(screen.states.filter((state) => state.frameIds.some((id) => shownIds.has(id))).map((state) => state.name));
+  const links = new Map<string, ReportLink>();
+  for (const edge of screen.outgoing) {
+    if (!shownStates.has(edge.fromState)) continue;
+    const link = {
+      state: edge.fromState,
+      layer: edge.path.length > 1 ? edge.nodeName : "On its own",
+      when: edge.when ?? "",
+      screen: edge.to,
+      toState: edge.toState ?? "",
+      isStateChange: edge.to === screen.id,
+    };
+    const key = JSON.stringify(link);
+    if (!links.has(key)) links.set(key, link);
+  }
+  return [...links.values()];
+}
+
+function tasksIn(doc: DesignDoc, frames: DesignNode[]): ReportScreen["tasks"] {
+  const tasks: ReportScreen["tasks"] = [];
+  walkNodes(frames, (node) => {
+    if (node.task) tasks.push({ layer: layerPath(doc, node.id), text: node.task });
+  });
+  return tasks;
+}
+
+function refsIn(frames: DesignNode[]): string[] {
+  const refs = new Set<string>();
+  walkNodes(frames, (node) => node.tracks?.forEach((ref) => refs.add(ref)));
+  return [...refs];
+}
+
+const reportStory = (doc: DesignDoc, story: Story, coverOf: (ref: string) => ReportCover): ReportStory => ({
+  name: story.name,
+  sentence: storySentence(story),
+  covers: (story.tracks ?? []).map(coverOf),
+  steps: story.steps.map((step) => ({
+    screen: step.screen,
+    state: step.state ?? "",
+    frameId: stepFrame(doc, step)?.id ?? null,
+    action: step.action ?? "",
+    expect: step.expect ?? "",
+  })),
+});
+
 export function buildReport(doc: DesignDoc, options: ReportOptions, context: ReportContext = {}): Report {
   const layout = computeLayout(doc);
   const frames = doc.root.filter((node) => node.type === "frame" && node.visible);
   const wanted = options.frames ? new Set(options.frames) : null;
-
-  const notes = new Map<string | null, Array<ReportNote & { x: number; y: number }>>();
-  (doc.comments ?? []).forEach((comment, index) => {
-    if (options.comments === "none" || (options.comments === "open" && comment.resolved)) return;
-    const frame = frameOfComment(frames, comment);
-    const key = frame?.id ?? null;
-    notes.set(key, [
-      ...(notes.get(key) ?? []),
-      { number: index + 1, author: comment.author, text: comment.text, isResolved: comment.resolved, x: comment.x, y: comment.y },
-    ]);
-  });
-
-  const tracked = new Map([...ownItems(doc), ...(context.tracked ?? [])].map((item) => [item.ref, item]));
-  const coverOf = (ref: string): ReportCover => {
-    const item = tracked.get(ref);
-    return { key: item?.kind === "requirement" ? item.type : ref, title: item?.title ?? "", status: item?.status ?? "", url: item?.url || null };
-  };
+  const shownFrames = new Map(frames.filter(({ id }) => !wanted || wanted.has(id)).map((frame) => [frame.id, frame]));
+  const notes = notesByFrame(doc, frames, options.comments);
+  const coverOf = coverReader(doc, context.tracked);
   const flow = readFlow(doc);
-  const byId = new Map(frames.map((frame) => [frame.id, frame]));
+
+  const pictureOf = (frame: DesignNode): MockImage =>
+    renderMockImage(doc, [{ frameId: frame.id }], {
+      padding: 0,
+      background: "none",
+      look: context.look,
+      textWidth: context.textWidth,
+      layout,
+      pins: notes.get(frame.id)?.map(({ number, x, y, isResolved }) => ({ x, y, label: String(number), isMuted: isResolved })) ?? [],
+    });
+
   const screens = flow.screens.flatMap((screen): ReportScreen[] => {
-    const shown = screen.states.flatMap((state) =>
-      state.frameIds.flatMap((id) => (byId.has(id) && (!wanted || wanted.has(id)) ? [{ state, frame: byId.get(id)! }] : [])),
+    const shown = screen.states.flatMap(({ name, frameIds }) =>
+      frameIds.flatMap((id) => {
+        const frame = shownFrames.get(id);
+        return frame ? [{ name, frame }] : [];
+      }),
     );
     if (shown.length === 0) return [];
-    const shownIds = new Set(shown.map(({ frame }) => frame.id));
-
-    const states = shown.map(({ state, frame }, index): ReportState => {
-      const pinned = notes.get(frame.id) ?? [];
-      const picture = renderMockImage(doc, [{ frameId: frame.id }], {
-        padding: 0,
-        background: "none",
-        look: context.look,
-        textWidth: context.textWidth,
-        layout,
-        pins: pinned.map(({ number, x, y, isResolved }) => ({ x, y, label: String(number), isMuted: isResolved })),
-      });
-      return {
-        name: state.name,
-        frameId: frame.id,
-        w: frame.w,
-        h: frame.h,
-        picture,
-        notes: pinned,
-        changes: index === 0 ? null : changesBetween(shown[0].frame, frame),
-      };
-    });
-
-    const seen = new Set<string>();
-    const links = screen.outgoing.flatMap((edge): ReportLink[] => {
-      if (!screen.states.some((state) => state.name === edge.fromState && state.frameIds.some((id) => shownIds.has(id)))) return [];
-      const link = {
-        state: edge.fromState,
-        layer: edge.path.length > 1 ? edge.nodeName : "On its own",
-        when: edge.when ?? "",
-        screen: edge.to,
-        toState: edge.toState ?? "",
-        isStateChange: edge.to === screen.id,
-      };
-      const key = JSON.stringify(link);
-      return seen.has(key) ? [] : (seen.add(key), [link]);
-    });
-
-    const tasks: ReportScreen["tasks"] = [];
-    if (options.tasks)
-      for (const { frame } of shown) walkNodes([frame], (node) => void (node.task && tasks.push({ layer: layerPath(doc, node.id), text: node.task })));
-
-    const refs = new Set<string>();
-    for (const { frame } of shown) walkNodes([frame], (node) => node.tracks?.forEach((ref) => refs.add(ref)));
-    const covers = [...refs].map(coverOf);
-
+    const ownFrames = shown.map(({ frame }) => frame);
+    const links = linksOf(screen, new Set(ownFrames.map(({ id }) => id)));
+    const states = shown.map(({ name, frame }, index): ReportState => ({
+      name,
+      frameId: frame.id,
+      w: frame.w,
+      h: frame.h,
+      picture: pictureOf(frame),
+      notes: notes.get(frame.id) ?? [],
+      changes: index === 0 ? null : changesBetween(ownFrames[0], frame),
+    }));
+    const names = states.map((state) => state.name);
     return [
       {
         name: screen.id,
         isStart: flow.start === screen.id,
         states,
         links,
-        stateFlow: options.flow
-          ? stateFlow(
-              states.map((state) => state.name),
-              links,
-            )
-          : null,
-        tasks,
-        covers,
+        stateFlow: options.flow ? stateFlow(names, links) : null,
+        tasks: options.tasks ? tasksIn(doc, ownFrames) : [],
+        covers: refsIn(ownFrames).map(coverOf),
       },
     ];
   });
 
-  const shownScreens = new Set(screens.flatMap((screen) => screen.states.map((state) => state.frameId)));
-  const stories = (options.stories ? (doc.stories ?? []) : []).map((story): ReportStory => ({
-    name: story.name,
-    sentence: storySentence(story),
-    covers: (story.tracks ?? []).map(coverOf),
-    steps: story.steps.map((step) => ({
-      screen: step.screen,
-      state: step.state ?? "",
-      frameId: stepFrame(doc, step)?.id ?? null,
-      action: step.action ?? "",
-      expect: step.expect ?? "",
-    })),
-  }));
-
+  const shownIds = new Set(screens.flatMap((screen) => screen.states.map((state) => state.frameId)));
+  const stories = (options.stories ? (doc.stories ?? []) : []).map((story) => reportStory(doc, story, coverOf));
+  const tokens = options.tokens ? Object.keys(doc.tokens).sort() : [];
   return {
     title: doc.name || "Design",
     file: context.file ?? null,
     // With only some screens chosen, just the stories that pass one of them.
-    stories: wanted ? stories.filter((story) => story.steps.some((step) => step.frameId && shownScreens.has(step.frameId))) : stories,
+    stories: wanted ? stories.filter((story) => story.steps.some((step) => step.frameId && shownIds.has(step.frameId))) : stories,
     screens,
     otherNotes: wanted ? [] : (notes.get(null) ?? []),
     map: options.flow && flow.edges.some((edge) => edge.from !== edge.to) ? screenMapOf(flow, doc) : null,
     isPartial: wanted !== null,
-    tokens: options.tokens
-      ? Object.keys(doc.tokens)
-          .sort()
-          .map((name) => ({ name, color: resolveColor(doc, `@${name}`) }))
-      : [],
+    tokens: tokens.map((name) => ({ name, color: resolveColor(doc, `@${name}`) })),
   };
 }
 
 const count = (amount: number, word: string): string => `${amount} ${word}${amount === 1 ? "" : "s"}`;
 
+/** What the summary counts; the pictures of the states do not matter for it. */
+type Counted = Pick<Report, "stories" | "otherNotes"> & {
+  screens: Array<Pick<ReportScreen, "tasks"> & { states: Array<Pick<ReportState, "notes">> }>;
+};
+
 /** One line on what the document holds. */
-export function reportSummary(report: Report): string {
+export function reportSummary(report: Counted): string {
   const states = report.screens.reduce((sum, screen) => sum + screen.states.length, 0);
   const notes = [...report.screens.flatMap((screen) => screen.states.flatMap((state) => state.notes)), ...report.otherNotes];
   const open = notes.filter((note) => !note.isResolved).length;
@@ -323,6 +277,6 @@ export function reportSummary(report: Report): string {
 }
 
 /** Whether the state of a screen is worth a caption. */
-export function captionOf(screen: ReportScreen, state: ReportState): string {
+export function captionOf(screen: { states: unknown[] }, state: Pick<ReportState, "name">): string {
   return screen.states.length > 1 || state.name !== DEFAULT_STATE ? state.name : "";
 }
