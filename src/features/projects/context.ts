@@ -6,6 +6,14 @@ import type { Look } from "../../core/components/looks.ts";
 import type { Toast } from "../../ui/alert.ts";
 import type { Place } from "./file-session.ts";
 
+/** How the screens in the code of an app are read and drawn. */
+export interface CodeHooks {
+  options: () => CodeOptions;
+  /** The viewport of the preview, which app pages are drawn for. */
+  device: () => string;
+  change: (options: { lang?: string; device?: string }) => void;
+}
+
 export interface ProjectHooks {
   /** A project file was opened: the editor should show it. */
   openFile: (project: string, path: string, text: string, version: string | null) => void;
@@ -18,12 +26,7 @@ export interface ProjectHooks {
   moved?: (from: Place, to: Place | null) => void;
   /** Screens were drawn from code: a new design for `path`, or more screens for the open one. */
   openCode?: (project: string, path: string, result: CodeDesign, mode: "open" | "add") => void;
-  code?: {
-    options: () => CodeOptions;
-    /** The viewport of the preview, which app pages are drawn for. */
-    device: () => string;
-    change: (options: { lang?: string; device?: string }) => void;
-  };
+  code?: CodeHooks;
   openLive?: (url: string) => void;
   /** The line about the repository a project is pushed to. */
   gitRow?: (project: string) => HTMLElement;

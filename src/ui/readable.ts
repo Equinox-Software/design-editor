@@ -22,3 +22,6 @@ export function formatRelativeDate(iso: string, now: number = Date.now()): strin
   if (days < 30) return m.ui_days_ago({ count: days });
   return new Date(time).toLocaleDateString();
 }
+
+/** When something was changed; empty for a time of 0. */
+export const sinceTime = (time: number): string => (time > 0 ? formatRelativeDate(new Date(time).toISOString()) : "");
