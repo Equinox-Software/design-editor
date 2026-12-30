@@ -27,6 +27,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 - **Agents** can move a layer to the top level with `parent: null`.
 - **Accessibility** - layers have clear names for screen readers, line numbers in the code view are easier to read, and the
   chips in Overview are large enough to hit.
+- **Agents get a whole module back** - the export of a server-driven form keeps its data schema and format version.
 
 ## 2026-12-30 · Updates and connections
 

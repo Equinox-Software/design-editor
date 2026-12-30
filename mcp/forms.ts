@@ -2,7 +2,7 @@
 
 import { serializeDesign } from "../src/core/format/serialize.ts";
 import type { DesignDoc, JsonFormsElement } from "../src/core/design/model.ts";
-import { exportJsonForms, jsonformsIssues } from "../src/core/jsonforms/bundle.ts";
+import { exportJsonForms, exportJsonFormsBundle, jsonformsIssues } from "../src/core/jsonforms/bundle.ts";
 import { importJsonForms } from "../src/core/jsonforms/nodes.ts";
 import { formArgs } from "./args.ts";
 
@@ -39,7 +39,7 @@ export function exportForm(doc: DesignDoc): string {
     `exported ${count.elements} element(s), ${count.controls} control(s)`,
     ...issueLines(ui, doc.jsonforms?.dataSchema),
     "",
-    JSON.stringify(ui, null, 2),
+    JSON.stringify(doc.jsonforms?.module ? exportJsonFormsBundle(doc) : ui, null, 2),
   ].join("\n");
 }
 

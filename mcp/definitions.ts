@@ -124,7 +124,7 @@ export const TOOLS = [
   {
     name: "form_export",
     description:
-      "Export the JSONForms ui schema from a .slate design and check it against the design's data schema. Bound layers become elements in tree order; unbound decoration is skipped. Use it to hand a design back to a React JSONForms app.",
+      "Export the JSONForms ui schema from a .slate design and check it against the design's data schema. Bound layers become elements in tree order; unbound decoration is skipped. A server-driven module comes back whole, as { formatVersion, schema, uischema }. Use it to hand a design back to a React JSONForms app.",
     inputSchema: { type: "object", properties: { ...DESIGN_INPUT } },
   },
   {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { importForm } from "../../mcp/forms.ts";
+import { exportForm, importForm } from "../../mcp/forms.ts";
 import { readFlow } from "../../src/core/flow/flow.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
@@ -194,6 +194,11 @@ describe("checks of a module", () => {
     expect(importForm(source)).toContain("no issues");
     expect(importForm(sample())).toContain("jf-module");
   });
+
+  test("agents get back the whole module", () => {
+    const text = exportForm(open());
+    expect(JSON.parse(text.slice(text.indexOf("{\n")))).toEqual(sample());
+  });
 });
 
 describe("the definition stays as its service wrote it", () => {
@@ -256,3 +261,5 @@ describe("the definition stays as its service wrote it", () => {
     expect(JSON.stringify(exported(open(file)))).toBe(JSON.stringify(file));
   });
 });
+
+describe("texts of a module", () => {});
