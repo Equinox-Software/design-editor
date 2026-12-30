@@ -243,7 +243,7 @@ dialog {
   }
 
   /* Only where nothing in it opens beyond its edges, since it cuts them off. */
-  :is(.track-connect-box, .code-module, #theme-panel details)::details-content {
+  :is(.code-module, #theme-panel details)::details-content {
     interpolate-size: allow-keywords;
     overflow: clip;
     contain: layout;
@@ -253,7 +253,7 @@ dialog {
     transition-behavior: allow-discrete;
   }
 
-  :is(.track-connect-box, .code-module, #theme-panel details):not([open])::details-content {
+  :is(.code-module, #theme-panel details):not([open])::details-content {
     block-size: 0;
   }
 

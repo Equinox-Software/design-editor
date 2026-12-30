@@ -1381,6 +1381,118 @@ export const checks_worth_look: ((inputs?: Checks_Worth_LookInputs, options?: { 
 /**
 * | output |
 * | --- |
+* | "Read Jira and Confluence" |
+*
+*/
+export const claude_atlassian: ((inputs?: Claude_AtlassianInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Claude_AtlassianInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Atlassian's own server, so that Claude can read a ticket and design for it." |
+*
+*/
+export const claude_atlassian_hint: ((inputs?: Claude_Atlassian_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Claude_Atlassian_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Connected. Sign in once with /mcp in Claude Code." |
+*
+*/
+export const claude_atlassian_ready: ((inputs?: Claude_Atlassian_ReadyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Claude_Atlassian_ReadyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Connect" |
+*
+*/
+export const claude_connect: ((inputs?: Claude_ConnectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Claude_ConnectInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Connected" |
+*
+*/
+export const claude_connected: ((inputs?: Claude_ConnectedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Claude_ConnectedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Connecting…" |
+*
+*/
+export const claude_connecting: ((inputs?: Claude_ConnectingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Claude_ConnectingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Claude Code is not installed" |
+*
+*/
+export const claude_missing: ((inputs?: Claude_MissingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Claude_MissingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Not connected" |
+*
+*/
+export const claude_not_connected: ((inputs?: Claude_Not_ConnectedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Claude_Not_ConnectedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Connected to another copy of Slate" |
+*
+*/
+export const claude_other: ((inputs?: Claude_OtherInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Claude_OtherInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Connected. New Claude Code sessions have it." |
+*
+*/
+export const claude_ready: ((inputs?: Claude_ReadyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Claude_ReadyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Work on designs" |
+*
+*/
+export const claude_slate: ((inputs?: Claude_SlateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Claude_SlateInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Lets Claude see what you selected, change layers, check layouts and link requirements." |
+*
+*/
+export const claude_slate_hint: ((inputs?: Claude_Slate_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Claude_Slate_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Test" |
+*
+*/
+export const claude_try: ((inputs?: Claude_TryInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Claude_TryInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Starting the server…" |
+*
+*/
+export const claude_trying: ((inputs?: Claude_TryingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Claude_TryingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Use this one" |
+*
+*/
+export const claude_update: ((inputs?: Claude_UpdateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Claude_UpdateInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "It works: {tools} tools, ready in {ms} ms" |
+*
+*/
+export const claude_works: ((inputs: Claude_WorksInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Claude_WorksInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Clear" |
 *
 */
@@ -1959,6 +2071,202 @@ export const comments_resolve: ((inputs?: Comments_ResolveInputs, options?: { lo
 *
 */
 export const component_look: ((inputs?: Component_LookInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Component_LookInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Signing in…" |
+*
+*/
+export const connect_checking_account: ((inputs?: Connect_Checking_AccountInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_Checking_AccountInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Looking for the site…" |
+*
+*/
+export const connect_checking_site: ((inputs?: Connect_Checking_SiteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_Checking_SiteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Signed in as {name}" |
+*
+*/
+export const connect_done: ((inputs: Connect_DoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_DoneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Email of your Atlassian account" |
+*
+*/
+export const connect_email: ((inputs?: Connect_EmailInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_EmailInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Done" |
+*
+*/
+export const connect_finish: ((inputs?: Connect_FinishInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_FinishInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Choose “Create API token”, name it “Slate” and copy it." |
+*
+*/
+export const connect_how_create: ((inputs?: Connect_How_CreateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_How_CreateInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Open your token page." |
+*
+*/
+export const connect_how_open: ((inputs?: Connect_How_OpenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_How_OpenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Paste it here." |
+*
+*/
+export const connect_how_paste: ((inputs?: Connect_How_PasteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_How_PasteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Slate shows which epics, stories and pages a design covers. It only reads and never changes anything there." |
+*
+*/
+export const connect_intro: ((inputs?: Connect_IntroInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_IntroInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Continue" |
+*
+*/
+export const connect_next: ((inputs?: Connect_NextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_NextInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "What to track is chosen per project. Save this design in a project, then choose it in the Requirements tab." |
+*
+*/
+export const connect_no_project: ((inputs?: Connect_No_ProjectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_No_ProjectInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "There is no Atlassian Cloud site at this address. It ends in .atlassian.net." |
+*
+*/
+export const connect_no_site: ((inputs?: Connect_No_SiteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_No_SiteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "no access" |
+*
+*/
+export const connect_product_none: ((inputs?: Connect_Product_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_Product_NoneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This account or token may not read {name}" |
+*
+*/
+export const connect_product_off: ((inputs: Connect_Product_OffInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_Product_OffInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{name} can be read" |
+*
+*/
+export const connect_product_on: ((inputs: Connect_Product_OnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_Product_OnInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Atlassian does not accept this email and token. Check the spelling of the email, and that you copied the whole token." |
+*
+*/
+export const connect_refused: ((inputs?: Connect_RefusedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_RefusedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "The token stays on this computer, outside of your projects, and is only sent to Atlassian." |
+*
+*/
+export const connect_safe: ((inputs?: Connect_SafeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_SafeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Connect" |
+*
+*/
+export const connect_sign_in: ((inputs?: Connect_Sign_InInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_Sign_InInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Your Atlassian site" |
+*
+*/
+export const connect_site: ((inputs?: Connect_SiteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_SiteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Paste any link from your Jira or Confluence." |
+*
+*/
+export const connect_site_hint: ((inputs?: Connect_Site_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_Site_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "your-company.atlassian.net" |
+*
+*/
+export const connect_site_placeholder: ((inputs?: Connect_Site_PlaceholderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_Site_PlaceholderInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "What is {project} about? Add epics, a whole project or requirement pages." |
+*
+*/
+export const connect_sources_intro: ((inputs: Connect_Sources_IntroInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_Sources_IntroInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Sign in" |
+*
+*/
+export const connect_step_account: ((inputs?: Connect_Step_AccountInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_Step_AccountInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Site" |
+*
+*/
+export const connect_step_site: ((inputs?: Connect_Step_SiteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_Step_SiteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "What to track" |
+*
+*/
+export const connect_step_sources: ((inputs?: Connect_Step_SourcesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_Step_SourcesInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Connect Jira and Confluence" |
+*
+*/
+export const connect_title: ((inputs?: Connect_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "API token" |
+*
+*/
+export const connect_token: ((inputs?: Connect_TokenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_TokenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Open Atlassian" |
+*
+*/
+export const connect_token_open: ((inputs?: Connect_Token_OpenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Connect_Token_OpenInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -4034,6 +4342,321 @@ export const reload_page: ((inputs?: Reload_PageInputs, options?: { locale?: "en
 /**
 * | output |
 * | --- |
+* | "Add" |
+*
+*/
+export const req_add: ((inputs?: Req_AddInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_AddInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "What does the design have to do? Paste a list to add many" |
+*
+*/
+export const req_add_placeholder: ((inputs?: Req_Add_PlaceholderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Add_PlaceholderInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "All" |
+*
+*/
+export const req_all: ((inputs?: Req_AllInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_AllInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Connect to see its title" |
+*
+*/
+export const req_connect_for_title: ((inputs?: Req_Connect_For_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Connect_For_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{ref} is covered by {count} layers now" |
+*
+*/
+export const req_covered_many: ((inputs: Req_Covered_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Covered_ManyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{ref} is covered by the selected layer now" |
+*
+*/
+export const req_covered_one: ((inputs: Req_Covered_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Covered_OneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Delete {id}" |
+*
+*/
+export const req_delete: ((inputs: Req_DeleteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_DeleteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Delete this requirement and its links" |
+*
+*/
+export const req_delete_hint: ((inputs?: Req_Delete_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Delete_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Designed" |
+*
+*/
+export const req_designed: ((inputs?: Req_DesignedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_DesignedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Details" |
+*
+*/
+export const req_details: ((inputs?: Req_DetailsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_DetailsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Say when it counts as done, or move it to a group" |
+*
+*/
+export const req_details_hint: ((inputs?: Req_Details_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Details_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Details of {id}" |
+*
+*/
+export const req_details_of: ((inputs: Req_Details_OfInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Details_OfInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "What has to be true for it to count as done" |
+*
+*/
+export const req_done_when: ((inputs?: Req_Done_WhenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Done_WhenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Not in this design any more" |
+*
+*/
+export const req_gone: ((inputs?: Req_GoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_GoneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Group" |
+*
+*/
+export const req_group: ((inputs?: Req_GroupInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_GroupInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Group of the new requirement" |
+*
+*/
+export const req_group_new: ((inputs?: Req_Group_NewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Group_NewInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Group of {id}" |
+*
+*/
+export const req_group_of: ((inputs: Req_Group_OfInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Group_OfInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Group (optional)" |
+*
+*/
+export const req_group_optional: ((inputs?: Req_Group_OptionalInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Group_OptionalInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Link on canvas" |
+*
+*/
+export const req_link_canvas: ((inputs?: Req_Link_CanvasInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Link_CanvasInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Link on canvas: click the layers that cover this" |
+*
+*/
+export const req_link_canvas_hint: ((inputs?: Req_Link_Canvas_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Link_Canvas_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Link selection" |
+*
+*/
+export const req_link_selection: ((inputs?: Req_Link_SelectionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Link_SelectionInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Link: the selected layers cover this" |
+*
+*/
+export const req_link_selection_hint: ((inputs?: Req_Link_Selection_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Link_Selection_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "New requirement" |
+*
+*/
+export const req_new: ((inputs?: Req_NewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_NewInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "New screen" |
+*
+*/
+export const req_new_screen: ((inputs?: Req_New_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_New_ScreenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Add a screen for this" |
+*
+*/
+export const req_new_screen_hint: ((inputs?: Req_New_Screen_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_New_Screen_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Without an epic" |
+*
+*/
+export const req_no_epic: ((inputs?: Req_No_EpicInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_No_EpicInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No requirements yet" |
+*
+*/
+export const req_none: ((inputs?: Req_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_NoneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Nothing here fits the filter" |
+*
+*/
+export const req_none_fit: ((inputs?: Req_None_FitInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_None_FitInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Nothing found in these sources" |
+*
+*/
+export const req_none_found: ((inputs?: Req_None_FoundInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_None_FoundInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Write down what the design has to do, then link it to the layers that cover it." |
+*
+*/
+export const req_none_hint: ((inputs?: Req_None_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_None_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Not found, or you may not see it" |
+*
+*/
+export const req_not_found: ((inputs?: Req_Not_FoundInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Not_FoundInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Only known in the design" |
+*
+*/
+export const req_only_here: ((inputs?: Req_Only_HereInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Only_HereInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Not designed" |
+*
+*/
+export const req_open: ((inputs?: Req_OpenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_OpenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Open {type} in {place}" |
+*
+*/
+export const req_open_in: ((inputs: Req_Open_InInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Open_InInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Written in this design" |
+*
+*/
+export const req_own: ((inputs?: Req_OwnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_OwnInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "There is already a screen \"{name}\": select it and link the story" |
+*
+*/
+export const req_screen_exists: ((inputs: Req_Screen_ExistsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Screen_ExistsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Search" |
+*
+*/
+export const req_search: ((inputs?: Req_SearchInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_SearchInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Search the requirements" |
+*
+*/
+export const req_search_label: ((inputs?: Req_Search_LabelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Search_LabelInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Show" |
+*
+*/
+export const req_show: ((inputs?: Req_ShowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_ShowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{name}, a step of its story" |
+*
+*/
+export const req_story_step: ((inputs: Req_Story_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Story_StepInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Requirements" |
+*
+*/
+export const req_title: ((inputs?: Req_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Title of {id}" |
+*
+*/
+export const req_title_of: ((inputs: Req_Title_OfInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Title_OfInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{name} does not cover {ref}" |
+*
+*/
+export const req_unlink: ((inputs: Req_UnlinkInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_UnlinkInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Write the steps" |
+*
+*/
+export const req_write_steps: ((inputs?: Req_Write_StepsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Write_StepsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Write down the way through the screens" |
+*
+*/
+export const req_write_steps_hint: ((inputs?: Req_Write_Steps_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Req_Write_Steps_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Reset" |
 *
 */
@@ -4650,6 +5273,13 @@ export const settings_group_help: ((inputs?: Settings_Group_HelpInputs, options?
 /**
 * | output |
 * | --- |
+* | "{site} · {products}" |
+*
+*/
+export const settings_jira_connected: ((inputs: Settings_Jira_ConnectedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Jira_ConnectedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Epics, stories and requirements" |
 *
 */
@@ -4766,13 +5396,6 @@ export const settings_look_hint: ((inputs?: Settings_Look_HintInputs, options?: 
 *
 */
 export const settings_look_hint_project: ((inputs?: Settings_Look_Hint_ProjectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Look_Hint_ProjectInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "A command to run once in a terminal." |
-*
-*/
-export const settings_mcp_claude_hint: ((inputs?: Settings_Mcp_Claude_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settings_Mcp_Claude_HintInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -5179,6 +5802,293 @@ export const starter_prompts: ((inputs?: Starter_PromptsInputs, options?: { loca
 *
 */
 export const stop_recording: ((inputs?: Stop_RecordingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Stop_RecordingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Add a step" |
+*
+*/
+export const story_add_step: ((inputs?: Story_Add_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Add_StepInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Add the selected screen, or the next one on the way" |
+*
+*/
+export const story_add_step_hint: ((inputs?: Story_Add_Step_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Add_Step_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "As" |
+*
+*/
+export const story_as: ((inputs?: Story_AsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_AsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "a returning customer" |
+*
+*/
+export const story_as_hint: ((inputs?: Story_As_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_As_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Delete story" |
+*
+*/
+export const story_delete: ((inputs?: Story_DeleteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_DeleteInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Delete this story?" |
+*
+*/
+export const story_delete_ask: ((inputs?: Story_Delete_AskInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Delete_AskInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Delete" |
+*
+*/
+export const story_delete_confirm: ((inputs?: Story_Delete_ConfirmInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Delete_ConfirmInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Delete this story" |
+*
+*/
+export const story_delete_hint: ((inputs?: Story_Delete_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Delete_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "\"{name}\" and its steps are removed. The screens stay." |
+*
+*/
+export const story_delete_text: ((inputs: Story_Delete_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Delete_TextInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Do: what gets them on" |
+*
+*/
+export const story_do: ((inputs?: Story_DoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_DoInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "What the person does at step {step}" |
+*
+*/
+export const story_do_at: ((inputs: Story_Do_AtInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Do_AtInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Draw a screen first" |
+*
+*/
+export const story_draw_first: ((inputs?: Story_Draw_FirstInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Draw_FirstInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Earlier" |
+*
+*/
+export const story_earlier: ((inputs?: Story_EarlierInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_EarlierInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Expect: what has to be true here" |
+*
+*/
+export const story_expect: ((inputs?: Story_ExpectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_ExpectInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "What has to be true at step {step}" |
+*
+*/
+export const story_expect_at: ((inputs: Story_Expect_AtInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Expect_AtInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "1 gap" |
+*
+*/
+export const story_gap: ((inputs?: Story_GapInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_GapInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{count} gaps" |
+*
+*/
+export const story_gaps: ((inputs: Story_GapsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_GapsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Go to {name}" |
+*
+*/
+export const story_go_to: ((inputs: Story_Go_ToInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Go_ToInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Later" |
+*
+*/
+export const story_later: ((inputs?: Story_LaterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_LaterInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Story" |
+*
+*/
+export const story_name: ((inputs?: Story_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_NameInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Name" |
+*
+*/
+export const story_name_hint: ((inputs?: Story_Name_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Name_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "New story" |
+*
+*/
+export const story_new: ((inputs?: Story_NewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_NewInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No such screen" |
+*
+*/
+export const story_no_screen: ((inputs?: Story_No_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_No_ScreenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Name a goal, then record the way there in the preview." |
+*
+*/
+export const story_none: ((inputs?: Story_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_NoneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Walk through" |
+*
+*/
+export const story_play: ((inputs?: Story_PlayInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_PlayInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Walk through this story in the preview" |
+*
+*/
+export const story_play_hint: ((inputs?: Story_Play_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Play_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Record steps" |
+*
+*/
+export const story_record: ((inputs?: Story_RecordInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_RecordInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Record steps by clicking through the preview" |
+*
+*/
+export const story_record_hint: ((inputs?: Story_Record_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Record_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Remove this step" |
+*
+*/
+export const story_remove_step: ((inputs?: Story_Remove_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Remove_StepInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Screen of this step" |
+*
+*/
+export const story_screen: ((inputs?: Story_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_ScreenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{name} (missing)" |
+*
+*/
+export const story_screen_missing: ((inputs: Story_Screen_MissingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Screen_MissingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "So that" |
+*
+*/
+export const story_so: ((inputs?: Story_SoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_SoInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "checkout takes seconds" |
+*
+*/
+export const story_so_hint: ((inputs?: Story_So_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_So_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "1 step" |
+*
+*/
+export const story_step: ((inputs?: Story_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_StepInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Move step {step} forward" |
+*
+*/
+export const story_step_earlier: ((inputs: Story_Step_EarlierInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Step_EarlierInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Move step {step} back" |
+*
+*/
+export const story_step_later: ((inputs: Story_Step_LaterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Step_LaterInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Remove step {step}" |
+*
+*/
+export const story_step_remove: ((inputs: Story_Step_RemoveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Step_RemoveInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{count} steps" |
+*
+*/
+export const story_steps: ((inputs: Story_StepsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_StepsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "User stories" |
+*
+*/
+export const story_title: ((inputs?: Story_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "I want" |
+*
+*/
+export const story_want: ((inputs?: Story_WantInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_WantInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "to pay with a saved card" |
+*
+*/
+export const story_want_hint: ((inputs?: Story_Want_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Story_Want_HintInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -5665,6 +6575,174 @@ export const tour_title_welcome: ((inputs?: Tour_Title_WelcomeInputs, options?: 
 /**
 * | output |
 * | --- |
+* | "Tracked" |
+*
+*/
+export const track_already: ((inputs?: Track_AlreadyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_AlreadyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Connect" |
+*
+*/
+export const track_connect: ((inputs?: Track_ConnectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_ConnectInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "See which epics, stories and pages the design covers, and what is missing. Slate only reads." |
+*
+*/
+export const track_connect_hint: ((inputs?: Track_Connect_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_Connect_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Connect Jira and Confluence" |
+*
+*/
+export const track_connect_title: ((inputs?: Track_Connect_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_Connect_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Connected to {site} as {name}." |
+*
+*/
+export const track_connected: ((inputs: Track_ConnectedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_ConnectedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{source} has more items than Slate reads. Track single epics or a JQL query instead." |
+*
+*/
+export const track_cut: ((inputs: Track_CutInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_CutInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Disconnect" |
+*
+*/
+export const track_disconnect: ((inputs?: Track_DisconnectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_DisconnectInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Search Jira and Confluence" |
+*
+*/
+export const track_find: ((inputs?: Track_FindInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_FindInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Nothing found for “{query}”" |
+*
+*/
+export const track_find_none: ((inputs: Track_Find_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_Find_NoneInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Search epics, projects and pages, or paste a link" |
+*
+*/
+export const track_find_placeholder: ((inputs?: Track_Find_PlaceholderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_Find_PlaceholderInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Loading…" |
+*
+*/
+export const track_loading: ((inputs?: Track_LoadingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_LoadingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{count} more. Search to find them." |
+*
+*/
+export const track_more: ((inputs: Track_MoreInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_MoreInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{count} more groups. Search to find them." |
+*
+*/
+export const track_more_groups: ((inputs: Track_More_GroupsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_More_GroupsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Epics, stories and pages are chosen per project. Save this design in a project first." |
+*
+*/
+export const track_needs_project: ((inputs?: Track_Needs_ProjectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_Needs_ProjectInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Refresh. Read at {time}" |
+*
+*/
+export const track_read_at: ((inputs: Track_Read_AtInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_Read_AtInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Refresh" |
+*
+*/
+export const track_refresh: ((inputs?: Track_RefreshInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_RefreshInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Sign in again" |
+*
+*/
+export const track_sign_in_again: ((inputs?: Track_Sign_In_AgainInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_Sign_In_AgainInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Atlassian does not accept your token any more. Tokens expire after a year at most." |
+*
+*/
+export const track_signed_out: ((inputs?: Track_Signed_OutInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_Signed_OutInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Stop tracking {source}" |
+*
+*/
+export const track_stop: ((inputs: Track_StopInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_StopInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Track {source}" |
+*
+*/
+export const track_typed: ((inputs: Track_TypedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_TypedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Issue with everything below it" |
+*
+*/
+export const track_typed_issue: ((inputs?: Track_Typed_IssueInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_Typed_IssueInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Requirements of the page" |
+*
+*/
+export const track_typed_page: ((inputs?: Track_Typed_PageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_Typed_PageInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "All open issues of the project" |
+*
+*/
+export const track_typed_project: ((inputs?: Track_Typed_ProjectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_Typed_ProjectInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Jira and Confluence cannot be read: {reason}" |
+*
+*/
+export const track_unreadable: ((inputs: Track_UnreadableInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Track_UnreadableInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "UI schema" |
 *
 */
@@ -5965,6 +7043,22 @@ export type Checks_WarningInputs = {};
 export type Checks_Warning_ManyInputs = {};
 export type Checks_Warning_OneInputs = {};
 export type Checks_Worth_LookInputs = {};
+export type Claude_AtlassianInputs = {};
+export type Claude_Atlassian_HintInputs = {};
+export type Claude_Atlassian_ReadyInputs = {};
+export type Claude_ConnectInputs = {};
+export type Claude_ConnectedInputs = {};
+export type Claude_ConnectingInputs = {};
+export type Claude_MissingInputs = {};
+export type Claude_Not_ConnectedInputs = {};
+export type Claude_OtherInputs = {};
+export type Claude_ReadyInputs = {};
+export type Claude_SlateInputs = {};
+export type Claude_Slate_HintInputs = {};
+export type Claude_TryInputs = {};
+export type Claude_TryingInputs = {};
+export type Claude_UpdateInputs = {};
+export type Claude_WorksInputs = { tools: NonNullable<unknown>, ms: NonNullable<unknown> };
 export type ClearInputs = {};
 export type Clear_Recovery_TitleInputs = {};
 export type CloseInputs = {};
@@ -6048,6 +7142,34 @@ export type Comments_Reply_LabelInputs = {};
 export type Comments_Reply_PlaceholderInputs = {};
 export type Comments_ResolveInputs = {};
 export type Component_LookInputs = {};
+export type Connect_Checking_AccountInputs = {};
+export type Connect_Checking_SiteInputs = {};
+export type Connect_DoneInputs = { name: NonNullable<unknown> };
+export type Connect_EmailInputs = {};
+export type Connect_FinishInputs = {};
+export type Connect_How_CreateInputs = {};
+export type Connect_How_OpenInputs = {};
+export type Connect_How_PasteInputs = {};
+export type Connect_IntroInputs = {};
+export type Connect_NextInputs = {};
+export type Connect_No_ProjectInputs = {};
+export type Connect_No_SiteInputs = {};
+export type Connect_Product_NoneInputs = {};
+export type Connect_Product_OffInputs = { name: NonNullable<unknown> };
+export type Connect_Product_OnInputs = { name: NonNullable<unknown> };
+export type Connect_RefusedInputs = {};
+export type Connect_SafeInputs = {};
+export type Connect_Sign_InInputs = {};
+export type Connect_SiteInputs = {};
+export type Connect_Site_HintInputs = {};
+export type Connect_Site_PlaceholderInputs = {};
+export type Connect_Sources_IntroInputs = { project: NonNullable<unknown> };
+export type Connect_Step_AccountInputs = {};
+export type Connect_Step_SiteInputs = {};
+export type Connect_Step_SourcesInputs = {};
+export type Connect_TitleInputs = {};
+export type Connect_TokenInputs = {};
+export type Connect_Token_OpenInputs = {};
 export type CopyInputs = {};
 export type Copy_CssInputs = {};
 export type CustomInputs = {};
@@ -6344,6 +7466,51 @@ export type Redo_Named_TitleInputs = { label: NonNullable<unknown>, key: NonNull
 export type Redo_TitleInputs = { key: NonNullable<unknown> };
 export type ReloadInputs = {};
 export type Reload_PageInputs = {};
+export type Req_AddInputs = {};
+export type Req_Add_PlaceholderInputs = {};
+export type Req_AllInputs = {};
+export type Req_Connect_For_TitleInputs = {};
+export type Req_Covered_ManyInputs = { ref: NonNullable<unknown>, count: NonNullable<unknown> };
+export type Req_Covered_OneInputs = { ref: NonNullable<unknown> };
+export type Req_DeleteInputs = { id: NonNullable<unknown> };
+export type Req_Delete_HintInputs = {};
+export type Req_DesignedInputs = {};
+export type Req_DetailsInputs = {};
+export type Req_Details_HintInputs = {};
+export type Req_Details_OfInputs = { id: NonNullable<unknown> };
+export type Req_Done_WhenInputs = {};
+export type Req_GoneInputs = {};
+export type Req_GroupInputs = {};
+export type Req_Group_NewInputs = {};
+export type Req_Group_OfInputs = { id: NonNullable<unknown> };
+export type Req_Group_OptionalInputs = {};
+export type Req_Link_CanvasInputs = {};
+export type Req_Link_Canvas_HintInputs = {};
+export type Req_Link_SelectionInputs = {};
+export type Req_Link_Selection_HintInputs = {};
+export type Req_NewInputs = {};
+export type Req_New_ScreenInputs = {};
+export type Req_New_Screen_HintInputs = {};
+export type Req_No_EpicInputs = {};
+export type Req_NoneInputs = {};
+export type Req_None_FitInputs = {};
+export type Req_None_FoundInputs = {};
+export type Req_None_HintInputs = {};
+export type Req_Not_FoundInputs = {};
+export type Req_Only_HereInputs = {};
+export type Req_OpenInputs = {};
+export type Req_Open_InInputs = { type: NonNullable<unknown>, place: NonNullable<unknown> };
+export type Req_OwnInputs = {};
+export type Req_Screen_ExistsInputs = { name: NonNullable<unknown> };
+export type Req_SearchInputs = {};
+export type Req_Search_LabelInputs = {};
+export type Req_ShowInputs = {};
+export type Req_Story_StepInputs = { name: NonNullable<unknown> };
+export type Req_TitleInputs = {};
+export type Req_Title_OfInputs = { id: NonNullable<unknown> };
+export type Req_UnlinkInputs = { name: NonNullable<unknown>, ref: NonNullable<unknown> };
+export type Req_Write_StepsInputs = {};
+export type Req_Write_Steps_HintInputs = {};
 export type ResetInputs = {};
 export type RestartInputs = {};
 export type Restart_TitleInputs = {};
@@ -6432,6 +7599,7 @@ export type Settings_General_TitleInputs = {};
 export type Settings_Git_RepoInputs = {};
 export type Settings_Git_Repo_HintInputs = {};
 export type Settings_Group_HelpInputs = {};
+export type Settings_Jira_ConnectedInputs = { site: NonNullable<unknown>, products: NonNullable<unknown> };
 export type Settings_Jira_RowInputs = {};
 export type Settings_Jira_Row_HintInputs = {};
 export type Settings_Jira_TitleInputs = {};
@@ -6449,7 +7617,6 @@ export type Settings_LookInputs = {};
 export type Settings_Look_As_FrameworkInputs = {};
 export type Settings_Look_HintInputs = {};
 export type Settings_Look_Hint_ProjectInputs = {};
-export type Settings_Mcp_Claude_HintInputs = {};
 export type Settings_Mcp_ForInputs = { label: NonNullable<unknown> };
 export type Settings_Mcp_OtherInputs = {};
 export type Settings_Mcp_Other_HintInputs = {};
@@ -6508,6 +7675,47 @@ export type Skip_To_CanvasInputs = {};
 export type Slate_SourceInputs = {};
 export type Starter_PromptsInputs = {};
 export type Stop_RecordingInputs = {};
+export type Story_Add_StepInputs = {};
+export type Story_Add_Step_HintInputs = {};
+export type Story_AsInputs = {};
+export type Story_As_HintInputs = {};
+export type Story_DeleteInputs = {};
+export type Story_Delete_AskInputs = {};
+export type Story_Delete_ConfirmInputs = {};
+export type Story_Delete_HintInputs = {};
+export type Story_Delete_TextInputs = { name: NonNullable<unknown> };
+export type Story_DoInputs = {};
+export type Story_Do_AtInputs = { step: NonNullable<unknown> };
+export type Story_Draw_FirstInputs = {};
+export type Story_EarlierInputs = {};
+export type Story_ExpectInputs = {};
+export type Story_Expect_AtInputs = { step: NonNullable<unknown> };
+export type Story_GapInputs = {};
+export type Story_GapsInputs = { count: NonNullable<unknown> };
+export type Story_Go_ToInputs = { name: NonNullable<unknown> };
+export type Story_LaterInputs = {};
+export type Story_NameInputs = {};
+export type Story_Name_HintInputs = {};
+export type Story_NewInputs = {};
+export type Story_No_ScreenInputs = {};
+export type Story_NoneInputs = {};
+export type Story_PlayInputs = {};
+export type Story_Play_HintInputs = {};
+export type Story_RecordInputs = {};
+export type Story_Record_HintInputs = {};
+export type Story_Remove_StepInputs = {};
+export type Story_ScreenInputs = {};
+export type Story_Screen_MissingInputs = { name: NonNullable<unknown> };
+export type Story_SoInputs = {};
+export type Story_So_HintInputs = {};
+export type Story_StepInputs = {};
+export type Story_Step_EarlierInputs = { step: NonNullable<unknown> };
+export type Story_Step_LaterInputs = { step: NonNullable<unknown> };
+export type Story_Step_RemoveInputs = { step: NonNullable<unknown> };
+export type Story_StepsInputs = { count: NonNullable<unknown> };
+export type Story_TitleInputs = {};
+export type Story_WantInputs = {};
+export type Story_Want_HintInputs = {};
 export type Tab_CanvasInputs = {};
 export type Tab_CodeInputs = {};
 export type Tab_ComponentsInputs = {};
@@ -6577,6 +7785,30 @@ export type Tour_Title_CanvasInputs = {};
 export type Tour_Title_LayersInputs = {};
 export type Tour_Title_NavigateInputs = {};
 export type Tour_Title_WelcomeInputs = {};
+export type Track_AlreadyInputs = {};
+export type Track_ConnectInputs = {};
+export type Track_Connect_HintInputs = {};
+export type Track_Connect_TitleInputs = {};
+export type Track_ConnectedInputs = { site: NonNullable<unknown>, name: NonNullable<unknown> };
+export type Track_CutInputs = { source: NonNullable<unknown> };
+export type Track_DisconnectInputs = {};
+export type Track_FindInputs = {};
+export type Track_Find_NoneInputs = { query: NonNullable<unknown> };
+export type Track_Find_PlaceholderInputs = {};
+export type Track_LoadingInputs = {};
+export type Track_MoreInputs = { count: NonNullable<unknown> };
+export type Track_More_GroupsInputs = { count: NonNullable<unknown> };
+export type Track_Needs_ProjectInputs = {};
+export type Track_Read_AtInputs = { time: NonNullable<unknown> };
+export type Track_RefreshInputs = {};
+export type Track_Sign_In_AgainInputs = {};
+export type Track_Signed_OutInputs = {};
+export type Track_StopInputs = { source: NonNullable<unknown> };
+export type Track_TypedInputs = { source: NonNullable<unknown> };
+export type Track_Typed_IssueInputs = {};
+export type Track_Typed_PageInputs = {};
+export type Track_Typed_ProjectInputs = {};
+export type Track_UnreadableInputs = { reason: NonNullable<unknown> };
 export type Ui_SchemaInputs = {};
 export type UndoInputs = {};
 export type Undo_HistoryInputs = {};

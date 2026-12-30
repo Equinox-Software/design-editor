@@ -199,6 +199,22 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Checks_Warning_ManyInputs */
 /** @typedef {{}} Checks_Warning_OneInputs */
 /** @typedef {{}} Checks_Worth_LookInputs */
+/** @typedef {{}} Claude_AtlassianInputs */
+/** @typedef {{}} Claude_Atlassian_HintInputs */
+/** @typedef {{}} Claude_Atlassian_ReadyInputs */
+/** @typedef {{}} Claude_ConnectInputs */
+/** @typedef {{}} Claude_ConnectedInputs */
+/** @typedef {{}} Claude_ConnectingInputs */
+/** @typedef {{}} Claude_MissingInputs */
+/** @typedef {{}} Claude_Not_ConnectedInputs */
+/** @typedef {{}} Claude_OtherInputs */
+/** @typedef {{}} Claude_ReadyInputs */
+/** @typedef {{}} Claude_SlateInputs */
+/** @typedef {{}} Claude_Slate_HintInputs */
+/** @typedef {{}} Claude_TryInputs */
+/** @typedef {{}} Claude_TryingInputs */
+/** @typedef {{}} Claude_UpdateInputs */
+/** @typedef {{ tools: NonNullable<unknown>, ms: NonNullable<unknown> }} Claude_WorksInputs */
 /** @typedef {{}} ClearInputs */
 /** @typedef {{}} Clear_Recovery_TitleInputs */
 /** @typedef {{}} CloseInputs */
@@ -282,6 +298,34 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Comments_Reply_PlaceholderInputs */
 /** @typedef {{}} Comments_ResolveInputs */
 /** @typedef {{}} Component_LookInputs */
+/** @typedef {{}} Connect_Checking_AccountInputs */
+/** @typedef {{}} Connect_Checking_SiteInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Connect_DoneInputs */
+/** @typedef {{}} Connect_EmailInputs */
+/** @typedef {{}} Connect_FinishInputs */
+/** @typedef {{}} Connect_How_CreateInputs */
+/** @typedef {{}} Connect_How_OpenInputs */
+/** @typedef {{}} Connect_How_PasteInputs */
+/** @typedef {{}} Connect_IntroInputs */
+/** @typedef {{}} Connect_NextInputs */
+/** @typedef {{}} Connect_No_ProjectInputs */
+/** @typedef {{}} Connect_No_SiteInputs */
+/** @typedef {{}} Connect_Product_NoneInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Connect_Product_OffInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Connect_Product_OnInputs */
+/** @typedef {{}} Connect_RefusedInputs */
+/** @typedef {{}} Connect_SafeInputs */
+/** @typedef {{}} Connect_Sign_InInputs */
+/** @typedef {{}} Connect_SiteInputs */
+/** @typedef {{}} Connect_Site_HintInputs */
+/** @typedef {{}} Connect_Site_PlaceholderInputs */
+/** @typedef {{ project: NonNullable<unknown> }} Connect_Sources_IntroInputs */
+/** @typedef {{}} Connect_Step_AccountInputs */
+/** @typedef {{}} Connect_Step_SiteInputs */
+/** @typedef {{}} Connect_Step_SourcesInputs */
+/** @typedef {{}} Connect_TitleInputs */
+/** @typedef {{}} Connect_TokenInputs */
+/** @typedef {{}} Connect_Token_OpenInputs */
 /** @typedef {{}} CopyInputs */
 /** @typedef {{}} Copy_CssInputs */
 /** @typedef {{}} CustomInputs */
@@ -578,6 +622,51 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ key: NonNullable<unknown> }} Redo_TitleInputs */
 /** @typedef {{}} ReloadInputs */
 /** @typedef {{}} Reload_PageInputs */
+/** @typedef {{}} Req_AddInputs */
+/** @typedef {{}} Req_Add_PlaceholderInputs */
+/** @typedef {{}} Req_AllInputs */
+/** @typedef {{}} Req_Connect_For_TitleInputs */
+/** @typedef {{ ref: NonNullable<unknown>, count: NonNullable<unknown> }} Req_Covered_ManyInputs */
+/** @typedef {{ ref: NonNullable<unknown> }} Req_Covered_OneInputs */
+/** @typedef {{ id: NonNullable<unknown> }} Req_DeleteInputs */
+/** @typedef {{}} Req_Delete_HintInputs */
+/** @typedef {{}} Req_DesignedInputs */
+/** @typedef {{}} Req_DetailsInputs */
+/** @typedef {{}} Req_Details_HintInputs */
+/** @typedef {{ id: NonNullable<unknown> }} Req_Details_OfInputs */
+/** @typedef {{}} Req_Done_WhenInputs */
+/** @typedef {{}} Req_GoneInputs */
+/** @typedef {{}} Req_GroupInputs */
+/** @typedef {{}} Req_Group_NewInputs */
+/** @typedef {{ id: NonNullable<unknown> }} Req_Group_OfInputs */
+/** @typedef {{}} Req_Group_OptionalInputs */
+/** @typedef {{}} Req_Link_CanvasInputs */
+/** @typedef {{}} Req_Link_Canvas_HintInputs */
+/** @typedef {{}} Req_Link_SelectionInputs */
+/** @typedef {{}} Req_Link_Selection_HintInputs */
+/** @typedef {{}} Req_NewInputs */
+/** @typedef {{}} Req_New_ScreenInputs */
+/** @typedef {{}} Req_New_Screen_HintInputs */
+/** @typedef {{}} Req_No_EpicInputs */
+/** @typedef {{}} Req_NoneInputs */
+/** @typedef {{}} Req_None_FitInputs */
+/** @typedef {{}} Req_None_FoundInputs */
+/** @typedef {{}} Req_None_HintInputs */
+/** @typedef {{}} Req_Not_FoundInputs */
+/** @typedef {{}} Req_Only_HereInputs */
+/** @typedef {{}} Req_OpenInputs */
+/** @typedef {{ type: NonNullable<unknown>, place: NonNullable<unknown> }} Req_Open_InInputs */
+/** @typedef {{}} Req_OwnInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Req_Screen_ExistsInputs */
+/** @typedef {{}} Req_SearchInputs */
+/** @typedef {{}} Req_Search_LabelInputs */
+/** @typedef {{}} Req_ShowInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Req_Story_StepInputs */
+/** @typedef {{}} Req_TitleInputs */
+/** @typedef {{ id: NonNullable<unknown> }} Req_Title_OfInputs */
+/** @typedef {{ name: NonNullable<unknown>, ref: NonNullable<unknown> }} Req_UnlinkInputs */
+/** @typedef {{}} Req_Write_StepsInputs */
+/** @typedef {{}} Req_Write_Steps_HintInputs */
 /** @typedef {{}} ResetInputs */
 /** @typedef {{}} RestartInputs */
 /** @typedef {{}} Restart_TitleInputs */
@@ -666,6 +755,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Settings_Git_RepoInputs */
 /** @typedef {{}} Settings_Git_Repo_HintInputs */
 /** @typedef {{}} Settings_Group_HelpInputs */
+/** @typedef {{ site: NonNullable<unknown>, products: NonNullable<unknown> }} Settings_Jira_ConnectedInputs */
 /** @typedef {{}} Settings_Jira_RowInputs */
 /** @typedef {{}} Settings_Jira_Row_HintInputs */
 /** @typedef {{}} Settings_Jira_TitleInputs */
@@ -683,7 +773,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Settings_Look_As_FrameworkInputs */
 /** @typedef {{}} Settings_Look_HintInputs */
 /** @typedef {{}} Settings_Look_Hint_ProjectInputs */
-/** @typedef {{}} Settings_Mcp_Claude_HintInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Settings_Mcp_ForInputs */
 /** @typedef {{}} Settings_Mcp_OtherInputs */
 /** @typedef {{}} Settings_Mcp_Other_HintInputs */
@@ -742,6 +831,47 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Slate_SourceInputs */
 /** @typedef {{}} Starter_PromptsInputs */
 /** @typedef {{}} Stop_RecordingInputs */
+/** @typedef {{}} Story_Add_StepInputs */
+/** @typedef {{}} Story_Add_Step_HintInputs */
+/** @typedef {{}} Story_AsInputs */
+/** @typedef {{}} Story_As_HintInputs */
+/** @typedef {{}} Story_DeleteInputs */
+/** @typedef {{}} Story_Delete_AskInputs */
+/** @typedef {{}} Story_Delete_ConfirmInputs */
+/** @typedef {{}} Story_Delete_HintInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Story_Delete_TextInputs */
+/** @typedef {{}} Story_DoInputs */
+/** @typedef {{ step: NonNullable<unknown> }} Story_Do_AtInputs */
+/** @typedef {{}} Story_Draw_FirstInputs */
+/** @typedef {{}} Story_EarlierInputs */
+/** @typedef {{}} Story_ExpectInputs */
+/** @typedef {{ step: NonNullable<unknown> }} Story_Expect_AtInputs */
+/** @typedef {{}} Story_GapInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Story_GapsInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Story_Go_ToInputs */
+/** @typedef {{}} Story_LaterInputs */
+/** @typedef {{}} Story_NameInputs */
+/** @typedef {{}} Story_Name_HintInputs */
+/** @typedef {{}} Story_NewInputs */
+/** @typedef {{}} Story_No_ScreenInputs */
+/** @typedef {{}} Story_NoneInputs */
+/** @typedef {{}} Story_PlayInputs */
+/** @typedef {{}} Story_Play_HintInputs */
+/** @typedef {{}} Story_RecordInputs */
+/** @typedef {{}} Story_Record_HintInputs */
+/** @typedef {{}} Story_Remove_StepInputs */
+/** @typedef {{}} Story_ScreenInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Story_Screen_MissingInputs */
+/** @typedef {{}} Story_SoInputs */
+/** @typedef {{}} Story_So_HintInputs */
+/** @typedef {{}} Story_StepInputs */
+/** @typedef {{ step: NonNullable<unknown> }} Story_Step_EarlierInputs */
+/** @typedef {{ step: NonNullable<unknown> }} Story_Step_LaterInputs */
+/** @typedef {{ step: NonNullable<unknown> }} Story_Step_RemoveInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Story_StepsInputs */
+/** @typedef {{}} Story_TitleInputs */
+/** @typedef {{}} Story_WantInputs */
+/** @typedef {{}} Story_Want_HintInputs */
 /** @typedef {{}} Tab_CanvasInputs */
 /** @typedef {{}} Tab_CodeInputs */
 /** @typedef {{}} Tab_ComponentsInputs */
@@ -811,6 +941,30 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Tour_Title_LayersInputs */
 /** @typedef {{}} Tour_Title_NavigateInputs */
 /** @typedef {{}} Tour_Title_WelcomeInputs */
+/** @typedef {{}} Track_AlreadyInputs */
+/** @typedef {{}} Track_ConnectInputs */
+/** @typedef {{}} Track_Connect_HintInputs */
+/** @typedef {{}} Track_Connect_TitleInputs */
+/** @typedef {{ site: NonNullable<unknown>, name: NonNullable<unknown> }} Track_ConnectedInputs */
+/** @typedef {{ source: NonNullable<unknown> }} Track_CutInputs */
+/** @typedef {{}} Track_DisconnectInputs */
+/** @typedef {{}} Track_FindInputs */
+/** @typedef {{ query: NonNullable<unknown> }} Track_Find_NoneInputs */
+/** @typedef {{}} Track_Find_PlaceholderInputs */
+/** @typedef {{}} Track_LoadingInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Track_MoreInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Track_More_GroupsInputs */
+/** @typedef {{}} Track_Needs_ProjectInputs */
+/** @typedef {{ time: NonNullable<unknown> }} Track_Read_AtInputs */
+/** @typedef {{}} Track_RefreshInputs */
+/** @typedef {{}} Track_Sign_In_AgainInputs */
+/** @typedef {{}} Track_Signed_OutInputs */
+/** @typedef {{ source: NonNullable<unknown> }} Track_StopInputs */
+/** @typedef {{ source: NonNullable<unknown> }} Track_TypedInputs */
+/** @typedef {{}} Track_Typed_IssueInputs */
+/** @typedef {{}} Track_Typed_PageInputs */
+/** @typedef {{}} Track_Typed_ProjectInputs */
+/** @typedef {{ reason: NonNullable<unknown> }} Track_UnreadableInputs */
 /** @typedef {{}} Ui_SchemaInputs */
 /** @typedef {{}} UndoInputs */
 /** @typedef {{}} Undo_HistoryInputs */
@@ -3589,6 +3743,230 @@ export const checks_worth_look = /** @type {((inputs?: Checks_Worth_LookInputs, 
 /**
 * | output |
 * | --- |
+* | "Read Jira and Confluence" |
+*
+* @param {Claude_AtlassianInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const claude_atlassian = /** @type {((inputs?: Claude_AtlassianInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_AtlassianInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.claude_atlassian(inputs)
+	return __en.claude_atlassian(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Atlassian's own server, so that Claude can read a ticket and design for it." |
+*
+* @param {Claude_Atlassian_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const claude_atlassian_hint = /** @type {((inputs?: Claude_Atlassian_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_Atlassian_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.claude_atlassian_hint(inputs)
+	return __en.claude_atlassian_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Connected. Sign in once with /mcp in Claude Code." |
+*
+* @param {Claude_Atlassian_ReadyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const claude_atlassian_ready = /** @type {((inputs?: Claude_Atlassian_ReadyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_Atlassian_ReadyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.claude_atlassian_ready(inputs)
+	return __en.claude_atlassian_ready(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Connect" |
+*
+* @param {Claude_ConnectInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const claude_connect = /** @type {((inputs?: Claude_ConnectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_ConnectInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.claude_connect(inputs)
+	return __en.claude_connect(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Connected" |
+*
+* @param {Claude_ConnectedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const claude_connected = /** @type {((inputs?: Claude_ConnectedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_ConnectedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.claude_connected(inputs)
+	return __en.claude_connected(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Connecting…" |
+*
+* @param {Claude_ConnectingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const claude_connecting = /** @type {((inputs?: Claude_ConnectingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_ConnectingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.claude_connecting(inputs)
+	return __en.claude_connecting(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Claude Code is not installed" |
+*
+* @param {Claude_MissingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const claude_missing = /** @type {((inputs?: Claude_MissingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_MissingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.claude_missing(inputs)
+	return __en.claude_missing(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Not connected" |
+*
+* @param {Claude_Not_ConnectedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const claude_not_connected = /** @type {((inputs?: Claude_Not_ConnectedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_Not_ConnectedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.claude_not_connected(inputs)
+	return __en.claude_not_connected(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Connected to another copy of Slate" |
+*
+* @param {Claude_OtherInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const claude_other = /** @type {((inputs?: Claude_OtherInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_OtherInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.claude_other(inputs)
+	return __en.claude_other(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Connected. New Claude Code sessions have it." |
+*
+* @param {Claude_ReadyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const claude_ready = /** @type {((inputs?: Claude_ReadyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_ReadyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.claude_ready(inputs)
+	return __en.claude_ready(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Work on designs" |
+*
+* @param {Claude_SlateInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const claude_slate = /** @type {((inputs?: Claude_SlateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_SlateInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.claude_slate(inputs)
+	return __en.claude_slate(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Lets Claude see what you selected, change layers, check layouts and link requirements." |
+*
+* @param {Claude_Slate_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const claude_slate_hint = /** @type {((inputs?: Claude_Slate_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_Slate_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.claude_slate_hint(inputs)
+	return __en.claude_slate_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Test" |
+*
+* @param {Claude_TryInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const claude_try = /** @type {((inputs?: Claude_TryInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_TryInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.claude_try(inputs)
+	return __en.claude_try(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Starting the server…" |
+*
+* @param {Claude_TryingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const claude_trying = /** @type {((inputs?: Claude_TryingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_TryingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.claude_trying(inputs)
+	return __en.claude_trying(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Use this one" |
+*
+* @param {Claude_UpdateInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const claude_update = /** @type {((inputs?: Claude_UpdateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_UpdateInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.claude_update(inputs)
+	return __en.claude_update(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "It works: {tools} tools, ready in {ms} ms" |
+*
+* @param {Claude_WorksInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const claude_works = /** @type {((inputs: Claude_WorksInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Claude_WorksInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.claude_works(inputs)
+	return __en.claude_works(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Clear" |
 *
 * @param {ClearInputs} inputs
@@ -4747,6 +5125,398 @@ export const component_look = /** @type {((inputs?: Component_LookInputs, option
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.component_look(inputs)
 	return __en.component_look(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Signing in…" |
+*
+* @param {Connect_Checking_AccountInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_checking_account = /** @type {((inputs?: Connect_Checking_AccountInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_Checking_AccountInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_checking_account(inputs)
+	return __en.connect_checking_account(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Looking for the site…" |
+*
+* @param {Connect_Checking_SiteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_checking_site = /** @type {((inputs?: Connect_Checking_SiteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_Checking_SiteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_checking_site(inputs)
+	return __en.connect_checking_site(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Signed in as {name}" |
+*
+* @param {Connect_DoneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_done = /** @type {((inputs: Connect_DoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_DoneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_done(inputs)
+	return __en.connect_done(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Email of your Atlassian account" |
+*
+* @param {Connect_EmailInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_email = /** @type {((inputs?: Connect_EmailInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_EmailInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_email(inputs)
+	return __en.connect_email(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Done" |
+*
+* @param {Connect_FinishInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_finish = /** @type {((inputs?: Connect_FinishInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_FinishInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_finish(inputs)
+	return __en.connect_finish(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Choose “Create API token”, name it “Slate” and copy it." |
+*
+* @param {Connect_How_CreateInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_how_create = /** @type {((inputs?: Connect_How_CreateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_How_CreateInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_how_create(inputs)
+	return __en.connect_how_create(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Open your token page." |
+*
+* @param {Connect_How_OpenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_how_open = /** @type {((inputs?: Connect_How_OpenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_How_OpenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_how_open(inputs)
+	return __en.connect_how_open(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Paste it here." |
+*
+* @param {Connect_How_PasteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_how_paste = /** @type {((inputs?: Connect_How_PasteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_How_PasteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_how_paste(inputs)
+	return __en.connect_how_paste(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Slate shows which epics, stories and pages a design covers. It only reads and never changes anything there." |
+*
+* @param {Connect_IntroInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_intro = /** @type {((inputs?: Connect_IntroInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_IntroInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_intro(inputs)
+	return __en.connect_intro(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Continue" |
+*
+* @param {Connect_NextInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_next = /** @type {((inputs?: Connect_NextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_NextInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_next(inputs)
+	return __en.connect_next(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "What to track is chosen per project. Save this design in a project, then choose it in the Requirements tab." |
+*
+* @param {Connect_No_ProjectInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_no_project = /** @type {((inputs?: Connect_No_ProjectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_No_ProjectInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_no_project(inputs)
+	return __en.connect_no_project(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "There is no Atlassian Cloud site at this address. It ends in .atlassian.net." |
+*
+* @param {Connect_No_SiteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_no_site = /** @type {((inputs?: Connect_No_SiteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_No_SiteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_no_site(inputs)
+	return __en.connect_no_site(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "no access" |
+*
+* @param {Connect_Product_NoneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_product_none = /** @type {((inputs?: Connect_Product_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_Product_NoneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_product_none(inputs)
+	return __en.connect_product_none(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This account or token may not read {name}" |
+*
+* @param {Connect_Product_OffInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_product_off = /** @type {((inputs: Connect_Product_OffInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_Product_OffInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_product_off(inputs)
+	return __en.connect_product_off(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{name} can be read" |
+*
+* @param {Connect_Product_OnInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_product_on = /** @type {((inputs: Connect_Product_OnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_Product_OnInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_product_on(inputs)
+	return __en.connect_product_on(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Atlassian does not accept this email and token. Check the spelling of the email, and that you copied the whole token." |
+*
+* @param {Connect_RefusedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_refused = /** @type {((inputs?: Connect_RefusedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_RefusedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_refused(inputs)
+	return __en.connect_refused(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The token stays on this computer, outside of your projects, and is only sent to Atlassian." |
+*
+* @param {Connect_SafeInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_safe = /** @type {((inputs?: Connect_SafeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_SafeInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_safe(inputs)
+	return __en.connect_safe(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Connect" |
+*
+* @param {Connect_Sign_InInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_sign_in = /** @type {((inputs?: Connect_Sign_InInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_Sign_InInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_sign_in(inputs)
+	return __en.connect_sign_in(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Your Atlassian site" |
+*
+* @param {Connect_SiteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_site = /** @type {((inputs?: Connect_SiteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_SiteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_site(inputs)
+	return __en.connect_site(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Paste any link from your Jira or Confluence." |
+*
+* @param {Connect_Site_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_site_hint = /** @type {((inputs?: Connect_Site_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_Site_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_site_hint(inputs)
+	return __en.connect_site_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "your-company.atlassian.net" |
+*
+* @param {Connect_Site_PlaceholderInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_site_placeholder = /** @type {((inputs?: Connect_Site_PlaceholderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_Site_PlaceholderInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_site_placeholder(inputs)
+	return __en.connect_site_placeholder(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "What is {project} about? Add epics, a whole project or requirement pages." |
+*
+* @param {Connect_Sources_IntroInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_sources_intro = /** @type {((inputs: Connect_Sources_IntroInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_Sources_IntroInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_sources_intro(inputs)
+	return __en.connect_sources_intro(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Sign in" |
+*
+* @param {Connect_Step_AccountInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_step_account = /** @type {((inputs?: Connect_Step_AccountInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_Step_AccountInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_step_account(inputs)
+	return __en.connect_step_account(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Site" |
+*
+* @param {Connect_Step_SiteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_step_site = /** @type {((inputs?: Connect_Step_SiteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_Step_SiteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_step_site(inputs)
+	return __en.connect_step_site(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "What to track" |
+*
+* @param {Connect_Step_SourcesInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_step_sources = /** @type {((inputs?: Connect_Step_SourcesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_Step_SourcesInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_step_sources(inputs)
+	return __en.connect_step_sources(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Connect Jira and Confluence" |
+*
+* @param {Connect_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_title = /** @type {((inputs?: Connect_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_title(inputs)
+	return __en.connect_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "API token" |
+*
+* @param {Connect_TokenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_token = /** @type {((inputs?: Connect_TokenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_TokenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_token(inputs)
+	return __en.connect_token(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Open Atlassian" |
+*
+* @param {Connect_Token_OpenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const connect_token_open = /** @type {((inputs?: Connect_Token_OpenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Connect_Token_OpenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.connect_token_open(inputs)
+	return __en.connect_token_open(inputs)
 });
 /**
 * | output |
@@ -8895,6 +9665,636 @@ export const reload_page = /** @type {((inputs?: Reload_PageInputs, options?: { 
 /**
 * | output |
 * | --- |
+* | "Add" |
+*
+* @param {Req_AddInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_add = /** @type {((inputs?: Req_AddInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_AddInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_add(inputs)
+	return __en.req_add(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "What does the design have to do? Paste a list to add many" |
+*
+* @param {Req_Add_PlaceholderInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_add_placeholder = /** @type {((inputs?: Req_Add_PlaceholderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Add_PlaceholderInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_add_placeholder(inputs)
+	return __en.req_add_placeholder(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "All" |
+*
+* @param {Req_AllInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_all = /** @type {((inputs?: Req_AllInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_AllInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_all(inputs)
+	return __en.req_all(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Connect to see its title" |
+*
+* @param {Req_Connect_For_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_connect_for_title = /** @type {((inputs?: Req_Connect_For_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Connect_For_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_connect_for_title(inputs)
+	return __en.req_connect_for_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{ref} is covered by {count} layers now" |
+*
+* @param {Req_Covered_ManyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_covered_many = /** @type {((inputs: Req_Covered_ManyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Covered_ManyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_covered_many(inputs)
+	return __en.req_covered_many(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{ref} is covered by the selected layer now" |
+*
+* @param {Req_Covered_OneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_covered_one = /** @type {((inputs: Req_Covered_OneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Covered_OneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_covered_one(inputs)
+	return __en.req_covered_one(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Delete {id}" |
+*
+* @param {Req_DeleteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_delete = /** @type {((inputs: Req_DeleteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_DeleteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_delete(inputs)
+	return __en.req_delete(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Delete this requirement and its links" |
+*
+* @param {Req_Delete_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_delete_hint = /** @type {((inputs?: Req_Delete_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Delete_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_delete_hint(inputs)
+	return __en.req_delete_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Designed" |
+*
+* @param {Req_DesignedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_designed = /** @type {((inputs?: Req_DesignedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_DesignedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_designed(inputs)
+	return __en.req_designed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Details" |
+*
+* @param {Req_DetailsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_details = /** @type {((inputs?: Req_DetailsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_DetailsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_details(inputs)
+	return __en.req_details(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Say when it counts as done, or move it to a group" |
+*
+* @param {Req_Details_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_details_hint = /** @type {((inputs?: Req_Details_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Details_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_details_hint(inputs)
+	return __en.req_details_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Details of {id}" |
+*
+* @param {Req_Details_OfInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_details_of = /** @type {((inputs: Req_Details_OfInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Details_OfInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_details_of(inputs)
+	return __en.req_details_of(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "What has to be true for it to count as done" |
+*
+* @param {Req_Done_WhenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_done_when = /** @type {((inputs?: Req_Done_WhenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Done_WhenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_done_when(inputs)
+	return __en.req_done_when(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Not in this design any more" |
+*
+* @param {Req_GoneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_gone = /** @type {((inputs?: Req_GoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_GoneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_gone(inputs)
+	return __en.req_gone(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Group" |
+*
+* @param {Req_GroupInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_group = /** @type {((inputs?: Req_GroupInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_GroupInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_group(inputs)
+	return __en.req_group(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Group of the new requirement" |
+*
+* @param {Req_Group_NewInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_group_new = /** @type {((inputs?: Req_Group_NewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Group_NewInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_group_new(inputs)
+	return __en.req_group_new(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Group of {id}" |
+*
+* @param {Req_Group_OfInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_group_of = /** @type {((inputs: Req_Group_OfInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Group_OfInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_group_of(inputs)
+	return __en.req_group_of(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Group (optional)" |
+*
+* @param {Req_Group_OptionalInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_group_optional = /** @type {((inputs?: Req_Group_OptionalInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Group_OptionalInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_group_optional(inputs)
+	return __en.req_group_optional(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Link on canvas" |
+*
+* @param {Req_Link_CanvasInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_link_canvas = /** @type {((inputs?: Req_Link_CanvasInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Link_CanvasInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_link_canvas(inputs)
+	return __en.req_link_canvas(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Link on canvas: click the layers that cover this" |
+*
+* @param {Req_Link_Canvas_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_link_canvas_hint = /** @type {((inputs?: Req_Link_Canvas_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Link_Canvas_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_link_canvas_hint(inputs)
+	return __en.req_link_canvas_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Link selection" |
+*
+* @param {Req_Link_SelectionInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_link_selection = /** @type {((inputs?: Req_Link_SelectionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Link_SelectionInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_link_selection(inputs)
+	return __en.req_link_selection(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Link: the selected layers cover this" |
+*
+* @param {Req_Link_Selection_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_link_selection_hint = /** @type {((inputs?: Req_Link_Selection_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Link_Selection_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_link_selection_hint(inputs)
+	return __en.req_link_selection_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "New requirement" |
+*
+* @param {Req_NewInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_new = /** @type {((inputs?: Req_NewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_NewInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_new(inputs)
+	return __en.req_new(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "New screen" |
+*
+* @param {Req_New_ScreenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_new_screen = /** @type {((inputs?: Req_New_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_New_ScreenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_new_screen(inputs)
+	return __en.req_new_screen(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add a screen for this" |
+*
+* @param {Req_New_Screen_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_new_screen_hint = /** @type {((inputs?: Req_New_Screen_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_New_Screen_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_new_screen_hint(inputs)
+	return __en.req_new_screen_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Without an epic" |
+*
+* @param {Req_No_EpicInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_no_epic = /** @type {((inputs?: Req_No_EpicInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_No_EpicInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_no_epic(inputs)
+	return __en.req_no_epic(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No requirements yet" |
+*
+* @param {Req_NoneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_none = /** @type {((inputs?: Req_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_NoneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_none(inputs)
+	return __en.req_none(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Nothing here fits the filter" |
+*
+* @param {Req_None_FitInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_none_fit = /** @type {((inputs?: Req_None_FitInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_None_FitInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_none_fit(inputs)
+	return __en.req_none_fit(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Nothing found in these sources" |
+*
+* @param {Req_None_FoundInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_none_found = /** @type {((inputs?: Req_None_FoundInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_None_FoundInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_none_found(inputs)
+	return __en.req_none_found(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Write down what the design has to do, then link it to the layers that cover it." |
+*
+* @param {Req_None_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_none_hint = /** @type {((inputs?: Req_None_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_None_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_none_hint(inputs)
+	return __en.req_none_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Not found, or you may not see it" |
+*
+* @param {Req_Not_FoundInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_not_found = /** @type {((inputs?: Req_Not_FoundInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Not_FoundInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_not_found(inputs)
+	return __en.req_not_found(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Only known in the design" |
+*
+* @param {Req_Only_HereInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_only_here = /** @type {((inputs?: Req_Only_HereInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Only_HereInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_only_here(inputs)
+	return __en.req_only_here(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Not designed" |
+*
+* @param {Req_OpenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_open = /** @type {((inputs?: Req_OpenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_OpenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_open(inputs)
+	return __en.req_open(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Open {type} in {place}" |
+*
+* @param {Req_Open_InInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_open_in = /** @type {((inputs: Req_Open_InInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Open_InInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_open_in(inputs)
+	return __en.req_open_in(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Written in this design" |
+*
+* @param {Req_OwnInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_own = /** @type {((inputs?: Req_OwnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_OwnInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_own(inputs)
+	return __en.req_own(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "There is already a screen \"{name}\": select it and link the story" |
+*
+* @param {Req_Screen_ExistsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_screen_exists = /** @type {((inputs: Req_Screen_ExistsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Screen_ExistsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_screen_exists(inputs)
+	return __en.req_screen_exists(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Search" |
+*
+* @param {Req_SearchInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_search = /** @type {((inputs?: Req_SearchInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_SearchInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_search(inputs)
+	return __en.req_search(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Search the requirements" |
+*
+* @param {Req_Search_LabelInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_search_label = /** @type {((inputs?: Req_Search_LabelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Search_LabelInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_search_label(inputs)
+	return __en.req_search_label(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Show" |
+*
+* @param {Req_ShowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_show = /** @type {((inputs?: Req_ShowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_ShowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_show(inputs)
+	return __en.req_show(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{name}, a step of its story" |
+*
+* @param {Req_Story_StepInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_story_step = /** @type {((inputs: Req_Story_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Story_StepInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_story_step(inputs)
+	return __en.req_story_step(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Requirements" |
+*
+* @param {Req_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_title = /** @type {((inputs?: Req_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_title(inputs)
+	return __en.req_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Title of {id}" |
+*
+* @param {Req_Title_OfInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_title_of = /** @type {((inputs: Req_Title_OfInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Title_OfInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_title_of(inputs)
+	return __en.req_title_of(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{name} does not cover {ref}" |
+*
+* @param {Req_UnlinkInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_unlink = /** @type {((inputs: Req_UnlinkInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_UnlinkInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_unlink(inputs)
+	return __en.req_unlink(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Write the steps" |
+*
+* @param {Req_Write_StepsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_write_steps = /** @type {((inputs?: Req_Write_StepsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Write_StepsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_write_steps(inputs)
+	return __en.req_write_steps(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Write down the way through the screens" |
+*
+* @param {Req_Write_Steps_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const req_write_steps_hint = /** @type {((inputs?: Req_Write_Steps_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Req_Write_Steps_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.req_write_steps_hint(inputs)
+	return __en.req_write_steps_hint(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Reset" |
 *
 * @param {ResetInputs} inputs
@@ -10127,6 +11527,20 @@ export const settings_group_help = /** @type {((inputs?: Settings_Group_HelpInpu
 /**
 * | output |
 * | --- |
+* | "{site} · {products}" |
+*
+* @param {Settings_Jira_ConnectedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const settings_jira_connected = /** @type {((inputs: Settings_Jira_ConnectedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Jira_ConnectedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.settings_jira_connected(inputs)
+	return __en.settings_jira_connected(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Epics, stories and requirements" |
 *
 * @param {Settings_Jira_RowInputs} inputs
@@ -10361,20 +11775,6 @@ export const settings_look_hint_project = /** @type {((inputs?: Settings_Look_Hi
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.settings_look_hint_project(inputs)
 	return __en.settings_look_hint_project(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "A command to run once in a terminal." |
-*
-* @param {Settings_Mcp_Claude_HintInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const settings_mcp_claude_hint = /** @type {((inputs?: Settings_Mcp_Claude_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Settings_Mcp_Claude_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.settings_mcp_claude_hint(inputs)
-	return __en.settings_mcp_claude_hint(inputs)
 });
 /**
 * | output |
@@ -11187,6 +12587,580 @@ export const stop_recording = /** @type {((inputs?: Stop_RecordingInputs, option
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.stop_recording(inputs)
 	return __en.stop_recording(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add a step" |
+*
+* @param {Story_Add_StepInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_add_step = /** @type {((inputs?: Story_Add_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Add_StepInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_add_step(inputs)
+	return __en.story_add_step(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add the selected screen, or the next one on the way" |
+*
+* @param {Story_Add_Step_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_add_step_hint = /** @type {((inputs?: Story_Add_Step_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Add_Step_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_add_step_hint(inputs)
+	return __en.story_add_step_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "As" |
+*
+* @param {Story_AsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_as = /** @type {((inputs?: Story_AsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_AsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_as(inputs)
+	return __en.story_as(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "a returning customer" |
+*
+* @param {Story_As_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_as_hint = /** @type {((inputs?: Story_As_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_As_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_as_hint(inputs)
+	return __en.story_as_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Delete story" |
+*
+* @param {Story_DeleteInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_delete = /** @type {((inputs?: Story_DeleteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_DeleteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_delete(inputs)
+	return __en.story_delete(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Delete this story?" |
+*
+* @param {Story_Delete_AskInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_delete_ask = /** @type {((inputs?: Story_Delete_AskInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Delete_AskInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_delete_ask(inputs)
+	return __en.story_delete_ask(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Delete" |
+*
+* @param {Story_Delete_ConfirmInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_delete_confirm = /** @type {((inputs?: Story_Delete_ConfirmInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Delete_ConfirmInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_delete_confirm(inputs)
+	return __en.story_delete_confirm(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Delete this story" |
+*
+* @param {Story_Delete_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_delete_hint = /** @type {((inputs?: Story_Delete_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Delete_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_delete_hint(inputs)
+	return __en.story_delete_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "\"{name}\" and its steps are removed. The screens stay." |
+*
+* @param {Story_Delete_TextInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_delete_text = /** @type {((inputs: Story_Delete_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Delete_TextInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_delete_text(inputs)
+	return __en.story_delete_text(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Do: what gets them on" |
+*
+* @param {Story_DoInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_do = /** @type {((inputs?: Story_DoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_DoInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_do(inputs)
+	return __en.story_do(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "What the person does at step {step}" |
+*
+* @param {Story_Do_AtInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_do_at = /** @type {((inputs: Story_Do_AtInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Do_AtInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_do_at(inputs)
+	return __en.story_do_at(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Draw a screen first" |
+*
+* @param {Story_Draw_FirstInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_draw_first = /** @type {((inputs?: Story_Draw_FirstInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Draw_FirstInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_draw_first(inputs)
+	return __en.story_draw_first(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Earlier" |
+*
+* @param {Story_EarlierInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_earlier = /** @type {((inputs?: Story_EarlierInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_EarlierInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_earlier(inputs)
+	return __en.story_earlier(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Expect: what has to be true here" |
+*
+* @param {Story_ExpectInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_expect = /** @type {((inputs?: Story_ExpectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_ExpectInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_expect(inputs)
+	return __en.story_expect(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "What has to be true at step {step}" |
+*
+* @param {Story_Expect_AtInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_expect_at = /** @type {((inputs: Story_Expect_AtInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Expect_AtInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_expect_at(inputs)
+	return __en.story_expect_at(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "1 gap" |
+*
+* @param {Story_GapInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_gap = /** @type {((inputs?: Story_GapInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_GapInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_gap(inputs)
+	return __en.story_gap(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{count} gaps" |
+*
+* @param {Story_GapsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_gaps = /** @type {((inputs: Story_GapsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_GapsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_gaps(inputs)
+	return __en.story_gaps(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Go to {name}" |
+*
+* @param {Story_Go_ToInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_go_to = /** @type {((inputs: Story_Go_ToInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Go_ToInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_go_to(inputs)
+	return __en.story_go_to(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Later" |
+*
+* @param {Story_LaterInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_later = /** @type {((inputs?: Story_LaterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_LaterInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_later(inputs)
+	return __en.story_later(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Story" |
+*
+* @param {Story_NameInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_name = /** @type {((inputs?: Story_NameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_NameInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_name(inputs)
+	return __en.story_name(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Name" |
+*
+* @param {Story_Name_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_name_hint = /** @type {((inputs?: Story_Name_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Name_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_name_hint(inputs)
+	return __en.story_name_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "New story" |
+*
+* @param {Story_NewInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_new = /** @type {((inputs?: Story_NewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_NewInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_new(inputs)
+	return __en.story_new(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No such screen" |
+*
+* @param {Story_No_ScreenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_no_screen = /** @type {((inputs?: Story_No_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_No_ScreenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_no_screen(inputs)
+	return __en.story_no_screen(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Name a goal, then record the way there in the preview." |
+*
+* @param {Story_NoneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_none = /** @type {((inputs?: Story_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_NoneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_none(inputs)
+	return __en.story_none(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Walk through" |
+*
+* @param {Story_PlayInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_play = /** @type {((inputs?: Story_PlayInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_PlayInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_play(inputs)
+	return __en.story_play(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Walk through this story in the preview" |
+*
+* @param {Story_Play_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_play_hint = /** @type {((inputs?: Story_Play_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Play_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_play_hint(inputs)
+	return __en.story_play_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Record steps" |
+*
+* @param {Story_RecordInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_record = /** @type {((inputs?: Story_RecordInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_RecordInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_record(inputs)
+	return __en.story_record(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Record steps by clicking through the preview" |
+*
+* @param {Story_Record_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_record_hint = /** @type {((inputs?: Story_Record_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Record_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_record_hint(inputs)
+	return __en.story_record_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Remove this step" |
+*
+* @param {Story_Remove_StepInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_remove_step = /** @type {((inputs?: Story_Remove_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Remove_StepInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_remove_step(inputs)
+	return __en.story_remove_step(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Screen of this step" |
+*
+* @param {Story_ScreenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_screen = /** @type {((inputs?: Story_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_ScreenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_screen(inputs)
+	return __en.story_screen(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{name} (missing)" |
+*
+* @param {Story_Screen_MissingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_screen_missing = /** @type {((inputs: Story_Screen_MissingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Screen_MissingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_screen_missing(inputs)
+	return __en.story_screen_missing(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "So that" |
+*
+* @param {Story_SoInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_so = /** @type {((inputs?: Story_SoInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_SoInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_so(inputs)
+	return __en.story_so(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "checkout takes seconds" |
+*
+* @param {Story_So_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_so_hint = /** @type {((inputs?: Story_So_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_So_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_so_hint(inputs)
+	return __en.story_so_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "1 step" |
+*
+* @param {Story_StepInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_step = /** @type {((inputs?: Story_StepInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_StepInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_step(inputs)
+	return __en.story_step(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Move step {step} forward" |
+*
+* @param {Story_Step_EarlierInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_step_earlier = /** @type {((inputs: Story_Step_EarlierInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Step_EarlierInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_step_earlier(inputs)
+	return __en.story_step_earlier(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Move step {step} back" |
+*
+* @param {Story_Step_LaterInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_step_later = /** @type {((inputs: Story_Step_LaterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Step_LaterInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_step_later(inputs)
+	return __en.story_step_later(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Remove step {step}" |
+*
+* @param {Story_Step_RemoveInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_step_remove = /** @type {((inputs: Story_Step_RemoveInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Step_RemoveInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_step_remove(inputs)
+	return __en.story_step_remove(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{count} steps" |
+*
+* @param {Story_StepsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_steps = /** @type {((inputs: Story_StepsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_StepsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_steps(inputs)
+	return __en.story_steps(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "User stories" |
+*
+* @param {Story_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_title = /** @type {((inputs?: Story_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_title(inputs)
+	return __en.story_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "I want" |
+*
+* @param {Story_WantInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_want = /** @type {((inputs?: Story_WantInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_WantInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_want(inputs)
+	return __en.story_want(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "to pay with a saved card" |
+*
+* @param {Story_Want_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const story_want_hint = /** @type {((inputs?: Story_Want_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Story_Want_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.story_want_hint(inputs)
+	return __en.story_want_hint(inputs)
 });
 /**
 * | output |
@@ -12153,6 +14127,342 @@ export const tour_title_welcome = /** @type {((inputs?: Tour_Title_WelcomeInputs
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.tour_title_welcome(inputs)
 	return __en.tour_title_welcome(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Tracked" |
+*
+* @param {Track_AlreadyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_already = /** @type {((inputs?: Track_AlreadyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_AlreadyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_already(inputs)
+	return __en.track_already(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Connect" |
+*
+* @param {Track_ConnectInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_connect = /** @type {((inputs?: Track_ConnectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_ConnectInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_connect(inputs)
+	return __en.track_connect(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "See which epics, stories and pages the design covers, and what is missing. Slate only reads." |
+*
+* @param {Track_Connect_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_connect_hint = /** @type {((inputs?: Track_Connect_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_Connect_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_connect_hint(inputs)
+	return __en.track_connect_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Connect Jira and Confluence" |
+*
+* @param {Track_Connect_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_connect_title = /** @type {((inputs?: Track_Connect_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_Connect_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_connect_title(inputs)
+	return __en.track_connect_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Connected to {site} as {name}." |
+*
+* @param {Track_ConnectedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_connected = /** @type {((inputs: Track_ConnectedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_ConnectedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_connected(inputs)
+	return __en.track_connected(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{source} has more items than Slate reads. Track single epics or a JQL query instead." |
+*
+* @param {Track_CutInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_cut = /** @type {((inputs: Track_CutInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_CutInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_cut(inputs)
+	return __en.track_cut(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Disconnect" |
+*
+* @param {Track_DisconnectInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_disconnect = /** @type {((inputs?: Track_DisconnectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_DisconnectInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_disconnect(inputs)
+	return __en.track_disconnect(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Search Jira and Confluence" |
+*
+* @param {Track_FindInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_find = /** @type {((inputs?: Track_FindInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_FindInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_find(inputs)
+	return __en.track_find(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Nothing found for “{query}”" |
+*
+* @param {Track_Find_NoneInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_find_none = /** @type {((inputs: Track_Find_NoneInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_Find_NoneInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_find_none(inputs)
+	return __en.track_find_none(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Search epics, projects and pages, or paste a link" |
+*
+* @param {Track_Find_PlaceholderInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_find_placeholder = /** @type {((inputs?: Track_Find_PlaceholderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_Find_PlaceholderInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_find_placeholder(inputs)
+	return __en.track_find_placeholder(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Loading…" |
+*
+* @param {Track_LoadingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_loading = /** @type {((inputs?: Track_LoadingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_LoadingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_loading(inputs)
+	return __en.track_loading(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{count} more. Search to find them." |
+*
+* @param {Track_MoreInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_more = /** @type {((inputs: Track_MoreInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_MoreInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_more(inputs)
+	return __en.track_more(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{count} more groups. Search to find them." |
+*
+* @param {Track_More_GroupsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_more_groups = /** @type {((inputs: Track_More_GroupsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_More_GroupsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_more_groups(inputs)
+	return __en.track_more_groups(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Epics, stories and pages are chosen per project. Save this design in a project first." |
+*
+* @param {Track_Needs_ProjectInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_needs_project = /** @type {((inputs?: Track_Needs_ProjectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_Needs_ProjectInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_needs_project(inputs)
+	return __en.track_needs_project(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Refresh. Read at {time}" |
+*
+* @param {Track_Read_AtInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_read_at = /** @type {((inputs: Track_Read_AtInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_Read_AtInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_read_at(inputs)
+	return __en.track_read_at(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Refresh" |
+*
+* @param {Track_RefreshInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_refresh = /** @type {((inputs?: Track_RefreshInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_RefreshInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_refresh(inputs)
+	return __en.track_refresh(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Sign in again" |
+*
+* @param {Track_Sign_In_AgainInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_sign_in_again = /** @type {((inputs?: Track_Sign_In_AgainInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_Sign_In_AgainInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_sign_in_again(inputs)
+	return __en.track_sign_in_again(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Atlassian does not accept your token any more. Tokens expire after a year at most." |
+*
+* @param {Track_Signed_OutInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_signed_out = /** @type {((inputs?: Track_Signed_OutInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_Signed_OutInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_signed_out(inputs)
+	return __en.track_signed_out(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Stop tracking {source}" |
+*
+* @param {Track_StopInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_stop = /** @type {((inputs: Track_StopInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_StopInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_stop(inputs)
+	return __en.track_stop(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Track {source}" |
+*
+* @param {Track_TypedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_typed = /** @type {((inputs: Track_TypedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_TypedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_typed(inputs)
+	return __en.track_typed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Issue with everything below it" |
+*
+* @param {Track_Typed_IssueInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_typed_issue = /** @type {((inputs?: Track_Typed_IssueInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_Typed_IssueInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_typed_issue(inputs)
+	return __en.track_typed_issue(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Requirements of the page" |
+*
+* @param {Track_Typed_PageInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_typed_page = /** @type {((inputs?: Track_Typed_PageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_Typed_PageInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_typed_page(inputs)
+	return __en.track_typed_page(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "All open issues of the project" |
+*
+* @param {Track_Typed_ProjectInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_typed_project = /** @type {((inputs?: Track_Typed_ProjectInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_Typed_ProjectInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_typed_project(inputs)
+	return __en.track_typed_project(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Jira and Confluence cannot be read: {reason}" |
+*
+* @param {Track_UnreadableInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const track_unreadable = /** @type {((inputs: Track_UnreadableInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Track_UnreadableInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.track_unreadable(inputs)
+	return __en.track_unreadable(inputs)
 });
 /**
 * | output |

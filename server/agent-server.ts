@@ -8,6 +8,8 @@
 //   POST /api/agent/threads                start one { project, path, place, title, message }
 //   GET  /api/agent/threads/<id>           how far it is
 //   POST /api/agent/threads/<id>           go on in it { project, path, message }
+//   GET  /api/agent/claude                 whether Claude Code has the MCP servers
+//   POST /api/agent/claude                 { action: "connect", server } or { action: "try" }
 //   POST /mcp                              MCP (streamable HTTP, without sessions)
 //
 // An agent can change files and run commands, so all of this only answers
@@ -17,6 +19,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { writeEditorContext, type EditorContext } from "../workspace/editor-context.ts";
 import { handleMessage } from "../mcp/rpc.ts";
+import { type ClaudeOptions, claudeInfo, connectClaude, type McpCommand, tryServer } from "./claude.ts";
 import { isLocalRequest } from "./local-requests.ts";
 import { jsonBody } from "./http.ts";
 import { projectsRoot, readProject } from "../workspace/files.ts";
@@ -27,11 +30,15 @@ export interface AgentServerOptions {
   address: string | null;
   root?: string;
   run?: T3Run;
+  claude?: Partial<ClaudeOptions>;
 }
 
 const ROOT = join(import.meta.dir, "..");
 const MCP_SCRIPT = join(ROOT, "mcp", "slate-layout.ts");
 const FORMAT_DOCS = join(ROOT, "docs", "design-editor.md");
+
+/** Named in full where a program started by another one would not find it. */
+const mcpCommand = (): McpCommand => ({ command: Bun.which("bun") ? "bun" : process.execPath, args: [MCP_SCRIPT] });
 
 export type Place = "code" | "design";
 
@@ -74,7 +81,10 @@ async function handleMcp(request: Request): Promise<Response> {
   return answer === null ? new Response(null, { status: 202 }) : Response.json(answer);
 }
 
-export async function handleAgentRequest(request: Request, { address, root = projectsRoot(), run = runT3 }: AgentServerOptions): Promise<Response | null> {
+export async function handleAgentRequest(
+  request: Request,
+  { address, root = projectsRoot(), run = runT3, claude }: AgentServerOptions,
+): Promise<Response | null> {
   const url = new URL(request.url);
   const path = url.pathname;
   const isMcp = path === "/mcp";
@@ -85,12 +95,22 @@ export async function handleAgentRequest(request: Request, { address, root = pro
     if (isMcp) return await handleMcp(request);
 
     if (path === "/api/agent" && request.method === "GET") {
-      return Response.json({ t3: t3Binary() !== null, mcp: { command: "bun", args: [MCP_SCRIPT], url: `${url.origin}/mcp` } });
+      return Response.json({ t3: t3Binary() !== null, mcp: { ...mcpCommand(), url: `${url.origin}/mcp` } });
     }
 
     if (path === "/api/agent/context" && request.method === "PUT") {
       await writeEditorContext(root, readContext(await jsonBody(request)));
       return Response.json({ ok: true });
+    }
+
+    if (path === "/api/agent/claude") {
+      const options = { slate: mcpCommand(), ...claude };
+      if (request.method === "GET") return Response.json(await claudeInfo(options));
+      if (request.method !== "POST") return new Response("Not found", { status: 404 });
+      const { action, server } = await jsonBody(request);
+      if (action === "try") return Response.json(await tryServer(options.slate));
+      if (action === "connect" && (server === "slate" || server === "atlassian")) return Response.json(await connectClaude(server, options));
+      throw new Error("unknown action");
     }
 
     if ((path === "/api/agent/places" || path === "/api/agent/threads") && request.method === "GET") {

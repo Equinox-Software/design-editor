@@ -11,6 +11,7 @@ import { describeNode, finishTask, formatTree, listTasks, round } from "./descri
 import { assignPathIds, change, describeEditor, describeProjects, loadDesign } from "./design-source.ts";
 import { exportFlow, exportMockImage, flowOverview, linkLayer, setScreen } from "./flow.ts";
 import { checkForm, exportForm, importForm } from "./forms.ts";
+import { linkRequirement, listRequirements, writeRequirements } from "./requirements.ts";
 import { checkDesign, fitDocument, placeNode, stackFrame } from "./layout.ts";
 
 export interface ToolOutput {
@@ -163,6 +164,19 @@ export async function call(name: string, args: Record<string, unknown>): Promise
     }
     case "i18n_export":
       return exportI18n(await loadDesign(args), String(args.format ?? "json"), args.language === undefined ? undefined : String(args.language));
+    case "requirements_list":
+      return listRequirements(await loadDesign(args), {
+        path: args.path === undefined ? undefined : String(args.path),
+        show: args.show === undefined ? undefined : String(args.show),
+        search: args.search === undefined ? undefined : String(args.search),
+      });
+    case "requirement_link":
+      return change(args, (doc) => {
+        const message = linkRequirement(doc, { id: String(args.id ?? ""), ref: String(args.ref ?? "").trim(), isRemoved: boolArg(args.remove) });
+        return [message, "", serializeDesign(doc)].join("\n");
+      });
+    case "requirement_add":
+      return change(args, (doc) => [writeRequirements(doc, String(args.text ?? ""), String(args.group ?? "")), "", serializeDesign(doc)].join("\n"));
     case "agent_tasks":
       return listTasks(await loadDesign(args), args.path === undefined ? undefined : String(args.path));
     case "agent_task_done":

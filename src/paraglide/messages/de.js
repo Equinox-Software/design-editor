@@ -197,6 +197,22 @@
 /** @typedef {{}} Checks_Warning_ManyInputs */
 /** @typedef {{}} Checks_Warning_OneInputs */
 /** @typedef {{}} Checks_Worth_LookInputs */
+/** @typedef {{}} Claude_AtlassianInputs */
+/** @typedef {{}} Claude_Atlassian_HintInputs */
+/** @typedef {{}} Claude_Atlassian_ReadyInputs */
+/** @typedef {{}} Claude_ConnectInputs */
+/** @typedef {{}} Claude_ConnectedInputs */
+/** @typedef {{}} Claude_ConnectingInputs */
+/** @typedef {{}} Claude_MissingInputs */
+/** @typedef {{}} Claude_Not_ConnectedInputs */
+/** @typedef {{}} Claude_OtherInputs */
+/** @typedef {{}} Claude_ReadyInputs */
+/** @typedef {{}} Claude_SlateInputs */
+/** @typedef {{}} Claude_Slate_HintInputs */
+/** @typedef {{}} Claude_TryInputs */
+/** @typedef {{}} Claude_TryingInputs */
+/** @typedef {{}} Claude_UpdateInputs */
+/** @typedef {{ tools: NonNullable<unknown>, ms: NonNullable<unknown> }} Claude_WorksInputs */
 /** @typedef {{}} ClearInputs */
 /** @typedef {{}} Clear_Recovery_TitleInputs */
 /** @typedef {{}} CloseInputs */
@@ -280,6 +296,34 @@
 /** @typedef {{}} Comments_Reply_PlaceholderInputs */
 /** @typedef {{}} Comments_ResolveInputs */
 /** @typedef {{}} Component_LookInputs */
+/** @typedef {{}} Connect_Checking_AccountInputs */
+/** @typedef {{}} Connect_Checking_SiteInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Connect_DoneInputs */
+/** @typedef {{}} Connect_EmailInputs */
+/** @typedef {{}} Connect_FinishInputs */
+/** @typedef {{}} Connect_How_CreateInputs */
+/** @typedef {{}} Connect_How_OpenInputs */
+/** @typedef {{}} Connect_How_PasteInputs */
+/** @typedef {{}} Connect_IntroInputs */
+/** @typedef {{}} Connect_NextInputs */
+/** @typedef {{}} Connect_No_ProjectInputs */
+/** @typedef {{}} Connect_No_SiteInputs */
+/** @typedef {{}} Connect_Product_NoneInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Connect_Product_OffInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Connect_Product_OnInputs */
+/** @typedef {{}} Connect_RefusedInputs */
+/** @typedef {{}} Connect_SafeInputs */
+/** @typedef {{}} Connect_Sign_InInputs */
+/** @typedef {{}} Connect_SiteInputs */
+/** @typedef {{}} Connect_Site_HintInputs */
+/** @typedef {{}} Connect_Site_PlaceholderInputs */
+/** @typedef {{ project: NonNullable<unknown> }} Connect_Sources_IntroInputs */
+/** @typedef {{}} Connect_Step_AccountInputs */
+/** @typedef {{}} Connect_Step_SiteInputs */
+/** @typedef {{}} Connect_Step_SourcesInputs */
+/** @typedef {{}} Connect_TitleInputs */
+/** @typedef {{}} Connect_TokenInputs */
+/** @typedef {{}} Connect_Token_OpenInputs */
 /** @typedef {{}} CopyInputs */
 /** @typedef {{}} Copy_CssInputs */
 /** @typedef {{}} CustomInputs */
@@ -576,6 +620,51 @@
 /** @typedef {{ key: NonNullable<unknown> }} Redo_TitleInputs */
 /** @typedef {{}} ReloadInputs */
 /** @typedef {{}} Reload_PageInputs */
+/** @typedef {{}} Req_AddInputs */
+/** @typedef {{}} Req_Add_PlaceholderInputs */
+/** @typedef {{}} Req_AllInputs */
+/** @typedef {{}} Req_Connect_For_TitleInputs */
+/** @typedef {{ ref: NonNullable<unknown>, count: NonNullable<unknown> }} Req_Covered_ManyInputs */
+/** @typedef {{ ref: NonNullable<unknown> }} Req_Covered_OneInputs */
+/** @typedef {{ id: NonNullable<unknown> }} Req_DeleteInputs */
+/** @typedef {{}} Req_Delete_HintInputs */
+/** @typedef {{}} Req_DesignedInputs */
+/** @typedef {{}} Req_DetailsInputs */
+/** @typedef {{}} Req_Details_HintInputs */
+/** @typedef {{ id: NonNullable<unknown> }} Req_Details_OfInputs */
+/** @typedef {{}} Req_Done_WhenInputs */
+/** @typedef {{}} Req_GoneInputs */
+/** @typedef {{}} Req_GroupInputs */
+/** @typedef {{}} Req_Group_NewInputs */
+/** @typedef {{ id: NonNullable<unknown> }} Req_Group_OfInputs */
+/** @typedef {{}} Req_Group_OptionalInputs */
+/** @typedef {{}} Req_Link_CanvasInputs */
+/** @typedef {{}} Req_Link_Canvas_HintInputs */
+/** @typedef {{}} Req_Link_SelectionInputs */
+/** @typedef {{}} Req_Link_Selection_HintInputs */
+/** @typedef {{}} Req_NewInputs */
+/** @typedef {{}} Req_New_ScreenInputs */
+/** @typedef {{}} Req_New_Screen_HintInputs */
+/** @typedef {{}} Req_No_EpicInputs */
+/** @typedef {{}} Req_NoneInputs */
+/** @typedef {{}} Req_None_FitInputs */
+/** @typedef {{}} Req_None_FoundInputs */
+/** @typedef {{}} Req_None_HintInputs */
+/** @typedef {{}} Req_Not_FoundInputs */
+/** @typedef {{}} Req_Only_HereInputs */
+/** @typedef {{}} Req_OpenInputs */
+/** @typedef {{ type: NonNullable<unknown>, place: NonNullable<unknown> }} Req_Open_InInputs */
+/** @typedef {{}} Req_OwnInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Req_Screen_ExistsInputs */
+/** @typedef {{}} Req_SearchInputs */
+/** @typedef {{}} Req_Search_LabelInputs */
+/** @typedef {{}} Req_ShowInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Req_Story_StepInputs */
+/** @typedef {{}} Req_TitleInputs */
+/** @typedef {{ id: NonNullable<unknown> }} Req_Title_OfInputs */
+/** @typedef {{ name: NonNullable<unknown>, ref: NonNullable<unknown> }} Req_UnlinkInputs */
+/** @typedef {{}} Req_Write_StepsInputs */
+/** @typedef {{}} Req_Write_Steps_HintInputs */
 /** @typedef {{}} ResetInputs */
 /** @typedef {{}} RestartInputs */
 /** @typedef {{}} Restart_TitleInputs */
@@ -664,6 +753,7 @@
 /** @typedef {{}} Settings_Git_RepoInputs */
 /** @typedef {{}} Settings_Git_Repo_HintInputs */
 /** @typedef {{}} Settings_Group_HelpInputs */
+/** @typedef {{ site: NonNullable<unknown>, products: NonNullable<unknown> }} Settings_Jira_ConnectedInputs */
 /** @typedef {{}} Settings_Jira_RowInputs */
 /** @typedef {{}} Settings_Jira_Row_HintInputs */
 /** @typedef {{}} Settings_Jira_TitleInputs */
@@ -681,7 +771,6 @@
 /** @typedef {{}} Settings_Look_As_FrameworkInputs */
 /** @typedef {{}} Settings_Look_HintInputs */
 /** @typedef {{}} Settings_Look_Hint_ProjectInputs */
-/** @typedef {{}} Settings_Mcp_Claude_HintInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Settings_Mcp_ForInputs */
 /** @typedef {{}} Settings_Mcp_OtherInputs */
 /** @typedef {{}} Settings_Mcp_Other_HintInputs */
@@ -740,6 +829,47 @@
 /** @typedef {{}} Slate_SourceInputs */
 /** @typedef {{}} Starter_PromptsInputs */
 /** @typedef {{}} Stop_RecordingInputs */
+/** @typedef {{}} Story_Add_StepInputs */
+/** @typedef {{}} Story_Add_Step_HintInputs */
+/** @typedef {{}} Story_AsInputs */
+/** @typedef {{}} Story_As_HintInputs */
+/** @typedef {{}} Story_DeleteInputs */
+/** @typedef {{}} Story_Delete_AskInputs */
+/** @typedef {{}} Story_Delete_ConfirmInputs */
+/** @typedef {{}} Story_Delete_HintInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Story_Delete_TextInputs */
+/** @typedef {{}} Story_DoInputs */
+/** @typedef {{ step: NonNullable<unknown> }} Story_Do_AtInputs */
+/** @typedef {{}} Story_Draw_FirstInputs */
+/** @typedef {{}} Story_EarlierInputs */
+/** @typedef {{}} Story_ExpectInputs */
+/** @typedef {{ step: NonNullable<unknown> }} Story_Expect_AtInputs */
+/** @typedef {{}} Story_GapInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Story_GapsInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Story_Go_ToInputs */
+/** @typedef {{}} Story_LaterInputs */
+/** @typedef {{}} Story_NameInputs */
+/** @typedef {{}} Story_Name_HintInputs */
+/** @typedef {{}} Story_NewInputs */
+/** @typedef {{}} Story_No_ScreenInputs */
+/** @typedef {{}} Story_NoneInputs */
+/** @typedef {{}} Story_PlayInputs */
+/** @typedef {{}} Story_Play_HintInputs */
+/** @typedef {{}} Story_RecordInputs */
+/** @typedef {{}} Story_Record_HintInputs */
+/** @typedef {{}} Story_Remove_StepInputs */
+/** @typedef {{}} Story_ScreenInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Story_Screen_MissingInputs */
+/** @typedef {{}} Story_SoInputs */
+/** @typedef {{}} Story_So_HintInputs */
+/** @typedef {{}} Story_StepInputs */
+/** @typedef {{ step: NonNullable<unknown> }} Story_Step_EarlierInputs */
+/** @typedef {{ step: NonNullable<unknown> }} Story_Step_LaterInputs */
+/** @typedef {{ step: NonNullable<unknown> }} Story_Step_RemoveInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Story_StepsInputs */
+/** @typedef {{}} Story_TitleInputs */
+/** @typedef {{}} Story_WantInputs */
+/** @typedef {{}} Story_Want_HintInputs */
 /** @typedef {{}} Tab_CanvasInputs */
 /** @typedef {{}} Tab_CodeInputs */
 /** @typedef {{}} Tab_ComponentsInputs */
@@ -809,6 +939,30 @@
 /** @typedef {{}} Tour_Title_LayersInputs */
 /** @typedef {{}} Tour_Title_NavigateInputs */
 /** @typedef {{}} Tour_Title_WelcomeInputs */
+/** @typedef {{}} Track_AlreadyInputs */
+/** @typedef {{}} Track_ConnectInputs */
+/** @typedef {{}} Track_Connect_HintInputs */
+/** @typedef {{}} Track_Connect_TitleInputs */
+/** @typedef {{ site: NonNullable<unknown>, name: NonNullable<unknown> }} Track_ConnectedInputs */
+/** @typedef {{ source: NonNullable<unknown> }} Track_CutInputs */
+/** @typedef {{}} Track_DisconnectInputs */
+/** @typedef {{}} Track_FindInputs */
+/** @typedef {{ query: NonNullable<unknown> }} Track_Find_NoneInputs */
+/** @typedef {{}} Track_Find_PlaceholderInputs */
+/** @typedef {{}} Track_LoadingInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Track_MoreInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Track_More_GroupsInputs */
+/** @typedef {{}} Track_Needs_ProjectInputs */
+/** @typedef {{ time: NonNullable<unknown> }} Track_Read_AtInputs */
+/** @typedef {{}} Track_RefreshInputs */
+/** @typedef {{}} Track_Sign_In_AgainInputs */
+/** @typedef {{}} Track_Signed_OutInputs */
+/** @typedef {{ source: NonNullable<unknown> }} Track_StopInputs */
+/** @typedef {{ source: NonNullable<unknown> }} Track_TypedInputs */
+/** @typedef {{}} Track_Typed_IssueInputs */
+/** @typedef {{}} Track_Typed_PageInputs */
+/** @typedef {{}} Track_Typed_ProjectInputs */
+/** @typedef {{ reason: NonNullable<unknown> }} Track_UnreadableInputs */
 /** @typedef {{}} Ui_SchemaInputs */
 /** @typedef {{}} UndoInputs */
 /** @typedef {{}} Undo_HistoryInputs */
@@ -1614,6 +1768,70 @@ export const checks_worth_look = /** @type {(inputs: Checks_Worth_LookInputs) =>
 	return /** @type {LocalizedString} */ (`Prüfen lohnt sich`)
 };
 
+export const claude_atlassian = /** @type {(inputs: Claude_AtlassianInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Jira und Confluence lesen`)
+};
+
+export const claude_atlassian_hint = /** @type {(inputs: Claude_Atlassian_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Der Server von Atlassian, damit Claude ein Ticket lesen und dafür gestalten kann.`)
+};
+
+export const claude_atlassian_ready = /** @type {(inputs: Claude_Atlassian_ReadyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Verbunden. Melde dich einmal mit /mcp in Claude Code an.`)
+};
+
+export const claude_connect = /** @type {(inputs: Claude_ConnectInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Verbinden`)
+};
+
+export const claude_connected = /** @type {(inputs: Claude_ConnectedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Verbunden`)
+};
+
+export const claude_connecting = /** @type {(inputs: Claude_ConnectingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Verbinde…`)
+};
+
+export const claude_missing = /** @type {(inputs: Claude_MissingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Claude Code ist nicht installiert`)
+};
+
+export const claude_not_connected = /** @type {(inputs: Claude_Not_ConnectedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nicht verbunden`)
+};
+
+export const claude_other = /** @type {(inputs: Claude_OtherInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Mit einer anderen Kopie von Slate verbunden`)
+};
+
+export const claude_ready = /** @type {(inputs: Claude_ReadyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Verbunden. Neue Sitzungen von Claude Code haben es.`)
+};
+
+export const claude_slate = /** @type {(inputs: Claude_SlateInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`An Designs arbeiten`)
+};
+
+export const claude_slate_hint = /** @type {(inputs: Claude_Slate_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Damit sieht Claude deine Auswahl, ändert Ebenen, prüft Layouts und verknüpft Anforderungen.`)
+};
+
+export const claude_try = /** @type {(inputs: Claude_TryInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Testen`)
+};
+
+export const claude_trying = /** @type {(inputs: Claude_TryingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Starte den Server…`)
+};
+
+export const claude_update = /** @type {(inputs: Claude_UpdateInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese verwenden`)
+};
+
+export const claude_works = /** @type {(inputs: Claude_WorksInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Es funktioniert: ${i?.tools} Werkzeuge, bereit in ${i?.ms} ms`)
+};
+
 export const clear = /** @type {(inputs: ClearInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Leeren`)
 };
@@ -1944,6 +2162,118 @@ export const comments_resolve = /** @type {(inputs: Comments_ResolveInputs) => L
 
 export const component_look = /** @type {(inputs: Component_LookInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Komponenten-Stil`)
+};
+
+export const connect_checking_account = /** @type {(inputs: Connect_Checking_AccountInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Melde an…`)
+};
+
+export const connect_checking_site = /** @type {(inputs: Connect_Checking_SiteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Suche die Seite…`)
+};
+
+export const connect_done = /** @type {(inputs: Connect_DoneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Angemeldet als ${i?.name}`)
+};
+
+export const connect_email = /** @type {(inputs: Connect_EmailInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`E-Mail deines Atlassian-Kontos`)
+};
+
+export const connect_finish = /** @type {(inputs: Connect_FinishInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fertig`)
+};
+
+export const connect_how_create = /** @type {(inputs: Connect_How_CreateInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wähle „API-Token erstellen“, nenne es „Slate“ und kopiere es.`)
+};
+
+export const connect_how_open = /** @type {(inputs: Connect_How_OpenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Öffne deine Token-Seite.`)
+};
+
+export const connect_how_paste = /** @type {(inputs: Connect_How_PasteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Füge es hier ein.`)
+};
+
+export const connect_intro = /** @type {(inputs: Connect_IntroInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Slate zeigt, welche Epics, Stories und Seiten ein Design abdeckt. Es liest nur und ändert dort nie etwas.`)
+};
+
+export const connect_next = /** @type {(inputs: Connect_NextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Weiter`)
+};
+
+export const connect_no_project = /** @type {(inputs: Connect_No_ProjectInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Was verfolgt wird, wählst du pro Projekt. Speichere dieses Design in einem Projekt und wähle es dann im Tab Anforderungen.`)
+};
+
+export const connect_no_site = /** @type {(inputs: Connect_No_SiteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Unter dieser Adresse gibt es keine Atlassian-Cloud-Seite. Sie endet auf .atlassian.net.`)
+};
+
+export const connect_product_none = /** @type {(inputs: Connect_Product_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`kein Zugriff`)
+};
+
+export const connect_product_off = /** @type {(inputs: Connect_Product_OffInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Dieses Konto oder Token darf ${i?.name} nicht lesen`)
+};
+
+export const connect_product_on = /** @type {(inputs: Connect_Product_OnInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} ist lesbar`)
+};
+
+export const connect_refused = /** @type {(inputs: Connect_RefusedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Atlassian akzeptiert diese E-Mail und dieses Token nicht. Prüfe die Schreibweise der E-Mail und ob das ganze Token kopiert ist.`)
+};
+
+export const connect_safe = /** @type {(inputs: Connect_SafeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Das Token bleibt auf diesem Computer, außerhalb deiner Projekte, und geht nur an Atlassian.`)
+};
+
+export const connect_sign_in = /** @type {(inputs: Connect_Sign_InInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Verbinden`)
+};
+
+export const connect_site = /** @type {(inputs: Connect_SiteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Deine Atlassian-Seite`)
+};
+
+export const connect_site_hint = /** @type {(inputs: Connect_Site_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Füge einen beliebigen Link aus deinem Jira oder Confluence ein.`)
+};
+
+export const connect_site_placeholder = /** @type {(inputs: Connect_Site_PlaceholderInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`deine-firma.atlassian.net`)
+};
+
+export const connect_sources_intro = /** @type {(inputs: Connect_Sources_IntroInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Worum geht es in ${i?.project}? Füge Epics, ein ganzes Projekt oder Seiten mit Anforderungen hinzu.`)
+};
+
+export const connect_step_account = /** @type {(inputs: Connect_Step_AccountInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anmelden`)
+};
+
+export const connect_step_site = /** @type {(inputs: Connect_Step_SiteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Seite`)
+};
+
+export const connect_step_sources = /** @type {(inputs: Connect_Step_SourcesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Was verfolgen`)
+};
+
+export const connect_title = /** @type {(inputs: Connect_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Jira und Confluence verbinden`)
+};
+
+export const connect_token = /** @type {(inputs: Connect_TokenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`API-Token`)
+};
+
+export const connect_token_open = /** @type {(inputs: Connect_Token_OpenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Atlassian öffnen`)
 };
 
 export const copy = /** @type {(inputs: CopyInputs) => LocalizedString} */ () => {
@@ -3130,6 +3460,186 @@ export const reload_page = /** @type {(inputs: Reload_PageInputs) => LocalizedSt
 	return /** @type {LocalizedString} */ (`Seite neu laden`)
 };
 
+export const req_add = /** @type {(inputs: Req_AddInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hinzufügen`)
+};
+
+export const req_add_placeholder = /** @type {(inputs: Req_Add_PlaceholderInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Was muss das Design können? Eine Liste einfügen, um viele hinzuzufügen`)
+};
+
+export const req_all = /** @type {(inputs: Req_AllInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Alle`)
+};
+
+export const req_connect_for_title = /** @type {(inputs: Req_Connect_For_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Verbinden, um den Titel zu sehen`)
+};
+
+export const req_covered_many = /** @type {(inputs: Req_Covered_ManyInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.ref} wird jetzt von ${i?.count} Ebenen abgedeckt`)
+};
+
+export const req_covered_one = /** @type {(inputs: Req_Covered_OneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.ref} wird jetzt von der ausgewählten Ebene abgedeckt`)
+};
+
+export const req_delete = /** @type {(inputs: Req_DeleteInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.id} löschen`)
+};
+
+export const req_delete_hint = /** @type {(inputs: Req_Delete_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Anforderung und ihre Verknüpfungen löschen`)
+};
+
+export const req_designed = /** @type {(inputs: Req_DesignedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Entworfen`)
+};
+
+export const req_details = /** @type {(inputs: Req_DetailsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Details`)
+};
+
+export const req_details_hint = /** @type {(inputs: Req_Details_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Festlegen, wann sie erfüllt ist, oder einer Gruppe zuordnen`)
+};
+
+export const req_details_of = /** @type {(inputs: Req_Details_OfInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Details zu ${i?.id}`)
+};
+
+export const req_done_when = /** @type {(inputs: Req_Done_WhenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Was gelten muss, damit sie erfüllt ist`)
+};
+
+export const req_gone = /** @type {(inputs: Req_GoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nicht mehr in diesem Design`)
+};
+
+export const req_group = /** @type {(inputs: Req_GroupInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gruppe`)
+};
+
+export const req_group_new = /** @type {(inputs: Req_Group_NewInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gruppe der neuen Anforderung`)
+};
+
+export const req_group_of = /** @type {(inputs: Req_Group_OfInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Gruppe von ${i?.id}`)
+};
+
+export const req_group_optional = /** @type {(inputs: Req_Group_OptionalInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gruppe (optional)`)
+};
+
+export const req_link_canvas = /** @type {(inputs: Req_Link_CanvasInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Auf der Leinwand verknüpfen`)
+};
+
+export const req_link_canvas_hint = /** @type {(inputs: Req_Link_Canvas_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Auf der Leinwand verknüpfen: Klicke die Ebenen an, die das abdecken`)
+};
+
+export const req_link_selection = /** @type {(inputs: Req_Link_SelectionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Auswahl verknüpfen`)
+};
+
+export const req_link_selection_hint = /** @type {(inputs: Req_Link_Selection_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Verknüpfen: Die ausgewählten Ebenen decken das ab`)
+};
+
+export const req_new = /** @type {(inputs: Req_NewInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neue Anforderung`)
+};
+
+export const req_new_screen = /** @type {(inputs: Req_New_ScreenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neuer Bildschirm`)
+};
+
+export const req_new_screen_hint = /** @type {(inputs: Req_New_Screen_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Einen Bildschirm dafür anlegen`)
+};
+
+export const req_no_epic = /** @type {(inputs: Req_No_EpicInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ohne Epic`)
+};
+
+export const req_none = /** @type {(inputs: Req_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch keine Anforderungen`)
+};
+
+export const req_none_fit = /** @type {(inputs: Req_None_FitInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nichts passt zum Filter`)
+};
+
+export const req_none_found = /** @type {(inputs: Req_None_FoundInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`In diesen Quellen wurde nichts gefunden`)
+};
+
+export const req_none_hint = /** @type {(inputs: Req_None_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Schreib auf, was das Design können muss, und verknüpfe es mit den Ebenen, die es abdecken.`)
+};
+
+export const req_not_found = /** @type {(inputs: Req_Not_FoundInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nicht gefunden oder nicht für dich sichtbar`)
+};
+
+export const req_only_here = /** @type {(inputs: Req_Only_HereInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nur im Design bekannt`)
+};
+
+export const req_open = /** @type {(inputs: Req_OpenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Offen`)
+};
+
+export const req_open_in = /** @type {(inputs: Req_Open_InInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.type} in ${i?.place} öffnen`)
+};
+
+export const req_own = /** @type {(inputs: Req_OwnInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`In diesem Design notiert`)
+};
+
+export const req_screen_exists = /** @type {(inputs: Req_Screen_ExistsInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Den Bildschirm „${i?.name}“ gibt es schon: Wähle ihn aus und verknüpfe die Story`)
+};
+
+export const req_search = /** @type {(inputs: Req_SearchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Suchen`)
+};
+
+export const req_search_label = /** @type {(inputs: Req_Search_LabelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anforderungen durchsuchen`)
+};
+
+export const req_show = /** @type {(inputs: Req_ShowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anzeigen`)
+};
+
+export const req_story_step = /** @type {(inputs: Req_Story_StepInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name}, ein Schritt der Story`)
+};
+
+export const req_title = /** @type {(inputs: Req_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anforderungen`)
+};
+
+export const req_title_of = /** @type {(inputs: Req_Title_OfInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Titel von ${i?.id}`)
+};
+
+export const req_unlink = /** @type {(inputs: Req_UnlinkInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} deckt ${i?.ref} nicht ab`)
+};
+
+export const req_write_steps = /** @type {(inputs: Req_Write_StepsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Schritte aufschreiben`)
+};
+
+export const req_write_steps_hint = /** @type {(inputs: Req_Write_Steps_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Den Weg durch die Bildschirme aufschreiben`)
+};
+
 export const reset = /** @type {(inputs: ResetInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Zurücksetzen`)
 };
@@ -3482,6 +3992,10 @@ export const settings_group_help = /** @type {(inputs: Settings_Group_HelpInputs
 	return /** @type {LocalizedString} */ (`Hilfe`)
 };
 
+export const settings_jira_connected = /** @type {(inputs: Settings_Jira_ConnectedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.site} · ${i?.products}`)
+};
+
 export const settings_jira_row = /** @type {(inputs: Settings_Jira_RowInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Epics, Stories und Anforderungen`)
 };
@@ -3548,10 +4062,6 @@ export const settings_look_hint = /** @type {(inputs: Settings_Look_HintInputs) 
 
 export const settings_look_hint_project = /** @type {(inputs: Settings_Look_Hint_ProjectInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Für Designs, deren Projekt keinen eigenen Stil hat.`)
-};
-
-export const settings_mcp_claude_hint = /** @type {(inputs: Settings_Mcp_Claude_HintInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Ein Befehl, der einmal im Terminal ausgeführt wird.`)
 };
 
 export const settings_mcp_for = /** @type {(inputs: Settings_Mcp_ForInputs) => LocalizedString} */ (i) => {
@@ -3784,6 +4294,170 @@ export const starter_prompts = /** @type {(inputs: Starter_PromptsInputs) => Loc
 
 export const stop_recording = /** @type {(inputs: Stop_RecordingInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Aufnahme stoppen`)
+};
+
+export const story_add_step = /** @type {(inputs: Story_Add_StepInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Schritt hinzufügen`)
+};
+
+export const story_add_step_hint = /** @type {(inputs: Story_Add_Step_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Den ausgewählten Bildschirm hinzufügen oder den nächsten auf dem Weg`)
+};
+
+export const story_as = /** @type {(inputs: Story_AsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Als`)
+};
+
+export const story_as_hint = /** @type {(inputs: Story_As_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`wiederkehrende Kundin`)
+};
+
+export const story_delete = /** @type {(inputs: Story_DeleteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Story löschen`)
+};
+
+export const story_delete_ask = /** @type {(inputs: Story_Delete_AskInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Story löschen?`)
+};
+
+export const story_delete_confirm = /** @type {(inputs: Story_Delete_ConfirmInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Löschen`)
+};
+
+export const story_delete_hint = /** @type {(inputs: Story_Delete_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Story löschen`)
+};
+
+export const story_delete_text = /** @type {(inputs: Story_Delete_TextInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`„${i?.name}“ und ihre Schritte werden entfernt. Die Bildschirme bleiben.`)
+};
+
+export const story_do = /** @type {(inputs: Story_DoInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Tun: Was sie weiterbringt`)
+};
+
+export const story_do_at = /** @type {(inputs: Story_Do_AtInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Was die Person bei Schritt ${i?.step} tut`)
+};
+
+export const story_draw_first = /** @type {(inputs: Story_Draw_FirstInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zeichne zuerst einen Bildschirm`)
+};
+
+export const story_earlier = /** @type {(inputs: Story_EarlierInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Früher`)
+};
+
+export const story_expect = /** @type {(inputs: Story_ExpectInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Erwartet: Was hier gelten muss`)
+};
+
+export const story_expect_at = /** @type {(inputs: Story_Expect_AtInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Was bei Schritt ${i?.step} gelten muss`)
+};
+
+export const story_gap = /** @type {(inputs: Story_GapInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`1 Lücke`)
+};
+
+export const story_gaps = /** @type {(inputs: Story_GapsInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} Lücken`)
+};
+
+export const story_go_to = /** @type {(inputs: Story_Go_ToInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Zu ${i?.name}`)
+};
+
+export const story_later = /** @type {(inputs: Story_LaterInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Später`)
+};
+
+export const story_name = /** @type {(inputs: Story_NameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Story`)
+};
+
+export const story_name_hint = /** @type {(inputs: Story_Name_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Name`)
+};
+
+export const story_new = /** @type {(inputs: Story_NewInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neue Story`)
+};
+
+export const story_no_screen = /** @type {(inputs: Story_No_ScreenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diesen Bildschirm gibt es nicht`)
+};
+
+export const story_none = /** @type {(inputs: Story_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Benenne ein Ziel und nimm dann den Weg dorthin in der Vorschau auf.`)
+};
+
+export const story_play = /** @type {(inputs: Story_PlayInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Durchspielen`)
+};
+
+export const story_play_hint = /** @type {(inputs: Story_Play_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Story in der Vorschau durchspielen`)
+};
+
+export const story_record = /** @type {(inputs: Story_RecordInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Schritte aufnehmen`)
+};
+
+export const story_record_hint = /** @type {(inputs: Story_Record_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Schritte aufnehmen, indem du dich durch die Vorschau klickst`)
+};
+
+export const story_remove_step = /** @type {(inputs: Story_Remove_StepInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diesen Schritt entfernen`)
+};
+
+export const story_screen = /** @type {(inputs: Story_ScreenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bildschirm dieses Schritts`)
+};
+
+export const story_screen_missing = /** @type {(inputs: Story_Screen_MissingInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} (fehlt)`)
+};
+
+export const story_so = /** @type {(inputs: Story_SoInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`damit`)
+};
+
+export const story_so_hint = /** @type {(inputs: Story_So_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`die Kasse nur Sekunden dauert`)
+};
+
+export const story_step = /** @type {(inputs: Story_StepInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`1 Schritt`)
+};
+
+export const story_step_earlier = /** @type {(inputs: Story_Step_EarlierInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Schritt ${i?.step} nach vorn`)
+};
+
+export const story_step_later = /** @type {(inputs: Story_Step_LaterInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Schritt ${i?.step} nach hinten`)
+};
+
+export const story_step_remove = /** @type {(inputs: Story_Step_RemoveInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Schritt ${i?.step} entfernen`)
+};
+
+export const story_steps = /** @type {(inputs: Story_StepsInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} Schritte`)
+};
+
+export const story_title = /** @type {(inputs: Story_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`User Stories`)
+};
+
+export const story_want = /** @type {(inputs: Story_WantInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`möchte ich`)
+};
+
+export const story_want_hint = /** @type {(inputs: Story_Want_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`mit einer gespeicherten Karte zahlen`)
 };
 
 export const tab_canvas = /** @type {(inputs: Tab_CanvasInputs) => LocalizedString} */ () => {
@@ -4060,6 +4734,102 @@ export const tour_title_navigate = /** @type {(inputs: Tour_Title_NavigateInputs
 
 export const tour_title_welcome = /** @type {(inputs: Tour_Title_WelcomeInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Willkommen bei Slate`)
+};
+
+export const track_already = /** @type {(inputs: Track_AlreadyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Verfolgt`)
+};
+
+export const track_connect = /** @type {(inputs: Track_ConnectInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Verbinden`)
+};
+
+export const track_connect_hint = /** @type {(inputs: Track_Connect_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sieh, welche Epics, Stories und Seiten das Design abdeckt und was fehlt. Slate liest nur.`)
+};
+
+export const track_connect_title = /** @type {(inputs: Track_Connect_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Jira und Confluence verbinden`)
+};
+
+export const track_connected = /** @type {(inputs: Track_ConnectedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Verbunden mit ${i?.site} als ${i?.name}.`)
+};
+
+export const track_cut = /** @type {(inputs: Track_CutInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.source} hat mehr Einträge, als Slate liest. Verfolge stattdessen einzelne Epics oder eine JQL-Abfrage.`)
+};
+
+export const track_disconnect = /** @type {(inputs: Track_DisconnectInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Trennen`)
+};
+
+export const track_find = /** @type {(inputs: Track_FindInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Jira und Confluence durchsuchen`)
+};
+
+export const track_find_none = /** @type {(inputs: Track_Find_NoneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Nichts gefunden zu „${i?.query}“`)
+};
+
+export const track_find_placeholder = /** @type {(inputs: Track_Find_PlaceholderInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Epics, Projekte und Seiten suchen oder Link einfügen`)
+};
+
+export const track_loading = /** @type {(inputs: Track_LoadingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Lädt…`)
+};
+
+export const track_more = /** @type {(inputs: Track_MoreInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} weitere. Über die Suche zu finden.`)
+};
+
+export const track_more_groups = /** @type {(inputs: Track_More_GroupsInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} weitere Gruppen. Über die Suche zu finden.`)
+};
+
+export const track_needs_project = /** @type {(inputs: Track_Needs_ProjectInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Epics, Stories und Seiten werden pro Projekt gewählt. Speichere dieses Design zuerst in einem Projekt.`)
+};
+
+export const track_read_at = /** @type {(inputs: Track_Read_AtInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Aktualisieren. Gelesen um ${i?.time}`)
+};
+
+export const track_refresh = /** @type {(inputs: Track_RefreshInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Aktualisieren`)
+};
+
+export const track_sign_in_again = /** @type {(inputs: Track_Sign_In_AgainInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neu anmelden`)
+};
+
+export const track_signed_out = /** @type {(inputs: Track_Signed_OutInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Atlassian akzeptiert dein Token nicht mehr. Token laufen nach höchstens einem Jahr ab.`)
+};
+
+export const track_stop = /** @type {(inputs: Track_StopInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.source} nicht mehr verfolgen`)
+};
+
+export const track_typed = /** @type {(inputs: Track_TypedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.source} verfolgen`)
+};
+
+export const track_typed_issue = /** @type {(inputs: Track_Typed_IssueInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vorgang mit allem darunter`)
+};
+
+export const track_typed_page = /** @type {(inputs: Track_Typed_PageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anforderungen der Seite`)
+};
+
+export const track_typed_project = /** @type {(inputs: Track_Typed_ProjectInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Alle offenen Vorgänge des Projekts`)
+};
+
+export const track_unreadable = /** @type {(inputs: Track_UnreadableInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Jira und Confluence sind nicht lesbar: ${i?.reason}`)
 };
 
 export const ui_schema = /** @type {(inputs: Ui_SchemaInputs) => LocalizedString} */ () => {

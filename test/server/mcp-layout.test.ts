@@ -143,8 +143,18 @@ describe("slate-layout MCP", () => {
       params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "0" } },
     });
     const response = await next();
-    expect(response.result?.serverInfo).toEqual({ name: "slate-layout", version: "1.1.0" });
+    expect(response.result?.serverInfo).toEqual({ name: "slate-layout", title: "Slate", version: "1.2.0" });
     expect(response.result?.capabilities).toEqual({ tools: {} });
+  });
+
+  test("speaks the version it is asked for, or its newest", async () => {
+    for (const [asked, answered] of [
+      ["2024-11-05", "2024-11-05"],
+      ["1999-01-01", "2025-11-25"],
+    ]) {
+      send({ jsonrpc: "2.0", id: nextId++, method: "initialize", params: { protocolVersion: asked } });
+      expect((await next()).result?.protocolVersion).toBe(answered);
+    }
   });
 
   test("tools/list exposes the layout tools", async () => {
@@ -177,6 +187,9 @@ describe("slate-layout MCP", () => {
       "checks_run",
       "render_png",
       "i18n_export",
+      "requirements_list",
+      "requirement_link",
+      "requirement_add",
       "agent_tasks",
       "agent_task_done",
     ]);
@@ -385,14 +398,67 @@ describe("slate-layout MCP", () => {
   test("errors come back as tool errors, not crashes", async () => {
     expect((await callTool("layout_compute", {})).text).toContain("pass the design");
     expect((await callTool("layout_node", { design: DESIGN, id: "nope" })).text).toContain("no node with id nope");
-    expect((await callTool("nope", {})).text).toContain("unknown tool nope");
+    expect((await callTool("layout_node", { design: DESIGN, node: "0" })).text).toContain('there is no argument "node"');
+    expect((await callTool("node_delete", { design: DESIGN })).text).toContain('missing "id"');
+    expect((await callTool("checks_run", { design: DESIGN, format: "xml" })).text).toContain("must be one of text, json");
   });
 
   test("unknown methods get JSON-RPC errors and ping answers", async () => {
     send({ jsonrpc: "2.0", id: 90, method: "bogus/method" });
     expect((await next()).error?.code).toBe(-32601);
+    send({ jsonrpc: "2.0", id: 92, method: "tools/call", params: { name: "layout_guess", arguments: {} } });
+    expect((await next()).error).toEqual({ code: -32602, message: "Unknown tool: layout_guess" });
     send({ jsonrpc: "2.0", id: 91, method: "ping" });
     expect((await next()).result).toEqual({});
+  });
+});
+
+describe("requirement tools", () => {
+  const SHOP = `name "Shop"
+requirement "R-1" title "Pay by card" under "Checkout"
+requirement "R-2" title "Leave a review"
+frame "Cart" 0 0 320 480 {
+  tracks "R-1"
+  rect "Buy" 10 10 80 40 {
+  }
+  rect "Row" 10 60 80 40 {
+  }
+  rect "Row" 10 110 80 40 {
+  }
+}
+`;
+
+  test("list what is designed and what is open", async () => {
+    const all = await call("requirements_list", { design: SHOP });
+    expect(all).toContain("1 of 2 requirements are designed.");
+    expect(all).toMatch(/R-1: Pay by card -> #\S+ Cart/);
+    const open = await call("requirements_list", { design: SHOP, show: "open" });
+    expect(open).toContain("R-2: Leave a review -> not designed");
+    expect(open).not.toContain("Pay by card");
+    expect(await call("requirements_list", { design: SHOP, search: "CARD pay" })).not.toContain("Leave a review");
+  });
+
+  test("link a layer by its name, and take the link away", async () => {
+    const linked = await call("requirement_link", { design: SHOP, id: "buy", ref: "R-2" });
+    expect(linked).toContain("covers R-2");
+    expect(linked).toContain('tracks "R-2"');
+    expect(await call("requirement_link", { design: SHOP, id: "Cart", ref: "R-1", remove: true })).not.toContain('tracks "R-1"');
+    expect(await call("requirement_link", { design: SHOP, id: "Buy", ref: "https://site.example.com/browse/SHOP-12" })).toContain('tracks "SHOP-12"');
+  });
+
+  test("say what is wrong with a link", async () => {
+    const link = (id: string, ref: string): Promise<string> => Promise.resolve(call("requirement_link", { design: SHOP, id, ref }));
+    await expect(link("Row", "R-1")).rejects.toThrow('2 layers are called "Row"');
+    await expect(link("Nothing", "R-1")).rejects.toThrow("layout_compute lists all layers");
+    await expect(link("Buy", "R-9")).rejects.toThrow("no requirement R-9");
+    await expect(link("Buy", "pay by card")).rejects.toThrow("is no requirement");
+  });
+
+  test("write new ones below their heading", async () => {
+    const added = await call("requirement_add", { design: SHOP, text: "# Checkout\n- Pay later\n- Pay with a voucher" });
+    expect(added).toContain("Added R-3, R-4");
+    expect(added).toContain('requirement "R-3" title "Pay later" under "Checkout"');
+    await expect(Promise.resolve(call("requirement_add", { design: SHOP, text: " \n" }))).rejects.toThrow("one per line");
   });
 });
 

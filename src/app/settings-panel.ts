@@ -6,7 +6,7 @@ import type { Editor } from "../core/state.ts";
 import { agentInfo, type AgentInfo } from "../api/agents.ts";
 import { createDeviceList } from "../features/settings/device-settings.ts";
 import { createFontControl } from "../features/settings/font-settings.ts";
-import type { ProjectSettings, SettingsLinks, ThemeSettings } from "../features/settings/settings-sections.ts";
+import type { AtlassianSettings, ProjectSettings, SettingsLinks, ThemeSettings } from "../features/settings/settings-sections.ts";
 import { createSettingsView, type SettingsView } from "../features/settings/settings-view.ts";
 import { installer, watchInstall } from "../platform/app-shell.ts";
 import { createLanguageSelect } from "./i18n.ts";
@@ -25,6 +25,7 @@ export interface SettingsPanelHooks {
   setProjectLook(project: string, look: Look | null): void;
   frameworkSelect(project: string): HTMLElement;
   gitRow(project: string): HTMLElement;
+  atlassian(): AtlassianSettings;
   /** Texts have another width now. */
   fontChanged(): void;
   devicesChanged(): void;
@@ -62,7 +63,7 @@ export function createSettingsPanel(editor: Editor, views: Views, preferences: P
         setDevices(browserLocal, list);
         hooks.devicesChanged();
       }),
-    openRequirements: () => views.open("requirements"),
+    atlassian: hooks.atlassian,
     language: () => createLanguageSelect(),
   });
 

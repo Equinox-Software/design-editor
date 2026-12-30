@@ -62,6 +62,9 @@ export function removeRequirement(doc: DesignDoc, id: string): void {
   doc.stories?.forEach((story) => removeReference(story, id));
 }
 
+/** The group of requirements without one. */
+export const isUngrouped = ({ ref }: TrackedItem): boolean => ref === GROUP;
+
 /** The requirements of the design in the form of those from elsewhere, each group with a head. */
 export function ownItems(doc: DesignDoc): TrackedItem[] {
   const base = { status: null, progress: null, url: "" };

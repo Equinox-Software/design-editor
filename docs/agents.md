@@ -55,9 +55,10 @@ on a notification for when it is done.
 
 ## The MCP server
 
-`mcp/slate-layout.ts` lets any coding agent read and change designs. The settings
-have the setup ready to copy for Claude Code, T3 Code and other agents. For Claude Code
-it is:
+`mcp/slate-layout.ts` lets any coding agent read and change designs. For Claude Code, `Settings` >
+`Connections` adds it with one click, tests that it answers, and says when Claude still starts another copy
+of Slate. It can add Atlassian's own server too, so that Claude reads the tickets behind a design; Claude asks you to
+sign in there with `/mcp`. The setup for T3 Code and other agents is there to copy. By hand it is:
 
 ```sh
 claude mcp add --scope user slate-layout -- bun /path/to/design-editor/mcp/slate-layout.ts
@@ -70,6 +71,8 @@ A running editor also answers MCP over HTTP at `http://localhost:4780/mcp`.
 | `editor_context`                           | the open design, and the layers that are selected or tagged            |
 | `design_list`                              | every project with its files, codebase and open tasks                  |
 | `agent_tasks`, `agent_task_done`           | read the tasks on layers, and finish one                               |
+| `requirements_list`                        | what the design has to do, from it and from Jira, and what is open     |
+| `requirement_link`, `requirement_add`      | say which layer covers a requirement or issue, write new requirements  |
 | `layout_compute`                           | every node's resolved world rectangle, in tree order                   |
 | `layout_node`                              | one node by id: rectangles, style, text, children                      |
 | `layout_check`                             | overflow beyond a frame, unknown tokens, empty sizes, overlaps         |

@@ -47,10 +47,17 @@ appear in the [PDF](pdf-export.md).
 
 ## Jira and Confluence
 
-1. Unfold `Connect Jira and Confluence` in the `Requirements` tab and enter the address of your Atlassian Cloud site,
-   your email and an API token. The panel links to the page where Atlassian creates one.
-2. Add what the project is about: an epic (`SHOP-12`), a whole project (`SHOP`), a
-   Confluence page (its address) or a JQL query.
+`Connect` in the `Requirements` tab, or in the settings under `Connections`, leads through it:
+
+1. **Site** - paste any link from your Jira or Confluence Cloud, or type its address. Slate checks that it exists.
+2. **Sign in** - your email and an API token. The dialog links to the page where Atlassian creates one, and says
+   what to do there. Tokens with and without scopes work.
+3. **What to track** - search epics, projects and pages by name or key, or paste a link or a JQL query. An epic
+   brings everything below it.
+
+What was read is kept for two minutes; the button beside the search reads it again and tells when that last happened.
+When a source cannot be read, or a query is wrong, the tab names it and still shows the others. When the token
+has expired, it asks you to sign in again. Up to 5,000 issues of a source are read.
 
 Slate only reads. The token is stored in `~/.config/slate/atlassian.json` on the
 machine the editor runs on (`SLATE_ATLASSIAN_FILE` names another file). It is never sent to the page or saved

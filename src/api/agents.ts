@@ -47,6 +47,17 @@ export const startThread = (place: string, instruction: Instruction): Promise<Th
 export const continueThread = (id: string, instruction: Instruction): Promise<unknown> =>
   apiRequest(fetch, `api/agent/threads/${encodeURIComponent(id)}`, sendJson("POST", instruction));
 
+export interface ClaudeInfo {
+  isFound: boolean;
+  slate: "ready" | "other" | "missing";
+  atlassian: boolean;
+}
+
+export const claudeInfo = (): Promise<ClaudeInfo> => apiRequest(fetch, "api/agent/claude");
+export const connectClaude = (server: "slate" | "atlassian"): Promise<ClaudeInfo> =>
+  apiRequest(fetch, "api/agent/claude", sendJson("POST", { action: "connect", server }));
+export const tryMcpServer = (): Promise<{ tools: number; ms: number }> => apiRequest(fetch, "api/agent/claude", sendJson("POST", { action: "try" }));
+
 const POLL_DELAY = 4000;
 const MAX_FAILURES = 5;
 

@@ -152,7 +152,9 @@ export function groupItems(items: TrackedItem[], coverage: ReadonlyMap<Reference
   for (const item of items) {
     if (heads.has(item.ref)) continue;
     const key = item.parent !== null && heads.has(item.parent) ? item.parent : null;
-    groups.set(key, [...(groups.get(key) ?? []), item]);
+    const members = groups.get(key);
+    if (members) members.push(item);
+    else groups.set(key, [item]);
   }
   return [...groups].map(([ref, members]) => ({
     head: ref === null ? null : heads.get(ref)!,

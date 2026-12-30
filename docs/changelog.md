@@ -3,6 +3,34 @@
 What is new in the Slate design editor and what was fixed, newest first. Each day
 is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
+## 2026-12-30 · Connections
+
+### New
+
+- **Connecting Jira and Confluence** - a dialog leads through the site, the sign-in and what to track, and checks each
+  step. Epics, projects and pages are found by name or key instead of typing them exactly. See
+  [Requirements](requirements.md#jira-and-confluence).
+- **Claude Code in one click** - the settings add Slate and Atlassian to Claude Code and test whether Slate answers. See
+  [Agents](agents.md#the-mcp-server).
+- **Requirements for agents** - agents see what a design has to do and what is not designed yet, link layers to
+  requirements and Jira issues, and write new requirements.
+- **Bitbucket servers** - repositories on a Bitbucket server of your own are recognized, and versions link to their pages.
+
+### Changed
+
+- **Faster with large projects** - all issues of a source are read at once instead of the first 1,000, repeated reads
+  come from memory, and long lists open without delay.
+- **Clear answers from agents' tools** - a wrong or missing argument is named instead of ignored.
+- **German requirements** - the stories and requirements are translated.
+
+### Fixed
+
+- **Expired Atlassian tokens** looked as if nothing had been found. Now the tab asks to sign in again.
+- **Wrong JQL queries** returned nothing without a reason. Now the mistake is shown.
+- **One missing issue** no longer hides the titles of all others.
+- **Repository addresses** are tried before they are kept.
+- **Text layers without a block** in a `.slate` file lost their place without a word. Now the line is reported.
+
 ## 2026-12-29 · One-file build and interface polish
 
 ### New

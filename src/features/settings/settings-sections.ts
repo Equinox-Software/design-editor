@@ -1,11 +1,13 @@
 // What the settings page offers, section by section.
 
 import type { AgentInfo } from "../../api/agents.ts";
+import type { Connection } from "../../api/atlassian.ts";
 import type { Look } from "../../core/looks.ts";
 import type { ThemeMode } from "../../core/theme.ts";
 import { m } from "../../paraglide/messages.js";
 import { button, el } from "../../ui/dom.ts";
 import { lookSelect } from "../../ui/look-select.ts";
+import { claudeControls } from "./claude-settings.ts";
 import type { BooleanKey, NumberKey } from "./settings.ts";
 import { glyphButton, type Glyph } from "../../ui/glyphs.ts";
 import { keys, showsShortcuts } from "../../ui/shortcut-label.ts";
@@ -71,6 +73,14 @@ export interface ThemeSettings {
   customize(): void;
 }
 
+export interface AtlassianSettings {
+  /** Null until it is known, and on a page that is hosted elsewhere. */
+  connection: Connection | null;
+  connect(): void;
+  disconnect(): void;
+  openRequirements(): void;
+}
+
 export interface SettingsSources {
   project?: () => ProjectSettings | null;
   look?: () => GeneralLook;
@@ -79,7 +89,7 @@ export interface SettingsSources {
   /** Coding agents this machine offers; null when the page is hosted elsewhere. */
   agents?: () => AgentInfo | null;
   copy?: (text: string, what: string) => void;
-  openRequirements?: () => void;
+  atlassian?: () => AtlassianSettings;
   /** Elements with settings of their own. */
   devices?: () => HTMLElement;
   font?: () => HTMLElement;
@@ -206,17 +216,13 @@ function savingSection(): Section {
   };
 }
 
-/** Ways to give a coding agent the MCP server of the editor. */
+const claudeCommand = ({ mcp }: AgentInfo): string =>
+  `claude mcp add --scope user slate-layout -- ${[mcp.command, ...mcp.args].map((part) => (/[\s\\]/.test(part) ? `"${part}"` : part)).join(" ")}`;
+
+/** Ways to give another coding agent the MCP server of the editor. */
 function mcpSetups({ mcp }: AgentInfo): Array<{ label: string; hint: string; what: string; text: string }> {
   const server = { command: mcp.command, args: mcp.args };
-  const quoted = [mcp.command, ...mcp.args].map((part) => (/[\s\\]/.test(part) ? `"${part}"` : part)).join(" ");
   return [
-    {
-      label: "Claude Code",
-      hint: m.settings_mcp_claude_hint(),
-      what: m.settings_copy_command(),
-      text: `claude mcp add --scope user slate-layout -- ${quoted}`,
-    },
     {
       label: "T3 Code",
       hint: m.settings_mcp_t3_hint(),
@@ -232,13 +238,24 @@ function mcpSetups({ mcp }: AgentInfo): Array<{ label: string; hint: string; wha
   ];
 }
 
-function connectionsSection({ openRequirements, agents, copy }: SettingsSources): Section | null {
+function atlassianControl({ connection, connect, disconnect, openRequirements }: AtlassianSettings): HTMLElement {
+  const box = el("div", "claude-control");
+  if (connection?.connected) {
+    const names = [...(connection.jira === false ? [] : ["Jira"]), ...(connection.confluence === false ? [] : ["Confluence"])].join(", ");
+    box.append(
+      el("span", "settings-state on", m.settings_jira_connected({ site: connection.site ?? "", products: names })),
+      button("btn btn-outline btn-sm", m.settings_open_requirements(), openRequirements),
+      iconButton("unlink", m.track_disconnect(), disconnect),
+    );
+  } else box.append(el("span", "settings-state", m.claude_not_connected()), button("btn btn-primary btn-sm", m.track_connect(), connect));
+  return box;
+}
+
+function connectionsSection({ atlassian, agents, copy }: SettingsSources): Section | null {
   const cards: Card[] = [];
-  if (openRequirements)
-    cards.push({
-      rows: [element(m.settings_jira_title(), m.settings_jira_row_hint(), iconButton("open", m.settings_open_requirements(), openRequirements))],
-    });
   const found = agents?.();
+  const jira = found && atlassian?.();
+  if (jira) cards.push({ rows: [element(m.settings_jira_title(), m.settings_jira_row_hint(), atlassianControl(jira))] });
   if (found) {
     const state = el("span", `settings-state${found.t3 ? " on" : ""}`, found.t3 ? m.settings_t3_found() : m.settings_t3_missing());
     const setups = mcpSetups(found).map(({ label, hint, what, text }) =>
@@ -248,6 +265,11 @@ function connectionsSection({ openRequirements, agents, copy }: SettingsSources)
         iconButton("copy", what, () => copy?.(text, label)),
       ),
     );
+    const claude = claudeControls(() => copy?.(claudeCommand(found), "Claude Code"));
+    cards.push({
+      title: "Claude Code",
+      rows: [element(m.claude_slate(), m.claude_slate_hint(), claude.slate), element(m.claude_atlassian(), m.claude_atlassian_hint(), claude.atlassian)],
+    });
     cards.push({ title: m.settings_agents_title(), rows: [element(m.settings_t3(), m.settings_t3_hint(), state), ...setups] });
   }
   if (cards.length === 0) return null;

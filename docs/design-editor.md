@@ -196,7 +196,7 @@ setting by its name or description.
 | Canvas           | Snapping, the grid, link labels, the component look and arrow key steps   |
 | Saving           | Automatic saving, its interval and noticing changes by others             |
 | Devices          | The sizes to design for                                                   |
-| Connections      | Jira and Confluence, T3 Code and the MCP server for coding agents         |
+| Connections      | Jira and Confluence, Claude Code, T3 Code and other coding agents         |
 | Help             | Documentation, shortcuts, the welcome tour, what is new and the changelog |
 
 A changed setting shows a button that puts its default back. Everything outside the project is

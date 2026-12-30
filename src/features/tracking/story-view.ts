@@ -1,6 +1,7 @@
 // The user stories of a design, on top of the Requirements tab: who wants what,
 // and the screens on the way as pictures, with what to do and to expect on each.
 
+import { m } from "../../paraglide/messages.js";
 import { el } from "../../ui/dom.ts";
 import { alertBox, type Toast } from "../../ui/alert.ts";
 import type { DesignDoc, DesignNode, Story, StoryStep } from "../../core/model.ts";
@@ -26,6 +27,9 @@ export interface StoryView {
   /** Adds a story, opened for writing. */
   add(name: string, partial?: Partial<Story>): void;
 }
+
+const counted = (count: number, one: () => string, many: (values: { count: string }) => string): string =>
+  count === 1 ? one() : many({ count: String(count) });
 
 const PICTURE_WIDTH = 132;
 const PICTURE_HEIGHT = 200;
@@ -60,13 +64,13 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
 
   const screenChoice = (step: StoryStep, run: (step: StoryStep) => void): HTMLElement => {
     const select = el("select", "select select-sm");
-    select.setAttribute("aria-label", "Screen of this step");
+    select.setAttribute("aria-label", m.story_screen());
     const states = readFlow(editor.doc).screens.flatMap((screen) =>
       screen.states.map((state): StoryStep => ({ screen: screen.id, ...(state.name === "default" ? {} : { state: state.name }) })),
     );
     const chosen = states.findIndex((state) => stepName(state) === stepName(step));
     select.append(...states.map((state, index) => new Option(stepName(state), String(index), false, index === chosen)));
-    if (chosen < 0) select.append(new Option(`${stepName(step)} (missing)`, "", true, true));
+    if (chosen < 0) select.append(new Option(m.story_screen_missing({ name: stepName(step) }), "", true, true));
     select.addEventListener("change", () => select.value && run(states[Number(select.value)]));
     return select;
   };
@@ -76,14 +80,14 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
     const frame = stepFrame(editor.doc, step);
     const picture = el("button", "story-picture");
     picture.type = "button";
-    picture.setAttribute("aria-label", `Go to ${stepName(step)}`);
+    picture.setAttribute("aria-label", m.story_go_to({ name: stepName(step) }));
     if (frame) {
       const drawn = createScreenPicture();
       drawn.draw(editor.doc, frame, Math.min(PICTURE_WIDTH / frame.w, PICTURE_HEIGHT / frame.h), editor.look);
       picture.append(drawn.element);
       picture.addEventListener("click", () => hooks.jump(frame.id));
     } else {
-      picture.append(el("span", "story-missing", "No such screen"));
+      picture.append(el("span", "story-missing", m.story_no_screen()));
       picture.disabled = true;
     }
     const head = el("div", "story-card-head");
@@ -92,15 +96,15 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
         const [taken] = steps.splice(index, 1);
         steps.splice(index + by, 0, taken);
       });
-    const left = glyphButton("btn btn-ghost btn-square btn-sm", "back", `Move step ${index + 1} forward`, "Earlier", () => move(-1));
+    const left = glyphButton("btn btn-ghost btn-square btn-sm", "back", m.story_step_earlier({ step: String(index + 1) }), m.story_earlier(), () => move(-1));
     left.disabled = index === 0;
-    const right = glyphButton("btn btn-ghost btn-square btn-sm", "next", `Move step ${index + 1} back`, "Later", () => move(1));
+    const right = glyphButton("btn btn-ghost btn-square btn-sm", "next", m.story_step_later({ step: String(index + 1) }), m.story_later(), () => move(1));
     right.disabled = index === story.steps.length - 1;
     head.append(
       el("b", "story-number", String(index + 1)),
       left,
       right,
-      glyphButton("btn btn-ghost btn-square btn-sm", "trash", `Remove step ${index + 1}`, "Remove this step", () =>
+      glyphButton("btn btn-ghost btn-square btn-sm", "trash", m.story_step_remove({ step: String(index + 1) }), m.story_remove_step(), () =>
         change(story, ({ steps }) => void steps.splice(index, 1)),
       ),
     );
@@ -115,15 +119,15 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
       ),
       field(
         step.expect ?? "",
-        `What has to be true at step ${index + 1}`,
-        "Expect: what has to be true here",
+        m.story_expect_at({ step: String(index + 1) }),
+        m.story_expect(),
         (value) => change(story, ({ steps }) => put(steps[index], "expect", value)),
         true,
       ),
       field(
         step.action ?? "",
-        `What the person does at step ${index + 1}`,
-        "Do: what gets them on",
+        m.story_do_at({ step: String(index + 1) }),
+        m.story_do(),
         (value) => change(story, ({ steps }) => put(steps[index], "action", value)),
         true,
       ),
@@ -146,7 +150,7 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
       (from ? frames[frames.indexOf(from) + 1] : undefined) ??
       frames.find((frame) => frame.screen?.start) ??
       frames[0];
-    if (!next) return hooks.toast("Draw a screen first", "warning");
+    if (!next) return hooks.toast(m.story_draw_first(), "warning");
     change(story, ({ steps }) => {
       const before = steps.at(-1);
       if (before && from) {
@@ -173,7 +177,7 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
       el(
         "span",
         `track-count${gaps.length > 0 ? " warning" : ""}`,
-        gaps.length > 0 ? `${gaps.length} ${gaps.length === 1 ? "gap" : "gaps"}` : `${story.steps.length} ${story.steps.length === 1 ? "step" : "steps"}`,
+        gaps.length > 0 ? counted(gaps.length, m.story_gap, m.story_gaps) : counted(story.steps.length, m.story_step, m.story_steps),
       ),
     );
     const actions = el("span", "track-actions");
@@ -182,18 +186,18 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
       button.addEventListener("click", (event) => event.preventDefault());
       return button;
     };
-    const play = act(glyphButton("btn btn-link btn-xs", "play", "Walk through", "Walk through this story in the preview", () => hooks.play(story.id)));
+    const play = act(glyphButton("btn btn-link btn-xs", "play", m.story_play(), m.story_play_hint(), () => hooks.play(story.id)));
     play.disabled = story.steps.length === 0;
     actions.append(
       play,
-      act(glyphButton("btn btn-link btn-xs", "record", "Record steps", "Record steps by clicking through the preview", () => hooks.record(story.id))),
+      act(glyphButton("btn btn-link btn-xs", "record", m.story_record(), m.story_record_hint(), () => hooks.record(story.id))),
       act(
-        glyphButton("btn btn-link btn-xs", "trash", "Delete story", "Delete this story", () => {
-          void ask("Delete this story?", `"${story.name}" and its steps are removed. The screens stay.`, [
-            { id: "delete", label: "Delete", kind: "danger" },
-          ]).then((answer) => {
-            if (answer === "delete") editor.update((doc) => void (doc.stories = doc.stories?.filter(({ id }) => id !== story.id)));
-          });
+        glyphButton("btn btn-link btn-xs", "trash", m.story_delete(), m.story_delete_hint(), () => {
+          void ask(m.story_delete_ask(), m.story_delete_text({ name: story.name }), [{ id: "delete", label: m.story_delete_confirm(), kind: "danger" }]).then(
+            (answer) => {
+              if (answer === "delete") editor.update((doc) => void (doc.stories = doc.stories?.filter(({ id }) => id !== story.id)));
+            },
+          );
         }),
       ),
     );
@@ -203,10 +207,10 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
       const body = el("div", "story-body");
       const who = el("div", "story-who");
       for (const [key, label, placeholder] of [
-        ["name", "Story", "Name"],
-        ["as", "As", "a returning customer"],
-        ["want", "I want", "to pay with a saved card"],
-        ["so", "So that", "checkout takes seconds"],
+        ["name", m.story_name(), m.story_name_hint()],
+        ["as", m.story_as(), m.story_as_hint()],
+        ["want", m.story_want(), m.story_want_hint()],
+        ["so", m.story_so(), m.story_so_hint()],
       ] as const) {
         const row = el("label", "story-field");
         row.append(
@@ -226,7 +230,7 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
       const more = el("li", "story-more");
       const add = el("button", "btn btn-outline btn-sm");
       add.type = "button";
-      showGlyph(add, "plus", "Add a step", "Add the selected screen, or the next one on the way");
+      showGlyph(add, "plus", m.story_add_step(), m.story_add_step_hint());
       add.addEventListener("click", () => addStep(story));
       more.append(add);
       strip.append(more);
@@ -258,11 +262,11 @@ export function createStoryView(editor: Editor, hooks: StoryHooks): StoryView {
     const head = el("div", "story-head");
     const create = el("button", "btn btn-outline btn-sm");
     create.type = "button";
-    create.append(glyph("plus"), "New story");
-    create.addEventListener("click", () => add("New story"));
-    head.append(el("h3", "", "User stories"), create);
+    create.append(glyph("plus"), m.story_new());
+    create.addEventListener("click", () => add(m.story_new()));
+    head.append(el("h3", "", m.story_title()), create);
     const parts: HTMLElement[] = [head, ...stories.map(storyBox)];
-    if (stories.length === 0) parts.push(el("p", "track-note", "Name a goal, then record the way there in the preview."));
+    if (stories.length === 0) parts.push(el("p", "track-note", m.story_none()));
     const strips = [...element.querySelectorAll(".story-strip")].map((strip) => strip.scrollLeft);
     element.replaceChildren(...parts);
     element.querySelectorAll(".story-strip").forEach((strip, index) => (strip.scrollLeft = strips[index] ?? 0));

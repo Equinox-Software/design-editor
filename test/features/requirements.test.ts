@@ -72,6 +72,7 @@ test("the tab writes, changes and links requirements without Jira", async () => 
       jump: none,
       play: none,
       record: none,
+      connectionChanged: none,
       linkOnCanvas: (ref) => void linked.push(ref),
     });
     view.show();

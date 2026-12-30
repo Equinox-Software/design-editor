@@ -10,6 +10,8 @@ import { createCamera } from "./app/camera.ts";
 import { createChecks } from "./app/checks.ts";
 import { createClipboard } from "./app/clipboard.ts";
 import { createCodeScreens } from "./app/code-screens.ts";
+import { agentInfo } from "./api/agents.ts";
+import type { Connection } from "./api/atlassian.ts";
 import { createCodeView } from "./app/code-view.ts";
 import { collectCommands } from "./app/commands.ts";
 import { createCommentsPanel } from "./app/comments-panel.ts";
@@ -191,6 +193,8 @@ const fontChanged = (): void => {
   render();
 };
 
+/** The connection to Jira and Confluence; null until it is known. */
+let atlassian: Connection | null = null;
 const settings = createSettingsPanel(editor, views, preferences, looks, {
   links: () => ({
     docs: () => openDocs(),
@@ -211,6 +215,12 @@ const settings = createSettingsPanel(editor, views, preferences, looks, {
   setProjectLook: (project, look) => void files.projects.setLook(project, look),
   frameworkSelect: (project) => files.projects.frameworkSelect(project),
   gitRow: (project) => files.git.row(project),
+  atlassian: () => ({
+    connection: atlassian,
+    connect: () => tracking.connect(),
+    disconnect: () => void tracking.disconnect(),
+    openRequirements: () => views.open("requirements"),
+  }),
   fontChanged,
   devicesChanged: () => {
     preview.render();
@@ -231,7 +241,13 @@ const tracking = createTrackingView(editor, $("#requirements-body"), {
   linkOnCanvas: linking.start,
   play: (story) => preview.playStory(story),
   record: (story) => preview.recordStory(story),
+  connectionChanged(connection) {
+    const isNew = JSON.stringify(connection) !== JSON.stringify(atlassian);
+    atlassian = connection;
+    if (isNew) settings.render();
+  },
 });
+void agentInfo().then((found) => found && tracking.learnConnection());
 const comparisons = createComparisons(editor);
 const tools = createToolsSetup();
 const codeOptions = () => ({ lang: preferences.get().codeLanguage, ...preview.deviceSize() });

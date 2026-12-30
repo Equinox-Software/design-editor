@@ -3,6 +3,7 @@
 import type { Requirement } from "../../core/model.ts";
 import { addRequirements, changeRequirement, removeRequirement } from "../../core/requirements.ts";
 import type { Editor } from "../../core/state.ts";
+import { m } from "../../paraglide/messages.js";
 import { button, el } from "../../ui/dom.ts";
 import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
 
@@ -28,15 +29,15 @@ export function createRequirementEditor(editor: Editor, redraw: () => void, quie
 
   const composer = el("form", "track-compose");
   const text = el("input", "input input-sm");
-  Object.assign(text, { type: "text", placeholder: "What does the design have to do? Paste a list to add many", autocomplete: "off" });
-  text.setAttribute("aria-label", "New requirement");
+  Object.assign(text, { type: "text", placeholder: m.req_add_placeholder(), autocomplete: "off" });
+  text.setAttribute("aria-label", m.req_new());
   const group = el("input", "input input-sm track-compose-group");
-  Object.assign(group, { type: "text", placeholder: "Group (optional)", autocomplete: "off" });
-  group.setAttribute("aria-label", "Group of the new requirement");
+  Object.assign(group, { type: "text", placeholder: m.req_group_optional(), autocomplete: "off" });
+  group.setAttribute("aria-label", m.req_group_new());
   group.setAttribute("list", GROUPS);
   const add = el("button", "btn btn-primary btn-sm");
   add.type = "submit";
-  showGlyph(add, "plus", "Add");
+  showGlyph(add, "plus", m.req_add());
   composer.append(text, group, add, groups);
 
   const submit = (written: string): void => {
@@ -65,7 +66,7 @@ export function createRequirementEditor(editor: Editor, redraw: () => void, quie
     title({ id, title }) {
       const field = el("input", "track-title track-title-field");
       field.value = title;
-      field.setAttribute("aria-label", `Title of ${id}`);
+      field.setAttribute("aria-label", m.req_title_of({ id }));
       field.addEventListener("keydown", (event) => {
         if (event.key === "Enter") field.blur();
       });
@@ -77,31 +78,26 @@ export function createRequirementEditor(editor: Editor, redraw: () => void, quie
     },
     actions({ id, details }) {
       const isUnfolded = unfolded.has(id);
-      const fold = glyphButton("btn btn-link btn-xs", "pencil", "Details", details ?? "Say when it counts as done, or move it to a group", () => {
+      const fold = glyphButton("btn btn-link btn-xs", "pencil", m.req_details(), details ?? m.req_details_hint(), () => {
         if (!unfolded.delete(id)) unfolded.add(id);
         redraw();
       });
       fold.setAttribute("aria-expanded", String(isUnfolded));
-      const remove = button(
-        "btn btn-ghost btn-square btn-sm",
-        "",
-        () => editor.update((doc) => removeRequirement(doc, id)),
-        "Delete this requirement and its links",
-      );
+      const remove = button("btn btn-ghost btn-square btn-sm", "", () => editor.update((doc) => removeRequirement(doc, id)), m.req_delete_hint());
       showGlyph(remove, "trash");
-      remove.setAttribute("aria-label", `Delete ${id}`);
+      remove.setAttribute("aria-label", m.req_delete({ id }));
       return [fold, remove];
     },
     details({ id, group: name = "", details = "" }) {
       if (!unfolded.has(id)) return null;
       const box = el("div", "track-details");
       const words = el("textarea", "textarea textarea-sm");
-      Object.assign(words, { value: details, rows: 3, placeholder: "What has to be true for it to count as done" });
-      words.setAttribute("aria-label", `Details of ${id}`);
+      Object.assign(words, { value: details, rows: 3, placeholder: m.req_done_when() });
+      words.setAttribute("aria-label", m.req_details_of({ id }));
       words.addEventListener("change", () => quietly(() => change(id, { details: words.value })));
       const place = el("input", "input input-sm");
-      Object.assign(place, { type: "text", value: name, placeholder: "Group" });
-      place.setAttribute("aria-label", `Group of ${id}`);
+      Object.assign(place, { type: "text", value: name, placeholder: m.req_group() });
+      place.setAttribute("aria-label", m.req_group_of({ id }));
       place.setAttribute("list", GROUPS);
       place.addEventListener("change", () => {
         change(id, { group: place.value });

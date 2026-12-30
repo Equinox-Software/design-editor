@@ -29,7 +29,7 @@ export const TOOLS = [
   {
     name: "layout_compute",
     description:
-      "Compute the resolved layout of a .slate design: every node's world-space rectangle (x, y, width, height), in tree order. Use this before writing markup or CSS to get exact positions instead of guessing, and after edits to see where things ended up. Stack layouts (row/column) are resolved for you.",
+      "List all layers of a .slate design as a tree, each with its name, type, node id and resolved world-space rectangle (x, y, width, height). Use it to find the id of a layer by its name. Use this before writing markup or CSS to get exact positions instead of guessing, and after edits to see where things ended up. Stack layouts (row/column) are resolved for you.",
     inputSchema: {
       type: "object",
       properties: {
@@ -376,6 +376,48 @@ export const TOOLS = [
     },
   },
   {
+    name: "requirements_list",
+    description:
+      "What the design has to do and which layers cover it: requirements written in the design, and the epics, stories and pages its project tracks in Jira and Confluence. Pass the design as `path`: with inline `design` only what is written in it is known.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        show: { type: "string", enum: ["all", "open", "designed"], description: "Only those no layer covers yet (open), or only the others (default all)." },
+        search: { type: "string", description: "Only those with all of these words in the key or title." },
+      },
+    },
+  },
+  {
+    name: "requirement_link",
+    description:
+      "Say that a layer covers a requirement, a Jira issue or a Confluence page. Link the smallest layer that does the job, or the frame when the whole screen does.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...EDIT_INPUT,
+        id: { type: "string", description: "Node id of the layer, or its name when only one layer is called that." },
+        ref: { type: "string", description: "R-1 of the design, a Jira key such as SHOP-12, page:<id>#<number>, or a link to an issue or page." },
+        remove: { type: "boolean", description: "Take the link away instead." },
+      },
+      required: ["id", "ref"],
+    },
+  },
+  {
+    name: "requirement_add",
+    description:
+      "Write requirements into the design, one per line. Use it for what is in no Jira issue; link existing issues with requirement_link instead of copying them.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...EDIT_INPUT,
+        text: { type: "string", description: "One requirement per line. A Markdown heading names the group of the lines below it." },
+        group: { type: "string", description: "Group for lines without a heading." },
+      },
+      required: ["text"],
+    },
+  },
+  {
     name: "agent_tasks",
     description:
       "List the tasks a person left on layers in the design editor: what to do, and for each layer its node id, path, screen, size, the code it was drawn from and its .slate source. Start here when asked to work on the tasks of a design.",
@@ -392,4 +434,4 @@ export const TOOLS = [
   },
 ];
 
-export const INSTRUCTIONS = `Slate designs are text files (.slate) that hold screens of an app. Use editor_context to see what the person is looking at and agent_tasks for the work they left on layers. Change designs with \`path\` and \`save: true\`, check them with layout_check, and call agent_task_done for every finished task.`;
+export const INSTRUCTIONS = `Slate designs are text files (.slate) that hold screens of an app. Use editor_context to see what the person is looking at and agent_tasks for the work they left on layers. requirements_list tells what the design has to do and what is not designed yet; when you design something for a Jira issue, link the layer to its key with requirement_link. Change designs with \`path\` and \`save: true\`, check them with layout_check, and call agent_task_done for every finished task.`;
