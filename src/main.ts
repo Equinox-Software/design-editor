@@ -303,7 +303,10 @@ views.add(
   { id: "docs", panel: $("#docs-panel"), show: () => docs.show() },
   { id: "live", panel: $("#live-panel"), show: () => live.show() },
   createCodeView(editor),
-  createJsonFormsView(editor, showCanvas),
+  createJsonFormsView(editor, () => {
+    showCanvas();
+    camera.fitDesign();
+  }),
   createEguiView(editor, showCanvas),
   { id: "tokens", panel: $("#tokens-panel"), render: () => containsFocus($("#tokens-list")) || renderTokens(editor, $("#tokens-list")) },
   { id: "overview", panel: $("#overview-panel"), render: () => renderOverview(editor, $("#overview-body"), jump) },
