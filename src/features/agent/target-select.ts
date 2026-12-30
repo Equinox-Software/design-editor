@@ -2,19 +2,13 @@
 
 import type { AgentPlace } from "../../api/agents.ts";
 import { m } from "../../paraglide/messages.js";
-import { el } from "../../ui/dom.ts";
+import { el, option } from "../../ui/dom.ts";
 
 export const BUILT_IN = "built-in";
 
 export const newThreadIn = (place: string): string => `new:${place}`;
 export const existingThread = (id: string): string => `thread:${id}`;
 export const isInT3 = (target: string): boolean => /^(new|thread):/.test(target);
-
-function option(value: string, label: string): HTMLOptionElement {
-  const node = el("option", "", label);
-  node.value = value;
-  return node;
-}
 
 function group(label: string, options: HTMLOptionElement[]): HTMLOptGroupElement[] {
   if (options.length === 0) return [];

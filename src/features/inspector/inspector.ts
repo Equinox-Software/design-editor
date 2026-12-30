@@ -6,30 +6,32 @@ import type { Framework } from "../../core/components/components.ts";
 import { icons } from "../../core/icons/icons.ts";
 import { componentObstacle } from "../../core/components/instances.ts";
 import type { DesignNode } from "../../core/design/model.ts";
-import { centeringParent, centerInParent } from "../../core/geometry/snap.ts";
+import { findNode } from "../../core/design/tree.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { CARD_NAME, CARD_TITLE } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
-import { colorField, inRange, numberField, opacityField, section } from "../../ui/fields.ts";
+import { section } from "../../ui/section.ts";
 import { glyph, type Glyph, glyphButton } from "../../ui/glyphs.ts";
 import { keepingFocus } from "../../ui/keep-focus.ts";
 import { SCRUB_END, SCRUB_START } from "../../ui/number-input.ts";
 import { showsShortcuts } from "../../ui/shortcut-label.ts";
 import { selectionKey, stale } from "../../ui/stale.ts";
-import { renderComponentInspector, renderSlotInspector } from "./component.ts";
-import { renderIconInspector, renderImageInspector } from "./images.ts";
+import { appearanceFields } from "./appearance.ts";
+import { renderComponentInspector } from "./component.ts";
+import { renderGeometry } from "./geometry.ts";
+import { renderIconInspector } from "./icon.ts";
 import { renderJsonFormsInspector } from "./jsonforms.ts";
 import { renderLayoutInspector } from "./layout.ts";
 import { renderLinkInspector } from "./links.ts";
+import { renderImageInspector } from "./picture.ts";
 import { renderResponsiveInspector } from "./responsive.ts";
 import { renderScreenInspector } from "./screen.ts";
-import { updateSelected } from "./selection.ts";
 import { renderSelectionInspector } from "./several.ts";
 import { renderSizingInspector } from "./sizing.ts";
+import { renderSlotInspector } from "./slot.ts";
 import { renderTextInspector } from "./text.ts";
 import { trackingField } from "./tracking-field.ts";
 import { m } from "../../paraglide/messages.js";
-import { findNode } from "../../core/design/tree.ts";
 
 const LAYER_TYPES: Record<DesignNode["type"], () => string> = {
   frame: m.inspector_type_frame,
@@ -39,18 +41,6 @@ const LAYER_TYPES: Record<DesignNode["type"], () => string> = {
   icon: m.inspector_type_icon,
   image: m.inspector_type_image,
 };
-
-/** Shows the position and size of a layer while it is dragged, without rebuilding the inspector. */
-export function syncInspectorGeometry(editor: Editor, container: HTMLElement): void {
-  if (editor.selection.size !== 1) return;
-  const node = editor.layout().get(editor.selectedIds()[0])?.node;
-  if (!node) return;
-  for (const label of ["X", "Y", "W", "H"] as const) {
-    const input = container.querySelector<HTMLInputElement>(`[data-geometry="${label}"] input`);
-    const value = String(node[label.toLowerCase() as "x" | "y" | "w" | "h"]);
-    if (input && input.value !== value) input.value = value;
-  }
-}
 
 /**
  * Lets the labels of number fields be dragged, with the whole drag as one
@@ -120,7 +110,7 @@ function renderLayer(editor: Editor, container: HTMLElement, node: DesignNode, f
   if (node.type === "icon") renderIconInspector(editor, container, node);
   if (node.type === "image") renderImageInspector(editor, container, node);
   if (node.type === "frame") renderLayoutInspector(editor, container, node);
-  renderAppearance(editor, container, node);
+  section(container, m.inspector_appearance()).append(...appearanceFields(editor, node));
   renderComponentInspector(editor, container, node);
   renderSlotInspector(editor, container, node);
   renderScreenInspector(editor, container, node);
@@ -166,59 +156,6 @@ function renderTitle(editor: Editor, node: DesignNode): HTMLElement {
     action("trash", m.inspector_delete(), () => deleteSelection(editor), m.inspector_delete_title()),
   );
   return title;
-}
-
-function renderAppearance(editor: Editor, container: HTMLElement, node: DesignNode): void {
-  const appearance = section(container, m.inspector_appearance());
-  const fill = colorField(editor, node.fill, (value) =>
-    updateSelected(editor, (target) => {
-      target.fill = value;
-    }),
-  );
-  fill.prepend(el("span", "", m.inspector_fill()));
-  const row = el("div", "grid grid-cols-[1fr_1fr] gap-1.5");
-  row.append(
-    inRange(
-      numberField(m.inspector_radius(), node.radius, (value) =>
-        updateSelected(editor, (target) => {
-          target.radius = Math.max(0, value);
-        }),
-      ),
-      0,
-    ),
-    opacityField(node.opacity, (value) =>
-      updateSelected(editor, (target) => {
-        target.opacity = value;
-      }),
-    ),
-  );
-  appearance.append(fill, row);
-}
-
-/** Position and size, and centering in the parent frame. */
-function renderGeometry(editor: Editor, container: HTMLElement, node: DesignNode): void {
-  const geometry = section(container, m.inspector_position_size());
-  const grid = el("div", "grid grid-cols-[1fr_1fr] gap-1.5 [&.with-centering]:grid-cols-[1fr_1fr_24px]");
-  const field = (key: "x" | "y" | "w" | "h", label: string, least?: number): HTMLElement => {
-    const made = numberField(label, node[key], (value) =>
-      updateSelected(editor, (target) => {
-        target[key] = least === undefined ? value : Math.max(least, value);
-      }),
-    );
-    made.dataset.geometry = key.toUpperCase();
-    return least === undefined ? made : inRange(made, least);
-  };
-  const center = (axis: "x" | "y", label: string, title: string): HTMLElement =>
-    glyphButton("btn btn-ghost btn-xs", `center-${axis}`, label, title, () => editor.update((doc) => centerInParent(doc, node.id, axis)));
-  const canCenter = centeringParent(editor.doc, node.id) !== null;
-  grid.classList.toggle("with-centering", canCenter);
-  grid.append(field("x", "X"), field("y", "Y"), ...(canCenter ? [center("x", m.inspector_center_h(), m.inspector_center_h_title())] : []));
-  grid.append(
-    field("w", m.inspector_w(), 1),
-    field("h", m.inspector_h(), 1),
-    ...(canCenter ? [center("y", m.inspector_center_v(), m.inspector_center_v_title())] : []),
-  );
-  geometry.append(grid);
 }
 
 function emptyHint(): HTMLElement {

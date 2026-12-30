@@ -3,9 +3,12 @@
 /** Buttons of which one is chosen. */
 export const SEGMENTS =
   "seg flex bg-base-200 rounded-lg p-0.5 gap-0.5 [&_button]:flex-1 [&_button]:inline-flex [&_button]:items-center [&_button]:justify-center [&_button]:border-0 [&_button]:bg-transparent [&_button]:py-0.75 [&_button]:px-1 [&_button]:rounded-[calc(var(--radius-lg)_-_2px)] [&_button]:text-sm [&_button]:text-muted [&_button]:whitespace-nowrap [&_button.active]:bg-base-100 [&_button.active]:text-base-content [&_button.active]:ring [&_button.active]:ring-base-300 [&_button_.glyph]:size-3.5 [&_button]:control-motion [&_button]:press";
+const FIELD_LOOK =
+  "field flex items-center gap-1.25 bg-base-200 rounded-lg min-h-7 py-0.75 px-2 text-sm min-w-0 hover:bg-row-hover focus-within:bg-base-100 focus-within:shadow-[0_0_0_1.5px_color-mix(in_srgb,var(--accent)_62%,transparent)] [&>span]:text-muted [&>span]:text-xs [&>span]:flex-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:min-w-0 [&_input]:text-sm [&_input]:py-px [&_input]:px-0 [&_input]:outline-none [&_input[type=color]]:size-4 [&_input[type=color]]:p-0 [&_input[type=color]]:border-0 [&_input[type=color]]:rounded-sm [&_input[type=color]]:bg-transparent [&_input[type=color]]:flex-none [&_input[type=color]]:cursor-pointer [&_input[type=color]::-webkit-color-swatch-wrapper]:p-0 [&_input[type=color]::-webkit-color-swatch]:border [&_input[type=color]::-webkit-color-swatch]:border-hairline [&_input[type=color]::-webkit-color-swatch]:rounded-sm [&_input[type=number]]:[appearance:textfield] [&_input[type=number]]:tabular-nums [&_input[type=number]::-webkit-inner-spin-button]:hidden [&_select]:border-0 [&_select]:bg-transparent [&_select]:text-sm [&_select]:w-full [&_select]:outline-none pointer-coarse:py-1.75 pointer-coarse:px-2 pointer-coarse:[&_input]:text-lg pointer-coarse:[&_select]:text-lg";
 /** A label with the control it names, on one line. */
-export const FIELD =
-  "field flex items-center gap-1.25 bg-base-200 rounded-lg min-h-7 py-0.75 px-2 text-sm min-w-0 hover:bg-row-hover focus-within:bg-base-100 focus-within:shadow-[0_0_0_1.5px_color-mix(in_srgb,var(--accent)_62%,transparent)] [&>span]:text-muted [&>span]:text-xs [&>span]:flex-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:w-full [&_input]:min-w-0 [&_input]:text-sm [&_input]:py-px [&_input]:px-0 [&_input]:outline-none [&_input[type=color]]:size-4 [&_input[type=color]]:p-0 [&_input[type=color]]:border-0 [&_input[type=color]]:rounded-sm [&_input[type=color]]:bg-transparent [&_input[type=color]]:flex-none [&_input[type=color]]:cursor-pointer [&_input[type=color]::-webkit-color-swatch-wrapper]:p-0 [&_input[type=color]::-webkit-color-swatch]:border [&_input[type=color]::-webkit-color-swatch]:border-hairline [&_input[type=color]::-webkit-color-swatch]:rounded-sm [&_input[type=number]]:[appearance:textfield] [&_input[type=number]]:tabular-nums [&_input[type=number]::-webkit-inner-spin-button]:hidden [&_select]:border-0 [&_select]:bg-transparent [&_select]:text-sm [&_select]:w-full [&_select]:outline-none pointer-coarse:py-1.75 pointer-coarse:px-2 pointer-coarse:[&_input]:text-lg pointer-coarse:[&_select]:text-lg";
+export const FIELD = `${FIELD_LOOK} [&_input]:w-full`;
+/** A checkbox with its label behind it. */
+export const CHECKBOX_FIELD = `${FIELD_LOOK} checkbox-field cursor-pointer [&_input]:w-auto [&_input]:flex-none`;
 /** A setting: what it is on the left, its control on the right. */
 export const SETTINGS_ROW =
   "settings-row flex items-center justify-between gap-4.5 min-h-10.5 py-1.75 px-0 text-base [.settings-row+&]:border-t [.settings-row+&]:border-t-base-300/60";
@@ -27,6 +30,10 @@ export const CHIP =
 export const CHIP_NAME = "agent-tag-name min-w-0 py-0.5 px-1.5 truncate";
 /** The button in a chip that takes it off. */
 export const CHIP_REMOVE = "min-w-6 min-h-6 -my-0.75 p-0";
+/** Only for screen readers. */
+export const SR_ONLY = "sr-only absolute size-px p-0 -m-px overflow-hidden [clip:rect(0,0,0,0)] whitespace-nowrap";
+/** An explanation among the fields of the edit card. */
+export const NOTE = "my-1.5 mx-0 text-muted text-sm leading-[1.45]";
 /** The buttons below a section of the edit card. */
 export const SECTION_ACTIONS = "flex gap-1.5 pt-2 pb-2.5 px-3 border-t border-t-base-300 [&_button]:flex-auto [&_button]:whitespace-nowrap [&_button]:px-1.5";
 /** What the bar of a view says about its content. */

@@ -1,9 +1,10 @@
 // How a frame places the layers in it.
 
-import { type DesignNode, type StackAlign, type StackJustify, clipsContent } from "../../core/design/model.ts";
+import { clipsContent, type DesignNode, type StackAlign, type StackJustify } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { el } from "../../ui/dom.ts";
-import { checkboxField, inRange, labeledSelect, numberField, section, segmented } from "../../ui/fields.ts";
+import { checkboxField, inRange, labeledSelect, numberField, segmented } from "../../ui/fields.ts";
+import { section } from "../../ui/section.ts";
 import { updateSelected } from "./selection.ts";
 import { m } from "../../paraglide/messages.js";
 import { findNode } from "../../core/design/tree.ts";

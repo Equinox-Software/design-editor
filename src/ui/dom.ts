@@ -19,3 +19,9 @@ export function button(className: string, text: string, run: () => void, title =
   node.addEventListener("click", run);
   return node;
 }
+
+export function option(value: string, label = value): HTMLOptionElement {
+  const node = el("option", "", label);
+  node.value = value;
+  return node;
+}

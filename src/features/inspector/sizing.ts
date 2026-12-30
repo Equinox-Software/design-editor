@@ -3,7 +3,8 @@
 import type { DesignNode, SizingMode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { el } from "../../ui/dom.ts";
-import { labeledSelect, optionalNumberField, section } from "../../ui/fields.ts";
+import { labeledSelect, optionalNumberField } from "../../ui/fields.ts";
+import { section } from "../../ui/section.ts";
 import { updateSelected } from "./selection.ts";
 import { m } from "../../paraglide/messages.js";
 

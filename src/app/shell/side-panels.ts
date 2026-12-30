@@ -1,12 +1,13 @@
 // The layers and the inspector beside the canvas, which can be put away together.
 
+import { $, containsFocus } from "../base/page.ts";
 import { attachLayerDrag } from "../../canvas/input/layer-drag.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { expandLayer, listedLayers, renderLayers, setLayerFilter } from "../../features/layers/layers.ts";
 import { openTrackingField } from "../../features/inspector/tracking-field.ts";
-import { attachInspector, type InspectorOptions, renderInspector, syncInspectorGeometry } from "../../features/inspector/inspector.ts";
+import { syncInspectorGeometry } from "../../features/inspector/geometry.ts";
+import { attachInspector, type InspectorOptions, renderInspector } from "../../features/inspector/inspector.ts";
 import { isEntering } from "../../ui/keep-focus.ts";
-import { $, containsFocus } from "../base/page.ts";
 import { readLocal, writeLocal } from "../base/storage.ts";
 import { toast } from "../base/toast.ts";
 
