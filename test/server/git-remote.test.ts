@@ -19,7 +19,10 @@ describe("addresses", () => {
     ["git@github.com:acme/shop.git", "github", "https://github.com/acme/shop"],
     ["https://someone@bitbucket.org/acme/shop.git", "bitbucket", "https://bitbucket.org/acme/shop"],
     ["https://gitlab.example.com/a/b/shop", "gitlab", "https://gitlab.example.com/a/b/shop"],
-    ["ssh://git@git.example.com:7999/a/shop.git", "other", null],
+    ["ssh://git@git.example.com:7999/web/shop.git", "bitbucket", "https://git.example.com/projects/web/repos/shop"],
+    ["ssh://git@git.example.com:7999/~ann/shop.git", "bitbucket", "https://git.example.com/users/ann/repos/shop"],
+    ["https://ann@git.example.com/scm/web/shop.git", "bitbucket", "https://git.example.com/projects/web/repos/shop"],
+    ["ssh://git@git.example.com:22/a/shop.git", "other", null],
     ["C:\\repos\\shop.git", "other", null],
   ])("%s", (url, host, web) => {
     expect(hostOf(url)).toBe(host as never);
@@ -28,6 +31,7 @@ describe("addresses", () => {
 
   test("link to a version and stay short", () => {
     expect(commitAddress("git@gitlab.com:acme/shop.git", "abc")).toBe("https://gitlab.com/acme/shop/-/commit/abc");
+    expect(commitAddress("ssh://git@git.example.com:7999/web/shop.git", "abc")).toBe("https://git.example.com/projects/web/repos/shop/commits/abc");
     expect(shortAddress("ssh://git@git.example.com:7999/a/shop.git")).toBe("git.example.com/a/shop");
   });
 
@@ -148,6 +152,11 @@ describe("pushing a project", () => {
       expect((await ask("here", "PUT", { url })).error).toBeTruthy();
     expect((await ask("here", "PUT", { url: there, branch: "--force" })).error).toContain("no name for a branch");
     expect(await ask("here")).toMatchObject({ url: null, suggested: null });
+  });
+
+  test("an address nobody answers at is not kept", async () => {
+    expect((await ask("here", "PUT", { url: join(root, "nowhere.git") })).error).toBeTruthy();
+    expect((await ask("here")).url).toBeNull();
   });
 
   test("a password in the address of an import stays hidden and in use", async () => {

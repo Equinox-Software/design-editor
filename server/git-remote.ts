@@ -46,9 +46,11 @@ async function run(dir: string, args: string[], timeout?: number): Promise<strin
   return result.stdout.trim();
 }
 
-function reasonOf({ stderr, code }: GitResult): string {
+function reasonOf({ stderr, code }: GitResult, url = ""): string {
   if (/Authentication failed|could not read (?:Username|Password)|Permission denied|terminal prompts disabled|returned error: 40[13]/i.test(stderr))
-    return "Git could not sign in. Push once from a terminal, so that git knows your sign-in, or use an SSH address";
+    return /bitbucket\.org/i.test(url + stderr)
+      ? "Bitbucket did not accept the sign-in. It takes an API token with access to repositories instead of your password. Pull once from a terminal and enter it there, or use an SSH address"
+      : "Git could not sign in. Push once from a terminal, so that git knows your sign-in, or use an SSH address";
   if (/not found|does not exist|does not appear to be a git repository|Could not resolve/i.test(stderr))
     return "The repository was not found, or you may not see it";
   const lines = stderr.trim().split("\n");
@@ -96,6 +98,8 @@ export async function setRemote(dir: string, input: Record<string, unknown>): Pr
   const typed = String(input.url ?? "").trim();
   // An imported address may hold a password that was never shown.
   const url = before !== null && typed === withoutPassword(before) ? before : checkUrl(typed);
+  const reached = await git(dir, ["ls-remote", "--heads", url], NETWORK_TIMEOUT);
+  if (reached.code !== 0) throw new Error(reasonOf(reached, url));
   if (before === null) await run(dir, ["remote", "add", REMOTE, url]);
   else if (before !== url) {
     await run(dir, ["remote", "set-url", REMOTE, url]);

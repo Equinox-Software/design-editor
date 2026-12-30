@@ -139,6 +139,9 @@ every save.
 
 - Git signs in as it does in a terminal, with the machine's credential manager or SSH key.
   Slate stores no password.
+- The address is tried before it is kept, so a wrong one or a missing sign-in shows right away.
+- For Bitbucket Cloud, git needs an API token instead of your password. Addresses of a Bitbucket server
+  (`ssh://git@host:7999/…` or `https://host/scm/…`) work as well, and versions link to its pages.
 - Versions others pushed are merged first. When both changed the same place, nothing is changed
   or pushed, and the message says so.
 - The whole project is pushed with its history. Check for real customer data before pushing to
