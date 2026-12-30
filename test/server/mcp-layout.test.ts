@@ -3,12 +3,15 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { assignPathIds, loadDesign } from "../../mcp/design-source.ts";
-import { call } from "../../mcp/call.ts";
+import { runTool, toolNamed } from "../../mcp/tools.ts";
 import { checkDesign, fitDocument, placeNode, stackFrame } from "../../mcp/layout.ts";
 import { describeNode, formatTree } from "../../mcp/describe.ts";
-import { exportFlow, exportMockImage, flowOverview, linkLayer, setScreen } from "../../mcp/flow.ts";
+import { exportFlow, flowOverview, linkLayer, setScreen } from "../../mcp/flow.ts";
+import { exportMockImage } from "../../mcp/outputs.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import type { DesignDoc } from "../../src/core/design/model.ts";
+
+const call = async (name: string, args: Record<string, unknown>): Promise<string> => (await runTool(toolNamed(name)!, args)).text;
 
 const script = join(import.meta.dir, "../..", "mcp", "slate-layout.ts");
 

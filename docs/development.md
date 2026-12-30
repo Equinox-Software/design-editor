@@ -211,8 +211,8 @@ Where a change goes:
 - **A keyboard shortcut**: `src/canvas/keyboard.ts`.
 - **A request to the server**: a line in the routes of its area in `server/`, what it does
   in `workspace/`, and the function that calls it in `src/api/`.
-- **A tool for agents**: its description in `mcp/definitions.ts`, and the code in the
-  file of its topic.
+- **A tool for agents**: an entry with its description, its input and what it runs, in the
+  file of its topic in `mcp/`. `mcp/tools.ts` lists the topics.
 - **A panel**: a folder in `src/features/` and an entry in `views.add` of `src/main.ts`. What two
   panels need goes to `src/ui/`, `src/api/` or `src/core/`.
 

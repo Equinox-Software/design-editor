@@ -1,6 +1,7 @@
 // Reads and checks the arguments of a tool call.
 
 import { type JsonFormsBundle, parseDataSchema, parseUiSchema, readJsonFormsBundle } from "../src/core/jsonforms/bundle.ts";
+import type { Args, InputSchema } from "./tool.ts";
 
 /** MCP arguments may arrive as parsed JSON or as a JSON string. */
 function jsonArg(value: unknown): unknown {
@@ -32,4 +33,24 @@ export function numberArg(value: unknown, fallback: number | undefined): number 
   if (value === undefined || value === null || value === "") return fallback;
   const number = Number(value);
   return Number.isFinite(number) ? number : fallback;
+}
+
+export const optionalText = (value: unknown): string | undefined => (value === undefined ? undefined : String(value));
+export const optionalNumber = (value: unknown): number | undefined => (value === undefined ? undefined : Number(value));
+
+/** The check of the arguments sees to it that there is one; empty otherwise. */
+export const requiredText = (value: unknown): string => String(value ?? "");
+
+/** Tells an agent what is wrong with its arguments, instead of ignoring a name it made up. */
+export function problemWith(args: Args, { properties, required = [] }: InputSchema): string | null {
+  const names = Object.keys(properties);
+  const unknown = Object.keys(args).filter((name) => !names.includes(name));
+  if (unknown.length > 0) return `there is no argument ${unknown.map((name) => `"${name}"`).join(", ")}; this tool takes ${names.join(", ") || "none"}`;
+  const missing = required.filter((name) => args[name] === undefined || args[name] === "");
+  if (missing.length > 0) return `missing ${missing.map((name) => `"${name}"`).join(", ")}`;
+  for (const [name, value] of Object.entries(args)) {
+    const { enum: allowed } = (properties[name] ?? {}) as { enum?: unknown[] };
+    if (allowed && value !== undefined && !allowed.includes(value)) return `"${name}" is ${JSON.stringify(value)}, but must be one of ${allowed.join(", ")}`;
+  }
+  return null;
 }

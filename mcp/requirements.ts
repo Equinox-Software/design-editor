@@ -10,6 +10,9 @@ import { readSignIn, signInFile } from "../workspace/atlassian/sign-in.ts";
 import { readSources, SourceCache } from "../workspace/atlassian/sources.ts";
 import { expandHome, projectsRoot } from "../workspace/paths.ts";
 import { readProject } from "../workspace/projects/projects.ts";
+import { boolArg, optionalText, requiredText } from "./args.ts";
+import { change, loadDesign, withDesign } from "./design-source.ts";
+import { DESIGN_INPUT, EDIT_INPUT, type Tool } from "./tool.ts";
 
 const cache = new SourceCache();
 const MOST_SHOWN = 200;
@@ -42,10 +45,7 @@ async function trackedFor(doc: DesignDoc, path: string | undefined): Promise<{ i
   }
 }
 
-export async function listRequirements(
-  doc: DesignDoc,
-  { path, show = "all", search = "" }: { path?: string; show?: string; search?: string },
-): Promise<string> {
+async function listRequirements(doc: DesignDoc, { path, show = "all", search = "" }: { path?: string; show?: string; search?: string }): Promise<string> {
   const coverage = coverageOf(doc);
   const { items: tracked, notes } = await trackedFor(doc, path);
   const items = [...ownItems(doc), ...tracked];
@@ -104,8 +104,60 @@ export function linkRequirement(doc: DesignDoc, { id, ref, isRemoved }: { id: st
   return `"${node.name}" #${node.id} ${isRemoved ? "does not cover" : "covers"} ${wanted}${isRemoved ? " any more" : ""}`;
 }
 
-export function writeRequirements(doc: DesignDoc, text: string, group: string): string {
+function writeRequirements(doc: DesignDoc, text: string, group: string): string {
   const added = addRequirements(doc, text, group);
   if (added.length === 0) throw new Error("`text` has no requirement: write one per line");
   return `Added ${added.join(", ")}`;
 }
+
+export const requirementTools: Tool[] = [
+  {
+    name: "requirements_list",
+    description:
+      "What the design has to do and which layers cover it: requirements written in the design, and the epics, stories and pages its project tracks in Jira and Confluence. Pass the design as `path`: with inline `design` only what is written in it is known.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...DESIGN_INPUT,
+        show: { type: "string", enum: ["all", "open", "designed"], description: "Only those no layer covers yet (open), or only the others (default all)." },
+        search: { type: "string", description: "Only those with all of these words in the key or title." },
+      },
+    },
+    run: async (args) =>
+      listRequirements(await loadDesign(args), { path: optionalText(args.path), show: optionalText(args.show), search: optionalText(args.search) }),
+  },
+  {
+    name: "requirement_link",
+    description:
+      "Say that a layer covers a requirement, a Jira issue or a Confluence page. Link the smallest layer that does the job, or the frame when the whole screen does.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...EDIT_INPUT,
+        id: { type: "string", description: "Node id of the layer, or its name when only one layer is called that." },
+        ref: { type: "string", description: "R-1 of the design, a Jira key such as SHOP-12, page:<id>#<number>, or a link to an issue or page." },
+        remove: { type: "boolean", description: "Take the link away instead." },
+      },
+      required: ["id", "ref"],
+    },
+    run: (args) =>
+      change(args, (doc) =>
+        withDesign(linkRequirement(doc, { id: requiredText(args.id), ref: requiredText(args.ref).trim(), isRemoved: boolArg(args.remove) }), doc),
+      ),
+  },
+  {
+    name: "requirement_add",
+    description:
+      "Write requirements into the design, one per line. Use it for what is in no Jira issue; link existing issues with requirement_link instead of copying them.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...EDIT_INPUT,
+        text: { type: "string", description: "One requirement per line. A Markdown heading names the group of the lines below it." },
+        group: { type: "string", description: "Group for lines without a heading." },
+      },
+      required: ["text"],
+    },
+    run: (args) => change(args, (doc) => withDesign(writeRequirements(doc, requiredText(args.text), requiredText(args.group)), doc)),
+  },
+];

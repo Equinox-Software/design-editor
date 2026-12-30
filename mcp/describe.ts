@@ -1,10 +1,9 @@
-// Describes designs and open tasks as text.
+// Describes a design as text.
 
-import { describeLayers, tasksOf } from "../src/core/flow/agent-tags.ts";
-import { serializeDesign } from "../src/core/format/serialize.ts";
 import { iconLabel } from "../src/core/icons/icons.ts";
 import { boundsOf, computeLayout, type LayoutEntry } from "../src/core/geometry/layout.ts";
-import { type DesignDoc, type DesignNode, findNode } from "../src/core/design/model.ts";
+import type { DesignDoc, DesignNode } from "../src/core/design/model.ts";
+import { nodeAt } from "./design-source.ts";
 
 export const round = (value: number): number => Math.round(value * 10) / 10;
 
@@ -37,9 +36,7 @@ export function formatTree(doc: DesignDoc, only?: string): string {
     }
   };
   if (only) {
-    const node = findNode(doc.root, only);
-    if (!node) throw new Error(`no node with id ${only}`);
-    visit([node], 0);
+    visit([nodeAt(doc, only)], 0);
   } else {
     visit(doc.root, 0);
   }
@@ -49,8 +46,7 @@ export function formatTree(doc: DesignDoc, only?: string): string {
 }
 
 export function describeNode(doc: DesignDoc, id: string): string {
-  const node = findNode(doc.root, id);
-  if (!node) throw new Error(`no node with id ${id}`);
+  const node = nodeAt(doc, id);
   const layout = computeLayout(doc);
   const entry = layout.get(id)!;
   const lines = [
@@ -90,24 +86,4 @@ export function pathOf(doc: DesignDoc, id: string): string {
   };
   visit(doc.root, []);
   return parts.join(" / ");
-}
-
-export function listTasks(doc: DesignDoc, file?: string): string {
-  const tasks = tasksOf(doc);
-  if (tasks.length === 0) return `No tasks in "${doc.name}".`;
-  const ids = tasks.map(({ node }, index) => `@${index + 1} is #${node.id}`).join(", ");
-  return describeLayers(
-    doc,
-    computeLayout(doc),
-    tasks.map(({ node, text }) => ({ id: node.id, task: text })),
-    { file, prompt: `${tasks.length} open: ${ids}` },
-  );
-}
-
-export function finishTask(doc: DesignDoc, id: string): string {
-  const node = findNode(doc.root, id);
-  if (!node) throw new Error(`no node with id ${id}`);
-  if (!node.task) throw new Error(`"${node.name}" (#${id}) has no task`);
-  delete node.task;
-  return serializeDesign(doc);
 }

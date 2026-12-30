@@ -1,15 +1,11 @@
 // Where a tool call takes its design from, and saving it again.
 
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { readEditorContext } from "../workspace/agents/editor-context.ts";
-import { describeLayers, tasksOf } from "../src/core/flow/agent-tags.ts";
+import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { parseDesign } from "../src/core/format/parse.ts";
 import { serializeDesign } from "../src/core/format/serialize.ts";
-import { computeLayout } from "../src/core/geometry/layout.ts";
 import { parseWithLibraries } from "../src/core/format/library.ts";
 import { type DesignDoc, type DesignNode, findNode } from "../src/core/design/model.ts";
 import { expandHome, projectsRoot } from "../workspace/paths.ts";
-import { listProjects } from "../workspace/projects/projects.ts";
 import { contentVersion, writeProjectFile } from "../workspace/versions/save.ts";
 
 /** LLM-facing ids: the index path in the tree, stable across parses of the same design. */
@@ -80,65 +76,11 @@ export async function change(args: Record<string, unknown>, edit: (doc: DesignDo
   return `${note ? `${note}\n` : ""}saved ${source.path}`;
 }
 
-function age(date: string, now = Date.now()): string {
-  const minutes = Math.round((now - Date.parse(date)) / 60_000);
-  return minutes < 1
-    ? "just now"
-    : minutes < 60
-      ? `${minutes} min ago`
-      : minutes < 48 * 60
-        ? `${Math.round(minutes / 60)} h ago`
-        : `${Math.round(minutes / 1440)} days ago`;
-}
+/** What an edit says, with the changed design below it. */
+export const withDesign = (message: string, doc: DesignDoc): string => [message, "", serializeDesign(doc)].join("\n");
 
-export async function describeEditor(root: string = projectsRoot()): Promise<string> {
-  const context = await readEditorContext(root);
-  if (!context) return "The Slate editor has not been opened on this machine yet.";
-  if (!context.file)
-    return `The design in the editor belongs to no project file (${age(context.updatedAt)}). Ask the person to save it into a project, or use design_list.`;
-  const path = join(root, context.file.project, context.file.path);
-  const doc = await loadDesign({ path });
-  const existing = (ids: string[]): string[] => ids.filter((id) => findNode(doc.root, id));
-  const tags = existing(context.tags);
-  const selection = existing(context.selection);
-  const tasks = tasksOf(doc).length;
-  const shown = tags.length > 0 ? tags : selection;
-  const ids = shown.map((id, index) => `@${index + 1} is #${id}`).join(", ");
-  const facts = [
-    `Open in the editor (${age(context.updatedAt)}): ${path}`,
-    ...(context.isDirty
-      ? ["The editor has changes that are not saved in this file yet, so layers may be off. Ask the person to save before you edit it."]
-      : []),
-    ...(tasks > 0 ? [`${tasks} open task(s): see agent_tasks.`] : []),
-    shown.length === 0 ? "Nothing is tagged or selected." : `${tags.length > 0 ? "Tagged" : "Selected"} layers: ${ids}`,
-  ];
-  return shown.length === 0
-    ? facts.join("\n")
-    : describeLayers(
-        doc,
-        computeLayout(doc),
-        shown.map((id) => ({ id })),
-        { file: path, prompt: facts.join("\n") },
-      );
-}
-
-export async function describeProjects(root: string = projectsRoot()): Promise<string> {
-  const projects = await listProjects(root);
-  if (projects.length === 0) return `No design projects in ${root}.`;
-  const parts = await Promise.all(
-    projects.map(async (project) => {
-      const files = await Promise.all(
-        project.files.map(async (file) => {
-          const path = join(project.path, file.path);
-          const tasks = await loadDesign({ path }).then(
-            (doc) => tasksOf(doc).length,
-            () => null,
-          );
-          return `- ${path}${tasks === null ? "  (not readable)" : tasks > 0 ? `  (${tasks} open task(s))` : ""}`;
-        }),
-      );
-      return [`${project.name}${project.codebase ? `  - codebase ${project.codebase.path}` : ""}`, ...files].join("\n");
-    }),
-  );
-  return parts.join("\n\n");
+export function nodeAt(doc: DesignDoc, id: string): DesignNode {
+  const node = findNode(doc.root, id);
+  if (!node) throw new Error(`no node with id ${id}`);
+  return node;
 }

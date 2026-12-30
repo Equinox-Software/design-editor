@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { handleAgentRequest } from "../../server/agent-server.ts";
 import { writeEditorContext } from "../../workspace/agents/editor-context.ts";
-import { describeEditor, describeProjects } from "../../mcp/design-source.ts";
+import { describeEditor, describeProjects } from "../../mcp/editor.ts";
 import { safeTitle, type T3Run } from "../../workspace/agents/t3.ts";
 
 const DESIGN = 'name "Shop"\n\nframe "Login" 0 0 320 480 {\n  rect "Button" 24 264 272 44 {\n    task "Show a spinner"\n  }\n}\n';
