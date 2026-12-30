@@ -6,6 +6,7 @@ import { serializeDesign } from "../src/core/format/serialize.ts";
 import { findNode } from "../src/core/model.ts";
 import { base64Png, renderScreenPng } from "../src/exchange/raster.ts";
 import { expandHome } from "../workspace/files.ts";
+import { loadIcons } from "../workspace/icons.ts";
 import { boolArg, numberArg } from "./args.ts";
 import { describeNode, finishTask, formatTree, listTasks, round } from "./describe.ts";
 import { assignPathIds, change, describeEditor, describeProjects, loadDesign } from "./design-source.ts";
@@ -104,12 +105,15 @@ export async function call(name: string, args: Record<string, unknown>): Promise
       );
     case "flow_export":
       return exportFlow(await loadDesign(args), String(args.format ?? "mermaid"));
-    case "mock_export":
-      return exportMockImage(await loadDesign(args), {
+    case "mock_export": {
+      const doc = await loadDesign(args);
+      await loadIcons(doc);
+      return exportMockImage(doc, {
         screen: args.screen === undefined ? undefined : String(args.screen),
         state: args.state === undefined ? undefined : String(args.state),
         titles: args.titles === undefined ? undefined : args.titles === true || args.titles === "true",
       });
+    }
     case "node_add":
       return change(args, (doc) => {
         const { node, parentId } = addNode(doc, args);

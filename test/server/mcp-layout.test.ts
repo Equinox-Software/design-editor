@@ -570,6 +570,9 @@ describe("flow tools", () => {
     const exported = await call("flow_export", { design: FLOW, format: "json" });
     expect(JSON.parse(exported).screens).toHaveLength(2);
     expect(await call("mock_export", { design: FLOW, screen: "Login" })).toStartWith("<svg ");
+    expect(await call("mock_export", { design: 'frame "Bar" 0 0 40 40 {\n  icon "Home" 0 0 24 24 {\n    icon iconify ic baseline-home\n  }\n}\n' })).toContain(
+      "<path",
+    );
   });
 
   test("mock_export draws the states side by side with titles", () => {

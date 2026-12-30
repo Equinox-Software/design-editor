@@ -6,6 +6,16 @@ import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { runCli } from "../../cli/cli.ts";
 
+const ICONS = `frame "Bar" 0 0 80 24 {
+  icon "Home" 0 0 24 24 {
+    icon iconify ic baseline-home
+  }
+  icon "Own" 40 0 24 24 {
+    icon iconify nowhere home
+  }
+}
+`;
+
 const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -190,6 +200,10 @@ describe("slate CLI", () => {
     svg.write("clean.slate", CLEAN);
     expect(await runCli(["render", "clean.slate", "--screen", "Home", "--svg"], svg.io)).toBe(0);
     expect(svg.read("Clean-Home.svg")).toStartWith("<svg ");
+    svg.write("icons.slate", ICONS);
+    expect(await runCli(["render", "icons.slate", "--svg", "--out", "-"], svg.io)).toBe(0);
+    expect(svg.stdout()).toContain("<path");
+    expect(svg.stderr()).toBe("Left out icons that do not come with Slate: nowhere:home\n");
   });
 
   test("flow export writes mermaid or json", async () => {

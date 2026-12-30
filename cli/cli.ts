@@ -20,6 +20,7 @@ import { messageFiles } from "../src/core/translations.ts";
 import { messagesToJson, messagesToProperties, parseMessagesJson, parseProperties, type Messages } from "../src/core/i18n.ts";
 import { mockFramesFor, renderMockImage } from "../src/exchange/export-image.ts";
 import { renderScreenPng } from "../src/exchange/raster.ts";
+import { loadIcons } from "../workspace/icons.ts";
 
 export interface CliIo {
   out?: (data: string | Uint8Array) => void | Promise<void>;
@@ -232,6 +233,8 @@ async function commandRender(args: string[], io: CliIo, cwd: string): Promise<nu
   const out = options.values.get("out");
   const targetLabel = [screen ? `screen "${screen}"` : "all screens", state ? `state "${state}"` : ""].filter(Boolean).join(" · ");
   if (options.flags.has("svg")) {
+    const missing = await loadIcons(doc);
+    if (missing.length > 0) await writeError(io, `Left out icons that do not come with Slate: ${missing.join(", ")}\n`);
     const frames = mockFramesFor(doc, { screen, state, titles }, false);
     const image = renderMockImage(doc, frames, { padding, ...(gap === undefined ? {} : { gap }), ...(background ? { background } : {}) });
     const output = out ?? `${slug(screen ? `${doc.name}-${screen}${state ? `-${state}` : ""}` : doc.name)}.svg`;
