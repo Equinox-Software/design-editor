@@ -1,9 +1,9 @@
 // Finds the screens of a React app: which files render one, under which name, and
 // which component library they are built with.
 
-import { classifyValue, type JsxChild, type JsxValue } from "./jsx-tree.ts";
-import { findJsxComponents } from "./jsx-components.ts";
-import { paramValues } from "./values.ts";
+import { findJsxComponents } from "./jsx/components.ts";
+import { parameterValues } from "./jsx/parameters.ts";
+import { classifyValue, type JsxChild, type JsxValue } from "./jsx/tree.ts";
 
 export type SourceFramework = "mui" | "daisyui" | "base";
 
@@ -19,8 +19,11 @@ export interface ReactScreen {
 }
 
 const REACT_FILE = /\.(tsx|jsx)$/i;
+
 const SKIPPED_REACT_FILE = /\.(test|spec|stories|story)\.(tsx|jsx)$/i;
+
 const SPECIAL_REACT_FILE = /(^|\/)_(app|document|error)\.(tsx|jsx)$/i;
+
 const PLAIN_FOLDERS = new Set(["src", "app", "pages", "components", "features", "views", "modules", "ui", "web", "client", "frontend"]);
 
 function titleCase(text: string): string {
@@ -85,9 +88,8 @@ function constValues(body: string): Record<string, JsxValue> {
   return values;
 }
 
-function findReactComponents(file: string, source: string, fallbackName: string): Array<{ name: string; tree: JsxChild[]; values: Record<string, JsxValue> }> {
+function findReactComponents(source: string, fallbackName: string): Array<{ name: string; tree: JsxChild[]; values: Record<string, JsxValue> }> {
   const found = findJsxComponents(source, fallbackName);
-  if (found.length === 0) return [];
   const imported: Record<string, JsxValue> = {};
   for (const match of source.matchAll(/\bimport\s+([A-Za-z_$][\w$]*)\s+from\s*(['"])([^'"]+\.(?:png|jpe?g|gif|svg))\2/gi)) {
     imported[match[1]] = { kind: "string", value: match[3] };
@@ -102,7 +104,7 @@ function findReactComponents(file: string, source: string, fallbackName: string)
     return {
       name,
       tree: component.tree,
-      values: { ...imported, ...constValues(component.body), ...paramValues(component.params) },
+      values: { ...imported, ...constValues(component.body), ...parameterValues(component.params) },
     };
   });
 }
@@ -115,7 +117,7 @@ export function findReactScreens(file: string, source: string): ReactScreen[] {
   const module = reactModule(file);
   const stem = fileOf(file).replace(REACT_FILE, "");
   const fallbackName = stem.toLowerCase() === "index" ? `${module}Page` : pascalCase(stem);
-  return findReactComponents(file, source, fallbackName).map((component) => ({
+  return findReactComponents(source, fallbackName).map((component) => ({
     id: `${file}#${component.name}`,
     name: component.name,
     module,

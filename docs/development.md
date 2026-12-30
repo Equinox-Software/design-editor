@@ -155,6 +155,10 @@ from one folder to the next in the same way:
 The parts of the interpreter share one `Machine` (`run/machine.ts`), which holds the page being built and runs the next
 piece of code. A call on a widget is an entry in `run/widget-calls.ts`, one on a class of the libraries in `run/library.ts`.
 
+`codebase/react/` reads components without running them: `jsx/` finds the elements a component returns, `style/` turns
+classes, `sx` and `style` into one `BoxStyle`, and `draw/` makes the layers. `draw/screen.ts` lists the kinds of elements
+in the order they are tried, and `draw/container-kinds.ts` holds what a card, a dialog or a table looks like.
+
 A server file holds the routes of one area: `createRouter` in `server/router.ts` takes a table from method and
 path to a handler, together with who may ask. The handler reads the request and calls `workspace/`.
 

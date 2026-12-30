@@ -6,7 +6,7 @@ import { readdir } from "node:fs/promises";
 import { closeSync, openSync, readFileSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { drawForm } from "../src/core/jsonforms/form-layout.ts";
-import { drawReactScreen } from "./react/elements.ts";
+import { drawReactScreen } from "./react/draw/screen.ts";
 import { findReactScreens, type ReactScreen } from "./react/find.ts";
 import { parseUiSchema } from "../src/core/jsonforms/bundle.ts";
 import { createDoc, type DesignDoc, type DesignNode } from "../src/core/design/model.ts";

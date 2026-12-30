@@ -1,12 +1,15 @@
 // Small elements without children: chips, avatars, images, progress and dividers.
 
-import { createNode, type DesignNode } from "../../src/core/design/model.ts";
-import type { JsxElement } from "./jsx-tree.ts";
-import { backgroundTint, classColorIntent } from "./buttons.ts";
-import { attrPrimitive, elementText, type RenderContext, stringAttr, stringAttrText } from "./context.ts";
-import { boxStyleOf } from "./style.ts";
+import { createNode, type DesignNode } from "../../../src/core/design/model.ts";
+import { attrPrimitive, stringAttr } from "../attributes.ts";
+import type { RenderContext } from "../context.ts";
+import type { JsxElement } from "../jsx/tree.ts";
+import { faded } from "../style/box-style.ts";
+import { boxStyleOf } from "../style/element-style.ts";
+import { elementText, stringAttrText } from "../texts.ts";
+import { resolveThemeColor } from "../theme.ts";
 import { iconNode, makeText, textWidthOf } from "./text.ts";
-import { resolveThemeColor } from "./theme.ts";
+import { backgroundTint, classColorIntent } from "./tint.ts";
 
 export function renderChip(element: JsxElement, width: number, ctx: RenderContext): DesignNode | null {
   const style = boxStyleOf(element, ctx);
@@ -36,8 +39,7 @@ export function renderChip(element: JsxElement, width: number, ctx: RenderContex
     component: "chip",
     children,
   });
-  if (style.opacity !== undefined) node.opacity = style.opacity;
-  return node;
+  return faded(node, style);
 }
 
 export function renderAvatar(element: JsxElement, width: number, ctx: RenderContext): DesignNode | null {
@@ -50,8 +52,7 @@ export function renderAvatar(element: JsxElement, width: number, ctx: RenderCont
   const stored = src && ctx.imageResolver ? ctx.imageResolver(src) : null;
   if (stored) {
     const node = createNode("rect", { name: "Avatar", x: 0, y: 0, w: Math.min(w, size), h: size, fill: "none", radius: 999, image: stored });
-    if (style.opacity !== undefined) node.opacity = style.opacity;
-    return node;
+    return faded(node, style);
   }
   if (text) {
     const label = makeText(text.slice(0, 2).toUpperCase() || "?", w, 14, 600, ctx.theme.surface, "center", "Avatar");
@@ -83,8 +84,7 @@ export function renderAvatar(element: JsxElement, width: number, ctx: RenderCont
     component: "avatar",
     children: [icon],
   });
-  if (style.opacity !== undefined) node.opacity = style.opacity;
-  return node;
+  return faded(node, style);
 }
 
 export function renderImage(element: JsxElement, width: number, ctx: RenderContext, defaultHeight?: number): DesignNode | null {
@@ -97,8 +97,7 @@ export function renderImage(element: JsxElement, width: number, ctx: RenderConte
   const stored = src && ctx.imageResolver ? ctx.imageResolver(src) : null;
   if (stored) {
     const node = createNode("rect", { name: alt, x: 0, y: 0, w, h, fill: "none", radius: style.radius ?? 4, image: stored });
-    if (style.opacity !== undefined) node.opacity = style.opacity;
-    return node;
+    return faded(node, style);
   }
   const iconSize = Math.min(40, Math.max(16, Math.min(w, h) * 0.35));
   const icon = iconNode("Image", "Image", Math.round(iconSize), "#A9B3BD", Math.round((w - iconSize) / 2), Math.round((h - iconSize) / 2));
@@ -113,8 +112,7 @@ export function renderImage(element: JsxElement, width: number, ctx: RenderConte
     border: style.border ?? null,
     children: h >= 32 && w >= 32 ? [icon] : [],
   });
-  if (style.opacity !== undefined) node.opacity = style.opacity;
-  return node;
+  return faded(node, style);
 }
 
 export function renderProgress(element: JsxElement, width: number, ctx: RenderContext): DesignNode {
@@ -134,8 +132,7 @@ export function renderProgress(element: JsxElement, width: number, ctx: RenderCo
     component: "progress",
     children: [createNode("rect", { name: "Value", x: 0, y: 0, w: Math.max(2, Math.round((w * percent) / 100)), h: style.height ?? 6, fill, radius: 3 })],
   });
-  if (style.opacity !== undefined) node.opacity = style.opacity;
-  return node;
+  return faded(node, style);
 }
 
 export function renderSpinner(element: JsxElement, width: number, ctx: RenderContext): DesignNode {
@@ -163,8 +160,7 @@ export function renderSpinner(element: JsxElement, width: number, ctx: RenderCon
       }),
     ],
   });
-  if (style.opacity !== undefined) node.opacity = style.opacity;
-  return node;
+  return faded(node, style);
 }
 
 export function renderSkeleton(element: JsxElement, width: number, ctx: RenderContext): DesignNode {
@@ -183,8 +179,7 @@ export function renderSkeleton(element: JsxElement, width: number, ctx: RenderCo
     radius: circular ? 0 : 4,
     component: "skeleton",
   });
-  if (style.opacity !== undefined) node.opacity = style.opacity;
-  return node;
+  return faded(node, style);
 }
 
 export function renderDivider(element: JsxElement, width: number, ctx: RenderContext): DesignNode {

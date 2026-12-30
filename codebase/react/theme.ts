@@ -1,7 +1,30 @@
-// The colors, sizes and radii of the component libraries, and what color names stand for.
+// Colors and sizes of the component libraries.
 
-import type { RenderContext, Theme } from "./context.ts";
+import type { BoxShadow } from "../../src/core/design/model.ts";
 import type { SourceFramework } from "./find.ts";
+
+export interface Theme {
+  framework: SourceFramework;
+  primary: string;
+  secondary: string;
+  onPrimary: string;
+  background: string;
+  surface: string;
+  subtle: string;
+  text: string;
+  muted: string;
+  border: string;
+  error: string;
+  warning: string;
+  success: string;
+  info: string;
+  buttonRadius: number;
+  cardRadius: number;
+  fieldRadius: number;
+  buttonHeight: number;
+  fieldHeight: number;
+  cardShadow: BoxShadow;
+}
 
 export const THEMES: Record<SourceFramework, Theme> = {
   mui: {
@@ -106,54 +129,53 @@ const GRAY_COLORS: Record<string, string> = {
   "900": "#111827",
 };
 
-export function resolveThemeColor(token: string | undefined, ctx: RenderContext): string | undefined {
-  if (!token) return undefined;
-  const raw = token.trim().replace(/^["']|["']$/g, "");
-  if (!raw) return undefined;
-  if (raw.startsWith("#") || raw.startsWith("rgb(") || raw.startsWith("rgba(") || raw.startsWith("hsl(") || raw.startsWith("hsla(")) return raw;
-  if (raw === "inherit" || raw === "currentColor") return ctx.color ?? ctx.theme.text;
-  if (raw === "transparent") return "none";
-  const theme = ctx.theme;
-  const map: Record<string, string> = {
-    primary: theme.primary,
-    "primary.main": theme.primary,
-    "primary.contrastText": theme.onPrimary,
-    secondary: theme.secondary,
-    "secondary.main": theme.secondary,
-    error: theme.error,
-    danger: theme.error,
-    "error.main": theme.error,
-    warning: theme.warning,
-    "warning.main": theme.warning,
-    success: theme.success,
-    "success.main": theme.success,
-    info: theme.info,
-    "info.main": theme.info,
-    neutral: theme.text,
-    "text.primary": theme.text,
-    "text.secondary": theme.muted,
-    "text.disabled": theme.border,
-    "background.paper": theme.surface,
-    "background.default": theme.background,
-    divider: theme.border,
-    base: theme.surface,
-    "base-100": theme.surface,
-    "base-200": theme.subtle,
-    "base-300": theme.border,
-    "base-content": theme.text,
-    accent: theme.secondary,
-    "accent-content": theme.onPrimary,
-    "primary-content": theme.onPrimary,
-    "secondary-content": theme.onPrimary,
-    "neutral-content": theme.onPrimary,
-    "error-content": theme.onPrimary,
-  };
-  if (map[raw]) return map[raw];
-  if (NAMED_COLORS[raw.toLowerCase()]) {
-    const named = NAMED_COLORS[raw.toLowerCase()];
-    return named === "none" ? "none" : named;
-  }
-  const gray = raw.match(/^gray-(\d+)$/);
-  if (gray) return GRAY_COLORS[gray[1]] ?? theme.muted;
-  return undefined;
+type ThemeColor = Exclude<{ [Key in keyof Theme]: Theme[Key] extends string ? Key : never }[keyof Theme], "framework">;
+
+/** The names MUI and daisyUI have for the colors of a theme. */
+const THEME_COLORS: Record<string, ThemeColor> = {
+  primary: "primary",
+  "primary.main": "primary",
+  "primary.contrastText": "onPrimary",
+  secondary: "secondary",
+  "secondary.main": "secondary",
+  error: "error",
+  danger: "error",
+  "error.main": "error",
+  warning: "warning",
+  "warning.main": "warning",
+  success: "success",
+  "success.main": "success",
+  info: "info",
+  "info.main": "info",
+  neutral: "text",
+  "text.primary": "text",
+  "text.secondary": "muted",
+  "text.disabled": "border",
+  "background.paper": "surface",
+  "background.default": "background",
+  divider: "border",
+  base: "surface",
+  "base-100": "surface",
+  "base-200": "subtle",
+  "base-300": "border",
+  "base-content": "text",
+  accent: "secondary",
+  "accent-content": "onPrimary",
+  "primary-content": "onPrimary",
+  "secondary-content": "onPrimary",
+  "neutral-content": "onPrimary",
+  "error-content": "onPrimary",
+};
+
+/** The color a name stands for; `color` is that of the text around it. */
+export function resolveThemeColor(token: string | undefined, { theme, color }: { theme: Theme; color?: string }): string | undefined {
+  const name = token?.trim().replace(/^["']|["']$/g, "");
+  if (!name) return undefined;
+  if (/^(?:#|rgba?\(|hsla?\()/.test(name)) return name;
+  if (name === "inherit" || name === "currentColor") return color ?? theme.text;
+  if (name === "transparent") return "none";
+  if (Object.hasOwn(THEME_COLORS, name)) return theme[THEME_COLORS[name]];
+  if (Object.hasOwn(NAMED_COLORS, name.toLowerCase())) return NAMED_COLORS[name.toLowerCase()];
+  const gray = name.match(/^gray-(\d+)$/);
+  return gray ? (GRAY_COLORS[gray[1]] ?? theme.muted) : undefined;
 }
