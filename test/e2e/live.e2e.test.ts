@@ -54,7 +54,9 @@ function answer(request: Request): Response {
   if (pathname === "/enter")
     return new Response(null, { status: 302, headers: { location: isKnown ? "/shop/first" : "/enter", "set-cookie": "session=1; Path=/; HttpOnly" } });
   if (pathname === "/leave")
-    return new Response(`<body><script>location.href = "http://127.0.0.1:${app.port}/shop/first"</script></body>`, { headers: { "content-type": "text/html" } });
+    return new Response(`<body><script>location.href = "http://127.0.0.1:${app.port}/shop/first"</script></body>`, {
+      headers: { "content-type": "text/html" },
+    });
   return new Response(PAGES[pathname] ?? "", { headers: { "content-type": "text/html", "set-cookie": "session=1; Path=/" } });
 }
 
@@ -114,5 +116,19 @@ describe.skipIf(!binary)("the live view in a browser", () => {
     await page.until("document.querySelector('#stage').dataset.view === 'canvas'", 5000);
     await page.evaluate("document.querySelector('#tab-code').click()");
     await page.until(`document.querySelector("#code-input").value.includes('live-url "${appUrl}/shop/second?tab=2#end"')`, 5000);
+  });
+
+  test("answers the requests of the app as its own server does", async () => {
+    await openLive("/shop/requests");
+    await page.until(`${APP}.answers`, 8000);
+    expect(await page.evaluate<string[]>(`${APP}.answers`)).toEqual(["known", "known7", "known", "known", "hot", "worked", "blob"]);
+  });
+
+  test("keeps the cookies of a redirect, and the base address a page has", async () => {
+    await page.send("Network.clearBrowserCookies");
+    await openLive("/enter");
+    expect(await page.evaluate(`${APP}.location.pathname`)).toBe("/shop/first");
+    await openLive("/shop/based");
+    expect(await page.evaluate(`${APP}.chunk`)).toBe("loaded");
   });
 });

@@ -14,7 +14,10 @@ There are two ways in, and the tab picks the right one by itself:
   served from the editor's own origin, so the tab can reach into its DOM with
   no setup at all. Only loopback hosts are proxied - the editor is not an open
   proxy - and the proxied HTML keeps its original origin for its scripts,
-  styles and images through an injected `<base>` tag.
+  styles and images through an injected `<base>` tag. What the app reads from its
+  own server goes through the proxy with its cookies and headers, and its web
+  sockets connect straight to it; requests that change something are sent by the
+  page itself.
 - **Every other origin** needs the bridge script, a classic script that lets a
   page talk to the editor over `postMessage`. Add one line to the project (or
   any page you want to edit) and reopen it:
@@ -72,9 +75,12 @@ before you save, share or export the design.
 
 - A page that refuses to be embedded (`X-Frame-Options: DENY`, a
   `frame-ancestors` CSP) cannot be shown in the iframe.
-- The proxy strips a CSP meta tag so the editor's scripts can run, but the
-  project's own HMR websocket may not connect through the embedded view; a
-  reload of the Live tab picks up changes.
+- An app that signs people in on another site leaves the view for it. Most of
+  these sites refuse to be embedded, or only send people back to the app's own
+  address, so such an app needs a way to run without that sign-in.
+- The proxy strips the CSP so the editor's scripts can run.
+- Scripts that a worker loads itself, and `import()` in a script that is not a
+  module, look for their files at the editor's address.
 - Links inside a proxied page stay in the proxy when they point at the same
   origin; forms and external links navigate away.
 
@@ -86,5 +92,6 @@ before you save, share or export the design.
 - `src/features/live/live-bridge.ts` - the in-page bridge: overlays, picking
   and overrides; `live-bridge-entry.ts` is the served script.
 - `src/features/live/live-capture.ts` - turns a page into layers.
-- `server/live-server.ts` - the proxy and the bridge bundle.
+- `server/live-server.ts` - the proxy and the bridge bundle; `live-page.ts` runs in
+  a proxied page and leads its requests to the app.
 - `src/shared/live-protocol.ts` - the shared messages and style groups.

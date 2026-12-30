@@ -200,8 +200,8 @@ describe("live proxy", () => {
     expect(html).toContain('<script src="/app.js">');
   });
 
-  test("an existing base is replaced and headless html still gets one", () => {
-    expect(rewriteLiveHtml(`<base href="/old/"><p>x</p>`, new URL("http://localhost:5173/"))).toContain('<base href="http://localhost:5173/">');
+  test("the base of a page is kept at its own address and headless html still gets one", () => {
+    expect(rewriteLiveHtml(`<base href="/old/"><p>x</p>`, new URL("http://localhost:5173/shop/"))).toContain('<base href="http://localhost:5173/old/">');
     expect(rewriteLiveHtml(`<p>x</p>`, new URL("http://localhost:5173/")).startsWith('<base href="http://localhost:5173/">')).toBe(true);
   });
 
@@ -221,6 +221,29 @@ describe("live proxy", () => {
       expect(html).toContain(`<base href="${target}">`);
       expect(html).not.toContain("Content-Security-Policy");
       expect(html).toContain("hello");
+    } finally {
+      await server.stop(true);
+    }
+  });
+
+  test("a redirect is passed on with its cookie, but not to another machine", async () => {
+    const server = Bun.serve({
+      port: 0,
+      fetch: (request) =>
+        new Response(null, {
+          status: 302,
+          headers: { location: new URL(request.url).pathname === "/out" ? "http://example.com/" : "/next", "set-cookie": "session=1; Path=/" },
+        }),
+    });
+    const ask = (path: string, init?: RequestInit): Promise<Response | null> =>
+      handleLiveRequest(new Request(`http://localhost:4477/api/live/proxy?url=${encodeURIComponent(`http://127.0.0.1:${server.port}${path}`)}`, init));
+    try {
+      const moved = await ask("/enter#part");
+      expect(moved?.status).toBe(302);
+      expect(moved?.headers.get("set-cookie")).toContain("session=1");
+      expect(moved?.headers.get("location")).toBe(`/api/live/proxy?url=${encodeURIComponent(`http://127.0.0.1:${server.port}/next#part`)}`);
+      expect((await ask("/out"))?.status).toBe(502);
+      expect((await ask("/enter", { method: "POST" }))?.status).toBe(405);
     } finally {
       await server.stop(true);
     }

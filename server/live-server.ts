@@ -6,6 +6,7 @@
 import { join } from "node:path";
 import { isLoopbackHostname } from "../src/shared/live-protocol.ts";
 import { embeddedText } from "../workspace/assets.ts";
+import { settleLivePage } from "./live-page.ts";
 
 const PROXY_PATH = "/api/live/proxy";
 const BRIDGE_PATH = "/api/live/bridge.js";
@@ -31,14 +32,14 @@ const HEAD_TAG = /<head[^>]*>/i;
 /** Page addresses for scripts inside a <script> element. */
 const scriptString = (value: string): string => JSON.stringify(value).replace(/</g, "\\u003c");
 
-/**
- * Runs before the page's own scripts. Browsers resolve history addresses
- * against <base> and refuse another origin, so they are resolved against the
- * frame's own address here; then the frame shows the page's real path.
- */
-function historyScript(target: URL): string {
-  const path = `${target.pathname}${target.search}`;
-  return `<script>(()=>{for(const name of ["pushState","replaceState"]){const go=history[name].bind(history);history[name]=(state,title,url)=>{if(url==null)return go(state,title);const next=new URL(url,location.href);go(state,title,next.origin===${scriptString(target.origin)}||next.origin===location.origin?location.origin+next.pathname+next.search+next.hash:url)}}history.replaceState(history.state,"",${scriptString(path)}+(location.hash||${scriptString(target.hash)}))})()</script>`;
+const settleScript = (target: URL): string =>
+  `<script>(${settleLivePage.toString()})(${[target.origin, `${target.pathname}${target.search}`, target.hash, PROXY_PATH].map(scriptString).join(",")})</script>`;
+
+/** The address relative URLs of a page start from, which it may set itself. */
+function baseOf(tag: string | undefined, target: URL): string {
+  const href = /\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(tag ?? "");
+  const own = href?.[1] ?? href?.[2] ?? href?.[3] ?? "";
+  return URL.canParse(own, target.href) ? new URL(own, target).href : target.href;
 }
 
 /**
@@ -48,8 +49,8 @@ function historyScript(target: URL): string {
  * meta tag that would block the editor's own scripts is dropped.
  */
 export function rewriteLiveHtml(html: string, target: URL): string {
-  const base = `<base href="${target.href.replace(/"/g, "&quot;")}">${historyScript(target)}`;
   let out = html.replace(CSP_META, "");
+  const base = `<base href="${escapeHtml(baseOf(BASE_TAG.exec(out)?.[0], target))}">${settleScript(target)}`;
   if (BASE_TAG.test(out)) {
     out = out.replace(BASE_TAG, () => base);
   } else if (HEAD_TAG.test(out)) {
@@ -81,6 +82,18 @@ let lastOrigin: string | null = null;
 function framedTarget(request: Request, url: URL): URL | null {
   if (!lastOrigin || request.method !== "GET" || request.headers.get("sec-fetch-dest") !== "iframe") return null;
   return new URL(`${url.pathname}${url.search}`, lastOrigin);
+}
+
+/** What belongs to one connection, or tells the app that the editor is asking. */
+const OWN_REQUEST_HEADERS = /^(?:host|connection|origin|referer|accept-encoding|content-length|upgrade-insecure-requests|sec-.*)$/;
+/** What only holds for the connection to the app, or would keep the editor from showing and reading the page. */
+const OWN_RESPONSE_HEADERS =
+  /^(?:connection|keep-alive|transfer-encoding|content-encoding|content-length|content-security-policy.*|x-frame-options|cross-origin-.*|strict-transport-security|clear-site-data|location)$/;
+
+function headersWithout(headers: Headers, left: RegExp): Headers {
+  const kept = new Headers(headers);
+  for (const name of [...headers.keys()]) if (left.test(name)) kept.delete(name);
+  return kept;
 }
 
 let bridgeBundle: { js: string; at: number } | null = null;
@@ -127,23 +140,27 @@ export async function handleLiveRequest(request: Request): Promise<Response | nu
     return new Response("Only http(s) URLs on this machine can be proxied", { status: 400 });
   }
 
+  if (request.method !== "GET" && request.method !== "HEAD") return new Response("Only reading goes through the editor", { status: 405 });
+
   try {
-    const upstream = await fetch(target, { redirect: "follow", headers: { accept: request.headers.get("accept") ?? "*/*" } });
-    const final = new URL(upstream.url || target.href);
-    final.hash ||= target.hash;
-    if (!isLoopbackHostname(final.hostname)) throw new Error(`redirected off this machine to ${final.hostname}`);
-    const type = upstream.headers.get("content-type") ?? "";
-    if (type.includes("text/html")) lastOrigin = final.origin;
-    if (!type.includes("text/html")) {
-      return new Response(upstream.body, {
-        status: upstream.status,
-        headers: { "content-type": type || "application/octet-stream", "cache-control": "no-store" },
-      });
+    const upstream = await fetch(target, { method: request.method, redirect: "manual", headers: headersWithout(request.headers, OWN_REQUEST_HEADERS) });
+    const headers = headersWithout(upstream.headers, OWN_RESPONSE_HEADERS);
+    headers.set("cache-control", "no-store");
+    const moved = upstream.status >= 300 && upstream.status < 400 ? upstream.headers.get("location") : null;
+    if (moved) {
+      const next = new URL(moved, target);
+      if (!isLoopbackHostname(next.hostname)) throw new Error(`redirected off this machine to ${next.hostname}`);
+      next.hash ||= target.hash;
+      // The browser follows, so that it has the cookies of this answer by then.
+      headers.set("location", `${PROXY_PATH}?url=${encodeURIComponent(next.href)}`);
+      return new Response(null, { status: upstream.status, headers });
     }
-    return new Response(rewriteLiveHtml(await upstream.text(), final), {
-      status: 200,
-      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
-    });
+    const type = upstream.headers.get("content-type") ?? "application/octet-stream";
+    headers.set("content-type", type);
+    if (!type.includes("text/html")) return new Response(upstream.body, { status: upstream.status, headers });
+    lastOrigin = target.origin;
+    headers.set("content-type", "text/html; charset=utf-8");
+    return new Response(rewriteLiveHtml(await upstream.text(), target), { status: 200, headers });
   } catch (error) {
     return new Response(errorPage(target, error), {
       status: 502,
