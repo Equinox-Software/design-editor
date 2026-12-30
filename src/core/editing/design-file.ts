@@ -19,5 +19,5 @@ export async function readDesignFile(name: string, text: string): Promise<Design
   if (!isFormFile(name)) return parseWithLibraries(text, null, async () => null);
   const bundle = readJsonFormsBundle(JSON.parse(text) as unknown);
   if (!bundle) throw new Error("no ui schema in that JSON - expected one, or a { uiSchema, dataSchema } bundle");
-  return importJsonForms(bundle.uiSchema, bundle.dataSchema, designNameOf(name) || "JSONForms", bundle.messages, bundle.formatVersion);
+  return importJsonForms(bundle.uiSchema, bundle.dataSchema, designNameOf(name) || "JSONForms", bundle.messages, bundle.formatVersion, bundle.envelope);
 }

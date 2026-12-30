@@ -28,8 +28,8 @@ function issueLines(ui: JsonFormsElement, data: unknown): string[] {
 }
 
 export function importForm(uiSchema: unknown, dataSchema?: unknown, name?: string): string {
-  const { uiSchema: ui, dataSchema: data, messages, formatVersion } = formArgs(uiSchema, dataSchema);
-  const doc = importJsonForms(ui, data, name || "JSONForms", messages, formatVersion);
+  const { uiSchema: ui, dataSchema: data, messages, formatVersion, envelope } = formArgs(uiSchema, dataSchema);
+  const doc = importJsonForms(ui, data, name || "JSONForms", messages, formatVersion, envelope);
   const count = countElements(ui);
   return [`imported ${count.elements} element(s), ${count.controls} control(s)`, ...issueLines(ui, data), "", serializeDesign(doc)].join("\n");
 }

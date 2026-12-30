@@ -24,6 +24,6 @@ export async function convertForm(shell: Shell, input: string, json: unknown, { 
   const dataSchema = dataPath === undefined ? bundle.dataSchema : await readDataSchema(shell, dataPath);
   const messages = messagesPath === undefined ? bundle.messages : parseMessages(messagesPath, await readText(shell, messagesPath));
   const name = values.get("name") ?? (basename(input).replace(/(?:\.ui)?\.json$/i, "") || "JSONForms");
-  const doc = importJsonForms(bundle.uiSchema, dataSchema, name, messages, bundle.formatVersion);
+  const doc = importJsonForms(bundle.uiSchema, dataSchema, name, messages, bundle.formatVersion, bundle.envelope);
   await writeOutput(shell, values.get("out"), serializeDesign(doc));
 }

@@ -4,7 +4,7 @@ import type { DesignDoc, JsonFormsElement } from "../design/model.ts";
 import { LAYOUT_TYPES, type Messages } from "./controls.ts";
 import { boundElements } from "./nodes.ts";
 import { isObject } from "./schema.ts";
-import { modulePages } from "./ui-module.ts";
+import { isUiModule, modulePages } from "./ui-module.ts";
 
 /**
  * The ui schema the design stands for. Unbound layers are decoration and are
@@ -52,6 +52,8 @@ export interface JsonFormsBundle {
   messages?: Messages;
   /** Only server-driven modules have one. */
   formatVersion?: number;
+  /** Only for a module file with keys that Slate does not know, or in an order of its own. */
+  envelope?: Record<string, unknown>;
 }
 
 /** A server-driven module the way its service publishes it. */
@@ -60,6 +62,22 @@ export interface UiModuleFile {
   schema: unknown;
   uischema: JsonFormsElement;
   messages?: Messages;
+  [key: string]: unknown;
+}
+
+const MODULE_KEYS = ["formatVersion", "schema", "uischema", "messages"];
+const OTHER_NAMES: Record<string, string> = { uiSchema: "uischema", ui: "uischema", dataSchema: "schema", data: "schema" };
+
+/** What the design does not hold of a module file; undefined when Slate would write the same keys anyway. */
+function envelopeOf(file: Record<string, unknown>): Record<string, unknown> | undefined {
+  const envelope: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(file)) {
+    const key = OTHER_NAMES[name] ?? name;
+    envelope[key] = MODULE_KEYS.includes(key) ? null : value;
+  }
+  const hasMessages = isObject(file.messages) && Object.keys(file.messages).length > 0;
+  const written = MODULE_KEYS.filter((key) => key !== "messages" || hasMessages);
+  return Object.keys(envelope).join() === written.join() ? undefined : envelope;
 }
 
 /**
@@ -81,6 +99,8 @@ export function readJsonFormsBundle(value: unknown): JsonFormsBundle | null {
     for (const [key, text] of Object.entries(value.messages)) if (typeof text === "string") messages[key] = text;
     if (Object.keys(messages).length > 0) bundle.messages = messages;
   }
+  const envelope = isUiModule(bundle.uiSchema) ? envelopeOf(value) : undefined;
+  if (envelope) bundle.envelope = envelope;
   return bundle;
 }
 
@@ -93,7 +113,11 @@ export function exportJsonFormsBundle(doc: DesignDoc): JsonFormsBundle | UiModul
   if (!uiSchema) return null;
   const { dataSchema, messages, module } = doc.jsonforms ?? {};
   const texts = messages && Object.keys(messages).length > 0 ? { messages } : {};
-  if (module) return { formatVersion: module.formatVersion, schema: dataSchema ?? {}, uischema: uiSchema, ...texts };
+  if (module) {
+    const { envelope = {}, formatVersion } = module;
+    const emptyTexts = "messages" in envelope ? { messages: {} } : {};
+    return { ...envelope, formatVersion, schema: dataSchema ?? {}, uischema: uiSchema, ...emptyTexts, ...texts };
+  }
   return { uiSchema, ...(dataSchema === undefined ? {} : { dataSchema }), ...texts };
 }
 

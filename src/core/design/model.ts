@@ -118,6 +118,8 @@ export interface UiModuleMeta {
   formatVersion: number;
   /** The element around the pages, without them. */
   navigation: JsonFormsElement;
+  /** Every key of the file in its order, with null for the ones the design holds itself. */
+  envelope?: Record<string, unknown>;
 }
 
 /** Document-level JSONForms state that is not part of the visual tree. */

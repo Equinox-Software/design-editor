@@ -3,7 +3,7 @@
 import { mastersOf } from "../components/instances.ts";
 import { commentLines } from "./comment-block.ts";
 import type { DesignDoc } from "../design/model.ts";
-import { escapeQuoted, formatNumber, requirementLine, stableJson, storyLines } from "./text.ts";
+import { escapeQuoted, formatNumber, requirementLine, storyLines } from "./text.ts";
 import { walkNodes } from "../design/tree.ts";
 import { serializeNode } from "./layer-writer.ts";
 
@@ -35,7 +35,7 @@ function formSections({ jsonforms }: DesignDoc): string[][] {
           "}",
         ],
     module ? [`jf-module ${JSON.stringify(module)}`] : [],
-    messages && Object.keys(messages).length > 0 ? [`jf-messages ${stableJson(messages)}`] : [],
+    messages && Object.keys(messages).length > 0 ? [`jf-messages ${JSON.stringify(messages)}`] : [],
   ];
 }
 

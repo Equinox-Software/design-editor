@@ -128,8 +128,15 @@ function buildNode(element: JsonFormsElement, dataSchema?: unknown, messages?: M
  * The data schema is kept on the document so controls can be previewed and
  * scopes checked later.
  */
-export function importJsonForms(uiSchema: unknown, dataSchema?: unknown, name = "JSONForms", messages?: Messages, formatVersion?: number): DesignDoc {
-  if (isUiModule(uiSchema)) return importUiModule(uiSchema, dataSchema, name, messages, formatVersion);
+export function importJsonForms(
+  uiSchema: unknown,
+  dataSchema?: unknown,
+  name = "JSONForms",
+  messages?: Messages,
+  formatVersion?: number,
+  envelope?: Record<string, unknown>,
+): DesignDoc {
+  if (isUiModule(uiSchema)) return importUiModule(uiSchema, dataSchema, name, messages, formatVersion, envelope);
   const elements = (Array.isArray(uiSchema) ? uiSchema : [uiSchema]).filter(
     (element): element is JsonFormsElement => isObject(element) && typeof element.type === "string",
   );

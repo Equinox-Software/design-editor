@@ -13,6 +13,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### Fixed
 
+- **Server-driven modules** keep the keys of their file that Slate does not know, and the order of their messages.
 - **`slate fmt`** kept nothing of what copies change when their component comes from another file.
 - **What a copy changes** is no longer lost when its library cannot be read, and neither is a screen name on a copy.
 

@@ -87,7 +87,8 @@ left. `samples/items-module.json` is an example.
   screen becomes a page when you bind it as `Category`. Links of row actions and
   searches follow the routes in their options, so change those there.
 - **Export** with **Download bundle** or `slate convert module.slate`. The file has the same
-  format as the one the service publishes. Screens that are not bound as a page, and further states of a page, are left out.
+  format as the one the service publishes: other keys of the file, the order of its keys and the order of its
+  messages stay as they were. Screens that are not bound as a page, and further states of a page, are left out.
 - **Checks** also find routes without a page, duplicate ids and routes, columns and
   placeholders without a field, and resources that have no link they are loaded from.
 

@@ -27,7 +27,7 @@ const sample = (): ModuleFile => JSON.parse(source) as ModuleFile;
 
 function open(file: ModuleFile = sample()): DesignDoc {
   const bundle = readJsonFormsBundle(file)!;
-  return importJsonForms(bundle.uiSchema, bundle.dataSchema, "Items", bundle.messages, bundle.formatVersion);
+  return importJsonForms(bundle.uiSchema, bundle.dataSchema, "Items", bundle.messages, bundle.formatVersion, bundle.envelope);
 }
 
 const exported = (doc: DesignDoc): ModuleFile => exportJsonFormsBundle(doc) as unknown as ModuleFile;
@@ -69,6 +69,26 @@ describe("a server-driven module as a design", () => {
   test("comes back unchanged, also from its .slate file", () => {
     expect(exported(open())).toEqual(sample());
     expect(exported(parseDesign(serializeDesign(open())))).toEqual(sample());
+  });
+
+  test("keeps the keys of the file that Slate does not know, and the order of all keys and messages", () => {
+    const { formatVersion, schema, uischema } = sample();
+    const messages = { "search.title": "Search", "item.title": "Item", another: "Another" };
+    const text = JSON.stringify({ id: "items", messages, uischema, service: { version: "2.1", scopes: ["read"] }, schema, formatVersion });
+    const doc = open(JSON.parse(text) as ModuleFile);
+    const slate = serializeDesign(doc);
+    expect(JSON.stringify(exported(doc))).toBe(text);
+    expect(JSON.stringify(exported(parseDesign(slate)))).toBe(text);
+    expect(serializeDesign(parseDesign(slate))).toBe(slate);
+
+    delete doc.jsonforms!.messages;
+    expect(exported(doc)).toMatchObject({ id: "items", messages: {} });
+  });
+
+  test("an empty list of messages stays, and a file with the usual keys needs no note about them", () => {
+    const file = { ...sample(), messages: {} };
+    expect(JSON.stringify(exported(parseDesign(serializeDesign(open(file)))))).toBe(JSON.stringify(file));
+    expect(serializeDesign(open())).not.toContain("envelope");
   });
 
   test("keeps the format version and unknown options", () => {

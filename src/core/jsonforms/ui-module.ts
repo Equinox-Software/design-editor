@@ -185,6 +185,7 @@ export function importUiModule(
   name: string,
   messages?: Messages,
   formatVersion: number = FORMAT_VERSION,
+  envelope?: Record<string, unknown>,
 ): DesignDoc {
   const elements = readElements(uiSchema);
   if (elements.length === 0) throw new Error("the module has no pages");
@@ -192,7 +193,7 @@ export function importUiModule(
   doc.jsonforms = {
     ...(dataSchema === undefined ? {} : { dataSchema }),
     ...(messages && Object.keys(messages).length > 0 ? { messages } : {}),
-    module: { formatVersion, navigation: stripElements(uiSchema) },
+    module: { formatVersion, navigation: stripElements(uiSchema), ...(envelope ? { envelope } : {}) },
   };
   doc.root = elements.map((element, index) => createPage(element, { dataSchema, messages, isReadonly: true }, index === 0));
   refreshUiModule(doc);
