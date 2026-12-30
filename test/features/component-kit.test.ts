@@ -45,12 +45,6 @@ test("the kit follows the framework, finds by name and says what is not there", 
 
 test("switching the framework warns about what the designs use and what the Library loses", async () => {
   const { confirmFrameworkChange } = await import("../../src/app/framework-switch.ts");
-  Object.assign(window.HTMLDialogElement.prototype, {
-    showModal() {},
-    close(this: HTMLElement) {
-      this.dispatchEvent(new window.Event("close"));
-    },
-  });
   const editor = new Editor(createDoc());
   editor.doc.root.push(createNode("frame", { name: "Home", children: [createNode("frame", { name: "Steps to pay", component: "stepper" })] }));
   editor.file = { project: "shop", path: "a.slate", version: null, saved: null };
