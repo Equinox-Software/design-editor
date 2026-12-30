@@ -1,7 +1,8 @@
 // The styles of the element picked in the live page, and the list of all changes.
 
 import { m } from "../../paraglide/messages.js";
-import { LIVE_STYLE_GROUPS, type LiveElementInfo, type LiveOverride } from "../../shared/live-protocol.ts";
+import { LIVE_STYLE_GROUPS, type LiveElementInfo, type LiveOverride, type LiveStyleProp } from "../../shared/live-protocol.ts";
+import { button, el } from "../../ui/dom.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
 
 /** "#rrggbb" for a CSS color the color input understands, else null. */
@@ -36,10 +37,114 @@ export interface StylePanel {
   clear(): void;
 }
 
-export function createStylePanel(
-  elements: StylePanelElements,
-  changes: { apply(prop: string, value: string): void; clear(prop: string, selector?: string): void },
-): StylePanel {
+interface StyleChanges {
+  apply(prop: string, value: string): void;
+  clear(prop: string, selector?: string): void;
+}
+
+const clearButton = (title: string, clear: () => void): HTMLButtonElement =>
+  button(
+    "live-clear bg-transparent text-muted cursor-pointer text-base leading-none py-0.5 px-1 rounded-sm hover:text-error hover:bg-base-200",
+    "×",
+    clear,
+    title,
+  );
+
+function textInput(label: { placeholder: string; name?: string }): HTMLInputElement {
+  const input = el("input", "input input-xs");
+  input.type = "text";
+  input.placeholder = label.placeholder;
+  input.spellcheck = false;
+  if (label.name) input.setAttribute("aria-label", label.name);
+  return input;
+}
+
+/** The picked element: its tag, size and path. */
+function describe(info: LiveElementInfo): HTMLElement[] {
+  const head = el(
+    "div",
+    "flex items-baseline justify-between gap-2 text-base-content font-mono text-sm [&_strong]:font-semibold [&_strong]:overflow-hidden [&_strong]:text-ellipsis [&_strong]:whitespace-nowrap",
+  );
+  head.append(
+    el("strong", "", `<${info.tag}${info.id ? `#${info.id}` : ""}${info.classes.map((name) => `.${name}`).join("")}>`),
+    el("span", "flex-none text-muted text-xs", `${Math.round(info.rect.w)} × ${Math.round(info.rect.h)}`),
+  );
+  const path = el("code", "block mt-0.5 text-primary font-mono text-xs truncate", info.selector);
+  path.title = info.text;
+  return [head, path];
+}
+
+/** One property of the picked element. The input stays empty and shows the computed value until it is changed. */
+function styleRow(
+  { prop, label, kind }: LiveStyleProp,
+  computed: string,
+  override: LiveOverride | undefined,
+  selector: string,
+  changes: StyleChanges,
+): HTMLElement {
+  const row = el(
+    "div",
+    "grid grid-cols-[82px_minmax(0,1fr)_auto_auto] items-center gap-1.25 py-px px-0 [&_label]:text-xs [&_label]:text-muted [&_label]:overflow-hidden [&_label]:text-ellipsis [&_label]:whitespace-nowrap [&_input[type=text]]:font-mono [&_input[type=color]]:size-5 [&_input[type=color]]:p-0 [&_input[type=color]]:border [&_input[type=color]]:border-base-300 [&_input[type=color]]:rounded-sm [&_input[type=color]]:bg-transparent",
+  );
+  row.dataset.prop = prop;
+  const input = textInput({ placeholder: computed || "auto" });
+  input.value = override?.value ?? "";
+  input.addEventListener("input", () => changes.apply(prop, input.value));
+  row.append(el("label", "", label), input);
+  if (kind === "color") {
+    const swatch = el("input");
+    swatch.type = "color";
+    swatch.value = toHexColor(override?.value ?? computed) ?? "#000000";
+    swatch.addEventListener("input", () => {
+      input.value = swatch.value;
+      changes.apply(prop, swatch.value);
+    });
+    row.appendChild(swatch);
+  }
+  const clear = clearButton(m.live_style_clear({ property: prop }), () => changes.clear(prop, selector));
+  clear.classList.toggle("hidden", !override);
+  row.appendChild(clear);
+  return row;
+}
+
+/** Sets a property that has no row. */
+function customStyleForm(changes: StyleChanges): HTMLFormElement {
+  const form = el("form", "[&_input]:font-mono grid grid-cols-[1fr_1fr_auto] gap-1.25 mt-3");
+  const prop = textInput({ placeholder: m.live_property(), name: m.live_property_label() });
+  const value = textInput({ placeholder: m.live_value(), name: m.live_value_label() });
+  const add = el("button", "btn btn-outline btn-xs");
+  add.type = "submit";
+  showGlyph(add, "check", m.live_style_set());
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = prop.value.trim();
+    if (!name) return;
+    changes.apply(name, value.value.trim());
+    prop.value = "";
+    value.value = "";
+  });
+  form.append(prop, value, add);
+  return form;
+}
+
+function overrideGroup(selector: string, overrides: LiveOverride[], changes: StyleChanges): HTMLElement {
+  const group = el("div", "live-override-group mb-2");
+  group.append(el("code", "block mb-0.5 text-primary font-mono text-xs truncate", selector));
+  for (const { prop, value } of overrides) {
+    const chip = el(
+      "div",
+      "live-override flex items-center justify-between gap-1.5 py-px px-0 font-mono text-xs text-base-content [&_span]:overflow-hidden [&_span]:text-ellipsis [&_span]:whitespace-nowrap",
+    );
+    chip.append(
+      el("span", "", `${prop}: ${value}`),
+      clearButton(m.live_change_remove(), () => changes.clear(prop, selector)),
+    );
+    group.append(chip);
+  }
+  return group;
+}
+
+export function createStylePanel(elements: StylePanelElements, changes: StyleChanges): StylePanel {
   let selection: { info: LiveElementInfo; styles: Record<string, string> } | null = null;
   let applied: LiveOverride[] = [];
   const rows = new Map<string, HTMLElement>();
@@ -59,82 +164,12 @@ export function createStylePanel(
   const renderOverrides = (): void => {
     elements.copyCss.disabled = applied.length === 0;
     elements.resetAll.disabled = applied.length === 0;
-    elements.overrides.replaceChildren();
-    if (applied.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "empty-note pt-0.5 pb-1.5 px-1.5 text-muted text-sm leading-[1.5]";
-      empty.textContent = m.live_no_changes();
-      elements.overrides.appendChild(empty);
-      return;
-    }
-    const groups = new Map<string, LiveOverride[]>();
-    for (const override of applied) {
-      const list = groups.get(override.selector) ?? [];
-      list.push(override);
-      groups.set(override.selector, list);
-    }
-    for (const [selector, list] of groups) {
-      const group = document.createElement("div");
-      group.className = "live-override-group mb-2";
-      const title = document.createElement("code");
-      title.className = "block mb-0.5 text-primary font-mono text-xs truncate";
-      title.textContent = selector;
-      group.appendChild(title);
-      for (const override of list) {
-        const chip = document.createElement("div");
-        chip.className =
-          "live-override flex items-center justify-between gap-1.5 py-px px-0 font-mono text-xs text-base-content [&_span]:overflow-hidden [&_span]:text-ellipsis [&_span]:whitespace-nowrap";
-        const declaration = document.createElement("span");
-        declaration.textContent = `${override.prop}: ${override.value}`;
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.className =
-          "live-clear bg-transparent text-muted cursor-pointer text-base leading-none py-0.5 px-1 rounded-sm hover:text-error hover:bg-base-200";
-        remove.textContent = "×";
-        remove.title = m.live_change_remove();
-        remove.addEventListener("click", () => changes.clear(override.prop, override.selector));
-        chip.append(declaration, remove);
-        group.appendChild(chip);
-      }
-      elements.overrides.appendChild(group);
-    }
-  };
-
-  const styleRow = (prop: string, label: string, kind: string | undefined, computed: string): HTMLElement => {
-    const override = overriddenFor(prop);
-    const row = document.createElement("div");
-    row.className =
-      "grid grid-cols-[82px_minmax(0,1fr)_auto_auto] items-center gap-1.25 py-px px-0 [&_label]:text-xs [&_label]:text-muted [&_label]:overflow-hidden [&_label]:text-ellipsis [&_label]:whitespace-nowrap [&_input[type=text]]:font-mono [&_input[type=color]]:size-5 [&_input[type=color]]:p-0 [&_input[type=color]]:border [&_input[type=color]]:border-base-300 [&_input[type=color]]:rounded-sm [&_input[type=color]]:bg-transparent";
-    row.dataset.prop = prop;
-    const name = document.createElement("label");
-    name.textContent = label;
-    const input = document.createElement("input");
-    input.className = "input input-xs";
-    input.type = "text";
-    input.spellcheck = false;
-    input.value = override?.value ?? "";
-    input.placeholder = computed || "auto";
-    input.addEventListener("input", () => changes.apply(prop, input.value));
-    row.append(name, input);
-    if (kind === "color") {
-      const swatch = document.createElement("input");
-      swatch.type = "color";
-      swatch.value = toHexColor(override?.value ?? computed) ?? "#000000";
-      swatch.addEventListener("input", () => {
-        input.value = swatch.value;
-        changes.apply(prop, swatch.value);
-      });
-      row.appendChild(swatch);
-    }
-    const clear = document.createElement("button");
-    clear.type = "button";
-    clear.className = "live-clear bg-transparent text-muted cursor-pointer text-base leading-none py-0.5 px-1 rounded-sm hover:text-error hover:bg-base-200";
-    clear.textContent = "×";
-    clear.title = m.live_style_clear({ property: prop });
-    clear.classList.toggle("hidden", !override);
-    clear.addEventListener("click", () => changes.clear(prop, selection?.info.selector));
-    row.appendChild(clear);
-    return row;
+    const groups = Map.groupBy(applied, ({ selector }) => selector);
+    elements.overrides.replaceChildren(
+      ...(applied.length === 0
+        ? [el("div", "empty-note pt-0.5 pb-1.5 px-1.5 text-muted text-sm leading-[1.5]", m.live_no_changes())]
+        : [...groups].map(([selector, overrides]) => overrideGroup(selector, overrides, changes))),
+    );
   };
 
   const renderSelection = (): void => {
@@ -145,62 +180,13 @@ export function createStylePanel(
       return;
     }
     const { info, styles } = selection;
-    elements.selection.replaceChildren();
-    const head = document.createElement("div");
-    head.className =
-      "flex items-baseline justify-between gap-2 text-base-content font-mono text-sm [&_strong]:font-semibold [&_strong]:overflow-hidden [&_strong]:text-ellipsis [&_strong]:whitespace-nowrap";
-    const tag = document.createElement("strong");
-    tag.textContent = `<${info.tag}${info.id ? `#${info.id}` : ""}${info.classes.map((name) => `.${name}`).join("")}>`;
-    const meta = document.createElement("span");
-    meta.className = "flex-none text-muted text-xs";
-    meta.textContent = `${Math.round(info.rect.w)} × ${Math.round(info.rect.h)}`;
-    head.append(tag, meta);
-    const path = document.createElement("code");
-    path.className = "block mt-0.5 text-primary font-mono text-xs truncate";
-    path.textContent = info.selector;
-    path.title = info.text;
-    elements.selection.append(head, path);
-
-    for (const group of LIVE_STYLE_GROUPS) {
-      const title = document.createElement("div");
-      title.className = "mt-2.5 mb-1 mx-0 text-base-content text-sm font-semibold";
-      title.textContent = group.title;
-      elements.controls.appendChild(title);
-      for (const prop of group.props) {
-        const row = styleRow(prop.prop, prop.label, prop.kind, styles[prop.prop] ?? "");
-        rows.set(prop.prop, row);
-        elements.controls.appendChild(row);
-      }
+    elements.selection.replaceChildren(...describe(info));
+    for (const { title, props } of LIVE_STYLE_GROUPS) {
+      for (const property of props)
+        rows.set(property.prop, styleRow(property, styles[property.prop] ?? "", overriddenFor(property.prop), info.selector, changes));
+      elements.controls.append(el("div", "mt-2.5 mb-1 mx-0 text-base-content text-sm font-semibold", title), ...props.map(({ prop }) => rows.get(prop)!));
     }
-
-    const custom = document.createElement("form");
-    custom.className = "[&_input]:font-mono grid grid-cols-[1fr_1fr_auto] gap-1.25 mt-3";
-    const propInput = document.createElement("input");
-    propInput.className = "input input-xs";
-    propInput.type = "text";
-    propInput.placeholder = m.live_property();
-    propInput.spellcheck = false;
-    propInput.setAttribute("aria-label", m.live_property_label());
-    const valueInput = document.createElement("input");
-    valueInput.className = "input input-xs";
-    valueInput.type = "text";
-    valueInput.placeholder = m.live_value();
-    valueInput.spellcheck = false;
-    valueInput.setAttribute("aria-label", m.live_value_label());
-    const add = document.createElement("button");
-    add.type = "submit";
-    add.className = "btn btn-outline btn-xs";
-    showGlyph(add, "check", m.live_style_set());
-    custom.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const prop = propInput.value.trim();
-      if (!prop) return;
-      changes.apply(prop, valueInput.value.trim());
-      propInput.value = "";
-      valueInput.value = "";
-    });
-    custom.append(propInput, valueInput, add);
-    elements.controls.appendChild(custom);
+    elements.controls.append(customStyleForm(changes));
   };
 
   return {
