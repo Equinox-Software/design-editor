@@ -182,7 +182,8 @@ describe.skipIf(!binary)("the live view in a browser", () => {
        <b class="must">City</b><style>.must::after { content: " *" }</style>`,
     );
     const texts = textsOf(captured);
-    expect(texts.find(({ text }) => text === "Name")?.fontSize).toBe(12);
+    // The page only tells whole pixels, so the scale is as exact as the width of the text allows.
+    expect(texts.find(({ text }) => text === "Name")!.fontSize!).toBeCloseTo(12, 0);
     expect(texts.find(({ text }) => text?.startsWith("A name"))).toMatchObject({ text: expect.stringMatching(/^A name.*…$/), w: 90 });
     expect(texts.find(({ text }) => text === "Overdue")?.color).toBe("#FF0000");
     const [city, star] = [texts.find(({ text }) => text === "City")!, texts.find(({ text }) => text === "*")!];
