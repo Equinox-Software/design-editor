@@ -2,11 +2,11 @@ import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import { createDoc, createNode, type DesignDoc } from "../../src/core/design/model.ts";
 import { Editor, type Tool } from "../../src/core/editing/state.ts";
-import { linkOf } from "../../src/core/flow/flow.ts";
 import { pickLayer } from "../../src/canvas/pick-layer.ts";
 import { commitTextEdit } from "../../src/canvas/text-editing.ts";
 import { zoomAt } from "../../src/canvas/actions.ts";
 import { findNode } from "../../src/core/design/tree.ts";
+import { linkOf } from "../../src/core/flow/links.ts";
 
 const { attachInteractions } = await import("../../src/canvas/interaction.ts");
 

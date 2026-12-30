@@ -1,12 +1,15 @@
 // Tools for screens and the links between them.
 
-import { DEFAULT_STATE, flowSummary, flowToJson, flowToMermaid, linksOf, readFlow, screenIdOf, screenStateOf, setLinks } from "../src/core/flow/flow.ts";
+import { flowSummary, readFlow } from "../src/core/flow/flow.ts";
 import type { DesignDoc } from "../src/core/design/model.ts";
 import { bpmnXml } from "../src/exchange/diagrams/bpmn.ts";
 import { screenMapOf } from "../src/exchange/diagrams/screen-map.ts";
 import { boolArg, optionalText, requiredText } from "./args.ts";
 import { change, loadDesign, nodeAt, withDesign } from "./design-source.ts";
 import { DESIGN_INPUT, EDIT_INPUT, type Tool } from "./tool.ts";
+import { DEFAULT_STATE, screenIdOf, screenStateOf } from "../src/core/flow/screens.ts";
+import { flowToJson, flowToMermaid } from "../src/core/flow/flow-export.ts";
+import { linksOf, setLinks } from "../src/core/flow/links.ts";
 
 export function flowOverview(doc: DesignDoc): string {
   const report = readFlow(doc);

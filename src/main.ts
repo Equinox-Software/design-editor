@@ -55,9 +55,7 @@ import { greetWithNews, type News, readNews, showWhatsNew } from "./app/greeting
 import { renderCanvas, type CanvasRefs } from "./canvas/canvas.ts";
 import { attachInteractions } from "./canvas/interaction.ts";
 import { loadDevices } from "./core/design/devices.ts";
-import type { CheckFinding } from "./core/checks/checks.ts";
 import { focusRings, focusStops } from "./core/checks/accessibility-preview.ts";
-import { addScreen } from "./core/flow/flow.ts";
 import { loadOwnFont } from "./core/design/fonts.ts";
 import { icons } from "./core/icons/icons.ts";
 import type { IconRef } from "./core/design/model.ts";
@@ -85,6 +83,8 @@ import { keys } from "./ui/shortcut-label.ts";
 import { installTooltips } from "./ui/tooltip.ts";
 import { localizeShell } from "./app/shell/shell-i18n.ts";
 import { findNode } from "./core/design/tree.ts";
+import { addScreen } from "./core/flow/screens.ts";
+import type { CheckFinding } from "./core/checks/findings.ts";
 
 localizeShell();
 applyLanguageToDocument();

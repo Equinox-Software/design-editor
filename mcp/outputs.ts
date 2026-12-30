@@ -1,8 +1,7 @@
 // Tools that turn a design into something else: pictures, texts and a report of its problems.
 
-import { designChecks, formatChecks } from "../src/core/checks/checks.ts";
+import { designChecks } from "../src/core/checks/checks.ts";
 import type { DesignDoc } from "../src/core/design/model.ts";
-import { exportI18n } from "../src/core/editing/edit.ts";
 import { mockFramesFor, renderMockImage } from "../src/exchange/image/export-image.ts";
 import { base64Png, renderScreenPng } from "../src/exchange/raster/raster.ts";
 import { loadIcons } from "../workspace/icons.ts";
@@ -10,6 +9,8 @@ import { expandHome } from "../workspace/paths.ts";
 import { boolArg, numberArg, optionalText } from "./args.ts";
 import { loadDesign } from "./design-source.ts";
 import { type Args, DESIGN_INPUT, type Tool, type ToolOutput } from "./tool.ts";
+import { formatChecks } from "../src/core/checks/findings.ts";
+import { exportI18n } from "../src/core/texts/message-files.ts";
 
 /**
  * SVG of the screens: all states side by side with their titles, or one state.

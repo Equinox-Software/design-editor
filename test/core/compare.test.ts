@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { applyLayerChange, compareDesigns, placeBeside, takeScreen } from "../../src/core/editing/compare.ts";
+import { compareDesigns } from "../../src/core/editing/compare.ts";
 import { summaryOf } from "../../src/features/versions/compare-view.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { createDoc, createNode, type DesignDoc } from "../../src/core/design/model.ts";
 import { findNode } from "../../src/core/design/tree.ts";
+import { applyLayerChange, placeBeside, takeScreen } from "../../src/core/editing/take-changes.ts";
 
 const PICTURE = "data:image/png;base64,AAAA";
 

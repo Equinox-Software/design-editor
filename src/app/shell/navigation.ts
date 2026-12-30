@@ -1,11 +1,11 @@
 // Going to a layer or a screen, from wherever it is named.
 
-import { findScreenFrame } from "../../core/flow/flow.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import type { Camera } from "./camera.ts";
 import { toast } from "../base/toast.ts";
 import type { Views } from "./views.ts";
 import { m } from "../base/i18n.ts";
+import { findScreenFrame } from "../../core/flow/screens.ts";
 
 export interface Navigation {
   /** Selects a layer and centers it on the canvas. */

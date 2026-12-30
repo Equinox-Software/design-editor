@@ -1,4 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { LAYOUT_LINES } from "../../src/core/format/layout-lines.ts";
+import { LOOK_LINES } from "../../src/core/format/look-lines.ts";
+import { ROLE_LINES } from "../../src/core/format/role-lines.ts";
+import { TEXT_LINES } from "../../src/core/format/text-lines.ts";
 import {
   checkJson,
   checkSlate,
@@ -217,12 +221,9 @@ describe(".slate", () => {
     expect(serializeDesign(parseDesign(tidy))).toBe(serializeDesign(parseDesign(messy)));
   });
 
-  test("knows exactly the properties the parser reads", async () => {
-    const source = await Bun.file(new URL("../../src/core/format/properties.ts", import.meta.url)).text();
-    const parser = source.slice(source.indexOf("switch (key)"));
-    const read = Array.from(parser.matchAll(/^ {4}case "([\w-]+)":/gm), ([, name]) => name);
-    expect(read.length).toBeGreaterThan(40);
-    expect(Object.keys(SLATE_PROPERTIES).sort()).toEqual(read.sort());
+  test("knows exactly the properties the parser reads", () => {
+    const read = Object.keys({ ...LOOK_LINES, ...LAYOUT_LINES, ...TEXT_LINES, ...ROLE_LINES });
+    expect(Object.keys(SLATE_PROPERTIES).sort()).toEqual([...read, "set"].sort());
   });
 
   test("leaves tokens alone that may come from a library", () => {

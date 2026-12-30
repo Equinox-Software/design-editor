@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { applyLayerChange } from "../../src/core/editing/compare.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { createDoc, createNode, type DesignDoc } from "../../src/core/design/model.ts";
 import type { CompareRequest } from "../../src/features/versions/compare-view.ts";
+import { applyLayerChange } from "../../src/core/editing/take-changes.ts";
 
 const window = new Window();
 Object.assign(globalThis, { window, document: window.document, ResizeObserver: window.ResizeObserver });

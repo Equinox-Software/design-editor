@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { createDoc, createNode } from "../../src/core/design/model.ts";
-import { findScreenFrame, flowSummary, flowToJson, flowToMermaid, readFlow, screenIdOf, screenOfNode, screenStateOf } from "../../src/core/flow/flow.ts";
+import { flowSummary, readFlow } from "../../src/core/flow/flow.ts";
+import { findScreenFrame, screenIdOf, screenOfNode, screenStateOf } from "../../src/core/flow/screens.ts";
+import { flowToJson, flowToMermaid } from "../../src/core/flow/flow-export.ts";
 
 function screen(name: string, extra: Parameters<typeof createNode>[1] = {}, children: ReturnType<typeof createNode>[] = []) {
   return createNode("frame", { name, ...extra, children });

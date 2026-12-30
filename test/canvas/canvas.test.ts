@@ -3,8 +3,9 @@ import { Window } from "../window.ts";
 import { renderCanvas, screenToWorld, worldToScreen, type CanvasRefs, type RenderOptions } from "../../src/canvas/canvas.ts";
 import { createDoc, createNode, type DesignDoc } from "../../src/core/design/model.ts";
 import { computeLayout } from "../../src/core/geometry/layout.ts";
-import { icons, parseIconSet } from "../../src/core/icons/icons.ts";
+import { icons } from "../../src/core/icons/icons.ts";
 import { join } from "node:path";
+import { parseIconSet } from "../../src/core/icons/icon-set.ts";
 
 const materialIcons = parseIconSet(
   new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "../..", "data", "icons-ic.json.gz")).bytes())),

@@ -3,11 +3,10 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { DesignDoc } from "../src/core/design/model.ts";
-import { exportI18n } from "../src/core/editing/edit.ts";
 import { exportJsonForms, exportJsonFormsBundle } from "../src/core/jsonforms/bundle.ts";
-import { messageFiles } from "../src/core/texts/translations.ts";
 import { loadDesign, pathIn, type Shell, writeOutput } from "./command.ts";
 import type { Options } from "./options.ts";
+import { exportI18n, messageFiles } from "../src/core/texts/message-files.ts";
 
 function formJson(form: object | null): string {
   if (!form) throw new Error("no layer in the design is bound to JSONForms");

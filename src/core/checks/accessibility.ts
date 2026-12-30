@@ -2,10 +2,10 @@
 // Pure data, no DOM.
 
 import { componentOf } from "../components/components.ts";
-import { linkOf, linksOf } from "../flow/flow.ts";
 import type { LayoutEntry } from "../geometry/layout.ts";
 import { textOfNode, type DesignNode } from "../design/model.ts";
 import { walkNodes } from "../design/tree.ts";
+import { linkOf, linksOf } from "../flow/links.ts";
 
 export type BarrierRule = "link-name" | "link-vague" | "link-same" | "picture-name" | "field-label";
 

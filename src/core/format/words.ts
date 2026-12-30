@@ -3,7 +3,7 @@
 import { COMPONENTS } from "../components/components.ts";
 import { DEVICES, type ImageFit, type NodeType, RESIZE_X, RESIZE_Y, type SizingMode, type StackAlign, type StackJustify } from "../design/model.ts";
 
-const NODE_TYPES: readonly NodeType[] = ["frame", "rect", "ellipse", "text", "icon", "image"];
+export const NODE_TYPES: readonly NodeType[] = ["frame", "rect", "ellipse", "text", "icon", "image"];
 export const SIZING_MODES: readonly SizingMode[] = ["fixed", "fill", "hug"];
 export const STACK_ALIGNS: readonly StackAlign[] = ["start", "center", "end", "stretch"];
 export const STACK_JUSTIFIES: readonly StackJustify[] = ["start", "center", "end", "between"];

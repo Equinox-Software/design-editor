@@ -2,13 +2,13 @@
 // transforms, fills, strokes and opacity are covered. Icons with gradients,
 // masks, clip paths or dashes are not drawn at all rather than drawn wrong.
 
-import type { IconGlyph } from "../../core/icons/icons.ts";
 import { multiply, parseTransform, transformPoint, type Affine } from "./affine.ts";
 import { fillCoverage } from "./fill-coverage.ts";
 import { pathContours } from "./path-contours.ts";
 import { parseCssColor, type Rgba } from "./raster-color.ts";
 import { strokeOutline } from "./stroke-outline.ts";
 import { parseXml, styleMap, type XmlNode } from "../image/xml.ts";
+import type { IconGlyph } from "../../core/icons/icon-set.ts";
 
 export interface IconPicture {
   x: number;

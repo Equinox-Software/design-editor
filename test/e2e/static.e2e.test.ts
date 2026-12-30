@@ -7,8 +7,8 @@ import { buildStatic } from "../../scripts/build-static.ts";
 import { listDocs } from "../../workspace/docs.ts";
 import { smokeServer } from "../../scripts/smoke.ts";
 import { readPublished } from "../../src/core/product/updates.ts";
-import { parseIconSet } from "../../src/core/icons/icons.ts";
 import { REPO_ROOT, serveStaticExport, type StaticHost } from "./e2e-utils.ts";
+import { parseIconSet } from "../../src/core/icons/icon-set.ts";
 
 setDefaultTimeout(60_000);
 

@@ -1,8 +1,9 @@
 // `slate check`: the design checks, for CI.
 
-import { designChecks, formatChecks, summarizeChecks } from "../src/core/checks/checks.ts";
+import { designChecks } from "../src/core/checks/checks.ts";
 import { type Command, loadDesign } from "./command.ts";
 import { parseOptions } from "./options.ts";
+import { formatChecks, summarizeChecks } from "../src/core/checks/findings.ts";
 
 export const check: Command = {
   usage: "  slate check <file.slate>... [--strict] [--json]",

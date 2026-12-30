@@ -1,6 +1,5 @@
 // Links that carry a whole design, compressed, in their address.
 
-import { screenIdOf, screenStateOf } from "../../core/flow/flow.ts";
 import { serializeDesign } from "../../core/format/serialize.ts";
 import type { DesignDoc } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
@@ -14,6 +13,7 @@ import { el } from "../../ui/dom.ts";
 import { createDialog } from "../../ui/dialog.ts";
 import { m } from "./i18n.ts";
 import { toast } from "./toast.ts";
+import { screenIdOf, screenStateOf } from "../../core/flow/screens.ts";
 
 function base64UrlEncode(bytes: Uint8Array): string {
   let binary = "";

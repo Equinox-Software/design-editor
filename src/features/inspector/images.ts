@@ -1,6 +1,6 @@
 // The picture or icon of the selected layer.
 
-import { DEFAULT_ICON, iconKey, iconLabel, iconName, icons, parseIconRef } from "../../core/icons/icons.ts";
+import { icons } from "../../core/icons/icons.ts";
 import { embedImage, IMAGE_URL, imageOf } from "../../core/design/image-embed.ts";
 import type { DesignNode, IconRef, ImageFit } from "../../core/design/model.ts";
 import { isMuiVariant, MUI_VARIANTS, muiIcon, muiNameOf, type MuiVariant } from "../../core/icons/mui-icons.ts";
@@ -13,6 +13,7 @@ import { updateSelected } from "./selection.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
 import { m } from "../../paraglide/messages.js";
 import { findNode, findParent } from "../../core/design/tree.ts";
+import { DEFAULT_ICON, iconKey, iconLabel, iconName, parseIconRef } from "../../core/icons/icon-ref.ts";
 
 const ICON_STYLES: Record<MuiVariant, () => string> = {
   filled: m.inspector_icon_filled,

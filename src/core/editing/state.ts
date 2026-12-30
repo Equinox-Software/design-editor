@@ -2,11 +2,11 @@
 // snapshot-based undo/redo. Everything else subscribes to it.
 
 import type { Comment, DesignDoc } from "../design/model.ts";
-import { followMasters, hasComponents, snapshotComponents, type ComponentsBefore } from "../components/instances.ts";
 import { computeLayout, updateLayout, type LayoutEntry } from "../geometry/layout.ts";
 import type { Guide, SnapKinds } from "../geometry/snap.ts";
 import type { DropPlace } from "./structure.ts";
-import { inferActionLabel, type HistoryItem } from "./history.ts";
+import { inferActionLabel } from "./history.ts";
+import { type HistoryItem, type Moment, type OpenFile, UndoHistory } from "./undo-history.ts";
 import { ENGLISH_STEPS, type StepTexts } from "./step-texts.ts";
 import type { Measurement } from "../geometry/measurements.ts";
 import { ownItems } from "../flow/requirements.ts";
@@ -15,27 +15,15 @@ import type { Look } from "../components/looks.ts";
 import { walkNodes } from "../design/tree.ts";
 import type { Bounds } from "../geometry/box.ts";
 import type { View } from "../geometry/camera.ts";
+import { followMasters, hasComponents, snapshotComponents, type ComponentsBefore } from "../components/follow-masters.ts";
 
 export type Tool = "select" | "hand" | "frame" | "rect" | "ellipse" | "text" | "icon" | "image" | "comment" | "link" | "tag";
 
-const MAX_HISTORY = 80;
-
-/** The project file a document belongs to. */
-export interface OpenFile {
-  project: string;
-  path: string;
-  /** Content hash the server last reported for the file; null when it has not been written yet. */
-  version: string | null;
-  /** Fingerprint of the design as it was last read or written; null when it never was. */
-  saved: string | null;
-}
-
-/** A document in the undo history, with the file and action label at the time. */
-interface HistoryStep {
+/** A step that was begun and is not finished yet, such as a drag. */
+interface PendingStep {
   doc: string;
-  file: OpenFile | null;
-  label: string;
-  time: number;
+  label: string | null;
+  components: ComponentsBefore | null;
 }
 
 export class Editor {
@@ -62,7 +50,6 @@ export class Editor {
   marquee: Bounds | null = null;
   showComments = true;
   snap: SnapKinds = { centers: true, edges: true };
-  /** How close, in screen pixels, a line has to come to be caught. */
   /** Layers tagged for the agent, numbered in this order. */
   tags: string[] = [];
   /** Epics, stories and requirements of the project, as far as they were loaded. */
@@ -72,6 +59,7 @@ export class Editor {
   linking: Reference | null = null;
   /** UI library whose component look the design is shown in. */
   look: Look = "design";
+  /** How close, in screen pixels, a line has to come to be caught. */
   snapDistance = 6;
   /** Pixels an arrow key moves a layer, without and with Shift. */
   nudge = { small: 1, big: 10 };
@@ -88,12 +76,8 @@ export class Editor {
   /** Root layers the change being announced stays within; null when it can be anywhere. */
   changedRoots: ReadonlySet<string> | null = null;
   private layoutCache: { doc: DesignDoc; revision: number; entries: Map<string, LayoutEntry> } | null = null;
-  /** Camera before the current space-pan, restored on release. */
-  private pendingSnapshot: string | null = null;
-  private pendingLabel: string | null = null;
-  private componentsBefore: ComponentsBefore | null = null;
-  private undoStack: HistoryStep[] = [];
-  private redoStack: HistoryStep[] = [];
+  private pending: PendingStep | null = null;
+  private steps = new UndoHistory();
   private listeners = new Set<() => void>();
 
   constructor(doc: DesignDoc) {
@@ -119,59 +103,50 @@ export class Editor {
 
   /** Captures the current document once, so a whole drag is one undo step. */
   beginHistory(label?: string): void {
-    if (this.pendingSnapshot !== null) return;
-    this.pendingSnapshot = JSON.stringify(this.doc);
-    this.pendingLabel = label ?? null;
-    this.componentsBefore = hasComponents(this.doc) ? snapshotComponents(this.doc) : null;
+    this.pending ??= { doc: JSON.stringify(this.doc), label: label ?? null, components: hasComponents(this.doc) ? snapshotComponents(this.doc) : null };
   }
 
   commitHistory(label?: string): void {
-    if (this.pendingSnapshot === null) return;
-    const before = this.pendingSnapshot;
-    let current = JSON.stringify(this.doc);
+    const { pending } = this;
+    if (!pending) return;
     let restored = 0;
-    if (before !== current && (this.componentsBefore || hasComponents(this.doc))) {
-      ({ restored } = followMasters(this.doc, this.componentsBefore ?? { masters: new Map(), copies: new Map() }));
-      current = JSON.stringify(this.doc);
+    let isChanged = pending.doc !== JSON.stringify(this.doc);
+    if (isChanged && (pending.components || hasComponents(this.doc))) {
+      ({ restored } = followMasters(this.doc, pending.components ?? { masters: new Map(), copies: new Map() }));
       this.docRevision += 1;
+      isChanged = pending.doc !== JSON.stringify(this.doc);
     }
-    if (before !== current) {
-      let actionLabel = label ?? this.pendingLabel;
-      if (!actionLabel) {
-        try {
-          actionLabel = inferActionLabel(JSON.parse(before) as DesignDoc, this.doc, this.stepTexts);
-        } catch {
-          actionLabel = this.stepTexts.editedDesign();
-        }
-      }
-      this.remember({ doc: before, file: this.file, label: actionLabel, time: Date.now() });
+    if (isChanged) {
+      const given = label ?? pending.label;
+      this.steps.remember(
+        { doc: pending.doc, file: this.file },
+        given || this.inferLabel(JSON.parse(pending.doc) as DesignDoc, this.doc, this.stepTexts.editedDesign),
+      );
     }
-    this.pendingSnapshot = null;
-    this.pendingLabel = null;
-    this.componentsBefore = null;
+    this.pending = null;
     if (restored > 0) this.onRestored(restored);
   }
 
-  private remember(step: HistoryStep): void {
-    this.undoStack.push(step);
-    if (this.undoStack.length > MAX_HISTORY) this.undoStack.shift();
-    this.redoStack = [];
+  private inferLabel(before: DesignDoc, after: DesignDoc, fallback: () => string): string {
+    try {
+      return inferActionLabel(before, after, this.stepTexts);
+    } catch {
+      return fallback();
+    }
   }
 
   /** Changes which file the design belongs to, now and in every step of the history. */
   mapFiles(change: (file: OpenFile) => OpenFile | null): void {
     const mapped = (file: OpenFile | null): OpenFile | null => file && change(file);
     this.file = mapped(this.file);
-    for (const step of [...this.undoStack, ...this.redoStack]) step.file = mapped(step.file);
+    this.steps.mapFiles(mapped);
   }
 
   /** Puts the document back to where the pending step began. */
   cancelHistory(): void {
-    if (this.pendingSnapshot === null) return;
-    this.doc = JSON.parse(this.pendingSnapshot) as DesignDoc;
-    this.pendingSnapshot = null;
-    this.pendingLabel = null;
-    this.componentsBefore = null;
+    if (!this.pending) return;
+    this.doc = JSON.parse(this.pending.doc) as DesignDoc;
+    this.pending = null;
     this.docRevision += 1;
   }
 
@@ -209,7 +184,6 @@ export class Editor {
       this.layoutCache = { doc: this.doc, revision: this.docRevision, entries };
       return entries;
     }
-    if (cache?.doc === this.doc && cache.revision === this.docRevision) return cache.entries;
     const entries = computeLayout(this.doc);
     this.layoutCache = { doc: this.doc, revision: this.docRevision, entries };
     return entries;
@@ -217,88 +191,69 @@ export class Editor {
 
   /** True while a drag is in progress (history captured, not committed yet). */
   isPending(): boolean {
-    return this.pendingSnapshot !== null;
+    return this.pending !== null;
   }
 
   undo(): void {
-    this.step(this.undoStack, this.redoStack);
+    this.goTo(this.steps.index - 1);
   }
 
   redo(): void {
-    this.step(this.redoStack, this.undoStack);
+    this.goTo(this.steps.index + 1);
   }
 
-  private step(from: HistoryStep[], to: HistoryStep[]): void {
-    const target = from.pop();
-    if (!target) return;
-    to.push({ doc: JSON.stringify(this.doc), file: this.file, label: target.label, time: target.time });
-    this.doc = JSON.parse(target.doc) as DesignDoc;
-    this.file = target.file;
+  private goTo(index: number): boolean {
+    if (index < 0 || index > this.steps.length || index === this.steps.index) return false;
+    const { doc, file } = this.steps.goTo(index, this.moment());
+    this.showDoc(JSON.parse(doc) as DesignDoc, file);
+    return true;
+  }
+
+  private moment(): Moment {
+    return { doc: JSON.stringify(this.doc), file: this.file };
+  }
+
+  private showDoc(doc: DesignDoc, file: OpenFile | null): void {
+    this.doc = doc;
+    this.file = file;
     this.pruneSelection();
     this.docRevision += 1;
     this.emit();
   }
 
   canUndo(): boolean {
-    return this.undoStack.length > 0;
+    return this.steps.index > 0;
   }
 
   canRedo(): boolean {
-    return this.redoStack.length > 0;
+    return this.steps.index < this.steps.length;
   }
 
   /** Label of the step undo would revert, or null when there is none. */
   nextUndoLabel(): string | null {
-    return this.undoStack.at(-1)?.label ?? null;
+    return this.steps.undoLabel;
   }
 
   /** Label of the step redo would replay, or null when there is none. */
   nextRedoLabel(): string | null {
-    return this.redoStack.at(-1)?.label ?? null;
+    return this.steps.redoLabel;
   }
 
-  /** The timeline from the start state to every redoable future state. */
   history(): HistoryItem[] {
-    const applied = this.undoStack;
-    const future = [...this.redoStack].reverse();
-    const items: HistoryItem[] = [{ index: 0, label: this.stepTexts.start(), time: null, current: applied.length === 0 }];
-    const total = applied.length + future.length;
-    for (let index = 1; index <= total; index += 1) {
-      const step = index - 1 < applied.length ? applied[index - 1] : future[index - 1 - applied.length];
-      items.push({ index, label: step.label, time: step.time, current: index === applied.length });
-    }
-    return items;
+    return this.steps.items(this.stepTexts.start());
   }
 
   /** Index of the current state in `history()`. */
   historyIndex(): number {
-    return this.undoStack.length;
+    return this.steps.index;
   }
 
   /** Jumps to a state of the timeline as one atomic change. */
   jumpToHistory(index: number): boolean {
-    const total = this.undoStack.length + this.redoStack.length;
-    const target = Math.max(0, Math.min(total, Math.trunc(index)));
-    if (target === this.undoStack.length) return false;
-    while (this.undoStack.length > target) {
-      const step = this.undoStack.pop()!;
-      this.redoStack.push({ doc: JSON.stringify(this.doc), file: this.file, label: step.label, time: step.time });
-      this.doc = JSON.parse(step.doc) as DesignDoc;
-      this.file = step.file;
-    }
-    while (this.undoStack.length < target) {
-      const step = this.redoStack.pop()!;
-      this.undoStack.push({ doc: JSON.stringify(this.doc), file: this.file, label: step.label, time: step.time });
-      this.doc = JSON.parse(step.doc) as DesignDoc;
-      this.file = step.file;
-    }
-    this.pendingSnapshot = null;
-    this.pendingLabel = null;
-    this.componentsBefore = null;
-    this.pruneSelection();
-    this.docRevision += 1;
-    this.emit();
-    return true;
+    const target = Math.max(0, Math.min(this.steps.length, Math.trunc(index)));
+    if (target === this.steps.index) return false;
+    this.pending = null;
+    return this.goTo(target);
   }
 
   /**
@@ -307,29 +262,14 @@ export class Editor {
    */
   replaceDoc(doc: DesignDoc, opts: { file?: OpenFile | null; history?: boolean; label?: string } = {}): void {
     if (opts.history === false) this.selection.clear();
-    else {
-      let label = opts.label;
-      if (!label) {
-        if (opts.file !== undefined && (opts.file?.project !== this.file?.project || opts.file?.path !== this.file?.path))
-          label = this.stepTexts.openedDesign();
-        else {
-          try {
-            label = inferActionLabel(this.doc, doc, this.stepTexts);
-          } catch {
-            label = this.stepTexts.replacedDesign();
-          }
-        }
-      }
-      this.remember({ doc: this.pendingSnapshot ?? JSON.stringify(this.doc), file: this.file, label, time: Date.now() });
-    }
-    this.pendingSnapshot = null;
-    this.pendingLabel = null;
-    this.componentsBefore = null;
-    this.doc = doc;
-    if (opts.file !== undefined) this.file = opts.file;
-    this.pruneSelection();
-    this.docRevision += 1;
-    this.emit();
+    else this.steps.remember({ doc: this.pending?.doc ?? JSON.stringify(this.doc), file: this.file }, opts.label || this.replaceLabel(doc, opts.file));
+    this.pending = null;
+    this.showDoc(doc, opts.file === undefined ? this.file : opts.file);
+  }
+
+  private replaceLabel(doc: DesignDoc, file: OpenFile | null | undefined): string {
+    if (file !== undefined && (file?.project !== this.file?.project || file?.path !== this.file?.path)) return this.stepTexts.openedDesign();
+    return this.inferLabel(this.doc, doc, this.stepTexts.replacedDesign);
   }
 
   select(ids: string[]): void {

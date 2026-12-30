@@ -2,7 +2,7 @@
 
 import { m } from "../../paraglide/messages.js";
 import { showsShortcuts } from "../../ui/shortcut-label.ts";
-import { addScreen, addScreenState, flowOf, flowToJson, flowToMermaid, screenOfNode } from "../../core/flow/flow.ts";
+import { flowOf } from "../../core/flow/flow.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { bpmnXml, drawBpmn } from "../../exchange/diagrams/bpmn.ts";
 import { drawScreenMap, screenMapOf } from "../../exchange/diagrams/screen-map.ts";
@@ -12,6 +12,8 @@ import { el } from "../../ui/dom.ts";
 import { emptyState } from "../../ui/empty.ts";
 import { glyphButton, showGlyph, type Glyph } from "../../ui/glyphs.ts";
 import { stale, staleContent } from "../../ui/stale.ts";
+import { addScreen, addScreenState, screenOfNode } from "../../core/flow/screens.ts";
+import { flowToJson, flowToMermaid } from "../../core/flow/flow-export.ts";
 
 function connectionRow(arrow: string, target: string, detail: string, onJump: () => void): HTMLButtonElement {
   const row = el(

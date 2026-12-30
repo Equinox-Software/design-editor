@@ -2,8 +2,11 @@
 // to them. A story can stand for one in Jira, or only live in the design.
 // Pure data, no DOM.
 
-import { type DesignDoc, type DesignNode, type Story, type StoryStep, nextId } from "../design/model.ts";
-import { DEFAULT_STATE, findScreenFrame, linksOf, readFlow, screenIdOf, screenStateOf } from "./flow.ts";
+import type { DesignDoc, DesignNode, Story, StoryStep } from "../design/model.ts";
+import { nextId } from "../design/model.ts";
+import { readFlow } from "./flow.ts";
+import { DEFAULT_STATE, findScreenFrame, screenIdOf, screenStateOf } from "./screens.ts";
+import { linksOf } from "./links.ts";
 
 export function createStory(name: string, partial: Partial<Story> = {}): Story {
   return { id: nextId(), name, steps: [], ...partial };

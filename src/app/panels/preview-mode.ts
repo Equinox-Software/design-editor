@@ -1,11 +1,11 @@
 // The preview over the whole window, and what stays usable beside it.
 
 import { createPreview, type Preview } from "../../canvas/preview.ts";
-import { rootFrameOf } from "../../core/flow/flow.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { $, containsFocus } from "../base/page.ts";
 import type { ThemePanel } from "./theme-panel.ts";
 import { toast } from "../base/toast.ts";
+import { rootFrameOf } from "../../core/flow/screens.ts";
 
 export interface PreviewMode {
   preview: Preview;

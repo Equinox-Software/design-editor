@@ -2,15 +2,8 @@
 // "Imported form"), inferred from what changed between two document snapshots.
 
 import type { DesignDoc, DesignNode } from "../design/model.ts";
+import { isSame } from "../../shared/json.ts";
 import { ENGLISH_STEPS, type StepTexts } from "./step-texts.ts";
-
-export interface HistoryItem {
-  /** Timeline state index: 0 is the start, 1 after the first action, ... */
-  index: number;
-  label: string;
-  time: number | null;
-  current: boolean;
-}
 
 interface NodeInfo {
   node: DesignNode;
@@ -72,152 +65,150 @@ const NODE_FIELDS: Array<keyof DesignNode> = [
   "slot",
 ];
 
-const same = (a: unknown, b: unknown): boolean => a === b || JSON.stringify(a) === JSON.stringify(b);
-
-function collect(doc: DesignDoc): { map: Map<string, NodeInfo>; order: string[] } {
-  const map = new Map<string, NodeInfo>();
-  const order: string[] = [];
+function collect(doc: DesignDoc): Map<string, NodeInfo> {
+  const found = new Map<string, NodeInfo>();
   const visit = (nodes: DesignNode[], parentId: string | null): void => {
     nodes.forEach((node, index) => {
-      map.set(node.id, { node, parentId, index });
-      order.push(node.id);
+      found.set(node.id, { node, parentId, index });
       visit(node.children, node.id);
     });
   };
   visit(doc.root, null);
-  return { map, order };
+  return found;
 }
 
-function topmost(ids: string[], map: Map<string, NodeInfo>): string[] {
-  const all = new Set(ids);
-  return ids.filter((id) => {
-    const info = map.get(id);
-    return !info || info.parentId === null || !all.has(info.parentId);
-  });
+/** The layers that only one of two documents has, without those inside of others. */
+function onlyIn(one: Map<string, NodeInfo>, other: Map<string, NodeInfo>): DesignNode[] {
+  const isNew = (id: string | null): boolean => id !== null && one.has(id) && !other.has(id);
+  return [...one].filter(([id, { parentId }]) => isNew(id) && !isNew(parentId)).map(([, { node }]) => node);
+}
+
+/** Which layers came, went or changed between two documents. */
+interface LayerEdits {
+  added: DesignNode[];
+  removed: DesignNode[];
+  /** The names of the changed fields by layer, with "parent" and "order" for its place in the tree. */
+  changed: Map<string, string[]>;
+  after: Map<string, NodeInfo>;
+}
+
+function fieldChanges(from: NodeInfo, to: NodeInfo): string[] {
+  const fields: string[] = NODE_FIELDS.filter((field) => !isSame(from.node[field], to.node[field]));
+  if (from.parentId !== to.parentId) fields.push("parent");
+  else if (from.index !== to.index) fields.push("order");
+  return fields;
+}
+
+function layerEdits(before: DesignDoc, after: DesignDoc): LayerEdits {
+  const left = collect(before);
+  const right = collect(after);
+  const changed = new Map<string, string[]>();
+  for (const [id, to] of right) {
+    const from = left.get(id);
+    const fields = from ? fieldChanges(from, to) : [];
+    if (fields.length > 0) changed.set(id, fields);
+  }
+  return { added: onlyIn(right, left), removed: onlyIn(left, right), changed, after: right };
+}
+
+function tokenLabel(before: Record<string, string>, after: Record<string, string>, texts: StepTexts): string | null {
+  const names = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((name) => before[name] !== after[name]);
+  if (names.length === 0) return null;
+  if (names.length > 1) return texts.changedTokens(names.length);
+  const [name] = names;
+  if (before[name] === undefined) return texts.addedToken(name);
+  return after[name] === undefined ? texts.removedToken(name) : texts.changedToken(name);
+}
+
+/** The label of a step that leaves the layers alone. */
+function documentLabel(before: DesignDoc, after: DesignDoc, texts: StepTexts): string {
+  const tokens = tokenLabel(before.tokens ?? {}, after.tokens ?? {}, texts);
+  if (tokens) return tokens;
+  if (!isSame(before.jsonforms?.messages, after.jsonforms?.messages) || !isSame(before.i18n, after.i18n)) return texts.editedTranslations();
+  if (!isSame(before.jsonforms?.dataSchema, after.jsonforms?.dataSchema)) return texts.editedFormSchema();
+  if (before.name !== after.name) return texts.renamedDesign();
+  if (!isSame(before.uses ?? [], after.uses ?? [])) return texts.changedLibraries();
+  if (!isSame(before.guides ?? [], after.guides ?? [])) return texts.editedGuides();
+  if (!isSame(before.comments ?? [], after.comments ?? [])) return texts.editedComments();
+  return isSame(before, after) ? texts.changedDesign() : texts.editedDesign();
+}
+
+function addedLabel({ added, after }: LayerEdits, texts: StepTexts): string {
+  if (added.length > 1) return texts.addedLayers(added.length);
+  const [{ id, name, type }] = added;
+  if (type !== "frame") return texts.added(name);
+  return after.get(id)!.parentId === null ? texts.addedScreen(name) : texts.addedFrame(name);
+}
+
+function removedLabel({ removed }: LayerEdits, texts: StepTexts): string {
+  if (removed.length > 1) return texts.deletedLayers(removed.length);
+  const [{ name, type }] = removed;
+  return type === "frame" ? texts.deletedScreen(name) : texts.deleted(name);
+}
+
+const isOnly = (fields: Iterable<string>, allowed: readonly string[]): boolean => [...fields].every((field) => allowed.includes(field));
+
+/** Whether the only new layer is a frame that all the changed layers moved into. */
+function isWrapped({ added, removed, changed, after }: LayerEdits): boolean {
+  if (added.length !== 1 || removed.length > 0 || added[0].type !== "frame") return false;
+  return [...changed].every(
+    ([id, fields]) => fields.includes("parent") && after.get(id)?.parentId === added[0].id && isOnly(fields, ["parent", "order", "x", "y"]),
+  );
+}
+
+/** The label of a step that changed layers and also added or removed some. */
+function rearrangedLabel(edits: LayerEdits, texts: StepTexts): string {
+  const { added, removed, changed } = edits;
+  if (isWrapped(edits)) return added[0].stack ? texts.stackedLayers(changed.size) : texts.groupedLayers(changed.size);
+  if (isOnly([...changed.values()].flat(), ["parent", "order"])) {
+    if (added.length === 0) return texts.ungroupedLayers();
+    return texts.groupedLayers([...changed.values()].filter((fields) => fields.includes("parent")).length);
+  }
+  return texts.editedLayers(added.length + removed.length + changed.size);
+}
+
+type FieldLabel = (texts: StepTexts, count: number) => string;
+
+/** The label of a step that changed nothing but these fields; the first match counts. */
+const FIELD_LABELS: ReadonlyArray<[fields: readonly string[], label: FieldLabel]> = [
+  [["x", "y"], (texts, count) => texts.movedLayers(count)],
+  [["x", "y", "w", "h"], (texts, count) => texts.resizedLayers(count)],
+  [["fill"], (texts) => texts.changedFill()],
+  [["text", "runs"], (texts, count) => (count === 1 ? texts.editedText() : texts.editedTexts(count))],
+  [["textKey"], (texts) => texts.editedTranslations()],
+  [["textColor", "fontSize", "fontWeight", "align", "fontFamily", "lineHeight", "letterSpacing"], (texts) => texts.changedTextStyle()],
+  [["radius", "opacity", "border", "shadow"], (texts) => texts.changedStyle()],
+  [["link"], (texts) => texts.changedLink()],
+  [["visible"], (texts) => texts.changedVisibility()],
+  [["locked"], (texts) => texts.changedLock()],
+  [["icon"], (texts) => texts.changedIcon()],
+  [["image"], (texts) => texts.changedPicture()],
+  [["imageFit", "imageFocus", "imageCrop"], (texts) => texts.changedPictureFit()],
+  [["sizing", "minW", "maxW", "minH", "maxH"], (texts) => texts.changedSizing()],
+  [["clip"], (texts) => texts.changedClipping()],
+  [["stack"], (texts) => texts.changedStack()],
+  [["screen"], (texts) => texts.changedScreenSettings()],
+  [["resize", "hideOn"], (texts) => texts.changedResponsiveRules()],
+  [["jsonforms", "formSchema"], (texts) => texts.editedForm()],
+  [["parent", "order"], (texts) => texts.arrangedLayers()],
+  [["master", "component", "properties", "props", "slot"], (texts) => texts.changedComponent()],
+];
+
+function changedLabel({ changed, after }: LayerEdits, texts: StepTexts): string {
+  const fields = new Set([...changed.values()].flat());
+  if (changed.size === 1 && isOnly(fields, ["name"])) return texts.renamedTo(after.get([...changed.keys()][0])!.node.name);
+  if (isOnly(fields, ["name"])) return texts.renamedLayers(changed.size);
+  const label = FIELD_LABELS.find(([allowed]) => isOnly(fields, allowed))?.[1];
+  return label ? label(texts, changed.size) : texts.changedLayers(changed.size);
 }
 
 /** Infers a short action label from two documents (explicit labels win). */
 export function inferActionLabel(before: DesignDoc, after: DesignDoc, texts: StepTexts = ENGLISH_STEPS): string {
-  const left = collect(before);
-  const right = collect(after);
-  const addedIds: string[] = [];
-  const removedIds: string[] = [];
-  for (const id of right.order) if (!left.map.has(id)) addedIds.push(id);
-  for (const id of left.order) if (!right.map.has(id)) removedIds.push(id);
-  const changed = new Map<string, string[]>();
-  for (const id of right.order) {
-    const from = left.map.get(id);
-    const to = right.map.get(id);
-    if (!from || !to) continue;
-    const keys: string[] = [];
-    for (const field of NODE_FIELDS) if (!same(from.node[field], to.node[field])) keys.push(field);
-    if (from.parentId !== to.parentId) keys.push("parent");
-    if (from.parentId === to.parentId && from.index !== to.index) keys.push("order");
-    if (keys.length > 0) changed.set(id, keys);
-  }
-
-  const added = topmost(addedIds, right.map);
-  const removed = topmost(removedIds, left.map);
-  const changedNodes = [...changed.keys()];
-
-  const tokensBefore = before.tokens ?? {};
-  const tokensAfter = after.tokens ?? {};
-  const tokenNames = [...new Set([...Object.keys(tokensBefore), ...Object.keys(tokensAfter)])].filter((name) => tokensBefore[name] !== tokensAfter[name]);
-  const commentsChanged = !same(before.comments ?? [], after.comments ?? []);
-  const guidesChanged = !same(before.guides ?? [], after.guides ?? []);
-  const nameChanged = before.name !== after.name;
-  const usesChanged = !same(before.uses ?? [], after.uses ?? []);
-  const jsonformsData = !same(before.jsonforms?.dataSchema, after.jsonforms?.dataSchema);
-  const jsonformsMessages = !same(before.jsonforms?.messages, after.jsonforms?.messages);
-
-  const translationsChanged = jsonformsMessages || !same(before.i18n, after.i18n);
-
-  if (added.length === 0 && removed.length === 0 && changedNodes.length === 0) {
-    if (tokenNames.length === 1) {
-      const name = tokenNames[0];
-      if (tokensBefore[name] === undefined) return texts.addedToken(name);
-      if (tokensAfter[name] === undefined) return texts.removedToken(name);
-      return texts.changedToken(name);
-    }
-    if (tokenNames.length > 1) return texts.changedTokens(tokenNames.length);
-    if (translationsChanged) return texts.editedTranslations();
-    if (jsonformsData) return texts.editedFormSchema();
-    if (nameChanged) return texts.renamedDesign();
-    if (usesChanged) return texts.changedLibraries();
-    if (guidesChanged) return texts.editedGuides();
-    if (commentsChanged) return texts.editedComments();
-    if (!same(before, after)) return texts.editedDesign();
-    return texts.changedDesign();
-  }
-
-  const onlyParentOrOrder = changedNodes.length > 0 && [...changed.values()].every((keys) => keys.every((key) => key === "parent" || key === "order"));
-  if (added.length > 0 && removed.length === 0 && changedNodes.length === 0) {
-    if (added.length === 1) {
-      const node = right.map.get(added[0])?.node;
-      if (!node) return texts.addedLayer();
-      if (node.type === "frame") return right.map.get(added[0])!.parentId === null ? texts.addedScreen(node.name) : texts.addedFrame(node.name);
-      return texts.added(node.name);
-    }
-    return texts.addedLayers(added.length);
-  }
-  if (removed.length > 0 && added.length === 0 && changedNodes.length === 0) {
-    if (removed.length === 1) {
-      const node = left.map.get(removed[0])?.node;
-      if (!node) return texts.deletedLayer();
-      return node.type === "frame" ? texts.deletedScreen(node.name) : texts.deleted(node.name);
-    }
-    return texts.deletedLayers(removed.length);
-  }
-  if (added.length === 1 && removed.length === 0) {
-    const addedNode = right.map.get(added[0])?.node;
-    const movedToAdded = changedNodes.filter((id) => {
-      const keys = changed.get(id) ?? [];
-      return keys.includes("parent") && right.map.get(id)?.parentId === added[0] && keys.every((key) => ["parent", "order", "x", "y"].includes(key));
-    });
-    if (addedNode?.type === "frame" && movedToAdded.length > 0 && movedToAdded.length === changedNodes.length) {
-      return addedNode.stack ? texts.stackedLayers(movedToAdded.length) : texts.groupedLayers(movedToAdded.length);
-    }
-  }
-  if (added.length > 0 && onlyParentOrOrder) {
-    const moved = [...changed.values()].filter((keys) => keys.includes("parent")).length;
-    return texts.groupedLayers(moved);
-  }
-  if (removed.length > 0 && onlyParentOrOrder) return texts.ungroupedLayers();
-  if (added.length === 0 && removed.length === 0 && changedNodes.length > 0) {
-    const keys = new Set([...changed.values()].flat());
-    const only = (...allowed: string[]): boolean => [...keys].every((key) => allowed.includes(key));
-    if (only("x", "y")) return texts.movedLayers(changedNodes.length);
-    if (only("w", "h")) return texts.resizedLayers(changedNodes.length);
-    if (only("x", "y", "w", "h")) return texts.resizedLayers(changedNodes.length);
-    if (only("fill")) return texts.changedFill();
-    if (only("text", "runs")) return changedNodes.length === 1 ? texts.editedText() : texts.editedTexts(changedNodes.length);
-    if (only("name")) {
-      if (changedNodes.length === 1) return texts.renamedTo(right.map.get(changedNodes[0])!.node.name);
-      return texts.renamedLayers(changedNodes.length);
-    }
-    if (only("textKey")) return texts.editedTranslations();
-    if (only("textColor", "fontSize", "fontWeight", "align", "fontFamily", "lineHeight", "letterSpacing")) return texts.changedTextStyle();
-    if (only("radius", "opacity", "border", "shadow")) return texts.changedStyle();
-    if (only("link")) return texts.changedLink();
-    if (only("visible")) return texts.changedVisibility();
-    if (only("locked")) return texts.changedLock();
-    if (only("icon")) return texts.changedIcon();
-    if (only("image")) return texts.changedPicture();
-    if (only("imageFit", "imageFocus", "imageCrop")) return texts.changedPictureFit();
-    if (only("sizing", "minW", "maxW", "minH", "maxH")) return texts.changedSizing();
-    if (only("clip")) return texts.changedClipping();
-    if (only("stack")) return texts.changedStack();
-    if (only("screen")) return texts.changedScreenSettings();
-    if (only("resize", "hideOn")) return texts.changedResponsiveRules();
-    if (only("jsonforms", "formSchema")) return texts.editedForm();
-    if (only("parent", "order")) return texts.arrangedLayers();
-    if (only("master", "component", "properties", "props", "slot")) return texts.changedComponent();
-    return texts.changedLayers(changedNodes.length);
-  }
-  if (added.length > 0 && removed.length > 0) {
-    if (changedNodes.length === 0 && onlyParentOrOrder) return texts.groupedLayers(changedNodes.length);
-    return texts.editedLayers(added.length + removed.length + changedNodes.length);
-  }
-  const touched = changedNodes.length + added.length + removed.length;
-  return changedNodes.length === 1 && added.length === 0 && removed.length === 0 ? texts.changedLayer() : texts.editedLayers(touched);
+  const edits = layerEdits(before, after);
+  const { added, removed, changed } = edits;
+  if (changed.size > 0) return added.length + removed.length > 0 ? rearrangedLabel(edits, texts) : changedLabel(edits, texts);
+  if (added.length > 0 && removed.length > 0) return texts.editedLayers(added.length + removed.length);
+  if (added.length > 0) return addedLabel(edits, texts);
+  if (removed.length > 0) return removedLabel(edits, texts);
+  return documentLabel(before, after, texts);
 }

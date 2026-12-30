@@ -1,10 +1,11 @@
 // Writes a design as .slate text, always in the same way, so versions differ only in what was changed.
 
 import { DEFAULT_LINE_HEIGHT } from "../design/text-metrics.ts";
-import { mastersOf, OVERRIDABLE, type Override, overridesOf, partKeys } from "../components/instances.ts";
+import { mastersOf, OVERRIDABLE, type Override, overridesOf } from "../components/instances.ts";
 import { createNode, type DesignDoc, type DesignNode, DEVICES, type IconRef, type NodeLink, type NodeType, OWN_AUTHOR } from "../design/model.ts";
 import { escapeQuoted, formatNumber, requirementLine, stableJson, storyLines } from "./text.ts";
 import { walkNodes } from "../design/tree.ts";
+import { partKeys } from "../components/component-properties.ts";
 
 /** The property lines that turn a component's layer into a copy's one. */
 function overrideLines(changes: Override, node: DesignNode): string[] {

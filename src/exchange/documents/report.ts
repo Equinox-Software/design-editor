@@ -4,7 +4,7 @@
 
 import type { Comment, DesignDoc, DesignNode } from "../../core/design/model.ts";
 import { layerChanges } from "../../core/editing/compare.ts";
-import { DEFAULT_STATE, readFlow } from "../../core/flow/flow.ts";
+import { readFlow } from "../../core/flow/flow.ts";
 import { screenMapOf, type ScreenMap } from "../diagrams/screen-map.ts";
 import { stepFrame, storySentence } from "../../core/flow/stories.ts";
 import { layerPath } from "../../core/flow/agent-tags.ts";
@@ -15,6 +15,7 @@ import { ownItems } from "../../core/flow/requirements.ts";
 import type { TrackedItem } from "../../core/flow/tracking.ts";
 import { resolveColor } from "../../core/design/tokens.ts";
 import { walkNodes } from "../../core/design/tree.ts";
+import { DEFAULT_STATE } from "../../core/flow/screens.ts";
 
 export interface ReportOptions {
   comments: "all" | "open" | "none";

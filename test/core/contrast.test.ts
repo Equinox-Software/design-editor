@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { applyCheckFix, type CheckFinding, type CheckFix, designChecks } from "../../src/core/checks/checks.ts";
+import { designChecks } from "../../src/core/checks/checks.ts";
 import { contrastRatio, readableColors, readableShade, readableToken } from "../../src/core/checks/contrast.ts";
 import { createDoc, createNode, type DesignDoc, type DesignNode } from "../../src/core/design/model.ts";
+import { applyCheckFix, type CheckFix } from "../../src/core/checks/check-fix.ts";
+import type { CheckFinding } from "../../src/core/checks/findings.ts";
 
 const text = (name: string, y: number, textColor: string): DesignNode => createNode("text", { name, x: 20, y, w: 200, h: 24, text: name, textColor });
 

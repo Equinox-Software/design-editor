@@ -1,11 +1,13 @@
 // The icons that come with Slate, for drawing designs outside of a page.
 
 import { join } from "node:path";
-import { iconKey, icons, parseIconSet } from "../src/core/icons/icons.ts";
+import { icons } from "../src/core/icons/icons.ts";
 import type { DesignDoc, IconRef } from "../src/core/design/model.ts";
 import { MUI_SET } from "../src/core/icons/mui-icons.ts";
 import { embeddedFile } from "./assets.ts";
 import { walkNodes } from "../src/core/design/tree.ts";
+import { iconKey } from "../src/core/icons/icon-ref.ts";
+import { parseIconSet } from "../src/core/icons/icon-set.ts";
 
 const FILE = "data/icons-ic.json.gz";
 

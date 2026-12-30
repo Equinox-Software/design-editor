@@ -3,8 +3,7 @@
 // identical ones first, then by type and name. Pure data, no DOM.
 
 import { textOfNode, type DesignDoc, type DesignNode } from "../design/model.ts";
-import { screenIdOf, screenStateOf } from "../flow/flow.ts";
-import { cloneNode, findNode, findParent, removeNode, walkNodes } from "../design/tree.ts";
+import { screenIdOf, screenStateOf } from "../flow/screens.ts";
 
 export type ChangeKind = "added" | "removed" | "changed";
 
@@ -69,7 +68,7 @@ function matchBy(matching: Matching, keyOf: (node: DesignNode) => string | null)
 }
 
 /** Which layers of two lists of siblings are the same layer. */
-function matchLayers(before: DesignNode[], after: DesignNode[]): Matching {
+export function matchLayers(before: DesignNode[], after: DesignNode[]): Matching {
   const matching: Matching = { pairs: [], removed: before, added: after };
   matchBy(matching, signature);
   matchBy(matching, contentOf);
@@ -197,167 +196,4 @@ export function compareDesigns(before: DesignDoc, after: DesignDoc): Comparison 
     .map((name) => ({ name, before: before.tokens[name] ?? null, after: after.tokens[name] ?? null }))
     .filter((token) => token.before !== token.after);
   return { screens, tokens };
-}
-
-function keepIds(old: DesignNode, fresh: DesignNode): void {
-  fresh.id = old.id;
-  for (const [from, to] of matchLayers(old.children, fresh.children).pairs) keepIds(from, to);
-}
-
-function freeImageName(images: Record<string, string>, name: string, url: string): string {
-  let free = name;
-  for (let count = 2; images[free] !== undefined && images[free] !== url; count += 1) free = `${name}-${count}`;
-  return free;
-}
-
-/**
- * Puts a screen of another version into a design: in place of `current`, or as
- * a new one. The colors, pictures and texts it needs come along; a color
- * token the design defines itself keeps its value.
- */
-export function takeScreen(doc: DesignDoc, current: DesignNode | null, from: DesignDoc, wanted: DesignNode): DesignNode {
-  const screen = cloneNode(wanted);
-  if (current) {
-    keepIds(current, screen);
-    screen.x = current.x;
-    screen.y = current.y;
-  }
-  walkNodes([screen], (node) => {
-    delete node.part;
-    for (const color of [node.fill, node.textColor, node.border?.color ?? ""]) takeToken(doc, from, color);
-    const url = node.image === undefined ? undefined : from.images?.[node.image];
-    if (node.image === undefined || url === undefined) return;
-    doc.images ??= {};
-    node.image = freeImageName(doc.images, node.image, url);
-    doc.images[node.image] = url;
-  });
-  if (from.jsonforms?.messages) (doc.jsonforms ??= {}).messages = { ...from.jsonforms.messages, ...doc.jsonforms?.messages };
-  const index = current ? doc.root.findIndex((node) => node.id === current.id) : -1;
-  if (index >= 0) doc.root[index] = screen;
-  else doc.root.push(screen);
-  return screen;
-}
-
-function takeToken(doc: DesignDoc, from: DesignDoc, color: string): void {
-  const name = color.startsWith("@") ? color.slice(1) : null;
-  if (name === null || doc.tokens[name] !== undefined || from.tokens[name] === undefined) return;
-  doc.tokens[name] = from.tokens[name];
-  takeToken(doc, from, from.tokens[name]);
-}
-
-function adoptNode(doc: DesignDoc, from: DesignDoc, root: DesignNode): void {
-  walkNodes([root], (node) => {
-    delete node.part;
-    for (const color of [node.fill, node.textColor, node.border?.color ?? ""]) takeToken(doc, from, color);
-    const url = node.image === undefined ? undefined : from.images?.[node.image];
-    if (node.image === undefined || url === undefined) return;
-    doc.images ??= {};
-    node.image = freeImageName(doc.images, node.image, url);
-    doc.images[node.image] = url;
-  });
-}
-
-function screenFor(doc: DesignDoc, screen: DesignNode | null): DesignNode | null {
-  if (!screen) return doc.root[0] ?? null;
-  return doc.root.find((node) => node.id === screen.id) ?? null;
-}
-
-function byPath(screen: DesignNode | null, path: string): DesignNode | null {
-  if (!screen) return null;
-  const segments = path.split(" / ");
-  let node: DesignNode = screen;
-  for (const name of segments) {
-    const next = node.children.find((child) => child.name === name);
-    if (!next) return node;
-    node = next;
-  }
-  return node;
-}
-
-function insertIndex(fromDoc: DesignDoc, wanted: DesignNode, target: DesignNode): number {
-  const parent = findParent(fromDoc.root, wanted.id);
-  if (!parent) return target.children.length;
-  const source = parent.children;
-  const at = source.indexOf(wanted);
-  for (let index = at - 1; index >= 0; index -= 1) {
-    const sibling = source[index];
-    const match = target.children.find((child) => child.name === sibling.name && child.type === sibling.type);
-    if (match) return target.children.indexOf(match) + 1;
-  }
-  for (let index = at + 1; index < source.length; index += 1) {
-    const sibling = source[index];
-    const match = target.children.find((child) => child.name === sibling.name && child.type === sibling.type);
-    if (match) return target.children.indexOf(match);
-  }
-  return target.children.length;
-}
-
-/**
- * Takes one layer change from `fromDoc` (the `side` of a comparison) into the
- * open design: replaces a changed layer in place, removes one the other side
- * lacks, or inserts an added one next to its matching siblings.
- */
-export function applyLayerChange(doc: DesignDoc, screen: DesignNode | null, change: LayerChange, fromDoc: DesignDoc, side: "before" | "after"): boolean {
-  return applyChange(doc, screenFor(doc, screen), change, fromDoc, side);
-}
-
-function applyChange(doc: DesignDoc, screen: DesignNode | null, change: LayerChange, fromDoc: DesignDoc, side: "before" | "after"): boolean {
-  const wanted = change[side];
-  const currentRef = change[side === "after" ? "before" : "after"];
-  if (!wanted) {
-    if (!currentRef) return false;
-    const current = findNode(doc.root, currentRef.id) ?? (screen ? findNode(screen.children, currentRef.id) : null) ?? byPath(screen, change.path);
-    if (!current) return false;
-    return removeNode(doc, current.id) !== null;
-  }
-
-  if (!currentRef) {
-    if (!screen) return false;
-    const segments = change.path.split(" / ");
-    const parentPath = segments.slice(0, -1);
-    let parent = screen;
-    for (const name of parentPath) {
-      const next = parent.children.find((child) => child.name === name);
-      if (!next) break;
-      parent = next;
-    }
-    const copy = cloneNode(wanted);
-    adoptNode(doc, fromDoc, copy);
-    const index = insertIndex(fromDoc, wanted, parent);
-    parent.children.splice(index, 0, copy);
-    return true;
-  }
-
-  const current = findNode(doc.root, currentRef.id) ?? (screen ? findNode(screen.children, currentRef.id) : null) ?? byPath(screen, change.path);
-  if (!current) return false;
-  const parent = findParent(doc.root, current.id);
-  const copy = cloneNode(wanted);
-  keepIds(current, copy);
-  adoptNode(doc, fromDoc, copy);
-  if (!parent) {
-    copy.x = current.x;
-    copy.y = current.y;
-    const index = doc.root.indexOf(current);
-    if (index >= 0) doc.root[index] = copy;
-    return index >= 0;
-  }
-  const index = parent.children.indexOf(current);
-  if (index < 0) return false;
-  parent.children[index] = copy;
-  return true;
-}
-
-/** Puts a screen where nothing is yet: right of everything else. */
-export function placeBeside(doc: DesignDoc, screens: DesignNode[]): void {
-  const added = new Set(screens);
-  const others = doc.root.filter((node) => !added.has(node));
-  if (others.length === 0 || screens.length === 0) return;
-  const right = Math.max(...others.map((node) => node.x + node.w));
-  const top = Math.min(...others.map((node) => node.y));
-  const dx = right + 80 - Math.min(...screens.map((node) => node.x));
-  const dy = top - Math.min(...screens.map((node) => node.y));
-  for (const screen of screens) {
-    screen.x += dx;
-    screen.y += dy;
-  }
 }

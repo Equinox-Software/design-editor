@@ -1,6 +1,6 @@
 // The screen and state a frame stands for.
 
-import { addScreenState, flowOf, screenIdOf } from "../../core/flow/flow.ts";
+import { flowOf } from "../../core/flow/flow.ts";
 import type { DesignNode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { placeOnMap, screenMapOf } from "../../exchange/diagrams/screen-map.ts";
@@ -10,6 +10,7 @@ import { goToScreen } from "./links.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
 import { m } from "../../paraglide/messages.js";
 import { findNode } from "../../core/design/tree.ts";
+import { addScreenState, screenIdOf } from "../../core/flow/screens.ts";
 
 /** Screen id, state, start and state variants - only for root frames. */
 export function renderScreenInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {

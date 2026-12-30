@@ -1,10 +1,10 @@
 // Describes a design as text.
 
-import { iconLabel } from "../src/core/icons/icons.ts";
 import { computeLayout, type LayoutEntry } from "../src/core/geometry/layout.ts";
 import type { DesignDoc, DesignNode } from "../src/core/design/model.ts";
 import { nodeAt } from "./design-source.ts";
 import { boundsOf } from "../src/core/geometry/box.ts";
+import { iconLabel } from "../src/core/icons/icon-ref.ts";
 
 export const round = (value: number): number => Math.round(value * 10) / 10;
 

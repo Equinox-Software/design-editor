@@ -1,18 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import {
-  IconCatalog,
-  glyphOf,
-  iconKey,
-  iconLabel,
-  iconName,
-  parseIconRef,
-  parseIconSet,
-  sanitizeIconBody,
-  type IconCatalogOptions,
-  type IconSetData,
-} from "../../src/core/icons/icons.ts";
+import { IconCatalog, type IconCatalogOptions } from "../../src/core/icons/icons.ts";
 import { MUI_SET, MUI_VARIANTS, muiIcon, muiNameOf, muiNames } from "../../src/core/icons/mui-icons.ts";
+import { glyphOf, parseIconSet, sanitizeIconBody, type IconSetData } from "../../src/core/icons/icon-set.ts";
+import { iconKey, iconLabel, iconName, parseIconRef } from "../../src/core/icons/icon-ref.ts";
 
 const MATERIAL_ICONS = join(import.meta.dir, "../..", "data", "icons-ic.json.gz");
 const materialIcons = parseIconSet(new TextDecoder().decode(Bun.gunzipSync(await Bun.file(MATERIAL_ICONS).bytes())));

@@ -1,6 +1,6 @@
 // Screens drawn from the code of a project: opening them, adding them and comparing the design with them.
 
-import { compareDesigns, placeBeside, takeScreen } from "../../core/editing/compare.ts";
+import { compareDesigns } from "../../core/editing/compare.ts";
 import { devices } from "../../core/design/devices.ts";
 import { parseDesign } from "../../core/format/parse.ts";
 import type { DesignDoc, DesignNode } from "../../core/design/model.ts";
@@ -12,6 +12,7 @@ import type { Version } from "./comparisons.ts";
 import { toast } from "../base/toast.ts";
 import type { Views } from "../shell/views.ts";
 import { m } from "../base/i18n.ts";
+import { placeBeside, takeScreen } from "../../core/editing/take-changes.ts";
 
 export interface CodeScreensHooks {
   options(): CodeOptions;

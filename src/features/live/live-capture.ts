@@ -5,9 +5,9 @@
 import { type BoxShadow, type DesignDoc, type DesignNode, createNode } from "../../core/design/model.ts";
 import type { CapturedLayer, PageCapture } from "../../shared/live-protocol.ts";
 import { estimateTextWidth } from "../../core/design/text-metrics.ts";
-import { placeBeside } from "../../core/editing/compare.ts";
 import { IMAGE_URL } from "../../core/design/image-embed.ts";
 import { walkNodes } from "../../core/design/tree.ts";
+import { placeBeside } from "../../core/editing/take-changes.ts";
 
 const MAX_LAYERS = 4000;
 const MAX_HEIGHT = 12_000;

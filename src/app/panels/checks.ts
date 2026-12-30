@@ -1,12 +1,13 @@
 // The design checks: computed once per change, and summed up on the button in the corner.
 
-import { designChecks, type CheckFinding } from "../../core/checks/checks.ts";
+import { designChecks } from "../../core/checks/checks.ts";
 import { LARGE_DESIGN_LAYERS } from "../../core/design/large-file.ts";
 import type { DesignDoc } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { browserLineCounter } from "../../canvas/preview.ts";
 import { $ } from "../base/page.ts";
 import { m } from "../base/i18n.ts";
+import type { CheckFinding } from "../../core/checks/findings.ts";
 
 /** How long a large design rests before it is checked again. */
 const REST_MS = 300;

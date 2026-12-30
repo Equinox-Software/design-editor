@@ -7,19 +7,17 @@ import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { screenMapOf } from "../../src/exchange/diagrams/screen-map.ts";
 import {
   addLanguage,
-  messageFile,
-  messageFiles,
   missingTexts,
   readLanguage,
   renameKey,
   setTranslation,
   suggestKey,
-  takeMessages,
   targetLanguages,
   textRows,
   translated,
 } from "../../src/core/texts/translations.ts";
 import { zipFiles } from "../../src/exchange/documents/zip.ts";
+import { messageFile, messageFiles, takeMessages } from "../../src/core/texts/message-files.ts";
 
 const DESIGN = `name "App"
 language de

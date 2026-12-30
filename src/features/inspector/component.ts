@@ -1,7 +1,7 @@
 // What a main version, a copy or a slot offers.
 
 import { countOverrides, detachCopy, dissolveComponent, resetCopy, selectedCopy } from "../../canvas/component-actions.ts";
-import { mastersOf, partKeys, setInstanceProps } from "../../core/components/instances.ts";
+import { mastersOf, setInstanceProps } from "../../core/components/instances.ts";
 import type { ComponentProperty, DesignNode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { SECTION_ACTIONS } from "../../ui/classes.ts";
@@ -11,6 +11,7 @@ import { updateSelected } from "./selection.ts";
 import { glyphButton, type Glyph } from "../../ui/glyphs.ts";
 import { m } from "../../paraglide/messages.js";
 import { findNode, findParent, walkNodes } from "../../core/design/tree.ts";
+import { partKeys } from "../../core/components/component-properties.ts";
 
 const PROPERTY_TYPES: Record<ComponentProperty["type"], () => string> = {
   text: m.inspector_property_type_text,

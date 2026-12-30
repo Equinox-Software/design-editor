@@ -15,9 +15,7 @@ import { downloadFile } from "../../platform/rasterize.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import {
   addLanguage,
-  defaultFileLanguage,
   languageName as languageNameIn,
-  messageFiles,
   messagesIn,
   missingTexts,
   readLanguage,
@@ -26,13 +24,12 @@ import {
   setSourceLanguage,
   setTranslation,
   sourceLanguage,
-  takeMessages,
   targetLanguages,
   textRows,
-  type MessageFormat,
   type TextRow,
 } from "../../core/texts/translations.ts";
 import { zipFiles } from "../../exchange/documents/zip.ts";
+import { defaultFileLanguage, messageFiles, takeMessages, type MessageFormat } from "../../core/texts/message-files.ts";
 
 export interface TranslationsView {
   render(): void;

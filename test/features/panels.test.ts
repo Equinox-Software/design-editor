@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import { createDoc, createNode } from "../../src/core/design/model.ts";
-import { icons, parseIconSet } from "../../src/core/icons/icons.ts";
+import { icons } from "../../src/core/icons/icons.ts";
 import { join } from "node:path";
 import { Editor } from "../../src/core/editing/state.ts";
-import type { CheckFinding, CheckKind } from "../../src/core/checks/checks.ts";
+import { parseIconSet } from "../../src/core/icons/icon-set.ts";
+import type { CheckFinding, CheckKind } from "../../src/core/checks/findings.ts";
 
 // panels.ts builds real elements - give it a DOM without a browser.
 function setupDom(): Document {

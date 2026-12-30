@@ -1,7 +1,8 @@
 // Usage report for the Overview view: where every color, component and
 // element is used, as paths through the layer tree (screen / module / layer).
 
-import { type DesignDoc, type DesignNode, textOfNode } from "../../core/design/model.ts";
+import type { DesignDoc, DesignNode } from "../../core/design/model.ts";
+import { textOfNode } from "../../core/design/model.ts";
 import { controlInfo } from "../../core/jsonforms/controls.ts";
 import { resolveColor } from "../../core/design/tokens.ts";
 

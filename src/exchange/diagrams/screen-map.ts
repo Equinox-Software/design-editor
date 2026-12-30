@@ -3,9 +3,10 @@
 // charts of the same screens too.
 
 import type { DesignDoc } from "../../core/design/model.ts";
-import { DEFAULT_STATE, type FlowReport } from "../../core/flow/flow.ts";
 import { escapeXml, estimateTextWidth, wrapText, type TextWidth } from "../image/export-image.ts";
 import { layoutGraph, type DrawnLink, type GraphLink, type GraphNode } from "./graph-layout.ts";
+import { DEFAULT_STATE } from "../../core/flow/screens.ts";
+import type { FlowReport } from "../../core/flow/flow-report.ts";
 
 export interface MapScreen {
   id: string;

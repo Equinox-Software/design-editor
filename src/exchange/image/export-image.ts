@@ -2,7 +2,8 @@
 // standalone SVG. Pure data in, string out - the browser rasterizes it to a
 // PNG for download, the MCP server hands it to an agent as text.
 
-import { type BoxShadow, type DesignDoc, type DesignNode, clipsContent, createNode, textOfNode } from "../../core/design/model.ts";
+import { type BoxShadow, type DesignDoc, type DesignNode, clipsContent } from "../../core/design/model.ts";
+import { createNode, textOfNode } from "../../core/design/model.ts";
 import { computeLayout, type LayoutEntry } from "../../core/geometry/layout.ts";
 import { FONT_STACK } from "../../core/design/fonts.ts";
 import { icons } from "../../core/icons/icons.ts";

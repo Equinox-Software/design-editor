@@ -4,7 +4,8 @@
 import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import type { Toast } from "../../ui/alert.ts";
-import type { Editor, OpenFile } from "../../core/editing/state.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import type { OpenFile } from "../../core/editing/undo-history.ts";
 import { parseDesign } from "../../core/format/parse.ts";
 import { serializeDesign } from "../../core/format/serialize.ts";
 import { parseWithLibraries } from "../../core/format/library.ts";

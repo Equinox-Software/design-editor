@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { addNode, createComponent, deleteNode, exportI18n, setToken, updateNode } from "../../src/core/editing/edit.ts";
+import { addNode, createComponent, deleteNode, setToken, updateNode } from "../../src/core/editing/edit.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { createDoc, createNode, type DesignDoc, type DesignNode } from "../../src/core/design/model.ts";
+import { exportI18n } from "../../src/core/texts/message-files.ts";
 
 let doc: DesignDoc;
 let home: DesignNode;

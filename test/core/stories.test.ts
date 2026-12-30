@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { flowToMermaid, linksOf, readFlow, setLinks } from "../../src/core/flow/flow.ts";
+import { readFlow } from "../../src/core/flow/flow.ts";
 import { describeWay, storyGaps, storySentence } from "../../src/core/flow/stories.ts";
 import { coverageOf } from "../../src/core/flow/tracking.ts";
+import { flowToMermaid } from "../../src/core/flow/flow-export.ts";
+import { linksOf, setLinks } from "../../src/core/flow/links.ts";
 
 const DESIGN = `name "Shop"
 

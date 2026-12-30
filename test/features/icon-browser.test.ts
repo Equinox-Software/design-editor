@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import { join } from "node:path";
-import { createDoc, type IconRef } from "../../src/core/design/model.ts";
+import { createDoc } from "../../src/core/design/model.ts";
+import type { IconRef } from "../../src/core/design/model.ts";
 import { Editor } from "../../src/core/editing/state.ts";
-import { IconCatalog, parseIconSet } from "../../src/core/icons/icons.ts";
+import { IconCatalog } from "../../src/core/icons/icons.ts";
+import { parseIconSet } from "../../src/core/icons/icon-set.ts";
 
 function setupDom(): Document {
   const window = new Window();

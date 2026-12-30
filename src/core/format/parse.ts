@@ -1,13 +1,14 @@
 // Reads a .slate file. It throws on a malformed one and names the line.
 
 import { LANGUAGE } from "./i18n.ts";
-import { linkInstance, mastersOf, overridesOf, partKeys, rebuildInstance } from "../components/instances.ts";
+import { linkInstance, mastersOf, overridesOf, rebuildInstance } from "../components/instances.ts";
 import type { DesignDoc, DesignNode, LibraryData } from "../design/model.ts";
 import { parseComment, parseDataSchema, parseStory, parseTranslations, parseUiModule } from "./blocks.ts";
 import { parseNodeHeader, parseProperty, type PartLines } from "./properties.ts";
 import { parseNumber, readQuoted, readRequirement } from "./text.ts";
 import { fail, isNodeType } from "./words.ts";
 import { IMAGE_URL } from "../design/image-embed.ts";
+import { partKeys } from "../components/component-properties.ts";
 
 /** Parses a whole .slate document. Throws on malformed input, naming the line. */
 export function parseDesign(source: string, options: { library?: LibraryData } = {}): DesignDoc {

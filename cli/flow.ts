@@ -1,10 +1,11 @@
 // `slate flow export`: the screens and the ways between them.
 
-import { flowToJson, flowToMermaid, readFlow } from "../src/core/flow/flow.ts";
+import { readFlow } from "../src/core/flow/flow.ts";
 import { bpmnXml } from "../src/exchange/diagrams/bpmn.ts";
 import { screenMapOf } from "../src/exchange/diagrams/screen-map.ts";
 import { type Command, loadDesign, writeOutput } from "./command.ts";
 import { parseOptions } from "./options.ts";
+import { flowToJson, flowToMermaid } from "../src/core/flow/flow-export.ts";
 
 export const flow: Command = {
   usage: "  slate flow export <file.slate> [--format mermaid|json|bpmn] [--out FILE]",

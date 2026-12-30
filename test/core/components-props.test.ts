@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { applyComponentProperties, createInstance, instancesOf, mastersOf, setInstanceProps } from "../../src/core/components/instances.ts";
+import { createInstance, instancesOf, mastersOf, setInstanceProps } from "../../src/core/components/instances.ts";
 import { createDoc, createNode, type DesignNode } from "../../src/core/design/model.ts";
 import { Editor } from "../../src/core/editing/state.ts";
 import { cloneNode, findNode } from "../../src/core/design/tree.ts";
+import { applyComponentProperties } from "../../src/core/components/component-properties.ts";
 
 function setup() {
   const doc = createDoc("Shop");

@@ -12,7 +12,7 @@ import { computeLayout, type LayoutEntry } from "../core/geometry/layout.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas.ts";
 import type { Look } from "../core/components/looks.ts";
 import { devices, sizeText } from "../core/design/devices.ts";
-import { findScreenFrame, linksOf, readFlow, screenIdOf, screenStateOf, type Outcome } from "../core/flow/flow.ts";
+import { readFlow } from "../core/flow/flow.ts";
 import { glyphButton } from "../ui/glyphs.ts";
 import { viewportName } from "../ui/device-names.ts";
 import { createMenu } from "../ui/menu.ts";
@@ -20,6 +20,8 @@ import { findStory, stepAt, stepFrame, stepName, type StoryGap, storyGaps, wayTh
 import { wrapText, wrapTextSpaced, type CountLines } from "../core/design/text-metrics.ts";
 import { CUSTOM_WIDTH, customViewport, fitScreen, viewports, type Size, type ViewportId, type ViewportPreset } from "../core/geometry/viewport.ts";
 import { brokenLayers } from "../core/geometry/width-fits.ts";
+import { findScreenFrame, screenIdOf, screenStateOf } from "../core/flow/screens.ts";
+import { linksOf, type Outcome } from "../core/flow/links.ts";
 
 /** What the preview shows: a frame, how it got there, and the viewport. */
 export class PreviewSession {

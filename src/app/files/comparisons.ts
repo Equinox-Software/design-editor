@@ -1,6 +1,5 @@
 // Comparing the open design with other versions of it, and taking parts over.
 
-import { applyLayerChange, placeBeside, takeScreen } from "../../core/editing/compare.ts";
 import type { DesignDoc } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { readProjectFile } from "../../api/projects.ts";
@@ -10,6 +9,7 @@ import { parseInProject } from "../base/storage.ts";
 import { toast } from "../base/toast.ts";
 import { m } from "../base/i18n.ts";
 import { findNode } from "../../core/design/tree.ts";
+import { applyLayerChange, placeBeside, takeScreen } from "../../core/editing/take-changes.ts";
 
 export interface Version {
   label: string;

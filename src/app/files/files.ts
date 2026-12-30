@@ -1,7 +1,6 @@
 // Files of this computer: opening them, and saving designs that belong to no project.
 
 import { isFormFile, readDesignFile } from "../../core/editing/design-file.ts";
-import { addScreen } from "../../core/flow/flow.ts";
 import { serializeDesign } from "../../core/format/serialize.ts";
 import { createDoc } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
@@ -15,6 +14,7 @@ import { $ } from "../base/page.ts";
 import { toast } from "../base/toast.ts";
 import type { Views } from "../shell/views.ts";
 import { m } from "../base/i18n.ts";
+import { addScreen } from "../../core/flow/screens.ts";
 
 export interface Files {
   /** Saves to the project the design was opened from; any other design becomes a .slate file. */

@@ -1,7 +1,8 @@
 // Copy and paste of layers as .slate text, so they also travel between files,
 // browser tabs and a text editor. Pure data, no DOM.
 
-import { type DesignDoc, type DesignNode, createNode } from "../design/model.ts";
+import type { DesignDoc, DesignNode } from "../design/model.ts";
+import { createNode } from "../design/model.ts";
 import { parseDesign } from "../format/parse.ts";
 import { serializeDesign } from "../format/serialize.ts";
 import { computeLayout } from "../geometry/layout.ts";

@@ -2,11 +2,13 @@
 // and applying only the changes the user leaves switched on. Reuses the
 // compare/merge primitives so partial application stays layer-precise.
 
-import { type DesignDoc, type DesignNode, textOfNode } from "../../core/design/model.ts";
-import { applyLayerChange, compareDesigns, takeScreen, type LayerChange, type ScreenChange, type TokenChange } from "../../core/editing/compare.ts";
+import type { DesignDoc, DesignNode } from "../../core/design/model.ts";
+import { textOfNode } from "../../core/design/model.ts";
+import { compareDesigns, type LayerChange, type ScreenChange, type TokenChange } from "../../core/editing/compare.ts";
 import { m } from "../../paraglide/messages.js";
-import { screenIdOf, screenStateOf } from "../../core/flow/flow.ts";
 import { removeNode, walkNodes } from "../../core/design/tree.ts";
+import { applyLayerChange, takeScreen } from "../../core/editing/take-changes.ts";
+import { screenIdOf, screenStateOf } from "../../core/flow/screens.ts";
 
 export type AgentChangeKind = "added" | "removed" | "changed";
 
