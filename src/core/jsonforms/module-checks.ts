@@ -76,7 +76,7 @@ export function moduleIssues(uiSchema: JsonFormsElement, dataSchema: unknown): I
       const isForm = options.variant === "search";
       if (isForm) {
         checkTarget(options.resultRoute, here);
-        const criteria = new Set(scopesIn(element).map(resourceOf));
+        const criteria = new Set(scopesIn(element).flatMap((scope) => resourceOf(scope) ?? []));
         if (criteria.size > 1) report("error", "A search can only use the fields of one resource", here);
       }
       for (const child of readElements(element)) visit(child, isSearch || isForm);

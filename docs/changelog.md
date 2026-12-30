@@ -29,6 +29,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
   chips in Overview are large enough to hit.
 - **Agents get a whole module back** - the export of a server-driven form keeps its data schema and format version.
 - **Fields of a form** are picked as a whole, and a layer dropped on one lands beside it instead of inside it.
+- **A new field in a search** is no longer reported as a field of another resource.
 
 ## 2026-12-30 · Updates and connections
 

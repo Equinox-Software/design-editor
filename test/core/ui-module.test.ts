@@ -190,6 +190,13 @@ describe("checks of a module", () => {
     ]);
   });
 
+  test("say only once that a new field of a search has no scope yet", () => {
+    const file = sample();
+    const [form] = file.uischema.elements[0].elements;
+    (form.elements as JsonFormsElement[]).push({ type: "Control", scope: "", label: "Field" });
+    expect(problems(file)).toEqual(["error: Control has no scope"]);
+  });
+
   test("agents can hand over the whole module", () => {
     expect(importForm(source)).toContain("no issues");
     expect(importForm(sample())).toContain("jf-module");
