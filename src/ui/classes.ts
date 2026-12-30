@@ -23,6 +23,10 @@ export const HISTORY_TIME =
 /** Something that is attached and can be taken off. */
 export const CHIP =
   "inline-flex items-center max-w-45 rounded-lg bg-primary-soft text-primary text-xs [&_button]:border-0 [&_button]:bg-transparent [&_button]:[color:inherit] [&_button]:text-[inherit] [.track-field-box_&]:max-w-full [.track-places_&]:max-w-full";
+/** The name in a chip. */
+export const CHIP_NAME = "agent-tag-name min-w-0 py-0.5 px-1.5 truncate";
+/** The button in a chip that takes it off. */
+export const CHIP_REMOVE = "min-w-6 min-h-6 -my-0.75 p-0";
 /** The buttons below a section of the edit card. */
 export const SECTION_ACTIONS = "flex gap-1.5 pt-2 pb-2.5 px-3 border-t border-t-base-300 [&_button]:flex-auto [&_button]:whitespace-nowrap [&_button]:px-1.5";
 /** What the bar of a view says about its content. */

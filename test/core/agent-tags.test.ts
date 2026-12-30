@@ -149,8 +149,8 @@ describe("the agent panel", () => {
     const window = new Window();
     panel = window.document;
     (globalThis as unknown as { document: Document }).document = panel;
-    panel.body.innerHTML = `<button id="toggle"></button><div id="panel" class="hidden"><select id="target"></select><button id="close"></button><div id="tasks"></div><div id="messages"></div>
-      <form id="form"><div id="tags"></div><textarea id="input"></textarea><button id="pick" type="button"></button><span id="hint"></span><button id="task" type="button"></button></form></div>`;
+    panel.body.innerHTML = `<button id="toggle"></button><div id="panel" class="hidden"><select id="target"></select><button id="close"></button><div id="tasks"></div><div id="messages"></div><section id="history" class="hidden"></section>
+      <form id="form"><div id="prompts"></div><div id="tags"></div><textarea id="input"></textarea><button id="pick" type="button"></button><span id="hint"></span><button id="task" type="button"></button></form></div>`;
     const { createAgentView } = await import("../../src/features/agent/agent-view.ts");
     editor = new Editor(parseDesign(SOURCE));
     toasts.length = 0;
@@ -164,6 +164,8 @@ describe("the agent panel", () => {
         close: get("close"),
         tasks: get("tasks"),
         messages: get("messages"),
+        history: get("history"),
+        prompts: get("prompts"),
         form: get("form"),
         tags: get("tags"),
         input: get("input"),

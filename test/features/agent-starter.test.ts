@@ -1,9 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { designChecks } from "../../src/core/checks/checks.ts";
 import { createDoc, createNode } from "../../src/core/design/model.ts";
-import { runAgent, STARTER_PROMPTS } from "../../src/features/agent/agent.ts";
-import { createAgentHistory } from "../../src/features/agent/agent-history.ts";
 import { findNode } from "../../src/core/design/tree.ts";
+import { runAgent } from "../../src/features/agent/agent.ts";
+import { STARTER_PROMPTS } from "../../src/features/agent/starter-prompts.ts";
+import { createAgentHistory } from "../../src/features/agent/agent-history.ts";
 
 function assistDoc() {
   const doc = createDoc("Assist");
@@ -25,7 +26,7 @@ function assistDoc() {
 
 describe("starter prompts", () => {
   test("offers the four one-click requests", () => {
-    expect(STARTER_PROMPTS.map((prompt) => prompt.label)).toEqual([
+    expect(STARTER_PROMPTS.map((prompt) => prompt.label())).toEqual([
       "Make this screen responsive",
       "Fix contrast issues",
       "Rename layers meaningfully",

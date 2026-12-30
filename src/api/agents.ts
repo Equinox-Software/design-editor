@@ -47,6 +47,19 @@ export const startThread = (place: string, instruction: Instruction): Promise<Th
 export const continueThread = (id: string, instruction: Instruction): Promise<unknown> =>
   apiRequest(fetch, `api/agent/threads/${encodeURIComponent(id)}`, sendJson("POST", instruction));
 
+/** What is open and selected in the editor. Layers are named by where they are in the tree. */
+export interface EditorContext {
+  file: { project: string; path: string } | null;
+  isDirty: boolean;
+  selection: string[];
+  tags: string[];
+}
+
+/** Tells the MCP server what somebody works on; without a server nobody needs to know. */
+export async function shareEditorContext(context: EditorContext): Promise<void> {
+  await fetch("api/agent/context", sendJson("PUT", context)).catch(() => {});
+}
+
 export interface ClaudeInfo {
   isFound: boolean;
   slate: "ready" | "other" | "missing";

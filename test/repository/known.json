@@ -29,7 +29,10 @@
   },
   "literalTexts": {
     "src/features/agent/agent-tasks.ts": 1,
-    "src/features/agent/agent.ts": 30,
+    "src/features/agent/instructions/arrange.ts": 1,
+    "src/features/agent/instructions/create.ts": 13,
+    "src/features/agent/instructions/empty-state.ts": 10,
+    "src/features/agent/instructions/improve.ts": 6,
     "src/features/checks/checks-panel.ts": 1,
     "src/features/checks/findings.ts": 1,
     "src/features/code/code-find.ts": 1,

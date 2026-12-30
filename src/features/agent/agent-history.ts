@@ -3,7 +3,7 @@
 
 import type { DesignDoc } from "../../core/design/model.ts";
 import { m } from "../../paraglide/messages.js";
-import { applyAgentChanges, diffDocuments, type AgentChange } from "./agent-diff.ts";
+import { type AgentChange, applyAgentChanges, diffDocuments } from "./agent-diff.ts";
 
 export interface AgentHistoryEntry {
   id: string;
@@ -35,7 +35,6 @@ export interface AgentHistory {
   record(input: RecordAgentInput): AgentHistoryEntry | null;
   /** Reverts the changes of one entry on top of the current document where they still fit. */
   revert(id: string, current: DesignDoc): RevertAgentResult | null;
-  clear(): void;
 }
 
 const MAX_ENTRIES = 12;
@@ -74,9 +73,6 @@ export function createAgentHistory(maxEntries = MAX_ENTRIES): AgentHistory {
       if (result.applied === 0) return { doc: current, applied: 0 };
       entry.status = "reverted";
       return { doc: result.doc, applied: result.applied };
-    },
-    clear() {
-      list.length = 0;
     },
   };
 }

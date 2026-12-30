@@ -1,7 +1,6 @@
 // Tells the MCP server what is open and selected in the editor.
 
-import { agentInfo } from "../../api/agents.ts";
-import { sendJson } from "../../api/http.ts";
+import { agentInfo, type EditorContext, shareEditorContext } from "../../api/agents.ts";
 import { indexPaths } from "../../core/flow/agent-tags.ts";
 import type { Editor } from "../../core/editing/state.ts";
 
@@ -14,12 +13,16 @@ export function shareContext(editor: Editor, isDirty: () => boolean): void {
 
   const send = async (): Promise<void> => {
     if (!(await agentInfo())) return;
-    const file = editor.file && { project: editor.file.project, path: editor.file.path };
-    const context = { file, isDirty: isDirty(), selection: indexPaths(editor.doc, editor.selection), tags: indexPaths(editor.doc, editor.tags) };
+    const context: EditorContext = {
+      file: editor.file && { project: editor.file.project, path: editor.file.path },
+      isDirty: isDirty(),
+      selection: indexPaths(editor.doc, editor.selection),
+      tags: indexPaths(editor.doc, editor.tags),
+    };
     const text = JSON.stringify(context);
     if (text === sent) return;
     sent = text;
-    await fetch("api/agent/context", sendJson("PUT", context)).catch(() => {});
+    await shareEditorContext(context);
   };
   const plan = (): void => {
     clearTimeout(timer);
