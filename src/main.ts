@@ -1,6 +1,7 @@
 // Boots the editor: creates the parts of the app and connects them. Each part
 // lives in src/app/ and says at its top what it is for.
 
+import { $, containsFocus, isReview } from "./app/base/page.ts";
 import { createAccessibilityPreview } from "./app/panels/accessibility-preview.ts";
 import { createAgentPanel } from "./app/panels/agent-panel.ts";
 import type { Actions } from "./app/commands/actions.ts";
@@ -15,7 +16,7 @@ import { createCodeView } from "./app/panels/code-view.ts";
 import { collectCommands } from "./app/commands/commands.ts";
 import { createCommentsPanel } from "./app/panels/comments-panel.ts";
 import { createComparisons } from "./app/files/comparisons.ts";
-import { copyText, downloadText, exportScreens, copyLayersImage, exportLayersImage } from "./app/files/downloads.ts";
+import { copyLayersImage, copyText, downloadText, exportLayersImage, exportScreens } from "./app/files/downloads.ts";
 import { createDrawers } from "./app/shell/drawers.ts";
 import { createEguiView } from "./app/panels/egui-view.ts";
 import { createFeatureHints } from "./app/greetings/feature-hints.ts";
@@ -31,7 +32,6 @@ import { createLiveView } from "./app/panels/live-view.ts";
 import { createLooks } from "./app/settings/look.ts";
 import { createMenus } from "./app/commands/menus.ts";
 import { createNavigation } from "./app/shell/navigation.ts";
-import { $, containsFocus, isReview } from "./app/base/page.ts";
 import { createPreferences } from "./app/settings/preferences.ts";
 import { createPreviewMode } from "./app/panels/preview-mode.ts";
 import { createProjectFiles } from "./app/files/project-files.ts";
@@ -52,7 +52,7 @@ import { createSheets } from "./app/shell/sheets.ts";
 import { createViews } from "./app/shell/views.ts";
 import { createUpdates, type Updates } from "./app/greetings/updates.ts";
 import { greetWithNews, type News, readNews, showWhatsNew } from "./app/greetings/whats-new.ts";
-import { renderCanvas, type CanvasRefs } from "./canvas/canvas.ts";
+import { type CanvasRefs, renderCanvas } from "./canvas/canvas.ts";
 import { attachInteractions } from "./canvas/input/interaction.ts";
 import { loadDevices } from "./core/design/devices.ts";
 import { focusRings, focusStops } from "./core/checks/accessibility-preview.ts";
@@ -63,7 +63,8 @@ import { createComponentsView } from "./features/components/component-view.ts";
 import { createDocsView } from "./features/docs/docs.ts";
 import { openDocumentDialog } from "./features/document/document-view.ts";
 import { createFindView } from "./features/find/find-view.ts";
-import { loadIconBrowserState, renderIconBrowser, showIconInBrowser } from "./features/icons/icon-browser.ts";
+import { loadIconBrowserState, showIconInBrowser } from "./features/icons/icon-browser-state.ts";
+import { renderIconBrowser } from "./features/icons/icon-browser.ts";
 import { renderChecks } from "./features/checks/checks-panel.ts";
 import { applyFixes, type LayerFix, layerIssues } from "./features/checks/findings.ts";
 import { renderOverview } from "./features/overview/overview.ts";

@@ -4,7 +4,7 @@ import type { IconRef } from "../core/design/model.ts";
 import type { IconCatalog } from "../core/icons/icons.ts";
 
 /** Draws the icon in the element; returns false while it is not loaded. */
-function fillIconSvg(svg: SVGElement, icon: IconRef, catalog: IconCatalog): boolean {
+export function fillIconSvg(svg: SVGElement, icon: IconRef, catalog: IconCatalog): boolean {
   const glyph = catalog.glyph(icon);
   svg.setAttribute("viewBox", glyph ? `0 0 ${glyph.width} ${glyph.height}` : "0 0 24 24");
   svg.innerHTML = glyph?.body ?? "";

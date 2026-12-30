@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import { join } from "node:path";
-import { createDoc } from "../../src/core/design/model.ts";
-import type { IconRef } from "../../src/core/design/model.ts";
+import { createDoc, type IconRef } from "../../src/core/design/model.ts";
 import { Editor } from "../../src/core/editing/state.ts";
 import { IconCatalog } from "../../src/core/icons/icons.ts";
 import { parseIconSet } from "../../src/core/icons/icon-set.ts";
@@ -16,7 +15,8 @@ function setupDom(): Document {
   return window.document;
 }
 const doc = setupDom();
-const { renderIconBrowser, resetIconBrowserState } = await import("../../src/features/icons/icon-browser.ts");
+const { renderIconBrowser } = await import("../../src/features/icons/icon-browser.ts");
+const { resetIconBrowserState } = await import("../../src/features/icons/icon-browser-state.ts");
 
 const materialIcons = parseIconSet(
   new TextDecoder().decode(Bun.gunzipSync(await Bun.file(join(import.meta.dir, "../..", "data", "icons-ic.json.gz")).bytes())),
