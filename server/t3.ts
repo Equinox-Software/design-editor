@@ -48,6 +48,7 @@ export const runT3: T3Run = async (folder, args, input = "") => {
   if (!binary) throw new Error("T3 Code is not installed on this machine");
   const child = Bun.spawn([binary, ...args, "--json"], {
     cwd: folder,
+    env: process.env,
     stdin: new Blob([input]),
     stdout: "pipe",
     stderr: "pipe",

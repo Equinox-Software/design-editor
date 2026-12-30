@@ -305,7 +305,7 @@ smoke tests of the packages. Where each check lives is in [Development](docs/dev
 | Accessibility             | An axe finding in 11 views: light, dark, on a phone and in German                     | checked in Chrome                          |
 | Quiet page                | A request of the page from disk to anything but the update repository                 | checked in Chrome                          |
 | Published version         | `version.json` that does not match its `index.html`                                   | checked before publishing                  |
-| Tests stay in their place | A file written outside of the temporary folder of a suite                             | not checked                                |
+| Tests stay in their place | A suite that starts a program with the home of the person who runs it                 | checked, the home is temporary             |
 
 Lists of known exceptions may only get shorter: a check compares with the stored list and also fails when an entry is no
 longer needed. That way each check can start before everything is repaired.

@@ -290,6 +290,7 @@ describe("startup flags and modes", () => {
 
   test("--help prints usage and exits cleanly", () => {
     const result = Bun.spawnSync([process.execPath, join(import.meta.dir, "../..", "serve.ts"), "--help"], {
+      env: process.env,
       stdout: "pipe",
       stderr: "pipe",
       windowsHide: true,
@@ -303,6 +304,7 @@ describe("startup flags and modes", () => {
 
   test("an invalid port fails instead of silently binding another port", () => {
     const result = Bun.spawnSync([process.execPath, join(import.meta.dir, "../..", "serve.ts"), "--port", "nope"], {
+      env: process.env,
       stdout: "pipe",
       stderr: "pipe",
       windowsHide: true,

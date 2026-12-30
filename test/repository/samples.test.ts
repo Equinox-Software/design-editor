@@ -40,6 +40,7 @@ describe("the samples", () => {
     const changed = await Promise.all(
       samples.map(async (name) => {
         const run = Bun.spawn([process.execPath, join(root, "slate.ts"), "render", join(folder, name), "--svg", "--out", "-"], {
+          env: process.env,
           stderr: "ignore",
           windowsHide: true,
         });

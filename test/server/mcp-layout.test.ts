@@ -126,7 +126,7 @@ describe("slate-layout MCP", () => {
   };
 
   beforeAll(() => {
-    proc = Bun.spawn(["bun", script], { stdin: "pipe", stdout: "pipe", stderr: "pipe", windowsHide: true });
+    proc = Bun.spawn(["bun", script], { env: process.env, stdin: "pipe", stdout: "pipe", stderr: "pipe", windowsHide: true });
     reader = (proc.stdout as ReadableStream<Uint8Array>).getReader();
   });
 

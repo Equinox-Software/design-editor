@@ -16,6 +16,7 @@ describe("Tailwind and daisyUI", () => {
       const run = Bun.spawn([process.execPath, "run", "tailwindcss", "-i", "styles/tailwind.css", "-o", out], {
         windowsHide: true,
         cwd: root,
+        env: process.env,
         stdout: "ignore",
         stderr: "pipe",
       });

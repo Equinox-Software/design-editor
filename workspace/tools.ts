@@ -143,7 +143,7 @@ export function byHand(id: ToolId, { platform }: Machine = thisMachine()): strin
 const INSTALL_TIMEOUT = 15 * 60_000;
 
 async function run(command: string[], cwd?: string): Promise<void> {
-  const work = Bun.spawn(command, { cwd, stdin: "ignore", stdout: "pipe", stderr: "pipe", windowsHide: true, timeout: INSTALL_TIMEOUT });
+  const work = Bun.spawn(command, { cwd, env: process.env, stdin: "ignore", stdout: "pipe", stderr: "pipe", windowsHide: true, timeout: INSTALL_TIMEOUT });
   const [out, err, code] = await Promise.all([new Response(work.stdout).text(), new Response(work.stderr).text(), work.exited]);
   if (work.signalCode) throw new Error(`${basename(command[0])} took too long`);
   if (code === 0) return;

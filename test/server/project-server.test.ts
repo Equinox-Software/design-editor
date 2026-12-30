@@ -152,7 +152,7 @@ describe("creating and importing", () => {
   test("a git URL clones into a project", async () => {
     const repo = tempRoot();
     const git = (...args: string[]): void => {
-      const proc = Bun.spawnSync(["git", ...args], { windowsHide: true, cwd: repo, stdout: "pipe", stderr: "pipe" });
+      const proc = Bun.spawnSync(["git", ...args], { windowsHide: true, env: process.env, cwd: repo, stdout: "pipe", stderr: "pipe" });
       if (proc.exitCode !== 0) throw new Error(proc.stderr.toString());
     };
     git("init", "-q");

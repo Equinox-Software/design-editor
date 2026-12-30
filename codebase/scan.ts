@@ -36,7 +36,7 @@ const SKIPPED_REACT_FILE = /\.(test|spec|stories|story)\.(tsx|jsx)$/i;
 const UI_SCHEMA = /(ui[-_]?schema|\.ui)\.json$/i;
 
 async function run(root: string, args: string[]): Promise<string | null> {
-  const proc = Bun.spawn(["git", "--no-optional-locks", ...args], { cwd: root, stdout: "pipe", stderr: "ignore", windowsHide: true });
+  const proc = Bun.spawn(["git", "--no-optional-locks", ...args], { cwd: root, env: process.env, stdout: "pipe", stderr: "ignore", windowsHide: true });
   const [text, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
   // `git grep` ends with 1 when nothing matches.
   return code === 0 || (code === 1 && args[0] === "grep") ? text : null;

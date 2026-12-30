@@ -1,3 +1,6 @@
+[test]
+preload = ["./test/own-home.ts"]
+
 [fmt]
 printWidth = 160
 tabWidth = 2

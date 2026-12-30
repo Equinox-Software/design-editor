@@ -50,6 +50,7 @@ Checks that give the same answer on every computer run with `bun test`, except f
 | `test/core/random-designs*`    | writing and reading random designs, which `test/random-design.ts` makes from a number         |
 | `test/canvas/element-count*`   | elements for a layer                                                                          |
 | `test/server/answer-sizes*`    | length of the answers for agents                                                              |
+| `test/own-home.ts`             | no suite changes the settings or projects of the person who runs it                           |
 | `bun run bench`                | every scenario does something, and the cached ones build nothing again                        |
 | `test/e2e/static.e2e.test.ts`  | size of the page, and that two builds are the same                                            |
 | `test/e2e/browser.e2e.test.ts` | the editor in Chrome: work with mouse, keyboard and phone, quiet pages, and WCAG with axe     |
@@ -58,6 +59,10 @@ What is known and not repaired yet is in `test/repository/known.json`. The lists
 does one that is no longer needed. `SHRINK_KNOWN=1 bun test test/repository` removes the latter. After an intended change of
 how designs are drawn, `UPDATE_PICTURES=1 bun test test/repository` stores the pictures of the samples again; look at them
 before you commit.
+
+`bunfig.toml` loads `test/own-home.ts` before each suite. It points the home, the projects folder and the settings of git to
+a temporary folder and removes that at the end. A test that starts a program without `env: process.env` fails, because Bun
+would give the program the real home. `test/repository/own-home.test.ts` proves both.
 
 The browser tests use an installed Chrome or Chromium, or the one in `CHROME_PATH`, through `scripts/browser.ts`. Without
 one they are skipped, except in CI, where that is an error.

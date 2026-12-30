@@ -276,7 +276,12 @@ async function readDevToolsAddress(stream: ReadableStream<Uint8Array>): Promise<
 
 export async function launchBrowser(binary: string): Promise<Browser> {
   const profile = mkdtempSync(join(tmpdir(), "slate-browser-"));
-  const proc = Bun.spawn([binary, ...ARGUMENTS, `--user-data-dir=${profile}`, "about:blank"], { windowsHide: true, stdout: "ignore", stderr: "pipe" });
+  const proc = Bun.spawn([binary, ...ARGUMENTS, `--user-data-dir=${profile}`, "about:blank"], {
+    env: process.env,
+    windowsHide: true,
+    stdout: "ignore",
+    stderr: "pipe",
+  });
   const starting = setTimeout(() => proc.kill(), 60_000);
   const close = async (): Promise<void> => {
     proc.kill();

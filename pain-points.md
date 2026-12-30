@@ -87,9 +87,8 @@ and the speed of large designs in [docs/performance.md](docs/performance.md#larg
 22. **The slow tests are very slow on Windows.** The server suite took 141 s and the end-to-end suite 115 s side by side; both
     start many git processes. The groups have names now (`test:unit`, `test:server`, `test:e2e`). Fix that remains: reuse a
     prepared repository instead of making one for each test.
-23. **A trial of the Claude setup changed the real `~/.claude.json`** of the machine, because a started program did not see a
-    changed `process.env`. The code passes the environment on now. Fix that remains: a test that fails when a suite
-    writes outside of its temporary folder.
+23. **Fixed.** A trial of the Claude setup changed the real `~/.claude.json` of the machine, because a started program did not
+    see a changed `process.env`. Now every suite has a temporary home, and fails when it starts a program with the real one.
 
 ## Smaller things
 
