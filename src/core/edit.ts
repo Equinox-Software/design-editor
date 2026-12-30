@@ -273,10 +273,10 @@ export function applyNodePatch(node: DesignNode, input: Loose): AppliedPatch {
   delete patch.path;
   delete patch.id;
 
-  if (patch.parent !== undefined || patch.parentId !== undefined || patch.into !== undefined) {
-    const raw = patch.parent ?? patch.parentId ?? patch.into;
+  const parent = [patch.parent, patch.parentId, patch.into].find((value) => value !== undefined);
+  if (parent !== undefined) {
     result.hasParent = true;
-    result.parentId = raw === null || raw === "" ? null : stringValue(raw, "parent");
+    result.parentId = parent === null || parent === "" ? null : stringValue(parent, "parent");
     result.changed.push("parent");
   }
   if (patch.index !== undefined) {
