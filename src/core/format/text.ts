@@ -36,6 +36,14 @@ export function readQuoted(source: string, start: number, lineNo: number): { val
   return fail(lineNo, "unterminated quoted string");
 }
 
+/** Reads the text of a layer. A text layer without its block would otherwise pass for one. */
+export function readWholeQuoted(source: string, lineNo: number): string {
+  const { value, end } = readQuoted(source, 0, lineNo);
+  const rest = source.slice(end).trim();
+  if (rest) fail(lineNo, `unexpected "${rest}" after the text; a text layer is written as text "${value}" x y width height { }`);
+  return value;
+}
+
 /** Reads `"Main" key "value" key "value"`; null when something else is in there. */
 function readFields<K extends string>(source: string, keys: readonly K[], lineNo: number): { main: string; fields: Partial<Record<K, string>> } | null {
   const main = readQuoted(source, 0, lineNo);

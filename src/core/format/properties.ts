@@ -15,7 +15,7 @@ import {
   type TextRun,
 } from "../model.ts";
 import { isMuiVariant, MUI_VARIANTS, muiIcon } from "../mui-icons.ts";
-import { parseNumber, readQuoted, readTarget } from "./text.ts";
+import { parseNumber, readQuoted, readTarget, readWholeQuoted } from "./text.ts";
 import { fail, IMAGE_FITS, isNodeType, isOneOf, SIZING_MODES, STACK_ALIGNS, STACK_JUSTIFIES } from "./words.ts";
 
 export function parseNodeHeader(header: string, lineNo: number): DesignNode {
@@ -374,7 +374,7 @@ export function parseProperty(node: DesignNode, line: string, lineNo: number, pa
       return;
     }
     case "text":
-      node.text = readQuoted(rest, 0, lineNo).value;
+      node.text = readWholeQuoted(rest, lineNo);
       return;
     case "icon": {
       // icon iconify mdi home  or, by MUI name,  icon mui Home [filled]

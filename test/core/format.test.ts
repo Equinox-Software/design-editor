@@ -615,3 +615,8 @@ comment 240 160 author "Nina" resolved {
     expect(() => parseDesign("comment 10 20 author {\n}\n")).toThrow(/line 1: expected a quoted string/);
   });
 });
+
+test("a text layer without its block is reported instead of losing its place", () => {
+  expect(() => parseDesign('frame "Card" 0 0 100 100 {\n  text "Title" 24 24 200 24\n}\n')).toThrow(/line 2: unexpected "24 24 200 24"/);
+  expect(parseDesign('text "Title" 0 0 100 20 {\n  text "Hello"\n}\n').root[0].text).toBe("Hello");
+});
