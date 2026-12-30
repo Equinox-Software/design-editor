@@ -7,11 +7,10 @@ import { deflateSync } from "node:zlib";
 import { imageOf, resolveColor, textOfNode, type DesignDoc, type DesignNode } from "../core/model.ts";
 import { clipsContent, type LayoutEntry } from "../core/layout.ts";
 import { mockFramesFor, mockSheetLayout, wrapText, type MockFrameRef, type MockImageOptions } from "./export-image.ts";
+import { parseCssColor, type Rgba } from "./raster-color.ts";
 
 const FONT_BASE64 =
   "AAAAAAAAAAAAAAAICAgICAAIAAAAFBQUAAAAAAAAAAoAHhQ+FAQAAAgcOhgMCioeCAAAMiw0CA4VJgAAABwUHBouJB4AAAAICAgAAAAAAAAABAgIGBgYCAgEAAgIBAQEBAQICAAIHAgEAAAAAAAAAAgIHggIAAAAAAAAAAAAAAgYEAAAAAAAHAAAAAAAAAAAAAAACAAAAAIEBAgIEBAAAAAcEjI6MhIcAAAADBwMDAwMHgAAABwSBgQIEB4AAAAcEgYMAhIcAAAABAwUFD4EBAAAABwQHAICEhwAAAAcEBwyEhIcAAAAHgQEDAgICAAAABwSFhwyMhwAAAAcFjISHgIcAAAAAAAIAAAACAAAAAAACAAAAAgIGAAABhwwHAYAAAAAAAA+AD4AAAAAAAAwDAIMMAAAAAAcMgYECAAIAAAAHBIuNjY+IBwAAAwMFBQeIiIAAAAcEhYcEhIeAAAAHBIwMDASHAAAABwWEhISFhwAAAAeEBAeEBAeAAAAHhAQHhAQEAAAABwSMDYyEh4AAAASEhIeEhISAAAAHggICAgIHgAAAA4GBgYGFBwAAAASFBgYFBYSAAAAEBAQEBAQHgAAADI2Pj4qIiIAAAASEhoaFhYWAAAAHBIyMjISHAAAABwSEhwQEBAAAAAcEjIyMhIcDAYAHhISHBQWEgAAABwSEAwCMhwAAAA+CAgICAgIAAAAMjIyMjISHAAAACIyEhQUDAgAAAAjIiouPhYWAAAAMhQMCBwWMgAAACIWHAwICAgAAAAeBgQIGBA+AAAADAgICAgICAgMABAQCAgEBAIAAAAcBAQEBAQEBBwADBwUEgAAAAAAAAAAAAAAAAAAPggEAAAAAAAAAAAAAAAcBh42HgAAABAQHBISEhwAAAAAAB4QMBAeAAAAAgIeFjIWHgAAAAAAHBI+EBwAAAAOCB4ICAgIAAAAAAAeFjIWHgIcABAQHBISEhIAAAAIABgICAgeAAAABAAcBAQEBAQ4ABAQFhwYFBYAAAAYCAgICAgOAAAAAAA+KioqKgAAAAAAHBISEhIAAAAAABwSMhIcAAAAAAAcEhISHBAQAAAAHhYyFh4CAgAAAB4YEBAQAAAAAAAcEBwCHAAAAAAIHBgYGAwAAAAAABISEhIeAAAAAAAyFhQcDAAAAAAAIio+NhYAAAAAABYcDBwSAAAAAAAyEhQMCAgQAAAAHgQIEB4AAAAOCAgIGAgICA4ACAgICAgICAgIABgICAwECAgIGAAAABgGAAAAAAAAAAAAAAAAAAAAAAAACAAICAgICAAACB44OB4MAAAAHBIQPBAQPgAAAAAAHhISHgAAAAAyFAweCB4IAAAACAgICAAICAgIABwQHBIWDAIcAAAUAAAAAAAAAAAAHCI8MDwiHAAAABwEHBwAAAAAAAAAABoUFBoAAAAAAAAAHgICAAAAAAAAAAAAAAAAAAAcIjw8NCIcAAAAPgAAAAAAAAAAAAwUDAAAAAAAAAAACAgeCAAeAAAADAQIHAAAAAAAAAwMBBwAAAAAAAwIAAAAAAAAAAAAAAAyMjIyPjAwAB48HAwMDAwMAAAAAAAIAAAAAAAAAAAAAAAAABAQAAgICBwAAAAAAAAcEhYcAAAAAAAAAAAUHh4UAAAAADA0FDoOFhIAAAA0NBA+ChIWAAAAMhQcOg4eEgAAAAAADAAIGBASHAAMDBQUHiIiAAAADAwUFB4iIgAAAAwMFBQeIiIAAAAMDBQUHiIiAAAADAwUFB4iIgAABAwMFBQeIiIAAAAOHBQWHCQmAAAAHBIwMDASHAwMAB4QEB4QEB4AAAAeEBAeEBAeAAAAHhAQHhAQHgAAAB4QEB4QEB4AAAAeCAgICAgeAAAAHggICAgIHgAAAB4ICAgICB4AAAAeCAgICAgeAAAAHBYSOhIWHAAAABISGhoWFhYAAAAcEjIyMhIcAAAAHBIyMjISHAAAABwSMjIyEhwAAAAcEjIyMhIcAAAAHBIyMjISHAAAAAAAFAwUAAAAAAAeFjY6OhI8AAAAMjIyMjISHAAAADIyMjIyEhwAAAAyMjIyMhIcAAAAMjIyMjISHAAAACIWHAwICAgAAAAQHBISEhwQAAAAHBY0NDYyPgAAGAgAHAYeNh4AAAQIABwGHjYeAAAIFAAcBh42HgAAGBQAHAYeNh4AAAAUABwGHjYeAAAUDAAcBh42HgAAAAAAPgo+KD4AAAAAAB4QMBAeDAwYCAAcEj4QHAAABAgAHBI+EBwAAAwUABwSPhAcAAAAFAAcEj4QHAAACAgAGAgICB4AAAQIABgICAgeAAAMFAAYCAgIHgAAABwAGAgICB4AAAAMHAYeMjIcAAAYFAAcEhISEgAAGAgAHBIyEhwAAAQIABwSMhIcAAAMFAAcEjISHAAAGBQAHBIyEhwAAAAUABwSMhIcAAAAAAgAHgAIAAAAAAAAHjY6MhwAABgIABISEhIeAAAECAASEhISHgAADBQAEhISEh4AAAAUABISEhIeAAAECAAyEhQMCAgQABAQHBISEhwQEAAUADISFAwICBA=";
-
-type Rgba = [number, number, number, number];
 
 const FONT_FIRST = 32;
 const FONT_LAST = 126;
@@ -41,61 +40,6 @@ function glyphIndex(char: string): number {
   if (code >= FONT_FIRST && code <= FONT_LAST) return code - FONT_FIRST;
   if (code >= LATIN_FIRST && code <= LATIN_LAST) return FONT_LAST - FONT_FIRST + 1 + (code - LATIN_FIRST);
   return 63 - FONT_FIRST;
-}
-
-const NAMED_COLORS: Record<string, Rgba> = {
-  white: [255, 255, 255, 255],
-  black: [0, 0, 0, 255],
-  transparent: [0, 0, 0, 0],
-  red: [239, 68, 68, 255],
-  green: [34, 197, 94, 255],
-  blue: [59, 130, 246, 255],
-  yellow: [234, 179, 8, 255],
-  orange: [249, 115, 22, 255],
-  gray: [107, 114, 128, 255],
-  grey: [107, 114, 128, 255],
-};
-
-const colorCache = new Map<string, Rgba>();
-
-export function parseCssColor(value: string): Rgba {
-  const key = value.trim().toLowerCase();
-  const cached = colorCache.get(key);
-  if (cached) return cached;
-  let color: Rgba | null = null;
-  if (key === "none" || key === "transparent") color = [0, 0, 0, 0];
-  else if (NAMED_COLORS[key]) color = NAMED_COLORS[key];
-  else if (/^#[0-9a-f]{3,8}$/.test(key)) {
-    const hex = key.slice(1);
-    if (hex.length === 3 || hex.length === 4) {
-      const [r, g, b, a] = [...hex].map((ch) => Number.parseInt(ch + ch, 16));
-      color = [r, g, b, hex.length === 4 ? a : 255];
-    } else if (hex.length === 6 || hex.length === 8) {
-      const r = Number.parseInt(hex.slice(0, 2), 16);
-      const g = Number.parseInt(hex.slice(2, 4), 16);
-      const b = Number.parseInt(hex.slice(4, 6), 16);
-      const a = hex.length === 8 ? Number.parseInt(hex.slice(6, 8), 16) : 255;
-      color = [r, g, b, a];
-    }
-  } else {
-    const match = key.match(/^rgba?\(\s*([\d.]+%?)[,\s]+([\d.]+%?)[,\s]+([\d.]+%?)(?:[,\s/]+([\d.]+%?))?\s*\)$/);
-    if (match) {
-      const channel = (part: string): number => {
-        const number = Number.parseFloat(part);
-        return part.endsWith("%") ? Math.round((number / 100) * 255) : Math.round(number);
-      };
-      const alphaPart = match[4];
-      let alpha = 255;
-      if (alphaPart !== undefined) {
-        const number = Number.parseFloat(alphaPart);
-        alpha = alphaPart.endsWith("%") ? Math.round((number / 100) * 255) : Math.round(number * 255);
-      }
-      color = [channel(match[1]), channel(match[2]), channel(match[3]), Math.max(0, Math.min(255, alpha))];
-    }
-  }
-  const result = color ?? [26, 28, 34, 255];
-  colorCache.set(key, result);
-  return result;
 }
 
 function nodeColor(doc: DesignDoc, value: string | undefined): Rgba | null {

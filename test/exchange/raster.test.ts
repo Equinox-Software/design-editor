@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { base64Png, parseCssColor, renderMockPng, renderScreenPng } from "../../src/exchange/raster.ts";
+import { parseCssColor } from "../../src/exchange/raster-color.ts";
+import { base64Png, renderMockPng, renderScreenPng } from "../../src/exchange/raster.ts";
 import { createDoc, createNode } from "../../src/core/model.ts";
 
 function pngSize(bytes: Uint8Array): { width: number; height: number } {
