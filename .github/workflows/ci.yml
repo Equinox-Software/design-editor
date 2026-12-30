@@ -27,6 +27,8 @@ jobs:
       - run: bun run lint
       - run: bun run fmt:check
       - run: bun test
+      - name: Every benchmark scenario runs
+        run: bun run bench -- --samples=1
       - run: bun run build
       - name: Real-browser performance smoke
         run: bun run perf:smoke
@@ -55,6 +57,8 @@ jobs:
           mkdir web
           cp dist/index.html dist/version.json dist/changelog.md web/
           cd web
+          # Pages refuse an update whose checksum is wrong.
+          echo "$(jq -r .sha256 version.json)  index.html" | sha256sum --check
           git init -q -b web
           git add .
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Build of $GITHUB_SHA"
