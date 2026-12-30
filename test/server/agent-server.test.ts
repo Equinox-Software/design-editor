@@ -78,7 +78,9 @@ describe("T3 Code threads", () => {
     await Bun.write(join(root, "shop", ".slate-workspace.json"), JSON.stringify({ version: 1, codebase: { path: code, connectedAt: "" } }));
     const { places } = await (await ask("/api/agent/threads?project=shop"))!.json();
     expect(places.map((place: { place: string }) => place.place)).toEqual(["code", "design"]);
-    expect(places[0].threads).toEqual([{ id: THREAD, title: "Login", link: "https://app.t3.codes/threads/a/b", isWorking: false, isWaiting: false }]);
+    expect(places[0].threads).toEqual([
+      { id: THREAD, agent: "t3", title: "Login", link: "https://app.t3.codes/threads/a/b", isWorking: false, isWaiting: false },
+    ]);
     expect(calls.map((call) => call.folder)).toEqual([code, join(root, "shop")]);
   });
 

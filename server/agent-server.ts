@@ -5,9 +5,11 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { handleMessage } from "../mcp/rpc.ts";
 import { type ClaudeOptions, claudeInfo, connectClaude, type McpCommand, tryServer } from "../workspace/agents/claude.ts";
+import { type ClaudeSessionOptions, listSessions, readSessionProgress, sendToSession } from "../workspace/agents/claude-sessions.ts";
 import { type EditorContext, writeEditorContext } from "../workspace/agents/editor-context.ts";
 import { agentMessage, designFor, placesOf } from "../workspace/agents/instructions.ts";
 import { listThreads, readProgress, runT3, sendToThread, startThread, t3Binary, type T3Run } from "../workspace/agents/t3.ts";
+import { type AgentProgress, type AgentThread, readReference } from "../workspace/agents/thread.ts";
 import { projectsRoot } from "../workspace/paths.ts";
 import type { Body } from "./requests.ts";
 import { createRouter, onlyLocal } from "./router.ts";
@@ -18,6 +20,7 @@ interface AgentContext {
   root: string;
   run: T3Run;
   claude?: Partial<ClaudeOptions>;
+  sessions?: ClaudeSessionOptions;
 }
 
 const MCP_SCRIPT = join(import.meta.dir, "../mcp/slate-layout.ts");
@@ -36,6 +39,20 @@ function readContext(body: Body): EditorContext {
     tags: ids(body.tags),
     updatedAt: new Date().toISOString(),
   };
+}
+
+/** The conversation a person pasted something of. Threads of T3 Code can have ids like the sessions of Claude. */
+async function findThread(pasted: string, { run, sessions }: AgentContext): Promise<AgentThread> {
+  const found = readReference(pasted);
+  if (!found) throw new Error("Paste the link of a T3 Code thread or the id of a Claude Code session");
+  const show = ({ id, agent, title, link, isWorking, isWaiting }: AgentProgress): AgentThread => ({ id, agent, title, link, isWorking, isWaiting });
+  if (found.agent === "t3") return show(await readProgress(homedir(), found.id, run));
+  try {
+    return show(await readSessionProgress(found.id, sessions));
+  } catch (cause) {
+    if (!t3Binary()) throw cause;
+    return readProgress(homedir(), found.id, run).then(show, () => Promise.reject(cause));
+  }
 }
 
 const route = createRouter<AgentContext>(
@@ -69,6 +86,18 @@ const route = createRouter<AgentContext>(
       const places = await placesOf(root, query.get("project") ?? "");
       return { places: await Promise.all(places.map(async ({ place, folder, label }) => ({ place, label, threads: (await listThreads(folder, run)) ?? [] }))) };
     },
+    // Sessions of Claude Code and Claude Desktop, those in the folders of the project first (?project=).
+    "GET /api/agent/sessions": async ({ root, sessions, query }) => {
+      const places = await placesOf(root, query.get("project") ?? "");
+      return {
+        sessions: await listSessions(
+          places.map(({ folder }) => folder),
+          sessions,
+        ),
+      };
+    },
+    // The thread or session a person pasted the address or id of (?reference=).
+    "GET /api/agent/thread": (context) => findThread(context.query.get("reference") ?? "", context),
     // Starts one { project, path, place, title, message }.
     "POST /api/agent/threads": async ({ root, run, body }) => {
       const input = await body();
@@ -79,10 +108,16 @@ const route = createRouter<AgentContext>(
     },
     // How far it is.
     "GET /api/agent/threads/(?<id>[\\w-]+)": ({ run, params }) => readProgress(homedir(), params.id, run),
+    "GET /api/agent/sessions/(?<id>[\\w-]+)": ({ sessions, params }) => readSessionProgress(params.id, sessions),
     // Goes on in it { project, path, message }.
     "POST /api/agent/threads/(?<id>[\\w-]+)": async ({ root, run, params, body }) => {
       const { file, message } = await designFor(root, await body());
       await sendToThread(homedir(), params.id, agentMessage(message, file), run);
+      return { ok: true };
+    },
+    "POST /api/agent/sessions/(?<id>[\\w-]+)": async ({ root, sessions, params, body }) => {
+      const { file, message } = await designFor(root, await body());
+      await sendToSession(params.id, agentMessage(message, file), file, sessions);
       return { ok: true };
     },
 

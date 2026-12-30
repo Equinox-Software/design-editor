@@ -7,21 +7,7 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-
-export interface T3Thread {
-  id: string;
-  title: string;
-  /** Opens the thread in T3 Code. */
-  link: string | null;
-  isWorking: boolean;
-  isWaiting: boolean;
-}
-
-export interface T3Progress extends T3Thread {
-  /** What the agent said last. */
-  reply: string | null;
-  error: string | null;
-}
+import type { AgentProgress, AgentThread } from "./thread.ts";
 
 export type T3Run = (folder: string, args: string[], input?: string) => Promise<unknown>;
 
@@ -74,11 +60,12 @@ const RESTING = new Set(["idle", "completed", "failed", "cancelled", "interrupte
 
 const webLink = (value: unknown): string | null => (typeof value === "string" && /^https?:\/\//.test(value) ? value : null);
 
-function readThread(value: Json): T3Thread {
+function readThread(value: Json): AgentThread {
   const status = text(value.status) ?? "idle";
   const isWaiting = value.waitingForInput === true || Number(value.pendingRequestCount ?? 0) > 0;
   return {
     id: text(value.threadId) ?? "",
+    agent: "t3",
     title: text(value.title) ?? "Untitled",
     link: webLink(value.link),
     isWorking: !RESTING.has(status) && !isWaiting,
@@ -102,7 +89,7 @@ export const safeTitle = (title: string): string =>
 const MAX_THREADS = 8;
 
 /** The open threads of the project a folder belongs to, newest first; null when T3 Code does not know the folder. */
-export async function listThreads(folder: string, run: T3Run = runT3): Promise<T3Thread[] | null> {
+export async function listThreads(folder: string, run: T3Run = runT3): Promise<AgentThread[] | null> {
   try {
     const threads = (await run(folder, ["thread", "list"])) as Json[];
     return threads
@@ -115,7 +102,7 @@ export async function listThreads(folder: string, run: T3Run = runT3): Promise<T
   }
 }
 
-export async function startThread(folder: string, title: string, message: string, run: T3Run = runT3): Promise<T3Thread> {
+export async function startThread(folder: string, title: string, message: string, run: T3Run = runT3): Promise<AgentThread> {
   if ((await listThreads(folder, run)) === null) await run(folder, ["project", "add", "."]);
   const started = (await run(folder, ["thread", "start", ".", "-", "--title", `Design: ${safeTitle(title) || "changes"}`], message)) as Json;
   const thread = readThread({ title, ...started });
@@ -127,7 +114,7 @@ export async function sendToThread(folder: string, id: string, message: string, 
   await run(folder, ["thread", "send", checkId(id), "-"], message);
 }
 
-export async function readProgress(folder: string, id: string, run: T3Run = runT3): Promise<T3Progress> {
+export async function readProgress(folder: string, id: string, run: T3Run = runT3): Promise<AgentProgress> {
   const { thread, messages, error } = (await run(folder, ["thread", "show", checkId(id), "--messages", "6"])) as {
     thread: Json;
     messages?: Json[];

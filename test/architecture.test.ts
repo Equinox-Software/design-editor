@@ -186,6 +186,7 @@ describe("borders", () => {
     expect(filesWith(/\bBun\.(?:spawn|spawnSync|\$)|child_process/, ["src", "codebase", "workspace", "mcp", "server", "cli"])).toEqual([
       "codebase/listing.ts",
       "server/stylesheet.ts",
+      "workspace/agents/claude-sessions.ts",
       "workspace/agents/claude.ts",
       "workspace/agents/t3.ts",
       "workspace/document/latex.ts",
