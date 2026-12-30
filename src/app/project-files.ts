@@ -147,7 +147,6 @@ export function createProjectFiles(
         await session.opened(example.project, example.path, example.text, example.version);
         views.open("canvas");
         camera.fitDesign();
-        toast(m.intro_example_opened(), "info");
         return true;
       } catch (error) {
         toast(`Could not open ${example.project}/${example.path}: ${errorMessage(error)}`, "error");
@@ -157,7 +156,6 @@ export function createProjectFiles(
     if (editor.file || editor.doc.name !== doc.name) editor.replaceDoc(doc, { file: null, label: m.tour_example_label() });
     views.open("canvas");
     camera.fitDesign();
-    toast(m.intro_example_opened(), "info");
     return true;
   };
 

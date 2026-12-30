@@ -17,7 +17,7 @@
 
 .story-head h3 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--type-body);
 }
 
 .track-count.warning {
@@ -40,7 +40,7 @@
   flex-direction: column;
   gap: 3px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-small);
 }
 
 .story-body input,
@@ -74,7 +74,7 @@
   top: 120px;
   right: -22px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-lead);
 }
 
 .story-card-head {
@@ -92,7 +92,7 @@
   border-radius: 50%;
   background: var(--text);
   color: var(--on-text);
-  font-size: 11px;
+  font-size: var(--type-small);
 }
 
 .story-picture {
@@ -101,7 +101,7 @@
   padding: 5px;
   place-items: center;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--round-m);
   background: var(--surface-2);
   cursor: pointer;
   overflow: hidden;
@@ -113,7 +113,7 @@
 
 .story-missing {
   color: var(--danger);
-  font-size: 11.5px;
+  font-size: var(--type-note);
 }
 
 .story-more {
@@ -130,7 +130,7 @@
   padding: 8px 14px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
-  font-size: 12.5px;
+  font-size: var(--type-body);
 }
 
 .preview-story.hidden {

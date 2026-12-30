@@ -278,12 +278,7 @@ export function renderScreens(
     const outgoing = screen.outgoing.map((edge) => ({ ...edge, target: `${edge.to}${edge.toState ? ` · ${edge.toState}` : ""}`, detail: edge.nodeName }));
     const incoming = screen.incoming.map((edge) => ({ ...edge, target: edge.from, detail: edge.nodeName }));
     links.append(...connectionRows("→", outgoing, onJump), ...connectionRows("←", incoming, onJump));
-    if (screen.outgoing.length === 0 && screen.incoming.length === 0) {
-      const none = el("div", "screen-none");
-      none.textContent = "No connections";
-      links.appendChild(none);
-    }
-    card.appendChild(links);
+    if (links.childElementCount > 0) card.appendChild(links);
     cards.appendChild(card);
   }
   container.appendChild(cards);

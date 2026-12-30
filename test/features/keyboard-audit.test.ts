@@ -130,7 +130,8 @@ describe("keyboard-only audit", () => {
     const storage = memory();
     const done: string[] = [];
     const handle = showTour({ storage, onDone: (reason) => done.push(reason) });
-    handle.dialog.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    // What browsers send for Escape.
+    handle.dialog.dispatchEvent(new window.Event("cancel", { cancelable: true }));
     expect(handle.dialog.isConnected).toBe(false);
     expect(done).toEqual(["skipped"]);
     expect(storage.getItem("slate.tour.v1")).toBe("1");

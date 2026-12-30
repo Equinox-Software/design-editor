@@ -110,7 +110,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} BackInputs */
 /** @typedef {{}} Back_To_SettingsInputs */
 /** @typedef {{}} Back_To_Settings_LabelInputs */
-/** @typedef {{}} CancelInputs */
 /** @typedef {{}} CaptureInputs */
 /** @typedef {{}} Capture_BoxInputs */
 /** @typedef {{}} Capture_FullInputs */
@@ -343,7 +342,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ label: NonNullable<unknown> }} Device_TurnInputs */
 /** @typedef {{}} Device_Turn_TitleInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Device_WidthInputs */
-/** @typedef {{}} Dialog_CancelInputs */
+/** @typedef {{ label: NonNullable<unknown> }} Dialog_Field_MissingInputs */
 /** @typedef {{}} Distribute_XInputs */
 /** @typedef {{}} Distribute_YInputs */
 /** @typedef {{}} Doc_AllInputs */
@@ -446,7 +445,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ count: NonNullable<unknown> }} Inspector_Layers_CountInputs */
 /** @typedef {{}} Inspector_Position_SizeInputs */
 /** @typedef {{}} Inspector_RequirementsInputs */
-/** @typedef {{}} Intro_Example_OpenedInputs */
 /** @typedef {{}} LanguageInputs */
 /** @typedef {{}} Language_DeInputs */
 /** @typedef {{}} Language_EnInputs */
@@ -517,7 +515,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Menu_Preview_HereInputs */
 /** @typedef {{}} Menu_PushInputs */
 /** @typedef {{}} Menu_Reset_CopyInputs */
-/** @typedef {{}} Menu_Reset_HintsInputs */
 /** @typedef {{}} Menu_Save_FileInputs */
 /** @typedef {{}} Menu_Save_ProjectInputs */
 /** @typedef {{}} Menu_Screen_HereInputs */
@@ -539,7 +536,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Menu_Unlock_AllInputs */
 /** @typedef {{}} Menu_Unlock_SelectionInputs */
 /** @typedef {{}} Menu_Version_HistoryInputs */
-/** @typedef {{}} Menu_Welcome_TourInputs */
 /** @typedef {{}} Menu_Zoom_SelectionInputs */
 /** @typedef {{}} Messages_I18nInputs */
 /** @typedef {{}} Messages_Json_TitleInputs */
@@ -813,9 +809,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Share_As_DesignedInputs */
 /** @typedef {{}} Share_CommentsInputs */
 /** @typedef {{}} Share_CopyInputs */
-/** @typedef {{}} Share_Dialog_LabelInputs */
 /** @typedef {{}} Share_In_AddressInputs */
-/** @typedef {{}} Share_IntroInputs */
 /** @typedef {{}} Share_Link_CopiedInputs */
 /** @typedef {{}} Share_Link_Copied_LocalInputs */
 /** @typedef {{ host: NonNullable<unknown> }} Share_Network_CopiedInputs */
@@ -930,7 +924,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Tour_Example_NoteInputs */
 /** @typedef {{}} Tour_NextInputs */
 /** @typedef {{ step: NonNullable<unknown>, total: NonNullable<unknown> }} Tour_ProgressInputs */
-/** @typedef {{}} Tour_SkipInputs */
 /** @typedef {{}} Tour_StartInputs */
 /** @typedef {{}} Tour_Tip_DeleteInputs */
 /** @typedef {{}} Tour_Tip_NudgeInputs */
@@ -983,7 +976,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Update_DownloadingInputs */
 /** @typedef {{}} Update_How_DownloadInputs */
 /** @typedef {{}} Update_How_PickInputs */
-/** @typedef {{}} Update_LaterInputs */
 /** @typedef {{}} Update_No_NewsInputs */
 /** @typedef {{}} Update_Not_AllowedInputs */
 /** @typedef {{}} Update_NowInputs */
@@ -1011,7 +1003,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Update_Wrong_FileInputs */
 /** @typedef {{}} Web_App_UrlInputs */
 /** @typedef {{}} Whats_NewInputs */
-/** @typedef {{}} Whats_New_CloseInputs */
 /** @typedef {{}} Whats_New_UpdatedInputs */
 /** @typedef {{}} Zoom_InInputs */
 /** @typedef {{}} Zoom_In_TitleInputs */
@@ -2531,20 +2522,6 @@ export const back_to_settings_label = /** @type {((inputs?: Back_To_Settings_Lab
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.back_to_settings_label(inputs)
 	return __en.back_to_settings_label(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Cancel" |
-*
-* @param {CancelInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const cancel = /** @type {((inputs?: CancelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<CancelInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.cancel(inputs)
-	return __en.cancel(inputs)
 });
 /**
 * | output |
@@ -4957,7 +4934,7 @@ export const comments_deleted_reply = /** @type {((inputs?: Comments_Deleted_Rep
 /**
 * | output |
 * | --- |
-* | "No comments. Pick the comment tool (C) and click the canvas." |
+* | "No comments yet. Pick the comment tool and click the canvas." |
 *
 * @param {Comments_EmptyInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -5797,16 +5774,16 @@ export const device_width = /** @type {((inputs: Device_WidthInputs, options?: {
 /**
 * | output |
 * | --- |
-* | "Cancel" |
+* | "{label} is missing" |
 *
-* @param {Dialog_CancelInputs} inputs
+* @param {Dialog_Field_MissingInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
 * @returns {LocalizedString}
 */
-export const dialog_cancel = /** @type {((inputs?: Dialog_CancelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Dialog_CancelInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+export const dialog_field_missing = /** @type {((inputs: Dialog_Field_MissingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Dialog_Field_MissingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.dialog_cancel(inputs)
-	return __en.dialog_cancel(inputs)
+	if (locale === "de") return __de.dialog_field_missing(inputs)
+	return __en.dialog_field_missing(inputs)
 });
 /**
 * | output |
@@ -6595,7 +6572,7 @@ export const group_views = /** @type {((inputs?: Group_ViewsInputs, options?: { 
 /**
 * | output |
 * | --- |
-* | "Findings jump to their layer, and contrast, small text, cut-off text and tiny tap targets get a Fix button. The audit runs again on every change." |
+* | "Click a finding to see its layer. Contrast, small or cut-off text and tiny tap targets have a Fix button." |
 *
 * @param {Hint_Checks_CopyInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -6637,7 +6614,7 @@ export const hint_checks_title = /** @type {((inputs?: Hint_Checks_TitleInputs, 
 /**
 * | output |
 * | --- |
-* | "Search MUI or all Iconify sets, switch between filled, outlined and rounded, then click an icon to place it on the canvas." |
+* | "Search MUI or all Iconify sets, then click an icon to place it on the canvas." |
 *
 * @param {Hint_Icons_CopyInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -6679,7 +6656,7 @@ export const hint_icons_title = /** @type {((inputs?: Hint_Icons_TitleInputs, op
 /**
 * | output |
 * | --- |
-* | "Open the address of a local web app, click any element to change its styles, or capture the page as editable layers with the Capture menu." |
+* | "Open the address of a local web app, then click an element to change its styles, or capture the page as layers." |
 *
 * @param {Hint_Live_CopyInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -6721,7 +6698,7 @@ export const hint_live_title = /** @type {((inputs?: Hint_Live_TitleInputs, opti
 /**
 * | output |
 * | --- |
-* | "Switch screen, state, viewport, language and dark mode here. Click links in the design to move through the app just as people will." |
+* | "Switch screen, state, size, language and dark mode here. Links in the design work." |
 *
 * @param {Hint_Preview_CopyInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -6763,7 +6740,7 @@ export const hint_preview_title = /** @type {((inputs?: Hint_Preview_TitleInputs
 /**
 * | output |
 * | --- |
-* | "Every root frame is a screen. Click a card to jump to it, hover to see its links, and select a layer and press L to connect it to another screen." |
+* | "Click a card to jump to its screen, hover to see its links. To connect a layer to a screen, select it and press L." |
 *
 * @param {Hint_Screens_CopyInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -7239,20 +7216,6 @@ export const inspector_requirements = /** @type {((inputs?: Inspector_Requiremen
 /**
 * | output |
 * | --- |
-* | "Opened an example project for the introduction" |
-*
-* @param {Intro_Example_OpenedInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const intro_example_opened = /** @type {((inputs?: Intro_Example_OpenedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Intro_Example_OpenedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.intro_example_opened(inputs)
-	return __en.intro_example_opened(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Language" |
 *
 * @param {LanguageInputs} inputs
@@ -7407,7 +7370,7 @@ export const large_design_hide_panels = /** @type {((inputs?: Large_Design_Hide_
 /**
 * | output |
 * | --- |
-* | "Hiding the panels (\\) or filtering Layers keeps the canvas light. Autosave waits until a drag ends." |
+* | "Hidden panels or filtered layers keep the canvas fast." |
 *
 * @param {Large_Design_NoteInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -8233,20 +8196,6 @@ export const menu_reset_copy = /** @type {((inputs?: Menu_Reset_CopyInputs, opti
 /**
 * | output |
 * | --- |
-* | "Reset feature hints" |
-*
-* @param {Menu_Reset_HintsInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const menu_reset_hints = /** @type {((inputs?: Menu_Reset_HintsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Reset_HintsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.menu_reset_hints(inputs)
-	return __en.menu_reset_hints(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Save as .slate file" |
 *
 * @param {Menu_Save_FileInputs} inputs
@@ -8537,20 +8486,6 @@ export const menu_version_history = /** @type {((inputs?: Menu_Version_HistoryIn
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.menu_version_history(inputs)
 	return __en.menu_version_history(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Welcome tour" |
-*
-* @param {Menu_Welcome_TourInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const menu_welcome_tour = /** @type {((inputs?: Menu_Welcome_TourInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Menu_Welcome_TourInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.menu_welcome_tour(inputs)
-	return __en.menu_welcome_tour(inputs)
 });
 /**
 * | output |
@@ -12377,20 +12312,6 @@ export const share_copy = /** @type {((inputs?: Share_CopyInputs, options?: { lo
 /**
 * | output |
 * | --- |
-* | "Share link options" |
-*
-* @param {Share_Dialog_LabelInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const share_dialog_label = /** @type {((inputs?: Share_Dialog_LabelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Share_Dialog_LabelInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.share_dialog_label(inputs)
-	return __en.share_dialog_label(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Link is in the address bar" |
 *
 * @param {Share_In_AddressInputs} inputs
@@ -12401,20 +12322,6 @@ export const share_in_address = /** @type {((inputs?: Share_In_AddressInputs, op
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.share_in_address(inputs)
 	return __en.share_in_address(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "The whole design travels in the link. Choose what recipients get." |
-*
-* @param {Share_IntroInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const share_intro = /** @type {((inputs?: Share_IntroInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Share_IntroInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.share_intro(inputs)
-	return __en.share_intro(inputs)
 });
 /**
 * | output |
@@ -13903,7 +13810,7 @@ export const tour_back = /** @type {((inputs?: Tour_BackInputs, options?: { loca
 /**
 * | output |
 * | --- |
-* | "The canvas is your working area. Pick a tool from the toolbar, then click or drag on the canvas to add layers and arrange your layout." |
+* | "Pick a tool from the toolbar, then click or drag on the canvas to add layers." |
 *
 * @param {Tour_Copy_CanvasInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -13917,7 +13824,7 @@ export const tour_copy_canvas = /** @type {((inputs?: Tour_Copy_CanvasInputs, op
 /**
 * | output |
 * | --- |
-* | "Select a layer in the Layers list on the left, or click it on the canvas. The inspector on the right edits its position, size, color and text. On small scree..." |
+* | "Select a layer in the list on the left or on the canvas. The inspector on the right edits its position, size, color and text." |
 *
 * @param {Tour_Copy_LayersInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -13931,7 +13838,7 @@ export const tour_copy_layers = /** @type {((inputs?: Tour_Copy_LayersInputs, op
 /**
 * | output |
 * | --- |
-* | "Switch between Canvas, Screens and the Library with the tabs at the top. The menu opens, saves and shares designs, and Help has every guide and shortcut." |
+* | "The tabs at the top lead to Canvas, Screens and Library. The menu opens, saves and shares designs." |
 *
 * @param {Tour_Copy_NavigateInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -13945,7 +13852,7 @@ export const tour_copy_navigate = /** @type {((inputs?: Tour_Copy_NavigateInputs
 /**
 * | output |
 * | --- |
-* | "Slate turns your interface into readable .slate files that live beside your code. Here is a quick look around - it takes about 20 seconds." |
+* | "Slate turns your interface into readable .slate files that live beside your code." |
 *
 * @param {Tour_Copy_WelcomeInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -13973,7 +13880,7 @@ export const tour_example_label = /** @type {((inputs?: Tour_Example_LabelInputs
 /**
 * | output |
 * | --- |
-* | "You are trying Slate with an example project. Explore it freely — create your own project whenever you are ready." |
+* | "This is an example project. Change whatever you like." |
 *
 * @param {Tour_Example_NoteInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -14011,20 +13918,6 @@ export const tour_progress = /** @type {((inputs: Tour_ProgressInputs, options?:
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.tour_progress(inputs)
 	return __en.tour_progress(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Skip tour" |
-*
-* @param {Tour_SkipInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const tour_skip = /** @type {((inputs?: Tour_SkipInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tour_SkipInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.tour_skip(inputs)
-	return __en.tour_skip(inputs)
 });
 /**
 * | output |
@@ -14757,20 +14650,6 @@ export const update_how_pick = /** @type {((inputs?: Update_How_PickInputs, opti
 /**
 * | output |
 * | --- |
-* | "Later" |
-*
-* @param {Update_LaterInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const update_later = /** @type {((inputs?: Update_LaterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_LaterInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.update_later(inputs)
-	return __en.update_later(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "What is new is not written down for this version." |
 *
 * @param {Update_No_NewsInputs} inputs
@@ -15145,20 +15024,6 @@ export const whats_new = /** @type {((inputs?: Whats_NewInputs, options?: { loca
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.whats_new(inputs)
 	return __en.whats_new(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Close what's new" |
-*
-* @param {Whats_New_CloseInputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-export const whats_new_close = /** @type {((inputs?: Whats_New_CloseInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Whats_New_CloseInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.whats_new_close(inputs)
-	return __en.whats_new_close(inputs)
 });
 /**
 * | output |

@@ -153,7 +153,9 @@ function renderGroup(editor: Editor, kind: CheckKind, findings: readonly CheckFi
     );
   }
   const list = el("ul", "check-list");
-  list.append(...issues.map((issue) => issueCard(editor.doc, issue, actions)));
+  list.append(
+    ...issues.map((issue, index) => issueCard(editor.doc, issue, actions, issue[0].rule !== undefined && issue[0].rule === issues[index - 1]?.[0].rule)),
+  );
   box.append(head, list);
   return box;
 }

@@ -3,12 +3,11 @@
 import { type ChangelogRelease, itemKeys, parseChangelog, unseenNews } from "../core/changelog.ts";
 import { embeddedAssets } from "../core/embedded.ts";
 import { safeLocalStorage, type StorageLike } from "../platform/design-storage.ts";
-import { el } from "../ui/dom.ts";
+import { createDialog } from "../ui/dialog.ts";
+import { button, el } from "../ui/dom.ts";
 import { getLocale } from "../paraglide/runtime.js";
 import { m } from "./i18n.ts";
 import { newsList } from "../ui/news-list.ts";
-import { showGlyph } from "../ui/glyphs.ts";
-import { removeAfterExit } from "../ui/leave.ts";
 
 export const WHATS_NEW_KEY = "slate.whats-new.items";
 
@@ -71,65 +70,22 @@ export function showWhatsNew(release: ChangelogRelease, options: Pick<WhatsNewOp
     active.dialog.focus();
     return active;
   }
-  const dialog = el("dialog", "whats-new") as HTMLDialogElement;
-  dialog.setAttribute("aria-labelledby", "whats-new-title");
-  dialog.setAttribute("closedby", "any");
-
-  const card = el("div", "whats-new-card");
-  const head = el("header", "whats-new-head");
-  const heading = el("div", "whats-new-heading");
+  const dialog = createDialog({ title: release.title, size: "medium", className: "whats-new", onClose: () => (active = null) });
   const kicker = el("span", "whats-new-kicker");
   kicker.textContent = `${options.isUpdate ? m.whats_new_updated() : m.whats_new()}${release.date ? ` · ${dayOf(release.date)}` : ""}`;
-  const title = el("h2", "whats-new-title");
-  title.id = "whats-new-title";
-  title.textContent = release.title;
-  heading.append(kicker, title);
-  const closeButton = el("button", "btn btn-ghost btn-sm whats-new-close");
-  closeButton.type = "button";
-  showGlyph(closeButton, "close", m.whats_new_close(), m.close());
-  head.append(heading, closeButton);
-
-  const foot = el("footer", "whats-new-foot");
-  const actions = el("div", "whats-new-actions");
-  if (options.openChangelog) {
-    const changelog = el("button", "btn btn-outline btn-sm", m.open_changelog());
-    changelog.type = "button";
-    changelog.addEventListener("click", () => {
-      close();
-      options.openChangelog!();
-    });
-    actions.appendChild(changelog);
-  }
-  const gotIt = el("button", "btn btn-primary btn-sm", m.got_it());
-  gotIt.type = "button";
-  gotIt.addEventListener("click", () => close());
-  actions.appendChild(gotIt);
-  foot.append(actions);
-
-  card.append(head, newsList(release), foot);
-  dialog.appendChild(card);
-
-  let closed = false;
-  const close = (): void => {
-    if (closed) return;
-    closed = true;
-    active = null;
-    if (dialog.open) dialog.close?.();
-    removeAfterExit(dialog);
-  };
-  closeButton.addEventListener("click", close);
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) close();
-  });
-  dialog.addEventListener("cancel", (event) => {
-    event.preventDefault();
-    close();
-  });
-  dialog.addEventListener("keydown", (event) => event.stopPropagation());
-  document.body.appendChild(dialog);
-  if (typeof dialog.showModal === "function") dialog.showModal();
-  else dialog.setAttribute("open", "");
-  active = { dialog, close };
+  dialog.head.prepend(kicker);
+  if (options.openChangelog)
+    dialog.foot.append(
+      button("btn btn-outline btn-sm", m.open_changelog(), () => {
+        dialog.close();
+        options.openChangelog!();
+      }),
+    );
+  // The focus is on the news, so that the arrow keys scroll them.
+  dialog.body.tabIndex = -1;
+  dialog.body.append(newsList(release));
+  dialog.open(dialog.body);
+  active = { dialog: dialog.element, close: dialog.close };
   return active;
 }
 

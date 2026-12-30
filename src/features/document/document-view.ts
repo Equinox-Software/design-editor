@@ -4,7 +4,7 @@
 import { errorMessage } from "../../shared/text.ts";
 import { button, el } from "../../ui/dom.ts";
 import { say, type Toast } from "../../ui/alert.ts";
-import { removeAfterExit } from "../../ui/leave.ts";
+import { createDialog } from "../../ui/dialog.ts";
 import type { Editor } from "../../core/state.ts";
 import { estimateTextWidth, type TextWidth } from "../../exchange/export-image.ts";
 import { ownFont } from "../../core/fonts.ts";
@@ -173,9 +173,6 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
   const makePicture = pictureMaker();
   const canPreview = navigator.pdfViewerEnabled !== false;
 
-  const dialog = el("dialog", "document-export");
-  dialog.setAttribute("aria-label", "Export the design as a PDF document");
-  const form = el("form");
   const preview = el("div", "document-preview");
   const frame = el("iframe");
   frame.title = "Preview of the document";
@@ -185,8 +182,6 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
   const summary = el("p", "track-note");
   const save = el("button", "btn btn-primary btn-sm", "Download PDF");
   save.disabled = true;
-  const cancel = el("button", "btn btn-outline btn-sm", "Close");
-  cancel.type = "button";
 
   const show = (text: string, level: "error" | "busy" | null = null): void => {
     say(message, text, level);
@@ -284,7 +279,6 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
   };
 
   const options = el("div", "document-options");
-  options.append(el("h2", "", "Export document"));
   const switchInputs = new Map<"stories" | "flow" | "tasks" | "tokens", HTMLInputElement>();
   const presetButtons: HTMLButtonElement[] = [];
   const presetsBox = el("div", "document-option document-presets");
@@ -355,33 +349,29 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
     }
   };
   syncControls();
-  const foot = el("footer");
-  foot.append(cancel, save);
-  options.append(summary, foot);
-  form.append(options, preview);
-  dialog.append(form);
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (!pdf) return;
-    const name = `${(doc.name || "design").replace(/[\\/:*?"<>|]+/g, "-").trim() || "design"}.pdf`;
-    downloadFile(name, pdf.data);
-    toast(`Exported ${name}`, "success");
-    dialog.close();
+  const dialog = createDialog({
+    title: "Export document",
+    size: "full",
+    className: "document-export",
+    onSubmit: () => {
+      if (!pdf) return;
+      const name = `${(doc.name || "design").replace(/[\\/:*?"<>|]+/g, "-").trim() || "design"}.pdf`;
+      downloadFile(name, pdf.data);
+      toast(`Exported ${name}`, "success");
+      dialog.close();
+    },
+    onClose: () => {
+      running?.abort();
+      window.clearTimeout(timer);
+      forget();
+    },
   });
-  cancel.addEventListener("click", () => dialog.close());
-  dialog.addEventListener("keydown", (event) => event.stopPropagation());
-  dialog.addEventListener("close", () => {
-    running?.abort();
-    window.clearTimeout(timer);
-    forget();
-    removeAfterExit(dialog);
-  });
-  document.body.append(dialog);
-  dialog.showModal();
+  dialog.body.append(options, preview);
+  dialog.foot.append(summary, save);
+  dialog.open(presetButtons.find((button) => button.classList.contains("active")) ?? presetButtons[0]);
   const offerLatex = async (): Promise<void> => {
     const isThere = await installLatex();
-    if (!dialog.isConnected) return;
+    if (!dialog.element.isConnected) return;
     if (isThere) return start();
     show(NO_LATEX, "error");
     message.append(button("btn btn-outline btn-xs", "Install LaTeX…", () => void offerLatex()));
@@ -389,7 +379,7 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
   const start = async (): Promise<void> => {
     show("Looking for LaTeX…", "busy");
     const reason = await obstacle();
-    if (!dialog.isConnected) return;
+    if (!dialog.element.isConnected) return;
     canTypeset = reason === null;
     if (canTypeset) draw();
     else if (reason === NO_LATEX) await offerLatex();

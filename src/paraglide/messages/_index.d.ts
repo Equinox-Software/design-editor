@@ -758,13 +758,6 @@ export const back_to_settings_label: ((inputs?: Back_To_Settings_LabelInputs, op
 /**
 * | output |
 * | --- |
-* | "Cancel" |
-*
-*/
-export const cancel: ((inputs?: CancelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<CancelInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Capture" |
 *
 */
@@ -1969,7 +1962,7 @@ export const comments_deleted_reply: ((inputs?: Comments_Deleted_ReplyInputs, op
 /**
 * | output |
 * | --- |
-* | "No comments. Pick the comment tool (C) and click the canvas." |
+* | "No comments yet. Pick the comment tool and click the canvas." |
 *
 */
 export const comments_empty: ((inputs?: Comments_EmptyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Comments_EmptyInputs, { locale?: "en" | "de" }, {}>;
@@ -2389,10 +2382,10 @@ export const device_width: ((inputs: Device_WidthInputs, options?: { locale?: "e
 /**
 * | output |
 * | --- |
-* | "Cancel" |
+* | "{label} is missing" |
 *
 */
-export const dialog_cancel: ((inputs?: Dialog_CancelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Dialog_CancelInputs, { locale?: "en" | "de" }, {}>;
+export const dialog_field_missing: ((inputs: Dialog_Field_MissingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Dialog_Field_MissingInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -2788,7 +2781,7 @@ export const group_views: ((inputs?: Group_ViewsInputs, options?: { locale?: "en
 /**
 * | output |
 * | --- |
-* | "Findings jump to their layer, and contrast, small text, cut-off text and tiny tap targets get a Fix button. The audit runs again on every change." |
+* | "Click a finding to see its layer. Contrast, small or cut-off text and tiny tap targets have a Fix button." |
 *
 */
 export const hint_checks_copy: ((inputs?: Hint_Checks_CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Hint_Checks_CopyInputs, { locale?: "en" | "de" }, {}>;
@@ -2809,7 +2802,7 @@ export const hint_checks_title: ((inputs?: Hint_Checks_TitleInputs, options?: { 
 /**
 * | output |
 * | --- |
-* | "Search MUI or all Iconify sets, switch between filled, outlined and rounded, then click an icon to place it on the canvas." |
+* | "Search MUI or all Iconify sets, then click an icon to place it on the canvas." |
 *
 */
 export const hint_icons_copy: ((inputs?: Hint_Icons_CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Hint_Icons_CopyInputs, { locale?: "en" | "de" }, {}>;
@@ -2830,7 +2823,7 @@ export const hint_icons_title: ((inputs?: Hint_Icons_TitleInputs, options?: { lo
 /**
 * | output |
 * | --- |
-* | "Open the address of a local web app, click any element to change its styles, or capture the page as editable layers with the Capture menu." |
+* | "Open the address of a local web app, then click an element to change its styles, or capture the page as layers." |
 *
 */
 export const hint_live_copy: ((inputs?: Hint_Live_CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Hint_Live_CopyInputs, { locale?: "en" | "de" }, {}>;
@@ -2851,7 +2844,7 @@ export const hint_live_title: ((inputs?: Hint_Live_TitleInputs, options?: { loca
 /**
 * | output |
 * | --- |
-* | "Switch screen, state, viewport, language and dark mode here. Click links in the design to move through the app just as people will." |
+* | "Switch screen, state, size, language and dark mode here. Links in the design work." |
 *
 */
 export const hint_preview_copy: ((inputs?: Hint_Preview_CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Hint_Preview_CopyInputs, { locale?: "en" | "de" }, {}>;
@@ -2872,7 +2865,7 @@ export const hint_preview_title: ((inputs?: Hint_Preview_TitleInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "Every root frame is a screen. Click a card to jump to it, hover to see its links, and select a layer and press L to connect it to another screen." |
+* | "Click a card to jump to its screen, hover to see its links. To connect a layer to a screen, select it and press L." |
 *
 */
 export const hint_screens_copy: ((inputs?: Hint_Screens_CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Hint_Screens_CopyInputs, { locale?: "en" | "de" }, {}>;
@@ -3110,13 +3103,6 @@ export const inspector_requirements: ((inputs?: Inspector_RequirementsInputs, op
 /**
 * | output |
 * | --- |
-* | "Opened an example project for the introduction" |
-*
-*/
-export const intro_example_opened: ((inputs?: Intro_Example_OpenedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Intro_Example_OpenedInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Language" |
 *
 */
@@ -3194,7 +3180,7 @@ export const large_design_hide_panels: ((inputs?: Large_Design_Hide_PanelsInputs
 /**
 * | output |
 * | --- |
-* | "Hiding the panels (\\) or filtering Layers keeps the canvas light. Autosave waits until a drag ends." |
+* | "Hidden panels or filtered layers keep the canvas fast." |
 *
 */
 export const large_design_note: ((inputs?: Large_Design_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Large_Design_NoteInputs, { locale?: "en" | "de" }, {}>;
@@ -3607,13 +3593,6 @@ export const menu_reset_copy: ((inputs?: Menu_Reset_CopyInputs, options?: { loca
 /**
 * | output |
 * | --- |
-* | "Reset feature hints" |
-*
-*/
-export const menu_reset_hints: ((inputs?: Menu_Reset_HintsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Reset_HintsInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Save as .slate file" |
 *
 */
@@ -3758,13 +3737,6 @@ export const menu_unlock_selection: ((inputs?: Menu_Unlock_SelectionInputs, opti
 *
 */
 export const menu_version_history: ((inputs?: Menu_Version_HistoryInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Version_HistoryInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Welcome tour" |
-*
-*/
-export const menu_welcome_tour: ((inputs?: Menu_Welcome_TourInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Menu_Welcome_TourInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -5679,24 +5651,10 @@ export const share_copy: ((inputs?: Share_CopyInputs, options?: { locale?: "en" 
 /**
 * | output |
 * | --- |
-* | "Share link options" |
-*
-*/
-export const share_dialog_label: ((inputs?: Share_Dialog_LabelInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Share_Dialog_LabelInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Link is in the address bar" |
 *
 */
 export const share_in_address: ((inputs?: Share_In_AddressInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Share_In_AddressInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "The whole design travels in the link. Choose what recipients get." |
-*
-*/
-export const share_intro: ((inputs?: Share_IntroInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Share_IntroInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -6442,28 +6400,28 @@ export const tour_back: ((inputs?: Tour_BackInputs, options?: { locale?: "en" | 
 /**
 * | output |
 * | --- |
-* | "The canvas is your working area. Pick a tool from the toolbar, then click or drag on the canvas to add layers and arrange your layout." |
+* | "Pick a tool from the toolbar, then click or drag on the canvas to add layers." |
 *
 */
 export const tour_copy_canvas: ((inputs?: Tour_Copy_CanvasInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Tour_Copy_CanvasInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
-* | "Select a layer in the Layers list on the left, or click it on the canvas. The inspector on the right edits its position, size, color and text. On small scree..." |
+* | "Select a layer in the list on the left or on the canvas. The inspector on the right edits its position, size, color and text." |
 *
 */
 export const tour_copy_layers: ((inputs?: Tour_Copy_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Tour_Copy_LayersInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
-* | "Switch between Canvas, Screens and the Library with the tabs at the top. The menu opens, saves and shares designs, and Help has every guide and shortcut." |
+* | "The tabs at the top lead to Canvas, Screens and Library. The menu opens, saves and shares designs." |
 *
 */
 export const tour_copy_navigate: ((inputs?: Tour_Copy_NavigateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Tour_Copy_NavigateInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
-* | "Slate turns your interface into readable .slate files that live beside your code. Here is a quick look around - it takes about 20 seconds." |
+* | "Slate turns your interface into readable .slate files that live beside your code." |
 *
 */
 export const tour_copy_welcome: ((inputs?: Tour_Copy_WelcomeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Tour_Copy_WelcomeInputs, { locale?: "en" | "de" }, {}>;
@@ -6477,7 +6435,7 @@ export const tour_example_label: ((inputs?: Tour_Example_LabelInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "You are trying Slate with an example project. Explore it freely — create your own project whenever you are ready." |
+* | "This is an example project. Change whatever you like." |
 *
 */
 export const tour_example_note: ((inputs?: Tour_Example_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Tour_Example_NoteInputs, { locale?: "en" | "de" }, {}>;
@@ -6495,13 +6453,6 @@ export const tour_next: ((inputs?: Tour_NextInputs, options?: { locale?: "en" | 
 *
 */
 export const tour_progress: ((inputs: Tour_ProgressInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Tour_ProgressInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
-* | "Skip tour" |
-*
-*/
-export const tour_skip: ((inputs?: Tour_SkipInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Tour_SkipInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -6869,13 +6820,6 @@ export const update_how_pick: ((inputs?: Update_How_PickInputs, options?: { loca
 /**
 * | output |
 * | --- |
-* | "Later" |
-*
-*/
-export const update_later: ((inputs?: Update_LaterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_LaterInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "What is new is not written down for this version." |
 *
 */
@@ -7065,13 +7009,6 @@ export const whats_new: ((inputs?: Whats_NewInputs, options?: { locale?: "en" | 
 /**
 * | output |
 * | --- |
-* | "Close what's new" |
-*
-*/
-export const whats_new_close: ((inputs?: Whats_New_CloseInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Whats_New_CloseInputs, { locale?: "en" | "de" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Slate was updated" |
 *
 */
@@ -7220,7 +7157,6 @@ export type Apply_To_CanvasInputs = {};
 export type BackInputs = {};
 export type Back_To_SettingsInputs = {};
 export type Back_To_Settings_LabelInputs = {};
-export type CancelInputs = {};
 export type CaptureInputs = {};
 export type Capture_BoxInputs = {};
 export type Capture_FullInputs = {};
@@ -7453,7 +7389,7 @@ export type Device_ResetInputs = {};
 export type Device_TurnInputs = { label: NonNullable<unknown> };
 export type Device_Turn_TitleInputs = {};
 export type Device_WidthInputs = { label: NonNullable<unknown> };
-export type Dialog_CancelInputs = {};
+export type Dialog_Field_MissingInputs = { label: NonNullable<unknown> };
 export type Distribute_XInputs = {};
 export type Distribute_YInputs = {};
 export type Doc_AllInputs = {};
@@ -7556,7 +7492,6 @@ export type Inspector_Layer_NameInputs = {};
 export type Inspector_Layers_CountInputs = { count: NonNullable<unknown> };
 export type Inspector_Position_SizeInputs = {};
 export type Inspector_RequirementsInputs = {};
-export type Intro_Example_OpenedInputs = {};
 export type LanguageInputs = {};
 export type Language_DeInputs = {};
 export type Language_EnInputs = {};
@@ -7627,7 +7562,6 @@ export type Menu_Paste_StyleInputs = {};
 export type Menu_Preview_HereInputs = {};
 export type Menu_PushInputs = {};
 export type Menu_Reset_CopyInputs = {};
-export type Menu_Reset_HintsInputs = {};
 export type Menu_Save_FileInputs = {};
 export type Menu_Save_ProjectInputs = {};
 export type Menu_Screen_HereInputs = {};
@@ -7649,7 +7583,6 @@ export type Menu_UngroupInputs = {};
 export type Menu_Unlock_AllInputs = {};
 export type Menu_Unlock_SelectionInputs = {};
 export type Menu_Version_HistoryInputs = {};
-export type Menu_Welcome_TourInputs = {};
 export type Menu_Zoom_SelectionInputs = {};
 export type Messages_I18nInputs = {};
 export type Messages_Json_TitleInputs = {};
@@ -7923,9 +7856,7 @@ export type Settings_Theme_HintInputs = {};
 export type Share_As_DesignedInputs = {};
 export type Share_CommentsInputs = {};
 export type Share_CopyInputs = {};
-export type Share_Dialog_LabelInputs = {};
 export type Share_In_AddressInputs = {};
-export type Share_IntroInputs = {};
 export type Share_Link_CopiedInputs = {};
 export type Share_Link_Copied_LocalInputs = {};
 export type Share_Network_CopiedInputs = { host: NonNullable<unknown> };
@@ -8040,7 +7971,6 @@ export type Tour_Example_LabelInputs = {};
 export type Tour_Example_NoteInputs = {};
 export type Tour_NextInputs = {};
 export type Tour_ProgressInputs = { step: NonNullable<unknown>, total: NonNullable<unknown> };
-export type Tour_SkipInputs = {};
 export type Tour_StartInputs = {};
 export type Tour_Tip_DeleteInputs = {};
 export type Tour_Tip_NudgeInputs = {};
@@ -8093,7 +8023,6 @@ export type Update_CheckingInputs = {};
 export type Update_DownloadingInputs = {};
 export type Update_How_DownloadInputs = {};
 export type Update_How_PickInputs = {};
-export type Update_LaterInputs = {};
 export type Update_No_NewsInputs = {};
 export type Update_Not_AllowedInputs = {};
 export type Update_NowInputs = {};
@@ -8121,7 +8050,6 @@ export type Update_WritingInputs = {};
 export type Update_Wrong_FileInputs = {};
 export type Web_App_UrlInputs = {};
 export type Whats_NewInputs = {};
-export type Whats_New_CloseInputs = {};
 export type Whats_New_UpdatedInputs = {};
 export type Zoom_InInputs = {};
 export type Zoom_In_TitleInputs = {};

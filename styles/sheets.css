@@ -55,7 +55,7 @@
     place-items: center;
     height: var(--sheet-bar);
     border-top: 1px solid var(--border);
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
     background: var(--surface);
     box-shadow: 0 -8px 28px rgb(0 0 0 / 0.14);
     z-index: 42;

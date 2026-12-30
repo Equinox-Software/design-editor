@@ -216,8 +216,8 @@ function contrastLine(issue: Issue): HTMLElement {
   return line;
 }
 
-/** An issue with its explanation, the layers it is on, and the ways to resolve it. */
-export function issueCard(doc: DesignDoc, issue: Issue, { jump, fix }: FindingActions): HTMLElement {
+/** An issue with its explanation, unless the one above has the same, the layers it is on, and the ways to resolve it. */
+export function issueCard(doc: DesignDoc, issue: Issue, { jump, fix }: FindingActions, isExplained = false): HTMLElement {
   const [first] = issue;
   const rule = first.rule && RULES[first.rule];
   const title = el("p", "check-message", rule ? rule.title() : first.message);
@@ -225,7 +225,7 @@ export function issueCard(doc: DesignDoc, issue: Issue, { jump, fix }: FindingAc
   if (rule?.criterion) title.append(" ", el("span", "check-criterion", `WCAG ${rule.criterion}`));
   const body = el("div", "check-body");
   body.append(title);
-  if (rule) body.append(el("p", "check-how", rule.how()));
+  if (rule && !isExplained) body.append(el("p", "check-how", rule.how()));
   if (first.contrast) body.append(contrastLine(issue));
   const layers = jump && layerList(issue, jump);
   if (layers) body.append(layers);

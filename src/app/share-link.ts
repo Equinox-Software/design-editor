@@ -9,7 +9,7 @@ import { viewports } from "../core/viewport.ts";
 import { isLoopbackHostname } from "../shared/live-protocol.ts";
 import { preferredShareUrl, type ServerNetworkInfo } from "../shared/network.ts";
 import { el } from "../ui/dom.ts";
-import { removeAfterExit } from "../ui/leave.ts";
+import { createDialog } from "../ui/dialog.ts";
 import { m } from "./i18n.ts";
 import { toast } from "./toast.ts";
 
@@ -148,11 +148,6 @@ const option = (label: string, value: string): HTMLOptionElement => {
 
 /** Opens a small dialog to pick what the share link includes. */
 export function openShareOptions(editor: Editor): void {
-  const dialog = el("dialog", "share-dialog");
-  dialog.setAttribute("aria-label", m.share_dialog_label());
-  const form = el("form");
-  const heading = el("h2", "", m.share_title());
-  const intro = el("p", "track-note", m.share_intro());
   const includeComments = el("label", "checkbox-field");
   const commentsInput = el("input") as HTMLInputElement;
   commentsInput.type = "checkbox";
@@ -190,31 +185,24 @@ export function openShareOptions(editor: Editor): void {
   }
   viewportLabel.append(viewportSelect);
 
-  const foot = el("footer");
-  const cancel = el("button", "btn btn-outline btn-sm", m.cancel());
-  cancel.type = "button";
   const copy = el("button", "btn btn-primary btn-sm", m.share_copy());
   copy.type = "submit";
-  foot.append(cancel, copy);
-  form.append(heading, intro, includeComments, reviewLabel, playLabel, startLabel, viewportLabel, foot);
-  dialog.append(form);
-
-  cancel.addEventListener("click", () => dialog.close());
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const options: ShareOptions = {
-      review: reviewInput.checked,
-      includeComments: commentsInput.checked,
-      startFrameId: startSelect.value || null,
-      play: playInput.checked,
-      viewport: viewportSelect.value || null,
-    };
-    void shareLink(editor.doc, options);
-    dialog.close();
+  const dialog = createDialog({
+    title: m.share_title(),
+    className: "share-dialog",
+    onSubmit: () => {
+      const options: ShareOptions = {
+        review: reviewInput.checked,
+        includeComments: commentsInput.checked,
+        startFrameId: startSelect.value || null,
+        play: playInput.checked,
+        viewport: viewportSelect.value || null,
+      };
+      void shareLink(editor.doc, options);
+      dialog.close();
+    },
   });
-  dialog.addEventListener("keydown", (event) => event.stopPropagation());
-  dialog.addEventListener("close", () => removeAfterExit(dialog));
-  document.body.append(dialog);
-  if (typeof dialog.showModal === "function") dialog.showModal();
-  else dialog.setAttribute("open", "");
+  dialog.body.append(includeComments, reviewLabel, playLabel, startLabel, viewportLabel);
+  dialog.foot.append(copy);
+  dialog.open(copy);
 }

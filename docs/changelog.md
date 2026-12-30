@@ -3,6 +3,22 @@
 What is new in the Slate design editor and what was fixed, newest first. Each day
 is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
+## 2026-12-30 · One look for every dialog
+
+### Changed
+
+- **Closing dialogs** - every dialog has an X in the top right corner instead of a Cancel or Close button. `Esc` and a
+  click beside the dialog close it as well, except that a click never throws away what you typed.
+- **Calmer interface** - one set of text sizes, corners and panel titles, shorter texts, and a file menu that only lists
+  what is possible. The tour and the news are in the settings, under Help.
+- **Checks** - an explanation shows once for a kind of finding instead of with each of them.
+
+### Fixed
+
+- **Comments** opened behind the project panel. Now they open beside it.
+- **Sheets on a phone** covered the view that was opened from them. Now they make way.
+- **The notice about a large design** covered the names of the first screens.
+
 ## 2026-12-30 · Updates and connections
 
 ### New

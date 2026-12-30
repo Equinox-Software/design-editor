@@ -240,10 +240,6 @@
   #comment-composer {
     width: min(300px, calc(100vw - 24px));
   }
-
-  .wizard-backdrop {
-    padding: 10px;
-  }
 }
 
 /* Very small phones: shorten the action bar so the brand keeps its space. */
@@ -258,7 +254,7 @@
 
   .dock-btn {
     padding: 9px 8px;
-    font-size: 12px;
+    font-size: var(--type-note);
   }
 }
 

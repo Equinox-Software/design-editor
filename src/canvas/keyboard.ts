@@ -52,7 +52,7 @@ export interface KeyboardHooks {
 }
 
 /** What takes the keyboard away from the canvas while it is open. */
-const COVERS = ".wizard-backdrop, #preview:not(.hidden), dialog[open], #menu:not(.hidden)";
+const COVERS = "#preview:not(.hidden), dialog[open], #menu:not(.hidden)";
 const FIELDS = "input, textarea, select, [contenteditable='true']";
 
 const OTHER_VIEW = "#stage[data-view]:not([data-view='canvas'])";

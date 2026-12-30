@@ -12,8 +12,8 @@ import { createFilePicker, type FilePicker } from "./design-files.ts";
 import { designLabel } from "./project-actions.ts";
 import { createFolderBrowser, type FolderBrowser } from "./folder-browser.ts";
 import { repoNameFromUrl } from "../../shared/git-hosts.ts";
-import { glyph, type Glyph, glyphButton } from "../../ui/glyphs.ts";
-import { removeAfterExit } from "../../ui/leave.ts";
+import { glyph, type Glyph } from "../../ui/glyphs.ts";
+import { createDialog } from "../../ui/dialog.ts";
 
 export type WizardMode = "new" | "files" | "git" | "folder" | "codebase";
 
@@ -159,11 +159,6 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
     const isImport = initial !== "new";
     const title = isImport ? "Import a project" : NEW.title;
 
-    const head = el("header", "wizard-head");
-    const cross = glyphButton("btn btn-ghost btn-sm", "close", "Close", "Close", () => close?.());
-    cross.setAttribute("aria-label", "Close");
-    head.append(el("h2", "wizard-title", title), cross);
-
     const modes = el("div", "wizard-sources");
     modes.setAttribute("role", "group");
     modes.setAttribute("aria-label", "Import from");
@@ -172,6 +167,7 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
         if (isBusy || mode === id) return;
         mode = id;
         draw();
+        page?.focus();
       });
       choose.append(glyph(icon), el("strong", "", label), el("span", "", hint));
       choose.dataset.mode = id;
@@ -179,21 +175,20 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
     }
 
     const body = el("div", "wizard-body");
-    const status = el("span", "wizard-status");
+    const status = el("span", "dialog-status");
     const submit = el("button", "btn btn-primary btn-sm", "Create project");
     submit.type = "submit";
-    const foot = el("footer", "wizard-foot");
-    foot.append(
-      status,
-      button("btn btn-outline btn-sm", "Cancel", () => close?.()),
-      submit,
-    );
-
-    const dialog = el("form", "wizard");
-    dialog.setAttribute("role", "dialog");
-    dialog.setAttribute("aria-modal", "true");
-    dialog.setAttribute("aria-label", title);
-    dialog.append(head, ...(isImport ? [modes] : []), body, foot);
+    const dialog = createDialog({
+      title,
+      size: "large",
+      className: "wizard",
+      onClose: () => (close = null),
+      onSubmit: () => {
+        if (!isBusy) void create();
+      },
+    });
+    dialog.body.append(...(isImport ? [modes] : []), body);
+    dialog.foot.append(status, submit);
 
     const draw = (): void => {
       for (const choose of modes.querySelectorAll("button")) {
@@ -212,7 +207,6 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
       body.replaceChildren(...page.fields, more);
       page.name.addEventListener("input", checkName);
       checkName();
-      window.setTimeout(page.focus, 0);
     };
 
     const checkName = (): void => {
@@ -224,6 +218,7 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
     const create = async (): Promise<void> => {
       isBusy = true;
       submit.disabled = true;
+      dialog.setLocked(true);
       say(status, "");
       try {
         const project = await page!.submit((text) => say(status, text, "busy"));
@@ -239,28 +234,13 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
         say(status, errorMessage(cause), "error");
         isBusy = false;
         submit.disabled = false;
+        dialog.setLocked(false);
       }
     };
-    dialog.addEventListener("submit", (event) => {
-      event.preventDefault();
-      if (!isBusy) void create();
-    });
-
-    const backdrop = el("div", "wizard-backdrop");
-    backdrop.append(dialog);
-    backdrop.addEventListener("click", (event) => {
-      if (event.target === backdrop && !isBusy) close?.();
-    });
-    backdrop.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !isBusy) close?.();
-    });
-    document.body.append(backdrop);
-    close = () => {
-      backdrop.classList.add("hidden");
-      removeAfterExit(backdrop);
-      close = null;
-    };
     draw();
+    dialog.open();
+    page?.focus();
+    close = dialog.close;
     if (files.length > 0) void choices.picker?.add(files);
   };
 
@@ -413,7 +393,7 @@ function templateCards(templates: ProjectTemplate[], choices: Choices): HTMLElem
   for (const { category, items } of groupTemplates(templates)) {
     const section = el("section", "template-group");
     section.dataset.category = category.id;
-    const heading = el("h4", "template-group-title");
+    const heading = el("h3", "template-group-title");
     heading.append(templateIcon(category), el("span", "", category.label));
     const grid = el("div", "template-grid");
     for (const { id, label, description } of items) {

@@ -82,7 +82,7 @@
   overflow: hidden;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--type-small);
   text-overflow: ellipsis;
   white-space: nowrap;
   direction: rtl;
@@ -91,7 +91,7 @@
 
 .projects-note {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-note);
   padding: 8px 2px;
 }
 
@@ -106,7 +106,7 @@
   gap: 8px;
   padding: 12px;
   border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border));
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--danger) 7%, var(--surface));
 }
 
@@ -121,7 +121,7 @@
   gap: 11px;
   padding: 14px;
   border: 1px dashed color-mix(in srgb, var(--border) 82%, var(--text) 18%);
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--surface-2) 55%, transparent);
 }
 
@@ -132,7 +132,7 @@
   width: 30px;
   height: 30px;
   border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--border));
-  border-radius: 9px;
+  border-radius: var(--round-m);
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -151,7 +151,7 @@
 
 .projects-offline-title {
   font-family: var(--font-display);
-  font-size: 14.5px;
+  font-size: var(--type-lead);
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -159,18 +159,18 @@
 .projects-offline-text {
   margin: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-small);
   line-height: 1.5;
 }
 
 .projects-offline-command {
   padding: 1px 5px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--round-s);
   background: var(--surface);
   color: var(--text);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--type-small);
   white-space: nowrap;
 }
 
@@ -186,12 +186,12 @@
 .projects-empty-mark.brand-mark {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: var(--round-m);
 }
 
 .projects-empty-title {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: var(--type-lead);
   font-weight: 700;
   letter-spacing: -0.015em;
 }
@@ -200,7 +200,7 @@
   margin: 0;
   max-width: 34ch;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--type-note);
   line-height: 1.5;
 }
 
@@ -219,7 +219,7 @@
   min-width: 0;
   padding: 12px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--surface-2);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 4%, transparent);
 }
@@ -255,11 +255,11 @@
   width: 30px;
   height: 30px;
   border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
-  border-radius: 9px;
+  border-radius: var(--round-m);
   background: linear-gradient(145deg, color-mix(in srgb, var(--brand-sun) 15%, var(--surface)), color-mix(in srgb, var(--accent-soft) 62%, var(--surface)));
   color: var(--accent);
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--type-lead);
   font-weight: 700;
   line-height: 1;
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--surface) 55%, transparent);
@@ -275,7 +275,7 @@
 
 .project-name {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: var(--type-lead);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.015em;
@@ -286,7 +286,7 @@
 
 .project-meta {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-small);
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
   overflow: hidden;
@@ -297,10 +297,10 @@
 .project-open-chip {
   flex: none;
   padding: 2px 7px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 11px;
+  font-size: var(--type-small);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -309,10 +309,10 @@
 .project-empty {
   padding: 10px;
   border: 1px dashed color-mix(in srgb, var(--border) 88%, var(--text) 12%);
-  border-radius: 10px;
+  border-radius: var(--round-m);
   background: color-mix(in srgb, var(--surface) 55%, transparent);
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-small);
   line-height: 1.4;
   text-align: center;
 }
@@ -323,7 +323,7 @@
   gap: 1px;
   padding: 3px;
   border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
-  border-radius: 10px;
+  border-radius: var(--round-m);
   background: var(--surface);
   box-shadow: inset 0 1px 2px color-mix(in srgb, var(--text) 3%, transparent);
 }
@@ -332,7 +332,7 @@
 .project-file-row {
   display: flex;
   align-items: center;
-  border-radius: 7px;
+  border-radius: var(--round-m);
 }
 
 .project-file-row:hover {
@@ -360,10 +360,10 @@
 .project-files-more {
   padding: 5px 7px;
   border: none;
-  border-radius: 7px;
+  border-radius: var(--round-m);
   background: none;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--type-note);
   text-align: left;
 }
 
@@ -390,7 +390,7 @@
   min-width: 0;
   padding: 5px 7px;
   border: none;
-  border-radius: 7px;
+  border-radius: var(--round-m);
   background: transparent;
   color: var(--text);
   text-align: left;
@@ -430,7 +430,7 @@
 .project-file-name {
   flex: 1;
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--type-note);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -439,7 +439,7 @@
 .project-file-time {
   flex: none;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-small);
   font-variant-numeric: tabular-nums;
 }
 
@@ -447,9 +447,9 @@
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--muted);
-  border-radius: 999px;
+  border-radius: var(--radius);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--type-small);
   line-height: 16px;
   padding: 0 8px;
   max-width: 170px;

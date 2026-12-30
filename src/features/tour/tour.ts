@@ -1,8 +1,8 @@
 // A short tour that can be skipped. It opens on the first start, and again from
 // the settings, the menu or the command search.
 
-import { brandMarkSrc } from "../../ui/brand.ts";
-import { removeAfterExit } from "../../ui/leave.ts";
+import { createDialog } from "../../ui/dialog.ts";
+import { button, el } from "../../ui/dom.ts";
 import { showsShortcuts } from "../../ui/shortcut-label.ts";
 import { safeLocalStorage, type StorageLike } from "../../platform/design-storage.ts";
 import { m } from "../../paraglide/messages.js";
@@ -122,202 +122,79 @@ export function shouldShowTour(storage: Pick<StorageLike, "getItem"> | null = sa
 
 let active: TourHandle | null = null;
 
-/**
- * Opens the welcome tour modal. Skipping, finishing, Escape and clicking the
- * backdrop all close it and remember it on this device.
- */
+/** Opens the welcome tour. Closing it early skips it; either way it is remembered on this device. */
 export function showTour(options: TourOptions = {}): TourHandle {
   if (active) {
     active.dialog.focus();
     return active;
   }
   const storage = storageFor(options);
-  const dialog = document.createElement("dialog");
-  dialog.className =
-    "tour m-auto w-[min(480px,calc(100vw-32px))] max-h-[calc(100dvh-32px)] overflow-auto overscroll-contain rounded-2xl border border-slate-border bg-slate-surface p-0 text-slate-text shadow-xl";
-  dialog.setAttribute("aria-labelledby", "tour-title");
-  dialog.setAttribute("closedby", "any");
-
-  const card = document.createElement("div");
-  card.className = "tour-card card bg-slate-surface";
-
-  const head = document.createElement("header");
-  head.className = "tour-head flex items-center justify-between gap-3 px-6 pt-5";
-  const brand = document.createElement("span");
-  brand.className = "tour-brand inline-flex items-center gap-2 font-display text-sm font-bold tracking-[-0.01em]";
-  const mark = document.createElement("img");
-  mark.src = brandMarkSrc();
-  mark.alt = "";
-  mark.width = 20;
-  mark.height = 20;
-  const brandName = document.createElement("span");
-  brandName.textContent = "Slate";
-  const progress = document.createElement("span");
-  progress.className = "tour-progress badge badge-ghost badge-sm font-mono text-[11px] tabular-nums";
-  brand.append(mark, brandName);
-  head.append(brand, progress);
-
-  const body = document.createElement("div");
-  body.className = "tour-body card-body flex min-h-[200px] flex-col gap-2 px-6 py-5";
-  body.setAttribute("aria-live", "polite");
-  const visual = document.createElement("span");
-  visual.className = "tour-visual grid size-10 place-items-center rounded-xl border border-primary/25 bg-primary/10 text-primary";
-  visual.setAttribute("aria-hidden", "true");
-  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg") as SVGElement;
-  icon.setAttribute("viewBox", "0 0 16 16");
-  icon.setAttribute("aria-hidden", "true");
-  icon.setAttribute("class", "size-5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.4]");
-  visual.appendChild(icon);
-  const heading = document.createElement("h1");
-  heading.id = "tour-title";
-  heading.className = "m-0 mt-1 font-display text-[21px] font-bold leading-tight tracking-[-0.02em]";
-  const copy = document.createElement("p");
-  copy.className = "tour-copy m-0 max-w-[56ch] text-[13px] leading-relaxed text-slate-muted";
-  const tips = document.createElement("ul");
-  tips.className = "tour-tips mt-1.5 flex list-none flex-col gap-1.5 p-0";
-  body.append(visual, heading, copy);
-  if (options.example !== false) {
-    const example = document.createElement("p");
-    example.className =
-      "tour-example-note m-0 flex items-start gap-2 rounded-lg border border-primary/20 bg-primary/10 px-3 py-2 text-[12px] leading-snug text-slate-text";
-    const label = document.createElement("strong");
-    label.className = "shrink-0 font-semibold";
-    label.textContent = m.tour_example_label();
-    example.append(label, document.createTextNode(m.tour_example_note()));
-    body.append(example);
-  }
-  body.append(tips);
-
-  const foot = document.createElement("footer");
-  foot.className = "tour-foot flex flex-col gap-3 px-6 pt-1 pb-5";
-  const dots = document.createElement("span");
-  dots.className = "tour-dots flex items-center gap-1.5";
-  dots.setAttribute("aria-hidden", "true");
-  const actions = document.createElement("div");
-  actions.className = "tour-actions flex items-center gap-2";
-  const skip = document.createElement("button");
-  skip.type = "button";
-  skip.className = "tour-skip btn btn-ghost btn-sm px-0 text-slate-muted hover:text-slate-text";
-  skip.textContent = m.tour_skip();
-  const spacer = document.createElement("span");
-  spacer.className = "tour-spacer flex-1";
-  const back = document.createElement("button");
-  back.type = "button";
-  back.className = "tour-back btn btn-ghost btn-sm min-w-[76px] disabled:opacity-40";
-  back.textContent = m.tour_back();
-  const next = document.createElement("button");
-  next.type = "button";
-  next.className = "tour-next btn btn-primary btn-sm min-w-[76px]";
-  next.textContent = m.tour_next();
-  next.autofocus = true;
-  actions.append(skip, spacer, back, next);
-  foot.append(dots, actions);
-
-  card.append(head, body, foot);
-  dialog.appendChild(card);
-
   let index = 0;
-  let closed = false;
-  let closingReason: "skipped" | "done" | null = null;
+  let isDone = false;
 
-  const renderStep = (): void => {
+  const dialog = createDialog({
+    title: "",
+    size: "medium",
+    className: "tour",
+    onClose: () => {
+      active = null;
+      markTourSeen(storage);
+      options.onDone?.(isDone ? "done" : "skipped");
+    },
+  });
+
+  const visual = el("span", "tour-visual");
+  visual.setAttribute("aria-hidden", "true");
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("viewBox", "0 0 16 16");
+  visual.append(icon);
+  dialog.head.prepend(visual);
+
+  const copy = el("p", "tour-copy");
+  const tips = el("ul", "tour-tips");
+  dialog.body.setAttribute("aria-live", "polite");
+  dialog.body.append(copy);
+  const note = options.example === false ? null : el("p", "tour-example-note", m.tour_example_note());
+  if (note) dialog.body.append(note);
+  dialog.body.append(tips);
+
+  const dots = el("span", "tour-dots");
+  dots.setAttribute("role", "img");
+  dots.append(...TOUR_STEPS.map(() => el("span", "tour-dot")));
+  const back = button("btn btn-ghost btn-sm tour-back", m.tour_back(), () => show(index - 1));
+  const next = button("btn btn-primary btn-sm tour-next", m.tour_next(), () => {
+    if (index < TOUR_STEPS.length - 1) return show(index + 1);
+    isDone = true;
+    dialog.close();
+  });
+  dialog.foot.append(dots, back, next);
+
+  const show = (wanted: number): void => {
+    index = wanted;
     const step = TOUR_STEPS[index];
-    progress.textContent = m.tour_progress({ step: index + 1, total: TOUR_STEPS.length });
-    heading.textContent = step.title;
+    dialog.title.textContent = step.title;
     copy.textContent = step.copy;
     icon.innerHTML = step.icon;
     const shownTips = step.tips.filter((tip) => !tip.keys || showsShortcuts());
     tips.replaceChildren(
       ...shownTips.map((tip) => {
-        const li = document.createElement("li");
-        li.className = "flex flex-wrap items-center gap-1.5 text-[12.5px] leading-snug";
-        if (tip.keys) {
-          for (const key of tip.keys) {
-            const kbd = document.createElement("kbd");
-            kbd.className = "kbd kbd-sm border-base-300 bg-base-200 font-mono";
-            kbd.textContent = key;
-            li.appendChild(kbd);
-          }
-        }
-        li.appendChild(document.createTextNode(tip.text));
-        return li;
+        const entry = el("li");
+        entry.append(...(tip.keys ?? []).map((key) => el("kbd", "kbd kbd-sm", key)), tip.text);
+        return entry;
       }),
     );
     tips.hidden = shownTips.length === 0;
-    dots.replaceChildren(
-      ...TOUR_STEPS.map((_entry, at) => {
-        const dot = document.createElement("span");
-        dot.className = at === index ? "tour-dot active h-1.5 w-[18px] rounded-full bg-primary" : "tour-dot h-1.5 w-1.5 rounded-full bg-base-300";
-        return dot;
-      }),
-    );
-    dots.dataset.step = String(index + 1);
-    back.disabled = index === 0;
+    dots.setAttribute("aria-label", m.tour_progress({ step: index + 1, total: TOUR_STEPS.length }));
+    for (const [at, dot] of [...dots.children].entries()) dot.classList.toggle("active", at === index);
+    note?.classList.toggle("hidden", index > 0);
+    back.classList.toggle("hidden", index === 0);
     next.textContent = index === TOUR_STEPS.length - 1 ? m.tour_start() : m.tour_next();
+    if (back.classList.contains("hidden") && dialog.element.open) next.focus();
   };
 
-  const advance = (delta: number): void => {
-    const wanted = Math.max(0, Math.min(TOUR_STEPS.length - 1, index + delta));
-    if (wanted === index) return;
-    index = wanted;
-    renderStep();
-    if (document.activeElement === back && back.disabled) next.focus();
-  };
-
-  const finish = (reason: "skipped" | "done"): void => {
-    if (closed) return;
-    closed = true;
-    markTourSeen(storage);
-    active = null;
-    removeAfterExit(dialog);
-    options.onDone?.(reason);
-  };
-
-  const dismiss = (reason: "skipped" | "done"): void => {
-    if (closed) return;
-    closingReason = reason;
-    markTourSeen(storage);
-    if (typeof dialog.close === "function") {
-      try {
-        dialog.close(reason === "skipped" ? "skip" : "done");
-      } catch {
-        // The dialog may already be closed; cleanup below still runs.
-      }
-    }
-    finish(reason);
-  };
-
-  next.addEventListener("click", () => {
-    if (index >= TOUR_STEPS.length - 1) {
-      dismiss("done");
-      return;
-    }
-    advance(1);
-  });
-  back.addEventListener("click", () => advance(-1));
-  skip.addEventListener("click", () => dismiss("skipped"));
-  dialog.addEventListener("click", (event) => {
-    // Clicking the backdrop (outside the card) skips the tour.
-    if (event.target === dialog) dismiss("skipped");
-  });
-  dialog.addEventListener("keydown", (event) => {
-    event.stopPropagation();
-    if (event.key !== "Escape") return;
-    event.preventDefault();
-    dismiss("skipped");
-  });
-  dialog.addEventListener("close", () => {
-    const reason = closingReason ?? (dialog.returnValue === "done" ? "done" : "skipped");
-    finish(reason);
-    dialog.returnValue = "";
-  });
-
-  renderStep();
-  document.body.appendChild(dialog);
-  active = { dialog, close: () => skip.click() };
-  if (typeof dialog.showModal === "function") dialog.showModal();
-  else dialog.setAttribute("open", "");
-  next.focus();
+  show(0);
+  dialog.open(next);
+  active = { dialog: dialog.element, close: dialog.close };
   return active;
 }
 

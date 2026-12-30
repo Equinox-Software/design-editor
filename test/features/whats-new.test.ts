@@ -50,16 +50,16 @@ describe("what changed card", () => {
     open = greetWithNews(await newsOf(RELEASE_A), { storage });
     const dialog = doc.querySelector<HTMLDialogElement>("dialog.whats-new")!;
     expect(dialog).not.toBeNull();
-    expect(dialog.querySelector(".whats-new-title")?.textContent).toBe("Interface polish");
+    expect(dialog.querySelector(".dialog-title")?.textContent).toBe("Interface polish");
     expect(dialog.querySelectorAll(".whats-new-item")).toHaveLength(3);
     expect([...dialog.querySelectorAll(".whats-new-badge")].map((badge) => badge.textContent)).toEqual(["New", "Changed"]);
     expect(storage.getItem(WHATS_NEW_KEY)?.split(" ")).toHaveLength(3);
-    dialog.querySelector<HTMLButtonElement>(".whats-new-actions .btn-primary")!.click();
+    dialog.querySelector<HTMLButtonElement>(".dialog-close")!.click();
     expect(doc.querySelector("dialog.whats-new")).toBeNull();
 
     expect(greetWithNews(await newsOf(RELEASE_A), { storage })).toBeNull();
     open = greetWithNews(await newsOf(RELEASE_B), { storage });
-    expect(doc.querySelector(".whats-new-title")?.textContent).toBe("Next update");
+    expect(doc.querySelector(".dialog-title")?.textContent).toBe("Next update");
     expect([...doc.querySelectorAll(".whats-new-item")].map((item) => item.innerHTML)).toEqual([
       '<strong class="whats-new-item-title">Pasting <code>code</code> keeps its place.</strong>',
     ]);
@@ -92,7 +92,7 @@ describe("what changed card", () => {
       storage,
       openChangelog: () => void (opened += 1),
     });
-    const button = [...doc.querySelectorAll<HTMLButtonElement>(".whats-new-actions button")].find((entry) => entry.textContent === "Open changelog")!;
+    const button = [...doc.querySelectorAll<HTMLButtonElement>(".dialog-foot button")].find((entry) => entry.textContent === "Open changelog")!;
     button.click();
     expect(opened).toBe(1);
     expect(doc.querySelector("dialog.whats-new")).toBeNull();

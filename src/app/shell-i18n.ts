@@ -89,10 +89,9 @@ export function localizeShell(root: Document = document): void {
   text(root, "#recovery-clear", m.clear());
   attr(root, "#recovery-clear", "title", m.clear_recovery_title());
   attr(root, "#comments-panel", "aria-label", m.comments());
-  const composerLabel = root.querySelector<HTMLElement>("#comment-composer .composer-label");
-  if (composerLabel?.firstChild) composerLabel.firstChild.textContent = m.comment();
+  text(root, "#comment-composer .composer-label", m.comment());
   attr(root, "#comment-text", "placeholder", m.leave_comment());
-  text(root, "#comment-cancel", m.cancel());
+  attr(root, "#comment-cancel", "aria-label", m.close());
   text(root, "#comment-composer .btn-primary", m.add_comment());
   text(root, "#agent-panel .agent-head > span", m.agent());
   attr(root, "#agent-target", "aria-label", m.agent_target());

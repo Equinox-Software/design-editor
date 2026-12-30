@@ -62,8 +62,8 @@
   border: none;
   background: none;
   padding: 7px 9px;
-  border-radius: 6px;
-  font-size: 12px;
+  border-radius: var(--round-m);
+  font-size: var(--type-note);
   color: var(--text);
 }
 
@@ -85,7 +85,7 @@
   padding: 8px 9px 4px;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--type-note);
   cursor: pointer;
 }
 
@@ -96,10 +96,10 @@
   gap: 6px;
   padding: 5px 10px;
   border: 1px solid var(--danger);
-  border-radius: 7px;
+  border-radius: var(--round-m);
   background: color-mix(in srgb, var(--danger) 10%, var(--surface));
   color: var(--danger);
-  font-size: 12px;
+  font-size: var(--type-note);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -143,7 +143,7 @@
 .live-selection {
   padding: 8px 12px;
   border-bottom: 1px solid var(--border);
-  font-size: 11.5px;
+  font-size: var(--type-note);
   color: var(--muted);
 }
 
@@ -154,7 +154,7 @@
   gap: 8px;
   color: var(--text);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--type-note);
 }
 
 .live-element strong {
@@ -167,7 +167,7 @@
 .live-element-meta {
   flex: none;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-small);
 }
 
 .live-selector {
@@ -175,7 +175,7 @@
   margin-top: 2px;
   color: var(--accent);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--type-small);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -191,7 +191,7 @@
 .live-group-title {
   margin: 10px 0 4px;
   color: var(--text);
-  font-size: 11.5px;
+  font-size: var(--type-note);
   font-weight: 600;
 }
 
@@ -204,7 +204,7 @@
 }
 
 .live-row label {
-  font-size: 11px;
+  font-size: var(--type-small);
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -221,7 +221,7 @@
   height: 20px;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--round-s);
   background: none;
 }
 
@@ -230,10 +230,10 @@
   background: none;
   color: var(--muted);
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--type-body);
   line-height: 1;
   padding: 2px 4px;
-  border-radius: 4px;
+  border-radius: var(--round-s);
 }
 
 .live-clear:hover {
@@ -254,7 +254,7 @@
   gap: 6px;
   padding: 6px 10px;
   border-top: 1px solid var(--border);
-  font-size: 11px;
+  font-size: var(--type-small);
   color: var(--muted);
 }
 
@@ -277,7 +277,7 @@
   margin-bottom: 2px;
   color: var(--accent);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--type-small);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -290,7 +290,7 @@
   gap: 6px;
   padding: 1px 0;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--type-small);
   color: var(--text);
 }
 
@@ -306,7 +306,7 @@
   gap: 6px;
   padding: 10px 12px;
   border-bottom: 1px solid var(--border);
-  font-size: 11.5px;
+  font-size: var(--type-note);
   color: var(--muted);
 }
 
@@ -318,10 +318,10 @@
 .live-snippet {
   display: block;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: var(--round-m);
   background: var(--surface-2);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--type-small);
   overflow-wrap: anywhere;
 }
 

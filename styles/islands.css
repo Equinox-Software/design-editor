@@ -45,8 +45,8 @@
   background: transparent;
   width: 118px;
   padding: 3px 5px;
-  border-radius: 5px;
-  font-size: 12.5px;
+  border-radius: var(--round-s);
+  font-size: var(--type-body);
   font-weight: 500;
   color: var(--muted);
   min-width: 0;
@@ -93,8 +93,8 @@
   border: none;
   background: transparent;
   padding: 6px 12px;
-  border-radius: 7px;
-  font-size: 12.5px;
+  border-radius: var(--round-m);
+  font-size: var(--type-body);
   color: var(--muted);
 }
 
@@ -183,10 +183,10 @@
   padding: 0 7px;
   overflow: hidden;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--round-m);
   background: none;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-small);
   white-space: nowrap;
 }
 

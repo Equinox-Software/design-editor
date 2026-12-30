@@ -2,6 +2,7 @@
 // panel, the dialog that sets it up, and the push after a save.
 
 import { errorMessage } from "../../shared/text.ts";
+import { createDialog } from "../../ui/dialog.ts";
 import { el } from "../../ui/dom.ts";
 import { say, type Toast } from "../../ui/alert.ts";
 import { GIT_HOSTS, hostOf, shortAddress, webAddress, type GitHost } from "../../shared/git-hosts.ts";
@@ -131,9 +132,6 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
   const setUp = async (project: string): Promise<void> => {
     const current = await info(project);
     if (!current) return hooks.toast("Pushing works when the editor runs on this computer", "warning");
-    const dialog = el("dialog", "ask git-setup");
-    dialog.setAttribute("aria-label", `Push ${project} to a git provider`);
-    const form = el("form");
     const start = current.url ?? current.suggested ?? "";
     let host: GitHost = start ? hostOf(start) : "github";
 
@@ -186,25 +184,34 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
 
     const status = el("p", "track-note");
     status.setAttribute("role", "status");
-    const foot = el("footer");
     const stop = el("button", "btn btn-outline btn-error btn-sm", "Stop pushing");
-    const cancel = el("button", "btn btn-outline btn-sm", "Cancel");
     const save = el("button", "btn btn-primary btn-sm", "Save and push");
-    for (const button of [stop, cancel]) button.type = "button";
-    stop.classList.toggle("hidden", !current.url);
-    foot.append(stop, cancel, save);
-    form.append(
-      el("h2", "", `Push ${project}`),
+    stop.type = "button";
+    const dialog = createDialog({
+      title: `Push ${project}`,
+      className: "git-setup",
+      onSubmit: () =>
+        void act(async () => {
+          say(status, "Pushing… Your git may ask you to sign in.", "busy");
+          const settings = { url: url.input.value.trim(), branch: branch.input.value.trim(), autoPush: autoInput.checked };
+          learn(project, await apiRequest<RemoteInfo>(request, remoteUrl(project), sendJson("PUT", settings)));
+          const result = await apiRequest<RemoteInfo & { pulled: number }>(request, remoteUrl(project, "/push"), { method: "POST" });
+          learn(project, result);
+          hooks.toast(`${project} is pushed to ${result.branch}`, "success");
+          if (result.pulled > 0) hooks.pulled(project);
+        }),
+    });
+    if (current.url) dialog.foot.append(stop);
+    dialog.foot.append(save);
+    dialog.body.append(
       hosts,
       url.wrap,
       create,
       branch.wrap,
       auto,
-      el("p", "track-note", "Every saved version is pushed. Git signs in as it does in your terminal; Slate stores no password or token."),
+      el("p", "track-note", "Git signs in as it does in your terminal. Slate stores no password or token."),
       status,
-      foot,
     );
-    dialog.append(form);
 
     const act = async (work: () => Promise<void>): Promise<void> => {
       for (const button of [stop, save]) button.disabled = true;
@@ -217,25 +224,8 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
         for (const button of [stop, save]) button.disabled = false;
       }
     };
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      void act(async () => {
-        say(status, "Pushing… Your git may ask you to sign in.", "info");
-        const settings = { url: url.input.value.trim(), branch: branch.input.value.trim(), autoPush: autoInput.checked };
-        learn(project, await apiRequest<RemoteInfo>(request, remoteUrl(project), sendJson("PUT", settings)));
-        const result = await apiRequest<RemoteInfo & { pulled: number }>(request, remoteUrl(project, "/push"), { method: "POST" });
-        learn(project, result);
-        hooks.toast(`${project} is pushed to ${result.branch}`, "success");
-        if (result.pulled > 0) hooks.pulled(project);
-      });
-    });
     stop.addEventListener("click", () => void act(async () => learn(project, await apiRequest<RemoteInfo>(request, remoteUrl(project), { method: "DELETE" }))));
-    cancel.addEventListener("click", () => dialog.close());
-    dialog.addEventListener("keydown", (event) => event.stopPropagation());
-    dialog.addEventListener("close", () => dialog.remove());
-    document.body.append(dialog);
-    dialog.showModal();
-    url.input.focus();
+    dialog.open(url.input);
   };
 
   return {

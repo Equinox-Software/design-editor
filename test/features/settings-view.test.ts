@@ -160,10 +160,10 @@ describe("changing settings", () => {
     const answer = async (label: string): Promise<void> => {
       button("Reset all settings").click();
       const dialog = document.querySelector("dialog")!;
-      [...dialog.querySelectorAll("button")].find((entry) => entry.textContent === label)!.click();
+      [...dialog.querySelectorAll("button")].find((entry) => (entry.textContent || entry.getAttribute("aria-label")) === label)!.click();
       await Bun.sleep(0);
     };
-    await answer("Cancel");
+    await answer("Close");
     expect(get().showGrid).toBe(false);
     await answer("Reset");
     expect(get()).toEqual(DEFAULT_SETTINGS);

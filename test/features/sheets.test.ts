@@ -23,7 +23,7 @@ let window: Window;
 function setup(width: number): void {
   window = new Window({ width, height: 800 });
   Object.assign(globalThis, { window, document: window.document, MutationObserver: window.MutationObserver });
-  document.body.innerHTML = '<div id="sheet-bar" class="hidden"><button id="sheet-close"></button></div>';
+  document.body.innerHTML = '<div id="sheet-bar" class="hidden"><button id="sheet-close"></button></div><div id="stage" data-view="canvas"></div>';
   for (const [panel, toggle] of Object.entries(PANELS)) {
     const isDrawer = panel === "left-panel" || panel === "inspector";
     document.body.insertAdjacentHTML("beforeend", `<button id="${toggle}"></button><div id="${panel}" class="${isDrawer ? "" : "hidden"}"></div>`);
@@ -67,6 +67,18 @@ test("a swipe down closes the sheet, a small slow move does not", async () => {
   pointer("pointerdown", 300, 1000);
   pointer("pointerup", 380, 1400);
   expect(byId("history-panel").classList.contains("hidden")).toBe(true);
+});
+
+test("another view closes the sheet, the same one does not", async () => {
+  byId("projects-toggle").click();
+  await settled();
+  byId("stage").dataset.view = "canvas";
+  await settled();
+  expect(isBarShown()).toBe(true);
+  byId("stage").dataset.view = "settings";
+  await settled();
+  expect(byId("projects-panel").classList.contains("hidden")).toBe(true);
+  expect(isBarShown()).toBe(false);
 });
 
 test("a wide window has no sheets", async () => {

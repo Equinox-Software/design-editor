@@ -11,7 +11,7 @@
 .track-note {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-note);
   line-height: 1.5;
 }
 
@@ -26,7 +26,7 @@
   gap: 12px;
   padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--surface-2);
 }
 
@@ -41,13 +41,13 @@
 
 .track-connect h3 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--type-body);
 }
 
 .track-connect p {
   margin: 2px 0 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--type-body);
   line-height: 1.5;
 }
 
@@ -56,7 +56,7 @@
   flex-direction: column;
   gap: 4px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--type-note);
 }
 
 .track-sources,
@@ -82,8 +82,8 @@
   max-width: 100%;
   padding: 3px 4px 3px 9px;
   border: 1px solid var(--border);
-  border-radius: 7px;
-  font-size: 12px;
+  border-radius: var(--round-m);
+  font-size: var(--type-note);
   overflow-wrap: anywhere;
 }
 
@@ -111,7 +111,7 @@
 
 .track-group {
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--round-m);
 }
 
 .track-group summary {
@@ -120,7 +120,7 @@
   gap: 8px;
   padding: 8px 12px;
   cursor: pointer;
-  font-size: 12.5px;
+  font-size: var(--type-body);
   font-weight: 600;
 }
 
@@ -143,7 +143,7 @@
 .track-count {
   flex: none;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--type-note);
   font-weight: 400;
 }
 
@@ -167,7 +167,7 @@
   gap: 4px 10px;
   padding: 7px 12px;
   border-top: 1px solid var(--border);
-  font-size: 12.5px;
+  font-size: var(--type-body);
 }
 
 .track-key {
@@ -175,7 +175,7 @@
   min-width: 68px;
   color: var(--accent);
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: var(--type-note);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -195,10 +195,10 @@ a.track-key:hover {
 
 .track-status {
   padding: 1px 7px;
-  border-radius: 6px;
+  border-radius: var(--round-m);
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-small);
   white-space: nowrap;
 }
 
@@ -242,7 +242,7 @@ a.track-key:hover {
 
 .track-heading {
   margin: 4px 0 -4px;
-  font-size: 13px;
+  font-size: var(--type-body);
 }
 
 .track-compose {
@@ -262,7 +262,7 @@ a.track-key:hover {
 .track-title-field {
   padding: 3px 6px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--round-m);
   background: none;
   color: var(--text);
   font: inherit;
@@ -314,7 +314,7 @@ a.track-key:hover {
   padding: 4px;
   overflow: auto;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--round-m);
   background: var(--surface);
   list-style: none;
 }
@@ -323,9 +323,9 @@ a.track-key:hover {
   display: flex;
   gap: 6px;
   padding: 5px 6px;
-  border-radius: 6px;
+  border-radius: var(--round-m);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--type-note);
 }
 
 .track-options .track-key {
@@ -354,11 +354,11 @@ a.track-key:hover {
   top: 0;
   right: 0;
   padding: 0 4px;
-  border-radius: 4px;
+  border-radius: var(--round-s);
   background: var(--brand-sun);
   color: #1b1b1a;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--type-small);
   line-height: 14px;
   text-align: left;
   white-space: nowrap;
@@ -389,7 +389,7 @@ a.track-key:hover {
   gap: 12px;
   max-width: min(680px, calc(100% - 32px));
   padding: 8px 8px 8px 14px;
-  font-size: 12.5px;
+  font-size: var(--type-body);
   transform: translateX(-50%);
 }
 

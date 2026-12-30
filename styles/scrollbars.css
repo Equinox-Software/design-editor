@@ -20,7 +20,7 @@
   min-height: 36px;
   min-width: 36px;
   border: 3px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--round-m);
   background: var(--scroll-thumb) content-box;
 }
 

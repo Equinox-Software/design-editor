@@ -46,6 +46,7 @@
 @import "./styles/layer-drag.css" layer(utilities.slate);
 @import "./styles/find.css" layer(utilities.slate);
 @import "./styles/skeletons.css" layer(utilities.slate);
+@import "./styles/dialog.css" layer(utilities.slate);
 @import "./styles/dialogs.css" layer(utilities.slate);
 @import "./styles/responsive.css" layer(utilities.slate);
 @import "./styles/measurements.css" layer(utilities.slate);

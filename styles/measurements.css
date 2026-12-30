@@ -20,11 +20,11 @@
   pointer-events: none;
   z-index: 2;
   padding: 2px 5px;
-  border-radius: 4px;
+  border-radius: var(--round-s);
   background: var(--accent);
   color: var(--on-accent);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--type-small);
   font-weight: 600;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -41,11 +41,11 @@
   transform: translate(-50%, -50%);
   background: #d9480f;
   color: #fff;
-  font-size: 10px;
+  font-size: var(--type-small);
   font-weight: 600;
   line-height: 1;
   padding: 3px 5px;
-  border-radius: 4px;
+  border-radius: var(--round-s);
   white-space: nowrap;
   pointer-events: none;
   font-variant-numeric: tabular-nums;
@@ -61,7 +61,7 @@
 .ruler {
   position: absolute;
   z-index: 4;
-  border-radius: 4px;
+  border-radius: var(--round-s);
   background: color-mix(in srgb, var(--border) 85%, transparent);
 }
 .ruler-top {

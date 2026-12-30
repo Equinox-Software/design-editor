@@ -5,14 +5,14 @@
   z-index: 120;
   max-width: min(280px, calc(100vw - 16px));
   padding: 5px 8px;
-  border-radius: 7px;
+  border-radius: var(--round-m);
   background: var(--brand-ink);
   color: var(--brand-paper);
   box-shadow:
     0 2px 6px rgba(0, 0, 0, 0.16),
     0 8px 24px rgba(0, 0, 0, 0.16);
   font-family: var(--font);
-  font-size: 11px;
+  font-size: var(--type-small);
   font-weight: 500;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -38,8 +38,7 @@
   #preview,
   #menu,
   .live-capture-popover,
-  .color-popover,
-  .wizard-backdrop
+  .color-popover
 ) {
   transition:
     opacity 0.12s ease-out,
@@ -203,23 +202,33 @@ dialog {
     scale: 0.985;
   }
 
-  dialog[open],
-  .wizard {
+  dialog[open] {
     @starting-style {
       translate: 0 6px;
       scale: 0.985;
     }
   }
 
-  .wizard {
+  /* The next step of a dialog. */
+  :is(.connect-body, .wizard-body) > * {
     transition:
-      translate 0.18s var(--ease-out),
-      scale 0.18s var(--ease-out);
+      opacity 0.16s ease-out,
+      translate 0.18s var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 4px;
+    }
   }
 
-  .wizard-backdrop.hidden .wizard {
-    translate: 0 4px;
-    scale: 0.985;
+  .tour-dot {
+    transition:
+      width 0.18s var(--ease-out),
+      background-color 0.18s ease;
+  }
+
+  .dialog-close.nudge {
+    animation: nudge 0.36s var(--ease-out);
   }
 
   .app-tooltip {
@@ -303,9 +312,10 @@ dialog {
   }
 }
 
-.ask::backdrop,
-.compare::backdrop,
-#palette::backdrop,
-.wizard-backdrop {
-  backdrop-filter: blur(2px);
+@keyframes nudge {
+  40% {
+    background: var(--accent-soft);
+    color: var(--accent);
+    scale: 1.2;
+  }
 }

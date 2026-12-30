@@ -40,13 +40,13 @@
     right: anchor(right);
     bottom: anchor(bottom);
     left: anchor(left);
-    border-radius: var(--marker-radius, 7px);
+    border-radius: var(--marker-radius, var(--round-m));
     background: var(--marker-color, var(--text));
     box-shadow: var(--marker-shadow, none);
   }
 
   .seg {
-    --marker-radius: 4px;
+    --marker-radius: calc(var(--round-m) - 2px);
     --marker-color: var(--surface);
     --marker-shadow: 0 0 0 1px var(--border);
   }

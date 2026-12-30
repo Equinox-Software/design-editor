@@ -76,43 +76,39 @@ describe("welcome tour", () => {
     open = showTour({ storage, onDone: (reason) => done.push(reason) });
     const dialog = open.dialog;
     expect(dialog.classList.contains("tour")).toBe(true);
-    expect(dialog.getAttribute("aria-labelledby")).toBe("tour-title");
+    expect(doc.getElementById(dialog.getAttribute("aria-labelledby")!)?.textContent).toBe(TOUR_STEPS[0].title);
     expect(dialog.hasAttribute("open")).toBe(true);
     expect(dialog.hasAttribute("role")).toBe(false);
     expect(dialog.hasAttribute("aria-modal")).toBe(false);
-    expect(dialog.querySelector("h1#tour-title")?.textContent).toBe(TOUR_STEPS[0].title);
-    expect(dialog.querySelector(".tour-progress")?.textContent).toBe(`1 of ${TOUR_STEPS.length}`);
-    expect(dialog.querySelector<HTMLButtonElement>(".tour-back")?.disabled).toBe(true);
-    expect(dialog.querySelector(".tour-example-note")?.textContent).toContain("Example project");
+    expect(dialog.querySelector(".tour-dots")?.getAttribute("aria-label")).toBe(`1 of ${TOUR_STEPS.length}`);
+    expect(dialog.querySelector(".tour-back")?.classList.contains("hidden")).toBe(true);
     expect(dialog.querySelector(".tour-example-note")?.textContent).toContain("example project");
     expect(doc.activeElement).toBe(dialog.querySelector(".tour-next"));
 
     const next = dialog.querySelector<HTMLButtonElement>(".tour-next")!;
     const back = dialog.querySelector<HTMLButtonElement>(".tour-back")!;
-    const skip = dialog.querySelector<HTMLButtonElement>(".tour-skip")!;
     next.click();
-    expect(dialog.querySelector("h1#tour-title")?.textContent).toBe(TOUR_STEPS[1].title);
-    expect(dialog.querySelector(".tour-progress")?.textContent).toBe(`2 of ${TOUR_STEPS.length}`);
-    expect(back.disabled).toBe(false);
+    expect(dialog.querySelector("h2")?.textContent).toBe(TOUR_STEPS[1].title);
+    expect(dialog.querySelector(".tour-dots")?.getAttribute("aria-label")).toBe(`2 of ${TOUR_STEPS.length}`);
+    expect(back.classList.contains("hidden")).toBe(false);
     expect(dialog.querySelectorAll(".tour-tips li").length).toBe(TOUR_STEPS[1].tips.length);
     expect(dialog.querySelectorAll(".tour-dots .tour-dot").length).toBe(TOUR_STEPS.length);
 
     back.click();
-    expect(dialog.querySelector(".tour-progress")?.textContent).toBe(`1 of ${TOUR_STEPS.length}`);
+    expect(dialog.querySelector(".tour-dots")?.getAttribute("aria-label")).toBe(`1 of ${TOUR_STEPS.length}`);
     for (let step = 1; step < TOUR_STEPS.length; step += 1) next.click();
     expect(next.textContent).toBe("Start designing");
     next.click();
     expect(done).toEqual(["done"]);
     expect(storage.getItem(TOUR_STORAGE_KEY)).toBe("1");
     expect(dialog.isConnected).toBe(false);
-    expect(skip.hasAttribute("open")).toBe(false);
   });
 
-  test("skipping closes the tour and marks it seen", () => {
+  test("the X closes the tour and marks it seen", () => {
     const storage = memoryStorage();
     const done: string[] = [];
     open = showTour({ storage, onDone: (reason) => done.push(reason) });
-    open.dialog.querySelector<HTMLButtonElement>(".tour-skip")!.click();
+    open.dialog.querySelector<HTMLButtonElement>(".dialog-close")!.click();
     expect(done).toEqual(["skipped"]);
     expect(storage.getItem(TOUR_STORAGE_KEY)).toBe("1");
     expect(doc.querySelector("dialog.tour")).toBeNull();
@@ -122,6 +118,7 @@ describe("welcome tour", () => {
     const storage = memoryStorage();
     const done: string[] = [];
     open = showTour({ storage, onDone: (reason) => done.push(reason) });
+    open.dialog.dispatchEvent(new window.MouseEvent("pointerdown", { bubbles: true }));
     open.dialog.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
     expect(done).toEqual(["skipped"]);
     expect(tourSeen(storage)).toBe(true);

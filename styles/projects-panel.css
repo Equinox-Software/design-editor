@@ -34,6 +34,10 @@
   display: none;
 }
 
+#stage.projects-open #comments-panel {
+  left: calc(var(--projects-width) + 24px);
+}
+
 @media (min-width: 1181px) {
   #stage.projects-open .view-panel {
     left: calc(var(--projects-width) + 24px);
@@ -63,7 +67,7 @@
   margin: 0 -4px;
   padding: 4px 4px;
   width: calc(100% + 8px);
-  font-size: 11.5px;
+  font-size: var(--type-note);
 }
 
 .project-live-value {
@@ -106,9 +110,9 @@
   margin: 0 -6px;
   padding: 5px 6px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--round-m);
   background: none;
-  font-size: 12px;
+  font-size: var(--type-note);
   font-weight: 500;
   text-align: left;
 }
@@ -138,7 +142,7 @@
 .code-module > summary small {
   margin-left: auto;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-small);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
@@ -166,7 +170,7 @@
   gap: 6px;
   padding: 4px 6px;
   background: var(--surface-2);
-  font-size: 12px;
+  font-size: var(--type-note);
   cursor: pointer;
   list-style: none;
 }
@@ -192,7 +196,7 @@
   display: flex;
   align-items: center;
   padding: 0 4px 0 18px;
-  border-radius: 6px;
+  border-radius: var(--round-m);
 }
 
 .code-screen:hover {
@@ -206,7 +210,7 @@
   gap: 7px;
   min-width: 0;
   padding: 4px 0;
-  font-size: 12px;
+  font-size: var(--type-note);
 }
 
 .code-foot {
@@ -224,6 +228,6 @@
 .wizard-hint {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-note);
   line-height: 1.5;
 }

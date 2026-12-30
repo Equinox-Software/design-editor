@@ -41,7 +41,7 @@
 .prop-card {
   padding: 6px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--round-m);
   background: var(--surface-2);
 }
 .run-row {
@@ -65,14 +65,14 @@
   height: 22px;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: var(--round-s);
   background: transparent;
 }
 .run-bold {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 11.5px;
+  font-size: var(--type-note);
   font-weight: 700;
   cursor: pointer;
 }

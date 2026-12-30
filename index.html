@@ -393,11 +393,13 @@
         <aside id="comments-panel" class="island panel hidden" aria-label="Comments"></aside>
 
         <form id="comment-composer" class="island hidden">
-          <label for="comment-text" class="composer-label">Comment <span class="composer-hint">Markdown · mermaid</span></label>
+          <header class="composer-head">
+            <label for="comment-text" class="composer-label">Comment</label>
+            <button type="button" id="comment-cancel" class="btn btn-ghost btn-square btn-sm" aria-label="Close" data-glyph="close"></button>
+          </header>
           <textarea id="comment-text" class="textarea textarea-sm" rows="3" placeholder="Leave a comment"></textarea>
           <div id="comment-preview" class="comment-preview hidden"></div>
           <div class="composer-actions">
-            <button type="button" id="comment-cancel" class="btn btn-outline btn-sm">Cancel</button>
             <button type="submit" class="btn btn-primary btn-sm">Add comment</button>
           </div>
         </form>

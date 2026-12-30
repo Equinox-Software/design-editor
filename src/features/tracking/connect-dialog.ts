@@ -8,7 +8,7 @@ import { errorMessage } from "../../shared/text.ts";
 import { say } from "../../ui/alert.ts";
 import { button, el } from "../../ui/dom.ts";
 import { glyph } from "../../ui/glyphs.ts";
-import { removeAfterExit } from "../../ui/leave.ts";
+import { createDialog } from "../../ui/dialog.ts";
 import { sourcePicker } from "./source-picker.ts";
 
 const TOKEN_PAGE = "https://id.atlassian.com/manage-profile/security/api-tokens";
@@ -43,23 +43,24 @@ function field(label: string, hint: string, settings: Partial<HTMLInputElement>)
 
 export function openConnectDialog(options: ConnectOptions): void {
   const { known, project } = options;
-  const dialog = el("dialog", "ask connect");
-  dialog.setAttribute("aria-labelledby", "connect-title");
-  const title = el("h2", "", m.connect_title());
-  title.id = "connect-title";
+  const dialog = createDialog({
+    title: m.connect_title(),
+    size: "medium",
+    className: "connect",
+    onSubmit: () => {
+      if (!next.disabled) void proceed();
+    },
+  });
   const names: Record<Step, string> = { site: m.connect_step_site(), account: m.connect_step_account(), sources: m.connect_step_sources() };
   const progress = el("ol", "connect-steps");
-  const form = el("form");
   const body = el("div", "connect-body");
   const status = el("p", "connect-status");
   status.setAttribute("role", "status");
   const back = button("btn btn-ghost btn-sm", m.back(), () => show(step === "sources" ? "account" : "site"));
-  const cancel = button("btn btn-outline btn-sm", m.dialog_cancel(), () => dialog.close());
   const next = el("button", "btn btn-primary btn-sm");
   next.type = "submit";
-  const foot = el("footer");
-  foot.append(back, cancel, next);
-  form.append(body, status, foot);
+  dialog.body.append(progress, body, status);
+  dialog.foot.append(back, next);
 
   let step: Step = "site";
   let connection: Connection | null = known?.connected ? known : null;
@@ -131,7 +132,6 @@ export function openConnectDialog(options: ConnectOptions): void {
     );
     body.replaceChildren(...{ site: drawSite, account: drawAccount, sources: drawSources }[step]());
     back.classList.toggle("hidden", step === "site");
-    cancel.classList.toggle("hidden", step === "sources");
     next.textContent = { site: m.connect_next(), account: m.connect_sign_in(), sources: m.connect_finish() }[step];
     const first = step === "site" ? site.input : step === "account" ? (email.input.value ? token.input : email.input) : body.querySelector("input");
     first?.focus();
@@ -173,15 +173,7 @@ export function openConnectDialog(options: ConnectOptions): void {
       next.disabled = false;
     }
   };
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (!next.disabled) void proceed();
-  });
 
-  dialog.append(title, progress, form);
-  dialog.addEventListener("keydown", (event) => event.stopPropagation());
-  dialog.addEventListener("close", () => removeAfterExit(dialog));
-  document.body.append(dialog);
-  dialog.showModal();
+  dialog.open();
   show(known?.connected ? "sources" : known?.site ? "account" : "site");
 }

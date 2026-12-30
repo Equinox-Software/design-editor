@@ -29,7 +29,7 @@
 .history-subhead {
   padding: 8px 12px 4px;
   border-top: 1px solid var(--border);
-  font-size: 11px;
+  font-size: var(--type-small);
   font-weight: 600;
   color: var(--text);
 }
@@ -41,12 +41,12 @@
   gap: 8px;
   width: 100%;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--round-m);
   padding: 5px 7px;
   background: transparent;
   color: var(--text);
   text-align: left;
-  font-size: 12px;
+  font-size: var(--type-note);
   line-height: 1.35;
   cursor: pointer;
 }
@@ -62,7 +62,7 @@
 
 .history-row.current::before {
   content: "●";
-  font-size: 8px;
+  font-size: var(--type-small);
   margin-right: 1px;
 }
 
@@ -88,7 +88,7 @@
 
 .history-time {
   flex: none;
-  font-size: 11px;
+  font-size: var(--type-small);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -108,7 +108,7 @@
   padding: 6px 12px;
   border-bottom: 1px solid var(--border);
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-small);
   line-height: 1.35;
 }
 

@@ -4,8 +4,8 @@ import { installTool, listTools } from "../../api/tools.ts";
 import { errorMessage } from "../../shared/text.ts";
 import type { ToolId, ToolInfo } from "../../shared/tools.ts";
 import { say } from "../../ui/alert.ts";
-import { button, el } from "../../ui/dom.ts";
-import { removeAfterExit } from "../../ui/leave.ts";
+import { el } from "../../ui/dom.ts";
+import { createDialog } from "../../ui/dialog.ts";
 
 const TOOLS: Record<ToolId, { name: string; purpose: string }> = {
   git: { name: "Git", purpose: "Keeps every save as a version you can go back to, and pushes projects to GitHub and others." },
@@ -19,13 +19,9 @@ export interface SetupOptions {
 
 /** Asks for the given missing programs; resolves when the dialog is closed. */
 function askToInstall(title: string, missing: ToolInfo[], { request = fetch, pollMs }: SetupOptions): Promise<void> {
-  const dialog = el("dialog", "ask setup");
-  dialog.setAttribute("aria-label", title);
   const list = el("ul", "setup-tools");
-  const later = button("btn btn-outline btn-sm", "Not now", () => dialog.close());
   const install = el("button", "btn btn-primary btn-sm", "Install");
   install.type = "button";
-  install.autofocus = true;
 
   const rows = missing.map((tool) => {
     const { name, purpose } = TOOLS[tool.id];
@@ -49,7 +45,7 @@ function askToInstall(title: string, missing: ToolInfo[], { request = fetch, pol
     install.disabled = wanted().length === 0;
   };
   const installRow = async (row: Row): Promise<void> => {
-    say(row.status, "Installing… This can take a few minutes.", "busy");
+    say(row.status, "Installing… This can take a few minutes and goes on when you close this.", "busy");
     const failure = await installTool(row.tool.id, request, pollMs).catch(errorMessage);
     row.isDone = failure === null;
     if (failure === null) say(row.status, "Installed", "success");
@@ -60,33 +56,22 @@ function askToInstall(title: string, missing: ToolInfo[], { request = fetch, pol
   install.addEventListener("click", async () => {
     for (const { box } of rows) box.disabled = true;
     install.disabled = true;
-    later.textContent = "Continue in the background";
     for (const row of wanted()) await installRow(row);
     for (const { tool, box, isDone } of rows) box.disabled = isDone || tool.offer === null;
-    const isDone = rows.every((row) => row.isDone);
-    later.textContent = isDone ? "Done" : "Close";
+    if (rows.every((row) => row.isDone)) {
+      install.remove();
+      return;
+    }
     install.textContent = "Try again";
-    install.classList.toggle("hidden", isDone);
     sync();
   });
   list.addEventListener("change", sync);
   sync();
-  install.classList.toggle(
-    "hidden",
-    rows.every(({ tool }) => tool.offer === null),
-  );
-
-  const foot = el("footer");
-  foot.append(later, install);
-  dialog.append(el("h2", "", title), list, foot);
-  dialog.addEventListener("keydown", (event) => event.stopPropagation());
-  document.body.append(dialog);
-  dialog.showModal();
   return new Promise((resolve) => {
-    dialog.addEventListener("close", () => {
-      removeAfterExit(dialog);
-      resolve();
-    });
+    const dialog = createDialog({ title, size: "medium", className: "setup", onClose: resolve });
+    dialog.body.append(list);
+    if (rows.some(({ tool }) => tool.offer !== null)) dialog.foot.append(install);
+    dialog.open(install);
   });
 }
 

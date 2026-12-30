@@ -91,10 +91,10 @@ and the speed of large designs in [docs/performance.md](docs/performance.md#larg
 
 24. The chips in Overview are smaller than 24 x 24 pixels (24 of them on the welcome design), and so is the name of the
     design on a phone (10 pixels wide).
-25. The notice about a large design covers the names of the first row of screens.
-26. While an update waits, the top bar has two filled blue buttons next to each other, for the preview and the update.
+25. **Fixed.** The notice about a large design covers the names of the first row of screens.
+26. **Fixed.** While an update waits, the top bar has two filled blue buttons next to each other, for the preview and the update.
 27. It takes 20 presses of `Tab` to get from the start of the page to the canvas. `F6` is quicker, but nothing says so there.
-28. The initial focus of "What's new" is on the X, so its frame is the first thing one sees.
+28. **Fixed.** The initial focus of "What's new" is on the X, so its frame is the first thing one sees.
 
 ## What worked
 

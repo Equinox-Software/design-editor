@@ -10,7 +10,7 @@ import { getLocale } from "../../paraglide/runtime.js";
 import { errorMessage } from "../../shared/text.ts";
 import { say } from "../../ui/alert.ts";
 import { button, el } from "../../ui/dom.ts";
-import { removeAfterExit } from "../../ui/leave.ts";
+import { createDialog } from "../../ui/dialog.ts";
 import { newsList } from "../../ui/news-list.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 
@@ -48,10 +48,7 @@ export const updateProblem = (cause: unknown): string =>
 
 export function openUpdateDialog(options: UpdateDialogOptions): void {
   const { own, newest, file } = options;
-  const dialog = el("dialog", "ask update");
-  dialog.setAttribute("aria-labelledby", "update-title");
-  const title = el("h2", "", m.update_title());
-  title.id = "update-title";
+  const dialog = createDialog({ title: m.update_title(), size: "medium", className: "update" });
   const versions = el("p", "update-versions", m.update_versions(versionNames(own, newest)));
 
   const news = el("div", "update-news");
@@ -67,10 +64,7 @@ export function openUpdateDialog(options: UpdateDialogOptions): void {
   progress.setAttribute("aria-label", m.update_downloading());
   const status = el("p", "connect-status");
   status.setAttribute("role", "status");
-  const later = button("btn btn-outline btn-sm", m.update_later(), () => dialog.close());
   const start = button("btn btn-primary btn-sm", m.update_now(), () => void run());
-  const foot = el("footer");
-  foot.append(later, start);
 
   const explain = async (): Promise<void> => {
     if (!file.canReplace) how.replaceChildren(m.update_how_download(), place);
@@ -123,11 +117,8 @@ export function openUpdateDialog(options: UpdateDialogOptions): void {
     }
   };
 
-  dialog.append(title, versions, news, how, progress, status, foot);
-  dialog.addEventListener("keydown", (event) => event.stopPropagation());
-  dialog.addEventListener("close", () => removeAfterExit(dialog));
-  document.body.append(dialog);
+  dialog.body.append(versions, news, how, progress, status);
+  dialog.foot.append(start);
   void explain();
-  dialog.showModal();
-  start.focus();
+  dialog.open(start);
 }

@@ -88,7 +88,7 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
     });
   };
 
-  const pill = button("btn btn-primary btn-sm update-open hidden", "", open);
+  const pill = button("btn btn-outline btn-sm update-open hidden", "", open);
   showGlyph(pill, "download", m.update_title(), m.update_title());
   $("#settings-open").before(pill);
 

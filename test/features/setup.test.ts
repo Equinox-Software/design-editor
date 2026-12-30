@@ -38,7 +38,7 @@ const dialog = async (): Promise<HTMLDialogElement> => {
   return page.querySelector("dialog")!;
 };
 const press = async (label: string): Promise<void> => {
-  [...page.querySelectorAll("button")].find((button) => button.textContent === label)!.click();
+  [...page.querySelectorAll("button")].find((button) => (button.textContent || button.getAttribute("aria-label")) === label)!.click();
   await Bun.sleep(10);
 };
 
@@ -54,7 +54,7 @@ describe("offering missing programs", () => {
     const { setup, asked } = server(["git", "latex"]);
     const answer = setup.offer(["git", "latex"], "Set up");
     expect((await dialog()).querySelectorAll("li")).toHaveLength(2);
-    await press("Not now");
+    await press("Close");
     expect(await answer).toBe(false);
     expect(asked).toEqual([]);
   });
@@ -75,7 +75,7 @@ describe("offering missing programs", () => {
     await dialog();
     await press("Install");
     expect(page.querySelector(".setup-status")!.textContent).toBe("Installed");
-    await press("Done");
+    await press("Close");
     expect(await answer).toBe(true);
   });
 
@@ -93,6 +93,6 @@ describe("offering missing programs", () => {
     void server(["git"], [], null).setup.offer(["git"], "Set up");
     const box = await dialog();
     expect(box.textContent).toContain("Get it yourself.");
-    expect(box.querySelector(".btn-primary")!.classList.contains("hidden")).toBe(true);
+    expect(box.querySelector(".btn-primary")).toBeNull();
   });
 });

@@ -1,6 +1,7 @@
 // Shows two versions of a design next to each other, over each other with a
 // slider, or as their difference, with a list of what changed.
 
+import { createDialog } from "../../ui/dialog.ts";
 import { el } from "../../ui/dom.ts";
 import type { DesignDoc } from "../../core/model.ts";
 import { compareDesigns, type Comparison, type LayerChange, type ScreenChange } from "../../core/compare.ts";
@@ -41,8 +42,6 @@ export function summaryOf({ screens, tokens }: Comparison): string {
 }
 
 export function createCompareView(): CompareView {
-  const dialog = el("dialog", "compare");
-  const title = el("h2");
   const summary = el("span", "overview-summary");
   const modes = el("div", "seg");
   modes.setAttribute("role", "group");
@@ -52,20 +51,24 @@ export function createCompareView(): CompareView {
   slider.setAttribute("aria-label", "How much of the newer version is shown");
   const takeLayer = el("button", "btn btn-outline btn-sm");
   const take = el("button", "btn btn-outline btn-sm");
-  const close = el("button", "btn btn-primary btn-sm", "Close");
-  for (const button of [takeLayer, take, close]) button.type = "button";
-  const head = el("header", "compare-head");
-  head.append(title, summary, modes, slider, takeLayer, take, close);
+  for (const button of [takeLayer, take]) button.type = "button";
 
   const list = el("nav", "compare-list");
   list.setAttribute("aria-label", "Screens");
   const stage = el("div", "compare-stage");
   const changes = el("aside", "compare-changes");
   changes.setAttribute("aria-label", "Changes");
-  const body = el("div", "compare-body");
-  body.append(list, stage, changes);
-  dialog.append(head, body);
-  document.body.appendChild(dialog);
+  const dialog = createDialog({
+    title: "",
+    size: "full",
+    className: "compare",
+    onClose: () => {
+      request = null;
+      for (const { pane } of panes) pane.remove();
+    },
+  });
+  dialog.title.after(summary, modes, slider, takeLayer, take);
+  dialog.body.append(list, stage, changes);
 
   const pictures = { before: createScreenPicture(), after: createScreenPicture() };
   const panes = (["before", "after"] as const).map((side) => {
@@ -223,12 +226,11 @@ export function createCompareView(): CompareView {
       button.classList.toggle("active", button.dataset.mode === mode);
       button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
     }
-    if (dialog.open) drawStage();
+    if (dialog.element.open) drawStage();
   };
   setMode("beside");
 
   slider.addEventListener("input", placeSlider);
-  close.addEventListener("click", () => dialog.close());
   take.addEventListener("click", () => {
     if (!current || !request?.take) return;
     const { name } = current;
@@ -242,23 +244,17 @@ export function createCompareView(): CompareView {
     request.takeLayer.run(current, change);
     refresh(name);
   });
-  // Shortcuts of the canvas must not reach the design behind the dialog.
-  dialog.addEventListener("keydown", (event) => event.stopPropagation());
-  dialog.addEventListener("close", () => {
-    request = null;
-    for (const { pane } of panes) pane.remove();
-  });
   new ResizeObserver(() => {
-    if (dialog.open) drawStage();
+    if (dialog.element.open) drawStage();
   }).observe(stage);
 
   return {
     open: (next) => {
       request = next;
-      title.textContent = next.title;
+      dialog.title.textContent = next.title;
       take.textContent = next.take?.label ?? "";
       takeLayer.textContent = next.takeLayer?.label ?? "";
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.element.open) dialog.open();
       refresh();
     },
   };

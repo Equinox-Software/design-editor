@@ -108,7 +108,6 @@
 /** @typedef {{}} BackInputs */
 /** @typedef {{}} Back_To_SettingsInputs */
 /** @typedef {{}} Back_To_Settings_LabelInputs */
-/** @typedef {{}} CancelInputs */
 /** @typedef {{}} CaptureInputs */
 /** @typedef {{}} Capture_BoxInputs */
 /** @typedef {{}} Capture_FullInputs */
@@ -341,7 +340,7 @@
 /** @typedef {{ label: NonNullable<unknown> }} Device_TurnInputs */
 /** @typedef {{}} Device_Turn_TitleInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Device_WidthInputs */
-/** @typedef {{}} Dialog_CancelInputs */
+/** @typedef {{ label: NonNullable<unknown> }} Dialog_Field_MissingInputs */
 /** @typedef {{}} Distribute_XInputs */
 /** @typedef {{}} Distribute_YInputs */
 /** @typedef {{}} Doc_AllInputs */
@@ -444,7 +443,6 @@
 /** @typedef {{ count: NonNullable<unknown> }} Inspector_Layers_CountInputs */
 /** @typedef {{}} Inspector_Position_SizeInputs */
 /** @typedef {{}} Inspector_RequirementsInputs */
-/** @typedef {{}} Intro_Example_OpenedInputs */
 /** @typedef {{}} LanguageInputs */
 /** @typedef {{}} Language_DeInputs */
 /** @typedef {{}} Language_EnInputs */
@@ -515,7 +513,6 @@
 /** @typedef {{}} Menu_Preview_HereInputs */
 /** @typedef {{}} Menu_PushInputs */
 /** @typedef {{}} Menu_Reset_CopyInputs */
-/** @typedef {{}} Menu_Reset_HintsInputs */
 /** @typedef {{}} Menu_Save_FileInputs */
 /** @typedef {{}} Menu_Save_ProjectInputs */
 /** @typedef {{}} Menu_Screen_HereInputs */
@@ -537,7 +534,6 @@
 /** @typedef {{}} Menu_Unlock_AllInputs */
 /** @typedef {{}} Menu_Unlock_SelectionInputs */
 /** @typedef {{}} Menu_Version_HistoryInputs */
-/** @typedef {{}} Menu_Welcome_TourInputs */
 /** @typedef {{}} Menu_Zoom_SelectionInputs */
 /** @typedef {{}} Messages_I18nInputs */
 /** @typedef {{}} Messages_Json_TitleInputs */
@@ -811,9 +807,7 @@
 /** @typedef {{}} Share_As_DesignedInputs */
 /** @typedef {{}} Share_CommentsInputs */
 /** @typedef {{}} Share_CopyInputs */
-/** @typedef {{}} Share_Dialog_LabelInputs */
 /** @typedef {{}} Share_In_AddressInputs */
-/** @typedef {{}} Share_IntroInputs */
 /** @typedef {{}} Share_Link_CopiedInputs */
 /** @typedef {{}} Share_Link_Copied_LocalInputs */
 /** @typedef {{ host: NonNullable<unknown> }} Share_Network_CopiedInputs */
@@ -928,7 +922,6 @@
 /** @typedef {{}} Tour_Example_NoteInputs */
 /** @typedef {{}} Tour_NextInputs */
 /** @typedef {{ step: NonNullable<unknown>, total: NonNullable<unknown> }} Tour_ProgressInputs */
-/** @typedef {{}} Tour_SkipInputs */
 /** @typedef {{}} Tour_StartInputs */
 /** @typedef {{}} Tour_Tip_DeleteInputs */
 /** @typedef {{}} Tour_Tip_NudgeInputs */
@@ -981,7 +974,6 @@
 /** @typedef {{}} Update_DownloadingInputs */
 /** @typedef {{}} Update_How_DownloadInputs */
 /** @typedef {{}} Update_How_PickInputs */
-/** @typedef {{}} Update_LaterInputs */
 /** @typedef {{}} Update_No_NewsInputs */
 /** @typedef {{}} Update_Not_AllowedInputs */
 /** @typedef {{}} Update_NowInputs */
@@ -1009,7 +1001,6 @@
 /** @typedef {{}} Update_Wrong_FileInputs */
 /** @typedef {{}} Web_App_UrlInputs */
 /** @typedef {{}} Whats_NewInputs */
-/** @typedef {{}} Whats_New_CloseInputs */
 /** @typedef {{}} Whats_New_UpdatedInputs */
 /** @typedef {{}} Zoom_InInputs */
 /** @typedef {{}} Zoom_In_TitleInputs */
@@ -1448,10 +1439,6 @@ export const back_to_settings = /** @type {(inputs: Back_To_SettingsInputs) => L
 
 export const back_to_settings_label = /** @type {(inputs: Back_To_Settings_LabelInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`← Settings`)
-};
-
-export const cancel = /** @type {(inputs: CancelInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Cancel`)
 };
 
 export const capture = /** @type {(inputs: CaptureInputs) => LocalizedString} */ () => {
@@ -2143,7 +2130,7 @@ export const comments_deleted_reply = /** @type {(inputs: Comments_Deleted_Reply
 };
 
 export const comments_empty = /** @type {(inputs: Comments_EmptyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`No comments. Pick the comment tool (C) and click the canvas.`)
+	return /** @type {LocalizedString} */ (`No comments yet. Pick the comment tool and click the canvas.`)
 };
 
 export const comments_empty_open = /** @type {(inputs: Comments_Empty_OpenInputs) => LocalizedString} */ () => {
@@ -2382,8 +2369,8 @@ export const device_width = /** @type {(inputs: Device_WidthInputs) => Localized
 	return /** @type {LocalizedString} */ (`Width of ${i?.label}`)
 };
 
-export const dialog_cancel = /** @type {(inputs: Dialog_CancelInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Cancel`)
+export const dialog_field_missing = /** @type {(inputs: Dialog_Field_MissingInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.label} is missing`)
 };
 
 export const distribute_x = /** @type {(inputs: Distribute_XInputs) => LocalizedString} */ () => {
@@ -2611,7 +2598,7 @@ export const group_views = /** @type {(inputs: Group_ViewsInputs) => LocalizedSt
 };
 
 export const hint_checks_copy = /** @type {(inputs: Hint_Checks_CopyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Findings jump to their layer, and contrast, small text, cut-off text and tiny tap targets get a Fix button. The audit runs again on every change.`)
+	return /** @type {LocalizedString} */ (`Click a finding to see its layer. Contrast, small or cut-off text and tiny tap targets have a Fix button.`)
 };
 
 export const hint_checks_label = /** @type {(inputs: Hint_Checks_LabelInputs) => LocalizedString} */ () => {
@@ -2623,7 +2610,7 @@ export const hint_checks_title = /** @type {(inputs: Hint_Checks_TitleInputs) =>
 };
 
 export const hint_icons_copy = /** @type {(inputs: Hint_Icons_CopyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Search MUI or all Iconify sets, switch between filled, outlined and rounded, then click an icon to place it on the canvas.`)
+	return /** @type {LocalizedString} */ (`Search MUI or all Iconify sets, then click an icon to place it on the canvas.`)
 };
 
 export const hint_icons_label = /** @type {(inputs: Hint_Icons_LabelInputs) => LocalizedString} */ () => {
@@ -2635,7 +2622,7 @@ export const hint_icons_title = /** @type {(inputs: Hint_Icons_TitleInputs) => L
 };
 
 export const hint_live_copy = /** @type {(inputs: Hint_Live_CopyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Open the address of a local web app, click any element to change its styles, or capture the page as editable layers with the Capture menu.`)
+	return /** @type {LocalizedString} */ (`Open the address of a local web app, then click an element to change its styles, or capture the page as layers.`)
 };
 
 export const hint_live_label = /** @type {(inputs: Hint_Live_LabelInputs) => LocalizedString} */ () => {
@@ -2647,7 +2634,7 @@ export const hint_live_title = /** @type {(inputs: Hint_Live_TitleInputs) => Loc
 };
 
 export const hint_preview_copy = /** @type {(inputs: Hint_Preview_CopyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Switch screen, state, viewport, language and dark mode here. Click links in the design to move through the app just as people will.`)
+	return /** @type {LocalizedString} */ (`Switch screen, state, size, language and dark mode here. Links in the design work.`)
 };
 
 export const hint_preview_label = /** @type {(inputs: Hint_Preview_LabelInputs) => LocalizedString} */ () => {
@@ -2659,7 +2646,7 @@ export const hint_preview_title = /** @type {(inputs: Hint_Preview_TitleInputs) 
 };
 
 export const hint_screens_copy = /** @type {(inputs: Hint_Screens_CopyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Every root frame is a screen. Click a card to jump to it, hover to see its links, and select a layer and press L to connect it to another screen.`)
+	return /** @type {LocalizedString} */ (`Click a card to jump to its screen, hover to see its links. To connect a layer to a screen, select it and press L.`)
 };
 
 export const hint_screens_copy_touch = /** @type {(inputs: Hint_Screens_Copy_TouchInputs) => LocalizedString} */ () => {
@@ -2794,10 +2781,6 @@ export const inspector_requirements = /** @type {(inputs: Inspector_Requirements
 	return /** @type {LocalizedString} */ (`Requirements`)
 };
 
-export const intro_example_opened = /** @type {(inputs: Intro_Example_OpenedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Opened an example project for the introduction`)
-};
-
 export const language = /** @type {(inputs: LanguageInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Language`)
 };
@@ -2843,7 +2826,7 @@ export const large_design_hide_panels = /** @type {(inputs: Large_Design_Hide_Pa
 };
 
 export const large_design_note = /** @type {(inputs: Large_Design_NoteInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Hiding the panels (\\) or filtering Layers keeps the canvas light. Autosave waits until a drag ends.`)
+	return /** @type {LocalizedString} */ (`Hidden panels or filtered layers keep the canvas fast.`)
 };
 
 export const layers = /** @type {(inputs: LayersInputs) => LocalizedString} */ () => {
@@ -3078,10 +3061,6 @@ export const menu_reset_copy = /** @type {(inputs: Menu_Reset_CopyInputs) => Loc
 	return /** @type {LocalizedString} */ (`Reset changes of this copy`)
 };
 
-export const menu_reset_hints = /** @type {(inputs: Menu_Reset_HintsInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Reset feature hints`)
-};
-
 export const menu_save_file = /** @type {(inputs: Menu_Save_FileInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Save as .slate file`)
 };
@@ -3164,10 +3143,6 @@ export const menu_unlock_selection = /** @type {(inputs: Menu_Unlock_SelectionIn
 
 export const menu_version_history = /** @type {(inputs: Menu_Version_HistoryInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Version history`)
-};
-
-export const menu_welcome_tour = /** @type {(inputs: Menu_Welcome_TourInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Welcome tour`)
 };
 
 export const menu_zoom_selection = /** @type {(inputs: Menu_Zoom_SelectionInputs) => LocalizedString} */ () => {
@@ -4262,16 +4237,8 @@ export const share_copy = /** @type {(inputs: Share_CopyInputs) => LocalizedStri
 	return /** @type {LocalizedString} */ (`Copy link`)
 };
 
-export const share_dialog_label = /** @type {(inputs: Share_Dialog_LabelInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Share link options`)
-};
-
 export const share_in_address = /** @type {(inputs: Share_In_AddressInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Link is in the address bar`)
-};
-
-export const share_intro = /** @type {(inputs: Share_IntroInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`The whole design travels in the link. Choose what recipients get.`)
 };
 
 export const share_link_copied = /** @type {(inputs: Share_Link_CopiedInputs) => LocalizedString} */ () => {
@@ -4699,19 +4666,19 @@ export const tour_back = /** @type {(inputs: Tour_BackInputs) => LocalizedString
 };
 
 export const tour_copy_canvas = /** @type {(inputs: Tour_Copy_CanvasInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`The canvas is your working area. Pick a tool from the toolbar, then click or drag on the canvas to add layers and arrange your layout.`)
+	return /** @type {LocalizedString} */ (`Pick a tool from the toolbar, then click or drag on the canvas to add layers.`)
 };
 
 export const tour_copy_layers = /** @type {(inputs: Tour_Copy_LayersInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Select a layer in the Layers list on the left, or click it on the canvas. The inspector on the right edits its position, size, color and text. On small screens, open both from the dock.`)
+	return /** @type {LocalizedString} */ (`Select a layer in the list on the left or on the canvas. The inspector on the right edits its position, size, color and text.`)
 };
 
 export const tour_copy_navigate = /** @type {(inputs: Tour_Copy_NavigateInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Switch between Canvas, Screens and the Library with the tabs at the top. The menu opens, saves and shares designs, and Help has every guide and shortcut.`)
+	return /** @type {LocalizedString} */ (`The tabs at the top lead to Canvas, Screens and Library. The menu opens, saves and shares designs.`)
 };
 
 export const tour_copy_welcome = /** @type {(inputs: Tour_Copy_WelcomeInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Slate turns your interface into readable .slate files that live beside your code. Here is a quick look around - it takes about 20 seconds.`)
+	return /** @type {LocalizedString} */ (`Slate turns your interface into readable .slate files that live beside your code.`)
 };
 
 export const tour_example_label = /** @type {(inputs: Tour_Example_LabelInputs) => LocalizedString} */ () => {
@@ -4719,7 +4686,7 @@ export const tour_example_label = /** @type {(inputs: Tour_Example_LabelInputs) 
 };
 
 export const tour_example_note = /** @type {(inputs: Tour_Example_NoteInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`You are trying Slate with an example project. Explore it freely — create your own project whenever you are ready.`)
+	return /** @type {LocalizedString} */ (`This is an example project. Change whatever you like.`)
 };
 
 export const tour_next = /** @type {(inputs: Tour_NextInputs) => LocalizedString} */ () => {
@@ -4728,10 +4695,6 @@ export const tour_next = /** @type {(inputs: Tour_NextInputs) => LocalizedString
 
 export const tour_progress = /** @type {(inputs: Tour_ProgressInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`${i?.step} of ${i?.total}`)
-};
-
-export const tour_skip = /** @type {(inputs: Tour_SkipInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Skip tour`)
 };
 
 export const tour_start = /** @type {(inputs: Tour_StartInputs) => LocalizedString} */ () => {
@@ -4942,10 +4905,6 @@ export const update_how_pick = /** @type {(inputs: Update_How_PickInputs) => Loc
 	return /** @type {LocalizedString} */ (`Slate replaces the file it was opened from. The browser asks for it once, so choose this file:`)
 };
 
-export const update_later = /** @type {(inputs: Update_LaterInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Later`)
-};
-
 export const update_no_news = /** @type {(inputs: Update_No_NewsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`What is new is not written down for this version.`)
 };
@@ -5052,10 +5011,6 @@ export const web_app_url = /** @type {(inputs: Web_App_UrlInputs) => LocalizedSt
 
 export const whats_new = /** @type {(inputs: Whats_NewInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`What's new`)
-};
-
-export const whats_new_close = /** @type {(inputs: Whats_New_CloseInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Close what's new`)
 };
 
 export const whats_new_updated = /** @type {(inputs: Whats_New_UpdatedInputs) => LocalizedString} */ () => {

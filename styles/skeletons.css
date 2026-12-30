@@ -20,18 +20,18 @@
 .skeleton {
   position: relative;
   overflow: hidden;
-  border-radius: 5px;
+  border-radius: var(--round-s);
   background: color-mix(in srgb, var(--text) 16%, transparent);
   flex: none;
   animation: loading-pulse 1.4s ease-in-out infinite;
 }
 
 .skeleton-pill {
-  border-radius: 999px;
+  border-radius: var(--radius);
 }
 
 .skeleton-square {
-  border-radius: 4px;
+  border-radius: var(--round-s);
 }
 
 .skeleton-row {
@@ -111,7 +111,7 @@
 .skeleton-project-grid .skeleton-card {
   gap: 9px;
   padding: 12px;
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -120,11 +120,11 @@
 }
 
 .skeleton-avatar {
-  border-radius: 9px;
+  border-radius: var(--round-m);
 }
 
 .skeleton-files {
-  border-radius: 9px;
+  border-radius: var(--round-m);
 }
 
 .skeleton-card-row .skeleton-pill:last-child {
@@ -146,7 +146,7 @@
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--round-m);
   background: var(--surface-2);
   overflow: hidden;
 }
@@ -171,7 +171,7 @@
 }
 
 .skeleton-input {
-  border-radius: 6px;
+  border-radius: var(--round-m);
 }
 
 .skeleton-module {
@@ -180,7 +180,7 @@
   gap: 8px;
   padding: 8px 10px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--round-m);
   background: var(--surface-2);
 }
 
@@ -208,7 +208,7 @@
 }
 
 .skeleton-panel {
-  border-radius: 8px;
+  border-radius: var(--round-m);
 }
 
 .skeleton-doc-nav {
@@ -226,7 +226,7 @@
 
 .skeleton-icon {
   aspect-ratio: 1;
-  border-radius: 8px;
+  border-radius: var(--round-m);
 }
 
 .skeleton-set-grid {

@@ -1,13 +1,9 @@
 /* ---------- offering missing programs ---------- */
 
-.ask.setup {
-  width: min(480px, calc(100vw - 32px));
-}
-
 .setup-tools {
   display: grid;
   gap: 8px;
-  margin: 10px 0 16px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -15,7 +11,7 @@
 .setup-tools li {
   padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--round-m);
 }
 
 .setup-tools label {
@@ -28,7 +24,7 @@
 .setup-tools label > span {
   display: grid;
   gap: 2px;
-  font-size: 13px;
+  font-size: var(--type-body);
   line-height: 1.45;
 }
 
@@ -41,6 +37,6 @@
   display: none;
 }
 
-.ask .setup-status {
+.setup .setup-status {
   margin: 8px 0 0;
 }

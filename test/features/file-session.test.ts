@@ -100,7 +100,7 @@ async function answerDialog(label: string): Promise<void> {
     const dialogs = [...doc.querySelectorAll("dialog.ask")];
     const dialog = dialogs.at(-1);
     if (dialog) {
-      const button = [...dialog.querySelectorAll("button")].find((entry) => entry.textContent === label);
+      const button = [...dialog.querySelectorAll("button")].find((entry) => (entry.textContent || entry.getAttribute("aria-label")) === label);
       if (!button) throw new Error(`dialog has no button ${label}`);
       button.click();
       return;
@@ -327,7 +327,7 @@ describe("conflicts and newer versions", () => {
     session.check();
     server.files.set("shop/home.slate", { text: 'name "Theirs"\n', version: "v2" });
     const saving = session.save();
-    await answerDialog("Cancel");
+    await answerDialog("Close");
     await expect(saving).resolves.toBe(false);
     expect(editor.doc.name).toBe("Mine");
     expect(session.isDirty()).toBe(true);
@@ -359,7 +359,7 @@ describe("conflicts and newer versions", () => {
     session.check();
     server.files.set("shop/home.slate", { text: 'name "Theirs"\n', version: "v2" });
     const refresh = session.refresh();
-    await answerDialog("Cancel");
+    await answerDialog("Close");
     await refresh;
     expect(editor.doc.name).toBe("Mine");
     // The declined version is not asked about again.

@@ -3,7 +3,7 @@
 import { $ } from "./page.ts";
 
 const FOCUSABLE = "button, input, select, textarea, a[href], summary, [tabindex]";
-const COVERS = "dialog[open], .wizard-backdrop:not(.hidden), #preview:not(.hidden)";
+const COVERS = "dialog[open], #preview:not(.hidden)";
 
 const isUsable = (element: HTMLElement): boolean => element.checkVisibility({ visibilityProperty: true });
 

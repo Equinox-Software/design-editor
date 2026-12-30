@@ -50,6 +50,11 @@ export function createSheets(): void {
   const observer = new MutationObserver(update);
   for (const { panel } of sheets) observer.observe(panel, { attributes: true, attributeFilter: ["class"] });
   isNarrow.addEventListener("change", update);
+  // Another view would open behind the sheet.
+  const stage = $("#stage");
+  new MutationObserver(([{ oldValue }]) => {
+    if (oldValue !== stage.dataset.view) shown?.close();
+  }).observe(stage, { attributes: true, attributeFilter: ["data-view"], attributeOldValue: true });
   update();
 
   closeButton.setAttribute("aria-label", m.close());

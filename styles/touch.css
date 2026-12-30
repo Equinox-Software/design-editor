@@ -73,13 +73,13 @@
 
   .field input,
   .field select {
-    font-size: 14px;
+    font-size: var(--type-lead);
   }
 
   .icons-search,
   .wizard-input,
   .jf-field .code-field {
-    font-size: 15px;
+    font-size: var(--type-lead);
     line-height: 22px;
   }
 }

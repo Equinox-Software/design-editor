@@ -1,15 +1,9 @@
 /* ---------- connecting Jira, Confluence and Claude ---------- */
 
-.ask.connect {
-  width: min(520px, calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
-  overflow: visible auto;
-}
-
 .connect-steps {
   display: flex;
   gap: 6px;
-  margin: 10px 0 16px;
+  margin: 2px 0 16px;
   padding: 0;
   list-style: none;
 }
@@ -22,7 +16,7 @@
   padding-top: 9px;
   border-top: 2px solid var(--border);
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-note);
 }
 
 .connect-steps li:is(.done, [aria-current]) {
@@ -43,7 +37,7 @@
   border-radius: 50%;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 11px;
+  font-size: var(--type-small);
   font-weight: 600;
 }
 
@@ -59,7 +53,7 @@
   min-height: 150px;
 }
 
-.ask .connect-body p {
+.connect .connect-body p {
   margin: 0;
 }
 
@@ -78,14 +72,14 @@
 }
 
 .connect-label {
-  font-size: 12px;
+  font-size: var(--type-note);
   font-weight: 600;
 }
 
 .connect-field small,
-.ask .connect-safe {
+.connect .connect-safe {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-note);
 }
 
 .connect-how {
@@ -93,9 +87,9 @@
   gap: 7px;
   margin: 0;
   padding: 12px 12px 12px 30px;
-  border-radius: 10px;
+  border-radius: var(--round-m);
   background: var(--surface-2);
-  font-size: 13px;
+  font-size: var(--type-body);
 }
 
 .connect-how .btn {
@@ -109,8 +103,8 @@
   gap: 8px;
   padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
-  font-size: 13px;
+  border-radius: var(--round-m);
+  font-size: var(--type-body);
 }
 
 .connect-who > svg {
@@ -133,9 +127,9 @@
   gap: 5px;
   padding: 2px 9px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius);
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-note);
 }
 
 .connect-product.on {
@@ -150,7 +144,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+  font-size: var(--type-body);
 }
 
 .connect-chosen li {
@@ -164,7 +158,7 @@
   color: var(--success);
 }
 
-.ask .connect-status {
+.connect .connect-status {
   margin: 12px 0;
 }
 
@@ -174,11 +168,7 @@
   display: none;
 }
 
-.connect footer {
-  margin-top: 14px;
-}
-
-.connect footer .btn-ghost {
+.connect .dialog-foot .btn-ghost {
   margin-right: auto;
 }
 
@@ -218,7 +208,7 @@
   padding: 4px;
   overflow: auto;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--round-m);
   background: var(--surface);
   box-shadow: var(--shadow-island);
   list-style: none;
@@ -229,7 +219,7 @@
   align-items: center;
   gap: 9px;
   padding: 6px 8px;
-  border-radius: 7px;
+  border-radius: var(--round-m);
   cursor: pointer;
 }
 
@@ -257,13 +247,13 @@
 }
 
 .source-title {
-  font-size: 13px;
+  font-size: var(--type-body);
 }
 
 .source-words small,
 .source-known {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--type-note);
 }
 
 /* The dialog would cut off a list that hangs over its edge. */
@@ -280,7 +270,7 @@
 .source-status {
   margin: 6px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-note);
 }
 
 /* In the settings */
@@ -296,7 +286,7 @@
 .claude-status {
   flex-basis: 100%;
   margin: 0;
-  font-size: 12px;
+  font-size: var(--type-note);
 }
 
 @media (max-width: 720px) {

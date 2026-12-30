@@ -1,11 +1,7 @@
 /* The newer version of the page: the dialog that installs it and its settings */
 
-.update {
-  width: min(540px, calc(100vw - 32px));
-}
-
 .update .update-versions {
-  margin: 4px 0 14px;
+  margin: 0 0 14px;
 }
 
 .update-news {
@@ -21,7 +17,7 @@
 
 .update .update-how {
   margin: 14px 0 0;
-  font-size: 12.5px;
+  font-size: var(--type-body);
 }
 
 .update-how:empty {
@@ -32,7 +28,7 @@
   display: block;
   margin-top: 6px;
   padding: 7px 10px;
-  border-radius: 8px;
+  border-radius: var(--round-m);
   background: var(--surface-2);
   color: var(--text);
   overflow-wrap: anywhere;
@@ -42,10 +38,6 @@
 .update progress {
   width: 100%;
   margin-top: 14px;
-}
-
-.update footer {
-  margin-top: 16px;
 }
 
 .update-source {
@@ -58,4 +50,21 @@
   .update-source {
     grid-template-columns: minmax(0, 1fr) 90px;
   }
+}
+
+/* An update waits: a dot instead of a second filled button in the top bar. */
+.update-open {
+  position: relative;
+  color: var(--accent);
+}
+
+.update-open::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
 }

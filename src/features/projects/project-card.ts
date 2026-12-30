@@ -285,7 +285,7 @@ function drawLiveApp({ request, hooks, reload }: ProjectsContext, { name, liveUr
     form.append(
       input,
       submit,
-      button("btn btn-link btn-xs", "Cancel", () => form.replaceWith(body)),
+      glyphButton("btn btn-ghost btn-xs", "close", "Close", "Close", () => form.replaceWith(body)),
     );
     form.addEventListener("submit", (event) => {
       event.preventDefault();

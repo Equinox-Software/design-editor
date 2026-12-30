@@ -107,7 +107,7 @@ async function setup(overrides: Record<string, () => Response> = {}, extraHooks:
     { request: fakeFetch(calls, overrides) },
   );
   await view.reload();
-  return { container, calls, opened, toasts, view, wizard: () => document.querySelector(".wizard-backdrop") as HTMLElement | null };
+  return { container, calls, opened, toasts, view, wizard: () => document.querySelector(".wizard form") as HTMLElement | null };
 }
 
 const click = (element: Element | null | undefined): void => {
@@ -137,7 +137,7 @@ describe("projects view", () => {
   test("the new project wizard creates and opens one", async () => {
     const h = await setup();
     click(button(h.container, "New project"));
-    const dialog = h.wizard()?.querySelector(".wizard") as HTMLElement;
+    const dialog = h.wizard() as HTMLElement;
     expect(dialog).toBeTruthy();
 
     (dialog.querySelector("#wizard-new-name") as HTMLInputElement).value = "fresh";
@@ -152,7 +152,7 @@ describe("projects view", () => {
   test("the template cards pick the starter, blank by default", async () => {
     const h = await setup();
     click(button(h.container, "New project"));
-    const dialog = h.wizard()?.querySelector(".wizard") as HTMLElement;
+    const dialog = h.wizard() as HTMLElement;
     const cards = [...dialog.querySelectorAll<HTMLElement>(".template-card")];
     expect(cards.map((card) => card.textContent)).toEqual(["Blank designAn empty Home screen.", "Rust egui appA desktop window with a sidebar."]);
     expect(cards[0].getAttribute("aria-checked")).toBe("true");
@@ -206,7 +206,7 @@ describe("projects view", () => {
   test("the git import wizard clones a repository", async () => {
     const h = await setup();
     h.view.openWizard("git");
-    const dialog = h.wizard()?.querySelector(".wizard") as HTMLElement;
+    const dialog = h.wizard() as HTMLElement;
     (dialog.querySelector("#wizard-git-url") as HTMLInputElement).value = "https://github.com/owner/repo.git";
     const starter = dialog.querySelector("#wizard-import-template") as HTMLSelectElement;
     expect(starter.value).toBe("");
@@ -224,7 +224,7 @@ describe("projects view", () => {
     const h = await setup();
     h.view.openWizard("folder");
     await flush();
-    const dialog = h.wizard()?.querySelector(".wizard") as HTMLElement;
+    const dialog = h.wizard() as HTMLElement;
     expect((dialog.querySelector(".folder-path") as HTMLInputElement).value).toBe("/home/user");
 
     click(dialog.querySelector(".folder-row"));
@@ -240,12 +240,12 @@ describe("projects view", () => {
   test("errors are shown, not thrown", async () => {
     const h = await setup({ "POST api/projects": () => Response.json({ error: "already exists" }, { status: 400 }) });
     h.view.openWizard("new");
-    const dialog = h.wizard()?.querySelector(".wizard") as HTMLElement;
+    const dialog = h.wizard() as HTMLElement;
     (dialog.querySelector("#wizard-new-name") as HTMLInputElement).value = "demo";
     dialog.dispatchEvent(new (globalThis as unknown as { window: Window }).window.Event("submit"));
     await flush();
-    expect(dialog.querySelector(".wizard-status")?.textContent).toContain("already exists");
-    expect(dialog.querySelector(".wizard-status")?.classList.contains("alert-error")).toBe(true);
+    expect(dialog.querySelector(".dialog-status")?.textContent).toContain("already exists");
+    expect(dialog.querySelector(".dialog-status")?.classList.contains("alert-error")).toBe(true);
     expect(h.wizard()).not.toBeNull();
   });
 
@@ -440,7 +440,7 @@ describe("projects view", () => {
     click(row.querySelector(`[aria-label="Change the address"]`));
     const form = card.querySelector<HTMLFormElement>(".project-live-form")!;
     expect(form.querySelector("input")?.value).toBe("http://localhost:3000");
-    click(button(form, "Cancel"));
+    click(button(form, "Close"));
     expect(card.querySelector(".project-live-form")).toBeNull();
     expect(button(row, "Open live app")).toBeTruthy();
 
@@ -582,7 +582,7 @@ describe("managing projects", () => {
     const form = JSON.stringify({ type: "VerticalLayout", elements: [{ type: "Label", text: "Hi" }] });
     h.view.openWizard("files", [new File([form], "order.ui.json"), new File(['name "B"\n'], "b.slate"), new File(["x"], "photo.txt.exe")]);
     await flush();
-    const dialog = h.wizard()!.querySelector(".wizard") as HTMLElement;
+    const dialog = h.wizard() as HTMLElement;
     expect([...dialog.querySelectorAll(".picked-file > span")].map((entry) => entry.textContent)).toEqual(["order.slate", "b.slate"]);
     expect(dialog.querySelector(".picked-problems")?.textContent).toContain("photo.txt.exe is neither");
     expect(dialog.querySelector<HTMLInputElement>("#wizard-files-name")!.value).toBe("order");
@@ -600,7 +600,7 @@ describe("managing projects", () => {
   test("a suggested name follows its source, a typed one stays", async () => {
     const h = await setup();
     h.view.openWizard("git");
-    const dialog = h.wizard()!.querySelector(".wizard") as HTMLElement;
+    const dialog = h.wizard() as HTMLElement;
     const type = (id: string, value: string): void => {
       const input = dialog.querySelector<HTMLInputElement>(id)!;
       input.value = value;
@@ -608,7 +608,7 @@ describe("managing projects", () => {
     };
     type("#wizard-git-url", "https://example.com/team/demo.git");
     expect(dialog.querySelector<HTMLInputElement>("#wizard-git-name")!.value).toBe("demo");
-    expect(dialog.querySelector(".wizard-status")?.textContent).toContain("already a project");
+    expect(dialog.querySelector(".dialog-status")?.textContent).toContain("already a project");
     click(dialog.querySelector("[data-mode=files]"));
     expect(dialog.querySelector<HTMLInputElement>("#wizard-files-name")!.value).toBe("");
     type("#wizard-files-name", "mine");

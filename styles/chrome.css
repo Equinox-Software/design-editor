@@ -2,7 +2,7 @@
 .review-btn {
   display: none;
   padding: 5px 9px;
-  font-size: 12px;
+  font-size: var(--type-note);
 }
 
 #stage.review .review-btn {
@@ -120,10 +120,10 @@
   min-width: 46px;
   border: none;
   background: transparent;
-  font-size: 12px;
+  font-size: var(--type-note);
   font-variant-numeric: tabular-nums;
   padding: 4px 2px;
-  border-radius: 5px;
+  border-radius: var(--round-s);
 }
 
 .zoom-label:hover {
@@ -264,7 +264,7 @@
   height: 32px;
   border: none;
   background: transparent;
-  border-radius: 7px;
+  border-radius: var(--round-m);
   display: grid;
   place-items: center;
   color: var(--text);
