@@ -186,7 +186,7 @@ describe("borders", () => {
 
   test("other programs are started in few places", () => {
     expect(filesWith(/\bBun\.(?:spawn|spawnSync|\$)|child_process/, ["src", "codebase", "workspace", "mcp", "server", "cli"])).toEqual([
-      "codebase/scan.ts",
+      "codebase/listing.ts",
       "server/stylesheet.ts",
       "workspace/agents/claude.ts",
       "workspace/agents/t3.ts",

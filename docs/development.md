@@ -150,6 +150,9 @@ from one folder to the next in the same way:
 | `workspace/tools/`     | Finding and installing Git and LaTeX.                                                          |
 | `workspace/document/`  | Typesetting the PDF.                                                                           |
 
+`codebase/listing.ts` lists the files of a codebase, `codebase/scan.ts` finds its screens and draws the chosen ones, and
+`codebase/source-files.ts` remembers which files were read, so that a change to one of them starts a new scan.
+
 `codebase/java/` runs the code that builds a page instead of guessing at it: `parse/` reads Java into a syntax tree,
 `run/` executes it and records the widgets, and `draw/` lays them out the way SWT does and turns them into layers.
 The parts of the interpreter share one `Machine` (`run/machine.ts`), which holds the page being built and runs the next

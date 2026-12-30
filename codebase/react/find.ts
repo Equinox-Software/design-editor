@@ -1,6 +1,7 @@
 // Finds the screens of a React app: which files render one, under which name, and
 // which component library they are built with.
 
+import { fileOf, folderOf } from "../paths.ts";
 import { findJsxComponents } from "./jsx/components.ts";
 import { parameterValues } from "./jsx/parameters.ts";
 import { classifyValue, type JsxChild, type JsxValue } from "./jsx/tree.ts";
@@ -18,28 +19,19 @@ export interface ReactScreen {
   framework: SourceFramework;
 }
 
-const REACT_FILE = /\.(tsx|jsx)$/i;
-
-const SKIPPED_REACT_FILE = /\.(test|spec|stories|story)\.(tsx|jsx)$/i;
+export const REACT_FILE = /\.(tsx|jsx)$/i;
 
 const SPECIAL_REACT_FILE = /(^|\/)_(app|document|error)\.(tsx|jsx)$/i;
 
 const PLAIN_FOLDERS = new Set(["src", "app", "pages", "components", "features", "views", "modules", "ui", "web", "client", "frontend"]);
 
+/** A capital letter for every word. */
 function titleCase(text: string): string {
   return text
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/[-_.]+/g, " ")
     .trim()
     .replace(/\b\w/g, (char) => char.toUpperCase());
-}
-
-function folderOf(path: string): string {
-  return path.slice(0, Math.max(0, path.lastIndexOf("/")));
-}
-
-function fileOf(path: string): string {
-  return path.slice(path.lastIndexOf("/") + 1);
 }
 
 function reactModule(file: string): string {
@@ -111,7 +103,7 @@ function findReactComponents(source: string, fallbackName: string): Array<{ name
 
 /** The React components a TSX/JSX file contributes to the screen list. */
 export function findReactScreens(file: string, source: string): ReactScreen[] {
-  if (!REACT_FILE.test(file) || SKIPPED_REACT_FILE.test(file) || SPECIAL_REACT_FILE.test(file) || file.endsWith(".d.ts")) return [];
+  if (!REACT_FILE.test(file) || SPECIAL_REACT_FILE.test(file)) return [];
   if (!/<[A-Za-z>]/.test(source)) return [];
   const framework = detectSourceFramework(source);
   const module = reactModule(file);

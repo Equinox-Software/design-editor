@@ -2,14 +2,13 @@
 // pages. Files are read when a class is needed, so a large repository costs
 // no more than the pages that are looked at.
 
-import { readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
 import { naturalSize } from "./draw/measure.ts";
 import { parseJava } from "./parse/parser.ts";
 import type { JavaFile } from "./parse/syntax.ts";
 import { simpleName } from "./run/classes.ts";
 import { JavaUi } from "./run/java-ui.ts";
 import type { JavaSources } from "./run/sources.ts";
+import type { SourceFiles } from "../source-files.ts";
 import { PHONE, type PageResult, type ScreenSize } from "./widgets.ts";
 import { mergeMessageFiles } from "../../src/core/format/i18n.ts";
 
@@ -47,24 +46,23 @@ export function registeredPages(source: string): Map<string, string> {
 export const PAGE_CLASS = /\bextends\s+\w*(Page|Popup|Dialog|Shell)\b/;
 
 export class JavaProject implements JavaSources {
-  private readonly files = new Map<string, string>();
+  /** The file of each class. */
+  private readonly classes = new Map<string, string>();
   private readonly bundles = new Map<string, string[]>();
   private readonly parsed = new Map<string, JavaFile | null>();
-  /** When each file that was read had last changed. */
-  private readonly seen = new Map<string, number>();
 
   /** `candidates` are the files that may hold a page, see PAGE_CLASS. */
   constructor(
-    private readonly root: string,
-    paths: string[],
+    private readonly files: SourceFiles,
     private readonly candidates: string[],
     readonly language = "en",
     readonly pictureSize: JavaSources["pictureSize"] = () => null,
   ) {
-    for (const path of paths) {
+    for (const path of files.paths) {
+      if (!/\.(java|properties)$/.test(path)) continue;
       const name = classPath(path).replaceAll("/", ".");
       if (path.endsWith(".java")) {
-        this.files.set(name, path);
+        this.classes.set(name, path);
       } else {
         const base = name.replace(LANGUAGE_SUFFIX, "");
         this.bundles.set(base, [...(this.bundles.get(base) ?? []), path]);
@@ -83,27 +81,15 @@ export class JavaProject implements JavaSources {
 
   /** The path of the file that declares a class. */
   fileOf(name: string): string | undefined {
-    return this.files.get(name);
-  }
-
-  private read(path: string): string {
-    const file = join(this.root, path);
-    this.seen.set(path, statSync(file).mtimeMs);
-    return readFileSync(file, "utf8");
-  }
-
-  /** Whether a file this project was read from has changed since. */
-  isStale(): boolean {
-    for (const [path, time] of this.seen) if (statSync(join(this.root, path), { throwIfNoEntry: false })?.mtimeMs !== time) return true;
-    return false;
+    return this.classes.get(name);
   }
 
   load(name: string): JavaFile | null {
     let file = this.parsed.get(name);
     if (file === undefined) {
-      const path = this.files.get(name);
+      const path = this.classes.get(name);
       try {
-        file = path ? parseJava(this.read(path)) : null;
+        file = path ? parseJava(this.files.text(path)) : null;
       } catch {
         file = null;
       }
@@ -114,15 +100,15 @@ export class JavaProject implements JavaSources {
 
   messages(bundle: string): Record<string, string> | null {
     const paths = this.bundles.get(bundle);
-    return paths ? mergeMessageFiles(paths, this.language, (path) => this.read(path)) : null;
+    return paths ? mergeMessageFiles(paths, this.language, (path) => this.files.text(path)) : null;
   }
 
   private registered: Map<string, string> | null = null;
   pageOf(constant: string): string | null {
     if (!this.registered) {
       this.registered = new Map();
-      for (const path of this.files.values()) {
-        if (/Activator\.java$/.test(path)) for (const [id, page] of registeredPages(this.read(path))) this.registered.set(id, page);
+      for (const path of this.classes.values()) {
+        if (/Activator\.java$/.test(path)) for (const [id, page] of registeredPages(this.files.text(path))) this.registered.set(id, page);
       }
     }
     return this.registered.get(constant) ?? null;
@@ -131,7 +117,7 @@ export class JavaProject implements JavaSources {
   pages(): JavaPage[] {
     const wanted = new Set(this.candidates);
     const pages: JavaPage[] = [];
-    for (const [id, file] of this.files) {
+    for (const [id, file] of this.classes) {
       if (wanted.has(file) && this.uiFor(PHONE).isPage(id)) pages.push({ id, name: simpleName(id), file });
     }
     return pages.sort((a, b) => a.id.localeCompare(b.id));
