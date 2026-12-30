@@ -1,6 +1,7 @@
 // Shows two versions of a design next to each other, over each other with a
 // slider, or as their difference, with a list of what changed.
 
+import { m } from "../../paraglide/messages.js";
 import { createDialog } from "../../ui/dialog.ts";
 import { el } from "../../ui/dom.ts";
 import type { DesignDoc } from "../../core/model.ts";
@@ -23,41 +24,39 @@ export interface CompareView {
 
 type Mode = "beside" | "slider" | "difference";
 const MODES: Array<{ id: Mode; label: string }> = [
-  { id: "beside", label: "Side by side" },
-  { id: "slider", label: "Slider" },
-  { id: "difference", label: "Difference" },
+  { id: "beside", label: m.compare_beside() },
+  { id: "slider", label: m.compare_slider() },
+  { id: "difference", label: m.compare_difference() },
 ];
-const KIND_LABELS = { added: "New", removed: "Removed", changed: "Changed", same: "Unchanged" } as const;
+const KIND_LABELS = { added: m.compare_new(), removed: m.compare_removed(), changed: m.compare_changed(), same: m.compare_same() } as const;
 const KIND_ORDER = ["changed", "added", "removed", "same"] as const;
-
-const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 export function summaryOf({ screens, tokens }: Comparison): string {
   const parts = KIND_ORDER.filter((kind) => kind !== "same").flatMap((kind) => {
     const count = screens.filter((screen) => screen.kind === kind).length;
     return count > 0 ? [`${count} ${KIND_LABELS[kind].toLowerCase()}`] : [];
   });
-  if (tokens.length > 0) parts.push(plural(tokens.length, "color token"));
-  return parts.length > 0 ? parts.join(", ") : "No differences";
+  if (tokens.length > 0) parts.push(m.compare_color_count({ count: tokens.length }));
+  return parts.length > 0 ? parts.join(", ") : m.compare_no_differences();
 }
 
 export function createCompareView(): CompareView {
   const summary = el("span", "overview-summary");
   const modes = el("div", "seg");
   modes.setAttribute("role", "group");
-  modes.setAttribute("aria-label", "How to compare");
+  modes.setAttribute("aria-label", m.compare_how());
   const slider = el("input", "compare-slider");
   Object.assign(slider, { type: "range", min: "0", max: "100", value: "50" });
-  slider.setAttribute("aria-label", "How much of the newer version is shown");
+  slider.setAttribute("aria-label", m.compare_slider_label());
   const takeLayer = el("button", "btn btn-outline btn-sm");
   const take = el("button", "btn btn-outline btn-sm");
   for (const button of [takeLayer, take]) button.type = "button";
 
   const list = el("nav", "compare-list");
-  list.setAttribute("aria-label", "Screens");
+  list.setAttribute("aria-label", m.tab_screens());
   const stage = el("div", "compare-stage");
   const changes = el("aside", "compare-changes");
-  changes.setAttribute("aria-label", "Changes");
+  changes.setAttribute("aria-label", m.changes());
   const dialog = createDialog({
     title: "",
     size: "full",
@@ -90,7 +89,7 @@ export function createCompareView(): CompareView {
 
   const drawStage = (): void => {
     if (!request || !current) {
-      none.textContent = "Nothing differs between the two versions.";
+      none.textContent = m.compare_nothing();
       stage.replaceChildren(none);
       return;
     }
@@ -142,7 +141,7 @@ export function createCompareView(): CompareView {
   const drawChanges = (): void => {
     changes.replaceChildren();
     if (current) {
-      const heading = el("h3", "", current.kind === "changed" ? plural(current.layers.length, "change") : KIND_LABELS[current.kind]);
+      const heading = el("h3", "", current.kind === "changed" ? m.count_changes({ count: current.layers.length }) : KIND_LABELS[current.kind]);
       changes.appendChild(heading);
       for (const change of current.layers.slice(0, 400)) {
         const row = el("button", `compare-change ${change.kind}`);
@@ -162,7 +161,7 @@ export function createCompareView(): CompareView {
       }
     }
     if (comparison.tokens.length > 0) {
-      changes.appendChild(el("h3", "", "Color tokens"));
+      changes.appendChild(el("h3", "", m.compare_colors()));
       for (const token of comparison.tokens) {
         const row = el("div", "compare-token");
         const swatches = [token.before, token.after].map((value) => {
@@ -170,7 +169,7 @@ export function createCompareView(): CompareView {
           if (value) swatch.style.background = value;
           return swatch;
         });
-        row.append(...swatches, el("span", "", `${token.name}: ${token.before ?? "none"} → ${token.after ?? "none"}`));
+        row.append(...swatches, el("span", "", `${token.name}: ${token.before ?? m.compare_color_none()} → ${token.after ?? m.compare_color_none()}`));
         changes.appendChild(row);
       }
     }
@@ -191,7 +190,7 @@ export function createCompareView(): CompareView {
     if (same.length === 0) return;
     const rest = el("details");
     rest.open = current?.kind === "same";
-    rest.append(el("summary", "", `${same.length} unchanged`), ...same.map(rowOf));
+    rest.append(el("summary", "", m.compare_same_count({ count: same.length })), ...same.map(rowOf));
     list.appendChild(rest);
   };
 

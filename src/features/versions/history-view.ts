@@ -1,6 +1,8 @@
 // The History tab: every saved version of the open design by day, with what
 // changed in it in words and pictures, to compare or to bring back.
 
+import { m } from "../../paraglide/messages.js";
+import { getLocale } from "../../paraglide/runtime.js";
 import { errorMessage } from "../../shared/text.ts";
 import { el } from "../../ui/dom.ts";
 import { emptyState } from "../../ui/empty.ts";
@@ -40,30 +42,41 @@ const PAGE = 15;
 const MAX_ENTRIES = 50;
 
 const layerLine = ({ kind, path, details }: LayerChange): string =>
-  kind === "added" ? `${path} added` : kind === "removed" ? `${path} removed` : `${path}: ${details.join(", ")}`;
+  kind === "added"
+    ? m.versions_layer_added({ layer: path })
+    : kind === "removed"
+      ? m.versions_layer_removed({ layer: path })
+      : `${path}: ${details.join(", ")}`;
 
 /** What a version changed, one line per layer, the most telling first. */
 export function changeLines({ screens, tokens }: Comparison): string[] {
-  const own = (kind: ScreenChange["kind"], text: string): string[] => screens.filter((screen) => screen.kind === kind).map(({ name }) => `${text} ${name}`);
+  const own = (kind: ScreenChange["kind"], text: (screen: { screen: string }) => string): string[] =>
+    screens.filter((screen) => screen.kind === kind).map(({ name }) => text({ screen: name }));
   return [
-    ...own("added", "New screen"),
-    ...own("removed", "Removed screen"),
+    ...own("added", m.versions_screen_added),
+    ...own("removed", m.versions_screen_removed),
     ...screens
       .filter(({ kind }) => kind === "changed")
       .flatMap(({ name, layers }) => layers.map((layer) => (layer.path === name ? layerLine(layer) : `${name} › ${layerLine(layer)}`))),
     ...tokens.map(({ name, before, after }) =>
-      before === null ? `Color ${name} added` : after === null ? `Color ${name} removed` : `Color ${name}: ${before} → ${after}`,
+      before === null
+        ? m.versions_color_added({ token: name })
+        : after === null
+          ? m.versions_color_removed({ token: name })
+          : m.versions_color_changed({ token: name, before, after }),
     ),
   ];
 }
+
+const dateLocale = (): string => (getLocale() === "de" ? "de-DE" : "en-GB");
 
 const dayOf = (date: string): string => {
   const day = new Date(date);
   const today = new Date();
   const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
-  if (day.toDateString() === today.toDateString()) return "Today";
-  if (day.toDateString() === yesterday.toDateString()) return "Yesterday";
-  return day.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  if (day.toDateString() === today.toDateString()) return m.versions_today();
+  if (day.toDateString() === yesterday.toDateString()) return m.versions_yesterday();
+  return day.toLocaleDateString(dateLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 };
 
 export function createHistoryView(editor: Editor, container: HTMLElement, hooks: HistoryHooks): HistoryView {
@@ -115,12 +128,12 @@ export function createHistoryView(editor: Editor, container: HTMLElement, hooks:
 
   const describe = (doc: DesignDoc, before: DesignDoc | null, isFirst: boolean): HTMLElement[] => {
     const comparison = compareDesigns(before ?? { ...doc, root: [], tokens: doc.tokens }, doc);
-    const lines = isFirst && !before ? [`First version with ${doc.root.length} ${doc.root.length === 1 ? "screen" : "screens"}`] : changeLines(comparison);
+    const lines = isFirst && !before ? [m.versions_first({ count: doc.root.length })] : changeLines(comparison);
     const list = el("ul", "history-changes");
     list.append(...lines.slice(0, MAX_LINES).map((line) => el("li", "", line)));
-    if (lines.length === 0) list.append(el("li", "", "No visible change"));
+    if (lines.length === 0) list.append(el("li", "", m.versions_no_change()));
     if (lines.length > MAX_LINES) {
-      const more = el("button", "btn btn-link btn-xs", `${lines.length - MAX_LINES} more`);
+      const more = el("button", "btn btn-link btn-xs", m.versions_more({ count: lines.length - MAX_LINES }));
       more.type = "button";
       more.addEventListener("click", () => {
         more.parentElement!.remove();
@@ -148,7 +161,7 @@ export function createHistoryView(editor: Editor, container: HTMLElement, hooks:
       const older = entries![index + 1];
       const [doc, before] = [await docAt(entry), older ? await docAt(older) : null];
       if (loadedFor !== key || !holder.isConnected || !isVisible()) return;
-      const parts = doc ? describe(doc, before, !older && entries!.length < MAX_ENTRIES) : [alertBox("error", "The design cannot be read in this version")];
+      const parts = doc ? describe(doc, before, !older && entries!.length < MAX_ENTRIES) : [alertBox("error", m.versions_unreadable())];
       changes.set(entry.hash, parts);
       holder.replaceChildren(...parts);
       // Lets the page answer between two large designs.
@@ -158,34 +171,34 @@ export function createHistoryView(editor: Editor, container: HTMLElement, hooks:
 
   const bringBack = async (entry: HistoryEntry): Promise<void> => {
     const doc = await docAt(entry);
-    if (!doc) return hooks.toast("The design cannot be read in this version", "error");
+    if (!doc) return hooks.toast(m.versions_unreadable(), "error");
     // Comments are about the work, not part of a version.
     editor.update((current) => {
       for (const key of Object.keys(current) as Array<keyof DesignDoc>) if (key !== "comments" && !(key in doc)) delete current[key];
       Object.assign(current, parseDesign(serializeDesign(doc)), { comments: current.comments });
     });
-    hooks.toast("This version is back on the canvas. Save to keep it, undo to go back", "success");
+    hooks.toast(m.versions_back(), "success");
   };
 
   const row = (entry: HistoryEntry): { item: HTMLElement; holder: HTMLElement } => {
     const item = el("li", "history-version");
     const head = el("div", "history-version-head");
     const isPlain = /^(?:Save|Update) \S+\.slate$/.test(entry.subject);
-    const time = el("time", "history-time", new Date(entry.date).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
+    const time = el("time", "history-time", new Date(entry.date).toLocaleTimeString(dateLocale(), { hour: "2-digit", minute: "2-digit" }));
     time.dateTime = entry.date;
     const web = remote && commitAddress(remote, entry.hash);
     const hash = el(web ? "a" : "span", "history-hash", entry.short);
-    if (web) Object.assign(hash, { href: web, target: "_blank", rel: "noreferrer", title: "Open at the git provider" });
-    head.append(time, el("strong", "history-note", isPlain ? "Saved" : entry.subject), el("span", "history-author", entry.author), hash);
+    if (web) Object.assign(hash, { href: web, target: "_blank", rel: "noreferrer", title: m.versions_open_provider() });
+    head.append(time, el("strong", "history-note", isPlain ? m.versions_saved() : entry.subject), el("span", "history-author", entry.author), hash);
     head.append(
       glyphButton(
         "btn btn-link btn-xs",
         "compare",
-        "Compare",
-        "Compare with the open design",
-        () => void docAt(entry).then((doc) => (doc ? hooks.compare(entry, doc) : hooks.toast("The design cannot be read in this version", "error"))),
+        m.versions_compare(),
+        m.versions_compare_open(),
+        () => void docAt(entry).then((doc) => (doc ? hooks.compare(entry, doc) : hooks.toast(m.versions_unreadable(), "error"))),
       ),
-      glyphButton("btn btn-link btn-xs", "restore", "Bring back", "Bring this version back onto the canvas", () => void bringBack(entry)),
+      glyphButton("btn btn-link btn-xs", "restore", m.versions_bring_back(), m.versions_bring_back_title(), () => void bringBack(entry)),
     );
     const holder = el("div", "history-what");
     holder.append(skeleton("changes"));
@@ -197,9 +210,9 @@ export function createHistoryView(editor: Editor, container: HTMLElement, hooks:
     const form = el("form", "history-save");
     const isDirty = hooks.isDirty();
     const note = el("input", "input input-sm");
-    Object.assign(note, { type: "text", placeholder: isDirty ? "What did you change? (optional)" : "Everything is saved", disabled: !isDirty, maxLength: 200 });
-    note.setAttribute("aria-label", "Note for the new version");
-    const save = el("button", "btn btn-primary btn-sm", "Save version");
+    Object.assign(note, { type: "text", placeholder: isDirty ? m.versions_note_placeholder() : m.versions_all_saved(), disabled: !isDirty, maxLength: 200 });
+    note.setAttribute("aria-label", m.versions_note());
+    const save = el("button", "btn btn-primary btn-sm", m.versions_save());
     save.type = "submit";
     save.disabled = !isDirty;
     form.append(note, save);
@@ -220,13 +233,13 @@ export function createHistoryView(editor: Editor, container: HTMLElement, hooks:
     if (drawnLook !== editor.look) changes.clear();
     drawnLook = editor.look;
     if (!editor.file) {
-      container.replaceChildren(emptyState("history", "No versions kept", "Save this design in a project to keep every version of it."));
+      container.replaceChildren(emptyState("history", m.versions_not_kept(), m.versions_not_kept_text()));
       return;
     }
     const parts: HTMLElement[] = [saveForm()];
     if (failure) parts.push(alertBox("error", failure));
     else if (!entries) parts.push(skeleton("versions"));
-    else if (entries.length === 0) parts.push(emptyState("history", "No versions yet", "Each save makes one."));
+    else if (entries.length === 0) parts.push(emptyState("history", m.versions_none(), m.versions_none_text()));
     const holders = new Map<string, HTMLElement>();
     let day = "";
     let list: HTMLElement | null = null;
@@ -241,7 +254,7 @@ export function createHistoryView(editor: Editor, container: HTMLElement, hooks:
       list.append(item);
     }
     if ((entries?.length ?? 0) > limit) {
-      const more = el("button", "btn btn-outline btn-sm", "Show older versions");
+      const more = el("button", "btn btn-outline btn-sm", m.versions_older());
       more.type = "button";
       more.addEventListener("click", () => {
         limit += PAGE;
@@ -272,7 +285,7 @@ export function createHistoryView(editor: Editor, container: HTMLElement, hooks:
       remote = url;
     } catch (cause) {
       if (loadedFor !== key) return;
-      failure = `Could not load the versions: ${errorMessage(cause)}`;
+      failure = m.versions_list_failed({ error: errorMessage(cause) });
     }
     render(true);
   };

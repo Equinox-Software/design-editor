@@ -60,8 +60,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
     get tips() {
       return [
         { keys: ["Arrows"], text: m.tour_tip_nudge() },
-        { keys: ["Del"], text: m.tour_tip_delete() },
-        { keys: ["Ctrl/⌘", "Z"], text: m.tour_tip_undo() },
+        { keys: [m.tour_key_delete()], text: m.tour_tip_delete() },
+        { keys: [m.tour_key_command(), "Z"], text: m.tour_tip_undo() },
       ];
     },
     icon: '<path d="M8 2.2l5.5 2.8L8 7.8 2.5 5z"/><path d="M2.5 8L8 10.8 13.5 8M2.5 11L8 13.8 13.5 11"/>',

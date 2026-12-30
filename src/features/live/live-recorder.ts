@@ -1,5 +1,6 @@
 // Records the live page as a video.
 
+import { m } from "../../paraglide/messages.js";
 import type { Level } from "../../ui/alert.ts";
 
 /** Records only an element of this tab, where the browser can (Chromium). */
@@ -65,10 +66,10 @@ export function createPageRecorder(page: HTMLElement, hooks: RecorderHooks): Pag
 
   const start = async (): Promise<void> => {
     if (!navigator.mediaDevices?.getDisplayMedia || typeof MediaRecorder === "undefined") {
-      hooks.setStatus("Video recording is not supported in this browser");
+      hooks.setStatus(m.live_record_unsupported());
       return;
     }
-    hooks.setStatus("Share this tab to record the page…");
+    hooks.setStatus(m.live_record_share());
     try {
       const stream = await navigator.mediaDevices.getDisplayMedia({
         video: { frameRate: 30 },
@@ -88,16 +89,16 @@ export function createPageRecorder(page: HTMLElement, hooks: RecorderHooks): Pag
         const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
         if (!active.saved || blob.size === 0) return;
         download(blob);
-        hooks.setStatus("Recording saved");
+        hooks.setStatus(m.live_record_saved());
       });
       stream.getVideoTracks()[0]?.addEventListener("ended", () => stop(true));
       hooks.starting();
       recorder.start(1000);
       hooks.changed();
-      hooks.setStatus("Recording the page");
+      hooks.setStatus(m.live_record_running());
     } catch (error) {
       recording = null;
-      hooks.setStatus(error instanceof Error && error.name === "NotAllowedError" ? "Recording cancelled" : "Could not start recording");
+      hooks.setStatus(error instanceof Error && error.name === "NotAllowedError" ? m.live_record_cancelled() : m.live_record_failed());
       hooks.changed();
     }
   };

@@ -2,6 +2,7 @@
 // inspected, jumped to and undone without digging through the global undo stack.
 
 import type { DesignDoc } from "../../core/model.ts";
+import { m } from "../../paraglide/messages.js";
 import { applyAgentChanges, diffDocuments, type AgentChange } from "./agent-diff.ts";
 
 export interface AgentHistoryEntry {
@@ -48,7 +49,7 @@ export function createAgentHistory(maxEntries = MAX_ENTRIES): AgentHistory {
     record(input) {
       const changes = diffDocuments(input.before, input.after);
       if (input.kind === "changes" && changes.length === 0) return null;
-      const title = input.title.trim() || (input.kind === "task" ? "Saved task" : "Agent change");
+      const title = input.title.trim() || (input.kind === "task" ? m.agent_saved_task_title() : m.agent_change());
       const entry: AgentHistoryEntry = {
         id: `ah${++counter}`,
         time: Date.now(),

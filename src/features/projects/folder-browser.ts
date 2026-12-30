@@ -1,6 +1,7 @@
 // Picks a folder on the computer the server runs on.
 
 import { type FolderListing, listFolders } from "../../api/projects.ts";
+import { m } from "../../paraglide/messages.js";
 import { safeLocalStorage } from "../../platform/design-storage.ts";
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox } from "../../ui/alert.ts";
@@ -54,14 +55,14 @@ export function createFolderBrowser(request: typeof fetch, initial: string, onNa
   };
 
   const drawBar = (): HTMLElement => {
-    const up = glyphButton("btn btn-outline btn-sm", "up", "Up", "One folder up", () => {
+    const up = glyphButton("btn btn-outline btn-sm", "up", m.projects_folder_up(), m.projects_folder_up_title(), () => {
       if (folder?.parent) void browse(folder.parent);
     });
     up.disabled = !folder?.parent;
     const path = el("input", "input input-sm folder-path");
     path.value = folder?.path ?? "";
     path.spellcheck = false;
-    path.setAttribute("aria-label", "Folder path");
+    path.setAttribute("aria-label", m.projects_folder_path());
     path.addEventListener("keydown", (event) => {
       if (event.key !== "Enter") return;
       event.preventDefault();
@@ -84,15 +85,15 @@ export function createFolderBrowser(request: typeof fetch, initial: string, onNa
           return row;
         }),
       );
-      if (found.length === 0) rows.append(el("div", "projects-note", shown.length === 0 ? "No subfolders - use this folder." : "No folder with that name."));
+      if (found.length === 0) rows.append(el("div", "projects-note", shown.length === 0 ? m.projects_folder_empty() : m.projects_folder_no_match()));
     };
     fill("");
 
     const foot = el("div", "folder-foot");
-    foot.append(el("span", "", designs > 0 ? `${designs} ${designs === 1 ? "design" : "designs"} in this folder` : ""));
+    foot.append(el("span", "", designs > 0 ? m.projects_folder_designs({ count: designs }) : ""));
     const hidden = dirs.filter(({ name }) => isHidden(name)).length;
     if (hidden > 0) {
-      const toggle = button("text-link", isHiddenShown ? "Hide hidden folders" : `Show ${hidden} hidden`, () => {
+      const toggle = button("text-link", isHiddenShown ? m.projects_folder_hide_hidden() : m.projects_folder_show_hidden({ count: hidden }), () => {
         isHiddenShown = !isHiddenShown;
         render();
       });
@@ -100,8 +101,8 @@ export function createFolderBrowser(request: typeof fetch, initial: string, onNa
     }
     if (shown.length < FILTER_FROM) return [rows, foot];
     const filter = el("input", "input input-sm folder-filter");
-    Object.assign(filter, { type: "search", placeholder: "Search this folder", spellcheck: false });
-    filter.setAttribute("aria-label", "Search this folder");
+    Object.assign(filter, { type: "search", placeholder: m.projects_folder_search(), spellcheck: false });
+    filter.setAttribute("aria-label", m.projects_folder_search());
     filter.addEventListener("input", () => fill(filter.value));
     filter.addEventListener("keydown", (event) => {
       if (event.key !== "Enter") return;

@@ -5,6 +5,7 @@
 // one file. `vercel.json` rewrites keep the docs URLs working when hosted.
 // Run: bun run build
 
+import type { BunPlugin } from "bun";
 import { createHash } from "node:crypto";
 import { cp, mkdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -73,6 +74,22 @@ async function inlineFonts(root: string, styles: string): Promise<string> {
   return inlined;
 }
 
+/** Paraglide repeats the choice of the language in every message; sharing it makes the bundle about a tenth smaller. */
+const sharedMessageChoice: BunPlugin = {
+  name: "shared-message-choice",
+  setup(build) {
+    build.onLoad({ filter: /[\\/]paraglide[\\/]messages[\\/]_index\.js$/ }, async ({ path }) => {
+      const messages = (await Bun.file(path).text()).replace(
+        /\(\(inputs(?: = \{\})?, options = \{\}\) => \{\s*const locale = [^\n]+\s*if \(locale === "de"\) return (__de\.\w+)\(inputs\)\s*return (__en\.\w+)\(inputs\)\s*\}\)/g,
+        "/* @__PURE__ */ __choose($1, $2)",
+      );
+      const choose =
+        'function __choose(de, en) { return (inputs = {}, options = {}) => ((experimentalStaticLocale ?? options.locale ?? getLocale()) === "de" ? de : en)(inputs); }';
+      return { contents: `${messages}\n${choose}`, loader: "js" };
+    });
+  },
+};
+
 /** Writes the static editor export into `out`; safe to import from tests. */
 export async function buildStatic(options: StaticBuildOptions = {}): Promise<StaticBuildResult> {
   const root = resolve(options.root ?? join(import.meta.dir, ".."));
@@ -84,6 +101,7 @@ export async function buildStatic(options: StaticBuildOptions = {}): Promise<Sta
     entrypoints: [join(root, "src/main.ts")],
     target: "browser",
     minify: true,
+    plugins: [sharedMessageChoice],
   });
   if (!build.success) {
     throw new Error(`client build failed\n${build.logs.map(String).join("\n")}`);

@@ -66,7 +66,8 @@ one they are skipped, except in CI, where that is an error.
 The interface is translated with Paraglide (`@inlang/paraglide-js`) in `messages/en.json`
 and `messages/de.json`, which need the same keys and placeholders. Run `bun run i18n:build`
 after changing them and commit the result in `src/paraglide/`, so that tests and builds work
-in a fresh checkout. `src/app/i18n.ts` keeps the choice made in the settings and reloads the
+in a fresh checkout. A text with a count has a `plural` variant for one and for more, such as
+`count_layers`. `src/app/i18n.ts` keeps the choice made in the settings and reloads the
 page. `src/core/` stays free of translations, so the CLI and the MCP server work without a
 page.
 

@@ -110,7 +110,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
       window.clearTimeout(connectTimer);
       connectTimer = null;
     }
-    setStatus(via === "direct" ? "connected" : "connected via bridge", "success");
+    setStatus(via === "direct" ? m.live_connected() : m.live_connected_bridge(), "success");
     elements.hint.classList.add("hidden");
     client?.pick(picking);
     client?.dots(elements.dots.checked);
@@ -134,11 +134,11 @@ export function createLiveView(elements: LiveViewElements): LiveView {
     client.capture();
   };
 
-  const showIdle = (): void => setStatus(connected ? "connected" : "");
+  const showIdle = (): void => setStatus(connected ? m.live_connected() : "");
 
   const box = createBoxPicker(elements.boxOverlay, elements.boxSelection, (area) => {
-    if (!area) return setStatus("The capture box was too small");
-    setStatus("Capturing the box…");
+    if (!area) return setStatus(m.live_box_small());
+    setStatus(m.live_box_capturing());
     requestCapture((page) => {
       showIdle();
       const { scrollX, scrollY } = scrollOf(page);
@@ -158,11 +158,11 @@ export function createLiveView(elements: LiveViewElements): LiveView {
     changed() {
       const { seconds } = recorder;
       const isRecording = seconds !== null;
-      elements.record.textContent = isRecording ? "Stop video recording" : "Record video";
+      elements.record.textContent = isRecording ? m.live_stop_video() : m.capture_record();
       elements.captureFull.disabled = !connected || isRecording;
       elements.captureBox.disabled = !connected || isRecording;
       elements.recording.classList.toggle("hidden", !isRecording);
-      if (isRecording) elements.recording.textContent = `Stop ${formatClock(seconds)}`;
+      if (isRecording) elements.recording.textContent = m.live_stop_clock({ time: formatClock(seconds) });
     },
   });
 
@@ -186,7 +186,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   });
   elements.captureFull.addEventListener("click", () => {
     setCaptureOpen(false);
-    setStatus("Capturing the page…");
+    setStatus(m.live_capturing());
     requestCapture((page) => {
       showIdle();
       elements.screenshot(page, null);
@@ -195,7 +195,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   elements.captureBox.addEventListener("click", () => {
     setCaptureOpen(false);
     box.start();
-    setStatus("Drag a box over the page to capture it");
+    setStatus(m.live_box_drag());
   });
   elements.record.addEventListener("click", () => {
     setCaptureOpen(false);
@@ -206,6 +206,8 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   elements.dots.addEventListener("change", () => {
     if (client && connected) client.dots(elements.dots.checked);
   });
+
+  elements.dots.closest("label")?.replaceChildren(elements.dots, ` ${m.live_show_dots()}`);
 
   /** Until a page is opened, its place says what the view is for. */
   const showStart = (): void => {
@@ -233,7 +235,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
   const open = (raw: string): void => {
     const url = normalizeLiveUrl(raw);
     if (!url) {
-      setStatus("Enter an http(s) URL", "warning");
+      setStatus(m.live_need_url(), "warning");
       elements.url.focus();
       return;
     }
@@ -244,8 +246,8 @@ export function createLiveView(elements: LiveViewElements): LiveView {
     const target = new URL(url);
     direct = isLoopbackHostname(target.hostname);
     proxyOrigin = target.origin;
-    setStatus(direct ? "local · opening…" : "opening…");
-    elements.loading.replaceChildren(skeleton("web-page", `Loading ${target.host}…`));
+    setStatus(direct ? m.live_opening_local() : m.live_opening());
+    elements.loading.replaceChildren(skeleton("web-page", m.live_loading({ host: target.host })));
     elements.loading.classList.remove("hidden");
     elements.frame.src = direct ? proxyUrlFor(url) : url;
   };
@@ -259,7 +261,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
         const doc = win?.document;
         if (!win || !doc?.body) throw new Error("no document");
         if (doc.body.dataset.slateLiveError) {
-          setStatus("could not reach the page - is the dev server running?", "error");
+          setStatus(m.live_unreachable(), "error");
           return;
         }
         client?.destroy();
@@ -280,10 +282,10 @@ export function createLiveView(elements: LiveViewElements): LiveView {
     client?.destroy();
     client = createBridgeClient(elements.frame, window, handlers);
     showBridgeHint(elements.hint, elements.copy);
-    setStatus("waiting for the bridge…");
+    setStatus(m.live_bridge_waiting());
     if (connectTimer !== null) window.clearTimeout(connectTimer);
     connectTimer = window.setTimeout(() => {
-      if (!connected) setStatus("not connected - add the bridge script", "warning");
+      if (!connected) setStatus(m.live_bridge_missing(), "warning");
     }, 900);
   };
 

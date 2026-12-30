@@ -2,6 +2,7 @@
 
 import { walkNodes } from "../../core/model.ts";
 import type { Editor } from "../../core/state.ts";
+import { m } from "../../paraglide/messages.js";
 import { el } from "../../ui/dom.ts";
 import { emptyState } from "../../ui/empty.ts";
 import { hexOr, iconButton } from "../../ui/fields.ts";
@@ -15,7 +16,7 @@ export function renderTokens(editor: Editor, container: HTMLElement): void {
     .filter(([name]) => editor.doc.tokens[name] === undefined)
     .sort(([a], [b]) => a.localeCompare(b));
   if (names.length === 0 && shared.length === 0) {
-    container.appendChild(emptyState("token", "No tokens yet", "Add colors here to reuse them everywhere in the design."));
+    container.appendChild(emptyState("token", m.tokens_empty(), m.tokens_empty_text()));
     return;
   }
   for (const name of names) {
@@ -26,7 +27,7 @@ export function renderTokens(editor: Editor, container: HTMLElement): void {
     swatch.type = "color";
     swatch.className = "token-swatch";
     swatch.value = hexOr(value, "#000000");
-    swatch.setAttribute("aria-label", `Color of token ${name}`);
+    swatch.setAttribute("aria-label", m.tokens_color_of({ name }));
     swatch.addEventListener("input", () => {
       editor.update((doc) => {
         doc.tokens[name] = swatch.value;
@@ -36,7 +37,7 @@ export function renderTokens(editor: Editor, container: HTMLElement): void {
 
     const nameEl = el("span", "token-name");
     nameEl.textContent = name;
-    nameEl.title = "Double-click to rename";
+    nameEl.title = m.tokens_rename_title();
     nameEl.addEventListener("dblclick", () => {
       const input = document.createElement("input");
       input.value = name;
@@ -74,7 +75,7 @@ export function renderTokens(editor: Editor, container: HTMLElement): void {
     valueEl.textContent = value;
     row.appendChild(valueEl);
 
-    const del = iconButton("token-delete", `Delete token ${name}`, "×");
+    const del = iconButton("token-delete", m.tokens_delete({ name }), "×");
     del.addEventListener("click", () => {
       editor.update((doc) => {
         delete doc.tokens[name];
@@ -85,7 +86,7 @@ export function renderTokens(editor: Editor, container: HTMLElement): void {
   }
   if (shared.length > 0) {
     const head = el("div", "token-shared-head");
-    head.textContent = "Shared from library";
+    head.textContent = m.tokens_shared();
     container.appendChild(head);
     for (const [name, value] of shared) {
       const row = el("div", "token-row shared");

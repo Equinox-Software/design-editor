@@ -1,6 +1,7 @@
 // The dialog that exports the design as a PDF document: what goes in, beside the
 // pages as LaTeX on the editor's server typeset them.
 
+import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { button, el } from "../../ui/dom.ts";
 import { say, type Toast } from "../../ui/alert.ts";
@@ -32,26 +33,26 @@ export interface DocumentPreset {
 export const DOCUMENT_PRESETS: readonly DocumentPreset[] = [
   {
     id: "review",
-    label: "Review",
-    hint: "Screens, open tasks and all comments for a design review.",
+    label: m.doc_preset_review(),
+    hint: m.doc_preset_review_hint(),
     options: { comments: "all", stories: false, flow: false, tasks: true, tokens: false },
   },
   {
     id: "handoff",
-    label: "Handoff",
-    hint: "Stories, flow and color tokens for developers.",
+    label: m.doc_preset_handoff(),
+    hint: m.doc_preset_handoff_hint(),
     options: { comments: "open", stories: true, flow: true, tasks: true, tokens: true },
   },
   {
     id: "presentation",
-    label: "Presentation",
-    hint: "Only the screens, without notes or metadata.",
+    label: m.doc_preset_presentation(),
+    hint: m.doc_preset_presentation_hint(),
     options: { comments: "none", stories: false, flow: false, tasks: false, tokens: false },
   },
   {
     id: "everything",
-    label: "Everything",
-    hint: "Every section and all comments.",
+    label: m.doc_preset_everything(),
+    hint: m.doc_preset_everything_hint(),
     options: { comments: "all", stories: true, flow: true, tasks: true, tokens: true },
   },
 ];
@@ -65,15 +66,15 @@ function sameChoice(a: Choice, b: Choice): boolean {
   return a.comments === b.comments && a.stories === b.stories && a.flow === b.flow && a.tasks === b.tasks && a.tokens === b.tokens;
 }
 const COMMENTS: ReadonlyArray<{ id: ReportOptions["comments"]; label: string }> = [
-  { id: "all", label: "All" },
-  { id: "open", label: "Open ones" },
-  { id: "none", label: "None" },
+  { id: "all", label: m.doc_all() },
+  { id: "open", label: m.doc_comments_open() },
+  { id: "none", label: m.doc_comments_none() },
 ];
 const PARTS: ReadonlyArray<{ key: "stories" | "flow" | "tasks" | "tokens"; label: string }> = [
-  { key: "stories", label: "User stories" },
-  { key: "flow", label: "Navigation and state changes" },
-  { key: "tasks", label: "Tasks" },
-  { key: "tokens", label: "Colors" },
+  { key: "stories", label: m.doc_user_stories() },
+  { key: "flow", label: m.doc_navigation() },
+  { key: "tasks", label: m.doc_tasks() },
+  { key: "tokens", label: m.doc_colors() },
 ];
 
 function readChoice(): Choice {
@@ -139,15 +140,12 @@ function pictureMaker(): (picture: Picture) => Promise<Blob | null> {
   };
 }
 
-const NO_LATEX = "Slate typesets the PDF with the LaTeX of this machine, and found none.";
-const NO_SERVER = "PDFs are typeset by the editor's own server. Run Slate on your machine to export one.";
-
 /** Why no PDF can be made here; null when it can. */
 async function obstacle(): Promise<string | null> {
   const response = await fetch("/api/document").catch(() => null);
-  if (!response?.headers.get("content-type")?.includes("json")) return NO_SERVER;
+  if (!response?.headers.get("content-type")?.includes("json")) return m.doc_no_server();
   const { engine, error } = (await response.json()) as { engine?: string | null; error?: string };
-  return error ?? (engine ? null : NO_LATEX);
+  return error ?? (engine ? null : m.doc_no_latex());
 }
 
 /** Options are often changed in a row. */
@@ -175,12 +173,12 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
 
   const preview = el("div", "document-preview");
   const frame = el("iframe");
-  frame.title = "Preview of the document";
+  frame.title = m.doc_preview_title();
   const message = el("p", "document-message");
   message.setAttribute("role", "status");
   preview.append(frame, message);
   const summary = el("p", "track-note");
-  const save = el("button", "btn btn-primary btn-sm", "Download PDF");
+  const save = el("button", "btn btn-primary btn-sm", m.doc_download());
   save.disabled = true;
 
   const show = (text: string, level: "error" | "busy" | null = null): void => {
@@ -200,8 +198,8 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
       { file: editor.file?.path ?? null, look: editor.look, textWidth, tracked: editor.tracked },
     );
     summary.textContent = reportSummary(report);
-    if (report.screens.length === 0) return show("There are no screens to export yet.");
-    show("Typesetting…", "busy");
+    if (report.screens.length === 0) return show(m.doc_no_screens());
+    show(m.doc_typesetting(), "busy");
     const drawn = picturesOf(report, textWidth);
     const body = new FormData();
     for (const [key, picture] of drawn) {
@@ -224,10 +222,7 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
         pictures: Object.fromEntries([...drawn].map(([key, { w, h, areas }]) => [key, { w, h, areas }])),
       }),
     );
-    const slow = window.setTimeout(
-      () => !signal.aborted && show("Typesetting… The first time takes a few minutes, while LaTeX fetches the packages it needs.", "busy"),
-      SLOW,
-    );
+    const slow = window.setTimeout(() => !signal.aborted && show(m.doc_typesetting_slow(), "busy"), SLOW);
     const response = await fetch("/api/document", { method: "POST", body, signal }).finally(() => window.clearTimeout(slow));
     if (!response.ok) throw new Error(((await response.json()) as { error: string }).error);
     const data = await response.blob();
@@ -235,9 +230,9 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
     pdf = { data, url: URL.createObjectURL(data) };
     save.disabled = false;
     const missing = decodeURIComponent(response.headers.get("x-slate-missing") ?? "");
-    if (missing) summary.textContent += `. No installed font has these characters, so they are left out: ${missing}`;
+    if (missing) summary.textContent += `. ${m.doc_missing_characters({ characters: missing })}`;
     if (canPreview) frame.src = `${pdf.url}#toolbar=0&view=FitH`;
-    show(canPreview ? "" : "The PDF is ready. This browser cannot show it here.");
+    show(canPreview ? "" : m.doc_ready());
   };
 
   const draw = (): void => {
@@ -250,7 +245,7 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
     const control = (running = new AbortController());
     timer = window.setTimeout(() => {
       typeset(control.signal).catch((cause: unknown) => {
-        if (!control.signal.aborted) show(`Could not typeset the document: ${errorMessage(cause)}`, "error");
+        if (!control.signal.aborted) show(m.doc_failed({ error: errorMessage(cause) }), "error");
       });
     }, TYPESET_DELAY);
   };
@@ -282,10 +277,10 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
   const switchInputs = new Map<"stories" | "flow" | "tasks" | "tokens", HTMLInputElement>();
   const presetButtons: HTMLButtonElement[] = [];
   const presetsBox = el("div", "document-option document-presets");
-  presetsBox.append(el("span", "", "Preset"));
+  presetsBox.append(el("span", "", m.doc_preset()));
   const presetSeg = el("div", "seg");
   presetSeg.setAttribute("role", "group");
-  presetSeg.setAttribute("aria-label", "Export preset");
+  presetSeg.setAttribute("aria-label", m.doc_preset_label());
   for (const preset of DOCUMENT_PRESETS) {
     const button = el("button", "", preset.label);
     button.type = "button";
@@ -304,17 +299,17 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
   if (selected.size > 0)
     options.append(
       segment(
-        "Screens",
+        m.doc_screens(),
         [
-          { id: "all", label: "All" },
-          { id: "selected", label: `Selected (${selected.size})` },
+          { id: "all", label: m.doc_all() },
+          { id: "selected", label: m.doc_selected({ count: selected.size }) },
         ],
         () => (onlySelected ? "selected" : "all"),
         (id) => (onlySelected = id === "selected"),
       ),
     );
   const commentsControl = segment(
-    "Comments",
+    m.doc_comments(),
     COMMENTS,
     () => choice.comments,
     (id) => (choice.comments = id),
@@ -350,14 +345,14 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
   };
   syncControls();
   const dialog = createDialog({
-    title: "Export document",
+    title: m.doc_export_title(),
     size: "full",
     className: "document-export",
     onSubmit: () => {
       if (!pdf) return;
       const name = `${(doc.name || "design").replace(/[\\/:*?"<>|]+/g, "-").trim() || "design"}.pdf`;
       downloadFile(name, pdf.data);
-      toast(`Exported ${name}`, "success");
+      toast(m.doc_exported({ name }), "success");
       dialog.close();
     },
     onClose: () => {
@@ -373,16 +368,16 @@ export function openDocumentDialog(editor: Editor, { toast, installLatex }: Docu
     const isThere = await installLatex();
     if (!dialog.element.isConnected) return;
     if (isThere) return start();
-    show(NO_LATEX, "error");
-    message.append(button("btn btn-outline btn-xs", "Install LaTeX…", () => void offerLatex()));
+    show(m.doc_no_latex(), "error");
+    message.append(button("btn btn-outline btn-xs", m.doc_install_latex(), () => void offerLatex()));
   };
   const start = async (): Promise<void> => {
-    show("Looking for LaTeX…", "busy");
+    show(m.doc_looking(), "busy");
     const reason = await obstacle();
     if (!dialog.element.isConnected) return;
     canTypeset = reason === null;
     if (canTypeset) draw();
-    else if (reason === NO_LATEX) await offerLatex();
+    else if (reason === m.doc_no_latex()) await offerLatex();
     else show(reason!, "error");
   };
   void start();

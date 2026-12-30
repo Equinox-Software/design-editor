@@ -31,9 +31,10 @@ export const sourceLanguage = (doc: DesignDoc): string => doc.i18n?.language ?? 
 /** The languages beside that of the design. */
 export const targetLanguages = (doc: DesignDoc): string[] => Object.keys(doc.i18n?.texts ?? {}).sort();
 
-export function languageName(language: string): string {
+/** The name of a language, written in `locale`. */
+export function languageName(language: string, locale = "en"): string {
   try {
-    return new Intl.DisplayNames(["en"], { type: "language" }).of(language.replace("_", "-")) ?? language;
+    return new Intl.DisplayNames([locale], { type: "language" }).of(language.replace("_", "-")) ?? language;
   } catch {
     return language;
   }

@@ -3,6 +3,7 @@
 // asynchronously; every load bumps the catalog revision, which is part of this
 // view's cache key, so the grid fills in as data arrives.
 
+import { m } from "../../paraglide/messages.js";
 import { el } from "../../ui/dom.ts";
 import { alertBox } from "../../ui/alert.ts";
 import type { IconRef } from "../../core/model.ts";
@@ -13,7 +14,6 @@ import { skeleton } from "../../ui/skeleton.ts";
 import { safeLocalStorage } from "../../platform/design-storage.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
 
-const MUI_TITLE = "MUI icons (Material)";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PAGE = 120;
 /** With this few hits in one set, the search offers to look in all of them. */
@@ -100,13 +100,13 @@ function iconCell(ref: IconRef, hooks: IconBrowserHooks, catalog: IconCatalog): 
 }
 
 function errorNote(source: string, message: string, retry: () => void): HTMLElement {
-  return alertBox("error", `${source}: ${message}`, glyphButton("btn btn-outline btn-xs", "refresh", "Retry", "Try again", retry));
+  return alertBox("error", `${source}: ${message}`, glyphButton("btn btn-outline btn-xs", "refresh", m.icons_retry(), m.try_again(), retry));
 }
 
 function moreButton(editor: Editor, hidden: number): HTMLButtonElement {
   const button = el("button", "btn btn-outline btn-sm icons-more");
   button.type = "button";
-  button.textContent = `Show ${Math.min(PAGE, hidden)} more`;
+  button.textContent = m.show_more({ count: Math.min(PAGE, hidden) });
   button.addEventListener("click", () => {
     state.limit += PAGE;
     editor.emit();
@@ -129,8 +129,8 @@ function renderToolbar(editor: Editor, toolbar: HTMLElement, catalog: IconCatalo
   void catalog.loadCollections();
   const select = document.createElement("select");
   select.className = "select select-sm icons-set-select";
-  select.setAttribute("aria-label", "Icon set");
-  select.append(optionFor(MUI_SET, MUI_TITLE), optionFor("", "All Iconify sets"));
+  select.setAttribute("aria-label", m.icons_set());
+  select.append(optionFor(MUI_SET, m.icons_mui()), optionFor("", m.icons_all_sets()));
   for (const collection of catalog.collections()) {
     if (collection.prefix !== MUI_SET) select.append(optionFor(collection.prefix, `${collection.name} (${collection.prefix})`));
   }
@@ -147,8 +147,9 @@ function renderToolbar(editor: Editor, toolbar: HTMLElement, catalog: IconCatalo
   const search = document.createElement("input");
   search.type = "search";
   search.className = "input input-sm icons-search";
-  search.placeholder = state.collection === MUI_SET ? "Search MUI icons" : state.collection ? `Search ${state.collection}` : "Search all sets";
-  search.setAttribute("aria-label", "Search icons");
+  search.placeholder =
+    state.collection === MUI_SET ? m.icons_search_mui() : state.collection ? m.icons_search_set({ set: state.collection }) : m.icons_search_all();
+  search.setAttribute("aria-label", m.icons_search());
   search.value = state.query;
   let timer = 0;
   search.addEventListener("input", () => {
@@ -187,7 +188,7 @@ interface GridState {
 }
 
 function fillMoreButton(button: HTMLButtonElement, hidden: number): void {
-  button.textContent = `Show ${Math.min(PAGE, hidden)} more`;
+  button.textContent = m.show_more({ count: Math.min(PAGE, hidden) });
 }
 
 /** Appends only the new chunk of cells when `limit` grows, and refreshes glyphs in place. */
@@ -296,7 +297,7 @@ function renderCollections(editor: Editor, content: HTMLElement, catalog: IconCa
   const collections = catalog.collections();
   if (collections.length === 0) {
     parts.sets = null;
-    content.replaceChildren(failure ? retryNote(failure) : skeleton("icon-sets", "Loading the Iconify collections…"));
+    content.replaceChildren(failure ? retryNote(failure) : skeleton("icon-sets", m.icons_loading_sets()));
     return;
   }
   const key = JSON.stringify([collections.map(({ prefix, name, total, samples }) => [prefix, name, total, samples]), failure !== null]);
@@ -321,7 +322,7 @@ function collectionCard(editor: Editor, collection: IconifyCollection, catalog: 
   card.title = collection.name;
 
   const head = el("span", "icon-set-name");
-  head.textContent = collection.prefix === MUI_SET ? MUI_TITLE : collection.name;
+  head.textContent = collection.prefix === MUI_SET ? m.icons_mui() : collection.name;
   const meta = el("span", "icon-set-meta");
   meta.textContent = collection.prefix;
 
@@ -355,7 +356,7 @@ function matchingRefs(names: string[], catalog: IconCatalog): IconRef[] {
 }
 
 function renderCollectionIcons(editor: Editor, content: HTMLElement, hooks: IconBrowserHooks, catalog: IconCatalog, parts: BrowserParts): void {
-  const title = state.collection === MUI_SET ? "MUI icons" : state.collection;
+  const title = state.collection === MUI_SET ? m.icons_mui_short() : state.collection;
   const showInstead = (element: HTMLElement): void => {
     content.replaceChildren(element);
     parts.grid = null;
@@ -372,7 +373,7 @@ function renderCollectionIcons(editor: Editor, content: HTMLElement, hooks: Icon
   }
   const names = catalog.collectionNames(state.collection);
   if (!names) {
-    showInstead(skeleton("icons", `Loading ${title}…`));
+    showInstead(skeleton("icons", m.icons_loading({ set: title })));
     return;
   }
   const refs = matchingRefs(names, catalog);
@@ -384,7 +385,7 @@ function renderCollectionIcons(editor: Editor, content: HTMLElement, hooks: Icon
 function searchEverywhereButton(editor: Editor): HTMLButtonElement {
   const button = el("button", "btn btn-outline btn-sm icons-search-all");
   button.type = "button";
-  button.textContent = "Search all Iconify sets";
+  button.textContent = m.icons_search_everywhere();
   button.addEventListener("click", () => {
     state.collection = "";
     state.limit = PAGE;
@@ -400,11 +401,11 @@ function renderSearch(editor: Editor, content: HTMLElement, hooks: IconBrowserHo
     parts.grid = null;
     content.replaceChildren(
       failure
-        ? errorNote("Iconify search", failure, () => {
+        ? errorNote(m.icons_search_source(), failure, () => {
             catalog.clearSearchFailure(state.query, PAGE);
             void catalog.loadSearch(state.query, PAGE);
           })
-        : skeleton("icons", `Searching all Iconify sets for "${state.query}"…`),
+        : skeleton("icons", m.icons_searching({ query: state.query })),
     );
     return;
   }

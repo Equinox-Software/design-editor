@@ -3,6 +3,7 @@
 import { disconnectCodebase, type ProjectFile, type ProjectInfo, setProjectFramework, setProjectLiveUrl } from "../../api/projects.ts";
 import { type Framework, frameworkLabel, FRAMEWORKS } from "../../core/components.ts";
 import type { Look } from "../../core/looks.ts";
+import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { button, el } from "../../ui/dom.ts";
 import { glyph, glyphButton, showGlyph } from "../../ui/glyphs.ts";
@@ -96,19 +97,19 @@ function drawHead(project: ProjectInfo, isActive: boolean, { actions, menu }: Ca
   if (changed) heading.append(el("span", "project-meta", changed));
   const head = el("header", "project-head");
   head.append(avatar, heading);
-  if (isActive) head.append(el("span", "project-open-chip", "Open"));
+  if (isActive) head.append(el("span", "project-open-chip", m.projects_is_open()));
   head.append(
-    glyphButton("btn btn-ghost btn-xs", "plus", `New design in ${project.name}`, "New design", () => void actions.newDesign(project)),
-    menuButton(menu, `More for ${project.name}`, () => actions.projectItems(project)),
+    glyphButton("btn btn-ghost btn-xs", "plus", m.projects_new_design_in({ project: project.name }), m.cmd_new_design(), () => void actions.newDesign(project)),
+    menuButton(menu, m.projects_more_for({ name: project.name }), () => actions.projectItems(project)),
   );
   return head;
 }
 
 function drawFiles(context: ProjectsContext, project: ProjectInfo, parts: CardParts): HTMLElement {
   if (project.files.length === 0) {
-    const empty = el("div", "project-empty", "No designs yet. Drop files here or ");
+    const empty = el("div", "project-empty", m.projects_no_designs());
     empty.append(
-      button("text-link", "start a new one", () => void parts.actions.newDesign(project)),
+      button("text-link", m.projects_start_new(), () => void parts.actions.newDesign(project)),
       ".",
     );
     return empty;
@@ -120,7 +121,7 @@ function drawFiles(context: ProjectsContext, project: ProjectInfo, parts: CardPa
   const shown = isCut ? project.files.filter((file, index) => index < MOST_DESIGNS || isOpen(file)) : project.files;
   files.append(...shown.map((file) => drawFile(context, project, file, isOpen(file), parts)));
   if (isCut) {
-    const more = button("project-files-more", `Show all ${project.files.length}`, () => {
+    const more = button("project-files-more", m.projects_show_all({ count: project.files.length }), () => {
       parts.shown.designs.add(project.name);
       files.replaceWith(drawFiles(context, project, parts));
     });
@@ -146,7 +147,7 @@ function drawFile({ openFile }: ProjectsContext, project: ProjectInfo, file: Pro
   const row = el("div", "project-file-row");
   row.append(
     open,
-    menuButton(menu, `More for ${label}`, () => actions.designItems(project, file)),
+    menuButton(menu, m.projects_more_for({ name: label }), () => actions.designItems(project, file)),
   );
   return row;
 }
@@ -158,8 +159,8 @@ function drawFolds(context: ProjectsContext, card: HTMLElement, project: Project
   if (hooks.gitRow) settings.append(hooks.gitRow(project.name));
   const look = el("label", "project-look");
   look.append(
-    el("span", "codebase-label", "Look"),
-    lookSelect(project.look ?? null, (chosen) => void setLook(project.name, chosen)),
+    el("span", "codebase-label", m.projects_look()),
+    lookSelect(project.look ?? null, (chosen) => void setLook(project.name, chosen), m.projects_look_unset()),
   );
   settings.append(drawFramework(context, project), look, drawCodebase(context, project));
   if (hooks.openLive) settings.append(drawLiveApp(context, project));
@@ -183,8 +184,8 @@ function drawFolds(context: ProjectsContext, card: HTMLElement, project: Project
   };
   const toggles = el("div", "project-folds");
   toggles.append(
-    toggle("Settings", "settings", shown.settings, settings),
-    toggle("History", "history", shown.history, history, () => versions.fill(history, project.name)),
+    toggle(m.settings(), "settings", shown.settings, settings),
+    toggle(m.tab_history(), "history", shown.history, history, () => versions.fill(history, project.name)),
   );
   return [toggles, settings, history];
 }
@@ -193,8 +194,8 @@ function drawFolds(context: ProjectsContext, card: HTMLElement, project: Project
 export function frameworkSelect({ request, hooks, reload }: ProjectsContext, project: ProjectInfo): HTMLSelectElement {
   let current = project.framework ?? "mui";
   const select = el("select", "select select-xs project-framework");
-  select.setAttribute("aria-label", `Framework of ${project.name}`);
-  select.title = "The component framework the designs are built for";
+  select.setAttribute("aria-label", m.projects_framework_of({ project: project.name }));
+  select.title = m.projects_framework_title();
   for (const { id, label } of FRAMEWORKS) {
     const option = el("option", "", label);
     option.value = id;
@@ -212,11 +213,11 @@ export function frameworkSelect({ request, hooks, reload }: ProjectsContext, pro
     try {
       await setProjectFramework(project.name, framework, request);
       current = framework;
-      hooks.toast(`Framework of ${project.name} set to ${frameworkLabel(framework)}`, "success");
+      hooks.toast(m.projects_framework_set({ project: project.name, framework: frameworkLabel(framework) }), "success");
       await reload();
     } catch (cause) {
       select.value = current;
-      hooks.toast(`Could not change the framework: ${errorMessage(cause)}`, "error");
+      hooks.toast(m.projects_framework_failed({ error: errorMessage(cause) }), "error");
     } finally {
       select.disabled = false;
     }
@@ -226,7 +227,7 @@ export function frameworkSelect({ request, hooks, reload }: ProjectsContext, pro
 
 function drawFramework(context: ProjectsContext, project: ProjectInfo): HTMLElement {
   const row = el("div", "project-settings");
-  row.append(el("span", "codebase-label", "Framework"), frameworkSelect(context, project));
+  row.append(el("span", "codebase-label", m.settings_framework()), frameworkSelect(context, project));
   return row;
 }
 
@@ -237,30 +238,30 @@ function drawCodebase(context: ProjectsContext, { name, codebase }: ProjectInfo)
     const path = el("code", "codebase-path", codebase.path);
     path.title = codebase.path;
     value.append(path);
-    if (!codebase.exists) value.append(el("span", "codebase-missing", "missing"));
+    if (!codebase.exists) value.append(el("span", "codebase-missing", m.projects_codebase_missing()));
     const change = button("btn btn-link btn-xs", "", () => openCodebasePicker(context, name, codebase.path));
-    showGlyph(change, "pencil", "Change", "Choose another folder");
+    showGlyph(change, "pencil", m.projects_change(), m.projects_codebase_change());
     const disconnect = button("btn btn-link btn-error btn-xs", "", async () => {
       try {
         await disconnectCodebase(name, request);
-        hooks.toast(`Disconnected the codebase from ${name}`);
+        hooks.toast(m.projects_codebase_disconnected({ project: name }));
         await reload();
       } catch (cause) {
-        hooks.toast(`Could not disconnect: ${errorMessage(cause)}`, "error");
+        hooks.toast(m.projects_codebase_disconnect_failed({ error: errorMessage(cause) }), "error");
       }
     });
-    showGlyph(disconnect, "unlink", "Disconnect", "Disconnect the codebase");
+    showGlyph(disconnect, "unlink", m.track_disconnect(), m.projects_codebase_disconnect());
     const actions = el("span", "project-row-actions");
     actions.append(change, disconnect);
     value.append(actions);
   } else {
     value.append(
-      el("span", "codebase-none", "None connected"),
-      glyphButton("btn btn-link btn-xs", "link", "Connect codebase", "Connect codebase", () => openCodebasePicker(context, name, "")),
+      el("span", "codebase-none", m.projects_codebase_none()),
+      glyphButton("btn btn-link btn-xs", "link", m.projects_codebase_connect(), m.projects_codebase_connect(), () => openCodebasePicker(context, name, "")),
     );
   }
   const row = el("div", "project-codebase");
-  row.append(el("span", "codebase-label", "Codebase"), value);
+  row.append(el("span", "codebase-label", m.projects_codebase()), value);
   return row;
 }
 
@@ -278,14 +279,14 @@ function drawLiveApp({ request, hooks, reload }: ProjectsContext, { name, liveUr
   const edit = (): void => {
     const input = el("input", "input input-xs code-filter");
     Object.assign(input, { type: "text", placeholder: "http://localhost:3000", value: liveUrl ?? "", spellcheck: false });
-    input.setAttribute("aria-label", `Address of the running web app of ${name}`);
-    const submit = el("button", "btn btn-outline btn-xs", "Save");
+    input.setAttribute("aria-label", m.projects_live_address_of({ project: name }));
+    const submit = el("button", "btn btn-outline btn-xs", m.cmd_save());
     submit.type = "submit";
     const form = el("form", "project-live-form");
     form.append(
       input,
       submit,
-      glyphButton("btn btn-ghost btn-xs", "close", "Close", "Close", () => form.replaceWith(body)),
+      glyphButton("btn btn-ghost btn-xs", "close", m.close(), m.close(), () => form.replaceWith(body)),
     );
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -298,19 +299,19 @@ function drawLiveApp({ request, hooks, reload }: ProjectsContext, { name, liveUr
     const address = el("code", "codebase-path project-live-url", liveUrl);
     address.title = liveUrl;
     const change = button("btn btn-link btn-xs", "", edit);
-    showGlyph(change, "pencil", "Change the address");
+    showGlyph(change, "pencil", m.projects_live_change());
     body.append(
-      glyphButton("btn btn-outline btn-xs", "play", "Open live app", "Open live app", () => hooks.openLive?.(liveUrl)),
+      glyphButton("btn btn-outline btn-xs", "play", m.projects_live_open(), m.projects_live_open(), () => hooks.openLive?.(liveUrl)),
       address,
       change,
     );
   } else {
     body.append(
-      el("span", "codebase-none", "No address yet"),
-      glyphButton("btn btn-link btn-xs", "plus", "Add live app address", "Add live app address", edit),
+      el("span", "codebase-none", m.projects_live_none()),
+      glyphButton("btn btn-link btn-xs", "plus", m.projects_live_add(), m.projects_live_add(), edit),
     );
   }
   const row = el("div", "project-live");
-  row.append(el("span", "codebase-label", "Live app"), body);
+  row.append(el("span", "codebase-label", m.projects_live()), body);
   return row;
 }

@@ -2,6 +2,7 @@
 // selected one into the panel. Loading, empty and error states are handled
 // here so the panel never shows a blank box.
 
+import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox } from "../../ui/alert.ts";
 import { embeddedAssets } from "../../core/embedded.ts";
@@ -64,7 +65,7 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement): DocsView
       const embedded = embeddedAssets()?.docs;
       if (embedded) {
         const page = embedded.pages[slug];
-        if (page === undefined) throw new Error(`No page named "${slug}"`);
+        if (page === undefined) throw new Error(m.docs_page_missing({ page: slug }));
         article.innerHTML = renderMarkdown(page, { mermaid: renderMermaid });
         article.scrollTop = 0;
         return;
@@ -74,7 +75,7 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement): DocsView
       article.innerHTML = renderMarkdown(await response.text(), { mermaid: renderMermaid });
       article.scrollTop = 0;
     } catch (error) {
-      article.replaceChildren(alertBox("error", `Could not load "${slug}": ${errorMessage(error)}`));
+      article.replaceChildren(alertBox("error", m.docs_page_failed({ page: slug, error: errorMessage(error) })));
     }
   };
 
@@ -105,7 +106,7 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement): DocsView
       }
       if (entries.length === 0) {
         nav.replaceChildren();
-        note("No documentation yet.");
+        note(m.docs_empty());
         return;
       }
       renderNav();
@@ -113,12 +114,7 @@ export function createDocsView(nav: HTMLElement, article: HTMLElement): DocsView
     } catch (error) {
       entries = null;
       nav.replaceChildren();
-      article.replaceChildren(
-        alertBox(
-          "error",
-          `Could not load the documentation index: ${errorMessage(error)}. Start the editor with "bun run dev" so serve.ts can provide /api/docs.`,
-        ),
-      );
+      article.replaceChildren(alertBox("error", m.docs_failed({ error: errorMessage(error) })));
     }
   };
 

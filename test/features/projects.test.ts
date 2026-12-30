@@ -43,8 +43,8 @@ interface Call {
 
 function fakeFetch(calls: Call[], overrides: Record<string, () => Response> = {}): typeof fetch {
   const templates = [
-    { id: "blank", label: "Blank design", description: "An empty Home screen." },
-    { id: "egui-app", label: "Rust egui app", description: "A desktop window with a sidebar." },
+    { id: "blank", label: "Blank design", description: "An empty Home screen to start from." },
+    { id: "egui-app", label: "Rust egui app", description: "A desktop app window: top bar, sidebar and a page - ready for the Rust tab." },
   ];
   const payload = { root: "/workspace", templates, projects: [PROJECT, LINKED] };
   return (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -153,7 +153,10 @@ describe("projects view", () => {
     click(button(h.container, "New project"));
     const dialog = h.wizard() as HTMLElement;
     const cards = [...dialog.querySelectorAll<HTMLElement>(".template-card")];
-    expect(cards.map((card) => card.textContent)).toEqual(["Blank designAn empty Home screen.", "Rust egui appA desktop window with a sidebar."]);
+    expect(cards.map((card) => card.textContent)).toEqual([
+      "Blank designAn empty Home screen to start from.",
+      "Rust egui appA desktop app window: top bar, sidebar and a page - ready for the Rust tab.",
+    ]);
     expect(cards[0].getAttribute("aria-checked")).toBe("true");
 
     click(cards[1]);

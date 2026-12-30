@@ -1,5 +1,6 @@
 // The find and replace panel over the canvas.
 
+import { m } from "../../paraglide/messages.js";
 import { el } from "../../ui/dom.ts";
 import type { Toast } from "../../ui/alert.ts";
 import type { Editor } from "../../core/state.ts";
@@ -25,20 +26,20 @@ export interface FindView {
 }
 
 const KINDS: Array<{ id: FindKind; label: string; find: string; replace: string }> = [
-  { id: "text", label: "Text", find: "Find text", replace: "Replace with" },
-  { id: "name", label: "Layer names", find: "Find in layer names", replace: "Replace with" },
-  { id: "color", label: "Colors", find: "#4f6bf0 or @token", replace: "New color or @token" },
-  { id: "fontSize", label: "Font size", find: "16", replace: "New size" },
+  { id: "text", label: m.find_kind_text(), find: m.find_text(), replace: m.find_replace_with() },
+  { id: "name", label: m.find_kind_names(), find: m.find_names(), replace: m.find_replace_with() },
+  { id: "color", label: m.find_kind_colors(), find: m.find_color(), replace: m.find_new_color() },
+  { id: "fontSize", label: m.find_kind_size(), find: "16", replace: m.find_new_size() },
 ];
 const FIELD_LABELS: Record<FindMatch["field"], string> = {
-  text: "Text",
-  name: "Name",
-  fill: "Fill",
-  textColor: "Text color",
-  border: "Border",
-  fontSize: "Font size",
-  token: "Color token",
-  label: "Form label",
+  text: m.find_kind_text(),
+  name: m.find_field_name(),
+  fill: m.find_field_fill(),
+  textColor: m.find_field_text_color(),
+  border: m.find_field_border(),
+  fontSize: m.find_kind_size(),
+  token: m.find_field_token(),
+  label: m.find_field_label(),
 };
 const MAX_ROWS = 300;
 
@@ -48,7 +49,7 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
 
   const form = el("form");
   const kinds = el("select", "select select-sm");
-  kinds.setAttribute("aria-label", "What to find");
+  kinds.setAttribute("aria-label", m.find_kind());
   kinds.append(...KINDS.map((entry) => new Option(entry.label, entry.id)));
   const find = el("input", "input input-sm");
   const replacement = el("input", "input input-sm");
@@ -63,21 +64,21 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
     options.appendChild(wrap);
     return input;
   };
-  const matchCase = toggle("Match case");
-  const wholeWord = toggle("Whole words");
-  const inSelection = toggle("In selection");
+  const matchCase = toggle(m.find_match_case());
+  const wholeWord = toggle(m.find_whole_words());
+  const inSelection = toggle(m.find_in_selection());
   const colors = el("div", "find-colors");
   const status = el("span", "overview-summary");
   status.setAttribute("role", "status");
-  const replaceAll = el("button", "btn btn-primary btn-sm", "Replace all");
+  const replaceAll = el("button", "btn btn-primary btn-sm", m.find_replace_all());
   replaceAll.type = "submit";
   const makeToken = el("button", "btn btn-outline btn-sm");
   makeToken.type = "button";
-  showGlyph(makeToken, "token", "Make it a token", "Make it a token: defines a color token under the name in the second field and uses it everywhere");
+  showGlyph(makeToken, "token", m.find_make_token(), m.find_make_token_title());
   const close = el("button", "btn btn-ghost btn-sm");
   close.type = "button";
   close.id = "find-close";
-  showGlyph(close, "close", "Close find and replace", "Close");
+  showGlyph(close, "close", m.find_close(), m.close());
   const results = el("div", "find-results");
   const head = el("div", "find-head");
   head.append(kinds, status, close);
@@ -105,7 +106,7 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
     editor.update((doc) => {
       count = replaceMatches(doc, query(), replacement.value, only);
     });
-    hooks.toast(count === 1 ? "Replaced 1 value" : `Replaced ${count} values`, "success");
+    hooks.toast(m.find_replaced({ count }), "success");
   };
 
   /** Every color of the design, the most used first, to pick from. */
@@ -126,7 +127,7 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
         .map(([value, uses]) => {
           const swatch = el("button", "find-swatch");
           swatch.type = "button";
-          swatch.title = `${value}, used ${uses} times`;
+          swatch.title = m.find_color_uses({ color: value, count: uses });
           swatch.setAttribute("aria-label", swatch.title);
           swatch.setAttribute("aria-pressed", String(normalColor(find.value) === value));
           swatch.style.background = resolveColor(editor.doc, value);
@@ -153,7 +154,7 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
     inSelection.disabled = editor.selection.size === 0 && !inSelection.checked;
     renderColors();
     const matches = find.value ? findMatches(editor.doc, query()) : [];
-    status.textContent = find.value ? (matches.length === 1 ? "1 match" : `${matches.length} matches`) : "";
+    status.textContent = find.value ? m.find_matches({ count: matches.length }) : "";
     replaceAll.disabled = matches.length === 0;
     makeToken.classList.toggle("hidden", kind !== "color");
     makeToken.disabled = matches.length === 0 || find.value.trim().startsWith("@") || normalColor(find.value) === "none";
@@ -173,19 +174,15 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
         go.disabled = match.id === null;
         go.addEventListener("click", () => match.id && hooks.jump(match.id));
         const isFixed = isInCopy(editor.doc, match);
-        const one = glyphButton(
-          "btn btn-outline btn-xs",
-          "replace",
-          "Replace",
-          isFixed ? "Names inside a copy follow the main version" : "Replace this one",
-          () => replace(match),
+        const one = glyphButton("btn btn-outline btn-xs", "replace", m.find_replace_one(), isFixed ? m.find_replace_fixed() : m.find_replace_one_title(), () =>
+          replace(match),
         );
         one.disabled = isFixed;
         row.append(go, one);
         return row;
       }),
     );
-    if (matches.length > MAX_ROWS) results.appendChild(el("p", "empty-note", `and ${matches.length - MAX_ROWS} more`));
+    if (matches.length > MAX_ROWS) results.appendChild(el("p", "empty-note", m.find_more({ count: matches.length - MAX_ROWS })));
   };
 
   const hide = (): void => {
@@ -211,7 +208,7 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
     });
     find.value = `@${made.name}`;
     replacement.value = "";
-    hooks.toast(`@${made.name} is now used in ${made.count} places`, "success");
+    hooks.toast(m.find_made_token({ token: made.name, count: made.count }), "success");
     drawnFor = "";
     render();
   });

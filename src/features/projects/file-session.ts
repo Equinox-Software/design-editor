@@ -1,6 +1,7 @@
 // The project file a design belongs to: whether it has unsaved changes, saving
 // without overwriting somebody else's work, and noticing newer versions.
 
+import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import type { Toast } from "../../ui/alert.ts";
 import type { Editor, OpenFile } from "../../core/state.ts";
@@ -116,7 +117,7 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
   const opened: FileSession["opened"] = async (project, path, text, version) => {
     const doc = await parseProject(project, path, text);
     declined = null;
-    editor.replaceDoc(doc, { file: { project, path, version, saved: fingerprint(serializeDesign(doc)) }, label: "Opened design" });
+    editor.replaceDoc(doc, { file: { project, path, version, saved: fingerprint(serializeDesign(doc)) }, label: m.projects_opened_design() });
     setFile(editor.file);
     check();
   };
@@ -129,26 +130,26 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
     declined = null;
     check();
     hooks.saved(file.project);
-    if (!isQuiet) hooks.toast(`Saved ${file.project}/${file.path}${result.version ? ` · ${result.version.short}` : ""}`, "success");
+    if (!isQuiet) hooks.toast(m.projects_saved({ file: `${file.project}/${file.path}${result.version ? ` · ${result.version.short}` : ""}` }), "success");
     return true;
   };
 
   const resolve = async (file: OpenFile, isSaving: boolean): Promise<boolean> => {
     const current = await readProjectFile(file.project, file.path);
-    const answer = await ask(
-      "This file has a newer version",
-      `${file.path} was changed by someone else, or in another window, since you opened it. ${dirty || isSaving ? "You also have changes of your own." : ""}`,
-      [
-        { id: "compare", label: "Compare" },
-        { id: "theirs", label: "Open the newer one" },
-        ...(dirty || isSaving ? [{ id: "mine" as const, label: "Overwrite with mine", kind: "danger" as const }] : []),
-      ],
-    );
+    const answer = await ask(m.projects_newer(), `${m.projects_newer_text({ file: file.path })} ${dirty || isSaving ? m.projects_newer_own() : ""}`, [
+      { id: "compare", label: m.versions_compare() },
+      { id: "theirs", label: m.projects_newer_open() },
+      ...(dirty || isSaving ? [{ id: "mine" as const, label: m.projects_newer_overwrite(), kind: "danger" as const }] : []),
+    ]);
     if (answer === "compare")
-      hooks.compare("Your design and the newer file", { label: "Newer file", doc: parseDesign(current.text) }, { label: "Your design", doc: editor.doc });
+      hooks.compare(
+        m.projects_newer_compare(),
+        { label: m.projects_newer_file(), doc: parseDesign(current.text) },
+        { label: m.projects_newer_yours(), doc: editor.doc },
+      );
     if (answer === "theirs") {
       await opened(file.project, file.path, current.text, current.version);
-      hooks.toast("Opened the newer version - undo brings yours back");
+      hooks.toast(m.projects_newer_opened());
     }
     if (answer === "mine") return write(file, undefined);
     if (answer !== "theirs") declined = current.version;
@@ -165,7 +166,7 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
         throw cause;
       })
       .catch((cause: unknown) => {
-        hooks.toast(`Could not save: ${errorMessage(cause)}`, "error");
+        hooks.toast(m.projects_save_failed({ error: errorMessage(cause) }), "error");
         return false;
       })
       .finally(() => {
@@ -189,7 +190,7 @@ export function createFileSession(editor: Editor, hooks: FileSessionHooks): File
     if (!current || current.version === null || current.version === file.version || current.version === declined || editor.file !== file || busy) return;
     if (!dirty) {
       await opened(file.project, file.path, current.text, current.version);
-      hooks.toast(`${file.path} was changed - opened the newer version`);
+      hooks.toast(m.projects_newer_reloaded({ file: file.path }));
       return;
     }
     declined = current.version;

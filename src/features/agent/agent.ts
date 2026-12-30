@@ -18,9 +18,14 @@ export interface AgentResult {
   isUnknown?: boolean;
 }
 
-const HELP =
-  'I can add layers and screens, icons, delete, duplicate, make variants and states, link screens, style, stack, align and resize - try "add a button", "add icon mdi:home", "new screen Checkout" or "link to Home state loading".';
-const NEED_SELECTION = "Select something first.";
+const ALIGNED: Record<string, (inputs: { layers: string }) => string> = {
+  left: m.agent_aligned_left,
+  center: m.agent_aligned_center,
+  right: m.agent_aligned_right,
+  top: m.agent_aligned_top,
+  middle: m.agent_aligned_middle,
+  bottom: m.agent_aligned_bottom,
+};
 
 export interface StarterPrompt {
   id: string;
@@ -191,9 +196,7 @@ function unchanged(doc: DesignDoc, reply: string): AgentResult {
   return { reply, doc, changedIds: [] };
 }
 
-function plural(count: number, word: string): string {
-  return `${count} ${word}${count === 1 ? "" : "s"}`;
-}
+const layerCount = ({ length }: ArrayLike<unknown>): string => m.count_layers({ count: length });
 
 /** Existing nodes for the given selection ids, in selection order. */
 function selectedNodes(doc: DesignDoc, selection: string[]): DesignNode[] {
@@ -304,7 +307,7 @@ function cleanPhrase(rest: string): string {
 export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): AgentResult {
   const input = prompt.trim();
   const text = input.toLowerCase();
-  if (!text) return unchanged(doc, HELP);
+  if (!text) return unchanged(doc, m.agent_help());
 
   // Starter prompts: one-click requests for responsive layouts, contrast, names and empty states.
   if (/\bfix\b.*\bcontrast\b|\bcontrast\b.*\bfix\b/.test(text)) {
@@ -315,14 +318,8 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
     );
     const changed = new Set<string>();
     for (const { nodeId, fix } of findings) if (applyCheckFix(work, nodeId!, fix!)) changed.add(fix!.kind === "backdrop-color" ? fix!.layerId : nodeId!);
-    if (changed.size === 0)
-      return unchanged(
-        doc,
-        allowed.size > 0
-          ? "No contrast issues on the selection - it already meets WCAG AA."
-          : "No contrast issues found - the text and icons already meet WCAG AA.",
-      );
-    return { reply: `Fixed contrast on ${plural(changed.size, "layer")}.`, doc: work, changedIds: [...changed] };
+    if (changed.size === 0) return unchanged(doc, allowed.size > 0 ? m.agent_contrast_fine_selection() : m.agent_contrast_fine());
+    return { reply: m.agent_contrast_fixed({ layers: m.count_layers({ count: changed.size }) }), doc: work, changedIds: [...changed] };
   }
   if (/\brename\b.*\bmeaningfully\b/.test(text)) {
     const work = structuredClone(doc);
@@ -354,13 +351,13 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
       node.name = candidate;
       changed.add(node.id);
     }
-    if (changed.size === 0) return unchanged(doc, "Every layer already has a meaningful name.");
-    return { reply: `Renamed ${plural(changed.size, "layer")} with clearer names.`, doc: work, changedIds: [...changed] };
+    if (changed.size === 0) return unchanged(doc, m.agent_names_fine());
+    return { reply: m.agent_names_changed({ layers: m.count_layers({ count: changed.size }) }), doc: work, changedIds: [...changed] };
   }
   if (/\bresponsive\b/.test(text)) {
     const work = structuredClone(doc);
     const frame = responsiveTarget(work, selection);
-    if (!frame) return unchanged(doc, "Add a screen or select a frame first.");
+    if (!frame) return unchanged(doc, m.agent_responsive_need());
     const changed: string[] = [];
     const visit = (parent: DesignNode): void => {
       for (const child of parent.children) {
@@ -373,9 +370,9 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
       }
     };
     visit(frame);
-    if (changed.length === 0) return unchanged(doc, `"${frame.name}" is already responsive.`);
+    if (changed.length === 0) return unchanged(doc, m.agent_responsive_fine({ name: frame.name }));
     return {
-      reply: `Made "${frame.name}" responsive with resize rules on ${plural(changed.length, "layer")}.`,
+      reply: m.agent_responsive_done({ name: frame.name, layers: layerCount(changed) }),
       doc: work,
       changedIds: [frame.id, ...changed],
     };
@@ -385,10 +382,10 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
     let frame = responsiveTarget(work, selection);
     if (!frame) {
       frame = addScreen(work, "Empty");
-      if (!frame) return unchanged(doc, "Could not add a screen for the empty state.");
+      if (!frame) return unchanged(doc, m.agent_empty_failed());
     }
     const empty = emptyStateInto(work, frame);
-    return { reply: `Added an empty state to "${frame.name}".`, doc: work, changedIds: [empty.id, ...empty.children.map((child) => child.id)] };
+    return { reply: m.agent_empty_done({ name: frame.name }), doc: work, changedIds: [empty.id, ...empty.children.map((child) => child.id)] };
   }
 
   // Create: "add a button", "add a card", "add text <phrase>", "add a title".
@@ -397,13 +394,13 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
       const work = structuredClone(doc);
       const node = makeButton();
       placeRoot(work, node);
-      return { reply: "Added a button to the canvas.", doc: work, changedIds: [node.id] };
+      return { reply: m.agent_added_button(), doc: work, changedIds: [node.id] };
     }
     if (/\bcard\b/.test(text)) {
       const work = structuredClone(doc);
       const node = makeCard();
       placeRoot(work, node);
-      return { reply: "Added a card to the canvas.", doc: work, changedIds: [node.id] };
+      return { reply: m.agent_added_card(), doc: work, changedIds: [node.id] };
     }
     const iconMatch = /\b(?:add|create|insert)\s+(?:an?\s+)?icon\b\s*(.*)$/i.exec(input);
     if (iconMatch) {
@@ -411,7 +408,7 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
       const work = structuredClone(doc);
       const node = createNode("icon", { name: iconName(ref), icon: ref });
       placeRoot(work, node);
-      return { reply: `Added icon "${iconLabel(ref)}".`, doc: work, changedIds: [node.id] };
+      return { reply: m.agent_added_icon({ icon: iconLabel(ref) }), doc: work, changedIds: [node.id] };
     }
     const textMatch = /\b(?:add|create|insert)\s+(?:a\s+)?text\b([\s\S]*)$/i.exec(input);
     if (textMatch) {
@@ -420,7 +417,7 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
       const node = makeText(phrase);
       placeRoot(work, node);
       return {
-        reply: phrase ? `Added text "${phrase}".` : "Added a text layer.",
+        reply: phrase ? m.agent_added_text({ text: phrase }) : m.agent_added_text_layer(),
         doc: work,
         changedIds: [node.id],
       };
@@ -429,23 +426,23 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
       const work = structuredClone(doc);
       const node = makeTitle();
       placeRoot(work, node);
-      return { reply: "Added a title.", doc: work, changedIds: [node.id] };
+      return { reply: m.agent_added_title(), doc: work, changedIds: [node.id] };
     }
   }
 
   // Icon: "icon mui Home outlined" or "icon mdi:home" sets the selection.
   const iconSet = /^icon\s+(.+)$/i.exec(input);
   if (iconSet) {
-    if (selection.length === 0) return unchanged(doc, NEED_SELECTION);
+    if (selection.length === 0) return unchanged(doc, m.agent_need_selection());
     const ref = parseIconRef(iconSet[1]);
-    if (!ref) return unchanged(doc, 'Which icon? Try "icon mui Home" or "icon mdi:home".');
+    if (!ref) return unchanged(doc, m.agent_icon_which());
     const work = structuredClone(doc);
     const targets = selectedNodes(work, selection);
     for (const node of targets) {
       node.icon = ref;
       node.name = iconName(ref);
     }
-    return { reply: `Set ${plural(targets.length, "layer")} to ${iconLabel(ref)}.`, doc: work, changedIds: targets.map((node) => node.id) };
+    return { reply: m.agent_icon_set({ layers: layerCount(targets), icon: iconLabel(ref) }), doc: work, changedIds: targets.map((node) => node.id) };
   }
 
   // Screens: "new screen <name>" adds a root frame (screens are root frames).
@@ -454,15 +451,15 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
     const work = structuredClone(doc);
     const name = cleanPhrase(newScreen[1]);
     const frame = addScreen(work, name);
-    if (!frame) return unchanged(doc, `There is already a screen "${name}".`);
-    return { reply: `Added screen "${frame.name}".`, doc: work, changedIds: [frame.id] };
+    if (!frame) return unchanged(doc, m.agent_screen_exists({ name }));
+    return { reply: m.agent_screen_added({ name: frame.name }), doc: work, changedIds: [frame.id] };
   }
 
   // States: "add state <name>" duplicates the selected root frame as another
   // state of the same screen.
   const addState = /\b(?:add|new)\s+state\s+(.+)$/i.exec(input);
   if (addState) {
-    if (selection.length === 0) return unchanged(doc, NEED_SELECTION);
+    if (selection.length === 0) return unchanged(doc, m.agent_need_selection());
     const state = cleanPhrase(addState[1]);
     const work = structuredClone(doc);
     const created: string[] = [];
@@ -470,14 +467,14 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
       const copy = addScreenState(work, source.id, state);
       if (copy) created.push(copy.id);
     }
-    if (created.length === 0) return unchanged(doc, `Every selected screen already has a "${state}" state.`);
-    return { reply: `Added ${plural(created.length, "state variant")}.`, doc: work, changedIds: created };
+    if (created.length === 0) return unchanged(doc, m.agent_state_exists({ state }));
+    return { reply: m.agent_state_added({ count: created.length }), doc: work, changedIds: created };
   }
 
   // Link: "link to <screen> [state <name>]" points the selection at a screen.
   const linkMatch = /\blink\b(?:\s+(?:selection|it|them))?\s+to\s+(.+)$/i.exec(input);
   if (linkMatch) {
-    if (selection.length === 0) return unchanged(doc, NEED_SELECTION);
+    if (selection.length === 0) return unchanged(doc, m.agent_need_selection());
     let target = cleanPhrase(linkMatch[1]);
     let state: string | undefined;
     const linkState = /\b(?:in\s+)?state\s+(.+)$/i.exec(target);
@@ -485,12 +482,12 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
       state = cleanPhrase(linkState[1]);
       target = target.slice(0, linkState.index).trim();
     }
-    if (!target) return unchanged(doc, 'Tell me where to link: "link to Home" or "link to Home state loading".');
+    if (!target) return unchanged(doc, m.agent_link_where());
     const work = structuredClone(doc);
     const targets = selectedNodes(work, selection);
     for (const node of targets) node.link = state ? { screen: target, state } : { screen: target };
     return {
-      reply: `Linked ${plural(targets.length, "layer")} to ${target}${state ? ` · ${state}` : ""}.`,
+      reply: m.agent_link_done({ layers: layerCount(targets), target: `${target}${state ? ` · ${state}` : ""}` }),
       doc: work,
       changedIds: targets.map((node) => node.id),
     };
@@ -499,19 +496,19 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
   // Start: "start screen" marks the selected root frame as the entry point.
   if (/\b(?:start|mark)\b.*\bscreen\b/i.test(text) && !/\bstate\b/i.test(text)) {
     const roots = selectedNodes(doc, selection).filter((node) => doc.root.includes(node));
-    if (roots.length === 0) return unchanged(doc, "Select a root frame to make it the start screen.");
+    if (roots.length === 0) return unchanged(doc, m.agent_start_need());
     const work = structuredClone(doc);
     for (const frame of work.root) if (frame.screen?.start) frame.screen.start = false;
     const target = findNode(work.root, roots[0].id)!;
     target.screen = { ...target.screen, start: true };
-    return { reply: `Marked "${target.name}" as the start screen.`, doc: work, changedIds: [target.id] };
+    return { reply: m.agent_start_done({ name: target.name }), doc: work, changedIds: [target.id] };
   }
 
   // State: "state loading" sets the state of the selected root frame.
   const stateMatch = /^(?:set\s+)?state\s+(.+)$/i.exec(input);
   if (stateMatch) {
     const roots = selectedNodes(doc, selection).filter((node) => doc.root.includes(node));
-    if (roots.length === 0) return unchanged(doc, "Select a root frame to set its screen state.");
+    if (roots.length === 0) return unchanged(doc, m.agent_state_need());
     const state = cleanPhrase(stateMatch[1]);
     const work = structuredClone(doc);
     const targets = roots.map((node) => findNode(work.root, node.id)!);
@@ -519,20 +516,20 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
       node.screen = { ...node.screen, state };
       if (node.screen.id === undefined) node.screen.id = screenIdOf(node);
     }
-    return { reply: `Set state "${state}" on ${plural(targets.length, "screen")}.`, doc: work, changedIds: targets.map((node) => node.id) };
+    return { reply: m.agent_state_set({ state, screens: m.count_screens({ count: targets.length }) }), doc: work, changedIds: targets.map((node) => node.id) };
   }
 
   // Rename captures arbitrary words, so it runs before the verb commands.
   const renameMatch = /\brename\b\s*(?:to\s+|it\s+)?(.+)$/i.exec(input);
   if (renameMatch) {
-    if (selectedNodes(doc, selection).length === 0) return unchanged(doc, NEED_SELECTION);
+    if (selectedNodes(doc, selection).length === 0) return unchanged(doc, m.agent_need_selection());
     const name = renameMatch[1].trim().replace(/^["']|["']$/g, "");
-    if (!name) return unchanged(doc, HELP);
+    if (!name) return unchanged(doc, m.agent_help());
     const work = structuredClone(doc);
     const targets = selectedNodes(work, selection);
     for (const node of targets) node.name = name;
     return {
-      reply: targets.length === 1 ? `Renamed the layer to "${name}".` : `Renamed ${plural(targets.length, "layer")} to "${name}".`,
+      reply: targets.length === 1 ? m.agent_renamed_one({ name }) : m.agent_renamed({ layers: layerCount(targets), name }),
       doc: work,
       changedIds: targets.map((node) => node.id),
     };
@@ -540,18 +537,18 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
 
   // Delete: "delete" / "remove" the selection, including subtrees.
   if (/\b(?:delete|remove)\b/.test(text)) {
-    if (selectedNodes(doc, selection).length === 0) return unchanged(doc, NEED_SELECTION);
+    if (selectedNodes(doc, selection).length === 0) return unchanged(doc, m.agent_need_selection());
     const work = structuredClone(doc);
     let removed = 0;
     for (const id of selection) {
       if (removeNode(work, id)) removed += 1;
     }
-    return { reply: `Deleted ${plural(removed, "layer")}.`, doc: work, changedIds: [] };
+    return { reply: m.agent_deleted({ layers: m.count_layers({ count: removed }) }), doc: work, changedIds: [] };
   }
 
   // Stack: wrap selected root-level nodes in a layout frame.
   if (/\bstack\b/.test(text)) {
-    if (selection.length === 0) return unchanged(doc, NEED_SELECTION);
+    if (selection.length === 0) return unchanged(doc, m.agent_need_selection());
     const dir: "row" | "column" = /\brow\b|\bhorizontal\b/.test(text) ? "row" : "column";
     const gapMatch = /\bgap\s+(\d+)/.exec(text);
     const padMatch = /\b(?:pad|padding)\s+(\d+)/.exec(text);
@@ -560,7 +557,7 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
     const work = structuredClone(doc);
     const ids = new Set(selection);
     const picked = work.root.filter((node) => ids.has(node.id));
-    if (picked.length === 0) return unchanged(doc, "Select top-level layers to stack.");
+    if (picked.length === 0) return unchanged(doc, m.agent_stack_need());
     const index = work.root.findIndex((node) => ids.has(node.id));
     const minX = Math.min(...picked.map((node) => node.x));
     const minY = Math.min(...picked.map((node) => node.y));
@@ -591,7 +588,7 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
     });
     work.root.splice(Math.min(index, work.root.length), 0, frame);
     return {
-      reply: `Stacked ${plural(picked.length, "layer")} in a ${dir}.`,
+      reply: (dir === "row" ? m.agent_stacked_row : m.agent_stacked_column)({ layers: layerCount(picked) }),
       doc: work,
       changedIds: [frame.id],
     };
@@ -601,8 +598,8 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
   const alignMatch = /\balign\s+(left|center|right|top|middle|bottom)\b/i.exec(text);
   if (alignMatch) {
     const nodes = selectedNodes(doc, selection);
-    if (nodes.length === 0) return unchanged(doc, NEED_SELECTION);
-    if (nodes.length < 2) return unchanged(doc, "Select at least two layers to align.");
+    if (nodes.length === 0) return unchanged(doc, m.agent_need_selection());
+    if (nodes.length < 2) return unchanged(doc, m.agent_align_need());
     const mode = alignMatch[1].toLowerCase();
     const work = structuredClone(doc);
     const targets = selectedNodes(work, selection);
@@ -619,7 +616,7 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
       else node.y = Math.round((minY + maxY) / 2 - node.h / 2);
     }
     return {
-      reply: `Aligned ${plural(targets.length, "layer")} ${mode}.`,
+      reply: ALIGNED[mode]({ layers: layerCount(targets) }),
       doc: work,
       changedIds: targets.map((node) => node.id),
     };
@@ -628,7 +625,7 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
   // Resize: "make wider by 40" / "make taller by 40".
   const resizeMatch = /\b(?:make\s+)?(wider|taller)\b(?:\s+by)?\s+(\d+)/i.exec(input);
   if (resizeMatch) {
-    if (selectedNodes(doc, selection).length === 0) return unchanged(doc, NEED_SELECTION);
+    if (selectedNodes(doc, selection).length === 0) return unchanged(doc, m.agent_need_selection());
     const amount = Number(resizeMatch[2]);
     const dimension = resizeMatch[1].toLowerCase();
     const work = structuredClone(doc);
@@ -638,7 +635,7 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
       else node.h += amount;
     }
     return {
-      reply: `Made ${plural(targets.length, "layer")} ${amount}px ${dimension}.`,
+      reply: (dimension === "wider" ? m.agent_wider : m.agent_taller)({ layers: layerCount(targets), amount }),
       doc: work,
       changedIds: targets.map((node) => node.id),
     };
@@ -647,13 +644,13 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
   // Radius: "radius to 12" / "round 12".
   const radiusMatch = /\b(?:radius|corner|round(?:ed)?)\b\s*(?:to\s+)?(\d+(?:\.\d+)?)/i.exec(input);
   if (radiusMatch) {
-    if (selectedNodes(doc, selection).length === 0) return unchanged(doc, NEED_SELECTION);
+    if (selectedNodes(doc, selection).length === 0) return unchanged(doc, m.agent_need_selection());
     const radius = Number(radiusMatch[1]);
     const work = structuredClone(doc);
     const targets = selectedNodes(work, selection);
     for (const node of targets) node.radius = radius;
     return {
-      reply: `Rounded ${plural(targets.length, "layer")} to ${radius}.`,
+      reply: m.agent_rounded({ layers: layerCount(targets), radius }),
       doc: work,
       changedIds: targets.map((node) => node.id),
     };
@@ -662,13 +659,13 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
   // Fill: "fill to #RRGGBB", "fill @token", "background #...".
   const fillMatch = /\b(?:fill|background|bg)\b\s*(?:to|:|=)?\s*(#[0-9a-f]{3,8}|@[\w.-]+|none)\b/i.exec(input);
   if (fillMatch) {
-    if (selectedNodes(doc, selection).length === 0) return unchanged(doc, NEED_SELECTION);
+    if (selectedNodes(doc, selection).length === 0) return unchanged(doc, m.agent_need_selection());
     const value = fillMatch[1];
     const work = structuredClone(doc);
     const targets = selectedNodes(work, selection);
     for (const node of targets) node.fill = value;
     return {
-      reply: targets.length === 1 ? `Set fill to ${value}.` : `Set fill to ${value} on ${plural(targets.length, "layer")}.`,
+      reply: targets.length === 1 ? m.agent_filled_one({ color: value }) : m.agent_filled({ color: value, layers: layerCount(targets) }),
       doc: work,
       changedIds: targets.map((node) => node.id),
     };
@@ -677,7 +674,7 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
   // Opacity: "opacity 0.5" (a bare number above 1 is read as a percentage).
   const opacityMatch = /\bopacity\b\s*(?:to|:|=)?\s*(\d*\.?\d+)\s*(%?)/i.exec(input);
   if (opacityMatch) {
-    if (selectedNodes(doc, selection).length === 0) return unchanged(doc, NEED_SELECTION);
+    if (selectedNodes(doc, selection).length === 0) return unchanged(doc, m.agent_need_selection());
     let value = Number(opacityMatch[1]);
     if (opacityMatch[2] === "%" || value > 1) value /= 100;
     value = Math.min(1, Math.max(0, value));
@@ -685,7 +682,7 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
     const targets = selectedNodes(work, selection);
     for (const node of targets) node.opacity = value;
     return {
-      reply: `Set opacity to ${value}.`,
+      reply: m.agent_opacity({ value }),
       doc: work,
       changedIds: targets.map((node) => node.id),
     };
@@ -694,7 +691,7 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
   // Variants: "<n> variants" (default 3) laid out in a row with a 24px gap.
   const variantMatch = /\b(?:(\d+)\s+)?variants?\b/i.exec(input);
   if (variantMatch) {
-    if (selectedNodes(doc, selection).length === 0) return unchanged(doc, NEED_SELECTION);
+    if (selectedNodes(doc, selection).length === 0) return unchanged(doc, m.agent_need_selection());
     const count = Math.min(10, Math.max(1, variantMatch[1] ? Number(variantMatch[1]) : 3));
     const work = structuredClone(doc);
     const targets = selectedNodes(work, selection);
@@ -713,12 +710,12 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
         created.push(copy.id);
       }
     }
-    return { reply: `Created ${plural(created.length, "variant")}.`, doc: work, changedIds: created };
+    return { reply: m.agent_variants({ count: created.length }), doc: work, changedIds: created };
   }
 
   // Duplicate: clone each selected node, offset by 16,16, right after the original.
   if (/\b(?:duplicate|copy)\b/.test(text)) {
-    if (selectedNodes(doc, selection).length === 0) return unchanged(doc, NEED_SELECTION);
+    if (selectedNodes(doc, selection).length === 0) return unchanged(doc, m.agent_need_selection());
     const work = structuredClone(doc);
     const created: string[] = [];
     for (const id of selection) {
@@ -733,8 +730,8 @@ export function runAgent(prompt: string, doc: DesignDoc, selection: string[]): A
       insertNode(work, copy, parent ? parent.id : null, index + 1);
       created.push(copy.id);
     }
-    return { reply: `Duplicated ${plural(created.length, "layer")}.`, doc: work, changedIds: created };
+    return { reply: m.agent_duplicated({ layers: layerCount(created) }), doc: work, changedIds: created };
   }
 
-  return { ...unchanged(doc, HELP), isUnknown: true };
+  return { ...unchanged(doc, m.agent_help()), isUnknown: true };
 }

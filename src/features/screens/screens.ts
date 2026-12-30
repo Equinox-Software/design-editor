@@ -1,5 +1,6 @@
 // The screens of the app, and how they lead to each other.
 
+import { m } from "../../paraglide/messages.js";
 import { showsShortcuts } from "../../ui/shortcut-label.ts";
 import { addScreen, addScreenState, flowOf, flowToJson, flowToMermaid, screenOfNode } from "../../core/flow.ts";
 import type { Editor } from "../../core/state.ts";
@@ -65,8 +66,8 @@ const LEAST_MAP_SCALE = 0.9;
 type FlowChart = "map" | "bpmn";
 const CHART_KEY = "slate.flow-chart";
 const CHARTS: ReadonlyArray<{ id: FlowChart; label: string; title: string }> = [
-  { id: "map", label: "Map", title: "Screens and what leads where" },
-  { id: "bpmn", label: "BPMN 2.0", title: "The screens as a business process" },
+  { id: "map", label: m.screens_map(), title: m.screens_chart_map_title() },
+  { id: "bpmn", label: m.screens_bpmn(), title: m.screens_chart_bpmn_title() },
 ];
 const flowChart = (): FlowChart => (safeLocalStorage()?.getItem(CHART_KEY) === "bpmn" ? "bpmn" : "map");
 
@@ -74,7 +75,7 @@ const flowChart = (): FlowChart => (safeLocalStorage()?.getItem(CHART_KEY) === "
 function chartSwitch(onChange: () => void): HTMLElement {
   const group = el("div", "seg flow-chart-switch");
   group.setAttribute("role", "group");
-  group.setAttribute("aria-label", "Chart");
+  group.setAttribute("aria-label", m.screens_chart());
   for (const { id, label, title } of CHARTS) {
     const isActive = flowChart() === id;
     const button = el("button", isActive ? "active" : "");
@@ -144,8 +145,8 @@ export function renderScreens(
   const actions = bar ?? container.appendChild(el("div", "screens-actions"));
   actions.replaceChildren();
   actions.appendChild(
-    addForm("add-screen", "New screen name", "Add screen", (name) => {
-      if (report.screens.some((screen) => screen.id === name)) return `There is already a screen "${name}"`;
+    addForm("add-screen", m.screens_add_name(), m.screens_add(), (name) => {
+      if (report.screens.some((screen) => screen.id === name)) return m.screens_exists({ name });
       let created = "";
       editor.update((doc) => {
         created = addScreen(doc, name)?.id ?? "";
@@ -158,17 +159,17 @@ export function renderScreens(
   );
 
   if (report.screens.length === 0) {
-    container.appendChild(emptyState("screen", "No screens yet", "Every root frame is a screen. Add one here or draw a frame on the canvas."));
+    container.appendChild(emptyState("screen", m.screens_empty_title(), m.screens_empty()));
     return;
   }
 
   const action = (icon: Glyph, label: string, run: () => void): HTMLButtonElement => glyphButton("btn btn-outline btn-sm", icon, label, label, run);
   const exports =
     chart === "bpmn"
-      ? [action("download", "Download .bpmn", () => onDownload(`${editor.doc.name || "design"}.bpmn`, bpmnXml(map, editor.doc.name)))]
+      ? [action("download", m.screens_download_bpmn(), () => onDownload(`${editor.doc.name || "design"}.bpmn`, bpmnXml(map, editor.doc.name)))]
       : [
-          action("copy", "Copy Mermaid", () => onCopy(flowToMermaid(report), "Mermaid")),
-          action("code", "Copy JSON", () => onCopy(`${JSON.stringify(flowToJson(report), null, 2)}\n`, "flow JSON")),
+          action("copy", m.screens_copy_mermaid(), () => onCopy(flowToMermaid(report), "Mermaid")),
+          action("code", m.screens_copy_json(), () => onCopy(`${JSON.stringify(flowToJson(report), null, 2)}\n`, m.screens_flow_json())),
         ];
   const redraw = (): void => {
     renderScreens(editor, container, onJump, onCopy, onExportImage, onDownload, bar);
@@ -181,7 +182,7 @@ export function renderScreens(
   mapWrap.innerHTML = drawn.svg;
   const svg = mapWrap.querySelector("svg")!;
   svg.setAttribute("role", "group");
-  svg.setAttribute("aria-label", chart === "bpmn" ? "The screens as a BPMN process" : "Map of the screens");
+  svg.setAttribute("aria-label", chart === "bpmn" ? m.screens_bpmn_label() : m.screens_map_label());
   Object.assign(svg.style, { width: `clamp(${Math.round(drawn.w * LEAST_MAP_SCALE)}px, 100%, ${drawn.w}px)`, height: "auto" });
   svg.querySelectorAll<SVGGElement>("[data-screen]").forEach((group) => {
     const { id, kind, frameId } = map.screens[Number(group.dataset.screen)];
@@ -191,7 +192,7 @@ export function renderScreens(
     group.dataset.frame = frameId ?? report.screens.find((screen) => screen.id === id)!.frames[0];
     group.setAttribute("tabindex", "0");
     group.setAttribute("role", "button");
-    group.setAttribute("aria-label", `Go to ${id}`);
+    group.setAttribute("aria-label", m.screens_go_to({ screen: id }));
     const jump = (): void => onJump(group.dataset.frame!);
     group.addEventListener("click", jump);
     group.addEventListener("keydown", (event) => {
@@ -204,7 +205,7 @@ export function renderScreens(
   container.appendChild(mapWrap);
 
   if (report.edges.length === 0) {
-    const how = showsShortcuts() ? "Select a layer and press L to link it to a screen." : "Select a layer and pick a screen under Link in the edit panel.";
+    const how = showsShortcuts() ? m.screens_link_key() : m.screens_link_touch();
     container.appendChild(el("div", "flow-hint", how));
   }
 
@@ -222,7 +223,7 @@ export function renderScreens(
     title.addEventListener("click", () => onJump(screen.frames[0]));
     const exportAll = el("button", "btn btn-outline btn-sm screen-export");
     exportAll.type = "button";
-    showGlyph(exportAll, "image", "Export image", "Export every state side by side as one PNG");
+    showGlyph(exportAll, "image", m.screens_export_image(), m.screens_export_image_title());
     exportAll.addEventListener("click", () =>
       onExportImage(
         screen.states.flatMap((state) =>
@@ -243,11 +244,11 @@ export function renderScreens(
       const chip = el("button", `state-chip${state.name === "default" ? " default" : ""}`);
       chip.type = "button";
       chip.textContent = `${state.name}${state.frameIds.length > 1 ? ` ×${state.frameIds.length}` : ""}`;
-      chip.title = `Show ${screen.id} · ${state.name}`;
+      chip.title = m.screens_state_show({ screen: screen.id, state: state.name });
       chip.addEventListener("click", () => onJump(state.frameIds[0]));
       const exportState = el("button", "state-export");
       exportState.type = "button";
-      showGlyph(exportState, "image", `Export ${screen.id} ${state.name} as an image`);
+      showGlyph(exportState, "image", m.screens_state_export({ screen: screen.id, state: state.name }));
       exportState.addEventListener("click", () =>
         onExportImage(
           state.frameIds.map((frameId, index) => ({
@@ -261,9 +262,9 @@ export function renderScreens(
       states.appendChild(row);
     }
     states.appendChild(
-      addForm("add-state", "New state", "Add state", (state) => {
-        if (!state) return "Name the state, e.g. error or loading";
-        if (screen.states.some((entry) => entry.name === state)) return `${screen.id} already has a state "${state}"`;
+      addForm("add-state", m.screens_add_state_name(), m.screens_add_state(), (state) => {
+        if (!state) return m.screens_state_missing();
+        if (screen.states.some((entry) => entry.name === state)) return m.screens_state_exists({ screen: screen.id, state });
         let created = "";
         editor.update((doc) => {
           created = addScreenState(doc, screen.frames[0], state)?.id ?? "";
@@ -286,7 +287,7 @@ export function renderScreens(
   if (report.issues.length > 0) {
     const issues = el("section", "flow-issues");
     const head = el("div", "overview-head");
-    head.textContent = "Issues";
+    head.textContent = m.screens_issues();
     issues.appendChild(head);
     for (const issue of report.issues) {
       const row = el("button", `flow-issue ${issue.severity}`);

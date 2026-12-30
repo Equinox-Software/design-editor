@@ -26,7 +26,7 @@ export function createTaskList(editor: Editor, container: HTMLElement, host: Tas
     const tasks = tasksOf(editor.doc);
     container.classList.toggle("hidden", tasks.length === 0);
     if (tasks.length === 0) return;
-    const what = tasks.length === 1 ? m.agent_task_word() : `${tasks.length} ${m.agent_tasks_word().toLowerCase()}`;
+    const what = m.agent_task_label({ count: tasks.length });
     const describe = (): string => {
       const file = editor.file ? `${editor.file.project}/${editor.file.path}` : undefined;
       return describeLayers(

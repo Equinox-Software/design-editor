@@ -1,5 +1,6 @@
 // The styles of the element picked in the live page, and the list of all changes.
 
+import { m } from "../../paraglide/messages.js";
 import { LIVE_STYLE_GROUPS, type LiveElementInfo, type LiveOverride } from "../../shared/live-protocol.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
 
@@ -62,7 +63,7 @@ export function createStylePanel(
     if (applied.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-note";
-      empty.textContent = "No changes yet - edit a style to see it here.";
+      empty.textContent = m.live_no_changes();
       elements.overrides.appendChild(empty);
       return;
     }
@@ -88,7 +89,7 @@ export function createStylePanel(
         remove.type = "button";
         remove.className = "live-clear";
         remove.textContent = "×";
-        remove.title = "Remove this change";
+        remove.title = m.live_change_remove();
         remove.addEventListener("click", () => changes.clear(override.prop, override.selector));
         chip.append(declaration, remove);
         group.appendChild(chip);
@@ -126,7 +127,7 @@ export function createStylePanel(
     clear.type = "button";
     clear.className = "live-clear";
     clear.textContent = "×";
-    clear.title = `Clear ${prop}`;
+    clear.title = m.live_style_clear({ property: prop });
     clear.classList.toggle("hidden", !override);
     clear.addEventListener("click", () => changes.clear(prop, selection?.info.selector));
     row.appendChild(clear);
@@ -137,7 +138,7 @@ export function createStylePanel(
     elements.controls.replaceChildren();
     rows.clear();
     if (!selection) {
-      elements.selection.textContent = "Click an element in the page to edit it.";
+      elements.selection.textContent = m.live_selection_hint();
       return;
     }
     const { info, styles } = selection;
@@ -173,19 +174,19 @@ export function createStylePanel(
     const propInput = document.createElement("input");
     propInput.className = "input input-xs";
     propInput.type = "text";
-    propInput.placeholder = "property";
+    propInput.placeholder = m.live_property();
     propInput.spellcheck = false;
-    propInput.setAttribute("aria-label", "CSS property");
+    propInput.setAttribute("aria-label", m.live_property_label());
     const valueInput = document.createElement("input");
     valueInput.className = "input input-xs";
     valueInput.type = "text";
-    valueInput.placeholder = "value";
+    valueInput.placeholder = m.live_value();
     valueInput.spellcheck = false;
-    valueInput.setAttribute("aria-label", "CSS value");
+    valueInput.setAttribute("aria-label", m.live_value_label());
     const add = document.createElement("button");
     add.type = "submit";
     add.className = "btn btn-outline btn-xs";
-    showGlyph(add, "check", "Set");
+    showGlyph(add, "check", m.live_style_set());
     custom.addEventListener("submit", (event) => {
       event.preventDefault();
       const prop = propInput.value.trim();

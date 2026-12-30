@@ -1,6 +1,7 @@
 // Pushing the versions of a project to a git provider: the line in the project
 // panel, the dialog that sets it up, and the push after a save.
 
+import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { createDialog } from "../../ui/dialog.ts";
 import { el } from "../../ui/dom.ts";
@@ -40,7 +41,6 @@ export interface GitHooks {
 
 const AUTO_PUSH_DELAY = 5000;
 
-const versions = (count: number): string => `${count} ${count === 1 ? "version" : "versions"}`;
 const remoteUrl = (project: string, action = ""): string => projectUrl(project, `/remote${action}`);
 
 export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): GitView {
@@ -76,12 +76,16 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     try {
       const result = await apiRequest<RemoteInfo & { pushed: number; pulled: number }>(request, remoteUrl(project, `/${action}`), { method: "POST" });
       learn(project, result);
-      const done = [...(result.pulled > 0 ? [`got ${versions(result.pulled)}`] : []), ...(result.pushed > 0 ? [`pushed ${versions(result.pushed)}`] : [])];
+      const done = [
+        ...(result.pulled > 0 ? [m.git_got({ count: result.pulled })] : []),
+        ...(result.pushed > 0 ? [m.git_pushed({ count: result.pushed })] : []),
+      ];
       if (done.length > 0) hooks.toast(`${project}: ${done.join(", ")}`, "success");
-      else if (!isQuiet) hooks.toast(`${project} is up to date`);
+      else if (!isQuiet) hooks.toast(m.git_up_to_date({ project }));
       if (result.pulled > 0) hooks.pulled(project);
     } catch (cause) {
-      hooks.toast(`Could not ${action === "push" ? "push" : "get"} ${project}: ${errorMessage(cause)}`, "error");
+      const failed = action === "push" ? m.git_push_failed : m.git_pull_failed;
+      hooks.toast(failed({ project, error: errorMessage(cause) }), "error");
     } finally {
       busy.delete(project);
       void draw(project);
@@ -99,25 +103,31 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
     if (!value.url) {
       row.replaceChildren(
         el("span", "codebase-label", "Git"),
-        el("span", "codebase-none", "Only on this computer"),
-        glyphButton("btn btn-link btn-xs", "upload", "Push to a git provider", "Push to a git provider", () => void setUp(project)),
+        el("span", "codebase-none", m.git_local()),
+        glyphButton("btn btn-link btn-xs", "upload", m.git_set_up(), m.git_set_up(), () => void setUp(project)),
       );
       return;
     }
     const web = webAddress(value.url);
     const address = el(web ? "a" : "code", "codebase-path", shortAddress(value.url));
     if (web) Object.assign(address, { href: web, target: "_blank", rel: "noreferrer" });
-    address.title = `${value.url}, branch ${value.branch}`;
+    address.title = m.git_address_title({ address: value.url, branch: value.branch });
     const isBusy = busy.has(project);
-    const state = isBusy ? "Working…" : value.ahead > 0 ? `${value.ahead} to push` : value.behind > 0 ? `${value.behind} to get` : "Up to date";
+    const state = isBusy
+      ? m.git_working()
+      : value.ahead > 0
+        ? m.git_to_push({ count: value.ahead })
+        : value.behind > 0
+          ? m.git_to_get({ count: value.behind })
+          : m.git_current();
     const push = glyphButton(
       "btn btn-link btn-xs",
       "upload",
-      "Push",
-      `Push the versions of ${project} to ${value.branch}`,
+      m.git_push(),
+      m.git_push_title({ project, branch: value.branch }),
       () => void exchange(project, "push"),
     );
-    const pull = glyphButton("btn btn-link btn-xs", "pull", "Get changes", "Get what others pushed", () => void exchange(project, "pull"));
+    const pull = glyphButton("btn btn-link btn-xs", "pull", m.git_pull(), m.git_pull_title(), () => void exchange(project, "pull"));
     for (const button of [push, pull]) button.disabled = isBusy;
     row.replaceChildren(
       el("span", "codebase-label", "Git"),
@@ -125,13 +135,13 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
       el("span", `git-state${isBusy ? " loading" : value.ahead > 0 ? " waiting" : ""}`, state),
       push,
       pull,
-      glyphButton("btn btn-link btn-xs", "pencil", "Change", "Change the repository or branch", () => void setUp(project)),
+      glyphButton("btn btn-link btn-xs", "pencil", m.projects_change(), m.git_change_title(), () => void setUp(project)),
     );
   };
 
   const setUp = async (project: string): Promise<void> => {
     const current = await info(project);
-    if (!current) return hooks.toast("Pushing works when the editor runs on this computer", "warning");
+    if (!current) return hooks.toast(m.git_only_local(), "warning");
     const start = current.url ?? current.suggested ?? "";
     let host: GitHost = start ? hostOf(start) : "github";
 
@@ -142,18 +152,18 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
       wrap.append(el("span", "", label), input);
       return { wrap, input };
     };
-    const url = field("Address of the repository", start);
-    const branch = field("Branch", current.branch);
+    const url = field(m.git_address(), start);
+    const branch = field(m.git_branch(), current.branch);
     const auto = el("label", "settings-row");
     const autoInput = el("input", "toggle toggle-sm");
     Object.assign(autoInput, { type: "checkbox", checked: current.autoPush });
     autoInput.setAttribute("role", "switch");
-    auto.append(el("span", "settings-label", "Push after every save"), autoInput);
+    auto.append(el("span", "settings-label", m.git_auto()), autoInput);
 
     const hosts = el("div", "seg");
     hosts.setAttribute("role", "group");
-    hosts.setAttribute("aria-label", "Git provider");
-    const create = el("a", "btn btn-link btn-xs", "Create an empty repository");
+    hosts.setAttribute("aria-label", m.git_provider());
+    const create = el("a", "btn btn-link btn-xs", m.git_create());
     Object.assign(create, { target: "_blank", rel: "noreferrer" });
     const showHost = (): void => {
       for (const button of hosts.querySelectorAll("button")) {
@@ -184,34 +194,26 @@ export function createGitView(hooks: GitHooks, request: typeof fetch = fetch): G
 
     const status = el("p", "track-note");
     status.setAttribute("role", "status");
-    const stop = el("button", "btn btn-outline btn-error btn-sm", "Stop pushing");
-    const save = el("button", "btn btn-primary btn-sm", "Save and push");
+    const stop = el("button", "btn btn-outline btn-error btn-sm", m.git_stop());
+    const save = el("button", "btn btn-primary btn-sm", m.git_save());
     stop.type = "button";
     const dialog = createDialog({
-      title: `Push ${project}`,
+      title: m.git_dialog({ project }),
       className: "git-setup",
       onSubmit: () =>
         void act(async () => {
-          say(status, "Pushing… Your git may ask you to sign in.", "busy");
+          say(status, m.git_pushing(), "busy");
           const settings = { url: url.input.value.trim(), branch: branch.input.value.trim(), autoPush: autoInput.checked };
           learn(project, await apiRequest<RemoteInfo>(request, remoteUrl(project), sendJson("PUT", settings)));
           const result = await apiRequest<RemoteInfo & { pulled: number }>(request, remoteUrl(project, "/push"), { method: "POST" });
           learn(project, result);
-          hooks.toast(`${project} is pushed to ${result.branch}`, "success");
+          hooks.toast(m.git_done({ project, branch: result.branch }), "success");
           if (result.pulled > 0) hooks.pulled(project);
         }),
     });
     if (current.url) dialog.foot.append(stop);
     dialog.foot.append(save);
-    dialog.body.append(
-      hosts,
-      url.wrap,
-      create,
-      branch.wrap,
-      auto,
-      el("p", "track-note", "Git signs in as it does in your terminal. Slate stores no password or token."),
-      status,
-    );
+    dialog.body.append(hosts, url.wrap, create, branch.wrap, auto, el("p", "track-note", m.git_sign_in_note()), status);
 
     const act = async (work: () => Promise<void>): Promise<void> => {
       for (const button of [stop, save]) button.disabled = true;

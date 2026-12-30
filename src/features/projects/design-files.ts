@@ -3,6 +3,7 @@
 import type { NewDesign } from "../../api/projects.ts";
 import { DESIGN_FILES, designNameOf, isDesignFile, readDesignFile } from "../../core/design-file.ts";
 import { serializeDesign } from "../../core/format/serialize.ts";
+import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox } from "../../ui/alert.ts";
 import { button, el } from "../../ui/dom.ts";
@@ -20,7 +21,7 @@ export async function readDesigns(files: Iterable<File>): Promise<ReadDesigns> {
   const problems: string[] = [];
   for (const file of files) {
     if (!isDesignFile(file.name)) {
-      problems.push(`${file.name} is neither a .slate design nor form JSON`);
+      problems.push(m.projects_file_unknown({ file: file.name }));
       continue;
     }
     try {
@@ -99,7 +100,7 @@ export function createFilePicker(onAdd: (designs: NewDesign[]) => void): FilePic
     list.replaceChildren(
       ...picked.map((design) => {
         const row = el("li", "picked-file");
-        const remove = glyphButton("btn btn-ghost btn-xs", "close", `Leave out ${design.path}`, "Leave out", () => {
+        const remove = glyphButton("btn btn-ghost btn-xs", "close", m.projects_file_leave_out_of({ file: design.path }), m.projects_file_leave_out(), () => {
           picked = picked.filter((other) => other !== design);
           draw();
         });
@@ -110,7 +111,7 @@ export function createFilePicker(onAdd: (designs: NewDesign[]) => void): FilePic
   };
 
   const zone = button("drop-zone", "", () => chooseFiles((files) => void add(files)));
-  zone.append(glyph("upload"), el("strong", "", "Drop files here or choose them"), el("span", "", ".slate designs, JSONForms layouts and app modules (.json)"));
+  zone.append(glyph("upload"), el("strong", "", m.projects_file_drop()), el("span", "", m.projects_file_kinds()));
   acceptFiles(zone, (files) => void add(files));
   element.append(zone, list, problems);
   return { element, designs: () => picked, add };

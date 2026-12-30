@@ -2,6 +2,7 @@
 // separately from the autosaved current document. IndexedDB first, with a
 // compact localStorage fallback; listing and pruning are fully testable.
 
+import { m } from "../../paraglide/messages.js";
 import { safeLocalStorage, type AsyncKeyValue, type StorageLike } from "../../platform/design-storage.ts";
 
 export interface RecoverySnapshot {
@@ -41,8 +42,8 @@ function parseSnapshot(raw: string): RecoverySnapshot | null {
     return {
       id: value.id,
       time: value.time,
-      name: typeof value.name === "string" ? value.name : "Untitled",
-      label: typeof value.label === "string" ? value.label : "Snapshot",
+      name: typeof value.name === "string" ? value.name : m.history_untitled(),
+      label: typeof value.label === "string" ? value.label : m.history_snapshot(),
       text: value.text,
     };
   } catch {
@@ -139,8 +140,8 @@ export function createRecoveryStore(options: RecoveryOptions = {}): RecoveryStor
       const snapshot: RecoverySnapshot = {
         id: `s${now.toString(36)}-${(counter++).toString(36)}`,
         time: now,
-        name: info.name || "Untitled",
-        label: info.label || "Snapshot",
+        name: info.name || m.history_untitled(),
+        label: info.label || m.history_snapshot(),
         text,
       };
       let saved = false;

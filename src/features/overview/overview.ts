@@ -2,6 +2,7 @@
 
 import type { Editor } from "../../core/state.ts";
 import { usageReport } from "../../exchange/overview.ts";
+import { m } from "../../paraglide/messages.js";
 import { el } from "../../ui/dom.ts";
 import { stale, staleContent } from "../../ui/stale.ts";
 
@@ -31,12 +32,12 @@ export function renderOverview(editor: Editor, container: HTMLElement, onJump: (
   // Colors: screen heading, then the layers using it.
   const colors = el("section", "overview-section");
   const colorHead = el("div", "overview-head");
-  colorHead.textContent = "Colors";
+  colorHead.textContent = m.overview_colors();
   colors.appendChild(colorHead);
   const colorGroups = report.colors;
   if (colorGroups.length === 0) {
     const empty = el("div", "empty-note");
-    empty.textContent = "No colors in use.";
+    empty.textContent = m.overview_no_colors();
     colors.appendChild(empty);
   }
   for (const group of colorGroups) {
@@ -60,7 +61,7 @@ export function renderOverview(editor: Editor, container: HTMLElement, onJump: (
         list.appendChild(screen);
       }
       const rest = usage.path.slice(1);
-      const labelText = rest.length > 0 ? rest.join(" › ") : "frame";
+      const labelText = rest.length > 0 ? rest.join(" › ") : m.overview_frame();
       list.appendChild(usageChip(labelText, usage.path.join(" / "), () => onJump(usage.nodeId), usage.property));
     }
     row.appendChild(list);
@@ -71,12 +72,12 @@ export function renderOverview(editor: Editor, container: HTMLElement, onJump: (
   // Components: MUI controls and named module frames, with where each is used.
   const components = el("section", "overview-section");
   const componentHead = el("div", "overview-head");
-  componentHead.textContent = "Components";
+  componentHead.textContent = m.tab_components();
   components.appendChild(componentHead);
   const componentGroups = report.components;
   if (componentGroups.length === 0) {
     const empty = el("div", "empty-note");
-    empty.textContent = "No components yet - controls and nested frames show up here.";
+    empty.textContent = m.overview_no_components();
     components.appendChild(empty);
   }
   for (const group of componentGroups) {
@@ -99,7 +100,7 @@ export function renderOverview(editor: Editor, container: HTMLElement, onJump: (
     const list = el("div", "usage-list");
     for (const usage of group.usages) {
       const where = usage.path.slice(0, -1);
-      list.appendChild(usageChip(where.length > 0 ? where.join(" › ") : "screen", usage.path.join(" / "), () => onJump(usage.nodeId)));
+      list.appendChild(usageChip(where.length > 0 ? where.join(" › ") : m.overview_screen(), usage.path.join(" / "), () => onJump(usage.nodeId)));
     }
     row.appendChild(list);
     components.appendChild(row);
@@ -109,12 +110,12 @@ export function renderOverview(editor: Editor, container: HTMLElement, onJump: (
   // Elements: text grouped by its glyph, shapes by their name.
   const elements = el("section", "overview-section");
   const elementHead = el("div", "overview-head");
-  elementHead.textContent = "Elements";
+  elementHead.textContent = m.overview_elements();
   elements.appendChild(elementHead);
   const elementGroups = report.elements;
   if (elementGroups.length === 0) {
     const empty = el("div", "empty-note");
-    empty.textContent = "No elements yet.";
+    empty.textContent = m.overview_no_elements();
     elements.appendChild(empty);
   }
   for (const group of elementGroups) {
@@ -133,7 +134,7 @@ export function renderOverview(editor: Editor, container: HTMLElement, onJump: (
     const list = el("div", "usage-list");
     for (const usage of group.usages) {
       const parents = usage.path.slice(0, -1);
-      list.appendChild(usageChip(parents.length > 0 ? parents.join(" › ") : "Canvas", usage.path.join(" / "), () => onJump(usage.nodeId)));
+      list.appendChild(usageChip(parents.length > 0 ? parents.join(" › ") : m.tab_canvas(), usage.path.join(" / "), () => onJump(usage.nodeId)));
     }
     row.appendChild(list);
     elements.appendChild(row);

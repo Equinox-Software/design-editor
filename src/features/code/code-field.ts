@@ -2,6 +2,7 @@
 // selecting and copying, with transparent letters. Behind it lie the colored
 // text and, below that, marks for mistakes, matches and brackets.
 
+import { m } from "../../paraglide/messages.js";
 import { el } from "../../ui/dom.ts";
 import { levelIcon } from "../../ui/alert.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
@@ -47,7 +48,7 @@ export interface CodeField {
 
 const CHECK_DELAY = 350;
 const isMac = typeof navigator !== "undefined" && /Mac|iP(hone|ad)/.test(navigator.platform);
-const keys = (key: string): string => `${isMac ? "⌘" : "Ctrl+"}${key}`;
+const keys = (key: string): string => `${isMac ? "⌘" : `${m.key_ctrl()}+`}${key}`;
 
 export function createCodeField(element: HTMLTextAreaElement, options: CodeFieldOptions): CodeField {
   const holder = el("div", "code-field");
@@ -80,10 +81,12 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
   const showStatus = (): void => {
     const [worst] = problems.filter(({ severity }) => severity === "error").concat(problems);
     status.className = `code-status ${worst?.severity ?? ""}`;
-    status.textContent = worst ? `Line ${worst.line}: ${worst.message}${problems.length > 1 ? ` (+${problems.length - 1})` : ""}` : "";
+    status.textContent = worst
+      ? `${m.code_problem({ line: worst.line, message: worst.message })}${problems.length > 1 ? ` (+${problems.length - 1})` : ""}`
+      : "";
     if (worst) status.prepend(levelIcon(worst.severity));
     status.hidden = !worst;
-    status.title = problems.map(({ line, message }) => `Line ${line}: ${message}`).join("\n");
+    status.title = problems.map(({ line, message }) => m.code_problem({ line, message })).join("\n");
   };
 
   const check = (): Problem[] => {
@@ -112,8 +115,10 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
   // ---------------------------------------------------------- history
 
   const history = new TextHistory(value);
-  const undoButton = glyphButton("btn btn-ghost btn-square btn-sm", "undo", "Undo", `Undo (${keys("Z")})`, () => travel(history.undo()));
-  const redoButton = glyphButton("btn btn-ghost btn-square btn-sm", "redo", "Redo", `Redo (${isMac ? "⇧⌘Z" : "Ctrl+Y"})`, () => travel(history.redo()));
+  const undoButton = glyphButton("btn btn-ghost btn-square btn-sm", "undo", m.undo(), m.code_undo_title({ keys: keys("Z") }), () => travel(history.undo()));
+  const redoButton = glyphButton("btn btn-ghost btn-square btn-sm", "redo", m.redo(), m.code_redo_title({ keys: isMac ? "⇧⌘Z" : keys("Y") }), () =>
+    travel(history.redo()),
+  );
 
   const showHistory = (): void => {
     undoButton.disabled = !history.canUndo;
@@ -194,10 +199,9 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
   tools.append(
     undoButton,
     redoButton,
-    glyphButton("btn btn-ghost btn-square btn-sm", "search", "Find", `Find and replace (${keys("F")})`, () => find.open(false)),
+    glyphButton("btn btn-ghost btn-square btn-sm", "search", m.code_find(), m.code_find_title({ keys: keys("F") }), () => find.open(false)),
   );
-  if (options.format)
-    tools.append(glyphButton("btn btn-ghost btn-square btn-sm", "prettify", "Prettify", "Prettify: indent and space the text evenly (Shift+Alt+F)", prettify));
+  if (options.format) tools.append(glyphButton("btn btn-ghost btn-square btn-sm", "prettify", m.code_prettify(), m.code_prettify_title(), prettify));
   tools.append(status);
   holder.append(tools, find.bar, paint.area);
 

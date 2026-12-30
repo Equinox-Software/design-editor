@@ -7,7 +7,7 @@ import type { ThreadInfo } from "../../api/agents.ts";
 import { renderMarkdown } from "../../exchange/markdown.ts";
 import type { Toast } from "../../ui/alert.ts";
 import { button, el } from "../../ui/dom.ts";
-import { applyAgentChanges, type AgentChange } from "./agent-diff.ts";
+import { applyAgentChanges, kindLabel, type AgentChange } from "./agent-diff.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
 
 export interface TagLabel {
@@ -58,7 +58,7 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: Ag
   const chip = (tag: TagLabel, number: number): HTMLElement => {
     const node = el("span", "agent-tag");
     const go = button("agent-tag-name", `@${number} ${tag.name}`, () =>
-      findNode(editor.doc.root, tag.id) ? host.jump(tag.id) : host.toast("This layer does not exist any more", "warning"),
+      findNode(editor.doc.root, tag.id) ? host.jump(tag.id) : host.toast(m.agent_layer_gone(), "warning"),
     );
     go.title = tag.name;
     node.append(go);
@@ -72,7 +72,7 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: Ag
       host.toast(skipped.length > 0 ? m.agent_preview_no_longer_fit() : m.agent_preview_nothing_to_apply(), "warning");
       return;
     }
-    const changes = `${applied} ${applied === 1 ? "change" : "changes"}`;
+    const changes = m.count_changes({ count: applied });
     editor.replaceDoc(doc, { label: applied === 1 ? m.agent_preview_applied_one() : m.agent_preview_applied_many({ count: applied }) });
     const survivors = preview.changedIds.filter((id) => findNode(editor.doc.root, id));
     const appliedIds = preview.changes
@@ -102,7 +102,7 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: Ag
     box.className = "diff-check";
     box.checked = selected;
     box.disabled = locked;
-    box.setAttribute("aria-label", `${change.kind} ${change.name}`);
+    box.setAttribute("aria-label", `${kindLabel(change.kind)} ${change.name}`);
     box.addEventListener("change", () => {
       if (box.checked) preview.selected.add(change.id);
       else preview.selected.delete(change.id);
@@ -110,7 +110,7 @@ export function createAgentChat(editor: Editor, container: HTMLElement, host: Ag
     });
     const main = el("span", "diff-main");
     const head = el("span", "diff-head");
-    head.append(el("span", `diff-kind ${change.kind}`, change.kind), el("strong", "", change.name));
+    head.append(el("span", `diff-kind ${change.kind}`, kindLabel(change.kind)), el("strong", "", change.name));
     if (change.path && change.path !== change.name) head.append(el("span", "diff-path", change.path));
     main.append(head, el("span", "diff-details", change.details.join(" · ")));
     const choices = el("span", "diff-choices");

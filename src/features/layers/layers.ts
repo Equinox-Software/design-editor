@@ -90,13 +90,13 @@ function layerRow(node: DesignNode, depth: number): HTMLElement {
   if (node.master || node.instance) {
     const badge = el("span", "layer-component");
     badge.textContent = node.master ? "◆" : "◇";
-    badge.title = node.master ? `Main version of ${node.master}` : `Copy of ${node.instance}`;
+    badge.title = node.master ? m.layers_main_version({ name: node.master }) : m.layers_copy_of({ name: node.instance! });
     row.appendChild(badge);
   }
   if (node.link) {
     const link = el("span", "layer-link");
     link.textContent = `→ ${linkLabel(node)}`;
-    link.title = `Links to ${linkLabel(node)}`;
+    link.title = m.layers_links_to({ target: linkLabel(node) });
     row.appendChild(link);
   }
   row.appendChild(
@@ -221,7 +221,7 @@ function attachLayerEvents(editor: Editor, container: HTMLElement): void {
         if (!node) return;
         if (node.locked) delete node.locked;
         else node.locked = true;
-      }, "Changed lock");
+      }, m.layers_changed_lock());
     } else if ((event as MouseEvent).shiftKey) {
       editor.toggleSelect(id);
     } else {

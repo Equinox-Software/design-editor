@@ -3,13 +3,14 @@
 // left on layers and a session history of what was changed.
 
 import { m } from "../../paraglide/messages.js";
+import { getLocale } from "../../paraglide/runtime.js";
 import { button, el } from "../../ui/dom.ts";
 import type { Editor } from "../../core/state.ts";
 import { findNode } from "../../core/model.ts";
 import { describeLayers, resolveMentions } from "../../core/agent-tags.ts";
 import { runAgent, STARTER_PROMPTS } from "./agent.ts";
 import { createAgentChat, type ChatMessage, type TagLabel } from "./agent-chat.ts";
-import { diffDocuments } from "./agent-diff.ts";
+import { diffDocuments, kindLabel } from "./agent-diff.ts";
 import { createAgentHistory, type RecordAgentInput } from "./agent-history.ts";
 import { createTaskList } from "./agent-tasks.ts";
 import { createAgentThreads, type ThreadHost } from "./agent-threads.ts";
@@ -47,7 +48,7 @@ export interface AgentView {
   render(): void;
 }
 
-const clock = (time: number): string => new Date(time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const clock = (time: number): string => new Date(time).toLocaleTimeString(getLocale(), { hour: "2-digit", minute: "2-digit" });
 
 export function createAgentView(editor: Editor, elements: AgentElements, hooks: AgentHooks): AgentView {
   const { panel, toggle, input, form } = elements;
@@ -57,7 +58,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
   const history = createAgentHistory();
   const historyHost = elements.history ?? el("section", "agent-history hidden");
   if (!elements.history) {
-    historyHost.setAttribute("aria-label", "Agent task history");
+    historyHost.setAttribute("aria-label", m.agent_task_history());
     panel.insertBefore(historyHost, elements.form);
   }
   let historyShown = "";
@@ -84,7 +85,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
       const title = el("strong", "agent-history-title");
       title.textContent = entry.title;
       const summary = el("span", "agent-history-summary");
-      const bits = entry.changes.slice(0, 3).map((change) => `${change.kind} ${change.name}`);
+      const bits = entry.changes.slice(0, 3).map((change) => `${kindLabel(change.kind)} ${change.name}`);
       if (entry.changes.length > 3) bits.push(`+${entry.changes.length - 3}`);
       summary.textContent = bits.join(" · ") || (entry.kind === "task" ? m.agent_history_saved_task() : m.agent_history_changed());
       const meta = el("small", "agent-history-meta");
@@ -176,7 +177,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
       ...tagLabels().map((tag, index) => {
         const node = chat.chip(tag, index + 1);
         const remove = button("agent-tag-remove", "×", () => editor.toggleTag(tag.id));
-        remove.setAttribute("aria-label", `Remove the tag of ${tag.name}`);
+        remove.setAttribute("aria-label", m.agent_untag({ name: tag.name }));
         node.append(remove);
         return node;
       }),
@@ -194,7 +195,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
           ? m.agent_hint_selection_t3()
           : m.agent_hint_selection()
         : "";
-    input.placeholder = usesT3() ? "What should T3 Code do?" : m.agent_input_placeholder();
+    input.placeholder = usesT3() ? m.agent_input_placeholder_t3() : m.agent_input_placeholder();
     elements.pick.classList.toggle("active", editor.tool === "tag");
     elements.pick.setAttribute("aria-pressed", String(editor.tool === "tag"));
     elements.task.disabled = count === 0 && editor.selection.size === 0;
@@ -273,7 +274,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     const result = runAgent(prompt, editor.doc, ids);
     if (result.isUnknown && editor.tags.length > 0) {
       saveTask(ids, named);
-      say(m.agent_cannot_do({ target: ids.length === 1 ? "the layer" : `${ids.length} layers` }));
+      say(m.agent_cannot_do({ target: m.agent_task_target({ count: ids.length }) }));
       return;
     }
     const isChanged = JSON.stringify(result.doc) !== JSON.stringify(base);
@@ -311,7 +312,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
   const promptHost = elements.prompts ?? el("div", "agent-prompts");
   if (!elements.prompts) {
     promptHost.setAttribute("role", "group");
-    promptHost.setAttribute("aria-label", "Starter prompts");
+    promptHost.setAttribute("aria-label", m.starter_prompts());
     form.prepend(promptHost);
   }
   promptHost.replaceChildren(
@@ -338,7 +339,7 @@ export function createAgentView(editor: Editor, elements: AgentElements, hooks: 
     const request = take();
     if (!request) return;
     saveTask(request.ids, request.named);
-    say(m.agent_saved_on({ target: request.ids.length === 1 ? "the layer" : `${request.ids.length} layers` }));
+    say(m.agent_saved_on({ target: m.agent_task_target({ count: request.ids.length }) }));
   });
 
   input.addEventListener("keydown", (event) => {

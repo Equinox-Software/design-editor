@@ -1,6 +1,7 @@
 // The bar to find and replace text in a code field.
 
 import { findMatches, replaceMatches, replacementFor, type Edit, type FindOptions, type Selection } from "../../exchange/code-text.ts";
+import { m } from "../../paraglide/messages.js";
 import { el } from "../../ui/dom.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
 
@@ -60,14 +61,14 @@ export function createFindBar(element: HTMLTextAreaElement, host: FindHost): Fin
 
   const showCount = (): void => {
     count.textContent = query.classList.contains("invalid")
-      ? "Not a pattern"
+      ? m.code_no_pattern()
       : !query.value
         ? ""
         : matches.length === 0
-          ? "Not found"
+          ? m.code_not_found()
           : currentMatch < 0
-            ? `${matches.length} found`
-            : `${currentMatch + 1} of ${matches.length}`;
+            ? m.code_found({ count: matches.length })
+            : m.code_position({ index: currentMatch + 1, total: matches.length });
   };
 
   const goTo = (index: number): void => {
@@ -109,7 +110,7 @@ export function createFindBar(element: HTMLTextAreaElement, host: FindHost): Fin
       start: caret,
       end: caret,
     });
-    count.textContent = `${amount} replaced`;
+    count.textContent = m.code_replaced({ count: amount });
   };
 
   const open = (isReplacing: boolean): void => {
@@ -142,8 +143,8 @@ export function createFindBar(element: HTMLTextAreaElement, host: FindHost): Fin
   };
 
   for (const [input, label] of [
-    [query, "Find"],
-    [replacement, "Replace with"],
+    [query, m.code_find()],
+    [replacement, m.find_replace_with()],
   ] as const) {
     input.type = "text";
     input.placeholder = label;
@@ -163,15 +164,15 @@ export function createFindBar(element: HTMLTextAreaElement, host: FindHost): Fin
   });
   bar.append(
     query,
-    option("isCase", "Aa", "Match upper and lower case"),
-    option("isRegex", ".*", "Use a regular expression"),
-    glyphButton("btn btn-ghost btn-square btn-sm", "up", "Previous match", "Previous match (Shift+Enter)", () => goOn(-1)),
-    glyphButton("btn btn-ghost btn-square btn-sm", "down", "Next match", "Next match (Enter)", () => goOn(1)),
+    option("isCase", "Aa", m.code_match_case()),
+    option("isRegex", ".*", m.code_regex()),
+    glyphButton("btn btn-ghost btn-square btn-sm", "up", m.code_previous(), m.code_previous_title(), () => goOn(-1)),
+    glyphButton("btn btn-ghost btn-square btn-sm", "down", m.code_next(), m.code_next_title(), () => goOn(1)),
     count,
     replacement,
-    button("btn btn-outline btn-xs", "Replace", "Replace this match", replaceOne),
-    button("btn btn-outline btn-xs", "All", "Replace all matches", replaceAll),
-    glyphButton("btn btn-ghost btn-square btn-sm", "close", "Close", "Close (Esc)", close),
+    button("btn btn-outline btn-xs", m.find_replace_one(), m.code_replace_match(), replaceOne),
+    button("btn btn-outline btn-xs", m.code_all(), m.code_replace_matches(), replaceAll),
+    glyphButton("btn btn-ghost btn-square btn-sm", "close", m.close(), m.code_close_title(), close),
   );
   bar.addEventListener("keydown", (event) => {
     event.stopPropagation();

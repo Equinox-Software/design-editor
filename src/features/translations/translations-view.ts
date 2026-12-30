@@ -1,6 +1,8 @@
 // The Translations view: every text of the design with its key and its text in
 // each language, and the message files of the app, read and written.
 
+import { m } from "../../paraglide/messages.js";
+import { getLocale } from "../../paraglide/runtime.js";
 import { errorMessage } from "../../shared/text.ts";
 import { button, el } from "../../ui/dom.ts";
 import { emptyState } from "../../ui/empty.ts";
@@ -13,7 +15,7 @@ import type { Editor } from "../../core/state.ts";
 import {
   addLanguage,
   defaultFileLanguage,
-  languageName,
+  languageName as languageNameIn,
   messageFiles,
   messagesIn,
   missingTexts,
@@ -44,10 +46,11 @@ interface TranslationsHooks {
 
 const SUGGESTED = ["cs", "da", "de", "en", "es", "fr", "hu", "it", "nl", "pl", "pt", "sk", "sl", "sv"];
 const PAGE = 200;
+const languageName = (language: string): string => languageNameIn(language, getLocale());
 const PACKAGE_KEY = "slate.java-package";
 const FORMATS: ReadonlyArray<{ id: MessageFormat; label: string; files: string }> = [
-  { id: "react", label: "React", files: "messages.json, and messages_de.json for German" },
-  { id: "tabris", label: "Tabris", files: "messages.properties, messages_en.properties for English, and Messages.java" },
+  { id: "react", label: "React", files: m.texts_files_react() },
+  { id: "tabris", label: "Tabris", files: m.texts_files_tabris() },
 ];
 
 export function createTranslationsView(editor: Editor, container: HTMLElement, summary: HTMLElement, hooks: TranslationsHooks): TranslationsView {
@@ -72,9 +75,9 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     const targets = targetLanguages(editor.doc);
     const written = el("label", "texts-source");
     written.append(
-      "The design is written in",
+      m.texts_written_in(),
       languageSelect(
-        "Language of the design",
+        m.texts_design_language(),
         [...new Set([...SUGGESTED, source])].sort((a, b) => languageName(a).localeCompare(languageName(b))),
         source,
         (language) => editor.update((doc) => setSourceLanguage(doc, language)),
@@ -86,21 +89,21 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
       const name = languageName(language);
       const bar = el("progress");
       Object.assign(bar, { max: Math.max(1, rows.length), value: done });
-      bar.setAttribute("aria-label", `${name}: ${done} of ${rows.length} translated`);
+      bar.setAttribute("aria-label", m.texts_progress({ language: name, done, total: rows.length }));
       const play = button("btn btn-link btn-xs", "", () => hooks.preview(language));
-      showGlyph(play, "play", `Preview in ${name}`);
+      showGlyph(play, "play", m.texts_preview_in({ language: name }));
       const remove = button("btn btn-link btn-xs", "", () => {
         editor.update((doc) => removeLanguage(doc, language));
-        hooks.toast(`Removed ${name}. Undo brings it back`);
+        hooks.toast(m.texts_removed({ language: name }));
       });
-      showGlyph(remove, "trash", `Remove ${name}`);
+      showGlyph(remove, "trash", m.texts_remove({ language: name }));
       chip.append(el("strong", "", name), el("span", "texts-count", `${done} / ${rows.length}`), bar, play, remove);
       return chip;
     });
     const form = el("form", "add-form");
     const input = el("input", "input input-sm");
-    Object.assign(input, { type: "text", placeholder: "Language, e.g. de", autocomplete: "off", spellcheck: false });
-    input.setAttribute("aria-label", "Language to add");
+    Object.assign(input, { type: "text", placeholder: m.texts_language_example(), autocomplete: "off", spellcheck: false });
+    input.setAttribute("aria-label", m.texts_language_to_add());
     input.setAttribute("list", "texts-known-languages");
     const known = el("datalist");
     known.id = "texts-known-languages";
@@ -108,7 +111,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
       ...SUGGESTED.filter((language) => language !== source && !targets.includes(language)).map((language) => new Option(languageName(language), language)),
     );
     const add = el("button", "btn btn-outline btn-sm");
-    showGlyph(add, "plus", "Add language");
+    showGlyph(add, "plus", m.texts_add_language());
     add.type = "submit";
     input.addEventListener("input", () => input.setCustomValidity(""));
     form.append(input, known, add);
@@ -116,13 +119,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
       event.preventDefault();
       const typed = input.value.trim().toLowerCase();
       const language = SUGGESTED.find((entry) => languageName(entry).toLowerCase() === typed) ?? readLanguage(typed);
-      const problem = !language
-        ? "Use a code such as de or de_AT"
-        : language === source
-          ? "The design is written in this language"
-          : targets.includes(language)
-            ? "This language is already here"
-            : "";
+      const problem = !language ? m.texts_code_wrong() : language === source ? m.texts_code_source() : targets.includes(language) ? m.texts_code_known() : "";
       if (problem || !language) {
         input.setCustomValidity(problem);
         input.reportValidity();
@@ -136,7 +133,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
   const sync = (rows = textRows(editor.doc)): void => {
     const targets = targetLanguages(editor.doc);
     const open = targets.reduce((count, language) => count + missingTexts(editor.doc, language, rows).length, 0);
-    summary.textContent = open > 0 ? `${open} missing` : "";
+    summary.textContent = open > 0 ? m.texts_missing({ count: open }) : "";
     renderLanguages(rows);
   };
 
@@ -144,9 +141,9 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     const field = el("textarea", value ? "" : "missing");
     field.rows = 1;
     field.value = value;
-    field.placeholder = "Not translated";
+    field.placeholder = m.texts_not_translated();
     field.lang = language.replace("_", "-");
-    field.setAttribute("aria-label", `${row.key} in ${languageName(language)}`);
+    field.setAttribute("aria-label", m.texts_key_in({ key: row.key, language: languageName(language) }));
     field.addEventListener("change", () => {
       editor.update((doc) => setTranslation(doc, row.key, language, field.value.trim()));
       field.classList.toggle("missing", !field.value.trim());
@@ -171,23 +168,23 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     if (found.length === 0) {
       tableBox.replaceChildren(
         rows.length === 0
-          ? emptyState("info", "No texts yet", "Every text layer of the design shows up here.")
+          ? emptyState("info", m.texts_none(), m.texts_none_text())
           : onlyMissing && !wanted
-            ? emptyState("check", "Everything is translated")
-            : emptyState("search", "No text fits the filter"),
+            ? emptyState("check", m.texts_all_translated())
+            : emptyState("search", m.texts_no_match()),
       );
       return;
     }
     const table = el("table", "texts-table");
     const head = el("tr");
-    head.append(...["Key", languageName(source), ...targets.map(languageName)].map((title) => Object.assign(el("th", "", title), { scope: "col" })));
+    head.append(...[m.texts_key(), languageName(source), ...targets.map(languageName)].map((title) => Object.assign(el("th", "", title), { scope: "col" })));
     const body = el("tbody");
     for (const row of found.slice(0, limit)) {
       const line = el("tr");
       const name = el("td", "texts-key");
       const key = el("input");
       Object.assign(key, { value: row.key, spellcheck: false, readOnly: row.nodeIds.length === 0 });
-      key.setAttribute("aria-label", `Key of “${row.source}”`);
+      key.setAttribute("aria-label", m.texts_key_of({ text: row.source }));
       key.addEventListener("change", () => {
         let problem: string | null = null;
         editor.update((doc) => void (problem = renameKey(doc, row.key, key.value.trim())));
@@ -199,10 +196,10 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
       const text = el("td", "texts-original");
       if (row.nodeIds.length > 0) {
         const jump = button("texts-jump", row.source, () => hooks.jump(row.nodeIds[0]));
-        jump.title = `Show on ${row.screen}`;
+        jump.title = m.texts_show_on({ screen: row.screen });
         text.append(jump);
       } else text.textContent = row.source;
-      text.append(el("small", "", `${row.screen}${row.nodeIds.length > 1 ? ` · ${row.nodeIds.length} layers` : ""}`));
+      text.append(el("small", "", `${row.screen}${row.nodeIds.length > 1 ? ` · ${m.count_layers({ count: row.nodeIds.length })}` : ""}`));
       line.append(name, text, ...targets.map((language) => cell(row, language, texts.get(language)![row.key] ?? "")));
       body.append(line);
     }
@@ -212,7 +209,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     tableBox.replaceChildren(table);
     if (found.length > limit) {
       tableBox.append(
-        button("btn btn-outline btn-sm", `Show ${Math.min(PAGE, found.length - limit)} more`, () => {
+        button("btn btn-outline btn-sm", m.show_more({ count: Math.min(PAGE, found.length - limit) }), () => {
           limit += PAGE;
           renderTable();
         }),
@@ -223,8 +220,8 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
   const tools = (): HTMLElement => {
     const bar = el("div", "texts-tools");
     const filter = el("input", "input input-sm");
-    Object.assign(filter, { type: "search", placeholder: "Filter texts and keys", value: search });
-    filter.setAttribute("aria-label", "Filter texts and keys");
+    Object.assign(filter, { type: "search", placeholder: m.texts_filter(), value: search });
+    filter.setAttribute("aria-label", m.texts_filter());
     filter.addEventListener("input", () => {
       search = filter.value;
       limit = PAGE;
@@ -240,7 +237,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
         onlyMissing = box.checked;
         renderTable();
       });
-      only.append(box, "Only what is missing");
+      only.append(box, m.texts_only_missing());
       bar.append(only);
     }
     return bar;
@@ -250,7 +247,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     const files = messageFiles(editor.doc, format, { fallback, javaPackage });
     const name = `${(editor.doc.name || "design").replace(/[^\w.-]+/g, "-")}-${format}-messages.zip`;
     downloadFile(name, new Blob([zipFiles(files)], { type: "application/zip" }));
-    hooks.toast(`Exported ${files.map((file) => file.name).join(", ")}`, "success");
+    hooks.toast(m.texts_exported({ files: files.map((file) => file.name).join(", ") }), "success");
   };
 
   const importFiles = async (files: File[], fallback: (format: MessageFormat) => string): Promise<void> => {
@@ -270,7 +267,11 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
     editor.update((doc) => {
       for (const { format, language, messages } of read) {
         const { used, matched } = takeMessages(doc, format, language, messages);
-        taken.push(`${languageName(language)}: ${used} ${used === 1 ? "text" : "texts"}${matched > 0 ? `, ${matched} now with the key of the app` : ""}`);
+        const parts = [
+          m.texts_imported({ language: languageName(language), count: used }),
+          ...(matched > 0 ? [m.texts_imported_keys({ count: matched })] : []),
+        ];
+        taken.push(parts.join(", "));
       }
     });
     hooks.toast(taken.join(" · "), "success");
@@ -278,7 +279,7 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
 
   const filesCard = (): HTMLElement => {
     const card = el("section", "texts-files");
-    card.append(el("h2", "", "Message files"));
+    card.append(el("h2", "", m.texts_files()));
     const known = [sourceLanguage(editor.doc), ...targetLanguages(editor.doc)];
     const fallbackOf = (format: MessageFormat): string => {
       const chosen = fallbacks[format];
@@ -289,22 +290,20 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
       const text = el("span", "settings-label", label);
       text.append(el("small", "", files));
       const controls = el("span", "texts-file-controls");
-      const usual = el("label", "", "Without a language in the name");
-      usual.append(
-        languageSelect(`Language of the ${label} file without a language in its name`, known, fallbackOf(id), (language) => (fallbacks[id] = language)),
-      );
+      const usual = el("label", "", m.texts_unnamed());
+      usual.append(languageSelect(m.texts_unnamed_of({ format: label }), known, fallbackOf(id), (language) => (fallbacks[id] = language)));
       controls.append(usual);
       const javaPackage = el("input", "input input-sm");
       if (id === "tabris") {
         Object.assign(javaPackage, { value: safeLocalStorage()?.getItem(PACKAGE_KEY) ?? "", placeholder: "app.language", spellcheck: false });
-        javaPackage.setAttribute("aria-label", "Java package of Messages.java");
-        javaPackage.title = "Java package of Messages.java and the bundles";
+        javaPackage.setAttribute("aria-label", m.texts_java_package());
+        javaPackage.title = m.texts_java_package_title();
         javaPackage.pattern = "[a-z_][\\w]*(\\.[a-z_][\\w]*)*";
         javaPackage.addEventListener("change", () => safeLocalStorage()?.setItem(PACKAGE_KEY, javaPackage.value.trim()));
         controls.append(javaPackage);
       }
       controls.append(
-        glyphButton("btn btn-outline btn-sm", "download", "Download", `Download the ${label} files`, () => {
+        glyphButton("btn btn-outline btn-sm", "download", m.texts_download(), m.texts_download_of({ format: label }), () => {
           if (javaPackage.reportValidity()) exportFiles(id, fallbackOf(id), javaPackage.value.trim());
         }),
       );
@@ -312,20 +311,21 @@ export function createTranslationsView(editor: Editor, container: HTMLElement, s
       card.append(row);
     }
     const row = el("div", "settings-row");
-    const text = el("span", "settings-label", "Files of the app");
-    text.append(el("small", "", "Takes over translations, and the keys the app already has for the texts of the design."));
+    const text = el("span", "settings-label", m.texts_app_files());
+    text.append(el("small", "", m.texts_app_files_hint()));
     const picker = el("input", "hidden");
     Object.assign(picker, { type: "file", multiple: true, accept: ".json,.properties" });
-    picker.setAttribute("aria-label", "Message files to import");
+    picker.setAttribute("aria-label", m.texts_import_label());
     picker.addEventListener("change", () => {
       const files = [...(picker.files ?? [])];
       picker.value = "";
-      if (files.length > 0) importFiles(files, fallbackOf).catch((cause: unknown) => hooks.toast(`Could not read the files: ${errorMessage(cause)}`, "error"));
+      if (files.length > 0)
+        importFiles(files, fallbackOf).catch((cause: unknown) => hooks.toast(m.texts_import_failed({ error: errorMessage(cause) }), "error"));
     });
     row.append(
       text,
       picker,
-      glyphButton("btn btn-outline btn-sm", "upload", "Import files…", "Import files…", () => picker.click()),
+      glyphButton("btn btn-outline btn-sm", "upload", m.texts_import(), m.texts_import(), () => picker.click()),
     );
     card.append(row);
     return card;

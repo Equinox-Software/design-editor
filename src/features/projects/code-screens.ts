@@ -2,6 +2,8 @@
 
 import { type CodeScreen, type CodeScreens, drawCodeScreens, listCodeScreens, type ProjectInfo } from "../../api/projects.ts";
 import { devices } from "../../core/devices.ts";
+import { m } from "../../paraglide/messages.js";
+import { getLocale } from "../../paraglide/runtime.js";
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox } from "../../ui/alert.ts";
 import { button, el } from "../../ui/dom.ts";
@@ -62,7 +64,7 @@ export function createCodeScreenList(context: ProjectsContext, code: CodeHooks):
     const state = stateOf(project.name);
     const { holder, found } = state;
     if (!holder) return;
-    const toggle = button("code-toggle", "Screens in code", () => {
+    const toggle = button("code-toggle", m.projects_code(), () => {
       state.isOpen = !state.isOpen;
       draw(project);
     });
@@ -75,7 +77,7 @@ export function createCodeScreenList(context: ProjectsContext, code: CodeHooks):
         alertBox(
           "error",
           state.error,
-          glyphButton("btn btn-outline btn-xs", "refresh", "Try again", "Try again", () => void load(project, true)),
+          glyphButton("btn btn-outline btn-xs", "refresh", m.try_again(), m.try_again(), () => void load(project, true)),
         ),
       );
     if (!found) {
@@ -85,12 +87,8 @@ export function createCodeScreenList(context: ProjectsContext, code: CodeHooks):
     }
     if (found.screens.length === 0) {
       holder.append(
-        el(
-          "div",
-          "projects-note",
-          "No screens found. Slate reads Tabris pages and dialogs written in Java, JSONForms ui schemas, and React components in TSX/JSX files.",
-        ),
-        glyphButton("btn btn-outline btn-xs", "refresh", "Look again", "Look again", () => void load(project, true)),
+        el("div", "projects-note", m.projects_code_none()),
+        glyphButton("btn btn-outline btn-xs", "refresh", m.projects_code_look_again(), m.projects_code_look_again(), () => void load(project, true)),
       );
       return;
     }
@@ -125,14 +123,14 @@ function drawOptions(code: CodeHooks, languages: string[], load: (isFresh: boole
   const sizes = devices().map(({ id, label, w, h }): [string, string] => [id, `${label}, ${w} × ${h}`]);
   const picked = code.device();
   const device = picked === "custom" || sizes.some(([id]) => id === picked) ? picked : sizes[0][0];
-  if (device === "custom") sizes.push(["custom", `Custom, ${width} × ${height}`]);
-  const names = new Intl.DisplayNames(["en"], { type: "language" });
+  if (device === "custom") sizes.push(["custom", m.projects_code_custom({ width, height })]);
+  const names = new Intl.DisplayNames([getLocale()], { type: "language" });
   const allLanguages = [...new Set([...languages, "en", lang])].sort();
-  const refresh = glyphButton("btn btn-ghost btn-sm", "refresh", "Look for new screens", "Look for new screens", () => load(true));
+  const refresh = glyphButton("btn btn-ghost btn-sm", "refresh", m.projects_code_look_new(), m.projects_code_look_new(), () => load(true));
   const bar = el("div", "code-options");
   bar.append(
     choice(
-      "Language of the texts",
+      m.projects_code_language(),
       lang,
       allLanguages.map((id) => [id, names.of(id) ?? id]),
       (value) => {
@@ -140,7 +138,7 @@ function drawOptions(code: CodeHooks, languages: string[], load: (isFresh: boole
         load(false);
       },
     ),
-    choice("Screen size for app pages", device, sizes, (value) => code.change({ device: value })),
+    choice(m.projects_code_size(), device, sizes, (value) => code.change({ device: value })),
     refresh,
   );
   return bar;
@@ -157,19 +155,19 @@ function freePath(project: ProjectInfo): string {
 /** The filter, the screens by module, and what to do with the chosen ones. */
 function drawChooser({ request, hooks }: ProjectsContext, code: CodeHooks, project: ProjectInfo, state: CodeState, screens: CodeScreen[]): HTMLElement[] {
   const filter = el("input", "input input-sm code-filter");
-  Object.assign(filter, { type: "search", placeholder: `Filter ${screens.length} screens`, value: state.filter, spellcheck: false });
-  filter.setAttribute("aria-label", "Filter screens");
+  Object.assign(filter, { type: "search", placeholder: m.projects_code_filter({ count: screens.length }), value: state.filter, spellcheck: false });
+  filter.setAttribute("aria-label", m.projects_code_filter_label());
   const list = el("div", "code-list");
   const foot = el("div", "code-foot");
 
   const drawDesign = async (ids: string[], mode: "open" | "add"): Promise<void> => {
     for (const element of foot.querySelectorAll("button")) element.disabled = true;
-    foot.prepend(el("span", "projects-note loading", `Drawing ${ids.length} ${ids.length === 1 ? "screen" : "screens"}…`));
+    foot.prepend(el("span", "projects-note loading", m.projects_code_drawing({ count: ids.length })));
     try {
       const result = await drawCodeScreens(project.name, ids, code.options(), project.name, request);
       hooks.openCode?.(project.name, freePath(project), result, mode);
     } catch (cause) {
-      hooks.toast(`Could not draw the screens: ${errorMessage(cause)}`, "error");
+      hooks.toast(m.projects_code_failed({ error: errorMessage(cause) }), "error");
     }
     drawFoot();
   };
@@ -177,21 +175,19 @@ function drawChooser({ request, hooks }: ProjectsContext, code: CodeHooks, proje
   const drawFoot = (): void => {
     const count = state.picked.size;
     const ids = (): string[] => screens.filter((screen) => count === 0 || state.picked.has(screen.id)).map((screen) => screen.id);
-    const add = glyphButton(
-      "btn btn-outline btn-xs",
-      "import",
-      "Add to canvas",
-      "Add the chosen screens to the open design",
-      () => void drawDesign(ids(), "add"),
-    );
+    const add = glyphButton("btn btn-outline btn-xs", "import", m.projects_code_add(), m.projects_code_add_title(), () => void drawDesign(ids(), "add"));
     add.disabled = count === 0;
     foot.replaceChildren(
-      button("btn btn-primary btn-xs", count === 0 ? `Open all ${screens.length}` : `Open ${count}`, () => void drawDesign(ids(), "open")),
+      button(
+        "btn btn-primary btn-xs",
+        count === 0 ? m.projects_code_open_all({ count: screens.length }) : m.projects_code_open({ name: count }),
+        () => void drawDesign(ids(), "open"),
+      ),
       add,
     );
     if (count === 0) return;
     foot.append(
-      glyphButton("btn btn-link btn-xs", "close", "Clear", "Choose none", () => {
+      glyphButton("btn btn-link btn-xs", "close", m.clear(), m.projects_code_choose_none(), () => {
         state.picked.clear();
         drawList();
         drawFoot();
@@ -213,7 +209,7 @@ function drawChooser({ request, hooks }: ProjectsContext, code: CodeHooks, proje
         return group;
       }),
     );
-    if (modules.size === 0) list.append(el("div", "projects-note", "No screen has this name."));
+    if (modules.size === 0) list.append(el("div", "projects-note", m.projects_code_no_match()));
   };
 
   filter.addEventListener("input", () => {
@@ -241,7 +237,7 @@ function drawModule(
 
   const all = el("input");
   all.type = "checkbox";
-  all.setAttribute("aria-label", `Choose all of ${module}`);
+  all.setAttribute("aria-label", m.projects_code_choose_all({ module }));
   const boxes = screens.map(({ id }) => {
     const box = el("input");
     box.type = "checkbox";
@@ -274,7 +270,7 @@ function drawModule(
     const row = el("div", "code-screen");
     row.append(
       label,
-      glyphButton("btn btn-link btn-xs", "open", "Open", `Open ${screen.name}`, () => on.open(screen.id)),
+      glyphButton("btn btn-link btn-xs", "open", m.open(), m.projects_code_open({ name: screen.name }), () => on.open(screen.id)),
     );
     group.append(row);
   }

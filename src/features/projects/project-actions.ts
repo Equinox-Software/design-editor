@@ -12,6 +12,7 @@ import {
   renameDesign,
   renameProject,
 } from "../../api/projects.ts";
+import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { whileBusy } from "../../ui/busy.ts";
 import { ask, askName } from "../../ui/dialog.ts";
@@ -43,12 +44,17 @@ export function createProjectActions({ request, hooks, reload, openFile, isTaken
   const add = (project: ProjectInfo, designs: NewDesign[]): Promise<void> =>
     change(async () => {
       const paths = await addDesigns(project.name, designs, request);
-      hooks.toast(`Added ${paths.length === 1 ? designLabel(paths[0]) : `${paths.length} designs`} to ${project.name}`, "success");
+      hooks.toast(
+        paths.length === 1
+          ? m.projects_added({ design: designLabel(paths[0]), project: project.name })
+          : m.projects_added_designs({ count: paths.length, project: project.name }),
+        "success",
+      );
       if (paths.length === 1) await openFile(project.name, paths[0]);
     });
 
   const newDesign: ProjectActions["newDesign"] = async (project) => {
-    const name = await askName(`New design in ${project.name}`, "Name", "", "Create");
+    const name = await askName(m.projects_new_design_in({ project: project.name }), m.projects_name(), "", m.projects_create());
     if (!name) return;
     await change(async () => openFile(project.name, await addBlankDesign(project.name, name, request)));
   };
@@ -65,8 +71,8 @@ export function createProjectActions({ request, hooks, reload, openFile, isTaken
   };
 
   const renameOne = async (project: ProjectInfo): Promise<void> => {
-    const name = await askName("Rename project", "Name", project.name, "Rename", (wanted) =>
-      wanted.toLowerCase() !== project.name.toLowerCase() && isTaken(wanted) ? "There is already a project with that name" : null,
+    const name = await askName(m.projects_rename_title(), m.projects_name(), project.name, m.projects_rename(), (wanted) =>
+      wanted.toLowerCase() !== project.name.toLowerCase() && isTaken(wanted) ? m.project_wizard_name_taken() : null,
     );
     if (!name || name === project.name) return;
     await change(async () => {
@@ -77,23 +83,23 @@ export function createProjectActions({ request, hooks, reload, openFile, isTaken
 
   const removeOne = async (project: ProjectInfo): Promise<void> => {
     const answer = await ask(
-      `Remove ${project.name}?`,
-      `Its folder moves to .trash in the workspace, with all designs and versions. ${project.codebase ? "The connected code stays as it is." : ""}`.trim(),
-      [{ id: "remove", label: "Remove", kind: "danger" }],
+      m.projects_remove_ask({ project: project.name }),
+      project.codebase ? `${m.projects_remove_text()} ${m.projects_remove_code()}` : m.projects_remove_text(),
+      [{ id: "remove", label: m.projects_remove(), kind: "danger" }],
     );
     if (answer !== "remove") return;
     await change(async () => {
       const trash = await removeProject(project.name, request);
       hooks.moved?.({ project: project.name }, null);
-      hooks.toast(`Removed ${project.name}. It is kept in ${trash}`, "success");
+      hooks.toast(m.projects_removed({ project: project.name, trash }), "success");
     });
   };
 
   const renameFile = async (project: ProjectInfo, { path }: ProjectFile): Promise<void> => {
     const isUsed = (name: string): boolean =>
       project.files.some((file) => file.path !== path && designLabel(file.path).toLowerCase() === designLabel(name).toLowerCase());
-    const name = await askName("Rename design", "Name", designLabel(path), "Rename", (wanted) =>
-      isUsed(wanted) ? "There is already a design with that name" : null,
+    const name = await askName(m.projects_rename_design(), m.projects_name(), designLabel(path), m.projects_rename(), (wanted) =>
+      isUsed(wanted) ? m.projects_design_taken() : null,
     );
     if (!name || name === designLabel(path)) return;
     await change(async () => {
@@ -105,18 +111,18 @@ export function createProjectActions({ request, hooks, reload, openFile, isTaken
   const copyFile = (project: ProjectInfo, { path }: ProjectFile): Promise<void> =>
     change(async () => {
       const copy = await copyDesign(project.name, path, request);
-      hooks.toast(`Copied to ${designLabel(copy)}`, "success");
+      hooks.toast(m.projects_copied({ design: designLabel(copy) }), "success");
     });
 
   const removeFile = async (project: ProjectInfo, { path }: ProjectFile): Promise<void> => {
-    const answer = await ask(`Delete ${designLabel(path)}?`, "Its versions stay in the history of the project, from where it can be restored.", [
-      { id: "delete", label: "Delete", kind: "danger" },
+    const answer = await ask(m.projects_delete_ask({ design: designLabel(path) }), m.projects_delete_text(), [
+      { id: "delete", label: m.menu_delete(), kind: "danger" },
     ]);
     if (answer !== "delete") return;
     await change(async () => {
       await removeDesign(project.name, path, request);
       hooks.moved?.({ project: project.name, path }, null);
-      hooks.toast(`Deleted ${designLabel(path)}`, "success");
+      hooks.toast(m.projects_deleted({ design: designLabel(path) }), "success");
     });
   };
 
@@ -124,19 +130,19 @@ export function createProjectActions({ request, hooks, reload, openFile, isTaken
     newDesign,
     addFiles,
     projectItems: (project) => [
-      { label: "New design…", run: () => void newDesign(project) },
-      { label: "Add files…", run: () => chooseFiles((files) => void addFiles(project, files)) },
-      ...(hooks.looseDesign?.() ? [{ label: "Add the open design", run: () => void addOpenDesign(project) }] : []),
+      { label: m.projects_new_design_menu(), run: () => void newDesign(project) },
+      { label: m.projects_add_files(), run: () => chooseFiles((files) => void addFiles(project, files)) },
+      ...(hooks.looseDesign?.() ? [{ label: m.projects_add_open_design(), run: () => void addOpenDesign(project) }] : []),
       "separator",
-      { label: "Rename…", run: () => void renameOne(project) },
-      { label: "Remove…", run: () => void removeOne(project) },
+      { label: m.projects_rename_menu(), run: () => void renameOne(project) },
+      { label: m.projects_remove_menu(), run: () => void removeOne(project) },
     ],
     designItems: (project, file) => [
-      { label: "Open", run: () => void openFile(project.name, file.path) },
-      { label: "Rename…", run: () => void renameFile(project, file) },
-      { label: "Duplicate", run: () => void copyFile(project, file) },
+      { label: m.open(), run: () => void openFile(project.name, file.path) },
+      { label: m.projects_rename_menu(), run: () => void renameFile(project, file) },
+      { label: m.menu_duplicate(), run: () => void copyFile(project, file) },
       "separator",
-      { label: "Delete…", run: () => void removeFile(project, file) },
+      { label: m.projects_delete_menu(), run: () => void removeFile(project, file) },
     ],
   };
 }

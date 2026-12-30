@@ -16,6 +16,7 @@ import { mastersOf } from "../../core/instances.ts";
 import { createDoc, createNode, type DesignNode, findNode } from "../../core/model.ts";
 import { icons } from "../../core/icons.ts";
 import type { Editor } from "../../core/state.ts";
+import { m } from "../../paraglide/messages.js";
 import { button, el } from "../../ui/dom.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
 
@@ -64,8 +65,8 @@ function createKit(framework: Framework, add: (component: ComponentId) => void):
   const section = el("section", "kit-section");
   const top = head(frameworkLabel(framework));
   const search = el("input", "input input-sm kit-search");
-  Object.assign(search, { type: "search", placeholder: "Search components" });
-  search.setAttribute("aria-label", "Search the components");
+  Object.assign(search, { type: "search", placeholder: m.components_search() });
+  search.setAttribute("aria-label", m.components_search_label());
   top.append(search);
 
   const items = new Map<ComponentSpec, HTMLElement>();
@@ -85,7 +86,11 @@ function createKit(framework: Framework, add: (component: ComponentId) => void):
   const nothing = el("p", "empty-note hidden");
 
   const lacking = componentsLacking(framework);
-  const missing = el("p", "kit-lacking", `${frameworkLabel(framework)} does not have: ${lacking.map(({ label }) => label).join(", ")}.`);
+  const missing = el(
+    "p",
+    "kit-lacking",
+    m.components_lacking({ framework: frameworkLabel(framework), components: lacking.map(({ label }) => label).join(", ") }),
+  );
   missing.classList.toggle("hidden", lacking.length === 0);
 
   search.addEventListener("input", () => {
@@ -100,8 +105,8 @@ function createKit(framework: Framework, add: (component: ComponentId) => void):
     nothing.classList.toggle("hidden", shown > 0);
     const elsewhere = lacking.find((spec) => fits(spec, wanted));
     nothing.textContent = elsewhere
-      ? `${frameworkLabel(framework)} has no ${elsewhere.label.toLowerCase()}.`
-      : `Nothing here is called “${search.value.trim()}”.`;
+      ? m.components_lacks({ framework: frameworkLabel(framework), component: elsewhere.label.toLowerCase() })
+      : m.components_no_match({ query: search.value.trim() });
   });
 
   section.append(top, ...groups.filter((group) => group.querySelector(".kit-item")), nothing, missing);
@@ -122,11 +127,11 @@ function reusableCard(editor: Editor, hooks: ComponentHooks, name: string, maste
   frame.append(picture.element);
   const isLocal = findNode(editor.doc.root, master.id) !== null;
   const actions = el("div", "component-actions");
-  actions.append(glyphButton("btn btn-primary btn-sm", "plus", "Insert copy", `Insert a copy of ${name}`, () => hooks.insert(name)));
+  actions.append(glyphButton("btn btn-primary btn-sm", "plus", m.components_insert(), m.components_insert_of({ name }), () => hooks.insert(name)));
   if (isLocal) {
-    actions.append(glyphButton("btn btn-outline btn-sm", "target", "Go to", "Go to the main version", () => hooks.jump(master.id)));
+    actions.append(glyphButton("btn btn-outline btn-sm", "target", m.cmd_go_to(), m.components_go_to_main(), () => hooks.jump(master.id)));
   }
-  card.append(frame, el("strong", "", name), ...(isLocal ? [] : [el("small", "", "Shared library")]), actions);
+  card.append(frame, el("strong", "", name), ...(isLocal ? [] : [el("small", "", m.components_shared())]), actions);
   return card;
 }
 
@@ -134,9 +139,9 @@ function drawReusable(editor: Editor, hooks: ComponentHooks): HTMLElement {
   const masters = [...mastersOf(editor.doc)].sort(([a], [b]) => a.localeCompare(b));
   const section = el("section", "reusable-section");
   const cards = el("div", "reusable-grid");
-  if (masters.length === 0) cards.append(el("p", "empty-note", "None yet. Right-click a layer and choose “Create component”."));
+  if (masters.length === 0) cards.append(el("p", "empty-note", m.components_none()));
   cards.append(...masters.map(([name, master]) => reusableCard(editor, hooks, name, master)));
-  section.append(head("Reusable components"), cards);
+  section.append(head(m.components_reusable()), cards);
   return section;
 }
 

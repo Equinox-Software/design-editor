@@ -57,7 +57,7 @@ export function createAgentThreads(editor: Editor, select: HTMLSelectElement, ch
       {
         label: m.agent_thread_go_on(),
         options: [...new Map(threads.map((thread) => [thread.id, thread])).values()].map((thread) =>
-          option(`thread:${thread.id}`, `${thread.title}${thread.isWorking ? " (working)" : ""}`),
+          option(`thread:${thread.id}`, thread.isWorking ? m.agent_thread_busy({ title: thread.title }) : thread.title),
         ),
       },
     ].filter(({ options }) => options.length > 0);
@@ -124,9 +124,9 @@ export function createAgentThreads(editor: Editor, select: HTMLSelectElement, ch
       else if (!progress.isWorking) answer.text = m.agent_thread_finished();
       chat.render();
       if (!progress.isWorking) {
-        const what = progress.error ? "stopped" : progress.isWaiting ? "has a question" : "is done";
+        const headline = progress.error ? m.agent_thread_has_stopped : progress.isWaiting ? m.agent_thread_has_question : m.agent_thread_is_done;
         host.finished(
-          `${progress.title || "The agent"} ${what}`,
+          headline({ title: progress.title || m.agent_thread_unnamed() }),
           answer.text,
           thread.id,
           progress.error ? "error" : progress.isWaiting ? "warning" : "success",

@@ -5,9 +5,17 @@
 import type { DesignDoc, DesignNode } from "../../core/model.ts";
 import { removeNode, textOfNode, walkNodes } from "../../core/model.ts";
 import { applyLayerChange, compareDesigns, takeScreen, type LayerChange, type ScreenChange, type TokenChange } from "../../core/compare.ts";
+import { m } from "../../paraglide/messages.js";
 import { screenIdOf, screenStateOf } from "../../core/flow.ts";
 
 export type AgentChangeKind = "added" | "removed" | "changed";
+
+const KIND_LABELS: Record<AgentChangeKind, () => string> = {
+  added: m.agent_kind_added,
+  removed: m.agent_kind_removed,
+  changed: m.agent_kind_changed,
+};
+export const kindLabel = (kind: AgentChangeKind): string => KIND_LABELS[kind]();
 
 export interface AgentChange {
   id: string;
@@ -47,11 +55,11 @@ function nodeName(node: DesignNode): string {
 
 function describeNode(node: DesignNode): string[] {
   const details: string[] = [];
-  if (textOfNode(node).trim()) details.push(`text "${shorten(textOfNode(node).trim())}"`);
-  if (node.fill !== "none" && node.fill) details.push(`fill ${node.fill}`);
-  if (node.link?.screen) details.push(`links to ${node.link.screen}${node.link.state ? ` · ${node.link.state}` : ""}`);
+  if (textOfNode(node).trim()) details.push(m.agent_detail_text({ text: shorten(textOfNode(node).trim()) }));
+  if (node.fill !== "none" && node.fill) details.push(m.agent_detail_fill({ color: node.fill }));
+  if (node.link?.screen) details.push(m.agent_detail_link({ screen: `${node.link.screen}${node.link.state ? ` · ${node.link.state}` : ""}` }));
   const layers = countLayers(node);
-  if (layers > 1) details.push(`${layers} layers`);
+  if (layers > 1) details.push(m.count_layers({ count: layers }));
   if (details.length === 0) details.push(node.type);
   return details;
 }
@@ -127,8 +135,8 @@ function entriesFor(before: DesignDoc, after: DesignDoc): Entry[] {
         kind,
         type: "token",
         name: token.name,
-        path: `token ${token.name}`,
-        details: [`${token.before ?? "none"} → ${token.after ?? "removed"}`],
+        path: m.agent_detail_token({ name: token.name }),
+        details: [`${token.before ?? m.agent_detail_none()} → ${token.after ?? m.agent_kind_removed()}`],
         layers: 0,
         nodeIds: [],
       },

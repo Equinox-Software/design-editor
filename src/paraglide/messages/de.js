@@ -15,11 +15,39 @@
 /** @typedef {{}} Add_TokenInputs */
 /** @typedef {{}} AgentInputs */
 /** @typedef {{}} Agent_AcceptInputs */
+/** @typedef {{}} Agent_Added_ButtonInputs */
+/** @typedef {{}} Agent_Added_CardInputs */
+/** @typedef {{ icon: NonNullable<unknown> }} Agent_Added_IconInputs */
+/** @typedef {{ text: NonNullable<unknown> }} Agent_Added_TextInputs */
+/** @typedef {{}} Agent_Added_Text_LayerInputs */
+/** @typedef {{}} Agent_Added_TitleInputs */
+/** @typedef {{}} Agent_Align_NeedInputs */
+/** @typedef {{ layers: NonNullable<unknown> }} Agent_Aligned_BottomInputs */
+/** @typedef {{ layers: NonNullable<unknown> }} Agent_Aligned_CenterInputs */
+/** @typedef {{ layers: NonNullable<unknown> }} Agent_Aligned_LeftInputs */
+/** @typedef {{ layers: NonNullable<unknown> }} Agent_Aligned_MiddleInputs */
+/** @typedef {{ layers: NonNullable<unknown> }} Agent_Aligned_RightInputs */
+/** @typedef {{ layers: NonNullable<unknown> }} Agent_Aligned_TopInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Agent_Apply_AriaInputs */
-/** @typedef {{}} Agent_Attach_TagInputs */
 /** @typedef {{}} Agent_BuiltinInputs */
 /** @typedef {{ target: NonNullable<unknown> }} Agent_Cannot_DoInputs */
+/** @typedef {{}} Agent_ChangeInputs */
+/** @typedef {{}} Agent_Contrast_FineInputs */
+/** @typedef {{}} Agent_Contrast_Fine_SelectionInputs */
+/** @typedef {{ layers: NonNullable<unknown> }} Agent_Contrast_FixedInputs */
+/** @typedef {{ layers: NonNullable<unknown> }} Agent_DeletedInputs */
+/** @typedef {{ color: NonNullable<unknown> }} Agent_Detail_FillInputs */
+/** @typedef {{ screen: NonNullable<unknown> }} Agent_Detail_LinkInputs */
+/** @typedef {{}} Agent_Detail_NoneInputs */
+/** @typedef {{ text: NonNullable<unknown> }} Agent_Detail_TextInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Agent_Detail_TokenInputs */
 /** @typedef {{}} Agent_Done_StatusInputs */
+/** @typedef {{ layers: NonNullable<unknown> }} Agent_DuplicatedInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Agent_Empty_DoneInputs */
+/** @typedef {{}} Agent_Empty_FailedInputs */
+/** @typedef {{ color: NonNullable<unknown>, layers: NonNullable<unknown> }} Agent_FilledInputs */
+/** @typedef {{ color: NonNullable<unknown> }} Agent_Filled_OneInputs */
+/** @typedef {{}} Agent_HelpInputs */
 /** @typedef {{}} Agent_Hint_SelectionInputs */
 /** @typedef {{}} Agent_Hint_Selection_T3Inputs */
 /** @typedef {{}} Agent_Hint_TaggedInputs */
@@ -37,9 +65,21 @@
 /** @typedef {{ title: NonNullable<unknown> }} Agent_History_UndidInputs */
 /** @typedef {{ title: NonNullable<unknown> }} Agent_History_Undid_LabelInputs */
 /** @typedef {{}} Agent_History_UndoInputs */
-/** @typedef {{}} Agent_Include_CommentsInputs */
+/** @typedef {{ layers: NonNullable<unknown>, icon: NonNullable<unknown> }} Agent_Icon_SetInputs */
+/** @typedef {{}} Agent_Icon_WhichInputs */
 /** @typedef {{}} Agent_Input_PlaceholderInputs */
+/** @typedef {{}} Agent_Input_Placeholder_T3Inputs */
+/** @typedef {{}} Agent_Kind_AddedInputs */
+/** @typedef {{}} Agent_Kind_ChangedInputs */
+/** @typedef {{}} Agent_Kind_RemovedInputs */
+/** @typedef {{}} Agent_Layer_GoneInputs */
+/** @typedef {{ layers: NonNullable<unknown>, target: NonNullable<unknown> }} Agent_Link_DoneInputs */
+/** @typedef {{}} Agent_Link_WhereInputs */
 /** @typedef {{}} Agent_MessageInputs */
+/** @typedef {{ layers: NonNullable<unknown> }} Agent_Names_ChangedInputs */
+/** @typedef {{}} Agent_Names_FineInputs */
+/** @typedef {{}} Agent_Need_SelectionInputs */
+/** @typedef {{ value: NonNullable<unknown> }} Agent_OpacityInputs */
 /** @typedef {{}} Agent_Open_T3Inputs */
 /** @typedef {{}} Agent_PickInputs */
 /** @typedef {{}} Agent_Pick_TitleInputs */
@@ -61,9 +101,22 @@
 /** @typedef {{}} Agent_Preview_To_ReviewInputs */
 /** @typedef {{}} Agent_RejectInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Agent_Reject_AriaInputs */
+/** @typedef {{ layers: NonNullable<unknown>, name: NonNullable<unknown> }} Agent_RenamedInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Agent_Renamed_OneInputs */
+/** @typedef {{ name: NonNullable<unknown>, layers: NonNullable<unknown> }} Agent_Responsive_DoneInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Agent_Responsive_FineInputs */
+/** @typedef {{}} Agent_Responsive_NeedInputs */
+/** @typedef {{ layers: NonNullable<unknown>, radius: NonNullable<unknown> }} Agent_RoundedInputs */
 /** @typedef {{}} Agent_Save_TaskInputs */
 /** @typedef {{ target: NonNullable<unknown> }} Agent_Saved_OnInputs */
 /** @typedef {{}} Agent_Saved_Task_TitleInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Agent_Screen_AddedInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Agent_Screen_ExistsInputs */
+/** @typedef {{}} Agent_Stack_NeedInputs */
+/** @typedef {{ layers: NonNullable<unknown> }} Agent_Stacked_ColumnInputs */
+/** @typedef {{ layers: NonNullable<unknown> }} Agent_Stacked_RowInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Agent_Start_DoneInputs */
+/** @typedef {{}} Agent_Start_NeedInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Agent_Starter_AriaInputs */
 /** @typedef {{}} Agent_Starter_ContrastInputs */
 /** @typedef {{}} Agent_Starter_Contrast_TitleInputs */
@@ -73,26 +126,38 @@
 /** @typedef {{}} Agent_Starter_Rename_TitleInputs */
 /** @typedef {{}} Agent_Starter_ResponsiveInputs */
 /** @typedef {{}} Agent_Starter_Responsive_TitleInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Agent_State_AddedInputs */
+/** @typedef {{ state: NonNullable<unknown> }} Agent_State_ExistsInputs */
+/** @typedef {{}} Agent_State_NeedInputs */
+/** @typedef {{ state: NonNullable<unknown>, screens: NonNullable<unknown> }} Agent_State_SetInputs */
+/** @typedef {{ layers: NonNullable<unknown>, amount: NonNullable<unknown> }} Agent_TallerInputs */
 /** @typedef {{}} Agent_TargetInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Agent_Task_CountInputs */
 /** @typedef {{}} Agent_Task_Count_OneInputs */
 /** @typedef {{}} Agent_Task_DoneInputs */
 /** @typedef {{}} Agent_Task_HistoryInputs */
 /** @typedef {{}} Agent_Task_History_HeadingInputs */
-/** @typedef {{ target: NonNullable<unknown> }} Agent_Task_Saved_ReplyInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Agent_Task_LabelInputs */
 /** @typedef {{}} Agent_Task_SendInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Agent_Task_TargetInputs */
 /** @typedef {{}} Agent_Task_TitleInputs */
-/** @typedef {{}} Agent_Task_WordInputs */
-/** @typedef {{}} Agent_Tasks_WordInputs */
+/** @typedef {{ title: NonNullable<unknown> }} Agent_Thread_BusyInputs */
 /** @typedef {{}} Agent_Thread_FinishedInputs */
 /** @typedef {{}} Agent_Thread_Go_OnInputs */
+/** @typedef {{ title: NonNullable<unknown> }} Agent_Thread_Has_QuestionInputs */
+/** @typedef {{ title: NonNullable<unknown> }} Agent_Thread_Has_StoppedInputs */
+/** @typedef {{ title: NonNullable<unknown> }} Agent_Thread_Is_DoneInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Agent_Thread_NewInputs */
 /** @typedef {{}} Agent_Thread_New_GroupInputs */
 /** @typedef {{ error: NonNullable<unknown> }} Agent_Thread_StoppedInputs */
+/** @typedef {{}} Agent_Thread_UnnamedInputs */
 /** @typedef {{}} Agent_Thread_WaitingInputs */
 /** @typedef {{}} Agent_Thread_WorkingInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Agent_UntagInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Agent_Untag_UnknownInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Agent_VariantsInputs */
 /** @typedef {{}} Agent_Waiting_StatusInputs */
+/** @typedef {{ layers: NonNullable<unknown>, amount: NonNullable<unknown> }} Agent_WiderInputs */
 /** @typedef {{}} Agent_Working_StatusInputs */
 /** @typedef {{}} Agent_Write_FirstInputs */
 /** @typedef {{}} Align_BottomInputs */
@@ -272,7 +337,29 @@
 /** @typedef {{}} Cmd_Welcome_TourInputs */
 /** @typedef {{}} Cmd_Zoom_SelectionInputs */
 /** @typedef {{}} CodeInputs */
+/** @typedef {{}} Code_AllInputs */
+/** @typedef {{}} Code_Close_TitleInputs */
+/** @typedef {{}} Code_FindInputs */
+/** @typedef {{ keys: NonNullable<unknown> }} Code_Find_TitleInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Code_FoundInputs */
+/** @typedef {{}} Code_Match_CaseInputs */
+/** @typedef {{}} Code_NextInputs */
+/** @typedef {{}} Code_Next_TitleInputs */
+/** @typedef {{}} Code_No_PatternInputs */
+/** @typedef {{}} Code_Not_FoundInputs */
+/** @typedef {{ index: NonNullable<unknown>, total: NonNullable<unknown> }} Code_PositionInputs */
+/** @typedef {{}} Code_PrettifyInputs */
+/** @typedef {{}} Code_Prettify_TitleInputs */
+/** @typedef {{}} Code_PreviousInputs */
+/** @typedef {{}} Code_Previous_TitleInputs */
+/** @typedef {{ line: NonNullable<unknown>, message: NonNullable<unknown> }} Code_ProblemInputs */
+/** @typedef {{ keys: NonNullable<unknown> }} Code_Redo_TitleInputs */
+/** @typedef {{}} Code_RegexInputs */
+/** @typedef {{}} Code_Replace_MatchInputs */
+/** @typedef {{}} Code_Replace_MatchesInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Code_ReplacedInputs */
 /** @typedef {{}} Code_TitleInputs */
+/** @typedef {{ keys: NonNullable<unknown> }} Code_Undo_TitleInputs */
 /** @typedef {{}} Command_PaletteInputs */
 /** @typedef {{}} CommentInputs */
 /** @typedef {{}} CommentsInputs */
@@ -294,7 +381,34 @@
 /** @typedef {{}} Comments_Reply_LabelInputs */
 /** @typedef {{}} Comments_Reply_PlaceholderInputs */
 /** @typedef {{}} Comments_ResolveInputs */
+/** @typedef {{}} Comments_YouInputs */
+/** @typedef {{}} Compare_BesideInputs */
+/** @typedef {{}} Compare_ChangedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Compare_Color_CountInputs */
+/** @typedef {{}} Compare_Color_NoneInputs */
+/** @typedef {{}} Compare_ColorsInputs */
+/** @typedef {{}} Compare_DifferenceInputs */
+/** @typedef {{}} Compare_HowInputs */
+/** @typedef {{}} Compare_NewInputs */
+/** @typedef {{}} Compare_No_DifferencesInputs */
+/** @typedef {{}} Compare_NothingInputs */
+/** @typedef {{}} Compare_RemovedInputs */
+/** @typedef {{}} Compare_SameInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Compare_Same_CountInputs */
+/** @typedef {{}} Compare_SliderInputs */
+/** @typedef {{}} Compare_Slider_LabelInputs */
 /** @typedef {{}} Component_LookInputs */
+/** @typedef {{}} Components_Go_To_MainInputs */
+/** @typedef {{}} Components_InsertInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Components_Insert_OfInputs */
+/** @typedef {{ framework: NonNullable<unknown>, components: NonNullable<unknown> }} Components_LackingInputs */
+/** @typedef {{ framework: NonNullable<unknown>, component: NonNullable<unknown> }} Components_LacksInputs */
+/** @typedef {{ query: NonNullable<unknown> }} Components_No_MatchInputs */
+/** @typedef {{}} Components_NoneInputs */
+/** @typedef {{}} Components_ReusableInputs */
+/** @typedef {{}} Components_SearchInputs */
+/** @typedef {{}} Components_Search_LabelInputs */
+/** @typedef {{}} Components_SharedInputs */
 /** @typedef {{}} Connect_Checking_AccountInputs */
 /** @typedef {{}} Connect_Checking_SiteInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Connect_DoneInputs */
@@ -325,6 +439,9 @@
 /** @typedef {{}} Connect_Token_OpenInputs */
 /** @typedef {{}} CopyInputs */
 /** @typedef {{}} Copy_CssInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Count_ChangesInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Count_LayersInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Count_ScreensInputs */
 /** @typedef {{}} CustomInputs */
 /** @typedef {{}} DarkInputs */
 /** @typedef {{}} Data_SchemaInputs */
@@ -344,7 +461,6 @@
 /** @typedef {{}} Distribute_XInputs */
 /** @typedef {{}} Distribute_YInputs */
 /** @typedef {{}} Doc_AllInputs */
-/** @typedef {{}} Doc_CloseInputs */
 /** @typedef {{}} Doc_ColorsInputs */
 /** @typedef {{}} Doc_CommentsInputs */
 /** @typedef {{}} Doc_Comments_AllInputs */
@@ -353,26 +469,37 @@
 /** @typedef {{}} Doc_DownloadInputs */
 /** @typedef {{}} Doc_Export_TitleInputs */
 /** @typedef {{ name: NonNullable<unknown> }} Doc_ExportedInputs */
-/** @typedef {{}} Doc_LabelInputs */
+/** @typedef {{ error: NonNullable<unknown> }} Doc_FailedInputs */
+/** @typedef {{}} Doc_Install_LatexInputs */
 /** @typedef {{}} Doc_LookingInputs */
+/** @typedef {{ characters: NonNullable<unknown> }} Doc_Missing_CharactersInputs */
 /** @typedef {{}} Doc_NavigationInputs */
+/** @typedef {{}} Doc_No_LatexInputs */
 /** @typedef {{}} Doc_No_ScreensInputs */
+/** @typedef {{}} Doc_No_ServerInputs */
 /** @typedef {{}} Doc_PresetInputs */
 /** @typedef {{}} Doc_Preset_EverythingInputs */
 /** @typedef {{}} Doc_Preset_Everything_HintInputs */
 /** @typedef {{}} Doc_Preset_HandoffInputs */
 /** @typedef {{}} Doc_Preset_Handoff_HintInputs */
+/** @typedef {{}} Doc_Preset_LabelInputs */
 /** @typedef {{}} Doc_Preset_PresentationInputs */
 /** @typedef {{}} Doc_Preset_Presentation_HintInputs */
 /** @typedef {{}} Doc_Preset_ReviewInputs */
 /** @typedef {{}} Doc_Preset_Review_HintInputs */
 /** @typedef {{}} Doc_Preview_TitleInputs */
+/** @typedef {{}} Doc_ReadyInputs */
 /** @typedef {{}} Doc_ScreensInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Doc_SelectedInputs */
 /** @typedef {{}} Doc_TasksInputs */
 /** @typedef {{}} Doc_TypesettingInputs */
+/** @typedef {{}} Doc_Typesetting_SlowInputs */
 /** @typedef {{}} Doc_User_StoriesInputs */
 /** @typedef {{}} DocsInputs */
+/** @typedef {{}} Docs_EmptyInputs */
+/** @typedef {{ error: NonNullable<unknown> }} Docs_FailedInputs */
+/** @typedef {{ page: NonNullable<unknown>, error: NonNullable<unknown> }} Docs_Page_FailedInputs */
+/** @typedef {{ page: NonNullable<unknown> }} Docs_Page_MissingInputs */
 /** @typedef {{}} DocumentationInputs */
 /** @typedef {{}} Documentation_PagesInputs */
 /** @typedef {{}} Download_BundleInputs */
@@ -393,8 +520,69 @@
 /** @typedef {{}} Field_UsedInputs */
 /** @typedef {{}} File_NameInputs */
 /** @typedef {{}} Filter_LayersInputs */
+/** @typedef {{}} Find_CloseInputs */
+/** @typedef {{}} Find_ColorInputs */
+/** @typedef {{ color: NonNullable<unknown>, count: NonNullable<unknown> }} Find_Color_UsesInputs */
+/** @typedef {{}} Find_Field_BorderInputs */
+/** @typedef {{}} Find_Field_FillInputs */
+/** @typedef {{}} Find_Field_LabelInputs */
+/** @typedef {{}} Find_Field_NameInputs */
+/** @typedef {{}} Find_Field_Text_ColorInputs */
+/** @typedef {{}} Find_Field_TokenInputs */
+/** @typedef {{}} Find_In_SelectionInputs */
+/** @typedef {{}} Find_KindInputs */
+/** @typedef {{}} Find_Kind_ColorsInputs */
+/** @typedef {{}} Find_Kind_NamesInputs */
+/** @typedef {{}} Find_Kind_SizeInputs */
+/** @typedef {{}} Find_Kind_TextInputs */
+/** @typedef {{ token: NonNullable<unknown>, count: NonNullable<unknown> }} Find_Made_TokenInputs */
+/** @typedef {{}} Find_Make_TokenInputs */
+/** @typedef {{}} Find_Make_Token_TitleInputs */
+/** @typedef {{}} Find_Match_CaseInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Find_MatchesInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Find_MoreInputs */
+/** @typedef {{}} Find_NamesInputs */
+/** @typedef {{}} Find_New_ColorInputs */
+/** @typedef {{}} Find_New_SizeInputs */
 /** @typedef {{}} Find_ReplaceInputs */
+/** @typedef {{}} Find_Replace_AllInputs */
+/** @typedef {{}} Find_Replace_FixedInputs */
+/** @typedef {{}} Find_Replace_OneInputs */
+/** @typedef {{}} Find_Replace_One_TitleInputs */
+/** @typedef {{}} Find_Replace_WithInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Find_ReplacedInputs */
+/** @typedef {{}} Find_TextInputs */
+/** @typedef {{}} Find_Whole_WordsInputs */
 /** @typedef {{}} Generate_From_CanvasInputs */
+/** @typedef {{}} Git_AddressInputs */
+/** @typedef {{ address: NonNullable<unknown>, branch: NonNullable<unknown> }} Git_Address_TitleInputs */
+/** @typedef {{}} Git_AutoInputs */
+/** @typedef {{}} Git_BranchInputs */
+/** @typedef {{}} Git_Change_TitleInputs */
+/** @typedef {{}} Git_CreateInputs */
+/** @typedef {{}} Git_CurrentInputs */
+/** @typedef {{ project: NonNullable<unknown> }} Git_DialogInputs */
+/** @typedef {{ project: NonNullable<unknown>, branch: NonNullable<unknown> }} Git_DoneInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Git_GotInputs */
+/** @typedef {{}} Git_LocalInputs */
+/** @typedef {{}} Git_Only_LocalInputs */
+/** @typedef {{}} Git_ProviderInputs */
+/** @typedef {{}} Git_PullInputs */
+/** @typedef {{ project: NonNullable<unknown>, error: NonNullable<unknown> }} Git_Pull_FailedInputs */
+/** @typedef {{}} Git_Pull_TitleInputs */
+/** @typedef {{}} Git_PushInputs */
+/** @typedef {{ project: NonNullable<unknown>, error: NonNullable<unknown> }} Git_Push_FailedInputs */
+/** @typedef {{ project: NonNullable<unknown>, branch: NonNullable<unknown> }} Git_Push_TitleInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Git_PushedInputs */
+/** @typedef {{}} Git_PushingInputs */
+/** @typedef {{}} Git_SaveInputs */
+/** @typedef {{}} Git_Set_UpInputs */
+/** @typedef {{}} Git_Sign_In_NoteInputs */
+/** @typedef {{}} Git_StopInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Git_To_GetInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Git_To_PushInputs */
+/** @typedef {{ project: NonNullable<unknown> }} Git_Up_To_DateInputs */
+/** @typedef {{}} Git_WorkingInputs */
 /** @typedef {{}} Got_ItInputs */
 /** @typedef {{}} Group_ViewsInputs */
 /** @typedef {{}} Hint_Checks_CopyInputs */
@@ -414,7 +602,6 @@
 /** @typedef {{}} Hint_Screens_LabelInputs */
 /** @typedef {{}} Hint_Screens_TitleInputs */
 /** @typedef {{}} History_ClearedInputs */
-/** @typedef {{ label: NonNullable<unknown> }} History_Jump_AfterInputs */
 /** @typedef {{}} History_Jump_StartInputs */
 /** @typedef {{}} History_Nothing_UndoInputs */
 /** @typedef {{ label: NonNullable<unknown> }} History_Redo_PrefixInputs */
@@ -423,9 +610,25 @@
 /** @typedef {{}} History_Restore_FailedInputs */
 /** @typedef {{ time: NonNullable<unknown> }} History_RestoredInputs */
 /** @typedef {{ label: NonNullable<unknown> }} History_Restored_LabelInputs */
+/** @typedef {{}} History_SnapshotInputs */
 /** @typedef {{}} History_Snapshots_EmptyInputs */
 /** @typedef {{ label: NonNullable<unknown> }} History_Undo_PrefixInputs */
 /** @typedef {{ label: NonNullable<unknown> }} History_Undo_ToInputs */
+/** @typedef {{}} History_UntitledInputs */
+/** @typedef {{}} Icons_All_SetsInputs */
+/** @typedef {{ set: NonNullable<unknown> }} Icons_LoadingInputs */
+/** @typedef {{}} Icons_Loading_SetsInputs */
+/** @typedef {{}} Icons_MuiInputs */
+/** @typedef {{}} Icons_Mui_ShortInputs */
+/** @typedef {{}} Icons_RetryInputs */
+/** @typedef {{}} Icons_SearchInputs */
+/** @typedef {{}} Icons_Search_AllInputs */
+/** @typedef {{}} Icons_Search_EverywhereInputs */
+/** @typedef {{}} Icons_Search_MuiInputs */
+/** @typedef {{ set: NonNullable<unknown> }} Icons_Search_SetInputs */
+/** @typedef {{}} Icons_Search_SourceInputs */
+/** @typedef {{ query: NonNullable<unknown> }} Icons_SearchingInputs */
+/** @typedef {{}} Icons_SetInputs */
 /** @typedef {{}} Import_Into_CanvasInputs */
 /** @typedef {{}} InspectorInputs */
 /** @typedef {{}} Inspector_AppearanceInputs */
@@ -443,6 +646,7 @@
 /** @typedef {{ count: NonNullable<unknown> }} Inspector_Layers_CountInputs */
 /** @typedef {{}} Inspector_Position_SizeInputs */
 /** @typedef {{}} Inspector_RequirementsInputs */
+/** @typedef {{}} Key_CtrlInputs */
 /** @typedef {{}} LanguageInputs */
 /** @typedef {{}} Language_DeInputs */
 /** @typedef {{}} Language_EnInputs */
@@ -456,24 +660,62 @@
 /** @typedef {{}} Large_Design_Hide_PanelsInputs */
 /** @typedef {{}} Large_Design_NoteInputs */
 /** @typedef {{}} LayersInputs */
+/** @typedef {{}} Layers_Changed_LockInputs */
 /** @typedef {{}} Layers_CollapseInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Layers_Copy_OfInputs */
 /** @typedef {{}} Layers_EmptyInputs */
 /** @typedef {{}} Layers_ExpandInputs */
 /** @typedef {{}} Layers_HideInputs */
+/** @typedef {{ target: NonNullable<unknown> }} Layers_Links_ToInputs */
 /** @typedef {{}} Layers_LockInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Layers_Main_VersionInputs */
 /** @typedef {{}} Layers_No_MatchInputs */
 /** @typedef {{}} Layers_ShowInputs */
 /** @typedef {{}} Layers_UnlockInputs */
 /** @typedef {{}} Leave_CommentInputs */
 /** @typedef {{}} LightInputs */
+/** @typedef {{}} Live_Box_CapturingInputs */
+/** @typedef {{}} Live_Box_DragInputs */
+/** @typedef {{}} Live_Box_SmallInputs */
+/** @typedef {{}} Live_Bridge_BlankInputs */
+/** @typedef {{}} Live_Bridge_CopyInputs */
+/** @typedef {{}} Live_Bridge_MissingInputs */
+/** @typedef {{}} Live_Bridge_ScriptInputs */
+/** @typedef {{}} Live_Bridge_TextInputs */
+/** @typedef {{}} Live_Bridge_TitleInputs */
+/** @typedef {{}} Live_Bridge_WaitingInputs */
+/** @typedef {{}} Live_CapturingInputs */
+/** @typedef {{}} Live_Change_RemoveInputs */
+/** @typedef {{}} Live_ConnectedInputs */
+/** @typedef {{}} Live_Connected_BridgeInputs */
 /** @typedef {{}} Live_Empty_TextInputs */
 /** @typedef {{}} Live_Empty_TitleInputs */
+/** @typedef {{ host: NonNullable<unknown> }} Live_LoadingInputs */
+/** @typedef {{}} Live_Need_UrlInputs */
+/** @typedef {{}} Live_No_ChangesInputs */
+/** @typedef {{}} Live_OpeningInputs */
+/** @typedef {{}} Live_Opening_LocalInputs */
 /** @typedef {{}} Live_Pick_TitleInputs */
+/** @typedef {{}} Live_PropertyInputs */
+/** @typedef {{}} Live_Property_LabelInputs */
+/** @typedef {{}} Live_Record_CancelledInputs */
+/** @typedef {{}} Live_Record_FailedInputs */
+/** @typedef {{}} Live_Record_RunningInputs */
+/** @typedef {{}} Live_Record_SavedInputs */
+/** @typedef {{}} Live_Record_ShareInputs */
+/** @typedef {{}} Live_Record_UnsupportedInputs */
 /** @typedef {{}} Live_Selection_HintInputs */
 /** @typedef {{}} Live_Show_DotsInputs */
+/** @typedef {{ time: NonNullable<unknown> }} Live_Stop_ClockInputs */
+/** @typedef {{}} Live_Stop_VideoInputs */
+/** @typedef {{ property: NonNullable<unknown> }} Live_Style_ClearInputs */
+/** @typedef {{}} Live_Style_SetInputs */
 /** @typedef {{}} Live_StylesInputs */
 /** @typedef {{}} Live_To_CanvasInputs */
 /** @typedef {{}} Live_To_Canvas_TitleInputs */
+/** @typedef {{}} Live_UnreachableInputs */
+/** @typedef {{}} Live_ValueInputs */
+/** @typedef {{}} Live_Value_LabelInputs */
 /** @typedef {{}} Live_Web_AppInputs */
 /** @typedef {{}} Look_As_DesignedInputs */
 /** @typedef {{}} MenuInputs */
@@ -545,6 +787,13 @@
 /** @typedef {{}} Notify_AgentInputs */
 /** @typedef {{}} OpenInputs */
 /** @typedef {{}} Open_ChangelogInputs */
+/** @typedef {{}} Overview_ColorsInputs */
+/** @typedef {{}} Overview_ElementsInputs */
+/** @typedef {{}} Overview_FrameInputs */
+/** @typedef {{}} Overview_No_ColorsInputs */
+/** @typedef {{}} Overview_No_ComponentsInputs */
+/** @typedef {{}} Overview_No_ElementsInputs */
+/** @typedef {{}} Overview_ScreenInputs */
 /** @typedef {{}} Palette_CloseInputs */
 /** @typedef {{}} Palette_NavigateInputs */
 /** @typedef {{}} Palette_Nothing_FoundInputs */
@@ -572,46 +821,184 @@
 /** @typedef {{}} Preview_WidthInputs */
 /** @typedef {{}} Preview_Width_TitleInputs */
 /** @typedef {{}} Project_FileInputs */
+/** @typedef {{}} Project_Template_BlankInputs */
+/** @typedef {{}} Project_Template_Blank_TextInputs */
+/** @typedef {{}} Project_Template_Custom_TextInputs */
+/** @typedef {{}} Project_Template_DashboardInputs */
+/** @typedef {{}} Project_Template_Dashboard_TextInputs */
+/** @typedef {{}} Project_Template_EguiInputs */
+/** @typedef {{}} Project_Template_Egui_TextInputs */
+/** @typedef {{}} Project_Template_FormInputs */
+/** @typedef {{}} Project_Template_Form_TextInputs */
+/** @typedef {{}} Project_Template_IconsInputs */
+/** @typedef {{}} Project_Template_Icons_TextInputs */
+/** @typedef {{}} Project_Template_MoonboxInputs */
+/** @typedef {{}} Project_Template_Moonbox_TextInputs */
+/** @typedef {{}} Project_Template_SettingsInputs */
+/** @typedef {{}} Project_Template_Settings_TextInputs */
+/** @typedef {{}} Project_Template_ShopInputs */
+/** @typedef {{}} Project_Template_Shop_TextInputs */
+/** @typedef {{}} Project_Template_TravelInputs */
+/** @typedef {{}} Project_Template_Travel_TextInputs */
+/** @typedef {{}} Project_Wizard_AddressInputs */
+/** @typedef {{}} Project_Wizard_Address_HintInputs */
 /** @typedef {{}} Project_Wizard_CloneInputs */
 /** @typedef {{}} Project_Wizard_CloningInputs */
-/** @typedef {{}} Project_Wizard_CodeInputs */
+/** @typedef {{}} Project_Wizard_CodebaseInputs */
+/** @typedef {{}} Project_Wizard_Codebase_HintInputs */
 /** @typedef {{}} Project_Wizard_ConnectInputs */
 /** @typedef {{}} Project_Wizard_ConnectingInputs */
 /** @typedef {{}} Project_Wizard_CopyingInputs */
 /** @typedef {{}} Project_Wizard_CreateInputs */
+/** @typedef {{ project: NonNullable<unknown> }} Project_Wizard_CreatedInputs */
 /** @typedef {{}} Project_Wizard_CreatingInputs */
-/** @typedef {{}} Project_Wizard_FolderInputs */
-/** @typedef {{}} Project_Wizard_GitInputs */
+/** @typedef {{}} Project_Wizard_CustomInputs */
+/** @typedef {{}} Project_Wizard_DashboardInputs */
+/** @typedef {{}} Project_Wizard_DesktopInputs */
+/** @typedef {{}} Project_Wizard_FilesInputs */
+/** @typedef {{}} Project_Wizard_Files_HintInputs */
+/** @typedef {{}} Project_Wizard_Folder_SourceInputs */
+/** @typedef {{}} Project_Wizard_FormInputs */
+/** @typedef {{}} Project_Wizard_FromInputs */
+/** @typedef {{}} Project_Wizard_From_ScratchInputs */
+/** @typedef {{}} Project_Wizard_Git_HintInputs */
 /** @typedef {{}} Project_Wizard_Hint_CodeInputs */
 /** @typedef {{}} Project_Wizard_Hint_FolderInputs */
 /** @typedef {{}} Project_Wizard_ImportInputs */
+/** @typedef {{}} Project_Wizard_Import_FilesInputs */
+/** @typedef {{}} Project_Wizard_Import_TitleInputs */
+/** @typedef {{}} Project_Wizard_ImportingInputs */
 /** @typedef {{}} Project_Wizard_Live_UrlInputs */
-/** @typedef {{}} Project_Wizard_LookInputs */
+/** @typedef {{}} Project_Wizard_MobileInputs */
+/** @typedef {{}} Project_Wizard_MoreInputs */
 /** @typedef {{}} Project_Wizard_NameInputs */
+/** @typedef {{}} Project_Wizard_Name_TakenInputs */
+/** @typedef {{}} Project_Wizard_Need_FilesInputs */
 /** @typedef {{}} Project_Wizard_Need_FolderInputs */
 /** @typedef {{}} Project_Wizard_Need_UrlInputs */
 /** @typedef {{}} Project_Wizard_NewInputs */
+/** @typedef {{ project: NonNullable<unknown> }} Project_Wizard_No_DesignsInputs */
 /** @typedef {{}} Project_Wizard_No_MatchInputs */
 /** @typedef {{}} Project_Wizard_No_StarterInputs */
-/** @typedef {{}} Project_Wizard_ProjectInputs */
-/** @typedef {{}} Project_Wizard_Repo_NameInputs */
-/** @typedef {{}} Project_Wizard_Repo_UrlInputs */
+/** @typedef {{}} Project_Wizard_OtherInputs */
+/** @typedef {{}} Project_Wizard_ReferenceInputs */
 /** @typedef {{}} Project_Wizard_SearchInputs */
+/** @typedef {{}} Project_Wizard_Settings_PageInputs */
 /** @typedef {{}} Project_Wizard_StarterInputs */
-/** @typedef {{}} Project_Wizard_Starter_OptionalInputs */
+/** @typedef {{}} Project_Wizard_Starter_DesignInputs */
 /** @typedef {{}} ProjectsInputs */
-/** @typedef {{ count: NonNullable<unknown> }} Projects_Count_ManyInputs */
-/** @typedef {{ count: NonNullable<unknown> }} Projects_Count_OneInputs */
+/** @typedef {{}} Projects_Add_FilesInputs */
+/** @typedef {{}} Projects_Add_Open_DesignInputs */
+/** @typedef {{ design: NonNullable<unknown>, project: NonNullable<unknown> }} Projects_AddedInputs */
+/** @typedef {{ count: NonNullable<unknown>, project: NonNullable<unknown> }} Projects_Added_DesignsInputs */
+/** @typedef {{}} Projects_ChangeInputs */
+/** @typedef {{}} Projects_CodeInputs */
+/** @typedef {{}} Projects_Code_AddInputs */
+/** @typedef {{}} Projects_Code_Add_TitleInputs */
+/** @typedef {{ module: NonNullable<unknown> }} Projects_Code_Choose_AllInputs */
+/** @typedef {{}} Projects_Code_Choose_NoneInputs */
+/** @typedef {{ width: NonNullable<unknown>, height: NonNullable<unknown> }} Projects_Code_CustomInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Projects_Code_DrawingInputs */
+/** @typedef {{ error: NonNullable<unknown> }} Projects_Code_FailedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Projects_Code_FilterInputs */
+/** @typedef {{}} Projects_Code_Filter_LabelInputs */
+/** @typedef {{}} Projects_Code_LanguageInputs */
+/** @typedef {{}} Projects_Code_Look_AgainInputs */
+/** @typedef {{}} Projects_Code_Look_NewInputs */
+/** @typedef {{}} Projects_Code_No_MatchInputs */
+/** @typedef {{}} Projects_Code_NoneInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Projects_Code_OpenInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Projects_Code_Open_AllInputs */
+/** @typedef {{}} Projects_Code_SizeInputs */
+/** @typedef {{}} Projects_CodebaseInputs */
+/** @typedef {{}} Projects_Codebase_ChangeInputs */
+/** @typedef {{}} Projects_Codebase_ConnectInputs */
+/** @typedef {{ path: NonNullable<unknown> }} Projects_Codebase_ConnectedInputs */
+/** @typedef {{}} Projects_Codebase_DisconnectInputs */
+/** @typedef {{ error: NonNullable<unknown> }} Projects_Codebase_Disconnect_FailedInputs */
+/** @typedef {{ project: NonNullable<unknown> }} Projects_Codebase_DisconnectedInputs */
+/** @typedef {{}} Projects_Codebase_MissingInputs */
+/** @typedef {{}} Projects_Codebase_NoneInputs */
+/** @typedef {{}} Projects_Codebase_PickInputs */
+/** @typedef {{ project: NonNullable<unknown> }} Projects_Codebase_TitleInputs */
+/** @typedef {{ design: NonNullable<unknown> }} Projects_CopiedInputs */
+/** @typedef {{}} Projects_CreateInputs */
+/** @typedef {{ design: NonNullable<unknown> }} Projects_Delete_AskInputs */
+/** @typedef {{}} Projects_Delete_MenuInputs */
+/** @typedef {{}} Projects_Delete_TextInputs */
+/** @typedef {{ design: NonNullable<unknown> }} Projects_DeletedInputs */
+/** @typedef {{}} Projects_Design_TakenInputs */
 /** @typedef {{}} Projects_Empty_CopyInputs */
 /** @typedef {{}} Projects_Empty_TitleInputs */
+/** @typedef {{}} Projects_File_DropInputs */
+/** @typedef {{}} Projects_File_KindsInputs */
+/** @typedef {{}} Projects_File_Leave_OutInputs */
+/** @typedef {{ file: NonNullable<unknown> }} Projects_File_Leave_Out_OfInputs */
+/** @typedef {{ file: NonNullable<unknown> }} Projects_File_UnknownInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Projects_Folder_DesignsInputs */
+/** @typedef {{}} Projects_Folder_EmptyInputs */
+/** @typedef {{}} Projects_Folder_Hide_HiddenInputs */
+/** @typedef {{}} Projects_Folder_No_MatchInputs */
+/** @typedef {{}} Projects_Folder_PathInputs */
+/** @typedef {{}} Projects_Folder_SearchInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Projects_Folder_Show_HiddenInputs */
+/** @typedef {{}} Projects_Folder_UpInputs */
+/** @typedef {{}} Projects_Folder_Up_TitleInputs */
+/** @typedef {{ error: NonNullable<unknown> }} Projects_Framework_FailedInputs */
+/** @typedef {{ project: NonNullable<unknown> }} Projects_Framework_OfInputs */
+/** @typedef {{ project: NonNullable<unknown>, framework: NonNullable<unknown> }} Projects_Framework_SetInputs */
+/** @typedef {{}} Projects_Framework_TitleInputs */
 /** @typedef {{}} Projects_ImportInputs */
+/** @typedef {{}} Projects_Import_TitleInputs */
+/** @typedef {{}} Projects_Is_OpenInputs */
+/** @typedef {{}} Projects_LiveInputs */
+/** @typedef {{}} Projects_Live_AddInputs */
+/** @typedef {{ project: NonNullable<unknown> }} Projects_Live_Address_OfInputs */
+/** @typedef {{}} Projects_Live_ChangeInputs */
+/** @typedef {{}} Projects_Live_NoneInputs */
+/** @typedef {{}} Projects_Live_OpenInputs */
+/** @typedef {{ error: NonNullable<unknown> }} Projects_Load_FailedInputs */
 /** @typedef {{}} Projects_LoadingInputs */
+/** @typedef {{}} Projects_LookInputs */
+/** @typedef {{}} Projects_Look_UnsetInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Projects_More_ForInputs */
+/** @typedef {{}} Projects_NameInputs */
 /** @typedef {{}} Projects_NewInputs */
-/** @typedef {{}} Projects_Offline_CommandInputs */
+/** @typedef {{ project: NonNullable<unknown> }} Projects_New_Design_InInputs */
+/** @typedef {{}} Projects_New_Design_MenuInputs */
+/** @typedef {{}} Projects_NewerInputs */
+/** @typedef {{}} Projects_Newer_CompareInputs */
+/** @typedef {{}} Projects_Newer_FileInputs */
+/** @typedef {{}} Projects_Newer_OpenInputs */
+/** @typedef {{}} Projects_Newer_OpenedInputs */
+/** @typedef {{}} Projects_Newer_OverwriteInputs */
+/** @typedef {{}} Projects_Newer_OwnInputs */
+/** @typedef {{ file: NonNullable<unknown> }} Projects_Newer_ReloadedInputs */
+/** @typedef {{ file: NonNullable<unknown> }} Projects_Newer_TextInputs */
+/** @typedef {{}} Projects_Newer_YoursInputs */
+/** @typedef {{}} Projects_No_DesignsInputs */
+/** @typedef {{}} Projects_No_MatchInputs */
 /** @typedef {{}} Projects_Offline_TailInputs */
 /** @typedef {{}} Projects_Offline_TextInputs */
 /** @typedef {{}} Projects_Offline_TitleInputs */
+/** @typedef {{ file: NonNullable<unknown>, error: NonNullable<unknown> }} Projects_Open_FailedInputs */
+/** @typedef {{}} Projects_Opened_DesignInputs */
 /** @typedef {{}} Projects_RefreshInputs */
+/** @typedef {{}} Projects_RemoveInputs */
+/** @typedef {{ project: NonNullable<unknown> }} Projects_Remove_AskInputs */
+/** @typedef {{}} Projects_Remove_CodeInputs */
+/** @typedef {{}} Projects_Remove_MenuInputs */
+/** @typedef {{}} Projects_Remove_TextInputs */
+/** @typedef {{ project: NonNullable<unknown>, trash: NonNullable<unknown> }} Projects_RemovedInputs */
+/** @typedef {{}} Projects_RenameInputs */
+/** @typedef {{}} Projects_Rename_DesignInputs */
+/** @typedef {{}} Projects_Rename_MenuInputs */
+/** @typedef {{}} Projects_Rename_TitleInputs */
+/** @typedef {{ error: NonNullable<unknown> }} Projects_Save_FailedInputs */
+/** @typedef {{ file: NonNullable<unknown> }} Projects_SavedInputs */
+/** @typedef {{}} Projects_SearchInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Projects_Show_AllInputs */
+/** @typedef {{}} Projects_Start_NewInputs */
 /** @typedef {{}} Projects_WorkspaceInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Quick_TipInputs */
 /** @typedef {{}} Recovery_SnapshotsInputs */
@@ -700,18 +1087,30 @@
 /** @typedef {{}} Screens_Add_StateInputs */
 /** @typedef {{}} Screens_Add_State_NameInputs */
 /** @typedef {{}} Screens_BpmnInputs */
+/** @typedef {{}} Screens_Bpmn_LabelInputs */
 /** @typedef {{}} Screens_ChartInputs */
+/** @typedef {{}} Screens_Chart_Bpmn_TitleInputs */
+/** @typedef {{}} Screens_Chart_Map_TitleInputs */
 /** @typedef {{}} Screens_Copy_JsonInputs */
 /** @typedef {{}} Screens_Copy_MermaidInputs */
 /** @typedef {{}} Screens_Download_BpmnInputs */
 /** @typedef {{}} Screens_EmptyInputs */
+/** @typedef {{}} Screens_Empty_TitleInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Screens_ExistsInputs */
 /** @typedef {{}} Screens_Export_ImageInputs */
 /** @typedef {{}} Screens_Export_Image_TitleInputs */
+/** @typedef {{}} Screens_Flow_JsonInputs */
 /** @typedef {{}} Screens_From_CodeInputs */
-/** @typedef {{}} Screens_HintInputs */
+/** @typedef {{ screen: NonNullable<unknown> }} Screens_Go_ToInputs */
+/** @typedef {{}} Screens_IssuesInputs */
+/** @typedef {{}} Screens_Link_KeyInputs */
+/** @typedef {{}} Screens_Link_TouchInputs */
 /** @typedef {{}} Screens_MapInputs */
-/** @typedef {{}} Screens_StateInputs */
-/** @typedef {{}} Screens_TitleInputs */
+/** @typedef {{}} Screens_Map_LabelInputs */
+/** @typedef {{ screen: NonNullable<unknown>, state: NonNullable<unknown> }} Screens_State_ExistsInputs */
+/** @typedef {{ screen: NonNullable<unknown>, state: NonNullable<unknown> }} Screens_State_ExportInputs */
+/** @typedef {{}} Screens_State_MissingInputs */
+/** @typedef {{ screen: NonNullable<unknown>, state: NonNullable<unknown> }} Screens_State_ShowInputs */
 /** @typedef {{}} Search_CommandsInputs */
 /** @typedef {{}} Search_EverythingInputs */
 /** @typedef {{}} Selection_ToolbarInputs */
@@ -754,7 +1153,6 @@
 /** @typedef {{}} Settings_Git_Repo_HintInputs */
 /** @typedef {{}} Settings_Group_HelpInputs */
 /** @typedef {{ site: NonNullable<unknown>, products: NonNullable<unknown> }} Settings_Jira_ConnectedInputs */
-/** @typedef {{}} Settings_Jira_RowInputs */
 /** @typedef {{}} Settings_Jira_Row_HintInputs */
 /** @typedef {{}} Settings_Jira_TitleInputs */
 /** @typedef {{}} Settings_Keyboard_TitleInputs */
@@ -804,6 +1202,12 @@
 /** @typedef {{}} Settings_T3_MissingInputs */
 /** @typedef {{}} Settings_Theme_CustomizeInputs */
 /** @typedef {{}} Settings_Theme_HintInputs */
+/** @typedef {{ error: NonNullable<unknown> }} Setup_FailedInputs */
+/** @typedef {{}} Setup_GitInputs */
+/** @typedef {{}} Setup_InstallInputs */
+/** @typedef {{}} Setup_InstalledInputs */
+/** @typedef {{}} Setup_InstallingInputs */
+/** @typedef {{}} Setup_LatexInputs */
 /** @typedef {{}} Share_As_DesignedInputs */
 /** @typedef {{}} Share_CommentsInputs */
 /** @typedef {{}} Share_CopyInputs */
@@ -822,6 +1226,7 @@
 /** @typedef {{}} Share_Review_Copied_LocalInputs */
 /** @typedef {{}} Share_StartInputs */
 /** @typedef {{}} Share_TitleInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Show_MoreInputs */
 /** @typedef {{}} Skip_All_TipsInputs */
 /** @typedef {{}} Skip_To_CanvasInputs */
 /** @typedef {{}} Slate_SourceInputs */
@@ -882,7 +1287,48 @@
 /** @typedef {{}} Tab_ScreensInputs */
 /** @typedef {{}} Tab_TextsInputs */
 /** @typedef {{}} Tab_TokensInputs */
+/** @typedef {{}} Texts_Add_LanguageInputs */
+/** @typedef {{}} Texts_All_TranslatedInputs */
+/** @typedef {{}} Texts_App_FilesInputs */
+/** @typedef {{}} Texts_App_Files_HintInputs */
+/** @typedef {{}} Texts_Code_KnownInputs */
+/** @typedef {{}} Texts_Code_SourceInputs */
+/** @typedef {{}} Texts_Code_WrongInputs */
+/** @typedef {{}} Texts_Design_LanguageInputs */
+/** @typedef {{}} Texts_DownloadInputs */
+/** @typedef {{ format: NonNullable<unknown> }} Texts_Download_OfInputs */
+/** @typedef {{ files: NonNullable<unknown> }} Texts_ExportedInputs */
+/** @typedef {{}} Texts_FilesInputs */
+/** @typedef {{}} Texts_Files_ReactInputs */
+/** @typedef {{}} Texts_Files_TabrisInputs */
+/** @typedef {{}} Texts_FilterInputs */
+/** @typedef {{}} Texts_ImportInputs */
+/** @typedef {{ error: NonNullable<unknown> }} Texts_Import_FailedInputs */
+/** @typedef {{}} Texts_Import_LabelInputs */
+/** @typedef {{ language: NonNullable<unknown>, count: NonNullable<unknown> }} Texts_ImportedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Texts_Imported_KeysInputs */
+/** @typedef {{}} Texts_Java_PackageInputs */
+/** @typedef {{}} Texts_Java_Package_TitleInputs */
+/** @typedef {{}} Texts_KeyInputs */
+/** @typedef {{ key: NonNullable<unknown>, language: NonNullable<unknown> }} Texts_Key_InInputs */
+/** @typedef {{ text: NonNullable<unknown> }} Texts_Key_OfInputs */
+/** @typedef {{}} Texts_Language_ExampleInputs */
+/** @typedef {{}} Texts_Language_To_AddInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Texts_MissingInputs */
+/** @typedef {{}} Texts_No_MatchInputs */
+/** @typedef {{}} Texts_NoneInputs */
+/** @typedef {{}} Texts_None_TextInputs */
+/** @typedef {{}} Texts_Not_TranslatedInputs */
+/** @typedef {{}} Texts_Only_MissingInputs */
+/** @typedef {{ language: NonNullable<unknown> }} Texts_Preview_InInputs */
+/** @typedef {{ language: NonNullable<unknown>, done: NonNullable<unknown>, total: NonNullable<unknown> }} Texts_ProgressInputs */
+/** @typedef {{ language: NonNullable<unknown> }} Texts_RemoveInputs */
+/** @typedef {{ language: NonNullable<unknown> }} Texts_RemovedInputs */
+/** @typedef {{ screen: NonNullable<unknown> }} Texts_Show_OnInputs */
 /** @typedef {{}} Texts_TranslationsInputs */
+/** @typedef {{}} Texts_UnnamedInputs */
+/** @typedef {{ format: NonNullable<unknown> }} Texts_Unnamed_OfInputs */
+/** @typedef {{}} Texts_Written_InInputs */
 /** @typedef {{}} ThemeInputs */
 /** @typedef {{}} Theme_Json_AriaInputs */
 /** @typedef {{}} Theme_Json_SummaryInputs */
@@ -902,6 +1348,12 @@
 /** @typedef {{}} Toast_Select_Hide_OthersInputs */
 /** @typedef {{}} Toast_Select_To_LockInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Toast_Showed_HiddenInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Tokens_Color_OfInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Tokens_DeleteInputs */
+/** @typedef {{}} Tokens_EmptyInputs */
+/** @typedef {{}} Tokens_Empty_TextInputs */
+/** @typedef {{}} Tokens_Rename_TitleInputs */
+/** @typedef {{}} Tokens_SharedInputs */
 /** @typedef {{}} Tool_CommentInputs */
 /** @typedef {{}} Tool_EllipseInputs */
 /** @typedef {{}} Tool_FrameInputs */
@@ -920,6 +1372,8 @@
 /** @typedef {{}} Tour_Copy_WelcomeInputs */
 /** @typedef {{}} Tour_Example_LabelInputs */
 /** @typedef {{}} Tour_Example_NoteInputs */
+/** @typedef {{}} Tour_Key_CommandInputs */
+/** @typedef {{}} Tour_Key_DeleteInputs */
 /** @typedef {{}} Tour_NextInputs */
 /** @typedef {{ step: NonNullable<unknown>, total: NonNullable<unknown> }} Tour_ProgressInputs */
 /** @typedef {{}} Tour_StartInputs */
@@ -960,6 +1414,7 @@
 /** @typedef {{}} Track_Typed_PageInputs */
 /** @typedef {{}} Track_Typed_ProjectInputs */
 /** @typedef {{ reason: NonNullable<unknown> }} Track_UnreadableInputs */
+/** @typedef {{}} Try_AgainInputs */
 /** @typedef {{}} Ui_SchemaInputs */
 /** @typedef {{}} UndoInputs */
 /** @typedef {{}} Undo_HistoryInputs */
@@ -999,6 +1454,49 @@
 /** @typedef {{ from: NonNullable<unknown>, to: NonNullable<unknown> }} Update_VersionsInputs */
 /** @typedef {{}} Update_WritingInputs */
 /** @typedef {{}} Update_Wrong_FileInputs */
+/** @typedef {{}} Versions_All_SavedInputs */
+/** @typedef {{}} Versions_BackInputs */
+/** @typedef {{}} Versions_Bring_BackInputs */
+/** @typedef {{}} Versions_Bring_Back_TitleInputs */
+/** @typedef {{ token: NonNullable<unknown> }} Versions_Color_AddedInputs */
+/** @typedef {{ token: NonNullable<unknown>, before: NonNullable<unknown>, after: NonNullable<unknown> }} Versions_Color_ChangedInputs */
+/** @typedef {{ token: NonNullable<unknown> }} Versions_Color_RemovedInputs */
+/** @typedef {{}} Versions_CompareInputs */
+/** @typedef {{}} Versions_Compare_OpenInputs */
+/** @typedef {{ file: NonNullable<unknown> }} Versions_Compare_ThenInputs */
+/** @typedef {{}} Versions_ConfirmInputs */
+/** @typedef {{ version: NonNullable<unknown> }} Versions_Confirm_LabelInputs */
+/** @typedef {{}} Versions_DiffInputs */
+/** @typedef {{}} Versions_Diff_NoneInputs */
+/** @typedef {{}} Versions_Diff_TitleInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Versions_FirstInputs */
+/** @typedef {{ layer: NonNullable<unknown> }} Versions_Layer_AddedInputs */
+/** @typedef {{ layer: NonNullable<unknown> }} Versions_Layer_RemovedInputs */
+/** @typedef {{ error: NonNullable<unknown> }} Versions_List_FailedInputs */
+/** @typedef {{ error: NonNullable<unknown> }} Versions_Load_FailedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Versions_MoreInputs */
+/** @typedef {{}} Versions_No_ChangeInputs */
+/** @typedef {{}} Versions_NoneInputs */
+/** @typedef {{}} Versions_None_In_ProjectInputs */
+/** @typedef {{}} Versions_None_TextInputs */
+/** @typedef {{}} Versions_Not_KeptInputs */
+/** @typedef {{}} Versions_Not_Kept_TextInputs */
+/** @typedef {{}} Versions_NoteInputs */
+/** @typedef {{}} Versions_Note_PlaceholderInputs */
+/** @typedef {{}} Versions_OlderInputs */
+/** @typedef {{}} Versions_Open_ProviderInputs */
+/** @typedef {{ version: NonNullable<unknown> }} Versions_RestoreInputs */
+/** @typedef {{ error: NonNullable<unknown> }} Versions_Restore_FailedInputs */
+/** @typedef {{}} Versions_Restore_TitleInputs */
+/** @typedef {{ version: NonNullable<unknown>, project: NonNullable<unknown> }} Versions_RestoredInputs */
+/** @typedef {{}} Versions_RestoringInputs */
+/** @typedef {{}} Versions_SaveInputs */
+/** @typedef {{}} Versions_SavedInputs */
+/** @typedef {{ screen: NonNullable<unknown> }} Versions_Screen_AddedInputs */
+/** @typedef {{ screen: NonNullable<unknown> }} Versions_Screen_RemovedInputs */
+/** @typedef {{}} Versions_TodayInputs */
+/** @typedef {{}} Versions_UnreadableInputs */
+/** @typedef {{}} Versions_YesterdayInputs */
 /** @typedef {{}} Web_App_UrlInputs */
 /** @typedef {{}} Whats_NewInputs */
 /** @typedef {{}} Whats_New_UpdatedInputs */
@@ -1007,6 +1505,7 @@
 /** @typedef {{}} Zoom_OutInputs */
 /** @typedef {{}} Zoom_Out_TitleInputs */
 /** @typedef {{}} Zoom_Reset_TitleInputs */
+import * as __paraglideRegistry from "../registry.js"
 
 
 export const accessibility_close = /** @type {(inputs: Accessibility_CloseInputs) => LocalizedString} */ () => {
@@ -1069,12 +1568,60 @@ export const agent_accept = /** @type {(inputs: Agent_AcceptInputs) => Localized
 	return /** @type {LocalizedString} */ (`Annehmen`)
 };
 
-export const agent_apply_aria = /** @type {(inputs: Agent_Apply_AriaInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`${i?.name} annehmen`)
+export const agent_added_button = /** @type {(inputs: Agent_Added_ButtonInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Button auf der Leinwand hinzugefügt.`)
 };
 
-export const agent_attach_tag = /** @type {(inputs: Agent_Attach_TagInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`An Ebene`)
+export const agent_added_card = /** @type {(inputs: Agent_Added_CardInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Karte auf der Leinwand hinzugefügt.`)
+};
+
+export const agent_added_icon = /** @type {(inputs: Agent_Added_IconInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Icon „${i?.icon}“ hinzugefügt.`)
+};
+
+export const agent_added_text = /** @type {(inputs: Agent_Added_TextInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Text „${i?.text}“ hinzugefügt.`)
+};
+
+export const agent_added_text_layer = /** @type {(inputs: Agent_Added_Text_LayerInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Textebene hinzugefügt.`)
+};
+
+export const agent_added_title = /** @type {(inputs: Agent_Added_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Titel hinzugefügt.`)
+};
+
+export const agent_align_need = /** @type {(inputs: Agent_Align_NeedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wähle mindestens zwei Ebenen zum Ausrichten.`)
+};
+
+export const agent_aligned_bottom = /** @type {(inputs: Agent_Aligned_BottomInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layers} unten ausgerichtet.`)
+};
+
+export const agent_aligned_center = /** @type {(inputs: Agent_Aligned_CenterInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layers} horizontal zentriert.`)
+};
+
+export const agent_aligned_left = /** @type {(inputs: Agent_Aligned_LeftInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layers} linksbündig ausgerichtet.`)
+};
+
+export const agent_aligned_middle = /** @type {(inputs: Agent_Aligned_MiddleInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layers} vertikal zentriert.`)
+};
+
+export const agent_aligned_right = /** @type {(inputs: Agent_Aligned_RightInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layers} rechtsbündig ausgerichtet.`)
+};
+
+export const agent_aligned_top = /** @type {(inputs: Agent_Aligned_TopInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layers} oben ausgerichtet.`)
+};
+
+export const agent_apply_aria = /** @type {(inputs: Agent_Apply_AriaInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} annehmen`)
 };
 
 export const agent_builtin = /** @type {(inputs: Agent_BuiltinInputs) => LocalizedString} */ () => {
@@ -1085,8 +1632,72 @@ export const agent_cannot_do = /** @type {(inputs: Agent_Cannot_DoInputs) => Loc
 	return /** @type {LocalizedString} */ (`Das kann ich nicht selbst, daher habe ich es als Aufgabe auf ${i?.target} gespeichert. Sie bleibt für deinen Coding-Agenten im Design.`)
 };
 
+export const agent_change = /** @type {(inputs: Agent_ChangeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Änderung durch den Agenten`)
+};
+
+export const agent_contrast_fine = /** @type {(inputs: Agent_Contrast_FineInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Keine Kontrastprobleme gefunden – Texte und Icons erfüllen bereits WCAG AA.`)
+};
+
+export const agent_contrast_fine_selection = /** @type {(inputs: Agent_Contrast_Fine_SelectionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Keine Kontrastprobleme in der Auswahl – sie erfüllt bereits WCAG AA.`)
+};
+
+export const agent_contrast_fixed = /** @type {(inputs: Agent_Contrast_FixedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Kontrast behoben: ${i?.layers}.`)
+};
+
+export const agent_deleted = /** @type {(inputs: Agent_DeletedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layers} gelöscht.`)
+};
+
+export const agent_detail_fill = /** @type {(inputs: Agent_Detail_FillInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Füllung ${i?.color}`)
+};
+
+export const agent_detail_link = /** @type {(inputs: Agent_Detail_LinkInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`führt zu ${i?.screen}`)
+};
+
+export const agent_detail_none = /** @type {(inputs: Agent_Detail_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`keine`)
+};
+
+export const agent_detail_text = /** @type {(inputs: Agent_Detail_TextInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Text „${i?.text}“`)
+};
+
+export const agent_detail_token = /** @type {(inputs: Agent_Detail_TokenInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Token ${i?.name}`)
+};
+
 export const agent_done_status = /** @type {(inputs: Agent_Done_StatusInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Fertig`)
+};
+
+export const agent_duplicated = /** @type {(inputs: Agent_DuplicatedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layers} dupliziert.`)
+};
+
+export const agent_empty_done = /** @type {(inputs: Agent_Empty_DoneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Leerzustand zu „${i?.name}“ hinzugefügt.`)
+};
+
+export const agent_empty_failed = /** @type {(inputs: Agent_Empty_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Für den Leerzustand konnte kein Bildschirm hinzugefügt werden.`)
+};
+
+export const agent_filled = /** @type {(inputs: Agent_FilledInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Füllung auf ${i?.color} gesetzt: ${i?.layers}.`)
+};
+
+export const agent_filled_one = /** @type {(inputs: Agent_Filled_OneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Füllung auf ${i?.color} gesetzt.`)
+};
+
+export const agent_help = /** @type {(inputs: Agent_HelpInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ich kann Ebenen, Bildschirme und Icons hinzufügen, löschen, duplizieren, Varianten und Zustände anlegen, Bildschirme verlinken, gestalten, stapeln, ausrichten und Größen ändern. Ich verstehe englische Befehle – versuche „add a button“, „add icon mdi:home“, „new screen Checkout“ oder „link to Home state loading“.`)
 };
 
 export const agent_hint_selection = /** @type {(inputs: Agent_Hint_SelectionInputs) => LocalizedString} */ () => {
@@ -1157,16 +1768,64 @@ export const agent_history_undo = /** @type {(inputs: Agent_History_UndoInputs) 
 	return /** @type {LocalizedString} */ (`Rückgängig`)
 };
 
-export const agent_include_comments = /** @type {(inputs: Agent_Include_CommentsInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Kommentare einschließen`)
+export const agent_icon_set = /** @type {(inputs: Agent_Icon_SetInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Icon ${i?.icon} gesetzt: ${i?.layers}.`)
+};
+
+export const agent_icon_which = /** @type {(inputs: Agent_Icon_WhichInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Welches Icon? Versuche „icon mui Home“ oder „icon mdi:home“.`)
 };
 
 export const agent_input_placeholder = /** @type {(inputs: Agent_Input_PlaceholderInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Frag den Agenten, das Design zu ändern`)
 };
 
+export const agent_input_placeholder_t3 = /** @type {(inputs: Agent_Input_Placeholder_T3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Was soll T3 Code tun?`)
+};
+
+export const agent_kind_added = /** @type {(inputs: Agent_Kind_AddedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`neu`)
+};
+
+export const agent_kind_changed = /** @type {(inputs: Agent_Kind_ChangedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`geändert`)
+};
+
+export const agent_kind_removed = /** @type {(inputs: Agent_Kind_RemovedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`entfernt`)
+};
+
+export const agent_layer_gone = /** @type {(inputs: Agent_Layer_GoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Ebene gibt es nicht mehr`)
+};
+
+export const agent_link_done = /** @type {(inputs: Agent_Link_DoneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layers} mit ${i?.target} verlinkt.`)
+};
+
+export const agent_link_where = /** @type {(inputs: Agent_Link_WhereInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sag mir, wohin der Link führt: „link to Home“ oder „link to Home state loading“.`)
+};
+
 export const agent_message = /** @type {(inputs: Agent_MessageInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Nachricht an den Agenten`)
+};
+
+export const agent_names_changed = /** @type {(inputs: Agent_Names_ChangedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layers} verständlicher benannt.`)
+};
+
+export const agent_names_fine = /** @type {(inputs: Agent_Names_FineInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Jede Ebene hat schon einen sinnvollen Namen.`)
+};
+
+export const agent_need_selection = /** @type {(inputs: Agent_Need_SelectionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wähle zuerst etwas aus.`)
+};
+
+export const agent_opacity = /** @type {(inputs: Agent_OpacityInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Deckkraft auf ${i?.value} gesetzt.`)
 };
 
 export const agent_open_t3 = /** @type {(inputs: Agent_Open_T3Inputs) => LocalizedString} */ () => {
@@ -1253,6 +1912,30 @@ export const agent_reject_aria = /** @type {(inputs: Agent_Reject_AriaInputs) =>
 	return /** @type {LocalizedString} */ (`${i?.name} ablehnen`)
 };
 
+export const agent_renamed = /** @type {(inputs: Agent_RenamedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layers} in „${i?.name}“ umbenannt.`)
+};
+
+export const agent_renamed_one = /** @type {(inputs: Agent_Renamed_OneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Ebene in „${i?.name}“ umbenannt.`)
+};
+
+export const agent_responsive_done = /** @type {(inputs: Agent_Responsive_DoneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`„${i?.name}“ ist jetzt responsiv. Größenregeln hinzugefügt: ${i?.layers}.`)
+};
+
+export const agent_responsive_fine = /** @type {(inputs: Agent_Responsive_FineInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`„${i?.name}“ ist schon responsiv.`)
+};
+
+export const agent_responsive_need = /** @type {(inputs: Agent_Responsive_NeedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Füge zuerst einen Bildschirm hinzu oder wähle einen Rahmen.`)
+};
+
+export const agent_rounded = /** @type {(inputs: Agent_RoundedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Eckenradius ${i?.radius} gesetzt: ${i?.layers}.`)
+};
+
 export const agent_save_task = /** @type {(inputs: Agent_Save_TaskInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Als Aufgabe speichern`)
 };
@@ -1263,6 +1946,34 @@ export const agent_saved_on = /** @type {(inputs: Agent_Saved_OnInputs) => Local
 
 export const agent_saved_task_title = /** @type {(inputs: Agent_Saved_Task_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Gespeicherte Aufgabe`)
+};
+
+export const agent_screen_added = /** @type {(inputs: Agent_Screen_AddedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Bildschirm „${i?.name}“ hinzugefügt.`)
+};
+
+export const agent_screen_exists = /** @type {(inputs: Agent_Screen_ExistsInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Es gibt schon einen Bildschirm „${i?.name}“.`)
+};
+
+export const agent_stack_need = /** @type {(inputs: Agent_Stack_NeedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wähle Ebenen der obersten Stufe zum Stapeln.`)
+};
+
+export const agent_stacked_column = /** @type {(inputs: Agent_Stacked_ColumnInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layers} in einer Spalte gestapelt.`)
+};
+
+export const agent_stacked_row = /** @type {(inputs: Agent_Stacked_RowInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layers} in einer Zeile gestapelt.`)
+};
+
+export const agent_start_done = /** @type {(inputs: Agent_Start_DoneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`„${i?.name}“ ist jetzt der Startbildschirm.`)
+};
+
+export const agent_start_need = /** @type {(inputs: Agent_Start_NeedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wähle einen obersten Rahmen, um ihn zum Startbildschirm zu machen.`)
 };
 
 export const agent_starter_aria = /** @type {(inputs: Agent_Starter_AriaInputs) => LocalizedString} */ (i) => {
@@ -1301,6 +2012,29 @@ export const agent_starter_responsive_title = /** @type {(inputs: Agent_Starter_
 	return /** @type {LocalizedString} */ (`Fügt den Ebenen des ausgewählten oder ersten Bildschirms ausdrückliche Größenregeln hinzu`)
 };
 
+export const agent_state_added = /** @type {(inputs: Agent_State_AddedInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`${i?.count} Zustand hinzugefügt.`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`${i?.count} Zustände hinzugefügt.`);
+	return /** @type {LocalizedString} */ ("agent_state_added");
+};
+
+export const agent_state_exists = /** @type {(inputs: Agent_State_ExistsInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Jeder ausgewählte Bildschirm hat schon einen Zustand „${i?.state}“.`)
+};
+
+export const agent_state_need = /** @type {(inputs: Agent_State_NeedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wähle einen obersten Rahmen, um seinen Zustand zu setzen.`)
+};
+
+export const agent_state_set = /** @type {(inputs: Agent_State_SetInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Zustand „${i?.state}“ für ${i?.screens} gesetzt.`)
+};
+
+export const agent_taller = /** @type {(inputs: Agent_TallerInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layers} um ${i?.amount}px erhöht.`)
+};
+
 export const agent_target = /** @type {(inputs: Agent_TargetInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Wer die Anweisung bekommt`)
 };
@@ -1325,24 +2059,30 @@ export const agent_task_history_heading = /** @type {(inputs: Agent_Task_History
 	return /** @type {LocalizedString} */ (`Aufgabenverlauf`)
 };
 
-export const agent_task_saved_reply = /** @type {(inputs: Agent_Task_Saved_ReplyInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`Als Aufgabe auf ${i?.target} gespeichert.`)
+export const agent_task_label = /** @type {(inputs: Agent_Task_LabelInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`Aufgabe`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`${i?.count} Aufgaben`);
+	return /** @type {LocalizedString} */ ("agent_task_label");
 };
 
 export const agent_task_send = /** @type {(inputs: Agent_Task_SendInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`An T3 Code senden`)
 };
 
+export const agent_task_target = /** @type {(inputs: Agent_Task_TargetInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`der Ebene`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`${i?.count} Ebenen`);
+	return /** @type {LocalizedString} */ ("agent_task_target");
+};
+
 export const agent_task_title = /** @type {(inputs: Agent_Task_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Speichert die Anweisung auf den Ebenen für einen Coding-Agenten`)
 };
 
-export const agent_task_word = /** @type {(inputs: Agent_Task_WordInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Aufgabe`)
-};
-
-export const agent_tasks_word = /** @type {(inputs: Agent_Tasks_WordInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Aufgaben`)
+export const agent_thread_busy = /** @type {(inputs: Agent_Thread_BusyInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.title} (arbeitet)`)
 };
 
 export const agent_thread_finished = /** @type {(inputs: Agent_Thread_FinishedInputs) => LocalizedString} */ () => {
@@ -1351,6 +2091,18 @@ export const agent_thread_finished = /** @type {(inputs: Agent_Thread_FinishedIn
 
 export const agent_thread_go_on = /** @type {(inputs: Agent_Thread_Go_OnInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`In T3 Code fortsetzen`)
+};
+
+export const agent_thread_has_question = /** @type {(inputs: Agent_Thread_Has_QuestionInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.title} hat eine Frage`)
+};
+
+export const agent_thread_has_stopped = /** @type {(inputs: Agent_Thread_Has_StoppedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.title} wurde gestoppt`)
+};
+
+export const agent_thread_is_done = /** @type {(inputs: Agent_Thread_Is_DoneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.title} ist fertig`)
 };
 
 export const agent_thread_new = /** @type {(inputs: Agent_Thread_NewInputs) => LocalizedString} */ (i) => {
@@ -1365,6 +2117,10 @@ export const agent_thread_stopped = /** @type {(inputs: Agent_Thread_StoppedInpu
 	return /** @type {LocalizedString} */ (`T3 Code gestoppt: ${i?.error}`)
 };
 
+export const agent_thread_unnamed = /** @type {(inputs: Agent_Thread_UnnamedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Der Agent`)
+};
+
 export const agent_thread_waiting = /** @type {(inputs: Agent_Thread_WaitingInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Der Agent hat eine Frage. Beantworte sie hier oder in T3 Code.`)
 };
@@ -1373,12 +2129,27 @@ export const agent_thread_working = /** @type {(inputs: Agent_Thread_WorkingInpu
 	return /** @type {LocalizedString} */ (`Wird in T3 Code bearbeitet…`)
 };
 
+export const agent_untag = /** @type {(inputs: Agent_UntagInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Markierung von ${i?.name} entfernen`)
+};
+
 export const agent_untag_unknown = /** @type {(inputs: Agent_Untag_UnknownInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`${i?.name} ist nicht markiert`)
 };
 
+export const agent_variants = /** @type {(inputs: Agent_VariantsInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`${i?.count} Variante erstellt.`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`${i?.count} Varianten erstellt.`);
+	return /** @type {LocalizedString} */ ("agent_variants");
+};
+
 export const agent_waiting_status = /** @type {(inputs: Agent_Waiting_StatusInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Wartet auf dich`)
+};
+
+export const agent_wider = /** @type {(inputs: Agent_WiderInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layers} um ${i?.amount}px verbreitert.`)
 };
 
 export const agent_working_status = /** @type {(inputs: Agent_Working_StatusInputs) => LocalizedString} */ () => {
@@ -2097,8 +2868,96 @@ export const code = /** @type {(inputs: CodeInputs) => LocalizedString} */ () =>
 	return /** @type {LocalizedString} */ (`Code`)
 };
 
+export const code_all = /** @type {(inputs: Code_AllInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Alle`)
+};
+
+export const code_close_title = /** @type {(inputs: Code_Close_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Schließen (Esc)`)
+};
+
+export const code_find = /** @type {(inputs: Code_FindInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Suchen`)
+};
+
+export const code_find_title = /** @type {(inputs: Code_Find_TitleInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Suchen und ersetzen (${i?.keys})`)
+};
+
+export const code_found = /** @type {(inputs: Code_FoundInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} gefunden`)
+};
+
+export const code_match_case = /** @type {(inputs: Code_Match_CaseInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Groß- und Kleinschreibung beachten`)
+};
+
+export const code_next = /** @type {(inputs: Code_NextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nächster Treffer`)
+};
+
+export const code_next_title = /** @type {(inputs: Code_Next_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nächster Treffer (Enter)`)
+};
+
+export const code_no_pattern = /** @type {(inputs: Code_No_PatternInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kein gültiges Muster`)
+};
+
+export const code_not_found = /** @type {(inputs: Code_Not_FoundInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nicht gefunden`)
+};
+
+export const code_position = /** @type {(inputs: Code_PositionInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.index} von ${i?.total}`)
+};
+
+export const code_prettify = /** @type {(inputs: Code_PrettifyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Formatieren`)
+};
+
+export const code_prettify_title = /** @type {(inputs: Code_Prettify_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Formatieren: Einzüge und Abstände vereinheitlichen (Umschalt+Alt+F)`)
+};
+
+export const code_previous = /** @type {(inputs: Code_PreviousInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vorheriger Treffer`)
+};
+
+export const code_previous_title = /** @type {(inputs: Code_Previous_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vorheriger Treffer (Umschalt+Enter)`)
+};
+
+export const code_problem = /** @type {(inputs: Code_ProblemInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Zeile ${i?.line}: ${i?.message}`)
+};
+
+export const code_redo_title = /** @type {(inputs: Code_Redo_TitleInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Wiederholen (${i?.keys})`)
+};
+
+export const code_regex = /** @type {(inputs: Code_RegexInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Regulären Ausdruck verwenden`)
+};
+
+export const code_replace_match = /** @type {(inputs: Code_Replace_MatchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diesen Treffer ersetzen`)
+};
+
+export const code_replace_matches = /** @type {(inputs: Code_Replace_MatchesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Alle Treffer ersetzen`)
+};
+
+export const code_replaced = /** @type {(inputs: Code_ReplacedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} ersetzt`)
+};
+
 export const code_title = /** @type {(inputs: Code_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Code: Slate, JSONForms und Rust`)
+};
+
+export const code_undo_title = /** @type {(inputs: Code_Undo_TitleInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Rückgängig (${i?.keys})`)
 };
 
 export const command_palette = /** @type {(inputs: Command_PaletteInputs) => LocalizedString} */ () => {
@@ -2185,8 +3044,119 @@ export const comments_resolve = /** @type {(inputs: Comments_ResolveInputs) => L
 	return /** @type {LocalizedString} */ (`Erledigen`)
 };
 
+export const comments_you = /** @type {(inputs: Comments_YouInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Du`)
+};
+
+export const compare_beside = /** @type {(inputs: Compare_BesideInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nebeneinander`)
+};
+
+export const compare_changed = /** @type {(inputs: Compare_ChangedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Geändert`)
+};
+
+export const compare_color_count = /** @type {(inputs: Compare_Color_CountInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`${i?.count} Farb-Token`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`${i?.count} Farb-Tokens`);
+	return /** @type {LocalizedString} */ ("compare_color_count");
+};
+
+export const compare_color_none = /** @type {(inputs: Compare_Color_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`keine`)
+};
+
+export const compare_colors = /** @type {(inputs: Compare_ColorsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Farb-Tokens`)
+};
+
+export const compare_difference = /** @type {(inputs: Compare_DifferenceInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Unterschied`)
+};
+
+export const compare_how = /** @type {(inputs: Compare_HowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Art des Vergleichs`)
+};
+
+export const compare_new = /** @type {(inputs: Compare_NewInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neu`)
+};
+
+export const compare_no_differences = /** @type {(inputs: Compare_No_DifferencesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Keine Unterschiede`)
+};
+
+export const compare_nothing = /** @type {(inputs: Compare_NothingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die beiden Versionen unterscheiden sich nicht.`)
+};
+
+export const compare_removed = /** @type {(inputs: Compare_RemovedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Entfernt`)
+};
+
+export const compare_same = /** @type {(inputs: Compare_SameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Unverändert`)
+};
+
+export const compare_same_count = /** @type {(inputs: Compare_Same_CountInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} unverändert`)
+};
+
+export const compare_slider = /** @type {(inputs: Compare_SliderInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Schieberegler`)
+};
+
+export const compare_slider_label = /** @type {(inputs: Compare_Slider_LabelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wie viel von der neueren Version zu sehen ist`)
+};
+
 export const component_look = /** @type {(inputs: Component_LookInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Komponenten-Stil`)
+};
+
+export const components_go_to_main = /** @type {(inputs: Components_Go_To_MainInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zur Hauptversion`)
+};
+
+export const components_insert = /** @type {(inputs: Components_InsertInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kopie einfügen`)
+};
+
+export const components_insert_of = /** @type {(inputs: Components_Insert_OfInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Kopie von ${i?.name} einfügen`)
+};
+
+export const components_lacking = /** @type {(inputs: Components_LackingInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Nicht in ${i?.framework} vorhanden: ${i?.components}.`)
+};
+
+export const components_lacks = /** @type {(inputs: Components_LacksInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.framework} hat das nicht: ${i?.component}.`)
+};
+
+export const components_no_match = /** @type {(inputs: Components_No_MatchInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Hier heißt nichts „${i?.query}“.`)
+};
+
+export const components_none = /** @type {(inputs: Components_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch keine. Klicke mit der rechten Maustaste auf eine Ebene und wähle „Komponente erstellen“.`)
+};
+
+export const components_reusable = /** @type {(inputs: Components_ReusableInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wiederverwendbare Komponenten`)
+};
+
+export const components_search = /** @type {(inputs: Components_SearchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Komponenten suchen`)
+};
+
+export const components_search_label = /** @type {(inputs: Components_Search_LabelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die Komponenten durchsuchen`)
+};
+
+export const components_shared = /** @type {(inputs: Components_SharedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gemeinsame Bibliothek`)
 };
 
 export const connect_checking_account = /** @type {(inputs: Connect_Checking_AccountInputs) => LocalizedString} */ () => {
@@ -2309,6 +3279,27 @@ export const copy_css = /** @type {(inputs: Copy_CssInputs) => LocalizedString} 
 	return /** @type {LocalizedString} */ (`CSS kopieren`)
 };
 
+export const count_changes = /** @type {(inputs: Count_ChangesInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`${i?.count} Änderung`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`${i?.count} Änderungen`);
+	return /** @type {LocalizedString} */ ("count_changes");
+};
+
+export const count_layers = /** @type {(inputs: Count_LayersInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`${i?.count} Ebene`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`${i?.count} Ebenen`);
+	return /** @type {LocalizedString} */ ("count_layers");
+};
+
+export const count_screens = /** @type {(inputs: Count_ScreensInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`${i?.count} Bildschirm`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`${i?.count} Bildschirme`);
+	return /** @type {LocalizedString} */ ("count_screens");
+};
+
 export const custom = /** @type {(inputs: CustomInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Eigene`)
 };
@@ -2385,10 +3376,6 @@ export const doc_all = /** @type {(inputs: Doc_AllInputs) => LocalizedString} */
 	return /** @type {LocalizedString} */ (`Alle`)
 };
 
-export const doc_close = /** @type {(inputs: Doc_CloseInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Schließen`)
-};
-
 export const doc_colors = /** @type {(inputs: Doc_ColorsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Farben`)
 };
@@ -2421,20 +3408,36 @@ export const doc_exported = /** @type {(inputs: Doc_ExportedInputs) => Localized
 	return /** @type {LocalizedString} */ (`${i?.name} exportiert`)
 };
 
-export const doc_label = /** @type {(inputs: Doc_LabelInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Das Design als PDF-Dokument exportieren`)
+export const doc_failed = /** @type {(inputs: Doc_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Das Dokument konnte nicht gesetzt werden: ${i?.error}`)
+};
+
+export const doc_install_latex = /** @type {(inputs: Doc_Install_LatexInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`LaTeX installieren…`)
 };
 
 export const doc_looking = /** @type {(inputs: Doc_LookingInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Suche nach LaTeX…`)
 };
 
+export const doc_missing_characters = /** @type {(inputs: Doc_Missing_CharactersInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Keine installierte Schrift hat diese Zeichen, deshalb fehlen sie: ${i?.characters}`)
+};
+
 export const doc_navigation = /** @type {(inputs: Doc_NavigationInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Navigation und Zustandswechsel`)
 };
 
+export const doc_no_latex = /** @type {(inputs: Doc_No_LatexInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Slate setzt das PDF mit dem LaTeX dieses Computers und hat keines gefunden.`)
+};
+
 export const doc_no_screens = /** @type {(inputs: Doc_No_ScreensInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Es gibt noch keine Bildschirme zum Exportieren.`)
+};
+
+export const doc_no_server = /** @type {(inputs: Doc_No_ServerInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`PDFs setzt der Server des Editors. Starte Slate auf deinem Computer, um eines zu exportieren.`)
 };
 
 export const doc_preset = /** @type {(inputs: Doc_PresetInputs) => LocalizedString} */ () => {
@@ -2457,6 +3460,10 @@ export const doc_preset_handoff_hint = /** @type {(inputs: Doc_Preset_Handoff_Hi
 	return /** @type {LocalizedString} */ (`Stories, Ablauf und Farb-Tokens für Entwickler.`)
 };
 
+export const doc_preset_label = /** @type {(inputs: Doc_Preset_LabelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Exportvorlage`)
+};
+
 export const doc_preset_presentation = /** @type {(inputs: Doc_Preset_PresentationInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Präsentation`)
 };
@@ -2477,6 +3484,10 @@ export const doc_preview_title = /** @type {(inputs: Doc_Preview_TitleInputs) =>
 	return /** @type {LocalizedString} */ (`Vorschau des Dokuments`)
 };
 
+export const doc_ready = /** @type {(inputs: Doc_ReadyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Das PDF ist fertig. Dieser Browser kann es hier nicht anzeigen.`)
+};
+
 export const doc_screens = /** @type {(inputs: Doc_ScreensInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Bildschirme`)
 };
@@ -2493,12 +3504,32 @@ export const doc_typesetting = /** @type {(inputs: Doc_TypesettingInputs) => Loc
 	return /** @type {LocalizedString} */ (`Wird gesetzt…`)
 };
 
+export const doc_typesetting_slow = /** @type {(inputs: Doc_Typesetting_SlowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wird gesetzt… Beim ersten Mal dauert es ein paar Minuten, weil LaTeX seine Pakete lädt.`)
+};
+
 export const doc_user_stories = /** @type {(inputs: Doc_User_StoriesInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`User Stories`)
 };
 
 export const docs = /** @type {(inputs: DocsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Doku`)
+};
+
+export const docs_empty = /** @type {(inputs: Docs_EmptyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch keine Dokumentation.`)
+};
+
+export const docs_failed = /** @type {(inputs: Docs_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Das Verzeichnis der Dokumentation konnte nicht geladen werden: ${i?.error}. Starte den Editor mit „bun run dev“, damit serve.ts /api/docs bereitstellt.`)
+};
+
+export const docs_page_failed = /** @type {(inputs: Docs_Page_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`„${i?.page}“ konnte nicht geladen werden: ${i?.error}`)
+};
+
+export const docs_page_missing = /** @type {(inputs: Docs_Page_MissingInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Keine Seite namens „${i?.page}“`)
 };
 
 export const documentation = /** @type {(inputs: DocumentationInputs) => LocalizedString} */ () => {
@@ -2581,12 +3612,268 @@ export const filter_layers = /** @type {(inputs: Filter_LayersInputs) => Localiz
 	return /** @type {LocalizedString} */ (`Ebenen filtern`)
 };
 
+export const find_close = /** @type {(inputs: Find_CloseInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Suchen und ersetzen schließen`)
+};
+
+export const find_color = /** @type {(inputs: Find_ColorInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`#4f6bf0 oder @token`)
+};
+
+export const find_color_uses = /** @type {(inputs: Find_Color_UsesInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.color}, ${i?.count}-mal verwendet`)
+};
+
+export const find_field_border = /** @type {(inputs: Find_Field_BorderInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rand`)
+};
+
+export const find_field_fill = /** @type {(inputs: Find_Field_FillInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Füllung`)
+};
+
+export const find_field_label = /** @type {(inputs: Find_Field_LabelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Formularbeschriftung`)
+};
+
+export const find_field_name = /** @type {(inputs: Find_Field_NameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Name`)
+};
+
+export const find_field_text_color = /** @type {(inputs: Find_Field_Text_ColorInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Textfarbe`)
+};
+
+export const find_field_token = /** @type {(inputs: Find_Field_TokenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Farb-Token`)
+};
+
+export const find_in_selection = /** @type {(inputs: Find_In_SelectionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`In der Auswahl`)
+};
+
+export const find_kind = /** @type {(inputs: Find_KindInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wonach suchen`)
+};
+
+export const find_kind_colors = /** @type {(inputs: Find_Kind_ColorsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Farben`)
+};
+
+export const find_kind_names = /** @type {(inputs: Find_Kind_NamesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ebenennamen`)
+};
+
+export const find_kind_size = /** @type {(inputs: Find_Kind_SizeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Schriftgröße`)
+};
+
+export const find_kind_text = /** @type {(inputs: Find_Kind_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Text`)
+};
+
+export const find_made_token = /** @type {(inputs: Find_Made_TokenInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`@${i?.token} wird jetzt ${i?.count}-mal verwendet`)
+};
+
+export const find_make_token = /** @type {(inputs: Find_Make_TokenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zum Token machen`)
+};
+
+export const find_make_token_title = /** @type {(inputs: Find_Make_Token_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zum Token machen: legt ein Farb-Token mit dem Namen im zweiten Feld an und verwendet es überall`)
+};
+
+export const find_match_case = /** @type {(inputs: Find_Match_CaseInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Groß-/Kleinschreibung`)
+};
+
+export const find_matches = /** @type {(inputs: Find_MatchesInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`${i?.count} Treffer`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`${i?.count} Treffer`);
+	return /** @type {LocalizedString} */ ("find_matches");
+};
+
+export const find_more = /** @type {(inputs: Find_MoreInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`und ${i?.count} weitere`)
+};
+
+export const find_names = /** @type {(inputs: Find_NamesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`In Ebenennamen suchen`)
+};
+
+export const find_new_color = /** @type {(inputs: Find_New_ColorInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neue Farbe oder @token`)
+};
+
+export const find_new_size = /** @type {(inputs: Find_New_SizeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neue Größe`)
+};
+
 export const find_replace = /** @type {(inputs: Find_ReplaceInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Suchen und ersetzen`)
 };
 
+export const find_replace_all = /** @type {(inputs: Find_Replace_AllInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Alle ersetzen`)
+};
+
+export const find_replace_fixed = /** @type {(inputs: Find_Replace_FixedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Namen in einer Kopie folgen der Hauptversion`)
+};
+
+export const find_replace_one = /** @type {(inputs: Find_Replace_OneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ersetzen`)
+};
+
+export const find_replace_one_title = /** @type {(inputs: Find_Replace_One_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Stelle ersetzen`)
+};
+
+export const find_replace_with = /** @type {(inputs: Find_Replace_WithInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ersetzen durch`)
+};
+
+export const find_replaced = /** @type {(inputs: Find_ReplacedInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`${i?.count} Wert ersetzt`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`${i?.count} Werte ersetzt`);
+	return /** @type {LocalizedString} */ ("find_replaced");
+};
+
+export const find_text = /** @type {(inputs: Find_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Text suchen`)
+};
+
+export const find_whole_words = /** @type {(inputs: Find_Whole_WordsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ganze Wörter`)
+};
+
 export const generate_from_canvas = /** @type {(inputs: Generate_From_CanvasInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Aus Leinwand erzeugen`)
+};
+
+export const git_address = /** @type {(inputs: Git_AddressInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Adresse des Repositorys`)
+};
+
+export const git_address_title = /** @type {(inputs: Git_Address_TitleInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.address}, Branch ${i?.branch}`)
+};
+
+export const git_auto = /** @type {(inputs: Git_AutoInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nach jedem Speichern pushen`)
+};
+
+export const git_branch = /** @type {(inputs: Git_BranchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Branch`)
+};
+
+export const git_change_title = /** @type {(inputs: Git_Change_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Repository oder Branch ändern`)
+};
+
+export const git_create = /** @type {(inputs: Git_CreateInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ein leeres Repository anlegen`)
+};
+
+export const git_current = /** @type {(inputs: Git_CurrentInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Aktuell`)
+};
+
+export const git_dialog = /** @type {(inputs: Git_DialogInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.project} pushen`)
+};
+
+export const git_done = /** @type {(inputs: Git_DoneInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.project} ist nach ${i?.branch} gepusht`)
+};
+
+export const git_got = /** @type {(inputs: Git_GotInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`${i?.count} Version geholt`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`${i?.count} Versionen geholt`);
+	return /** @type {LocalizedString} */ ("git_got");
+};
+
+export const git_local = /** @type {(inputs: Git_LocalInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nur auf diesem Computer`)
+};
+
+export const git_only_local = /** @type {(inputs: Git_Only_LocalInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Pushen geht, wenn der Editor auf diesem Computer läuft`)
+};
+
+export const git_provider = /** @type {(inputs: Git_ProviderInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Git-Anbieter`)
+};
+
+export const git_pull = /** @type {(inputs: Git_PullInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Änderungen holen`)
+};
+
+export const git_pull_failed = /** @type {(inputs: Git_Pull_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.project} konnte nicht geholt werden: ${i?.error}`)
+};
+
+export const git_pull_title = /** @type {(inputs: Git_Pull_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Holen, was andere gepusht haben`)
+};
+
+export const git_push = /** @type {(inputs: Git_PushInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Pushen`)
+};
+
+export const git_push_failed = /** @type {(inputs: Git_Push_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.project} konnte nicht gepusht werden: ${i?.error}`)
+};
+
+export const git_push_title = /** @type {(inputs: Git_Push_TitleInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Die Versionen von ${i?.project} nach ${i?.branch} pushen`)
+};
+
+export const git_pushed = /** @type {(inputs: Git_PushedInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`${i?.count} Version gepusht`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`${i?.count} Versionen gepusht`);
+	return /** @type {LocalizedString} */ ("git_pushed");
+};
+
+export const git_pushing = /** @type {(inputs: Git_PushingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wird gepusht… Vielleicht fragt Git nach deiner Anmeldung.`)
+};
+
+export const git_save = /** @type {(inputs: Git_SaveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Speichern und pushen`)
+};
+
+export const git_set_up = /** @type {(inputs: Git_Set_UpInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zu einem Git-Anbieter pushen`)
+};
+
+export const git_sign_in_note = /** @type {(inputs: Git_Sign_In_NoteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Git meldet sich an wie in deinem Terminal. Slate speichert kein Passwort und kein Token.`)
+};
+
+export const git_stop = /** @type {(inputs: Git_StopInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nicht mehr pushen`)
+};
+
+export const git_to_get = /** @type {(inputs: Git_To_GetInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} zu holen`)
+};
+
+export const git_to_push = /** @type {(inputs: Git_To_PushInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} zu pushen`)
+};
+
+export const git_up_to_date = /** @type {(inputs: Git_Up_To_DateInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.project} ist aktuell`)
+};
+
+export const git_working = /** @type {(inputs: Git_WorkingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Läuft…`)
 };
 
 export const got_it = /** @type {(inputs: Got_ItInputs) => LocalizedString} */ () => {
@@ -2665,10 +3952,6 @@ export const history_cleared = /** @type {(inputs: History_ClearedInputs) => Loc
 	return /** @type {LocalizedString} */ (`Wiederherstellungspunkte gelöscht`)
 };
 
-export const history_jump_after = /** @type {(inputs: History_Jump_AfterInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`Nach „${i?.label}“ springen`)
-};
-
 export const history_jump_start = /** @type {(inputs: History_Jump_StartInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Zum Anfang springen`)
 };
@@ -2701,6 +3984,10 @@ export const history_restored_label = /** @type {(inputs: History_Restored_Label
 	return /** @type {LocalizedString} */ (`Wiederhergestellt · ${i?.label}`)
 };
 
+export const history_snapshot = /** @type {(inputs: History_SnapshotInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wiederherstellungspunkt`)
+};
+
 export const history_snapshots_empty = /** @type {(inputs: History_Snapshots_EmptyInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Wiederherstellungspunkte erscheinen während du bearbeitest.`)
 };
@@ -2711,6 +3998,66 @@ export const history_undo_prefix = /** @type {(inputs: History_Undo_PrefixInputs
 
 export const history_undo_to = /** @type {(inputs: History_Undo_ToInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Rückgängig bis nach „${i?.label}“`)
+};
+
+export const history_untitled = /** @type {(inputs: History_UntitledInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Unbenannt`)
+};
+
+export const icons_all_sets = /** @type {(inputs: Icons_All_SetsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Alle Iconify-Sets`)
+};
+
+export const icons_loading = /** @type {(inputs: Icons_LoadingInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.set} wird geladen…`)
+};
+
+export const icons_loading_sets = /** @type {(inputs: Icons_Loading_SetsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die Iconify-Sets werden geladen…`)
+};
+
+export const icons_mui = /** @type {(inputs: Icons_MuiInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`MUI-Icons (Material)`)
+};
+
+export const icons_mui_short = /** @type {(inputs: Icons_Mui_ShortInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`MUI-Icons`)
+};
+
+export const icons_retry = /** @type {(inputs: Icons_RetryInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Erneut versuchen`)
+};
+
+export const icons_search = /** @type {(inputs: Icons_SearchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Icons suchen`)
+};
+
+export const icons_search_all = /** @type {(inputs: Icons_Search_AllInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Alle Sets durchsuchen`)
+};
+
+export const icons_search_everywhere = /** @type {(inputs: Icons_Search_EverywhereInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Alle Iconify-Sets durchsuchen`)
+};
+
+export const icons_search_mui = /** @type {(inputs: Icons_Search_MuiInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`MUI-Icons suchen`)
+};
+
+export const icons_search_set = /** @type {(inputs: Icons_Search_SetInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.set} durchsuchen`)
+};
+
+export const icons_search_source = /** @type {(inputs: Icons_Search_SourceInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Iconify-Suche`)
+};
+
+export const icons_searching = /** @type {(inputs: Icons_SearchingInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Alle Iconify-Sets werden nach „${i?.query}“ durchsucht…`)
+};
+
+export const icons_set = /** @type {(inputs: Icons_SetInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Icon-Set`)
 };
 
 export const import_into_canvas = /** @type {(inputs: Import_Into_CanvasInputs) => LocalizedString} */ () => {
@@ -2781,6 +4128,10 @@ export const inspector_requirements = /** @type {(inputs: Inspector_Requirements
 	return /** @type {LocalizedString} */ (`Anforderungen`)
 };
 
+export const key_ctrl = /** @type {(inputs: Key_CtrlInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Strg`)
+};
+
 export const language = /** @type {(inputs: LanguageInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Sprache`)
 };
@@ -2833,8 +4184,16 @@ export const layers = /** @type {(inputs: LayersInputs) => LocalizedString} */ (
 	return /** @type {LocalizedString} */ (`Ebenen`)
 };
 
+export const layers_changed_lock = /** @type {(inputs: Layers_Changed_LockInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sperre geändert`)
+};
+
 export const layers_collapse = /** @type {(inputs: Layers_CollapseInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Einklappen`)
+};
+
+export const layers_copy_of = /** @type {(inputs: Layers_Copy_OfInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Kopie von ${i?.name}`)
 };
 
 export const layers_empty = /** @type {(inputs: Layers_EmptyInputs) => LocalizedString} */ () => {
@@ -2849,8 +4208,16 @@ export const layers_hide = /** @type {(inputs: Layers_HideInputs) => LocalizedSt
 	return /** @type {LocalizedString} */ (`Ebene ausblenden`)
 };
 
+export const layers_links_to = /** @type {(inputs: Layers_Links_ToInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Führt zu ${i?.target}`)
+};
+
 export const layers_lock = /** @type {(inputs: Layers_LockInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Ebene sperren`)
+};
+
+export const layers_main_version = /** @type {(inputs: Layers_Main_VersionInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Hauptversion von ${i?.name}`)
 };
 
 export const layers_no_match = /** @type {(inputs: Layers_No_MatchInputs) => LocalizedString} */ () => {
@@ -2873,6 +4240,62 @@ export const light = /** @type {(inputs: LightInputs) => LocalizedString} */ () 
 	return /** @type {LocalizedString} */ (`Hell`)
 };
 
+export const live_box_capturing = /** @type {(inputs: Live_Box_CapturingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bereich wird aufgenommen…`)
+};
+
+export const live_box_drag = /** @type {(inputs: Live_Box_DragInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ziehe einen Bereich auf der Seite auf, um ihn aufzunehmen`)
+};
+
+export const live_box_small = /** @type {(inputs: Live_Box_SmallInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Der Bereich war zu klein`)
+};
+
+export const live_bridge_blank = /** @type {(inputs: Live_Bridge_BlankInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bleibt die Seite leer, verbietet sie vielleicht das Einbetten (X-Frame-Options).`)
+};
+
+export const live_bridge_copy = /** @type {(inputs: Live_Bridge_CopyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Skript kopieren`)
+};
+
+export const live_bridge_missing = /** @type {(inputs: Live_Bridge_MissingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`nicht verbunden – füge das Bridge-Skript hinzu`)
+};
+
+export const live_bridge_script = /** @type {(inputs: Live_Bridge_ScriptInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bridge-Skript`)
+};
+
+export const live_bridge_text = /** @type {(inputs: Live_Bridge_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Füge das Bridge-Skript in das Projekt ein (oder in jede Seite, die du bearbeiten willst) und öffne sie dann erneut:`)
+};
+
+export const live_bridge_title = /** @type {(inputs: Live_Bridge_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Seite hat eine andere Herkunft (Origin)`)
+};
+
+export const live_bridge_waiting = /** @type {(inputs: Live_Bridge_WaitingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`warte auf die Bridge…`)
+};
+
+export const live_capturing = /** @type {(inputs: Live_CapturingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Seite wird aufgenommen…`)
+};
+
+export const live_change_remove = /** @type {(inputs: Live_Change_RemoveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Änderung entfernen`)
+};
+
+export const live_connected = /** @type {(inputs: Live_ConnectedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`verbunden`)
+};
+
+export const live_connected_bridge = /** @type {(inputs: Live_Connected_BridgeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`über die Bridge verbunden`)
+};
+
 export const live_empty_text = /** @type {(inputs: Live_Empty_TextInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Gib oben ihre Adresse ein. Dann kannst du Elemente anklicken, um ihre Stile zu ändern, oder die Seite in das Design übernehmen.`)
 };
@@ -2881,8 +4304,60 @@ export const live_empty_title = /** @type {(inputs: Live_Empty_TitleInputs) => L
 	return /** @type {LocalizedString} */ (`Eine laufende Web-App bearbeiten`)
 };
 
+export const live_loading = /** @type {(inputs: Live_LoadingInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.host} wird geladen…`)
+};
+
+export const live_need_url = /** @type {(inputs: Live_Need_UrlInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gib eine http(s)-Adresse ein`)
+};
+
+export const live_no_changes = /** @type {(inputs: Live_No_ChangesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch keine Änderungen – ändere einen Stil, um ihn hier zu sehen.`)
+};
+
+export const live_opening = /** @type {(inputs: Live_OpeningInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`wird geöffnet…`)
+};
+
+export const live_opening_local = /** @type {(inputs: Live_Opening_LocalInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`lokal · wird geöffnet…`)
+};
+
 export const live_pick_title = /** @type {(inputs: Live_Pick_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Elemente auf der Seite auswählen`)
+};
+
+export const live_property = /** @type {(inputs: Live_PropertyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Eigenschaft`)
+};
+
+export const live_property_label = /** @type {(inputs: Live_Property_LabelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`CSS-Eigenschaft`)
+};
+
+export const live_record_cancelled = /** @type {(inputs: Live_Record_CancelledInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Aufnahme abgebrochen`)
+};
+
+export const live_record_failed = /** @type {(inputs: Live_Record_FailedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die Aufnahme konnte nicht gestartet werden`)
+};
+
+export const live_record_running = /** @type {(inputs: Live_Record_RunningInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die Seite wird aufgenommen`)
+};
+
+export const live_record_saved = /** @type {(inputs: Live_Record_SavedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Aufnahme gespeichert`)
+};
+
+export const live_record_share = /** @type {(inputs: Live_Record_ShareInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Teile diesen Tab, um die Seite aufzunehmen…`)
+};
+
+export const live_record_unsupported = /** @type {(inputs: Live_Record_UnsupportedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieser Browser kann keine Videos aufnehmen`)
 };
 
 export const live_selection_hint = /** @type {(inputs: Live_Selection_HintInputs) => LocalizedString} */ () => {
@@ -2891,6 +4366,22 @@ export const live_selection_hint = /** @type {(inputs: Live_Selection_HintInputs
 
 export const live_show_dots = /** @type {(inputs: Live_Show_DotsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Interaktionspunkte anzeigen`)
+};
+
+export const live_stop_clock = /** @type {(inputs: Live_Stop_ClockInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Stopp ${i?.time}`)
+};
+
+export const live_stop_video = /** @type {(inputs: Live_Stop_VideoInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Videoaufnahme stoppen`)
+};
+
+export const live_style_clear = /** @type {(inputs: Live_Style_ClearInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.property} zurücksetzen`)
+};
+
+export const live_style_set = /** @type {(inputs: Live_Style_SetInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Setzen`)
 };
 
 export const live_styles = /** @type {(inputs: Live_StylesInputs) => LocalizedString} */ () => {
@@ -2903,6 +4394,18 @@ export const live_to_canvas = /** @type {(inputs: Live_To_CanvasInputs) => Local
 
 export const live_to_canvas_title = /** @type {(inputs: Live_To_Canvas_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Macht die aktuelle Seite zu einem bearbeitbaren Bildschirm`)
+};
+
+export const live_unreachable = /** @type {(inputs: Live_UnreachableInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`die Seite ist nicht erreichbar – läuft der Dev-Server?`)
+};
+
+export const live_value = /** @type {(inputs: Live_ValueInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wert`)
+};
+
+export const live_value_label = /** @type {(inputs: Live_Value_LabelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`CSS-Wert`)
 };
 
 export const live_web_app = /** @type {(inputs: Live_Web_AppInputs) => LocalizedString} */ () => {
@@ -3189,6 +4692,34 @@ export const open_changelog = /** @type {(inputs: Open_ChangelogInputs) => Local
 	return /** @type {LocalizedString} */ (`Änderungsprotokoll öffnen`)
 };
 
+export const overview_colors = /** @type {(inputs: Overview_ColorsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Farben`)
+};
+
+export const overview_elements = /** @type {(inputs: Overview_ElementsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Elemente`)
+};
+
+export const overview_frame = /** @type {(inputs: Overview_FrameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rahmen`)
+};
+
+export const overview_no_colors = /** @type {(inputs: Overview_No_ColorsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Keine Farben in Verwendung.`)
+};
+
+export const overview_no_components = /** @type {(inputs: Overview_No_ComponentsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch keine Komponenten – Steuerelemente und verschachtelte Rahmen erscheinen hier.`)
+};
+
+export const overview_no_elements = /** @type {(inputs: Overview_No_ElementsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch keine Elemente.`)
+};
+
+export const overview_screen = /** @type {(inputs: Overview_ScreenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bildschirm`)
+};
+
 export const palette_close = /** @type {(inputs: Palette_CloseInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Schließen`)
 };
@@ -3297,6 +4828,90 @@ export const project_file = /** @type {(inputs: Project_FileInputs) => Localized
 	return /** @type {LocalizedString} */ (`Projektdatei`)
 };
 
+export const project_template_blank = /** @type {(inputs: Project_Template_BlankInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Leeres Design`)
+};
+
+export const project_template_blank_text = /** @type {(inputs: Project_Template_Blank_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ein leerer Startbildschirm für den Anfang.`)
+};
+
+export const project_template_custom_text = /** @type {(inputs: Project_Template_Custom_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Deine eigene Vorlage aus .templates`)
+};
+
+export const project_template_dashboard = /** @type {(inputs: Project_Template_DashboardInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Betriebs-Dashboard`)
+};
+
+export const project_template_dashboard_text = /** @type {(inputs: Project_Template_Dashboard_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Seitenleiste, Kennzahlen, ein Diagramm und die letzten Bestellungen.`)
+};
+
+export const project_template_egui = /** @type {(inputs: Project_Template_EguiInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rust-App mit egui`)
+};
+
+export const project_template_egui_text = /** @type {(inputs: Project_Template_Egui_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ein Desktop-Fenster mit Kopfleiste, Seitenleiste und einer Seite – bereit für den Rust-Tab.`)
+};
+
+export const project_template_form = /** @type {(inputs: Project_Template_FormInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`MUI-Suchformular`)
+};
+
+export const project_template_form_text = /** @type {(inputs: Project_Template_Form_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ein JSONForms-Suchformular mit MUI-Feldern.`)
+};
+
+export const project_template_icons = /** @type {(inputs: Project_Template_IconsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Icon-Übersicht`)
+};
+
+export const project_template_icons_text = /** @type {(inputs: Project_Template_Icons_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Icon-Ebenen, um die Kataloge durchzusehen.`)
+};
+
+export const project_template_moonbox = /** @type {(inputs: Project_Template_MoonboxInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Moonbox-Player`)
+};
+
+export const project_template_moonbox_text = /** @type {(inputs: Project_Template_Moonbox_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ein Musikplayer mit Cover und Fortschrittsbalken.`)
+};
+
+export const project_template_settings = /** @type {(inputs: Project_Template_SettingsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kontoeinstellungen`)
+};
+
+export const project_template_settings_text = /** @type {(inputs: Project_Template_Settings_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Profilfelder, Schalter für Benachrichtigungen und eine Navigation.`)
+};
+
+export const project_template_shop = /** @type {(inputs: Project_Template_ShopInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Shop-Ablauf`)
+};
+
+export const project_template_shop_text = /** @type {(inputs: Project_Template_Shop_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anmeldung, Katalog und Warenkorb als verlinkte Bildschirme.`)
+};
+
+export const project_template_travel = /** @type {(inputs: Project_Template_TravelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Reisetipps`)
+};
+
+export const project_template_travel_text = /** @type {(inputs: Project_Template_Travel_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ein Reiseführer mit Karten und Bildern.`)
+};
+
+export const project_wizard_address = /** @type {(inputs: Project_Wizard_AddressInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Adresse des Repositorys`)
+};
+
+export const project_wizard_address_hint = /** @type {(inputs: Project_Wizard_Address_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`HTTPS, SSH oder ein Ordner auf diesem Computer.`)
+};
+
 export const project_wizard_clone = /** @type {(inputs: Project_Wizard_CloneInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Projekt klonen`)
 };
@@ -3305,8 +4920,12 @@ export const project_wizard_cloning = /** @type {(inputs: Project_Wizard_Cloning
 	return /** @type {LocalizedString} */ (`Wird geklont…`)
 };
 
-export const project_wizard_code = /** @type {(inputs: Project_Wizard_CodeInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Aus Code`)
+export const project_wizard_codebase = /** @type {(inputs: Project_Wizard_CodebaseInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`App-Code`)
+};
+
+export const project_wizard_codebase_hint = /** @type {(inputs: Project_Wizard_Codebase_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Mit ihren Bildschirmen gestalten`)
 };
 
 export const project_wizard_connect = /** @type {(inputs: Project_Wizard_ConnectInputs) => LocalizedString} */ () => {
@@ -3325,40 +4944,100 @@ export const project_wizard_create = /** @type {(inputs: Project_Wizard_CreateIn
 	return /** @type {LocalizedString} */ (`Projekt erstellen`)
 };
 
+export const project_wizard_created = /** @type {(inputs: Project_Wizard_CreatedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.project} erstellt`)
+};
+
 export const project_wizard_creating = /** @type {(inputs: Project_Wizard_CreatingInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Wird erstellt…`)
 };
 
-export const project_wizard_folder = /** @type {(inputs: Project_Wizard_FolderInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Ordner kopieren`)
+export const project_wizard_custom = /** @type {(inputs: Project_Wizard_CustomInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Deine Vorlagen`)
 };
 
-export const project_wizard_git = /** @type {(inputs: Project_Wizard_GitInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Aus Git`)
+export const project_wizard_dashboard = /** @type {(inputs: Project_Wizard_DashboardInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dashboard`)
+};
+
+export const project_wizard_desktop = /** @type {(inputs: Project_Wizard_DesktopInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Desktop-App`)
+};
+
+export const project_wizard_files = /** @type {(inputs: Project_Wizard_FilesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dateien`)
+};
+
+export const project_wizard_files_hint = /** @type {(inputs: Project_Wizard_Files_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Designs und Formular-JSON`)
+};
+
+export const project_wizard_folder_source = /** @type {(inputs: Project_Wizard_Folder_SourceInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ordner`)
+};
+
+export const project_wizard_form = /** @type {(inputs: Project_Wizard_FormInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Formular`)
+};
+
+export const project_wizard_from = /** @type {(inputs: Project_Wizard_FromInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Importieren aus`)
+};
+
+export const project_wizard_from_scratch = /** @type {(inputs: Project_Wizard_From_ScratchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Von Grund auf`)
+};
+
+export const project_wizard_git_hint = /** @type {(inputs: Project_Wizard_Git_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ein Repository klonen`)
 };
 
 export const project_wizard_hint_code = /** @type {(inputs: Project_Wizard_Hint_CodeInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Wähle den Ordner einer App. Darin wird nichts kopiert oder geändert: Slate liest ihre Bildschirme (Java-Seiten und JSONForms) und speichert die Designs in einem eigenen Arbeitsbereich.`)
+	return /** @type {LocalizedString} */ (`Slate liest die App nur. In ihrem Ordner wird nichts geändert.`)
 };
 
 export const project_wizard_hint_folder = /** @type {(inputs: Project_Wizard_Hint_FolderInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Kopiert einen Ordner mit Designs in den Arbeitsbereich.`)
+	return /** @type {LocalizedString} */ (`In den Arbeitsbereich kopieren`)
 };
 
 export const project_wizard_import = /** @type {(inputs: Project_Wizard_ImportInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Ordner importieren`)
 };
 
-export const project_wizard_live_url = /** @type {(inputs: Project_Wizard_Live_UrlInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Adresse der laufenden Web-App (optional)`)
+export const project_wizard_import_files = /** @type {(inputs: Project_Wizard_Import_FilesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dateien importieren`)
 };
 
-export const project_wizard_look = /** @type {(inputs: Project_Wizard_LookInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Stil (optional)`)
+export const project_wizard_import_title = /** @type {(inputs: Project_Wizard_Import_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Projekt importieren`)
+};
+
+export const project_wizard_importing = /** @type {(inputs: Project_Wizard_ImportingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wird importiert…`)
+};
+
+export const project_wizard_live_url = /** @type {(inputs: Project_Wizard_Live_UrlInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Adresse der laufenden Web-App`)
+};
+
+export const project_wizard_mobile = /** @type {(inputs: Project_Wizard_MobileInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Mobile App`)
+};
+
+export const project_wizard_more = /** @type {(inputs: Project_Wizard_MoreInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Weitere Optionen`)
 };
 
 export const project_wizard_name = /** @type {(inputs: Project_Wizard_NameInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Projektname`)
+};
+
+export const project_wizard_name_taken = /** @type {(inputs: Project_Wizard_Name_TakenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Es gibt schon ein Projekt mit diesem Namen`)
+};
+
+export const project_wizard_need_files = /** @type {(inputs: Project_Wizard_Need_FilesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wähle zuerst mindestens eine Datei.`)
 };
 
 export const project_wizard_need_folder = /** @type {(inputs: Project_Wizard_Need_FolderInputs) => LocalizedString} */ () => {
@@ -3366,11 +5045,15 @@ export const project_wizard_need_folder = /** @type {(inputs: Project_Wizard_Nee
 };
 
 export const project_wizard_need_url = /** @type {(inputs: Project_Wizard_Need_UrlInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Füge zuerst eine Repository-URL ein.`)
+	return /** @type {LocalizedString} */ (`Füge zuerst die Adresse eines Repositorys ein.`)
 };
 
 export const project_wizard_new = /** @type {(inputs: Project_Wizard_NewInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Neues Projekt`)
+};
+
+export const project_wizard_no_designs = /** @type {(inputs: Project_Wizard_No_DesignsInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`„${i?.project}“ hat noch keine .slate-Designs`)
 };
 
 export const project_wizard_no_match = /** @type {(inputs: Project_Wizard_No_MatchInputs) => LocalizedString} */ () => {
@@ -3381,64 +5064,402 @@ export const project_wizard_no_starter = /** @type {(inputs: Project_Wizard_No_S
 	return /** @type {LocalizedString} */ (`Keine Startvorlage`)
 };
 
-export const project_wizard_project = /** @type {(inputs: Project_Wizard_ProjectInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Projekt`)
+export const project_wizard_other = /** @type {(inputs: Project_Wizard_OtherInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Weitere Vorlagen`)
 };
 
-export const project_wizard_repo_name = /** @type {(inputs: Project_Wizard_Repo_NameInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Optional – Name des Repositorys`)
-};
-
-export const project_wizard_repo_url = /** @type {(inputs: Project_Wizard_Repo_UrlInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Repository-URL`)
+export const project_wizard_reference = /** @type {(inputs: Project_Wizard_ReferenceInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Referenz`)
 };
 
 export const project_wizard_search = /** @type {(inputs: Project_Wizard_SearchInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Vorlagen suchen`)
 };
 
+export const project_wizard_settings_page = /** @type {(inputs: Project_Wizard_Settings_PageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Einstellungsseite`)
+};
+
 export const project_wizard_starter = /** @type {(inputs: Project_Wizard_StarterInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Startvorlage`)
 };
 
-export const project_wizard_starter_optional = /** @type {(inputs: Project_Wizard_Starter_OptionalInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Startvorlage (optional)`)
+export const project_wizard_starter_design = /** @type {(inputs: Project_Wizard_Starter_DesignInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Startdesign`)
 };
 
 export const projects = /** @type {(inputs: ProjectsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Projekte`)
 };
 
-export const projects_count_many = /** @type {(inputs: Projects_Count_ManyInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`${i?.count} Projekte`)
+export const projects_add_files = /** @type {(inputs: Projects_Add_FilesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dateien hinzufügen…`)
 };
 
-export const projects_count_one = /** @type {(inputs: Projects_Count_OneInputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`${i?.count} Projekt`)
+export const projects_add_open_design = /** @type {(inputs: Projects_Add_Open_DesignInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Das geöffnete Design hinzufügen`)
+};
+
+export const projects_added = /** @type {(inputs: Projects_AddedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.design} zu ${i?.project} hinzugefügt`)
+};
+
+export const projects_added_designs = /** @type {(inputs: Projects_Added_DesignsInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} Designs zu ${i?.project} hinzugefügt`)
+};
+
+export const projects_change = /** @type {(inputs: Projects_ChangeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ändern`)
+};
+
+export const projects_code = /** @type {(inputs: Projects_CodeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bildschirme im Code`)
+};
+
+export const projects_code_add = /** @type {(inputs: Projects_Code_AddInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zur Leinwand hinzufügen`)
+};
+
+export const projects_code_add_title = /** @type {(inputs: Projects_Code_Add_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die gewählten Bildschirme zum geöffneten Design hinzufügen`)
+};
+
+export const projects_code_choose_all = /** @type {(inputs: Projects_Code_Choose_AllInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Alle aus ${i?.module} auswählen`)
+};
+
+export const projects_code_choose_none = /** @type {(inputs: Projects_Code_Choose_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Keine auswählen`)
+};
+
+export const projects_code_custom = /** @type {(inputs: Projects_Code_CustomInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Eigene, ${i?.width} × ${i?.height}`)
+};
+
+export const projects_code_drawing = /** @type {(inputs: Projects_Code_DrawingInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`${i?.count} Bildschirm wird gezeichnet…`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`${i?.count} Bildschirme werden gezeichnet…`);
+	return /** @type {LocalizedString} */ ("projects_code_drawing");
+};
+
+export const projects_code_failed = /** @type {(inputs: Projects_Code_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Die Bildschirme konnten nicht gezeichnet werden: ${i?.error}`)
+};
+
+export const projects_code_filter = /** @type {(inputs: Projects_Code_FilterInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} Bildschirme filtern`)
+};
+
+export const projects_code_filter_label = /** @type {(inputs: Projects_Code_Filter_LabelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bildschirme filtern`)
+};
+
+export const projects_code_language = /** @type {(inputs: Projects_Code_LanguageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sprache der Texte`)
+};
+
+export const projects_code_look_again = /** @type {(inputs: Projects_Code_Look_AgainInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Erneut suchen`)
+};
+
+export const projects_code_look_new = /** @type {(inputs: Projects_Code_Look_NewInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nach neuen Bildschirmen suchen`)
+};
+
+export const projects_code_no_match = /** @type {(inputs: Projects_Code_No_MatchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kein Bildschirm hat diesen Namen.`)
+};
+
+export const projects_code_none = /** @type {(inputs: Projects_Code_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Keine Bildschirme gefunden. Slate liest Tabris-Seiten und -Dialoge in Java, UI-Schemas von JSONForms und React-Komponenten in TSX/JSX-Dateien.`)
+};
+
+export const projects_code_open = /** @type {(inputs: Projects_Code_OpenInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} öffnen`)
+};
+
+export const projects_code_open_all = /** @type {(inputs: Projects_Code_Open_AllInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Alle ${i?.count} öffnen`)
+};
+
+export const projects_code_size = /** @type {(inputs: Projects_Code_SizeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bildschirmgröße für App-Seiten`)
+};
+
+export const projects_codebase = /** @type {(inputs: Projects_CodebaseInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Codebasis`)
+};
+
+export const projects_codebase_change = /** @type {(inputs: Projects_Codebase_ChangeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anderen Ordner wählen`)
+};
+
+export const projects_codebase_connect = /** @type {(inputs: Projects_Codebase_ConnectInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Codebasis verbinden`)
+};
+
+export const projects_codebase_connected = /** @type {(inputs: Projects_Codebase_ConnectedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.path} verbunden`)
+};
+
+export const projects_codebase_disconnect = /** @type {(inputs: Projects_Codebase_DisconnectInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Codebasis trennen`)
+};
+
+export const projects_codebase_disconnect_failed = /** @type {(inputs: Projects_Codebase_Disconnect_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Die Codebasis konnte nicht getrennt werden: ${i?.error}`)
+};
+
+export const projects_codebase_disconnected = /** @type {(inputs: Projects_Codebase_DisconnectedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Codebasis von ${i?.project} getrennt`)
+};
+
+export const projects_codebase_missing = /** @type {(inputs: Projects_Codebase_MissingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`fehlt`)
+};
+
+export const projects_codebase_none = /** @type {(inputs: Projects_Codebase_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Keine verbunden`)
+};
+
+export const projects_codebase_pick = /** @type {(inputs: Projects_Codebase_PickInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wähle zuerst einen Ordner`)
+};
+
+export const projects_codebase_title = /** @type {(inputs: Projects_Codebase_TitleInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Eine Codebasis mit ${i?.project} verbinden`)
+};
+
+export const projects_copied = /** @type {(inputs: Projects_CopiedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Als ${i?.design} kopiert`)
+};
+
+export const projects_create = /** @type {(inputs: Projects_CreateInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Erstellen`)
+};
+
+export const projects_delete_ask = /** @type {(inputs: Projects_Delete_AskInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.design} löschen?`)
+};
+
+export const projects_delete_menu = /** @type {(inputs: Projects_Delete_MenuInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Löschen…`)
+};
+
+export const projects_delete_text = /** @type {(inputs: Projects_Delete_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Seine Versionen bleiben im Verlauf des Projekts, von dort lässt es sich wiederherstellen.`)
+};
+
+export const projects_deleted = /** @type {(inputs: Projects_DeletedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.design} gelöscht`)
+};
+
+export const projects_design_taken = /** @type {(inputs: Projects_Design_TakenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Es gibt schon ein Design mit diesem Namen`)
 };
 
 export const projects_empty_copy = /** @type {(inputs: Projects_Empty_CopyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Erstelle eines aus einer Vorlage oder verbinde den Code einer App, um mit echten Bildschirmen zu gestalten.`)
+	return /** @type {LocalizedString} */ (`Erstelle eines oder lege Design-Dateien hier ab.`)
 };
 
 export const projects_empty_title = /** @type {(inputs: Projects_Empty_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Noch keine Projekte`)
 };
 
+export const projects_file_drop = /** @type {(inputs: Projects_File_DropInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dateien hier ablegen oder auswählen`)
+};
+
+export const projects_file_kinds = /** @type {(inputs: Projects_File_KindsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`.slate-Designs, JSONForms-Layouts und App-Module (.json)`)
+};
+
+export const projects_file_leave_out = /** @type {(inputs: Projects_File_Leave_OutInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Weglassen`)
+};
+
+export const projects_file_leave_out_of = /** @type {(inputs: Projects_File_Leave_Out_OfInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.file} weglassen`)
+};
+
+export const projects_file_unknown = /** @type {(inputs: Projects_File_UnknownInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.file} ist weder ein .slate-Design noch Formular-JSON`)
+};
+
+export const projects_folder_designs = /** @type {(inputs: Projects_Folder_DesignsInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`${i?.count} Design in diesem Ordner`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`${i?.count} Designs in diesem Ordner`);
+	return /** @type {LocalizedString} */ ("projects_folder_designs");
+};
+
+export const projects_folder_empty = /** @type {(inputs: Projects_Folder_EmptyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Keine Unterordner – nimm diesen Ordner.`)
+};
+
+export const projects_folder_hide_hidden = /** @type {(inputs: Projects_Folder_Hide_HiddenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Versteckte Ordner ausblenden`)
+};
+
+export const projects_folder_no_match = /** @type {(inputs: Projects_Folder_No_MatchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kein Ordner mit diesem Namen.`)
+};
+
+export const projects_folder_path = /** @type {(inputs: Projects_Folder_PathInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Pfad des Ordners`)
+};
+
+export const projects_folder_search = /** @type {(inputs: Projects_Folder_SearchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`In diesem Ordner suchen`)
+};
+
+export const projects_folder_show_hidden = /** @type {(inputs: Projects_Folder_Show_HiddenInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} versteckte anzeigen`)
+};
+
+export const projects_folder_up = /** @type {(inputs: Projects_Folder_UpInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nach oben`)
+};
+
+export const projects_folder_up_title = /** @type {(inputs: Projects_Folder_Up_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Einen Ordner nach oben`)
+};
+
+export const projects_framework_failed = /** @type {(inputs: Projects_Framework_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Das Framework konnte nicht geändert werden: ${i?.error}`)
+};
+
+export const projects_framework_of = /** @type {(inputs: Projects_Framework_OfInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Framework von ${i?.project}`)
+};
+
+export const projects_framework_set = /** @type {(inputs: Projects_Framework_SetInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Framework von ${i?.project} ist jetzt ${i?.framework}`)
+};
+
+export const projects_framework_title = /** @type {(inputs: Projects_Framework_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Das Komponenten-Framework, für das die Designs gemacht sind`)
+};
+
 export const projects_import = /** @type {(inputs: Projects_ImportInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Projekt importieren`)
+	return /** @type {LocalizedString} */ (`Importieren`)
+};
+
+export const projects_import_title = /** @type {(inputs: Projects_Import_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dateien, ein Git-Repository, einen Ordner oder den Code einer App importieren`)
+};
+
+export const projects_is_open = /** @type {(inputs: Projects_Is_OpenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Geöffnet`)
+};
+
+export const projects_live = /** @type {(inputs: Projects_LiveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Live-App`)
+};
+
+export const projects_live_add = /** @type {(inputs: Projects_Live_AddInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Adresse der Live-App hinzufügen`)
+};
+
+export const projects_live_address_of = /** @type {(inputs: Projects_Live_Address_OfInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Adresse der laufenden Web-App von ${i?.project}`)
+};
+
+export const projects_live_change = /** @type {(inputs: Projects_Live_ChangeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Adresse ändern`)
+};
+
+export const projects_live_none = /** @type {(inputs: Projects_Live_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch keine Adresse`)
+};
+
+export const projects_live_open = /** @type {(inputs: Projects_Live_OpenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Live-App öffnen`)
+};
+
+export const projects_load_failed = /** @type {(inputs: Projects_Load_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Die Projekte konnten nicht geladen werden: ${i?.error}. Läuft der Editor über serve.ts?`)
 };
 
 export const projects_loading = /** @type {(inputs: Projects_LoadingInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Projekte werden geladen…`)
 };
 
+export const projects_look = /** @type {(inputs: Projects_LookInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Stil`)
+};
+
+export const projects_look_unset = /** @type {(inputs: Projects_Look_UnsetInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nicht festgelegt`)
+};
+
+export const projects_more_for = /** @type {(inputs: Projects_More_ForInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Mehr zu ${i?.name}`)
+};
+
+export const projects_name = /** @type {(inputs: Projects_NameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Name`)
+};
+
 export const projects_new = /** @type {(inputs: Projects_NewInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Neues Projekt`)
 };
 
-export const projects_offline_command = /** @type {(inputs: Projects_Offline_CommandInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`bun run dev`)
+export const projects_new_design_in = /** @type {(inputs: Projects_New_Design_InInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Neues Design in ${i?.project}`)
+};
+
+export const projects_new_design_menu = /** @type {(inputs: Projects_New_Design_MenuInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neues Design…`)
+};
+
+export const projects_newer = /** @type {(inputs: Projects_NewerInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Datei gibt es in einer neueren Version`)
+};
+
+export const projects_newer_compare = /** @type {(inputs: Projects_Newer_CompareInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dein Design und die neuere Datei`)
+};
+
+export const projects_newer_file = /** @type {(inputs: Projects_Newer_FileInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neuere Datei`)
+};
+
+export const projects_newer_open = /** @type {(inputs: Projects_Newer_OpenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die neuere öffnen`)
+};
+
+export const projects_newer_opened = /** @type {(inputs: Projects_Newer_OpenedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neuere Version geöffnet – Rückgängig holt deine zurück`)
+};
+
+export const projects_newer_overwrite = /** @type {(inputs: Projects_Newer_OverwriteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Mit meiner überschreiben`)
+};
+
+export const projects_newer_own = /** @type {(inputs: Projects_Newer_OwnInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Du hast auch eigene Änderungen.`)
+};
+
+export const projects_newer_reloaded = /** @type {(inputs: Projects_Newer_ReloadedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.file} wurde geändert – die neuere Version ist geöffnet`)
+};
+
+export const projects_newer_text = /** @type {(inputs: Projects_Newer_TextInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.file} wurde von jemand anderem oder in einem anderen Fenster geändert, seit du sie geöffnet hast.`)
+};
+
+export const projects_newer_yours = /** @type {(inputs: Projects_Newer_YoursInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dein Design`)
+};
+
+export const projects_no_designs = /** @type {(inputs: Projects_No_DesignsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch keine Designs. Lege Dateien hier ab oder `)
+};
+
+export const projects_no_match = /** @type {(inputs: Projects_No_MatchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kein Projekt oder Design hat das im Namen.`)
 };
 
 export const projects_offline_tail = /** @type {(inputs: Projects_Offline_TailInputs) => LocalizedString} */ () => {
@@ -3453,8 +5474,76 @@ export const projects_offline_title = /** @type {(inputs: Projects_Offline_Title
 	return /** @type {LocalizedString} */ (`Projekte brauchen den lokalen Server`)
 };
 
+export const projects_open_failed = /** @type {(inputs: Projects_Open_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.file} konnte nicht geöffnet werden: ${i?.error}`)
+};
+
+export const projects_opened_design = /** @type {(inputs: Projects_Opened_DesignInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Design geöffnet`)
+};
+
 export const projects_refresh = /** @type {(inputs: Projects_RefreshInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Projekte aktualisieren`)
+};
+
+export const projects_remove = /** @type {(inputs: Projects_RemoveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Entfernen`)
+};
+
+export const projects_remove_ask = /** @type {(inputs: Projects_Remove_AskInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.project} entfernen?`)
+};
+
+export const projects_remove_code = /** @type {(inputs: Projects_Remove_CodeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Der verbundene Code bleibt, wie er ist.`)
+};
+
+export const projects_remove_menu = /** @type {(inputs: Projects_Remove_MenuInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Entfernen…`)
+};
+
+export const projects_remove_text = /** @type {(inputs: Projects_Remove_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sein Ordner wandert mit allen Designs und Versionen nach .trash im Arbeitsbereich.`)
+};
+
+export const projects_removed = /** @type {(inputs: Projects_RemovedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.project} entfernt. Es liegt noch in ${i?.trash}`)
+};
+
+export const projects_rename = /** @type {(inputs: Projects_RenameInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Umbenennen`)
+};
+
+export const projects_rename_design = /** @type {(inputs: Projects_Rename_DesignInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Design umbenennen`)
+};
+
+export const projects_rename_menu = /** @type {(inputs: Projects_Rename_MenuInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Umbenennen…`)
+};
+
+export const projects_rename_title = /** @type {(inputs: Projects_Rename_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Projekt umbenennen`)
+};
+
+export const projects_save_failed = /** @type {(inputs: Projects_Save_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Speichern fehlgeschlagen: ${i?.error}`)
+};
+
+export const projects_saved = /** @type {(inputs: Projects_SavedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.file} gespeichert`)
+};
+
+export const projects_search = /** @type {(inputs: Projects_SearchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Projekte und Designs suchen`)
+};
+
+export const projects_show_all = /** @type {(inputs: Projects_Show_AllInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Alle ${i?.count} anzeigen`)
+};
+
+export const projects_start_new = /** @type {(inputs: Projects_Start_NewInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`beginne ein neues`)
 };
 
 export const projects_workspace = /** @type {(inputs: Projects_WorkspaceInputs) => LocalizedString} */ () => {
@@ -3802,15 +5891,27 @@ export const screens_add_state = /** @type {(inputs: Screens_Add_StateInputs) =>
 };
 
 export const screens_add_state_name = /** @type {(inputs: Screens_Add_State_NameInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Name des neuen Zustands`)
+	return /** @type {LocalizedString} */ (`Neuer Zustand`)
 };
 
 export const screens_bpmn = /** @type {(inputs: Screens_BpmnInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`BPMN 2.0`)
 };
 
+export const screens_bpmn_label = /** @type {(inputs: Screens_Bpmn_LabelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die Bildschirme als BPMN-Prozess`)
+};
+
 export const screens_chart = /** @type {(inputs: Screens_ChartInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Diagramm`)
+};
+
+export const screens_chart_bpmn_title = /** @type {(inputs: Screens_Chart_Bpmn_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die Bildschirme als Geschäftsprozess`)
+};
+
+export const screens_chart_map_title = /** @type {(inputs: Screens_Chart_Map_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bildschirme und was wohin führt`)
 };
 
 export const screens_copy_json = /** @type {(inputs: Screens_Copy_JsonInputs) => LocalizedString} */ () => {
@@ -3826,7 +5927,15 @@ export const screens_download_bpmn = /** @type {(inputs: Screens_Download_BpmnIn
 };
 
 export const screens_empty = /** @type {(inputs: Screens_EmptyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Noch keine Bildschirme. Jeder oberste Rahmen ist ein Bildschirm – füge hier einen hinzu oder zeichne einen Rahmen auf der Leinwand.`)
+	return /** @type {LocalizedString} */ (`Jeder oberste Rahmen ist ein Bildschirm. Füge hier einen hinzu oder zeichne einen Rahmen auf der Leinwand.`)
+};
+
+export const screens_empty_title = /** @type {(inputs: Screens_Empty_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch keine Bildschirme`)
+};
+
+export const screens_exists = /** @type {(inputs: Screens_ExistsInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Es gibt schon einen Bildschirm „${i?.name}“`)
 };
 
 export const screens_export_image = /** @type {(inputs: Screens_Export_ImageInputs) => LocalizedString} */ () => {
@@ -3837,24 +5946,52 @@ export const screens_export_image_title = /** @type {(inputs: Screens_Export_Ima
 	return /** @type {LocalizedString} */ (`Alle Zustände nebeneinander als ein PNG exportieren`)
 };
 
+export const screens_flow_json = /** @type {(inputs: Screens_Flow_JsonInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ablauf-JSON`)
+};
+
 export const screens_from_code = /** @type {(inputs: Screens_From_CodeInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Bildschirme aus Code`)
 };
 
-export const screens_hint = /** @type {(inputs: Screens_HintInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Wähle eine Ebene und drücke L, um sie mit einem Bildschirm zu verlinken; doppelklicke eine verlinkte Ebene, um ihr zu folgen.`)
+export const screens_go_to = /** @type {(inputs: Screens_Go_ToInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Zu ${i?.screen}`)
+};
+
+export const screens_issues = /** @type {(inputs: Screens_IssuesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Probleme`)
+};
+
+export const screens_link_key = /** @type {(inputs: Screens_Link_KeyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wähle eine Ebene und drücke L, um sie mit einem Bildschirm zu verlinken.`)
+};
+
+export const screens_link_touch = /** @type {(inputs: Screens_Link_TouchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wähle eine Ebene und lege im Bearbeitungsbereich unter Link einen Bildschirm fest.`)
 };
 
 export const screens_map = /** @type {(inputs: Screens_MapInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Karte`)
 };
 
-export const screens_state = /** @type {(inputs: Screens_StateInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Zustand`)
+export const screens_map_label = /** @type {(inputs: Screens_Map_LabelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Karte der Bildschirme`)
 };
 
-export const screens_title = /** @type {(inputs: Screens_TitleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Bildschirme`)
+export const screens_state_exists = /** @type {(inputs: Screens_State_ExistsInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.screen} hat schon einen Zustand „${i?.state}“`)
+};
+
+export const screens_state_export = /** @type {(inputs: Screens_State_ExportInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.screen} ${i?.state} als Bild exportieren`)
+};
+
+export const screens_state_missing = /** @type {(inputs: Screens_State_MissingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Benenne den Zustand, z. B. error oder loading`)
+};
+
+export const screens_state_show = /** @type {(inputs: Screens_State_ShowInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.screen} · ${i?.state} zeigen`)
 };
 
 export const search_commands = /** @type {(inputs: Search_CommandsInputs) => LocalizedString} */ () => {
@@ -4023,10 +6160,6 @@ export const settings_group_help = /** @type {(inputs: Settings_Group_HelpInputs
 
 export const settings_jira_connected = /** @type {(inputs: Settings_Jira_ConnectedInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`${i?.site} · ${i?.products}`)
-};
-
-export const settings_jira_row = /** @type {(inputs: Settings_Jira_RowInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Epics, Stories und Anforderungen`)
 };
 
 export const settings_jira_row_hint = /** @type {(inputs: Settings_Jira_Row_HintInputs) => LocalizedString} */ () => {
@@ -4225,6 +6358,30 @@ export const settings_theme_hint = /** @type {(inputs: Settings_Theme_HintInputs
 	return /** @type {LocalizedString} */ (`Eigene nimmt deine Farben oder die deiner Firma.`)
 };
 
+export const setup_failed = /** @type {(inputs: Setup_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Installation fehlgeschlagen: ${i?.error}`)
+};
+
+export const setup_git = /** @type {(inputs: Setup_GitInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Behält jedes Speichern als Version, zu der du zurückkehren kannst, und pusht Projekte zu GitHub und anderen.`)
+};
+
+export const setup_install = /** @type {(inputs: Setup_InstallInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Installieren`)
+};
+
+export const setup_installed = /** @type {(inputs: Setup_InstalledInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Installiert`)
+};
+
+export const setup_installing = /** @type {(inputs: Setup_InstallingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wird installiert… Das kann ein paar Minuten dauern und läuft weiter, wenn du das hier schließt.`)
+};
+
+export const setup_latex = /** @type {(inputs: Setup_LatexInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Setzt Designs als PDF-Dokumente.`)
+};
+
 export const share_as_designed = /** @type {(inputs: Share_As_DesignedInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Wie entworfen`)
 };
@@ -4295,6 +6452,10 @@ export const share_start = /** @type {(inputs: Share_StartInputs) => LocalizedSt
 
 export const share_title = /** @type {(inputs: Share_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Dieses Design teilen`)
+};
+
+export const show_more = /** @type {(inputs: Show_MoreInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} weitere anzeigen`)
 };
 
 export const skip_all_tips = /** @type {(inputs: Skip_All_TipsInputs) => LocalizedString} */ () => {
@@ -4537,8 +6698,175 @@ export const tab_tokens = /** @type {(inputs: Tab_TokensInputs) => LocalizedStri
 	return /** @type {LocalizedString} */ (`Tokens`)
 };
 
+export const texts_add_language = /** @type {(inputs: Texts_Add_LanguageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sprache hinzufügen`)
+};
+
+export const texts_all_translated = /** @type {(inputs: Texts_All_TranslatedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Alles ist übersetzt`)
+};
+
+export const texts_app_files = /** @type {(inputs: Texts_App_FilesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dateien der App`)
+};
+
+export const texts_app_files_hint = /** @type {(inputs: Texts_App_Files_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Übernimmt Übersetzungen und die Schlüssel, die die App für die Texte des Designs schon hat.`)
+};
+
+export const texts_code_known = /** @type {(inputs: Texts_Code_KnownInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Sprache ist schon da`)
+};
+
+export const texts_code_source = /** @type {(inputs: Texts_Code_SourceInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Das Design ist in dieser Sprache geschrieben`)
+};
+
+export const texts_code_wrong = /** @type {(inputs: Texts_Code_WrongInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Verwende einen Code wie de oder de_AT`)
+};
+
+export const texts_design_language = /** @type {(inputs: Texts_Design_LanguageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sprache des Designs`)
+};
+
+export const texts_download = /** @type {(inputs: Texts_DownloadInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Herunterladen`)
+};
+
+export const texts_download_of = /** @type {(inputs: Texts_Download_OfInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Die ${i?.format}-Dateien herunterladen`)
+};
+
+export const texts_exported = /** @type {(inputs: Texts_ExportedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.files} exportiert`)
+};
+
+export const texts_files = /** @type {(inputs: Texts_FilesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Textdateien`)
+};
+
+export const texts_files_react = /** @type {(inputs: Texts_Files_ReactInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`messages.json, und messages_de.json für Deutsch`)
+};
+
+export const texts_files_tabris = /** @type {(inputs: Texts_Files_TabrisInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`messages.properties, messages_en.properties für Englisch, und Messages.java`)
+};
+
+export const texts_filter = /** @type {(inputs: Texts_FilterInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Texte und Schlüssel filtern`)
+};
+
+export const texts_import = /** @type {(inputs: Texts_ImportInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dateien importieren…`)
+};
+
+export const texts_import_failed = /** @type {(inputs: Texts_Import_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Die Dateien konnten nicht gelesen werden: ${i?.error}`)
+};
+
+export const texts_import_label = /** @type {(inputs: Texts_Import_LabelInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Textdateien zum Importieren`)
+};
+
+export const texts_imported = /** @type {(inputs: Texts_ImportedInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`${i?.language}: ${i?.count} Text`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`${i?.language}: ${i?.count} Texte`);
+	return /** @type {LocalizedString} */ ("texts_imported");
+};
+
+export const texts_imported_keys = /** @type {(inputs: Texts_Imported_KeysInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} jetzt mit dem Schlüssel der App`)
+};
+
+export const texts_java_package = /** @type {(inputs: Texts_Java_PackageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Java-Paket von Messages.java`)
+};
+
+export const texts_java_package_title = /** @type {(inputs: Texts_Java_Package_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Java-Paket von Messages.java und den Bundles`)
+};
+
+export const texts_key = /** @type {(inputs: Texts_KeyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Schlüssel`)
+};
+
+export const texts_key_in = /** @type {(inputs: Texts_Key_InInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.key} auf ${i?.language}`)
+};
+
+export const texts_key_of = /** @type {(inputs: Texts_Key_OfInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Schlüssel von „${i?.text}“`)
+};
+
+export const texts_language_example = /** @type {(inputs: Texts_Language_ExampleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Sprache, z. B. de`)
+};
+
+export const texts_language_to_add = /** @type {(inputs: Texts_Language_To_AddInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neue Sprache`)
+};
+
+export const texts_missing = /** @type {(inputs: Texts_MissingInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} fehlen`)
+};
+
+export const texts_no_match = /** @type {(inputs: Texts_No_MatchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kein Text passt zum Filter`)
+};
+
+export const texts_none = /** @type {(inputs: Texts_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch keine Texte`)
+};
+
+export const texts_none_text = /** @type {(inputs: Texts_None_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hier erscheint jede Textebene des Designs.`)
+};
+
+export const texts_not_translated = /** @type {(inputs: Texts_Not_TranslatedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nicht übersetzt`)
+};
+
+export const texts_only_missing = /** @type {(inputs: Texts_Only_MissingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nur was fehlt`)
+};
+
+export const texts_preview_in = /** @type {(inputs: Texts_Preview_InInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Vorschau auf ${i?.language}`)
+};
+
+export const texts_progress = /** @type {(inputs: Texts_ProgressInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.language}: ${i?.done} von ${i?.total} übersetzt`)
+};
+
+export const texts_remove = /** @type {(inputs: Texts_RemoveInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.language} entfernen`)
+};
+
+export const texts_removed = /** @type {(inputs: Texts_RemovedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.language} entfernt. Rückgängig holt es zurück`)
+};
+
+export const texts_show_on = /** @type {(inputs: Texts_Show_OnInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Auf ${i?.screen} zeigen`)
+};
+
 export const texts_translations = /** @type {(inputs: Texts_TranslationsInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Texte und Übersetzungen`)
+};
+
+export const texts_unnamed = /** @type {(inputs: Texts_UnnamedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ohne Sprache im Namen`)
+};
+
+export const texts_unnamed_of = /** @type {(inputs: Texts_Unnamed_OfInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Sprache der ${i?.format}-Datei ohne Sprache im Namen`)
+};
+
+export const texts_written_in = /** @type {(inputs: Texts_Written_InInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Das Design ist geschrieben auf`)
 };
 
 export const theme = /** @type {(inputs: ThemeInputs) => LocalizedString} */ () => {
@@ -4617,6 +6945,30 @@ export const toast_showed_hidden = /** @type {(inputs: Toast_Showed_HiddenInputs
 	return /** @type {LocalizedString} */ (`${i?.count} ausgeblendete Ebenen eingeblendet`)
 };
 
+export const tokens_color_of = /** @type {(inputs: Tokens_Color_OfInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Farbe des Tokens ${i?.name}`)
+};
+
+export const tokens_delete = /** @type {(inputs: Tokens_DeleteInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Token ${i?.name} löschen`)
+};
+
+export const tokens_empty = /** @type {(inputs: Tokens_EmptyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch keine Tokens`)
+};
+
+export const tokens_empty_text = /** @type {(inputs: Tokens_Empty_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Lege hier Farben an, um sie überall im Design zu verwenden.`)
+};
+
+export const tokens_rename_title = /** @type {(inputs: Tokens_Rename_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zum Umbenennen doppelklicken`)
+};
+
+export const tokens_shared = /** @type {(inputs: Tokens_SharedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Aus der gemeinsamen Bibliothek`)
+};
+
 export const tool_comment = /** @type {(inputs: Tool_CommentInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Kommentar`)
 };
@@ -4687,6 +7039,14 @@ export const tour_example_label = /** @type {(inputs: Tour_Example_LabelInputs) 
 
 export const tour_example_note = /** @type {(inputs: Tour_Example_NoteInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Das ist ein Beispielprojekt. Ändere, was du möchtest.`)
+};
+
+export const tour_key_command = /** @type {(inputs: Tour_Key_CommandInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Strg/⌘`)
+};
+
+export const tour_key_delete = /** @type {(inputs: Tour_Key_DeleteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Entf`)
 };
 
 export const tour_next = /** @type {(inputs: Tour_NextInputs) => LocalizedString} */ () => {
@@ -4849,6 +7209,10 @@ export const track_unreadable = /** @type {(inputs: Track_UnreadableInputs) => L
 	return /** @type {LocalizedString} */ (`Jira und Confluence sind nicht lesbar: ${i?.reason}`)
 };
 
+export const try_again = /** @type {(inputs: Try_AgainInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Erneut versuchen`)
+};
+
 export const ui_schema = /** @type {(inputs: Ui_SchemaInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`UI-Schema`)
 };
@@ -5003,6 +7367,181 @@ export const update_writing = /** @type {(inputs: Update_WritingInputs) => Local
 
 export const update_wrong_file = /** @type {(inputs: Update_Wrong_FileInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Das ist nicht die Datei, aus der diese Seite geöffnet wurde. Es wurde nichts geändert.`)
+};
+
+export const versions_all_saved = /** @type {(inputs: Versions_All_SavedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Alles ist gespeichert`)
+};
+
+export const versions_back = /** @type {(inputs: Versions_BackInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Version ist wieder auf der Leinwand. Speichere, um sie zu behalten, oder mach es rückgängig`)
+};
+
+export const versions_bring_back = /** @type {(inputs: Versions_Bring_BackInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zurückholen`)
+};
+
+export const versions_bring_back_title = /** @type {(inputs: Versions_Bring_Back_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Version zurück auf die Leinwand holen`)
+};
+
+export const versions_color_added = /** @type {(inputs: Versions_Color_AddedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Farbe ${i?.token} hinzugefügt`)
+};
+
+export const versions_color_changed = /** @type {(inputs: Versions_Color_ChangedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Farbe ${i?.token}: ${i?.before} → ${i?.after}`)
+};
+
+export const versions_color_removed = /** @type {(inputs: Versions_Color_RemovedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Farbe ${i?.token} entfernt`)
+};
+
+export const versions_compare = /** @type {(inputs: Versions_CompareInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vergleichen`)
+};
+
+export const versions_compare_open = /** @type {(inputs: Versions_Compare_OpenInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Mit dem geöffneten Design vergleichen`)
+};
+
+export const versions_compare_then = /** @type {(inputs: Versions_Compare_ThenInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.file} von damals neben dem geöffneten Design zeigen`)
+};
+
+export const versions_confirm = /** @type {(inputs: Versions_ConfirmInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Bestätigen`)
+};
+
+export const versions_confirm_label = /** @type {(inputs: Versions_Confirm_LabelInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Wiederherstellen von Version ${i?.version} bestätigen`)
+};
+
+export const versions_diff = /** @type {(inputs: Versions_DiffInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diff`)
+};
+
+export const versions_diff_none = /** @type {(inputs: Versions_Diff_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Keine Änderungen am Text (binäre oder leere Datei).`)
+};
+
+export const versions_diff_title = /** @type {(inputs: Versions_Diff_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die geänderten Zeilen zeigen`)
+};
+
+export const versions_first = /** @type {(inputs: Versions_FirstInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`Erste Version mit ${i?.count} Bildschirm`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`Erste Version mit ${i?.count} Bildschirmen`);
+	return /** @type {LocalizedString} */ ("versions_first");
+};
+
+export const versions_layer_added = /** @type {(inputs: Versions_Layer_AddedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layer} hinzugefügt`)
+};
+
+export const versions_layer_removed = /** @type {(inputs: Versions_Layer_RemovedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.layer} entfernt`)
+};
+
+export const versions_list_failed = /** @type {(inputs: Versions_List_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Die Versionen konnten nicht geladen werden: ${i?.error}`)
+};
+
+export const versions_load_failed = /** @type {(inputs: Versions_Load_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Der Verlauf konnte nicht geladen werden: ${i?.error}`)
+};
+
+export const versions_more = /** @type {(inputs: Versions_MoreInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} weitere`)
+};
+
+export const versions_no_change = /** @type {(inputs: Versions_No_ChangeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Keine sichtbare Änderung`)
+};
+
+export const versions_none = /** @type {(inputs: Versions_NoneInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch keine Versionen`)
+};
+
+export const versions_none_in_project = /** @type {(inputs: Versions_None_In_ProjectInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch keine Versionen – jedes Speichern legt hier eine an.`)
+};
+
+export const versions_none_text = /** @type {(inputs: Versions_None_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Jedes Speichern legt eine an.`)
+};
+
+export const versions_not_kept = /** @type {(inputs: Versions_Not_KeptInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Keine Versionen vorhanden`)
+};
+
+export const versions_not_kept_text = /** @type {(inputs: Versions_Not_Kept_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Speichere dieses Design in einem Projekt, um jede Version davon zu behalten.`)
+};
+
+export const versions_note = /** @type {(inputs: Versions_NoteInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Notiz zur neuen Version`)
+};
+
+export const versions_note_placeholder = /** @type {(inputs: Versions_Note_PlaceholderInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Was hast du geändert? (optional)`)
+};
+
+export const versions_older = /** @type {(inputs: Versions_OlderInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ältere Versionen anzeigen`)
+};
+
+export const versions_open_provider = /** @type {(inputs: Versions_Open_ProviderInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Beim Git-Anbieter öffnen`)
+};
+
+export const versions_restore = /** @type {(inputs: Versions_RestoreInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Version ${i?.version} wiederherstellen`)
+};
+
+export const versions_restore_failed = /** @type {(inputs: Versions_Restore_FailedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Wiederherstellen fehlgeschlagen: ${i?.error}`)
+};
+
+export const versions_restore_title = /** @type {(inputs: Versions_Restore_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wiederherstellen: holt alle Dateien dieser Version zurück`)
+};
+
+export const versions_restored = /** @type {(inputs: Versions_RestoredInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.version} in ${i?.project} wiederhergestellt`)
+};
+
+export const versions_restoring = /** @type {(inputs: Versions_RestoringInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wird wiederhergestellt…`)
+};
+
+export const versions_save = /** @type {(inputs: Versions_SaveInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Version speichern`)
+};
+
+export const versions_saved = /** @type {(inputs: Versions_SavedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gespeichert`)
+};
+
+export const versions_screen_added = /** @type {(inputs: Versions_Screen_AddedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Neuer Bildschirm ${i?.screen}`)
+};
+
+export const versions_screen_removed = /** @type {(inputs: Versions_Screen_RemovedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Bildschirm ${i?.screen} entfernt`)
+};
+
+export const versions_today = /** @type {(inputs: Versions_TodayInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Heute`)
+};
+
+export const versions_unreadable = /** @type {(inputs: Versions_UnreadableInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Das Design ist in dieser Version nicht lesbar`)
+};
+
+export const versions_yesterday = /** @type {(inputs: Versions_YesterdayInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gestern`)
 };
 
 export const web_app_url = /** @type {(inputs: Web_App_UrlInputs) => LocalizedString} */ () => {

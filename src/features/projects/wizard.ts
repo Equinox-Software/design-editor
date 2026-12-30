@@ -3,6 +3,7 @@
 
 import { createProject, importProject, type NewDesign, type ProjectInfo, type ProjectTemplate, setProjectLook } from "../../api/projects.ts";
 import type { Look } from "../../core/looks.ts";
+import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { say } from "../../ui/alert.ts";
 import { button, el } from "../../ui/dom.ts";
@@ -14,6 +15,7 @@ import { createFolderBrowser, type FolderBrowser } from "./folder-browser.ts";
 import { repoNameFromUrl } from "../../shared/git-hosts.ts";
 import { glyph, type Glyph } from "../../ui/glyphs.ts";
 import { createDialog } from "../../ui/dialog.ts";
+import { templateTexts } from "./template-texts.ts";
 
 export type WizardMode = "new" | "files" | "git" | "folder" | "codebase";
 
@@ -28,34 +30,32 @@ export interface Wizard {
   open(mode?: WizardMode, files?: File[]): void;
 }
 
-const NEW = { title: "New project", submit: "Create project" };
-
 /** Where a project can come from. */
-const SOURCES: Array<{ id: Exclude<WizardMode, "new">; label: string; hint: string; icon: Glyph; submit: string }> = [
-  { id: "files", label: "Files", hint: "Designs and form JSON", icon: "upload", submit: "Import files" },
-  { id: "git", label: "Git", hint: "Clone a repository", icon: "git", submit: "Clone project" },
-  { id: "folder", label: "Folder", hint: "Copy it into the workspace", icon: "folder", submit: "Import folder" },
-  { id: "codebase", label: "App code", hint: "Design with its screens", icon: "code", submit: "Connect code" },
+const SOURCES: Array<{ id: Exclude<WizardMode, "new">; label(): string; hint(): string; icon: Glyph; submit(): string }> = [
+  { id: "files", label: m.project_wizard_files, hint: m.project_wizard_files_hint, icon: "upload", submit: m.project_wizard_import_files },
+  { id: "git", label: () => "Git", hint: m.project_wizard_git_hint, icon: "git", submit: m.project_wizard_clone },
+  { id: "folder", label: m.project_wizard_folder_source, hint: m.project_wizard_hint_folder, icon: "folder", submit: m.project_wizard_import },
+  { id: "codebase", label: m.project_wizard_codebase, hint: m.project_wizard_codebase_hint, icon: "code", submit: m.project_wizard_connect },
 ];
 
-const BLANK: ProjectTemplate = { id: "blank", label: "Blank design", description: "", category: "starter" };
+const BLANK: ProjectTemplate = { id: "blank", label: "", description: "", category: "starter" };
 
 interface TemplateCategory {
   id: string;
-  label: string;
+  label(): string;
   icon: string;
 }
 
 const TEMPLATE_CATEGORIES: readonly TemplateCategory[] = [
-  { id: "starter", label: "Start from scratch", icon: "M8 3v10M3 8h10" },
-  { id: "mobile", label: "Mobile app", icon: "M5 2.5h6v11H5zM7 11.5h2" },
-  { id: "dashboard", label: "Dashboard", icon: "M3 12.5V8M8 12.5V4M13 12.5V6" },
-  { id: "settings", label: "Settings page", icon: "M3 5h10M3 11h10M6 3v4M10 9v4" },
-  { id: "form", label: "Form flow", icon: "M3 4h10M3 8h10M3 12h6" },
-  { id: "desktop", label: "Desktop app", icon: "M2.5 3.5h11v7h-11zM6 13h4M8 10.5V13" },
-  { id: "reference", label: "Reference", icon: "M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z" },
-  { id: "custom", label: "Your templates", icon: "M2.5 5V3.5h4l1.2 1.5h5.8V12h-11z" },
-  { id: "other", label: "More templates", icon: "M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z" },
+  { id: "starter", label: m.project_wizard_from_scratch, icon: "M8 3v10M3 8h10" },
+  { id: "mobile", label: m.project_wizard_mobile, icon: "M5 2.5h6v11H5zM7 11.5h2" },
+  { id: "dashboard", label: m.project_wizard_dashboard, icon: "M3 12.5V8M8 12.5V4M13 12.5V6" },
+  { id: "settings", label: m.project_wizard_settings_page, icon: "M3 5h10M3 11h10M6 3v4M10 9v4" },
+  { id: "form", label: m.project_wizard_form, icon: "M3 4h10M3 8h10M3 12h6" },
+  { id: "desktop", label: m.project_wizard_desktop, icon: "M2.5 3.5h11v7h-11zM6 13h4M8 10.5V13" },
+  { id: "reference", label: m.project_wizard_reference, icon: "M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z" },
+  { id: "custom", label: m.project_wizard_custom, icon: "M2.5 5V3.5h4l1.2 1.5h5.8V12h-11z" },
+  { id: "other", label: m.project_wizard_other, icon: "M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z" },
 ];
 
 const CATEGORY = new Map(TEMPLATE_CATEGORIES.map((category) => [category.id, category]));
@@ -119,7 +119,7 @@ function textInput(settings: { id?: string; name?: string; value?: string; place
   return Object.assign(el("input", "input wizard-input"), { spellcheck: false, ...settings });
 }
 
-const nameInput = (id: string, value = "", placeholder = "Project name"): HTMLInputElement => textInput({ id, name: "name", value, placeholder });
+const nameInput = (id: string, value = ""): HTMLInputElement => textInput({ id, name: "name", value, placeholder: m.project_wizard_name() });
 
 /** A name that follows what is chosen, until somebody types one. */
 function followingName(id: string, choices: Choices): { name: HTMLInputElement; suggest(value: string): void } {
@@ -157,11 +157,11 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
       named: () => checkName(),
     };
     const isImport = initial !== "new";
-    const title = isImport ? "Import a project" : NEW.title;
+    const title = isImport ? m.project_wizard_import_title() : m.project_wizard_new();
 
     const modes = el("div", "wizard-sources");
     modes.setAttribute("role", "group");
-    modes.setAttribute("aria-label", "Import from");
+    modes.setAttribute("aria-label", m.project_wizard_from());
     for (const { id, label, hint, icon } of isImport ? SOURCES : []) {
       const choose = button("source-card", "", () => {
         if (isBusy || mode === id) return;
@@ -169,14 +169,14 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
         draw();
         page?.focus();
       });
-      choose.append(glyph(icon), el("strong", "", label), el("span", "", hint));
+      choose.append(glyph(icon), el("strong", "", label()), el("span", "", hint()));
       choose.dataset.mode = id;
       modes.append(choose);
     }
 
     const body = el("div", "wizard-body");
     const status = el("span", "dialog-status");
-    const submit = el("button", "btn btn-primary btn-sm", "Create project");
+    const submit = el("button", "btn btn-primary btn-sm");
     submit.type = "submit";
     const dialog = createDialog({
       title,
@@ -195,15 +195,15 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
         choose.setAttribute("aria-pressed", String(choose.dataset.mode === mode));
         choose.disabled = isBusy;
       }
-      submit.textContent = SOURCES.find(({ id }) => id === mode)?.submit ?? NEW.submit;
+      submit.textContent = SOURCES.find(({ id }) => id === mode)?.submit() ?? m.project_wizard_create();
       say(status, "");
       page = PAGES[mode](request, templates(), choices);
       const more = el("details", "wizard-more");
       const lookField = field(
-        "Look",
-        lookSelect(look, (chosen) => (look = chosen)),
+        m.projects_look(),
+        lookSelect(look, (chosen) => (look = chosen), m.projects_look_unset()),
       );
-      more.append(el("summary", "", "More options"), ...(page.more ?? []), lookField);
+      more.append(el("summary", "", m.project_wizard_more()), ...(page.more ?? []), lookField);
       body.replaceChildren(...page.fields, more);
       page.name.addEventListener("input", checkName);
       checkName();
@@ -212,7 +212,7 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
     const checkName = (): void => {
       if (!page?.name.isConnected) return;
       const taken = isTaken(page.name.value);
-      say(status, taken ? "There is already a project with that name" : "", taken ? "warning" : null);
+      say(status, taken ? m.project_wizard_name_taken() : "", taken ? "warning" : null);
     };
 
     const create = async (): Promise<void> => {
@@ -223,13 +223,13 @@ export function createWizard(context: ProjectsContext, { templates, connected }:
       try {
         const project = await page!.submit((text) => say(status, text, "busy"));
         if (look) await setProjectLook(project.name, look, request);
-        hooks.toast(`Created ${project.name}`, "success");
+        hooks.toast(m.project_wizard_created({ project: project.name }), "success");
         close?.();
         if (mode === "codebase") connected(project.name);
         await reload();
         const first = project.files[0];
         if (first) await openFile(project.name, first.path);
-        else if (mode !== "codebase") hooks.toast(`"${project.name}" has no .slate designs yet`);
+        else if (mode !== "codebase") hooks.toast(m.project_wizard_no_designs({ project: project.name }));
       } catch (cause) {
         say(status, errorMessage(cause), "error");
         isBusy = false;
@@ -271,11 +271,11 @@ const PAGES: Record<WizardMode, DrawPage> = {
     if (!templates.some(({ id }) => id === choices.template)) choices.template = templates[0].id;
     const name = nameInput("wizard-new-name");
     return {
-      fields: [field("Project name", name), templateCards(templates, choices)],
+      fields: [field(m.project_wizard_name(), name), templateCards(templates, choices)],
       name,
       focus: () => name.focus(),
       submit(say) {
-        say("Creating…");
+        say(m.project_wizard_creating());
         return createProject(name.value.trim(), choices.template, request);
       },
     };
@@ -288,13 +288,13 @@ const PAGES: Record<WizardMode, DrawPage> = {
     const picker = (choices.picker ??= createFilePicker(nameAfter));
     nameAfter(picker.designs());
     return {
-      fields: [picker.element, field("Project name", name)],
+      fields: [picker.element, field(m.project_wizard_name(), name)],
       name,
       focus: () => picker.element.querySelector<HTMLButtonElement>(".drop-zone")?.focus(),
       async submit(say) {
         const designs = picker.designs();
-        if (designs.length === 0) throw new Error("Choose at least one file first.");
-        say("Importing…");
+        if (designs.length === 0) throw new Error(m.project_wizard_need_files());
+        say(m.project_wizard_importing());
         return importProject({ kind: "files", name: name.value.trim(), designs }, request);
       },
     };
@@ -306,14 +306,14 @@ const PAGES: Record<WizardMode, DrawPage> = {
     suggest("");
     address.addEventListener("input", () => suggest(repoNameFromUrl(address.value)));
     return {
-      fields: [field("Repository address", address), el("p", "wizard-hint", "HTTPS, SSH or a folder on this computer."), field("Project name", name)],
+      fields: [field(m.project_wizard_address(), address), el("p", "wizard-hint", m.project_wizard_address_hint()), field(m.project_wizard_name(), name)],
       more: starterField(templates, choices),
       name,
       focus: () => address.focus(),
       async submit(say) {
         const url = address.value.trim();
-        if (!url) throw new Error("Paste the address of a repository first.");
-        say("Cloning…");
+        if (!url) throw new Error(m.project_wizard_need_url());
+        say(m.project_wizard_cloning());
         return importProject({ kind: "git", url, name: name.value.trim() || undefined, template: choices.starter || undefined }, request);
       },
     };
@@ -323,13 +323,13 @@ const PAGES: Record<WizardMode, DrawPage> = {
     const { browser, name, focus } = folderFields(request, choices);
     const live = textInput({ id: "wizard-live-url", placeholder: "http://localhost:3000" });
     return {
-      fields: [el("p", "wizard-hint", "Slate only reads the app. Nothing in its folder is changed."), browser.element, field("Project name", name)],
-      more: [field("Address of the running web app", live)],
+      fields: [el("p", "wizard-hint", m.project_wizard_hint_code()), browser.element, field(m.project_wizard_name(), name)],
+      more: [field(m.project_wizard_live_url(), live)],
       name,
       focus,
       async submit(say) {
         const path = pickedPath(browser);
-        say("Connecting…");
+        say(m.project_wizard_connecting());
         return importProject({ kind: "codebase", path, name: name.value.trim() || undefined, liveUrl: live.value.trim() || undefined }, request);
       },
     };
@@ -338,13 +338,13 @@ const PAGES: Record<WizardMode, DrawPage> = {
   folder(request, templates, choices) {
     const { browser, name, focus } = folderFields(request, choices);
     return {
-      fields: [browser.element, field("Project name", name)],
+      fields: [browser.element, field(m.project_wizard_name(), name)],
       more: starterField(templates, choices),
       name,
       focus,
       async submit(say) {
         const path = pickedPath(browser);
-        say("Copying…");
+        say(m.project_wizard_copying());
         return importProject({ kind: "folder", path, name: name.value.trim() || undefined, template: choices.starter || undefined }, request);
       },
     };
@@ -353,7 +353,7 @@ const PAGES: Record<WizardMode, DrawPage> = {
 
 function pickedPath(browser: FolderBrowser): string {
   const path = browser.path();
-  if (!path) throw new Error("Pick a folder first.");
+  if (!path) throw new Error(m.project_wizard_need_folder());
   return path;
 }
 
@@ -372,19 +372,19 @@ function folderFields(request: typeof fetch, choices: Choices): { browser: Folde
 
 function templateCards(templates: ProjectTemplate[], choices: Choices): HTMLElement {
   const wrap = el("div", "wizard-field template-gallery");
-  wrap.append(el("span", "wizard-label", "Starter template"));
+  wrap.append(el("span", "wizard-label", m.project_wizard_starter()));
   const searchRow = el("div", "template-search-row");
   const search = el("input", "input input-sm template-search");
   search.type = "search";
-  search.placeholder = "Search templates";
+  search.placeholder = m.project_wizard_search();
   search.spellcheck = false;
-  search.setAttribute("aria-label", "Search templates");
+  search.setAttribute("aria-label", m.project_wizard_search());
   searchRow.append(search);
 
   const gallery = el("div", "template-gallery-groups");
   gallery.id = "wizard-template";
   gallery.setAttribute("role", "radiogroup");
-  gallery.setAttribute("aria-label", "Starter template");
+  gallery.setAttribute("aria-label", m.project_wizard_starter());
   const entries: HTMLElement[] = [];
   const showChosen = (): void => {
     for (const card of gallery.querySelectorAll<HTMLElement>(".template-card"))
@@ -394,16 +394,18 @@ function templateCards(templates: ProjectTemplate[], choices: Choices): HTMLElem
     const section = el("section", "template-group");
     section.dataset.category = category.id;
     const heading = el("h3", "template-group-title");
-    heading.append(templateIcon(category), el("span", "", category.label));
+    heading.append(templateIcon(category), el("span", "", category.label()));
     const grid = el("div", "template-grid");
-    for (const { id, label, description } of items) {
+    for (const template of items) {
+      const { id } = template;
+      const { label, description } = templateTexts(template);
       const card = button("template-card", "", () => {
         choices.template = id;
         showChosen();
       });
       card.dataset.template = id;
       card.dataset.category = category.id;
-      card.dataset.search = `${label} ${description ?? ""} ${category.label}`.toLowerCase();
+      card.dataset.search = `${label} ${description ?? ""} ${category.label()}`.toLowerCase();
       card.setAttribute("role", "radio");
       card.append(templateIcon(category), el("span", "template-label", label));
       if (description) card.append(el("span", "template-desc", description));
@@ -413,7 +415,7 @@ function templateCards(templates: ProjectTemplate[], choices: Choices): HTMLElem
     section.append(heading, grid);
     gallery.append(section);
   }
-  const empty = el("p", "empty-note template-empty hidden", "No template matches that search.");
+  const empty = el("p", "empty-note template-empty hidden", m.project_wizard_no_match());
   const applyFilter = (): void => {
     const query = search.value.trim().toLowerCase();
     let shown = 0;
@@ -441,20 +443,20 @@ function starterField(templates: ProjectTemplate[], choices: Choices): HTMLEleme
   if (templates.length === 0) return [];
   const select = el("select", "select wizard-input");
   select.id = "wizard-import-template";
-  const none = el("option", "", "No starter design");
+  const none = el("option", "", m.project_wizard_no_starter());
   none.value = "";
   select.append(none);
   for (const { category, items } of groupTemplates(templates)) {
     const group = el("optgroup");
-    group.label = category.label;
-    for (const { id, label } of items) {
-      const option = el("option", "", label);
-      option.value = id;
+    group.label = category.label();
+    for (const template of items) {
+      const option = el("option", "", templateTexts(template).label);
+      option.value = template.id;
       group.append(option);
     }
     select.append(group);
   }
   select.value = choices.starter;
   select.addEventListener("change", () => (choices.starter = select.value));
-  return [field("Starter design", select)];
+  return [field(m.project_wizard_starter_design(), select)];
 }

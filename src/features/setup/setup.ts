@@ -1,6 +1,7 @@
 // Asks before programs Slate needs are installed, and shows how it goes.
 
 import { installTool, listTools } from "../../api/tools.ts";
+import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import type { ToolId, ToolInfo } from "../../shared/tools.ts";
 import { say } from "../../ui/alert.ts";
@@ -8,8 +9,8 @@ import { el } from "../../ui/dom.ts";
 import { createDialog } from "../../ui/dialog.ts";
 
 const TOOLS: Record<ToolId, { name: string; purpose: string }> = {
-  git: { name: "Git", purpose: "Keeps every save as a version you can go back to, and pushes projects to GitHub and others." },
-  latex: { name: "LaTeX", purpose: "Typesets designs as PDF documents." },
+  git: { name: "Git", purpose: m.setup_git() },
+  latex: { name: "LaTeX", purpose: m.setup_latex() },
 };
 
 export interface SetupOptions {
@@ -20,7 +21,7 @@ export interface SetupOptions {
 /** Asks for the given missing programs; resolves when the dialog is closed. */
 function askToInstall(title: string, missing: ToolInfo[], { request = fetch, pollMs }: SetupOptions): Promise<void> {
   const list = el("ul", "setup-tools");
-  const install = el("button", "btn btn-primary btn-sm", "Install");
+  const install = el("button", "btn btn-primary btn-sm", m.setup_install());
   install.type = "button";
 
   const rows = missing.map((tool) => {
@@ -45,11 +46,11 @@ function askToInstall(title: string, missing: ToolInfo[], { request = fetch, pol
     install.disabled = wanted().length === 0;
   };
   const installRow = async (row: Row): Promise<void> => {
-    say(row.status, "Installing… This can take a few minutes and goes on when you close this.", "busy");
+    say(row.status, m.setup_installing(), "busy");
     const failure = await installTool(row.tool.id, request, pollMs).catch(errorMessage);
     row.isDone = failure === null;
-    if (failure === null) say(row.status, "Installed", "success");
-    else say(row.status, `Could not install it: ${failure} ${row.tool.byHand}`, "error");
+    if (failure === null) say(row.status, m.setup_installed(), "success");
+    else say(row.status, m.setup_failed({ error: `${failure} ${row.tool.byHand}` }), "error");
     row.box.disabled = row.isDone;
   };
 
@@ -62,7 +63,7 @@ function askToInstall(title: string, missing: ToolInfo[], { request = fetch, pol
       install.remove();
       return;
     }
-    install.textContent = "Try again";
+    install.textContent = m.try_again();
     sync();
   });
   list.addEventListener("change", sync);

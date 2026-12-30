@@ -2,6 +2,7 @@
 
 import { type HistoryEntry, listVersions, readFileAt, readVersion, restoreVersion } from "../../api/projects.ts";
 import { highlightHtml } from "../../exchange/highlight.ts";
+import { m } from "../../paraglide/messages.js";
 import { errorMessage } from "../../shared/text.ts";
 import { alertBox, say } from "../../ui/alert.ts";
 import { whileBusy } from "../../ui/busy.ts";
@@ -35,14 +36,14 @@ export function createVersionList(context: ProjectsContext): VersionList {
           known.set(project, found);
           target.replaceChildren(drawVersions(context, project, found));
         },
-        (cause) => target.replaceChildren(alertBox("error", `Could not load history: ${errorMessage(cause)}`)),
+        (cause) => target.replaceChildren(alertBox("error", m.versions_load_failed({ error: errorMessage(cause) }))),
       );
     },
   };
 }
 
 function drawVersions(context: ProjectsContext, project: string, entries: HistoryEntry[]): HTMLElement {
-  if (entries.length === 0) return el("div", "projects-note", "No versions yet - saving a design commits it here.");
+  if (entries.length === 0) return el("div", "projects-note", m.versions_none_in_project());
   const list = el("ol", "history-list");
   list.append(...entries.map((entry) => drawVersion(context, project, entry)));
   return list;
@@ -80,31 +81,31 @@ function patchButton({ request }: ProjectsContext, project: string, entry: Histo
     void readVersion(project, entry.hash, request).then(
       ({ patch }) => {
         if (patch) target.innerHTML = highlightHtml(patch, "diff");
-        else target.textContent = "No textual changes (binary or empty file).";
+        else target.textContent = m.versions_diff_none();
       },
       (cause) => say(target, errorMessage(cause), "error"),
     );
   });
-  showGlyph(toggle, "diff", "Diff", "Show the changed lines");
+  showGlyph(toggle, "diff", m.versions_diff(), m.versions_diff_title());
   toggle.setAttribute("aria-expanded", "false");
   return toggle;
 }
 
 /** Restores on a second press, after the first one asked. */
 function restoreButton({ request, hooks, reload, openFile }: ProjectsContext, project: string, entry: HistoryEntry): HTMLButtonElement {
-  const label = `Restore version ${entry.short}`;
+  const label = m.versions_restore({ version: entry.short });
   const restore = button("btn btn-link btn-error btn-xs", "", () => {
     if (!restore.classList.contains("armed")) {
       restore.classList.replace("btn-square", "armed");
-      restore.textContent = "Confirm";
-      restore.setAttribute("aria-label", `Confirm restoring version ${entry.short}`);
+      restore.textContent = m.versions_confirm();
+      restore.setAttribute("aria-label", m.versions_confirm_label({ version: entry.short }));
       return;
     }
     restore.disabled = true;
-    restore.textContent = "Restoring…";
+    restore.textContent = m.versions_restoring();
     void whileBusy(restoreVersion(project, entry.hash, request)).then(
       async () => {
-        hooks.toast(`Restored ${entry.short} in ${project}`, "success");
+        hooks.toast(m.versions_restored({ version: entry.short, project }), "success");
         await reload();
         const active = hooks.active();
         if (active?.project === project) await openFile(project, active.path);
@@ -113,11 +114,11 @@ function restoreButton({ request, hooks, reload, openFile }: ProjectsContext, pr
         restore.disabled = false;
         restore.classList.remove("armed");
         showGlyph(restore, "restore", label);
-        hooks.toast(`Could not restore: ${errorMessage(cause)}`, "error");
+        hooks.toast(m.versions_restore_failed({ error: errorMessage(cause) }), "error");
       },
     );
   });
-  showGlyph(restore, "restore", label, "Restore: brings all files of this version back");
+  showGlyph(restore, "restore", label, m.versions_restore_title());
   return restore;
 }
 
@@ -132,6 +133,6 @@ function compareButton({ request, hooks }: ProjectsContext, project: string, ent
       (cause) => hooks.toast(errorMessage(cause), "error"),
     );
   });
-  showGlyph(compare, "compare", "Compare", `Show ${file.path} as it was then next to the open design`);
+  showGlyph(compare, "compare", m.versions_compare(), m.versions_compare_then({ file: file.path }));
   return compare;
 }
