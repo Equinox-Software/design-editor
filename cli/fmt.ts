@@ -1,9 +1,9 @@
 // `slate fmt`: writes designs the way Slate does.
 
 import { writeFile } from "node:fs/promises";
-import { parseDesign } from "../src/core/format/parse.ts";
+import { unknownLineTexts } from "../src/core/checks/unknown-line-checks.ts";
 import { serializeDesign } from "../src/core/format/serialize.ts";
-import { type Command, pathIn, readText } from "./command.ts";
+import { type Command, loadDesign, pathIn, readText } from "./command.ts";
 import { parseOptions } from "./options.ts";
 
 export const fmt: Command = {
@@ -17,7 +17,9 @@ export const fmt: Command = {
     let exitCode = 0;
     for (const path of files) {
       const text = await readText(shell, path);
-      const formatted = serializeDesign(parseDesign(text));
+      const doc = await loadDesign(shell, path);
+      const formatted = serializeDesign(doc);
+      for (const line of unknownLineTexts(doc)) await shell.warn(`${path}: ${line}\n`);
       if (isCheck) {
         if (formatted === text) continue;
         exitCode = 1;

@@ -188,9 +188,7 @@ describe(".slate", () => {
     const text = `${DESIGN.replace("  fill @ink\n", '  fill @ink\n  link "Home" when "it is open"\n  or "Home" state "closed" when "it is not"\n')}\nstory "Visit" {\n  as "guest"\n  step "Home" do "Look @around"\n}\n`;
     expect(mistakes(text)).toEqual([]);
     expect(formatSlate(text)).toBe(text);
-    expect(mistakes(text.replace('as "guest"', 'like "guest"'))).toEqual([
-      'error 14 like: Unexpected "like" in a story - expected tracks, as, want, so or step',
-    ]);
+    expect(mistakes(text.replace('as "guest"', 'like "guest"'))).toEqual(['warning 14 like: "like" is unknown and has no effect']);
     expect(suggestSlate(text, text.indexOf('as "guest"') + 1)?.items.map(({ label }) => label)).toEqual(["as", "tracks", "want"]);
   });
 

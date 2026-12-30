@@ -153,6 +153,30 @@ describe("slate CLI", () => {
     expect(await runCli(["fmt", "ui.slate", "--check"], ws.io)).toBe(0);
   });
 
+  test("fmt keeps unknown lines and says where they are", async () => {
+    const ws = workspace();
+    const text = serializeDesign(parseDesign(CLEAN)).replace("    radius 10\n", "    raduis 10\n");
+    ws.write("ui.slate", text);
+    expect(await runCli(["fmt", "ui.slate", "--check"], ws.io)).toBe(0);
+    expect(ws.stderr()).toBe('ui.slate: line 6 in "Button" has no effect: "raduis" is no property - did you mean "radius"?\n');
+    expect(await runCli(["fmt", "ui.slate"], ws.io)).toBe(0);
+    expect(ws.stdout()).toBe(text);
+    const check = workspace();
+    check.write("ui.slate", text);
+    expect(await runCli(["check", "ui.slate", "--strict"], check.io)).toBe(1);
+    expect(check.stdout()).toContain('"Button", line 6 has no effect');
+  });
+
+  test("fmt keeps what copies change about a component of another file", async () => {
+    const ws = workspace();
+    ws.write("kit.slate", 'name "Kit"\n\nframe "Card" 0 0 200 80 {\n  master "Card"\n  text "Title" 0 0 200 32 {\n  }\n}\n');
+    const text =
+      'name "Home"\n\nuse "kit.slate"\n\nframe "Home" 0 0 390 844 {\n  frame "Card" 0 0 200 80 {\n    instance "Card"\n    set "Title" text "New"\n  }\n}\n';
+    ws.write("home.slate", text);
+    expect(await runCli(["fmt", "home.slate"], ws.io)).toBe(0);
+    expect([ws.stdout(), ws.stderr()]).toEqual([text, ""]);
+  });
+
   test("check exits according to errors, warnings and --strict", async () => {
     const ws = workspace();
     ws.write("clean.slate", CLEAN);

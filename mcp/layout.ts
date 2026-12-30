@@ -1,5 +1,6 @@
 // Tools that check and change the layout.
 
+import { unknownLineTexts } from "../src/core/checks/unknown-line-checks.ts";
 import { computeLayout, type LayoutEntry } from "../src/core/geometry/layout.ts";
 import type { DesignDoc } from "../src/core/design/model.ts";
 import { optionalNumber, requiredText } from "./args.ts";
@@ -62,6 +63,8 @@ export function checkDesign(doc: DesignDoc): string {
       }
     }
   });
+
+  warnings.push(...unknownLineTexts(doc));
 
   const lines = [
     `checked ${layout.size} nodes: ${problems.length} problem(s), ${warnings.length} warning(s)`,

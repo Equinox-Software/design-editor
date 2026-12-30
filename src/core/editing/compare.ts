@@ -2,7 +2,7 @@
 // layer. Ids are not stored in files, so layers are matched by what they are:
 // identical ones first, then by type and name. Pure data, no DOM.
 
-import { textOfNode, type DesignDoc, type DesignNode } from "../design/model.ts";
+import { textOfNode, type DesignDoc, type DesignNode, type UnknownLine } from "../design/model.ts";
 import { screenIdOf, screenStateOf } from "../flow/screens.ts";
 
 export type ChangeKind = "added" | "removed" | "changed";
@@ -38,8 +38,14 @@ export interface Comparison {
 
 type Pair = [before: DesignNode, after: DesignNode];
 
-/** Ids differ between two readings of one file, so they are no difference. */
-const signature = (node: DesignNode): string => JSON.stringify(node, (key, value: unknown) => (key === "id" || key === "part" ? undefined : value));
+const unknownTexts = ({ unknown = [] }: DesignNode): string => unknown.map(({ text }) => text).join("\n");
+
+/** Ids differ between two readings of one file and lines move, so neither is a difference. */
+const signature = (node: DesignNode): string =>
+  JSON.stringify(node, (key, value: unknown) => {
+    if (key === "id" || key === "part") return undefined;
+    return key === "unknown" && Array.isArray(value) ? (value as UnknownLine[]).map(({ text }) => text) : value;
+  });
 
 const contentOf = ({ x: _x, y: _y, ...node }: DesignNode): string => signature(node as DesignNode);
 
@@ -141,6 +147,7 @@ function differences(before: DesignNode, after: DesignNode, isScreen: boolean): 
   for (const [key, label] of LABELS)
     if (before[key] !== after[key]) details.push(`${label} ${String(before[key] ?? "none")} → ${String(after[key] ?? "none")}`);
   for (const [key, label] of OTHERS) if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) details.push(`${label} changed`);
+  if (unknownTexts(before) !== unknownTexts(after)) details.push("unknown lines changed");
   return details;
 }
 

@@ -117,8 +117,9 @@ describe("user stories", () => {
     expect(covered.map(({ name }) => name)).toEqual(["Cart", "Cart · failed"]);
   });
 
-  test("have to be closed and understood", () => {
+  test("have to be closed, and keep lines they do not know", () => {
     expect(() => parseDesign('story "A" {\n  step "B"\n')).toThrow(/unclosed story/);
-    expect(() => parseDesign('story "A" {\n  because "B"\n}\n')).toThrow(/line 2: unexpected "because"/);
+    const text = 'name "S"\n\nstory "A" {\n  as "B"\n  because "B"\n  step "C"\n}\n';
+    expect(serializeDesign(parseDesign(text))).toBe(text);
   });
 });

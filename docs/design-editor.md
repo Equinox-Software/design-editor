@@ -380,8 +380,11 @@ A document also holds `token` lines, the JSONForms data schema (`jf-data { ... }
 `story` blocks (see [User stories](screens.md#user-stories)). `use "file"`
 shares the tokens and components of another file,
 `requirement "R-1" title "..." under "group" details "..."` is a [requirement](requirements.md), and `guide x <n>` or `guide y <n>` is a ruler
-guide. Only values that differ from the defaults are written. Unknown properties are skipped,
-and the code view marks them.
+guide. Only values that differ from the defaults are written.
+
+A line in a layer or a story that Slate does not know, such as `opacty 0.5` or one of a newer version, has no effect and
+stays in the file where it is. The code view marks it, and the checks, `slate check`, `slate fmt` and the MCP tools name it
+with its line and the closest property. The same goes for what a copy cannot change about its component.
 
 Comments also live in the document: `comment <x> <y> [author "..."] [resolved]
 { ... }` holds a Markdown review note (mermaid diagrams included), serialized

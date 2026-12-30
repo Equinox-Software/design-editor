@@ -31,18 +31,12 @@ export function parseNodeHeader(header: string, lineNo: number): DesignNode {
   return node;
 }
 
-/** What copies of components set on their parts, applied once all main versions are known. */
-export type PartLines = Map<DesignNode, Array<{ key: string; line: string; lineNo: number }>>;
-
 const READERS: ReadonlyMap<string, ReadLine> = new Map(Object.entries({ ...LOOK_LINES, ...LAYOUT_LINES, ...TEXT_LINES, ...ROLE_LINES }));
 
-/** Reads one line of a layer. Unknown properties are ignored for forward compatibility. */
-export function parseProperty(node: DesignNode, text: string, lineNo: number, partLines: PartLines): void {
+/** Reads one line of a layer; false when its property is unknown. */
+export function parseProperty(node: DesignNode, text: string, lineNo: number): boolean {
   const line = splitLine(text, lineNo);
-  if (line.key !== "set") {
-    READERS.get(line.key)?.(node, line);
-    return;
-  }
-  const part = readQuoted(line.rest, 0, lineNo);
-  partLines.set(node, [...(partLines.get(node) ?? []), { key: part.value, line: line.rest.slice(part.end).trim(), lineNo }]);
+  const read = READERS.get(line.key);
+  read?.(node, line);
+  return read !== undefined;
 }

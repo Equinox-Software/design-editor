@@ -1,6 +1,7 @@
 // Reads and writes single values of a .slate line.
 
 import type { NodeLink, Requirement, Story } from "../design/model.ts";
+import { withUnknown } from "./unknown-lines.ts";
 import { fail, NUMERIC } from "./words.ts";
 
 /**
@@ -75,8 +76,8 @@ export const STORY_WORDS: Record<string, { hint: string }> = {
   step: { hint: '"Cart" state "empty" do "…" expect "…"' },
 };
 
-/** Reads one line inside of a `story` block. */
-export function readStoryLine(story: Story, line: string, lineNo: number): void {
+/** Reads one line inside of a `story` block; false when it is none a story knows. */
+export function readStoryLine(story: Story, line: string, lineNo: number): boolean {
   const word = line.split(/\s+/, 1)[0];
   const rest = line.slice(word.length).trim();
   if (word === "as" || word === "want" || word === "so") story[word] = readQuoted(rest, 0, lineNo).value;
@@ -91,12 +92,13 @@ export function readStoryLine(story: Story, line: string, lineNo: number): void 
       ...(action === undefined ? {} : { action }),
       ...(expect === undefined ? {} : { expect }),
     });
-  } else fail(lineNo, `unexpected "${word}" in a story - expected tracks, as, want, so or step`);
+  } else return false;
+  return true;
 }
 
 export const storyLines = (story: Story): string[] => {
   const line = (word: string, value: string | undefined): string[] => (value === undefined ? [] : [`${word} "${escapeQuoted(value)}"`]);
-  return [
+  const known = [
     ...(story.tracks ?? []).flatMap((ref) => line("tracks", ref)),
     ...line("as", story.as),
     ...line("want", story.want),
@@ -105,6 +107,7 @@ export const storyLines = (story: Story): string[] => {
       [...line("step", step.screen), ...line("state", step.state), ...line("do", step.action), ...line("expect", step.expect)].join(" "),
     ),
   ];
+  return withUnknown(known, story.unknown);
 };
 
 /** Reads what follows the word `requirement`. */

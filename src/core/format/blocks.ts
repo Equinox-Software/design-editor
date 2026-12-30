@@ -3,6 +3,7 @@
 import { type DesignDoc, nextId, type Story, type UiModuleMeta } from "../design/model.ts";
 import { LANGUAGE } from "./i18n.ts";
 import { braceDepth, readQuoted, readStoryLine } from "./text.ts";
+import { keepUnknown } from "./unknown-lines.ts";
 import { fail } from "./words.ts";
 
 /** Reads the data schema of the forms, inline or as a block of JSON lines; returns the line it ends on. */
@@ -64,9 +65,12 @@ export function parseStory(doc: DesignDoc, lines: readonly string[], index: numb
   const line = lines[index].trim();
   if (!line.endsWith("{")) fail(lineNo, 'expected "{" at the end of the story header');
   const story: Story = { id: nextId(), name: readQuoted(line.slice("story".length, -1).trim(), 0, lineNo).value, steps: [] };
+  let after: string | undefined;
   for (index += 1; index < lines.length && lines[index].trim() !== "}"; index += 1) {
     const inner = lines[index].trim();
-    if (inner !== "") readStoryLine(story, inner, index + 1);
+    if (inner === "" || inner.startsWith("#")) continue;
+    if (readStoryLine(story, inner, index + 1)) after = inner;
+    else keepUnknown(story, { text: inner, line: index + 1, after });
   }
   if (index >= lines.length) fail(lineNo, 'unclosed story block - missing "}"');
   (doc.stories ??= []).push(story);

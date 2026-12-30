@@ -1,6 +1,7 @@
 // Where a tool call takes its design from, and saving it again.
 
 import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { unknownLineTexts } from "../src/core/checks/unknown-line-checks.ts";
 import { parseDesign } from "../src/core/format/parse.ts";
 import { serializeDesign } from "../src/core/format/serialize.ts";
 import { parseWithLibraries } from "../src/core/format/library.ts";
@@ -68,7 +69,7 @@ async function saveDesign(path: string, before: string, after: string): Promise<
 export async function change(args: Record<string, unknown>, edit: (doc: DesignDoc) => string): Promise<string> {
   const source = await readSource(args);
   const doc = await parseSource(source);
-  const answer = edit(doc);
+  const answer = [...unknownLineTexts(doc).map((line) => `warning ${line}`), edit(doc)].join("\n");
   if (args.save !== true && args.save !== "true") return answer;
   if (source.path === null) throw new Error("`save` needs the design as `path`");
   const after = serializeDesign(doc);

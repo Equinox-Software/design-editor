@@ -2,10 +2,11 @@
 // the main version of a component, is written.
 
 import { type Override, OVERRIDABLE, overridesOf } from "../components/instances.ts";
-import { type DesignNode, type NodeLink, type StackLayout, DEVICES, type NodeType, createNode } from "../design/model.ts";
+import { type DesignNode, type NodeLink, type StackLayout, DEVICES, type NodeType, type UnknownLine, createNode } from "../design/model.ts";
 import { escapeQuoted, formatNumber, stableJson } from "./text.ts";
 import { DEFAULT_LINE_HEIGHT } from "../design/text-metrics.ts";
 import { partKeys } from "../components/component-properties.ts";
+import { withUnknown } from "./unknown-lines.ts";
 
 const quoted = (word: string, value: string): string => `${word} "${escapeQuoted(value)}"`;
 const numbers = (word: string, ...values: number[]): string => values.reduce((line, value) => `${line} ${formatNumber(value)}`, word);
@@ -67,15 +68,21 @@ const noteLines = (node?: DesignNode): string[] => [
   ...(node?.tracks ?? []).map((ref) => `tracks "${escapeQuoted(ref)}"`),
 ];
 
-function serializeInstance(node: DesignNode, master: DesignNode, depth: number, lines: string[]): void {
-  const inner = "  ".repeat(depth + 1);
-  lines.push(headerLine(node, depth), `${inner}instance "${escapeQuoted(node.instance!)}"`);
-  if (!node.visible) lines.push(`${inner}hidden`);
-  if (node.locked) lines.push(`${inner}locked`);
-  lines.push(...placementLines(node).map((line) => inner + line));
-  if (node.props && Object.keys(node.props).length > 0) lines.push(`${inner}props ${stableJson(node.props)}`);
-  if (node.link) lines.push(...linkLines(node.link).map((line) => inner + line));
-  lines.push(...noteLines(node).map((line) => inner + line));
+const screenLines = ({ screen }: DesignNode): string[] => [
+  ...(screen?.id === undefined ? [] : [quoted("screen", screen.id)]),
+  ...(screen?.state === undefined ? [] : [quoted("state", screen.state)]),
+  ...(screen?.start ? ["start"] : []),
+];
+
+function instanceLines(node: DesignNode, master: DesignNode): string[] {
+  const lines = [quoted("instance", node.instance!)];
+  if (!node.visible) lines.push("hidden");
+  if (node.locked) lines.push("locked");
+  lines.push(...placementLines(node));
+  if (node.props && Object.keys(node.props).length > 0) lines.push(`props ${stableJson(node.props)}`);
+  lines.push(...screenLines(node));
+  if (node.link) lines.push(...linkLines(node.link));
+  lines.push(...noteLines(node));
   const overrides = overridesOf(master, node);
   const parts = new Map<string, DesignNode>();
   const visit = (nodes: DesignNode[]): void => {
@@ -86,13 +93,14 @@ function serializeInstance(node: DesignNode, master: DesignNode, depth: number, 
   };
   visit(node.children);
   const own = overrides.get(master.id);
-  if (own) for (const line of overrideLines(own, node)) lines.push(`${inner}set "" ${line}`);
+  if (own) for (const line of overrideLines(own, node)) lines.push(`set "" ${line}`);
   for (const [key, part] of partKeys(master)) {
     const changes = overrides.get(part.id);
-    if (changes) for (const line of overrideLines(changes, parts.get(part.id)!)) lines.push(`${inner}set "${escapeQuoted(key)}" ${line}`);
-    for (const line of noteLines(parts.get(part.id))) lines.push(`${inner}set "${escapeQuoted(key)}" ${line}`);
+    const child = parts.get(part.id);
+    const changed = [...(changes ? overrideLines(changes, child!) : []), ...noteLines(child), ...(child?.unknown ?? []).map(({ text }) => text)];
+    lines.push(...changed.map((line) => `set "${escapeQuoted(key)}" ${line}`));
   }
-  lines.push(`${"  ".repeat(depth)}}`);
+  return lines;
 }
 
 const headerLine = (node: DesignNode, depth: number): string =>
@@ -189,9 +197,7 @@ function propertyLines(node: DesignNode): string[] {
   if (node.liveUrl) push(quoted("live-url", node.liveUrl));
   if (node.formSchema !== undefined) push(`jf-schema ${JSON.stringify(node.formSchema)}`);
   if (node.jsonforms) push(`jf ${JSON.stringify(node.jsonforms)}`);
-  if (node.screen?.id !== undefined) push(quoted("screen", node.screen.id));
-  if (node.screen?.state !== undefined) push(quoted("state", node.screen.state));
-  if (node.screen?.start) push("start");
+  screenLines(node).forEach(push);
   if (node.link) write("link");
   noteLines(node).forEach(push);
   return lines;
@@ -200,13 +206,15 @@ function propertyLines(node: DesignNode): string[] {
 /** Adds the lines of a layer and everything in it. */
 export function serializeNode(node: DesignNode, depth: number, lines: string[], masters: ReadonlyMap<string, DesignNode>): void {
   const master = node.instance ? masters.get(node.instance) : undefined;
-  if (master) {
-    serializeInstance(node, master, depth, lines);
-    return;
-  }
   const inner = "  ".repeat(depth + 1);
+  const children = master ? [] : node.children;
+  const placeOf = ({ layers = 0 }: UnknownLine): number => Math.min(layers, children.length);
+  const unknown = Map.groupBy(node.unknown ?? [], placeOf);
   lines.push(headerLine(node, depth));
-  for (const line of propertyLines(node)) lines.push(inner + line);
-  for (const child of node.children) serializeNode(child, depth + 1, lines, masters);
+  for (const line of withUnknown(master ? instanceLines(node, master) : propertyLines(node), unknown.get(0))) lines.push(inner + line);
+  children.forEach((child, index) => {
+    serializeNode(child, depth + 1, lines, masters);
+    for (const { text } of unknown.get(index + 1) ?? []) lines.push(inner + text);
+  });
   lines.push(`${"  ".repeat(depth)}}`);
 }

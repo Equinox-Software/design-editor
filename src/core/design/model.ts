@@ -175,6 +175,7 @@ export interface Story {
   want?: string;
   so?: string;
   steps: StoryStep[];
+  unknown?: UnknownLine[];
 }
 
 /**
@@ -222,6 +223,17 @@ export interface Comment {
 export interface IconRef {
   set: string;
   name: string;
+}
+
+/** A line of a file that has no meaning here, kept so that the next save does not lose it. */
+export interface UnknownLine {
+  text: string;
+  /** Where it was in the file, counted from 1. */
+  line: number;
+  /** The known line it follows; nothing for the first one of its block. */
+  after?: string;
+  /** How many layers stand before it in the block, when it does not belong to the lines above them. */
+  layers?: number;
 }
 
 /** One element on the canvas. Children of a frame are positioned relative to it. */
@@ -308,6 +320,7 @@ export interface DesignNode {
   instance?: string;
   /** Inside a copy: id of the main version's layer this one stands for. */
   part?: string;
+  unknown?: UnknownLine[];
   children: DesignNode[];
 }
 

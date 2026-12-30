@@ -242,6 +242,16 @@ describe("slate-layout MCP", () => {
     expect(text).toMatch(/PROBLEM .*Zero.*empty size/);
   });
 
+  test("answers name lines that have no effect", async () => {
+    const design = DESIGN.replace("fill @accent", "fil @accent");
+    const expected = 'line 12 in "Badge" has no effect: "fil" is no property - did you mean "fill"?';
+    expect((await callTool("layout_check", { design })).text).toContain(expected);
+    expect((await callTool("checks_run", { design })).text).toContain('"Badge", line 12 has no effect');
+    const placed = await callTool("layout_place", { design, id: "0.1", x: 5 });
+    expect(placed.text).toContain(expected);
+    expect(placed.text).toContain("fil @accent");
+  });
+
   test("form_import turns a ui schema into a design", async () => {
     const { text, isError } = await callTool("form_import", { uiSchema: SEARCH_UI, dataSchema: SEARCH_DATA });
     expect(isError).toBe(false);

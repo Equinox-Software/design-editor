@@ -17,6 +17,7 @@ import type { CheckFinding } from "./findings.ts";
 import { checkLayers } from "./layer-checks.ts";
 import { ContrastCheck } from "./text-contrast.ts";
 import { checkTranslations } from "./translation-checks.ts";
+import { checkUnknownLines } from "./unknown-line-checks.ts";
 
 export function designChecks(doc: DesignDoc, lines: CountLines = estimateLines, layout: ReadonlyMap<string, LayoutEntry> = computeLayout(doc)): CheckFinding[] {
   const run = startRun(doc, layout, lines);
@@ -33,6 +34,7 @@ export function designChecks(doc: DesignDoc, lines: CountLines = estimateLines, 
   contrast.recommendTokens();
   checkTranslations(run, lines);
   checkFlow(run);
+  checkUnknownLines(run);
   return run.findings.sort((a, b) => Number(b.severity === "error") - Number(a.severity === "error"));
 }
 

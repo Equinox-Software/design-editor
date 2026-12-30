@@ -46,10 +46,27 @@ export const OVERRIDABLE = [
 export type Override = Partial<Pick<DesignNode, (typeof OVERRIDABLE)[number]>>;
 
 /** Properties of the copy itself, never taken from the main version. */
-const OWN = ["id", "name", "x", "y", "visible", "locked", "link", "screen", "resize", "hideOn", "instance", "part", "props", "task", "tracks"] as const;
+const OWN = [
+  "id",
+  "name",
+  "x",
+  "y",
+  "visible",
+  "locked",
+  "link",
+  "screen",
+  "resize",
+  "hideOn",
+  "instance",
+  "part",
+  "props",
+  "task",
+  "tracks",
+  "unknown",
+] as const;
 const OWN_SET: ReadonlySet<string> = new Set(OWN);
 /** Those of them a component property can still set. */
-const SETTABLE_OWN: ReadonlySet<string> = new Set(OWN.filter((key) => !["id", "instance", "part", "props"].includes(key)));
+const SETTABLE_OWN: ReadonlySet<string> = new Set(OWN.filter((key) => !["id", "instance", "part", "props", "unknown"].includes(key)));
 
 export function mastersOf(doc: DesignDoc): Map<string, DesignNode> {
   const masters = new Map<string, DesignNode>();
@@ -134,7 +151,7 @@ export function rebuildInstance(master: DesignNode, instance: DesignNode, overri
     const known = parts.get(node.id);
     node.part = node.id;
     node.id = known?.id ?? nextId();
-    for (const key of ["task", "tracks"] as const) {
+    for (const key of ["task", "tracks", "unknown"] as const) {
       if (known?.[key]) Object.assign(node, { [key]: known[key] });
       else delete node[key];
     }
@@ -205,10 +222,11 @@ export function createInstance(master: DesignNode, at: { x: number; y: number })
     node.id = nextId();
     delete node.master;
     delete node.instance;
+    delete node.unknown;
   });
   delete copy.properties;
   delete copy.props;
-  const { master: name, part: _part, screen: _screen, ...rest } = copy;
+  const { master: name, part: _part, screen: _screen, unknown: _unknown, ...rest } = copy;
   return { ...rest, ...at, id: nextId(), instance: name };
 }
 

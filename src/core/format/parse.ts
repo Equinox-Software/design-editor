@@ -1,20 +1,39 @@
 // Reads a .slate file. It throws on a malformed one and names the line.
 
-import { linkInstance, mastersOf, overridesOf, rebuildInstance } from "../components/instances.ts";
 import type { DesignDoc, DesignNode, LibraryData } from "../design/model.ts";
+import { fillInstances, type LayerLines } from "./copy-lines.ts";
 import { BLOCK_LINES, readerFor, SETTING_LINES } from "./document-lines.ts";
-import { parseNodeHeader, parseProperty, type PartLines } from "./properties.ts";
+import { parseNodeHeader, parseProperty } from "./properties.ts";
+import { keepUnknown, wordOf } from "./unknown-lines.ts";
 import { fail, isNodeType } from "./words.ts";
-import { partKeys } from "../components/component-properties.ts";
+
+/** A layer whose block is not closed yet. */
+interface OpenLayer {
+  node: DesignNode;
+  lineNo: number;
+  /** The last line of it that Slate knows. */
+  after?: string;
+}
+
+/** Reads a line about a layer. One Slate does not know stays on the layer as it is. */
+function readLayerLine(open: OpenLayer, text: string, line: number, layerLines: LayerLines): void {
+  const { node, after } = open;
+  const place = { text, line, after, layers: node.children.length };
+  if (wordOf(text) !== "set" && !parseProperty(node, text, line)) return keepUnknown(node, place);
+  open.after = text;
+  const lines = layerLines.get(node);
+  if (lines) lines.push(place);
+  else layerLines.set(node, [place]);
+}
 
 /** Parses a whole .slate document. Throws on malformed input, naming the line. */
 export function parseDesign(source: string, options: { library?: LibraryData } = {}): DesignDoc {
   const lines = source.split(/\r?\n/);
   const doc: DesignDoc = { name: "Untitled", tokens: {}, root: [] };
   if (options.library) doc.library = options.library;
-  /** The layers whose block is still open, innermost last. */
-  const open: Array<{ node: DesignNode; lineNo: number }> = [];
-  const partLines: PartLines = new Map();
+  /** Innermost last. */
+  const open: OpenLayer[] = [];
+  const layerLines: LayerLines = new Map();
 
   for (let index = 0; index < lines.length; index += 1) {
     const lineNo = index + 1;
@@ -26,7 +45,7 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
       continue;
     }
 
-    const current = open.at(-1)?.node;
+    const current = open.at(-1);
     const readBlock = current ? undefined : readerFor(BLOCK_LINES, line);
     if (readBlock) {
       index = readBlock(doc, lines, index);
@@ -35,18 +54,18 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
 
     if (line.endsWith("{")) {
       const node = parseNodeHeader(line.slice(0, -1).trim(), lineNo);
-      (current?.children ?? doc.root).push(node);
+      (current?.node.children ?? doc.root).push(node);
       open.push({ node, lineNo });
       continue;
     }
 
-    const head = line.split(/\s+/, 1)[0];
+    const head = wordOf(line);
     // Inside of a block these are properties too, so a line without a brace is no broken header.
     const isProperty = current && (head === "text" || head === "icon" || head === "image");
     if (isNodeType(head) && !isProperty) fail(lineNo, `expected "{" at the end of the "${head}" header`);
 
     if (current) {
-      parseProperty(current, line, lineNo, partLines);
+      readLayerLine(current, line, lineNo, layerLines);
       continue;
     }
     const readSetting = readerFor(SETTING_LINES, line) ?? fail(lineNo, `unexpected line "${line}"`);
@@ -55,43 +74,6 @@ export function parseDesign(source: string, options: { library?: LibraryData } =
 
   const unclosed = open.at(-1);
   if (unclosed) fail(unclosed.lineNo, 'unclosed block - missing "}"');
-  fillInstances(doc, partLines);
+  fillInstances(doc, layerLines);
   return doc;
-}
-
-/** Draws the copies of components, which the file only describes by their differences. */
-function fillInstances(doc: DesignDoc, partLines: PartLines): void {
-  const masters = mastersOf(doc);
-  if (masters.size === 0) return;
-  const done = new Set<DesignNode>();
-  const fill = (node: DesignNode): void => {
-    if (done.has(node)) return;
-    done.add(node);
-    const master = masters.get(node.instance ?? "");
-    if (!master) {
-      node.children.forEach(fill);
-      return;
-    }
-    fill(master);
-    if (node.children.length > 0) linkInstance(master, node);
-    else {
-      const { w, h } = node;
-      rebuildInstance(master, node, new Map(), { w: master.w, h: master.h });
-      const keys = new Map([...partKeys(master)].map(([key, part]) => [key, part.id]));
-      const parts = new Map<string, DesignNode>([["", node]]);
-      const visit = (nodes: DesignNode[]): void => {
-        for (const child of nodes) {
-          parts.set(child.part!, child);
-          visit(child.children);
-        }
-      };
-      visit(node.children);
-      for (const { key, line, lineNo } of partLines.get(node) ?? []) {
-        const target = parts.get(key === "" ? "" : (keys.get(key) ?? "?"));
-        if (target) parseProperty(target, line, lineNo, partLines);
-      }
-      if (w !== master.w || h !== master.h) rebuildInstance(master, node, overridesOf(master, node), { w, h });
-    }
-  };
-  doc.root.forEach(fill);
 }

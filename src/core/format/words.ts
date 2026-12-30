@@ -88,6 +88,60 @@ export const SLATE_PROPERTIES: Record<string, { hint: string; values?: readonly 
   "jf-schema": { hint: "JSON schema of the form" },
 };
 
+/** What a copy of a component says about itself; everything else of it is set with `set`. */
+export const COPY_WORDS: ReadonlySet<string> = new Set([
+  "instance",
+  "hidden",
+  "visible",
+  "locked",
+  "unlocked",
+  "resize",
+  "hide-on",
+  "props",
+  "screen",
+  "state",
+  "start",
+  "link",
+  "or",
+  "task",
+  "tracks",
+]);
+
+/** What a copy can set on its parts. */
+export const PART_WORDS: ReadonlySet<string> = new Set([
+  "text",
+  "key",
+  "fill",
+  "color",
+  "visible",
+  "hidden",
+  "icon",
+  "image",
+  "link",
+  "or",
+  "border",
+  "radius",
+  "opacity",
+  "size",
+  "align",
+  "font-family",
+  "line-height",
+  "letter-spacing",
+  "runs",
+  "image-fit",
+  "image-focus",
+  "image-crop",
+  "sizing",
+  "min-w",
+  "max-w",
+  "min-h",
+  "max-h",
+  "clip",
+  "unclip",
+  "task",
+  "tracks",
+]);
+
 export function isOneOf<T extends string>(values: readonly T[], word: string): word is T {
   return (values as readonly string[]).includes(word);
 }

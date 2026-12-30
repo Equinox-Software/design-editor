@@ -4,34 +4,9 @@ import { type Problem, MAX_PROBLEMS, withLines } from "./problems.ts";
 import { type Selection, indentOf } from "./text-edit.ts";
 import { parseDesign } from "../../core/format/parse.ts";
 import { LAYERS, slateLines } from "./slate-text.ts";
+import { didYouMean } from "../../core/format/closest-word.ts";
+import { STORY_WORDS } from "../../core/format/text.ts";
 import { SLATE_PROPERTIES } from "../../core/format/words.ts";
-
-/** The known word closest to a misspelled one. */
-function closest(word: string, known: Iterable<string>): string | null {
-  let best: string | null = null;
-  let least = Math.max(1, Math.floor(word.length / 3)) + 1;
-  for (const other of known) {
-    const distance = editDistance(word, other);
-    if (distance < least) [best, least] = [other, distance];
-  }
-  return best;
-}
-
-function editDistance(a: string, b: string): number {
-  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
-  for (let row = 1; row <= a.length; row += 1) {
-    const current = [row];
-    for (let column = 1; column <= b.length; column += 1)
-      current[column] = Math.min(previous[column] + 1, current[column - 1] + 1, previous[column - 1] + (a[row - 1] === b[column - 1] ? 0 : 1));
-    previous = current;
-  }
-  return previous[b.length];
-}
-
-const didYouMean = (word: string, known: Iterable<string>): string => {
-  const guess = closest(word, known);
-  return guess ? ` - did you mean "${guess}"?` : "";
-};
 
 /** How long looking for further mistakes may take. */
 const CHECK_TIME = 250;
@@ -81,6 +56,8 @@ function findErrors(text: string): Found[] {
   return found;
 }
 
+const unknownWord = (word: string, known: Record<string, unknown>): string => `"${word}" is unknown and has no effect${didYouMean(word, Object.keys(known))}`;
+
 /** The property at the start of a line within a layer, when the format does not know it. */
 function findUnknownWord(line: string, start: number): Found[] {
   const bare = line.trim();
@@ -88,8 +65,15 @@ function findUnknownWord(line: string, start: number): Found[] {
   const word = own.split(/\s/, 1)[0];
   if (own.endsWith("{") || LAYERS.includes(word) || Object.hasOwn(SLATE_PROPERTIES, word)) return [];
   const at = start + line.lastIndexOf(own);
-  const guess = didYouMean(word, Object.keys(SLATE_PROPERTIES));
-  return [{ start: at, end: at + word.length, message: `"${word}" is unknown and has no effect${guess}`, severity: "warning" }];
+  return [{ start: at, end: at + word.length, message: unknownWord(word, SLATE_PROPERTIES), severity: "warning" }];
+}
+
+/** The same for a line of a story. */
+function findUnknownStoryWord(line: string, start: number): Found[] {
+  const word = line.trim().split(/\s/, 1)[0];
+  if (Object.hasOwn(STORY_WORDS, word)) return [];
+  const at = start + indentOf(line).length;
+  return [{ start: at, end: at + word.length, message: unknownWord(word, STORY_WORDS), severity: "warning" }];
 }
 
 function findUnknownTokens(line: string, start: number, tokens: ReadonlySet<string>): Found[] {
@@ -109,7 +93,9 @@ export function checkSlate(text: string): Problem[] {
   const usesLibraries = /^use\s/m.test(text);
   for (const { line, start, part, depth } of slateLines(text)) {
     const bare = line.trim();
-    if (part !== "layer" || bare === "" || bare === "}" || bare.startsWith("#")) continue;
+    if (bare === "" || bare === "}" || bare.startsWith("#")) continue;
+    if (part === "story") found.push(...findUnknownStoryWord(line, start));
+    if (part !== "layer") continue;
     if (depth > 0) found.push(...findUnknownWord(line, start));
     if (!usesLibraries) found.push(...findUnknownTokens(line, start, tokens));
   }

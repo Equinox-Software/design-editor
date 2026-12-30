@@ -448,7 +448,8 @@ bun run slate convert messages.json --to properties -o messages.properties
 ```
 
 `fmt` prints canonical `.slate`, `--write` rewrites files in place and
-`--check` exits 1 when formatting differs. `check` exits 1 on errors (and on
+`--check` exits 1 when formatting differs. Both keep lines Slate does not know
+and name them on the error output. `check` exits 1 on errors (and on
 warnings with `--strict`). `render` writes a dependency-free PNG (or SVG with
 `--svg`), `export` writes [code for the web](code-export.md), and `convert` moves between `.slate`, JSONForms bundles and
 `messages.json`/`.properties` catalogs.

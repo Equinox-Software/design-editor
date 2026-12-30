@@ -3,6 +3,19 @@
 What is new in the Slate design editor and what was fixed, newest first. Each day
 is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
+## 2026-12-30 · Safe files, reports and agents
+
+### New
+
+- **Nothing gets lost in a file** - a misspelled property, or one of a newer Slate, stays in the file instead of vanishing with the
+  next save. The checks, `slate check`, `slate fmt` and the answers for agents name its line and the property that was
+  probably meant.
+
+### Fixed
+
+- **`slate fmt`** kept nothing of what copies change when their component comes from another file.
+- **What a copy changes** is no longer lost when its library cannot be read, and neither is a screen name on a copy.
+
 ## 2026-12-30 · Code for the web
 
 ### New
