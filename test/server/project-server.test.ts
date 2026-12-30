@@ -7,7 +7,7 @@ import { connectCodebase, disconnectCodebase } from "../../workspace/codebase.ts
 import { handleProjectsRequest } from "../../server/project-server.ts";
 import { listProjects, listSlateFiles, listTemplates, PROJECT_TEMPLATES, readProject, readProjectFile, sanitizeProjectName } from "../../workspace/files.ts";
 import { repoNameFromUrl } from "../../src/shared/git-hosts.ts";
-import { projectCommit, projectHistory, restoreCommit } from "../../workspace/versions.ts";
+import { projectCommit, projectFileAt, projectHistory, restoreCommit } from "../../workspace/versions.ts";
 import { setProjectFramework } from "../../workspace/settings.ts";
 import { writeProjectFile } from "../../workspace/save.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
@@ -225,7 +225,8 @@ describe("workspace versioning", () => {
     const detail = await projectCommit(root, "demo", history[0].hash);
     expect(detail.entry.subject).toBe("Save demo.slate");
     expect(detail.patch).toContain('name "Changed"');
-    expect(detail.files.map((file) => file.path)).toContain("demo.slate");
+    expect(detail.files).toEqual([{ path: "demo.slate", additions: 1, deletions: 11 }]);
+    expect(detail.patch.trimStart()).toStartWith("diff --git");
 
     const first = history.at(-1)!;
     await restoreCommit(root, "demo", first.hash);
@@ -239,7 +240,21 @@ describe("workspace versioning", () => {
     const root = tempRoot();
     await createProject(root, { name: "demo" });
     await expect(projectCommit(root, "demo", "not-a-hash")).rejects.toThrow(/is not a commit/);
+    await expect(projectCommit(root, "demo", "deadbeef")).rejects.toThrow(/no commit/);
     await expect(restoreCommit(root, "demo", "deadbeef")).rejects.toThrow(/no commit/);
+    await expect(projectFileAt(root, "demo", "deadbeef", "demo.slate")).rejects.toThrow(/no commit/);
+    const [{ hash }] = await projectHistory(root, "demo");
+    await expect(projectFileAt(root, "demo", hash, "other.slate")).rejects.toThrow(/did not exist/);
+    expect(await projectFileAt(root, "demo", hash, "demo.slate")).toContain('name "demo"');
+  });
+
+  test("a save without a change does not end a merge somebody has begun", async () => {
+    const root = tempRoot();
+    const { path: dir } = await createProject(root, { name: "demo" });
+    const [{ hash }] = await projectHistory(root, "demo");
+    await Bun.write(join(dir, ".git", "MERGE_HEAD"), `${hash}\n`);
+    expect(await writeProjectFile(root, "demo", "demo.slate", await readProjectFile(root, "demo", "demo.slate"))).toBeNull();
+    expect(await Bun.file(join(dir, ".git", "MERGE_HEAD")).exists()).toBe(true);
   });
 
   test("the versioning data and workspace settings are not design files", async () => {

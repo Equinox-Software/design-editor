@@ -71,7 +71,6 @@ function checkUrl(raw: string): string {
 const trackingRef = (branch: string): string => `refs/remotes/${REMOTE}/${branch}`;
 
 async function counts(dir: string, branch: string): Promise<{ ahead: number; behind: number }> {
-  if ((await git(dir, ["rev-parse", "--verify", "--quiet", "HEAD"])).code !== 0) return { ahead: 0, behind: 0 };
   const both = await git(dir, ["rev-list", "--left-right", "--count", `${trackingRef(branch)}...HEAD`]);
   if (both.code === 0) {
     const [behind, ahead] = both.stdout.trim().split(/\s+/).map(Number);
@@ -80,12 +79,24 @@ async function counts(dir: string, branch: string): Promise<{ ahead: number; beh
   return { ahead: Number((await git(dir, ["rev-list", "--count", "HEAD"])).stdout) || 0, behind: 0 };
 }
 
-async function remoteInfo(dir: string): Promise<RemoteInfo> {
-  const { remote } = await readMeta(dir);
+/** The address git keeps, which may hold a password. */
+async function remoteAddress(dir: string): Promise<string | null> {
   const known = await git(dir, ["config", "--local", "--get", `remote.${REMOTE}.url`]);
-  const url = known.code === 0 ? withoutPassword(known.stdout.trim()) : null;
-  if (!remote?.branch || !url) return { url: null, suggested: url, branch: url ? SHARED_BRANCH : DEFAULT_BRANCH, autoPush: false, ahead: 0, behind: 0 };
-  return { url, suggested: null, branch: remote.branch, autoPush: remote.autoPush === true, ...(await counts(dir, remote.branch)) };
+  return known.code === 0 ? known.stdout.trim() : null;
+}
+
+type RemoteSetup = Omit<RemoteInfo, "ahead" | "behind">;
+
+async function setupOf(dir: string, address: string | null): Promise<RemoteSetup> {
+  const { remote } = await readMeta(dir);
+  const url = address ? withoutPassword(address) : null;
+  if (!remote?.branch || !url) return { url: null, suggested: url, branch: url ? SHARED_BRANCH : DEFAULT_BRANCH, autoPush: false };
+  return { url, suggested: null, branch: remote.branch, autoPush: remote.autoPush === true };
+}
+
+async function remoteInfo(dir: string, address?: string): Promise<RemoteInfo> {
+  const setup = await setupOf(dir, address ?? (await remoteAddress(dir)));
+  return { ...setup, ...(setup.url ? await counts(dir, setup.branch) : { ahead: 0, behind: 0 }) };
 }
 
 async function setRemote(dir: string, input: Record<string, unknown>): Promise<RemoteInfo> {
@@ -93,8 +104,7 @@ async function setRemote(dir: string, input: Record<string, unknown>): Promise<R
   await ensureRepo(dir);
   if (branch.startsWith("-") || (await git(dir, ["check-ref-format", `refs/heads/${branch}`])).code !== 0)
     throw new Error(`"${branch}" is no name for a branch`);
-  const current = await git(dir, ["config", "--local", "--get", `remote.${REMOTE}.url`]);
-  const before = current.code === 0 ? current.stdout.trim() : null;
+  const before = await remoteAddress(dir);
   const typed = String(input.url ?? "").trim();
   // An imported address may hold a password that was never shown.
   const url = before !== null && typed === withoutPassword(before) ? before : checkUrl(typed);
@@ -106,24 +116,24 @@ async function setRemote(dir: string, input: Record<string, unknown>): Promise<R
     await git(dir, ["update-ref", "-d", trackingRef(branch)]);
   }
   await updateMeta(dir, { remote: { branch, autoPush: input.autoPush === true } });
-  return remoteInfo(dir);
+  return remoteInfo(dir, url);
 }
 
-/** Merges what was pushed by others; leaves everything as it was when that is not possible. */
-async function bringIn(dir: string, branch: string): Promise<number> {
+/** Merges what was pushed by others; leaves everything as it was when that is not possible. Tells how many versions are only here then. */
+async function bringIn(dir: string, branch: string): Promise<{ pulled: number; ahead: number }> {
   const fetched = await git(dir, ["fetch", "--quiet", "--no-tags", REMOTE, `+refs/heads/${branch}:${trackingRef(branch)}`], NETWORK_TIMEOUT);
   if (fetched.code !== 0) {
     if (!/couldn't find remote ref/i.test(fetched.stderr)) throw new Error(reasonOf(fetched));
     await git(dir, ["update-ref", "-d", trackingRef(branch)]);
-    return 0;
+    return { pulled: 0, ahead: (await counts(dir, branch)).ahead };
   }
   const { ahead, behind } = await counts(dir, branch);
-  if (behind === 0) return 0;
+  if (behind === 0) return { pulled: 0, ahead };
   if ((await git(dir, ["merge-base", trackingRef(branch), "HEAD"])).code !== 0)
     throw new Error(`The branch "${branch}" already holds something else. Choose another branch`);
   if (ahead === 0) {
     await run(dir, ["merge", "--quiet", "--ff-only", trackingRef(branch)]);
-    return behind;
+    return { pulled: behind, ahead: 0 };
   }
   const before = await run(dir, ["rev-parse", "HEAD"]);
   const merged = await gitAsAuthor(dir, ["merge", "--quiet", "--no-commit", "--no-ff", trackingRef(branch)]);
@@ -137,7 +147,7 @@ async function bringIn(dir: string, branch: string): Promise<number> {
   }
   const commit = await gitAsAuthor(dir, ["commit", "--quiet", "--no-verify", "-m", `Merge ${branch}`]);
   if (commit.code !== 0) throw new Error(reasonOf(commit));
-  return behind;
+  return { pulled: behind, ahead: ahead + 1 };
 }
 
 /** Designs that git merged line by line into something that is none any more. */
@@ -157,17 +167,15 @@ async function unreadable(dir: string, since: string): Promise<string[]> {
 }
 
 export async function exchange(dir: string, isPush: boolean): Promise<Exchange> {
-  const { url, branch } = await remoteInfo(dir);
-  if (!url) throw new Error("No repository is set up for this project");
+  const setup = await setupOf(dir, await remoteAddress(dir));
+  const { branch } = setup;
+  if (!setup.url) throw new Error("No repository is set up for this project");
   await commitOthersWork(dir);
   return inRepository(dir, async () => {
-    const pulled = await bringIn(dir, branch);
-    let pushed = 0;
-    if (isPush) {
-      pushed = (await counts(dir, branch)).ahead;
-      if (pushed > 0) await run(dir, ["push", "--quiet", "--no-verify", REMOTE, `HEAD:refs/heads/${branch}`], NETWORK_TIMEOUT);
-    }
-    return { ...(await remoteInfo(dir)), pushed, pulled };
+    const { pulled, ahead } = await bringIn(dir, branch);
+    if (!isPush || ahead === 0) return { ...setup, ahead, behind: 0, pushed: 0, pulled };
+    await run(dir, ["push", "--quiet", "--no-verify", REMOTE, `HEAD:refs/heads/${branch}`], NETWORK_TIMEOUT);
+    return { ...setup, ...(await counts(dir, branch)), pushed: ahead, pulled };
   });
 }
 

@@ -96,17 +96,35 @@ export function inRepository<T>(dir: string, work: () => Promise<T>): Promise<T>
   return next;
 }
 
-/** Commits every change in a workspace; resolves to the new commit or null. */
-export const commitWorkspace = (dir: string, message: string): Promise<HistoryEntry | null> =>
-  inRepository(dir, () => commitNow(dir, message)).catch(() => null);
+/** Commits what Slate changed in a workspace; tells whether there was something. */
+export const commitWorkspace = (dir: string, message: string): Promise<boolean> => inRepository(dir, () => commitNow(dir, message)).catch(() => false);
 
-async function commitNow(dir: string, message: string): Promise<HistoryEntry | null> {
+/** Like `commitWorkspace`, for when there probably is no change: finding none takes a single git process. */
+export const commitIfChanged = (dir: string, message: string): Promise<boolean> =>
+  inRepository(dir, async () => {
+    await prepareRepo(dir);
+    return (await hasChanges(dir)) && (await commitNow(dir, message));
+  }).catch(() => false);
+
+/** Like `commitWorkspace`; resolves to the new commit or null. */
+export const commitVersion = (dir: string, message: string): Promise<HistoryEntry | null> =>
+  inRepository(dir, async () => {
+    if (!(await commitNow(dir, message))) return null;
+    const head = await git(dir, ["log", "-1", `--format=${LOG_FORMAT}`]);
+    return head.code === 0 ? parseLogEntry(head.stdout.trim()) : null;
+  }).catch(() => null);
+
+async function prepareRepo(dir: string): Promise<void> {
   await ensureRepo(dir);
   await ignoreWorkspaceMeta(dir);
-  if ((await git(dir, ["add", "-A"])).code !== 0) return null;
-  if (!(await git(dir, ["status", "--porcelain"])).stdout.trim()) return null;
-  const commit = await gitAsAuthor(dir, ["commit", "-q", "--no-verify", "-m", message]);
-  if (commit.code !== 0) return null;
-  const head = await git(dir, ["log", "-1", `--format=${LOG_FORMAT}`]);
-  return head.code === 0 ? parseLogEntry(head.stdout.trim()) : null;
+}
+
+const hasChanges = async (dir: string): Promise<boolean> => (await git(dir, ["status", "--porcelain", "--untracked-files=normal"])).stdout.trim() !== "";
+
+async function commitNow(dir: string, message: string): Promise<boolean> {
+  await prepareRepo(dir);
+  // Git refuses a commit without a change, except for one that ends a merge somebody has begun.
+  if ((await exists(join(dir, ".git", "MERGE_HEAD"))) && !(await hasChanges(dir))) return false;
+  if ((await git(dir, ["add", "-A"])).code !== 0) return false;
+  return (await gitAsAuthor(dir, ["commit", "-q", "--no-verify", "-m", message])).code === 0;
 }

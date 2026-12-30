@@ -1,7 +1,7 @@
 // The versions of a project, and bringing back an older one.
 
 import { exists, guardWorkspacePath, insideProject, projectDir } from "./files.ts";
-import { commitWorkspace, git, type HistoryEntry, isRepo, LOG_FORMAT, parseLogEntry } from "./git.ts";
+import { commitIfChanged, commitVersion, git, type HistoryEntry, isRepo, LOG_FORMAT, parseLogEntry } from "./git.ts";
 
 export interface CommitDetail {
   entry: HistoryEntry;
@@ -10,7 +10,7 @@ export interface CommitDetail {
 }
 
 /** Agents and other programs write files without making a version of them. */
-export const commitOthersWork = (dir: string): Promise<HistoryEntry | null> => commitWorkspace(dir, "Edited outside of Slate");
+export const commitOthersWork = (dir: string): Promise<boolean> => commitIfChanged(dir, "Edited outside of Slate");
 
 /** Recent commits of a workspace, newest first; empty when it has none. */
 export async function projectHistory(root: string, name: string, file: string | null = null, limit = 50): Promise<HistoryEntry[]> {
@@ -31,31 +31,25 @@ function commitHash(raw: string): string {
   return hash;
 }
 
-async function existingCommit(dir: string, name: string, raw: string): Promise<string> {
-  const commit = commitHash(raw);
-  const known = await git(dir, ["rev-parse", "--verify", "--quiet", `${commit}^{commit}`]);
-  if (known.code !== 0) throw new Error(`no commit ${raw} in "${name}"`);
-  return commit;
-}
+/** Names a commit for git, which refuses anything else that has this hash. */
+const commitOf = (raw: string): string => `${commitHash(raw)}^{commit}`;
+const noCommit = (hash: string, name: string): Error => new Error(`no commit ${hash} in "${name}"`);
 
 const MAX_PATCH = 200_000;
 
 /** One commit with its changed files and patch (capped for the browser). */
 export async function projectCommit(root: string, name: string, hash: string): Promise<CommitDetail> {
   const dir = projectDir(root, name);
-  const commit = await existingCommit(dir, name, hash);
-  const shown = await git(dir, ["show", "--no-color", "--no-ext-diff", `--format=${LOG_FORMAT}`, "--patch", commit]);
-  if (shown.code !== 0) throw new Error(shown.stderr.trim() || `no commit ${hash} in "${name}"`);
-  const [header, ...body] = shown.stdout.split("\n");
-  const stats = await git(dir, ["show", "--no-color", "--format=", "--numstat", commit]);
-  const files = stats.stdout
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => {
-      const [additions, deletions, path] = line.split("\t");
-      return { path: path ?? "", additions: Number(additions) || 0, deletions: Number(deletions) || 0 };
-    });
-  let patch = body.join("\n");
+  const shown = await git(dir, ["show", "--no-color", "--no-ext-diff", `--format=${LOG_FORMAT}`, "--numstat", "--patch", commitOf(hash)]);
+  if (shown.code !== 0) throw noCommit(hash, name);
+  // An empty line stands before the counted lines and another one before the patch.
+  const [header, , ...body] = shown.stdout.split("\n");
+  const end = body.includes("") ? body.indexOf("") : body.length;
+  const files = body.slice(0, end).map((line) => {
+    const [additions, deletions, path] = line.split("\t");
+    return { path: path ?? "", additions: Number(additions) || 0, deletions: Number(deletions) || 0 };
+  });
+  let patch = body.slice(end).join("\n");
   if (patch.length > MAX_PATCH) patch = `${patch.slice(0, MAX_PATCH)}\n… diff truncated …`;
   return { entry: parseLogEntry(header), files, patch };
 }
@@ -65,21 +59,22 @@ export async function projectFileAt(root: string, name: string, hash: string, re
   guardWorkspacePath(relative);
   const dir = projectDir(root, name);
   insideProject(dir, relative);
-  const commit = await existingCommit(dir, name, hash);
+  const commit = commitOf(hash);
   const shown = await git(dir, ["show", `${commit}:./${relative.replaceAll("\\", "/")}`]);
-  if (shown.code !== 0) throw new Error(`"${relative}" did not exist in ${hash}`);
-  return shown.stdout;
+  if (shown.code === 0) return shown.stdout;
+  if ((await git(dir, ["rev-parse", "--verify", "--quiet", commit])).code !== 0) throw noCommit(hash, name);
+  throw new Error(`"${relative}" did not exist in ${hash}`);
 }
 
 /** Puts a commit's files back and records that as a new commit. */
 export async function restoreCommit(root: string, name: string, hash: string): Promise<HistoryEntry | null> {
   const dir = projectDir(root, name);
-  const commit = await existingCommit(dir, name, hash);
+  const commit = commitOf(hash);
   const subject = await git(dir, ["log", "-1", "--format=%s", commit]);
-  if (subject.code !== 0) throw new Error(subject.stderr.trim() || `no commit ${hash} in "${name}"`);
+  if (subject.code !== 0) throw noCommit(hash, name);
   // Exactly the index/worktree half of `git reset --hard <hash>`, without moving
   // HEAD - the history stays append-only.
   const restored = await git(dir, ["read-tree", "--reset", "-u", commit]);
   if (restored.code !== 0) throw new Error(restored.stderr.trim() || "could not restore the commit");
-  return commitWorkspace(dir, `Restore ${commit.slice(0, 7)}${subject.stdout.trim() ? `: ${subject.stdout.trim()}` : ""}`);
+  return commitVersion(dir, `Restore ${hash.trim().slice(0, 7)}${subject.stdout.trim() ? `: ${subject.stdout.trim()}` : ""}`);
 }
