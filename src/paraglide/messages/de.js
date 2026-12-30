@@ -5813,7 +5813,7 @@ export const inspector_layout = /** @type {(inputs: Inspector_LayoutInputs) => L
 };
 
 export const inspector_letter_spacing = /** @type {(inputs: Inspector_Letter_SpacingInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Zeichenabstand`)
+	return /** @type {LocalizedString} */ (`Laufweite`)
 };
 
 export const inspector_line_height = /** @type {(inputs: Inspector_Line_HeightInputs) => LocalizedString} */ () => {
@@ -5837,7 +5837,7 @@ export const inspector_link_always = /** @type {(inputs: Inspector_Link_AlwaysIn
 };
 
 export const inspector_link_any_state = /** @type {(inputs: Inspector_Link_Any_StateInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Beliebiger Zustand`)
+	return /** @type {LocalizedString} */ (`Jeder Zustand`)
 };
 
 export const inspector_link_clear = /** @type {(inputs: Inspector_Link_ClearInputs) => LocalizedString} */ () => {
@@ -6305,7 +6305,7 @@ export const inspector_space_y_title = /** @type {(inputs: Inspector_Space_Y_Tit
 };
 
 export const inspector_spacing = /** @type {(inputs: Inspector_SpacingInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Zeichenabstand`)
+	return /** @type {LocalizedString} */ (`Laufweite`)
 };
 
 export const inspector_start_screen = /** @type {(inputs: Inspector_Start_ScreenInputs) => LocalizedString} */ () => {
