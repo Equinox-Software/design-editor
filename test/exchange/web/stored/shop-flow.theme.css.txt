@@ -11,7 +11,7 @@
   --color-base-200: #f1f0ed;
   --color-base-300: #DCD9D0;
   --color-base-content: #1B1B1A;
-  --color-primary: #4F6BF0;
+  --color-primary: #4661E0;
   --color-primary-content: #FFFFFF;
   --color-neutral: #1B1B1A;
   --color-neutral-content: #FFFFFF;
@@ -41,7 +41,7 @@
 }
 
 @theme {
-  --color-muted: #85827A;
+  --color-muted: #6E6B64;
 
   --text-h1: 1.625rem;
   --text-h1--line-height: 1.3;

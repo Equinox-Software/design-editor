@@ -200,7 +200,8 @@ re-renders are cheap. Pure modules are DOM-free and directly unit-tested.
 
 A line-based, human-readable design language. See `samples/` for
 `moonbox.slate`, `reisetipps.slate`, `search-form.slate`, `shop-flow.slate`,
-`icons.slate` and `egui-app.slate`:
+`icons.slate` and `egui-app.slate`. `checks.slate` has one mistake of each
+kind, to try out the design checks:
 
 ```
 name "Moonbox"

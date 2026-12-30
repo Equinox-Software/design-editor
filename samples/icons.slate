@@ -2,7 +2,7 @@ name "Icon sheet"
 
 token accent #4f6bf0
 token ink #1b1b1a
-token muted #85827a
+token muted #6e6b64
 token paper #faf9f6
 
 frame "Icon sheet" 40 40 620 340 {

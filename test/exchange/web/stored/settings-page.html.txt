@@ -1,5 +1,5 @@
 <!-- Made from the design "Account settings". Its colors and text styles come from the daisyUI theme of the same design. -->
-<main class="mx-auto w-full flex gap-10 pr-12.5 max-w-245 min-h-180 bg-base-200">
+<main class="mx-auto w-full flex max-w-245 min-h-180 bg-base-200">
   <div
     class="flex flex-col gap-4 pt-7.5 pr-3.5 pb-8 pl-3.5 w-62.5 shrink-0 bg-base-100 rounded-[20px]"
   >
@@ -13,9 +13,9 @@
     <span class="text-body1 ml-2.5">Team</span>
     <p class="text-body1 text-[11px] text-muted mt-87 ml-2.5">Signed in as ada@example.com</p>
   </div>
-  <div class="flex flex-col gap-2 min-w-0 flex-1 self-start mt-8">
-    <h1 class="text-h1">Profile</h1>
-    <span class="text-body1 text-muted">Manage how you appear to teammates and customers.</span>
+  <div class="flex flex-col gap-2 pt-8 pr-12.5 pb-2 pl-10 min-w-0 flex-1 text-muted">
+    <h1 class="text-h1 text-base-content">Profile</h1>
+    <span class="text-body1">Manage how you appear to teammates and customers.</span>
     <div class="card mt-1.5 bg-base-100 border border-base-300 rounded-box">
       <div class="card-body gap-5 pt-6 pr-6 pb-8 pl-6">
         <div class="flex items-start gap-4">
@@ -25,8 +25,8 @@
             </div>
           </div>
           <div class="flex flex-col gap-1 min-w-0 flex-1 mt-1">
-            <span class="text-subtitle1">Profile photo</span>
-            <span class="text-caption text-muted">PNG or JPG, up to 2 MB.</span>
+            <span class="text-subtitle1 text-base-content">Profile photo</span>
+            <span class="text-caption">PNG or JPG, up to 2 MB.</span>
           </div>
           <button
             type="button"
@@ -50,7 +50,7 @@
         </fieldset>
       </div>
     </div>
-    <div class="card mt-2 bg-base-100 border border-base-300 rounded-box">
+    <div class="card mt-2 bg-base-100 border border-base-300 rounded-box text-base-content">
       <div class="card-body gap-4.25 px-6 py-5.5">
         <h4 class="text-h4">Notifications</h4>
         <div class="flex items-start gap-4 mt-2.25">
@@ -76,7 +76,7 @@
       </div>
     </div>
     <div class="flex items-center gap-4 self-end mt-4">
-      <span class="text-subtitle2 text-muted">Cancel</span>
+      <span class="text-subtitle2">Cancel</span>
       <button type="button" class="btn btn-primary">Save changes</button>
     </div>
   </div>

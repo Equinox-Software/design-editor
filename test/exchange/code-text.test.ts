@@ -221,7 +221,7 @@ describe(".slate", () => {
     for await (const file of new Bun.Glob("*.slate").scan(new URL("../../samples", import.meta.url).pathname.replace(/^\/(\w:)/, "$1"))) {
       const text = await Bun.file(new URL(`../../samples/${file}`, import.meta.url)).text();
       expect(serializeDesign(parseDesign(formatSlate(text)))).toBe(serializeDesign(parseDesign(text)));
-      expect([file, checkSlate(text)]).toEqual([file, []]);
+      if (file !== "checks.slate") expect([file, checkSlate(text)]).toEqual([file, []]);
     }
   });
 });

@@ -2,10 +2,10 @@
   "name": "Shop flow",
   "mode": "light",
   "colors": {
-    "accent": "#4F6BF0",
+    "accent": "#4661E0",
     "ink": "#1B1B1A",
     "line": "#DCD9D0",
-    "muted": "#85827A",
+    "muted": "#6E6B64",
     "paper": "#FAF9F6"
   },
   "typography": {

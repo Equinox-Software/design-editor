@@ -27,6 +27,8 @@ jobs:
       - run: bun run lint
       - run: bun run fmt:check
       - run: bun test
+      - name: The samples pass their own checks
+        run: ls samples/*.slate | grep -v samples/checks.slate | xargs bun run slate check --strict
       - name: Every benchmark scenario runs
         run: bun run bench -- --samples=1
       - run: bun run build

@@ -1,32 +1,4 @@
 {
-  "sampleFindings": {
-    "egui-app.slate": {
-      "Contrast": 3
-    },
-    "icons.slate": {
-      "Contrast": 1
-    },
-    "moonbox.slate": {
-      "Contrast": 10,
-      "Text": 1,
-      "Flow": 1
-    },
-    "reisetipps.slate": {
-      "Text": 20,
-      "Flow": 1
-    },
-    "search-form.slate": {
-      "Text": 1,
-      "Contrast": 5
-    },
-    "settings-page.slate": {
-      "Viewports": 1
-    },
-    "shop-flow.slate": {
-      "Contrast": 17,
-      "Targets": 1
-    }
-  },
   "literalTexts": {
     "src/features/agent/agent-tasks.ts": 1,
     "src/features/agent/instructions/arrange.ts": 1,

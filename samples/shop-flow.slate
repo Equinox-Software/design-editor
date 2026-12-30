@@ -4,10 +4,10 @@
 
 name "Shop flow"
 
-token accent #4F6BF0
+token accent #4661E0
 token ink #1B1B1A
 token line #DCD9D0
-token muted #85827A
+token muted #6E6B64
 token paper #FAF9F6
 
 frame "Login" 40 80 320 480 {
@@ -45,7 +45,7 @@ frame "Login" 40 80 320 480 {
       align center
     }
   }
-  text "Show error" 24 330 272 20 {
+  text "Show error" 24 330 272 24 {
     size 13 500
     color @accent
     align center
@@ -63,11 +63,11 @@ frame "Login error" 400 80 320 480 {
   }
   rect "Error banner" 24 88 272 56 {
     fill #FBEAE8
-    border #BF4438 1
+    border #B23F33 1
   }
   text "Wrong email or password. Try again." 36 104 248 28 {
     size 13 500
-    color #BF4438
+    color #B23F33
   }
   frame "Retry button" 24 264 272 44 {
     fill @accent

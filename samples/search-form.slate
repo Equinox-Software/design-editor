@@ -108,13 +108,13 @@ frame "VerticalLayout" 64 64 1050 425 {
           border #C6CBD4 1
           text "Hint" 12 11 216 18 {
             size 13
-            color #98A1AE
+            color #707781
             text "Search places, cities, …"
           }
         }
         text "Help" 0 65 240 14 {
           size 11
-          color #8A93A0
+          color #6E7680
           text "Free text: place, city or keyword"
         }
       }
@@ -132,8 +132,8 @@ frame "VerticalLayout" 64 64 1050 425 {
           border #C6CBD4 1
           text "Hint" 12 11 192 18 {
             size 13
-            color #98A1AE
-            text "Konstanz · Friedrichshafen · Lindau"
+            color #707781
+            text "Konstanz · Friedrichshafen · …"
           }
           text "Glyph" 212 11 16 18 {
             size 13
@@ -157,7 +157,7 @@ frame "VerticalLayout" 64 64 1050 425 {
           border #C6CBD4 1
           text "Hint" 12 11 192 18 {
             size 13
-            color #98A1AE
+            color #707781
             text "Café · Hotel · Hike"
           }
           text "Glyph" 212 11 16 18 {
@@ -188,7 +188,7 @@ frame "VerticalLayout" 64 64 1050 425 {
           border #C6CBD4 1
           text "Hint" 12 11 192 18 {
             size 13
-            color #98A1AE
+            color #707781
             text "YYYY-MM-DD"
           }
           text "Glyph" 212 11 16 18 {

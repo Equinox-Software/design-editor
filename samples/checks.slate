@@ -1,0 +1,106 @@
+# Mistakes on purpose, one of each kind, to try out the design checks. Every layer says what is wrong with it.
+
+name "Checks to try out"
+
+token accent #4661E0
+token ink #1B1B1A
+token paper #FAF9F6
+
+language en
+
+translations de {
+  "Mistakes_cutText" "Dieser Satz ist länger als das Feld, das für ihn gezeichnet wurde."
+  "Mistakes_paleText" "Blasser Text auf blassem Grund"
+  "Mistakes_smallText" "So kleine Buchstaben sind schwer zu lesen"
+  "Mistakes_tinyWords" "Nächste Seite"
+  "Mistakes_title" "Jede Ebene hier hat einen Fehler. Die Prüfung findet ihn."
+  "Mistakes_vagueWords" "Zu den Preisen"
+  "Mistakes_wordsToNowhere" "Zur Kasse"
+  "Next_title" "Start"
+}
+
+frame "Mistakes" 40 40 720 600 {
+  fill @paper
+  radius 18
+  start
+  text "Title" 32 28 600 26 {
+    size 18 600
+    color @ink
+    text "Every layer here has a mistake. The checks find it."
+  }
+  text "Pale text" 32 84 300 20 {
+    size 14
+    color #C9C6BD
+    text "Pale text on a pale ground"
+  }
+  text "Small text" 32 124 300 14 {
+    size 8
+    color @ink
+    text "Letters this small are hard to read"
+  }
+  text "Cut text" 32 160 200 20 {
+    size 14
+    color @ink
+    text "This sentence is longer than the box that was drawn for it."
+  }
+  text "Text without translation" 32 200 300 20 {
+    size 14
+    color @ink
+    text "Not translated yet"
+  }
+  frame "Vague link" 32 240 200 40 {
+    fill none
+    radius 10
+    border @accent 1
+    link "Next"
+    text "Vague words" 16 11 168 18 {
+      size 13
+      color @ink
+      text "click here"
+    }
+  }
+  frame "Tiny target" 32 304 90 16 {
+    fill none
+    radius 0
+    link "Next"
+    text "Tiny words" 0 0 90 16 {
+      size 12
+      color @ink
+      text "Next page"
+    }
+  }
+  frame "Link to nowhere" 32 340 200 40 {
+    fill none
+    radius 10
+    border @ink 1
+    link "Checkout"
+    text "Words to nowhere" 16 11 168 18 {
+      size 13
+      color @ink
+      text "Go to checkout"
+    }
+  }
+  rect "Missing color" 32 404 200 40 {
+    fill @brand
+  }
+  rect "Misspelled corner" 32 464 200 40 {
+    fill #E9EDFB
+    raduis 20
+  }
+  ellipse "Too wide for a phone" 200 520 460 60 {
+    fill #E9EDFB
+    radius 0
+  }
+  rect "Out of sight" 760 84 120 40 {
+    fill @accent
+  }
+}
+frame "Next" 800 40 320 240 {
+  fill @paper
+  radius 18
+  text "Title" 32 28 200 26 {
+    size 18 600
+    color @ink
+    text "Start"
+  }
+}

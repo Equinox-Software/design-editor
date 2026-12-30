@@ -1,15 +1,17 @@
 name "moonbox"
 
-token accent #4f6bf0
+token accent #4661e0
+token haze #a9a69d
 token ink #1b1b1a
 token mist #f0eee7
-token muted #85827a
+token muted #6e6b64
 token paper #faf9f6
 token sun #f2b84b
 
 frame "Now playing" 80 80 360 620 {
   fill @paper
   radius 28
+  start
   rect "Cover" 24 24 312 312 {
     fill @accent
     radius 20
@@ -66,83 +68,93 @@ frame "Now playing" 80 80 360 620 {
     color @muted
   }
 }
-frame "Components" 480 80 300 320 {
+rect "Components" 480 80 300 320 {
   fill @paper
   radius 20
-  stack column gap 12 pad 20
-  text "Buttons" 0 0 260 18 {
-    size 13 500
-    color @muted
-  }
-  frame "Primary" 0 0 260 46 {
-    fill @ink
-    radius 10
-    stack row gap 8 pad 12
-    text "Play now" 0 0 236 20 {
-      size 14 500
-      color #ffffff
-    }
-  }
-  frame "Secondary" 0 0 260 46 {
+  frame "Components list" 0 0 300 320 {
     fill none
-    radius 10
-    border @ink 1
-    stack row gap 8 pad 12
-    text "Add to queue" 0 0 236 20 {
-      size 14 500
-      color @ink
+    radius 0
+    stack column gap 12 pad 20
+    text "Buttons" 0 0 260 18 {
+      size 13 500
+      color @muted
     }
-  }
-  frame "Accent" 0 0 260 46 {
-    fill @accent
-    radius 10
-    stack row gap 8 pad 12
-    text "Share mix" 0 0 236 20 {
-      size 14 500
-      color #ffffff
+    frame "Primary" 0 0 260 46 {
+      fill @ink
+      radius 10
+      stack row gap 8 pad 12
+      text "Play now" 0 0 236 20 {
+        size 14 500
+        color #ffffff
+      }
     }
-  }
-  text "Radii and fills come from tokens." 0 0 260 16 {
-    size 11.5
-    color @muted
+    frame "Secondary" 0 0 260 46 {
+      fill none
+      radius 10
+      border @ink 1
+      stack row gap 8 pad 12
+      text "Add to queue" 0 0 236 20 {
+        size 14 500
+        color @ink
+      }
+    }
+    frame "Accent" 0 0 260 46 {
+      fill @accent
+      radius 10
+      stack row gap 8 pad 12
+      text "Share mix" 0 0 236 20 {
+        size 14 500
+        color #ffffff
+      }
+    }
+    text "Radii and fills come from tokens." 0 0 260 16 {
+      size 11.5
+      color @muted
+    }
   }
 }
-frame "Tokens" 820 80 210 276 {
+rect "Tokens" 820 80 210 276 {
   fill @paper
   radius 20
-  stack column gap 8 pad 16
-  text "Colors" 0 0 178 18 {
-    size 13 500
-    color @muted
-  }
-  rect "ink" 0 0 178 28 {
-    fill @ink
-    border #00000018 1
-  }
-  rect "paper" 0 0 178 28 {
-    fill @paper
-    border #00000018 1
-  }
-  rect "mist" 0 0 178 28 {
-    fill @mist
-    border #00000018 1
-  }
-  rect "muted" 0 0 178 28 {
-    fill @muted
-    border #00000018 1
-  }
-  rect "accent" 0 0 178 28 {
-    fill @accent
-    border #00000018 1
-  }
-  rect "sun" 0 0 178 28 {
-    fill @sun
-    border #00000018 1
+  frame "Tokens list" 0 0 210 276 {
+    fill none
+    radius 0
+    stack column gap 8 pad 16
+    text "Colors" 0 0 178 18 {
+      size 13 500
+      color @muted
+    }
+    rect "ink" 0 0 178 28 {
+      fill @ink
+      border #00000018 1
+    }
+    rect "paper" 0 0 178 28 {
+      fill @paper
+      border #00000018 1
+    }
+    rect "mist" 0 0 178 28 {
+      fill @mist
+      border #00000018 1
+    }
+    rect "muted" 0 0 178 28 {
+      fill @muted
+      border #00000018 1
+    }
+    rect "accent" 0 0 178 28 {
+      fill @accent
+      border #00000018 1
+    }
+    rect "sun" 0 0 178 28 {
+      fill @sun
+      border #00000018 1
+    }
   }
 }
 frame "Watch" 480 440 190 230 {
   fill @ink
   radius 44
+  screen "Now playing"
+  state "watch"
   rect "Watch cover" 22 24 146 146 {
     fill @accent
     radius 14
@@ -151,8 +163,8 @@ frame "Watch" 480 440 190 230 {
     size 11 500
     color #ffffff
   }
-  text "2:14 / 4:02" 22 198 146 14 {
-    size 10
-    color @muted
+  text "2:14 / 4:02" 22 198 146 15 {
+    size 11
+    color @haze
   }
 }

@@ -3,12 +3,12 @@ import { join } from "node:path";
 import { designChecks } from "../../src/core/checks/checks.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { expectKnown, moreThan, readKnown } from "./known.ts";
 
 const root = join(import.meta.dir, "../..");
 const folder = join(root, "samples");
 const pictures = join(import.meta.dir, "pictures");
 const samples = [...new Bun.Glob("*.slate").scanSync({ cwd: folder })].sort();
+const WITH_MISTAKES = "checks.slate";
 const read = (name: string): Promise<string> => Bun.file(join(folder, name)).text();
 
 describe("the samples", () => {
@@ -19,20 +19,26 @@ describe("the samples", () => {
     }
   });
 
-  test("have no more findings than known", async () => {
-    const known = (await readKnown()).sampleFindings;
-    const found: typeof known = {};
-    for (const name of samples) {
-      for (const { kind } of designChecks(parseDesign(await read(name)))) {
-        const counts = (found[name] ??= {});
-        counts[kind] = (counts[kind] ?? 0) + 1;
-      }
-    }
-    await expectKnown(
-      "sampleFindings",
-      found,
-      Object.entries(found).flatMap(([name, counts]) => moreThan(counts, known[name]).map((line) => `${name}, ${line}`)),
-    );
+  test("have no findings, not even warnings", async () => {
+    for (const name of samples.filter((sample) => sample !== WITH_MISTAKES))
+      expect([name, designChecks(parseDesign(await read(name))).map(({ message }) => message)]).toEqual([name, []]);
+  });
+
+  test("have one design with mistakes on purpose, one of each kind", async () => {
+    const findings = designChecks(parseDesign(await read(WITH_MISTAKES)));
+    expect(findings.map(({ kind, rule, layer }) => `${kind}: ${rule ?? layer ?? "design"}`).sort()).toEqual([
+      "Accessibility: link-vague",
+      "Contrast: text-contrast",
+      "Flow: design",
+      "Layout: Misspelled corner",
+      "Layout: layer-outside",
+      "Targets: target-small",
+      "Text: text-cut",
+      "Text: text-small",
+      "Tokens: token-missing",
+      "Translations: design",
+      "Viewports: design",
+    ]);
   });
 
   test("look as they did", async () => {

@@ -34,6 +34,9 @@ const MUI_COMPONENT: Record<ControlKind, string> = {
   unknown: "MuiTextField",
 };
 
+/** Between the choices of a field in its hint. */
+export const CHOICE_SEPARATOR = " · ";
+
 export type Messages = Record<string, string>;
 
 /** Replaces `${key}` by its text; keys without one stay readable. */
@@ -109,7 +112,7 @@ export function controlInfo(control: JsonFormsElement, dataSchema?: unknown, mes
       : schema?.default !== undefined
         ? String(schema.default)
         : kind === "select" || kind === "autocomplete"
-          ? choices.slice(0, 3).join(" · ")
+          ? choices.slice(0, 3).join(CHOICE_SEPARATOR)
           : kind === "date"
             ? format === "date-time"
               ? "YYYY-MM-DD HH:mm"

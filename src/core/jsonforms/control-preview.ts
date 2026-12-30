@@ -1,8 +1,9 @@
 // Draws a small preview of a control, and keeps it in step with its schema.
 
 import { type DesignDoc, type DesignNode, createNode } from "../design/model.ts";
+import { estimateLines } from "../design/text-metrics.ts";
 import { findParent } from "../design/tree.ts";
-import { type ControlInfo, type ControlKind, type Messages, formContext, isModulePage, translate, controlInfo } from "./controls.ts";
+import { CHOICE_SEPARATOR, type ControlInfo, type ControlKind, type Messages, formContext, isModulePage, translate, controlInfo } from "./controls.ts";
 import { isFormControl, drawFormControl } from "./form-layout.ts";
 import { isObject } from "./schema.ts";
 
@@ -74,7 +75,7 @@ interface Preview {
 }
 
 const LABEL_COLOR = "#5B6472";
-const HINT_COLOR = "#98A1AE";
+const HINT_COLOR = "#707781";
 const FIELD_LOOK: Partial<DesignNode> = { fill: "#FFFFFF", radius: 8, border: { color: "#C6CBD4", width: 1 } };
 
 const WIDTHS: Partial<Record<ControlKind, number>> = { textarea: 280, checkbox: 210, switch: 210, slider: 260 };
@@ -134,12 +135,23 @@ const previewNested =
 
 const GLYPHS: Partial<Record<ControlKind, string>> = { select: "▾", autocomplete: "▾", date: "▦" };
 
+/** The hint of a field. Of a list of choices it shows those that fit on its line. */
+function drawHint(info: ControlInfo, width: number): DesignNode {
+  const node = textNode("Hint", info.hint, 12, 11, width, 18, { fontSize: 13, textColor: HINT_COLOR });
+  const choices = info.hint.split(CHOICE_SEPARATOR);
+  while (choices.length > 1 && estimateLines(node, width) > 1) {
+    choices.pop();
+    node.text = [...choices, "…"].join(CHOICE_SEPARATOR);
+  }
+  return node;
+}
+
 function previewInput(info: ControlInfo, width: number): Preview {
   const { children, top } = drawLabel(info, width);
   const glyph = GLYPHS[info.kind];
   const height = info.kind === "textarea" ? 76 : 40;
   const input = rectNode("Input", 0, top, width, height, FIELD_LOOK);
-  if (info.hint) input.children.push(textNode("Hint", info.hint, 12, 11, width - (glyph ? 48 : 24), 18, { fontSize: 13, textColor: HINT_COLOR }));
+  if (info.hint) input.children.push(drawHint(info, width - (glyph ? 48 : 24)));
   if (glyph) input.children.push(textNode("Glyph", glyph, width - 28, 11, 16, 18, { fontSize: 13, textColor: "#6B7280", align: "right" }));
   return { children: [...children, input], height: top + height };
 }
@@ -165,7 +177,7 @@ export function refreshControlNode(node: DesignNode, dataSchema?: unknown, messa
   const width = WIDTHS[info.kind] ?? DEFAULT_WIDTH;
   const { children, height } = (PREVIEWS[info.kind] ?? previewInput)(info, width);
   const hasHelp = Boolean(info.description) && info.kind !== "checkbox" && info.kind !== "switch";
-  if (hasHelp) children.push(textNode("Help", info.description, 0, height + 3, width, 14, { fontSize: 11, textColor: "#8A93A0" }));
+  if (hasHelp) children.push(textNode("Help", info.description, 0, height + 3, width, 14, { fontSize: 11, textColor: "#6E7680" }));
   node.w = width;
   node.h = Math.max(24, height + (hasHelp ? 17 : 0));
   node.children = children;

@@ -2,10 +2,10 @@
 :root {
   color-scheme: light;
 
-  --color-accent: #4F6BF0;
+  --color-accent: #4661E0;
   --color-ink: #1B1B1A;
   --color-line: #DCD9D0;
-  --color-muted: #85827A;
+  --color-muted: #6E6B64;
   --color-paper: #FAF9F6;
 
   --text-h1: 1.625rem;

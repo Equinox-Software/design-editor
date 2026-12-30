@@ -4,11 +4,11 @@
 
 name "egui app"
 
-token accent #4F6BF0
+token accent #4661E0
 token bg #F5F5F3
 token ink #1B1B1A
 token line #DCD9D0
-token muted #85827A
+token muted #6E6B64
 token panel #FFFFFF
 
 frame "Main window" 60 60 720 480 {

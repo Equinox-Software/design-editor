@@ -4,8 +4,6 @@ import { join } from "node:path";
 const PATH = join(import.meta.dir, "known.json");
 
 interface Known {
-  /** Findings of `slate check` in a sample, counted by kind. */
-  sampleFindings: Record<string, Record<string, number>>;
   /** Texts for people in the code of a file instead of in `messages/`. */
   literalTexts: Record<string, number>;
   /** Messages that no code shows. */

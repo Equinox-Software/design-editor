@@ -50,127 +50,131 @@ frame "Settings" 0 0 980 720 {
       color @muted
     }
   }
-  text "Profile" 290 32 420 36 {
-    size 28 700
-    color @ink
-  }
-  text "Manage how you appear to teammates and customers." 290 76 560 22 {
-    size 14
-    color @muted
-  }
-  frame "Profile card" 290 112 640 300 {
-    fill @surface
-    radius 14
-    border @line 1
-    frame "Avatar" 24 24 64 64 {
-      fill @soft
-      radius 32
-      text "AK" 0 20 64 24 {
-        size 18 700
-        color @accent
-        align center
-      }
-    }
-    text "Profile photo" 104 28 300 22 {
-      size 14 600
+  frame "Content" 250 0 730 720 {
+    fill none
+    radius 0
+    text "Profile" 40 32 420 36 {
+      size 28 700
       color @ink
     }
-    text "PNG or JPG, up to 2 MB." 104 54 300 18 {
-      size 12
+    text "Manage how you appear to teammates and customers." 40 76 560 22 {
+      size 14
       color @muted
     }
-    frame "Upload button" 512 36 104 34 {
+    frame "Profile card" 40 112 640 300 {
       fill @surface
-      radius 8
+      radius 14
       border @line 1
-      text "Upload" 0 8 104 18 {
-        size 12 600
+      frame "Avatar" 24 24 64 64 {
+        fill @soft
+        radius 32
+        text "AK" 0 20 64 24 {
+          size 18 700
+          color @accent
+          align center
+        }
+      }
+      text "Profile photo" 104 28 300 22 {
+        size 14 600
         color @ink
+      }
+      text "PNG or JPG, up to 2 MB." 104 54 300 18 {
+        size 12
+        color @muted
+      }
+      frame "Upload button" 512 36 104 34 {
+        fill @surface
+        radius 8
+        border @line 1
+        text "Upload" 0 8 104 18 {
+          size 12 600
+          color @ink
+          align center
+        }
+      }
+      text "Display name" 24 120 592 18 {
+        size 12 600
+        color @muted
+      }
+      rect "Display name field" 24 144 592 40 {
+        fill @paper
+        border @line 1
+        text "Ada Keller" 12 11 560 18 {
+          size 13
+          color @ink
+        }
+      }
+      text "Email address" 24 204 592 18 {
+        size 12 600
+        color @muted
+      }
+      rect "Email field" 24 228 592 40 {
+        fill @paper
+        border @line 1
+        text "ada@example.com" 12 11 560 18 {
+          size 13
+          color @ink
+        }
+      }
+    }
+    frame "Notifications card" 40 428 640 220 {
+      fill @surface
+      radius 14
+      border @line 1
+      text "Notifications" 24 22 420 24 {
+        size 16 600
+        color @ink
+      }
+      text "Email notifications" 24 72 420 22 {
+        size 13 600
+        color @ink
+      }
+      text "Order updates and mentions from teammates." 24 96 460 18 {
+        size 12
+        color @muted
+      }
+      frame "Email switch" 552 72 52 28 {
+        fill @accent
+        radius 14
+        ellipse "Knob" 26 3 22 22 {
+          fill #FFFFFF
+          radius 0
+        }
+      }
+      rect "Divider" 24 138 592 1 {
+        fill @line
+        radius 0
+      }
+      text "Weekly digest" 24 156 460 22 {
+        size 13 600
+        color @ink
+      }
+      text "A Monday summary of sales and open tasks." 24 180 460 18 {
+        size 12
+        color @muted
+      }
+      frame "Digest switch" 552 156 52 28 {
+        fill @line
+        radius 14
+        ellipse "Knob" 4 3 22 22 {
+          fill #FFFFFF
+          radius 0
+        }
+      }
+    }
+    frame "Save changes button" 498 672 182 40 {
+      fill @accent
+      radius 10
+      text "Save changes" 0 10 182 20 {
+        size 14 600
+        color #FFFFFF
         align center
       }
     }
-    text "Display name" 24 120 592 18 {
-      size 12 600
-      color @muted
-    }
-    rect "Display name field" 24 144 592 40 {
-      fill @paper
-      border @line 1
-      text "Ada Keller" 12 11 560 18 {
-        size 13
-        color @ink
-      }
-    }
-    text "Email address" 24 204 592 18 {
-      size 12 600
-      color @muted
-    }
-    rect "Email field" 24 228 592 40 {
-      fill @paper
-      border @line 1
-      text "ada@example.com" 12 11 560 18 {
-        size 13
-        color @ink
-      }
-    }
-  }
-  frame "Notifications card" 290 428 640 220 {
-    fill @surface
-    radius 14
-    border @line 1
-    text "Notifications" 24 22 420 24 {
-      size 16 600
-      color @ink
-    }
-    text "Email notifications" 24 72 420 22 {
+    text "Cancel" 430 686 52 20 {
       size 13 600
-      color @ink
-    }
-    text "Order updates and mentions from teammates." 24 96 460 18 {
-      size 12
       color @muted
+      align right
     }
-    frame "Email switch" 552 72 52 28 {
-      fill @accent
-      radius 14
-      ellipse "Knob" 26 3 22 22 {
-        fill #FFFFFF
-        radius 0
-      }
-    }
-    rect "Divider" 24 138 592 1 {
-      fill @line
-      radius 0
-    }
-    text "Weekly digest" 24 156 460 22 {
-      size 13 600
-      color @ink
-    }
-    text "A Monday summary of sales and open tasks." 24 180 460 18 {
-      size 12
-      color @muted
-    }
-    frame "Digest switch" 552 156 52 28 {
-      fill @line
-      radius 14
-      ellipse "Knob" 4 3 22 22 {
-        fill #FFFFFF
-        radius 0
-      }
-    }
-  }
-  frame "Save changes button" 748 672 182 40 {
-    fill @accent
-    radius 10
-    text "Save changes" 0 10 182 20 {
-      size 14 600
-      color #FFFFFF
-      align center
-    }
-  }
-  text "Cancel" 680 686 52 20 {
-    size 13 600
-    color @muted
-    align right
   }
 }

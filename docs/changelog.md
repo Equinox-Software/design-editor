@@ -10,6 +10,12 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 - **Nothing gets lost in a file** - a misspelled property, or one of a newer Slate, stays in the file instead of vanishing with the
   next save. The checks, `slate check`, `slate fmt` and the answers for agents name its line and the property that was
   probably meant.
+- **Checks to try out** - a new template with one mistake of each kind, to see what the design checks find.
+
+### Changed
+
+- **Clean examples** - the example design and all other templates pass every check, so a badge at the checks means something. Forms
+  that Slate draws have readable hints as well.
 
 ### Fixed
 
