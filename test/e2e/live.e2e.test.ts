@@ -54,9 +54,7 @@ function answer(request: Request): Response {
   if (pathname === "/enter")
     return new Response(null, { status: 302, headers: { location: isKnown ? "/shop/first" : "/enter", "set-cookie": "session=1; Path=/; HttpOnly" } });
   if (pathname === "/leave")
-    return new Response(`<body><script>location.href = "http://127.0.0.1:${app.port}/shop/first"</script></body>`, {
-      headers: { "content-type": "text/html" },
-    });
+    return new Response(`<body><script>location.href = "http://127.0.0.1:${app.port}/shop/first"</script></body>`, { headers: { "content-type": "text/html" } });
   return new Response(PAGES[pathname] ?? "", { headers: { "content-type": "text/html", "set-cookie": "session=1; Path=/" } });
 }
 
@@ -130,5 +128,25 @@ describe.skipIf(!binary)("the live view in a browser", () => {
     expect(await page.evaluate(`${APP}.location.pathname`)).toBe("/shop/first");
     await openLive("/shop/based");
     expect(await page.evaluate(`${APP}.chunk`)).toBe("loaded");
+  });
+
+  test("the frame of the picked element follows it", async () => {
+    PAGES["/shop/pick"] = `<body style="margin:0"><div id="list" style="height:200px;overflow:auto"><p id="row" style="margin:100px 0 900px;width:80px;height:20px">Row</p></div></body>`;
+    await openLive("/shop/pick");
+    await page.evaluate(`${APP}.document.querySelector("#row").click()`);
+    const isFramed = `(() => {
+      const frame = [...${APP}.document.documentElement.children].find((element) => element.style.border.includes("rgb(232, 89, 12)")).getBoundingClientRect();
+      const row = ${APP}.document.querySelector("#row").getBoundingClientRect();
+      return frame.y === row.y && frame.width === row.width;
+    })()`;
+    expect(await page.evaluate(isFramed)).toBe(true);
+    await page.evaluate(`${APP}.document.querySelector("#list").scrollTop = 40`);
+    await page.until(isFramed, 2000);
+    await page.evaluate(`(() => {
+      const width = document.querySelector('[data-prop="width"] input');
+      width.value = "140px";
+      width.dispatchEvent(new Event("input"));
+    })()`);
+    await page.until(isFramed, 2000);
   });
 });

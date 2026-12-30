@@ -207,6 +207,7 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
     } else {
       style.setProperty(prop, value, "important");
     }
+    onReposition();
     emitOverrides(overrides());
   };
 
@@ -219,6 +220,7 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
       props.delete(prop);
       if (props.size === 0) changes.delete(element);
     }
+    onReposition();
     emitOverrides(overrides());
   };
 
@@ -227,6 +229,7 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
       for (const [prop, change] of props) restore(element, prop, change);
     }
     changes.clear();
+    onReposition();
     emitOverrides([]);
   };
 
@@ -395,6 +398,7 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
   doc.addEventListener("pointerleave", onLeave, true);
   doc.addEventListener("click", onClick, true);
   win.addEventListener("resize", onReposition);
+  doc.addEventListener("scroll", onReposition, true);
 
   const onMessage = (event: MessageEvent): void => {
     if (!canPost || event.source !== win.parent) return;
@@ -431,6 +435,7 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
       doc.removeEventListener("pointerleave", onLeave, true);
       doc.removeEventListener("click", onClick, true);
       win.removeEventListener("resize", onReposition);
+      doc.removeEventListener("scroll", onReposition, true);
       if (canPost) win.removeEventListener("message", onMessage);
       clearDots();
       doc.removeEventListener("pointerdown", onDotsDown, true);
