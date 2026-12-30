@@ -8,7 +8,7 @@ export interface LiveClientHandlers {
   onReady(via: "direct" | "bridge"): void;
   onSelect(info: LiveElementInfo | null, styles: Record<string, string>, overrides: LiveOverride[]): void;
   onOverrides(overrides: LiveOverride[]): void;
-  onCapture?(page: unknown): void;
+  onCapture(page: unknown): void;
 }
 
 export interface LiveClient {
@@ -42,7 +42,7 @@ export function createDirectClient(
     applyStyle: (prop, value) => bridge.applyStyle(prop, value),
     clearStyle: (prop, selector) => bridge.clearStyle(prop, selector),
     reset: () => bridge.reset(),
-    capture: (isWhole) => handlers.onCapture?.({ ...bridge.capture(isWhole), url: shownUrl() ?? undefined }),
+    capture: (isWhole) => handlers.onCapture({ ...bridge.capture(isWhole), url: shownUrl() ?? undefined }),
     dots: (enabled) => bridge.dots(enabled),
     destroy: () => {
       try {
@@ -65,7 +65,7 @@ export function createBridgeClient(frame: HTMLIFrameElement, win: Window, handle
     if (data.type === "ready") handlers.onReady("bridge");
     else if (data.type === "selected") handlers.onSelect(data.info, data.styles, data.overrides);
     else if (data.type === "overrides") handlers.onOverrides(data.overrides);
-    else if (data.type === "captured") handlers.onCapture?.(data.page);
+    else if (data.type === "captured") handlers.onCapture(data.page);
   };
   win.addEventListener("message", listener);
   send({ channel: LIVE_CHANNEL, type: "hello" });
