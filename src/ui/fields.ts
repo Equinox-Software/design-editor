@@ -1,9 +1,8 @@
 // Labelled inputs, as the inspector and other panels show them.
 
 import { m } from "../paraglide/messages.js";
-import { CHECKBOX_FIELD, FIELD, SEGMENTS } from "./classes.ts";
+import { CHECKBOX_FIELD, FIELD } from "./classes.ts";
 import { button, el, option } from "./dom.ts";
-import { type Glyph, showGlyph } from "./glyphs.ts";
 import { makeAdjustable } from "./number-input.ts";
 
 /** Two fields side by side. */
@@ -124,26 +123,6 @@ export function labeledSelect(label: string, options: Array<[string, string]>, v
   const field = selectField(label, options, value, onChange);
   field.prepend(el("span", "", label));
   return field;
-}
-
-export interface Choice<T extends string> {
-  value: T;
-  label: string;
-  icon?: Glyph;
-}
-
-/** A few choices side by side, as words or as icons. */
-export function segmented<T extends string>(name: string, choices: ReadonlyArray<Choice<T>>, value: T, onChange: (value: T) => void): HTMLElement {
-  const group = el("div", SEGMENTS);
-  group.setAttribute("role", "group");
-  group.setAttribute("aria-label", name);
-  for (const choice of choices) {
-    const node = button(choice.value === value ? "active" : "", choice.icon ? "" : choice.label, () => onChange(choice.value));
-    if (choice.icon) showGlyph(node, choice.icon, choice.label);
-    node.setAttribute("aria-pressed", String(choice.value === value));
-    group.append(node);
-  }
-  return group;
 }
 
 export const ghostButton = (label: string, title: string, run: () => void): HTMLButtonElement => button("btn btn-outline btn-sm", label, run, title);

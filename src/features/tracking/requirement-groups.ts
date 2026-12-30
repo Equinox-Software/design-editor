@@ -4,9 +4,9 @@ import type { Editor } from "../../core/editing/state.ts";
 import { isUngrouped } from "../../core/flow/requirements.ts";
 import { type Coverage, coverageOf, groupItems, type Reference, type TrackedGroup, type TrackedItem } from "../../core/flow/tracking.ts";
 import { m } from "../../paraglide/messages.js";
-import { SEGMENTS } from "../../ui/classes.ts";
-import { button, el } from "../../ui/dom.ts";
+import { el } from "../../ui/dom.ts";
 import { emptyState } from "../../ui/empty.ts";
+import { segments } from "../../ui/segments.ts";
 import { skeleton } from "../../ui/skeleton.ts";
 import { COUNT, FOLD, FOLD_NAME, FOLD_ROWS, FOLD_TITLE, REMARK } from "./looks.ts";
 import type { RequirementEditor } from "./requirement-editor.ts";
@@ -133,18 +133,11 @@ export function createRequirementGroups(
   };
 
   const filterButtons = (): HTMLElement => {
-    const buttons = el("div", SEGMENTS);
-    buttons.setAttribute("role", "group");
-    buttons.setAttribute("aria-label", m.req_show());
-    for (const [id, label] of FILTERS) {
-      const choice = button(filter === id ? "active" : "", label(), () => {
-        filter = id;
-        redraw();
-      });
-      choice.setAttribute("aria-pressed", String(filter === id));
-      buttons.append(choice);
-    }
-    return buttons;
+    const options = FILTERS.map(([id, label]) => ({ id, label: label() }));
+    return segments(m.req_show(), options, filter, (id) => {
+      filter = id;
+      redraw();
+    }).element;
   };
 
   const searchField = (): HTMLElement => {

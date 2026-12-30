@@ -4,8 +4,9 @@ import type { DesignNode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { m } from "../../paraglide/messages.js";
 import { colorField } from "../../ui/color-field.ts";
-import { fieldPair, ghostButton, inRange, numberField, segmented, selectField, stepInput, textField } from "../../ui/fields.ts";
+import { fieldPair, ghostButton, inRange, numberField, selectField, stepInput, textField } from "../../ui/fields.ts";
 import { section } from "../../ui/section.ts";
+import { segments } from "../../ui/segments.ts";
 import { setsSelected, updateSelected } from "./selection.ts";
 import { runsEditor } from "./text-runs.ts";
 
@@ -88,16 +89,16 @@ const letterSpacingField = (editor: Editor, node: DesignNode): HTMLElement =>
   );
 
 const alignField = (editor: Editor, node: DesignNode): HTMLElement =>
-  segmented(
+  segments(
     m.inspector_text_align(),
     [
-      { value: "left", label: m.inspector_text_left(), icon: "text-left" },
-      { value: "center", label: m.inspector_text_center(), icon: "text-center" },
-      { value: "right", label: m.inspector_text_right(), icon: "text-right" },
+      { id: "left", label: m.inspector_text_left(), icon: "text-left" },
+      { id: "center", label: m.inspector_text_center(), icon: "text-center" },
+      { id: "right", label: m.inspector_text_right(), icon: "text-right" },
     ],
     node.align,
     setsSelected(editor, (target, value) => void (target.align = value)),
-  );
+  ).element;
 
 const richTextButton = (editor: Editor): HTMLElement =>
   ghostButton(m.inspector_rich_text(), m.inspector_rich_text_title(), () => updateSelected(editor, (target) => void (target.runs = [{ text: target.text }])));

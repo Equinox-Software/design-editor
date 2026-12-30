@@ -181,7 +181,6 @@ describe("borders", () => {
       "src/core/design/fonts.ts",
       "src/core/icons/icons.ts",
       "src/features/docs/docs.ts",
-      "src/features/document/document-view.ts",
       "src/features/live/live-proxy.ts",
     ]);
   });

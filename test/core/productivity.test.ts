@@ -9,7 +9,7 @@ import { Editor } from "../../src/core/editing/state.ts";
 import { copyStyle, pasteStyle } from "../../src/core/editing/style-clipboard.ts";
 import { hideOthers, setLayersLocked, showAllLayers } from "../../src/core/editing/structure.ts";
 import { inferActionLabel } from "../../src/core/editing/history.ts";
-import { DOCUMENT_PRESETS, presetChoice } from "../../src/features/document/document-view.ts";
+import { DOCUMENT_PRESETS, presetChoice } from "../../src/features/document/document-choice.ts";
 import { hitTest } from "../../src/core/geometry/hit-test.ts";
 import { applyCheckFix } from "../../src/core/checks/check-fix.ts";
 

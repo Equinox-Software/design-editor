@@ -3,8 +3,9 @@
 import { clipsContent, type DesignNode, type StackAlign, type StackJustify } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { el } from "../../ui/dom.ts";
-import { checkboxField, inRange, labeledSelect, numberField, segmented } from "../../ui/fields.ts";
+import { checkboxField, inRange, labeledSelect, numberField } from "../../ui/fields.ts";
 import { section } from "../../ui/section.ts";
+import { segments } from "../../ui/segments.ts";
 import { updateSelected } from "./selection.ts";
 import { m } from "../../paraglide/messages.js";
 import { findNode } from "../../core/design/tree.ts";
@@ -27,16 +28,16 @@ export function renderLayoutInspector(editor: Editor, container: HTMLElement, no
       if (value === "column") delete target.stack.wrap;
     });
   layoutSection.append(
-    segmented(
+    segments(
       m.inspector_direction(),
       [
-        { value: "none", label: m.inspector_direction_free() },
-        { value: "row", label: m.inspector_direction_row() },
-        { value: "column", label: m.inspector_direction_column() },
+        { id: "none", label: m.inspector_direction_free() },
+        { id: "row", label: m.inspector_direction_row() },
+        { id: "column", label: m.inspector_direction_column() },
       ],
       node.stack?.dir ?? "none",
       setDirection,
-    ),
+    ).element,
   );
   if (node.stack) renderStack(editor, layoutSection, node.stack);
   layoutSection.appendChild(
