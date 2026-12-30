@@ -1,13 +1,20 @@
 // The design checks: computed once per change, and summed up on the button in the corner.
 
 import { designChecks, type CheckFinding } from "../core/checks.ts";
+import { LARGE_DESIGN_LAYERS } from "../core/large-file.ts";
+import type { DesignDoc } from "../core/model.ts";
 import type { Editor } from "../core/state.ts";
 import { browserLineCounter } from "../canvas/preview.ts";
 import { $ } from "./page.ts";
 import { m } from "./i18n.ts";
 
+/** How long a large design rests before it is checked again. */
+const REST_MS = 300;
+
 export interface Checks {
   findings(): CheckFinding[];
+  /** What is known without holding up a change: the last findings until a large design rests, none of another design. */
+  known(): CheckFinding[];
   /** Keeps the button's color, symbol and count in step with the design. */
   renderButton(): void;
 }
@@ -20,37 +27,65 @@ function summaryOf(errors: number, warnings: number): string {
   });
 }
 
-export function createChecks(editor: Editor): Checks {
+/** `checkedLater` is called when findings come after the change they belong to was painted. */
+export function createChecks(editor: Editor, checkedLater: () => void = () => {}): Checks {
   const button = $<HTMLButtonElement>("#checks-open");
   const badge = button.querySelector<HTMLElement>(".checks-badge")!;
   const countLines = browserLineCounter();
   let revision = -1;
   let cache: CheckFinding[] = [];
   let shown: CheckFinding[] | null = null;
+  let checkedDoc: DesignDoc | null = null;
+  let awaited = -1;
+  let restTimer = 0;
 
   const findings = (): CheckFinding[] => {
     const waitsForRelease = editor.isPending() && revision !== -1;
     if (revision !== editor.docRevision && !waitsForRelease) {
       revision = editor.docRevision;
+      checkedDoc = editor.doc;
       cache = designChecks(editor.doc, countLines, editor.layout());
     }
     return cache;
   };
 
+  const isWaiting = (): boolean => revision !== -1 && revision !== editor.docRevision && (editor.isPending() || editor.layout().size >= LARGE_DESIGN_LAYERS);
+
+  const checkAfterRest = (): void => {
+    if (awaited === editor.docRevision) return;
+    awaited = editor.docRevision;
+    window.clearTimeout(restTimer);
+    restTimer = window.setTimeout(() => {
+      awaited = -1;
+      // The end of a drag starts the wait again.
+      if (editor.isPending()) return;
+      findings();
+      renderButton();
+      checkedLater();
+    }, REST_MS);
+  };
+
+  const renderButton = (): void => {
+    if (isWaiting()) {
+      checkAfterRest();
+      return;
+    }
+    const all = findings();
+    if (all === shown) return;
+    shown = all;
+    const errors = all.filter((finding) => finding.severity === "error").length;
+    const warnings = all.length - errors;
+    button.dataset.status = errors > 0 ? "errors" : warnings > 0 ? "warnings" : "ok";
+    button.dataset.count = String(all.length);
+    badge.textContent = all.length > 99 ? "99+" : String(all.length);
+    const summary = summaryOf(errors, warnings);
+    button.setAttribute("aria-label", summary);
+    button.title = summary;
+  };
+
   return {
     findings,
-    renderButton() {
-      const all = findings();
-      if (all === shown) return;
-      shown = all;
-      const errors = all.filter((finding) => finding.severity === "error").length;
-      const warnings = all.length - errors;
-      button.dataset.status = errors > 0 ? "errors" : warnings > 0 ? "warnings" : "ok";
-      button.dataset.count = String(all.length);
-      badge.textContent = all.length > 99 ? "99+" : String(all.length);
-      const summary = summaryOf(errors, warnings);
-      button.setAttribute("aria-label", summary);
-      button.title = summary;
-    },
+    known: () => (isWaiting() ? (checkedDoc === editor.doc ? cache : []) : findings()),
+    renderButton,
   };
 }

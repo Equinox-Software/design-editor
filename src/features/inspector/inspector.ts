@@ -81,13 +81,21 @@ export interface InspectorOptions {
   framework?: Framework;
   /** What to improve about the layer, shown above its settings. */
   issues?: (id: string) => HTMLElement | null;
+  /** Differs when `issues` has something else to show. */
+  issuesKey?: string;
 }
 
-export function renderInspector(editor: Editor, container: HTMLElement, { framework = "mui", issues }: InspectorOptions = {}): void {
+export function renderInspector(editor: Editor, container: HTMLElement, { framework = "mui", issues, issuesKey = "" }: InspectorOptions = {}): void {
   const ids = editor.selectedIds();
   const node = ids.length === 1 ? (editor.layout().get(ids[0])?.node ?? findNode(editor.doc.root, ids[0])) : null;
   const iconRevision = node?.type === "icon" ? icons.revision : 0;
-  if (!stale(container, `${editor.docRevision}:${selectionKey(editor)}:${editor.cropId ?? ""}:${iconRevision}:${editor.trackedRevision}:${framework}`, editor))
+  if (
+    !stale(
+      container,
+      `${editor.docRevision}:${selectionKey(editor)}:${editor.cropId ?? ""}:${iconRevision}:${editor.trackedRevision}:${framework}:${issuesKey}`,
+      editor,
+    )
+  )
     return;
   const { scrollTop } = container;
   const isSame = container.dataset.shows === selectionKey(editor);

@@ -55,6 +55,7 @@ import { greetWithNews, type News, readNews, showWhatsNew } from "./app/whats-ne
 import { renderCanvas, type CanvasRefs } from "./canvas/canvas.ts";
 import { attachInteractions } from "./canvas/interaction.ts";
 import { loadDevices } from "./core/devices.ts";
+import type { CheckFinding } from "./core/checks.ts";
 import { focusRings, focusStops } from "./core/accessibility-preview.ts";
 import { addScreen } from "./core/flow.ts";
 import { loadOwnFont } from "./core/fonts.ts";
@@ -126,13 +127,12 @@ const fixFindings = (fixes: readonly LayerFix[], label: string): void => {
   }, label);
   if (isFixed) toast(label, "success");
 };
-const issuesOfLayer = (id: string): HTMLElement | null =>
-  layerIssues(
-    editor.doc,
-    checks.findings().filter((finding) => finding.nodeId === id),
-    fixFindings,
-  );
-const sidePanels = createSidePanels(editor, stage, () => ({ framework: looks.framework(), issues: issuesOfLayer }));
+const findingsOf = (id: string): CheckFinding[] => checks.known().filter((finding) => finding.nodeId === id);
+const sidePanels = createSidePanels(editor, stage, () => ({
+  framework: looks.framework(),
+  issues: (id) => layerIssues(editor.doc, findingsOf(id), fixFindings),
+  issuesKey: JSON.stringify(editor.selectedIds().slice(0, 1).flatMap(findingsOf)),
+}));
 const largeFile = createLargeFileNotice(
   editor,
   stage,
@@ -149,7 +149,7 @@ const largeFile = createLargeFileNotice(
 );
 const renderComments = createCommentsPanel(editor, viewport, canvas.overlay);
 const historyPanel = createHistoryPanel(editor);
-const checks = createChecks(editor);
+const checks = createChecks(editor, sidePanels.render);
 const clipboard = createClipboard(editor, viewport);
 const selectionToolbar = createSelectionToolbar(editor, viewport);
 const insertion = createInsertion(editor, camera, views);
