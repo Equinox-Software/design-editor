@@ -1,8 +1,22 @@
 // Finds the classes, superclasses and methods the code of a page refers to.
 
-import { fits } from "./calls.ts";
-import type { ClassDecl, MethodDecl } from "./parser.ts";
-import { type ClassInfo, type JavaSources, type Value, type WidgetKind, WIDGETS } from "./widgets.ts";
+import type { ClassDecl, MethodDecl } from "../parse/syntax.ts";
+import { type WidgetKind, WIDGETS } from "../widgets.ts";
+import type { JavaSources } from "./sources.ts";
+import { type ClassInfo, Lambda, Obj, type Value } from "./values.ts";
+
+/** The last part of a qualified name. */
+export const simpleName = (name: string): string => name.slice(name.lastIndexOf(".") + 1);
+
+/** How well a value suits the type of a parameter; below zero not at all. */
+function fits(type: string, value: Value): number {
+  if (typeof value === "string") return type === "String" ? 2 : /^(int|boolean|long)$/.test(type) ? -1 : 0;
+  if (typeof value === "boolean") return type.toLowerCase() === "boolean" ? 2 : type === "int" || type === "String" ? -1 : 0;
+  if (typeof value === "number") return /^(int|long|Integer|float|double|BigDecimal)$/.test(type) ? 2 : type === "String" || type === "boolean" ? -1 : 0;
+  if (value instanceof Lambda) return /^(int|boolean|long|float|double|String|Integer|Color|Point)$/.test(type) ? -1 : 1;
+  if (value instanceof Obj) return value.cls.decl.name === simpleName(type) ? 2 : 0;
+  return 0;
+}
 
 export class JavaClasses {
   private readonly known = new Map<string, ClassInfo | null>();
@@ -15,7 +29,7 @@ export class JavaClasses {
     const known = this.known.get(name);
     if (known !== undefined) return known;
     this.known.set(name, null);
-    const simple = name.slice(name.lastIndexOf(".") + 1);
+    const simple = simpleName(name);
     const file = this.sources.load(name);
     let info: ClassInfo | null = null;
     if (file) {
@@ -78,7 +92,7 @@ export class JavaClasses {
 
   widgetKind(cls: ClassInfo): WidgetKind | null {
     const { base } = this.lineage(cls);
-    return base ? (WIDGETS[base.slice(base.lastIndexOf(".") + 1)] ?? null) : null;
+    return base ? (WIDGETS[simpleName(base)] ?? null) : null;
   }
 
   /** Whether a class is a page people can open. */

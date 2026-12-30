@@ -13,7 +13,8 @@ import { createDoc, type DesignDoc, type DesignNode } from "../src/core/design/m
 import { JavaProject, PAGE_CLASS } from "./java/java-project.ts";
 import { isMessageFile, mergeMessageFiles, messagesLanguage, type Messages } from "../src/core/format/i18n.ts";
 import { PHONE, type Picture, type ScreenSize } from "./java/widgets.ts";
-import { DEFAULT_LOOK, drawPage, type AppLook, type StoredPicture } from "./java/swt-layout.ts";
+import { drawPage } from "./java/draw/draw-page.ts";
+import { type AppLook, DEFAULT_LOOK, type StoredPicture } from "./java/draw/shapes.ts";
 
 export interface CodeScreen {
   /** Stable within the codebase: class name, ui schema path, or file#Component. */

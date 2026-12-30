@@ -150,6 +150,11 @@ from one folder to the next in the same way:
 | `workspace/tools/`     | Finding and installing Git and LaTeX.                                                          |
 | `workspace/document/`  | Typesetting the PDF.                                                                           |
 
+`codebase/java/` runs the code that builds a page instead of guessing at it: `parse/` reads Java into a syntax tree,
+`run/` executes it and records the widgets, and `draw/` lays them out the way SWT does and turns them into layers.
+The parts of the interpreter share one `Machine` (`run/machine.ts`), which holds the page being built and runs the next
+piece of code. A call on a widget is an entry in `run/widget-calls.ts`, one on a class of the libraries in `run/library.ts`.
+
 A server file holds the routes of one area: `createRouter` in `server/router.ts` takes a table from method and
 path to a handler, together with who may ask. The handler reads the request and calls `workspace/`.
 

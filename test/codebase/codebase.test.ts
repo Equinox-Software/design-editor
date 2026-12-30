@@ -2,10 +2,11 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parseJava } from "../../codebase/java/parser.ts";
-import { mergeBundles, parseProperties, registeredPages } from "../../codebase/java/java-project.ts";
+import { registeredPages } from "../../codebase/java/java-project.ts";
+import { parseJava } from "../../codebase/java/parse/parser.ts";
 import { arrangeScreens, Codebase, schemaFor } from "../../codebase/scan.ts";
 import { createNode, walkNodes, type DesignNode } from "../../src/core/design/model.ts";
+import { mergeMessageFiles, parseProperties } from "../../src/core/format/i18n.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 
@@ -334,7 +335,7 @@ describe("java sources", () => {
 
   test("the wanted language wins over the default texts", () => {
     const files: Record<string, string> = { "m.properties": "a=1\nb=2", "m_de.properties": "a=eins", "m_fr.properties": "a=un" };
-    expect(mergeBundles(Object.keys(files), "de", (path) => files[path])).toEqual({ a: "eins", b: "2" });
+    expect(mergeMessageFiles(Object.keys(files), "de", (path) => files[path])).toEqual({ a: "eins", b: "2" });
   });
 
   test("pages registered in an activator are found by the constant of their id", () => {

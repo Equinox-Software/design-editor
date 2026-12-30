@@ -1,7 +1,25 @@
 // What the classes of the Java, SWT and JFace libraries do, as far as a page shows it.
 
-import { formatText, isNull, negate, shown, stringUtils } from "./calls.ts";
-import { Bundle, gridData, hex, isTagged, layoutOf, SWT, Unknown, UNWRAPS, type Value } from "./widgets.ts";
+import { SWT } from "../swt.ts";
+import { gridData, layoutOf } from "../widgets.ts";
+import { isNull, negate } from "./operators.ts";
+import { formatText, stringUtils } from "./text-calls.ts";
+import { Bundle, isTagged, shown, Unknown, type Value } from "./values.ts";
+
+/** Getters that only unwrap what they are called on. */
+export const UNWRAPS =
+  /^(getValue|get|toString|orElse|intValue|trim|concat|stripTrailingZeros|toPlainString|toUpperCase|toLowerCase|getInstance|getModel|name|formatted)$/;
+
+const hex = (parts: number[]): string =>
+  `#${parts
+    .slice(0, 3)
+    .map((part) =>
+      Math.max(0, Math.min(255, Math.round(part)))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")
+    .toUpperCase()}`;
 
 /** A new object of a library class; null for a class nothing is known about. */
 export function libraryObject(type: string, args: Value[]): Value {

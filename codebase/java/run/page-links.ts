@@ -1,9 +1,9 @@
 // Finds the pages a tap leads to.
 
-import { lastName } from "./calls.ts";
+import { type Expr, lastName } from "../parse/syntax.ts";
 import type { JavaClasses } from "./classes.ts";
-import type { Expr } from "./parser.ts";
-import { type ClassInfo, type JavaSources, Lambda, Obj, type Scope, type Value } from "./widgets.ts";
+import type { JavaSources } from "./sources.ts";
+import { type ClassInfo, Lambda, Obj, type Scope, type Value } from "./values.ts";
 
 /** Pages whose class is named by the code a tap runs, followed through the page and its business objects. */
 export function linkedPages(classes: JavaClasses, sources: JavaSources, listener: Value): string[] {

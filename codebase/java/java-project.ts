@@ -4,13 +4,14 @@
 
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { parseJava, type JavaFile } from "./parser.ts";
-import { JavaUi } from "./java-ui.ts";
-import { PHONE, type JavaSources, type PageResult, type ScreenSize } from "./widgets.ts";
-import { naturalSize } from "./swt-layout.ts";
-import { mergeMessageFiles, parseProperties } from "../../src/core/format/i18n.ts";
-
-export { parseProperties };
+import { naturalSize } from "./draw/measure.ts";
+import { parseJava } from "./parse/parser.ts";
+import type { JavaFile } from "./parse/syntax.ts";
+import { simpleName } from "./run/classes.ts";
+import { JavaUi } from "./run/java-ui.ts";
+import type { JavaSources } from "./run/sources.ts";
+import { PHONE, type PageResult, type ScreenSize } from "./widgets.ts";
+import { mergeMessageFiles } from "../../src/core/format/i18n.ts";
 
 export interface JavaPage {
   /** Fully qualified class name. */
@@ -21,11 +22,6 @@ export interface JavaPage {
 }
 
 const LANGUAGE_SUFFIX = /_([a-z]{2})(?:_[A-Z]{2})?(?=\.properties$|$)/;
-
-/** Texts of the default bundle with those of the language on top. */
-export function mergeBundles(paths: string[], language: string, read: (path: string) => string): Record<string, string> {
-  return mergeMessageFiles(paths, language, read);
-}
 
 /** The path of a source below its root folder, e.g. "com/acme/Page" for "app/src/main/java/com/acme/Page.java". */
 const classPath = (file: string): string => {
@@ -118,7 +114,7 @@ export class JavaProject implements JavaSources {
 
   messages(bundle: string): Record<string, string> | null {
     const paths = this.bundles.get(bundle);
-    return paths ? mergeBundles(paths, this.language, (path) => this.read(path)) : null;
+    return paths ? mergeMessageFiles(paths, this.language, (path) => this.read(path)) : null;
   }
 
   private registered: Map<string, string> | null = null;
@@ -136,12 +132,12 @@ export class JavaProject implements JavaSources {
     const wanted = new Set(this.candidates);
     const pages: JavaPage[] = [];
     for (const [id, file] of this.files) {
-      if (wanted.has(file) && this.uiFor(PHONE).isPage(id)) pages.push({ id, name: id.slice(id.lastIndexOf(".") + 1), file });
+      if (wanted.has(file) && this.uiFor(PHONE).isPage(id)) pages.push({ id, name: simpleName(id), file });
     }
     return pages.sort((a, b) => a.id.localeCompare(b.id));
   }
 
   render(id: string, screen: ScreenSize = PHONE): PageResult {
-    return this.uiFor(screen).page(id);
+    return this.uiFor(screen).build(id);
   }
 }
