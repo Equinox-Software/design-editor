@@ -208,7 +208,7 @@ class RasterCanvas {
     const x0 = Math.max(0, Math.floor(cx - rx));
     const y0 = Math.max(0, Math.floor(cy - ry));
     const x1 = Math.min(this.width, Math.ceil(cx + rx));
-    const y1 = Math.min(this.height, Math.ceil(cx + ry));
+    const y1 = Math.min(this.height, Math.ceil(cy + ry));
     for (let iy = y0; iy < y1; iy += 1) {
       for (let ix = x0; ix < x1; ix += 1) {
         const nx = (ix + 0.5 - cx) / rx;

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { inflateSync } from "node:zlib";
 import { parseCssColor } from "../../src/exchange/raster-color.ts";
 import { base64Png, renderMockPng, renderScreenPng } from "../../src/exchange/raster.ts";
 import { createDoc, createNode } from "../../src/core/model.ts";
@@ -8,6 +9,11 @@ function pngSize(bytes: Uint8Array): { width: number; height: number } {
   return { width: view.getUint32(16), height: view.getUint32(20) };
 }
 const isPng = (bytes: Uint8Array): boolean => [...bytes.subarray(0, 8)].join(",") === "137,80,78,71,13,10,26,10";
+/** The rows of a picture, each after the byte that names its filter. */
+function readPixels(bytes: Uint8Array): Uint8Array {
+  const start = Buffer.from(bytes).indexOf("IDAT");
+  return inflateSync(bytes.subarray(start + 4, start + 4 + new DataView(bytes.buffer, bytes.byteOffset).getUint32(start - 4)));
+}
 const samePng = (a: Uint8Array, b: Uint8Array): boolean => a.length === b.length && a.every((byte, index) => byte === b[index]);
 
 function screenDoc() {
@@ -139,6 +145,19 @@ describe("raster PNG rendering", () => {
     const spaced = renderScreenPng(make(undefined, 4), { screen: "Home" });
     expect(samePng(normal.png, tall.png)).toBe(false);
     expect(samePng(normal.png, spaced.png)).toBe(false);
+  });
+
+  test("draws the whole border of an ellipse, wherever it is", () => {
+    const drawn = (x: number, y: number): number[] => {
+      const { doc, screen } = screenDoc();
+      screen.children = [createNode("ellipse", { x, y, w: 20, h: 20, fill: "none", border: { color: "#000000", width: 3 } })];
+      const { png, width, height } = renderScreenPng(doc, { screen: "Home" });
+      const pixels = readPixels(png);
+      return Array.from({ length: height }, (_, row) => pixels.subarray(row * (width * 4 + 1) + 1, (row + 1) * (width * 4 + 1)).filter((_, at) => at % 4 === 0))
+        .map((row) => row.filter((red) => red < 128).length)
+        .filter((dark) => dark > 0);
+    };
+    expect(drawn(0, 60)).toEqual(drawn(90, 10));
   });
 
   test("renders rounded shapes, borders, shadows and ellipses without throwing", () => {
