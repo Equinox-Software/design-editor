@@ -69,7 +69,7 @@ export async function prepareAssets(options: { root?: string; out?: string } = {
   if (!client.success) throw new Error(`client build failed\n${client.logs.map(String).join("\n")}`);
   await Bun.write(join(assets, "app.js"), client.outputs[0]);
 
-  const bridge = await Bun.build({ entrypoints: [join(root, "src/features/live/live-bridge-entry.ts")], target: "browser", format: "iife", minify: true });
+  const bridge = await Bun.build({ entrypoints: [join(root, "src/features/live/page/bridge-entry.ts")], target: "browser", format: "iife", minify: true });
   if (!bridge.success) throw new Error(`bridge build failed\n${bridge.logs.map(String).join("\n")}`);
   await Bun.write(join(assets, "bridge.js"), bridge.outputs[0]);
 

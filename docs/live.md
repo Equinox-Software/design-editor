@@ -89,9 +89,14 @@ before you save, share or export the design.
 - `src/features/live/live.ts` - the tab: opening a page and connecting to it.
 - `live-client.ts` next to it talks to the page, `live-styles.ts` shows its
   styles, `live-box.ts` and `live-recorder.ts` take a part of it or a video.
-- `src/features/live/live-bridge.ts` - the in-page bridge: overlays, picking
-  and overrides; `live-bridge-entry.ts` is the served script.
-- `src/features/live/live-capture.ts` - turns a page into layers.
+- `src/features/live/page/` - what runs inside the page. `bridge.ts` puts the overlays,
+  picking (`outline.ts`), styles (`style-changes.ts`) and dots together, and
+  `bridge-entry.ts` is the served script. It imports nothing of the editor
+  but `src/core/` and `src/shared/`.
+- `src/features/live/page/capture/` - measures the page: `capture-page.ts` walks
+  through its elements, with a file each for boxes, texts, fields and pictures.
+- `src/features/live/capture/` - checks what was measured, value by value, and turns
+  it into layers.
 - `server/live-server.ts` - the proxy and the bridge bundle; `live-page.ts` runs in
   a proxied page and leads its requests to the app.
 - `src/shared/live-protocol.ts` - the shared messages and style groups.

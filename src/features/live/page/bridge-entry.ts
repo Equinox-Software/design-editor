@@ -2,7 +2,7 @@
 // editor cannot reach directly. A classic script, so document.currentScript
 // carries the editor origin the page was configured with.
 
-import { installLiveBridge } from "./live-bridge.ts";
+import { installLiveBridge } from "./bridge.ts";
 
 const script = document.currentScript as HTMLScriptElement | null;
 installLiveBridge(window, {

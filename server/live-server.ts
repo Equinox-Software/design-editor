@@ -106,7 +106,7 @@ async function bridgeScript(): Promise<string> {
     return embedded;
   }
   const build = await Bun.build({
-    entrypoints: [join(import.meta.dir, "../src/features/live/live-bridge-entry.ts")],
+    entrypoints: [join(import.meta.dir, "../src/features/live/page/bridge-entry.ts")],
     target: "browser",
     format: "iife",
   });

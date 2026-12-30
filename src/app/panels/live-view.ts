@@ -1,7 +1,7 @@
 // The view of a running app, whose pages can be taken into the design.
 
 import type { Editor } from "../../core/editing/state.ts";
-import { captureIntoDesign } from "../../features/live/live-capture.ts";
+import { captureIntoDesign } from "../../features/live/capture/capture-into-design.ts";
 import { pageMockImage } from "../../features/live/live-shot.ts";
 import { createLiveView as createLive, type LiveView } from "../../features/live/live.ts";
 import { errorMessage } from "../../shared/text.ts";

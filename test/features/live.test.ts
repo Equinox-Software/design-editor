@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import { LIVE_CHANNEL, isLiveCommand, isLiveEvent, isLoopbackHostname, overridesToCss, type LiveOverride } from "../../src/shared/live-protocol.ts";
-import { installLiveBridge, isAllowedBridgeParent, selectorFor } from "../../src/features/live/live-bridge.ts";
+import { installLiveBridge, isAllowedBridgeParent } from "../../src/features/live/page/bridge.ts";
+import { selectorFor } from "../../src/features/live/page/selector.ts";
 import { toHexColor } from "../../src/features/live/live-styles.ts";
 import { normalizeLiveUrl } from "../../src/features/live/live-url.ts";
 import { handleLiveRequest, proxyTarget, rewriteLiveHtml } from "../../server/live-server.ts";

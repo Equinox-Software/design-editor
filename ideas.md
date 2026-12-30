@@ -329,7 +329,7 @@ Ideas of the first list that are built. Their history is in the [changelog](docs
 | Review-only share mode                         | `Copy review link`                                                |
 | Cross-file design systems                      | `use "file"`                                                      |
 | Smarter file merging                           | comparison with single layers to take over, reload from disk      |
-| Higher-fidelity live capture and layer binding | shadows, `::before`, `::after` and selectors in `live-capture.ts` |
+| Higher-fidelity live capture and layer binding | shadows, `::before`, `::after` and selectors from `page/capture/` |
 | React/Tabris source adapters                   | `codebase/react/`, `codebase/java/`                               |
 | Expand the MCP server to full editing          | 29 tools, see [Agents](docs/agents.md)                            |
 | `slate` CLI for CI and agent loops             | `slate.ts`                                                        |

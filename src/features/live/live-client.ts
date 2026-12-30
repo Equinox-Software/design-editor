@@ -2,7 +2,7 @@
 // bridge script it loaded, over postMessage.
 
 import { LIVE_CHANNEL, isLiveEvent, type LiveCommand, type LiveElementInfo, type LiveOverride } from "../../shared/live-protocol.ts";
-import { installLiveBridge } from "./live-bridge.ts";
+import { installLiveBridge } from "./page/bridge.ts";
 
 export interface LiveClientHandlers {
   onReady(via: "direct" | "bridge"): void;

@@ -10,7 +10,7 @@ import { skeleton } from "../../ui/skeleton.ts";
 import { say, type Level } from "../../ui/alert.ts";
 import { isLoopbackHostname, overridesToCss } from "../../shared/live-protocol.ts";
 import { createBoxPicker } from "./live-box.ts";
-import { loadPictures } from "./live-capture.ts";
+import { loadPictures } from "./capture/load-pictures.ts";
 import { createBridgeClient, createDirectClient, type LiveClient, type LiveClientHandlers } from "./live-client.ts";
 import { showBridgeHint } from "./live-hint.ts";
 import { createPageRecorder } from "./live-recorder.ts";

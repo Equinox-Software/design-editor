@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { captureIntoDesign, loadPictures, parseShadow, readColor, screenFromCapture } from "../../src/features/live/live-capture.ts";
+import { captureIntoDesign } from "../../src/features/live/capture/capture-into-design.ts";
+import { screenFromCapture } from "../../src/features/live/capture/captured-screen.ts";
+import { loadPictures } from "../../src/features/live/capture/load-pictures.ts";
+import { parseShadow, readColor } from "../../src/features/live/page/capture/css-values.ts";
 import type { PageCapture } from "../../src/shared/live-protocol.ts";
 import { createDoc, createNode } from "../../src/core/design/model.ts";
 import { findNode } from "../../src/core/design/tree.ts";

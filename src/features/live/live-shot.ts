@@ -2,7 +2,7 @@
 // the measured capture and rendered with the mock image renderer.
 
 import type { DesignDoc, DesignNode } from "../../core/design/model.ts";
-import { screenFromCapture } from "./live-capture.ts";
+import { screenFromCapture } from "./capture/captured-screen.ts";
 import { renderMockImage, type MockImage } from "../../exchange/image/export-image.ts";
 
 export interface CaptureArea {

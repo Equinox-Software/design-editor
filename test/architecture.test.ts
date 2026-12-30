@@ -16,7 +16,7 @@ const ALLOWED: Record<string, string[]> = {
 };
 
 /** What a person, an agent or a page starts. */
-const ENTRIES = ["src/main.ts", "src/app/page-start.ts", "src/features/live/live-bridge-entry.ts", "serve.ts", "slate.ts", "mcp/slate-layout.ts"];
+const ENTRIES = ["src/main.ts", "src/app/page-start.ts", "src/features/live/page/bridge-entry.ts", "serve.ts", "slate.ts", "mcp/slate-layout.ts"];
 
 const files = new Map<string, string>();
 for (const pattern of ["*.ts", "{src,codebase,workspace,mcp,server,cli,scripts,bench,tools,test}/**/*.ts"])
@@ -87,6 +87,14 @@ describe("architecture", () => {
       if (!feature) continue;
       for (const target of targets) if (featureOf(target) && featureOf(target) !== feature) wrong.push(`${file} imports ${target}`);
     }
+    expect(wrong).toEqual([]);
+  });
+
+  test("what runs in a foreign page brings no parts of the editor along", () => {
+    const isAllowed = (target: string): boolean => /^src\/(?:shared|core|features\/live\/page)\//.test(target);
+    const wrong = [...readImports()].flatMap(([file, targets]) =>
+      file.startsWith("src/features/live/page/") ? targets.filter((target) => !isAllowed(target)).map((target) => `${file} imports ${target}`) : [],
+    );
     expect(wrong).toEqual([]);
   });
 
