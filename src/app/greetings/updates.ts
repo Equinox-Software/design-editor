@@ -4,11 +4,24 @@
 import { downloadVersion, readNewest, readNewestChangelog } from "../../api/updates.ts";
 import { itemKeys, parseChangelog, unseenNews } from "../../core/product/changelog.ts";
 import { embeddedAssets } from "../../core/design/embedded.ts";
-import { isNewer, type PublishedVersion, readPublished, type UpdateSource } from "../../core/product/updates.ts";
+import { folderAddress, guessDownloads, isGenuine, newestOf, readableFolder, readPackage } from "../../core/product/update-package.ts";
+import { awaitPackage, readGenuine } from "../../features/updates/await-package.ts";
+import { readApart } from "../../platform/disk-files.ts";
+import { toast } from "../base/toast.ts";
+import {
+  isNewer,
+  PACKAGE_FILE,
+  readPage,
+  readPublished,
+  signedInAddress,
+  type PublishedVersion,
+  type UpdateSource,
+  type Version,
+} from "../../core/product/updates.ts";
 import type { UpdateSettings } from "../../features/settings/update-settings.ts";
 import { openUpdateDialog, updateProblem, versionDate } from "../../features/updates/update-dialog.ts";
 import { arrive, changePage } from "../../features/updates/page-change.ts";
-import { showUpdateNotice, type UpdateNotice } from "../../features/updates/update-notice.ts";
+import { showUpdateNotice, showUpdateReminder, showUpdateWait, type UpdateNotice } from "../../features/updates/update-notice.ts";
 import { brokenVersion, dropPage, keepPage, keptVersion, pageCameUp, readKeptPage } from "../../platform/kept-page.ts";
 import { downloadFile } from "../../platform/rasterize.ts";
 import { button } from "../../ui/dom.ts";
@@ -20,7 +33,9 @@ import type { Preferences } from "../settings/preferences.ts";
 import { readLocal, writeLocal } from "../base/storage.ts";
 
 const KEY = "slate.update";
+const DOWNLOADS = "slate.downloads";
 const DAY = 24 * 60 * 60 * 1000;
+const WEEK = 7 * DAY;
 const HOUR = 60 * 60 * 1000;
 /** The first look waits until the design is on screen. */
 const START_DELAY = 3000;
@@ -70,7 +85,17 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
   let state: "idle" | "checking" | "failed" = "idle";
   let problem = "";
 
-  const newer = (): PublishedVersion | null => (known.newest && isNewer(known.newest, build) && known.newest.commit !== brokenVersion() ? known.newest : null);
+  /** A newer version that is on this computer already. */
+  let onDisk: { version: Version; page: string; changelog: string } | null = null;
+  const { key } = build;
+  if (build.downloads) writeLocal(DOWNLOADS, build.downloads);
+  const ownFolder = new URL(".", location.href).href;
+  const downloads = (): string | null =>
+    folderAddress(preferences.get().downloadFolder) ?? folderAddress(readLocal(DOWNLOADS) ?? "") ?? guessDownloads(location.href);
+
+  const newerPublished = (): PublishedVersion | null =>
+    known.newest && isNewer(known.newest, build) && known.newest.commit !== brokenVersion() ? known.newest : null;
+  const newer = (): Version | null => onDisk?.version ?? newerPublished();
   let notice: { commit: string; card: UpdateNotice } | null = null;
 
   const open = (): void => {
@@ -80,12 +105,20 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
     openUpdateDialog({
       own: build,
       newest,
-      news: readNewestChangelog(source()).then((markdown) => unseenNews(parseChangelog(markdown), itemKeys(parseChangelog(changelog)))),
+      news: (onDisk ? Promise.resolve(onDisk.changelog) : readNewestChangelog(source())).then((markdown) =>
+        unseenNews(parseChangelog(markdown), itemKeys(parseChangelog(changelog))),
+      ),
       update: () => void showNotice(newest).update(),
     });
   };
 
-  const showNotice = (newest: PublishedVersion): UpdateNotice => {
+  const readVersion = async (progress: (share: number) => void): Promise<[Version, string]> => {
+    if (onDisk) return [onDisk.version, onDisk.page];
+    const newest = newerPublished()!;
+    return [newest, await (await downloadVersion(source(), newest, progress)).text()];
+  };
+
+  const showNotice = (newest: Version): UpdateNotice => {
     if (notice?.commit === newest.commit) return notice.card;
     notice?.card.close();
     const card = showUpdateNotice({
@@ -93,10 +126,10 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
       showNews: open,
       problem: updateProblem,
       async update(progress) {
-        const page = await downloadVersion(source(), newest, (share) => progress("download", share));
+        const [version, page] = await readVersion((share) => progress("download", share));
         progress("keep", 0);
         await hooks.keepDesign();
-        await keepPage(newest, await page.text());
+        await keepPage(version, page);
         progress("start", 1);
         await changePage();
       },
@@ -131,8 +164,90 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
     if (newest && known.told !== newest.commit) showNotice(newest);
   };
 
+  /** Keeps a version from disk in mind when it is newer. */
+  const offer = (page: string, version: Version): boolean => {
+    if (!isNewer(version, onDisk?.version ?? build) || version.commit === brokenVersion()) return false;
+    onDisk = { version, page, changelog: readPage(page)?.changelog ?? "" };
+    return true;
+  };
+
+  const fail = (words: string): void => {
+    state = "failed";
+    problem = words;
+    show();
+  };
+
+  const take = async (file: File): Promise<void> => {
+    const text = await file.text();
+    const signed = readPackage(text);
+    const page = signed?.page ?? text;
+    const found = readPage(page);
+    if (!found || (signed && key && !(await isGenuine(signed, key)))) return fail(m.update_trouble_not_slate());
+    if (!offer(page, found.version)) return fail(m.update_trouble_not_newer({ date: versionDate(found.version) }));
+    state = "idle";
+    show();
+    open();
+  };
+
+  /** Something else on this computer may put the newest version beside the page. */
+  const lookBeside = async (): Promise<void> => {
+    if (!key) return;
+    const newest = newestOf(await readGenuine([ownFolder + PACKAGE_FILE], key, readApart));
+    if (!newest) return;
+    remember({ ...known, checkedAt: Date.now() });
+    if (offer(newest.page, newest.version)) tell();
+    show();
+  };
+
+  let waiting: AbortController | null = null;
+  const download = async (address: string): Promise<void> => {
+    const folder = downloads();
+    if (!key) return fail(m.update_trouble_unsigned());
+    if (!folder) return fail(m.update_trouble_folder());
+    state = "checking";
+    show();
+    reminder?.close();
+    reminder = null;
+    waiting = new AbortController();
+    const { signal } = waiting;
+    const card = showUpdateWait({ host: new URL(address).host, cancel: () => waiting?.abort() });
+    const newest = await awaitPackage({
+      own: build,
+      folders: [folder, ownFolder],
+      key,
+      signal,
+      read: readApart,
+      download: () => Object.assign(document.createElement("a"), { href: address, target: "_blank", rel: "noreferrer" }).click(),
+    });
+    state = "idle";
+    if (!signal.aborted) card.close();
+    if (signal.aborted) return show();
+    if (!newest) {
+      toast(m.update_trouble_download(), "warning");
+      return fail(m.update_trouble_download());
+    }
+    remember({ ...known, checkedAt: Date.now(), told: undefined });
+    if (offer(newest.page, newest.version)) tell();
+    else if (!newer()) toast(m.update_state_current(), "success");
+    show();
+  };
+
+  let reminder: Pick<UpdateNotice, "close"> | null = null;
+  const remind = (address: string): void => {
+    if (reminder || notice || state === "checking" || Date.now() - (known.checkedAt || Date.parse(build.date)) < WEEK) return;
+    reminder = showUpdateReminder({
+      check: () => void download(address),
+      dismissed() {
+        reminder = null;
+        remember({ ...known, checkedAt: Date.now() });
+      },
+    });
+  };
+
   const check = async (): Promise<void> => {
     if (state === "checking") return;
+    const address = signedInAddress(source());
+    if (address) return download(address);
     const from = source();
     state = "checking";
     show();
@@ -149,24 +264,42 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
     show();
   };
 
-  const checkWhenDue = (): void => {
-    if (preferences.get().checkUpdates && Date.now() - known.checkedAt >= DAY) void check();
+  const checkWhenDue = async (): Promise<void> => {
+    if (!preferences.get().checkUpdates) return;
+    await lookBeside();
+    const address = signedInAddress(source());
+    if (address) remind(address);
+    else if (Date.now() - known.checkedAt >= DAY) void check();
   };
   arrive();
   pageCameUp(build);
   window.setTimeout(() => {
     tell();
-    checkWhenDue();
+    void checkWhenDue();
   }, START_DELAY);
-  window.setInterval(checkWhenDue, HOUR);
+  window.setInterval(() => void checkWhenDue(), HOUR);
   pill.classList.toggle("hidden", !newer());
 
   return {
     settings() {
       const newest = newer();
       const time = known.checkedAt ? new Date(known.checkedAt).toLocaleString(getLocale(), { dateStyle: "medium", timeStyle: "short" }) : "";
+      const address = signedInAddress(source());
       return {
         version: versionDate(build),
+        signedIn: address
+          ? {
+              host: new URL(address).host,
+              folder: preferences.get().downloadFolder,
+              knownFolder: readableFolder(downloads()),
+              setFolder(downloadFolder) {
+                preferences.change({ ...preferences.get(), downloadFolder });
+                if (state === "failed") state = "idle";
+                show();
+              },
+              take: (file) => void take(file),
+            }
+          : null,
         state: state !== "idle" ? state : newest ? "available" : known.checkedAt ? "current" : "unknown",
         detail: state === "failed" ? problem : newest ? versionDate(newest) : time && m.update_checked_at({ time }),
         original: build.source,
@@ -174,7 +307,11 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
         choose({ url, branch }) {
           preferences.change({ ...preferences.get(), updateUrl: url, updateBranch: branch });
           known = readRemembered(sourceKey(source()));
-          void check();
+          onDisk = null;
+          waiting?.abort();
+          state = "idle";
+          show();
+          if (!signedInAddress(source())) void check();
         },
         check: () => void check(),
         open,

@@ -309,9 +309,12 @@ are set. Create the Vercel project once with `vercel link`, then copy its
 
 ### Updates of the single file
 
-The build writes `version.json` (commit, date, size and SHA-256 of `index.html`) and `changelog.md` beside the page. On every
-push to `main`, CI puts the three files on the branch `web`, which only ever holds the newest build. Pages opened from
-disk read them there. A page looks in the repository it was built from, the remote `origin`; `SLATE_UPDATE_URL` and
+The build writes `version.json` (commit, date, size and SHA-256 of `index.html`) and `changelog.md` beside the page. `bun run publish:web [remote]` builds
+and puts the three files on the branch `web` of a remote, `origin` by default. The branch only ever holds the newest
+build. CI does it on every push to `main`. It also writes
+`slate-update.html`, the same version as one signed file for hosts that ask for a sign-in. The key for it is made on the first run and stays in
+`slate-signing-key.json` in the git folder; `SLATE_SIGNING_KEY` sets another one. Pages only take files signed with the key they were built
+with, so keep it and use the same one on every computer that publishes. `src/platform/disk-files.ts` reads the file in a sandboxed frame. Pages opened from disk read them there. A page looks in the repository it was built from, the remote `origin`; `SLATE_UPDATE_URL` and
 `SLATE_UPDATE_BRANCH` set another one for the build. `src/core/product/updates.ts` maps git addresses to addresses a page can read.
 
 A page keeps a newer one in IndexedDB (`src/platform/kept-page.ts`). `src/app/page-start.ts` runs in the head of the file
@@ -398,6 +401,7 @@ and gives a checklist for adding a safe optimization without stale results.
 | `SLATE_TOOLS`          | The folder for programs Slate installs itself, such as Tectonic.                        |
 | `SLATE_ATLASSIAN_FILE` | The file with the sign-in for Jira and Confluence.                                      |
 | `SLATE_UPDATE_URL`     | For the build: the git repository the page looks for newer versions in.                 |
+| `SLATE_SIGNING_KEY`    | For the build and `publish:web`: the key that signs versions, as a JSON Web Key.        |
 | `SLATE_UPDATE_BRANCH`  | For the build: its branch with the built files instead of `web`.                        |
 | `T3_BIN`               | The command line tool of T3 Code.                                                       |
 

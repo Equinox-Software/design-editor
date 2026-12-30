@@ -18,7 +18,7 @@ import { whileBusy } from "../../ui/busy.ts";
 import { ask, askName } from "../../ui/dialog.ts";
 import type { MenuItem } from "../../ui/menu.ts";
 import type { ProjectsContext } from "./context.ts";
-import { chooseFiles, readDesigns } from "./design-files.ts";
+import { chooseDesignFiles, readDesigns } from "./design-files.ts";
 
 /** The name people see for a design: its path without the ending. */
 export const designLabel = (path: string): string => path.replace(/\.slate$/i, "");
@@ -131,7 +131,7 @@ export function createProjectActions({ request, hooks, reload, openFile, isTaken
     addFiles,
     projectItems: (project) => [
       { label: m.projects_new_design_menu(), run: () => void newDesign(project) },
-      { label: m.projects_add_files(), run: () => chooseFiles((files) => void addFiles(project, files)) },
+      { label: m.projects_add_files(), run: () => chooseDesignFiles((files) => void addFiles(project, files)) },
       ...(hooks.looseDesign?.() ? [{ label: m.projects_add_open_design(), run: () => void addOpenDesign(project) }] : []),
       "separator",
       { label: m.projects_rename_menu(), run: () => void renameOne(project) },

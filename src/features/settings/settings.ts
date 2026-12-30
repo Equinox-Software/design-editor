@@ -24,6 +24,8 @@ export interface Settings {
   /** Git repository and branch of newer versions; empty for the ones the page was built with. */
   updateUrl: string;
   updateBranch: string;
+  /** Where the browser saves downloads; empty when Slate knows it. */
+  downloadFolder: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -42,6 +44,7 @@ export const DEFAULT_SETTINGS: Settings = {
   checkUpdates: true,
   updateUrl: "",
   updateBranch: "",
+  downloadFolder: "",
 };
 
 export const LIMITS: Partial<Record<keyof Settings, [min: number, max: number]>> = {

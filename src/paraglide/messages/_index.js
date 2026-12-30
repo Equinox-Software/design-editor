@@ -1927,8 +1927,11 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Update_CheckInputs */
 /** @typedef {{ time: NonNullable<unknown> }} Update_Checked_AtInputs */
 /** @typedef {{}} Update_CheckingInputs */
+/** @typedef {{}} Update_Choose_FileInputs */
 /** @typedef {{}} Update_DownloadingInputs */
 /** @typedef {{}} Update_FailedInputs */
+/** @typedef {{}} Update_FolderInputs */
+/** @typedef {{}} Update_Folder_HintInputs */
 /** @typedef {{}} Update_KeepingInputs */
 /** @typedef {{}} Update_KeptInputs */
 /** @typedef {{}} Update_Kept_DropInputs */
@@ -1938,9 +1941,13 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Update_No_NewsInputs */
 /** @typedef {{}} Update_NowInputs */
 /** @typedef {{}} Update_ReadyInputs */
+/** @typedef {{}} Update_ReminderInputs */
+/** @typedef {{}} Update_Reminder_DetailInputs */
+/** @typedef {{}} Update_Reminder_HintInputs */
 /** @typedef {{}} Update_Save_FirstInputs */
 /** @typedef {{}} Update_SettingsInputs */
 /** @typedef {{}} Update_ShowInputs */
+/** @typedef {{ version: NonNullable<unknown>, host: NonNullable<unknown> }} Update_Signed_In_HintInputs */
 /** @typedef {{}} Update_SourceInputs */
 /** @typedef {{}} Update_Source_BranchInputs */
 /** @typedef {{}} Update_Source_HintInputs */
@@ -1949,13 +1956,21 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Update_State_AvailableInputs */
 /** @typedef {{}} Update_State_CurrentInputs */
 /** @typedef {{}} Update_State_UnknownInputs */
+/** @typedef {{}} Update_StopInputs */
 /** @typedef {{}} Update_TitleInputs */
+/** @typedef {{}} Update_Trouble_DownloadInputs */
+/** @typedef {{}} Update_Trouble_FolderInputs */
 /** @typedef {{}} Update_Trouble_HostInputs */
 /** @typedef {{}} Update_Trouble_MismatchInputs */
 /** @typedef {{}} Update_Trouble_MissingInputs */
+/** @typedef {{ date: NonNullable<unknown> }} Update_Trouble_Not_NewerInputs */
+/** @typedef {{}} Update_Trouble_Not_SlateInputs */
 /** @typedef {{}} Update_Trouble_OfflineInputs */
+/** @typedef {{}} Update_Trouble_UnsignedInputs */
 /** @typedef {{}} Update_VersionInputs */
 /** @typedef {{ from: NonNullable<unknown>, to: NonNullable<unknown> }} Update_VersionsInputs */
+/** @typedef {{}} Update_WaitingInputs */
+/** @typedef {{ host: NonNullable<unknown> }} Update_Waiting_DetailInputs */
 /** @typedef {{}} Versions_All_SavedInputs */
 /** @typedef {{}} Versions_BackInputs */
 /** @typedef {{}} Versions_Bring_BackInputs */
@@ -28986,6 +29001,20 @@ export const update_checking = /** @type {((inputs?: Update_CheckingInputs, opti
 /**
 * | output |
 * | --- |
+* | "Choose the file…" |
+*
+* @param {Update_Choose_FileInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_choose_file = /** @type {((inputs?: Update_Choose_FileInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Choose_FileInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_choose_file(inputs)
+	return __en.update_choose_file(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Downloading the new version…" |
 *
 * @param {Update_DownloadingInputs} inputs
@@ -29010,6 +29039,34 @@ export const update_failed = /** @type {((inputs?: Update_FailedInputs, options?
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.update_failed(inputs)
 	return __en.update_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Downloads folder" |
+*
+* @param {Update_FolderInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_folder = /** @type {((inputs?: Update_FolderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_FolderInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_folder(inputs)
+	return __en.update_folder(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Where your browser saves files. Slate only takes signed versions from there." |
+*
+* @param {Update_Folder_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_folder_hint = /** @type {((inputs?: Update_Folder_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Folder_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_folder_hint(inputs)
+	return __en.update_folder_hint(inputs)
 });
 /**
 * | output |
@@ -29140,6 +29197,48 @@ export const update_ready = /** @type {((inputs?: Update_ReadyInputs, options?: 
 /**
 * | output |
 * | --- |
+* | "Is there a new version?" |
+*
+* @param {Update_ReminderInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_reminder = /** @type {((inputs?: Update_ReminderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_ReminderInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_reminder(inputs)
+	return __en.update_reminder(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Slate has not looked for a week." |
+*
+* @param {Update_Reminder_DetailInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_reminder_detail = /** @type {((inputs?: Update_Reminder_DetailInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Reminder_DetailInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_reminder_detail(inputs)
+	return __en.update_reminder_detail(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Finds a version beside the page by itself, and asks once a week whether to look in the repository." |
+*
+* @param {Update_Reminder_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_reminder_hint = /** @type {((inputs?: Update_Reminder_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Reminder_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_reminder_hint(inputs)
+	return __en.update_reminder_hint(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "This design is too big for the browser to keep. Save it, then reload." |
 *
 * @param {Update_Save_FirstInputs} inputs
@@ -29182,6 +29281,20 @@ export const update_show = /** @type {((inputs?: Update_ShowInputs, options?: { 
 /**
 * | output |
 * | --- |
+* | "{version}. {host} asks for your sign-in, so your browser downloads new versions. Slate finds them by itself." |
+*
+* @param {Update_Signed_In_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_signed_in_hint = /** @type {((inputs: Update_Signed_In_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Signed_In_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_signed_in_hint(inputs)
+	return __en.update_signed_in_hint(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Get updates from" |
 *
 * @param {Update_SourceInputs} inputs
@@ -29210,7 +29323,7 @@ export const update_source_branch = /** @type {((inputs?: Update_Source_BranchIn
 /**
 * | output |
 * | --- |
-* | "A public git repository and the branch with the built files. Leave them empty for the original." |
+* | "A git repository and the branch with the built files. Leave them empty for the original." |
 *
 * @param {Update_Source_HintInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -29294,6 +29407,20 @@ export const update_state_unknown = /** @type {((inputs?: Update_State_UnknownIn
 /**
 * | output |
 * | --- |
+* | "Stop waiting" |
+*
+* @param {Update_StopInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_stop = /** @type {((inputs?: Update_StopInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_StopInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_stop(inputs)
+	return __en.update_stop(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Update Slate" |
 *
 * @param {Update_TitleInputs} inputs
@@ -29308,7 +29435,35 @@ export const update_title = /** @type {((inputs?: Update_TitleInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "A page cannot read this repository. Use a public one on GitHub, GitLab or Bitbucket Cloud." |
+* | "No download arrived. Check that you are signed in and that the downloads folder is right." |
+*
+* @param {Update_Trouble_DownloadInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_trouble_download = /** @type {((inputs?: Update_Trouble_DownloadInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Trouble_DownloadInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_trouble_download(inputs)
+	return __en.update_trouble_download(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Slate does not know where your browser saves files. Enter the downloads folder below, then check again." |
+*
+* @param {Update_Trouble_FolderInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_trouble_folder = /** @type {((inputs?: Update_Trouble_FolderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Trouble_FolderInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_trouble_folder(inputs)
+	return __en.update_trouble_folder(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "A page cannot read this repository. Use one on GitHub, GitLab, Bitbucket Cloud or a Bitbucket server." |
 *
 * @param {Update_Trouble_HostInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -29350,6 +29505,34 @@ export const update_trouble_missing = /** @type {((inputs?: Update_Trouble_Missi
 /**
 * | output |
 * | --- |
+* | "This file is not newer than your version. It is from {date}." |
+*
+* @param {Update_Trouble_Not_NewerInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_trouble_not_newer = /** @type {((inputs: Update_Trouble_Not_NewerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Trouble_Not_NewerInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_trouble_not_newer(inputs)
+	return __en.update_trouble_not_newer(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This file is not a version of Slate. Choose the downloaded slate-update.html." |
+*
+* @param {Update_Trouble_Not_SlateInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_trouble_not_slate = /** @type {((inputs?: Update_Trouble_Not_SlateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Trouble_Not_SlateInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_trouble_not_slate(inputs)
+	return __en.update_trouble_not_slate(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "The repository could not be reached. Try again later." |
 *
 * @param {Update_Trouble_OfflineInputs} inputs
@@ -29360,6 +29543,20 @@ export const update_trouble_offline = /** @type {((inputs?: Update_Trouble_Offli
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.update_trouble_offline(inputs)
 	return __en.update_trouble_offline(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This version of Slate cannot tell who made an update. Download a newer one once by hand." |
+*
+* @param {Update_Trouble_UnsignedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_trouble_unsigned = /** @type {((inputs?: Update_Trouble_UnsignedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Trouble_UnsignedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_trouble_unsigned(inputs)
+	return __en.update_trouble_unsigned(inputs)
 });
 /**
 * | output |
@@ -29388,6 +29585,34 @@ export const update_versions = /** @type {((inputs: Update_VersionsInputs, optio
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.update_versions(inputs)
 	return __en.update_versions(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Getting the newest version…" |
+*
+* @param {Update_WaitingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_waiting = /** @type {((inputs?: Update_WaitingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_WaitingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_waiting(inputs)
+	return __en.update_waiting(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Your browser downloads it from {host}. Sign in there if it asks." |
+*
+* @param {Update_Waiting_DetailInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_waiting_detail = /** @type {((inputs: Update_Waiting_DetailInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Waiting_DetailInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_waiting_detail(inputs)
+	return __en.update_waiting_detail(inputs)
 });
 /**
 * | output |

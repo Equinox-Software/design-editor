@@ -3,11 +3,14 @@
 import type { UpdateSource } from "../../core/product/updates.ts";
 import { m } from "../../paraglide/messages.js";
 import { say } from "../../ui/alert.ts";
+import { chooseFiles } from "../../ui/choose-files.ts";
 import { button, el } from "../../ui/dom.ts";
 
 export interface UpdateSettings {
   /** The version of the page, in words. */
   version: string;
+  /** For a repository that only gives the page to people who signed in; null for one that Slate reads itself. */
+  signedIn: { host: string; folder: string; knownFolder: string; setFolder(path: string): void; take(file: File): void } | null;
   state: "unknown" | "checking" | "current" | "available" | "failed";
   /** What the state is about: the newer version, the problem, or when it was checked. */
   detail: string;
@@ -22,13 +25,29 @@ export interface UpdateSettings {
   kept: { save(): void; drop(): void } | null;
 }
 
-export function updateControl({ state, detail, check, open }: UpdateSettings): HTMLElement {
-  const box = el("div", "flex flex-wrap items-center justify-end gap-y-2 gap-x-2.5 max-sm:justify-start");
-  const words = { unknown: m.update_state_unknown(), checking: m.update_checking(), current: m.update_state_current(), available: m.update_state_available() };
+const BOX = "flex flex-wrap items-center justify-end gap-y-2 gap-x-2.5 max-sm:justify-start";
+
+const problemLine = (text: string): HTMLElement => {
+  const problem = el("p", "empty:hidden basis-full m-0 text-sm");
+  say(problem, text, "warning");
+  return problem;
+};
+
+export function updateControl(settings: UpdateSettings): HTMLElement {
+  const { state, detail, check, open, signedIn } = settings;
+  const box = el("div", BOX);
+  const words = {
+    unknown: m.update_state_unknown(),
+    checking: signedIn ? m.update_waiting() : m.update_checking(),
+    current: m.update_state_current(),
+    available: m.update_state_available(),
+  };
   if (state === "failed") {
-    const problem = el("p", "empty:hidden basis-full m-0 text-sm");
-    say(problem, detail, "warning");
-    box.append(button("btn btn-outline btn-sm", m.update_check(), check), problem);
+    if (signedIn) {
+      const choose = (): void => chooseFiles({ accept: ".html" }, ([file]) => file && signedIn.take(file));
+      box.append(button("btn btn-ghost btn-sm", m.update_choose_file(), choose));
+    }
+    box.append(button("btn btn-outline btn-sm", m.update_check(), check), problemLine(detail));
     return box;
   }
   const status = el(
@@ -62,4 +81,12 @@ export function updateSourceControl({ original, chosen, choose }: UpdateSettings
   const branch = field("branch", m.update_source_branch());
   box.append(url, branch);
   return box;
+}
+
+export function downloadFolderControl({ folder, knownFolder, setFolder }: NonNullable<UpdateSettings["signedIn"]>): HTMLElement {
+  const input = el("input", "input input-sm w-90 max-w-full");
+  Object.assign(input, { value: folder, placeholder: knownFolder || "C:\\Users\\me\\Downloads", spellcheck: false, autocomplete: "off" });
+  input.setAttribute("aria-label", m.update_folder());
+  input.addEventListener("change", () => setFolder(input.value.trim()));
+  return input;
 }

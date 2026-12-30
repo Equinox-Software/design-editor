@@ -8,6 +8,8 @@
   "scripts": {
     "dev": "BUN_JSC_forceRAMSize=268435456 bun --smol run serve.ts",
     "build": "bun --smol run scripts/build-static.ts",
+    "publish:web": "bun --smol run scripts/publish-build.ts",
+    "update:fetch": "bun --smol run scripts/fetch-update.ts",
     "build:npm": "bun install --frozen-lockfile && bun --smol run build",
     "css:build": "bun --smol x tailwindcss -i src/styles.css -o styles.css",
     "css:watch": "bun --smol x tailwindcss -i src/styles.css -o styles.css --watch",

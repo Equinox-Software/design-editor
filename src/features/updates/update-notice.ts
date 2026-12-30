@@ -35,26 +35,86 @@ const STEPS: Record<UpdateStep, { from: number; to: number; label: () => string 
 /** Between the card and the messages above it. */
 const GAP = 12;
 
-export function showUpdateNotice(options: UpdateNoticeOptions): UpdateNotice {
-  const card = el(
+interface CardOptions {
+  title: string;
+  detail: string;
+  /** What the X does besides closing the card. */
+  closed(): void;
+  closeLabel: string;
+}
+
+interface Card {
+  element: HTMLElement;
+  title: HTMLElement;
+  detail: HTMLElement;
+  closer: HTMLElement;
+  /** Puts it on the page; messages stand above it. */
+  show(): void;
+  close(): void;
+}
+
+function createCard(options: CardOptions): Card {
+  const element = el(
     "section",
     "update-notice panel-motion fixed right-3 bottom-17 z-30 w-[min(340px,calc(100vw_-_24px))] p-3.5 rounded-xl border border-base-300 bg-base-100 text-base-content shadow-island motion-safe:starting:translate-y-3 max-sm:right-auto max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:bottom-[calc(120px_+_env(safe-area-inset-bottom))]",
   );
-  card.setAttribute("aria-label", m.update_title());
-
+  element.setAttribute("aria-label", m.update_title());
   const badge = el("span", "grid place-items-center flex-none size-9 rounded-lg bg-primary text-primary-content [&_svg]:size-4.5");
   badge.append(glyph("prettify"));
-  const title = el("strong", "block text-base font-semibold leading-[1.35]", m.update_ready());
-  const detail = el("span", "block text-sm text-muted tabular-nums", options.date);
+  const title = el("strong", "block text-base font-semibold leading-[1.35]", options.title);
+  const detail = el("span", "block text-sm text-muted tabular-nums", options.detail);
   detail.setAttribute("role", "status");
   const words = el("div", "flex-1 min-w-0");
   words.append(title, detail);
-  const later = glyphButton("btn btn-ghost btn-sm -mt-1 -mr-1", "close", m.update_later(), m.update_later(), () => {
+  const closer = glyphButton("btn btn-ghost btn-sm -mt-1 -mr-1", "close", options.closeLabel, options.closeLabel, () => {
     close();
-    options.dismissed();
+    options.closed();
   });
   const top = el("div", "flex items-start gap-3");
-  top.append(badge, words, later);
+  top.append(badge, words, closer);
+  element.append(top);
+
+  const root = document.documentElement;
+  const observer =
+    typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => root.style.setProperty("--notice", `${element.offsetHeight + GAP}px`));
+  const close = (): void => {
+    observer?.disconnect();
+    root.style.removeProperty("--notice");
+    element.classList.add("hidden");
+    removeAfterExit(element);
+  };
+  const show = (): void => {
+    document.body.append(element);
+    observer?.observe(element);
+  };
+  return { element, title, detail, closer, show, close };
+}
+
+/** Offers to look for a newer version. */
+export function showUpdateReminder({ check, dismissed }: { check(): void; dismissed(): void }): Pick<UpdateNotice, "close"> {
+  const card = createCard({ title: m.update_reminder(), detail: m.update_reminder_detail(), closeLabel: m.update_later(), closed: dismissed });
+  const actions = el("div", "flex mt-3");
+  actions.append(button("btn btn-primary btn-sm flex-1", m.update_check(), check));
+  card.element.append(actions);
+  card.show();
+  return card;
+}
+
+/** Shows that the browser is getting the newest version from a host where the person signs in. */
+export function showUpdateWait({ host, cancel }: { host: string; cancel(): void }): Pick<UpdateNotice, "close"> {
+  const card = createCard({ title: m.update_waiting(), detail: m.update_waiting_detail({ host }), closeLabel: m.update_stop(), closed: cancel });
+  const bar = el("div", "h-1.5 mt-3 rounded-lg bg-base-200 overflow-hidden");
+  bar.setAttribute("role", "progressbar");
+  bar.setAttribute("aria-label", m.update_waiting());
+  bar.append(el("div", "h-full w-1/3 rounded-lg bg-primary motion-safe:animate-passing motion-reduce:w-full motion-reduce:opacity-50"));
+  card.element.append(bar);
+  card.show();
+  return card;
+}
+
+export function showUpdateNotice(options: UpdateNoticeOptions): UpdateNotice {
+  const card = createCard({ title: m.update_ready(), detail: options.date, closeLabel: m.update_later(), closed: options.dismissed });
+  const { title, detail } = card;
 
   const bar = el("div", "h-1.5 mt-3 rounded-lg bg-base-200 overflow-hidden hidden");
   const filled = el(
@@ -70,13 +130,8 @@ export function showUpdateNotice(options: UpdateNoticeOptions): UpdateNotice {
   const news = button("btn btn-ghost btn-sm flex-1", m.whats_new(), options.showNews);
   const actions = el("div", "flex gap-2 mt-3");
   actions.append(news, start);
-  card.append(top, bar, trouble, actions);
-
-  const root = document.documentElement;
-  /** Messages stand above the card. */
-  const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => root.style.setProperty("--notice", `${card.offsetHeight + GAP}px`));
-  document.body.append(card);
-  observer?.observe(card);
+  card.element.append(bar, trouble, actions);
+  card.show();
 
   const show = (step: UpdateStep, share: number): void => {
     const { from, to, label } = STEPS[step];
@@ -89,7 +144,7 @@ export function showUpdateNotice(options: UpdateNoticeOptions): UpdateNotice {
   };
 
   const setRunning = (isRunning: boolean): void => {
-    for (const part of [actions, later]) part.classList.toggle("hidden", isRunning);
+    for (const part of [actions, card.closer]) part.classList.toggle("hidden", isRunning);
     bar.classList.toggle("hidden", !isRunning);
     detail.setAttribute("aria-live", isRunning ? "off" : "polite");
   };
@@ -112,11 +167,5 @@ export function showUpdateNotice(options: UpdateNoticeOptions): UpdateNotice {
       }
     })());
 
-  const close = (): void => {
-    observer?.disconnect();
-    root.style.removeProperty("--notice");
-    card.classList.add("hidden");
-    removeAfterExit(card);
-  };
-  return { update, close };
+  return { update, close: card.close };
 }

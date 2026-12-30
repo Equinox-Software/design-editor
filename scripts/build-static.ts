@@ -7,9 +7,12 @@
 
 import type { BunPlugin } from "bun";
 import { cp, mkdir, rm } from "node:fs/promises";
+import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { readStylesheet } from "../server/stylesheet.ts";
+import { readSigningKey } from "./signing-key.ts";
 import { listDocs, readDoc } from "../workspace/docs.ts";
+import { publicKeyOf } from "../src/core/product/update-package.ts";
 import { type BuildInfo, type PublishedVersion, UPDATE_BRANCH } from "../src/core/product/updates.ts";
 import { withoutPassword } from "../src/shared/git-hosts.ts";
 
@@ -18,6 +21,8 @@ export interface StaticBuildOptions {
   root?: string;
   /** Output folder, defaults to `<root>/dist`. */
   out?: string;
+  /** Tells the page where this computer saves downloads. Leave it out for a page that others get. */
+  downloads?: string;
   /** Suppress the summary line (used by tests). */
   quiet?: boolean;
 }
@@ -36,12 +41,13 @@ async function readBuildInfo(root: string): Promise<BuildInfo> {
       return "";
     }
   };
-  const [head, origin] = await Promise.all([git("log", "-1", "--format=%H %cI"), git("remote", "get-url", "origin")]);
+  const [head, origin, key] = await Promise.all([git("log", "-1", "--format=%H %cI"), git("remote", "get-url", "origin"), readSigningKey(root)]);
   const [commit, date] = head.split(" ");
   return {
     commit,
     date: new Date(date ?? Date.now()).toISOString(),
     source: { url: process.env.SLATE_UPDATE_URL?.trim() || withoutPassword(origin), branch: process.env.SLATE_UPDATE_BRANCH?.trim() || UPDATE_BRANCH },
+    ...(key && { key: publicKeyOf(key) }),
   };
 }
 
@@ -140,7 +146,7 @@ export async function buildStatic(options: StaticBuildOptions = {}): Promise<Sta
   await Bun.write(join(out, "vercel.json"), `${JSON.stringify(vercel, null, 2)}\n`);
 
   const faviconDataUrl = `data:image/svg+xml;base64,${Buffer.from(favicon, "utf8").toString("base64")}`;
-  const info = await readBuildInfo(root);
+  const info: BuildInfo = { ...(await readBuildInfo(root)), ...(options.downloads && { downloads: options.downloads }) };
   const assets = {
     build: info,
     muiIconsGzipBase64: Buffer.from(iconBytes).toString("base64"),
@@ -185,7 +191,7 @@ export async function buildStatic(options: StaticBuildOptions = {}): Promise<Sta
 
 if (import.meta.main) {
   try {
-    await buildStatic();
+    await buildStatic(process.env.CI ? {} : { downloads: join(homedir(), "Downloads") });
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

@@ -49,20 +49,13 @@ jobs:
         with:
           bun-version: 1.5.x
       - run: bun install --frozen-lockfile
-      - run: bun run build
       - name: Replace the branch
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir web
-          cp dist/index.html dist/version.json dist/changelog.md web/
-          cd web
-          # Pages refuse an update whose checksum is wrong.
-          echo "$(jq -r .sha256 version.json)  index.html" | sha256sum --check
-          git init -q -b web
-          git add .
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Build of $GITHUB_SHA"
-          git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" web
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bun run publish:web "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"
 
   deploy:
     name: Deploy to Vercel

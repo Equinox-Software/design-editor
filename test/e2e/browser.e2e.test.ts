@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import axe from "axe-core";
+import { createSigningKey, publicKeyOf, signVersion, writePackage } from "../../src/core/product/update-package.ts";
 import type { Version } from "../../src/core/product/updates.ts";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -302,6 +303,54 @@ describe.skipIf(!binary)("the editor in a browser", () => {
       expect(await page.evaluate<string>("location.href")).toBe(address);
       await page.goto(address);
       await page.until(`${versionOf} === "${COMMIT}" && document.querySelector("#world .node")`);
+      expect(await countOf(page, ".update-notice")).toBe(0);
+    });
+
+    /** A page in a folder of its own whose repository asks for a sign-in, and what the newer version looks like there. */
+    async function openSigned(name: string): Promise<{ page: BrowserPage; at: string; place(file: string): Promise<void> }> {
+      const key = await createSigningKey();
+      const withKey = (page: string): string =>
+        page.replace(/"build":(\{.+?"source":\{[^}]*\})(?:,"key":\{[^}]*\})?/, (_, build) => `"build":${build},"key":${JSON.stringify(publicKeyOf(key))}`);
+      const [home, at] = [join(folder, name), pathToFileURL(join(folder, name, "index.html")).href];
+      await mkdir(join(home, "saved"), { recursive: true });
+      await writeFile(join(home, "index.html"), withKey(await readFile(join(folder, "dist/index.html"), "utf8")));
+      const offered = withKey(newer);
+      const version = { commit: COMMIT, date: DATE, sha256: createHash("sha256").update(offered).digest("hex"), size: Buffer.byteLength(offered) };
+      const content = writePackage({ version, page: offered, signature: await signVersion(version, key) });
+      const settings = { updateUrl: "ssh://git@git.example.com:7999/tools/slate.git", downloadFolder: join(home, "saved") };
+      const checked = { from: `${settings.updateUrl}#web`, checkedAt: 1, newest: null };
+      const page = await browser.open({ storage: { ...GREETED, "slate.settings": JSON.stringify(settings), "slate.update": JSON.stringify(checked) } });
+      pages.push(page);
+      return { page, at, place: (file) => writeFile(join(home, file), content) };
+    }
+    const isUpdated = `${versionOf} === "${COMMIT}" && document.querySelector("#world .node")`;
+
+    test("finds the download of the browser when the repository asks for a sign-in", async () => {
+      const { page, at, place } = await openSigned("signed-in");
+      await page.goto(at);
+      await page.until("document.querySelector('dialog.whats-new[open]')");
+      await page.press("Escape");
+      await page.until("document.querySelector('.update-notice .btn-primary')");
+      await page.click(".update-notice .btn-primary");
+      await page.until("document.querySelector('.update-notice [role=progressbar]') && !document.querySelector('.update-notice .btn-primary')");
+      // The tab with the download took the front, and closes by itself once the host answers.
+      await page.send("Page.bringToFront");
+      await place("saved/slate-update (1).html");
+      await page.until("document.querySelector('.update-notice .btn-primary')");
+      await page.click(".update-notice .btn-primary");
+      await page.until(isUpdated);
+      expect(await page.evaluate<string>("location.href")).toBe(at);
+    });
+
+    test("finds a newer version beside the page without being asked", async () => {
+      const { page, at, place } = await openSigned("beside");
+      await place("slate-update.html");
+      await page.goto(at);
+      await page.until("document.querySelector('dialog.whats-new[open]')");
+      await page.press("Escape");
+      await page.until("document.querySelector('.update-notice .btn-ghost.flex-1')");
+      await page.click(".update-notice .btn-primary");
+      await page.until(isUpdated);
       expect(await countOf(page, ".update-notice")).toBe(0);
     });
 

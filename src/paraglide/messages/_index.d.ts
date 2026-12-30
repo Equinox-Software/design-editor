@@ -13501,6 +13501,13 @@ export const update_checking: ((inputs?: Update_CheckingInputs, options?: { loca
 /**
 * | output |
 * | --- |
+* | "Choose the file…" |
+*
+*/
+export const update_choose_file: ((inputs?: Update_Choose_FileInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Choose_FileInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Downloading the new version…" |
 *
 */
@@ -13512,6 +13519,20 @@ export const update_downloading: ((inputs?: Update_DownloadingInputs, options?: 
 *
 */
 export const update_failed: ((inputs?: Update_FailedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_FailedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Downloads folder" |
+*
+*/
+export const update_folder: ((inputs?: Update_FolderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_FolderInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Where your browser saves files. Slate only takes signed versions from there." |
+*
+*/
+export const update_folder_hint: ((inputs?: Update_Folder_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Folder_HintInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -13578,6 +13599,27 @@ export const update_ready: ((inputs?: Update_ReadyInputs, options?: { locale?: "
 /**
 * | output |
 * | --- |
+* | "Is there a new version?" |
+*
+*/
+export const update_reminder: ((inputs?: Update_ReminderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_ReminderInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Slate has not looked for a week." |
+*
+*/
+export const update_reminder_detail: ((inputs?: Update_Reminder_DetailInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Reminder_DetailInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Finds a version beside the page by itself, and asks once a week whether to look in the repository." |
+*
+*/
+export const update_reminder_hint: ((inputs?: Update_Reminder_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Reminder_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "This design is too big for the browser to keep. Save it, then reload." |
 *
 */
@@ -13599,6 +13641,13 @@ export const update_show: ((inputs?: Update_ShowInputs, options?: { locale?: "en
 /**
 * | output |
 * | --- |
+* | "{version}. {host} asks for your sign-in, so your browser downloads new versions. Slate finds them by itself." |
+*
+*/
+export const update_signed_in_hint: ((inputs: Update_Signed_In_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Signed_In_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Get updates from" |
 *
 */
@@ -13613,7 +13662,7 @@ export const update_source_branch: ((inputs?: Update_Source_BranchInputs, option
 /**
 * | output |
 * | --- |
-* | "A public git repository and the branch with the built files. Leave them empty for the original." |
+* | "A git repository and the branch with the built files. Leave them empty for the original." |
 *
 */
 export const update_source_hint: ((inputs?: Update_Source_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Source_HintInputs, { locale?: "en" | "de" }, {}>;
@@ -13655,6 +13704,13 @@ export const update_state_unknown: ((inputs?: Update_State_UnknownInputs, option
 /**
 * | output |
 * | --- |
+* | "Stop waiting" |
+*
+*/
+export const update_stop: ((inputs?: Update_StopInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_StopInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Update Slate" |
 *
 */
@@ -13662,7 +13718,21 @@ export const update_title: ((inputs?: Update_TitleInputs, options?: { locale?: "
 /**
 * | output |
 * | --- |
-* | "A page cannot read this repository. Use a public one on GitHub, GitLab or Bitbucket Cloud." |
+* | "No download arrived. Check that you are signed in and that the downloads folder is right." |
+*
+*/
+export const update_trouble_download: ((inputs?: Update_Trouble_DownloadInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Trouble_DownloadInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Slate does not know where your browser saves files. Enter the downloads folder below, then check again." |
+*
+*/
+export const update_trouble_folder: ((inputs?: Update_Trouble_FolderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Trouble_FolderInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "A page cannot read this repository. Use one on GitHub, GitLab, Bitbucket Cloud or a Bitbucket server." |
 *
 */
 export const update_trouble_host: ((inputs?: Update_Trouble_HostInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Trouble_HostInputs, { locale?: "en" | "de" }, {}>;
@@ -13683,10 +13753,31 @@ export const update_trouble_missing: ((inputs?: Update_Trouble_MissingInputs, op
 /**
 * | output |
 * | --- |
+* | "This file is not newer than your version. It is from {date}." |
+*
+*/
+export const update_trouble_not_newer: ((inputs: Update_Trouble_Not_NewerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Trouble_Not_NewerInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This file is not a version of Slate. Choose the downloaded slate-update.html." |
+*
+*/
+export const update_trouble_not_slate: ((inputs?: Update_Trouble_Not_SlateInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Trouble_Not_SlateInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "The repository could not be reached. Try again later." |
 *
 */
 export const update_trouble_offline: ((inputs?: Update_Trouble_OfflineInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Trouble_OfflineInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This version of Slate cannot tell who made an update. Download a newer one once by hand." |
+*
+*/
+export const update_trouble_unsigned: ((inputs?: Update_Trouble_UnsignedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Trouble_UnsignedInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -13701,6 +13792,20 @@ export const update_version: ((inputs?: Update_VersionInputs, options?: { locale
 *
 */
 export const update_versions: ((inputs: Update_VersionsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_VersionsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Getting the newest version…" |
+*
+*/
+export const update_waiting: ((inputs?: Update_WaitingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_WaitingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Your browser downloads it from {host}. Sign in there if it asks." |
+*
+*/
+export const update_waiting_detail: ((inputs: Update_Waiting_DetailInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Waiting_DetailInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -15985,8 +16090,11 @@ export type Update_Automatic_HintInputs = {};
 export type Update_CheckInputs = {};
 export type Update_Checked_AtInputs = { time: NonNullable<unknown> };
 export type Update_CheckingInputs = {};
+export type Update_Choose_FileInputs = {};
 export type Update_DownloadingInputs = {};
 export type Update_FailedInputs = {};
+export type Update_FolderInputs = {};
+export type Update_Folder_HintInputs = {};
 export type Update_KeepingInputs = {};
 export type Update_KeptInputs = {};
 export type Update_Kept_DropInputs = {};
@@ -15996,9 +16104,13 @@ export type Update_LaterInputs = {};
 export type Update_No_NewsInputs = {};
 export type Update_NowInputs = {};
 export type Update_ReadyInputs = {};
+export type Update_ReminderInputs = {};
+export type Update_Reminder_DetailInputs = {};
+export type Update_Reminder_HintInputs = {};
 export type Update_Save_FirstInputs = {};
 export type Update_SettingsInputs = {};
 export type Update_ShowInputs = {};
+export type Update_Signed_In_HintInputs = { version: NonNullable<unknown>, host: NonNullable<unknown> };
 export type Update_SourceInputs = {};
 export type Update_Source_BranchInputs = {};
 export type Update_Source_HintInputs = {};
@@ -16007,13 +16119,21 @@ export type Update_StartingInputs = {};
 export type Update_State_AvailableInputs = {};
 export type Update_State_CurrentInputs = {};
 export type Update_State_UnknownInputs = {};
+export type Update_StopInputs = {};
 export type Update_TitleInputs = {};
+export type Update_Trouble_DownloadInputs = {};
+export type Update_Trouble_FolderInputs = {};
 export type Update_Trouble_HostInputs = {};
 export type Update_Trouble_MismatchInputs = {};
 export type Update_Trouble_MissingInputs = {};
+export type Update_Trouble_Not_NewerInputs = { date: NonNullable<unknown> };
+export type Update_Trouble_Not_SlateInputs = {};
 export type Update_Trouble_OfflineInputs = {};
+export type Update_Trouble_UnsignedInputs = {};
 export type Update_VersionInputs = {};
 export type Update_VersionsInputs = { from: NonNullable<unknown>, to: NonNullable<unknown> };
+export type Update_WaitingInputs = {};
+export type Update_Waiting_DetailInputs = { host: NonNullable<unknown> };
 export type Versions_All_SavedInputs = {};
 export type Versions_BackInputs = {};
 export type Versions_Bring_BackInputs = {};

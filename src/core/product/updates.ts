@@ -1,7 +1,7 @@
 // Newer builds of the single-file editor: what a build knows about itself, and
 // where a git repository offers the files of the newest one. Pure data.
 
-import { hostOf, readRepository } from "../../shared/git-hosts.ts";
+import { hostOf, readRepository, webAddress } from "../../shared/git-hosts.ts";
 
 export interface Version {
   commit: string;
@@ -18,6 +18,10 @@ export interface UpdateSource {
 
 export interface BuildInfo extends Version {
   source: UpdateSource;
+  /** Signed versions from a downloads folder have to fit this key. */
+  key?: JsonWebKey;
+  /** The downloads folder of the computer the page was built on, for pages that stay there. */
+  downloads?: string;
 }
 
 /** What `version.json` says about the `index.html` beside it. */
@@ -27,6 +31,8 @@ export interface PublishedVersion extends Version {
 }
 
 export const UPDATE_BRANCH = "web";
+/** The newest version in one signed file. */
+export const PACKAGE_FILE = "slate-update.html";
 export type UpdateFile = "index.html" | "version.json" | "changelog.md";
 
 export const isNewer = (published: Version, own: Version): boolean =>
@@ -46,6 +52,29 @@ export function readPublished(raw: unknown): PublishedVersion | null {
 }
 
 export const isBranchName = (name: string): boolean => /^(?![-/.])[\w./-]+(?<![/.])$/.test(name) && !name.includes("..") && !name.includes("//");
+
+/** What a page says about itself; null when it is not a version of Slate. */
+export function readPage(page: string): { version: Version; changelog: string } | null {
+  const [, assets] = /<script id="slate-embedded-assets">globalThis\.__SLATE_ASSETS__ = (.+);<\/script>/.exec(page) ?? [];
+  if (!assets) return null;
+  try {
+    const { build, docs } = JSON.parse(assets) as { build?: Partial<Version>; docs?: { pages?: Record<string, string> } };
+    const { commit, date } = build ?? {};
+    if (!commit || !date || Number.isNaN(Date.parse(date))) return null;
+    return { version: { commit, date }, changelog: docs?.pages?.changelog ?? "" };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Where a person downloads the newest version from a Bitbucket server with
+ * their own sign-in. Null for the other hosts.
+ */
+export function signedInAddress({ url, branch }: UpdateSource): string | null {
+  const web = readRepository(url)?.server && isBranchName(branch) ? webAddress(url) : null;
+  return web && `${web}/raw/${PACKAGE_FILE}?at=${encodeURIComponent(`refs/heads/${branch}`)}`;
+}
 
 /**
  * Where a page may read a file of a repository without signing in. Null for

@@ -1925,8 +1925,11 @@
 /** @typedef {{}} Update_CheckInputs */
 /** @typedef {{ time: NonNullable<unknown> }} Update_Checked_AtInputs */
 /** @typedef {{}} Update_CheckingInputs */
+/** @typedef {{}} Update_Choose_FileInputs */
 /** @typedef {{}} Update_DownloadingInputs */
 /** @typedef {{}} Update_FailedInputs */
+/** @typedef {{}} Update_FolderInputs */
+/** @typedef {{}} Update_Folder_HintInputs */
 /** @typedef {{}} Update_KeepingInputs */
 /** @typedef {{}} Update_KeptInputs */
 /** @typedef {{}} Update_Kept_DropInputs */
@@ -1936,9 +1939,13 @@
 /** @typedef {{}} Update_No_NewsInputs */
 /** @typedef {{}} Update_NowInputs */
 /** @typedef {{}} Update_ReadyInputs */
+/** @typedef {{}} Update_ReminderInputs */
+/** @typedef {{}} Update_Reminder_DetailInputs */
+/** @typedef {{}} Update_Reminder_HintInputs */
 /** @typedef {{}} Update_Save_FirstInputs */
 /** @typedef {{}} Update_SettingsInputs */
 /** @typedef {{}} Update_ShowInputs */
+/** @typedef {{ version: NonNullable<unknown>, host: NonNullable<unknown> }} Update_Signed_In_HintInputs */
 /** @typedef {{}} Update_SourceInputs */
 /** @typedef {{}} Update_Source_BranchInputs */
 /** @typedef {{}} Update_Source_HintInputs */
@@ -1947,13 +1954,21 @@
 /** @typedef {{}} Update_State_AvailableInputs */
 /** @typedef {{}} Update_State_CurrentInputs */
 /** @typedef {{}} Update_State_UnknownInputs */
+/** @typedef {{}} Update_StopInputs */
 /** @typedef {{}} Update_TitleInputs */
+/** @typedef {{}} Update_Trouble_DownloadInputs */
+/** @typedef {{}} Update_Trouble_FolderInputs */
 /** @typedef {{}} Update_Trouble_HostInputs */
 /** @typedef {{}} Update_Trouble_MismatchInputs */
 /** @typedef {{}} Update_Trouble_MissingInputs */
+/** @typedef {{ date: NonNullable<unknown> }} Update_Trouble_Not_NewerInputs */
+/** @typedef {{}} Update_Trouble_Not_SlateInputs */
 /** @typedef {{}} Update_Trouble_OfflineInputs */
+/** @typedef {{}} Update_Trouble_UnsignedInputs */
 /** @typedef {{}} Update_VersionInputs */
 /** @typedef {{ from: NonNullable<unknown>, to: NonNullable<unknown> }} Update_VersionsInputs */
+/** @typedef {{}} Update_WaitingInputs */
+/** @typedef {{ host: NonNullable<unknown> }} Update_Waiting_DetailInputs */
 /** @typedef {{}} Versions_All_SavedInputs */
 /** @typedef {{}} Versions_BackInputs */
 /** @typedef {{}} Versions_Bring_BackInputs */
@@ -9780,12 +9795,24 @@ export const update_checking = /** @type {(inputs: Update_CheckingInputs) => Loc
 	return /** @type {LocalizedString} */ (`Checking…`)
 };
 
+export const update_choose_file = /** @type {(inputs: Update_Choose_FileInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Choose the file…`)
+};
+
 export const update_downloading = /** @type {(inputs: Update_DownloadingInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Downloading the new version…`)
 };
 
 export const update_failed = /** @type {(inputs: Update_FailedInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`The update did not work`)
+};
+
+export const update_folder = /** @type {(inputs: Update_FolderInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Downloads folder`)
+};
+
+export const update_folder_hint = /** @type {(inputs: Update_Folder_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Where your browser saves files. Slate only takes signed versions from there.`)
 };
 
 export const update_keeping = /** @type {(inputs: Update_KeepingInputs) => LocalizedString} */ () => {
@@ -9824,6 +9851,18 @@ export const update_ready = /** @type {(inputs: Update_ReadyInputs) => Localized
 	return /** @type {LocalizedString} */ (`A new version is ready`)
 };
 
+export const update_reminder = /** @type {(inputs: Update_ReminderInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Is there a new version?`)
+};
+
+export const update_reminder_detail = /** @type {(inputs: Update_Reminder_DetailInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Slate has not looked for a week.`)
+};
+
+export const update_reminder_hint = /** @type {(inputs: Update_Reminder_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Finds a version beside the page by itself, and asks once a week whether to look in the repository.`)
+};
+
 export const update_save_first = /** @type {(inputs: Update_Save_FirstInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`This design is too big for the browser to keep. Save it, then reload.`)
 };
@@ -9836,6 +9875,10 @@ export const update_show = /** @type {(inputs: Update_ShowInputs) => LocalizedSt
 	return /** @type {LocalizedString} */ (`Update…`)
 };
 
+export const update_signed_in_hint = /** @type {(inputs: Update_Signed_In_HintInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.version}. ${i?.host} asks for your sign-in, so your browser downloads new versions. Slate finds them by itself.`)
+};
+
 export const update_source = /** @type {(inputs: Update_SourceInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Get updates from`)
 };
@@ -9845,7 +9888,7 @@ export const update_source_branch = /** @type {(inputs: Update_Source_BranchInpu
 };
 
 export const update_source_hint = /** @type {(inputs: Update_Source_HintInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`A public git repository and the branch with the built files. Leave them empty for the original.`)
+	return /** @type {LocalizedString} */ (`A git repository and the branch with the built files. Leave them empty for the original.`)
 };
 
 export const update_source_url = /** @type {(inputs: Update_Source_UrlInputs) => LocalizedString} */ () => {
@@ -9868,12 +9911,24 @@ export const update_state_unknown = /** @type {(inputs: Update_State_UnknownInpu
 	return /** @type {LocalizedString} */ (`Not checked yet`)
 };
 
+export const update_stop = /** @type {(inputs: Update_StopInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Stop waiting`)
+};
+
 export const update_title = /** @type {(inputs: Update_TitleInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Update Slate`)
 };
 
+export const update_trouble_download = /** @type {(inputs: Update_Trouble_DownloadInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`No download arrived. Check that you are signed in and that the downloads folder is right.`)
+};
+
+export const update_trouble_folder = /** @type {(inputs: Update_Trouble_FolderInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Slate does not know where your browser saves files. Enter the downloads folder below, then check again.`)
+};
+
 export const update_trouble_host = /** @type {(inputs: Update_Trouble_HostInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`A page cannot read this repository. Use a public one on GitHub, GitLab or Bitbucket Cloud.`)
+	return /** @type {LocalizedString} */ (`A page cannot read this repository. Use one on GitHub, GitLab, Bitbucket Cloud or a Bitbucket server.`)
 };
 
 export const update_trouble_mismatch = /** @type {(inputs: Update_Trouble_MismatchInputs) => LocalizedString} */ () => {
@@ -9884,8 +9939,20 @@ export const update_trouble_missing = /** @type {(inputs: Update_Trouble_Missing
 	return /** @type {LocalizedString} */ (`No version of Slate was found there. Check the address and the branch, and that the repository is public.`)
 };
 
+export const update_trouble_not_newer = /** @type {(inputs: Update_Trouble_Not_NewerInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`This file is not newer than your version. It is from ${i?.date}.`)
+};
+
+export const update_trouble_not_slate = /** @type {(inputs: Update_Trouble_Not_SlateInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`This file is not a version of Slate. Choose the downloaded slate-update.html.`)
+};
+
 export const update_trouble_offline = /** @type {(inputs: Update_Trouble_OfflineInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`The repository could not be reached. Try again later.`)
+};
+
+export const update_trouble_unsigned = /** @type {(inputs: Update_Trouble_UnsignedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`This version of Slate cannot tell who made an update. Download a newer one once by hand.`)
 };
 
 export const update_version = /** @type {(inputs: Update_VersionInputs) => LocalizedString} */ () => {
@@ -9894,6 +9961,14 @@ export const update_version = /** @type {(inputs: Update_VersionInputs) => Local
 
 export const update_versions = /** @type {(inputs: Update_VersionsInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`${i?.from} → ${i?.to}`)
+};
+
+export const update_waiting = /** @type {(inputs: Update_WaitingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Getting the newest version…`)
+};
+
+export const update_waiting_detail = /** @type {(inputs: Update_Waiting_DetailInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Your browser downloads it from ${i?.host}. Sign in there if it asks.`)
 };
 
 export const versions_all_saved = /** @type {(inputs: Versions_All_SavedInputs) => LocalizedString} */ () => {

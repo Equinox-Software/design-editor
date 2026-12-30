@@ -111,6 +111,15 @@
   --breakpoint-sm: 721px;
   --breakpoint-md: 901px;
   --breakpoint-lg: 1181px;
+  --animate-passing: passing 1.6s ease-in-out infinite;
+  @keyframes passing {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
+    }
+  }
   --animate-loading: loading 1.4s ease-in-out infinite;
 
   @keyframes loading {

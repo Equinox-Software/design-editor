@@ -9,7 +9,7 @@ import { SEGMENTS } from "../../ui/classes.ts";
 import { button, el } from "../../ui/dom.ts";
 import { lookSelect } from "../../ui/look-select.ts";
 import { claudeControls } from "./claude-settings.ts";
-import { keptPageControl, updateControl, type UpdateSettings, updateSourceControl } from "./update-settings.ts";
+import { downloadFolderControl, keptPageControl, updateControl, type UpdateSettings, updateSourceControl } from "./update-settings.ts";
 import type { BooleanKey, NumberKey } from "./settings.ts";
 import { glyphButton, type Glyph } from "../../ui/glyphs.ts";
 import { keys, showsShortcuts } from "../../ui/shortcut-label.ts";
@@ -297,6 +297,8 @@ function connectionsSection({ atlassian, agents, copy }: SettingsSources): Secti
 }
 
 function updatesSection(updates: UpdateSettings): Section {
+  const { signedIn, version, kept } = updates;
+  const hint = signedIn ? m.update_reminder_hint() : m.update_automatic_hint();
   return {
     id: "updates",
     title: m.update_settings(),
@@ -304,10 +306,11 @@ function updatesSection(updates: UpdateSettings): Section {
     cards: [
       {
         rows: [
-          element(m.update_version(), updates.version, updateControl(updates)),
-          ...(updates.kept ? [element(m.update_kept(), m.update_kept_hint(), keptPageControl(updates.kept))] : []),
-          { label: m.update_automatic(), hint: m.update_automatic_hint(), control: { kind: "switch", key: "checkUpdates" } },
+          element(m.update_version(), signedIn ? m.update_signed_in_hint({ version, host: signedIn.host }) : version, updateControl(updates)),
+          ...(kept ? [element(m.update_kept(), m.update_kept_hint(), keptPageControl(kept))] : []),
+          { label: m.update_automatic(), hint, control: { kind: "switch", key: "checkUpdates" } },
           element(m.update_source(), m.update_source_hint(), updateSourceControl(updates)),
+          ...(signedIn ? [element(m.update_folder(), m.update_folder_hint(), downloadFolderControl(signedIn))] : []),
         ],
       },
     ],

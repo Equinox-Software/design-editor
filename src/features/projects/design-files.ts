@@ -1,5 +1,6 @@
 // Picks designs from the computer, by choosing files or dropping them.
 
+import { chooseFiles } from "../../ui/choose-files.ts";
 import type { NewDesign } from "../../api/projects.ts";
 import { DESIGN_FILES, designNameOf, isDesignFile, readDesignFile } from "../../core/editing/design-file.ts";
 import { serializeDesign } from "../../core/format/serialize.ts";
@@ -67,13 +68,7 @@ export function acceptFiles(element: HTMLElement, take: (files: File[]) => void)
   });
 }
 
-/** Opens the file chooser of the browser. */
-export function chooseFiles(take: (files: File[]) => void): void {
-  const input = el("input");
-  Object.assign(input, { type: "file", accept: DESIGN_FILES, multiple: true });
-  input.addEventListener("change", () => take([...(input.files ?? [])]));
-  input.click();
-}
+export const chooseDesignFiles = (take: (files: File[]) => void): void => chooseFiles({ accept: DESIGN_FILES, multiple: true }, take);
 
 export interface FilePicker {
   element: HTMLElement;
@@ -116,7 +111,7 @@ export function createFilePicker(onAdd: (designs: NewDesign[]) => void): FilePic
   const zone = button(
     "drop-zone flex flex-col items-center gap-1 py-6.5 px-4 border-[1.5px] border-dashed border-line-strong rounded-lg bg-base-200 text-muted text-sm [&_strong]:text-base-content [&_strong]:text-base [&_strong]:font-semibold [&_.glyph]:size-5 hover:border-primary hover:[&_.glyph]:text-primary",
     "",
-    () => chooseFiles((files) => void add(files)),
+    () => chooseDesignFiles((files) => void add(files)),
   );
   zone.append(glyph("upload"), el("strong", "", m.projects_file_drop()), el("span", "", m.projects_file_kinds()));
   acceptFiles(zone, (files) => void add(files));

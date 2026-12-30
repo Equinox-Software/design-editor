@@ -221,9 +221,21 @@ row, the one of the file opens again. Another browser or computer starts with th
 one after its data is cleared. `Settings` > `Updates` saves the kept version as a file, or goes back to the version of the
 file.
 
-`Settings` > `Updates` checks right away, turns the check off, or takes another git repository and branch. It has to be
-public on GitHub, GitLab or Bitbucket Cloud, since a page cannot sign in or read a Bitbucket server. Only these files are
-read, without cookies or anything about you. Slate from a server is current after a reload and has no such check.
+`Settings` > `Updates` checks right away, turns the check off, or takes another git repository and branch. A public
+one on GitHub, GitLab or Bitbucket Cloud is read by Slate itself, without cookies or anything about you.
+
+A page cannot sign in, so it cannot read a repository on a Bitbucket server. There are two ways without that:
+
+- **Beside the page** - `bun run update:fetch` in a clone of the repository fetches the newest version with the git access
+  of the computer and puts it into `dist`, beside `index.html`. Slate looks there at every start and once an hour, and
+  shows the card by itself. Let the system run the command once a day, and updates come on their own.
+- **Through the browser** - `Check now` lets the browser download the newest version with your sign-in, and Slate picks it
+  up from the downloads folder. There is no file to choose. When Slate has not looked for a week, a card offers to.
+
+Slate knows the downloads folder of the computer it was built on and of a page inside your home folder; otherwise enter
+it once under `Settings` > `Updates`. It only takes versions that the owner of the repository has signed.
+
+Slate from a server is current after a reload and has no such check.
 
 ## The Docs view
 
