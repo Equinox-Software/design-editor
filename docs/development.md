@@ -133,10 +133,25 @@ from one folder to the next in the same way:
 | Folder       | What belongs there                                                                                          |
 | ------------ | ----------------------------------------------------------------------------------------------------------- |
 | `codebase/`  | Reads the screens of an app: `java/` for Tabris pages, `react/` for components, `scan.ts` for finding them. |
-| `workspace/` | Projects on disk: files, versions, settings and the connected codebase.                                     |
+| `workspace/` | Projects on disk, and the programs and services of this machine that the server works with.                 |
 | `mcp/`       | The tools for coding agents, by topic. `slate-layout.ts` starts the server.                                 |
-| `server/`    | Answers the requests of the editor. `serve.ts` puts the parts together.                                     |
+| `server/`    | Answers the requests of the editor with a table of routes per area. `serve.ts` puts the areas together.     |
 | `cli/`       | The `slate` command.                                                                                        |
+
+`workspace/` is divided by topic too, and its topics are checked in the same way:
+
+| Folder                 | What belongs there                                                                             |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| `workspace/`           | What all topics need: paths (`paths.ts`), the settings file of a project, the files of Slate.  |
+| `workspace/versions/`  | Git: saving as a version, the history, and the repository elsewhere.                           |
+| `workspace/projects/`  | Projects and their designs: listing, templates, creating, importing, renaming, their codebase. |
+| `workspace/atlassian/` | Jira and Confluence: the sign-in, the requests, and what is kept of the answers.               |
+| `workspace/agents/`    | T3 Code, Claude Code, and what an agent is told about the design.                              |
+| `workspace/tools/`     | Finding and installing Git and LaTeX.                                                          |
+| `workspace/document/`  | Typesetting the PDF.                                                                           |
+
+A server file holds the routes of one area: `createRouter` in `server/router.ts` takes a table from method and
+path to a handler, together with who may ask. The handler reads the request and calls `workspace/`.
 
 Elements get their look from [Tailwind CSS](https://tailwindcss.com/docs) classes in `index.html`
 and `src/`, and `src/styles.css` is the only stylesheet. The server and the builds make `styles.css`
@@ -194,7 +209,7 @@ Where a change goes:
 - **A tool on the canvas**: `src/canvas/tools.ts`, and `src/canvas/drags/` when it is dragged.
 - **A command**: `src/app/commands/actions.ts` and `src/main.ts` for what it does, `src/app/commands/commands.ts` and `src/app/commands/menus.ts` for where it is offered.
 - **A keyboard shortcut**: `src/canvas/keyboard.ts`.
-- **A request to the server**: the route in `server/project-server.ts`, what it does
+- **A request to the server**: a line in the routes of its area in `server/`, what it does
   in `workspace/`, and the function that calls it in `src/api/`.
 - **A tool for agents**: its description in `mcp/definitions.ts`, and the code in the
   file of its topic.
@@ -373,7 +388,7 @@ and gives a checklist for adding a safe optimization without stale results.
 
 Routes that start programs or use somebody's sign-in (agents, MCP, Jira and Confluence, git push,
 PDF export) answer only requests that come from this machine and are addressed to it. New routes
-of that kind use `isLocalRequest` from `server/local-requests.ts`.
+of that kind belong to a router with `onlyLocal` from `server/router.ts`.
 
 ## The app's cache
 

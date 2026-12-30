@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { cp, mkdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { readStylesheet } from "../server/stylesheet.ts";
-import { listDocs, readDoc } from "../server/docs-server.ts";
+import { listDocs, readDoc } from "../workspace/docs.ts";
 import { type BuildInfo, type PublishedVersion, UPDATE_BRANCH } from "../src/core/product/updates.ts";
 import { withoutPassword } from "../src/shared/git-hosts.ts";
 

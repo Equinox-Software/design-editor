@@ -1,9 +1,9 @@
 // Writes designs, one save after another, and makes a version of each.
 
 import { mkdir } from "node:fs/promises";
-import { dirname, join } from "node:path";
-import { guardWorkspacePath, insideProject, projectDir, type ProjectTemplate, starterDesign, templateText } from "./files.ts";
+import { dirname } from "node:path";
 import { commitVersion, type HistoryEntry } from "./git.ts";
+import { guardWorkspacePath, insideProject, projectDir } from "../paths.ts";
 
 /** Names the content of a file, so a save can tell whether it changed since it was read. */
 export const contentVersion = (text: string): string => Bun.hash(text).toString(16);
@@ -54,9 +54,4 @@ export async function writeProjectFile(
     });
   await written;
   return commitVersion(dir, note.replace(/\s+/g, " ").trim().slice(0, MAX_NOTE) || `Save ${relative}`);
-}
-
-/** Writes a template's design (the blank starter when it has none) as `file`. */
-export async function writeDesign(dir: string, file: string, template: ProjectTemplate | null, name: string): Promise<void> {
-  await Bun.write(join(dir, file), (await templateText(template)) ?? starterDesign(name));
 }

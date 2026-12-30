@@ -2,7 +2,7 @@
 
 import { mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { exists, WORKSPACE_FILE } from "./files.ts";
+import { exists, WORKSPACE_FILE } from "../paths.ts";
 
 export interface HistoryEntry {
   hash: string;

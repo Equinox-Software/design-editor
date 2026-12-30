@@ -3,7 +3,7 @@ import { chmod, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildStatic } from "../../scripts/build-static.ts";
-import { listDocs } from "../../server/docs-server.ts";
+import { listDocs } from "../../workspace/docs.ts";
 import { prepareAssets, TARGETS } from "../../scripts/package.ts";
 import { smokeExecutable } from "../../scripts/smoke.ts";
 import { REPO_ROOT } from "./e2e-utils.ts";

@@ -2,7 +2,8 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { docTitle, handleDocsRequest, listDocs, readDoc } from "../../server/docs-server.ts";
+import { handleDocsRequest } from "../../server/docs-server.ts";
+import { docTitle, listDocs, readDoc } from "../../workspace/docs.ts";
 
 const root = await mkdtemp(join(tmpdir(), "docs-server-"));
 await mkdir(join(root, "nested"));

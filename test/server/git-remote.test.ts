@@ -2,11 +2,12 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, setDefaul
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { exchange, handleRemoteRequest, type Exchange, type RemoteInfo } from "../../server/git-remote.ts";
-import { git } from "../../workspace/git.ts";
-import { projectHistory } from "../../workspace/versions.ts";
-import { readProjectFile } from "../../workspace/files.ts";
-import { writeProjectFile } from "../../workspace/save.ts";
+import { handleRemoteRequest } from "../../server/git-remote.ts";
+import { readProjectFile } from "../../workspace/projects/projects.ts";
+import { exchange, type Exchange, type RemoteInfo } from "../../workspace/versions/remote.ts";
+import { git } from "../../workspace/versions/git.ts";
+import { projectHistory } from "../../workspace/versions/history.ts";
+import { writeProjectFile } from "../../workspace/versions/save.ts";
 import { copyOf, preparedProject } from "./prepared.ts";
 import { commitAddress, hostOf, shortAddress, webAddress, withoutPassword } from "../../src/shared/git-hosts.ts";
 

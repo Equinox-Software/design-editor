@@ -7,7 +7,7 @@ import { LOOKS } from "../../src/core/components/looks.ts";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import { getLocale, overwriteGetLocale } from "../../src/paraglide/runtime.js";
-import { PROJECT_TEMPLATES } from "../../workspace/files.ts";
+import { PROJECT_TEMPLATES } from "../../workspace/projects/templates.ts";
 
 const page = globalThis as unknown as { document: Document; window: unknown; Event: unknown; Option: unknown };
 function Option(text: string, value: string, _isDefault: boolean, isSelected: boolean): HTMLOptionElement {

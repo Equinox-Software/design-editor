@@ -13,8 +13,8 @@ import { handleProjectsRequest } from "./server/project-server.ts";
 import { readStylesheet } from "./server/stylesheet.ts";
 import { handleToolsRequest } from "./server/tools-server.ts";
 import { embeddedFile, isPackaged } from "./workspace/assets.ts";
-import { moveToDefaultRoot } from "./workspace/move-projects.ts";
-import { extendSearchPath } from "./workspace/tools.ts";
+import { moveToDefaultRoot } from "./workspace/projects/move-projects.ts";
+import { extendSearchPath } from "./workspace/tools/find.ts";
 import { buildServerNetworkInfo, isShareHostname, parseServerOptions } from "./src/shared/network.ts";
 
 const root = import.meta.dir;

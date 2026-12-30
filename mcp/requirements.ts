@@ -5,9 +5,11 @@ import { isAbsolute, relative, resolve, sep } from "node:path";
 import { type DesignDoc, type DesignNode, findNode, walkNodes } from "../src/core/design/model.ts";
 import { addRequirements, isOwnRequirement, linkable, ownItems } from "../src/core/flow/requirements.ts";
 import { addReference, coverageOf, groupItems, isReference, parseSource, removeReference, sourceText, type TrackedItem } from "../src/core/flow/tracking.ts";
-import { AtlassianClient } from "../workspace/atlassian-client.ts";
-import { readSignIn, readSources, signInFile, SourceCache } from "../workspace/atlassian.ts";
-import { expandHome, projectsRoot, readProject } from "../workspace/files.ts";
+import { AtlassianClient } from "../workspace/atlassian/client.ts";
+import { readSignIn, signInFile } from "../workspace/atlassian/sign-in.ts";
+import { readSources, SourceCache } from "../workspace/atlassian/sources.ts";
+import { expandHome, projectsRoot } from "../workspace/paths.ts";
+import { readProject } from "../workspace/projects/projects.ts";
 
 const cache = new SourceCache();
 const MOST_SHOWN = 200;

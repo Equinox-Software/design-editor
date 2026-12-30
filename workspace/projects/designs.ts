@@ -1,22 +1,12 @@
-// Keeping projects and their designs in order: adding, renaming, copying and removing them.
+// Keeping the designs of a project in order: adding, renaming, copying and removing them.
 
 import { mkdir, rename, rm } from "node:fs/promises";
-import { basename, dirname, join, resolve } from "node:path";
-import {
-  exists,
-  guardWorkspacePath,
-  insideProject,
-  projectDir,
-  projectFolder,
-  type ProjectInfo,
-  readProject,
-  readProjectFile,
-  sanitizeProjectName,
-  starterDesign,
-  TRASH_DIR,
-} from "./files.ts";
-import { commitWorkspace, inRepository } from "./git.ts";
-import { commitOthersWork } from "./versions.ts";
+import { basename, dirname } from "node:path";
+import { commitWorkspace } from "../versions/git.ts";
+import { exists, guardWorkspacePath, insideProject, isSamePlace, projectFolder } from "../paths.ts";
+import { readProjectFile } from "./projects.ts";
+import { starterDesign } from "./templates.ts";
+import { commitOthersWork } from "../versions/history.ts";
 
 export interface NewDesign {
   /** Where it should go in the project; a number is added when that place is taken. */
@@ -25,6 +15,7 @@ export interface NewDesign {
 }
 
 const EXTENSION = ".slate";
+
 const withoutExtension = (path: string): string => (path.toLowerCase().endsWith(EXTENSION) ? path.slice(0, -EXTENSION.length) : path);
 
 /** A path for a design from what somebody typed, with folders if there are any in it. */
@@ -71,22 +62,6 @@ export const addBlankDesign = async (root: string, name: string, path: string): 
   return addDesigns(root, name, [{ path: file, text: starterDesign(basename(file, EXTENSION).replaceAll('"', "'")) }]);
 };
 
-/** A project made of designs from the computer of whoever adds them. */
-export async function importDesigns(root: string, input: { name: string; designs: NewDesign[] }): Promise<ProjectInfo> {
-  const name = sanitizeProjectName(input.name);
-  const dir = projectDir(root, name);
-  if (await exists(dir)) throw new Error(`"${name}" already exists - choose another name`);
-  if (input.designs.length === 0) throw new Error("there is no design to add");
-  await mkdir(dir, { recursive: true });
-  try {
-    await addDesigns(root, name, input.designs);
-  } catch (error) {
-    await rm(dir, { recursive: true, force: true });
-    throw error;
-  }
-  return readProject(root, name);
-}
-
 async function existingDesign(root: string, name: string, path: string): Promise<{ dir: string; file: string }> {
   const dir = await projectFolder(root, name);
   guardWorkspacePath(path);
@@ -94,9 +69,6 @@ async function existingDesign(root: string, name: string, path: string): Promise
   if (!path.toLowerCase().endsWith(EXTENSION) || !(await exists(file))) throw new Error(`no design "${path}" in ${name}`);
   return { dir, file };
 }
-
-/** Whether two paths are one file for the system, which Windows and macOS decide without upper and lower case. */
-const isSamePlace = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
 export async function renameDesign(root: string, name: string, path: string, to: string): Promise<string> {
   const { dir, file } = await existingDesign(root, name, path);
@@ -126,38 +98,11 @@ export async function removeDesign(root: string, name: string, path: string): Pr
   await commitWorkspace(dir, `Delete ${path}`);
 }
 
-/** Moves a folder that programs may still be reading, which Windows refuses for a moment. */
-async function moveFolder(from: string, to: string): Promise<void> {
-  for (let attempt = 1; ; attempt += 1) {
-    try {
-      return await inRepository(from, () => rename(from, to));
-    } catch (error) {
-      const code = (error as { code?: string }).code ?? "";
-      if (attempt === 5 || !["EBUSY", "EPERM", "EACCES"].includes(code)) {
-        throw code ? new Error(`"${basename(from)}" is in use by another program`, { cause: error }) : error;
-      }
-      await Bun.sleep(attempt * 100);
-    }
-  }
-}
-
-export async function renameProject(root: string, name: string, to: string): Promise<ProjectInfo> {
-  const dir = await projectFolder(root, name);
-  const wanted = sanitizeProjectName(to);
-  if (wanted === name) return readProject(root, name);
-  const target = projectDir(root, wanted);
-  if (!isSamePlace(target, dir) && (await exists(target))) throw new Error(`"${wanted}" already exists`);
-  await moveFolder(dir, target);
-  return readProject(root, wanted);
-}
-
-/** Takes a project off the list. Its folder is kept in the trash of the workspace; returns where. */
-export async function removeProject(root: string, name: string): Promise<string> {
-  const dir = await projectFolder(root, name);
-  const trash = join(resolve(root), TRASH_DIR);
-  await mkdir(trash, { recursive: true });
-  let target = join(trash, name);
-  for (let index = 2; await exists(target); index++) target = join(trash, `${name}-${index}`);
-  await moveFolder(dir, target);
-  return target;
+/** The designs a request holds. */
+export function designsFrom(value: unknown): NewDesign[] {
+  if (!Array.isArray(value)) throw new Error("designs must be a list");
+  return (value as Array<Partial<NewDesign> | null>).map((design) => {
+    if (typeof design?.path !== "string" || typeof design.text !== "string") throw new Error("a design needs a path and a text");
+    return { path: design.path, text: design.text };
+  });
 }

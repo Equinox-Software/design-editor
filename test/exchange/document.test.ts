@@ -2,11 +2,12 @@ import { afterEach, beforeEach, describe, expect, setDefaultTimeout, test } from
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { handleDocumentRequest, pageMarks, type DocumentRequest } from "../../server/document-server.ts";
-import { findLatex } from "../../workspace/tools.ts";
-import { createProject } from "../../workspace/create.ts";
-import { projectHistory } from "../../workspace/versions.ts";
-import { writeProjectFile } from "../../workspace/save.ts";
+import { handleDocumentRequest } from "../../server/document-server.ts";
+import { type DocumentRequest, pageMarks } from "../../workspace/document/marks.ts";
+import { createProject } from "../../workspace/projects/create.ts";
+import { findLatex } from "../../workspace/tools/find.ts";
+import { projectHistory } from "../../workspace/versions/history.ts";
+import { writeProjectFile } from "../../workspace/versions/save.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { renderMermaid } from "../../src/exchange/diagrams/mermaid.ts";
 import { navigationDiagram } from "../../src/exchange/documents/report-diagram.ts";

@@ -1,9 +1,11 @@
 // The code a project is connected to, and drawing its screens.
 
-import { type CodeScreens, openCodebase } from "../codebase/scan.ts";
-import { serializeDesign } from "../src/core/format/serialize.ts";
-import { exists, projectDir, type ProjectInfo, readMeta, readProject, writeMeta } from "./files.ts";
-import { connectedCodebase, folderAt } from "./settings.ts";
+import { type CodeScreens, openCodebase } from "../../codebase/scan.ts";
+import { serializeDesign } from "../../src/core/format/serialize.ts";
+import { readMeta, writeMeta } from "../meta.ts";
+import { exists, projectDir } from "../paths.ts";
+import { folderAt } from "./folders.ts";
+import { type ProjectInfo, readProject } from "./projects.ts";
 
 const LANGUAGE = /^[a-z]{2}$/;
 export const languageOf = (value: unknown): string => (typeof value === "string" && LANGUAGE.test(value) ? value : "en");
@@ -49,4 +51,11 @@ export async function disconnectCodebase(root: string, name: string): Promise<Pr
   delete meta.codebase;
   await writeMeta(dir, meta);
   return readProject(root, name);
+}
+
+async function connectedCodebase(root: string, name: string): Promise<string> {
+  const { codebase } = await readProject(root, name);
+  if (!codebase) throw new Error(`"${name}" has no connected codebase`);
+  if (!codebase.exists) throw new Error(`"${codebase.path}" does not exist any more`);
+  return codebase.path;
 }

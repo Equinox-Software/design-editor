@@ -4,7 +4,7 @@ import { mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { buildStatic } from "../../scripts/build-static.ts";
-import { listDocs } from "../../server/docs-server.ts";
+import { listDocs } from "../../workspace/docs.ts";
 import { smokeServer } from "../../scripts/smoke.ts";
 import { buildMark, readPublished } from "../../src/core/product/updates.ts";
 import { parseIconSet } from "../../src/core/icons/icons.ts";

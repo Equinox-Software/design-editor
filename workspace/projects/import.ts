@@ -1,53 +1,16 @@
-// New projects: from a template, a git repository, a folder or a codebase.
+// New projects from what exists already: a git repository, a folder, a codebase or designs.
 
-import { cp, mkdir, readdir, rm, stat } from "node:fs/promises";
-import { homedir } from "node:os";
-import { basename, dirname, join, resolve } from "node:path";
-import {
-  exists,
-  expandHome,
-  listTemplates,
-  projectDir,
-  type ProjectInfo,
-  readProject,
-  sanitizeProjectName,
-  SKIP_DIRS,
-  templateText,
-  updateMeta,
-  writeMeta,
-} from "./files.ts";
-import { repoNameFromUrl } from "../src/shared/git-hosts.ts";
-import { commitWorkspace } from "./git.ts";
-import { writeDesign } from "./save.ts";
-import { folderAt, webAddress } from "./settings.ts";
-
-/** Adds a starter design from a template to an existing project; returns its path. */
-async function seedTemplate(root: string, dir: string, templateId: string | undefined): Promise<string | null> {
-  if (!templateId) return null;
-  const template = (await listTemplates(root)).find((entry) => entry.id === templateId);
-  if (!template) return null;
-  const base = template.source ? basename(template.source, ".slate") : "starter";
-  let file = `${base}.slate`;
-  for (let index = 2; await exists(join(dir, file)); index++) file = `${base}-${index}.slate`;
-  await writeDesign(dir, file, template, base);
-  return file;
-}
-
-export async function createProject(root: string, input: { name: string; template?: string }): Promise<ProjectInfo> {
-  const name = sanitizeProjectName(input.name);
-  const dir = projectDir(root, name);
-  if (await exists(dir)) throw new Error(`"${name}" already exists`);
-  const templates = await listTemplates(root);
-  // An unknown or missing template falls back to the blank starter.
-  const template = templates.find((entry) => entry.id === (input.template ?? "blank")) ?? templates[0];
-  await mkdir(dir, { recursive: true });
-  const sample = await templateText(template);
-  const file = sample !== null ? basename(template.source ?? "") : `${name}.slate`;
-  await writeDesign(dir, file, template, name);
-  if (template.look) await updateMeta(dir, { look: template.look });
-  await commitWorkspace(dir, "Create workspace");
-  return readProject(root, name);
-}
+import { cp, mkdir, rm, stat } from "node:fs/promises";
+import { basename, resolve } from "node:path";
+import { repoNameFromUrl } from "../../src/shared/git-hosts.ts";
+import { commitWorkspace } from "../versions/git.ts";
+import { writeMeta } from "../meta.ts";
+import { exists, expandHome, projectDir, sanitizeProjectName, SKIP_DIRS } from "../paths.ts";
+import { seedTemplate } from "./create.ts";
+import { addDesigns, designsFrom, type NewDesign } from "./designs.ts";
+import { folderAt } from "./folders.ts";
+import { type ProjectInfo, readProject } from "./projects.ts";
+import { webAddress } from "./settings.ts";
 
 export interface GitImport {
   url: string;
@@ -120,7 +83,7 @@ export interface CodebaseImport {
 }
 
 /** An empty workspace for a codebase, which stays where it is. */
-export async function importCodebaseProject(root: string, input: CodebaseImport): Promise<ProjectInfo> {
+async function importCodebaseProject(root: string, input: CodebaseImport): Promise<ProjectInfo> {
   const source = await folderAt(input.path);
   const name = sanitizeProjectName(input.name?.trim() || basename(source));
   const dir = projectDir(root, name);
@@ -131,22 +94,40 @@ export async function importCodebaseProject(root: string, input: CodebaseImport)
   return readProject(root, name);
 }
 
-export interface BrowseResult {
-  path: string;
-  parent: string | null;
-  dirs: Array<{ name: string; path: string }>;
-  /** How many designs are right in this folder. */
-  designs: number;
+/** A project made of designs from the computer of whoever adds them. */
+export async function importDesigns(root: string, input: { name: string; designs: NewDesign[] }): Promise<ProjectInfo> {
+  const name = sanitizeProjectName(input.name);
+  const dir = projectDir(root, name);
+  if (await exists(dir)) throw new Error(`"${name}" already exists - choose another name`);
+  if (input.designs.length === 0) throw new Error("there is no design to add");
+  await mkdir(dir, { recursive: true });
+  try {
+    await addDesigns(root, name, input.designs);
+  } catch (error) {
+    await rm(dir, { recursive: true, force: true });
+    throw error;
+  }
+  return readProject(root, name);
 }
 
-/** A folder listing for the wizard's local-folder picker. */
-export async function browseFolder(rawPath: string): Promise<BrowseResult> {
-  const target = resolve(expandHome(rawPath) || homedir());
-  const entries = await readdir(target, { withFileTypes: true });
-  const dirs = entries
-    .filter((entry) => entry.isDirectory() && !SKIP_DIRS.has(entry.name))
-    .map((entry) => ({ name: entry.name, path: join(target, entry.name) }))
-    .sort((a, b) => a.name.localeCompare(b.name));
-  const designs = entries.filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith(".slate")).length;
-  return { path: target, parent: dirname(target) === target ? null : dirname(target), dirs, designs };
+const textOf = (value: unknown): string => String(value ?? "");
+const optional = (value: unknown): string | undefined => (typeof value === "string" && value.trim() ? value : undefined);
+
+/** Makes a project of what a request { kind, … } names. */
+export async function importProject(root: string, body: Record<string, unknown>): Promise<ProjectInfo> {
+  const name = optional(body.name);
+  const template = optional(body.template);
+  const path = textOf(body.path);
+  switch (body.kind) {
+    case "git":
+      return importGitProject(root, { url: textOf(body.url), name, template });
+    case "folder":
+      return importFolderProject(root, { path, name, template });
+    case "codebase":
+      return importCodebaseProject(root, { path, name, liveUrl: optional(body.liveUrl) });
+    case "files":
+      return importDesigns(root, { name: textOf(body.name), designs: designsFrom(body.designs) });
+    default:
+      throw new Error('import kind must be "git", "folder", "codebase" or "files"');
+  }
 }

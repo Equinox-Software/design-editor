@@ -1,32 +1,7 @@
-// What the sources of a project hold in Jira and Confluence, and the sign-in
-// for it. The sign-in stays on this machine, in a file only its owner can read.
+// What the sources of a project hold in Jira and Confluence.
 
-import { chmod, mkdir, rm } from "node:fs/promises";
-import { homedir } from "node:os";
-import { dirname, join } from "node:path";
-import { ISSUE_KEY, parseSource, type Source, type TrackedItem } from "../src/core/flow/tracking.ts";
-import { type AtlassianClient, AtlassianError, siteHost, type SignIn } from "./atlassian-client.ts";
-
-export const signInFile = (env: Record<string, string | undefined> = process.env): string =>
-  env.SLATE_ATLASSIAN_FILE?.trim() || join(homedir(), ".config", "slate", "atlassian.json");
-
-export async function readSignIn(file: string): Promise<SignIn | null> {
-  try {
-    const kept = (await Bun.file(file).json()) as Partial<SignIn>;
-    return kept.site && kept.email && kept.token ? { ...(kept as SignIn), site: siteHost(kept.site) } : null;
-  } catch {
-    return null;
-  }
-}
-
-export async function keepSignIn(file: string, signIn: SignIn): Promise<void> {
-  await mkdir(dirname(file), { recursive: true });
-  await Bun.write(file, JSON.stringify(signIn, null, 2), { mode: 0o600 });
-  // The mode above only counts for a new file.
-  await chmod(file, 0o600);
-}
-
-export const forgetSignIn = (file: string): Promise<void> => rm(file, { force: true });
+import { ISSUE_KEY, parseSource, type Source, type TrackedItem } from "../../src/core/flow/tracking.ts";
+import { type AtlassianClient, AtlassianError } from "./client.ts";
 
 interface Part {
   items: TrackedItem[];
@@ -44,6 +19,7 @@ export interface SourceResult {
 }
 
 const FRESH_FOR = 2 * 60_000;
+
 const MOST_KEPT = 300;
 
 /** Remembers answers for a while. Requests for the same at the same time share one. */

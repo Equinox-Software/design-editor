@@ -2,7 +2,7 @@
 // for whether the sign-in still counted, because Jira treats an expired token
 // like a stranger: it answers with an empty list instead of an error.
 
-import { readRequirements, type TrackedItem } from "../src/core/flow/tracking.ts";
+import { readRequirements, type TrackedItem } from "../../src/core/flow/tracking.ts";
 
 export interface SignIn {
   site: string;

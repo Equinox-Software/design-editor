@@ -1,78 +1,73 @@
 // Reads epics, stories and requirement pages from Jira and Confluence Cloud.
 // Nothing is ever written there, and the token is never sent to the page.
-//
-//   GET    /api/atlassian                 whether it is connected, as whom and to what
-//   PUT    /api/atlassian                 connect { site, email, token }
-//   DELETE /api/atlassian                 forget the sign-in
-//   GET    /api/atlassian/site?site=      whether there is a site at an address
-//   GET    /api/atlassian/search?q=       projects, issues and pages to track
-//   GET    /api/atlassian/items?project=  what the sources of a project hold (&refs= more keys, &fresh=1 without the cache)
-//
-// Errors come with `trouble`, which tells the page what to offer.
 
-import { AtlassianClient, AtlassianError, findSite, type Send, signInTo } from "../workspace/atlassian-client.ts";
-import { forgetSignIn, keepSignIn, readSignIn, readSources, signInFile, SourceCache } from "../workspace/atlassian.ts";
-import { projectsRoot, readProject } from "../workspace/files.ts";
-import { jsonBody } from "./http.ts";
-import { isLocalRequest } from "./local-requests.ts";
+import { AtlassianClient, AtlassianError, findSite, type Send, signInTo } from "../workspace/atlassian/client.ts";
+import { describeSignIn, forgetSignIn, keepSignIn, readSignIn, signInFile } from "../workspace/atlassian/sign-in.ts";
+import { readSources, SourceCache } from "../workspace/atlassian/sources.ts";
+import { projectsRoot } from "../workspace/paths.ts";
+import { readProject } from "../workspace/projects/projects.ts";
+import { createRouter, onlyLocal } from "./router.ts";
 
-export interface AtlassianOptions {
+interface AtlassianContext {
   address: string | null;
-  root?: string;
+  root: string;
   /** Where the sign-in is kept. */
-  file?: string;
-  request?: Send;
-  cache?: SourceCache;
+  file: string;
+  send: Send;
+  cache: SourceCache;
   wait?: (ms: number) => Promise<void>;
 }
 
+async function connectedClient({ file, send, wait }: AtlassianContext): Promise<AtlassianClient> {
+  const signIn = await readSignIn(file);
+  if (!signIn) throw new AtlassianError("signIn", "Jira and Confluence are not connected");
+  return new AtlassianClient(signIn, send, wait);
+}
+
+const route = createRouter<AtlassianContext>(
+  {
+    // Whether it is connected, as whom and to what.
+    "GET /api/atlassian": ({ file }) => describeSignIn(file),
+    // Connects { site, email, token }.
+    "PUT /api/atlassian": async ({ file, send, cache, wait, body }) => {
+      const { site, email, token } = await body();
+      await keepSignIn(file, await signInTo({ site: String(site ?? ""), email: String(email ?? ""), token: String(token ?? "") }, send, wait));
+      cache.clear();
+      return describeSignIn(file);
+    },
+    "DELETE /api/atlassian": async ({ file, cache }) => {
+      await forgetSignIn(file);
+      cache.clear();
+      return describeSignIn(file);
+    },
+
+    // Whether there is a site at an address (?site=).
+    "GET /api/atlassian/site": async ({ query, send, wait }) => ({ site: (await findSite(query.get("site") ?? "", send, wait)).site }),
+    // Projects, issues and pages to track (?q=).
+    "GET /api/atlassian/search": async ({ query, ...context }) => ({ results: await (await connectedClient(context)).search(query.get("q") ?? "") }),
+    // What the sources of a project hold (?project=, &refs= more keys, &fresh=1 without the cache).
+    "GET /api/atlassian/items": async ({ query, root, cache, ...context }) => {
+      const client = await connectedClient({ root, cache, ...context });
+      const { tracking } = await readProject(root, query.get("project") ?? "");
+      const refs = (query.get("refs") ?? "").split(",").filter(Boolean);
+      return readSources(client, cache, tracking, refs, query.get("fresh") === "1");
+    },
+  },
+  {
+    refuse: onlyLocal("Jira and Confluence can only be used"),
+    // `trouble` tells the page what to offer.
+    explain: (error) => (error instanceof AtlassianError ? { details: { trouble: error.trouble } } : null),
+    headers: { "cache-control": "no-store" },
+  },
+);
+
 const sharedCache = new SourceCache();
 
-async function describe(file: string): Promise<object> {
-  const signIn = await readSignIn(file);
-  if (!signIn) return { connected: false };
-  const { site, email, name = "", jira = true, confluence = true } = signIn;
-  return { connected: true, site, email, name, jira, confluence };
+interface AtlassianOptions extends Pick<AtlassianContext, "address">, Partial<Omit<AtlassianContext, "address" | "send">> {
+  request?: Send;
 }
 
-export async function handleAtlassianRequest(
+export const handleAtlassianRequest = (
   request: Request,
   { address, root = projectsRoot(), file = signInFile(), request: send = fetch, cache = sharedCache, wait }: AtlassianOptions,
-): Promise<Response | null> {
-  const url = new URL(request.url);
-  const action = /^\/api\/atlassian(?:\/(site|search|items))?$/.exec(url.pathname);
-  if (!action) return null;
-  if (!isLocalRequest(request, address))
-    return Response.json({ error: "Jira and Confluence can only be used from the machine the editor runs on" }, { status: 403 });
-
-  const answer = async (): Promise<object | null> => {
-    if (!action[1]) {
-      if (request.method === "PUT") {
-        const { site, email, token } = await jsonBody(request);
-        await keepSignIn(file, await signInTo({ site: String(site ?? ""), email: String(email ?? ""), token: String(token ?? "") }, send, wait));
-        cache.clear();
-      } else if (request.method === "DELETE") {
-        await forgetSignIn(file);
-        cache.clear();
-      } else if (request.method !== "GET") return null;
-      return describe(file);
-    }
-    if (request.method !== "GET") return null;
-    if (action[1] === "site") return { site: (await findSite(url.searchParams.get("site") ?? "", send, wait)).site };
-    const signIn = await readSignIn(file);
-    if (!signIn) throw new AtlassianError("signIn", "Jira and Confluence are not connected");
-    const client = new AtlassianClient(signIn, send, wait);
-    if (action[1] === "search") return { results: await client.search(url.searchParams.get("q") ?? "") };
-    const project = await readProject(root, url.searchParams.get("project") ?? "");
-    const refs = (url.searchParams.get("refs") ?? "").split(",").filter(Boolean);
-    return readSources(client, cache, project.tracking, refs, url.searchParams.get("fresh") === "1");
-  };
-
-  try {
-    const body = await answer();
-    return body ? Response.json(body, { headers: { "cache-control": "no-store" } }) : new Response("Not found", { status: 404 });
-  } catch (error) {
-    const trouble = error instanceof AtlassianError ? error.trouble : undefined;
-    return Response.json({ error: error instanceof Error ? error.message : String(error), trouble }, { status: 400 });
-  }
-}
+): Promise<Response | null> => route(request, { address, root, file, send, cache, wait });

@@ -1,6 +1,6 @@
 // The versions of a project, and bringing back an older one.
 
-import { exists, guardWorkspacePath, insideProject, projectDir } from "./files.ts";
+import { exists, guardWorkspacePath, insideProject, projectDir } from "../paths.ts";
 import { commitIfChanged, commitVersion, git, type HistoryEntry, isRepo, LOG_FORMAT, parseLogEntry } from "./git.ts";
 
 export interface CommitDetail {

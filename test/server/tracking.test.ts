@@ -3,8 +3,8 @@ import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { handleAtlassianRequest } from "../../server/atlassian.ts";
-import { siteHost } from "../../workspace/atlassian-client.ts";
-import { SourceCache } from "../../workspace/atlassian.ts";
+import { siteHost } from "../../workspace/atlassian/client.ts";
+import { SourceCache } from "../../workspace/atlassian/sources.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import {

@@ -3,20 +3,12 @@ import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { handleProjectsRequest } from "../../server/project-server.ts";
-import { createProject } from "../../workspace/create.ts";
-import { listProjects, readProject, readProjectFile } from "../../workspace/files.ts";
-import {
-  addBlankDesign,
-  addDesigns,
-  copyDesign,
-  designPath,
-  importDesigns,
-  removeDesign,
-  removeProject,
-  renameDesign,
-  renameProject,
-} from "../../workspace/manage.ts";
-import { projectHistory, restoreCommit } from "../../workspace/versions.ts";
+import { createProject } from "../../workspace/projects/create.ts";
+import { addBlankDesign, addDesigns, copyDesign, designPath, removeDesign, renameDesign } from "../../workspace/projects/designs.ts";
+import { importDesigns } from "../../workspace/projects/import.ts";
+import { removeProject, renameProject } from "../../workspace/projects/manage.ts";
+import { listProjects, readProject, readProjectFile } from "../../workspace/projects/projects.ts";
+import { projectHistory, restoreCommit } from "../../workspace/versions/history.ts";
 import { preparedProject } from "./prepared.ts";
 
 setDefaultTimeout(180_000);

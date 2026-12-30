@@ -4,8 +4,10 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { installTool as installFromPage } from "../../src/api/tools.ts";
 import type { ToolId, ToolInfo } from "../../src/shared/tools.ts";
-import { createToolsHandler, type ToolBox } from "../../server/tools-server.ts";
-import { extendSearchPath, installDownload, recipeFor, toolsFolder } from "../../workspace/tools.ts";
+import { createToolsHandler } from "../../server/tools-server.ts";
+import { extendSearchPath, toolsFolder } from "../../workspace/tools/find.ts";
+import { installDownload, recipeFor } from "../../workspace/tools/install.ts";
+import type { ToolBox } from "../../workspace/tools/tool-box.ts";
 
 const URL_OF_TOOLS = "http://localhost:4780/api/tools";
 const HERE = { address: "127.0.0.1" };

@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { handleAgentRequest } from "../../server/agent-server.ts";
-import { type ClaudeInfo, type ClaudeOptions, claudeInfo, connectClaude, type Run, tryServer } from "../../server/claude.ts";
+import { type ClaudeInfo, type ClaudeOptions, claudeInfo, connectClaude, type Run, tryServer } from "../../workspace/agents/claude.ts";
 
 const slate = { command: "bun", args: ["C:/slate/mcp/slate-layout.ts"] };
 let dir = "";

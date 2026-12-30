@@ -93,7 +93,7 @@ describe("architecture", () => {
   test("topics of a folder do not need each other in a circle", () => {
     const topics = new Map<string, string[]>();
     for (const [file, targets] of readImports()) {
-      const [, layer, topic] = /^(src\/(?:core|exchange|app))\/(.+)\/[^/]+$/.exec(file) ?? [];
+      const [, layer, topic] = /^(src\/(?:core|exchange|app)|workspace)\/(.+)\/[^/]+$/.exec(file) ?? [];
       if (!topic) continue;
       const others = targets
         .map((target) => dirname(target).replaceAll("\\", "/"))
@@ -187,13 +187,13 @@ describe("borders", () => {
   test("other programs are started in few places", () => {
     expect(filesWith(/\bBun\.(?:spawn|spawnSync|\$)|child_process/, ["src", "codebase", "workspace", "mcp", "server", "cli"])).toEqual([
       "codebase/scan.ts",
-      "server/claude.ts",
-      "server/document-server.ts",
       "server/stylesheet.ts",
-      "server/t3.ts",
-      "workspace/create.ts",
-      "workspace/git.ts",
-      "workspace/tools.ts",
+      "workspace/agents/claude.ts",
+      "workspace/agents/t3.ts",
+      "workspace/document/latex.ts",
+      "workspace/projects/import.ts",
+      "workspace/tools/install.ts",
+      "workspace/versions/git.ts",
     ]);
   });
 

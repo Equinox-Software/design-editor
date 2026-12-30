@@ -74,7 +74,7 @@ default-case-last = "error"
 "bun:test/prefer-to-have-length" = "error"
 
 [[lint.overrides]]
-files = ["scripts/**", "bench/**", "tools/**", "cli/**", "serve.ts", "workspace/move-projects.ts"]
+files = ["scripts/**", "bench/**", "tools/**", "cli/**", "serve.ts", "workspace/projects/move-projects.ts"]
 rules = { no-console = "off" }
 
 [[lint.overrides]]

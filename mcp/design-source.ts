@@ -1,15 +1,16 @@
 // Where a tool call takes its design from, and saving it again.
 
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { readEditorContext } from "../workspace/editor-context.ts";
+import { readEditorContext } from "../workspace/agents/editor-context.ts";
 import { describeLayers, tasksOf } from "../src/core/flow/agent-tags.ts";
 import { parseDesign } from "../src/core/format/parse.ts";
 import { serializeDesign } from "../src/core/format/serialize.ts";
 import { computeLayout } from "../src/core/geometry/layout.ts";
 import { parseWithLibraries } from "../src/core/format/library.ts";
 import { type DesignDoc, type DesignNode, findNode } from "../src/core/design/model.ts";
-import { expandHome, listProjects, projectsRoot } from "../workspace/files.ts";
-import { contentVersion, writeProjectFile } from "../workspace/save.ts";
+import { expandHome, projectsRoot } from "../workspace/paths.ts";
+import { listProjects } from "../workspace/projects/projects.ts";
+import { contentVersion, writeProjectFile } from "../workspace/versions/save.ts";
 
 /** LLM-facing ids: the index path in the tree, stable across parses of the same design. */
 export function assignPathIds(doc: DesignDoc): DesignDoc {

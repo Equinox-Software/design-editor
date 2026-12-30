@@ -1,14 +1,8 @@
 // Brings projects along from the folder they are kept in on other systems.
 
-import { mkdir, rename, stat } from "node:fs/promises";
+import { mkdir, rename } from "node:fs/promises";
 import { dirname } from "node:path";
-import { projectsRoot, sharedProjectsRoot } from "./files.ts";
-
-const exists = (path: string): Promise<boolean> =>
-  stat(path).then(
-    () => true,
-    () => false,
-  );
+import { exists, projectsRoot, sharedProjectsRoot } from "../paths.ts";
 
 /** Moves the projects once, while `to` is not there yet. Tells whether it did. */
 export async function moveProjects(from: string, to: string): Promise<boolean> {

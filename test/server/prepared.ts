@@ -3,7 +3,7 @@
 import { cp, mkdtemp } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
-import { createProject } from "../../workspace/create.ts";
+import { createProject } from "../../workspace/projects/create.ts";
 
 const originals = new Map<string, Promise<string>>();
 

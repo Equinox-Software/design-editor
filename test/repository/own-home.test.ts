@@ -2,10 +2,10 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join, sep } from "node:path";
-import { claudeInfo } from "../../server/claude.ts";
-import { signInFile } from "../../workspace/atlassian.ts";
-import { expandHome, projectsRoot, sharedProjectsRoot } from "../../workspace/files.ts";
-import { toolsFolder } from "../../workspace/tools.ts";
+import { claudeInfo } from "../../workspace/agents/claude.ts";
+import { signInFile } from "../../workspace/atlassian/sign-in.ts";
+import { expandHome, projectsRoot, sharedProjectsRoot } from "../../workspace/paths.ts";
+import { toolsFolder } from "../../workspace/tools/find.ts";
 
 setDefaultTimeout(60_000);
 

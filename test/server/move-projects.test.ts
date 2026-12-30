@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { projectsRoot, sharedProjectsRoot } from "../../workspace/files.ts";
-import { moveProjects } from "../../workspace/move-projects.ts";
+import { projectsRoot, sharedProjectsRoot } from "../../workspace/paths.ts";
+import { moveProjects } from "../../workspace/projects/move-projects.ts";
 
 let dir: string;
 beforeEach(async () => {
