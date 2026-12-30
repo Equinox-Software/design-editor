@@ -1,6 +1,8 @@
 // The editor's own settings, kept in the browser. Themes are not settings: they
 // belong to the look of the page (theme.ts). Devices have a list of their own (devices.ts).
 
+import { readStored, writeStored } from "../../platform/stored-value.ts";
+
 export interface Settings {
   snapCenters: boolean;
   snapEdges: boolean;
@@ -73,20 +75,12 @@ export function readSettings(raw: unknown): Settings {
 const KEY = "slate.settings";
 
 export function loadSettings(storage: Pick<Storage, "getItem"> | null): Settings {
-  try {
-    return readSettings(JSON.parse(storage?.getItem(KEY) ?? "null"));
-  } catch {
-    return { ...DEFAULT_SETTINGS };
-  }
+  return readSettings(readStored(KEY, storage));
 }
 
 export function saveSettings(storage: Pick<Storage, "setItem"> | null, settings: Settings): void {
   const changed = Object.entries(settings).filter(([key, value]) => value !== DEFAULT_SETTINGS[key as keyof Settings]);
-  try {
-    storage?.setItem(KEY, JSON.stringify(Object.fromEntries(changed)));
-  } catch {
-    // Storage may be full or unavailable (for example from a local file).
-  }
+  writeStored(KEY, Object.fromEntries(changed), storage);
 }
 
 export type BooleanKey = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];

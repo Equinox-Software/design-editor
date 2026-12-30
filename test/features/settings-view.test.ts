@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import type { SettingsSources } from "../../src/features/settings/settings-sections.ts";
+import type { SettingsSources } from "../../src/features/settings/settings-model.ts";
 import { createSettingsView } from "../../src/features/settings/settings-view.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../../src/features/settings/settings.ts";
 

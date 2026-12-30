@@ -3,7 +3,7 @@
 import { safeLocalStorage, type StorageLike } from "./design-storage.ts";
 
 /** Null when nothing is stored, or something that cannot be read. */
-export function readStored(key: string, storage: StorageLike | null = safeLocalStorage()): unknown {
+export function readStored(key: string, storage: Pick<StorageLike, "getItem"> | null = safeLocalStorage()): unknown {
   try {
     return JSON.parse(storage?.getItem(key) ?? "null");
   } catch {
@@ -11,7 +11,7 @@ export function readStored(key: string, storage: StorageLike | null = safeLocalS
   }
 }
 
-export function writeStored(key: string, value: unknown, storage: StorageLike | null = safeLocalStorage()): void {
+export function writeStored(key: string, value: unknown, storage: Pick<StorageLike, "setItem"> | null = safeLocalStorage()): void {
   try {
     storage?.setItem(key, JSON.stringify(value));
   } catch {

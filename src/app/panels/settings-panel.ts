@@ -6,7 +6,7 @@ import type { Editor } from "../../core/editing/state.ts";
 import { agentInfo, type AgentInfo } from "../../api/agents.ts";
 import { createDeviceList } from "../../features/settings/device-settings.ts";
 import { createFontControl } from "../../features/settings/font-settings.ts";
-import type { AtlassianSettings, ProjectSettings, SettingsLinks, ThemeSettings } from "../../features/settings/settings-sections.ts";
+import type { AtlassianSettings, ProjectSettings, SettingsLinks, ThemeSettings } from "../../features/settings/settings-model.ts";
 import type { UpdateSettings } from "../../features/settings/update-settings.ts";
 import { createSettingsView, type SettingsView } from "../../features/settings/settings-view.ts";
 import { installer, watchInstall } from "../../platform/app-shell.ts";

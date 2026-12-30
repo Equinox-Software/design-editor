@@ -6,7 +6,8 @@ import { ask } from "../../ui/dialog.ts";
 import { button, el } from "../../ui/dom.ts";
 import { glyph } from "../../ui/glyphs.ts";
 import { settingRow, type SettingsAccess } from "./settings-rows.ts";
-import { codeRow, settingsSections, type Row, type Section, type SettingsSources } from "./settings-sections.ts";
+import type { Row, Section, SettingsSources } from "./settings-model.ts";
+import { codeRow, settingsSections } from "./settings-sections.ts";
 import { DEFAULT_SETTINGS, readSettings, type Settings } from "./settings.ts";
 
 export interface SettingsView {

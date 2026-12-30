@@ -4,7 +4,7 @@ import { m } from "../../paraglide/messages.js";
 import { SETTINGS_LABEL, SETTINGS_ROW } from "../../ui/classes.ts";
 import { button, el } from "../../ui/dom.ts";
 import { glyph, glyphButton } from "../../ui/glyphs.ts";
-import type { Control, Row } from "./settings-sections.ts";
+import type { Control, Row } from "./settings-model.ts";
 import { DEFAULT_SETTINGS, LIMITS, type Settings } from "./settings.ts";
 
 export interface SettingsAccess {
