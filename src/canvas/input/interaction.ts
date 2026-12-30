@@ -1,7 +1,7 @@
 // Everything people do on the canvas itself, with a pointer, the keyboard or
 // the clipboard.
 
-import type { Editor } from "../core/editing/state.ts";
+import type { Editor } from "../../core/editing/state.ts";
 import { attachClipboardInput } from "./clipboard-input.ts";
 import { attachKeyboard, type KeyboardHooks } from "./keyboard.ts";
 import { attachPointerInput, type PointerHooks } from "./pointer-input.ts";

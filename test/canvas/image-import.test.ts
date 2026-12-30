@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { importImageFile, importImageFiles } from "../../src/canvas/image-import.ts";
+import { importImageFile, importImageFiles } from "../../src/canvas/editing/image-import.ts";
 import { createDoc } from "../../src/core/design/model.ts";
 import { Editor } from "../../src/core/editing/state.ts";
 import { imageOf } from "../../src/core/design/image-embed.ts";

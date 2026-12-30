@@ -2,13 +2,13 @@ import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import { createDoc, createNode, type DesignDoc } from "../../src/core/design/model.ts";
 import { Editor, type Tool } from "../../src/core/editing/state.ts";
-import { pickLayer } from "../../src/canvas/pick-layer.ts";
-import { commitTextEdit } from "../../src/canvas/text-editing.ts";
-import { zoomAt } from "../../src/canvas/actions.ts";
+import { pickLayer } from "../../src/canvas/input/pick-layer.ts";
+import { commitTextEdit } from "../../src/canvas/editing/text-editing.ts";
+import { zoomAt } from "../../src/canvas/zoom.ts";
 import { findNode } from "../../src/core/design/tree.ts";
 import { linkOf } from "../../src/core/flow/links.ts";
 
-const { attachInteractions } = await import("../../src/canvas/interaction.ts");
+const { attachInteractions } = await import("../../src/canvas/input/interaction.ts");
 
 function setup(design: DesignDoc = sampleDoc()) {
   const window = new Window({ url: "http://localhost:3000/" });

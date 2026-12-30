@@ -5,7 +5,7 @@ import type { Bounds } from "../../core/geometry/box.ts";
 import { createNode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { topMostIds } from "../../core/editing/structure.ts";
-import { placeLayer } from "../actions.ts";
+import { placeLayer } from "../editing/actions.ts";
 import { type Point, screenToWorld, worldToScreen } from "../coordinates.ts";
 import type { Drag } from "./drag.ts";
 

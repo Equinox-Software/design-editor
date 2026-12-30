@@ -1,6 +1,6 @@
 // The file menu, and what opens the menus of the canvas and of the screens.
 
-import type { MenuContext } from "../../canvas/pointer-input.ts";
+import type { MenuContext } from "../../canvas/input/menu-input.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { createMenu, type MenuItem } from "../../ui/menu.ts";
 import { keys, showsShortcuts } from "../../ui/shortcut-label.ts";

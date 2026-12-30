@@ -1,6 +1,6 @@
 // What several selected layers have in common.
 
-import { deleteSelection, groupSelection } from "../../canvas/actions.ts";
+import { deleteSelection, groupSelection } from "../../canvas/editing/actions.ts";
 import type { DesignNode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { distributeLayers } from "../../core/editing/structure.ts";

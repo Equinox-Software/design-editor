@@ -1,7 +1,7 @@
 // What people do with reusable components: making them, and adding, resetting and detaching copies.
 
-import { createComponentLayer } from "../core/components/component-layers.ts";
-import type { ComponentId } from "../core/components/components.ts";
+import { createComponentLayer } from "../../core/components/component-layers.ts";
+import type { ComponentId } from "../../core/components/components.ts";
 import {
   type ComponentObstacle,
   componentObstacle,
@@ -13,12 +13,12 @@ import {
   overridesOf,
   resetInstance,
   unlinkInstance,
-} from "../core/components/instances.ts";
-import type { DesignNode } from "../core/design/model.ts";
-import { findNode, walkNodes } from "../core/design/tree.ts";
-import type { Editor } from "../core/editing/state.ts";
-import { dropPlace, moveInto } from "../core/editing/structure.ts";
-import { m } from "../paraglide/messages.js";
+} from "../../core/components/instances.ts";
+import type { DesignNode } from "../../core/design/model.ts";
+import { findNode, walkNodes } from "../../core/design/tree.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import { dropPlace, moveInto } from "../../core/editing/structure.ts";
+import { m } from "../../paraglide/messages.js";
 
 const OBSTACLES: Record<ComponentObstacle, () => string> = {
   "is-screen": m.canvas_component_screen,

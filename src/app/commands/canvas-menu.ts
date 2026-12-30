@@ -9,10 +9,10 @@ import {
   toggleSelectionLocked,
   toggleSelectionVisible,
   ungroupSelection,
-} from "../../canvas/actions.ts";
-import { countOverrides, detachCopy, dissolveComponent, resetCopy, selectedCopy } from "../../canvas/component-actions.ts";
-import type { MenuContext } from "../../canvas/pointer-input.ts";
-import { addText } from "../../canvas/tools.ts";
+} from "../../canvas/editing/actions.ts";
+import { countOverrides, detachCopy, dissolveComponent, resetCopy, selectedCopy } from "../../canvas/editing/component-actions.ts";
+import type { MenuContext } from "../../canvas/input/menu-input.ts";
+import { addText } from "../../canvas/input/tools.ts";
 import { componentObstacle, mastersOf } from "../../core/components/instances.ts";
 import type { DesignNode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";

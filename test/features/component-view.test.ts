@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { countOverrides, createComponent, detachCopy, dissolveComponent, insertCopy, resetCopy } from "../../src/canvas/component-actions.ts";
+import { countOverrides, createComponent, detachCopy, dissolveComponent, insertCopy, resetCopy } from "../../src/canvas/editing/component-actions.ts";
 import { instancesOf, mastersOf } from "../../src/core/components/instances.ts";
 import { createDoc, createNode } from "../../src/core/design/model.ts";
 import { Editor } from "../../src/core/editing/state.ts";

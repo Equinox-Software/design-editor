@@ -1,6 +1,6 @@
 // What a main version, a copy or a slot offers.
 
-import { countOverrides, detachCopy, dissolveComponent, resetCopy, selectedCopy } from "../../canvas/component-actions.ts";
+import { countOverrides, detachCopy, dissolveComponent, resetCopy, selectedCopy } from "../../canvas/editing/component-actions.ts";
 import { mastersOf, setInstanceProps } from "../../core/components/instances.ts";
 import type { ComponentProperty, DesignNode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";

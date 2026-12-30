@@ -9,7 +9,7 @@ const window = new Window();
 (globalThis as unknown as { Event: unknown }).Event = window.Event;
 (globalThis as unknown as { PointerEvent: unknown }).PointerEvent = (window as unknown as { PointerEvent?: unknown }).PointerEvent ?? window.MouseEvent;
 const doc = window.document;
-const { attachInteractions } = await import("../../src/canvas/interaction.ts");
+const { attachInteractions } = await import("../../src/canvas/input/interaction.ts");
 
 function hooks() {
   return {

@@ -1,14 +1,14 @@
 // Copying, pasting and dropping files on the canvas.
 
-import { isDesignFile } from "../core/editing/design-file.ts";
-import { copyLayers } from "../core/editing/clipboard.ts";
-import type { Editor } from "../core/editing/state.ts";
-import type { Toast } from "../ui/alert.ts";
-import { deleteSelection, pasteIntoEditor } from "./actions.ts";
-import { importImageFile, importImageFiles } from "./image-import.ts";
-import { ownsKeyboard } from "./keyboard.ts";
-import { pointerPlace } from "./coordinates.ts";
-import { m } from "../paraglide/messages.js";
+import { isDesignFile } from "../../core/editing/design-file.ts";
+import { copyLayers } from "../../core/editing/clipboard.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import type { Toast } from "../../ui/alert.ts";
+import { deleteSelection, pasteIntoEditor } from "../editing/actions.ts";
+import { importImageFile, importImageFiles } from "../editing/image-import.ts";
+import { ownsKeyboard } from "./keyboard-owner.ts";
+import { pointerPlace } from "../coordinates.ts";
+import { m } from "../../paraglide/messages.js";
 
 const isImage = (file: File): boolean => file.type.startsWith("image/") || /\.(svg|png|jpe?g|gif|webp)$/i.test(file.name);
 

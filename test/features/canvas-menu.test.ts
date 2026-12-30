@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import type { Actions } from "../../src/app/commands/actions.ts";
-import { layersAt } from "../../src/canvas/tools.ts";
+import { layersAt } from "../../src/canvas/input/tools.ts";
 import { createDoc, createNode } from "../../src/core/design/model.ts";
 import { Editor } from "../../src/core/editing/state.ts";
 import type { MenuItem } from "../../src/ui/menu.ts";

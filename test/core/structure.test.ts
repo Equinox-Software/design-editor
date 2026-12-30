@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { copyLayers, pasteLayers } from "../../src/core/editing/clipboard.ts";
-import { pickLayer } from "../../src/canvas/pick-layer.ts";
+import { pickLayer } from "../../src/canvas/input/pick-layer.ts";
 import { computeLayout } from "../../src/core/geometry/layout.ts";
 import { Editor } from "../../src/core/editing/state.ts";
 import { createDoc, createNode, type DesignDoc, type DesignNode } from "../../src/core/design/model.ts";

@@ -1,9 +1,9 @@
 // Which layer a click means.
 
-import { componentOf } from "../core/components/components.ts";
-import type { LayoutEntry } from "../core/geometry/layout.ts";
-import type { Editor } from "../core/editing/state.ts";
-import { isFormField } from "../core/jsonforms/controls.ts";
+import { componentOf } from "../../core/components/components.ts";
+import type { LayoutEntry } from "../../core/geometry/layout.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import { isFormField } from "../../core/jsonforms/controls.ts";
 
 const CONTROLS: ReadonlySet<string | null> = new Set([
   "button",

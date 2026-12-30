@@ -1,10 +1,10 @@
 // Dragging rows of the layers panel to reorder layers and move them between frames.
 
-import type { Toast } from "../ui/alert.ts";
-import type { Editor } from "../core/editing/state.ts";
-import { canDrag, layerDropAt, type LayerDrop, type ListedLayer } from "../core/editing/layer-drop.ts";
-import { moveInto, topMostIds } from "../core/editing/structure.ts";
-import { m } from "../paraglide/messages.js";
+import type { Toast } from "../../ui/alert.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import { canDrag, layerDropAt, type LayerDrop, type ListedLayer } from "../../core/editing/layer-drop.ts";
+import { moveInto, topMostIds } from "../../core/editing/structure.ts";
+import { m } from "../../paraglide/messages.js";
 
 export interface LayerDragHooks {
   /** The rows as listed, from top to bottom. */

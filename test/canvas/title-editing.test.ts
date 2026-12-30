@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { enterTextEdit, enterTitleEdit } from "../../src/canvas/text-editing.ts";
+import { enterTextEdit, enterTitleEdit } from "../../src/canvas/editing/text-editing.ts";
 import { createDoc, createNode } from "../../src/core/design/model.ts";
 import { Editor } from "../../src/core/editing/state.ts";
 

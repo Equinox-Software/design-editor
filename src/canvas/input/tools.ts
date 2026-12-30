@@ -1,20 +1,20 @@
 // What a press on the canvas does while a tool is chosen.
 
-import { DEFAULT_STATE, rootFrameOf, screenIdOf, screenStateOf } from "../core/flow/screens.ts";
-import { linksOf, setLinks } from "../core/flow/links.ts";
-import { iconName } from "../core/icons/icon-ref.ts";
-import { icons } from "../core/icons/icons.ts";
-import { hitTest } from "../core/geometry/hit-test.ts";
-import type { LayoutEntry } from "../core/geometry/layout.ts";
-import { createNode } from "../core/design/model.ts";
-import { findNode } from "../core/design/tree.ts";
-import type { Editor, Tool } from "../core/editing/state.ts";
-import { placeLayer } from "./actions.ts";
-import { startShape } from "./drags/area.ts";
-import type { Drag } from "./drags/drag.ts";
+import { DEFAULT_STATE, rootFrameOf, screenIdOf, screenStateOf } from "../../core/flow/screens.ts";
+import { linksOf, setLinks } from "../../core/flow/links.ts";
+import { iconName } from "../../core/icons/icon-ref.ts";
+import { icons } from "../../core/icons/icons.ts";
+import { hitTest } from "../../core/geometry/hit-test.ts";
+import type { LayoutEntry } from "../../core/geometry/layout.ts";
+import { createNode } from "../../core/design/model.ts";
+import { findNode } from "../../core/design/tree.ts";
+import type { Editor, Tool } from "../../core/editing/state.ts";
+import { placeLayer } from "../editing/actions.ts";
+import { startShape } from "../drags/area.ts";
+import type { Drag } from "../drags/drag.ts";
 import { pickLayer } from "./pick-layer.ts";
-import type { Point, PointerPlace } from "./coordinates.ts";
-import { enterTextEdit } from "./text-editing.ts";
+import type { Point, PointerPlace } from "../coordinates.ts";
+import { enterTextEdit } from "../editing/text-editing.ts";
 
 export interface Press extends PointerPlace {
   /** Reach a part of a control instead of the whole. */

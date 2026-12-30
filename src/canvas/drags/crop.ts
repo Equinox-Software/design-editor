@@ -2,7 +2,8 @@
 
 import { findNode } from "../../core/design/tree.ts";
 import type { Editor } from "../../core/editing/state.ts";
-import { type Drag, rootsOf } from "./drag.ts";
+import { rootsOf } from "../editing/changed-roots.ts";
+import type { Drag } from "./drag.ts";
 
 export type Corner = "nw" | "ne" | "se" | "sw";
 

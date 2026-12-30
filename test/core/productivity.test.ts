@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { pickLayer } from "../../src/canvas/input/pick-layer.ts";
 import { designChecks } from "../../src/core/checks/checks.ts";
-import { pickLayer } from "../../src/canvas/pick-layer.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { computeLayout } from "../../src/core/geometry/layout.ts";

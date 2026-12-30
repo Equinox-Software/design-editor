@@ -1,32 +1,13 @@
 // What can be done with the selected layers, from keys, menus and commands.
 
-import { pasteLayers } from "../core/editing/clipboard.ts";
-import { computeLayout } from "../core/geometry/layout.ts";
-import { cloneNode, findNode, findParent, insertNode, removeNode, siblingsOf } from "../core/design/tree.ts";
-import type { DesignDoc, DesignNode } from "../core/design/model.ts";
-import type { Editor } from "../core/editing/state.ts";
-import { dropPlace, groupLayers, hideOthers, moveInto, setLayersLocked, showAllLayers, ungroupLayer } from "../core/editing/structure.ts";
-import { type Point, screenToWorld } from "./coordinates.ts";
-import { rootsOf } from "./drags/drag.ts";
-import { m } from "../paraglide/messages.js";
-
-/** Zooms keeping the world point under (screenX, screenY) fixed. */
-export function zoomAt(editor: Editor, factor: number, screenX: number, screenY: number): void {
-  const view = editor.view;
-  const worldX = (screenX - view.panX) / view.zoom;
-  const worldY = (screenY - view.panY) / view.zoom;
-  const zoom = Math.min(4, Math.max(0.05, view.zoom * factor));
-  view.zoom = zoom;
-  view.panX = screenX - worldX * zoom;
-  view.panY = screenY - worldY * zoom;
-  editor.emit();
-}
-
-/** Shows the design at its real size. */
-export function resetZoom(editor: Editor): void {
-  editor.view.zoom = 1;
-  editor.emit();
-}
+import { pasteLayers } from "../../core/editing/clipboard.ts";
+import { computeLayout } from "../../core/geometry/layout.ts";
+import { cloneNode, findNode, findParent, insertNode, removeNode, siblingsOf, walkNodes } from "../../core/design/tree.ts";
+import type { DesignNode } from "../../core/design/model.ts";
+import type { Editor } from "../../core/editing/state.ts";
+import { dropPlace, groupLayers, hideOthers, moveInto, setLayersLocked, showAllLayers, ungroupLayer } from "../../core/editing/structure.ts";
+import { type Point, screenToWorld } from "../coordinates.ts";
+import { m } from "../../paraglide/messages.js";
 
 /** Adds a new layer to the frame under a point, or to the canvas. */
 export function placeLayer(editor: Editor, node: DesignNode, at: Point): void {
@@ -112,64 +93,6 @@ export function reorder(editor: Editor, direction: 1 | -1): void {
   });
 }
 
-type Change = (node: DesignNode) => void;
-
-const changeSelected = (editor: Editor, doc: DesignDoc, change: Change): void => {
-  for (const id of editor.selectedIds()) {
-    const node = findNode(doc.root, id);
-    if (node && !node.locked) change(node);
-  }
-};
-
-const movedBy =
-  (dx: number, dy: number): Change =>
-  (node) => {
-    node.x += dx;
-    node.y += dy;
-  };
-
-const LEAST_SIZE = 4;
-/** Larger or smaller, from the top left corner. */
-const resizedBy =
-  (dw: number, dh: number): Change =>
-  (node) => {
-    node.w = Math.max(LEAST_SIZE, node.w + dw);
-    node.h = Math.max(LEAST_SIZE, node.h + dh);
-  };
-
-export interface ArrowKeys {
-  /** Moves or resizes the selection. A repeated press belongs to a key that is held down. */
-  press(x: number, y: number, resizes: boolean, isRepeated: boolean): void;
-  /** Ends what a held key did, as one step of the history. */
-  release(): void;
-}
-
-/** While a key is held down only the canvas follows, as in a drag. */
-export function createArrowKeys(editor: Editor): ArrowKeys {
-  let isHeld = false;
-  return {
-    press(x, y, resizes, isRepeated) {
-      const ids = editor.selectedIds();
-      if (ids.length === 0) return;
-      const change = resizes ? resizedBy(x, y) : movedBy(x, y);
-      if (!isRepeated) {
-        editor.update((doc) => changeSelected(editor, doc, change), undefined, rootsOf(editor, ids));
-        return;
-      }
-      if (!isHeld) editor.beginHistory();
-      isHeld = true;
-      changeSelected(editor, editor.doc, change);
-      editor.touchDoc(rootsOf(editor, ids));
-    },
-    release() {
-      if (!isHeld) return;
-      isHeld = false;
-      editor.commitHistory();
-      editor.touchDoc();
-    },
-  };
-}
-
 const selectedNodes = (editor: Editor): DesignNode[] => editor.selectedIds().flatMap((id) => findNode(editor.doc.root, id) ?? []);
 
 /** Hides the selected layers, or shows them when all of them are hidden. */
@@ -201,20 +124,15 @@ export function setSelectionLocked(editor: Editor, locked: boolean): number {
 
 export function unlockAllLayers(editor: Editor): number {
   const ids: string[] = [];
-  walkLocked(editor.doc.root, ids);
+  walkNodes(editor.doc.root, (node) => {
+    if (node.locked) ids.push(node.id);
+  });
   if (ids.length === 0) return 0;
   let changed = 0;
   editor.update((doc) => {
     changed = setLayersLocked(doc, ids, false);
   }, m.canvas_step_unlocked_all());
   return changed;
-}
-
-function walkLocked(nodes: DesignNode[], found: string[]): void {
-  for (const node of nodes) {
-    if (node.locked) found.push(node.id);
-    walkLocked(node.children, found);
-  }
 }
 
 export function hideOtherSelection(editor: Editor): number {

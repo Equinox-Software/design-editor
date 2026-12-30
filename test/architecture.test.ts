@@ -93,7 +93,7 @@ describe("architecture", () => {
   test("topics of a folder do not need each other in a circle", () => {
     const topics = new Map<string, string[]>();
     for (const [file, targets] of readImports()) {
-      const [, layer, topic] = /^(src\/(?:core|exchange|app)|workspace)\/(.+)\/[^/]+$/.exec(file) ?? [];
+      const [, layer, topic] = /^(src\/(?:core|exchange|canvas|app)|workspace)\/(.+)\/[^/]+$/.exec(file) ?? [];
       if (!topic) continue;
       const others = targets
         .map((target) => dirname(target).replaceAll("\\", "/"))

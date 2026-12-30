@@ -94,12 +94,12 @@ imports itself in a circle.
 | `src/api/`      | Requests to the server, one function each.                                                                                          |
 | `src/platform/` | What the browser offers: storage, installing, notifications, PNG files.                                                             |
 | `src/ui/`       | Parts every panel uses: elements, labelled inputs, dialogs, menus, messages, icons.                                                 |
-| `src/canvas/`   | Drawing the design and everything people do on it. Each kind of drag has a file in `drags/`.                                        |
+| `src/canvas/`   | Drawing the design and everything people do on it.                                                                                  |
 | `src/features/` | One folder for each panel or tab.                                                                                                   |
 | `src/app/`      | The window around the features, one part per file: views, menus, commands, settings, files. A part gets what it needs as arguments. |
 | `src/main.ts`   | Creates the parts and connects them.                                                                                                |
 
-Three of them are divided by topic. `test/architecture.test.ts` also checks that topics do not need each other in a circle.
+Four of them are divided by topic. `test/architecture.test.ts` also checks that topics do not need each other in a circle.
 
 | Folder                | What belongs there                                                             |
 | --------------------- | ------------------------------------------------------------------------------ |
@@ -119,6 +119,11 @@ Three of them are divided by topic. `test/architecture.test.ts` also checks that
 | `exchange/diagrams/`  | Mermaid, BPMN, maps of screens, the overview.                                  |
 | `exchange/documents/` | Markdown, PDF reports, ZIP files.                                              |
 | `exchange/code/`      | `.slate` and egui code in the editor.                                          |
+| `canvas/layers/`      | The layers as elements that are updated in place.                              |
+| `canvas/overlay/`     | What lies over the design: selection, handles, guides, marks.                  |
+| `canvas/editing/`     | What can be done with the selected layers, and editing in place.               |
+| `canvas/drags/`       | One file for each kind of drag.                                                |
+| `canvas/input/`       | Pointer, keyboard, clipboard and tools, and what they mean.                    |
 | `app/base/`           | The page, its storage, language and messages.                                  |
 | `app/shell/`          | The bars, tools and views around the canvas.                                   |
 | `app/commands/`       | What people can run, and the menus and search that offer it.                   |
@@ -219,9 +224,9 @@ Where a change goes:
   `layer-writer.ts`, its name in `src/core/format/words.ts`, what agents can pass in
   `src/core/editing/node-patch.ts`, how it looks in `src/canvas/layers/paint.ts` and
   `src/exchange/image/svg-node.ts`, and the input in `src/features/inspector/`.
-- **A tool on the canvas**: `src/canvas/tools.ts`, and `src/canvas/drags/` when it is dragged.
+- **A tool on the canvas**: `src/canvas/input/tools.ts`, and `src/canvas/drags/` when it is dragged.
 - **A command**: `src/app/commands/actions.ts` and `src/main.ts` for what it does, `src/app/commands/commands.ts` and `src/app/commands/menus.ts` for where it is offered.
-- **A keyboard shortcut**: `src/canvas/keyboard.ts`.
+- **A keyboard shortcut**: `src/canvas/input/shortcuts.ts`.
 - **A request to the server**: a line in the routes of its area in `server/`, what it does
   in `workspace/`, and the function that calls it in `src/api/`.
 - **A tool for agents**: an entry with its description, its input and what it runs, in the

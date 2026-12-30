@@ -1,7 +1,7 @@
 // Everything about the selected layers that can be changed.
 
-import { deleteSelection, duplicateSelection } from "../../canvas/actions.ts";
-import { createComponent } from "../../canvas/component-actions.ts";
+import { deleteSelection, duplicateSelection } from "../../canvas/editing/actions.ts";
+import { createComponent } from "../../canvas/editing/component-actions.ts";
 import type { Framework } from "../../core/components/components.ts";
 import { icons } from "../../core/icons/icons.ts";
 import { componentObstacle } from "../../core/components/instances.ts";

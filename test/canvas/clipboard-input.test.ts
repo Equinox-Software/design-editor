@@ -5,7 +5,7 @@ import { Editor } from "../../src/core/editing/state.ts";
 
 const window = new Window();
 Object.assign(globalThis, { window, document: window.document, File: window.File, FileReader: window.FileReader });
-const { attachClipboardInput } = await import("../../src/canvas/clipboard-input.ts");
+const { attachClipboardInput } = await import("../../src/canvas/input/clipboard-input.ts");
 
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><rect width="40" height="30" fill="#FF0000"/></svg>`;
 
