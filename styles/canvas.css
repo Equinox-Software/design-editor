@@ -137,6 +137,16 @@
   box-shadow: inherit;
 }
 
+/* Only the titles of screens depend on the zoom. Ending it here keeps it from restyling every layer. */
+.world-inner > .node > :is(.frame-content, .node-children) {
+  --zoom: initial;
+}
+
+/* Screens outside of the window are not drawn; their titles lie outside of the content and stay. */
+#world > .world-inner > .node > .frame-content.is-clipped {
+  content-visibility: auto;
+}
+
 /* Only screens are labelled on the canvas; the layers panel names the rest. */
 .frame-content .frame-title {
   display: none;

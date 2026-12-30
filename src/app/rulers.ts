@@ -57,10 +57,12 @@ export function createRulers(editor: Editor, camera: Camera, overlay: HTMLElemen
   /** Keeps the rulers at the edges of what the panels leave free of the canvas. */
   const place = (): void => {
     const { x, y, w } = camera.freeArea();
-    const { style } = $("#viewport");
-    style.setProperty("--ruler-x", `${x + GAP}px`);
-    style.setProperty("--ruler-y", `${y + GAP}px`);
-    style.setProperty("--ruler-w", `${w - GAP * 2}px`);
+    // Not on the viewport: every layer would inherit them and be restyled.
+    for (const { style } of [$("#ruler-top"), $("#ruler-left")]) {
+      style.setProperty("--ruler-x", `${x + GAP}px`);
+      style.setProperty("--ruler-y", `${y + GAP}px`);
+      style.setProperty("--ruler-w", `${w - GAP * 2}px`);
+    }
   };
   const observer = new ResizeObserver(place);
   for (const part of ["#viewport", "#topbar", "#left-panel", "#projects-panel", "#inspector"]) observer.observe($(part));

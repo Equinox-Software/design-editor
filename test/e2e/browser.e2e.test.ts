@@ -191,6 +191,52 @@ describe.skipIf(!binary)("the editor in a browser", () => {
     );
   });
 
+  test("zooming and changing the view leave the layers of a large design alone", async () => {
+    const screen = (index: number): string =>
+      `frame "Screen ${index}" ${(index % 8) * 400} ${Math.floor(index / 8) * 700} 360 640 {\n${Array.from({ length: 20 }, (_, row) => `  text "Text ${row}" 24 ${row * 30} 300 24 {\n    size 16 400\n  }\n`).join("")}}\n`;
+    const text = `name "Large"\n\n${Array.from({ length: 24 }, (_, index) => screen(index)).join("\n")}`;
+    const page = await openEditor({ storage: { ...GREETED, "slate.doc": text }, isStill: true });
+    const layers = await countOf(page, "#world .node");
+    expect(layers).toBe(504);
+
+    /** Elements whose style the browser computes again for something done in the page. */
+    const restyledBy = async (action: () => Promise<unknown>): Promise<number> => {
+      let restyled = 0;
+      page.on("Tracing.dataCollected", ({ value }) => {
+        for (const { name, args } of value as Array<{ name: string; args?: { elementCount?: number } }>)
+          if (name === "UpdateLayoutTree") restyled += args?.elementCount ?? 0;
+      });
+      await page.send("Tracing.start", { transferMode: "ReportEvents", categories: "devtools.timeline" });
+      await action();
+      await page.evaluate("new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
+      const isComplete = page.waitFor("Tracing.tracingComplete");
+      await page.send("Tracing.end");
+      await isComplete;
+      return restyled;
+    };
+    const wheel = (deltaY: number): Promise<unknown> =>
+      page.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 700, y: 450, deltaX: 0, deltaY, modifiers: 2 });
+    const zoom = "document.querySelector('#zoom-label').textContent";
+    const before = await page.evaluate<string>(zoom);
+    expect(await restyledBy(() => wheel(-60).then(() => page.until(`${zoom} !== "${before}"`)))).toBeLessThan(layers);
+
+    const titleHeight = "document.querySelector('#world .frame-title').getBoundingClientRect().height";
+    const height = await page.evaluate<number>(titleHeight);
+    await wheel(-200);
+    await page.until(`${zoom} !== "${before}"`);
+    expect(await page.evaluate<number>(titleHeight)).toBeCloseTo(height, 0);
+
+    for (const selector of [".node-text", ".frame-content"])
+      expect(
+        await page.evaluate(`["--zoom", "--ruler-x"].map((name) => getComputedStyle(document.querySelector("#world ${selector}")).getPropertyValue(name))`),
+      ).toEqual(["", ""]);
+
+    await showView(page, "components");
+    await page.until("!document.querySelector('#world .frame-title').checkVisibility()");
+    await showView(page, "canvas");
+    await page.until("document.querySelector('#world .frame-title').checkVisibility()");
+  });
+
   test("runs from disk without asking anybody for anything", async () => {
     const address = pathToFileURL(join(folder, "dist/index.html")).href;
     const page = await openEditor({}, address);

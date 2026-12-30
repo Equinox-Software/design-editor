@@ -76,10 +76,17 @@
   }
 }
 
-:is(#world, #overlay, .ruler) {
+:is(#overlay, .ruler) {
   transition:
     opacity 0.16s ease-out,
     visibility 0.16s;
+}
+
+#world {
+  transition:
+    opacity 0.16s ease-out,
+    content-visibility 0.16s;
+  transition-behavior: allow-discrete;
 }
 
 dialog {

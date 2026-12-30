@@ -54,8 +54,14 @@
   opacity: 0;
 }
 
-#stage:not([data-view="canvas"]) :is(#world, #overlay, .ruler) {
+#stage:not([data-view="canvas"]) :is(#overlay, .ruler) {
   visibility: hidden;
+  opacity: 0;
+}
+
+/* Visibility is inherited, so it would restyle every layer. */
+#stage:not([data-view="canvas"]) #world {
+  content-visibility: hidden;
   opacity: 0;
 }
 

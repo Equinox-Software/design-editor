@@ -484,6 +484,7 @@ function applyView(
       applyBoxStyle(content.style, node, resolve, 0, 0, entry.w, entry.h, image, previousImage !== null && image === null);
       content.style.position = "absolute";
       content.style.overflow = clip ? "hidden" : "visible";
+      content.classList.toggle("is-clipped", clip);
     }
   }
   if (motionChanged) {
