@@ -3,7 +3,8 @@
 import { $, containsFocus } from "../base/page.ts";
 import { attachLayerDrag } from "../../canvas/input/layer-drag.ts";
 import type { Editor } from "../../core/editing/state.ts";
-import { expandLayer, listedLayers, renderLayers, setLayerFilter } from "../../features/layers/layers.ts";
+import { expandLayer } from "../../features/layers/layer-tree.ts";
+import { listedLayers, renderLayers, setLayerFilter } from "../../features/layers/layers.ts";
 import { openTrackingField } from "../../features/inspector/tracking-field.ts";
 import { syncInspectorGeometry } from "../../features/inspector/geometry.ts";
 import { attachInspector, type InspectorOptions, renderInspector } from "../../features/inspector/inspector.ts";
