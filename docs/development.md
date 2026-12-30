@@ -39,6 +39,28 @@ Both come with Bun and are set up in `bunfig.toml`; warnings count as errors. Th
 promises nobody waits for and `switch` statements that forget a case. Tests are part of the type check and need `Window`
 from `test/window.ts`: a happy-dom page with the types of a browser window.
 
+## Checks
+
+Checks that give the same answer on every computer run with `bun test`:
+
+| Where                          | What it guards                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------- |
+| `test/architecture.test.ts`    | layers, circles, unused files and exports, who may use the DOM, requests, programs and chance |
+| `test/repository/`             | texts that are not translated, unused messages, findings and pictures of the samples          |
+| `test/core/random-designs*`    | writing and reading random designs, which `test/random-design.ts` makes from a number         |
+| `test/canvas/element-count*`   | elements for a layer                                                                          |
+| `test/server/answer-sizes*`    | length of the answers for agents                                                              |
+| `test/e2e/static.e2e.test.ts`  | size of the page, and that two builds are the same                                            |
+| `test/e2e/browser.e2e.test.ts` | the editor in Chrome: work with mouse, keyboard and phone, quiet pages, and WCAG with axe     |
+
+What is known and not repaired yet is in `test/repository/known.json`. The lists only get shorter: a new entry fails, and so
+does one that is no longer needed. `SHRINK_KNOWN=1 bun test test/repository` removes the latter. After an intended change of
+how designs are drawn, `UPDATE_PICTURES=1 bun test test/repository` stores the pictures of the samples again; look at them
+before you commit.
+
+The browser tests use an installed Chrome or Chromium, or the one in `CHROME_PATH`, through `scripts/browser.ts`. Without
+one they are skipped, except in CI, where that is an error.
+
 ## Interface languages
 
 The interface is translated with Paraglide (`@inlang/paraglide-js`) in `messages/en.json`
@@ -208,8 +230,8 @@ keep their usual paths. Projects, screens from code and the Live tab's proxy
 need the server and are not part of the static export, and neither are agents,
 requirements and the PDF export.
 
-`.github/workflows/ci.yml` typechecks, lints, checks the formatting, tests and
-builds every push. It also
+`.github/workflows/ci.yml` typechecks, lints, checks the formatting, tests, runs
+each benchmark once and builds every push. It also
 deploys `main` to Vercel when the repository variable `DEPLOY_TO_VERCEL` is
 `true` and the secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`
 are set. Create the Vercel project once with `vercel link`, then copy its

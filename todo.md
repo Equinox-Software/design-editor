@@ -21,12 +21,11 @@ In the order of the most effect for the least work. "P" is the number in [pain-p
 
 ## Checks that cannot be forgotten
 
-- [ ] Type-check the tests: 114 errors to repair, then add `test` to `tsconfig.json` (P20).
-- [ ] Run `bun run bench -- --samples=1` in CI, and repair the scenario `checks panel` (P21).
-- [ ] Compare SVGs of the samples, two builds of a commit and the sizes of the page with stored values.
-- [ ] Axe for every view in CI, starting with the small chips in Overview (P24).
-- [ ] After publishing, let CI read the branch `web` and compare the checksum.
-- [ ] Reuse prepared repositories in the git tests, and name the groups of tests in `package.json` (P22).
+- [ ] Shorten the lists in `test/repository/known.json`: literal texts, unused messages and findings in the samples.
+- [ ] Let the benchmark scenario `checks panel` do real work, and fail when a scenario takes no time (P21).
+- [ ] Reuse prepared repositories in the git tests (P22).
+- [ ] Fail when a suite writes outside of its temporary folder (P23).
+- [ ] Refuse or keep properties of a `.slate` file that Slate does not know.
 
 ## Speed
 

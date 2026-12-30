@@ -76,20 +76,20 @@ and the speed of large designs in [docs/performance.md](docs/performance.md#larg
 
 19. **The benchmark was broken and nobody noticed.** `bun run bench` ended with `window is not defined` and then
     `check is not a function`, because `bench/` was not type-checked. **Fixed**: it runs again and `tsconfig.json` includes it.
-20. **The tests are not type-checked.** Adding `test` to `tsconfig.json` gives 114 errors, 20 of them in
+20. **Fixed.** The tests are not type-checked. Adding `test` to `tsconfig.json` gives 114 errors, 20 of them in
     `interaction-shortcuts.test.ts`. Tests can call functions in ways that no longer exist and still pass.
 21. **One scenario of the benchmark measures nothing.** `checks panel` takes 0.001 ms, because the panel sees the same findings
-    and returns early. Fix: change a finding in every run, and fail when a scenario of a changed panel is that fast.
+    and returns early. CI runs every scenario now, so a broken one is noticed, but not this. Fix: change a finding in every run, and fail when a scenario of a changed panel is that fast.
 22. **The slow tests are very slow on Windows.** The server suite took 141 s and the end-to-end suite 115 s side by side; both
-    start many git processes. Split in three groups they hit a limit of 115 s. Fix: reuse a prepared repository
-    instead of making one for each test, and give the groups names in `package.json`.
+    start many git processes. The groups have names now (`test:unit`, `test:server`, `test:e2e`). Fix that remains: reuse a
+    prepared repository instead of making one for each test.
 23. **A trial of the Claude setup changed the real `~/.claude.json`** of the machine, because a started program did not see a
     changed `process.env`. The code passes the environment on now. Fix that remains: a test that fails when a suite
     writes outside of its temporary folder.
 
 ## Smaller things
 
-24. The chips in Overview are smaller than 24 x 24 pixels (24 of them on the welcome design), and so is the name of the
+24. **Partly fixed**, the chips are large enough. The chips in Overview are smaller than 24 x 24 pixels (24 of them on the welcome design), and so is the name of the
     design on a phone (10 pixels wide).
 25. **Fixed.** The notice about a large design covers the names of the first row of screens.
 26. **Fixed.** While an update waits, the top bar has two filled blue buttons next to each other, for the preview and the update.
