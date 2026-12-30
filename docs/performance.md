@@ -203,6 +203,11 @@ designs in a simulated DOM (happy-dom). It covers:
 - design checks, `.slate` parsing and serialization;
 - Layers, Inspector, Checks, Screens and Overview panel renders.
 
+Every scenario has to change the page or return another result in each run;
+otherwise the benchmark names it and ends with exit code 1. A scenario marked as
+cached measures how fast a panel notices that nothing changed, and must not
+build its elements again. Neither looks at the time.
+
 happy-dom is used so results are deterministic and do not require opening a
 browser. It is a simplified DOM, so absolute milliseconds are not the same as
 Chrome or Firefox. Compare **relative changes** on the same machine rather
@@ -261,7 +266,7 @@ ln -s "$PWD/node_modules" /tmp/slate-baseline/node_modules
 
 # If the baseline bench file is old and lacks --json/--samples,
 # copy the current benchmark harness into the baseline copy
-cp bench/render.bench.ts /tmp/slate-baseline/bench/render.bench.ts
+cp bench/*.ts /tmp/slate-baseline/bench/
 ```
 
 Then alternate running the benchmark on the baseline and your working tree,

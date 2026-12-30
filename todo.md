@@ -18,7 +18,6 @@ In the order of the most effect for the least work. "P" is the number in [pain-p
 
 ## Checks that cannot be forgotten
 
-- [ ] Let the benchmark scenario `checks panel` do real work, and fail when a scenario takes no time (P21).
 - [ ] Reuse prepared repositories in the git tests (P22).
 - [ ] Fail when a suite writes outside of its temporary folder (P23).
 - [ ] Refuse or keep properties of a `.slate` file that Slate does not know.

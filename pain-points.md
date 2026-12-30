@@ -81,8 +81,9 @@ and the speed of large designs in [docs/performance.md](docs/performance.md#larg
     `check is not a function`, because `bench/` was not type-checked. **Fixed**: it runs again and `tsconfig.json` includes it.
 20. **Fixed.** The tests are not type-checked. Adding `test` to `tsconfig.json` gives 114 errors, 20 of them in
     `interaction-shortcuts.test.ts`. Tests can call functions in ways that no longer exist and still pass.
-21. **One scenario of the benchmark measures nothing.** `checks panel` takes 0.001 ms, because the panel sees the same findings
-    and returns early. CI runs every scenario now, so a broken one is noticed, but not this. Fix: change a finding in every run, and fail when a scenario of a changed panel is that fast.
+21. **Fixed.** One scenario of the benchmark measures nothing: `checks panel` takes 0.001 ms, because the panel sees the same
+    findings and returns early, and so do the screens and the overview. Now each of them gets something new in every run and
+    has a cached scenario beside it, and the benchmark fails and names a scenario that does nothing.
 22. **The slow tests are very slow on Windows.** The server suite took 141 s and the end-to-end suite 115 s side by side; both
     start many git processes. The groups have names now (`test:unit`, `test:server`, `test:e2e`). Fix that remains: reuse a
     prepared repository instead of making one for each test.

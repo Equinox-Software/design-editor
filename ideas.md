@@ -293,7 +293,7 @@ smoke tests of the packages. Where each check lives is in [Development](docs/dev
 | Types of the tests        | Tests that call what is not there any more                                            | checked by `typecheck`                     |
 | Unreachable code          | A file nothing imports, an export nobody else uses                                    | checked                                    |
 | Borders of the code       | DOM, requests, dialogs, programs or chance in a folder that has no business with them | checked                                    |
-| Benchmark runs            | A scenario that throws, or takes no time although it should work                      | throwing is checked, time is not           |
+| Benchmark runs            | A scenario that throws, does nothing, or builds a cached panel again                  | checked                                    |
 | Unknown properties        | A line in a `.slate` file that Slate would drop                                       | dropped without a word                     |
 | Read and write again      | A random design that is different after writing and reading                           | checked with 200 designs                   |
 | Samples                   | A sample with findings, or not in the form `slate fmt` writes                         | checked, 7 have known findings             |

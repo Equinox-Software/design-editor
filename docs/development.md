@@ -41,7 +41,7 @@ from `test/window.ts`: a happy-dom page with the types of a browser window.
 
 ## Checks
 
-Checks that give the same answer on every computer run with `bun test`:
+Checks that give the same answer on every computer run with `bun test`, except for the one of the benchmark:
 
 | Where                          | What it guards                                                                                |
 | ------------------------------ | --------------------------------------------------------------------------------------------- |
@@ -50,6 +50,7 @@ Checks that give the same answer on every computer run with `bun test`:
 | `test/core/random-designs*`    | writing and reading random designs, which `test/random-design.ts` makes from a number         |
 | `test/canvas/element-count*`   | elements for a layer                                                                          |
 | `test/server/answer-sizes*`    | length of the answers for agents                                                              |
+| `bun run bench`                | every scenario does something, and the cached ones build nothing again                        |
 | `test/e2e/static.e2e.test.ts`  | size of the page, and that two builds are the same                                            |
 | `test/e2e/browser.e2e.test.ts` | the editor in Chrome: work with mouse, keyboard and phone, quiet pages, and WCAG with axe     |
 
