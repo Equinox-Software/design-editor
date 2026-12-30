@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { createDoc, createNode, type DesignNode } from "../../src/core/design/model.ts";
-import { estimateTextWidth, renderLayersImage, renderMockImage, wrapText } from "../../src/exchange/image/export-image.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
+import type { DesignNode } from "../../src/core/design/model.ts";
+import { renderLayersImage, renderMockImage } from "../../src/exchange/image/export-image.ts";
+import { estimateTextWidth, wrapText } from "../../src/core/design/text-metrics.ts";
 import { icons } from "../../src/core/icons/icons.ts";
 
 function frame(name: string, w: number, h: number, extra: Partial<DesignNode> = {}, children: DesignNode[] = []): DesignNode {

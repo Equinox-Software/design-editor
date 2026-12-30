@@ -2,9 +2,13 @@
 // where a screen leads to several others, and events where the app starts and ends.
 // Drawn beside the map, and written as a .bpmn file for modeling tools.
 
-import { escapeXml, estimateTextWidth, wrapText, type TextWidth } from "../image/export-image.ts";
-import type { GraphNode } from "./graph-layout.ts";
-import { drawGraph, fmt, linkLabel, shorten, type Chart, type ChartLink, type MapWay, type ScreenMap } from "./screen-map.ts";
+import { estimateTextWidth, wrapText, type TextWidth } from "../../core/design/text-metrics.ts";
+
+import type { ScreenMap } from "./screen-map.ts";
+import { escapeXml } from "../image/xml.ts";
+import { drawGraph, linkLabel, shorten, type Chart, type ChartLink, type MapWay } from "./chart.ts";
+import { round } from "./graph-paths.ts";
+import type { GraphNode } from "./graph-ranks.ts";
 
 type BpmnKind = "start" | "end" | "task" | "gateway";
 
@@ -82,18 +86,18 @@ function drawNode(map: ScreenMap, node: BpmnNode): string {
   const [cx, cy] = [x + w / 2, y + h / 2];
   const belongs = `data-from="${screen}" data-to="${screen}"`;
   if (kind === "start" || kind === "end") {
-    return `<g class="bpmn-event bpmn-${kind}" ${belongs}><title>${kind === "start" ? "Start" : "End"}</title><circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(w / 2 - 1)}"/></g>`;
+    return `<g class="bpmn-event bpmn-${kind}" ${belongs}><title>${kind === "start" ? "Start" : "End"}</title><circle cx="${round(cx)}" cy="${round(cy)}" r="${round(w / 2 - 1)}"/></g>`;
   }
   if (kind === "gateway") {
     const r = w / 2;
-    return `<g class="bpmn-gateway" ${belongs}><title>Exactly one of these ways</title><path d="M ${fmt(cx)} ${fmt(cy - r)} L ${fmt(cx + r)} ${fmt(cy)} L ${fmt(cx)} ${fmt(cy + r)} L ${fmt(cx - r)} ${fmt(cy)} z"/><path class="bpmn-mark" d="M ${fmt(cx - 6)} ${fmt(cy - 7)} l 12 14 m 0 -14 l -12 14"/></g>`;
+    return `<g class="bpmn-gateway" ${belongs}><title>Exactly one of these ways</title><path d="M ${round(cx)} ${round(cy - r)} L ${round(cx + r)} ${round(cy)} L ${round(cx)} ${round(cy + r)} L ${round(cx - r)} ${round(cy)} z"/><path class="bpmn-mark" d="M ${round(cx - 6)} ${round(cy - 7)} l 12 14 m 0 -14 l -12 14"/></g>`;
   }
   const { kind: screenKind } = map.screens[screen];
   const first = cy + 5 + NAME * 0.36 - ((lines.length - 1) * 15) / 2;
   const text = lines.map(
-    (line, index) => `<text class="map-name" x="${fmt(cx)}" y="${fmt(first + index * 15)}" text-anchor="middle">${escapeXml(line)}</text>`,
+    (line, index) => `<text class="map-name" x="${round(cx)}" y="${round(first + index * 15)}" text-anchor="middle">${escapeXml(line)}</text>`,
   );
-  return `<g class="map-card map-${screenKind} bpmn-task" data-screen="${screen}"><title>${escapeXml(node.name)}</title><rect class="map-box" x="${fmt(x)}" y="${fmt(y)}" width="${w}" height="${h}" rx="10"/><path class="bpmn-user" transform="translate(${fmt(x + 6)} ${fmt(y + 5)})" d="${USER}"/>${text.join("")}</g>`;
+  return `<g class="map-card map-${screenKind} bpmn-task" data-screen="${screen}"><title>${escapeXml(node.name)}</title><rect class="map-box" x="${round(x)}" y="${round(y)}" width="${w}" height="${h}" rx="10"/><path class="bpmn-user" transform="translate(${round(x + 6)} ${round(y + 5)})" d="${USER}"/>${text.join("")}</g>`;
 }
 
 interface BpmnChart extends Chart<BpmnFlow> {
@@ -132,7 +136,8 @@ export function bpmnXml(map: ScreenMap, name: string): string {
     if (!isGateway.has(flow.from) || conditions.length === 0) return `${open} />`;
     return `${open}>\n      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${escapeXml(conditions.join(" or "))}</bpmn:conditionExpression>\n    </bpmn:sequenceFlow>`;
   });
-  const bounds = (x: number, y: number, w: number, h: number): string => `<dc:Bounds x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" />`;
+  const bounds = (x: number, y: number, w: number, h: number): string =>
+    `<dc:Bounds x="${round(x)}" y="${round(y)}" width="${round(w)}" height="${round(h)}" />`;
   const shapes = nodes.map(
     ({ id, kind, x, y, w, h }) =>
       `      <bpmndi:BPMNShape id="${id}_di" bpmnElement="${id}"${kind === "gateway" ? ' isMarkerVisible="true"' : ""}>\n        ${bounds(x, y, w, h)}\n      </bpmndi:BPMNShape>`,
@@ -142,7 +147,7 @@ export function bpmnXml(map: ScreenMap, name: string): string {
       label && link.label
         ? `\n        <bpmndi:BPMNLabel>\n          ${bounds(label.x - link.label.w / 2, label.y - link.label.h / 2, link.label.w, link.label.h)}\n        </bpmndi:BPMNLabel>`
         : "";
-    return `      <bpmndi:BPMNEdge id="${link.id}_di" bpmnElement="${link.id}">\n${points.map(({ x, y }) => `        <di:waypoint x="${fmt(x)}" y="${fmt(y)}" />`).join("\n")}${at}\n      </bpmndi:BPMNEdge>`;
+    return `      <bpmndi:BPMNEdge id="${link.id}_di" bpmnElement="${link.id}">\n${points.map(({ x, y }) => `        <di:waypoint x="${round(x)}" y="${round(y)}" />`).join("\n")}${at}\n      </bpmndi:BPMNEdge>`;
   });
   return `<?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">

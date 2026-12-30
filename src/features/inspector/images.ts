@@ -5,7 +5,7 @@ import { embedImage, IMAGE_URL, imageOf } from "../../core/design/image-embed.ts
 import type { DesignNode, IconRef, ImageFit } from "../../core/design/model.ts";
 import { isMuiVariant, MUI_VARIANTS, muiIcon, muiNameOf, type MuiVariant } from "../../core/icons/mui-icons.ts";
 import type { Editor } from "../../core/editing/state.ts";
-import { decodeSvgDataUrl, parseSvgLayers } from "../../exchange/image/svg-import.ts";
+import { parseSvgLayers } from "../../exchange/image/svg-import.ts";
 import { SECTION_ACTIONS } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
 import { colorField, ghostButton, labeledSelect, numberField, section, selectField, stepInput, textField } from "../../ui/fields.ts";
@@ -14,6 +14,7 @@ import { showGlyph } from "../../ui/glyphs.ts";
 import { m } from "../../paraglide/messages.js";
 import { findNode, findParent } from "../../core/design/tree.ts";
 import { DEFAULT_ICON, iconKey, iconLabel, iconName, parseIconRef } from "../../core/icons/icon-ref.ts";
+import { decodeSvgDataUrl } from "../../exchange/image/svg-data-url.ts";
 
 const ICON_STYLES: Record<MuiVariant, () => string> = {
   filled: m.inspector_icon_filled,

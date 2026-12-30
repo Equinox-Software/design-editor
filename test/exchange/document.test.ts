@@ -14,7 +14,8 @@ import { navigationDiagram } from "../../src/exchange/documents/report-diagram.t
 import { buildReport, type Report, type ReportOptions } from "../../src/exchange/documents/report.ts";
 import { FLOW_PICTURE, markdownToTex, placePicture, reportToTex, tex, type PrintReport } from "../../src/exchange/documents/report-tex.ts";
 import { readFlow } from "../../src/core/flow/flow.ts";
-import { drawScreenMap, mapAround, placeOnMap, screenMapOf, type ScreenMap } from "../../src/exchange/diagrams/screen-map.ts";
+import { mapAround, screenMapOf, type ScreenMap } from "../../src/exchange/diagrams/screen-map.ts";
+import { drawScreenMap, placeOnMap } from "../../src/exchange/diagrams/screen-map-picture.ts";
 
 const DESIGN = `name "Shop & more"
 

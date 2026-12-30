@@ -2,11 +2,12 @@
 
 import { writeFile } from "node:fs/promises";
 import type { DesignDoc } from "../src/core/design/model.ts";
-import { mockFramesFor, renderMockImage } from "../src/exchange/image/export-image.ts";
+import { renderMockImage } from "../src/exchange/image/export-image.ts";
 import { renderScreenPng } from "../src/exchange/raster/raster.ts";
 import { loadIcons } from "../workspace/icons.ts";
 import { type Command, loadDesign, pathIn } from "./command.ts";
 import { type Options, parseOptions } from "./options.ts";
+import { mockFramesFor } from "../src/exchange/image/mock-sheet.ts";
 
 interface Drawing {
   screen?: string;

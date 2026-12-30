@@ -1,10 +1,11 @@
 // Diagrams for a printed page: the map of the screens, where one of them sits, and
 // how states change.
 
-import type { TextWidth } from "../image/export-image.ts";
+import type { TextWidth } from "../../core/design/text-metrics.ts";
 import { FONT_STACK } from "../../core/design/fonts.ts";
 import { renderMermaid } from "../diagrams/mermaid.ts";
-import { fitScreenMap, placeOnMap, type MapPicture, type ScreenMap } from "../diagrams/screen-map.ts";
+import type { ScreenMap } from "../diagrams/screen-map.ts";
+import { fitScreenMap, placeOnMap, type MapPicture } from "../diagrams/screen-map-picture.ts";
 
 /** The colors of diagrams on paper; the editor's own follow its theme. */
 const DIAGRAM_CSS = `

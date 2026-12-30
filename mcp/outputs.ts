@@ -2,7 +2,7 @@
 
 import { designChecks } from "../src/core/checks/checks.ts";
 import type { DesignDoc } from "../src/core/design/model.ts";
-import { mockFramesFor, renderMockImage } from "../src/exchange/image/export-image.ts";
+import { renderMockImage } from "../src/exchange/image/export-image.ts";
 import { base64Png, renderScreenPng } from "../src/exchange/raster/raster.ts";
 import { loadIcons } from "../workspace/icons.ts";
 import { expandHome } from "../workspace/paths.ts";
@@ -11,6 +11,7 @@ import { loadDesign } from "./design-source.ts";
 import { type Args, DESIGN_INPUT, type Tool, type ToolOutput } from "./tool.ts";
 import { formatChecks } from "../src/core/checks/findings.ts";
 import { exportI18n } from "../src/core/texts/message-files.ts";
+import { mockFramesFor } from "../src/exchange/image/mock-sheet.ts";
 
 /**
  * SVG of the screens: all states side by side with their titles, or one state.

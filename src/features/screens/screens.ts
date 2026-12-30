@@ -5,7 +5,7 @@ import { showsShortcuts } from "../../ui/shortcut-label.ts";
 import { flowOf } from "../../core/flow/flow.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { bpmnXml, drawBpmn } from "../../exchange/diagrams/bpmn.ts";
-import { drawScreenMap, screenMapOf } from "../../exchange/diagrams/screen-map.ts";
+import { screenMapOf } from "../../exchange/diagrams/screen-map.ts";
 import { safeLocalStorage } from "../../platform/design-storage.ts";
 import { levelIcon } from "../../ui/alert.ts";
 import { el } from "../../ui/dom.ts";
@@ -14,6 +14,7 @@ import { glyphButton, showGlyph, type Glyph } from "../../ui/glyphs.ts";
 import { stale, staleContent } from "../../ui/stale.ts";
 import { addScreen, addScreenState, screenOfNode } from "../../core/flow/screens.ts";
 import { flowToJson, flowToMermaid } from "../../core/flow/flow-export.ts";
+import { drawScreenMap } from "../../exchange/diagrams/screen-map-picture.ts";
 
 function connectionRow(arrow: string, target: string, detail: string, onJump: () => void): HTMLButtonElement {
   const row = el(

@@ -2,7 +2,6 @@
 
 import { createNode, type DesignNode } from "../../../src/core/design/model.ts";
 import { muiIcon } from "../../../src/core/icons/mui-icons.ts";
-import { estimateTextWidth, wrapText } from "../../../src/exchange/image/export-image.ts";
 import { stringAttr } from "../attributes.ts";
 import type { RenderContext } from "../context.ts";
 import type { JsxElement } from "../jsx/tree.ts";
@@ -11,6 +10,7 @@ import { textAlignValue } from "../style/css-values.ts";
 import { boxStyleOf } from "../style/element-style.ts";
 import { elementText } from "../texts.ts";
 import { resolveThemeColor } from "../theme.ts";
+import { estimateTextWidth, wrapText } from "../../../src/core/design/text-metrics.ts";
 
 export function iconNode(name: string, iconName: string, size: number, color: string, x = 0, y = 0): DesignNode {
   return createNode("icon", {

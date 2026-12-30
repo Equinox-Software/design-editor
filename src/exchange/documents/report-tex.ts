@@ -2,7 +2,6 @@
 // design goes through `tex`, so that no text of it can act as a command.
 
 import type { FontRole } from "../../core/design/fonts.ts";
-import type { MapArea } from "../diagrams/screen-map.ts";
 import {
   captionOf,
   reportSummary,
@@ -14,6 +13,7 @@ import {
   type ReportStory,
   type StateChanges,
 } from "./report.ts";
+import type { MapArea } from "../diagrams/screen-map-picture.ts";
 
 export type PrintState = Omit<ReportState, "picture">;
 export type PrintScreen = Omit<ReportScreen, "states"> & { states: PrintState[] };

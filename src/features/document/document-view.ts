@@ -8,14 +8,15 @@ import { button, el } from "../../ui/dom.ts";
 import { say, type Toast } from "../../ui/alert.ts";
 import { createDialog } from "../../ui/dialog.ts";
 import type { Editor } from "../../core/editing/state.ts";
-import { estimateTextWidth, type TextWidth } from "../../exchange/image/export-image.ts";
+import { estimateTextWidth, type TextWidth } from "../../core/design/text-metrics.ts";
 import { ownFont } from "../../core/design/fonts.ts";
 import { downloadFile, rasterize } from "../../platform/rasterize.ts";
 import { buildReport, reportSummary, type Report, type ReportOptions } from "../../exchange/documents/report.ts";
 import { mapDiagram, navigationDiagram, placeDiagram } from "../../exchange/documents/report-diagram.ts";
 import { FLOW_PICTURE, placePicture, stateFlowPicture, type PrintReport } from "../../exchange/documents/report-tex.ts";
-import type { MapArea } from "../../exchange/diagrams/screen-map.ts";
+
 import { serializeDesign } from "../../core/format/serialize.ts";
+import type { MapArea } from "../../exchange/diagrams/screen-map-picture.ts";
 
 export type DocumentChoice = Omit<ReportOptions, "frames">;
 type Choice = DocumentChoice;

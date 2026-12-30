@@ -1,8 +1,8 @@
 // The text of a widget and the room it takes.
 
-import { estimateTextWidth, wrapText } from "../../../src/exchange/image/export-image.ts";
 import { SWT } from "../swt.ts";
 import type { Widget } from "../widgets.ts";
+import { estimateTextWidth, wrapText } from "../../../src/core/design/text-metrics.ts";
 
 const LINE = 1.3;
 /** Tabris draws 14 points as 16 density-independent pixels. */

@@ -64,77 +64,54 @@ export function pathTo(doc: DesignDoc, id: string): DesignNode[] | null {
   return visit(doc.root);
 }
 
+type GroupWithUsages = { usages: UsageLocation[] };
+
+function addTo<G extends GroupWithUsages>(groups: Map<string, G>, key: string, usage: UsageLocation, create: () => G): void {
+  let group = groups.get(key);
+  if (!group) {
+    group = create();
+    groups.set(key, group);
+  }
+  group.usages.push(usage);
+}
+
+/** The most used groups first; groups used as often are put in order by `compare`. */
+const byUsage = <G extends GroupWithUsages>(groups: Map<string, G>, compare: (a: G, b: G) => number): G[] =>
+  [...groups.values()].sort((a, b) => b.usages.length - a.usages.length || compare(a, b));
+
 /** Collects all usage groups in one traversal with a shared ancestor stack. */
 export function usageReport(doc: DesignDoc): UsageReport {
-  const colorGroups = new Map<string, ColorGroup>();
-  const componentGroups = new Map<string, ComponentGroup>();
-  const elementGroups = new Map<string, ElementGroup>();
-  const resolveCache = new Map<string, string>();
+  const colors = new Map<string, ColorGroup>();
+  const components = new Map<string, ComponentGroup>();
+  const elements = new Map<string, ElementGroup>();
   const ancestors: DesignNode[] = [];
   const names: string[] = [];
 
-  const location = (node: DesignNode, property?: UsageLocation["property"]): UsageLocation => ({
-    nodeId: node.id,
-    screen: names[0] ?? node.name,
-    path: [...names, node.name],
-    ...(property ? { property } : {}),
-  });
-  const addColor = (node: DesignNode, value: string, property: UsageLocation["property"]): void => {
+  const location = (node: DesignNode): UsageLocation => ({ nodeId: node.id, screen: names[0] ?? node.name, path: [...names, node.name] });
+  const addColor = (node: DesignNode, value: string | undefined, property: UsageLocation["property"]): void => {
     if (!value || value === "none") return;
-    let group = colorGroups.get(value);
-    if (!group) {
-      let resolved = resolveCache.get(value);
-      if (resolved === undefined) {
-        resolved = resolveColor(doc, value);
-        resolveCache.set(value, resolved);
-      }
-      group = { value, resolved, usages: [] };
-      colorGroups.set(value, group);
-    }
-    group.usages.push(location(node, property));
+    addTo(colors, value, { ...location(node), property }, () => ({ value, resolved: resolveColor(doc, value), usages: [] }));
   };
-  const addComponent = (name: string, kind: ComponentGroup["kind"], node: DesignNode): void => {
+  const addComponent = (node: DesignNode, name: string, kind: ComponentGroup["kind"]): void => {
     const key = `${kind}:${name}`;
-    let group = componentGroups.get(key);
-    if (!group) {
-      group = { key, kind, name, usages: [] };
-      componentGroups.set(key, group);
-    }
-    group.usages.push(location(node));
+    addTo(components, key, location(node), () => ({ key, kind, name, usages: [] }));
   };
+  const addElement = (node: DesignNode, type: ElementGroup["type"]): void => {
+    const label = type === "text" ? textOfNode(node) : node.name;
+    const key = `${type}:${label}`;
+    addTo(elements, key, location(node), () => ({ key, type, label, usages: [] }));
+  };
+  const schemaOf = (node: DesignNode): DesignNode["formSchema"] =>
+    node.formSchema ?? ancestors.findLast(({ formSchema }) => formSchema !== undefined)?.formSchema ?? doc.jsonforms?.dataSchema;
 
   const visit = (nodes: DesignNode[]): void => {
     for (const node of nodes) {
       addColor(node, node.fill, "fill");
       if (node.type === "text" || node.type === "icon") addColor(node, node.textColor, "text");
-      if (node.border) addColor(node, node.border.color, "border");
-
-      const meta = node.jsonforms;
-      if (meta?.type === "Control") {
-        let schema = node.formSchema;
-        if (schema === undefined) {
-          for (let at = ancestors.length - 1; at >= 0; at -= 1) {
-            if (ancestors[at].formSchema !== undefined) {
-              schema = ancestors[at].formSchema;
-              break;
-            }
-          }
-        }
-        addComponent(controlInfo(meta, schema ?? doc.jsonforms?.dataSchema).mui, "mui", node);
-      } else if (node.type === "frame" && ancestors.length > 0) {
-        addComponent(node.name, "module", node);
-      }
-
-      if (node.type !== "frame") {
-        const label = node.type === "text" ? textOfNode(node) : node.name;
-        const key = `${node.type}:${label}`;
-        let group = elementGroups.get(key);
-        if (!group) {
-          group = { key, type: node.type, label, usages: [] };
-          elementGroups.set(key, group);
-        }
-        group.usages.push(location(node));
-      }
+      addColor(node, node.border?.color, "border");
+      if (node.jsonforms?.type === "Control") addComponent(node, controlInfo(node.jsonforms, schemaOf(node)).mui, "mui");
+      else if (node.type === "frame" && ancestors.length > 0) addComponent(node, node.name, "module");
+      if (node.type !== "frame") addElement(node, node.type);
 
       ancestors.push(node);
       names.push(node.name);
@@ -145,12 +122,11 @@ export function usageReport(doc: DesignDoc): UsageReport {
   };
   visit(doc.root);
 
-  const colors = [...colorGroups.values()].sort((a, b) => b.usages.length - a.usages.length || a.value.localeCompare(b.value));
-  const components = [...componentGroups.values()].sort(
-    (a, b) => b.usages.length - a.usages.length || a.name.localeCompare(b.name) || a.kind.localeCompare(b.kind),
-  );
-  const elements = [...elementGroups.values()].sort((a, b) => b.usages.length - a.usages.length || a.key.localeCompare(b.key));
-  return { colors, components, elements };
+  return {
+    colors: byUsage(colors, (a, b) => a.value.localeCompare(b.value)),
+    components: byUsage(components, (a, b) => a.name.localeCompare(b.name) || a.kind.localeCompare(b.kind)),
+    elements: byUsage(elements, (a, b) => a.key.localeCompare(b.key)),
+  };
 }
 
 /** Groups every color reference (fill, text color, border) with its usages. */

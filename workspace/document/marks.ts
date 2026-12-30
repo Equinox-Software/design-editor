@@ -2,9 +2,9 @@
 
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import type { MapArea } from "../../src/exchange/diagrams/screen-map.ts";
 import type { PageMarks, PrintReport } from "../../src/exchange/documents/report-tex.ts";
 import { projectFileAt, projectHistory } from "../versions/history.ts";
+import type { MapArea } from "../../src/exchange/diagrams/screen-map-picture.ts";
 
 export interface DocumentRequest {
   report: PrintReport;

@@ -72,3 +72,11 @@ export function styleMap(attrs: Record<string, string>): Record<string, string> 
   }
   return out;
 }
+
+export function fmt(value: number): string {
+  return String(Math.round(value * 100) / 100);
+}
+
+export function escapeXml(value: string): string {
+  return value.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]!);
+}
