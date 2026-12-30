@@ -5,6 +5,7 @@ import { join, resolve, sep } from "node:path";
 import { networkInterfaces } from "node:os";
 import { handleAgentRequest } from "./server/agent-server.ts";
 import { handleAtlassianRequest } from "./server/atlassian.ts";
+import { clientBundle } from "./server/client-bundle.ts";
 import { handleDocsRequest } from "./server/docs-server.ts";
 import { handleDocumentRequest } from "./server/document-server.ts";
 import { handleRemoteRequest } from "./server/git-remote.ts";
@@ -47,41 +48,12 @@ const TYPES: Record<string, string> = {
   webmanifest: "application/manifest+json",
 };
 const staticType = (path: string, fallback: string): string => TYPES[path.split(".").pop()!] ?? fallback;
-let cached: { js: Uint8Array<ArrayBuffer>; stamp: string } | null = null;
 
 /** Answers with what `make` gives, or that the browser's copy is still good. */
 function fresh(request: Request, content: string | number | bigint, headers: Record<string, string>, make: () => BodyInit): Response {
   const etag = `"${Bun.hash(String(content)).toString(36)}"`;
   const all = { ...headers, etag, "cache-control": "no-cache" };
   return request.headers.get("if-none-match") === etag ? new Response(null, { status: 304, headers: all }) : new Response(make(), { headers: all });
-}
-
-/** Changes whenever a source file is added, removed or saved. */
-async function sourceStamp(): Promise<string> {
-  const stamps: string[] = [];
-  for await (const file of new Bun.Glob("**/*.{ts,json}").scan({ cwd: join(root, "src") })) {
-    stamps.push(`${file}:${Bun.file(join(root, "src", file)).lastModified}`);
-  }
-  return stamps.sort().join("|");
-}
-
-/** The client bundle, minified and gzipped, rebuilt only after a source changed. */
-async function bundle(): Promise<Uint8Array<ArrayBuffer>> {
-  const stamp = await sourceStamp();
-  if (cached?.stamp === stamp) return cached.js;
-  const build = await Bun.build({
-    entrypoints: [join(root, "src/main.ts")],
-    target: "browser",
-    // Names stay readable for debugging in the browser.
-    minify: { whitespace: true, syntax: true },
-  });
-  if (!build.success) {
-    const details = build.logs.map((log) => String(log)).join("\n");
-    throw new Error(details || "build failed");
-  }
-  const js = Bun.gzipSync(await build.outputs[0].arrayBuffer());
-  cached = { js, stamp };
-  return js;
 }
 
 const options = parseServerOptions(process.argv.slice(2), process.env);
@@ -132,8 +104,8 @@ const start = (port: number) =>
         const embedded = embeddedFile("app.js");
         if (embedded) return new Response(embedded, { headers: { "content-type": "application/javascript; charset=utf-8" } });
         try {
-          const js = await bundle();
-          return fresh(request, cached!.stamp, { "content-type": "application/javascript; charset=utf-8", "content-encoding": "gzip" }, () => js);
+          const { js, stamp } = await clientBundle(root);
+          return fresh(request, stamp, { "content-type": "application/javascript; charset=utf-8", "content-encoding": "gzip" }, () => js);
         } catch (error) {
           return new Response(`console.error(${JSON.stringify(String(error))});`, {
             headers: { "content-type": "application/javascript; charset=utf-8" },
