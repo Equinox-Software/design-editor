@@ -124,6 +124,7 @@ Four of them are divided by topic. `test/architecture.test.ts` also checks that 
 | `canvas/editing/`     | What can be done with the selected layers, and editing in place.               |
 | `canvas/drags/`       | One file for each kind of drag.                                                |
 | `canvas/input/`       | Pointer, keyboard, clipboard and tools, and what they mean.                    |
+| `canvas/preview/`     | Running the design as an app: the stage, its controls, user stories.           |
 | `app/base/`           | The page, its storage, language and messages.                                  |
 | `app/shell/`          | The bars, tools and views around the canvas.                                   |
 | `app/commands/`       | What people can run, and the menus and search that offer it.                   |

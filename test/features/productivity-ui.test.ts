@@ -38,7 +38,7 @@ const { colorField, rememberColor, recentColors, documentColors } = await import
 const { createSelectionToolbar } = await import("../../src/app/shell/selection-toolbar.ts");
 const { createSaveStatus } = await import("../../src/app/files/save-status.ts");
 const { shareDoc } = await import("../../src/app/base/share-link.ts");
-const { createPreview } = await import("../../src/canvas/preview.ts");
+const { createPreview } = await import("../../src/canvas/preview/preview.ts");
 
 const div = (): HTMLElement => doc.createElement("div");
 beforeEach(() => {

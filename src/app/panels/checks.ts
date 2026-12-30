@@ -4,7 +4,7 @@ import { designChecks } from "../../core/checks/checks.ts";
 import { LARGE_DESIGN_LAYERS } from "../../core/design/large-file.ts";
 import type { DesignDoc } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
-import { browserLineCounter } from "../../canvas/preview.ts";
+import { browserLineCounter } from "../../canvas/preview/line-counter.ts";
 import { $ } from "../base/page.ts";
 import { m } from "../base/i18n.ts";
 import type { CheckFinding } from "../../core/checks/findings.ts";

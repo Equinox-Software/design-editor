@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { addDevice, DEFAULT_DEVICES, devices, loadDevices, readDevices, setDevices } from "../../src/core/design/devices.ts";
 import { roleOf } from "../../src/core/design/fonts.ts";
-import { PreviewSession } from "../../src/canvas/preview.ts";
+import { PreviewSession } from "../../src/canvas/preview/session.ts";
 
 describe("devices", () => {
   test("keep what is valid and never run empty", () => {

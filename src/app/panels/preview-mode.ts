@@ -1,6 +1,6 @@
 // The preview over the whole window, and what stays usable beside it.
 
-import { createPreview, type Preview } from "../../canvas/preview.ts";
+import { createPreview, type Preview } from "../../canvas/preview/preview.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { $, containsFocus } from "../base/page.ts";
 import type { ThemePanel } from "./theme-panel.ts";

@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { computeLayout } from "../../src/core/geometry/layout.ts";
 import { createDoc, createNode } from "../../src/core/design/model.ts";
-import { linkAt, PreviewSession } from "../../src/canvas/preview.ts";
+import { linkAt } from "../../src/canvas/preview/device-view.ts";
+import { PreviewSession } from "../../src/canvas/preview/session.ts";
 import { addScreen, addScreenState } from "../../src/core/flow/screens.ts";
 
 const shop = parseDesign(await Bun.file(join(import.meta.dir, "../..", "samples", "shop-flow.slate")).text());
