@@ -9,7 +9,7 @@ export const GIT_HOSTS: ReadonlyArray<{ id: GitHost; label: string; example: str
   { id: "other", label: "Other", example: "ssh://git@git.example.com/designs.git", create: null },
 ];
 
-interface Address {
+export interface Repository {
   host: string;
   path: string;
   /** The project, or `~` and a user, on a Bitbucket server of one's own. */
@@ -19,7 +19,8 @@ interface Address {
 /** Bitbucket Data Center clones from port 7999 over SSH and below /scm/ over HTTPS. */
 const BITBUCKET_SSH_PORT = "7999";
 
-function readAddress(url: string): Address | null {
+/** Host and path of an address; null for a folder on this machine. */
+export function readRepository(url: string): Repository | null {
   const short = /^(?:[\w.-]+@)?([\w.-]+\.[a-z]{2,}):(?!\/)(.+)$/i.exec(url);
   const long = /^(?:https?|ssh):\/\/(?:[^@/]*@)?([\w.-]+)(?::(\d+))?\/(.+)$/i.exec(url);
   const [host, port, found] = short ? [short[1], "", short[2]] : long ? long.slice(1) : [];
@@ -30,7 +31,7 @@ function readAddress(url: string): Address | null {
 }
 
 export function hostOf(url: string): GitHost {
-  const { host = "", server } = readAddress(url) ?? {};
+  const { host = "", server } = readRepository(url) ?? {};
   if (host === "github.com") return "github";
   if (host === "bitbucket.org" || server) return "bitbucket";
   return /(?:^|\.)gitlab\./.test(host) ? "gitlab" : "other";
@@ -38,7 +39,7 @@ export function hostOf(url: string): GitHost {
 
 /** The page of the repository, where the host is known to have one under the same path. */
 export function webAddress(url: string): string | null {
-  const address = readAddress(url);
+  const address = readRepository(url);
   if (address?.server) {
     const { owner, repo } = address.server;
     return `https://${address.host}/${owner.startsWith("~") ? `users/${owner.slice(1)}` : `projects/${owner}`}/repos/${repo}`;
@@ -54,7 +55,7 @@ export function commitAddress(url: string, hash: string): string | null {
 
 /** Short enough for a list: "github.com/your-name/designs". */
 export function shortAddress(url: string): string {
-  const address = readAddress(url);
+  const address = readRepository(url);
   return address ? `${address.host}/${address.path}` : url;
 }
 

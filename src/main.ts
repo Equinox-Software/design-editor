@@ -3,7 +3,6 @@
 
 import { createAccessibilityPreview } from "./app/accessibility-preview.ts";
 import { createAgentPanel } from "./app/agent-panel.ts";
-import type { ChangelogRelease } from "./core/changelog.ts";
 import type { Actions } from "./app/actions.ts";
 import { createAutoSave } from "./app/autosave.ts";
 import { createCamera } from "./app/camera.ts";
@@ -51,7 +50,8 @@ import { createTopBar } from "./app/top-bar.ts";
 import { attachRegions } from "./app/regions.ts";
 import { createSheets } from "./app/sheets.ts";
 import { createViews } from "./app/views.ts";
-import { greetWithNews, readNews, showWhatsNew } from "./app/whats-new.ts";
+import { createUpdates, type Updates } from "./app/updates.ts";
+import { greetWithNews, type News, readNews, showWhatsNew } from "./app/whats-new.ts";
 import { renderCanvas, type CanvasRefs } from "./canvas/canvas.ts";
 import { attachInteractions } from "./canvas/interaction.ts";
 import { loadDevices } from "./core/devices.ts";
@@ -182,10 +182,10 @@ const openDocs = (page?: string): void => {
   docs.show(page);
 };
 
-/** The newest release; null until it is read, or when there is nothing to tell. */
-let news: ChangelogRelease | null = null;
+/** Null until it is read, or when there is nothing to tell. */
+let news: News | null = null;
 const whatsNewOptions = { storage: browserLocal, openChangelog: () => openDocs("changelog") };
-const newsAction = (): (() => void) | null => news && (() => void showWhatsNew(news!, whatsNewOptions));
+const newsAction = (): (() => void) | null => news && (() => void showWhatsNew(news!.latest, whatsNewOptions));
 
 /** Texts can have another width now. */
 const fontChanged = (): void => {
@@ -193,6 +193,7 @@ const fontChanged = (): void => {
   render();
 };
 
+let updates: Updates | null = null;
 /** The connection to Jira and Confluence; null until it is known. */
 let atlassian: Connection | null = null;
 const settings = createSettingsPanel(editor, views, preferences, looks, {
@@ -221,6 +222,7 @@ const settings = createSettingsPanel(editor, views, preferences, looks, {
     disconnect: () => void tracking.disconnect(),
     openRequirements: () => views.open("requirements"),
   }),
+  updates: () => updates?.settings() ?? null,
   fontChanged,
   devicesChanged: () => {
     preview.render();
@@ -430,6 +432,9 @@ const actions: Actions = {
   get whatsNew() {
     return newsAction();
   },
+  get update() {
+    return updates?.open ?? null;
+  },
   resetFeatureHints: () => {
     featureHints.reset();
     showCanvas();
@@ -558,6 +563,9 @@ window.addEventListener("beforeunload", (event) => {
   // The browser keeps the design; only one it could not hold would be lost.
   if (!autoSave.isKeptInBrowser() && session.isDirty()) event.preventDefault();
 });
+
+updates = createUpdates(preferences, { changed: () => settings.render(), keepDesign: () => autoSave.keepNow() });
+if (updates) settings.render();
 
 void loadOwnFont().then(fontChanged);
 void document.fonts.ready.then(fontChanged);

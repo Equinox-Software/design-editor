@@ -197,6 +197,7 @@ setting by its name or description.
 | Saving           | Automatic saving, its interval and noticing changes by others             |
 | Devices          | The sizes to design for                                                   |
 | Connections      | Jira and Confluence, Claude Code, T3 Code and other coding agents         |
+| Updates          | Newer versions, on a page that was opened from disk                       |
 | Help             | Documentation, shortcuts, the welcome tour, what is new and the changelog |
 
 A changed setting shows a button that puts its default back. Everything outside the project is
@@ -206,6 +207,21 @@ stored in the browser, per address.
 
 **Install** makes the editor an app with its own window. It opens `.slate` files and starts
 without its server or a network; projects need the server.
+
+### Updates
+
+The single file `index.html` looks once a day for a newer version. When there is one, a button appears in the top bar.
+It shows what is new and replaces the file:
+
+- **Chrome and Edge** ask once for the file the page was opened from. The dialog shows where it lies. Slate changes
+  nothing when another file is chosen, and only writes a download that is complete and the announced one.
+- **Other browsers** download the new file. Save it over the old one and press `Reload`.
+
+The open design stays. After the update a dialog tells what has changed.
+
+`Settings` > `Updates` checks right away, turns the check off, or takes another git repository and branch. It has to be
+public on GitHub, GitLab or Bitbucket Cloud, since a page cannot sign in or read a Bitbucket server. Only these files are
+read, without cookies or anything about you. Slate from a server is current after a reload and has no such check.
 
 ## The Docs view
 

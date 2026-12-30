@@ -56,6 +56,7 @@ function editorCommands(editor: Editor, actions: Actions, views: Views): Command
     action(m.cmd_changelog(), () => actions.docs("changelog")),
     action(m.cmd_theme(), actions.openTheme),
     action(m.cmd_welcome_tour(), actions.welcomeTour),
+    ...(actions.update ? [action(m.update_title(), actions.update)] : []),
     ...(actions.whatsNew ? [action(m.whats_new(), actions.whatsNew)] : []),
     action(m.cmd_reset_hints(), actions.resetFeatureHints),
     ...(showsShortcuts() ? [action(m.cmd_shortcuts(), () => actions.docs("shortcuts"), "?")] : []),

@@ -8,6 +8,7 @@ import { m } from "../../paraglide/messages.js";
 import { button, el } from "../../ui/dom.ts";
 import { lookSelect } from "../../ui/look-select.ts";
 import { claudeControls } from "./claude-settings.ts";
+import { updateControl, type UpdateSettings, updateSourceControl } from "./update-settings.ts";
 import type { BooleanKey, NumberKey } from "./settings.ts";
 import { glyphButton, type Glyph } from "../../ui/glyphs.ts";
 import { keys, showsShortcuts } from "../../ui/shortcut-label.ts";
@@ -90,6 +91,8 @@ export interface SettingsSources {
   agents?: () => AgentInfo | null;
   copy?: (text: string, what: string) => void;
   atlassian?: () => AtlassianSettings;
+  /** Null for a page that does not update itself. */
+  updates?: () => UpdateSettings | null;
   /** Elements with settings of their own. */
   devices?: () => HTMLElement;
   font?: () => HTMLElement;
@@ -276,6 +279,23 @@ function connectionsSection({ atlassian, agents, copy }: SettingsSources): Secti
   return { id: "connections", title: m.settings_connections_title(), glyph: "link", cards };
 }
 
+function updatesSection(updates: UpdateSettings): Section {
+  return {
+    id: "updates",
+    title: m.update_settings(),
+    glyph: "download",
+    cards: [
+      {
+        rows: [
+          element(m.update_version(), updates.version, updateControl(updates)),
+          { label: m.update_automatic(), hint: m.update_automatic_hint(), control: { kind: "switch", key: "checkUpdates" } },
+          element(m.update_source(), m.update_source_hint(), updateSourceControl(updates)),
+        ],
+      },
+    ],
+  };
+}
+
 function helpSection(links: SettingsLinks): Section | null {
   const entries: Array<[id: string, label: string, run: (() => void) | undefined]> = [
     ["docs", m.settings_link_docs(), links.docs],
@@ -292,6 +312,7 @@ function helpSection(links: SettingsLinks): Section | null {
 export function settingsSections(sources: SettingsSources): Section[] {
   const project = sources.project?.();
   const devices = sources.devices?.();
+  const updates = sources.updates?.();
   const sections: Array<Section | null> = [
     project ? projectSection(project) : null,
     generalSection(sources),
@@ -307,6 +328,7 @@ export function settingsSections(sources: SettingsSources): Section[] {
         }
       : null,
     connectionsSection(sources),
+    updates ? updatesSection(updates) : null,
     helpSection(sources.links?.() ?? {}),
   ];
   return sections.flatMap((section) => (section ? [{ ...section, cards: section.cards.filter((card) => card.rows.length > 0) }] : []));

@@ -544,6 +544,10 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Messages_I18nInputs */
 /** @typedef {{}} Messages_Json_TitleInputs */
 /** @typedef {{}} Messages_Properties_TitleInputs */
+/** @typedef {{}} News_ChangedInputs */
+/** @typedef {{}} News_FixedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} News_MoreInputs */
+/** @typedef {{}} News_NewInputs */
 /** @typedef {{}} Notify_AgentInputs */
 /** @typedef {{}} OpenInputs */
 /** @typedef {{}} Open_ChangelogInputs */
@@ -971,10 +975,44 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Undo_Named_TitleInputs */
 /** @typedef {{ key: NonNullable<unknown> }} Undo_TitleInputs */
 /** @typedef {{}} UntitledInputs */
+/** @typedef {{}} Update_AutomaticInputs */
+/** @typedef {{}} Update_Automatic_HintInputs */
+/** @typedef {{}} Update_CheckInputs */
+/** @typedef {{ time: NonNullable<unknown> }} Update_Checked_AtInputs */
+/** @typedef {{}} Update_CheckingInputs */
+/** @typedef {{}} Update_DownloadingInputs */
+/** @typedef {{}} Update_How_DownloadInputs */
+/** @typedef {{}} Update_How_PickInputs */
+/** @typedef {{}} Update_LaterInputs */
+/** @typedef {{}} Update_No_NewsInputs */
+/** @typedef {{}} Update_Not_AllowedInputs */
+/** @typedef {{}} Update_NowInputs */
+/** @typedef {{ date: NonNullable<unknown> }} Update_ReadyInputs */
+/** @typedef {{}} Update_ReloadInputs */
+/** @typedef {{}} Update_Save_FirstInputs */
+/** @typedef {{}} Update_SettingsInputs */
+/** @typedef {{}} Update_ShowInputs */
+/** @typedef {{}} Update_SourceInputs */
+/** @typedef {{}} Update_Source_BranchInputs */
+/** @typedef {{}} Update_Source_HintInputs */
+/** @typedef {{}} Update_Source_UrlInputs */
+/** @typedef {{}} Update_State_AvailableInputs */
+/** @typedef {{}} Update_State_CurrentInputs */
+/** @typedef {{}} Update_State_UnknownInputs */
+/** @typedef {{}} Update_Then_ReloadInputs */
+/** @typedef {{}} Update_TitleInputs */
+/** @typedef {{}} Update_Trouble_HostInputs */
+/** @typedef {{}} Update_Trouble_MismatchInputs */
+/** @typedef {{}} Update_Trouble_MissingInputs */
+/** @typedef {{}} Update_Trouble_OfflineInputs */
+/** @typedef {{}} Update_VersionInputs */
+/** @typedef {{ from: NonNullable<unknown>, to: NonNullable<unknown> }} Update_VersionsInputs */
+/** @typedef {{}} Update_WritingInputs */
+/** @typedef {{}} Update_Wrong_FileInputs */
 /** @typedef {{}} Web_App_UrlInputs */
 /** @typedef {{}} Whats_NewInputs */
 /** @typedef {{}} Whats_New_CloseInputs */
-/** @typedef {{}} Whats_New_NoteInputs */
+/** @typedef {{}} Whats_New_UpdatedInputs */
 /** @typedef {{}} Zoom_InInputs */
 /** @typedef {{}} Zoom_In_TitleInputs */
 /** @typedef {{}} Zoom_OutInputs */
@@ -8573,6 +8611,62 @@ export const messages_properties_title = /** @type {((inputs?: Messages_Properti
 /**
 * | output |
 * | --- |
+* | "Changed" |
+*
+* @param {News_ChangedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const news_changed = /** @type {((inputs?: News_ChangedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<News_ChangedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.news_changed(inputs)
+	return __en.news_changed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Fixed" |
+*
+* @param {News_FixedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const news_fixed = /** @type {((inputs?: News_FixedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<News_FixedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.news_fixed(inputs)
+	return __en.news_fixed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Show {count} more" |
+*
+* @param {News_MoreInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const news_more = /** @type {((inputs: News_MoreInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<News_MoreInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.news_more(inputs)
+	return __en.news_more(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "New" |
+*
+* @param {News_NewInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const news_new = /** @type {((inputs?: News_NewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<News_NewInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.news_new(inputs)
+	return __en.news_new(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Notify me when an agent is done" |
 *
 * @param {Notify_AgentInputs} inputs
@@ -14551,6 +14645,482 @@ export const untitled = /** @type {((inputs?: UntitledInputs, options?: { locale
 /**
 * | output |
 * | --- |
+* | "Look for updates" |
+*
+* @param {Update_AutomaticInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_automatic = /** @type {((inputs?: Update_AutomaticInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_AutomaticInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_automatic(inputs)
+	return __en.update_automatic(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Once a day. Only the public repository is read, and nothing about you or your designs is sent." |
+*
+* @param {Update_Automatic_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_automatic_hint = /** @type {((inputs?: Update_Automatic_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Automatic_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_automatic_hint(inputs)
+	return __en.update_automatic_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Check now" |
+*
+* @param {Update_CheckInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_check = /** @type {((inputs?: Update_CheckInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_CheckInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_check(inputs)
+	return __en.update_check(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Checked {time}" |
+*
+* @param {Update_Checked_AtInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_checked_at = /** @type {((inputs: Update_Checked_AtInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Checked_AtInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_checked_at(inputs)
+	return __en.update_checked_at(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Checking…" |
+*
+* @param {Update_CheckingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_checking = /** @type {((inputs?: Update_CheckingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_CheckingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_checking(inputs)
+	return __en.update_checking(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Downloading the new version…" |
+*
+* @param {Update_DownloadingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_downloading = /** @type {((inputs?: Update_DownloadingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_DownloadingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_downloading(inputs)
+	return __en.update_downloading(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This browser does not let Slate replace its own file. Save the download over this file, then reload:" |
+*
+* @param {Update_How_DownloadInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_how_download = /** @type {((inputs?: Update_How_DownloadInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_How_DownloadInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_how_download(inputs)
+	return __en.update_how_download(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Slate replaces the file it was opened from. The browser asks for it once, so choose this file:" |
+*
+* @param {Update_How_PickInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_how_pick = /** @type {((inputs?: Update_How_PickInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_How_PickInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_how_pick(inputs)
+	return __en.update_how_pick(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Later" |
+*
+* @param {Update_LaterInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_later = /** @type {((inputs?: Update_LaterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_LaterInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_later(inputs)
+	return __en.update_later(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "What is new is not written down for this version." |
+*
+* @param {Update_No_NewsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_no_news = /** @type {((inputs?: Update_No_NewsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_No_NewsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_no_news(inputs)
+	return __en.update_no_news(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Nothing was changed. Choose the file and allow changing it to update." |
+*
+* @param {Update_Not_AllowedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_not_allowed = /** @type {((inputs?: Update_Not_AllowedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Not_AllowedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_not_allowed(inputs)
+	return __en.update_not_allowed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Update now" |
+*
+* @param {Update_NowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_now = /** @type {((inputs?: Update_NowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_NowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_now(inputs)
+	return __en.update_now(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "A new version of Slate is ready: {date}. Update it with the button at the top." |
+*
+* @param {Update_ReadyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_ready = /** @type {((inputs: Update_ReadyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_ReadyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_ready(inputs)
+	return __en.update_ready(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Reload" |
+*
+* @param {Update_ReloadInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_reload = /** @type {((inputs?: Update_ReloadInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_ReloadInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_reload(inputs)
+	return __en.update_reload(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This design is too big for the browser to keep. Save it, then reload." |
+*
+* @param {Update_Save_FirstInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_save_first = /** @type {((inputs?: Update_Save_FirstInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Save_FirstInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_save_first(inputs)
+	return __en.update_save_first(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Updates" |
+*
+* @param {Update_SettingsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_settings = /** @type {((inputs?: Update_SettingsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_SettingsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_settings(inputs)
+	return __en.update_settings(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Update…" |
+*
+* @param {Update_ShowInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_show = /** @type {((inputs?: Update_ShowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_ShowInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_show(inputs)
+	return __en.update_show(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Get updates from" |
+*
+* @param {Update_SourceInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_source = /** @type {((inputs?: Update_SourceInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_SourceInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_source(inputs)
+	return __en.update_source(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Branch of the updates" |
+*
+* @param {Update_Source_BranchInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_source_branch = /** @type {((inputs?: Update_Source_BranchInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Source_BranchInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_source_branch(inputs)
+	return __en.update_source_branch(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "A public git repository and the branch with the built files. Leave them empty for the original." |
+*
+* @param {Update_Source_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_source_hint = /** @type {((inputs?: Update_Source_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Source_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_source_hint(inputs)
+	return __en.update_source_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Git address of the updates" |
+*
+* @param {Update_Source_UrlInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_source_url = /** @type {((inputs?: Update_Source_UrlInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Source_UrlInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_source_url(inputs)
+	return __en.update_source_url(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "A new version is ready" |
+*
+* @param {Update_State_AvailableInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_state_available = /** @type {((inputs?: Update_State_AvailableInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_State_AvailableInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_state_available(inputs)
+	return __en.update_state_available(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Up to date" |
+*
+* @param {Update_State_CurrentInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_state_current = /** @type {((inputs?: Update_State_CurrentInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_State_CurrentInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_state_current(inputs)
+	return __en.update_state_current(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Not checked yet" |
+*
+* @param {Update_State_UnknownInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_state_unknown = /** @type {((inputs?: Update_State_UnknownInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_State_UnknownInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_state_unknown(inputs)
+	return __en.update_state_unknown(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Downloaded. Move it over the old file, then reload." |
+*
+* @param {Update_Then_ReloadInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_then_reload = /** @type {((inputs?: Update_Then_ReloadInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Then_ReloadInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_then_reload(inputs)
+	return __en.update_then_reload(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Update Slate" |
+*
+* @param {Update_TitleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_title = /** @type {((inputs?: Update_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_TitleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_title(inputs)
+	return __en.update_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "A page cannot read this repository. Use a public one on GitHub, GitLab or Bitbucket Cloud." |
+*
+* @param {Update_Trouble_HostInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_trouble_host = /** @type {((inputs?: Update_Trouble_HostInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Trouble_HostInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_trouble_host(inputs)
+	return __en.update_trouble_host(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The download is not complete, or the version is just being published. Try again in a few minutes." |
+*
+* @param {Update_Trouble_MismatchInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_trouble_mismatch = /** @type {((inputs?: Update_Trouble_MismatchInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Trouble_MismatchInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_trouble_mismatch(inputs)
+	return __en.update_trouble_mismatch(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No version of Slate was found there. Check the address and the branch, and that the repository is public." |
+*
+* @param {Update_Trouble_MissingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_trouble_missing = /** @type {((inputs?: Update_Trouble_MissingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Trouble_MissingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_trouble_missing(inputs)
+	return __en.update_trouble_missing(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The repository could not be reached. Try again later." |
+*
+* @param {Update_Trouble_OfflineInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_trouble_offline = /** @type {((inputs?: Update_Trouble_OfflineInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Trouble_OfflineInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_trouble_offline(inputs)
+	return __en.update_trouble_offline(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Version" |
+*
+* @param {Update_VersionInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_version = /** @type {((inputs?: Update_VersionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_VersionInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_version(inputs)
+	return __en.update_version(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "From the version of {from} to the one of {to}." |
+*
+* @param {Update_VersionsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_versions = /** @type {((inputs: Update_VersionsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_VersionsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_versions(inputs)
+	return __en.update_versions(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Replacing the file…" |
+*
+* @param {Update_WritingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_writing = /** @type {((inputs?: Update_WritingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_WritingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_writing(inputs)
+	return __en.update_writing(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "That is not the file this page was opened from. Nothing was changed." |
+*
+* @param {Update_Wrong_FileInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_wrong_file = /** @type {((inputs?: Update_Wrong_FileInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Wrong_FileInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_wrong_file(inputs)
+	return __en.update_wrong_file(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Web app URL" |
 *
 * @param {Web_App_UrlInputs} inputs
@@ -14593,16 +15163,16 @@ export const whats_new_close = /** @type {((inputs?: Whats_New_CloseInputs, opti
 /**
 * | output |
 * | --- |
-* | "Internal changes are left out of this card." |
+* | "Slate was updated" |
 *
-* @param {Whats_New_NoteInputs} inputs
+* @param {Whats_New_UpdatedInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
 * @returns {LocalizedString}
 */
-export const whats_new_note = /** @type {((inputs?: Whats_New_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Whats_New_NoteInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+export const whats_new_updated = /** @type {((inputs?: Whats_New_UpdatedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Whats_New_UpdatedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.whats_new_note(inputs)
-	return __en.whats_new_note(inputs)
+	if (locale === "de") return __de.whats_new_updated(inputs)
+	return __en.whats_new_updated(inputs)
 });
 /**
 * | output |

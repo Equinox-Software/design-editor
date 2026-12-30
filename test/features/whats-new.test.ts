@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { greetWithNews, readNews, seenRelease, showWhatsNew, WHATS_NEW_KEY, type WhatsNewHandle } from "../../src/app/whats-new.ts";
+import { greetWithNews, readNews, showWhatsNew, WHATS_NEW_KEY, type WhatsNewHandle } from "../../src/app/whats-new.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
 const doc = window.document as unknown as Document;
@@ -21,7 +21,10 @@ const RELEASE_A = `# Changelog
 
 - **Cleaner layers** - rows show locks.
 `;
-const RELEASE_B = RELEASE_A.replace("2026-12-29 · Interface polish", "2026-12-30 · Next update");
+const RELEASE_B = RELEASE_A.replace(
+  "## 2026-12-29",
+  "## 2026-12-30 · Next update\n\n### Fixed\n\n- Pasting `code` keeps its place. See [Projects](projects.md).\n\n## 2026-12-29",
+);
 
 const newsOf = async (markdown: string) => (await readNews(async () => markdown))!;
 
@@ -49,23 +52,25 @@ describe("what changed card", () => {
     expect(dialog).not.toBeNull();
     expect(dialog.querySelector(".whats-new-title")?.textContent).toBe("Interface polish");
     expect(dialog.querySelectorAll(".whats-new-item")).toHaveLength(3);
-    expect(dialog.querySelector(".whats-new-item .whats-new-badge")?.textContent).toBe("New");
-    expect(seenRelease(storage)).toBe("2026-12-29 · Interface polish");
-    expect(storage.getItem(WHATS_NEW_KEY)).toBe("2026-12-29 · Interface polish");
+    expect([...dialog.querySelectorAll(".whats-new-badge")].map((badge) => badge.textContent)).toEqual(["New", "Changed"]);
+    expect(storage.getItem(WHATS_NEW_KEY)?.split(" ")).toHaveLength(3);
     dialog.querySelector<HTMLButtonElement>(".whats-new-actions .btn-primary")!.click();
     expect(doc.querySelector("dialog.whats-new")).toBeNull();
 
     expect(greetWithNews(await newsOf(RELEASE_A), { storage })).toBeNull();
     open = greetWithNews(await newsOf(RELEASE_B), { storage });
     expect(doc.querySelector(".whats-new-title")?.textContent).toBe("Next update");
+    expect([...doc.querySelectorAll(".whats-new-item")].map((item) => item.innerHTML)).toEqual([
+      '<strong class="whats-new-item-title">Pasting <code>code</code> keeps its place.</strong>',
+    ]);
   });
 
   test("first run lets the tour lead and marks the release seen; it can still be opened", async () => {
     const storage = memory();
     expect(greetWithNews(await newsOf(RELEASE_A), { storage, firstRun: true })).toBeNull();
-    expect(seenRelease(storage)).toBe("2026-12-29 · Interface polish");
+    expect(storage.getItem(WHATS_NEW_KEY)).not.toBeNull();
     expect(doc.querySelector("dialog.whats-new")).toBeNull();
-    open = showWhatsNew(await newsOf(RELEASE_A), { storage });
+    open = showWhatsNew((await newsOf(RELEASE_A)).latest);
     expect(doc.querySelector("dialog.whats-new")).not.toBeNull();
   });
 
@@ -77,7 +82,7 @@ describe("what changed card", () => {
     dialog.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
     expect(doc.querySelector("dialog.whats-new")).toBeNull();
-    expect(seenRelease(storage)).toBe("2026-12-29 · Interface polish");
+    expect(storage.getItem(WHATS_NEW_KEY)).not.toBeNull();
   });
 
   test("opens the full changelog from the card", async () => {

@@ -3,12 +3,16 @@
 // pages. Normal dev-server and multi-file builds leave this unset and fetch
 // the same data from their usual URLs.
 
+import type { BuildInfo } from "./updates.ts";
+
 export interface EmbeddedDocs {
   entries: Array<{ slug: string; title: string }>;
   pages: Record<string, string>;
 }
 
 export interface EmbeddedAssets {
+  /** Which version the page is, and where newer ones are. */
+  build?: BuildInfo;
   muiIconsGzipBase64?: string;
   docs?: EmbeddedDocs;
 }

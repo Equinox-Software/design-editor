@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { highlightsOf, latestRelease, parseChangelog, releaseIsUnseen } from "../../src/core/changelog.ts";
+import { itemKeys, parseChangelog, unseenNews } from "../../src/core/changelog.ts";
 
 const SAMPLE = `# Changelog
 
@@ -42,19 +42,18 @@ describe("changelog parsing", () => {
     expect(release.items[3]).toMatchObject({ title: "Typing after a double-click keeps its focus", section: "Fixed" });
   });
 
-  test("highlights prefer new features and stay compact", () => {
-    const release = latestRelease(SAMPLE)!;
-    expect(release.title).toBe("Interface polish");
-    const top = highlightsOf(release, 2);
-    expect(top.map((item) => item.title)).toEqual(["Feature hints", "What changed"]);
-    expect(highlightsOf(release, 10)).toHaveLength(4);
-    expect(highlightsOf(release, 0)).toEqual([]);
-  });
-
-  test("knows whether a release was already seen", () => {
-    expect(releaseIsUnseen(null, "a")).toBe(true);
-    expect(releaseIsUnseen("a", "a")).toBe(false);
+  test("collects what somebody has not seen, also from several releases", () => {
+    const releases = parseChangelog(SAMPLE);
+    expect(unseenNews(releases, itemKeys(releases))).toBeNull();
+    const known = itemKeys([{ ...releases[0], items: releases[0].items.slice(0, 1) }]);
+    const news = unseenNews(releases, known)!;
+    expect(news.title).toBe("Interface polish");
+    expect(news.sections.map(({ heading, items }) => [heading, items.length])).toEqual([
+      ["New", 2],
+      ["Changed", 1],
+      ["Fixed", 1],
+    ]);
+    expect(news.items.map(({ title }) => title).slice(0, 2)).toEqual(["What changed", "Share links"]);
     expect(parseChangelog("# Changelog")).toEqual([]);
-    expect(latestRelease("")).toBeNull();
   });
 });

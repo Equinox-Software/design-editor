@@ -542,6 +542,10 @@
 /** @typedef {{}} Messages_I18nInputs */
 /** @typedef {{}} Messages_Json_TitleInputs */
 /** @typedef {{}} Messages_Properties_TitleInputs */
+/** @typedef {{}} News_ChangedInputs */
+/** @typedef {{}} News_FixedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} News_MoreInputs */
+/** @typedef {{}} News_NewInputs */
 /** @typedef {{}} Notify_AgentInputs */
 /** @typedef {{}} OpenInputs */
 /** @typedef {{}} Open_ChangelogInputs */
@@ -969,10 +973,44 @@
 /** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Undo_Named_TitleInputs */
 /** @typedef {{ key: NonNullable<unknown> }} Undo_TitleInputs */
 /** @typedef {{}} UntitledInputs */
+/** @typedef {{}} Update_AutomaticInputs */
+/** @typedef {{}} Update_Automatic_HintInputs */
+/** @typedef {{}} Update_CheckInputs */
+/** @typedef {{ time: NonNullable<unknown> }} Update_Checked_AtInputs */
+/** @typedef {{}} Update_CheckingInputs */
+/** @typedef {{}} Update_DownloadingInputs */
+/** @typedef {{}} Update_How_DownloadInputs */
+/** @typedef {{}} Update_How_PickInputs */
+/** @typedef {{}} Update_LaterInputs */
+/** @typedef {{}} Update_No_NewsInputs */
+/** @typedef {{}} Update_Not_AllowedInputs */
+/** @typedef {{}} Update_NowInputs */
+/** @typedef {{ date: NonNullable<unknown> }} Update_ReadyInputs */
+/** @typedef {{}} Update_ReloadInputs */
+/** @typedef {{}} Update_Save_FirstInputs */
+/** @typedef {{}} Update_SettingsInputs */
+/** @typedef {{}} Update_ShowInputs */
+/** @typedef {{}} Update_SourceInputs */
+/** @typedef {{}} Update_Source_BranchInputs */
+/** @typedef {{}} Update_Source_HintInputs */
+/** @typedef {{}} Update_Source_UrlInputs */
+/** @typedef {{}} Update_State_AvailableInputs */
+/** @typedef {{}} Update_State_CurrentInputs */
+/** @typedef {{}} Update_State_UnknownInputs */
+/** @typedef {{}} Update_Then_ReloadInputs */
+/** @typedef {{}} Update_TitleInputs */
+/** @typedef {{}} Update_Trouble_HostInputs */
+/** @typedef {{}} Update_Trouble_MismatchInputs */
+/** @typedef {{}} Update_Trouble_MissingInputs */
+/** @typedef {{}} Update_Trouble_OfflineInputs */
+/** @typedef {{}} Update_VersionInputs */
+/** @typedef {{ from: NonNullable<unknown>, to: NonNullable<unknown> }} Update_VersionsInputs */
+/** @typedef {{}} Update_WritingInputs */
+/** @typedef {{}} Update_Wrong_FileInputs */
 /** @typedef {{}} Web_App_UrlInputs */
 /** @typedef {{}} Whats_NewInputs */
 /** @typedef {{}} Whats_New_CloseInputs */
-/** @typedef {{}} Whats_New_NoteInputs */
+/** @typedef {{}} Whats_New_UpdatedInputs */
 /** @typedef {{}} Zoom_InInputs */
 /** @typedef {{}} Zoom_In_TitleInputs */
 /** @typedef {{}} Zoom_OutInputs */
@@ -3148,6 +3186,22 @@ export const messages_properties_title = /** @type {(inputs: Messages_Properties
 	return /** @type {LocalizedString} */ (`Java/Tabris-Properties-Bundle herunterladen`)
 };
 
+export const news_changed = /** @type {(inputs: News_ChangedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Geändert`)
+};
+
+export const news_fixed = /** @type {(inputs: News_FixedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Behoben`)
+};
+
+export const news_more = /** @type {(inputs: News_MoreInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} weitere anzeigen`)
+};
+
+export const news_new = /** @type {(inputs: News_NewInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neu`)
+};
+
 export const notify_agent = /** @type {(inputs: Notify_AgentInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Benachrichtigen, wenn ein Agent fertig ist`)
 };
@@ -4856,6 +4910,142 @@ export const untitled = /** @type {(inputs: UntitledInputs) => LocalizedString} 
 	return /** @type {LocalizedString} */ (`unbenannt`)
 };
 
+export const update_automatic = /** @type {(inputs: Update_AutomaticInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nach Aktualisierungen suchen`)
+};
+
+export const update_automatic_hint = /** @type {(inputs: Update_Automatic_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Einmal am Tag. Es wird nur das öffentliche Repository gelesen und nichts über dich oder deine Designs gesendet.`)
+};
+
+export const update_check = /** @type {(inputs: Update_CheckInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Jetzt prüfen`)
+};
+
+export const update_checked_at = /** @type {(inputs: Update_Checked_AtInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Geprüft: ${i?.time}`)
+};
+
+export const update_checking = /** @type {(inputs: Update_CheckingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wird geprüft…`)
+};
+
+export const update_downloading = /** @type {(inputs: Update_DownloadingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die neue Version wird geladen…`)
+};
+
+export const update_how_download = /** @type {(inputs: Update_How_DownloadInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieser Browser lässt Slate die eigene Datei nicht ersetzen. Speichere den Download über diese Datei und lade neu:`)
+};
+
+export const update_how_pick = /** @type {(inputs: Update_How_PickInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Slate ersetzt die Datei, aus der es geöffnet wurde. Der Browser fragt einmal danach, wähle diese Datei:`)
+};
+
+export const update_later = /** @type {(inputs: Update_LaterInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Später`)
+};
+
+export const update_no_news = /** @type {(inputs: Update_No_NewsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zu dieser Version ist nicht notiert, was neu ist.`)
+};
+
+export const update_not_allowed = /** @type {(inputs: Update_Not_AllowedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Es wurde nichts geändert. Wähle die Datei und erlaube das Ändern, um zu aktualisieren.`)
+};
+
+export const update_now = /** @type {(inputs: Update_NowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Jetzt aktualisieren`)
+};
+
+export const update_ready = /** @type {(inputs: Update_ReadyInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Eine neue Version von Slate ist da: ${i?.date}. Aktualisiere mit dem Knopf oben.`)
+};
+
+export const update_reload = /** @type {(inputs: Update_ReloadInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neu laden`)
+};
+
+export const update_save_first = /** @type {(inputs: Update_Save_FirstInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieses Design ist zu groß, um es im Browser zu behalten. Speichere es und lade dann neu.`)
+};
+
+export const update_settings = /** @type {(inputs: Update_SettingsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Aktualisierungen`)
+};
+
+export const update_show = /** @type {(inputs: Update_ShowInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Aktualisieren…`)
+};
+
+export const update_source = /** @type {(inputs: Update_SourceInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Aktualisierungen von`)
+};
+
+export const update_source_branch = /** @type {(inputs: Update_Source_BranchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Branch der Aktualisierungen`)
+};
+
+export const update_source_hint = /** @type {(inputs: Update_Source_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ein öffentliches Git-Repository und der Branch mit den fertigen Dateien. Leer lassen für das Original.`)
+};
+
+export const update_source_url = /** @type {(inputs: Update_Source_UrlInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Git-Adresse der Aktualisierungen`)
+};
+
+export const update_state_available = /** @type {(inputs: Update_State_AvailableInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Eine neue Version ist da`)
+};
+
+export const update_state_current = /** @type {(inputs: Update_State_CurrentInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Aktuell`)
+};
+
+export const update_state_unknown = /** @type {(inputs: Update_State_UnknownInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Noch nicht geprüft`)
+};
+
+export const update_then_reload = /** @type {(inputs: Update_Then_ReloadInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Geladen. Verschiebe sie über die alte Datei und lade dann neu.`)
+};
+
+export const update_title = /** @type {(inputs: Update_TitleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Slate aktualisieren`)
+};
+
+export const update_trouble_host = /** @type {(inputs: Update_Trouble_HostInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Eine Seite kann dieses Repository nicht lesen. Nimm ein öffentliches bei GitHub, GitLab oder Bitbucket Cloud.`)
+};
+
+export const update_trouble_mismatch = /** @type {(inputs: Update_Trouble_MismatchInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Der Download ist unvollständig oder die Version wird gerade veröffentlicht. Versuche es in ein paar Minuten noch einmal.`)
+};
+
+export const update_trouble_missing = /** @type {(inputs: Update_Trouble_MissingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dort wurde keine Version von Slate gefunden. Prüfe Adresse und Branch und ob das Repository öffentlich ist.`)
+};
+
+export const update_trouble_offline = /** @type {(inputs: Update_Trouble_OfflineInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Das Repository war nicht erreichbar. Versuche es später noch einmal.`)
+};
+
+export const update_version = /** @type {(inputs: Update_VersionInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Version`)
+};
+
+export const update_versions = /** @type {(inputs: Update_VersionsInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Von der Version vom ${i?.from} auf die vom ${i?.to}.`)
+};
+
+export const update_writing = /** @type {(inputs: Update_WritingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die Datei wird ersetzt…`)
+};
+
+export const update_wrong_file = /** @type {(inputs: Update_Wrong_FileInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Das ist nicht die Datei, aus der diese Seite geöffnet wurde. Es wurde nichts geändert.`)
+};
+
 export const web_app_url = /** @type {(inputs: Web_App_UrlInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Web-App-URL`)
 };
@@ -4868,8 +5058,8 @@ export const whats_new_close = /** @type {(inputs: Whats_New_CloseInputs) => Loc
 	return /** @type {LocalizedString} */ (`Neuigkeiten schließen`)
 };
 
-export const whats_new_note = /** @type {(inputs: Whats_New_NoteInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Interne Änderungen stehen nicht auf dieser Karte.`)
+export const whats_new_updated = /** @type {(inputs: Whats_New_UpdatedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Slate wurde aktualisiert`)
 };
 
 export const zoom_in = /** @type {(inputs: Zoom_InInputs) => LocalizedString} */ () => {

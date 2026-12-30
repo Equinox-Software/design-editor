@@ -205,6 +205,13 @@ deploys `main` to Vercel when the repository variable `DEPLOY_TO_VERCEL` is
 are set. Create the Vercel project once with `vercel link`, then copy its
 `orgId` and `projectId` from `.vercel/project.json`.
 
+### Updates of the single file
+
+The build writes `version.json` (commit, date, size and SHA-256 of `index.html`) and `changelog.md` beside the page. On every
+push to `main`, CI puts the three files on the branch `web`, which only ever holds the newest build. Pages opened from
+disk read them there. A page looks in the repository it was built from, the remote `origin`; `SLATE_UPDATE_URL` and
+`SLATE_UPDATE_BRANCH` set another one for the build. `src/core/updates.ts` maps git addresses to addresses a page can read.
+
 ## Desktop builds
 
 The editor can be packaged as a self-contained local app for people who prefer
@@ -284,6 +291,8 @@ and gives a checklist for adding a safe optimization without stale results.
 | `SLATE_LATEX`          | The LaTeX program for the [PDF export](pdf-export.md).                                  |
 | `SLATE_TOOLS`          | The folder for programs Slate installs itself, such as Tectonic.                        |
 | `SLATE_ATLASSIAN_FILE` | The file with the sign-in for Jira and Confluence.                                      |
+| `SLATE_UPDATE_URL`     | For the build: the git repository the page looks for newer versions in.                 |
+| `SLATE_UPDATE_BRANCH`  | For the build: its branch with the built files instead of `web`.                        |
 | `T3_BIN`               | The command line tool of T3 Code.                                                       |
 
 ## Local requests only

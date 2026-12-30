@@ -55,5 +55,7 @@ export interface Actions {
   welcomeTour(): void;
   /** Shows the newest changes; null when there are none to show. */
   readonly whatsNew: (() => void) | null;
+  /** Null while there is no newer version. */
+  readonly update: (() => void) | null;
   resetFeatureHints(): void;
 }

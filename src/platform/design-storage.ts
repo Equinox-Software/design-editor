@@ -24,7 +24,7 @@ export function safeLocalStorage(): StorageLike | null {
   }
 }
 
-function openDatabase(factory: IDBFactory, dbName: string, storeName: string): Promise<IDBDatabase> {
+export function openDatabase(factory: IDBFactory, dbName: string, storeName: string): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     let request: IDBOpenDBRequest;
     try {
@@ -43,14 +43,14 @@ function openDatabase(factory: IDBFactory, dbName: string, storeName: string): P
   });
 }
 
-function requestResult<T>(request: IDBRequest<T>): Promise<T> {
+export function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error ?? new Error("IndexedDB request failed"));
   });
 }
 
-function transactionDone(tx: IDBTransaction): Promise<void> {
+export function transactionDone(tx: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error ?? new Error("IndexedDB transaction failed"));

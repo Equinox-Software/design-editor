@@ -3,10 +3,13 @@
 What is new in the Slate design editor and what was fixed, newest first. Each day
 is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
-## 2026-12-30 · Connections
+## 2026-12-30 · Updates and connections
 
 ### New
 
+- **Updates for the single file** - a page opened from disk looks once a day for a newer version, shows what is new and
+  replaces its own file. The git repository it looks in can be changed, and the check can be turned off. See
+  [Updates](design-editor.md#updates).
 - **Connecting Jira and Confluence** - a dialog leads through the site, the sign-in and what to track, and checks each
   step. Epics, projects and pages are found by name or key instead of typing them exactly. See
   [Requirements](requirements.md#jira-and-confluence).
@@ -18,6 +21,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
 ### Changed
 
+- **What's new** - after an update a dialog lists everything you have not seen yet, by new, changed and fixed.
 - **Faster with large projects** - all issues of a source are read at once instead of the first 1,000, repeated reads
   come from memory, and long lists open without delay.
 - **Clear answers from agents' tools** - a wrong or missing argument is named instead of ignored.

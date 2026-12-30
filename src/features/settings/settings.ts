@@ -19,6 +19,11 @@ export interface Settings {
   notifyAgent: boolean;
   checkFile: boolean;
   codeLanguage: string;
+  /** Looks for newer versions of a page opened from disk. */
+  checkUpdates: boolean;
+  /** Git repository and branch of newer versions; empty for the ones the page was built with. */
+  updateUrl: string;
+  updateBranch: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -34,6 +39,9 @@ export const DEFAULT_SETTINGS: Settings = {
   notifyAgent: false,
   checkFile: true,
   codeLanguage: "de",
+  checkUpdates: true,
+  updateUrl: "",
+  updateBranch: "",
 };
 
 export const LIMITS: Partial<Record<keyof Settings, [min: number, max: number]>> = {

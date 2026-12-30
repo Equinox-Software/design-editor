@@ -3796,6 +3796,34 @@ export const messages_properties_title: ((inputs?: Messages_Properties_TitleInpu
 /**
 * | output |
 * | --- |
+* | "Changed" |
+*
+*/
+export const news_changed: ((inputs?: News_ChangedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<News_ChangedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Fixed" |
+*
+*/
+export const news_fixed: ((inputs?: News_FixedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<News_FixedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Show {count} more" |
+*
+*/
+export const news_more: ((inputs: News_MoreInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<News_MoreInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "New" |
+*
+*/
+export const news_new: ((inputs?: News_NewInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<News_NewInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Notify me when an agent is done" |
 *
 */
@@ -6785,6 +6813,244 @@ export const untitled: ((inputs?: UntitledInputs, options?: { locale?: "en" | "d
 /**
 * | output |
 * | --- |
+* | "Look for updates" |
+*
+*/
+export const update_automatic: ((inputs?: Update_AutomaticInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_AutomaticInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Once a day. Only the public repository is read, and nothing about you or your designs is sent." |
+*
+*/
+export const update_automatic_hint: ((inputs?: Update_Automatic_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Automatic_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Check now" |
+*
+*/
+export const update_check: ((inputs?: Update_CheckInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_CheckInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Checked {time}" |
+*
+*/
+export const update_checked_at: ((inputs: Update_Checked_AtInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Checked_AtInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Checking…" |
+*
+*/
+export const update_checking: ((inputs?: Update_CheckingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_CheckingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Downloading the new version…" |
+*
+*/
+export const update_downloading: ((inputs?: Update_DownloadingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_DownloadingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This browser does not let Slate replace its own file. Save the download over this file, then reload:" |
+*
+*/
+export const update_how_download: ((inputs?: Update_How_DownloadInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_How_DownloadInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Slate replaces the file it was opened from. The browser asks for it once, so choose this file:" |
+*
+*/
+export const update_how_pick: ((inputs?: Update_How_PickInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_How_PickInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Later" |
+*
+*/
+export const update_later: ((inputs?: Update_LaterInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_LaterInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "What is new is not written down for this version." |
+*
+*/
+export const update_no_news: ((inputs?: Update_No_NewsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_No_NewsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Nothing was changed. Choose the file and allow changing it to update." |
+*
+*/
+export const update_not_allowed: ((inputs?: Update_Not_AllowedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Not_AllowedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Update now" |
+*
+*/
+export const update_now: ((inputs?: Update_NowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_NowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "A new version of Slate is ready: {date}. Update it with the button at the top." |
+*
+*/
+export const update_ready: ((inputs: Update_ReadyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_ReadyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Reload" |
+*
+*/
+export const update_reload: ((inputs?: Update_ReloadInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_ReloadInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This design is too big for the browser to keep. Save it, then reload." |
+*
+*/
+export const update_save_first: ((inputs?: Update_Save_FirstInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Save_FirstInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Updates" |
+*
+*/
+export const update_settings: ((inputs?: Update_SettingsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_SettingsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Update…" |
+*
+*/
+export const update_show: ((inputs?: Update_ShowInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_ShowInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Get updates from" |
+*
+*/
+export const update_source: ((inputs?: Update_SourceInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_SourceInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Branch of the updates" |
+*
+*/
+export const update_source_branch: ((inputs?: Update_Source_BranchInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Source_BranchInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "A public git repository and the branch with the built files. Leave them empty for the original." |
+*
+*/
+export const update_source_hint: ((inputs?: Update_Source_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Source_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Git address of the updates" |
+*
+*/
+export const update_source_url: ((inputs?: Update_Source_UrlInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Source_UrlInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "A new version is ready" |
+*
+*/
+export const update_state_available: ((inputs?: Update_State_AvailableInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_State_AvailableInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Up to date" |
+*
+*/
+export const update_state_current: ((inputs?: Update_State_CurrentInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_State_CurrentInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Not checked yet" |
+*
+*/
+export const update_state_unknown: ((inputs?: Update_State_UnknownInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_State_UnknownInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Downloaded. Move it over the old file, then reload." |
+*
+*/
+export const update_then_reload: ((inputs?: Update_Then_ReloadInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Then_ReloadInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Update Slate" |
+*
+*/
+export const update_title: ((inputs?: Update_TitleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_TitleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "A page cannot read this repository. Use a public one on GitHub, GitLab or Bitbucket Cloud." |
+*
+*/
+export const update_trouble_host: ((inputs?: Update_Trouble_HostInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Trouble_HostInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "The download is not complete, or the version is just being published. Try again in a few minutes." |
+*
+*/
+export const update_trouble_mismatch: ((inputs?: Update_Trouble_MismatchInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Trouble_MismatchInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "No version of Slate was found there. Check the address and the branch, and that the repository is public." |
+*
+*/
+export const update_trouble_missing: ((inputs?: Update_Trouble_MissingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Trouble_MissingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "The repository could not be reached. Try again later." |
+*
+*/
+export const update_trouble_offline: ((inputs?: Update_Trouble_OfflineInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Trouble_OfflineInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Version" |
+*
+*/
+export const update_version: ((inputs?: Update_VersionInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_VersionInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "From the version of {from} to the one of {to}." |
+*
+*/
+export const update_versions: ((inputs: Update_VersionsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_VersionsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Replacing the file…" |
+*
+*/
+export const update_writing: ((inputs?: Update_WritingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_WritingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "That is not the file this page was opened from. Nothing was changed." |
+*
+*/
+export const update_wrong_file: ((inputs?: Update_Wrong_FileInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Wrong_FileInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Web app URL" |
 *
 */
@@ -6806,10 +7072,10 @@ export const whats_new_close: ((inputs?: Whats_New_CloseInputs, options?: { loca
 /**
 * | output |
 * | --- |
-* | "Internal changes are left out of this card." |
+* | "Slate was updated" |
 *
 */
-export const whats_new_note: ((inputs?: Whats_New_NoteInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Whats_New_NoteInputs, { locale?: "en" | "de" }, {}>;
+export const whats_new_updated: ((inputs?: Whats_New_UpdatedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Whats_New_UpdatedInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -7388,6 +7654,10 @@ export type Menu_Zoom_SelectionInputs = {};
 export type Messages_I18nInputs = {};
 export type Messages_Json_TitleInputs = {};
 export type Messages_Properties_TitleInputs = {};
+export type News_ChangedInputs = {};
+export type News_FixedInputs = {};
+export type News_MoreInputs = { count: NonNullable<unknown> };
+export type News_NewInputs = {};
 export type Notify_AgentInputs = {};
 export type OpenInputs = {};
 export type Open_ChangelogInputs = {};
@@ -7815,10 +8085,44 @@ export type Undo_HistoryInputs = {};
 export type Undo_Named_TitleInputs = { label: NonNullable<unknown>, key: NonNullable<unknown> };
 export type Undo_TitleInputs = { key: NonNullable<unknown> };
 export type UntitledInputs = {};
+export type Update_AutomaticInputs = {};
+export type Update_Automatic_HintInputs = {};
+export type Update_CheckInputs = {};
+export type Update_Checked_AtInputs = { time: NonNullable<unknown> };
+export type Update_CheckingInputs = {};
+export type Update_DownloadingInputs = {};
+export type Update_How_DownloadInputs = {};
+export type Update_How_PickInputs = {};
+export type Update_LaterInputs = {};
+export type Update_No_NewsInputs = {};
+export type Update_Not_AllowedInputs = {};
+export type Update_NowInputs = {};
+export type Update_ReadyInputs = { date: NonNullable<unknown> };
+export type Update_ReloadInputs = {};
+export type Update_Save_FirstInputs = {};
+export type Update_SettingsInputs = {};
+export type Update_ShowInputs = {};
+export type Update_SourceInputs = {};
+export type Update_Source_BranchInputs = {};
+export type Update_Source_HintInputs = {};
+export type Update_Source_UrlInputs = {};
+export type Update_State_AvailableInputs = {};
+export type Update_State_CurrentInputs = {};
+export type Update_State_UnknownInputs = {};
+export type Update_Then_ReloadInputs = {};
+export type Update_TitleInputs = {};
+export type Update_Trouble_HostInputs = {};
+export type Update_Trouble_MismatchInputs = {};
+export type Update_Trouble_MissingInputs = {};
+export type Update_Trouble_OfflineInputs = {};
+export type Update_VersionInputs = {};
+export type Update_VersionsInputs = { from: NonNullable<unknown>, to: NonNullable<unknown> };
+export type Update_WritingInputs = {};
+export type Update_Wrong_FileInputs = {};
 export type Web_App_UrlInputs = {};
 export type Whats_NewInputs = {};
 export type Whats_New_CloseInputs = {};
-export type Whats_New_NoteInputs = {};
+export type Whats_New_UpdatedInputs = {};
 export type Zoom_InInputs = {};
 export type Zoom_In_TitleInputs = {};
 export type Zoom_OutInputs = {};

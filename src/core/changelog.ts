@@ -86,20 +86,27 @@ export function parseChangelog(markdown: string): ChangelogRelease[] {
   return releases;
 }
 
-/** The newest release, or null when the markdown has none. */
-export function latestRelease(markdown: string): ChangelogRelease | null {
-  return parseChangelog(markdown)[0] ?? null;
+const SECTION_ORDER = ["New", "Changed", "Fixed"];
+const placeOf = (heading: string): number => (SECTION_ORDER.includes(heading) ? SECTION_ORDER.indexOf(heading) : SECTION_ORDER.length);
+
+/** Short enough to remember all of them: FNV-1a of the title. */
+function keyOf({ title }: ChangelogItem): string {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < title.length; index += 1) hash = Math.imul(hash ^ title.charCodeAt(index), 0x01000193);
+  return (hash >>> 0).toString(36);
 }
 
-const SECTION_PRIORITY: Record<string, number> = { New: 0, Changed: 1, Fixed: 2 };
+export const itemKeys = (releases: readonly ChangelogRelease[]): Set<string> => new Set(releases.flatMap(({ items }) => items.map(keyOf)));
 
-/** The most useful items of one release, new features first, capped for a compact card. */
-export function highlightsOf(release: ChangelogRelease, limit = 6): ChangelogItem[] {
-  const ordered = [...release.items].sort((a, b) => (SECTION_PRIORITY[a.section] ?? 9) - (SECTION_PRIORITY[b.section] ?? 9));
-  return ordered.slice(0, Math.max(0, limit));
-}
-
-/** True while this release is different from the one the browser remembers. */
-export function releaseIsUnseen(seen: string | null, releaseId: string): boolean {
-  return seen !== releaseId;
+/**
+ * What is new to somebody who knows some items, as one release under the name of
+ * the newest: items are added to the release of a day for as long as it lasts.
+ */
+export function unseenNews(releases: readonly ChangelogRelease[], known: ReadonlySet<string>): ChangelogRelease | null {
+  const fresh = releases.filter(({ items }) => items.some((item) => !known.has(keyOf(item))));
+  if (fresh.length === 0) return null;
+  const items = fresh.flatMap((release) => release.items.filter((item) => !known.has(keyOf(item))));
+  const headings = [...new Set(items.map(({ section }) => section))].sort((a, b) => placeOf(a) - placeOf(b));
+  const sections = headings.map((heading) => ({ heading, items: items.filter(({ section }) => section === heading) }));
+  return { id: fresh[0].id, date: fresh[0].date, title: fresh[0].title, sections, items: sections.flatMap((section) => section.items) };
 }

@@ -52,6 +52,7 @@
 @import "./styles/rich-content.css" layer(utilities.slate);
 @import "./styles/requirements.css" layer(utilities.slate);
 @import "./styles/connect.css" layer(utilities.slate);
+@import "./styles/updates.css" layer(utilities.slate);
 @import "./styles/versions.css" layer(utilities.slate);
 @import "./styles/document.css" layer(utilities.slate);
 @import "./styles/setup.css" layer(utilities.slate);

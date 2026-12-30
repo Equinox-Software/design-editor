@@ -1,10 +1,12 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildStatic } from "../../scripts/build-static.ts";
 import { listDocs } from "../../server/docs-server.ts";
 import { smokeServer } from "../../scripts/smoke.ts";
+import { buildMark, readPublished } from "../../src/core/updates.ts";
 import { parseIconSet } from "../../src/core/icons.ts";
 import { REPO_ROOT, serveStaticExport, type StaticHost } from "./e2e-utils.ts";
 
@@ -90,6 +92,14 @@ describe("static export", () => {
       { source: "/api/docs", destination: "/docs/index.json" },
       { source: "/api/docs/:slug", destination: "/docs/:slug.md" },
     ]);
+  });
+
+  test("announces its version for pages that look for updates", async () => {
+    const [page, version, changelog] = await Promise.all(["index.html", "version.json", "changelog.md"].map((file) => readFile(join(out, file), "utf8")));
+    const published = readPublished(JSON.parse(version))!;
+    expect(published).toMatchObject({ size: Buffer.byteLength(page), sha256: createHash("sha256").update(page).digest("hex") });
+    expect(page).toContain(buildMark(published));
+    expect(changelog).toStartWith("# Changelog");
   });
 
   test("passes the static smoke contract", async () => {

@@ -5,10 +5,13 @@
 // one file. `vercel.json` rewrites keep the docs URLs working when hosted.
 // Run: bun run build
 
+import { createHash } from "node:crypto";
 import { cp, mkdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { readStylesheet } from "../server/stylesheet.ts";
 import { listDocs, readDoc } from "../server/docs-server.ts";
+import { type BuildInfo, type PublishedVersion, UPDATE_BRANCH } from "../src/core/updates.ts";
+import { withoutPassword } from "../src/shared/git-hosts.ts";
 
 export interface StaticBuildOptions {
   /** Repository root to build from. */
@@ -22,6 +25,24 @@ export interface StaticBuildOptions {
 export interface StaticBuildResult {
   out: string;
   pages: number;
+}
+
+/** The commit the files come from, and where newer builds are published. */
+async function readBuildInfo(root: string): Promise<BuildInfo> {
+  const git = async (...args: string[]): Promise<string> => {
+    try {
+      return (await Bun.$`git -C ${root} ${args}`.quiet()).text().trim();
+    } catch {
+      return "";
+    }
+  };
+  const [head, origin] = await Promise.all([git("log", "-1", "--format=%H %cI"), git("remote", "get-url", "origin")]);
+  const [commit, date] = head.split(" ");
+  return {
+    commit,
+    date: new Date(date ?? Date.now()).toISOString(),
+    source: { url: process.env.SLATE_UPDATE_URL?.trim() || withoutPassword(origin), branch: process.env.SLATE_UPDATE_BRANCH?.trim() || UPDATE_BRANCH },
+  };
 }
 
 /** Makes a value safe to embed inside an inline <script>. */
@@ -102,7 +123,9 @@ export async function buildStatic(options: StaticBuildOptions = {}): Promise<Sta
   await Bun.write(join(out, "vercel.json"), `${JSON.stringify(vercel, null, 2)}\n`);
 
   const faviconDataUrl = `data:image/svg+xml;base64,${Buffer.from(favicon, "utf8").toString("base64")}`;
+  const info = await readBuildInfo(root);
   const assets = {
+    build: info,
     muiIconsGzipBase64: Buffer.from(iconBytes).toString("base64"),
     docs: { entries, pages },
   };
@@ -124,6 +147,10 @@ export async function buildStatic(options: StaticBuildOptions = {}): Promise<Sta
     `<script id="slate-embedded-assets">globalThis.__SLATE_ASSETS__ = ${scriptJson(assets)};</script>\n    <script type="module">\n${inlineScript(bundle)}\n    </script>`,
   );
   await Bun.write(join(out, "index.html"), single);
+  const { commit, date } = info;
+  const version: PublishedVersion = { commit, date, sha256: createHash("sha256").update(single).digest("hex"), size: Buffer.byteLength(single) };
+  await Bun.write(join(out, "version.json"), `${JSON.stringify(version, null, 2)}\n`);
+  await Bun.write(join(out, "changelog.md"), pages.changelog);
 
   if (!options.quiet) {
     console.log(`static editor in ${out}: self-contained index.html, app.js, styles.css, ${entries.length} docs pages, vercel.json`);

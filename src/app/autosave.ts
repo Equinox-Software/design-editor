@@ -5,6 +5,7 @@ import type { Editor } from "../core/state.ts";
 import type { FileSession } from "../features/projects/file-session.ts";
 import type { Settings } from "../features/settings/settings.ts";
 import { designStorage, recoveryStore } from "./storage.ts";
+import { m } from "./i18n.ts";
 import { toast } from "./toast.ts";
 
 /** How long the design rests before the browser keeps it. */
@@ -23,6 +24,8 @@ export interface AutoSaveStatus {
 export interface AutoSave {
   /** Starts the interval again after its settings changed. */
   replan(): void;
+  /** Keeps the latest edit in the browser right away; rejects when it cannot hold the design. */
+  keepNow(): Promise<void>;
   /** The browser could not hold the design, so only its file has the changes. */
   isKeptInBrowser(): boolean;
   status(): AutoSaveStatus;
@@ -109,6 +112,12 @@ export function createAutoSave(
       stop();
       plan();
       changed();
+    },
+    async keepNow() {
+      window.clearTimeout(restTimer);
+      keep();
+      await queue;
+      if (!isKept) throw new Error(m.update_save_first());
     },
     isKeptInBrowser: () => isKept,
     status: () => ({

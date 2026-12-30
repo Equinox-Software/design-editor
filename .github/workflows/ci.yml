@@ -31,6 +31,35 @@ jobs:
       - name: Real-browser performance smoke
         run: bun run perf:smoke
 
+  publish:
+    name: Publish the single-file editor
+    # Pages opened from disk look for newer versions in the branch "web", which holds only the newest build.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.x
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Replace the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir web
+          cp dist/index.html dist/version.json dist/changelog.md web/
+          cd web
+          git init -q -b web
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Build of $GITHUB_SHA"
+          git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" web
+
   deploy:
     name: Deploy to Vercel
     # Set the repository variable DEPLOY_TO_VERCEL to "true" once the secrets below exist.
