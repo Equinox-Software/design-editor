@@ -49,7 +49,7 @@
     "src/features/settings/settings-sections.ts": 5,
     "src/features/setup/setup.ts": 2,
     "src/features/tracking/connect-dialog.ts": 2,
-    "src/features/tracking/tracking-view.ts": 2,
+    "src/features/tracking/requirement-row.ts": 2,
     "src/features/translations/translations-view.ts": 2,
     "src/features/versions/git-view.ts": 2
   },
