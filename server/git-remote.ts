@@ -80,7 +80,7 @@ async function counts(dir: string, branch: string): Promise<{ ahead: number; beh
   return { ahead: Number((await git(dir, ["rev-list", "--count", "HEAD"])).stdout) || 0, behind: 0 };
 }
 
-export async function remoteInfo(dir: string): Promise<RemoteInfo> {
+async function remoteInfo(dir: string): Promise<RemoteInfo> {
   const { remote } = await readMeta(dir);
   const known = await git(dir, ["config", "--local", "--get", `remote.${REMOTE}.url`]);
   const url = known.code === 0 ? withoutPassword(known.stdout.trim()) : null;
@@ -88,7 +88,7 @@ export async function remoteInfo(dir: string): Promise<RemoteInfo> {
   return { url, suggested: null, branch: remote.branch, autoPush: remote.autoPush === true, ...(await counts(dir, remote.branch)) };
 }
 
-export async function setRemote(dir: string, input: Record<string, unknown>): Promise<RemoteInfo> {
+async function setRemote(dir: string, input: Record<string, unknown>): Promise<RemoteInfo> {
   const branch = String(input.branch ?? "").trim() || DEFAULT_BRANCH;
   await ensureRepo(dir);
   if (branch.startsWith("-") || (await git(dir, ["check-ref-format", `refs/heads/${branch}`])).code !== 0)

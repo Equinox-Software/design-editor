@@ -24,7 +24,7 @@ export interface LayerDrop {
 }
 
 /** Whether layers may become children of a frame, or of the canvas for null. */
-export function canDropInto(doc: DesignDoc, moving: string[], parentId: string | null): boolean {
+function canDropInto(doc: DesignDoc, moving: string[], parentId: string | null): boolean {
   const layers = moving.flatMap((id) => findNode(doc.root, id) ?? []);
   if (parentId === null) return true;
   // A screen inside another frame would stop being a screen.

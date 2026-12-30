@@ -15,7 +15,7 @@ export interface Machine {
   env: Env;
 }
 
-export const thisMachine = (): Machine => ({ platform: process.platform, arch: process.arch, env: process.env });
+const thisMachine = (): Machine => ({ platform: process.platform, arch: process.arch, env: process.env });
 
 /** Where Slate keeps programs it installed itself. */
 export const toolsFolder = (env: Env = process.env): string => env.SLATE_TOOLS || join(homedir(), ".local", "share", "slate", "tools");

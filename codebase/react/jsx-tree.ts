@@ -195,7 +195,7 @@ function splitTopLevel(text: string, separator: string): string[] {
   return parts;
 }
 
-export function parseObject(text: string): Record<string, unknown> | null {
+function parseObject(text: string): Record<string, unknown> | null {
   let value = text.trim();
   if (value.startsWith("{")) {
     const close = matchingClose(value, 0);
@@ -513,21 +513,4 @@ export function parseJsxElement(source: string, start: number): ParsedElement | 
   if (selfClosing) return { node: { kind: "element", tag, fragment: false, attrs, children: [] }, end: cursor };
   const { children, end } = parseChildren(source, cursor, tag);
   return { node: { kind: "element", tag, fragment: false, attrs, children }, end };
-}
-
-/** Parses one JSX element starting at `position` of `source`. */
-export function parseJsxElementAt(source: string, position: number): { node: JsxElement; end: number } | null {
-  return parseJsxElement(source, position);
-}
-
-/** Parses an expression that returns JSX (a return value, arrow body or prop value). */
-export function parseJsxExpression(raw: string): JsxChild[] {
-  return parseExpressionChildren(raw);
-}
-
-/** Reads the children of a JSX element written directly in `raw`. */
-export function parseJsxChildren(raw: string): JsxChild[] {
-  const expression = parseExpressionChildren(raw);
-  if (expression.length === 1 && expression[0].kind === "element") return expression[0].children;
-  return expression;
 }

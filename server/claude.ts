@@ -39,7 +39,7 @@ const NAMES: Record<ClaudeServer, string> = { slate: "slate-layout", atlassian: 
 const ATLASSIAN = "https://mcp.atlassian.com/v2/mcp";
 const TIMEOUT = 30_000;
 
-export const claudeBinary = (): string | null => Bun.which("claude");
+const claudeBinary = (): string | null => Bun.which("claude");
 const settingsFile = (): string => join(process.env.CLAUDE_CONFIG_DIR?.trim() || homedir(), ".claude.json");
 
 interface KnownServer {

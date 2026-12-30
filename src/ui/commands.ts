@@ -12,7 +12,7 @@ export interface Command {
  * How well a query matches a text, higher is better; null when it does not.
  * Every word has to appear, at best at the start of the text or of a word.
  */
-export function matchScore(query: string, text: string): number | null {
+function matchScore(query: string, text: string): number | null {
   const haystack = text.toLowerCase();
   let score = 0;
   for (const word of query.toLowerCase().split(/\s+/).filter(Boolean)) {

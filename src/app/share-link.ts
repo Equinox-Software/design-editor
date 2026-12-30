@@ -35,7 +35,7 @@ async function gunzip(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
   return await new Response(stream).text();
 }
 
-export const packDesign = async (text: string): Promise<string> => base64UrlEncode(await gzip(text));
+const packDesign = async (text: string): Promise<string> => base64UrlEncode(await gzip(text));
 export const unpackDesign = (packed: string): Promise<string> => gunzip(base64UrlDecode(packed));
 
 /** The packed design in the address of the page, if it was opened through a link. */

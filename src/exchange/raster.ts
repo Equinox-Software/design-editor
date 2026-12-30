@@ -462,7 +462,7 @@ function pngChunk(type: string, data: Uint8Array): Uint8Array {
   return concat([body, crc]);
 }
 
-export function encodePng(width: number, height: number, rgba: Uint8ClampedArray): Uint8Array {
+function encodePng(width: number, height: number, rgba: Uint8ClampedArray): Uint8Array {
   const stride = width * 4;
   const raw = new Uint8Array((stride + 1) * height);
   for (let y = 0; y < height; y += 1) {

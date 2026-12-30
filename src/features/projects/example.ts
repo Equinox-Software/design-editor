@@ -5,7 +5,7 @@ import { createProject, listProjects, readProjectFile, type ProjectInfo } from "
 
 export const EXAMPLE_PROJECT_NAME = "example-project";
 export const EXAMPLE_TEMPLATE = "moonbox";
-export const EXAMPLE_FILE_NAME = "moonbox.slate";
+const EXAMPLE_FILE_NAME = "moonbox.slate";
 
 export interface ExampleProjectDesign {
   project: string;

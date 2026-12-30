@@ -50,7 +50,7 @@ async function placesOf(root: string, name: string): Promise<Array<{ place: Plac
 }
 
 /** The instruction, with what an agent needs to know to change the design. */
-export function agentMessage(message: string, file: string): string {
+function agentMessage(message: string, file: string): string {
   return `${message.trim()}
 
 ---

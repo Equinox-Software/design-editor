@@ -6,7 +6,7 @@ import { m } from "../paraglide/messages.js";
 export { m, locales, getLocale, type Locale };
 
 /** Names of the supported interface languages, in their own language. */
-export const LANGUAGE_NAMES: Record<string, string> = { en: "English", de: "Deutsch" };
+const LANGUAGE_NAMES: Record<string, string> = { en: "English", de: "Deutsch" };
 
 export function applyLanguageToDocument(doc: Document = document): void {
   const locale = getLocale();
@@ -14,7 +14,7 @@ export function applyLanguageToDocument(doc: Document = document): void {
   doc.documentElement.dir = getTextDirection(locale);
 }
 
-export function switchLanguage(locale: string): void {
+function switchLanguage(locale: string): void {
   if (!isLocale(locale) || locale === getLocale()) return;
   void setLocale(locale);
 }

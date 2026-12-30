@@ -10,9 +10,9 @@ import type { IconRef } from "./model.ts";
 import { decodeBase64Bytes, embeddedAssets } from "./embedded.ts";
 import { isMuiVariant, MUI_SET, muiIcon, muiNameOf, muiNames } from "./mui-icons.ts";
 
-export const ICONIFY_API = "https://api.iconify.design";
+const ICONIFY_API = "https://api.iconify.design";
 /** Sets that ship with the editor, in Iconify's JSON format, and work offline. */
-export const BUNDLED_SETS: Readonly<Record<string, string>> = { [MUI_SET]: "./data/icons-ic.json.gz" };
+const BUNDLED_SETS: Readonly<Record<string, string>> = { [MUI_SET]: "./data/icons-ic.json.gz" };
 
 /** One icon as SVG children plus the viewBox they were drawn for. */
 export interface IconGlyph {

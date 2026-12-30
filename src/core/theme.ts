@@ -35,7 +35,7 @@ export interface ThemeState {
   colors: ThemeColors;
 }
 
-export const THEME_STORAGE_KEY = "slate.theme";
+const THEME_STORAGE_KEY = "slate.theme";
 
 /** Variables a custom theme writes inline (the core colors plus derivatives). */
 export const THEME_VARS: readonly string[] = [

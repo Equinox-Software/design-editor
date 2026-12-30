@@ -7,8 +7,8 @@ import { join } from "node:path";
 import { isLoopbackHostname } from "../src/shared/live-protocol.ts";
 import { embeddedText } from "../workspace/assets.ts";
 
-export const PROXY_PATH = "/api/live/proxy";
-export const BRIDGE_PATH = "/api/live/bridge.js";
+const PROXY_PATH = "/api/live/proxy";
+const BRIDGE_PATH = "/api/live/bridge.js";
 
 /** The URL a proxy request may fetch: http(s) on a loopback host, else null. */
 export function proxyTarget(raw: string | null): URL | null {

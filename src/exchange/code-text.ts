@@ -154,7 +154,7 @@ export interface FindOptions {
 const MAX_MATCHES = 20_000;
 
 /** The pattern to search for; throws when it is not a valid one. */
-export function findPattern(query: string, { isCase, isRegex }: FindOptions): RegExp {
+function findPattern(query: string, { isCase, isRegex }: FindOptions): RegExp {
   return new RegExp(isRegex ? query : query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), `gm${isCase ? "" : "i"}`);
 }
 

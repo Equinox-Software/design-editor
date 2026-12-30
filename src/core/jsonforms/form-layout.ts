@@ -18,7 +18,7 @@ const FIELD_HEIGHT = 48;
 const READONLY_HEIGHT = 44;
 
 /** Width of the form area on a desktop page. */
-export const FORM_WIDTH = 1270;
+const FORM_WIDTH = 1270;
 
 // ------------------------------------------------------------ controls
 

@@ -45,11 +45,6 @@ export async function embeddedText(path: string): Promise<string | null> {
   return file ? await file.text() : null;
 }
 
-export async function embeddedBytes(path: string): Promise<Uint8Array | null> {
-  const file = embeddedFile(path);
-  return file ? new Uint8Array(await file.arrayBuffer()) : null;
-}
-
 /** File names directly inside an embedded folder, e.g. "README.md" in "docs". */
 export function embeddedDir(dir: string): string[] {
   const prefix = `${dir.replace(/^\/+|\/+$/g, "")}/`;

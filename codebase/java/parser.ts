@@ -99,7 +99,7 @@ interface Token {
 
 const ESCAPES: Record<string, string> = { n: "\n", t: "\t", r: "\r", b: "\b", f: "\f", s: " ", "0": "\0" };
 
-export function unescapeJava(text: string): string {
+function unescapeJava(text: string): string {
   return text.replace(/\\(?:u+([0-9a-fA-F]{4})|([\s\S]))/g, (_all, hex: string | undefined, char: string) =>
     hex ? String.fromCharCode(Number.parseInt(hex, 16)) : (ESCAPES[char] ?? char),
   );

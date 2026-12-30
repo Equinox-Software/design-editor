@@ -11,7 +11,7 @@ import { moduleIcon, SEARCH_LAYER } from "./module-parts.ts";
 import { isObject } from "./schema.ts";
 
 /** The version modules are written in when nothing else is known. */
-export const FORMAT_VERSION = 1;
+const FORMAT_VERSION = 1;
 
 const NAVIGATION_WIDTH = 220;
 const ENTRY_HEIGHT = 44;

@@ -50,7 +50,7 @@ export interface ProjectTemplate {
   look?: Look;
 }
 
-export const SAMPLES_DIR = resolve(import.meta.dir, "../samples");
+const SAMPLES_DIR = resolve(import.meta.dir, "../samples");
 
 export const PROJECT_TEMPLATES: ProjectTemplate[] = [
   { id: "blank", label: "Blank design", description: "An empty Home screen to start from.", category: "starter", source: null },

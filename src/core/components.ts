@@ -101,11 +101,11 @@ export interface ComponentSpec extends CatalogEntry {
   id: ComponentId;
 }
 
-export const COMPONENT_SPECS: readonly ComponentSpec[] = COMPONENTS.map((id) => ({ id, ...CATALOG[id] }));
+const COMPONENT_SPECS: readonly ComponentSpec[] = COMPONENTS.map((id) => ({ id, ...CATALOG[id] }));
 
 const SPECS = new Map(COMPONENT_SPECS.map((spec) => [spec.id, spec]));
 
-export function componentSpec(component: string): ComponentSpec | undefined {
+function componentSpec(component: string): ComponentSpec | undefined {
   return SPECS.get(component as ComponentId);
 }
 

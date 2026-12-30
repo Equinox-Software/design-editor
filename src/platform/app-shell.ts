@@ -7,14 +7,14 @@ export function registerApp(): void {
   if (isSupported()) void navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {});
 }
 
-export const canNotify = (): boolean => isSupported() && "Notification" in window;
+const canNotify = (): boolean => isSupported() && "Notification" in window;
 
 /** Asks for the permission; the browser only shows the question after a click. */
 export async function askToNotify(): Promise<boolean> {
   return canNotify() && (await Notification.requestPermission()) === "granted";
 }
 
-export const isLookedAt = (): boolean => !document.hidden && document.hasFocus();
+const isLookedAt = (): boolean => !document.hidden && document.hasFocus();
 
 /** Tells something outside of the page, when nobody looks at it. */
 export async function notify(title: string, body: string, tag: string): Promise<void> {

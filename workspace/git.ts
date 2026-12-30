@@ -63,7 +63,7 @@ export async function ensureRepo(dir: string): Promise<void> {
  * machine-local configuration, and restoring an old design version should not
  * silently drop it. `.git/info/exclude` is local, so imported repos stay clean.
  */
-export async function ignoreWorkspaceMeta(dir: string): Promise<void> {
+async function ignoreWorkspaceMeta(dir: string): Promise<void> {
   const exclude = join(dir, ".git", "info", "exclude");
   const current = await Bun.file(exclude)
     .text()

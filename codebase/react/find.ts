@@ -57,7 +57,7 @@ function pascalCase(text: string): string {
     .join("");
 }
 
-export function detectSourceFramework(source: string): SourceFramework {
+function detectSourceFramework(source: string): SourceFramework {
   if (/from\s+["']@mui\/|from\s+["']@material-ui\/|require\(\s*["']@mui\//.test(source)) return "mui";
   const classes = [...source.matchAll(/className\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*[`'"]([^`'"]*))/g)]
     .map((match) => match[1] ?? match[2] ?? match[3] ?? "")

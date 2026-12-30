@@ -18,13 +18,13 @@ export interface ServerOptions {
   help: boolean;
 }
 
-export function normalizeHost(raw: string): string {
+function normalizeHost(raw: string): string {
   const value = raw.trim();
   if (value === "" || value === "true") return "0.0.0.0";
   return value;
 }
 
-export function isWildcardHost(hostname: string): boolean {
+function isWildcardHost(hostname: string): boolean {
   const host = normalizeHost(hostname).toLowerCase();
   return host === "0.0.0.0" || host === "::" || host === "0" || host === "*";
 }

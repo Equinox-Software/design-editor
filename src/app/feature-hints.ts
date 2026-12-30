@@ -111,7 +111,7 @@ export function loadHintState(storage: StorageLike | null = safeLocalStorage()):
   }
 }
 
-export function saveHintState(state: FeatureHintState, storage: StorageLike | null = safeLocalStorage()): void {
+function saveHintState(state: FeatureHintState, storage: StorageLike | null = safeLocalStorage()): void {
   try {
     storage?.setItem(HINTS_STORAGE_KEY, JSON.stringify(state));
   } catch {

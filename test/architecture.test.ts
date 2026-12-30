@@ -15,16 +15,24 @@ const ALLOWED: Record<string, string[]> = {
   cli: [...MODEL, "codebase", "workspace", "mcp"],
 };
 
-async function readImports(): Promise<Map<string, string[]>> {
-  const imports = new Map<string, string[]>();
-  for await (const found of new Bun.Glob("{src,codebase,workspace,mcp,server,cli}/**/*.ts").scan({ cwd: root })) {
-    const file = found.replaceAll("\\", "/");
-    const text = await Bun.file(join(root, file)).text();
-    const targets = [...text.matchAll(/(?:from|import)\s*\(?\s*"(\.{1,2}\/[^"]+\.ts)"/g)].map(([, path]) => join(dirname(file), path).replaceAll("\\", "/"));
-    imports.set(file, targets);
-  }
-  return imports;
-}
+/** What a person, an agent or a page starts. */
+const ENTRIES = ["src/main.ts", "src/features/live/live-bridge-entry.ts", "serve.ts", "slate.ts", "mcp/slate-layout.ts"];
+
+const files = new Map<string, string>();
+for (const pattern of ["*.ts", "{src,codebase,workspace,mcp,server,cli,scripts,bench,tools,test}/**/*.ts"])
+  for await (const found of new Bun.Glob(pattern).scan({ cwd: root })) files.set(found.replaceAll("\\", "/"), await Bun.file(join(root, found)).text());
+
+const isProduct = (file: string): boolean => /^(src|codebase|workspace|mcp|server|cli)\//.test(file) && !file.startsWith("src/paraglide/");
+const product = [...files.keys()].filter(isProduct).sort();
+
+const importsOf = (file: string): string[] =>
+  [...files.get(file)!.matchAll(/(?:from|import)\s*\(?\s*"(\.{1,2}\/[^"]+\.[jt]s)"/g)].map(([, path]) => join(dirname(file), path).replaceAll("\\", "/"));
+const readImports = (): Map<string, string[]> => new Map(product.map((file) => [file, importsOf(file)]));
+
+/** The code without its comments, where words of a rule may well appear. */
+const codeOf = (file: string): string => files.get(file)!.replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm, "");
+const filesWith = (pattern: RegExp, folders: string[]): string[] =>
+  product.filter((file) => folders.some((folder) => file.startsWith(`${folder}/`)) && pattern.test(codeOf(file)));
 
 const folderOf = (file: string): string => {
   const [top, second] = file.split("/");
@@ -55,20 +63,26 @@ function findCycle(imports: Map<string, string[]>): string[] | null {
 }
 
 describe("architecture", () => {
-  test("folders only import from the layers below them", async () => {
+  test("each folder has a place in the layers", () => {
+    const unknown = product.filter((file) => file !== "src/main.ts" && !ALLOWED[folderOf(file)]);
+    expect(unknown).toEqual([]);
+  });
+
+  test("folders only import from the layers below them", () => {
     const wrong: string[] = [];
-    for (const [file, targets] of await readImports()) {
+    for (const [file, targets] of readImports()) {
       const folder = folderOf(file);
       const allowed = ALLOWED[folder];
       if (!allowed) continue;
-      for (const target of targets) if (folderOf(target) !== folder && !allowed.includes(folderOf(target))) wrong.push(`${file} imports ${target}`);
+      for (const target of targets)
+        if (folderOf(target) !== folder && !allowed.includes(folderOf(target)) && folderOf(target) !== "src/paraglide") wrong.push(`${file} imports ${target}`);
     }
     expect(wrong).toEqual([]);
   });
 
-  test("features do not import each other", async () => {
+  test("features do not import each other", () => {
     const wrong: string[] = [];
-    for (const [file, targets] of await readImports()) {
+    for (const [file, targets] of readImports()) {
       const feature = featureOf(file);
       if (!feature) continue;
       for (const target of targets) if (featureOf(target) && featureOf(target) !== feature) wrong.push(`${file} imports ${target}`);
@@ -76,9 +90,108 @@ describe("architecture", () => {
     expect(wrong).toEqual([]);
   });
 
-  test("no file imports itself in a circle", async () => {
-    expect(findCycle(await readImports())).toBeNull();
+  test("no file imports itself in a circle", () => {
+    expect(findCycle(readImports())).toBeNull();
   });
+
+  test("runs without packages of others", () => {
+    const wrong: string[] = [];
+    for (const file of product)
+      for (const [, name] of codeOf(file).matchAll(/^(?:import |(?:import|export|\}) .*?from )"([^"]+)";$/gm))
+        if (!/^(\.{1,2}\/|node:|bun(:|$))/.test(name)) wrong.push(`${file} imports ${name}`);
+    expect(wrong).toEqual([]);
+  });
+
+  test("every file is reached from an entry point", () => {
+    const reached = new Set<string>();
+    const visit = (file: string): void => {
+      if (reached.has(file) || !files.has(file)) return;
+      reached.add(file);
+      for (const target of importsOf(file)) visit(target);
+    };
+    for (const entry of ENTRIES) visit(entry);
+    expect(product.filter((file) => !reached.has(file))).toEqual([]);
+  });
+
+  test("nothing is exported that only its own file uses", () => {
+    const words = new Map([...files].map(([file, text]) => [file, new Set(text.match(/\w+/g))]));
+    const wrong: string[] = [];
+    for (const file of product)
+      for (const [, name] of files.get(file)!.matchAll(/^export (?:async )?(?:const|let|function|class)\s+(\w+)/gm))
+        if (![...words].some(([other, used]) => other !== file && used.has(name))) wrong.push(`${file}: ${name}`);
+    expect(wrong).toEqual([]);
+  });
+
+  test("every folder of tests belongs to one of the test scripts", async () => {
+    const { scripts } = (await Bun.file(join(root, "package.json")).json()) as { scripts: Record<string, string> };
+    const named = ["test:unit", "test:server", "test:e2e"].flatMap((script) => scripts[script].split(" ").slice(2)).sort();
+    const present = new Set([...files.keys()].filter((file) => file.endsWith(".test.ts")).map((file) => file.split("/").slice(0, 2).join("/")));
+    expect(named).toEqual([...present].sort());
+  });
+});
+
+/** Each list names the files that break the rule today. A file that no longer does has to leave the list. */
+describe("borders", () => {
+  test("models and formats know nothing about a page", () => {
+    const found = filesWith(/\b(?:document|window|localStorage|sessionStorage|navigator|indexedDB)\.|\bHTML\w*Element\b/, [
+      ...MODEL,
+      "codebase",
+      "workspace",
+      "mcp",
+      "cli",
+    ]);
+    expect(found).toEqual(["src/core/fonts.ts", "src/core/theme.ts"]);
+  });
+
+  test("code of the page does not need Bun or Node", () => {
+    const found = filesWith(/from "(?:node:|bun)|\bBun\.|\bprocess\.(?:env|cwd|platform)/, ["src"]);
+    expect(found).toEqual(["src/core/icons.ts", "src/exchange/raster.ts"]);
+  });
+
+  test("the server is asked through src/api", () => {
+    const found = filesWith(
+      /(?<![\w.])fetch\(/,
+      BROWSER.filter((folder) => folder !== "src/api"),
+    );
+    expect(found).toEqual([
+      "src/app/share-link.ts",
+      "src/app/theme-panel.ts",
+      "src/app/whats-new.ts",
+      "src/core/fonts.ts",
+      "src/core/icons.ts",
+      "src/features/agent/shared-context.ts",
+      "src/features/docs/docs.ts",
+      "src/features/document/document-view.ts",
+      "src/features/live/live.ts",
+    ]);
+  });
+
+  test("dialogs come from src/ui/dialog.ts, and the browser's own are not used", () => {
+    expect(filesWith(/\.showModal\(/, ["src"])).toEqual(["src/ui/dialog.ts", "src/ui/palette.ts"]);
+    expect(filesWith(/(?:(?<![\w.])|window\.)(?:alert|confirm)\(/, ["src"])).toEqual([]);
+  });
+
+  test("other programs are started in few places", () => {
+    expect(filesWith(/\bBun\.(?:spawn|spawnSync|\$)|child_process/, ["src", "codebase", "workspace", "mcp", "server", "cli"])).toEqual([
+      "codebase/scan.ts",
+      "server/claude.ts",
+      "server/document-server.ts",
+      "server/t3.ts",
+      "workspace/create.ts",
+      "workspace/git.ts",
+      "workspace/tools.ts",
+    ]);
+  });
+
+  test("what a design becomes does not depend on chance", () => {
+    expect(filesWith(/\bMath\.random\(/, [...MODEL, "codebase", "mcp", "cli"])).toEqual([]);
+  });
+});
+
+test("every stylesheet is part of the page", async () => {
+  const listed = [...(await Bun.file(join(root, "styles.css")).text()).matchAll(/"\.\/(styles\/[^"]+)"/g)].map(([, path]) => path).sort();
+  const present = [...new Bun.Glob("styles/*.css").scanSync({ cwd: root })].map((path) => path.replaceAll("\\", "/"));
+  expect(listed).toEqual(present.filter((path) => path !== "styles/tailwind.css").sort());
 });
 
 test("no style asks what is somewhere in the stage", async () => {

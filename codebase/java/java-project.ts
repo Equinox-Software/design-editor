@@ -22,9 +22,6 @@ export interface JavaPage {
 
 const LANGUAGE_SUFFIX = /_([a-z]{2})(?:_[A-Z]{2})?(?=\.properties$|$)/;
 
-/** The language of a resource bundle file; null for the default one. */
-export const bundleLanguage = (path: string): string | null => path.match(LANGUAGE_SUFFIX)?.[1] ?? null;
-
 /** Texts of the default bundle with those of the language on top. */
 export function mergeBundles(paths: string[], language: string, read: (path: string) => string): Record<string, string> {
   return mergeMessageFiles(paths, language, read);

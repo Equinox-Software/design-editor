@@ -13,7 +13,7 @@ export interface FontFile {
 export const FONT_ROLES: readonly FontRole[] = ["regular", "bold", "italic", "boldItalic"];
 
 /** Family that text asks for first; it only exists while somebody uses a font of their own. */
-export const OWN_FAMILY = "Slate Own";
+const OWN_FAMILY = "Slate Own";
 export const FONT_STACK = `"${OWN_FAMILY}", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif`;
 
 const BUNDLED = "fonts/InterVariable.woff2";

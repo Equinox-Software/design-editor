@@ -6,7 +6,7 @@
 import { join, resolve } from "node:path";
 import { embeddedDir, embeddedText } from "../workspace/assets.ts";
 
-export const DOCS_DIR = resolve(import.meta.dir, "../docs");
+const DOCS_DIR = resolve(import.meta.dir, "../docs");
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/i;
 

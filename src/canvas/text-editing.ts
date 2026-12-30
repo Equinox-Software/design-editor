@@ -83,7 +83,7 @@ export function enterTitleEdit(editor: Editor, id: string): void {
 }
 
 /** Ends an inline frame title edit and stores the new name. */
-export function commitTitleEdit(editor: Editor, id: string): void {
+function commitTitleEdit(editor: Editor, id: string): void {
   const element = document.querySelector<HTMLElement>(`#world [data-id="${id}"] > .frame-title`);
   if (editor.titleEditingId === id) editor.titleEditingId = null;
   const node = findNode(editor.doc.root, id);

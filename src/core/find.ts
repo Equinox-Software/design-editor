@@ -5,8 +5,7 @@ import type { DesignDoc, DesignNode } from "./model.ts";
 import { findNode, walkNodes } from "./model.ts";
 import { instanceAround } from "./instances.ts";
 
-export const FIND_KINDS = ["text", "name", "color", "fontSize"] as const;
-export type FindKind = (typeof FIND_KINDS)[number];
+export type FindKind = "text" | "name" | "color" | "fontSize";
 
 export interface FindQuery {
   kind: FindKind;
