@@ -767,6 +767,59 @@
 /** @typedef {{ label: NonNullable<unknown> }} History_Restored_LabelInputs */
 /** @typedef {{}} History_SnapshotInputs */
 /** @typedef {{}} History_Snapshots_EmptyInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_AddedInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_Added_FrameInputs */
+/** @typedef {{}} History_Step_Added_LayerInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Added_LayersInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_Added_ScreenInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_Added_TokenInputs */
+/** @typedef {{}} History_Step_Arranged_LayersInputs */
+/** @typedef {{}} History_Step_Changed_ClippingInputs */
+/** @typedef {{}} History_Step_Changed_ComponentInputs */
+/** @typedef {{}} History_Step_Changed_DesignInputs */
+/** @typedef {{}} History_Step_Changed_FillInputs */
+/** @typedef {{}} History_Step_Changed_IconInputs */
+/** @typedef {{}} History_Step_Changed_LayerInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Changed_LayersInputs */
+/** @typedef {{}} History_Step_Changed_LibrariesInputs */
+/** @typedef {{}} History_Step_Changed_LinkInputs */
+/** @typedef {{}} History_Step_Changed_LockInputs */
+/** @typedef {{}} History_Step_Changed_PictureInputs */
+/** @typedef {{}} History_Step_Changed_Picture_FitInputs */
+/** @typedef {{}} History_Step_Changed_Responsive_RulesInputs */
+/** @typedef {{}} History_Step_Changed_Screen_SettingsInputs */
+/** @typedef {{}} History_Step_Changed_SizingInputs */
+/** @typedef {{}} History_Step_Changed_StackInputs */
+/** @typedef {{}} History_Step_Changed_StyleInputs */
+/** @typedef {{}} History_Step_Changed_Text_StyleInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_Changed_TokenInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Changed_TokensInputs */
+/** @typedef {{}} History_Step_Changed_VisibilityInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_DeletedInputs */
+/** @typedef {{}} History_Step_Deleted_LayerInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Deleted_LayersInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_Deleted_ScreenInputs */
+/** @typedef {{}} History_Step_Edited_CommentsInputs */
+/** @typedef {{}} History_Step_Edited_DesignInputs */
+/** @typedef {{}} History_Step_Edited_FormInputs */
+/** @typedef {{}} History_Step_Edited_Form_SchemaInputs */
+/** @typedef {{}} History_Step_Edited_GuidesInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Edited_LayersInputs */
+/** @typedef {{}} History_Step_Edited_TextInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Edited_TextsInputs */
+/** @typedef {{}} History_Step_Edited_TranslationsInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Grouped_LayersInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Moved_LayersInputs */
+/** @typedef {{}} History_Step_Opened_DesignInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_Removed_TokenInputs */
+/** @typedef {{}} History_Step_Renamed_DesignInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Renamed_LayersInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_Renamed_ToInputs */
+/** @typedef {{}} History_Step_Replaced_DesignInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Resized_LayersInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Stacked_LayersInputs */
+/** @typedef {{}} History_Step_StartInputs */
+/** @typedef {{}} History_Step_Ungrouped_LayersInputs */
 /** @typedef {{ label: NonNullable<unknown> }} History_Undo_PrefixInputs */
 /** @typedef {{ label: NonNullable<unknown> }} History_Undo_ToInputs */
 /** @typedef {{}} History_UntitledInputs */
@@ -5054,6 +5107,245 @@ export const history_snapshot = /** @type {(inputs: History_SnapshotInputs) => L
 
 export const history_snapshots_empty = /** @type {(inputs: History_Snapshots_EmptyInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Snapshots appear while you edit.`)
+};
+
+export const history_step_added = /** @type {(inputs: History_Step_AddedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Added "${i?.name}"`)
+};
+
+export const history_step_added_frame = /** @type {(inputs: History_Step_Added_FrameInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Added frame "${i?.name}"`)
+};
+
+export const history_step_added_layer = /** @type {(inputs: History_Step_Added_LayerInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Added layer`)
+};
+
+export const history_step_added_layers = /** @type {(inputs: History_Step_Added_LayersInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`Added ${i?.count} layer`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`Added ${i?.count} layers`);
+	return /** @type {LocalizedString} */ ("history_step_added_layers");
+};
+
+export const history_step_added_screen = /** @type {(inputs: History_Step_Added_ScreenInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Added screen "${i?.name}"`)
+};
+
+export const history_step_added_token = /** @type {(inputs: History_Step_Added_TokenInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Added token ${i?.name}`)
+};
+
+export const history_step_arranged_layers = /** @type {(inputs: History_Step_Arranged_LayersInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Arranged layers`)
+};
+
+export const history_step_changed_clipping = /** @type {(inputs: History_Step_Changed_ClippingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed clipping`)
+};
+
+export const history_step_changed_component = /** @type {(inputs: History_Step_Changed_ComponentInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed component`)
+};
+
+export const history_step_changed_design = /** @type {(inputs: History_Step_Changed_DesignInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed design`)
+};
+
+export const history_step_changed_fill = /** @type {(inputs: History_Step_Changed_FillInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed fill`)
+};
+
+export const history_step_changed_icon = /** @type {(inputs: History_Step_Changed_IconInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed icon`)
+};
+
+export const history_step_changed_layer = /** @type {(inputs: History_Step_Changed_LayerInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed layer`)
+};
+
+export const history_step_changed_layers = /** @type {(inputs: History_Step_Changed_LayersInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`Changed ${i?.count} layer`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`Changed ${i?.count} layers`);
+	return /** @type {LocalizedString} */ ("history_step_changed_layers");
+};
+
+export const history_step_changed_libraries = /** @type {(inputs: History_Step_Changed_LibrariesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed libraries`)
+};
+
+export const history_step_changed_link = /** @type {(inputs: History_Step_Changed_LinkInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed link`)
+};
+
+export const history_step_changed_lock = /** @type {(inputs: History_Step_Changed_LockInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed lock`)
+};
+
+export const history_step_changed_picture = /** @type {(inputs: History_Step_Changed_PictureInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed picture`)
+};
+
+export const history_step_changed_picture_fit = /** @type {(inputs: History_Step_Changed_Picture_FitInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed picture fit`)
+};
+
+export const history_step_changed_responsive_rules = /** @type {(inputs: History_Step_Changed_Responsive_RulesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed responsive rules`)
+};
+
+export const history_step_changed_screen_settings = /** @type {(inputs: History_Step_Changed_Screen_SettingsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed screen settings`)
+};
+
+export const history_step_changed_sizing = /** @type {(inputs: History_Step_Changed_SizingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed sizing`)
+};
+
+export const history_step_changed_stack = /** @type {(inputs: History_Step_Changed_StackInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed stack`)
+};
+
+export const history_step_changed_style = /** @type {(inputs: History_Step_Changed_StyleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed style`)
+};
+
+export const history_step_changed_text_style = /** @type {(inputs: History_Step_Changed_Text_StyleInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed text style`)
+};
+
+export const history_step_changed_token = /** @type {(inputs: History_Step_Changed_TokenInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Changed token ${i?.name}`)
+};
+
+export const history_step_changed_tokens = /** @type {(inputs: History_Step_Changed_TokensInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Changed ${i?.count} tokens`)
+};
+
+export const history_step_changed_visibility = /** @type {(inputs: History_Step_Changed_VisibilityInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed visibility`)
+};
+
+export const history_step_deleted = /** @type {(inputs: History_Step_DeletedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Deleted "${i?.name}"`)
+};
+
+export const history_step_deleted_layer = /** @type {(inputs: History_Step_Deleted_LayerInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Deleted layer`)
+};
+
+export const history_step_deleted_layers = /** @type {(inputs: History_Step_Deleted_LayersInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`Deleted ${i?.count} layer`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`Deleted ${i?.count} layers`);
+	return /** @type {LocalizedString} */ ("history_step_deleted_layers");
+};
+
+export const history_step_deleted_screen = /** @type {(inputs: History_Step_Deleted_ScreenInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Deleted screen "${i?.name}"`)
+};
+
+export const history_step_edited_comments = /** @type {(inputs: History_Step_Edited_CommentsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Edited comments`)
+};
+
+export const history_step_edited_design = /** @type {(inputs: History_Step_Edited_DesignInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Edited design`)
+};
+
+export const history_step_edited_form = /** @type {(inputs: History_Step_Edited_FormInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Edited form`)
+};
+
+export const history_step_edited_form_schema = /** @type {(inputs: History_Step_Edited_Form_SchemaInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Edited form schema`)
+};
+
+export const history_step_edited_guides = /** @type {(inputs: History_Step_Edited_GuidesInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Edited guides`)
+};
+
+export const history_step_edited_layers = /** @type {(inputs: History_Step_Edited_LayersInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`Edited ${i?.count} layer`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`Edited ${i?.count} layers`);
+	return /** @type {LocalizedString} */ ("history_step_edited_layers");
+};
+
+export const history_step_edited_text = /** @type {(inputs: History_Step_Edited_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Edited text`)
+};
+
+export const history_step_edited_texts = /** @type {(inputs: History_Step_Edited_TextsInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Edited ${i?.count} texts`)
+};
+
+export const history_step_edited_translations = /** @type {(inputs: History_Step_Edited_TranslationsInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Edited translations`)
+};
+
+export const history_step_grouped_layers = /** @type {(inputs: History_Step_Grouped_LayersInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`Grouped ${i?.count} layer`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`Grouped ${i?.count} layers`);
+	return /** @type {LocalizedString} */ ("history_step_grouped_layers");
+};
+
+export const history_step_moved_layers = /** @type {(inputs: History_Step_Moved_LayersInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`Moved ${i?.count} layer`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`Moved ${i?.count} layers`);
+	return /** @type {LocalizedString} */ ("history_step_moved_layers");
+};
+
+export const history_step_opened_design = /** @type {(inputs: History_Step_Opened_DesignInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Opened design`)
+};
+
+export const history_step_removed_token = /** @type {(inputs: History_Step_Removed_TokenInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Removed token ${i?.name}`)
+};
+
+export const history_step_renamed_design = /** @type {(inputs: History_Step_Renamed_DesignInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Renamed design`)
+};
+
+export const history_step_renamed_layers = /** @type {(inputs: History_Step_Renamed_LayersInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`Renamed ${i?.count} layer`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`Renamed ${i?.count} layers`);
+	return /** @type {LocalizedString} */ ("history_step_renamed_layers");
+};
+
+export const history_step_renamed_to = /** @type {(inputs: History_Step_Renamed_ToInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Renamed to "${i?.name}"`)
+};
+
+export const history_step_replaced_design = /** @type {(inputs: History_Step_Replaced_DesignInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Replaced design`)
+};
+
+export const history_step_resized_layers = /** @type {(inputs: History_Step_Resized_LayersInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`Resized ${i?.count} layer`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`Resized ${i?.count} layers`);
+	return /** @type {LocalizedString} */ ("history_step_resized_layers");
+};
+
+export const history_step_stacked_layers = /** @type {(inputs: History_Step_Stacked_LayersInputs) => LocalizedString} */ (i) => {
+	const plural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (plural === "one") return /** @type {LocalizedString} */ (`Stacked ${i?.count} layer`);
+	if (plural === "other") return /** @type {LocalizedString} */ (`Stacked ${i?.count} layers`);
+	return /** @type {LocalizedString} */ ("history_step_stacked_layers");
+};
+
+export const history_step_start = /** @type {(inputs: History_Step_StartInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Start`)
+};
+
+export const history_step_ungrouped_layers = /** @type {(inputs: History_Step_Ungrouped_LayersInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Ungrouped layers`)
 };
 
 export const history_undo_prefix = /** @type {(inputs: History_Undo_PrefixInputs) => LocalizedString} */ (i) => {

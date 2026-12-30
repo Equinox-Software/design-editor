@@ -2,6 +2,7 @@
 // "Imported form"), inferred from what changed between two document snapshots.
 
 import type { DesignDoc, DesignNode } from "./model.ts";
+import { ENGLISH_STEPS, type StepTexts } from "./step-texts.ts";
 
 export interface HistoryItem {
   /** Timeline state index: 0 is the start, 1 after the first action, ... */
@@ -87,10 +88,6 @@ function collect(doc: DesignDoc): { map: Map<string, NodeInfo>; order: string[] 
   return { map, order };
 }
 
-function plural(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
 function topmost(ids: string[], map: Map<string, NodeInfo>): string[] {
   const all = new Set(ids);
   return ids.filter((id) => {
@@ -100,7 +97,7 @@ function topmost(ids: string[], map: Map<string, NodeInfo>): string[] {
 }
 
 /** Infers a short action label from two documents (explicit labels win). */
-export function inferActionLabel(before: DesignDoc, after: DesignDoc): string {
+export function inferActionLabel(before: DesignDoc, after: DesignDoc, texts: StepTexts = ENGLISH_STEPS): string {
   const left = collect(before);
   const right = collect(after);
   const addedIds: string[] = [];
@@ -138,38 +135,38 @@ export function inferActionLabel(before: DesignDoc, after: DesignDoc): string {
   if (added.length === 0 && removed.length === 0 && changedNodes.length === 0) {
     if (tokenNames.length === 1) {
       const name = tokenNames[0];
-      if (tokensBefore[name] === undefined) return `Added token ${name}`;
-      if (tokensAfter[name] === undefined) return `Removed token ${name}`;
-      return `Changed token ${name}`;
+      if (tokensBefore[name] === undefined) return texts.addedToken(name);
+      if (tokensAfter[name] === undefined) return texts.removedToken(name);
+      return texts.changedToken(name);
     }
-    if (tokenNames.length > 1) return `Changed ${tokenNames.length} tokens`;
-    if (translationsChanged) return "Edited translations";
-    if (jsonformsData) return "Edited form schema";
-    if (nameChanged) return "Renamed design";
-    if (usesChanged) return "Changed libraries";
-    if (guidesChanged) return "Edited guides";
-    if (commentsChanged) return "Edited comments";
-    if (!same(before, after)) return "Edited design";
-    return "Changed design";
+    if (tokenNames.length > 1) return texts.changedTokens(tokenNames.length);
+    if (translationsChanged) return texts.editedTranslations();
+    if (jsonformsData) return texts.editedFormSchema();
+    if (nameChanged) return texts.renamedDesign();
+    if (usesChanged) return texts.changedLibraries();
+    if (guidesChanged) return texts.editedGuides();
+    if (commentsChanged) return texts.editedComments();
+    if (!same(before, after)) return texts.editedDesign();
+    return texts.changedDesign();
   }
 
   const onlyParentOrOrder = changedNodes.length > 0 && [...changed.values()].every((keys) => keys.every((key) => key === "parent" || key === "order"));
   if (added.length > 0 && removed.length === 0 && changedNodes.length === 0) {
     if (added.length === 1) {
       const node = right.map.get(added[0])?.node;
-      if (!node) return "Added layer";
-      if (node.type === "frame") return right.map.get(added[0])!.parentId === null ? `Added screen "${node.name}"` : `Added frame "${node.name}"`;
-      return `Added "${node.name}"`;
+      if (!node) return texts.addedLayer();
+      if (node.type === "frame") return right.map.get(added[0])!.parentId === null ? texts.addedScreen(node.name) : texts.addedFrame(node.name);
+      return texts.added(node.name);
     }
-    return `Added ${plural(added.length, "layer", "layers")}`;
+    return texts.addedLayers(added.length);
   }
   if (removed.length > 0 && added.length === 0 && changedNodes.length === 0) {
     if (removed.length === 1) {
       const node = left.map.get(removed[0])?.node;
-      if (!node) return "Deleted layer";
-      return node.type === "frame" ? `Deleted screen "${node.name}"` : `Deleted "${node.name}"`;
+      if (!node) return texts.deletedLayer();
+      return node.type === "frame" ? texts.deletedScreen(node.name) : texts.deleted(node.name);
     }
-    return `Deleted ${plural(removed.length, "layer", "layers")}`;
+    return texts.deletedLayers(removed.length);
   }
   if (added.length === 1 && removed.length === 0) {
     const addedNode = right.map.get(added[0])?.node;
@@ -178,49 +175,49 @@ export function inferActionLabel(before: DesignDoc, after: DesignDoc): string {
       return keys.includes("parent") && right.map.get(id)?.parentId === added[0] && keys.every((key) => ["parent", "order", "x", "y"].includes(key));
     });
     if (addedNode?.type === "frame" && movedToAdded.length > 0 && movedToAdded.length === changedNodes.length) {
-      return `${addedNode.stack ? "Stacked" : "Grouped"} ${plural(movedToAdded.length, "layer", "layers")}`;
+      return addedNode.stack ? texts.stackedLayers(movedToAdded.length) : texts.groupedLayers(movedToAdded.length);
     }
   }
   if (added.length > 0 && onlyParentOrOrder) {
     const moved = [...changed.values()].filter((keys) => keys.includes("parent")).length;
-    return `Grouped ${plural(moved, "layer", "layers")}`;
+    return texts.groupedLayers(moved);
   }
-  if (removed.length > 0 && onlyParentOrOrder) return "Ungrouped layers";
+  if (removed.length > 0 && onlyParentOrOrder) return texts.ungroupedLayers();
   if (added.length === 0 && removed.length === 0 && changedNodes.length > 0) {
     const keys = new Set([...changed.values()].flat());
     const only = (...allowed: string[]): boolean => [...keys].every((key) => allowed.includes(key));
-    if (only("x", "y")) return `Moved ${plural(changedNodes.length, "layer", "layers")}`;
-    if (only("w", "h")) return `Resized ${plural(changedNodes.length, "layer", "layers")}`;
-    if (only("x", "y", "w", "h")) return `Resized ${plural(changedNodes.length, "layer", "layers")}`;
-    if (only("fill")) return "Changed fill";
-    if (only("text", "runs")) return changedNodes.length === 1 ? "Edited text" : `Edited ${changedNodes.length} texts`;
+    if (only("x", "y")) return texts.movedLayers(changedNodes.length);
+    if (only("w", "h")) return texts.resizedLayers(changedNodes.length);
+    if (only("x", "y", "w", "h")) return texts.resizedLayers(changedNodes.length);
+    if (only("fill")) return texts.changedFill();
+    if (only("text", "runs")) return changedNodes.length === 1 ? texts.editedText() : texts.editedTexts(changedNodes.length);
     if (only("name")) {
-      if (changedNodes.length === 1) return `Renamed to "${right.map.get(changedNodes[0])!.node.name}"`;
-      return `Renamed ${plural(changedNodes.length, "layer", "layers")}`;
+      if (changedNodes.length === 1) return texts.renamedTo(right.map.get(changedNodes[0])!.node.name);
+      return texts.renamedLayers(changedNodes.length);
     }
-    if (only("textKey")) return "Edited translations";
-    if (only("textColor", "fontSize", "fontWeight", "align", "fontFamily", "lineHeight", "letterSpacing")) return "Changed text style";
-    if (only("radius", "opacity", "border", "shadow")) return "Changed style";
-    if (only("link")) return "Changed link";
-    if (only("visible")) return "Changed visibility";
-    if (only("locked")) return "Changed lock";
-    if (only("icon")) return "Changed icon";
-    if (only("image")) return "Changed picture";
-    if (only("imageFit", "imageFocus", "imageCrop")) return "Changed picture fit";
-    if (only("sizing", "minW", "maxW", "minH", "maxH")) return "Changed sizing";
-    if (only("clip")) return "Changed clipping";
-    if (only("stack")) return "Changed stack";
-    if (only("screen")) return "Changed screen settings";
-    if (only("resize", "hideOn")) return "Changed responsive rules";
-    if (only("jsonforms", "formSchema")) return "Edited form";
-    if (only("parent", "order")) return "Arranged layers";
-    if (only("master", "component", "properties", "props", "slot")) return "Changed component";
-    return `Changed ${plural(changedNodes.length, "layer", "layers")}`;
+    if (only("textKey")) return texts.editedTranslations();
+    if (only("textColor", "fontSize", "fontWeight", "align", "fontFamily", "lineHeight", "letterSpacing")) return texts.changedTextStyle();
+    if (only("radius", "opacity", "border", "shadow")) return texts.changedStyle();
+    if (only("link")) return texts.changedLink();
+    if (only("visible")) return texts.changedVisibility();
+    if (only("locked")) return texts.changedLock();
+    if (only("icon")) return texts.changedIcon();
+    if (only("image")) return texts.changedPicture();
+    if (only("imageFit", "imageFocus", "imageCrop")) return texts.changedPictureFit();
+    if (only("sizing", "minW", "maxW", "minH", "maxH")) return texts.changedSizing();
+    if (only("clip")) return texts.changedClipping();
+    if (only("stack")) return texts.changedStack();
+    if (only("screen")) return texts.changedScreenSettings();
+    if (only("resize", "hideOn")) return texts.changedResponsiveRules();
+    if (only("jsonforms", "formSchema")) return texts.editedForm();
+    if (only("parent", "order")) return texts.arrangedLayers();
+    if (only("master", "component", "properties", "props", "slot")) return texts.changedComponent();
+    return texts.changedLayers(changedNodes.length);
   }
   if (added.length > 0 && removed.length > 0) {
-    if (changedNodes.length === 0 && onlyParentOrOrder) return `Grouped ${plural(changedNodes.length, "layer", "layers")}`;
-    return `Edited ${plural(added.length + removed.length + changedNodes.length, "layer", "layers")}`;
+    if (changedNodes.length === 0 && onlyParentOrOrder) return texts.groupedLayers(changedNodes.length);
+    return texts.editedLayers(added.length + removed.length + changedNodes.length);
   }
   const touched = changedNodes.length + added.length + removed.length;
-  return changedNodes.length === 1 && added.length === 0 && removed.length === 0 ? "Changed layer" : `Edited ${plural(touched, "layer", "layers")}`;
+  return changedNodes.length === 1 && added.length === 0 && removed.length === 0 ? texts.changedLayer() : texts.editedLayers(touched);
 }

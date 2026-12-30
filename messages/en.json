@@ -688,6 +688,140 @@
   "history_restore_failed": "That recovery snapshot could not be opened",
   "history_cleared": "Recovery snapshots cleared",
   "history_restored_label": "Restored · {label}",
+  "history_step_start": "Start",
+  "history_step_opened_design": "Opened design",
+  "history_step_replaced_design": "Replaced design",
+  "history_step_edited_design": "Edited design",
+  "history_step_changed_design": "Changed design",
+  "history_step_added_token": "Added token {name}",
+  "history_step_removed_token": "Removed token {name}",
+  "history_step_changed_token": "Changed token {name}",
+  "history_step_changed_tokens": "Changed {count} tokens",
+  "history_step_edited_translations": "Edited translations",
+  "history_step_edited_form_schema": "Edited form schema",
+  "history_step_renamed_design": "Renamed design",
+  "history_step_changed_libraries": "Changed libraries",
+  "history_step_edited_guides": "Edited guides",
+  "history_step_edited_comments": "Edited comments",
+  "history_step_added_layer": "Added layer",
+  "history_step_added_screen": "Added screen \"{name}\"",
+  "history_step_added_frame": "Added frame \"{name}\"",
+  "history_step_added": "Added \"{name}\"",
+  "history_step_added_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "Added {count} layer",
+        "plural=other": "Added {count} layers"
+      }
+    }
+  ],
+  "history_step_deleted_layer": "Deleted layer",
+  "history_step_deleted_screen": "Deleted screen \"{name}\"",
+  "history_step_deleted": "Deleted \"{name}\"",
+  "history_step_deleted_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "Deleted {count} layer",
+        "plural=other": "Deleted {count} layers"
+      }
+    }
+  ],
+  "history_step_stacked_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "Stacked {count} layer",
+        "plural=other": "Stacked {count} layers"
+      }
+    }
+  ],
+  "history_step_grouped_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "Grouped {count} layer",
+        "plural=other": "Grouped {count} layers"
+      }
+    }
+  ],
+  "history_step_ungrouped_layers": "Ungrouped layers",
+  "history_step_moved_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "Moved {count} layer",
+        "plural=other": "Moved {count} layers"
+      }
+    }
+  ],
+  "history_step_resized_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "Resized {count} layer",
+        "plural=other": "Resized {count} layers"
+      }
+    }
+  ],
+  "history_step_changed_fill": "Changed fill",
+  "history_step_edited_text": "Edited text",
+  "history_step_edited_texts": "Edited {count} texts",
+  "history_step_renamed_to": "Renamed to \"{name}\"",
+  "history_step_renamed_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "Renamed {count} layer",
+        "plural=other": "Renamed {count} layers"
+      }
+    }
+  ],
+  "history_step_changed_text_style": "Changed text style",
+  "history_step_changed_style": "Changed style",
+  "history_step_changed_link": "Changed link",
+  "history_step_changed_visibility": "Changed visibility",
+  "history_step_changed_lock": "Changed lock",
+  "history_step_changed_icon": "Changed icon",
+  "history_step_changed_picture": "Changed picture",
+  "history_step_changed_picture_fit": "Changed picture fit",
+  "history_step_changed_sizing": "Changed sizing",
+  "history_step_changed_clipping": "Changed clipping",
+  "history_step_changed_stack": "Changed stack",
+  "history_step_changed_screen_settings": "Changed screen settings",
+  "history_step_changed_responsive_rules": "Changed responsive rules",
+  "history_step_edited_form": "Edited form",
+  "history_step_arranged_layers": "Arranged layers",
+  "history_step_changed_component": "Changed component",
+  "history_step_changed_layer": "Changed layer",
+  "history_step_changed_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "Changed {count} layer",
+        "plural=other": "Changed {count} layers"
+      }
+    }
+  ],
+  "history_step_edited_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "Edited {count} layer",
+        "plural=other": "Edited {count} layers"
+      }
+    }
+  ],
   "history_untitled": "Untitled",
   "history_snapshot": "Snapshot",
   "versions_compare": "Compare",

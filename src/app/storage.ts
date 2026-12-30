@@ -10,6 +10,7 @@ import { welcomeDoc } from "../features/projects/welcome.ts";
 import { createRecoveryStore } from "../features/versions/recovery.ts";
 import { createDesignStorage, indexedDbKeyValue, safeLocalStorage } from "../platform/design-storage.ts";
 import { isReview } from "./page.ts";
+import { stepTexts } from "./step-texts.ts";
 import { linkedDesign, unpackDesign } from "./share-link.ts";
 
 export const browserLocal = safeLocalStorage();
@@ -80,6 +81,7 @@ export async function parseInProject(project: string, path: string, text: string
 export async function startEditor(): Promise<Editor> {
   const { doc, saved } = await loadInitialDoc();
   const editor = new Editor(doc);
+  editor.stepTexts = stepTexts;
   editor.readOnly = isReview;
   // A shared link opens somebody's design, not the project file that was open here.
   if (isReview || linkedDesign(location.hash) !== null) return editor;

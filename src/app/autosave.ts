@@ -87,13 +87,15 @@ export function createAutoSave(
     keepInBrowser(text, revision);
     session.check(text);
     const step = editor.history().find((item) => item.current)?.label;
-    void recoveryStore.record(text, { name: editor.doc.name, label: step && step !== "Start" ? step : m.app_save_autosave() }).then((isTaken) => {
-      if (isTaken) {
-        lastSnapshotAt = Date.now();
-        snapshotTaken();
-      }
-      changed();
-    });
+    void recoveryStore
+      .record(text, { name: editor.doc.name, label: step && step !== editor.stepTexts.start() ? step : m.app_save_autosave() })
+      .then((isTaken) => {
+        if (isTaken) {
+          lastSnapshotAt = Date.now();
+          snapshotTaken();
+        }
+        changed();
+      });
   };
 
   editor.onChange(() => {

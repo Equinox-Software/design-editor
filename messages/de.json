@@ -688,6 +688,140 @@
   "history_restore_failed": "Dieser Wiederherstellungspunkt konnte nicht geöffnet werden",
   "history_cleared": "Wiederherstellungspunkte gelöscht",
   "history_restored_label": "Wiederhergestellt · {label}",
+  "history_step_start": "Anfang",
+  "history_step_opened_design": "Design geöffnet",
+  "history_step_replaced_design": "Design ersetzt",
+  "history_step_edited_design": "Design bearbeitet",
+  "history_step_changed_design": "Design geändert",
+  "history_step_added_token": "Token {name} hinzugefügt",
+  "history_step_removed_token": "Token {name} entfernt",
+  "history_step_changed_token": "Token {name} geändert",
+  "history_step_changed_tokens": "{count} Tokens geändert",
+  "history_step_edited_translations": "Übersetzungen bearbeitet",
+  "history_step_edited_form_schema": "Formularschema bearbeitet",
+  "history_step_renamed_design": "Design umbenannt",
+  "history_step_changed_libraries": "Bibliotheken geändert",
+  "history_step_edited_guides": "Hilfslinien bearbeitet",
+  "history_step_edited_comments": "Kommentare bearbeitet",
+  "history_step_added_layer": "Ebene hinzugefügt",
+  "history_step_added_screen": "Bildschirm „{name}“ hinzugefügt",
+  "history_step_added_frame": "Rahmen „{name}“ hinzugefügt",
+  "history_step_added": "„{name}“ hinzugefügt",
+  "history_step_added_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "{count} Ebene hinzugefügt",
+        "plural=other": "{count} Ebenen hinzugefügt"
+      }
+    }
+  ],
+  "history_step_deleted_layer": "Ebene gelöscht",
+  "history_step_deleted_screen": "Bildschirm „{name}“ gelöscht",
+  "history_step_deleted": "„{name}“ gelöscht",
+  "history_step_deleted_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "{count} Ebene gelöscht",
+        "plural=other": "{count} Ebenen gelöscht"
+      }
+    }
+  ],
+  "history_step_stacked_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "{count} Ebene gestapelt",
+        "plural=other": "{count} Ebenen gestapelt"
+      }
+    }
+  ],
+  "history_step_grouped_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "{count} Ebene gruppiert",
+        "plural=other": "{count} Ebenen gruppiert"
+      }
+    }
+  ],
+  "history_step_ungrouped_layers": "Gruppierung aufgehoben",
+  "history_step_moved_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "{count} Ebene verschoben",
+        "plural=other": "{count} Ebenen verschoben"
+      }
+    }
+  ],
+  "history_step_resized_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "Größe von {count} Ebene geändert",
+        "plural=other": "Größe von {count} Ebenen geändert"
+      }
+    }
+  ],
+  "history_step_changed_fill": "Füllung geändert",
+  "history_step_edited_text": "Text bearbeitet",
+  "history_step_edited_texts": "{count} Texte bearbeitet",
+  "history_step_renamed_to": "In „{name}“ umbenannt",
+  "history_step_renamed_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "{count} Ebene umbenannt",
+        "plural=other": "{count} Ebenen umbenannt"
+      }
+    }
+  ],
+  "history_step_changed_text_style": "Textstil geändert",
+  "history_step_changed_style": "Stil geändert",
+  "history_step_changed_link": "Link geändert",
+  "history_step_changed_visibility": "Sichtbarkeit geändert",
+  "history_step_changed_lock": "Sperre geändert",
+  "history_step_changed_icon": "Icon geändert",
+  "history_step_changed_picture": "Bild geändert",
+  "history_step_changed_picture_fit": "Bildanpassung geändert",
+  "history_step_changed_sizing": "Größenverhalten geändert",
+  "history_step_changed_clipping": "Zuschnitt geändert",
+  "history_step_changed_stack": "Stapel geändert",
+  "history_step_changed_screen_settings": "Bildschirmeinstellungen geändert",
+  "history_step_changed_responsive_rules": "Responsive Regeln geändert",
+  "history_step_edited_form": "Formular bearbeitet",
+  "history_step_arranged_layers": "Ebenen angeordnet",
+  "history_step_changed_component": "Komponente geändert",
+  "history_step_changed_layer": "Ebene geändert",
+  "history_step_changed_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "{count} Ebene geändert",
+        "plural=other": "{count} Ebenen geändert"
+      }
+    }
+  ],
+  "history_step_edited_layers": [
+    {
+      "declarations": ["input count", "local plural = count: plural"],
+      "selectors": ["plural"],
+      "match": {
+        "plural=one": "{count} Ebene bearbeitet",
+        "plural=other": "{count} Ebenen bearbeitet"
+      }
+    }
+  ],
   "history_untitled": "Unbenannt",
   "history_snapshot": "Wiederherstellungspunkt",
   "versions_compare": "Vergleichen",

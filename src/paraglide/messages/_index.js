@@ -769,6 +769,59 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ label: NonNullable<unknown> }} History_Restored_LabelInputs */
 /** @typedef {{}} History_SnapshotInputs */
 /** @typedef {{}} History_Snapshots_EmptyInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_AddedInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_Added_FrameInputs */
+/** @typedef {{}} History_Step_Added_LayerInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Added_LayersInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_Added_ScreenInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_Added_TokenInputs */
+/** @typedef {{}} History_Step_Arranged_LayersInputs */
+/** @typedef {{}} History_Step_Changed_ClippingInputs */
+/** @typedef {{}} History_Step_Changed_ComponentInputs */
+/** @typedef {{}} History_Step_Changed_DesignInputs */
+/** @typedef {{}} History_Step_Changed_FillInputs */
+/** @typedef {{}} History_Step_Changed_IconInputs */
+/** @typedef {{}} History_Step_Changed_LayerInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Changed_LayersInputs */
+/** @typedef {{}} History_Step_Changed_LibrariesInputs */
+/** @typedef {{}} History_Step_Changed_LinkInputs */
+/** @typedef {{}} History_Step_Changed_LockInputs */
+/** @typedef {{}} History_Step_Changed_PictureInputs */
+/** @typedef {{}} History_Step_Changed_Picture_FitInputs */
+/** @typedef {{}} History_Step_Changed_Responsive_RulesInputs */
+/** @typedef {{}} History_Step_Changed_Screen_SettingsInputs */
+/** @typedef {{}} History_Step_Changed_SizingInputs */
+/** @typedef {{}} History_Step_Changed_StackInputs */
+/** @typedef {{}} History_Step_Changed_StyleInputs */
+/** @typedef {{}} History_Step_Changed_Text_StyleInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_Changed_TokenInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Changed_TokensInputs */
+/** @typedef {{}} History_Step_Changed_VisibilityInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_DeletedInputs */
+/** @typedef {{}} History_Step_Deleted_LayerInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Deleted_LayersInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_Deleted_ScreenInputs */
+/** @typedef {{}} History_Step_Edited_CommentsInputs */
+/** @typedef {{}} History_Step_Edited_DesignInputs */
+/** @typedef {{}} History_Step_Edited_FormInputs */
+/** @typedef {{}} History_Step_Edited_Form_SchemaInputs */
+/** @typedef {{}} History_Step_Edited_GuidesInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Edited_LayersInputs */
+/** @typedef {{}} History_Step_Edited_TextInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Edited_TextsInputs */
+/** @typedef {{}} History_Step_Edited_TranslationsInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Grouped_LayersInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Moved_LayersInputs */
+/** @typedef {{}} History_Step_Opened_DesignInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_Removed_TokenInputs */
+/** @typedef {{}} History_Step_Renamed_DesignInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Renamed_LayersInputs */
+/** @typedef {{ name: NonNullable<unknown> }} History_Step_Renamed_ToInputs */
+/** @typedef {{}} History_Step_Replaced_DesignInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Resized_LayersInputs */
+/** @typedef {{ count: NonNullable<unknown> }} History_Step_Stacked_LayersInputs */
+/** @typedef {{}} History_Step_StartInputs */
+/** @typedef {{}} History_Step_Ungrouped_LayersInputs */
 /** @typedef {{ label: NonNullable<unknown> }} History_Undo_PrefixInputs */
 /** @typedef {{ label: NonNullable<unknown> }} History_Undo_ToInputs */
 /** @typedef {{}} History_UntitledInputs */
@@ -12702,6 +12755,757 @@ export const history_snapshots_empty = /** @type {((inputs?: History_Snapshots_E
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.history_snapshots_empty(inputs)
 	return __en.history_snapshots_empty(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Added \"{name}\"" |
+*
+* @param {History_Step_AddedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_added = /** @type {((inputs: History_Step_AddedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_AddedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_added(inputs)
+	return __en.history_step_added(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Added frame \"{name}\"" |
+*
+* @param {History_Step_Added_FrameInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_added_frame = /** @type {((inputs: History_Step_Added_FrameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Added_FrameInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_added_frame(inputs)
+	return __en.history_step_added_frame(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Added layer" |
+*
+* @param {History_Step_Added_LayerInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_added_layer = /** @type {((inputs?: History_Step_Added_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Added_LayerInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_added_layer(inputs)
+	return __en.history_step_added_layer(inputs)
+});
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Added {count} layer" |
+* | "other" | "Added {count} layers" |
+*
+* @param {History_Step_Added_LayersInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_added_layers = /** @type {((inputs: History_Step_Added_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Added_LayersInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_added_layers(inputs)
+	return __en.history_step_added_layers(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Added screen \"{name}\"" |
+*
+* @param {History_Step_Added_ScreenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_added_screen = /** @type {((inputs: History_Step_Added_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Added_ScreenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_added_screen(inputs)
+	return __en.history_step_added_screen(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Added token {name}" |
+*
+* @param {History_Step_Added_TokenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_added_token = /** @type {((inputs: History_Step_Added_TokenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Added_TokenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_added_token(inputs)
+	return __en.history_step_added_token(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Arranged layers" |
+*
+* @param {History_Step_Arranged_LayersInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_arranged_layers = /** @type {((inputs?: History_Step_Arranged_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Arranged_LayersInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_arranged_layers(inputs)
+	return __en.history_step_arranged_layers(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed clipping" |
+*
+* @param {History_Step_Changed_ClippingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_clipping = /** @type {((inputs?: History_Step_Changed_ClippingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_ClippingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_clipping(inputs)
+	return __en.history_step_changed_clipping(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed component" |
+*
+* @param {History_Step_Changed_ComponentInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_component = /** @type {((inputs?: History_Step_Changed_ComponentInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_ComponentInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_component(inputs)
+	return __en.history_step_changed_component(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed design" |
+*
+* @param {History_Step_Changed_DesignInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_design = /** @type {((inputs?: History_Step_Changed_DesignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_DesignInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_design(inputs)
+	return __en.history_step_changed_design(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed fill" |
+*
+* @param {History_Step_Changed_FillInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_fill = /** @type {((inputs?: History_Step_Changed_FillInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_FillInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_fill(inputs)
+	return __en.history_step_changed_fill(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed icon" |
+*
+* @param {History_Step_Changed_IconInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_icon = /** @type {((inputs?: History_Step_Changed_IconInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_IconInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_icon(inputs)
+	return __en.history_step_changed_icon(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed layer" |
+*
+* @param {History_Step_Changed_LayerInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_layer = /** @type {((inputs?: History_Step_Changed_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_LayerInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_layer(inputs)
+	return __en.history_step_changed_layer(inputs)
+});
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Changed {count} layer" |
+* | "other" | "Changed {count} layers" |
+*
+* @param {History_Step_Changed_LayersInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_layers = /** @type {((inputs: History_Step_Changed_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_LayersInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_layers(inputs)
+	return __en.history_step_changed_layers(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed libraries" |
+*
+* @param {History_Step_Changed_LibrariesInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_libraries = /** @type {((inputs?: History_Step_Changed_LibrariesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_LibrariesInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_libraries(inputs)
+	return __en.history_step_changed_libraries(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed link" |
+*
+* @param {History_Step_Changed_LinkInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_link = /** @type {((inputs?: History_Step_Changed_LinkInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_LinkInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_link(inputs)
+	return __en.history_step_changed_link(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed lock" |
+*
+* @param {History_Step_Changed_LockInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_lock = /** @type {((inputs?: History_Step_Changed_LockInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_LockInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_lock(inputs)
+	return __en.history_step_changed_lock(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed picture" |
+*
+* @param {History_Step_Changed_PictureInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_picture = /** @type {((inputs?: History_Step_Changed_PictureInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_PictureInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_picture(inputs)
+	return __en.history_step_changed_picture(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed picture fit" |
+*
+* @param {History_Step_Changed_Picture_FitInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_picture_fit = /** @type {((inputs?: History_Step_Changed_Picture_FitInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_Picture_FitInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_picture_fit(inputs)
+	return __en.history_step_changed_picture_fit(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed responsive rules" |
+*
+* @param {History_Step_Changed_Responsive_RulesInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_responsive_rules = /** @type {((inputs?: History_Step_Changed_Responsive_RulesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_Responsive_RulesInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_responsive_rules(inputs)
+	return __en.history_step_changed_responsive_rules(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed screen settings" |
+*
+* @param {History_Step_Changed_Screen_SettingsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_screen_settings = /** @type {((inputs?: History_Step_Changed_Screen_SettingsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_Screen_SettingsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_screen_settings(inputs)
+	return __en.history_step_changed_screen_settings(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed sizing" |
+*
+* @param {History_Step_Changed_SizingInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_sizing = /** @type {((inputs?: History_Step_Changed_SizingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_SizingInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_sizing(inputs)
+	return __en.history_step_changed_sizing(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed stack" |
+*
+* @param {History_Step_Changed_StackInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_stack = /** @type {((inputs?: History_Step_Changed_StackInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_StackInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_stack(inputs)
+	return __en.history_step_changed_stack(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed style" |
+*
+* @param {History_Step_Changed_StyleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_style = /** @type {((inputs?: History_Step_Changed_StyleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_StyleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_style(inputs)
+	return __en.history_step_changed_style(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed text style" |
+*
+* @param {History_Step_Changed_Text_StyleInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_text_style = /** @type {((inputs?: History_Step_Changed_Text_StyleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_Text_StyleInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_text_style(inputs)
+	return __en.history_step_changed_text_style(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed token {name}" |
+*
+* @param {History_Step_Changed_TokenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_token = /** @type {((inputs: History_Step_Changed_TokenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_TokenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_token(inputs)
+	return __en.history_step_changed_token(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed {count} tokens" |
+*
+* @param {History_Step_Changed_TokensInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_tokens = /** @type {((inputs: History_Step_Changed_TokensInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_TokensInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_tokens(inputs)
+	return __en.history_step_changed_tokens(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Changed visibility" |
+*
+* @param {History_Step_Changed_VisibilityInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_changed_visibility = /** @type {((inputs?: History_Step_Changed_VisibilityInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Changed_VisibilityInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_changed_visibility(inputs)
+	return __en.history_step_changed_visibility(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Deleted \"{name}\"" |
+*
+* @param {History_Step_DeletedInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_deleted = /** @type {((inputs: History_Step_DeletedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_DeletedInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_deleted(inputs)
+	return __en.history_step_deleted(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Deleted layer" |
+*
+* @param {History_Step_Deleted_LayerInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_deleted_layer = /** @type {((inputs?: History_Step_Deleted_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Deleted_LayerInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_deleted_layer(inputs)
+	return __en.history_step_deleted_layer(inputs)
+});
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Deleted {count} layer" |
+* | "other" | "Deleted {count} layers" |
+*
+* @param {History_Step_Deleted_LayersInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_deleted_layers = /** @type {((inputs: History_Step_Deleted_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Deleted_LayersInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_deleted_layers(inputs)
+	return __en.history_step_deleted_layers(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Deleted screen \"{name}\"" |
+*
+* @param {History_Step_Deleted_ScreenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_deleted_screen = /** @type {((inputs: History_Step_Deleted_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Deleted_ScreenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_deleted_screen(inputs)
+	return __en.history_step_deleted_screen(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Edited comments" |
+*
+* @param {History_Step_Edited_CommentsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_edited_comments = /** @type {((inputs?: History_Step_Edited_CommentsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Edited_CommentsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_edited_comments(inputs)
+	return __en.history_step_edited_comments(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Edited design" |
+*
+* @param {History_Step_Edited_DesignInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_edited_design = /** @type {((inputs?: History_Step_Edited_DesignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Edited_DesignInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_edited_design(inputs)
+	return __en.history_step_edited_design(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Edited form" |
+*
+* @param {History_Step_Edited_FormInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_edited_form = /** @type {((inputs?: History_Step_Edited_FormInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Edited_FormInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_edited_form(inputs)
+	return __en.history_step_edited_form(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Edited form schema" |
+*
+* @param {History_Step_Edited_Form_SchemaInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_edited_form_schema = /** @type {((inputs?: History_Step_Edited_Form_SchemaInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Edited_Form_SchemaInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_edited_form_schema(inputs)
+	return __en.history_step_edited_form_schema(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Edited guides" |
+*
+* @param {History_Step_Edited_GuidesInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_edited_guides = /** @type {((inputs?: History_Step_Edited_GuidesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Edited_GuidesInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_edited_guides(inputs)
+	return __en.history_step_edited_guides(inputs)
+});
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Edited {count} layer" |
+* | "other" | "Edited {count} layers" |
+*
+* @param {History_Step_Edited_LayersInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_edited_layers = /** @type {((inputs: History_Step_Edited_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Edited_LayersInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_edited_layers(inputs)
+	return __en.history_step_edited_layers(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Edited text" |
+*
+* @param {History_Step_Edited_TextInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_edited_text = /** @type {((inputs?: History_Step_Edited_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Edited_TextInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_edited_text(inputs)
+	return __en.history_step_edited_text(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Edited {count} texts" |
+*
+* @param {History_Step_Edited_TextsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_edited_texts = /** @type {((inputs: History_Step_Edited_TextsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Edited_TextsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_edited_texts(inputs)
+	return __en.history_step_edited_texts(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Edited translations" |
+*
+* @param {History_Step_Edited_TranslationsInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_edited_translations = /** @type {((inputs?: History_Step_Edited_TranslationsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Edited_TranslationsInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_edited_translations(inputs)
+	return __en.history_step_edited_translations(inputs)
+});
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Grouped {count} layer" |
+* | "other" | "Grouped {count} layers" |
+*
+* @param {History_Step_Grouped_LayersInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_grouped_layers = /** @type {((inputs: History_Step_Grouped_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Grouped_LayersInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_grouped_layers(inputs)
+	return __en.history_step_grouped_layers(inputs)
+});
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Moved {count} layer" |
+* | "other" | "Moved {count} layers" |
+*
+* @param {History_Step_Moved_LayersInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_moved_layers = /** @type {((inputs: History_Step_Moved_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Moved_LayersInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_moved_layers(inputs)
+	return __en.history_step_moved_layers(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Opened design" |
+*
+* @param {History_Step_Opened_DesignInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_opened_design = /** @type {((inputs?: History_Step_Opened_DesignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Opened_DesignInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_opened_design(inputs)
+	return __en.history_step_opened_design(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Removed token {name}" |
+*
+* @param {History_Step_Removed_TokenInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_removed_token = /** @type {((inputs: History_Step_Removed_TokenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Removed_TokenInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_removed_token(inputs)
+	return __en.history_step_removed_token(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Renamed design" |
+*
+* @param {History_Step_Renamed_DesignInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_renamed_design = /** @type {((inputs?: History_Step_Renamed_DesignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Renamed_DesignInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_renamed_design(inputs)
+	return __en.history_step_renamed_design(inputs)
+});
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Renamed {count} layer" |
+* | "other" | "Renamed {count} layers" |
+*
+* @param {History_Step_Renamed_LayersInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_renamed_layers = /** @type {((inputs: History_Step_Renamed_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Renamed_LayersInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_renamed_layers(inputs)
+	return __en.history_step_renamed_layers(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Renamed to \"{name}\"" |
+*
+* @param {History_Step_Renamed_ToInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_renamed_to = /** @type {((inputs: History_Step_Renamed_ToInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Renamed_ToInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_renamed_to(inputs)
+	return __en.history_step_renamed_to(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Replaced design" |
+*
+* @param {History_Step_Replaced_DesignInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_replaced_design = /** @type {((inputs?: History_Step_Replaced_DesignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Replaced_DesignInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_replaced_design(inputs)
+	return __en.history_step_replaced_design(inputs)
+});
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Resized {count} layer" |
+* | "other" | "Resized {count} layers" |
+*
+* @param {History_Step_Resized_LayersInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_resized_layers = /** @type {((inputs: History_Step_Resized_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Resized_LayersInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_resized_layers(inputs)
+	return __en.history_step_resized_layers(inputs)
+});
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Stacked {count} layer" |
+* | "other" | "Stacked {count} layers" |
+*
+* @param {History_Step_Stacked_LayersInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_stacked_layers = /** @type {((inputs: History_Step_Stacked_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Stacked_LayersInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_stacked_layers(inputs)
+	return __en.history_step_stacked_layers(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Start" |
+*
+* @param {History_Step_StartInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_start = /** @type {((inputs?: History_Step_StartInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_StartInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_start(inputs)
+	return __en.history_step_start(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Ungrouped layers" |
+*
+* @param {History_Step_Ungrouped_LayersInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const history_step_ungrouped_layers = /** @type {((inputs?: History_Step_Ungrouped_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<History_Step_Ungrouped_LayersInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.history_step_ungrouped_layers(inputs)
+	return __en.history_step_ungrouped_layers(inputs)
 });
 /**
 * | output |

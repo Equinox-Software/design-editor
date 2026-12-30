@@ -5383,6 +5383,386 @@ export const history_snapshots_empty: ((inputs?: History_Snapshots_EmptyInputs, 
 /**
 * | output |
 * | --- |
+* | "Added \"{name}\"" |
+*
+*/
+export const history_step_added: ((inputs: History_Step_AddedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_AddedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Added frame \"{name}\"" |
+*
+*/
+export const history_step_added_frame: ((inputs: History_Step_Added_FrameInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Added_FrameInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Added layer" |
+*
+*/
+export const history_step_added_layer: ((inputs?: History_Step_Added_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Added_LayerInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Added {count} layer" |
+* | "other" | "Added {count} layers" |
+*
+*/
+export const history_step_added_layers: ((inputs: History_Step_Added_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Added_LayersInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Added screen \"{name}\"" |
+*
+*/
+export const history_step_added_screen: ((inputs: History_Step_Added_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Added_ScreenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Added token {name}" |
+*
+*/
+export const history_step_added_token: ((inputs: History_Step_Added_TokenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Added_TokenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Arranged layers" |
+*
+*/
+export const history_step_arranged_layers: ((inputs?: History_Step_Arranged_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Arranged_LayersInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed clipping" |
+*
+*/
+export const history_step_changed_clipping: ((inputs?: History_Step_Changed_ClippingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_ClippingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed component" |
+*
+*/
+export const history_step_changed_component: ((inputs?: History_Step_Changed_ComponentInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_ComponentInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed design" |
+*
+*/
+export const history_step_changed_design: ((inputs?: History_Step_Changed_DesignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_DesignInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed fill" |
+*
+*/
+export const history_step_changed_fill: ((inputs?: History_Step_Changed_FillInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_FillInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed icon" |
+*
+*/
+export const history_step_changed_icon: ((inputs?: History_Step_Changed_IconInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_IconInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed layer" |
+*
+*/
+export const history_step_changed_layer: ((inputs?: History_Step_Changed_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_LayerInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Changed {count} layer" |
+* | "other" | "Changed {count} layers" |
+*
+*/
+export const history_step_changed_layers: ((inputs: History_Step_Changed_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_LayersInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed libraries" |
+*
+*/
+export const history_step_changed_libraries: ((inputs?: History_Step_Changed_LibrariesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_LibrariesInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed link" |
+*
+*/
+export const history_step_changed_link: ((inputs?: History_Step_Changed_LinkInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_LinkInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed lock" |
+*
+*/
+export const history_step_changed_lock: ((inputs?: History_Step_Changed_LockInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_LockInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed picture" |
+*
+*/
+export const history_step_changed_picture: ((inputs?: History_Step_Changed_PictureInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_PictureInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed picture fit" |
+*
+*/
+export const history_step_changed_picture_fit: ((inputs?: History_Step_Changed_Picture_FitInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_Picture_FitInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed responsive rules" |
+*
+*/
+export const history_step_changed_responsive_rules: ((inputs?: History_Step_Changed_Responsive_RulesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_Responsive_RulesInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed screen settings" |
+*
+*/
+export const history_step_changed_screen_settings: ((inputs?: History_Step_Changed_Screen_SettingsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_Screen_SettingsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed sizing" |
+*
+*/
+export const history_step_changed_sizing: ((inputs?: History_Step_Changed_SizingInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_SizingInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed stack" |
+*
+*/
+export const history_step_changed_stack: ((inputs?: History_Step_Changed_StackInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_StackInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed style" |
+*
+*/
+export const history_step_changed_style: ((inputs?: History_Step_Changed_StyleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_StyleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed text style" |
+*
+*/
+export const history_step_changed_text_style: ((inputs?: History_Step_Changed_Text_StyleInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_Text_StyleInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed token {name}" |
+*
+*/
+export const history_step_changed_token: ((inputs: History_Step_Changed_TokenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_TokenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed {count} tokens" |
+*
+*/
+export const history_step_changed_tokens: ((inputs: History_Step_Changed_TokensInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_TokensInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Changed visibility" |
+*
+*/
+export const history_step_changed_visibility: ((inputs?: History_Step_Changed_VisibilityInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Changed_VisibilityInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Deleted \"{name}\"" |
+*
+*/
+export const history_step_deleted: ((inputs: History_Step_DeletedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_DeletedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Deleted layer" |
+*
+*/
+export const history_step_deleted_layer: ((inputs?: History_Step_Deleted_LayerInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Deleted_LayerInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Deleted {count} layer" |
+* | "other" | "Deleted {count} layers" |
+*
+*/
+export const history_step_deleted_layers: ((inputs: History_Step_Deleted_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Deleted_LayersInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Deleted screen \"{name}\"" |
+*
+*/
+export const history_step_deleted_screen: ((inputs: History_Step_Deleted_ScreenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Deleted_ScreenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Edited comments" |
+*
+*/
+export const history_step_edited_comments: ((inputs?: History_Step_Edited_CommentsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Edited_CommentsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Edited design" |
+*
+*/
+export const history_step_edited_design: ((inputs?: History_Step_Edited_DesignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Edited_DesignInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Edited form" |
+*
+*/
+export const history_step_edited_form: ((inputs?: History_Step_Edited_FormInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Edited_FormInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Edited form schema" |
+*
+*/
+export const history_step_edited_form_schema: ((inputs?: History_Step_Edited_Form_SchemaInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Edited_Form_SchemaInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Edited guides" |
+*
+*/
+export const history_step_edited_guides: ((inputs?: History_Step_Edited_GuidesInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Edited_GuidesInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Edited {count} layer" |
+* | "other" | "Edited {count} layers" |
+*
+*/
+export const history_step_edited_layers: ((inputs: History_Step_Edited_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Edited_LayersInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Edited text" |
+*
+*/
+export const history_step_edited_text: ((inputs?: History_Step_Edited_TextInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Edited_TextInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Edited {count} texts" |
+*
+*/
+export const history_step_edited_texts: ((inputs: History_Step_Edited_TextsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Edited_TextsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Edited translations" |
+*
+*/
+export const history_step_edited_translations: ((inputs?: History_Step_Edited_TranslationsInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Edited_TranslationsInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Grouped {count} layer" |
+* | "other" | "Grouped {count} layers" |
+*
+*/
+export const history_step_grouped_layers: ((inputs: History_Step_Grouped_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Grouped_LayersInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Moved {count} layer" |
+* | "other" | "Moved {count} layers" |
+*
+*/
+export const history_step_moved_layers: ((inputs: History_Step_Moved_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Moved_LayersInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Opened design" |
+*
+*/
+export const history_step_opened_design: ((inputs?: History_Step_Opened_DesignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Opened_DesignInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Removed token {name}" |
+*
+*/
+export const history_step_removed_token: ((inputs: History_Step_Removed_TokenInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Removed_TokenInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Renamed design" |
+*
+*/
+export const history_step_renamed_design: ((inputs?: History_Step_Renamed_DesignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Renamed_DesignInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Renamed {count} layer" |
+* | "other" | "Renamed {count} layers" |
+*
+*/
+export const history_step_renamed_layers: ((inputs: History_Step_Renamed_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Renamed_LayersInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Renamed to \"{name}\"" |
+*
+*/
+export const history_step_renamed_to: ((inputs: History_Step_Renamed_ToInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Renamed_ToInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Replaced design" |
+*
+*/
+export const history_step_replaced_design: ((inputs?: History_Step_Replaced_DesignInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Replaced_DesignInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Resized {count} layer" |
+* | "other" | "Resized {count} layers" |
+*
+*/
+export const history_step_resized_layers: ((inputs: History_Step_Resized_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Resized_LayersInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | plural | output |
+* | --- | --- |
+* | "one" | "Stacked {count} layer" |
+* | "other" | "Stacked {count} layers" |
+*
+*/
+export const history_step_stacked_layers: ((inputs: History_Step_Stacked_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Stacked_LayersInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Start" |
+*
+*/
+export const history_step_start: ((inputs?: History_Step_StartInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_StartInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Ungrouped layers" |
+*
+*/
+export const history_step_ungrouped_layers: ((inputs?: History_Step_Ungrouped_LayersInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<History_Step_Ungrouped_LayersInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Undo: {label}" |
 *
 */
@@ -14426,6 +14806,59 @@ export type History_RestoredInputs = { time: NonNullable<unknown> };
 export type History_Restored_LabelInputs = { label: NonNullable<unknown> };
 export type History_SnapshotInputs = {};
 export type History_Snapshots_EmptyInputs = {};
+export type History_Step_AddedInputs = { name: NonNullable<unknown> };
+export type History_Step_Added_FrameInputs = { name: NonNullable<unknown> };
+export type History_Step_Added_LayerInputs = {};
+export type History_Step_Added_LayersInputs = { count: NonNullable<unknown> };
+export type History_Step_Added_ScreenInputs = { name: NonNullable<unknown> };
+export type History_Step_Added_TokenInputs = { name: NonNullable<unknown> };
+export type History_Step_Arranged_LayersInputs = {};
+export type History_Step_Changed_ClippingInputs = {};
+export type History_Step_Changed_ComponentInputs = {};
+export type History_Step_Changed_DesignInputs = {};
+export type History_Step_Changed_FillInputs = {};
+export type History_Step_Changed_IconInputs = {};
+export type History_Step_Changed_LayerInputs = {};
+export type History_Step_Changed_LayersInputs = { count: NonNullable<unknown> };
+export type History_Step_Changed_LibrariesInputs = {};
+export type History_Step_Changed_LinkInputs = {};
+export type History_Step_Changed_LockInputs = {};
+export type History_Step_Changed_PictureInputs = {};
+export type History_Step_Changed_Picture_FitInputs = {};
+export type History_Step_Changed_Responsive_RulesInputs = {};
+export type History_Step_Changed_Screen_SettingsInputs = {};
+export type History_Step_Changed_SizingInputs = {};
+export type History_Step_Changed_StackInputs = {};
+export type History_Step_Changed_StyleInputs = {};
+export type History_Step_Changed_Text_StyleInputs = {};
+export type History_Step_Changed_TokenInputs = { name: NonNullable<unknown> };
+export type History_Step_Changed_TokensInputs = { count: NonNullable<unknown> };
+export type History_Step_Changed_VisibilityInputs = {};
+export type History_Step_DeletedInputs = { name: NonNullable<unknown> };
+export type History_Step_Deleted_LayerInputs = {};
+export type History_Step_Deleted_LayersInputs = { count: NonNullable<unknown> };
+export type History_Step_Deleted_ScreenInputs = { name: NonNullable<unknown> };
+export type History_Step_Edited_CommentsInputs = {};
+export type History_Step_Edited_DesignInputs = {};
+export type History_Step_Edited_FormInputs = {};
+export type History_Step_Edited_Form_SchemaInputs = {};
+export type History_Step_Edited_GuidesInputs = {};
+export type History_Step_Edited_LayersInputs = { count: NonNullable<unknown> };
+export type History_Step_Edited_TextInputs = {};
+export type History_Step_Edited_TextsInputs = { count: NonNullable<unknown> };
+export type History_Step_Edited_TranslationsInputs = {};
+export type History_Step_Grouped_LayersInputs = { count: NonNullable<unknown> };
+export type History_Step_Moved_LayersInputs = { count: NonNullable<unknown> };
+export type History_Step_Opened_DesignInputs = {};
+export type History_Step_Removed_TokenInputs = { name: NonNullable<unknown> };
+export type History_Step_Renamed_DesignInputs = {};
+export type History_Step_Renamed_LayersInputs = { count: NonNullable<unknown> };
+export type History_Step_Renamed_ToInputs = { name: NonNullable<unknown> };
+export type History_Step_Replaced_DesignInputs = {};
+export type History_Step_Resized_LayersInputs = { count: NonNullable<unknown> };
+export type History_Step_Stacked_LayersInputs = { count: NonNullable<unknown> };
+export type History_Step_StartInputs = {};
+export type History_Step_Ungrouped_LayersInputs = {};
 export type History_Undo_PrefixInputs = { label: NonNullable<unknown> };
 export type History_Undo_ToInputs = { label: NonNullable<unknown> };
 export type History_UntitledInputs = {};

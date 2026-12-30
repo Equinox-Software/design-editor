@@ -8,6 +8,7 @@ import { computeLayout, updateLayout, type Bounds, type LayoutEntry, type View }
 import type { Guide, SnapKinds } from "./snap.ts";
 import type { DropPlace } from "./structure.ts";
 import { inferActionLabel, type HistoryItem } from "./history.ts";
+import { ENGLISH_STEPS, type StepTexts } from "./step-texts.ts";
 import type { Measurement } from "./measurements.ts";
 import { ownItems } from "./requirements.ts";
 import type { Reference, TrackedItem } from "./tracking.ts";
@@ -36,6 +37,8 @@ interface HistoryStep {
 }
 
 export class Editor {
+  /** Names of the steps in the history. */
+  stepTexts: StepTexts = ENGLISH_STEPS;
   doc: DesignDoc;
   /** Review links open the design without editing tools. */
   readOnly = false;
@@ -134,9 +137,9 @@ export class Editor {
       let actionLabel = label ?? this.pendingLabel;
       if (!actionLabel) {
         try {
-          actionLabel = inferActionLabel(JSON.parse(before) as DesignDoc, this.doc);
+          actionLabel = inferActionLabel(JSON.parse(before) as DesignDoc, this.doc, this.stepTexts);
         } catch {
-          actionLabel = "Edited design";
+          actionLabel = this.stepTexts.editedDesign();
         }
       }
       this.remember({ doc: before, file: this.file, label: actionLabel, time: Date.now() });
@@ -252,7 +255,7 @@ export class Editor {
   history(): HistoryItem[] {
     const applied = this.undoStack;
     const future = [...this.redoStack].reverse();
-    const items: HistoryItem[] = [{ index: 0, label: "Start", time: null, current: applied.length === 0 }];
+    const items: HistoryItem[] = [{ index: 0, label: this.stepTexts.start(), time: null, current: applied.length === 0 }];
     const total = applied.length + future.length;
     for (let index = 1; index <= total; index += 1) {
       const step = index - 1 < applied.length ? applied[index - 1] : future[index - 1 - applied.length];
@@ -301,12 +304,13 @@ export class Editor {
     else {
       let label = opts.label;
       if (!label) {
-        if (opts.file !== undefined && (opts.file?.project !== this.file?.project || opts.file?.path !== this.file?.path)) label = "Opened design";
+        if (opts.file !== undefined && (opts.file?.project !== this.file?.project || opts.file?.path !== this.file?.path))
+          label = this.stepTexts.openedDesign();
         else {
           try {
-            label = inferActionLabel(this.doc, doc);
+            label = inferActionLabel(this.doc, doc, this.stepTexts);
           } catch {
-            label = "Replaced design";
+            label = this.stepTexts.replacedDesign();
           }
         }
       }
