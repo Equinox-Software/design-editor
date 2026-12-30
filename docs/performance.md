@@ -131,7 +131,7 @@ Texts are measured very often, so the code:
 If you change wrapping, check both `wrapText` and `wrapTextSpaced`; they are
 designed to give the same line breaks for the default width function.
 
-### Design checks and viewports (`src/core/checks/checks.ts`, `src/core/geometry/viewport.ts`)
+### Design checks and viewports (`src/core/checks/checks.ts`, `src/core/geometry/adapt-width.ts`)
 
 Design checks inspect every layer for contrast, text fit, small targets,
 layouts that break on other screen sizes, missing tokens and flow issues.
@@ -409,7 +409,7 @@ catch most mistakes earlier: elements below `#world` for each layer (3.3 now), e
 | Panning lags                 | `src/canvas/canvas.ts`                                                                        | Is the canvas walking the whole tree when revision did not change? Is the overlay rebuilt every frame?     |
 | Selecting a layer feels slow | `src/features/inspector/`, `src/core/editing/state.ts`                                        | Inspector rebuild work, `findNode`/`findParent` walks, layout lookups.                                     |
 | Text-heavy files lag         | `src/core/design/text-metrics.ts`, `src/core/geometry/layout.ts`, `src/core/checks/checks.ts` | Line wrapping called repeatedly, hug sizing, duplicate `computeLayout` calls.                              |
-| Checks take long             | `src/core/checks/checks.ts`, `src/core/geometry/viewport.ts`, `src/app/panels/checks.ts`      | Layout passed in once? Line/contrast caches used? Checks deferred during drag?                             |
+| Checks take long             | `src/core/checks/checks.ts`, `src/core/geometry/adapt-width.ts`, `src/app/panels/checks.ts`   | Layout passed in once? Line/contrast caches used? Checks deferred during drag?                             |
 | Panel switches stutter       | `src/features/`, `src/ui/stale.ts`                                                            | Does the panel cache on revision/content? Is the Layers panel windowing long lists?                        |
 | Loading a file is slow       | `src/core/format/`, `src/core/design/text-metrics.ts`                                         | Unnecessary full-tree walks at startup, eager panel renders, JSON snapshots for history.                   |
 

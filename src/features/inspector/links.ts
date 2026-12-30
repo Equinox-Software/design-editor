@@ -1,12 +1,13 @@
 // Where the selected layer leads.
 
 import { flowOf, linksOf, type Outcome, screenOfNode, setLinks } from "../../core/flow/flow.ts";
-import { type DesignNode, findNode } from "../../core/design/model.ts";
+import type { DesignNode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { el } from "../../ui/dom.ts";
 import { section, selectField } from "../../ui/fields.ts";
 import { showGlyph, type Glyph } from "../../ui/glyphs.ts";
 import { m } from "../../paraglide/messages.js";
+import { findNode } from "../../core/design/tree.ts";
 
 export function goToScreen(screen: string, state?: string): void {
   window.dispatchEvent(new CustomEvent("editor:navigate", { detail: { screen, state } }));

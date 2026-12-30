@@ -1,6 +1,6 @@
 // The chat of the agent panel, with the changes an agent suggests.
 
-import { findNode, type DesignDoc } from "../../core/design/model.ts";
+import type { DesignDoc } from "../../core/design/model.ts";
 import { m } from "../../paraglide/messages.js";
 import type { Editor } from "../../core/editing/state.ts";
 import type { ThreadInfo } from "../../api/agents.ts";
@@ -10,6 +10,7 @@ import { CHIP } from "../../ui/classes.ts";
 import { button, el } from "../../ui/dom.ts";
 import { applyAgentChanges, kindLabel, type AgentChange } from "./agent-diff.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
+import { findNode } from "../../core/design/tree.ts";
 
 export interface TagLabel {
   id: string;

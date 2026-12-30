@@ -2,15 +2,18 @@
 // contrast, cut-off text, tiny targets, layouts that break on a phone. Each
 // finding names the layer, so the panel can jump to it. Pure data, no DOM.
 
-import { allTokens, findNode, resolveColor, textOfNode, type DesignDoc, type DesignNode } from "../design/model.ts";
+import { textOfNode, type DesignDoc, type DesignNode } from "../design/model.ts";
 import { computeLayout, type LayoutEntry } from "../geometry/layout.ts";
 import { barriersOn, type BarrierRule } from "./accessibility.ts";
 import { languageName, messagesIn, missingTexts, targetLanguages, textRows } from "../texts/translations.ts";
 import { linkOf, readFlow, screenIdOf, screenStateOf } from "../flow/flow.ts";
 import { colorDistance, contrastRatio, readableColors, readableShade, readableToken, type ColorPair } from "./contrast.ts";
-import { wrapTextSpaced } from "../design/text-metrics.ts";
+import { DEFAULT_LINE_HEIGHT, estimateLines, type CountLines } from "../design/text-metrics.ts";
 import { devices } from "../design/devices.ts";
-import { brokenLayers, fitScreen, viewports, widthFits, type CountLines } from "../geometry/viewport.ts";
+import { fitScreen, viewports } from "../geometry/viewport.ts";
+import { allTokens, resolveColor } from "../design/tokens.ts";
+import { findNode } from "../design/tree.ts";
+import { brokenLayers, widthFits } from "../geometry/width-fits.ts";
 
 export type CheckKind = "Contrast" | "Accessibility" | "Translations" | "Text" | "Layout" | "Targets" | "Viewports" | "Tokens" | "Flow" | "Libraries";
 
@@ -68,7 +71,6 @@ const MIN_CONTRAST_LARGE = 3;
 const MIN_CONTRAST_ICON = 3;
 const MIN_TARGET = 24;
 const MIN_FONT_SIZE = 11;
-const DEFAULT_LINE_HEIGHT = 1.3;
 /** White text on a color stays white: the color behind it changes instead, when that is so much less of a change. */
 const MUCH_CLOSER = 0.3;
 
@@ -133,8 +135,7 @@ export function designChecks(doc: DesignDoc, lines?: CountLines, layout: Map<str
     }
     return resolved;
   };
-  const baseLines: CountLines =
-    lines ?? ((node, width) => wrapTextSpaced(textOfNode(node), width, node.fontSize, node.fontWeight, node.letterSpacing ?? 0).length);
+  const baseLines: CountLines = lines ?? estimateLines;
   const lineCache = new Map<string, Map<number, number>>();
   const countLines: CountLines = (node, width) => {
     let byWidth = lineCache.get(node.id);

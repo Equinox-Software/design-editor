@@ -3,8 +3,9 @@
 // restyles and which components each framework can show. Pure data, no DOM.
 
 import type { DesignDoc, DesignNode } from "../design/model.ts";
-import { resolveColor, walkNodes } from "../design/model.ts";
 import { luminance, parseHex } from "../product/theme.ts";
+import { resolveColor } from "../design/tokens.ts";
+import { walkNodes } from "../design/tree.ts";
 
 export type Framework = "mui" | "egui" | "daisyui";
 

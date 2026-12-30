@@ -1,7 +1,6 @@
 // Tools that tell what is open in the editor and which designs there are.
 
 import { join } from "node:path";
-import { findNode } from "../src/core/design/model.ts";
 import { describeLayers, tasksOf } from "../src/core/flow/agent-tags.ts";
 import { computeLayout } from "../src/core/geometry/layout.ts";
 import { readEditorContext } from "../workspace/agents/editor-context.ts";
@@ -9,6 +8,7 @@ import { projectsRoot } from "../workspace/paths.ts";
 import { listProjects } from "../workspace/projects/projects.ts";
 import { loadDesign } from "./design-source.ts";
 import type { Tool } from "./tool.ts";
+import { findNode } from "../src/core/design/tree.ts";
 
 function age(date: string, now = Date.now()): string {
   const minutes = Math.round((now - Date.parse(date)) / 60_000);

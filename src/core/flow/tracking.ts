@@ -3,9 +3,9 @@
 // Confluence. Pure data, no DOM.
 
 import type { DesignDoc, DesignNode } from "../design/model.ts";
-import { walkNodes } from "../design/model.ts";
 import { DEFAULT_STATE, screenIdOf, screenStateOf } from "./flow.ts";
 import { stepFrame, stepName } from "./stories.ts";
+import { walkNodes } from "../design/tree.ts";
 
 /** "SHOP-12" in Jira, "page:123" or "page:123#R-1" in Confluence. */
 export type Reference = string;

@@ -13,7 +13,8 @@ const window = new Window();
 Object.assign(globalThis, { window, document: window.document });
 
 const { renderCanvas } = await import("../src/canvas/canvas.ts");
-const { createDoc, createNode, resolveColor } = await import("../src/core/design/model.ts");
+const { createDoc, createNode } = await import("../src/core/design/model.ts");
+const { resolveColor } = await import("../src/core/design/tokens.ts");
 const { computeLayout, updateLayout } = await import("../src/core/geometry/layout.ts");
 const { Editor } = await import("../src/core/editing/state.ts");
 const { designChecks } = await import("../src/core/checks/checks.ts");

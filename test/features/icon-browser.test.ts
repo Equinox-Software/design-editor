@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import { join } from "node:path";
-import { createDoc } from "../../src/core/design/model.ts";
-import type { IconRef } from "../../src/core/design/model.ts";
+import { createDoc, type IconRef } from "../../src/core/design/model.ts";
 import { Editor } from "../../src/core/editing/state.ts";
 import { IconCatalog, parseIconSet } from "../../src/core/icons/icons.ts";
 

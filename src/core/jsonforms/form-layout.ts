@@ -2,12 +2,13 @@
 // full-width fields with a label inside and a line below, rows that share the
 // width, groups with a heading. Pure data, no DOM.
 
-import { createNode, type DesignNode, type JsonFormsElement, walkNodes } from "../design/model.ts";
+import { createNode, type DesignNode, type JsonFormsElement } from "../design/model.ts";
 import { CONTENT_LAYERS, controlInfo, isLayoutElement, readElements, stripElements, translate, type FormContext } from "./controls.ts";
 import { COLORS, line, type Options, optionsOf, plainFrame, text } from "./form-parts.ts";
 import { drawButton, drawCollection, drawIcon, drawImage, drawSearchButton } from "./module-parts.ts";
 import { humanize, isObject, resolveScope } from "./schema.ts";
-import { wrapLines } from "../geometry/layout.ts";
+import { walkNodes } from "../design/tree.ts";
+import { wrapLines } from "../geometry/row-wrapping.ts";
 
 const PAGE_PADDING = 24;
 const COLUMN_GAP = 19;

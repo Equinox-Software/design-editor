@@ -1,12 +1,14 @@
 // Copy and paste of layers as .slate text, so they also travel between files,
 // browser tabs and a text editor. Pure data, no DOM.
 
-import type { DesignDoc, DesignNode } from "../design/model.ts";
-import { allTokens, cloneNode, createNode, findNode, insertNode, walkNodes } from "../design/model.ts";
+import { type DesignDoc, type DesignNode, createNode } from "../design/model.ts";
 import { parseDesign } from "../format/parse.ts";
 import { serializeDesign } from "../format/serialize.ts";
-import { boundsOf, computeLayout } from "../geometry/layout.ts";
+import { computeLayout } from "../geometry/layout.ts";
 import { topMostIds } from "./structure.ts";
+import { allTokens } from "../design/tokens.ts";
+import { cloneNode, findNode, insertNode, walkNodes } from "../design/tree.ts";
+import { boundsOf } from "../geometry/box.ts";
 
 const PASTE_OFFSET = 16;
 

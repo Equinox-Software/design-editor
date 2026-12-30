@@ -1,10 +1,11 @@
 // Edits of the layer tree that keep layers where they are on the canvas:
 // grouping, moving into another frame, even spacing. Pure data, no DOM.
 
-import type { DesignDoc, DesignNode } from "../design/model.ts";
-import { createNode, findNode, findParent, insertNode, removeNode, siblingsOf, walkNodes } from "../design/model.ts";
+import { type DesignDoc, type DesignNode, createNode } from "../design/model.ts";
 import { isFormField } from "../jsonforms/controls.ts";
-import { boundsOf, computeLayout, type LayoutEntry } from "../geometry/layout.ts";
+import { computeLayout, type LayoutEntry } from "../geometry/layout.ts";
+import { findNode, findParent, insertNode, removeNode, siblingsOf, walkNodes } from "../design/tree.ts";
+import { boundsOf } from "../geometry/box.ts";
 
 /** Drops ids whose ancestor is in the list as well. */
 export function topMostIds(doc: DesignDoc, ids: Iterable<string>): string[] {

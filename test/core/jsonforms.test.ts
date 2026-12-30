@@ -14,8 +14,7 @@ import {
 } from "../../src/core/jsonforms/bundle.ts";
 import { humanize, propertyScopes, resolveScope, scopeInfo } from "../../src/core/jsonforms/schema.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
-import type { DesignDoc, DesignNode, JsonFormsElement } from "../../src/core/design/model.ts";
-import { createNode } from "../../src/core/design/model.ts";
+import { type DesignDoc, type DesignNode, type JsonFormsElement, createNode } from "../../src/core/design/model.ts";
 
 const samples = join(import.meta.dir, "../..", "samples");
 const dataSchema: unknown = JSON.parse(readFileSync(join(samples, "search-form.data.json"), "utf8"));

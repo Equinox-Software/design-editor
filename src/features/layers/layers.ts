@@ -3,12 +3,13 @@
 import { linksOf } from "../../core/flow/flow.ts";
 import { m } from "../../paraglide/messages.js";
 import type { ListedLayer } from "../../core/editing/layer-drop.ts";
-import { type DesignNode, findNode, walkNodes } from "../../core/design/model.ts";
+import type { DesignNode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { el } from "../../ui/dom.ts";
 import { glyph, glyphButton } from "../../ui/glyphs.ts";
 import { layerShape } from "../../ui/layer-shape.ts";
 import { selectionKey, stale } from "../../ui/stale.ts";
+import { findNode, walkNodes } from "../../core/design/tree.ts";
 
 const collapsed = new Set<string>();
 /** Bumped when a layer is collapsed or expanded. */

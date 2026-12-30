@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { allTokens, imageOf, resolveColor } from "../../src/core/design/model.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { mastersOf } from "../../src/core/components/instances.ts";
 import { parseWithLibraries, resolveLibraryPath } from "../../src/core/format/library.ts";
 import { designChecks } from "../../src/core/checks/checks.ts";
+import { allTokens, resolveColor } from "../../src/core/design/tokens.ts";
+import { imageOf } from "../../src/core/design/image-embed.ts";
 
 const PICTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z0i8AAAAASUVORK5CYII=";
 

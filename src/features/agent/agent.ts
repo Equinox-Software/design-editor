@@ -3,12 +3,12 @@
 
 import { applyCheckFix, designChecks } from "../../core/checks/checks.ts";
 import { m } from "../../paraglide/messages.js";
-import type { DesignDoc, DesignNode } from "../../core/design/model.ts";
-import { cloneNode, createNode, findNode, findParent, insertNode, removeNode, textOfNode, walkNodes } from "../../core/design/model.ts";
+import { type DesignDoc, type DesignNode, createNode, textOfNode } from "../../core/design/model.ts";
 import { addScreen, addScreenState, rootFrameOf, screenIdOf } from "../../core/flow/flow.ts";
 import { iconLabel, iconName, parseIconRef } from "../../core/icons/icons.ts";
 import { muiIcon } from "../../core/icons/mui-icons.ts";
-import { horizontalRule, verticalRule } from "../../core/geometry/viewport.ts";
+import { cloneNode, findNode, findParent, insertNode, removeNode, walkNodes } from "../../core/design/tree.ts";
+import { horizontalRule, verticalRule } from "../../core/geometry/resize-rules.ts";
 
 export interface AgentResult {
   reply: string;

@@ -1,12 +1,12 @@
 // The design tokens of the design.
 
-import { walkNodes } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { m } from "../../paraglide/messages.js";
 import { el } from "../../ui/dom.ts";
 import { emptyState } from "../../ui/empty.ts";
 import { hexOr, iconButton } from "../../ui/fields.ts";
 import { stale } from "../../ui/stale.ts";
+import { walkNodes } from "../../core/design/tree.ts";
 
 export function renderTokens(editor: Editor, container: HTMLElement): void {
   if (!stale(container, JSON.stringify([editor.doc.tokens, editor.doc.library?.tokens]), editor)) return;

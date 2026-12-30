@@ -2,8 +2,8 @@
 
 import { screenToWorld } from "../../canvas/canvas.ts";
 import { pickLayer } from "../../canvas/pick-layer.ts";
-import { hitTest } from "../../core/geometry/layout.ts";
 import type { Editor } from "../../core/editing/state.ts";
+import { hitTest } from "../../core/geometry/hit-test.ts";
 
 export function attachHover(editor: Editor, viewport: HTMLElement, paint: () => void): void {
   let frame = 0;

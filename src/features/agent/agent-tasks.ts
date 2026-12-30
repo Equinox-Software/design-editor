@@ -1,11 +1,11 @@
 // The tasks left on layers for a coding agent.
 
 import { describeLayers, tasksOf } from "../../core/flow/agent-tags.ts";
-import { findNode } from "../../core/design/model.ts";
 import { m } from "../../paraglide/messages.js";
 import type { Editor } from "../../core/editing/state.ts";
 import { button, el } from "../../ui/dom.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
+import { findNode } from "../../core/design/tree.ts";
 
 export interface TaskHost {
   copy(text: string, what: string): void;

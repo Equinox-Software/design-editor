@@ -11,7 +11,8 @@ import { formContext } from "../../src/core/jsonforms/controls.ts";
 import { moduleIcon } from "../../src/core/jsonforms/module-parts.ts";
 import { importJsonForms, refreshLabelNode, relabelElement } from "../../src/core/jsonforms/nodes.ts";
 import { adoptCanvasEdits, bindPage, leadsTo, pageAt, redrawModuleElement, refreshUiModule } from "../../src/core/jsonforms/ui-module.ts";
-import { createNode, type DesignDoc, type DesignNode, type JsonFormsElement, walkNodes } from "../../src/core/design/model.ts";
+import { createNode, type DesignDoc, type DesignNode, type JsonFormsElement } from "../../src/core/design/model.ts";
+import { walkNodes } from "../../src/core/design/tree.ts";
 
 interface ModuleFile {
   formatVersion: number;

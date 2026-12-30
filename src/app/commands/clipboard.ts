@@ -4,11 +4,11 @@ import { importImageFile } from "../../canvas/image-import.ts";
 import type { Point } from "../../canvas/pointer.ts";
 import { pasteIntoEditor } from "../../canvas/actions.ts";
 import { copyLayers } from "../../core/editing/clipboard.ts";
-import { findNode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { copyStyle, pasteStyle, type NodeStyle } from "../../core/editing/style-clipboard.ts";
 import { toast } from "../base/toast.ts";
 import { m } from "../base/i18n.ts";
+import { findNode } from "../../core/design/tree.ts";
 
 export interface Clipboard {
   copySelection(): void;

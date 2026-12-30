@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createDoc, createNode } from "../../src/core/design/model.ts";
-import type { DesignNode } from "../../src/core/design/model.ts";
+import { createDoc, createNode, type DesignNode } from "../../src/core/design/model.ts";
 import { estimateTextWidth, renderLayersImage, renderMockImage, wrapText } from "../../src/exchange/image/export-image.ts";
 import { icons } from "../../src/core/icons/icons.ts";
 

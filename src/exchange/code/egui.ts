@@ -2,8 +2,9 @@
 // module with one function per screen; import parses the common egui builder
 // calls back into frames and widgets. Pure data in, pure text out - no DOM.
 
-import { childPositions } from "../../core/geometry/layout.ts";
-import { createDoc, createNode, resolveColor, textOfNode, type DesignDoc, type DesignNode, type StackLayout } from "../../core/design/model.ts";
+import { createDoc, createNode, textOfNode, type DesignDoc, type DesignNode, type StackLayout } from "../../core/design/model.ts";
+import { resolveColor } from "../../core/design/tokens.ts";
+import { childPositions } from "../../core/geometry/stack-layout.ts";
 
 const RUST_KEYWORDS = new Set([
   "as",

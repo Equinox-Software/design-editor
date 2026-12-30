@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { createDoc, createNode, resolveColor } from "../../src/core/design/model.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
 import { colorUsage, componentUsage, elementUsage, pathTo, usageSummary } from "../../src/exchange/diagrams/overview.ts";
+import { resolveColor } from "../../src/core/design/tokens.ts";
 
 function sample() {
   const title = createNode("text", { name: "Title", text: "Hello", textColor: "@ink" });

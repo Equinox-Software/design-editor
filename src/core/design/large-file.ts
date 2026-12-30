@@ -1,7 +1,8 @@
 // Size figures for large designs, so the editor can offer calm safeguards
 // before a big file makes every edit feel heavy. Pure data, no DOM.
 
-import { walkNodes, type DesignDoc } from "./model.ts";
+import type { DesignDoc } from "./model.ts";
+import { walkNodes } from "./tree.ts";
 
 /** From this many layers on, the editor offers a dismissible large-design notice. */
 export const LARGE_DESIGN_LAYERS = 1200;

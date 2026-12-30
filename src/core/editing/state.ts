@@ -2,9 +2,8 @@
 // snapshot-based undo/redo. Everything else subscribes to it.
 
 import type { Comment, DesignDoc } from "../design/model.ts";
-import { walkNodes } from "../design/model.ts";
 import { followMasters, hasComponents, snapshotComponents, type ComponentsBefore } from "../components/instances.ts";
-import { computeLayout, updateLayout, type Bounds, type LayoutEntry, type View } from "../geometry/layout.ts";
+import { computeLayout, updateLayout, type LayoutEntry } from "../geometry/layout.ts";
 import type { Guide, SnapKinds } from "../geometry/snap.ts";
 import type { DropPlace } from "./structure.ts";
 import { inferActionLabel, type HistoryItem } from "./history.ts";
@@ -13,6 +12,9 @@ import type { Measurement } from "../geometry/measurements.ts";
 import { ownItems } from "../flow/requirements.ts";
 import type { Reference, TrackedItem } from "../flow/tracking.ts";
 import type { Look } from "../components/looks.ts";
+import { walkNodes } from "../design/tree.ts";
+import type { Bounds } from "../geometry/box.ts";
+import type { View } from "../geometry/camera.ts";
 
 export type Tool = "select" | "hand" | "frame" | "rect" | "ellipse" | "text" | "icon" | "image" | "comment" | "link" | "tag";
 

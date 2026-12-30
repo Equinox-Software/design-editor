@@ -5,10 +5,6 @@
 import { createComponentLayer } from "../components/component-layers.ts";
 import {
   createNode,
-  findNode,
-  findParent,
-  insertNode,
-  removeNode,
   type Border,
   type BoxShadow,
   type ComponentProperty,
@@ -28,6 +24,7 @@ import { type ComponentObstacle, componentObstacle, freeComponentName } from "..
 import { COMPONENTS, type ComponentId } from "../components/components.ts";
 import { DEFAULT_ICON, parseIconRef } from "../icons/icons.ts";
 import { isMuiVariant, MUI_VARIANTS, muiIcon } from "../icons/mui-icons.ts";
+import { findNode, findParent, insertNode, removeNode } from "../design/tree.ts";
 
 const NODE_TYPES: NodeType[] = ["frame", "rect", "ellipse", "text", "icon", "image"];
 const COMPONENT_IDS = new Set<string>(COMPONENTS);

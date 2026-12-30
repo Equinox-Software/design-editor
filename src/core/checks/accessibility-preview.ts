@@ -5,7 +5,8 @@
 import { componentOf } from "../components/components.ts";
 import { linkOf } from "../flow/flow.ts";
 import { computeLayout, type LayoutEntry } from "../geometry/layout.ts";
-import { textOfNode, walkNodes, type DesignDoc, type DesignNode } from "../design/model.ts";
+import { textOfNode, type DesignDoc, type DesignNode } from "../design/model.ts";
+import { walkNodes } from "../design/tree.ts";
 
 export type FocusRole = "link" | "button" | "field" | "control";
 

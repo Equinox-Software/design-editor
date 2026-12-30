@@ -1,7 +1,6 @@
 // Draws a form as layers, and keeps them in step with their schema.
 
-import { wrapLines } from "../geometry/layout.ts";
-import { createDoc, createNode, findParent, type DesignDoc, type DesignNode, type JsonFormsElement } from "../design/model.ts";
+import { createDoc, createNode, type DesignDoc, type DesignNode, type JsonFormsElement } from "../design/model.ts";
 import { drawFormControl, isFormControl } from "./form-layout.ts";
 import {
   controlInfo,
@@ -16,6 +15,8 @@ import {
 } from "./controls.ts";
 import { isObject } from "./schema.ts";
 import { importUiModule, isUiModule } from "./ui-module.ts";
+import { wrapLines } from "../geometry/row-wrapping.ts";
+import { findParent } from "../design/tree.ts";
 
 function textNode(name: string, text: string, x: number, y: number, w: number, h: number, style: Partial<DesignNode> = {}): DesignNode {
   return createNode("text", { name, text, x, y, w, h, fill: "none", ...style });

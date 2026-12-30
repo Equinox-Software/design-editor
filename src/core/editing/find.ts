@@ -2,8 +2,8 @@
 // Pure data, no DOM.
 
 import type { DesignDoc, DesignNode } from "../design/model.ts";
-import { findNode, walkNodes } from "../design/model.ts";
 import { instanceAround } from "../components/instances.ts";
+import { findNode, walkNodes } from "../design/tree.ts";
 
 export type FindKind = "text" | "name" | "color" | "fontSize";
 

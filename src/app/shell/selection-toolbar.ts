@@ -1,13 +1,13 @@
 // A small floating bar beside a multi-selection with the actions used most.
 
 import { worldToScreen } from "../../canvas/canvas.ts";
-import { boundsOf } from "../../core/geometry/layout.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { distributeLayers } from "../../core/editing/structure.ts";
 import { el } from "../../ui/dom.ts";
 import { glyphButton, type Glyph } from "../../ui/glyphs.ts";
 import { align } from "../../features/inspector/selection.ts";
 import { m } from "../base/i18n.ts";
+import { boundsOf } from "../../core/geometry/box.ts";
 
 const ALIGN_MODES: Array<["left" | "hcenter" | "right" | "top" | "vcenter" | "bottom", Glyph, () => string]> = [
   ["left", "align-left", () => m.align_left()],

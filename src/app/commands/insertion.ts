@@ -2,7 +2,7 @@
 
 import { componentLabel, type ComponentId } from "../../core/components/components.ts";
 import { iconName, icons } from "../../core/icons/icons.ts";
-import { createNode, findNode, type DesignNode, type IconRef } from "../../core/design/model.ts";
+import { createNode, type DesignNode, type IconRef } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { dropPlace, moveInto } from "../../core/editing/structure.ts";
 import { importSvgIntoDoc, parseSvgLayers } from "../../exchange/image/svg-import.ts";
@@ -13,6 +13,7 @@ import { $ } from "../base/page.ts";
 import { toast } from "../base/toast.ts";
 import type { Views } from "../shell/views.ts";
 import { m } from "../base/i18n.ts";
+import { findNode } from "../../core/design/tree.ts";
 
 export interface Insertion {
   /** Adds a copy of a component of the design. */

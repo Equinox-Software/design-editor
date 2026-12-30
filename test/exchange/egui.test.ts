@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { exportEgui, hexColor, importEgui, rustString, snakeCase } from "../../src/exchange/code/egui.ts";
-import { createDoc, createNode, walkNodes, type DesignDoc, type DesignNode } from "../../src/core/design/model.ts";
+import { createDoc, createNode, type DesignDoc, type DesignNode } from "../../src/core/design/model.ts";
+import { walkNodes } from "../../src/core/design/tree.ts";
 
 function sampleDoc(): DesignDoc {
   const doc = createDoc('Shop "Pro"');

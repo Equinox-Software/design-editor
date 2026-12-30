@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { boundsOf, childPositions, computeLayout, fitView, hitTest, updateLayout } from "../../src/core/geometry/layout.ts";
+import { computeLayout, updateLayout } from "../../src/core/geometry/layout.ts";
 import { createDoc, createNode, type DesignDoc, type DesignNode } from "../../src/core/design/model.ts";
+import { boundsOf } from "../../src/core/geometry/box.ts";
+import { childPositions } from "../../src/core/geometry/stack-layout.ts";
+import { fitView } from "../../src/core/geometry/camera.ts";
+import { hitTest } from "../../src/core/geometry/hit-test.ts";
 
 function docWith(...nodes: DesignNode[]): DesignDoc {
   const doc = createDoc("layout");

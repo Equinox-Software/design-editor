@@ -1,5 +1,10 @@
 // Rough text metrics shared by the layout, checks, preview and image export.
 
+import { type DesignNode, textOfNode } from "./model.ts";
+
+/** Height of a line of text in its own font size, unless the layer says otherwise. */
+export const DEFAULT_LINE_HEIGHT = 1.3;
+
 /** Per-code-unit widths for ASCII; other code points use the 0.55 em fallback. */
 const ASCII_WIDTHS = new Float64Array(128);
 for (let code = 0; code < 128; code += 1) {
@@ -141,3 +146,9 @@ export function wrapTextSpaced(text: string, maxWidth: number, fontSize: number,
   }
   return lines;
 }
+
+/** Number of lines a text takes at a width. */
+export type CountLines = (node: DesignNode, width: number) => number;
+
+export const estimateLines: CountLines = (node, width) =>
+  wrapTextSpaced(textOfNode(node), width, node.fontSize, node.fontWeight, node.letterSpacing ?? 0).length;

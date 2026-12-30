@@ -1,8 +1,9 @@
 // What a design has to do, for an agent: written in the design or tracked in
 // Jira and Confluence, and which layers cover it.
 
+import { findNode, walkNodes } from "../src/core/design/tree.ts";
 import { isAbsolute, relative, resolve, sep } from "node:path";
-import { type DesignDoc, type DesignNode, findNode, walkNodes } from "../src/core/design/model.ts";
+import type { DesignDoc, DesignNode } from "../src/core/design/model.ts";
 import { addRequirements, isOwnRequirement, linkable, ownItems } from "../src/core/flow/requirements.ts";
 import { addReference, coverageOf, groupItems, isReference, parseSource, removeReference, sourceText, type TrackedItem } from "../src/core/flow/tracking.ts";
 import { AtlassianClient } from "../workspace/atlassian/client.ts";

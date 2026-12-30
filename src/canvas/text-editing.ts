@@ -1,7 +1,7 @@
 // Editing texts and screen titles in place.
 
+import { findNode } from "../core/design/tree.ts";
 import { instanceAround } from "../core/components/instances.ts";
-import { findNode } from "../core/design/model.ts";
 import type { Editor } from "../core/editing/state.ts";
 import { relabelElement } from "../core/jsonforms/nodes.ts";
 

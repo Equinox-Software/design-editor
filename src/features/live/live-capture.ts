@@ -2,11 +2,12 @@
 // the page and only measures; `screenFromCapture` runs in the editor, where a
 // capture of another origin is untrusted data and is checked value by value.
 
-import type { BoxShadow, DesignDoc, DesignNode } from "../../core/design/model.ts";
-import { createNode, IMAGE_URL, walkNodes } from "../../core/design/model.ts";
+import { type BoxShadow, type DesignDoc, type DesignNode, createNode } from "../../core/design/model.ts";
 import type { CapturedLayer, PageCapture } from "../../shared/live-protocol.ts";
 import { estimateTextWidth } from "../../core/design/text-metrics.ts";
 import { placeBeside } from "../../core/editing/compare.ts";
+import { IMAGE_URL } from "../../core/design/image-embed.ts";
+import { walkNodes } from "../../core/design/tree.ts";
 
 const MAX_LAYERS = 4000;
 const MAX_HEIGHT = 12_000;

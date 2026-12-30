@@ -6,7 +6,6 @@ import { m } from "../../paraglide/messages.js";
 import { getLocale } from "../../paraglide/runtime.js";
 import { button, el } from "../../ui/dom.ts";
 import type { Editor } from "../../core/editing/state.ts";
-import { findNode } from "../../core/design/model.ts";
 import { describeLayers, resolveMentions } from "../../core/flow/agent-tags.ts";
 import { runAgent, STARTER_PROMPTS } from "./agent.ts";
 import { createAgentChat, type ChatMessage, type TagLabel } from "./agent-chat.ts";
@@ -15,6 +14,7 @@ import { createAgentHistory, type RecordAgentInput } from "./agent-history.ts";
 import { createTaskList } from "./agent-tasks.ts";
 import { createAgentThreads, type ThreadHost } from "./agent-threads.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
+import { findNode } from "../../core/design/tree.ts";
 
 export interface AgentElements {
   panel: HTMLElement;

@@ -13,12 +13,13 @@ import {
   frameworkLabel,
 } from "../../core/components/components.ts";
 import { mastersOf } from "../../core/components/instances.ts";
-import { createDoc, createNode, type DesignNode, findNode } from "../../core/design/model.ts";
+import { createDoc, createNode, type DesignNode } from "../../core/design/model.ts";
 import { icons } from "../../core/icons/icons.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { m } from "../../paraglide/messages.js";
 import { button, el } from "../../ui/dom.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
+import { findNode } from "../../core/design/tree.ts";
 
 export interface ComponentHooks {
   jump(id: string): void;

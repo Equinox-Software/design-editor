@@ -1,7 +1,6 @@
 // The keyboard on the canvas: one line of the tables below per shortcut.
 
 import { linkOf } from "../core/flow/flow.ts";
-import { findNode, findParent, siblingsOf } from "../core/design/model.ts";
 import type { Editor, Tool } from "../core/editing/state.ts";
 import type { Toast } from "../ui/alert.ts";
 import {
@@ -18,6 +17,7 @@ import {
 import type { PointerInput } from "./pointer-input.ts";
 import { enterTextEdit } from "./text-editing.ts";
 import { m } from "../paraglide/messages.js";
+import { findNode, findParent, siblingsOf } from "../core/design/tree.ts";
 
 export interface KeyboardHooks {
   focusAgent(): void;

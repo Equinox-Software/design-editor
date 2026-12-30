@@ -2,13 +2,14 @@
 
 import { pasteLayers } from "../core/editing/clipboard.ts";
 import { computeLayout } from "../core/geometry/layout.ts";
-import { cloneNode, type DesignDoc, type DesignNode, findNode, findParent, insertNode, removeNode, siblingsOf } from "../core/design/model.ts";
+import type { DesignDoc, DesignNode } from "../core/design/model.ts";
 import type { Editor } from "../core/editing/state.ts";
 import { dropPlace, groupLayers, hideOthers, moveInto, setLayersLocked, showAllLayers, ungroupLayer } from "../core/editing/structure.ts";
 import { screenToWorld } from "./canvas.ts";
 import { rootsOf } from "./drags/drag.ts";
 import type { Point } from "./pointer.ts";
 import { m } from "../paraglide/messages.js";
+import { cloneNode, findNode, findParent, insertNode, removeNode, siblingsOf } from "../core/design/tree.ts";
 
 /** Zooms keeping the world point under (screenX, screenY) fixed. */
 export function zoomAt(editor: Editor, factor: number, screenX: number, screenY: number): void {

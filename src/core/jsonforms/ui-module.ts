@@ -3,12 +3,13 @@
 // is a screen of the design, and the routes are links between the screens.
 
 import { NAVIGATION_LAYER, screenIdOf } from "../flow/flow.ts";
-import { createDoc, createNode, type DesignDoc, type DesignNode, type JsonFormsElement, walkNodes } from "../design/model.ts";
+import { createDoc, createNode, type DesignDoc, type DesignNode, type JsonFormsElement } from "../design/model.ts";
 import { CONTENT_LAYERS, contentOf, type FormContext, isModulePage, type Messages, readElements, stripElements, translate } from "./controls.ts";
 import { drawElement, drawFormControl } from "./form-layout.ts";
 import { COLORS, optionsOf, wrappedText } from "./form-parts.ts";
 import { moduleIcon, SEARCH_LAYER } from "./module-parts.ts";
 import { isObject } from "./schema.ts";
+import { walkNodes } from "../design/tree.ts";
 
 /** The version modules are written in when nothing else is known. */
 const FORMAT_VERSION = 1;

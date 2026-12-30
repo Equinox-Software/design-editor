@@ -1,8 +1,9 @@
 // The requirements written in the design itself, next to the ones Jira and
 // Confluence keep (see tracking.ts). Layers refer to both in the same way.
 
-import { type DesignDoc, type Requirement, walkNodes } from "../design/model.ts";
+import type { DesignDoc, Requirement } from "../design/model.ts";
 import { type Reference, removeReference, type TrackedItem } from "./tracking.ts";
+import { walkNodes } from "../design/tree.ts";
 
 const OWN_ID = /^R-(\d+)$/;
 const GROUP = "group:";

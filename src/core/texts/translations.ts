@@ -6,8 +6,9 @@ import { LANGUAGE, messagesToJson, messagesToProperties, type Messages } from ".
 import { formContext } from "../jsonforms/controls.ts";
 import { refreshControlNode, refreshLabelNode } from "../jsonforms/nodes.ts";
 import { redrawModuleElement, refreshUiModule } from "../jsonforms/ui-module.ts";
-import { textOfNode, walkNodes, type DesignDoc, type DesignNode } from "../design/model.ts";
+import { textOfNode, type DesignDoc, type DesignNode } from "../design/model.ts";
 import { screenIdOf } from "../flow/flow.ts";
+import { walkNodes } from "../design/tree.ts";
 
 const DEFAULT_LANGUAGE = "en";
 

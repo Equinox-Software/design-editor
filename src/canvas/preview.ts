@@ -17,18 +17,9 @@ import { glyphButton } from "../ui/glyphs.ts";
 import { viewportName } from "../ui/device-names.ts";
 import { createMenu } from "../ui/menu.ts";
 import { findStory, stepAt, stepFrame, stepName, type StoryGap, storyGaps, wayThrough } from "../core/flow/stories.ts";
-import { wrapText, wrapTextSpaced } from "../core/design/text-metrics.ts";
-import {
-  brokenLayers,
-  CUSTOM_WIDTH,
-  customViewport,
-  fitScreen,
-  viewports,
-  type CountLines,
-  type Size,
-  type ViewportId,
-  type ViewportPreset,
-} from "../core/geometry/viewport.ts";
+import { wrapText, wrapTextSpaced, type CountLines } from "../core/design/text-metrics.ts";
+import { CUSTOM_WIDTH, customViewport, fitScreen, viewports, type Size, type ViewportId, type ViewportPreset } from "../core/geometry/viewport.ts";
+import { brokenLayers } from "../core/geometry/width-fits.ts";
 
 /** What the preview shows: a frame, how it got there, and the viewport. */
 export class PreviewSession {

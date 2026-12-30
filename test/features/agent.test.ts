@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { runAgent } from "../../src/features/agent/agent.ts";
-import type { DesignDoc } from "../../src/core/design/model.ts";
-import { createDoc, createNode, findNode } from "../../src/core/design/model.ts";
+import { type DesignDoc, createDoc, createNode } from "../../src/core/design/model.ts";
+import { findNode } from "../../src/core/design/tree.ts";
 
 /** frame1 (100,100 300x200) containing rect1 (20,20 100x60), plus text1 (500,180 120x32). */
 function sampleDoc(): DesignDoc {

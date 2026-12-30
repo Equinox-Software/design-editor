@@ -1,9 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { createDoc, createNode, findNode } from "../../src/core/design/model.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
 import { createInstance, mastersOf } from "../../src/core/components/instances.ts";
 import { svgDataUrl } from "../../src/exchange/image/svg-import.ts";
 import { Editor } from "../../src/core/editing/state.ts";
+import { findNode } from "../../src/core/design/tree.ts";
 
 const window = new Window();
 (globalThis as unknown as { document: Document }).document = window.document;

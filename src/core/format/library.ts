@@ -3,8 +3,8 @@
 // reader, so it works on the project API and in tests.
 
 import type { DesignDoc, DesignNode, LibraryData } from "../design/model.ts";
-import { walkNodes } from "../design/model.ts";
 import { parseDesign } from "./parse.ts";
+import { walkNodes } from "../design/tree.ts";
 
 export type LibraryRead = (relativePath: string) => Promise<string | null>;
 

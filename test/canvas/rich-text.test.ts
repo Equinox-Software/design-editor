@@ -2,10 +2,11 @@ import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
-import { computeLayout, hugHeight, hugWidth } from "../../src/core/geometry/layout.ts";
+import { computeLayout } from "../../src/core/geometry/layout.ts";
 import { createDoc, createNode, textOfNode } from "../../src/core/design/model.ts";
 import { designChecks } from "../../src/core/checks/checks.ts";
 import { renderMockImage } from "../../src/exchange/image/export-image.ts";
+import { hugHeight, hugWidth } from "../../src/core/geometry/sizing.ts";
 
 function setupDom(): Document {
   const window = new Window();

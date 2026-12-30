@@ -6,9 +6,9 @@
 // Every part of a copy names the layer of the main version it stands for
 // (`part`), so a change is recognized as the copy's own by comparing both.
 
-import type { ComponentProperty, DesignDoc, DesignNode } from "../design/model.ts";
-import { nextId, walkNodes } from "../design/model.ts";
+import { type ComponentProperty, type DesignDoc, type DesignNode, nextId } from "../design/model.ts";
 import { resizeNode } from "../geometry/viewport.ts";
+import { walkNodes } from "../design/tree.ts";
 
 /** What a copy may set differently on any of its layers. */
 export const OVERRIDABLE = [

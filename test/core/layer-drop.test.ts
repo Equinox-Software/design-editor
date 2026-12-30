@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { canDrag, layerDropAt, type ListedLayer } from "../../src/core/editing/layer-drop.ts";
 import { createInstance } from "../../src/core/components/instances.ts";
 import { moveInto } from "../../src/core/editing/structure.ts";
-import { createDoc, createNode, findNode, type DesignNode } from "../../src/core/design/model.ts";
+import { createDoc, createNode, type DesignNode } from "../../src/core/design/model.ts";
+import { findNode } from "../../src/core/design/tree.ts";
 
 // Listed from the top: Home > [Title, Card > [Price, Name], Back]
 function setup() {

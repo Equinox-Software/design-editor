@@ -15,7 +15,7 @@ import type { MenuContext } from "../../canvas/pointer-input.ts";
 import { addText } from "../../canvas/tools.ts";
 import { addScreen } from "../../core/flow/flow.ts";
 import { componentObstacle, mastersOf } from "../../core/components/instances.ts";
-import { type DesignNode, findNode, findParent, siblingsOf } from "../../core/design/model.ts";
+import type { DesignNode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { similarLayers } from "../../core/editing/structure.ts";
 import type { MenuItem } from "../../ui/menu.ts";
@@ -24,6 +24,7 @@ import type { Actions } from "./actions.ts";
 import { m } from "../base/i18n.ts";
 import { isInView } from "../base/page.ts";
 import { toast } from "../base/toast.ts";
+import { findNode, findParent, siblingsOf } from "../../core/design/tree.ts";
 
 const MOST_LAYERS_BELOW = 4;
 

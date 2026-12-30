@@ -1,11 +1,12 @@
 // The selected text.
 
-import { DEFAULT_TEXT, type DesignNode, resolveColor } from "../../core/design/model.ts";
+import { DEFAULT_TEXT, type DesignNode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { el } from "../../ui/dom.ts";
 import { colorField, ghostButton, hexOr, inRange, numberField, section, segmented, selectField, stepInput, textField } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";
 import { m } from "../../paraglide/messages.js";
+import { resolveColor } from "../../core/design/tokens.ts";
 
 /** Font, color and alignment of the selected text. */
 export function renderTextInspector(editor: Editor, container: HTMLElement, node: DesignNode): void {

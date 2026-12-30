@@ -7,10 +7,11 @@ import { parseJava } from "../../codebase/java/parse/parser.ts";
 import { arrangeScreens } from "../../codebase/arrange.ts";
 import { schemaFor } from "../../codebase/forms.ts";
 import { Codebase } from "../../codebase/scan.ts";
-import { createNode, walkNodes, type DesignNode } from "../../src/core/design/model.ts";
+import { createNode, type DesignNode } from "../../src/core/design/model.ts";
 import { mergeMessageFiles, parseProperties } from "../../src/core/format/i18n.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
+import { walkNodes } from "../../src/core/design/tree.ts";
 
 // Reading a codebase starts git, which takes its time beside other tests.
 setDefaultTimeout(30_000);

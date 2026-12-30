@@ -5,7 +5,7 @@ import { createComponent } from "../../canvas/component-actions.ts";
 import type { Framework } from "../../core/components/components.ts";
 import { icons } from "../../core/icons/icons.ts";
 import { componentObstacle } from "../../core/components/instances.ts";
-import { type DesignNode, findNode } from "../../core/design/model.ts";
+import type { DesignNode } from "../../core/design/model.ts";
 import { centeringParent, centerInParent } from "../../core/geometry/snap.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { CARD_NAME, CARD_TITLE } from "../../ui/classes.ts";
@@ -29,6 +29,7 @@ import { renderSizingInspector } from "./sizing.ts";
 import { renderTextInspector } from "./text.ts";
 import { trackingField } from "./tracking-field.ts";
 import { m } from "../../paraglide/messages.js";
+import { findNode } from "../../core/design/tree.ts";
 
 const LAYER_TYPES: Record<DesignNode["type"], () => string> = {
   frame: m.inspector_type_frame,

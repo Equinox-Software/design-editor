@@ -1,10 +1,11 @@
+import { findNode, walkNodes } from "../../src/core/design/tree.ts";
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import { describeLayers, layerPath, resolveMentions, tasksOf } from "../../src/core/flow/agent-tags.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { computeLayout } from "../../src/core/geometry/layout.ts";
-import { findNode, walkNodes, type DesignDoc, type DesignNode } from "../../src/core/design/model.ts";
+import type { DesignDoc, DesignNode } from "../../src/core/design/model.ts";
 import { Editor } from "../../src/core/editing/state.ts";
 import { finishTask, listTasks } from "../../mcp/tasks.ts";
 

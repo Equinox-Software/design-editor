@@ -6,18 +6,8 @@
 // That makes a render cheap enough to run on every pointer move.
 
 import { el, setClass } from "../ui/dom.ts";
-import {
-  imageOf,
-  OWN_AUTHOR,
-  resolveColor,
-  type Comment,
-  type DesignDoc,
-  type DesignNode,
-  type NodeType,
-  type RulerGuide,
-  type TextRun,
-} from "../core/design/model.ts";
-import { type Bounds, clipsContent, type LayoutEntry, type View } from "../core/geometry/layout.ts";
+import { OWN_AUTHOR, type Comment, type DesignDoc, type DesignNode, type NodeType, type RulerGuide, type TextRun, clipsContent } from "../core/design/model.ts";
+import type { LayoutEntry } from "../core/geometry/layout.ts";
 import { controlInfo } from "../core/jsonforms/controls.ts";
 import { linkOf, screenIdOf, screenStateOf } from "../core/flow/flow.ts";
 import { iconKey, icons, type IconGlyph } from "../core/icons/icons.ts";
@@ -27,9 +17,13 @@ import type { DropPlace } from "../core/editing/structure.ts";
 import type { Measurement } from "../core/geometry/measurements.ts";
 import type { FocusRole } from "../core/checks/accessibility-preview.ts";
 import { m } from "../paraglide/messages.js";
+import { imageOf } from "../core/design/image-embed.ts";
+import { resolveColor } from "../core/design/tokens.ts";
+import type { Bounds } from "../core/geometry/box.ts";
+import type { View } from "../core/geometry/camera.ts";
 
-export { fitView } from "../core/geometry/layout.ts";
-export type { View } from "../core/geometry/layout.ts";
+export { fitView } from "../core/geometry/camera.ts";
+export type { View } from "../core/geometry/camera.ts";
 
 export interface RenderOptions {
   selection: string[];

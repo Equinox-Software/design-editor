@@ -2,9 +2,10 @@ import { beforeEach, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import type { Actions } from "../../src/app/commands/actions.ts";
 import { layersAt } from "../../src/canvas/tools.ts";
-import { createDoc, createNode, findNode } from "../../src/core/design/model.ts";
+import { createDoc, createNode } from "../../src/core/design/model.ts";
 import { Editor } from "../../src/core/editing/state.ts";
 import type { MenuItem } from "../../src/ui/menu.ts";
+import { findNode } from "../../src/core/design/tree.ts";
 
 const page = new Window({ url: "http://localhost/" });
 Object.assign(globalThis, { window: page, document: page.document, location: page.location });

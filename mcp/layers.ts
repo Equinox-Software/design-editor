@@ -1,11 +1,11 @@
 // Tools that add, change and remove layers, tokens and components.
 
-import { findNode } from "../src/core/design/model.ts";
 import { addNode, createComponent, deleteNode, setToken, updateNode } from "../src/core/editing/edit.ts";
 import { boolArg, requiredText } from "./args.ts";
 import { round } from "./describe.ts";
 import { assignPathIds, change, withDesign } from "./design-source.ts";
 import { type Args, EDIT_INPUT, type Tool } from "./tool.ts";
+import { findNode } from "../src/core/design/tree.ts";
 
 function idOf(args: Args): string {
   const id = requiredText(args.id);

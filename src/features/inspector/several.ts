@@ -1,7 +1,7 @@
 // What several selected layers have in common.
 
 import { deleteSelection, groupSelection } from "../../canvas/actions.ts";
-import { type DesignNode, findNode } from "../../core/design/model.ts";
+import type { DesignNode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { distributeLayers } from "../../core/editing/structure.ts";
 import { CARD_NAME, CARD_TITLE } from "../../ui/classes.ts";
@@ -11,6 +11,7 @@ import { glyph, type Glyph, glyphButton } from "../../ui/glyphs.ts";
 import { align, updateSelected } from "./selection.ts";
 import { trackingField } from "./tracking-field.ts";
 import { m } from "../../paraglide/messages.js";
+import { findNode } from "../../core/design/tree.ts";
 
 /** What several selected layers can share, and how to arrange them. */
 export function renderSelectionInspector(editor: Editor, container: HTMLElement, ids: string[]): void {

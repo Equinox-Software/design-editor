@@ -4,9 +4,10 @@ import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path
 import { parseDesign } from "../src/core/format/parse.ts";
 import { serializeDesign } from "../src/core/format/serialize.ts";
 import { parseWithLibraries } from "../src/core/format/library.ts";
-import { type DesignDoc, type DesignNode, findNode } from "../src/core/design/model.ts";
+import type { DesignDoc, DesignNode } from "../src/core/design/model.ts";
 import { expandHome, projectsRoot } from "../workspace/paths.ts";
 import { contentVersion, writeProjectFile } from "../workspace/versions/save.ts";
+import { findNode } from "../src/core/design/tree.ts";
 
 /** LLM-facing ids: the index path in the tree, stable across parses of the same design. */
 export function assignPathIds(doc: DesignDoc): DesignDoc {

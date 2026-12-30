@@ -1,11 +1,11 @@
 // Resizes one layer by a handle.
 
 import { spacingMeasurements } from "../../core/geometry/measurements.ts";
-import { findNode } from "../../core/design/model.ts";
 import { resizeBox, snapTargets } from "../../core/geometry/snap.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import type { Point } from "../pointer.ts";
 import { type Drag, rootsOf } from "./drag.ts";
+import { findNode } from "../../core/design/tree.ts";
 
 const LEAST_SIZE = 4;
 

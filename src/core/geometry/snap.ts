@@ -2,15 +2,9 @@
 // frame and of the layers beside them. Pure geometry, no DOM.
 
 import type { DesignDoc, DesignNode } from "../design/model.ts";
-import { findNode, findParent, siblingsOf } from "../design/model.ts";
-import { boundsOf, type LayoutEntry } from "./layout.ts";
-
-export interface Box {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
+import type { LayoutEntry } from "./layout.ts";
+import { findNode, findParent, siblingsOf } from "../design/tree.ts";
+import { type Bounds, boundsOf } from "./box.ts";
 
 /** An alignment line to draw, in world coordinates: x = at (axis x) or y = at. */
 export interface Guide {
@@ -43,9 +37,9 @@ function linePairs(moving: { start: number; size: number }, target: { start: num
   return pairs;
 }
 
-function snapAxis(moving: Box, targets: Box[], threshold: number, kinds: SnapKinds, axis: "x" | "y"): { delta: number; guide: Guide } | null {
+function snapAxis(moving: Bounds, targets: Bounds[], threshold: number, kinds: SnapKinds, axis: "x" | "y"): { delta: number; guide: Guide } | null {
   const [start, size, crossStart, crossSize] = axis === "x" ? (["x", "w", "y", "h"] as const) : (["y", "h", "x", "w"] as const);
-  let best: { delta: number; at: number; target: Box } | null = null;
+  let best: { delta: number; at: number; target: Bounds } | null = null;
   for (const target of targets) {
     for (const [from, to] of linePairs({ start: moving[start], size: moving[size] }, { start: target[start], size: target[size] }, kinds)) {
       const delta = to - from;
@@ -66,7 +60,7 @@ function snapAxis(moving: Box, targets: Box[], threshold: number, kinds: SnapKin
 }
 
 /** The shift that aligns `moving` with the nearest target within the threshold, per axis. */
-export function snapBox(moving: Box, targets: Box[], threshold: number, kinds: SnapKinds): Snap {
+export function snapBox(moving: Bounds, targets: Bounds[], threshold: number, kinds: SnapKinds): Snap {
   const x = snapAxis(moving, targets, threshold, kinds, "x");
   const y = snapAxis(moving, targets, threshold, kinds, "y");
   return { dx: x?.delta ?? 0, dy: y?.delta ?? 0, guides: [x, y].flatMap((hit) => (hit ? [hit.guide] : [])) };
@@ -77,7 +71,7 @@ export interface ResizeOptions {
   dy: number;
   /** Corner handles keep the proportions of the start. */
   keepRatio: boolean;
-  targets: Box[];
+  targets: Bounds[];
   /** Zero turns snapping off. */
   threshold: number;
   kinds: SnapKinds;
@@ -86,12 +80,18 @@ export interface ResizeOptions {
 const MIN_SIZE = 4;
 
 /** Where along the axis a dragged edge catches a line of a target. */
-function snapEdge(edge: number, fixed: number, box: Box, axis: "x" | "y", { targets, threshold, kinds }: ResizeOptions): { at: number; guide: Guide } | null {
+function snapEdge(
+  edge: number,
+  fixed: number,
+  box: Bounds,
+  axis: "x" | "y",
+  { targets, threshold, kinds }: ResizeOptions,
+): { at: number; guide: Guide } | null {
   if (threshold <= 0) return null;
   const [start, size, crossStart, crossSize] = axis === "x" ? (["x", "w", "y", "h"] as const) : (["y", "h", "x", "w"] as const);
   const isAllowed = (at: number): boolean => Math.abs(at - fixed) >= MIN_SIZE && at > fixed === edge > fixed;
-  let best: { at: number; line: number; distance: number; target: Box } | null = null;
-  const offer = (at: number, line: number, target: Box): void => {
+  let best: { at: number; line: number; distance: number; target: Bounds } | null = null;
+  const offer = (at: number, line: number, target: Bounds): void => {
     const distance = Math.abs(at - edge);
     if (distance <= threshold && isAllowed(at) && (!best || distance < best.distance)) best = { at, line, distance, target };
   };
@@ -107,7 +107,7 @@ function snapEdge(edge: number, fixed: number, box: Box, axis: "x" | "y", { targ
       offer(2 * middle - fixed, middle, target);
     }
   }
-  const hit = best as { at: number; line: number; target: Box } | null;
+  const hit = best as { at: number; line: number; target: Bounds } | null;
   if (!hit) return null;
   const { at, line, target } = hit;
   return {
@@ -126,7 +126,7 @@ function snapEdge(edge: number, fixed: number, box: Box, axis: "x" | "y", { targ
  * and dragged edges catch the lines of the targets. Boxes share one
  * coordinate system.
  */
-export function resizeBox(start: Box, handle: string, options: ResizeOptions): { box: Box; guides: Guide[] } {
+export function resizeBox(start: Bounds, handle: string, options: ResizeOptions): { box: Bounds; guides: Guide[] } {
   const { dx, dy, keepRatio } = options;
   const isWest = handle.includes("w");
   const isNorth = handle.includes("n");
@@ -145,7 +145,7 @@ export function resizeBox(start: Box, handle: string, options: ResizeOptions): {
     w = start.w * scale;
     h = start.h * scale;
   }
-  const place = (): Box => ({ x: isWest ? right - w : start.x, y: isNorth ? bottom - h : start.y, w, h });
+  const place = (): Bounds => ({ x: isWest ? right - w : start.x, y: isNorth ? bottom - h : start.y, w, h });
 
   const guides: Guide[] = [];
   if (isHorizontal && !(isRatio && !isWide)) {
@@ -170,21 +170,21 @@ export function resizeBox(start: Box, handle: string, options: ResizeOptions): {
 }
 
 /** What moving layers can align with: their shared parent frame first, then its other children. */
-export function snapTargets(doc: DesignDoc, layout: Map<string, LayoutEntry>, ids: string[]): Box[] {
+export function snapTargets(doc: DesignDoc, layout: Map<string, LayoutEntry>, ids: string[]): Bounds[] {
   const parents = new Set(ids.map((id) => findParent(doc.root, id)));
   if (ids.length === 0 || parents.size !== 1) return [];
   const [parent] = parents;
   if (parent?.stack) return [];
   const siblings = siblingsOf(doc, ids[0]).filter((node) => node.visible && !ids.includes(node.id));
-  const guides = (doc.guides ?? []).map((guide): Box =>
+  const guides = (doc.guides ?? []).map((guide): Bounds =>
     guide.axis === "x" ? { x: guide.at, y: -1_000_000, w: 0, h: 2_000_000 } : { x: -1_000_000, y: guide.at, w: 2_000_000, h: 0 },
   );
-  const boxes: Box[] = [...(parent ? [parent] : []), ...siblings].flatMap((node) => layout.get(node.id) ?? []);
+  const boxes: Bounds[] = [...(parent ? [parent] : []), ...siblings].flatMap((node) => layout.get(node.id) ?? []);
   return [...boxes, ...guides];
 }
 
 /** Bounding box of layers in world coordinates. */
-export function boxOf(layout: Map<string, LayoutEntry>, ids: string[]): Box | null {
+export function boxOf(layout: Map<string, LayoutEntry>, ids: string[]): Bounds | null {
   return boundsOf(ids.flatMap((id) => layout.get(id) ?? []));
 }
 

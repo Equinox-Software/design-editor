@@ -14,10 +14,11 @@ import {
   resetInstance,
   unlinkInstance,
 } from "../core/components/instances.ts";
-import { type DesignNode, findNode, walkNodes } from "../core/design/model.ts";
+import type { DesignNode } from "../core/design/model.ts";
 import type { Editor } from "../core/editing/state.ts";
 import { dropPlace, moveInto } from "../core/editing/structure.ts";
 import { m } from "../paraglide/messages.js";
+import { findNode, walkNodes } from "../core/design/tree.ts";
 
 const OBSTACLES: Record<ComponentObstacle, () => string> = {
   "is-screen": m.canvas_component_screen,

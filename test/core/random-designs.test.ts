@@ -3,9 +3,10 @@ import { designChecks } from "../../src/core/checks/checks.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { computeLayout } from "../../src/core/geometry/layout.ts";
-import { subtree, walkNodes, type DesignDoc, type DesignNode } from "../../src/core/design/model.ts";
+import type { DesignDoc, DesignNode } from "../../src/core/design/model.ts";
 import { Editor } from "../../src/core/editing/state.ts";
 import { Random, randomDesign, randomLayer } from "../random-design.ts";
+import { subtree, walkNodes } from "../../src/core/design/tree.ts";
 
 const SEEDS = Array.from({ length: 200 }, (_, seed) => seed);
 

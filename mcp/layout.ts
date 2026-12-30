@@ -1,11 +1,14 @@
 // Tools that check and change the layout.
 
-import { boundsOf, computeLayout, fitView, type LayoutEntry } from "../src/core/geometry/layout.ts";
-import { type DesignDoc, walkNodes } from "../src/core/design/model.ts";
+import { computeLayout, type LayoutEntry } from "../src/core/geometry/layout.ts";
+import type { DesignDoc } from "../src/core/design/model.ts";
 import { optionalNumber, requiredText } from "./args.ts";
 import { describeNode, formatTree, pathOf, rectText, round } from "./describe.ts";
 import { change, loadDesign, nodeAt, withDesign } from "./design-source.ts";
 import { DESIGN_INPUT, EDIT_INPUT, type Tool } from "./tool.ts";
+import { boundsOf } from "../src/core/geometry/box.ts";
+import { fitView } from "../src/core/geometry/camera.ts";
+import { walkNodes } from "../src/core/design/tree.ts";
 
 const intersects = (a: LayoutEntry, b: LayoutEntry): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 

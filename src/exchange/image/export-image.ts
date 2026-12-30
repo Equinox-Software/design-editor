@@ -2,14 +2,15 @@
 // standalone SVG. Pure data in, string out - the browser rasterizes it to a
 // PNG for download, the MCP server hands it to an agent as text.
 
-import type { BoxShadow, DesignDoc, DesignNode } from "../../core/design/model.ts";
-import { createNode, imageOf, resolveColor, textOfNode } from "../../core/design/model.ts";
-import { clipsContent, computeLayout, type LayoutEntry } from "../../core/geometry/layout.ts";
+import { type BoxShadow, type DesignDoc, type DesignNode, clipsContent, createNode, textOfNode } from "../../core/design/model.ts";
+import { computeLayout, type LayoutEntry } from "../../core/geometry/layout.ts";
 import { FONT_STACK } from "../../core/design/fonts.ts";
 import { icons } from "../../core/icons/icons.ts";
 import { readFlow } from "../../core/flow/flow.ts";
 import { estimateTextWidth, wrapText, wrapTextSpaced, type TextWidth } from "../../core/design/text-metrics.ts";
 import { dressNode, type Dressed, type Inherited, type Look } from "../../core/components/looks.ts";
+import { imageOf } from "../../core/design/image-embed.ts";
+import { resolveColor } from "../../core/design/tokens.ts";
 
 export interface MockFrameRef {
   /** Root frame to draw - a screen or one state of it. */

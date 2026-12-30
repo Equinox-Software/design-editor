@@ -1,8 +1,8 @@
 // The picture or icon of the selected layer.
 
 import { DEFAULT_ICON, iconKey, iconLabel, iconName, icons, parseIconRef } from "../../core/icons/icons.ts";
-import { embedImage } from "../../core/design/image-embed.ts";
-import { type DesignNode, findNode, findParent, type IconRef, IMAGE_URL, type ImageFit, imageOf } from "../../core/design/model.ts";
+import { embedImage, IMAGE_URL, imageOf } from "../../core/design/image-embed.ts";
+import type { DesignNode, IconRef, ImageFit } from "../../core/design/model.ts";
 import { isMuiVariant, MUI_VARIANTS, muiIcon, muiNameOf, type MuiVariant } from "../../core/icons/mui-icons.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { decodeSvgDataUrl, parseSvgLayers } from "../../exchange/image/svg-import.ts";
@@ -12,6 +12,7 @@ import { colorField, ghostButton, labeledSelect, numberField, section, selectFie
 import { updateSelected } from "./selection.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
 import { m } from "../../paraglide/messages.js";
+import { findNode, findParent } from "../../core/design/tree.ts";
 
 const ICON_STYLES: Record<MuiVariant, () => string> = {
   filled: m.inspector_icon_filled,

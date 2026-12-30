@@ -2,8 +2,9 @@
 // layer. Ids are not stored in files, so layers are matched by what they are:
 // identical ones first, then by type and name. Pure data, no DOM.
 
-import { cloneNode, findNode, findParent, removeNode, textOfNode, walkNodes, type DesignDoc, type DesignNode } from "../design/model.ts";
+import { textOfNode, type DesignDoc, type DesignNode } from "../design/model.ts";
 import { screenIdOf, screenStateOf } from "../flow/flow.ts";
+import { cloneNode, findNode, findParent, removeNode, walkNodes } from "../design/tree.ts";
 
 export type ChangeKind = "added" | "removed" | "changed";
 

@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { createNode, type DesignNode } from "../../src/core/design/model.ts";
-import { brokenLayers, deviceOf, fitScreen, resizeNode, viewports } from "../../src/core/geometry/viewport.ts";
-import { childPositions } from "../../src/core/geometry/layout.ts";
+import { deviceOf, fitScreen, resizeNode, viewports } from "../../src/core/geometry/viewport.ts";
+import { childPositions } from "../../src/core/geometry/stack-layout.ts";
+import { brokenLayers } from "../../src/core/geometry/width-fits.ts";
 
 const preset = (id: string) => viewports().find((entry) => entry.id === id)!;
 const screen = (children: DesignNode[] = [], partial: Partial<DesignNode> = {}) =>

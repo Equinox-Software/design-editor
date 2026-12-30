@@ -1,12 +1,13 @@
 // The stories and requirements the selected layers cover, and a search to link more.
 
-import { type DesignDoc, type DesignNode, findNode } from "../../core/design/model.ts";
+import type { DesignDoc, DesignNode } from "../../core/design/model.ts";
 import { addRequirements, findItems, ownItems } from "../../core/flow/requirements.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { addReference, coverageOf, isReference, parseSource, type Reference, removeReference, sourceText, type TrackedItem } from "../../core/flow/tracking.ts";
 import { CHIP, SOURCE_LINK } from "../../ui/classes.ts";
 import { button, el } from "../../ui/dom.ts";
 import { m } from "../../paraglide/messages.js";
+import { findNode } from "../../core/design/tree.ts";
 
 const MAX_SHOWN = 30;
 

@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import { designChecks } from "../../src/core/checks/checks.ts";
-import { createDoc, createNode, type DesignNode, findNode } from "../../src/core/design/model.ts";
+import { createDoc, createNode, type DesignNode } from "../../src/core/design/model.ts";
 import { Editor } from "../../src/core/editing/state.ts";
+import { findNode } from "../../src/core/design/tree.ts";
 
 const window = new Window();
 const names = ["document", "window", "CustomEvent", "Event", "HTMLInputElement", "HTMLTextAreaElement", "localStorage"] as const;

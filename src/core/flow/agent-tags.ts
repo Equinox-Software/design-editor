@@ -4,11 +4,11 @@
 
 import { findRequirement } from "./requirements.ts";
 import type { DesignDoc, DesignNode } from "../design/model.ts";
-import { findNode, walkNodes } from "../design/model.ts";
 import { DEFAULT_STATE, linkOf, rootFrameOf, screenIdOf, screenStateOf } from "./flow.ts";
 import { componentOf } from "../components/components.ts";
 import { serializeDesign } from "../format/serialize.ts";
 import type { LayoutEntry } from "../geometry/layout.ts";
+import { findNode, walkNodes } from "../design/tree.ts";
 
 /** Names from the screen down to the layer. */
 export function layerPath(doc: DesignDoc, id: string): string {

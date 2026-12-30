@@ -60,7 +60,7 @@ import { focusRings, focusStops } from "./core/checks/accessibility-preview.ts";
 import { addScreen } from "./core/flow/flow.ts";
 import { loadOwnFont } from "./core/design/fonts.ts";
 import { icons } from "./core/icons/icons.ts";
-import { findNode, type IconRef } from "./core/design/model.ts";
+import type { IconRef } from "./core/design/model.ts";
 import { createComponentsView } from "./features/components/component-view.ts";
 import { createDocsView } from "./features/docs/docs.ts";
 import { openDocumentDialog } from "./features/document/document-view.ts";
@@ -84,6 +84,7 @@ import { createPalette } from "./ui/palette.ts";
 import { keys } from "./ui/shortcut-label.ts";
 import { installTooltips } from "./ui/tooltip.ts";
 import { localizeShell } from "./app/shell/shell-i18n.ts";
+import { findNode } from "./core/design/tree.ts";
 
 localizeShell();
 applyLanguageToDocument();

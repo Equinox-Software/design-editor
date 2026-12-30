@@ -1,9 +1,10 @@
 // How UI libraries draw their components by default. A look only changes how
 // layers are shown and exported; the design itself keeps its own values.
 
-import { type DesignDoc, type DesignNode, resolveColor } from "../design/model.ts";
+import type { DesignDoc, DesignNode } from "../design/model.ts";
 import { channels, parseHex } from "../product/theme.ts";
 import { componentOf, emphasisOf, type Component } from "./components.ts";
+import { resolveColor } from "../design/tokens.ts";
 
 export type Look = "design" | "tabris" | "mui" | "daisyui" | "egui";
 

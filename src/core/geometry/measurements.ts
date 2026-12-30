@@ -2,13 +2,7 @@
 // Pure geometry in world coordinates.
 
 import type { DesignDoc, RulerGuide } from "../design/model.ts";
-
-export interface Box {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
+import type { Bounds } from "./box.ts";
 
 export interface Measurement {
   /** "x" is a horizontal span (distance along x), "y" a vertical span. */
@@ -23,7 +17,7 @@ export interface Measurement {
 const round = (value: number): number => Math.round(value * 10) / 10;
 
 /** Distance lines from a dragged box to the nearest neighbor on each side. */
-export function spacingMeasurements(box: Box, neighbors: Box[], maxDistance = 240): Measurement[] {
+export function spacingMeasurements(box: Bounds, neighbors: Bounds[], maxDistance = 240): Measurement[] {
   const found: Array<{ side: string; measurement: Measurement }> = [];
   const offer = (side: string, axis: "x" | "y", distance: number, at: number, from: number, to: number): void => {
     if (!(distance >= 0) || distance > maxDistance) return;

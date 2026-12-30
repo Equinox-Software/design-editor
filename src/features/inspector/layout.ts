@@ -1,12 +1,12 @@
 // How a frame places the layers in it.
 
-import { clipsContent } from "../../core/geometry/layout.ts";
-import { type DesignNode, findNode, type StackAlign, type StackJustify } from "../../core/design/model.ts";
+import { type DesignNode, type StackAlign, type StackJustify, clipsContent } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { el } from "../../ui/dom.ts";
 import { checkboxField, inRange, labeledSelect, numberField, section, segmented } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";
 import { m } from "../../paraglide/messages.js";
+import { findNode } from "../../core/design/tree.ts";
 
 const distanceField = (label: string, value: number, onCommit: (value: number) => void): HTMLElement => inRange(numberField(label, value, onCommit), 0);
 

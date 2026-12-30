@@ -1,8 +1,10 @@
 // Writes a design as .slate text, always in the same way, so versions differ only in what was changed.
 
+import { DEFAULT_LINE_HEIGHT } from "../design/text-metrics.ts";
 import { mastersOf, OVERRIDABLE, type Override, overridesOf, partKeys } from "../components/instances.ts";
-import { createNode, type DesignDoc, type DesignNode, DEVICES, type IconRef, type NodeLink, type NodeType, OWN_AUTHOR, walkNodes } from "../design/model.ts";
+import { createNode, type DesignDoc, type DesignNode, DEVICES, type IconRef, type NodeLink, type NodeType, OWN_AUTHOR } from "../design/model.ts";
 import { escapeQuoted, formatNumber, requirementLine, stableJson, storyLines } from "./text.ts";
+import { walkNodes } from "../design/tree.ts";
 
 /** The property lines that turn a component's layer into a copy's one. */
 function overrideLines(changes: Override, node: DesignNode): string[] {
@@ -25,7 +27,7 @@ function overrideLines(changes: Override, node: DesignNode): string[] {
       lines.push(`size ${formatNumber(node.fontSize)} ${formatNumber(node.fontWeight)}`);
     else if (key === "align") lines.push(`align ${node.align}`);
     else if (key === "fontFamily") lines.push(node.fontFamily ? `font-family "${escapeQuoted(node.fontFamily)}"` : "font-family none");
-    else if (key === "lineHeight") lines.push(`line-height ${formatNumber(node.lineHeight ?? 1.3)}`);
+    else if (key === "lineHeight") lines.push(`line-height ${formatNumber(node.lineHeight ?? DEFAULT_LINE_HEIGHT)}`);
     else if (key === "letterSpacing") lines.push(`letter-spacing ${formatNumber(node.letterSpacing ?? 0)}`);
     else if (key === "runs") lines.push(`runs ${stableJson(node.runs ?? [])}`);
     else if (key === "imageFit") lines.push(`image-fit ${node.imageFit ?? "contain"}`);
@@ -165,7 +167,7 @@ function serializeNode(node: DesignNode, depth: number, lines: string[], masters
   if (node.textColor !== defaults.textColor) push(`color ${node.textColor}`);
   if (node.align !== defaults.align) push(`align ${node.align}`);
   if (node.fontFamily) push(`font-family "${escapeQuoted(node.fontFamily)}"`);
-  if (node.lineHeight !== undefined && node.lineHeight !== 1.3) push(`line-height ${formatNumber(node.lineHeight)}`);
+  if (node.lineHeight !== undefined && node.lineHeight !== DEFAULT_LINE_HEIGHT) push(`line-height ${formatNumber(node.lineHeight)}`);
   if (node.letterSpacing !== undefined && node.letterSpacing !== 0) push(`letter-spacing ${formatNumber(node.letterSpacing)}`);
   if (node.runs && node.runs.length > 0) push(`runs ${stableJson(node.runs)}`);
   // A text node's content defaults to its name (the parser sets both from the

@@ -4,7 +4,6 @@ import { componentsFor, type Framework } from "../../core/components/components.
 import { devices } from "../../core/design/devices.ts";
 import { screenIdOf, screenStateOf } from "../../core/flow/flow.ts";
 import { mastersOf } from "../../core/components/instances.ts";
-import { walkNodes } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { viewports } from "../../core/geometry/viewport.ts";
 import type { Command } from "../../ui/commands.ts";
@@ -13,6 +12,7 @@ import { viewportInText } from "../../ui/device-names.ts";
 import type { Actions } from "./actions.ts";
 import { m } from "../base/i18n.ts";
 import type { Views } from "../shell/views.ts";
+import { walkNodes } from "../../core/design/tree.ts";
 
 function editorCommands(editor: Editor, actions: Actions, views: Views): Command[] {
   const action = (title: string, run: () => void, shortcut?: string): Command => ({ title, detail: m.cmd_detail_action(), run, shortcut });

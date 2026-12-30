@@ -2,10 +2,11 @@
 
 import { screenToWorld } from "../../canvas/canvas.ts";
 import { zoomAt } from "../../canvas/actions.ts";
-import { fitBounds, type Bounds } from "../../core/geometry/layout.ts";
 import { boxOf } from "../../core/geometry/snap.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { $, isShown } from "../base/page.ts";
+import { fitBounds } from "../../core/geometry/camera.ts";
+import type { Bounds } from "../../core/geometry/box.ts";
 
 interface Point {
   x: number;

@@ -1,8 +1,8 @@
 // Where layers dragged in the layers panel land. The panel lists the topmost
 // layer first, so "above" a row means later in the document. Pure data, no DOM.
 
+import { findNode, findParent, siblingsOf, walkNodes } from "../design/tree.ts";
 import type { DesignDoc, DesignNode } from "../design/model.ts";
-import { findNode, findParent, siblingsOf, walkNodes } from "../design/model.ts";
 import { instanceAround } from "../components/instances.ts";
 import { isFormField } from "../jsonforms/controls.ts";
 

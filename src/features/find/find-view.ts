@@ -5,7 +5,6 @@ import { SUMMARY } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
 import type { Toast } from "../../ui/alert.ts";
 import type { Editor } from "../../core/editing/state.ts";
-import { resolveColor } from "../../core/design/model.ts";
 import {
   colorToToken,
   findMatches,
@@ -18,6 +17,7 @@ import {
   type FindQuery,
 } from "../../core/editing/find.ts";
 import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
+import { resolveColor } from "../../core/design/tokens.ts";
 
 export interface FindView {
   open(kind?: FindKind, find?: string): void;

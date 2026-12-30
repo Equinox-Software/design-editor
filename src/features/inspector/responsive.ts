@@ -1,15 +1,16 @@
 // How the selected layer behaves at other viewport sizes.
 
 import { componentLabel, componentOf, componentsFor, type Framework, frameworkLabel, supportsComponent } from "../../core/components/components.ts";
-import { type DesignNode, DEVICES, findParent, RESIZE_X, RESIZE_Y, type ResizeRule } from "../../core/design/model.ts";
+import { type DesignNode, DEVICES, RESIZE_X, RESIZE_Y, type ResizeRule } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
-import { horizontalRule, verticalRule } from "../../core/geometry/viewport.ts";
 import { FRAMEWORK_MISSING, SEGMENTS } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
 import { deviceInText, deviceName } from "../../ui/device-names.ts";
 import { section, selectField } from "../../ui/fields.ts";
 import { updateSelected } from "./selection.ts";
 import { m } from "../../paraglide/messages.js";
+import { findParent } from "../../core/design/tree.ts";
+import { horizontalRule, verticalRule } from "../../core/geometry/resize-rules.ts";
 
 const RULES: Record<(typeof RESIZE_X | typeof RESIZE_Y)[number], () => string> = {
   left: m.inspector_rule_left,

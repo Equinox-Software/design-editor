@@ -2,13 +2,14 @@
 
 import { contrastRatio } from "../core/checks/contrast.ts";
 import { m } from "../paraglide/messages.js";
-import { allTokens, resolveColor, walkNodes } from "../core/design/model.ts";
 import type { Editor } from "../core/editing/state.ts";
 import { safeLocalStorage, type StorageLike } from "../platform/design-storage.ts";
 import { FIELD, SEGMENTS } from "./classes.ts";
 import { button, el } from "./dom.ts";
 import { glyph, glyphButton, showGlyph, type Glyph } from "./glyphs.ts";
 import { makeAdjustable } from "./number-input.ts";
+import { allTokens, resolveColor } from "../core/design/tokens.ts";
+import { walkNodes } from "../core/design/tree.ts";
 
 export function iconButton(className: string, label: string, glyph: string): HTMLButtonElement {
   const button = el("button", className);

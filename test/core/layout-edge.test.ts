@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { computeLayout, constrainSize, hitTest, hugHeight, hugWidth, stackChildBoxes, updateLayout } from "../../src/core/geometry/layout.ts";
+import { computeLayout, updateLayout } from "../../src/core/geometry/layout.ts";
 import { createDoc, createNode, type DesignDoc } from "../../src/core/design/model.ts";
+import { constrainSize, hugHeight, hugWidth } from "../../src/core/geometry/sizing.ts";
+import { hitTest } from "../../src/core/geometry/hit-test.ts";
+import { stackChildBoxes } from "../../src/core/geometry/stack-layout.ts";
 
 function docWith(...nodes: ReturnType<typeof createNode>[]): DesignDoc {
   const doc = createDoc("edge");

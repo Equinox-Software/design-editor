@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
 import { importImageFile, importImageFiles } from "../../src/canvas/image-import.ts";
-import { createDoc, imageOf } from "../../src/core/design/model.ts";
+import { createDoc } from "../../src/core/design/model.ts";
 import { Editor } from "../../src/core/editing/state.ts";
+import { imageOf } from "../../src/core/design/image-embed.ts";
 
 const window = new Window();
 (globalThis as unknown as { File: typeof File }).File = window.File;

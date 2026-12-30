@@ -6,8 +6,8 @@
 // data derived from the document - no DOM - so the panel, the agent and the
 // MCP tools all speak the same model.
 
-import type { DesignDoc, DesignNode, NodeLink } from "../design/model.ts";
-import { cloneNode, createNode, findNode, walkNodes } from "../design/model.ts";
+import { type DesignDoc, type DesignNode, type NodeLink, createNode } from "../design/model.ts";
+import { cloneNode, findNode, walkNodes } from "../design/tree.ts";
 
 export const DEFAULT_STATE = "default";
 

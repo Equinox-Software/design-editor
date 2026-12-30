@@ -5,7 +5,6 @@ import { type Connection, disconnectAtlassian, readConnection, readTracked } fro
 import { ApiError } from "../../api/http.ts";
 import { listProjects, setProjectTracking } from "../../api/projects.ts";
 import { addScreen } from "../../core/flow/flow.ts";
-import { findNode } from "../../core/design/model.ts";
 import { findRequirement, isOwnRequirement, isUngrouped } from "../../core/flow/requirements.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import {
@@ -32,6 +31,7 @@ import { createRequirementEditor, type RequirementEditor } from "./requirement-e
 import { openConnectDialog } from "./connect-dialog.ts";
 import { sourcePicker } from "./source-picker.ts";
 import { createStoryView } from "./story-view.ts";
+import { findNode } from "../../core/design/tree.ts";
 
 export interface TrackingHooks {
   toast: Toast;

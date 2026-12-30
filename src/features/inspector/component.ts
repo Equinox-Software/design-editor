@@ -2,7 +2,7 @@
 
 import { countOverrides, detachCopy, dissolveComponent, resetCopy, selectedCopy } from "../../canvas/component-actions.ts";
 import { mastersOf, partKeys, setInstanceProps } from "../../core/components/instances.ts";
-import { type ComponentProperty, type DesignNode, findNode, findParent, walkNodes } from "../../core/design/model.ts";
+import type { ComponentProperty, DesignNode } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { SECTION_ACTIONS } from "../../ui/classes.ts";
 import { el } from "../../ui/dom.ts";
@@ -10,6 +10,7 @@ import { checkboxField, colorField, ghostButton, labeledSelect, numberField, sec
 import { updateSelected } from "./selection.ts";
 import { glyphButton, type Glyph } from "../../ui/glyphs.ts";
 import { m } from "../../paraglide/messages.js";
+import { findNode, findParent, walkNodes } from "../../core/design/tree.ts";
 
 const PROPERTY_TYPES: Record<ComponentProperty["type"], () => string> = {
   text: m.inspector_property_type_text,
