@@ -31,6 +31,7 @@
     "slate": "bun run slate.ts"
   },
   "devDependencies": {
+    "axe-core": "4.14.1",
     "@inlang/paraglide-js": "3.5.1",
     "@tailwindcss/cli": "^4.3.5",
     "@types/bun": "latest",

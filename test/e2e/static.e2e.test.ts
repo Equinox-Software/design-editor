@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { buildStatic } from "../../scripts/build-static.ts";
 import { listDocs } from "../../server/docs-server.ts";
 import { smokeServer } from "../../scripts/smoke.ts";
@@ -76,6 +76,44 @@ describe("static export", () => {
     // The inline module keeps its own script tags escaped.
     const inline = html.slice(html.indexOf('<script type="module">'));
     expect(inline).toContain("<\\/script");
+  });
+
+  test("keeps the page within its budgets", async () => {
+    const page = await readFile(join(out, "index.html"), "utf8");
+    const { muiIconsGzipBase64 } = JSON.parse(/globalThis\.__SLATE_ASSETS__ = ([\s\S]*?);<\/script>/.exec(page)![1]) as { muiIconsGzipBase64: string };
+    const fonts = [...page.matchAll(/url\("data:font\/woff2;base64,([^"]+)"\)/g)].reduce((sum, [, data]) => sum + data.length, 0);
+    const sizes = {
+      script: (await stat(join(out, "app.js"))).size,
+      styles: (await stat(join(out, "styles.css"))).size,
+      icons: muiIconsGzipBase64.length,
+      fonts,
+      page: Buffer.byteLength(page),
+    };
+    const budgets = { script: 1_000_000, styles: 270_000, icons: 1_500_000, fonts: 600_000, page: 3_600_000 };
+    for (const [part, size] of Object.entries(sizes)) expect(size, part).toBeWithin(1, budgets[part as keyof typeof budgets]);
+  });
+
+  test("comes out the same when it is built again", async () => {
+    const again = await mkdtemp(join(tmpdir(), "slate-static-again-"));
+    try {
+      await buildStatic({ out: again, quiet: true });
+      const hashes = async (folder: string): Promise<string[]> =>
+        Promise.all(
+          (await readdir(folder, { recursive: true, withFileTypes: true }))
+            .filter((entry) => entry.isFile())
+            .map((entry) => join(entry.parentPath, entry.name))
+            .sort()
+            .map(
+              async (path) =>
+                `${relative(folder, path)} ${createHash("sha256")
+                  .update(await readFile(path))
+                  .digest("hex")}`,
+            ),
+        );
+      expect(await hashes(again)).toEqual(await hashes(out));
+    } finally {
+      await rm(again, { recursive: true, force: true });
+    }
   });
 
   test("pre-renders every documentation page and the Vercel rewrites", async () => {
