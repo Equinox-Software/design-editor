@@ -1,9 +1,9 @@
 // Gives the tests a home of their own, so that no suite changes the settings, sign-ins or projects of the person who runs it.
 // Loaded before each suite by bunfig.toml.
 
-import { afterAll } from "bun:test";
+import { afterAll, mock } from "bun:test";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import * as os from "node:os";
 import { join } from "node:path";
 import { findBrowser } from "../scripts/browser.ts";
 
@@ -13,14 +13,14 @@ type Env = Record<string, string | undefined>;
 function latexPackages(): string {
   const { LOCALAPPDATA, TECTONIC_CACHE_DIR, XDG_CACHE_HOME } = process.env;
   if (TECTONIC_CACHE_DIR) return TECTONIC_CACHE_DIR;
-  if (process.platform === "win32") return join(LOCALAPPDATA ?? join(homedir(), "AppData", "Local"), "TectonicProject", "Tectonic", "cache");
-  if (process.platform === "darwin") return join(homedir(), "Library", "Caches", "Tectonic");
-  return join(XDG_CACHE_HOME ?? join(homedir(), ".cache"), "Tectonic");
+  if (process.platform === "win32") return join(LOCALAPPDATA ?? join(os.homedir(), "AppData", "Local"), "TectonicProject", "Tectonic", "cache");
+  if (process.platform === "darwin") return join(os.homedir(), "Library", "Caches", "Tectonic");
+  return join(XDG_CACHE_HOME ?? join(os.homedir(), ".cache"), "Tectonic");
 }
 
 const browser = findBrowser();
 const packages = latexPackages();
-const home = mkdtempSync(join(realpathSync(tmpdir()), "slate-test-home-"));
+const home = mkdtempSync(join(realpathSync(os.tmpdir()), "slate-test-home-"));
 // Chrome refuses to be driven on Windows when these are missing.
 for (const folder of ["Local", "Roaming"]) mkdirSync(join(home, "AppData", folder), { recursive: true });
 const gitSettings = join(home, ".gitconfig");
@@ -35,6 +35,11 @@ Object.assign(process.env, {
   TECTONIC_CACHE_DIR: packages,
   ...(browser ? { CHROME_PATH: browser } : {}),
 });
+
+// Except on Windows, Bun keeps answering with the home this process was started with.
+const { homedir: startHome, ...restOfOs } = os;
+const homedir = (): string => process.env[process.platform === "win32" ? "USERPROFILE" : "HOME"] || startHome();
+void mock.module("node:os", () => ({ ...restOfOs, homedir, default: { ...restOfOs, homedir } }));
 
 /** Without `env`, Bun starts programs with the environment this process was started with, and so with the real home. */
 function refuseRealHome(options: { env?: Env } | undefined): void {
