@@ -23,6 +23,7 @@ export interface ToolOutput {
 export async function callWithContent(name: string, args: Record<string, unknown>): Promise<ToolOutput> {
   if (name === "render_png") {
     const doc = await loadDesign(args);
+    await loadIcons(doc);
     const result = renderScreenPng(doc, {
       screen: args.screen === undefined || args.screen === "" ? undefined : String(args.screen),
       state: args.state === undefined || args.state === "" ? undefined : String(args.state),

@@ -361,6 +361,18 @@ describe("slate-layout MCP", () => {
     expect([...readFileSync(path).subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
   });
 
+  test("render_png draws the icons that come with Slate", async () => {
+    const pictureOf = async (icon: string): Promise<string> => {
+      const design = `frame "Bar" 0 0 40 40 {\n  icon "Icon" 8 8 24 24 {\n    icon iconify ${icon}\n  }\n}\n`;
+      const { content } = await callToolContent("render_png", { design });
+      return (content.find(({ type }) => type === "image") as { data: string }).data;
+    };
+    const placeholder = await pictureOf("nowhere home");
+    expect(await pictureOf("nowhere search")).toBe(placeholder);
+    expect(await pictureOf("ic baseline-home")).not.toBe(placeholder);
+    expect(await pictureOf("ic baseline-home")).not.toBe(await pictureOf("ic baseline-search"));
+  });
+
   test("i18n_export writes messages as json or properties", async () => {
     const design = `name "Form"\n\njf-messages {"plant.name":"Pflanzenname","ok":"OK"}\n\nframe "Form" 0 0 100 100 {\n}\n`;
     const json = await callTool("i18n_export", { design, format: "json" });

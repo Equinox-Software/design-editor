@@ -206,6 +206,17 @@ describe("slate CLI", () => {
     expect(svg.stderr()).toBe("Left out icons that do not come with Slate: nowhere:home\n");
   });
 
+  test("render draws icons into a PNG and names those it does not have", async () => {
+    const ws = workspace();
+    ws.write("icons.slate", ICONS);
+    ws.write("missing.slate", ICONS.replace("ic baseline-home", "nowhere house"));
+    expect(await runCli(["render", "icons.slate", "--out", "-"], ws.io)).toBe(0);
+    expect(ws.stderr()).toBe("Drew placeholders for icons that do not come with Slate: nowhere:home\n");
+    expect(await runCli(["render", "missing.slate", "--out", "-"], ws.io)).toBe(0);
+    expect(pngSize(ws.binary[0])).toEqual([80, 24]);
+    expect(Buffer.compare(ws.binary[0], ws.binary[1])).not.toBe(0);
+  });
+
   test("flow export writes mermaid or json", async () => {
     const ws = workspace();
     ws.write("flow.slate", FLOW);

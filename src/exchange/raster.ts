@@ -1,13 +1,16 @@
 // A small, dependency-free rasterizer for mock exports: draws design nodes
 // into an RGBA buffer and encodes a PNG. Shapes, borders, shadows, text with a
-// compact bitmap font and frame clipping are covered; embedded pictures get a
-// readable placeholder. Pure data in, PNG bytes out - used by the CLI and MCP.
+// compact bitmap font, icons and frame clipping are covered; embedded pictures
+// and icons that are not loaded get a readable placeholder. Pure data in, PNG
+// bytes out - used by the CLI and MCP.
 
 import { deflateSync } from "node:zlib";
 import { imageOf, resolveColor, textOfNode, type DesignDoc, type DesignNode } from "../core/model.ts";
+import { icons } from "../core/icons.ts";
 import { clipsContent, type LayoutEntry } from "../core/layout.ts";
 import { mockFramesFor, mockSheetLayout, wrapText, type MockFrameRef, type MockImageOptions } from "./export-image.ts";
 import { parseCssColor, type Rgba } from "./raster-color.ts";
+import { paintIcon, type IconPicture } from "./raster-icon.ts";
 
 const FONT_BASE64 =
   "AAAAAAAAAAAAAAAICAgICAAIAAAAFBQUAAAAAAAAAAoAHhQ+FAQAAAgcOhgMCioeCAAAMiw0CA4VJgAAABwUHBouJB4AAAAICAgAAAAAAAAABAgIGBgYCAgEAAgIBAQEBAQICAAIHAgEAAAAAAAAAAgIHggIAAAAAAAAAAAAAAgYEAAAAAAAHAAAAAAAAAAAAAAACAAAAAIEBAgIEBAAAAAcEjI6MhIcAAAADBwMDAwMHgAAABwSBgQIEB4AAAAcEgYMAhIcAAAABAwUFD4EBAAAABwQHAICEhwAAAAcEBwyEhIcAAAAHgQEDAgICAAAABwSFhwyMhwAAAAcFjISHgIcAAAAAAAIAAAACAAAAAAACAAAAAgIGAAABhwwHAYAAAAAAAA+AD4AAAAAAAAwDAIMMAAAAAAcMgYECAAIAAAAHBIuNjY+IBwAAAwMFBQeIiIAAAAcEhYcEhIeAAAAHBIwMDASHAAAABwWEhISFhwAAAAeEBAeEBAeAAAAHhAQHhAQEAAAABwSMDYyEh4AAAASEhIeEhISAAAAHggICAgIHgAAAA4GBgYGFBwAAAASFBgYFBYSAAAAEBAQEBAQHgAAADI2Pj4qIiIAAAASEhoaFhYWAAAAHBIyMjISHAAAABwSEhwQEBAAAAAcEjIyMhIcDAYAHhISHBQWEgAAABwSEAwCMhwAAAA+CAgICAgIAAAAMjIyMjISHAAAACIyEhQUDAgAAAAjIiouPhYWAAAAMhQMCBwWMgAAACIWHAwICAgAAAAeBgQIGBA+AAAADAgICAgICAgMABAQCAgEBAIAAAAcBAQEBAQEBBwADBwUEgAAAAAAAAAAAAAAAAAAPggEAAAAAAAAAAAAAAAcBh42HgAAABAQHBISEhwAAAAAAB4QMBAeAAAAAgIeFjIWHgAAAAAAHBI+EBwAAAAOCB4ICAgIAAAAAAAeFjIWHgIcABAQHBISEhIAAAAIABgICAgeAAAABAAcBAQEBAQ4ABAQFhwYFBYAAAAYCAgICAgOAAAAAAA+KioqKgAAAAAAHBISEhIAAAAAABwSMhIcAAAAAAAcEhISHBAQAAAAHhYyFh4CAgAAAB4YEBAQAAAAAAAcEBwCHAAAAAAIHBgYGAwAAAAAABISEhIeAAAAAAAyFhQcDAAAAAAAIio+NhYAAAAAABYcDBwSAAAAAAAyEhQMCAgQAAAAHgQIEB4AAAAOCAgIGAgICA4ACAgICAgICAgIABgICAwECAgIGAAAABgGAAAAAAAAAAAAAAAAAAAAAAAACAAICAgICAAACB44OB4MAAAAHBIQPBAQPgAAAAAAHhISHgAAAAAyFAweCB4IAAAACAgICAAICAgIABwQHBIWDAIcAAAUAAAAAAAAAAAAHCI8MDwiHAAAABwEHBwAAAAAAAAAABoUFBoAAAAAAAAAHgICAAAAAAAAAAAAAAAAAAAcIjw8NCIcAAAAPgAAAAAAAAAAAAwUDAAAAAAAAAAACAgeCAAeAAAADAQIHAAAAAAAAAwMBBwAAAAAAAwIAAAAAAAAAAAAAAAyMjIyPjAwAB48HAwMDAwMAAAAAAAIAAAAAAAAAAAAAAAAABAQAAgICBwAAAAAAAAcEhYcAAAAAAAAAAAUHh4UAAAAADA0FDoOFhIAAAA0NBA+ChIWAAAAMhQcOg4eEgAAAAAADAAIGBASHAAMDBQUHiIiAAAADAwUFB4iIgAAAAwMFBQeIiIAAAAMDBQUHiIiAAAADAwUFB4iIgAABAwMFBQeIiIAAAAOHBQWHCQmAAAAHBIwMDASHAwMAB4QEB4QEB4AAAAeEBAeEBAeAAAAHhAQHhAQHgAAAB4QEB4QEB4AAAAeCAgICAgeAAAAHggICAgIHgAAAB4ICAgICB4AAAAeCAgICAgeAAAAHBYSOhIWHAAAABISGhoWFhYAAAAcEjIyMhIcAAAAHBIyMjISHAAAABwSMjIyEhwAAAAcEjIyMhIcAAAAHBIyMjISHAAAAAAAFAwUAAAAAAAeFjY6OhI8AAAAMjIyMjISHAAAADIyMjIyEhwAAAAyMjIyMhIcAAAAMjIyMjISHAAAACIWHAwICAgAAAAQHBISEhwQAAAAHBY0NDYyPgAAGAgAHAYeNh4AAAQIABwGHjYeAAAIFAAcBh42HgAAGBQAHAYeNh4AAAAUABwGHjYeAAAUDAAcBh42HgAAAAAAPgo+KD4AAAAAAB4QMBAeDAwYCAAcEj4QHAAABAgAHBI+EBwAAAwUABwSPhAcAAAAFAAcEj4QHAAACAgAGAgICB4AAAQIABgICAgeAAAMFAAYCAgIHgAAABwAGAgICB4AAAAMHAYeMjIcAAAYFAAcEhISEgAAGAgAHBIyEhwAAAQIABwSMhIcAAAMFAAcEjISHAAAGBQAHBIyEhwAAAAUABwSMhIcAAAAAAgAHgAIAAAAAAAAHjY6MhwAABgIABISEhIeAAAECAASEhISHgAADBQAEhISEh4AAAAUABISEhIeAAAECAAyEhQMCAgQABAQHBISEhwQEAAUADISFAwICBA=";
@@ -118,6 +121,19 @@ class RasterCanvas {
       this.data[offset + channel] = Math.round((src * sourceAlpha + dst * destAlpha * (1 - sourceAlpha)) / outAlpha);
     }
     this.data[offset + 3] = Math.round(outAlpha * 255);
+  }
+
+  drawPicture(picture: IconPicture, alpha: number): void {
+    const { x, y, width, height, pixels } = picture;
+    for (let row = 0; row < height; row += 1) {
+      for (let column = 0; column < width; column += 1) {
+        const offset = (row * width + column) * 4;
+        const coverage = pixels[offset + 3];
+        if (coverage <= 0) continue;
+        const color: Rgba = [pixels[offset] / coverage, pixels[offset + 1] / coverage, pixels[offset + 2] / coverage, 255];
+        this.blend(x + column, y + row, color, coverage * alpha);
+      }
+    }
   }
 
   fillRect(x: number, y: number, w: number, h: number, color: Rgba, alpha = 1): void {
@@ -270,6 +286,11 @@ function drawTextBlock(
   }
 }
 
+function drawIconPlaceholder(canvas: RasterCanvas, x: number, y: number, w: number, h: number, color: Rgba, opacity: number): void {
+  canvas.strokeRoundedRect(x + w * 0.12, y + h * 0.12, w * 0.76, h * 0.76, Math.min(w, h) * 0.18, Math.max(1.5, Math.min(w, h) * 0.08), color, opacity);
+  canvas.fillEllipse(x + w / 2, y + h / 2, w * 0.14, h * 0.14, color, opacity);
+}
+
 interface DrawContext {
   doc: DesignDoc;
   layout: Map<string, LayoutEntry>;
@@ -315,8 +336,10 @@ function drawNode(ctx: DrawContext, node: DesignNode, dx: number, dy: number, de
     );
   } else if (node.type === "icon") {
     const color = nodeColor(doc, node.textColor) ?? [26, 28, 34, 255];
-    canvas.strokeRoundedRect(x + w * 0.12, y + h * 0.12, w * 0.76, h * 0.76, Math.min(w, h) * 0.18, Math.max(1.5, Math.min(w, h) * 0.08), color, opacity);
-    canvas.fillEllipse(x + w / 2, y + h / 2, w * 0.14, h * 0.14, color, opacity);
+    const glyph = node.icon ? icons.glyph(node.icon) : null;
+    const picture = glyph && paintIcon(glyph, { x, y, w, h }, canvas, color);
+    if (picture) canvas.drawPicture(picture, opacity);
+    else drawIconPlaceholder(canvas, x, y, w, h, color, opacity);
   } else if (node.type === "image") {
     const fallback = fill ?? [228, 232, 236, 255];
     canvas.fillRoundedRect(x, y, w, h, rx, fallback, opacity);

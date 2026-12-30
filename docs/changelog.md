@@ -19,6 +19,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 - **Sheets on a phone** covered the view that was opened from them. Now they make way.
 - **The notice about a large design** covered the names of the first screens.
 - **Icons in pictures** - `slate render --svg` and the SVG pictures agents get show the icons instead of placeholders.
+- **Icons in PNG pictures** - `slate render` and the PNG pictures agents get draw the icons that come with Slate as well.
 - **Agents** can move a layer to the top level with `parent: null`.
 - **Accessibility** - layers have clear names for screen readers, line numbers in the code view are easier to read, and the
   chips in Overview are large enough to hit.

@@ -232,9 +232,10 @@ async function commandRender(args: string[], io: CliIo, cwd: string): Promise<nu
   if (gap !== undefined && (!Number.isFinite(gap) || gap < 0)) throw new Error("--gap must be at least 0");
   const out = options.values.get("out");
   const targetLabel = [screen ? `screen "${screen}"` : "all screens", state ? `state "${state}"` : ""].filter(Boolean).join(" · ");
-  if (options.flags.has("svg")) {
-    const missing = await loadIcons(doc);
-    if (missing.length > 0) await writeError(io, `Left out icons that do not come with Slate: ${missing.join(", ")}\n`);
+  const isSvg = options.flags.has("svg");
+  const missing = await loadIcons(doc);
+  if (missing.length > 0) await writeError(io, `${isSvg ? "Left out" : "Drew placeholders for"} icons that do not come with Slate: ${missing.join(", ")}\n`);
+  if (isSvg) {
     const frames = mockFramesFor(doc, { screen, state, titles }, false);
     const image = renderMockImage(doc, frames, { padding, ...(gap === undefined ? {} : { gap }), ...(background ? { background } : {}) });
     const output = out ?? `${slug(screen ? `${doc.name}-${screen}${state ? `-${state}` : ""}` : doc.name)}.svg`;
