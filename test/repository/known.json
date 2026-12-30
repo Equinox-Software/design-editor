@@ -51,7 +51,7 @@
     "src/features/tracking/connect-dialog.ts": 2,
     "src/features/tracking/requirement-row.ts": 2,
     "src/features/translations/message-files-card.ts": 2,
-    "src/features/versions/git-view.ts": 2
+    "src/features/versions/git-row.ts": 1
   },
   "unusedMessages": []
 }

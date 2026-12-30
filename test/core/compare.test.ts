@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { compareDesigns } from "../../src/core/editing/compare.ts";
-import { summaryOf } from "../../src/features/versions/compare-view.ts";
+import { summaryOf } from "../../src/features/versions/comparison-words.ts";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
 import { createDoc, createNode, type DesignDoc } from "../../src/core/design/model.ts";

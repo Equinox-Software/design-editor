@@ -24,7 +24,7 @@ const renamed = (doc: DesignDoc): void => void (doc.root[0].children[0].text = "
 
 const all = <T extends HTMLElement = HTMLElement>(selector: string): T[] => [...document.querySelectorAll<T>(`dialog.compare ${selector}`)];
 const texts = (selector: string): Array<string | null> => all(selector).map((element) => element.textContent);
-const modeButton = (mode: string): HTMLElement => all(`.seg [data-mode=${mode}]`)[0];
+const modeButton = (label: string): HTMLElement => all(".seg button").find((button) => button.textContent === label)!;
 const visibleButton = (label: string): HTMLElement | undefined => all("button:not(.hidden)").find((button) => button.textContent === label);
 
 beforeEach(() => document.body.replaceChildren());
@@ -60,12 +60,12 @@ describe("comparing two versions", () => {
     const slider = all<HTMLInputElement>(".compare-slider")[0];
     const newer = (): string => all(".compare-after .compare-page")[0].style.clipPath;
     expect([slider.classList.contains("hidden"), newer()]).toEqual([true, ""]);
-    modeButton("slider").click();
+    modeButton("Slider").click();
     slider.value = "30";
     slider.dispatchEvent(new window.Event("input"));
     expect(slider.classList.contains("hidden")).toBe(false);
     expect(newer()).toContain("30%");
-    modeButton("difference").click();
+    modeButton("Difference").click();
     expect([slider.classList.contains("hidden"), newer()]).toEqual([true, ""]);
     expect(texts(".seg [aria-pressed=true]")).toEqual(["Difference"]);
   });

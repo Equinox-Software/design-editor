@@ -7,7 +7,8 @@ import { Editor } from "../../src/core/editing/state.ts";
 
 const window = new Window();
 Object.assign(globalThis, { window, document: window.document });
-const { changeLines, createHistoryView } = await import("../../src/features/versions/history-view.ts");
+const { changeLines } = await import("../../src/features/versions/comparison-words.ts");
+const { createHistoryView } = await import("../../src/features/versions/history-view.ts");
 
 const design = (extra = "", text = "Pay", accent = "#4f6bf0"): string =>
   `name "Shop"\n\ntoken accent ${accent}\n\nframe "Cart" 0 0 320 480 {\n  text "${text}" 24 24 200 20 {\n    size 14 400\n  }\n}\n${extra}`;
