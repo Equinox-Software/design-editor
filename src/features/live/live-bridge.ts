@@ -15,7 +15,7 @@ import {
   type PageCapture,
 } from "../../shared/live-protocol.ts";
 
-import { capturePage, selectorFor } from "./live-capture.ts";
+import { capturePage, selectorFor, withWholePage } from "./live-capture.ts";
 
 export { selectorFor };
 
@@ -40,8 +40,8 @@ export interface LiveBridge {
   clearStyle(prop: string, selector?: string): void;
   reset(): void;
   overrides(): LiveOverride[];
-  /** Measures the page as it is shown now. */
-  capture(): PageCapture;
+  /** Measures the page as it is shown now; a whole one with what it scrolls inside its window, where the frame can be reached. */
+  capture(isWhole?: boolean): PageCapture;
   /** Shows animated press, hold and key markers over the page. */
   dots(enabled: boolean): void;
   selected(): Element | null;
@@ -356,7 +356,7 @@ export function installLiveBridge(win: Window, options: LiveBridgeOptions = {}):
     }
   };
 
-  const capture = (): PageCapture => capturePage(win, isOverlay);
+  const capture = (isWhole = true): PageCapture => (isWhole ? withWholePage(win, () => capturePage(win, isOverlay)) : capturePage(win, isOverlay));
 
   const pick = (enabled: boolean): void => {
     picking = enabled;

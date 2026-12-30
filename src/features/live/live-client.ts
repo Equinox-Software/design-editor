@@ -16,8 +16,8 @@ export interface LiveClient {
   applyStyle(prop: string, value: string): void;
   clearStyle(prop: string, selector?: string): void;
   reset(): void;
-  /** Asks for the page as layers; the answer goes to `onCapture`. */
-  capture(): void;
+  /** Asks for the page as layers; the answer goes to `onCapture`. Not whole: only what its window shows. */
+  capture(isWhole: boolean): void;
   /** Shows or hides the in-page press, hold and key markers. */
   dots(enabled: boolean): void;
   destroy(): void;
@@ -42,7 +42,7 @@ export function createDirectClient(
     applyStyle: (prop, value) => bridge.applyStyle(prop, value),
     clearStyle: (prop, selector) => bridge.clearStyle(prop, selector),
     reset: () => bridge.reset(),
-    capture: () => handlers.onCapture?.({ ...bridge.capture(), url: shownUrl() ?? undefined }),
+    capture: (isWhole) => handlers.onCapture?.({ ...bridge.capture(isWhole), url: shownUrl() ?? undefined }),
     dots: (enabled) => bridge.dots(enabled),
     destroy: () => {
       try {

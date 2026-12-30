@@ -139,10 +139,10 @@ export function createLiveView(elements: LiveViewElements): LiveView {
       }),
   };
 
-  const requestCapture = (action: (page: unknown) => void): void => {
+  const requestCapture = (action: (page: unknown) => void, isWhole = true): void => {
     if (!client) return;
     pendingCapture = action;
-    client.capture();
+    client.capture(isWhole);
   };
 
   const showIdle = (): void => setStatus(connected ? m.live_connected() : "");
@@ -154,7 +154,7 @@ export function createLiveView(elements: LiveViewElements): LiveView {
       showIdle();
       const { scrollX, scrollY } = scrollOf(page);
       elements.screenshot(page, { ...area, x: area.x + scrollX, y: area.y + scrollY });
-    });
+    }, false);
   });
 
   const formatClock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;

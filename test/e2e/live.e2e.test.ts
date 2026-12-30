@@ -3,6 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type Browser, type BrowserPage, findBrowser, launchBrowser } from "../../scripts/browser.ts";
+import type { CapturedLayer, PageCapture } from "../../src/shared/live-protocol.ts";
 import { type RunningServe, spawnServe } from "./e2e-utils.ts";
 
 setDefaultTimeout(60_000);
@@ -66,6 +67,16 @@ async function openLive(path: string): Promise<void> {
   })()`);
   await page.until("document.querySelector('#live-loading').classList.contains('hidden')");
 }
+
+/** Opens a page of the app with this body and measures it. */
+async function capture(body: string): Promise<PageCapture> {
+  PAGES["/shop/capture"] = `<!doctype html><style>body { margin: 0; font: 16px Arial }</style><body>${body}</body>`;
+  await openLive("/shop/capture");
+  return page.evaluate<PageCapture>(`${APP}.__slateLiveBridge.capture()`);
+}
+
+const allLayers = (layers: CapturedLayer[]): CapturedLayer[] => layers.flatMap((layer) => [layer, ...allLayers(layer.children ?? [])]);
+const textsOf = ({ layers }: PageCapture): CapturedLayer[] => allLayers(layers).filter(({ kind }) => kind === "text");
 
 describe.skipIf(!binary)("the live view in a browser", () => {
   beforeAll(async () => {
@@ -148,5 +159,15 @@ describe.skipIf(!binary)("the live view in a browser", () => {
       width.dispatchEvent(new Event("input"));
     })()`);
     await page.until(isFramed, 2000);
+  });
+
+  test("captures what an app scrolls inside its window", async () => {
+    const captured = await capture(
+      `<style>html, body { height: 100% }</style><header style="height:50px">Shop</header><main style="height:calc(100% - 50px);overflow:auto"><div style="height:3000px">Top</div><p>Last line</p></main>`,
+    );
+    expect(textsOf(captured).map(({ text }) => text)).toContain("Last line");
+    expect(captured.height).toBeGreaterThan(3050);
+    expect(await page.evaluate(`document.querySelector("#live-frame").style.height`)).toBe("");
+    expect((await page.evaluate<PageCapture>(`${APP}.__slateLiveBridge.capture(false)`)).height).toBeLessThan(1000);
   });
 });

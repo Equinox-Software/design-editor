@@ -150,6 +150,30 @@ function pictureOf(element: Element, win: Window): string | undefined {
   }
 }
 
+/** Gives the frame of a page the height its content needs while `measure` runs, for an app that scrolls a part of itself and not its window. */
+export function withWholePage<T>(win: Window, measure: () => T): T {
+  const frame = win.frameElement as HTMLElement | null;
+  const root = win.document.documentElement;
+  if (!frame || root.scrollHeight > root.clientHeight) return measure();
+  const scroller = [...win.document.body.querySelectorAll("*")].find(
+    (element) =>
+      element.scrollHeight > element.clientHeight + 1 &&
+      element.clientHeight > root.clientHeight / 2 &&
+      element.clientWidth > root.clientWidth / 2 &&
+      /auto|scroll/.test(win.getComputedStyle(element).overflowY),
+  );
+  if (!scroller) return measure();
+  const { scrollTop, scrollLeft } = scroller;
+  const height = frame.style.height;
+  frame.style.height = `${Math.min(MAX_HEIGHT, root.clientHeight + scroller.scrollHeight - scroller.clientHeight)}px`;
+  try {
+    return measure();
+  } finally {
+    frame.style.height = height;
+    scroller.scrollTo({ top: scrollTop, left: scrollLeft, behavior: "instant" });
+  }
+}
+
 /** The visible page as measured boxes, texts and pictures. */
 export function capturePage(win: Window, ignore: (element: Element) => boolean = () => false): PageCapture {
   const doc = win.document;
