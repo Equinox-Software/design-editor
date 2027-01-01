@@ -6,7 +6,6 @@
 // Run: bun run build
 
 import type { BunPlugin } from "bun";
-import { createHash } from "node:crypto";
 import { cp, mkdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { readStylesheet } from "../server/stylesheet.ts";
@@ -174,7 +173,7 @@ export async function buildStatic(options: StaticBuildOptions = {}): Promise<Sta
   );
   await Bun.write(join(out, "index.html"), single);
   const { commit, date } = info;
-  const version: PublishedVersion = { commit, date, sha256: createHash("sha256").update(single).digest("hex"), size: Buffer.byteLength(single) };
+  const version: PublishedVersion = { commit, date, sha256: new Bun.CryptoHasher("sha256").update(single).digest("hex"), size: Buffer.byteLength(single) };
   await Bun.write(join(out, "version.json"), `${JSON.stringify(version, null, 2)}\n`);
   await Bun.write(join(out, "changelog.md"), pages.changelog);
 
