@@ -28,7 +28,8 @@
     "fmt": "bun --smol fmt --no-script --ignore-pattern styles.css --ignore-pattern src/paraglide --ignore-pattern bun.lock",
     "fmt:check": "bun --smol run fmt --check",
     "package": "bun --smol run scripts/package.ts",
-    "slate": "bun --smol run slate.ts"
+    "slate": "bun --smol run slate.ts",
+    "build:server": "bun --smol scripts/build-server.ts"
   },
   "devDependencies": {
     "axe-core": "4.14.1",
