@@ -12,3 +12,5 @@ spannercg.json
 project.inlang/.lix/
 project.inlang/cache/
 project.inlang/.meta.json
+
+coverage

@@ -29,13 +29,14 @@
     "fmt:check": "bun --smol run fmt --check",
     "package": "bun --smol run scripts/package.ts",
     "slate": "bun --smol run slate.ts",
-    "build:server": "bun --smol scripts/build-server.ts"
+    "build:server": "bun --smol scripts/build-server.ts",
+    "test:coverage": "bun --smol test --coverage"
   },
   "devDependencies": {
     "axe-core": "4.14.1",
-    "@inlang/paraglide-js": "3.5.1",
+    "@inlang/paraglide-js": "3.5.2",
     "@tailwindcss/cli": "^4.3.5",
-    "@types/bun": "latest",
+    "@types/bun": "^1.5.0",
     "daisyui": "^5.8.3",
     "happy-dom": "^21.0.4",
     "tailwindcss": "^4.3.5",
