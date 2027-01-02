@@ -309,6 +309,7 @@ a browser.
 | `token_set`, `component_create`                            | Set tokens and make reusable components                               |
 | `checks_run`                                               | Run the editor's design checks (text or JSON)                         |
 | `render_png`                                               | Render a screen/state as PNG image content (or to a file)             |
+| `code_export`                                              | Themes and screens as CSS, React with MUI or HTML with daisyUI        |
 | `i18n_export`                                              | Export the texts in one language as `messages.json` or `.properties`  |
 
 - **Invariants:** `.slate` serialization is deterministic (sorted keys,

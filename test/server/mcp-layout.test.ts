@@ -190,6 +190,7 @@ describe("slate-layout MCP", () => {
       "checks_run",
       "render_png",
       "i18n_export",
+      "code_export",
       "requirements_list",
       "requirement_link",
       "requirement_add",
@@ -362,6 +363,26 @@ describe("slate-layout MCP", () => {
     expect(result.isError).toBe(false);
     expect(result.text).toContain(path);
     expect([...readFileSync(path).subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+  });
+
+  test("code_export answers with code, and with the parts of code that is too long", async () => {
+    const theme = await callTool("code_export", { design: FLOW, format: "css" });
+    expect(theme.text).toContain(":root {");
+    const screen = await callTool("code_export", { design: FLOW, format: "react", screen: "Login", state: "error" });
+    expect(screen.text).toContain("export function ");
+
+    const card = (at: number): string => `    text "Row ${at}" 24 ${at * 40} 300 24 {\n      size 14\n      color #12345${at % 10}\n    }\n`;
+    const long = `frame "List" 0 0 390 16000 {\n  frame "Rows" 0 0 390 16000 {\n${Array.from({ length: 400 }, (_, at) => card(at)).join("")}  }\n}\n`;
+    const parts = await callTool("code_export", { design: long, format: "react" });
+    expect(parts.text.length).toBeLessThan(500);
+    expect(parts.text).toMatch(/- 0\.0 "Rows": [\d,]+ characters/);
+    const row = await callTool("code_export", { design: long, format: "daisyui", layer: "0.0.7" });
+    expect(row.text).toContain("Row 7");
+
+    const path = join(mkdtempSync(join(tmpdir(), "slate-code-")), "list.tsx");
+    expect((await callTool("code_export", { design: long, format: "react", out: path })).text).toContain(path);
+    expect(readFileSync(path, "utf8")).toContain("Row 399");
+    expect((await callTool("code_export", { design: long, format: "vue" })).isError).toBe(true);
   });
 
   test("render_png draws the icons that come with Slate", async () => {

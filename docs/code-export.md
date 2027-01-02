@@ -9,7 +9,8 @@ bun run slate export shop.slate --as mui-theme --out src/theme.ts
 bun run slate export shop.slate --as react --screen Login --out src/Login.tsx
 ```
 
-The same design always gives the same code.
+Agents get the same from the `code_export` tool of the [MCP server](agents.md#the-mcp-server), which can also write a
+single layer. The same design always gives the same code.
 
 | Format          | What it is                                                       |
 | --------------- | ---------------------------------------------------------------- |

@@ -84,6 +84,7 @@ A running editor also answers MCP over HTTP at `http://localhost:4780/mcp`.
 | `node_add`, `node_update`, `node_delete`   | add, change and remove layers                                          |
 | `token_set`, `component_create`            | set a color token, make a reusable component                           |
 | `checks_run`                               | the design checks, as text or JSON                                     |
+| `code_export`                              | themes and screens as CSS, React with MUI or HTML with daisyUI         |
 | `i18n_export`                              | the texts in one language as `messages.json` or `.properties`          |
 | `form_import`, `form_export`, `form_check` | convert and check JSONForms ui schemas                                 |
 

@@ -8,7 +8,7 @@ const samples = join(import.meta.dir, "../../samples");
 /** About 5,000 tokens. Longer answers push the task of an agent out of its context. */
 const LONG_ANSWER = 20_000;
 /** What an agent reads about the tools before it does anything. */
-const TOOL_LIST = 28_600;
+const TOOL_LIST = 29_700;
 const KNOWN_LONG = ["layout_compute", "mock_export"];
 
 interface Listed {

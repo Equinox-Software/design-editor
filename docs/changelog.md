@@ -11,6 +11,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
   theme. See [Code for the web](code-export.md).
 - **Screens as code** - the same command writes screens as typed React components with MUI, or as HTML with daisyUI.
   Buttons, fields, cards and more become those of the library.
+- **Agents** get the code of a design, a screen or a layer with the `code_export` tool.
 
 ## 2026-12-30 · Updates in one click
 

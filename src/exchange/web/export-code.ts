@@ -45,7 +45,7 @@ export const CODE_FORMATS = Object.keys(FORMATS) as CodeFormat[];
 export const isCodeFormat = (value: unknown): value is CodeFormat => CODE_FORMATS.some((format) => format === value);
 
 /** The layers a format writes for a selection; none for a theme. */
-function selectedLayers(doc: DesignDoc, format: CodeFormat, { layer, screen, state }: Selection): DesignNode[] {
+export function selectedLayers(doc: DesignDoc, format: CodeFormat, { layer, screen, state }: Selection): DesignNode[] {
   if (FORMATS[format].isTheme) return [];
   if (layer !== undefined) {
     const node = findNode(doc.root, layer);

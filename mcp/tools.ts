@@ -1,5 +1,6 @@
 // All tools, in the order agents are told about them.
 
+import { codeExport } from "./code.ts";
 import { editorTools } from "./editor.ts";
 import { flowTools } from "./flow.ts";
 import { formTools } from "./forms.ts";
@@ -20,6 +21,7 @@ export const TOOLS: Tool[] = [
   checksRun,
   pngExport,
   i18nExport,
+  codeExport,
   ...requirementTools,
   ...taskTools,
 ];
