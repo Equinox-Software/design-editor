@@ -1,5 +1,5 @@
-// Puts the newest build on the branch that pages opened from disk update from.
-// The branch only ever holds that one build.
+// Puts the newest build on the tag that pages opened from disk update from.
+// The tag only ever holds that one build, so the history of the code stays small.
 // Run: bun run publish:web [remote or address], `origin` by default
 
 import { createHash } from "node:crypto";
@@ -7,7 +7,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { publicKeyOf, signVersion, writePackage } from "../src/core/product/update-package.ts";
-import { PACKAGE_FILE, readPublished, UPDATE_BRANCH } from "../src/core/product/updates.ts";
+import { PACKAGE_FILE, readPublished, UPDATE_REF } from "../src/core/product/updates.ts";
 import { buildStatic } from "./build-static.ts";
 import { ensureSigningKey, readSigningKey } from "./signing-key.ts";
 
@@ -33,10 +33,10 @@ export async function publishBuild(root: string, remote: string): Promise<string
       await writeFile(join(web, "version.json"), `${JSON.stringify({ ...version, key: publicKeyOf(key) }, null, 2)}\n`);
       await writeFile(join(web, PACKAGE_FILE), writePackage({ version, page: page.toString(), signature: await signVersion(version, key) }));
     }
-    await git(web, "init", "-q", "-b", UPDATE_BRANCH);
+    await git(web, "init", "-q");
     await git(web, "add", ".");
     await git(web, "-c", `user.name=${name}`, "-c", `user.email=${email}`, "-c", "core.autocrlf=false", "commit", "-qm", `Build of ${version.commit}`);
-    await git(web, "push", "--force", address, UPDATE_BRANCH);
+    await git(web, "push", "--force", address, `HEAD:refs/tags/${UPDATE_REF}`);
     return version.commit;
   } finally {
     await rm(folder, { recursive: true, force: true });

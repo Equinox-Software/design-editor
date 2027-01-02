@@ -37,7 +37,7 @@ jobs:
 
   publish:
     name: Publish the single-file editor
-    # Pages opened from disk look for newer versions in the branch "web", which holds only the newest build.
+    # Pages opened from disk look for newer versions in the tag "web", which holds only the newest build.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: check
     runs-on: ubuntu-latest
@@ -51,7 +51,7 @@ jobs:
         with:
           bun-version: 1.5.x
       - run: bun install --frozen-lockfile
-      - name: Replace the branch
+      - name: Replace the newest build
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

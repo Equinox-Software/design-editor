@@ -12,7 +12,7 @@ export interface Version {
 export interface UpdateSource {
   /** Address of a git repository. */
   url: string;
-  /** The branch that holds only the built files. */
+  /** The branch or tag that holds only the built files. */
   branch: string;
 }
 
@@ -30,7 +30,8 @@ export interface PublishedVersion extends Version {
   size: number;
 }
 
-export const UPDATE_BRANCH = "web";
+/** The tag that holds only the newest build. */
+export const UPDATE_REF = "web";
 /** The newest version in one signed file. */
 export const PACKAGE_FILE = "slate-update.html";
 export type UpdateFile = "index.html" | "version.json" | "changelog.md";
@@ -73,7 +74,7 @@ export function readPage(page: string): { version: Version; changelog: string } 
  */
 export function signedInAddress({ url, branch }: UpdateSource): string | null {
   const web = readRepository(url)?.server && isBranchName(branch) ? webAddress(url) : null;
-  return web && `${web}/raw/${PACKAGE_FILE}?at=${encodeURIComponent(`refs/heads/${branch}`)}`;
+  return web && `${web}/raw/${PACKAGE_FILE}?at=${encodeURIComponent(branch)}`;
 }
 
 /**

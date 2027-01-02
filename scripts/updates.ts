@@ -16,7 +16,7 @@ const helper = createHelper(root);
 
 const TASKS: Record<string, () => Promise<unknown>> = {
   async setup() {
-    // The branch with the builds tells which key signs them, and the page is built with it.
+    // The newest build tells which key signs them, and the page is built with it.
     await fetchUpdate(root).catch(() => undefined);
     await buildStatic({ downloads: join(homedir(), "Downloads") });
     const { problem, hasLink } = await helper.setUp();

@@ -4,7 +4,7 @@
 
 import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { UPDATE_BRANCH } from "../src/core/product/updates.ts";
+import { UPDATE_REF } from "../src/core/product/updates.ts";
 import { createSigningKey, publicKeyOf } from "../src/core/product/update-package.ts";
 
 const keyFile = async (root: string): Promise<string> =>
@@ -18,12 +18,12 @@ export async function readSigningKey(root: string): Promise<JsonWebKey | null> {
   }
 }
 
-/** The key a page is built with: of this computer, or the one that signed the versions on the branch of `origin`. */
+/** The key a page is built with: of this computer, or the one that signed the newest build of `origin`. */
 export async function readPublicKey(root: string): Promise<JsonWebKey | null> {
   const own = await readSigningKey(root);
   if (own) return publicKeyOf(own);
   try {
-    const published = await Bun.$`git -C ${root} show ${`refs/remotes/origin/${UPDATE_BRANCH}:version.json`}`.quiet().json();
+    const published = await Bun.$`git -C ${root} show ${`refs/tags/${UPDATE_REF}:version.json`}`.quiet().json();
     return published.key ? publicKeyOf(published.key) : null;
   } catch {
     return null;

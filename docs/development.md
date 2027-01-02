@@ -318,7 +318,7 @@ are set. Create the Vercel project once with `vercel link`, then copy its
 ### Updates of the single file
 
 The build writes `version.json` (commit, date, size and SHA-256 of `index.html`) and `changelog.md` beside the page. `bun run publish:web [remote]` builds
-and puts the three files on the branch `web` of a remote, `origin` by default. The branch only ever holds the newest
+and puts the three files on the tag `web` of a remote, `origin` by default. The tag only ever holds the newest
 build. CI does it on every push to `main`. It also writes
 `slate-update.html`, the same version as one signed file for hosts that ask for a sign-in. The key for it is made on the first run and stays in
 `slate-signing-key.json` in the git folder; `SLATE_SIGNING_KEY` sets another one. Pages only take files signed with the key they were built
@@ -410,7 +410,7 @@ and gives a checklist for adding a safe optimization without stale results.
 | `SLATE_ATLASSIAN_FILE` | The file with the sign-in for Jira and Confluence.                                      |
 | `SLATE_UPDATE_URL`     | For the build: the git repository the page looks for newer versions in.                 |
 | `SLATE_SIGNING_KEY`    | For the build and `publish:web`: the key that signs versions, as a JSON Web Key.        |
-| `SLATE_UPDATE_BRANCH`  | For the build: its branch with the built files instead of `web`.                        |
+| `SLATE_UPDATE_BRANCH`  | For the build: its branch or tag with the built files instead of `web`.                 |
 | `T3_BIN`               | The command line tool of T3 Code.                                                       |
 
 ## Local requests only

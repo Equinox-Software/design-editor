@@ -13,7 +13,7 @@ import { readStylesheet } from "../server/stylesheet.ts";
 import { createHelper } from "./updates/helper.ts";
 import { readPublicKey } from "./signing-key.ts";
 import { listDocs, readDoc } from "../workspace/docs.ts";
-import { type BuildInfo, type PublishedVersion, UPDATE_BRANCH } from "../src/core/product/updates.ts";
+import { type BuildInfo, type PublishedVersion, UPDATE_REF } from "../src/core/product/updates.ts";
 import { withoutPassword } from "../src/shared/git-hosts.ts";
 
 export interface StaticBuildOptions {
@@ -46,7 +46,7 @@ async function readBuildInfo(root: string): Promise<BuildInfo> {
   return {
     commit,
     date: new Date(date ?? Date.now()).toISOString(),
-    source: { url: process.env.SLATE_UPDATE_URL?.trim() || withoutPassword(origin), branch: process.env.SLATE_UPDATE_BRANCH?.trim() || UPDATE_BRANCH },
+    source: { url: process.env.SLATE_UPDATE_URL?.trim() || withoutPassword(origin), branch: process.env.SLATE_UPDATE_BRANCH?.trim() || UPDATE_REF },
     ...(key && { key }),
   };
 }

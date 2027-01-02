@@ -36,12 +36,8 @@ test("a version file is only taken when it is whole", () => {
 
 test("a Bitbucket server gives the newest version to people who signed in", () => {
   const address = (url: string, branch = "web"): string | null => signedInAddress({ url, branch });
-  expect(address("ssh://git@git.example.com:7999/~a.person/slate.git")).toBe(
-    "https://git.example.com/users/a.person/repos/slate/raw/slate-update.html?at=refs%2Fheads%2Fweb",
-  );
-  expect(address("https://git.example.com/scm/tools/slate.git")).toBe(
-    "https://git.example.com/projects/tools/repos/slate/raw/slate-update.html?at=refs%2Fheads%2Fweb",
-  );
+  expect(address("ssh://git@git.example.com:7999/~a.person/slate.git")).toBe("https://git.example.com/users/a.person/repos/slate/raw/slate-update.html?at=web");
+  expect(address("https://git.example.com/scm/tools/slate.git")).toBe("https://git.example.com/projects/tools/repos/slate/raw/slate-update.html?at=web");
   for (const url of ["https://github.com/acme/slate.git", "https://bitbucket.org/acme/slate.git", "C:\\repos\\slate", ""]) expect(address(url)).toBeNull();
   expect(address("ssh://git@git.example.com:7999/a/slate.git", "../main")).toBeNull();
 });
