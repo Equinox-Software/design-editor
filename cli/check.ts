@@ -3,7 +3,7 @@
 import { designChecks } from "../src/core/checks/checks.ts";
 import { type Command, loadDesign } from "./command.ts";
 import { parseOptions } from "./options.ts";
-import { formatChecks, summarizeChecks } from "../src/core/checks/findings.ts";
+import { countText, findingLines, summarizeChecks } from "../src/core/checks/findings.ts";
 
 export const check: Command = {
   usage: "  slate check <file.slate>... [--strict] [--json]",
@@ -17,10 +17,13 @@ export const check: Command = {
       results.push({ file, findings });
       if (isJson) continue;
       if (files.length > 1) await shell.print(`${file}\n`);
-      await shell.print(`${formatChecks(findings, { ids: true })}\n`);
+      const lines = findings.flatMap((finding) => findingLines(finding, true));
+      await shell.print(`${lines.length > 0 ? lines.join("\n") : "No problems found."}\n`);
     }
-    if (isJson) await shell.print(`${JSON.stringify(files.length === 1 ? results[0].findings : results, null, 2)}\n`);
-    const { errors, warnings } = summarizeChecks(results.flatMap(({ findings }) => findings));
+    const all = results.flatMap(({ findings }) => findings);
+    const where = files.length > 1 ? ` in ${files.length} files` : "";
+    await shell.print(isJson ? `${JSON.stringify(files.length === 1 ? all : results, null, 2)}\n` : `\n${countText(all)}${where}\n`);
+    const { errors, warnings } = summarizeChecks(all);
     return errors > 0 || (flags.has("strict") && warnings > 0) ? 1 : 0;
   },
 };

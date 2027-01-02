@@ -17,6 +17,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 - **Shorter answers for agents** - a change answers with the changed lines and the problems it brought or solved instead of the
   whole design. No answer is longer than 20,000 characters, and the tools for layers and checks can be asked for one screen, one
   layer or one kind. See [the MCP server](agents.md#the-mcp-server).
+- **`slate check`** ends with the number of errors and warnings in all files.
 - **Clean examples** - the example design and all other templates pass every check, so a badge at the checks means something. Forms
   that Slate draws have readable hints as well.
 

@@ -133,6 +133,18 @@ describe("slate CLI", () => {
     for (const command of ["fmt", "check", "render", "export", "flow export", "convert"]) expect(ws.stdout()).toContain(command);
   });
 
+  test("check ends with the number of findings in all files", async () => {
+    const ws = workspace();
+    ws.write("low.slate", LOW_CONTRAST);
+    ws.write("warning.slate", WARNING_ONLY);
+    ws.write("clean.slate", CLEAN);
+    expect(await runCli(["check", "clean.slate", "warning.slate"], ws.io)).toBe(0);
+    expect(ws.stdout()).toStartWith("clean.slate\nNo problems found.\nwarning.slate\nWARNING [");
+    expect(ws.stdout()).toMatch(/\n\n0 errors, \d+ warnings? in 2 files\n$/);
+    expect(await runCli(["check", "low.slate"], ws.io)).toBe(1);
+    expect(ws.stdout()).toEndWith("\n\n1 error, 0 warnings\n");
+  });
+
   test("fmt formats to stdout, writes in place and supports --check", async () => {
     const ws = workspace();
     const ugly = 'name "Format"\n\n\nframe "Home" 0 0 390 844 {\n fill #FFFFFF\n}\n';
