@@ -1,5 +1,6 @@
 // The lines of the settings about newer versions of the page.
 
+import type { UpdateHelper } from "../../core/product/update-helper.ts";
 import type { UpdateSource } from "../../core/product/updates.ts";
 import { m } from "../../paraglide/messages.js";
 import { say } from "../../ui/alert.ts";
@@ -10,7 +11,15 @@ export interface UpdateSettings {
   /** The version of the page, in words. */
   version: string;
   /** For a repository that only gives the page to people who signed in; null for one that Slate reads itself. */
-  signedIn: { host: string; folder: string; knownFolder: string; setFolder(path: string): void; take(file: File): void } | null;
+  signedIn: {
+    host: string;
+    folder: string;
+    knownFolder: string;
+    setFolder(path: string): void;
+    take(file: File): void;
+    helper: UpdateHelper | null;
+    setDaily(isDaily: boolean): Promise<void>;
+  } | null;
   state: "unknown" | "checking" | "current" | "available" | "failed";
   /** What the state is about: the newer version, the problem, or when it was checked. */
   detail: string;
@@ -88,5 +97,27 @@ export function downloadFolderControl({ folder, knownFolder, setFolder }: NonNul
   Object.assign(input, { value: folder, placeholder: knownFolder || "C:\\Users\\me\\Downloads", spellcheck: false, autocomplete: "off" });
   input.setAttribute("aria-label", m.update_folder());
   input.addEventListener("change", () => setFolder(input.value.trim()));
+  return input;
+}
+
+type SignedIn = NonNullable<UpdateSettings["signedIn"]>;
+
+export function dailyUpdateHint({ helper }: SignedIn): string {
+  if (!helper) return m.update_daily_setup();
+  if (helper.problem) return m.update_daily_problem({ problem: helper.problem });
+  return helper.fetchedAt ? m.update_daily_last({ time: helper.fetchedAt }) : m.update_daily_hint();
+}
+
+/** A switch where a link can reach the helper, otherwise the command that does the same. */
+export function dailyUpdateControl({ helper, setDaily }: SignedIn): HTMLElement {
+  if (!helper?.hasLink) return el("code", "select-all text-sm", helper ? `bun run updates ${helper.isDaily ? "off" : "on"}` : "bun run setup");
+  const input = el("input", "toggle toggle-sm");
+  Object.assign(input, { type: "checkbox", checked: helper.isDaily });
+  input.setAttribute("role", "switch");
+  input.setAttribute("aria-label", m.update_daily());
+  input.addEventListener("change", () => {
+    input.disabled = true;
+    void setDaily(input.checked);
+  });
   return input;
 }

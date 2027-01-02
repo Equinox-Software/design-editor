@@ -226,9 +226,10 @@ one on GitHub, GitLab or Bitbucket Cloud is read by Slate itself, without cookie
 
 A page cannot sign in, so it cannot read a repository on a Bitbucket server. There are two ways without that:
 
-- **Beside the page** - `bun run update:fetch` in a clone of the repository fetches the newest version with the git access
-  of the computer and puts it into `dist`, beside `index.html`. Slate looks there at every start and once an hour, and
-  shows the card by itself. Let the system run the command once a day, and updates come on their own.
+- **By the computer** - `bun run setup` in a clone of the repository builds the page and lets the computer fetch the newest
+  version once a day with its own git access, on Windows with the task scheduler, on Linux with systemd or cron. Slate
+  finds the version beside itself and shows the card. `Settings` > `Updates` turns this off and on, and `Check now`
+  fetches right away; the browser may ask whether it may open the link for that. `bun run update:remove` takes it off the computer.
 - **Through the browser** - `Check now` lets the browser download the newest version with your sign-in, and Slate picks it
   up from the downloads folder. There is no file to choose. When Slate has not looked for a week, a card offers to.
 

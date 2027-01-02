@@ -2220,7 +2220,7 @@
   "update_automatic": "Nach Aktualisierungen suchen",
   "update_automatic_hint": "Einmal am Tag. Es wird nur das öffentliche Repository gelesen und nichts über dich oder deine Designs gesendet.",
   "update_source": "Aktualisierungen von",
-  "update_source_hint": "Ein Git-Repository und der Branch mit den fertigen Dateien. Leer lassen für das Original.",
+  "update_source_hint": "Ein Git-Repository und der Branch oder Tag mit den fertigen Dateien. Leer lassen für das Original.",
   "update_source_url": "Git-Adresse der Aktualisierungen",
   "update_source_branch": "Branch der Aktualisierungen",
   "update_state_unknown": "Noch nicht geprüft",
@@ -2244,5 +2244,12 @@
   "update_folder_hint": "Wo dein Browser Dateien speichert. Slate nimmt dort nur signierte Versionen.",
   "update_trouble_folder": "Slate weiß nicht, wo dein Browser Dateien speichert. Trage unten den Download-Ordner ein und prüfe noch einmal.",
   "update_trouble_download": "Es kam kein Download an. Prüfe, ob du angemeldet bist und der Download-Ordner stimmt.",
-  "update_trouble_unsigned": "Diese Version von Slate kann nicht erkennen, von wem ein Update stammt. Lade einmal von Hand eine neuere herunter."
+  "update_trouble_unsigned": "Diese Version von Slate kann nicht erkennen, von wem ein Update stammt. Lade einmal von Hand eine neuere herunter.",
+  "update_waiting_helper": "Dein Computer holt sie aus dem Repository. Wenn der Browser fragt, erlaube ihm, den Link zu öffnen.",
+  "update_daily": "Neue Versionen täglich holen",
+  "update_daily_hint": "Dieser Computer holt einmal am Tag die neueste Version.",
+  "update_daily_last": "Dieser Computer holt einmal am Tag die neueste Version. Zuletzt: {time}.",
+  "update_daily_setup": "Führe das einmal in deinem Klon des Repositorys aus. Dann kommen neue Versionen von selbst.",
+  "update_daily_problem": "Der letzte Versuch hat nicht geklappt: {problem}",
+  "update_trouble_helper": "Das Hilfsprogramm auf diesem Computer hat nicht geantwortet. Erlaube dem Browser, den Link zu öffnen, oder führe `bun run setup` noch einmal aus."
 }

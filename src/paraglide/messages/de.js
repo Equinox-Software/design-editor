@@ -1926,6 +1926,11 @@
 /** @typedef {{ time: NonNullable<unknown> }} Update_Checked_AtInputs */
 /** @typedef {{}} Update_CheckingInputs */
 /** @typedef {{}} Update_Choose_FileInputs */
+/** @typedef {{}} Update_DailyInputs */
+/** @typedef {{}} Update_Daily_HintInputs */
+/** @typedef {{ time: NonNullable<unknown> }} Update_Daily_LastInputs */
+/** @typedef {{ problem: NonNullable<unknown> }} Update_Daily_ProblemInputs */
+/** @typedef {{}} Update_Daily_SetupInputs */
 /** @typedef {{}} Update_DownloadingInputs */
 /** @typedef {{}} Update_FailedInputs */
 /** @typedef {{}} Update_FolderInputs */
@@ -1958,6 +1963,7 @@
 /** @typedef {{}} Update_TitleInputs */
 /** @typedef {{}} Update_Trouble_DownloadInputs */
 /** @typedef {{}} Update_Trouble_FolderInputs */
+/** @typedef {{}} Update_Trouble_HelperInputs */
 /** @typedef {{}} Update_Trouble_HostInputs */
 /** @typedef {{}} Update_Trouble_MismatchInputs */
 /** @typedef {{}} Update_Trouble_MissingInputs */
@@ -1969,6 +1975,7 @@
 /** @typedef {{ from: NonNullable<unknown>, to: NonNullable<unknown> }} Update_VersionsInputs */
 /** @typedef {{}} Update_WaitingInputs */
 /** @typedef {{ host: NonNullable<unknown> }} Update_Waiting_DetailInputs */
+/** @typedef {{}} Update_Waiting_HelperInputs */
 /** @typedef {{}} Versions_All_SavedInputs */
 /** @typedef {{}} Versions_BackInputs */
 /** @typedef {{}} Versions_Bring_BackInputs */
@@ -9799,6 +9806,26 @@ export const update_choose_file = /** @type {(inputs: Update_Choose_FileInputs) 
 	return /** @type {LocalizedString} */ (`Datei auswählen…`)
 };
 
+export const update_daily = /** @type {(inputs: Update_DailyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Neue Versionen täglich holen`)
+};
+
+export const update_daily_hint = /** @type {(inputs: Update_Daily_HintInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dieser Computer holt einmal am Tag die neueste Version.`)
+};
+
+export const update_daily_last = /** @type {(inputs: Update_Daily_LastInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Dieser Computer holt einmal am Tag die neueste Version. Zuletzt: ${i?.time}.`)
+};
+
+export const update_daily_problem = /** @type {(inputs: Update_Daily_ProblemInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Der letzte Versuch hat nicht geklappt: ${i?.problem}`)
+};
+
+export const update_daily_setup = /** @type {(inputs: Update_Daily_SetupInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Führe das einmal in deinem Klon des Repositorys aus. Dann kommen neue Versionen von selbst.`)
+};
+
 export const update_downloading = /** @type {(inputs: Update_DownloadingInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Die neue Version wird geladen…`)
 };
@@ -9888,7 +9915,7 @@ export const update_source_branch = /** @type {(inputs: Update_Source_BranchInpu
 };
 
 export const update_source_hint = /** @type {(inputs: Update_Source_HintInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Ein Git-Repository und der Branch mit den fertigen Dateien. Leer lassen für das Original.`)
+	return /** @type {LocalizedString} */ (`Ein Git-Repository und der Branch oder Tag mit den fertigen Dateien. Leer lassen für das Original.`)
 };
 
 export const update_source_url = /** @type {(inputs: Update_Source_UrlInputs) => LocalizedString} */ () => {
@@ -9925,6 +9952,10 @@ export const update_trouble_download = /** @type {(inputs: Update_Trouble_Downlo
 
 export const update_trouble_folder = /** @type {(inputs: Update_Trouble_FolderInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Slate weiß nicht, wo dein Browser Dateien speichert. Trage unten den Download-Ordner ein und prüfe noch einmal.`)
+};
+
+export const update_trouble_helper = /** @type {(inputs: Update_Trouble_HelperInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Das Hilfsprogramm auf diesem Computer hat nicht geantwortet. Erlaube dem Browser, den Link zu öffnen, oder führe \`bun run setup\` noch einmal aus.`)
 };
 
 export const update_trouble_host = /** @type {(inputs: Update_Trouble_HostInputs) => LocalizedString} */ () => {
@@ -9969,6 +10000,10 @@ export const update_waiting = /** @type {(inputs: Update_WaitingInputs) => Local
 
 export const update_waiting_detail = /** @type {(inputs: Update_Waiting_DetailInputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Dein Browser lädt sie von ${i?.host}. Melde dich dort an, falls nötig.`)
+};
+
+export const update_waiting_helper = /** @type {(inputs: Update_Waiting_HelperInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dein Computer holt sie aus dem Repository. Wenn der Browser fragt, erlaube ihm, den Link zu öffnen.`)
 };
 
 export const versions_all_saved = /** @type {(inputs: Versions_All_SavedInputs) => LocalizedString} */ () => {

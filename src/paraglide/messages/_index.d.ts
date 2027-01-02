@@ -13508,6 +13508,41 @@ export const update_choose_file: ((inputs?: Update_Choose_FileInputs, options?: 
 /**
 * | output |
 * | --- |
+* | "Get new versions every day" |
+*
+*/
+export const update_daily: ((inputs?: Update_DailyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_DailyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This computer fetches the newest version once a day." |
+*
+*/
+export const update_daily_hint: ((inputs?: Update_Daily_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Daily_HintInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "This computer fetches the newest version once a day. Last time: {time}." |
+*
+*/
+export const update_daily_last: ((inputs: Update_Daily_LastInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Daily_LastInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "The last try did not work: {problem}" |
+*
+*/
+export const update_daily_problem: ((inputs: Update_Daily_ProblemInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Daily_ProblemInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Run this once in your clone of the repository. Then new versions come by themselves." |
+*
+*/
+export const update_daily_setup: ((inputs?: Update_Daily_SetupInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Daily_SetupInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Downloading the new version…" |
 *
 */
@@ -13662,7 +13697,7 @@ export const update_source_branch: ((inputs?: Update_Source_BranchInputs, option
 /**
 * | output |
 * | --- |
-* | "A git repository and the branch with the built files. Leave them empty for the original." |
+* | "A git repository and the branch or tag with the built files. Leave them empty for the original." |
 *
 */
 export const update_source_hint: ((inputs?: Update_Source_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Source_HintInputs, { locale?: "en" | "de" }, {}>;
@@ -13729,6 +13764,13 @@ export const update_trouble_download: ((inputs?: Update_Trouble_DownloadInputs, 
 *
 */
 export const update_trouble_folder: ((inputs?: Update_Trouble_FolderInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Trouble_FolderInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "The helper on this computer did not answer. Allow the browser to open the link, or run `bun run setup` again." |
+*
+*/
+export const update_trouble_helper: ((inputs?: Update_Trouble_HelperInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Trouble_HelperInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -13806,6 +13848,13 @@ export const update_waiting: ((inputs?: Update_WaitingInputs, options?: { locale
 *
 */
 export const update_waiting_detail: ((inputs: Update_Waiting_DetailInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Waiting_DetailInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Your computer fetches it from the repository. If the browser asks, allow it to open the link." |
+*
+*/
+export const update_waiting_helper: ((inputs?: Update_Waiting_HelperInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Update_Waiting_HelperInputs, { locale?: "en" | "de" }, {}>;
 /**
 * | output |
 * | --- |
@@ -16091,6 +16140,11 @@ export type Update_CheckInputs = {};
 export type Update_Checked_AtInputs = { time: NonNullable<unknown> };
 export type Update_CheckingInputs = {};
 export type Update_Choose_FileInputs = {};
+export type Update_DailyInputs = {};
+export type Update_Daily_HintInputs = {};
+export type Update_Daily_LastInputs = { time: NonNullable<unknown> };
+export type Update_Daily_ProblemInputs = { problem: NonNullable<unknown> };
+export type Update_Daily_SetupInputs = {};
 export type Update_DownloadingInputs = {};
 export type Update_FailedInputs = {};
 export type Update_FolderInputs = {};
@@ -16123,6 +16177,7 @@ export type Update_StopInputs = {};
 export type Update_TitleInputs = {};
 export type Update_Trouble_DownloadInputs = {};
 export type Update_Trouble_FolderInputs = {};
+export type Update_Trouble_HelperInputs = {};
 export type Update_Trouble_HostInputs = {};
 export type Update_Trouble_MismatchInputs = {};
 export type Update_Trouble_MissingInputs = {};
@@ -16134,6 +16189,7 @@ export type Update_VersionInputs = {};
 export type Update_VersionsInputs = { from: NonNullable<unknown>, to: NonNullable<unknown> };
 export type Update_WaitingInputs = {};
 export type Update_Waiting_DetailInputs = { host: NonNullable<unknown> };
+export type Update_Waiting_HelperInputs = {};
 export type Versions_All_SavedInputs = {};
 export type Versions_BackInputs = {};
 export type Versions_Bring_BackInputs = {};

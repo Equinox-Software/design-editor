@@ -3,6 +3,8 @@
 // has no storage and no way to the editor, and can only hand over a message.
 
 const MOST_TIME = 20_000;
+/** A frame is another process, whose message can arrive after its load event. */
+const MESSAGE_TIME = 500;
 
 /** A style sheet reports whether there is a file; `not all` keeps it from styling anything. */
 const isThere = (address: string): Promise<boolean> =>
@@ -25,20 +27,18 @@ function openApart(address: string): Promise<unknown> {
   frame.hidden = true;
   frame.src = address;
   return new Promise((done) => {
-    let content: unknown;
-    const finish = (): void => {
+    const finish = (content?: unknown): void => {
       window.clearTimeout(timer);
       window.removeEventListener("message", hear);
       frame.remove();
       done(content);
     };
     const hear = ({ source, data }: MessageEvent): void => {
-      if (source === frame.contentWindow) content = data;
+      if (source === frame.contentWindow) finish(data);
     };
-    const timer = window.setTimeout(finish, MOST_TIME);
+    const timer = window.setTimeout(() => finish(), MOST_TIME);
     window.addEventListener("message", hear);
-    // The message is on its way when the frame has loaded.
-    frame.addEventListener("load", () => window.setTimeout(finish));
+    frame.addEventListener("load", () => window.setTimeout(() => finish(), MESSAGE_TIME));
     document.body.append(frame);
   });
 }

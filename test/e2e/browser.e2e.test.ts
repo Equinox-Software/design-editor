@@ -3,6 +3,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import axe from "axe-core";
 import { createSigningKey, publicKeyOf, signVersion, writePackage } from "../../src/core/product/update-package.ts";
+import { handOver } from "../../src/core/product/hand-over.ts";
+import { HELPER_FILE, type UpdateHelper } from "../../src/core/product/update-helper.ts";
 import type { Version } from "../../src/core/product/updates.ts";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -352,6 +354,29 @@ describe.skipIf(!binary)("the editor in a browser", () => {
       await page.click(".update-notice .btn-primary");
       await page.until(isUpdated);
       expect(await countOf(page, ".update-notice")).toBe(0);
+    });
+
+    test("lets the computer get new versions every day, as chosen in the settings", async () => {
+      const { page, at } = await openSigned("daily");
+      const helper = (state: Partial<UpdateHelper>): Promise<void> =>
+        writeFile(
+          join(folder, "daily", HELPER_FILE),
+          handOver({ isDaily: true, hasLink: true, at: "2026-12-30T08:00:00Z", fetchedAt: "2026-12-30T08:00:00Z", problem: null, ...state }),
+        );
+      await helper({});
+      await page.goto(at);
+      await page.until("document.querySelector('dialog.whats-new[open]')");
+      await page.press("Escape");
+      // The links would start the helper of the computer that runs this test.
+      await page.evaluate("globalThis.links = []; HTMLAnchorElement.prototype.click = function () { links.push(this.href); }");
+      await page.evaluate("document.querySelector('#settings-open').click()");
+      const toggle = "document.querySelector('[role=switch][aria-label=\"Get new versions every day\"]')";
+      await page.until(`${toggle}?.checked`);
+      await page.evaluate(`${toggle}.click()`);
+      await page.until("links.includes('slate-update:off')");
+      await helper({ isDaily: false, at: "2026-12-30T09:00:00Z" });
+      await page.until(`${toggle} && !${toggle}.checked && !${toggle}.disabled`);
+      expect(page.errors).toEqual([]);
     });
 
     test("goes back to the file when the new version does not come up", async () => {

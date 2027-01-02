@@ -1928,6 +1928,11 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ time: NonNullable<unknown> }} Update_Checked_AtInputs */
 /** @typedef {{}} Update_CheckingInputs */
 /** @typedef {{}} Update_Choose_FileInputs */
+/** @typedef {{}} Update_DailyInputs */
+/** @typedef {{}} Update_Daily_HintInputs */
+/** @typedef {{ time: NonNullable<unknown> }} Update_Daily_LastInputs */
+/** @typedef {{ problem: NonNullable<unknown> }} Update_Daily_ProblemInputs */
+/** @typedef {{}} Update_Daily_SetupInputs */
 /** @typedef {{}} Update_DownloadingInputs */
 /** @typedef {{}} Update_FailedInputs */
 /** @typedef {{}} Update_FolderInputs */
@@ -1960,6 +1965,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Update_TitleInputs */
 /** @typedef {{}} Update_Trouble_DownloadInputs */
 /** @typedef {{}} Update_Trouble_FolderInputs */
+/** @typedef {{}} Update_Trouble_HelperInputs */
 /** @typedef {{}} Update_Trouble_HostInputs */
 /** @typedef {{}} Update_Trouble_MismatchInputs */
 /** @typedef {{}} Update_Trouble_MissingInputs */
@@ -1971,6 +1977,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ from: NonNullable<unknown>, to: NonNullable<unknown> }} Update_VersionsInputs */
 /** @typedef {{}} Update_WaitingInputs */
 /** @typedef {{ host: NonNullable<unknown> }} Update_Waiting_DetailInputs */
+/** @typedef {{}} Update_Waiting_HelperInputs */
 /** @typedef {{}} Versions_All_SavedInputs */
 /** @typedef {{}} Versions_BackInputs */
 /** @typedef {{}} Versions_Bring_BackInputs */
@@ -29015,6 +29022,76 @@ export const update_choose_file = /** @type {((inputs?: Update_Choose_FileInputs
 /**
 * | output |
 * | --- |
+* | "Get new versions every day" |
+*
+* @param {Update_DailyInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_daily = /** @type {((inputs?: Update_DailyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_DailyInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_daily(inputs)
+	return __en.update_daily(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This computer fetches the newest version once a day." |
+*
+* @param {Update_Daily_HintInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_daily_hint = /** @type {((inputs?: Update_Daily_HintInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Daily_HintInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_daily_hint(inputs)
+	return __en.update_daily_hint(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This computer fetches the newest version once a day. Last time: {time}." |
+*
+* @param {Update_Daily_LastInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_daily_last = /** @type {((inputs: Update_Daily_LastInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Daily_LastInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_daily_last(inputs)
+	return __en.update_daily_last(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The last try did not work: {problem}" |
+*
+* @param {Update_Daily_ProblemInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_daily_problem = /** @type {((inputs: Update_Daily_ProblemInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Daily_ProblemInputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_daily_problem(inputs)
+	return __en.update_daily_problem(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Run this once in your clone of the repository. Then new versions come by themselves." |
+*
+* @param {Update_Daily_SetupInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_daily_setup = /** @type {((inputs?: Update_Daily_SetupInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Daily_SetupInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_daily_setup(inputs)
+	return __en.update_daily_setup(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Downloading the new version…" |
 *
 * @param {Update_DownloadingInputs} inputs
@@ -29323,7 +29400,7 @@ export const update_source_branch = /** @type {((inputs?: Update_Source_BranchIn
 /**
 * | output |
 * | --- |
-* | "A git repository and the branch with the built files. Leave them empty for the original." |
+* | "A git repository and the branch or tag with the built files. Leave them empty for the original." |
 *
 * @param {Update_Source_HintInputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -29459,6 +29536,20 @@ export const update_trouble_folder = /** @type {((inputs?: Update_Trouble_Folder
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.update_trouble_folder(inputs)
 	return __en.update_trouble_folder(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The helper on this computer did not answer. Allow the browser to open the link, or run `bun run setup` again." |
+*
+* @param {Update_Trouble_HelperInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_trouble_helper = /** @type {((inputs?: Update_Trouble_HelperInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Trouble_HelperInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_trouble_helper(inputs)
+	return __en.update_trouble_helper(inputs)
 });
 /**
 * | output |
@@ -29613,6 +29704,20 @@ export const update_waiting_detail = /** @type {((inputs: Update_Waiting_DetailI
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "de") return __de.update_waiting_detail(inputs)
 	return __en.update_waiting_detail(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Your computer fetches it from the repository. If the browser asks, allow it to open the link." |
+*
+* @param {Update_Waiting_HelperInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const update_waiting_helper = /** @type {((inputs?: Update_Waiting_HelperInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Update_Waiting_HelperInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.update_waiting_helper(inputs)
+	return __en.update_waiting_helper(inputs)
 });
 /**
 * | output |

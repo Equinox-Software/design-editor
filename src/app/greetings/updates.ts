@@ -5,6 +5,8 @@ import { downloadVersion, readNewest, readNewestChangelog } from "../../api/upda
 import { itemKeys, parseChangelog, unseenNews } from "../../core/product/changelog.ts";
 import { embeddedAssets } from "../../core/design/embedded.ts";
 import { folderAddress, guessDownloads, isGenuine, newestOf, readableFolder, readPackage } from "../../core/product/update-package.ts";
+import { askHelper, findHelper } from "../../features/updates/ask-helper.ts";
+import type { UpdateHelper } from "../../core/product/update-helper.ts";
 import { awaitPackage, readGenuine } from "../../features/updates/await-package.ts";
 import { readApart } from "../../platform/disk-files.ts";
 import { toast } from "../base/toast.ts";
@@ -62,6 +64,8 @@ export interface Updates {
   readonly open: (() => void) | null;
 }
 
+const timeOf = (time: number): string => new Date(time).toLocaleString(getLocale(), { dateStyle: "medium", timeStyle: "short" });
+const openLink = (href: string, target = ""): void => Object.assign(document.createElement("a"), { href, target, rel: "noreferrer" }).click();
 const sourceKey = ({ url, branch }: UpdateSource): string => `${url}#${branch}`;
 
 function readRemembered(from: string): Remembered {
@@ -196,29 +200,66 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
     show();
   };
 
+  let helper: UpdateHelper | null = null;
   let waiting: AbortController | null = null;
-  const download = async (address: string): Promise<void> => {
-    const folder = downloads();
-    if (!key) return fail(m.update_trouble_unsigned());
-    if (!folder) return fail(m.update_trouble_folder());
+  let reminder: Pick<UpdateNotice, "close"> | null = null;
+  const lookForHelper = async (): Promise<void> => {
+    helper = await findHelper(ownFolder, readApart);
+    show();
+  };
+
+  const setDaily = async (isDaily: boolean): Promise<void> => {
+    const answer = await askHelper({ task: isDaily ? "on" : "off", folder: ownFolder, read: readApart, open: openLink });
+    helper = answer ?? helper;
+    const trouble = answer ? answer.problem : m.update_trouble_helper();
+    if (trouble) toast(trouble, "warning");
+    show();
+  };
+
+  const startWaiting = (detail: string): { signal: AbortSignal; close(): void } => {
     state = "checking";
     show();
     reminder?.close();
     reminder = null;
     waiting = new AbortController();
-    const { signal } = waiting;
-    const card = showUpdateWait({ host: new URL(address).host, cancel: () => waiting?.abort() });
+    const card = showUpdateWait({ detail, cancel: () => waiting?.abort() });
+    return { signal: waiting.signal, close: card.close };
+  };
+
+  /** The computer gets the newest version with its own access to the repository. */
+  const fetchThroughHelper = async (): Promise<void> => {
+    const { signal, close } = startWaiting(m.update_waiting_helper());
+    const answer = await askHelper({ task: "fetch", folder: ownFolder, read: readApart, open: openLink, signal });
+    state = "idle";
+    if (signal.aborted) return show();
+    close();
+    helper = answer ?? helper;
+    const trouble = answer ? answer.problem : m.update_trouble_helper();
+    if (trouble) {
+      toast(trouble, "warning");
+      return fail(trouble);
+    }
+    remember({ ...known, told: undefined });
+    await lookBeside();
+    if (!newer()) toast(m.update_state_current(), "success");
+  };
+
+  const download = async (address: string): Promise<void> => {
+    const folder = downloads();
+    if (!key) return fail(m.update_trouble_unsigned());
+    if (!folder) return fail(m.update_trouble_folder());
+    const { signal, close } = startWaiting(m.update_waiting_detail({ host: new URL(address).host }));
     const newest = await awaitPackage({
       own: build,
       folders: [folder, ownFolder],
       key,
       signal,
       read: readApart,
-      download: () => Object.assign(document.createElement("a"), { href: address, target: "_blank", rel: "noreferrer" }).click(),
+      download: () => openLink(address, "_blank"),
     });
     state = "idle";
-    if (!signal.aborted) card.close();
     if (signal.aborted) return show();
+    close();
     if (!newest) {
       toast(m.update_trouble_download(), "warning");
       return fail(m.update_trouble_download());
@@ -229,11 +270,10 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
     show();
   };
 
-  let reminder: Pick<UpdateNotice, "close"> | null = null;
-  const remind = (address: string): void => {
-    if (reminder || notice || state === "checking" || Date.now() - (known.checkedAt || Date.parse(build.date)) < WEEK) return;
+  const remind = (): void => {
+    if (helper?.isDaily || reminder || notice || state === "checking" || Date.now() - (known.checkedAt || Date.parse(build.date)) < WEEK) return;
     reminder = showUpdateReminder({
-      check: () => void download(address),
+      check: () => void check(),
       dismissed() {
         reminder = null;
         remember({ ...known, checkedAt: Date.now() });
@@ -244,7 +284,7 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
   const check = async (): Promise<void> => {
     if (state === "checking") return;
     const address = signedInAddress(source());
-    if (address) return download(address);
+    if (address) return helper?.hasLink && key ? fetchThroughHelper() : download(address);
     const from = source();
     state = "checking";
     show();
@@ -265,14 +305,14 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
     if (!preferences.get().checkUpdates) return;
     await lookBeside();
     const address = signedInAddress(source());
-    if (address) remind(address);
+    if (address) remind();
     else if (Date.now() - known.checkedAt >= DAY) void check();
   };
   arrive();
   pageCameUp(build);
   window.setTimeout(() => {
     tell();
-    void checkWhenDue();
+    void lookForHelper().then(checkWhenDue);
   }, START_DELAY);
   window.setInterval(() => void checkWhenDue(), HOUR);
   pill.classList.toggle("hidden", !newer());
@@ -280,7 +320,7 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
   return {
     settings() {
       const newest = newer();
-      const time = known.checkedAt ? new Date(known.checkedAt).toLocaleString(getLocale(), { dateStyle: "medium", timeStyle: "short" }) : "";
+      const time = known.checkedAt ? timeOf(known.checkedAt) : "";
       const address = signedInAddress(source());
       return {
         version: versionDate(build),
@@ -295,6 +335,8 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
                 show();
               },
               take: (file) => void take(file),
+              helper: helper && { ...helper, fetchedAt: helper.fetchedAt && timeOf(Date.parse(helper.fetchedAt)) },
+              setDaily,
             }
           : null,
         state: state !== "idle" ? state : newest ? "available" : known.checkedAt ? "current" : "unknown",

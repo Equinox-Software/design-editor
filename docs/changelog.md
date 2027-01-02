@@ -50,8 +50,8 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 ### New
 
 - **Updates from a Bitbucket server** - `Check now` downloads the newest version with your own sign-in, and Slate finds
-  the download by itself. With `bun run update:fetch` it even finds new versions without asking. See
-  [Updates](design-editor.md#updates).
+  the download by itself. After `bun run setup` the computer even fetches new versions every day, which the settings
+  turn off and on. See [Updates](design-editor.md#updates).
 - **Updates without a file** - Slate changes to a new version by itself, in every browser. Nobody has to pick, replace or
   open `index.html` again, and the open design stays. A version that does not start makes way for the one before. See
   [Updates](design-editor.md#updates).

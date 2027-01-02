@@ -2220,7 +2220,7 @@
   "update_automatic": "Look for updates",
   "update_automatic_hint": "Once a day. Only the public repository is read, and nothing about you or your designs is sent.",
   "update_source": "Get updates from",
-  "update_source_hint": "A git repository and the branch with the built files. Leave them empty for the original.",
+  "update_source_hint": "A git repository and the branch or tag with the built files. Leave them empty for the original.",
   "update_source_url": "Git address of the updates",
   "update_source_branch": "Branch of the updates",
   "update_state_unknown": "Not checked yet",
@@ -2244,5 +2244,12 @@
   "update_folder_hint": "Where your browser saves files. Slate only takes signed versions from there.",
   "update_trouble_folder": "Slate does not know where your browser saves files. Enter the downloads folder below, then check again.",
   "update_trouble_download": "No download arrived. Check that you are signed in and that the downloads folder is right.",
-  "update_trouble_unsigned": "This version of Slate cannot tell who made an update. Download a newer one once by hand."
+  "update_trouble_unsigned": "This version of Slate cannot tell who made an update. Download a newer one once by hand.",
+  "update_waiting_helper": "Your computer fetches it from the repository. If the browser asks, allow it to open the link.",
+  "update_daily": "Get new versions every day",
+  "update_daily_hint": "This computer fetches the newest version once a day.",
+  "update_daily_last": "This computer fetches the newest version once a day. Last time: {time}.",
+  "update_daily_setup": "Run this once in your clone of the repository. Then new versions come by themselves.",
+  "update_daily_problem": "The last try did not work: {problem}",
+  "update_trouble_helper": "The helper on this computer did not answer. Allow the browser to open the link, or run `bun run setup` again."
 }

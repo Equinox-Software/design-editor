@@ -19,7 +19,15 @@ import {
   switchRow,
   type ThemeSettings,
 } from "./settings-model.ts";
-import { downloadFolderControl, keptPageControl, updateControl, type UpdateSettings, updateSourceControl } from "./update-settings.ts";
+import {
+  dailyUpdateControl,
+  dailyUpdateHint,
+  downloadFolderControl,
+  keptPageControl,
+  updateControl,
+  type UpdateSettings,
+  updateSourceControl,
+} from "./update-settings.ts";
 
 const iconButton = (icon: Glyph, label: string, run: () => void): HTMLElement => glyphButton("btn btn-outline btn-sm", icon, label, label, run);
 
@@ -122,6 +130,7 @@ function devicesSection(devices: HTMLElement): Section {
 
 function updatesSection(updates: UpdateSettings): Section {
   const { signedIn, version, kept } = updates;
+  const needsBrowser = signedIn !== null && !signedIn.helper?.hasLink;
   const hint = signedIn ? m.update_reminder_hint() : m.update_automatic_hint();
   return {
     id: "updates",
@@ -130,11 +139,12 @@ function updatesSection(updates: UpdateSettings): Section {
     cards: [
       {
         rows: [
-          elementRow(m.update_version(), signedIn ? m.update_signed_in_hint({ version, host: signedIn.host }) : version, updateControl(updates)),
+          elementRow(m.update_version(), needsBrowser ? m.update_signed_in_hint({ version, host: signedIn.host }) : version, updateControl(updates)),
           ...(kept ? [elementRow(m.update_kept(), m.update_kept_hint(), keptPageControl(kept))] : []),
           switchRow("checkUpdates", m.update_automatic(), hint),
+          ...(signedIn ? [elementRow(m.update_daily(), dailyUpdateHint(signedIn), dailyUpdateControl(signedIn))] : []),
           elementRow(m.update_source(), m.update_source_hint(), updateSourceControl(updates)),
-          ...(signedIn ? [elementRow(m.update_folder(), m.update_folder_hint(), downloadFolderControl(signedIn))] : []),
+          ...(needsBrowser ? [elementRow(m.update_folder(), m.update_folder_hint(), downloadFolderControl(signedIn))] : []),
         ],
       },
     ],

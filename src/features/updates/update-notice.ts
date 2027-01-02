@@ -100,9 +100,9 @@ export function showUpdateReminder({ check, dismissed }: { check(): void; dismis
   return card;
 }
 
-/** Shows that the browser is getting the newest version from a host where the person signs in. */
-export function showUpdateWait({ host, cancel }: { host: string; cancel(): void }): Pick<UpdateNotice, "close"> {
-  const card = createCard({ title: m.update_waiting(), detail: m.update_waiting_detail({ host }), closeLabel: m.update_stop(), closed: cancel });
+/** Shows that the newest version is on its way, without knowing how far it is. */
+export function showUpdateWait({ detail, cancel }: { detail: string; cancel(): void }): Pick<UpdateNotice, "close"> {
+  const card = createCard({ title: m.update_waiting(), detail, closeLabel: m.update_stop(), closed: cancel });
   const bar = el("div", "h-1.5 mt-3 rounded-lg bg-base-200 overflow-hidden");
   bar.setAttribute("role", "progressbar");
   bar.setAttribute("aria-label", m.update_waiting());
