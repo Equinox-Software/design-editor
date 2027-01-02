@@ -137,7 +137,7 @@ describe("MCP", () => {
   test("saves an edit to the file and answers shortly", async () => {
     const path = join(root, "shop", "login.slate");
     const { content } = await rpc("tools/call", { name: "agent_task_done", arguments: { path, id: "0.0", save: true } });
-    expect(content[0].text).toBe(`saved ${path}`);
+    expect(content[0].text).toBe(`Removed the task from "Button" #0.0\nChanged lines:\n- 5:     task "Show a spinner"\nsaved ${path}`);
     expect(await Bun.file(path).text()).not.toContain("task");
     const { isError } = await rpc("tools/call", { name: "layout_place", arguments: { design: DESIGN, id: "0.0", x: 1, save: true } });
     expect(isError).toBe(true);

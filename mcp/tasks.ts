@@ -2,7 +2,6 @@
 
 import type { DesignDoc } from "../src/core/design/model.ts";
 import { describeLayers, tasksOf } from "../src/core/flow/agent-tags.ts";
-import { serializeDesign } from "../src/core/format/serialize.ts";
 import { computeLayout } from "../src/core/geometry/layout.ts";
 import { optionalText, requiredText } from "./args.ts";
 import { change, loadDesign, nodeAt } from "./design-source.ts";
@@ -24,23 +23,23 @@ export function finishTask(doc: DesignDoc, id: string): string {
   const node = nodeAt(doc, id);
   if (!node.task) throw new Error(`"${node.name}" (#${id}) has no task`);
   delete node.task;
-  return serializeDesign(doc);
+  return `Removed the task from "${node.name}" #${id}`;
 }
 
 export const taskTools: Tool[] = [
   {
     name: "agent_tasks",
-    description:
-      "List the tasks a person left on layers in the design editor: what to do, and for each layer its node id, path, screen, size, the code it was drawn from and its .slate source. Start here when asked to work on the tasks of a design.",
+    description: "The tasks a person left on layers: what to do, and for each layer its id, place, code and .slate source.",
+    shorter: "Finish these first and ask again.",
     inputSchema: { type: "object", properties: { ...DESIGN_INPUT } },
     run: async (args) => listTasks(await loadDesign(args), optionalText(args.path)),
   },
   {
     name: "agent_task_done",
-    description: "Remove the task from a layer once it is done and get the updated design back.",
+    description: "Remove the task from a layer once it is done.",
     inputSchema: {
       type: "object",
-      properties: { ...EDIT_INPUT, id: { type: "string", description: "Node id from agent_tasks." } },
+      properties: { ...EDIT_INPUT, id: { type: "string" } },
       required: ["id"],
     },
     run: (args) => change(args, (doc) => finishTask(doc, requiredText(args.id))),

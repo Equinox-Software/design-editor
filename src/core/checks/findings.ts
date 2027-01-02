@@ -49,17 +49,22 @@ export function summarizeChecks(findings: readonly CheckFinding[]): CheckSummary
   return { errors, warnings: findings.length - errors };
 }
 
+const counted = (count: number, what: string): string => `${count} ${what}${count === 1 ? "" : "s"}`;
+
+export function countText(findings: readonly CheckFinding[]): string {
+  const { errors, warnings } = summarizeChecks(findings);
+  return `${counted(errors, "error")}, ${counted(warnings, "warning")}`;
+}
+
+/** A finding and how to fix it, as lines of text. */
+export function findingLines({ severity, kind, message, nodeId, fix }: CheckFinding, withId = false): string[] {
+  const line = `${severity.toUpperCase()} [${kind}] ${message}${withId && nodeId ? ` (${nodeId})` : ""}`;
+  return fix ? [line, `  Fix: ${fix.label}`] : [line];
+}
+
 /** Readable text (or JSON) report of design checks, shared by the CLI and MCP. */
 export function formatChecks(findings: readonly CheckFinding[], options: { json?: boolean; ids?: boolean } = {}): string {
   if (options.json) return JSON.stringify(findings, null, 2);
-  const { errors, warnings } = summarizeChecks(findings);
-  const lines = [`${errors} error${errors === 1 ? "" : "s"}, ${warnings} warning${warnings === 1 ? "" : "s"}`];
-  if (findings.length === 0) lines.push("No problems found.");
-  for (const finding of findings) {
-    const label = finding.severity === "error" ? "ERROR" : "WARNING";
-    const id = options.ids && finding.nodeId ? ` (${finding.nodeId})` : "";
-    lines.push(`${label} [${finding.kind}] ${finding.message}${id}`);
-    if (finding.fix) lines.push(`  Fix: ${finding.fix.label}`);
-  }
-  return lines.join("\n");
+  const lines = findings.length === 0 ? ["No problems found."] : findings.flatMap((finding) => findingLines(finding, options.ids));
+  return [countText(findings), ...lines].join("\n");
 }

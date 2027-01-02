@@ -12,7 +12,7 @@ import { readSources, SourceCache } from "../workspace/atlassian/sources.ts";
 import { expandHome, projectsRoot } from "../workspace/paths.ts";
 import { readProject } from "../workspace/projects/projects.ts";
 import { boolArg, optionalText, requiredText } from "./args.ts";
-import { change, loadDesign, withDesign } from "./design-source.ts";
+import { change, loadDesign } from "./design-source.ts";
 import { DESIGN_INPUT, EDIT_INPUT, type Tool } from "./tool.ts";
 
 const cache = new SourceCache();
@@ -115,13 +115,14 @@ export const requirementTools: Tool[] = [
   {
     name: "requirements_list",
     description:
-      "What the design has to do and which layers cover it: requirements written in the design, and the epics, stories and pages its project tracks in Jira and Confluence. Pass the design as `path`: with inline `design` only what is written in it is known.",
+      "What the design has to do and which layers cover it: requirements of the design, and with `path` also the Jira issues and Confluence pages its project tracks.",
+    shorter: "Narrow it down with `show` or `search`.",
     inputSchema: {
       type: "object",
       properties: {
         ...DESIGN_INPUT,
-        show: { type: "string", enum: ["all", "open", "designed"], description: "Only those no layer covers yet (open), or only the others (default all)." },
-        search: { type: "string", description: "Only those with all of these words in the key or title." },
+        show: { type: "string", enum: ["all", "open", "designed"], description: "open: those no layer covers yet." },
+        search: { type: "string", description: "Words in the key or title." },
       },
     },
     run: async (args) =>
@@ -135,30 +136,27 @@ export const requirementTools: Tool[] = [
       type: "object",
       properties: {
         ...EDIT_INPUT,
-        id: { type: "string", description: "Node id of the layer, or its name when only one layer is called that." },
-        ref: { type: "string", description: "R-1 of the design, a Jira key such as SHOP-12, page:<id>#<number>, or a link to an issue or page." },
-        remove: { type: "boolean", description: "Take the link away instead." },
+        id: { type: "string", description: "Node id, or a name only one layer has." },
+        ref: { type: "string", description: "R-1, a key such as SHOP-12, page:<id>#<number>, or a link to an issue or page." },
+        remove: { type: "boolean", description: "Take the link away." },
       },
       required: ["id", "ref"],
     },
     run: (args) =>
-      change(args, (doc) =>
-        withDesign(linkRequirement(doc, { id: requiredText(args.id), ref: requiredText(args.ref).trim(), isRemoved: boolArg(args.remove) }), doc),
-      ),
+      change(args, (doc) => linkRequirement(doc, { id: requiredText(args.id), ref: requiredText(args.ref).trim(), isRemoved: boolArg(args.remove) })),
   },
   {
     name: "requirement_add",
-    description:
-      "Write requirements into the design, one per line. Use it for what is in no Jira issue; link existing issues with requirement_link instead of copying them.",
+    description: "Write requirements into the design. Link Jira issues with requirement_link instead of copying them.",
     inputSchema: {
       type: "object",
       properties: {
         ...EDIT_INPUT,
-        text: { type: "string", description: "One requirement per line. A Markdown heading names the group of the lines below it." },
+        text: { type: "string", description: "One per line. A Markdown heading names the group below it." },
         group: { type: "string", description: "Group for lines without a heading." },
       },
       required: ["text"],
     },
-    run: (args) => change(args, (doc) => withDesign(writeRequirements(doc, requiredText(args.text), requiredText(args.group)), doc)),
+    run: (args) => change(args, (doc) => writeRequirements(doc, requiredText(args.text), requiredText(args.group))),
   },
 ];

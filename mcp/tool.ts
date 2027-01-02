@@ -18,19 +18,22 @@ export interface Tool {
   name: string;
   description: string;
   inputSchema: InputSchema;
+  /** Tells an agent how to ask for less when the answer is too long. */
+  shorter?: string;
+  /** Its answer is the content of a file, which nobody can use in part. */
+  isWhole?: boolean;
   run(args: Args): Promise<string | ToolOutput>;
 }
 
 export const DESIGN_INPUT = {
   design: {
     type: "string",
-    description:
-      "The .slate design source to work on. Pass this or `path`. Node ids are index paths in the tree (0, 0.1, 0.1.2) and stay stable while the structure does.",
+    description: "The .slate source, or pass `path`.",
   },
-  path: { type: "string", description: "Path to a .slate file instead of inline `design`." },
+  path: { type: "string", description: "Path of a .slate file." },
 };
 
 export const EDIT_INPUT = {
   ...DESIGN_INPUT,
-  save: { type: "boolean", description: "With `path`: write the change to the file and only get a short confirmation back. An open editor shows it at once." },
+  save: { type: "boolean", description: "With `path`: write the change to the file." },
 };

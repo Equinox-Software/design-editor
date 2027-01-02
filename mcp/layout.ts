@@ -5,7 +5,8 @@ import { computeLayout, type LayoutEntry } from "../src/core/geometry/layout.ts"
 import type { DesignDoc } from "../src/core/design/model.ts";
 import { optionalNumber, requiredText } from "./args.ts";
 import { describeNode, formatTree, pathOf, rectText, round } from "./describe.ts";
-import { change, loadDesign, nodeAt, withDesign } from "./design-source.ts";
+import { change, loadDesign, nodeAt } from "./design-source.ts";
+import { SCOPE_INPUT, scopeOf } from "./scope.ts";
 import { DESIGN_INPUT, EDIT_INPUT, type Tool } from "./tool.ts";
 import { boundsOf } from "../src/core/geometry/box.ts";
 import { fitView } from "../src/core/geometry/camera.ts";
@@ -82,7 +83,7 @@ export function placeNode(doc: DesignDoc, args: { id: string; x?: number; y?: nu
   if (args.width !== undefined) node.w = Math.max(1, args.width);
   if (args.height !== undefined) node.h = Math.max(1, args.height);
   const entry = computeLayout(doc).get(node.id)!;
-  return withDesign(`${node.name} is now ${rectText(entry)} (local ${round(node.x)}, ${round(node.y)} ${round(node.w)}×${round(node.h)})`, doc);
+  return `${node.name} is now ${rectText(entry)} (local ${round(node.x)}, ${round(node.y)} ${round(node.w)}×${round(node.h)})`;
 }
 
 export function stackFrame(doc: DesignDoc, args: { id: string; direction: string; gap?: number; pad?: number }): string {
@@ -110,7 +111,7 @@ export function stackFrame(doc: DesignDoc, args: { id: string; direction: string
     direction === "none"
       ? `${node.name} is back to free layout`
       : `${node.name} stacks ${direction} (gap ${node.stack!.gap}, pad ${node.stack!.pad}) - ${rectText(entry)}`;
-  return withDesign(`${done}\n${first ? `first child ${first.node.name} at ${rectText(first)}` : ""}`, doc);
+  return `${done}\n${first ? `first child ${first.node.name} at ${rectText(first)}` : ""}`;
 }
 
 export function fitDocument(doc: DesignDoc, width: number, height: number): string {
@@ -130,25 +131,26 @@ export const layoutTools: Tool[] = [
   {
     name: "layout_compute",
     description:
-      "List all layers of a .slate design as a tree, each with its name, type, node id and resolved world-space rectangle (x, y, width, height). Use it to find the id of a layer by its name. Use this before writing markup or CSS to get exact positions instead of guessing, and after edits to see where things ended up. Stack layouts (row/column) are resolved for you.",
+      "The layers as a tree: name, type, node id and place on the canvas (width×height @ x, y), with stacks resolved. Use it to find ids, and for exact positions before writing markup or CSS. A large design shows its upper layers only: narrow it down.",
     inputSchema: {
       type: "object",
       properties: {
         ...DESIGN_INPUT,
-        node: { type: "string", description: "Only this node id and its subtree." },
+        ...SCOPE_INPUT,
+        kind: { type: "string", enum: ["frame", "rect", "ellipse", "text", "icon", "image"], description: "Only layers of this type, without the tree." },
       },
     },
-    run: async (args) => formatTree(await loadDesign(args), args.node ? String(args.node) : undefined),
+    run: async (args) => formatTree(await loadDesign(args), scopeOf(args)),
   },
   {
     name: "layout_node",
-    description:
-      "Inspect one node by id: type, name, local position and size, resolved world rectangle, stack settings, text properties and its direct children. Use after layout_compute narrowed something down.",
+    description: "Everything about one layer: position, size, style, stack, text and its direct children.",
+    shorter: "Use layout_compute with `under` for what is in it.",
     inputSchema: {
       type: "object",
       properties: {
         ...DESIGN_INPUT,
-        id: { type: "string", description: "Node id (from layout_compute)." },
+        id: { type: "string" },
       },
       required: ["id"],
     },
@@ -157,19 +159,19 @@ export const layoutTools: Tool[] = [
   {
     name: "layout_check",
     description:
-      "Lint the layout: children that overflow their frame (frames clip, so they get cut off), unknown @token references, empty sizes, and sibling overlaps (reported as warnings - they are often intentional layering). Use after placing or stacking things.",
+      "Problems of the layout: layers cut off by their frame, unknown @tokens, empty sizes, lines without effect, and overlapping siblings, which are often intended.",
+    shorter: "Solve the first ones and check again, or use checks_run with `screen`.",
     inputSchema: { type: "object", properties: { ...DESIGN_INPUT } },
     run: async (args) => checkDesign(await loadDesign(args)),
   },
   {
     name: "layout_place",
-    description:
-      "Move or resize one node and get the updated design back. Coordinates are in the parent's space (x/y) and go through the same clamping as the editor (width/height at least 1). Use it to fix what layout_check reported.",
+    description: "Move or resize a layer. x and y are in its parent's space.",
     inputSchema: {
       type: "object",
       properties: {
         ...EDIT_INPUT,
-        id: { type: "string", description: "Node id to change." },
+        id: { type: "string" },
         x: { type: "number" },
         y: { type: "number" },
         width: { type: "number" },
@@ -190,14 +192,13 @@ export const layoutTools: Tool[] = [
   },
   {
     name: "layout_stack",
-    description:
-      "Turn a frame's children into a row or column stack (or back to free layout) and get the updated design back. Gap and padding default to the frame's current stack, else 12 and 16. Use it to make a frame lay out its content automatically.",
+    description: "Make a frame lay out its children as a row or column, or freely again. Gap and padding default to those it has, else 12 and 16.",
     inputSchema: {
       type: "object",
       properties: {
         ...EDIT_INPUT,
-        id: { type: "string", description: "Frame id." },
-        direction: { type: "string", enum: ["row", "column", "none"], description: "Stack direction, or none to unstack." },
+        id: { type: "string" },
+        direction: { type: "string", enum: ["row", "column", "none"] },
         gap: { type: "number", minimum: 0 },
         pad: { type: "number", minimum: 0 },
       },
@@ -210,14 +211,13 @@ export const layoutTools: Tool[] = [
   },
   {
     name: "layout_fit",
-    description:
-      "Fit the whole design into a viewport of a given size (like a phone or a browser window) and report the zoom and pan a viewer would get, plus the world rectangle shown. Use it to judge whether a design reads at a target screen size.",
+    description: "Zoom and pan that show the whole design in a viewport of this size.",
     inputSchema: {
       type: "object",
       properties: {
         ...DESIGN_INPUT,
-        width: { type: "number", description: "Viewport width in px." },
-        height: { type: "number", description: "Viewport height in px." },
+        width: { type: "number" },
+        height: { type: "number" },
       },
       required: ["width", "height"],
     },

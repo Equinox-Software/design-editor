@@ -55,16 +55,18 @@ export const formTools: Tool[] = [
   {
     name: "form_import",
     description:
-      "Turn a JSONForms ui schema (plus an optional data schema) into a .slate design: layouts become stack frames, controls become MUI-flavoured previews. Returns the design source and any issues. Use it to start a JSONForms design or to convert an existing ui schema - especially for MUI search forms. A server-driven module (a Categorization with the option variant navigation) becomes one linked screen per page.",
+      "Turn a JSONForms ui schema into a .slate design: layouts become stacks, controls become previews. A server-driven module (a Categorization with the option variant navigation) becomes one linked screen per page.",
+    shorter: "Write it to a file with `slate convert <form.json> --out <file.slate>`.",
+    isWhole: true,
     inputSchema: {
       type: "object",
       properties: {
         uiSchema: {
           type: "object",
-          description: "The JSONForms ui schema (one element or an array), or a whole { formatVersion, schema, uischema } module, as JSON or a JSON string.",
+          description: "One element, an array, or a whole { formatVersion, schema, uischema } module.",
         },
-        dataSchema: { type: "object", description: "Optional JSON schema of the form data - drives control inference and scope checks." },
-        name: { type: "string", description: "Design name (default JSONForms)." },
+        dataSchema: { type: "object", description: "JSON schema of the form data." },
+        name: { type: "string" },
       },
       required: ["uiSchema"],
     },
@@ -72,20 +74,21 @@ export const formTools: Tool[] = [
   },
   {
     name: "form_export",
-    description:
-      "Export the JSONForms ui schema from a .slate design and check it against the design's data schema. Bound layers become elements in tree order; unbound decoration is skipped. A server-driven module comes back whole, as { formatVersion, schema, uischema }. Use it to hand a design back to a React JSONForms app.",
+    description: "The JSONForms ui schema of a design, checked against its data schema. Unbound layers are left out. A server-driven module comes back whole.",
+    shorter: "Write it to a file with `slate convert <file> --to jsonforms --out <file>`.",
+    isWhole: true,
     inputSchema: { type: "object", properties: { ...DESIGN_INPUT } },
     run: async (args) => exportForm(await loadDesign(args)),
   },
   {
     name: "form_check",
     description:
-      "Check a JSONForms ui schema against an optional data schema: unknown scopes, controls without a scope, duplicate bindings, required properties without a control, empty layouts, bad Categorization children and rule conditions that do not resolve. For server-driven modules also routes without a page, columns and placeholders without a field, and resources without a link.",
+      "Problems of a JSONForms ui schema: unknown or missing scopes, double bindings, required properties without a control, empty layouts, rules that do not resolve, routes without a page.",
     inputSchema: {
       type: "object",
       properties: {
-        uiSchema: { type: "object", description: "The ui schema, as JSON or a JSON string." },
-        dataSchema: { type: "object", description: "Optional data schema for scope checks." },
+        uiSchema: { type: "object" },
+        dataSchema: { type: "object" },
       },
       required: ["uiSchema"],
     },

@@ -73,7 +73,7 @@ A running editor also answers MCP over HTTP at `http://localhost:4780/mcp`.
 | `agent_tasks`, `agent_task_done`           | read the tasks on layers, and finish one                               |
 | `requirements_list`                        | what the design has to do, from it and from Jira, and what is open     |
 | `requirement_link`, `requirement_add`      | say which layer covers a requirement or issue, write new requirements  |
-| `layout_compute`                           | every node's resolved world rectangle, in tree order                   |
+| `layout_compute`                           | the layers as a tree with ids and places, of all or of one screen      |
 | `layout_node`                              | one node by id: rectangles, style, text, children                      |
 | `layout_check`                             | overflow beyond a frame, unknown tokens, empty sizes, overlaps         |
 | `layout_place`, `layout_stack`             | move or resize a node, make a frame a stack                            |
@@ -83,7 +83,7 @@ A running editor also answers MCP over HTTP at `http://localhost:4780/mcp`.
 | `mock_export`, `render_png`                | a screen and its states as SVG or PNG                                  |
 | `node_add`, `node_update`, `node_delete`   | add, change and remove layers                                          |
 | `token_set`, `component_create`            | set a color token, make a reusable component                           |
-| `checks_run`                               | the design checks, as text or JSON                                     |
+| `checks_run`                               | the design checks by `screen`, `under` a layer or `kind`, text or JSON |
 | `code_export`                              | themes and screens as CSS, React with MUI or HTML with daisyUI         |
 | `i18n_export`                              | the texts in one language as `messages.json` or `.properties`          |
 | `form_import`, `form_export`, `form_check` | convert and check JSONForms ui schemas                                 |
@@ -91,6 +91,12 @@ A running editor also answers MCP over HTTP at `http://localhost:4780/mcp`.
 Node ids are index paths (`0`, `0.1`, `0.1.2`). Tools take the design inline (`design`) or from
 a file (`path`). With `path` and `save: true` a change is written to the file, gets a
 version like a save in the editor, and shows in an open editor at once.
+
+A change answers with the lines it changed and the problems it brought or solved; only an inline
+design comes back as a whole. No answer is longer than 20,000 characters. Of a large design
+`layout_compute` lists the upper layers and `checks_run` counts the findings by screen: both take
+`screen`, `under` (a node id) and `kind` to ask for a part. Exports that would be longer, such as
+`mock_export`, say how to get them as a file instead.
 
 Agents can only be reached from the machine the editor runs on. A design handed to an
 agent is sent to its provider, so remove real customer data first.

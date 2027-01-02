@@ -19,12 +19,18 @@ import { ContrastCheck } from "./text-contrast.ts";
 import { checkTranslations } from "./translation-checks.ts";
 import { checkUnknownLines } from "./unknown-line-checks.ts";
 
-export function designChecks(doc: DesignDoc, lines: CountLines = estimateLines, layout: ReadonlyMap<string, LayoutEntry> = computeLayout(doc)): CheckFinding[] {
+/** Checks the design. With `screens`, what is checked on each screen by itself is left out for the others. */
+export function designChecks(
+  doc: DesignDoc,
+  lines: CountLines = estimateLines,
+  layout: ReadonlyMap<string, LayoutEntry> = computeLayout(doc),
+  screens: readonly DesignNode[] = doc.root,
+): CheckFinding[] {
   const run = startRun(doc, layout, lines);
   const contrast = new ContrastCheck(run);
   const tokens = allTokens(doc);
   for (const error of doc.library?.errors ?? []) addFinding(run, "Libraries", "warning", error);
-  for (const screen of doc.root) {
+  for (const screen of screens) {
     if (!screen.visible) continue;
     const where = nameOf(screen);
     checkLayers({ run, contrast, screen, where, tokens }, screen);

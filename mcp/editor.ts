@@ -77,13 +77,13 @@ export const editorTools: Tool[] = [
   {
     name: "editor_context",
     description:
-      'What the person has open in the Slate editor right now: the design file, the layers they selected and the ones they tagged as @1, @2, … Start here when they say "this screen", "the selected button" or "@2".',
+      'What the person has open in the editor: the design file, the selected layers and those tagged @1, @2, … Start here for "this screen", "the selected button" or "@2".',
     inputSchema: { type: "object", properties: {} },
     run: () => describeEditor(),
   },
   {
     name: "design_list",
-    description: "Every design project on this machine with the paths of its .slate files, the codebase it belongs to and how many tasks are open.",
+    description: "The design projects on this machine, with their .slate files, codebases and numbers of open tasks.",
     inputSchema: { type: "object", properties: {} },
     run: () => describeProjects(),
   },

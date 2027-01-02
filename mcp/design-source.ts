@@ -1,6 +1,8 @@
 // Where a tool call takes its design from, and saving it again.
 
 import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { findingChanges } from "../src/core/checks/compare-findings.ts";
+import { countText, findingLines } from "../src/core/checks/findings.ts";
 import { unknownLineTexts } from "../src/core/checks/unknown-line-checks.ts";
 import { parseDesign } from "../src/core/format/parse.ts";
 import { serializeDesign } from "../src/core/format/serialize.ts";
@@ -9,6 +11,12 @@ import type { DesignDoc, DesignNode } from "../src/core/design/model.ts";
 import { expandHome, projectsRoot } from "../workspace/paths.ts";
 import { contentVersion, writeProjectFile } from "../workspace/versions/save.ts";
 import { findNode } from "../src/core/design/tree.ts";
+import { compareDesigns } from "../src/core/editing/compare.ts";
+import { changedLines } from "../src/shared/line-diff.ts";
+import { LONGEST_ANSWER } from "./answer-size.ts";
+
+const MOST_CHANGES = 80;
+const MOST_PROBLEMS = 20;
 
 /** LLM-facing ids: the index path in the tree, stable across parses of the same design. */
 export function assignPathIds(doc: DesignDoc): DesignDoc {
@@ -65,21 +73,43 @@ async function saveDesign(path: string, before: string, after: string): Promise<
   else await writeProjectFile(root, project, rest.join("/"), after, contentVersion(before));
 }
 
-/** Makes a change and returns what `edit` says about it, or saves it when asked to. */
-export async function change(args: Record<string, unknown>, edit: (doc: DesignDoc) => string): Promise<string> {
-  const source = await readSource(args);
-  const doc = await parseSource(source);
-  const answer = [...unknownLineTexts(doc).map((line) => `warning ${line}`), edit(doc)].join("\n");
-  if (args.save !== true && args.save !== "true") return answer;
-  if (source.path === null) throw new Error("`save` needs the design as `path`");
-  const after = serializeDesign(doc);
-  await saveDesign(source.path, source.text, after);
-  const note = answer.endsWith(after) ? answer.slice(0, -after.length).trim() : answer;
-  return `${note ? `${note}\n` : ""}saved ${source.path}`;
+/** What an edit did: its changed lines, and the problems that came and went with it. */
+function describeChange(before: DesignDoc, after: DesignDoc, texts: { before: string; after: string }): string[] {
+  const changes = changedLines(texts.before, texts.after);
+  if (changes.length === 0) return ["The design is the same as before."];
+  const { added, solved } = findingChanges(before, after, compareDesigns(before, after));
+  const shown = changes.slice(0, MOST_CHANGES);
+  return [
+    "Changed lines:",
+    ...shown.map(({ sign, line, text }) => `${sign} ${line}: ${text}`),
+    ...(changes.length > shown.length ? [`… ${changes.length - shown.length} more`] : []),
+    ...(added.length > 0 ? [`New problems (${countText(added)}):`, ...added.slice(0, MOST_PROBLEMS).flatMap((finding) => findingLines(finding, true))] : []),
+    ...(added.length > MOST_PROBLEMS ? [`… ${added.length - MOST_PROBLEMS} more, see checks_run`] : []),
+    ...(solved.length > 0 ? [`Solved problems: ${countText(solved)}`] : []),
+  ];
 }
 
-/** What an edit says, with the changed design below it. */
-export const withDesign = (message: string, doc: DesignDoc): string => [message, "", serializeDesign(doc)].join("\n");
+/** Makes a change, saves it when asked to, and tells what it did. An inline design comes back changed. */
+export async function change(args: Record<string, unknown>, edit: (doc: DesignDoc) => string): Promise<string> {
+  const source = await readSource(args);
+  const isSaved = args.save === true || args.save === "true";
+  if (isSaved && source.path === null) throw new Error("`save` needs the design as `path`");
+  const doc = await parseSource(source);
+  const message = [...unknownLineTexts(doc).map((line) => `warning ${line}`), edit(doc)];
+  const after = serializeDesign(doc);
+  const original = await parseSource(source);
+  const changed = await parseSource({ text: after, path: source.path });
+  message.push(...describeChange(original, changed, { before: serializeDesign(original), after }));
+  if (isSaved) {
+    await saveDesign(source.path!, source.text, after);
+    return [...message, `saved ${source.path}`].join("\n");
+  }
+  if (source.path !== null) return [...message, "Not saved: pass `save: true` to write it to the file."].join("\n");
+  const whole = [...message, "", after].join("\n");
+  return whole.length <= LONGEST_ANSWER
+    ? whole
+    : [...message, "The changed design is too long to return: write it to a file and pass its `path` with `save: true`."].join("\n");
+}
 
 export function nodeAt(doc: DesignDoc, id: string): DesignNode {
   const node = findNode(doc.root, id);

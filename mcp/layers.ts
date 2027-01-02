@@ -3,7 +3,7 @@
 import { addNode, createComponent, deleteNode, setToken, updateNode } from "../src/core/editing/edit.ts";
 import { boolArg, requiredText } from "./args.ts";
 import { round } from "./describe.ts";
-import { assignPathIds, change, withDesign } from "./design-source.ts";
+import { assignPathIds, change } from "./design-source.ts";
 import { type Args, EDIT_INPUT, type Tool } from "./tool.ts";
 import { findNode } from "../src/core/design/tree.ts";
 
@@ -13,42 +13,45 @@ function idOf(args: Args): string {
   return id;
 }
 
+const NUMBER = { type: "number" };
+const TEXT = { type: "string" };
+const LAYER_INPUT = {
+  name: TEXT,
+  x: NUMBER,
+  y: NUMBER,
+  width: NUMBER,
+  height: NUMBER,
+  fill: TEXT,
+  radius: NUMBER,
+  opacity: NUMBER,
+  visible: { type: "boolean" },
+  text: TEXT,
+  textColor: TEXT,
+  fontSize: NUMBER,
+  fontWeight: NUMBER,
+  align: { type: "string", enum: ["left", "center", "right"] },
+  border: { type: "object", description: "{ color, width }" },
+  shadow: { type: "object", description: "{ x, y, blur, spread, color }" },
+  stack: { type: "object", description: "{ dir: row|column, gap, pad, wrap? }" },
+  link: { type: "object", description: "{ screen, state?, when?, or?: [{ screen, state?, when? }] }" },
+  icon: { type: "string", description: 'Such as "mui Home filled" or "mdi:home".' },
+  component: TEXT,
+};
+
 export const layerTools: Tool[] = [
   {
     name: "node_add",
     description:
-      "Add a layer to the design and return the updated design: frame, rect, ellipse, text, icon or image, or a ready-made component id (button, input, card, dialog, ...). Put it inside a frame with `parent` or on the root canvas; x/y are in the parent space and default to 0, 0. Use layout_compute afterwards to see the resolved rectangles.",
+      "Add a layer or a ready-made component such as button, input, card or dialog, inside `parent` or on the canvas. x and y are in the parent's space.",
     inputSchema: {
       type: "object",
       properties: {
         ...EDIT_INPUT,
-        type: { type: "string", description: "frame, rect, ellipse, text, icon, image, or a component id such as button, input, card or dialog." },
-        parent: { type: "string", description: "Parent node id; omit to add on the root canvas." },
-        index: { type: "integer", description: "Position among the parent's children (default append)." },
-        name: { type: "string" },
-        x: { type: "number" },
-        y: { type: "number" },
-        width: { type: "number" },
-        height: { type: "number" },
-        fill: { type: "string", description: "Hex color, @token or none." },
-        radius: { type: "number" },
-        opacity: { type: "number", minimum: 0, maximum: 1 },
-        visible: { type: "boolean" },
-        text: { type: "string" },
-        textColor: { type: "string" },
-        fontSize: { type: "number" },
-        fontWeight: { type: "number" },
-        align: { type: "string", enum: ["left", "center", "right"] },
-        border: { type: "object", description: "{ color, width } or null.", properties: { color: { type: "string" }, width: { type: "number" } } },
-        shadow: { type: "object", description: "{ x, y, blur, spread, color }." },
-        icon: { type: "string", description: 'Icon name or reference, e.g. "mui Home filled" or "mdi:home".' },
-        component: { type: "string", description: "Component type override for this layer." },
-        stack: { type: "object", description: "{ dir: row|column, gap, pad, wrap? }." },
-        link: {
-          type: "object",
-          description: "{ screen, state?, when?, or?: [{ screen, state?, when? }] } navigation target; `when` is the condition, `or` the other outcomes.",
-        },
-        image: { type: "string", description: "Name of an embedded picture (image-data) to show." },
+        type: { type: "string", description: "frame, rect, ellipse, text, icon, image or a component id." },
+        parent: { type: "string", description: "Node id; the canvas when left out." },
+        index: { type: "integer", description: "Place among its siblings (default last)." },
+        ...LAYER_INPUT,
+        image: { type: "string", description: "Name of an embedded picture." },
       },
       required: ["type"],
     },
@@ -58,63 +61,40 @@ export const layerTools: Tool[] = [
         const parentName = parentId ? (findNode(doc.root, parentId)?.name ?? parentId) : null;
         assignPathIds(doc);
         const where = parentName ? `inside ${parentName}` : "on the canvas";
-        return withDesign(
-          `Added ${node.type} "${node.name}" #${node.id} ${where} at ${round(node.x)}, ${round(node.y)} ${round(node.w)}×${round(node.h)}`,
-          doc,
-        );
+        return `Added ${node.type} "${node.name}" #${node.id} ${where} at ${round(node.x)}, ${round(node.y)} ${round(node.w)}×${round(node.h)}`;
       }),
   },
   {
     name: "node_update",
-    description:
-      "Change properties of one layer by id (name, position, size, fill, text, opacity, visibility, border, shadow, stack, link, icon, component or parent/index) and return the updated design. Pass fields at the top level or inside `patch`.",
+    description: "Change, move or reorder a layer. Only the given fields change; null removes border, shadow, stack or link.",
     inputSchema: {
       type: "object",
       properties: {
         ...EDIT_INPUT,
-        id: { type: "string", description: "Node id to update." },
-        patch: { type: "object", description: "Fields to change; same keys as the top-level properties." },
-        name: { type: "string" },
-        x: { type: "number" },
-        y: { type: "number" },
-        width: { type: "number" },
-        height: { type: "number" },
-        fill: { type: "string" },
+        id: TEXT,
+        patch: { type: "object", description: "The fields to change, instead of passing them beside `id`." },
+        ...LAYER_INPUT,
         background: { type: "string" },
         color: { type: "string" },
-        radius: { type: "number" },
-        opacity: { type: "number", minimum: 0, maximum: 1 },
-        visible: { type: "boolean" },
-        text: { type: "string" },
-        textColor: { type: "string" },
-        fontSize: { type: "number" },
-        fontWeight: { type: "number" },
-        align: { type: "string", enum: ["left", "center", "right"] },
-        border: { type: "object", description: "{ color, width } or null." },
-        shadow: { type: "object", description: "{ x, y, blur, spread, color } or null." },
-        stack: { type: "object", description: "{ dir: row|column, gap, pad, wrap? } or null." },
-        link: { type: "object", description: "{ screen, state?, when?, or?: [{ screen, state?, when? }] } or null. Replaces all outcomes." },
-        icon: { type: "string", description: 'Icon reference, e.g. "mui Home filled" or "mdi:home".' },
-        component: { type: "string" },
-        parent: { type: "string", description: "Move into this parent node id (empty moves to the canvas root)." },
-        index: { type: "integer", description: "Move to this child index." },
+        parent: { type: "string", description: "Move into this node id; empty for the canvas." },
+        index: { type: "integer" },
       },
       required: ["id"],
     },
     run: (args) =>
       change(args, (doc) => {
         const { node, changed } = updateNode(doc, idOf(args), args);
-        return withDesign(changed.length > 0 ? `Updated "${node.name}" #${node.id}: ${changed.join(", ")}` : `"${node.name}" #${node.id} is unchanged`, doc);
+        return changed.length > 0 ? `Updated "${node.name}" #${node.id}: ${changed.join(", ")}` : `"${node.name}" #${node.id} is unchanged`;
       }),
   },
   {
     name: "node_delete",
-    description: "Delete a layer by id, including its whole subtree, and return the updated design.",
+    description: "Delete a layer with everything in it.",
     inputSchema: {
       type: "object",
       properties: {
         ...EDIT_INPUT,
-        id: { type: "string", description: "Node id to delete." },
+        id: TEXT,
       },
       required: ["id"],
     },
@@ -122,20 +102,19 @@ export const layerTools: Tool[] = [
       change(args, (doc) => {
         const id = idOf(args);
         const { node, layers } = deleteNode(doc, id);
-        return withDesign(`Deleted ${node.type} "${node.name}" #${id}${layers > 1 ? ` (${layers} layers)` : ""}`, doc);
+        return `Deleted ${node.type} "${node.name}" #${id}${layers > 1 ? ` (${layers} layers)` : ""}`;
       }),
   },
   {
     name: "token_set",
-    description:
-      "Set, change or remove (value null or remove true) a color token on the document and return the updated design. Layers can reference it as @name.",
+    description: "Set, change or remove a color that layers use as @name.",
     inputSchema: {
       type: "object",
       properties: {
         ...EDIT_INPUT,
-        name: { type: "string", description: "Token name without the @ prefix." },
-        value: { type: "string", description: "Color value such as #1976d2, or null to remove the token." },
-        remove: { type: "boolean", description: "Remove the token instead of setting it." },
+        name: { type: "string", description: "Without the @." },
+        value: { type: "string", description: "Such as #1976d2; null removes it." },
+        remove: { type: "boolean" },
       },
       required: ["name"],
     },
@@ -143,35 +122,34 @@ export const layerTools: Tool[] = [
       change(args, (doc) => {
         const { name, value, removed } = setToken(doc, args.name, args.value, boolArg(args.remove));
         const unset = removed ? `Removed token ${name}` : `Token ${name} was not set`;
-        return withDesign(value === null ? unset : `Token ${name} = ${value}`, doc);
+        return value === null ? unset : `Token ${name} = ${value}`;
       }),
   },
   {
     name: "component_create",
-    description:
-      "Make a layer a reusable component master and return the updated design. Pass the layer `id` (and optional `name`), or a layer spec with `type`/`parent` to create and mark it in one step. Copies can then reference the component by name.",
+    description: "Make a layer a component others can copy: an existing one by `id`, or a new one from `spec`.",
     inputSchema: {
       type: "object",
       properties: {
         ...EDIT_INPUT,
-        id: { type: "string", description: "Existing layer to turn into a component." },
-        name: { type: "string", description: "Component name (defaults to the layer name, made unique)." },
-        parent: { type: "string", description: "For a new spec: parent frame id." },
-        type: { type: "string", description: "For a new spec: layer type or component id." },
-        width: { type: "number" },
-        height: { type: "number" },
-        x: { type: "number" },
-        y: { type: "number" },
-        fill: { type: "string" },
-        text: { type: "string" },
-        spec: { type: "object", description: "Optional node_add spec for creating the layer first." },
+        id: TEXT,
+        name: { type: "string", description: "Default: the name of the layer." },
+        parent: TEXT,
+        type: TEXT,
+        width: NUMBER,
+        height: NUMBER,
+        x: NUMBER,
+        y: NUMBER,
+        fill: TEXT,
+        text: TEXT,
+        spec: { type: "object", description: "The new layer, with the fields of node_add." },
       },
     },
     run: (args) =>
       change(args, (doc) => {
         const { node, name } = createComponent(doc, args);
         assignPathIds(doc);
-        return withDesign(`Made "${node.name}" #${node.id} the component "${name}"`, doc);
+        return `Made "${node.name}" #${node.id} the component "${name}"`;
       }),
   },
 ];

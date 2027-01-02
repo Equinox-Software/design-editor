@@ -125,7 +125,8 @@ frame "Copy" 300 0 200 100 {
     expect(listTasks(doc)).toBe('No tasks in "Shop".');
     node.task = "Show a spinner";
     expect(listTasks(doc)).toContain(`@1 is #${node.id}`);
-    expect(finishTask(doc, node.id)).not.toContain("task ");
+    expect(finishTask(doc, node.id)).toBe(`Removed the task from "Pay button" #${node.id}`);
+    expect(node.task).toBeUndefined();
     expect(() => finishTask(doc, node.id)).toThrow(/has no task/);
   });
 });

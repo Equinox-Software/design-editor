@@ -1,6 +1,5 @@
-// Tools that turn a design into something else: pictures, texts and a report of its problems.
+// Tools that turn a design into something else: pictures and texts.
 
-import { designChecks } from "../src/core/checks/checks.ts";
 import type { DesignDoc } from "../src/core/design/model.ts";
 import { renderMockImage } from "../src/exchange/image/export-image.ts";
 import { renderScreenPng } from "../src/exchange/raster/raster.ts";
@@ -9,7 +8,6 @@ import { expandHome } from "../workspace/paths.ts";
 import { boolArg, numberArg, optionalText } from "./args.ts";
 import { loadDesign } from "./design-source.ts";
 import { type Args, DESIGN_INPUT, type Tool, type ToolOutput } from "./tool.ts";
-import { formatChecks } from "../src/core/checks/findings.ts";
 import { exportI18n } from "../src/core/texts/message-files.ts";
 import { mockFramesFor } from "../src/exchange/image/mock-sheet.ts";
 import { base64Png } from "../src/exchange/raster/png.ts";
@@ -45,15 +43,16 @@ async function renderPng(args: Args): Promise<ToolOutput> {
 
 export const mockExport: Tool = {
   name: "mock_export",
-  description:
-    "Export screens as an SVG image: every state of a screen is drawn next to each other with a title per state, or pass `state` for one. Returns SVG text you can save as .svg or rasterize to PNG. Use it to show a mock in docs or a PR, or to check how the states look side by side.",
+  description: "Screens as one SVG, the states of a screen side by side.",
+  shorter: "Pass `screen` or `state`, look at render_png, or write a file with `slate render <file> --svg --out <file>`.",
+  isWhole: true,
   inputSchema: {
     type: "object",
     properties: {
       ...DESIGN_INPUT,
-      screen: { type: "string", description: "Screen id (from flow_overview); every screen when omitted." },
+      screen: { type: "string", description: "Screen id; every screen when left out." },
       state: { type: "string", description: "Only this state of the screen." },
-      titles: { type: "boolean", description: "Caption each frame (default true)." },
+      titles: { type: "boolean", description: "Default true." },
     },
   },
   run: async (args) => {
@@ -67,36 +66,21 @@ export const mockExport: Tool = {
   },
 };
 
-export const checksRun: Tool = {
-  name: "checks_run",
-  description:
-    "Run the editor's design checks on the design (contrast, cut-off text, small targets, viewport layouts, missing tokens, flow and library issues) and report errors and warnings. Return text or a JSON array.",
-  inputSchema: {
-    type: "object",
-    properties: {
-      ...DESIGN_INPUT,
-      format: { type: "string", enum: ["text", "json"], description: "Report format (default text)." },
-    },
-  },
-  run: async (args) => formatChecks(designChecks(await loadDesign(args)), { json: args.format === "json", ids: true }),
-};
-
 export const pngExport: Tool = {
   name: "render_png",
-  description:
-    "Render a screen, a state or the whole design to a PNG image (returned as MCP image content and optionally saved with `out`). Uses the same mock sheet layout as mock_export; defaults to no title and no padding.",
+  description: "Screens as a PNG image, to look at the result.",
   inputSchema: {
     type: "object",
     properties: {
       ...DESIGN_INPUT,
-      screen: { type: "string", description: "Screen id; every screen when omitted." },
+      screen: { type: "string", description: "Screen id; every screen when left out." },
       state: { type: "string", description: "Only this state of the screen." },
-      scale: { type: "number", description: "Integer scale 1-4 (default 1)." },
-      titles: { type: "boolean", description: "Caption each frame (default false)." },
-      padding: { type: "number", description: "Outer padding in px (default 0)." },
-      gap: { type: "number", description: "Gap between frames in px." },
-      background: { type: "string", description: "Canvas background color." },
-      out: { type: "string", description: "Optional file path to write the PNG to as well." },
+      scale: { type: "number", description: "1 to 4 (default 1)." },
+      titles: { type: "boolean" },
+      padding: { type: "number" },
+      gap: { type: "number" },
+      background: { type: "string" },
+      out: { type: "string", description: "Path of a file to write it to as well." },
     },
   },
   run: renderPng,
@@ -104,14 +88,15 @@ export const pngExport: Tool = {
 
 export const i18nExport: Tool = {
   name: "i18n_export",
-  description:
-    "Export the texts of the design in one language, by message key, as messages.json for React or messages.properties for Java/Tabris. Returns the file content.",
+  description: "The texts in one language by key, as messages.json (React) or messages.properties (Java/Tabris).",
+  shorter: "Write files with `slate convert <file> --to react --out <folder>`.",
+  isWhole: true,
   inputSchema: {
     type: "object",
     properties: {
       ...DESIGN_INPUT,
-      format: { type: "string", enum: ["json", "properties"], description: "Output format (default json)." },
-      language: { type: "string", description: "Language such as de; the one the design is written in when left out." },
+      format: { type: "string", enum: ["json", "properties"] },
+      language: { type: "string", description: "Such as de; the one of the design when left out." },
     },
   },
   run: async (args) => exportI18n(await loadDesign(args), String(args.format ?? "json"), optionalText(args.language)),

@@ -488,7 +488,7 @@ frame "Cart" 0 0 320 480 {
     const linked = await call("requirement_link", { design: SHOP, id: "buy", ref: "R-2" });
     expect(linked).toContain("covers R-2");
     expect(linked).toContain('tracks "R-2"');
-    expect(await call("requirement_link", { design: SHOP, id: "Cart", ref: "R-1", remove: true })).not.toContain('tracks "R-1"');
+    expect(await call("requirement_link", { design: SHOP, id: "Cart", ref: "R-1", remove: true })).not.toMatch(/^ *tracks "R-1"/m);
     expect(await call("requirement_link", { design: SHOP, id: "Buy", ref: "https://site.example.com/browse/SHOP-12" })).toContain('tracks "SHOP-12"');
   });
 
@@ -516,7 +516,7 @@ describe("slate-layout helpers", () => {
   test("formatTree can start at one node", () => {
     const design = doc();
     const badgeId = design.root[0].children[1].id;
-    const text = formatTree(design, badgeId);
+    const text = formatTree(design, { under: badgeId });
     expect(text).toContain("Badge [rect]");
     expect(text).not.toContain("Card [frame]");
   });
@@ -539,8 +539,8 @@ describe("slate-layout helpers", () => {
   test("placeNode clamps the size like the editor", () => {
     const design = doc();
     const id = design.root[0].children[1].id;
-    const text = placeNode(design, { id, width: 0, height: -5 });
-    expect(text).toMatch(/rect "Badge" 160 8 1 1/);
+    expect(placeNode(design, { id, width: 0, height: -5 })).toContain("Badge is now 1×1");
+    expect(design.root[0].children[1]).toMatchObject({ w: 1, h: 1 });
   });
 
   test("stackFrame only stacks frames", () => {
@@ -577,7 +577,7 @@ describe("flow tools", () => {
     const doc = await loadDesign({ design: FLOW });
     const text = linkLayer(doc, { id: "0.0", screen: "Login", state: "error" });
     expect(text).toContain("Sign in links to Login · error");
-    expect(text).toContain('link "Login" state "error"');
+    expect(doc.root[0].children[0].link).toEqual({ screen: "Login", state: "error" });
   });
 
   test("flow_link rejects unknown screens and states", async () => {

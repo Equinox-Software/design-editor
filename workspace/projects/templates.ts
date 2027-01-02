@@ -77,13 +77,6 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
     category: "reference",
     source: join(SAMPLES_DIR, "icons.slate"),
   },
-  {
-    id: "checks",
-    label: "Checks to try out",
-    description: "Mistakes on purpose, one of each kind, to see what the design checks find.",
-    category: "reference",
-    source: join(SAMPLES_DIR, "checks.slate"),
-  },
 ];
 
 /** The blank starter: one empty screen named after the project. */
