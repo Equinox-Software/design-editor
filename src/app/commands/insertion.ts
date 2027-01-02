@@ -1,12 +1,14 @@
 // Putting new layers on the canvas: components, copies, icons, frames and drawings.
 
-import { componentLabel, type ComponentId } from "../../core/components/components.ts";
+import { type ComponentId, componentLabel } from "../../core/components/components.ts";
 import { icons } from "../../core/icons/icons.ts";
 import { createNode, type DesignNode, type IconRef } from "../../core/design/model.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { dropPlace, moveInto } from "../../core/editing/structure.ts";
 import { importSvgIntoDoc, parseSvgLayers } from "../../exchange/image/svg-import.ts";
-import { createComponent, insertCopy, insertKitComponent } from "../../canvas/editing/component-actions.ts";
+import { createComponent } from "../../canvas/component-actions.ts";
+import { insertCopy, insertKitComponent } from "../../canvas/editing/component-actions.ts";
+import { SR_ONLY } from "../../ui/classes.ts";
 import { errorMessage } from "../../shared/text.ts";
 import type { Camera } from "../shell/camera.ts";
 import { $ } from "../base/page.ts";
@@ -32,7 +34,7 @@ export interface Insertion {
 /** A file field that is only opened from commands. */
 function hiddenFileField(accept: string, label: string): HTMLInputElement {
   const field = document.createElement("input");
-  Object.assign(field, { type: "file", accept, className: "sr-only absolute size-px p-0 -m-px overflow-hidden [clip:rect(0,0,0,0)] whitespace-nowrap" });
+  Object.assign(field, { type: "file", accept, className: SR_ONLY });
   field.setAttribute("aria-label", label);
   document.body.append(field);
   return field;

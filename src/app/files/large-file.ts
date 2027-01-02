@@ -4,11 +4,15 @@
 import { designSize, isLargeDesign, LARGE_DESIGN_LAYERS } from "../../core/design/large-file.ts";
 import type { Editor } from "../../core/editing/state.ts";
 import { safeLocalStorage, type StorageLike } from "../../platform/design-storage.ts";
-import { el } from "../../ui/dom.ts";
+import { readStored, writeStored } from "../../platform/stored-value.ts";
+import { button, el } from "../../ui/dom.ts";
 import { getLocale, m } from "../base/i18n.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
 
 const DISMISSED_KEY = "slate.large-file.dismissed";
+const MAX_DISMISSED = 20;
+const NOTICE =
+  "island large-file-notice hidden border rounded-xl absolute bottom-[calc(24px_+_var(--bar))] left-1/2 -translate-x-1/2 z-8 flex items-center gap-2.25 max-w-[min(680px,calc(100%_-_32px))] py-2 pr-2.5 pl-2.75 border-[color:color-mix(in_srgb,var(--warning)_36%,var(--border))] bg-[color:color-mix(in_srgb,var(--warning)_8%,var(--surface))] shadow-island [#stage:not([data-view=canvas])_&]:hidden";
 
 export interface LargeFileHooks {
   hidePanels(): void;
@@ -24,34 +28,53 @@ export interface LargeFileNotice {
   render(): void;
 }
 
+/** The names of the designs it was dismissed for. */
 function readDismissed(storage: StorageLike | null): Set<string> {
-  try {
-    const parsed = JSON.parse(storage?.getItem(DISMISSED_KEY) ?? "[]") as unknown;
-    return new Set(Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string") : []);
-  } catch {
-    return new Set();
-  }
+  const names = readStored(DISMISSED_KEY, storage);
+  return new Set(Array.isArray(names) ? names.filter((name): name is string => typeof name === "string") : []);
 }
 
-function writeDismissed(storage: StorageLike | null, names: Set<string>): void {
-  try {
-    storage?.setItem(DISMISSED_KEY, JSON.stringify([...names].slice(-20)));
-  } catch {
-    // Dismissing still hides the notice for this session.
-  }
-}
-
-export function createLargeFileNotice(editor: Editor, host: HTMLElement, hooks: LargeFileHooks, options: LargeFileOptions = {}): LargeFileNotice {
-  const storage = options.storage === undefined ? safeLocalStorage() : options.storage;
-  const threshold = options.threshold ?? LARGE_DESIGN_LAYERS;
+export function createLargeFileNotice(
+  editor: Editor,
+  host: HTMLElement,
+  hooks: LargeFileHooks,
+  { storage = safeLocalStorage(), threshold = LARGE_DESIGN_LAYERS }: LargeFileOptions = {},
+): LargeFileNotice {
   const dismissed = readDismissed(storage);
-  const notice = el(
-    "div",
-    "island large-file-notice hidden border rounded-xl absolute bottom-[calc(24px_+_var(--bar))] left-1/2 -translate-x-1/2 z-8 flex items-center gap-2.25 max-w-[min(680px,calc(100%_-_32px))] py-2 pr-2.5 pl-2.75 border-[color:color-mix(in_srgb,var(--warning)_36%,var(--border))] bg-[color:color-mix(in_srgb,var(--warning)_8%,var(--surface))] shadow-island [#stage:not([data-view=canvas])_&]:hidden",
-  );
+  const notice = el("div", NOTICE);
   notice.setAttribute("role", "status");
   notice.setAttribute("aria-live", "polite");
   host.appendChild(notice);
+  const hide = (): void => notice.classList.add("hidden");
+  const offer = (label: string, run: () => void): HTMLElement =>
+    button("btn btn-outline btn-xs", label, () => {
+      run();
+      hide();
+    });
+  const dismiss = (): void => {
+    dismissed.add(editor.doc.name);
+    writeStored(DISMISSED_KEY, [...dismissed].slice(-MAX_DISMISSED), storage);
+    hide();
+  };
+
+  const noticeParts = (layers: number): HTMLElement[] => {
+    const mark = el("span", "flex-none text-warning text-sm", "◆");
+    mark.setAttribute("aria-hidden", "true");
+    const copy = el("div", "flex flex-col gap-px min-w-0");
+    copy.append(
+      el("strong", "text-sm leading-[1.3]", m.large_design({ layers: layers.toLocaleString(getLocale() === "de" ? "de-DE" : "en-US") })),
+      el("span", "text-muted text-xs leading-[1.35]", m.large_design_note()),
+    );
+    const actions = el("div", "flex flex-none gap-1");
+    const dismissTitle = m.large_design_dismiss_title({ name: editor.doc.name || m.untitled() });
+    actions.append(
+      offer(m.large_design_hide_panels(), hooks.hidePanels),
+      offer(m.large_design_filter(), hooks.focusLayers),
+      glyphButton("btn btn-outline btn-xs", "close", m.large_design_dismiss(), dismissTitle, dismiss),
+    );
+    return [mark, copy, actions];
+  };
+
   let shownRevision = -1;
   let shownKey = "";
 
@@ -61,7 +84,7 @@ export function createLargeFileNotice(editor: Editor, host: HTMLElement, hooks: 
     if (shownRevision === editor.docRevision) return;
     shownRevision = editor.docRevision;
     if (!isLargeDesign(editor.doc, threshold) || dismissed.has(editor.doc.name)) {
-      notice.classList.add("hidden");
+      hide();
       shownKey = "";
       return;
     }
@@ -70,43 +93,7 @@ export function createLargeFileNotice(editor: Editor, host: HTMLElement, hooks: 
     notice.classList.remove("hidden");
     if (key === shownKey) return;
     shownKey = key;
-    notice.replaceChildren();
-    const mark = el("span", "flex-none text-warning text-sm");
-    mark.setAttribute("aria-hidden", "true");
-    mark.textContent = "◆";
-    const copy = el("div", "flex flex-col gap-px min-w-0");
-    const title = el("strong", "text-sm leading-[1.3]");
-    const locale = getLocale() === "de" ? "de-DE" : "en-US";
-    title.textContent = m.large_design({ layers: size.layers.toLocaleString(locale) });
-    const text = el("span", "text-muted text-xs leading-[1.35]");
-    text.textContent = m.large_design_note();
-    copy.append(title, text);
-    const actions = el("div", "flex flex-none gap-1");
-    const hide = el("button", "btn btn-outline btn-xs", m.large_design_hide_panels());
-    hide.type = "button";
-    hide.addEventListener("click", () => {
-      hooks.hidePanels();
-      notice.classList.add("hidden");
-    });
-    const filter = el("button", "btn btn-outline btn-xs", m.large_design_filter());
-    filter.type = "button";
-    filter.addEventListener("click", () => {
-      hooks.focusLayers();
-      notice.classList.add("hidden");
-    });
-    const dismiss = glyphButton(
-      "btn btn-outline btn-xs",
-      "close",
-      m.large_design_dismiss(),
-      m.large_design_dismiss_title({ name: editor.doc.name || m.untitled() }),
-      () => {
-        dismissed.add(editor.doc.name);
-        writeDismissed(storage, dismissed);
-        notice.classList.add("hidden");
-      },
-    );
-    actions.append(hide, filter, dismiss);
-    notice.append(mark, copy, actions);
+    notice.replaceChildren(...noticeParts(size.layers));
   };
 
   return { render };
