@@ -194,7 +194,7 @@ export let getLocale = () => {
     if (resolved) {
         if (!localeInitiallySet) {
             _locale = resolved;
-            // https://github.com/opral/inlang-paraglide-js/issues/455
+            // https://github.com/generaltranslation/paraglide-js/issues/455
             localeInitiallySet = true;
             setLocale(resolved, { reload: false });
         }
@@ -400,7 +400,7 @@ export let setLocale = (newLocale, options) => {
         optionsWithDefaults.reload = true;
     }
     // locale is already set
-    // https://github.com/opral/inlang-paraglide-js/issues/430
+    // https://github.com/generaltranslation/paraglide-js/issues/430
     /** @type {Locale | undefined} */
     let currentLocale;
     try {
@@ -790,7 +790,7 @@ function resolveEffectiveRequestUrl(request, effectiveRequestUrl = request.url) 
  * The function goes through the strategies in the order they are defined, awaiting
  * custom server strategies and resolving built-in strategies like `extractLocaleFromRequest`.
  *
- * @see {@link https://github.com/opral/inlang-paraglide-js/issues/527#issuecomment-2978151022}
+ * @see {@link https://github.com/generaltranslation/paraglide-js/issues/527#issuecomment-2978151022}
  *
  * @example
  *   // Basic usage
@@ -1015,7 +1015,7 @@ let cachedLocaleConfigVersion = -1;
  * If extractLocaleFromUrl is called many times on the same page and the URL
  * hasn't changed, we don't need to recompute it every time which can get expensive.
  * We might use a LRU cache if needed, but for now storing only the last result is enough.
- * https://github.com/opral/monorepo/pull/3575#discussion_r2066731243
+ * https://github.com/generaltranslation/inlang/pull/3575#discussion_r2066731243
  */
 /** @type {string|undefined} */
 let cachedUrl;
@@ -1068,7 +1068,7 @@ export function extractLocaleFromUrl(url) {
     return result;
 }
 /**
- * https://github.com/opral/inlang-paraglide-js/issues/381
+ * https://github.com/generaltranslation/paraglide-js/issues/381
  *
  * @param {URL} url - The URL from which to extract the locale.
  * @returns {Locale | undefined} The extracted locale, or undefined if no locale is found.
@@ -1172,7 +1172,7 @@ export function localizeUrl(url, options) {
     return originalUrl;
 }
 /**
- * https://github.com/opral/inlang-paraglide-js/issues/381
+ * https://github.com/generaltranslation/paraglide-js/issues/381
  *
  * @param {string | { readonly href: string }} url
  * @param {Locale} locale
