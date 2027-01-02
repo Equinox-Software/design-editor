@@ -9,6 +9,8 @@ option.
 - **Map of the screens** with their states and the ways between them. A click
   on a screen opens its page.
 - **User stories** with their steps, pictures and expected results.
+- **Requirements**, when the design has some or its project tracks some: what is designed, on which
+  page, and what is still missing.
 - **One section per screen**: where it sits on the map, a picture of every state, what
   differs from the default state, which condition leads where, and its comments.
 - **Tasks and colors** of the design.

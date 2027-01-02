@@ -10,6 +10,8 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 - **Nothing gets lost in a file** - a misspelled property, or one of a newer Slate, stays in the file instead of vanishing with the
   next save. The checks, `slate check`, `slate fmt` and the answers for agents name its line and the property that was
   probably meant.
+- **Is it designed?** - `slate requirements` lists which requirements a design covers, and fails with `--fail-open` while one is
+  missing. The PDF has a page with the same list. See [In a pipeline](requirements.md#in-a-pipeline).
 - **Checks to try out** - the new example `samples/checks.slate` has one mistake of each kind, to see what the design checks find.
 
 ### Changed

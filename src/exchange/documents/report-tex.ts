@@ -7,6 +7,7 @@ import { tex, mm } from "./tex-text.ts";
 import { drawnSize, TEXT_WIDTH, mapImage } from "./tex-pictures.ts";
 import { type Places, noteList, table } from "./tex-parts.ts";
 import { preamble } from "./tex-preamble.ts";
+import { coveragePart } from "./tex-coverage.ts";
 import { storyPart } from "./tex-story.ts";
 import { screenPart } from "./tex-screen.ts";
 
@@ -49,6 +50,7 @@ ${facts.map(([name, value]) => `\\soft{${name}} & \\leavevmode ${value} \\\\`).j
 \\vspace{5mm}
 \\tableofcontents
 ${report.stories.length > 0 ? `\\clearpage\\section{User stories}\n${report.stories.map((story) => storyPart(story, pictures, places)).join("\n\n")}` : ""}
+${report.coverage ? coveragePart(report.coverage, places) : ""}
 ${flow && flowSize ? `\\Needspace{${mm(flowSize.h + 25)}}\\section{Map of the screens}\n{\\centering ${mapImage(flow, flowSize, places)}\\par}` : ""}
 \\clearpage
 ${report.screens.map((screen, index) => screenPart(screen, index + 1, report, pictures, places)).join("\n\n")}

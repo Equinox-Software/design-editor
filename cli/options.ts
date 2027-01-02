@@ -6,7 +6,7 @@ export interface Options {
   flags: Set<string>;
 }
 
-const FLAGS = new Set(["write", "strict", "json", "titles", "svg", "help", "remove", "no-titles", "check"]);
+const FLAGS = new Set(["write", "strict", "json", "titles", "svg", "help", "remove", "no-titles", "check", "fail-open"]);
 const ALIASES: Record<string, string> = { w: "write", h: "help", o: "out" };
 
 /** "--out=file" gives its value along; a single dash takes everything as the name. */

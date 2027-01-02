@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseDesign } from "../../src/core/format/parse.ts";
 import { serializeDesign } from "../../src/core/format/serialize.ts";
+import { runTool, toolNamed } from "../../mcp/tools.ts";
 import { runCli } from "../../cli/cli.ts";
 
 const ICONS = `frame "Bar" 0 0 80 24 {
@@ -130,7 +131,7 @@ describe("slate CLI", () => {
     const ws = workspace();
     const code = await runCli(["--help"], ws.io);
     expect(code).toBe(0);
-    for (const command of ["fmt", "check", "render", "export", "flow export", "convert"]) expect(ws.stdout()).toContain(command);
+    for (const command of ["fmt", "check", "render", "export", "flow export", "requirements", "convert"]) expect(ws.stdout()).toContain(command);
   });
 
   test("check ends with the number of findings in all files", async () => {
@@ -143,6 +144,36 @@ describe("slate CLI", () => {
     expect(ws.stdout()).toMatch(/\n\n0 errors, \d+ warnings? in 2 files\n$/);
     expect(await runCli(["check", "low.slate"], ws.io)).toBe(1);
     expect(ws.stdout()).toEndWith("\n\n1 error, 0 warnings\n");
+  });
+
+  test("requirements lists what is designed like the tool for agents, and can fail while something is open", async () => {
+    const ws = workspace();
+    const design = (more = ""): string => `name "Shop"
+
+requirement "R-1" title "Pay by card" under "Checkout"
+requirement "R-2" title "Leave a review"
+
+frame "Cart" 0 0 320 480 {
+  tracks "R-1"
+${more}}
+`;
+    ws.write("shop.slate", design());
+    expect(await runCli(["requirements", "shop.slate"], ws.io)).toBe(0);
+    const { text } = await runTool(toolNamed("requirements_list")!, { path: join(ws.dir, "shop.slate") });
+    expect(ws.stdout()).toBe(`${text}\n`);
+    expect(text).toContain("1 of 2 requirements are designed.");
+    expect(text).toContain("- R-1: Pay by card -> #0 Cart");
+    expect(await runCli(["requirements", "shop.slate", "--fail-open"], ws.io)).toBe(1);
+
+    const json = workspace();
+    json.write("shop.slate", design('  rect "Stars" 10 10 80 40 {\n    tracks "R-2"\n  }\n'));
+    expect(await runCli(["requirements", "shop.slate", "--json", "--fail-open"], json.io)).toBe(0);
+    expect(JSON.parse(json.stdout())).toMatchObject({
+      designed: 2,
+      total: 2,
+      groups: [{ title: "Checkout", items: [{ ref: "R-1", places: [{ id: "0" }] }] }, { items: [{ ref: "R-2", places: [{ name: "Cart › Stars" }] }] }],
+    });
+    expect(await runCli(["requirements"], json.io)).toBe(1);
   });
 
   test("fmt formats to stdout, writes in place and supports --check", async () => {

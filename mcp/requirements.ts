@@ -2,83 +2,16 @@
 // Jira and Confluence, and which layers cover it.
 
 import { findNode, walkNodes } from "../src/core/design/tree.ts";
-import { isAbsolute, relative, resolve, sep } from "node:path";
 import type { DesignDoc, DesignNode } from "../src/core/design/model.ts";
-import { addRequirements, isOwnRequirement, linkable, ownItems } from "../src/core/flow/requirements.ts";
-import { addReference, coverageOf, groupItems, isReference, parseSource, removeReference, sourceText, type TrackedItem } from "../src/core/flow/tracking.ts";
-import { AtlassianClient } from "../workspace/atlassian/client.ts";
-import { readSignIn, signInFile } from "../workspace/atlassian/sign-in.ts";
-import { readSources, SourceCache } from "../workspace/atlassian/sources.ts";
-import { expandHome, projectsRoot } from "../workspace/paths.ts";
-import { readProject } from "../workspace/projects/projects.ts";
+import { coverageText, reportCoverage, type Shown } from "../src/core/flow/coverage-report.ts";
+import { trackedFor } from "../workspace/atlassian/tracked.ts";
+import { addRequirements, isOwnRequirement } from "../src/core/flow/requirements.ts";
+import { addReference, isReference, parseSource, removeReference, sourceText } from "../src/core/flow/tracking.ts";
 import { boolArg, optionalText, requiredText } from "./args.ts";
 import { change, loadDesign } from "./design-source.ts";
 import { DESIGN_INPUT, EDIT_INPUT, type Tool } from "./tool.ts";
 
-const cache = new SourceCache();
 const MOST_SHOWN = 200;
-
-/** What the project of a design tracks, and why something of it may be missing. */
-async function trackedFor(doc: DesignDoc, path: string | undefined): Promise<{ items: TrackedItem[]; notes: string[] }> {
-  const refs = [...coverageOf(doc).keys()].filter(isReference);
-  const [name] = path ? relative(projectsRoot(), resolve(expandHome(path))).split(sep) : [];
-  const isInProject = name !== undefined && name !== ".." && !isAbsolute(name);
-  const sources = isInProject
-    ? await readProject(projectsRoot(), name).then(
-        ({ tracking }) => tracking,
-        () => [],
-      )
-    : [];
-  if (sources.length === 0 && refs.length === 0) return { items: [], notes: [] };
-  const signIn = await readSignIn(signInFile());
-  if (!signIn) return { items: [], notes: ["Slate is not connected to Jira and Confluence, so titles from there are missing."] };
-  try {
-    const { items, failed, cut } = await readSources(new AtlassianClient(signIn), cache, sources, refs);
-    return {
-      items,
-      notes: [
-        ...failed.map(({ source, reason }) => `${source} could not be read: ${reason}.`),
-        ...cut.map((source) => `${source} has more items than are read.`),
-      ],
-    };
-  } catch (error) {
-    return { items: [], notes: [`Jira and Confluence could not be read: ${error instanceof Error ? error.message : String(error)}.`] };
-  }
-}
-
-async function listRequirements(doc: DesignDoc, { path, show = "all", search = "" }: { path?: string; show?: string; search?: string }): Promise<string> {
-  const coverage = coverageOf(doc);
-  const { items: tracked, notes } = await trackedFor(doc, path);
-  const items = [...ownItems(doc), ...tracked];
-  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
-  const isWanted = (item: TrackedItem): boolean =>
-    (show === "all" || coverage.has(item.ref) === (show === "designed")) && words.every((word) => `${item.ref} ${item.title}`.toLowerCase().includes(word));
-  let left = MOST_SHOWN;
-  const lines: string[] = [];
-  for (const { head, items: members } of groupItems(items, coverage)) {
-    const rows = (members.length > 0 || !head ? members : linkable([head])).filter(isWanted);
-    const shown = rows.slice(0, left);
-    if (shown.length === 0) continue;
-    left -= shown.length;
-    lines.push("", head ? `${head.ref.replace(/^group:/, "")} ${head.title}`.trim() : "Without an epic");
-    for (const { ref, title, status } of shown) {
-      const places = coverage.get(ref)?.map(({ id, name }) => `#${id} ${name}`) ?? [];
-      lines.push(`- ${ref}: ${title}${status ? ` [${status}]` : ""} -> ${places.length > 0 ? places.join("; ") : "not designed"}`);
-    }
-  }
-  const known = new Set(items.map(({ ref }) => ref));
-  const strange = [...coverage].filter(([ref]) => !known.has(ref));
-  if (strange.length > 0 && show !== "open")
-    lines.push("", "Only known in the design", ...strange.map(([ref, places]) => `- ${ref} -> ${places.map(({ id, name }) => `#${id} ${name}`).join("; ")}`));
-  const all = linkable(items).filter(({ kind }) => kind === "story" || kind === "requirement");
-  const designed = all.filter(({ ref }) => coverage.has(ref)).length;
-  return [
-    `${designed} of ${all.length} requirements are designed.`,
-    ...notes,
-    ...(left <= 0 ? [`Only the first ${MOST_SHOWN} are listed: narrow it down with \`search\`.`] : []),
-    ...lines,
-  ].join("\n");
-}
 
 /** A layer by its id, or by a name only one layer has. */
 function layerFor(doc: DesignDoc, id: string): DesignNode {
@@ -125,8 +58,11 @@ export const requirementTools: Tool[] = [
         search: { type: "string", description: "Words in the key or title." },
       },
     },
-    run: async (args) =>
-      listRequirements(await loadDesign(args), { path: optionalText(args.path), show: optionalText(args.show), search: optionalText(args.search) }),
+    run: async (args) => {
+      const doc = await loadDesign(args);
+      const question = { show: optionalText(args.show) as Shown | undefined, search: optionalText(args.search) };
+      return coverageText(reportCoverage(doc, await trackedFor(doc, optionalText(args.path)), question), MOST_SHOWN);
+    },
   },
   {
     name: "requirement_link",

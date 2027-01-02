@@ -439,6 +439,7 @@ bun run slate fmt design.slate --check
 bun run slate check design.slate --strict --json
 bun run slate render design.slate --screen Login --state error --scale 2 -o login-error.png
 bun run slate export design.slate --as react --screen Login --out src/Login.tsx
+bun run slate requirements design.slate --fail-open
 bun run slate flow export design.slate --format mermaid
 bun run slate flow export design.slate --format bpmn -o design.bpmn
 bun run slate convert design.slate --to react --out src/i18n
@@ -450,6 +451,7 @@ bun run slate convert messages.json --to properties -o messages.properties
 `fmt` prints canonical `.slate`, `--write` rewrites files in place and
 `--check` exits 1 when formatting differs. Both keep lines Slate does not know
 and name them on the error output. `check` takes several files, ends with the number of errors and
-warnings in all of them, and exits 1 on errors (and on warnings with `--strict`). `render` writes a dependency-free PNG (or SVG with
+warnings in all of them, and exits 1 on errors (and on warnings with `--strict`). `requirements` lists [what is
+designed](requirements.md#in-a-pipeline). `render` writes a dependency-free PNG (or SVG with
 `--svg`), `export` writes [code for the web](code-export.md), and `convert` moves between `.slate`, JSONForms bundles and
 `messages.json`/`.properties` catalogs.

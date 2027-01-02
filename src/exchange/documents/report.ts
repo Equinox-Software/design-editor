@@ -12,6 +12,7 @@ import { computeLayout } from "../../core/geometry/layout.ts";
 import { renderMockImage, type MockImage } from "../image/export-image.ts";
 import type { TextWidth } from "../../core/design/text-metrics.ts";
 import type { Look } from "../../core/components/looks.ts";
+import { type CoverageReport, reportCoverage } from "../../core/flow/coverage-report.ts";
 import { ownItems } from "../../core/flow/requirements.ts";
 import type { TrackedItem } from "../../core/flow/tracking.ts";
 import { resolveColor } from "../../core/design/tokens.ts";
@@ -26,6 +27,8 @@ export interface ReportOptions {
   stories: boolean;
   tasks: boolean;
   tokens: boolean;
+  /** Which requirements are designed; told unless this is false. */
+  coverage?: boolean;
   /** Only the screens these layers are on; all of them when left out. */
   frames?: string[];
 }
@@ -102,6 +105,8 @@ export interface Report {
   /** Only some of the screens are in it. */
   isPartial: boolean;
   tokens: Array<{ name: string; color: string }>;
+  /** Null without requirements, and for a part of the design. */
+  coverage?: CoverageReport | null;
 }
 
 export interface ReportContext {
@@ -241,6 +246,7 @@ export function buildReport(doc: DesignDoc, options: ReportOptions, context: Rep
   const shownIds = new Set(screens.flatMap((screen) => screen.states.map((state) => state.frameId)));
   const stories = (options.stories ? (doc.stories ?? []) : []).map((story) => reportStory(doc, story, coverOf));
   const tokens = options.tokens ? Object.keys(doc.tokens).sort() : [];
+  const coverage = reportCoverage(doc, { items: context.tracked ?? [], notes: [] });
   return {
     title: doc.name || "Design",
     file: context.file ?? null,
@@ -250,6 +256,7 @@ export function buildReport(doc: DesignDoc, options: ReportOptions, context: Rep
     otherNotes: wanted ? [] : (notes.get(null) ?? []),
     map: options.flow && flow.edges.some((edge) => edge.from !== edge.to) ? screenMapOf(flow, doc) : null,
     isPartial: wanted !== null,
+    coverage: options.coverage !== false && !wanted && coverage.groups.length > 0 ? coverage : null,
     tokens: tokens.map((name) => ({ name, color: resolveColor(doc, `@${name}`) })),
   };
 }

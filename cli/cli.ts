@@ -9,8 +9,9 @@ import { exportCommand } from "./export.ts";
 import { flow } from "./flow.ts";
 import { fmt } from "./fmt.ts";
 import { render } from "./render.ts";
+import { requirements } from "./requirements.ts";
 
-const COMMANDS = new Map<string, Command>(Object.entries({ fmt, check, render, export: exportCommand, flow, convert }));
+const COMMANDS = new Map<string, Command>(Object.entries({ fmt, check, render, export: exportCommand, flow, requirements, convert }));
 
 const HELP = `slate - design editor command line
 

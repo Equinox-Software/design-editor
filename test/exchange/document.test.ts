@@ -105,6 +105,36 @@ describe("LaTeX", () => {
     expect(source).not.toMatch(/\\write18|\\input\{/);
   });
 
+  test("tells which requirements are designed, and on which page", () => {
+    const doc = parseDesign(
+      DESIGN.replace(
+        'frame "Cart" 0 0',
+        'requirement "R-1" title "Pay 100% by card" under "Checkout"\nrequirement "R-2" title "Leave a review" under "Later"\n\nframe "Cart" 0 0',
+      ).replace("  start\n", '  start\n  tracks "R-1"\n'),
+    );
+    const story = {
+      ref: "SHOP-2",
+      kind: "story",
+      type: "Story",
+      title: "Pay",
+      status: "Open",
+      progress: null,
+      url: "https://x.dev/SHOP-2",
+      parent: null,
+    } as const;
+    const source = reportToTex(print(buildReport(doc, ALL, { tracked: [story] })), MARKS, new Map(), FONTS);
+    expect(source).toContain("2 of 3 requirements are designed.");
+    expect(source).toMatch(/R-1 & Pay 100\\% by card & {2}& \\hyperref\[screen:1\]\{Cart\}/);
+    expect(source).toMatch(/R-2 & Leave a review & {2}& \\textbf\{not designed\}/);
+    expect(source).toMatch(/\\href\{https:\/\/x\.dev\/SHOP-2\}\{SHOP-2\} & Pay & Open & \\hyperref/);
+    for (const options of [
+      { ...ALL, coverage: false },
+      { ...ALL, frames: [doc.root[0].id] },
+    ])
+      expect(reportToTex(print(buildReport(doc, options)), MARKS, new Map(), FONTS)).not.toContain("requirements are designed");
+    expect(buildReport(parseDesign(DESIGN), ALL).coverage).toBeNull();
+  });
+
   test("marks every page", () => {
     const source = reportToTex(print(buildReport(parseDesign(DESIGN), ALL)), MARKS, new Map(), FONTS);
     for (const mark of [

@@ -45,6 +45,19 @@ A layer can have several `tracks` lines, and so can a [user story](screens.md#us
 References are passed on to agents, with the title and the details of your own requirements, and
 appear in the [PDF](pdf-export.md).
 
+## In a pipeline
+
+`slate requirements` tells the same on the command line, and `requirements_list` tells it to [agents](agents.md#the-mcp-server):
+
+```sh
+bun run slate requirements shop.slate              # a list with the layers that cover each
+bun run slate requirements shop.slate --json       # the same for other programs
+bun run slate requirements shop.slate --fail-open  # exits 1 while something is not designed
+```
+
+Requirements written in the design are always counted. Those of Jira and Confluence are when the file belongs to a project
+that tracks them and Slate is connected on that machine. Otherwise the answer says what is missing.
+
 ## Jira and Confluence
 
 `Connect` in the `Requirements` tab, or in the settings under `Connections`, leads through it:
