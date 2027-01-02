@@ -1,14 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import {
-  createFeatureHints,
-  FEATURE_HINTS,
-  HINTS_STORAGE_KEY,
-  loadHintState,
-  markHintSeen,
-  resetHints,
-  skipAllHints,
-} from "../../src/app/greetings/feature-hints.ts";
+import { createFeatureHints } from "../../src/app/greetings/feature-hints.ts";
+import { HINTS_STORAGE_KEY, loadHintState, markHintSeen, resetHints, skipAllHints } from "../../src/app/greetings/hint-state.ts";
+import { FEATURE_HINTS } from "../../src/app/greetings/hint-texts.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });
 const doc = window.document;
@@ -55,7 +49,7 @@ describe("interactive feature hints", () => {
     target(
       '<section id="screens-panel"><div class="screens-actions"></div></section><section id="checks-panel"><div id="checks-body"><section class="checks-overview"></section></div></section>',
     );
-    expect(FEATURE_HINTS.map((hint) => hint.id)).toEqual(["screens", "icons", "live", "checks", "preview"]);
+    expect(Object.keys(FEATURE_HINTS)).toEqual(["screens", "icons", "live", "checks", "preview"]);
     const hints = createFeatureHints({ storage });
     hints.visit("checks");
     const layer = doc.querySelector<HTMLElement>(".feature-hint-layer")!;

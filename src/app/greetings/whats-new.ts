@@ -1,5 +1,6 @@
 // Greets with what is new after an update, with a link to the changelog.
 
+import { readDoc } from "../../api/docs.ts";
 import { type ChangelogRelease, itemKeys, parseChangelog, unseenNews } from "../../core/product/changelog.ts";
 import { embeddedAssets } from "../../core/design/embedded.ts";
 import { safeLocalStorage, type StorageLike } from "../../platform/design-storage.ts";
@@ -47,17 +48,8 @@ function markSeen(news: News, storage: StorageLike | null): void {
   }
 }
 
-async function defaultMarkdown(): Promise<string | null> {
-  const embedded = embeddedAssets()?.docs?.pages.changelog;
-  if (embedded !== undefined) return embedded;
-  try {
-    const response = await fetch(new URL("api/docs/changelog", document.baseURI));
-    if (response.ok) return await response.text();
-  } catch {
-    // Offline or a single-file copy without embedded docs; no card is shown.
-  }
-  return null;
-}
+/** Null offline, and in a single-file copy without embedded docs. */
+const changelog = async (): Promise<string | null> => embeddedAssets()?.docs?.pages.changelog ?? readDoc("changelog").catch(() => null);
 
 const dayOf = (date: string): string =>
   Number.isNaN(Date.parse(date)) ? date : new Date(date).toLocaleDateString(getLocale(), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -88,7 +80,7 @@ export function showWhatsNew(release: ChangelogRelease, options: Pick<WhatsNewOp
 }
 
 /** All releases, when the newest has something to tell. */
-export async function readNews(loadMarkdown: () => Promise<string | null> = defaultMarkdown): Promise<News | null> {
+export async function readNews(loadMarkdown: () => Promise<string | null> = changelog): Promise<News | null> {
   const releases = parseChangelog((await loadMarkdown()) ?? "");
   return releases[0]?.items.length > 0 ? { latest: releases[0], releases } : null;
 }

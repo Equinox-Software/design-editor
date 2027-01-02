@@ -20,6 +20,7 @@ import { copyLayersImage, copyText, downloadText, exportLayersImage, exportScree
 import { createDrawers } from "./app/shell/drawers.ts";
 import { createEguiView } from "./app/panels/egui-view.ts";
 import { createFeatureHints } from "./app/greetings/feature-hints.ts";
+import { isFeatureHint } from "./app/greetings/hint-texts.ts";
 import { createFiles } from "./app/files/files.ts";
 import { createHistoryPanel } from "./app/panels/history-panel.ts";
 import { attachHover } from "./app/shell/hover.ts";
@@ -53,7 +54,7 @@ import { attachRegions } from "./app/shell/regions.ts";
 import { createSheets } from "./app/shell/sheets.ts";
 import { createViews } from "./app/shell/views.ts";
 import { createUpdates, type Updates } from "./app/greetings/updates.ts";
-import { greetWithNews, type News, readNews, showWhatsNew } from "./app/greetings/whats-new.ts";
+import { createNews } from "./app/greetings/news.ts";
 import { type CanvasRefs, renderCanvas } from "./canvas/canvas.ts";
 import { attachInteractions } from "./canvas/input/interaction.ts";
 import { loadDevices } from "./core/design/devices.ts";
@@ -112,7 +113,7 @@ const views = createViews(
   () => editor.look,
   closeDrawers,
   (tab) => {
-    if (tab === "screens" || tab === "icons" || tab === "live" || tab === "checks") featureHints.visit(tab);
+    if (isFeatureHint(tab)) featureHints.visit(tab);
     else featureHints.close();
   },
 );
@@ -188,10 +189,7 @@ const openDocs = (page?: string): void => {
   docs.show(page);
 };
 
-/** Null until it is read, or when there is nothing to tell. */
-let news: News | null = null;
-const whatsNewOptions = { storage: browserLocal, openChangelog: () => openDocs("changelog") };
-const newsAction = (): (() => void) | null => news && (() => void showWhatsNew(news!.latest, whatsNewOptions));
+const news = createNews(browserLocal, () => openDocs("changelog"));
 
 /** Texts can have another width now. */
 const fontChanged = (): void => {
@@ -208,7 +206,7 @@ const settings = createSettingsPanel(editor, views, preferences, looks, {
     changelog: () => openDocs("changelog"),
     shortcuts: () => openDocs("shortcuts"),
     tour: () => actions.welcomeTour(),
-    whatsNew: newsAction() ?? undefined,
+    whatsNew: news.show ?? undefined,
   }),
   theme: () => ({
     mode: theme.state().mode,
@@ -441,7 +439,7 @@ const actions: Actions = {
   docs: openDocs,
   welcomeTour: () => void replayIntro(),
   get whatsNew() {
-    return newsAction();
+    return news.show;
   },
   get update() {
     return updates?.open ?? null;
@@ -591,9 +589,4 @@ const sharedParams = new URLSearchParams(location.search);
 const sharedViewport = sharedParams.get("viewport");
 if (sharedViewport) preview.setViewport(sharedViewport);
 if (sharedParams.get("play") === "1") preview.open();
-if (!isReview) {
-  void readNews().then((found) => {
-    news = found;
-    if (news) greetWithNews(news, { ...whatsNewOptions, firstRun: isFirstRun });
-  });
-}
+if (!isReview) void news.greet(isFirstRun);

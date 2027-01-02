@@ -24,13 +24,14 @@ import { arrive, changePage } from "../../features/updates/page-change.ts";
 import { showUpdateNotice, showUpdateReminder, showUpdateWait, type UpdateNotice } from "../../features/updates/update-notice.ts";
 import { brokenVersion, dropPage, keepPage, keptVersion, pageCameUp, readKeptPage } from "../../platform/kept-page.ts";
 import { downloadFile } from "../../platform/rasterize.ts";
+import { readStored, writeStored } from "../../platform/stored-value.ts";
 import { button } from "../../ui/dom.ts";
 import { showGlyph } from "../../ui/glyphs.ts";
 import { getLocale } from "../../paraglide/runtime.js";
 import { m } from "../base/i18n.ts";
 import { $, isReview } from "../base/page.ts";
 import type { Preferences } from "../settings/preferences.ts";
-import { readLocal, writeLocal } from "../base/storage.ts";
+import { browserLocal, readLocal, writeLocal } from "../base/storage.ts";
 
 const KEY = "slate.update";
 const DOWNLOADS = "slate.downloads";
@@ -64,13 +65,9 @@ export interface Updates {
 const sourceKey = ({ url, branch }: UpdateSource): string => `${url}#${branch}`;
 
 function readRemembered(from: string): Remembered {
-  try {
-    const found = JSON.parse(readLocal(KEY) ?? "null") as Partial<Remembered> | null;
-    if (found?.from === from && typeof found.checkedAt === "number")
-      return { from, checkedAt: found.checkedAt, newest: readPublished(found.newest), ...(found.told ? { told: found.told } : {}) };
-  } catch {
-    // Not written by this page.
-  }
+  const found = readStored(KEY, browserLocal) as Partial<Remembered> | null;
+  if (found?.from === from && typeof found.checkedAt === "number")
+    return { from, checkedAt: found.checkedAt, newest: readPublished(found.newest), ...(found.told ? { told: found.told } : {}) };
   return { from, checkedAt: 0, newest: null };
 }
 
@@ -156,7 +153,7 @@ export function createUpdates(preferences: Preferences, hooks: UpdateHooks): Upd
   };
   const remember = (next: Remembered): void => {
     known = next;
-    writeLocal(KEY, JSON.stringify(known));
+    writeStored(KEY, known, browserLocal);
   };
 
   const tell = (): void => {
