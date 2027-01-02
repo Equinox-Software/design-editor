@@ -19,7 +19,9 @@ for (const [name, value] of Object.entries({ window, document: window.document, 
   Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
 const toasts = document.body.appendChild(document.createElement("div"));
 toasts.id = "toast";
-const { linkedDesign, openShareOptions, shareLink, unpackDesign } = await import("../../src/app/base/share-link.ts");
+const { linkedDesign, unpackDesign } = await import("../../src/app/base/design-link.ts");
+const { shareLink } = await import("../../src/app/sharing/share-link.ts");
+const { openShareOptions } = await import("../../src/app/sharing/share-options.ts");
 
 const design = createDoc("Übersicht 🛋️");
 design.root.push(createNode("frame", { name: "Home", w: 300, h: 500 }), createNode("frame", { name: "Cart", x: 400, w: 300, h: 500 }));

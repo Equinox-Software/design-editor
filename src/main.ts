@@ -39,7 +39,8 @@ import { createRulers } from "./app/shell/rulers.ts";
 import { createSaveStatus } from "./app/files/save-status.ts";
 import { createSelectionToolbar } from "./app/shell/selection-toolbar.ts";
 import { createSettingsPanel } from "./app/panels/settings-panel.ts";
-import { openShareOptions, shareLink, shareOnLocalNetwork } from "./app/base/share-link.ts";
+import { shareLink, shareOnLocalNetwork } from "./app/sharing/share-link.ts";
+import { openShareOptions } from "./app/sharing/share-options.ts";
 import { createSidePanels } from "./app/shell/side-panels.ts";
 import { browserLocal, startEditor } from "./app/base/storage.ts";
 import { createThemePanel, loadStartTheme } from "./app/panels/theme-panel.ts";
@@ -369,7 +370,7 @@ const actions: Actions = {
   openProjects: files.openList,
   save: localFiles.save,
   exportDocument: () => openDocumentDialog(editor, { toast, installLatex: tools.forDocuments }),
-  shareLink: (isForReview) => void shareLink(editor.doc, isForReview),
+  shareLink: (isForReview) => void shareLink(editor.doc, { review: isForReview }),
   shareOnNetwork: () => void shareOnLocalNetwork(editor.doc),
   push: () => {
     if (editor.file) void files.git.push(editor.file.project);

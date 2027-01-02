@@ -11,7 +11,7 @@ import { createRecoveryStore } from "../../features/versions/recovery.ts";
 import { createDesignStorage, indexedDbKeyValue, safeLocalStorage } from "../../platform/design-storage.ts";
 import { isReview } from "./page.ts";
 import { stepTexts } from "./step-texts.ts";
-import { linkedDesign, unpackDesign } from "./share-link.ts";
+import { linkedDesign, unpackDesign } from "./design-link.ts";
 
 export const browserLocal = safeLocalStorage();
 const browserDatabase = (() => {

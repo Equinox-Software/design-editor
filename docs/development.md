@@ -129,7 +129,8 @@ Four of them are divided by topic. `test/architecture.test.ts` also checks that 
 | `app/base/`           | The page, its storage, language and messages.                                  |
 | `app/shell/`          | The bars, tools and views around the canvas.                                   |
 | `app/commands/`       | What people can run, and the menus and search that offer it.                   |
-| `app/files/`          | Opening, saving, sharing and comparing designs.                                |
+| `app/files/`          | Opening, saving and comparing designs.                                         |
+| `app/sharing/`        | Links that open a copy of the design.                                          |
 | `app/panels/`         | Connects each panel with the editor.                                           |
 | `app/settings/`       | Preferences and the look of a project.                                         |
 | `app/greetings/`      | Hints, news and updates.                                                       |

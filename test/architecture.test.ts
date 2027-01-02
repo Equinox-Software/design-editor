@@ -175,7 +175,6 @@ describe("borders", () => {
       BROWSER.filter((folder) => folder !== "src/api"),
     );
     expect(found).toEqual([
-      "src/app/base/share-link.ts",
       "src/app/greetings/whats-new.ts",
       "src/app/panels/theme-panel.ts",
       "src/core/design/fonts.ts",
