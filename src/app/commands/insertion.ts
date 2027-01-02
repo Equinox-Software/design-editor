@@ -6,8 +6,7 @@ import { createNode, type DesignNode, type IconRef } from "../../core/design/mod
 import type { Editor } from "../../core/editing/state.ts";
 import { dropPlace, moveInto } from "../../core/editing/structure.ts";
 import { importSvgIntoDoc, parseSvgLayers } from "../../exchange/image/svg-import.ts";
-import { createComponent } from "../../canvas/component-actions.ts";
-import { insertCopy, insertKitComponent } from "../../canvas/editing/component-actions.ts";
+import { createComponent, insertCopy, insertKitComponent } from "../../canvas/editing/component-actions.ts";
 import { SR_ONLY } from "../../ui/classes.ts";
 import { errorMessage } from "../../shared/text.ts";
 import type { Camera } from "../shell/camera.ts";
