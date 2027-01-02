@@ -1,5 +1,5 @@
 // The views of the window: which tab leads where, and which view is open. A view
-// is one entry added in main.ts; nothing else has to know the list.
+// is one entry given to `add`; nothing else has to know the list.
 
 import type { Look } from "../../core/components/looks.ts";
 import { $ } from "../base/page.ts";

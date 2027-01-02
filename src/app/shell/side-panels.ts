@@ -18,6 +18,9 @@ export interface SidePanels {
   render(): void;
   areShown(): boolean;
   toggle(): void;
+  hide(): void;
+  /** Shows the layers, ready to enter what to filter them by. */
+  filterLayers(): void;
   /** Opens the search for requirements to link to the selection. */
   linkRequirement(): void;
 }
@@ -67,6 +70,11 @@ export function createSidePanels(editor: Editor, stage: HTMLElement, options: ()
     },
     areShown,
     toggle: () => show(!areShown()),
+    hide: () => show(false),
+    filterLayers() {
+      show(true);
+      filter.focus();
+    },
     linkRequirement() {
       show(true);
       openTrackingField(inspector);
