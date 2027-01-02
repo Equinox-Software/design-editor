@@ -8,6 +8,7 @@ import { layerTools } from "./layers.ts";
 import { layoutTools } from "./layout.ts";
 import { checksRun } from "./checks.ts";
 import { i18nExport, mockExport, pngExport } from "./outputs.ts";
+import { designReview } from "./review.ts";
 import { requirementTools } from "./requirements.ts";
 import { taskTools } from "./tasks.ts";
 import { LONGEST_ANSWER, shortened } from "./answer-size.ts";
@@ -20,6 +21,7 @@ export const TOOLS: Tool[] = [
   ...flowTools,
   mockExport,
   ...layerTools,
+  designReview,
   checksRun,
   pngExport,
   i18nExport,

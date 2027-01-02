@@ -36,7 +36,7 @@ interface DesignSource {
 }
 
 /** Reads the design an edit is made to. */
-async function readSource(args: Record<string, unknown>): Promise<DesignSource> {
+export async function readSource(args: Record<string, unknown>): Promise<DesignSource> {
   if (typeof args.design === "string" && args.design.trim()) return { text: args.design, path: null };
   if (typeof args.path === "string" && args.path.trim()) {
     const path = resolve(expandHome(args.path.trim()));
@@ -52,7 +52,7 @@ export async function loadDesign(args: Record<string, unknown>): Promise<DesignD
 }
 
 /** Parses a design; the libraries of one in a file are read from beside it. */
-async function parseSource({ text, path }: DesignSource): Promise<DesignDoc> {
+export async function parseSource({ text, path }: DesignSource): Promise<DesignDoc> {
   if (path === null) return assignPathIds(parseDesign(text));
   const doc = await parseWithLibraries(text, basename(path), async (library) => {
     try {

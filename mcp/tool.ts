@@ -30,7 +30,7 @@ export const DESIGN_INPUT = {
     type: "string",
     description: "The .slate source, or pass `path`.",
   },
-  path: { type: "string", description: "Path of a .slate file." },
+  path: { type: "string", description: "A .slate file." },
 };
 
 export const EDIT_INPUT = {

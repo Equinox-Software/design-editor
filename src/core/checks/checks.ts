@@ -13,6 +13,7 @@ import { fitScreen, viewports } from "../geometry/viewport.ts";
 import { brokenLayers, widthFits } from "../geometry/width-fits.ts";
 import { barriersOn } from "./accessibility.ts";
 import { addFinding, type CheckRun, startRun } from "./check-run.ts";
+import { checkEmptyLayers } from "./empty-layer-checks.ts";
 import type { CheckFinding } from "./findings.ts";
 import { checkLayers } from "./layer-checks.ts";
 import { ContrastCheck } from "./text-contrast.ts";
@@ -35,6 +36,7 @@ export function designChecks(
     const where = nameOf(screen);
     checkLayers({ run, contrast, screen, where, tokens }, screen);
     checkAccessibility(run, screen, where);
+    checkEmptyLayers(run, screen, where);
     if (screen.type === "frame") checkViewports(run, screen, where);
   }
   contrast.recommendTokens();

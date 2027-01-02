@@ -187,6 +187,7 @@ describe("slate-layout MCP", () => {
       "node_delete",
       "token_set",
       "component_create",
+      "design_review",
       "checks_run",
       "render_png",
       "i18n_export",

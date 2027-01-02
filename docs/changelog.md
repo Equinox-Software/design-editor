@@ -10,6 +10,8 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 - **Nothing gets lost in a file** - a misspelled property, or one of a newer Slate, stays in the file instead of vanishing with the
   next save. The checks, `slate check`, `slate fmt` and the answers for agents name its line and the property that was
   probably meant.
+- **Is it good?** - agents have a tool `design_review` that compares a design with its last version: new and solved problems,
+  open requirements of the touched screens and a small picture. See [the MCP server](agents.md#the-mcp-server).
 - **Is it designed?** - `slate requirements` lists which requirements a design covers, and fails with `--fail-open` while one is
   missing. The PDF has a page with the same list. See [In a pipeline](requirements.md#in-a-pipeline).
 - **What did the change do?** - `slate diff old.slate new.slate --out folder` draws the touched screens before and after with
@@ -22,6 +24,7 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
 - **Shorter answers for agents** - a change answers with the changed lines and the problems it brought or solved instead of the
   whole design. No answer is longer than 20,000 characters, and the tools for layers and checks can be asked for one screen, one
   layer or one kind. See [the MCP server](agents.md#the-mcp-server).
+- **The checks** find layers that show nothing: without a width or height, or an icon without a picture.
 - **`slate check`** ends with the number of errors and warnings in all files.
 - **Clean examples** - the example design and all other templates pass every check, so a badge at the checks means something. Forms
   that Slate draws have readable hints as well.

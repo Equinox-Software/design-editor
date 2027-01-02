@@ -31,6 +31,7 @@ describe("the samples", () => {
       "Contrast: text-contrast",
       "Flow: design",
       "Layout: Misspelled corner",
+      "Layout: Without a height",
       "Layout: layer-outside",
       "Targets: target-small",
       "Text: text-cut",

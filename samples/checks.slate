@@ -91,6 +91,9 @@ frame "Mistakes" 40 40 720 600 {
     fill #E9EDFB
     radius 0
   }
+  rect "Without a height" 32 584 200 0 {
+    fill @accent
+  }
   rect "Out of sight" 760 84 120 40 {
     fill @accent
   }

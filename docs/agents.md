@@ -83,6 +83,7 @@ A running editor also answers MCP over HTTP at `http://localhost:4780/mcp`.
 | `mock_export`, `render_png`                | a screen and its states as SVG or PNG                                  |
 | `node_add`, `node_update`, `node_delete`   | add, change and remove layers                                          |
 | `token_set`, `component_create`            | set a color token, make a reusable component                           |
+| `design_review`                            | whether a change is good: see below                                    |
 | `checks_run`                               | the design checks by `screen`, `under` a layer or `kind`, text or JSON |
 | `code_export`                              | themes and screens as CSS, React with MUI or HTML with daisyUI         |
 | `i18n_export`                              | the texts in one language as `messages.json` or `.properties`          |
@@ -97,6 +98,11 @@ design comes back as a whole. No answer is longer than 20,000 characters. Of a l
 `layout_compute` lists the upper layers and `checks_run` counts the findings by screen: both take
 `screen`, `under` (a node id) and `kind` to ask for a part. Exports that would be longer, such as
 `mock_export`, say how to get them as a file instead.
+
+`design_review` answers "is it good?" with one call. It compares the file with the newest version that differs from it, or
+with the commit or branch in `since`, and tells which layers changed, which problems are new and which are solved, which
+requirements belong to the touched screens but are still open, and which ones no layer covers any more. A small picture shows
+up to three touched screens with the changed layers framed.
 
 Agents can only be reached from the machine the editor runs on. A design handed to an
 agent is sent to its provider, so remove real customer data first.
