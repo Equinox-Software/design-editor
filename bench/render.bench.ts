@@ -396,7 +396,7 @@ for (const frames of [100, 300]) {
       run: () => {
         change(++run);
         flow.docRevision += 1;
-        renderScreens(flow, target, ignore, ignore, ignore, ignore);
+        renderScreens(flow, target, { jump: ignore, copy: ignore, exportImages: ignore, download: ignore });
       },
     };
   };

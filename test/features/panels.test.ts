@@ -217,14 +217,7 @@ describe("screens", () => {
   test("renders the flow graph, screen cards and issues", () => {
     const editor = flowEditor();
     const container = div();
-    renderScreens(
-      editor,
-      container,
-      () => {},
-      () => {},
-      () => {},
-      () => {},
-    );
+    renderScreens(editor, container, { jump: () => {}, copy: () => {}, exportImages: () => {}, download: () => {} });
 
     expect(container.querySelectorAll(".flow-map .map-screen")).toHaveLength(2);
     expect(container.querySelectorAll(".flow-map .map-missing")).toHaveLength(1);
@@ -238,14 +231,7 @@ describe("screens", () => {
     const editor = flowEditor();
     const container = div();
     const jumps: string[] = [];
-    renderScreens(
-      editor,
-      container,
-      (id) => jumps.push(id),
-      () => {},
-      () => {},
-      () => {},
-    );
+    renderScreens(editor, container, { jump: (id) => jumps.push(id), copy: () => {}, exportImages: () => {}, download: () => {} });
 
     (container.querySelector(".screen-title") as HTMLButtonElement).click();
     expect(jumps).toEqual([editor.doc.root[0].id]);
@@ -260,14 +246,7 @@ describe("screens", () => {
     design.root.push(list, createNode("frame", { name: "Item" }));
     const container = div();
     const jumps: string[] = [];
-    renderScreens(
-      new Editor(design),
-      container,
-      (id) => jumps.push(id),
-      () => {},
-      () => {},
-      () => {},
-    );
+    renderScreens(new Editor(design), container, { jump: (id) => jumps.push(id), copy: () => {}, exportImages: () => {}, download: () => {} });
     const rows = [...container.querySelectorAll<HTMLButtonElement>(".screen-link")];
     expect(rows.map((row) => row.textContent)).toEqual(["→ItemOpen ×3", "←ListOpen ×3"]);
     rows[0].click();
@@ -277,15 +256,7 @@ describe("screens", () => {
   test("points out the screen of the selected layer on the map, with what it is linked to", () => {
     const editor = flowEditor();
     const container = div();
-    const draw = (): void =>
-      renderScreens(
-        editor,
-        container,
-        () => {},
-        () => {},
-        () => {},
-        () => {},
-      );
+    const draw = (): void => renderScreens(editor, container, { jump: () => {}, copy: () => {}, exportImages: () => {}, download: () => {} });
     const cards = (name: string): string[] => [...container.querySelectorAll(`.map-card.${name} title`)].map((title) => title.textContent);
     draw();
     expect([cards("current"), cards("far")]).toEqual([[], []]);
@@ -311,14 +282,7 @@ describe("screens", () => {
     const editor = flowEditor();
     const container = div();
     const copied: Array<{ text: string; label: string }> = [];
-    renderScreens(
-      editor,
-      container,
-      () => {},
-      (text, label) => copied.push({ text, label }),
-      () => {},
-      () => {},
-    );
+    renderScreens(editor, container, { jump: () => {}, copy: (text, label) => copied.push({ text, label }), exportImages: () => {}, download: () => {} });
 
     const buttons = [...container.querySelectorAll(".screens-actions button")] as HTMLButtonElement[];
     for (const button of buttons) button.click();
@@ -330,47 +294,19 @@ describe("screens", () => {
   test("caches on the document revision and flow content", () => {
     const editor = flowEditor();
     const container = div();
-    renderScreens(
-      editor,
-      container,
-      () => {},
-      () => {},
-      () => {},
-      () => {},
-    );
+    renderScreens(editor, container, { jump: () => {}, copy: () => {}, exportImages: () => {}, download: () => {} });
     const graph = container.querySelector(".flow-map svg");
-    renderScreens(
-      editor,
-      container,
-      () => {},
-      () => {},
-      () => {},
-      () => {},
-    );
+    renderScreens(editor, container, { jump: () => {}, copy: () => {}, exportImages: () => {}, download: () => {} });
     expect(container.querySelector(".flow-map svg")).toBe(graph);
     editor.update((design) => {
       design.root[0].x += 20;
     });
-    renderScreens(
-      editor,
-      container,
-      () => {},
-      () => {},
-      () => {},
-      () => {},
-    );
+    renderScreens(editor, container, { jump: () => {}, copy: () => {}, exportImages: () => {}, download: () => {} });
     expect(container.querySelector(".flow-map svg")).toBe(graph);
     editor.update((design) => {
       design.root[1].name = "Dashboard";
     });
-    renderScreens(
-      editor,
-      container,
-      () => {},
-      () => {},
-      () => {},
-      () => {},
-    );
+    renderScreens(editor, container, { jump: () => {}, copy: () => {}, exportImages: () => {}, download: () => {} });
     expect(container.querySelector(".flow-map svg")).not.toBe(graph);
   });
 
@@ -537,15 +473,7 @@ describe("adding in the screens panel", () => {
   test("adds a screen from an empty document and then a state of it", () => {
     const editor = new Editor(createDoc("empty"));
     const container = div();
-    const render = (): void =>
-      renderScreens(
-        editor,
-        container,
-        () => {},
-        () => {},
-        () => {},
-        () => {},
-      );
+    const render = (): void => renderScreens(editor, container, { jump: () => {}, copy: () => {}, exportImages: () => {}, download: () => {} });
     editor.onChange(render);
     render();
 

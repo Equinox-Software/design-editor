@@ -326,10 +326,12 @@ views.add(
       renderScreens(
         editor,
         $("#screens-body"),
-        jump,
-        copyText,
-        (frames, name) => exportScreens(editor.doc, editor.look, frames, name),
-        (name, text) => downloadText(name, text, "application/xml"),
+        {
+          jump,
+          copy: copyText,
+          exportImages: (frames, name) => exportScreens(editor.doc, editor.look, frames, name),
+          download: (name, text) => downloadText(name, text, "application/xml"),
+        },
         $("#screens-actions"),
       ),
   },
