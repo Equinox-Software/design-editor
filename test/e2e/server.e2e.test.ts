@@ -8,6 +8,8 @@ import { smokeServer } from "../../scripts/smoke.ts";
 import { spawnServe, type RunningServe } from "./e2e-utils.ts";
 
 setDefaultTimeout(45_000);
+/** Every version starts several git processes, which a virus scanner can slow down a lot. */
+const GIT_TIMEOUT = 180_000;
 
 let workspace = "";
 let codebase = "";
@@ -129,39 +131,43 @@ describe("project API over HTTP", () => {
     expect(await file.text()).toContain('name "');
   });
 
-  test("saves edits, detects conflicts, keeps history and restores versions", async () => {
-    const path = "shop-flow.slate";
-    const first = await api(`api/projects/${project}/file?path=${path}`);
-    const original = await first.text();
-    const base = first.headers.get("x-slate-version")!;
+  test(
+    "saves edits, detects conflicts, keeps history and restores versions",
+    async () => {
+      const path = "shop-flow.slate";
+      const first = await api(`api/projects/${project}/file?path=${path}`);
+      const original = await first.text();
+      const base = first.headers.get("x-slate-version")!;
 
-    const saved = await api(`api/projects/${project}/file?path=${path}`, {
-      method: "PUT",
-      headers: { "content-type": "text/plain", "x-slate-base": base },
-      body: `${original}\n# e2e edit\n`,
-    });
-    expect(saved.status).toBe(200);
-    const savedBody = (await saved.json()) as { version: { short: string }; content: string };
-    expect(savedBody.version.short.length).toBeGreaterThanOrEqual(7);
+      const saved = await api(`api/projects/${project}/file?path=${path}`, {
+        method: "PUT",
+        headers: { "content-type": "text/plain", "x-slate-base": base },
+        body: `${original}\n# e2e edit\n`,
+      });
+      expect(saved.status).toBe(200);
+      const savedBody = (await saved.json()) as { version: { short: string }; content: string };
+      expect(savedBody.version.short.length).toBeGreaterThanOrEqual(7);
 
-    const conflict = await api(`api/projects/${project}/file?path=${path}`, {
-      method: "PUT",
-      headers: { "content-type": "text/plain", "x-slate-base": base },
-      body: 'name "stale"',
-    });
-    expect(conflict.status).toBe(409);
-    expect(((await conflict.json()) as { version?: string }).version).toBeString();
+      const conflict = await api(`api/projects/${project}/file?path=${path}`, {
+        method: "PUT",
+        headers: { "content-type": "text/plain", "x-slate-base": base },
+        body: 'name "stale"',
+      });
+      expect(conflict.status).toBe(409);
+      expect(((await conflict.json()) as { version?: string }).version).toBeString();
 
-    const history = (await (await api(`api/projects/${project}/history`)).json()) as { entries: Array<{ hash: string; subject: string }> };
-    expect(history.entries.length).toBeGreaterThanOrEqual(2);
-    expect(history.entries[0].subject).toContain("shop-flow.slate");
-    const older = history.entries[1];
-    const detail = await api(`api/projects/${project}/history/${older.hash}`);
-    expect(((await detail.json()) as { patch: string }).patch).toContain("shop-flow.slate");
-    const restored = await api(`api/projects/${project}/history/${older.hash}/restore`, { method: "POST" });
-    expect(restored.status).toBe(200);
-    expect(await (await api(`api/projects/${project}/file?path=${path}`)).text()).toBe(original);
-  });
+      const history = (await (await api(`api/projects/${project}/history`)).json()) as { entries: Array<{ hash: string; subject: string }> };
+      expect(history.entries.length).toBeGreaterThanOrEqual(2);
+      expect(history.entries[0].subject).toContain("shop-flow.slate");
+      const older = history.entries[1];
+      const detail = await api(`api/projects/${project}/history/${older.hash}`);
+      expect(((await detail.json()) as { patch: string }).patch).toContain("shop-flow.slate");
+      const restored = await api(`api/projects/${project}/history/${older.hash}/restore`, { method: "POST" });
+      expect(restored.status).toBe(200);
+      expect(await (await api(`api/projects/${project}/file?path=${path}`)).text()).toBe(original);
+    },
+    GIT_TIMEOUT,
+  );
 
   test("stores framework, live URL and codebase links", async () => {
     const framework = await api(`api/projects/${project}/framework`, {
