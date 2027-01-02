@@ -276,7 +276,7 @@ a browser.
   (`design`) or from a file (`path`); node ids are index paths (`0`, `0.1`,
   `0.2.1`) and stay stable while the structure does.
 - **Use the CLI:** `bun run slate --help` prints `fmt`, `check`, `render`,
-  `export`, `flow export`, `requirements` and `convert` for shell-based agents and CI.
+  `export`, `flow export`, `requirements`, `diff` and `convert` for shell-based agents and CI.
 
 - **Work beside the editor:** the agent panel (`Cmd+J`) hands an instruction or the
   tasks left on layers to T3 Code, and a running editor answers MCP over HTTP too. See

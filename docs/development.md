@@ -440,6 +440,7 @@ bun run slate check design.slate --strict --json
 bun run slate render design.slate --screen Login --state error --scale 2 -o login-error.png
 bun run slate export design.slate --as react --screen Login --out src/Login.tsx
 bun run slate requirements design.slate --fail-open
+bun run slate diff old.slate new.slate --out changes
 bun run slate flow export design.slate --format mermaid
 bun run slate flow export design.slate --format bpmn -o design.bpmn
 bun run slate convert design.slate --to react --out src/i18n
@@ -452,6 +453,60 @@ bun run slate convert messages.json --to properties -o messages.properties
 `--check` exits 1 when formatting differs. Both keep lines Slate does not know
 and name them on the error output. `check` takes several files, ends with the number of errors and
 warnings in all of them, and exits 1 on errors (and on warnings with `--strict`). `requirements` lists [what is
-designed](requirements.md#in-a-pipeline). `render` writes a dependency-free PNG (or SVG with
+designed](requirements.md#in-a-pipeline), and `diff` shows [what a change did](#pictures-of-a-change-in-a-pull-request). `render` writes a dependency-free PNG (or SVG with
 `--svg`), `export` writes [code for the web](code-export.md), and `convert` moves between `.slate`, JSONForms bundles and
 `messages.json`/`.properties` catalogs.
+
+### Pictures of a change in a pull request
+
+`slate diff old.slate new.slate --out changes` writes a folder with a picture of each touched screen before and
+after the change, and a `summary.md` beside them. Layers that were added are framed in green, removed ones in red and
+changed ones in orange. The summary starts with the problems the change brings and those it solves, and lists the layers that
+were added, moved, renamed, changed or removed. Without `--out` it prints the summary only. The same two files always give
+the same folder.
+
+This step for GitHub Actions does it for every design a pull request touches. The summaries are on the page of the run,
+and the pictures in its artifact, because that page cannot show pictures from a folder:
+
+```yaml
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  designs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@v7
+        with:
+          repository: your-organization/design-editor # where Slate is
+          path: .slate-editor
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.x
+      - run: bun install --frozen-lockfile && bun run i18n:build
+        working-directory: .slate-editor
+      - name: Show what changed in the designs
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          base=$(git merge-base "$BASE" HEAD)
+          git worktree add --quiet --detach .slate-before "$base"
+          git diff -z --name-only --no-renames "$base" HEAD -- '*.slate' | while IFS= read -r -d '' file; do
+            # A design that is new or deleted is compared with an empty one.
+            for side in ".slate-before/$file" "$file"; do
+              [ -f "$side" ] || { mkdir -p "$(dirname "$side")" && : > "$side"; }
+            done
+            bun .slate-editor/slate.ts diff ".slate-before/$file" "$file" --out "changes/${file%.slate}"
+            cat "changes/${file%.slate}/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: design-changes
+          path: changes
+          if-no-files-found: ignore
+```
+
+The whole old version is checked out beside the new one, so a design finds the libraries it had then.

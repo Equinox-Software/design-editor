@@ -35,6 +35,40 @@ function scaleRgba(source: Uint8ClampedArray, width: number, height: number, sca
 export interface RenderPngOptions extends MockImageOptions {
   /** Integer output scale, 1 to 4 (default 1). */
   scale?: number;
+  /** Lines around parts of the canvas, drawn above the frames. */
+  marks?: PictureMark[];
+  /** Makes the picture smaller until neither side is longer. */
+  longestSide?: number;
+}
+
+export interface PictureMark {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  color: string;
+}
+
+const MARK_WIDTH = 2;
+const MARK_RADIUS = 4;
+
+/** Makes a picture smaller; each pixel is the average of those it stands for. */
+function shrinkRgba(source: Uint8ClampedArray, width: number, height: number, toWidth: number, toHeight: number): Uint8ClampedArray {
+  const output = new Uint8ClampedArray(toWidth * toHeight * 4);
+  for (let y = 0; y < toHeight; y += 1) {
+    const fromY = Math.floor((y * height) / toHeight);
+    const endY = Math.max(fromY + 1, Math.floor(((y + 1) * height) / toHeight));
+    for (let x = 0; x < toWidth; x += 1) {
+      const fromX = Math.floor((x * width) / toWidth);
+      const endX = Math.max(fromX + 1, Math.floor(((x + 1) * width) / toWidth));
+      const sums = [0, 0, 0, 0];
+      for (let sy = fromY; sy < endY; sy += 1)
+        for (let sx = fromX; sx < endX; sx += 1) for (let channel = 0; channel < 4; channel += 1) sums[channel] += source[(sy * width + sx) * 4 + channel];
+      const count = (endY - fromY) * (endX - fromX);
+      for (let channel = 0; channel < 4; channel += 1) output[(y * toWidth + x) * 4 + channel] = Math.round(sums[channel] / count);
+    }
+  }
+  return output;
 }
 
 export interface RenderPngResult {
@@ -63,7 +97,18 @@ export function renderMockPng(doc: DesignDoc, frames: MockFrameRef[], options: R
     const dx = cursor - column.entry.x;
     const dy = sheet.padding + column.titleHeight - column.entry.y;
     drawNode(ctx, column.entry.node, dx, dy);
+    for (const { x, y, w, h, color } of options.marks ?? []) {
+      const { entry } = column;
+      if (x < entry.x || y < entry.y || x + w > entry.x + entry.w || y + h > entry.y + entry.h) continue;
+      canvas.strokeRoundedRect(x + dx, y + dy, w, h, MARK_RADIUS, MARK_WIDTH, parseCssColor(color));
+    }
     cursor += column.width + sheet.gap;
+  }
+  const share = (options.longestSide ?? Infinity) / Math.max(sheet.width, sheet.height);
+  if (share < 1) {
+    const [width, height] = [Math.max(1, Math.round(sheet.width * share)), Math.max(1, Math.round(sheet.height * share))];
+    const png = encodePng(width, height, shrinkRgba(canvas.data, sheet.width, sheet.height, width, height));
+    return { png, width, height, frameCount: sheet.columns.length };
   }
   const scaled = scaleRgba(canvas.data, sheet.width, sheet.height, scale);
   const png = encodePng(outWidth, outHeight, scaled);

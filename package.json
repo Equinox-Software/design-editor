@@ -27,7 +27,7 @@
     "typecheck": "bun --smol check --no-script",
     "lint": "bun --smol lint --no-script --max-warnings=0 --report-unused-disable-directives",
     "lint:fix": "bun --smol run lint --fix",
-    "fmt": "bun --smol fmt --no-script --ignore-pattern styles.css --ignore-pattern src/paraglide --ignore-pattern bun.lock",
+    "fmt": "bun --smol fmt --no-script --ignore-pattern styles.css --ignore-pattern src/paraglide --ignore-pattern bun.lock --ignore-pattern test/e2e/diff/expected",
     "fmt:check": "bun --smol run fmt --check",
     "package": "bun --smol run scripts/package.ts",
     "slate": "bun --smol run slate.ts",

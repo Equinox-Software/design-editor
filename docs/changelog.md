@@ -12,6 +12,9 @@ is split by topic. Internal work (refactoring, tests, tooling) is left out.
   probably meant.
 - **Is it designed?** - `slate requirements` lists which requirements a design covers, and fails with `--fail-open` while one is
   missing. The PDF has a page with the same list. See [In a pipeline](requirements.md#in-a-pipeline).
+- **What did the change do?** - `slate diff old.slate new.slate --out folder` draws the touched screens before and after with
+  the changed layers framed, and sums up the change with its new problems. See
+  [Pictures of a change](development.md#pictures-of-a-change-in-a-pull-request) for pull requests.
 - **Checks to try out** - the new example `samples/checks.slate` has one mistake of each kind, to see what the design checks find.
 
 ### Changed

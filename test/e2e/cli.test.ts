@@ -131,7 +131,7 @@ describe("slate CLI", () => {
     const ws = workspace();
     const code = await runCli(["--help"], ws.io);
     expect(code).toBe(0);
-    for (const command of ["fmt", "check", "render", "export", "flow export", "requirements", "convert"]) expect(ws.stdout()).toContain(command);
+    for (const command of ["fmt", "check", "render", "export", "flow export", "requirements", "diff", "convert"]) expect(ws.stdout()).toContain(command);
   });
 
   test("check ends with the number of findings in all files", async () => {

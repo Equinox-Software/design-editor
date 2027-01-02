@@ -1,0 +1,62 @@
+name "Small shop"
+
+token accent #4661E0
+token ink #1B1B1A
+token paper #FAF9F6
+
+frame "Cart" 0 0 240 160 {
+  fill @paper
+  radius 0
+  text "Title" 16 16 200 20 {
+    size 14
+    color @ink
+    text "Cart"
+  }
+  text "Hint" 16 60 200 20 {
+    size 14
+    color #D8D6CF
+    text "Ask @support"
+  }
+}
+frame "Product" 280 0 240 160 {
+  fill @paper
+  radius 0
+  text "Title" 16 16 200 20 {
+    size 14
+    color @ink
+    text "Product"
+  }
+  rect "Buy" 124 100 100 44 {
+    fill @accent
+  }
+}
+frame "Search" 560 0 240 160 {
+  fill @paper
+  radius 0
+  text "Title" 16 16 200 20 {
+    size 14
+    color @ink
+    text "Search"
+  }
+  rect "Find" 16 60 100 44 {
+    fill @accent
+  }
+}
+frame "Account" 840 0 240 160 {
+  fill @paper
+  radius 0
+  text "Title" 16 16 200 20 {
+    size 14
+    color @ink
+    text "Account"
+  }
+}
+frame "Help" 1120 0 240 160 {
+  fill @paper
+  radius 0
+  text "Title" 16 16 200 20 {
+    size 14
+    color @ink
+    text "Help"
+  }
+}
