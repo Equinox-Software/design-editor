@@ -400,7 +400,6 @@ Tried, and not worth it:
 Times differ from run to run, so CI can only have generous limits for them. Counts are the same everywhere and
 catch most mistakes earlier: elements below `#world` for each layer (3.3 now), elements restyled by one step of the wheel (from a trace, see
 `test/e2e/browser.e2e.test.ts`), elements changed by one arrow key (seen with a `MutationObserver`), calls of `computeLayout` and `designChecks` for one action, and the bytes of each part of the page.
-`ideas.md` in the repository lists them with the other planned checks.
 
 ## Where to look when something feels slow
 
