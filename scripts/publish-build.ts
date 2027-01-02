@@ -6,10 +6,10 @@ import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { signVersion, writePackage } from "../src/core/product/update-package.ts";
+import { publicKeyOf, signVersion, writePackage } from "../src/core/product/update-package.ts";
 import { PACKAGE_FILE, readPublished, UPDATE_BRANCH } from "../src/core/product/updates.ts";
 import { buildStatic } from "./build-static.ts";
-import { ensureSigningKey } from "./signing-key.ts";
+import { ensureSigningKey, readSigningKey } from "./signing-key.ts";
 
 const FILES = ["index.html", "version.json", "changelog.md"];
 
@@ -19,7 +19,8 @@ export async function publishBuild(root: string, remote: string): Promise<string
   const address = (await git(root, "remote")).split("\n").includes(remote) ? await git(root, "remote", "get-url", remote) : remote;
   const [name, email] = await Promise.all([git(root, "config", "user.name"), git(root, "config", "user.email")]);
 
-  const key = await ensureSigningKey(root);
+  // A key made in CI would be gone with the next run.
+  const key = process.env.CI ? await readSigningKey(root) : await ensureSigningKey(root);
   const folder = await mkdtemp(join(tmpdir(), "slate-publish-"));
   try {
     const [out, web] = [join(folder, "dist"), join(folder, "web")];
@@ -28,7 +29,10 @@ export async function publishBuild(root: string, remote: string): Promise<string
     const page = await readFile(join(out, "index.html"));
     if (!version || createHash("sha256").update(page).digest("hex") !== version.sha256) throw new Error("The build is not complete.");
     await Promise.all(FILES.map((file) => cp(join(out, file), join(web, file))));
-    await writeFile(join(web, PACKAGE_FILE), writePackage({ version, page: page.toString(), signature: await signVersion(version, key) }));
+    if (key) {
+      await writeFile(join(web, "version.json"), `${JSON.stringify({ ...version, key: publicKeyOf(key) }, null, 2)}\n`);
+      await writeFile(join(web, PACKAGE_FILE), writePackage({ version, page: page.toString(), signature: await signVersion(version, key) }));
+    }
     await git(web, "init", "-q", "-b", UPDATE_BRANCH);
     await git(web, "add", ".");
     await git(web, "-c", `user.name=${name}`, "-c", `user.email=${email}`, "-c", "core.autocrlf=false", "commit", "-qm", `Build of ${version.commit}`);

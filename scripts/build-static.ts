@@ -10,9 +10,9 @@ import { cp, mkdir, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { readStylesheet } from "../server/stylesheet.ts";
-import { readSigningKey } from "./signing-key.ts";
+import { createHelper } from "./updates/helper.ts";
+import { readPublicKey } from "./signing-key.ts";
 import { listDocs, readDoc } from "../workspace/docs.ts";
-import { publicKeyOf } from "../src/core/product/update-package.ts";
 import { type BuildInfo, type PublishedVersion, UPDATE_BRANCH } from "../src/core/product/updates.ts";
 import { withoutPassword } from "../src/shared/git-hosts.ts";
 
@@ -41,13 +41,13 @@ async function readBuildInfo(root: string): Promise<BuildInfo> {
       return "";
     }
   };
-  const [head, origin, key] = await Promise.all([git("log", "-1", "--format=%H %cI"), git("remote", "get-url", "origin"), readSigningKey(root)]);
+  const [head, origin, key] = await Promise.all([git("log", "-1", "--format=%H %cI"), git("remote", "get-url", "origin"), readPublicKey(root)]);
   const [commit, date] = head.split(" ");
   return {
     commit,
     date: new Date(date ?? Date.now()).toISOString(),
     source: { url: process.env.SLATE_UPDATE_URL?.trim() || withoutPassword(origin), branch: process.env.SLATE_UPDATE_BRANCH?.trim() || UPDATE_BRANCH },
-    ...(key && { key: publicKeyOf(key) }),
+    ...(key && { key }),
   };
 }
 
@@ -191,7 +191,11 @@ export async function buildStatic(options: StaticBuildOptions = {}): Promise<Sta
 
 if (import.meta.main) {
   try {
-    await buildStatic(process.env.CI ? {} : { downloads: join(homedir(), "Downloads") });
+    if (process.env.CI) await buildStatic();
+    else {
+      await buildStatic({ downloads: join(homedir(), "Downloads") });
+      await createHelper(join(import.meta.dir, "..")).show();
+    }
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

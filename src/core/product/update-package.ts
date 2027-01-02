@@ -2,6 +2,7 @@
 // to people who signed in: the browser downloads it, and the page reads it from
 // the downloads folder, or beside itself. Pure data.
 
+import { handedOver, handOver } from "./hand-over.ts";
 import { isNewer, PACKAGE_FILE, readPublished, type PublishedVersion, type Version } from "./updates.ts";
 
 /** Browsers count further when a file of the same name is there already. */
@@ -17,25 +18,11 @@ export interface UpdatePackage {
 const ALGORITHM = { name: "ECDSA", namedCurve: "P-256" };
 const SIGNING = { name: "ECDSA", hash: "SHA-256" };
 
-/** The zero byte makes git hosts treat the file as binary, so that browsers save it instead of showing it. */
-const HEAD =
-  '<!doctype html><meta charset="utf-8"><!--\0--><title>Slate update</title><p>Slate takes this file by itself. You can delete it afterwards.</p><script>parent.postMessage(';
-const TAIL = ', "*")</script>\n';
+export const writePackage = (content: UpdatePackage): string => handOver(content);
 
-/** A page that hands its content to the page around it. */
-export const writePackage = (content: UpdatePackage): string => `${HEAD}${JSON.stringify(content).replaceAll("<", "\\u003c")}${TAIL}`;
-
-/** What the file holds, when it has the right form. Says nothing about who made it. */
+/** What the file or its message holds, when it has the right form. Says nothing about who made it. */
 export function readPackage(raw: unknown): UpdatePackage | null {
-  let content = raw;
-  if (typeof raw === "string") {
-    if (!raw.startsWith(HEAD) || !raw.endsWith(TAIL)) return null;
-    try {
-      content = JSON.parse(raw.slice(HEAD.length, -TAIL.length));
-    } catch {
-      return null;
-    }
-  }
+  const content = typeof raw === "string" ? handedOver(raw) : raw;
   const { version: found, page, signature } = (content ?? {}) as Partial<UpdatePackage>;
   const version = readPublished(found);
   return version && typeof page === "string" && typeof signature === "string" ? { version, page, signature } : null;
