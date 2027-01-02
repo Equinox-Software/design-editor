@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { Window } from "../window.ts";
-import { createDocsView, docsUrl } from "../../src/features/docs/docs.ts";
+import { docsUrl } from "../../src/api/docs.ts";
+import { createDocsView } from "../../src/features/docs/docs.ts";
 import type { EmbeddedAssets } from "../../src/core/design/embedded.ts";
 
 const window = new Window({ url: "http://localhost:3000/" });

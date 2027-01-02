@@ -180,7 +180,6 @@ describe("borders", () => {
       "src/app/panels/theme-panel.ts",
       "src/core/design/fonts.ts",
       "src/core/icons/icons.ts",
-      "src/features/docs/docs.ts",
       "src/features/live/live-proxy.ts",
     ]);
   });
