@@ -10,7 +10,7 @@
     "build": "bun --smol run scripts/build-static.ts",
     "publish:web": "bun --smol run scripts/publish-build.ts",
     "update:fetch": "bun --smol run scripts/fetch-update.ts",
-    "build:npm": "bun install --frozen-lockfile && bun --smol run build",
+    "build:npm": "npx --yes bun@1 install --frozen-lockfile && npx --yes bun@1 run build",
     "css:build": "bun --smol x tailwindcss -i src/styles.css -o styles.css",
     "css:watch": "bun --smol x tailwindcss -i src/styles.css -o styles.css --watch",
     "i18n:build": "paraglide-js compile --project project.inlang --outdir src/paraglide --output-structure locale-modules --strategy localStorage preferredLanguage baseLocale --is-server \"typeof window === 'undefined'\" --is-development false --no-emit-git-ignore --no-emit-prettier-ignore --no-emit-readme",
