@@ -3,6 +3,15 @@
 What is new in the Slate design editor and what was fixed, newest first. Each day
 is split by topic. Internal work (refactoring, tests, tooling) is left out.
 
+## 2026-12-30 · Code for the web
+
+### New
+
+- **Themes from a design** - `slate export` writes colors, text styles and corners as CSS, JSON, a MUI theme or a daisyUI
+  theme. See [Code for the web](code-export.md).
+- **Screens as code** - the same command writes screens as typed React components with MUI, or as HTML with daisyUI.
+  Buttons, fields, cards and more become those of the library.
+
 ## 2026-12-30 · Updates in one click
 
 ### New

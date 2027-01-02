@@ -1,0 +1,298 @@
+// Made from the design "Operations dashboard". Its colors and text styles come from the MUI theme of the same design.
+
+import { Box, Card, Divider, Stack, Typography } from "@mui/material";
+
+export function Overview() {
+  return (
+    <Stack
+      component="main"
+      direction="row"
+      sx={{
+        width: "100%",
+        mx: "auto",
+        gap: 4,
+        pr: 4.5,
+        maxWidth: 1180,
+        minHeight: 760,
+        bgcolor: "background.default",
+      }}
+    >
+      <Stack
+        sx={{
+          gap: 0.75,
+          pt: 3.5,
+          pr: 3,
+          pb: 7.75,
+          pl: 3,
+          width: 220,
+          flexShrink: 0,
+          bgcolor: "text.primary",
+          borderRadius: "20px",
+          color: "#B8C0CE",
+        }}
+      >
+        <Typography variant="h3" sx={{ color: "#FFFFFF" }}>Northwind</Typography>
+        <Typography variant="h6" sx={{ mt: 5.25, color: "#FFFFFF" }}>Overview</Typography>
+        <Stack
+          sx={{ pt: "7px", pr: 1.5, pb: "5px", pl: 1.5, bgcolor: "#2A3040", borderRadius: "8px" }}
+        >
+          <Typography variant="subtitle1" sx={{ color: "#FFFFFF" }}>Overview</Typography>
+        </Stack>
+        <Typography sx={{ mt: "11px", ml: 1.5 }}>Orders</Typography>
+        <Typography sx={{ mt: 1.75, ml: 1.5 }}>Customers</Typography>
+        <Typography sx={{ mt: 1.75, ml: 1.5 }}>Inventory</Typography>
+        <Typography sx={{ mt: 1.75, ml: 1.5 }}>Reports</Typography>
+        <Typography sx={{ mt: "311px", color: "#8C97A8", fontSize: "0.6875rem", fontWeight: 600 }}>
+          Workspace
+        </Typography>
+        <Typography variant="subtitle1" sx={{ mt: 0.25, color: "#FFFFFF" }}>Acme Retail</Typography>
+      </Stack>
+      <Stack sx={{ gap: 0.75, flex: 1, minWidth: 0, alignSelf: "center" }}>
+        <Typography variant="h1">Overview</Typography>
+        <Typography sx={{ color: "text.secondary", fontSize: "0.875rem" }}>
+          Welcome back - here is what needs attention today.
+        </Typography>
+        <Stack direction="row" sx={{ gap: 2, mt: 1.5 }}>
+          <Card
+            variant="outlined"
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 0.75,
+              pt: 2,
+              pr: 2.25,
+              pb: 3.25,
+              pl: 2.25,
+              flex: 1,
+              minWidth: 0,
+            }}
+          >
+            <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>Revenue</Typography>
+            <Typography variant="h2">€ 48,290</Typography>
+            <Typography variant="body2" sx={{ mt: 1, color: "success.main", fontWeight: 500 }}>
+              +12.4% vs last month
+            </Typography>
+          </Card>
+          <Card
+            variant="outlined"
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 0.75,
+              pt: 2,
+              pr: 2.25,
+              pb: 3.25,
+              pl: 2.25,
+              flex: 1,
+              minWidth: 0,
+            }}
+          >
+            <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>Orders</Typography>
+            <Typography variant="h2">1,284</Typography>
+            <Typography variant="body2" sx={{ mt: 1, color: "success.main", fontWeight: 500 }}>
+              +8.1% this week
+            </Typography>
+          </Card>
+          <Card
+            variant="outlined"
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 0.75,
+              pt: 2,
+              pr: 2.25,
+              pb: 3.25,
+              pl: 2.25,
+              flex: 1,
+              minWidth: 0,
+            }}
+          >
+            <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
+              Open refunds
+            </Typography>
+            <Typography variant="h2">€ 1,940</Typography>
+            <Typography variant="body2" sx={{ mt: 1, color: "primary.main", fontWeight: 500 }}>
+              4 requests need a decision
+            </Typography>
+          </Card>
+        </Stack>
+        <Stack direction="row" sx={{ gap: 3, mt: 2.25 }}>
+          <Card
+            variant="outlined"
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 1,
+              pt: 2.25,
+              pr: 2.5,
+              pb: 3,
+              pl: 2.5,
+              flex: 1,
+              minWidth: 0,
+              color: "text.secondary",
+            }}
+          >
+            <Stack direction="row" sx={{ alignItems: "center", gap: 2 }}>
+              <Typography variant="h5" sx={{ color: "text.primary" }}>Revenue by month</Typography>
+              <Typography variant="body2" sx={{ ml: "auto" }}>Last 6 months</Typography>
+            </Stack>
+            <Divider sx={{ mt: 6.25 }} />
+            <Box sx={{ position: "relative", minHeight: 138, mt: "3px" }}>
+              <Divider sx={{ position: "absolute", top: 48, left: 0, width: 560 }} />
+              <Divider sx={{ position: "absolute", top: 108, left: 0, width: 560 }} />
+              <Box
+                sx={{
+                  position: "absolute",
+                  top: 84,
+                  left: 28,
+                  width: 48,
+                  height: 54,
+                  bgcolor: "tokens.soft",
+                  borderRadius: "6px",
+                }}
+              />
+              <Box
+                sx={{
+                  position: "absolute",
+                  top: 60,
+                  left: 120,
+                  width: 48,
+                  height: 78,
+                  bgcolor: "tokens.soft",
+                  borderRadius: "6px",
+                }}
+              />
+              <Box
+                sx={{
+                  position: "absolute",
+                  top: 42,
+                  left: 212,
+                  width: 48,
+                  height: 96,
+                  bgcolor: "tokens.soft",
+                  borderRadius: "6px",
+                }}
+              />
+              <Box
+                sx={{
+                  position: "absolute",
+                  top: 18,
+                  left: 304,
+                  width: 48,
+                  height: 120,
+                  bgcolor: "primary.main",
+                  borderRadius: "6px",
+                }}
+              />
+              <Box
+                sx={{
+                  position: "absolute",
+                  top: 32,
+                  left: 396,
+                  width: 48,
+                  height: 106,
+                  bgcolor: "tokens.soft",
+                  borderRadius: "6px",
+                }}
+              />
+              <Box
+                sx={{
+                  position: "absolute",
+                  top: 0,
+                  left: 488,
+                  width: 48,
+                  height: 138,
+                  bgcolor: "primary.main",
+                  borderRadius: "6px",
+                }}
+              />
+            </Box>
+            <Stack direction="row" sx={{ alignItems: "center", gap: "71px", ml: 5.5, mr: 5.5 }}>
+              <Typography variant="caption">Jan</Typography>
+              <Typography variant="caption">Feb</Typography>
+              <Typography variant="caption">Mar</Typography>
+              <Typography variant="caption">Apr</Typography>
+              <Typography variant="caption">May</Typography>
+              <Typography variant="caption">Jun</Typography>
+            </Stack>
+          </Card>
+          <Card
+            variant="outlined"
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 0.25,
+              pt: 2.25,
+              pr: 2.25,
+              pb: 3,
+              pl: 2.25,
+              width: 268,
+              flexShrink: 0,
+            }}
+          >
+            <Typography variant="h5">Recent orders</Typography>
+            <Typography variant="subtitle1" sx={{ mt: 2 }}>#1042 · € 128</Typography>
+            <Typography variant="caption" sx={{ color: "text.secondary" }}>
+              Paid · 2 min ago
+            </Typography>
+            <Divider sx={{ mt: 1 }} />
+            <Typography variant="subtitle1" sx={{ mt: "9px" }}>#1041 · € 76</Typography>
+            <Typography variant="caption" sx={{ color: "text.secondary" }}>
+              Paid · 14 min ago
+            </Typography>
+            <Divider sx={{ mt: 1 }} />
+            <Typography variant="subtitle1" sx={{ mt: "9px" }}>#1040 · € 212</Typography>
+            <Typography variant="caption" sx={{ color: "text.secondary" }}>
+              Shipped · 26 min ago
+            </Typography>
+            <Divider sx={{ mt: 1 }} />
+            <Typography variant="subtitle2" sx={{ mt: "13px", color: "primary.main" }}>
+              View all orders
+            </Typography>
+          </Card>
+        </Stack>
+        <Stack direction="row" sx={{ gap: 3, mt: 2.25 }}>
+          <Card
+            variant="outlined"
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 1,
+              pt: 2,
+              pr: 2.25,
+              pb: 3.5,
+              pl: 2.25,
+              width: 300,
+              flexShrink: 0,
+              color: "text.secondary",
+            }}
+          >
+            <Typography variant="subtitle2">Top product</Typography>
+            <Typography variant="h4" sx={{ color: "text.primary" }}>Trail backpack</Typography>
+            <Typography variant="body2" sx={{ mt: 1 }}>318 sold this month</Typography>
+          </Card>
+          <Card
+            variant="outlined"
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 1.25,
+              pt: 2,
+              pr: 2.25,
+              pb: 4,
+              pl: 2.25,
+              flex: 1,
+              minWidth: 0,
+            }}
+          >
+            <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
+              Team activity
+            </Typography>
+            <Typography>Mina updated the spring collection prices.</Typography>
+            <Typography sx={{ mt: 0.25 }}>Noah resolved two refund requests.</Typography>
+          </Card>
+        </Stack>
+      </Stack>
+    </Stack>
+  );
+}

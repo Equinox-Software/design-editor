@@ -14,6 +14,7 @@ The README is the quick start; these pages explain the parts in depth.
 | [JSONForms layouts](jsonforms.md)         | Designing JSONForms ui schemas visually, MUI control inference and the search form sample.         |
 | [Texts and translations](translations.md) | Keys and languages, and the message files of React and Tabris apps.                                |
 | [Designing egui apps](egui.md)            | Exporting a design as egui code and importing egui builder code back.                              |
+| [Code for the web](code-export.md)        | Themes and screens as CSS, React with MUI and HTML with daisyUI.                                   |
 | [Icons](icons.md)                         | Icon layers, the icon sets and the icon browser.                                                   |
 | [Live UI editing](live.md)                | Opening a running web app by URL, editing its styles in place and capturing pages.                 |
 | [Keyboard shortcuts](shortcuts.md)        | Every shortcut.                                                                                    |

@@ -1,0 +1,148 @@
+// Made from the design "Account settings". Its colors and text styles come from the MUI theme of the same design.
+
+import { Avatar, Button, Card, Divider, Stack, Switch, TextField, Typography } from "@mui/material";
+
+interface SettingsProps {
+  onUpload?: () => void;
+  onSaveChanges?: () => void;
+}
+
+export function Settings({ onUpload, onSaveChanges }: SettingsProps) {
+  return (
+    <Stack
+      component="main"
+      direction="row"
+      sx={{
+        width: "100%",
+        mx: "auto",
+        gap: 5,
+        pr: 6.25,
+        maxWidth: 980,
+        minHeight: 720,
+        bgcolor: "background.default",
+      }}
+    >
+      <Stack
+        sx={{
+          gap: 2,
+          pt: 3.75,
+          pr: 1.75,
+          pb: 4,
+          pl: 1.75,
+          width: 250,
+          flexShrink: 0,
+          bgcolor: "background.paper",
+          borderRadius: "20px",
+        }}
+      >
+        <Typography variant="h2" sx={{ ml: 1.25 }}>Settings</Typography>
+        <Stack
+          sx={{
+            pt: 0.75,
+            pr: 1.25,
+            pb: 0.5,
+            pl: 1.25,
+            mt: 2.75,
+            bgcolor: "tokens.soft",
+            borderRadius: "8px",
+          }}
+        >
+          <Typography variant="subtitle1" sx={{ color: "primary.main" }}>Profile</Typography>
+        </Stack>
+        <Typography sx={{ ml: 1.25 }}>Notifications</Typography>
+        <Typography sx={{ ml: 1.25 }}>Billing</Typography>
+        <Typography sx={{ ml: 1.25 }}>Security</Typography>
+        <Typography sx={{ ml: 1.25 }}>Team</Typography>
+        <Typography sx={{ mt: 43.5, ml: 1.25, color: "text.secondary", fontSize: "0.6875rem" }}>
+          Signed in as ada@example.com
+        </Typography>
+      </Stack>
+      <Stack sx={{ gap: 1, flex: 1, minWidth: 0, alignSelf: "flex-start", mt: 4 }}>
+        <Typography variant="h1">Profile</Typography>
+        <Typography sx={{ color: "text.secondary" }}>
+          Manage how you appear to teammates and customers.
+        </Typography>
+        <Card
+          variant="outlined"
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 2.5,
+            pt: 3,
+            pr: 3,
+            pb: 4,
+            pl: 3,
+            mt: 0.75,
+          }}
+        >
+          <Stack direction="row" sx={{ alignItems: "flex-start", gap: 2 }}>
+            <Avatar sx={{ width: 64, height: 64, bgcolor: "tokens.soft", color: "primary.main" }}>
+              AK
+            </Avatar>
+            <Stack sx={{ gap: 0.5, flex: 1, minWidth: 0, mt: 0.5 }}>
+              <Typography variant="subtitle1">Profile photo</Typography>
+              <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                PNG or JPG, up to 2 MB.
+              </Typography>
+            </Stack>
+            <Button
+              variant="outlined"
+              color="inherit"
+              onClick={onUpload}
+              sx={{ alignSelf: "center", borderColor: "divider" }}
+            >
+              Upload
+            </Button>
+          </Stack>
+          <TextField
+            label="Display name"
+            defaultValue="Ada Keller"
+            size="small"
+            fullWidth
+            sx={{ mt: 1.5 }}
+          />
+          <TextField
+            label="Email address"
+            type="email"
+            defaultValue="ada@example.com"
+            size="small"
+            fullWidth
+          />
+        </Card>
+        <Card
+          variant="outlined"
+          sx={{ display: "flex", flexDirection: "column", gap: "17px", px: 3, py: 2.75, mt: 1 }}
+        >
+          <Typography variant="h4">Notifications</Typography>
+          <Stack direction="row" sx={{ alignItems: "flex-start", gap: 2, mt: "9px" }}>
+            <Stack sx={{ gap: 0.25 }}>
+              <Typography variant="subtitle2">Email notifications</Typography>
+              <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                Order updates and mentions from teammates.
+              </Typography>
+            </Stack>
+            <Switch
+              defaultChecked
+              slotProps={{ input: { "aria-label": "Email switch" } }}
+              sx={{ ml: "auto" }}
+            />
+          </Stack>
+          <Divider sx={{ mt: "7px" }} />
+          <Stack direction="row" sx={{ alignItems: "flex-start", gap: 2 }}>
+            <Stack sx={{ gap: 0.25 }}>
+              <Typography variant="subtitle2">Weekly digest</Typography>
+              <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                A Monday summary of sales and open tasks.
+              </Typography>
+            </Stack>
+            <Switch slotProps={{ input: { "aria-label": "Digest switch" } }} sx={{ ml: "auto" }} />
+          </Stack>
+        </Card>
+        <Stack direction="row" sx={{ alignItems: "center", gap: 2, alignSelf: "flex-end", mt: 2 }}>
+          <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>Cancel</Typography>
+          <Button variant="contained" disableElevation onClick={onSaveChanges}>Save changes</Button>
+        </Stack>
+      </Stack>
+    </Stack>
+  );
+}

@@ -1,0 +1,112 @@
+<!-- Made from the design "Shop flow". Its colors and text styles come from the daisyUI theme of the same design. -->
+<!-- Login -->
+<main class="mx-auto w-full flex flex-col gap-4.5 px-6 py-7 max-w-80 min-h-120 bg-base-100">
+  <h1 class="text-h1">Sign in</h1>
+  <fieldset class="fieldset w-full mt-2">
+    <legend class="fieldset-legend">Email</legend>
+    <input type="email" aria-label="Email" class="input w-full">
+  </fieldset>
+  <fieldset class="fieldset w-full">
+    <legend class="fieldset-legend">Password</legend>
+    <input type="password" aria-label="Password" class="input w-full">
+  </fieldset>
+  <a href="#home" class="btn btn-primary w-full mt-4">Sign in</a>
+  <a href="#login/error" class="link link-hover text-body1 text-primary self-center mt-1">
+    Show error
+  </a>
+</main>
+
+<!-- Login error -->
+<main class="mx-auto w-full flex flex-col gap-6.5 px-6 py-7 max-w-80 min-h-120 bg-base-100">
+  <h1 class="text-h1">Sign in</h1>
+  <div role="alert" class="alert alert-soft alert-error">
+    <span>Wrong email or password. Try again.</span>
+  </div>
+  <a href="#login" class="btn btn-primary w-full mt-23.5">Try again</a>
+</main>
+
+<!-- Home -->
+<main class="mx-auto w-full flex flex-col gap-5 p-6 max-w-80 min-h-120 bg-base-100">
+  <h1 class="text-h1">Shop</h1>
+  <a
+    href="#search"
+    class="flex flex-col px-3.5 py-2.75 mt-0.5 bg-[#FFFFFF] border border-base-300 rounded-box"
+  >
+    <span class="text-body1 font-normal text-muted">Search products</span>
+  </a>
+  <a href="#detail" class="card bg-[#FFFFFF] border border-base-300 rounded-xl">
+    <div class="card-body items-start flex-row gap-3 p-3">
+      <div class="w-25 shrink-0 h-29 bg-primary rounded-lg"></div>
+      <div class="flex flex-col gap-0.5 mt-3">
+        <h3 class="text-h3">Travel mug</h3>
+        <span class="text-body1 text-muted">€ 18,00</span>
+      </div>
+    </div>
+  </a>
+  <a href="#cart" class="btn bg-base-content text-[#FFFFFF] border-transparent w-full">Open cart</a>
+</main>
+
+<!-- Search -->
+<main class="mx-auto w-full flex flex-col gap-4 p-6 max-w-80 min-h-120 bg-base-100">
+  <h1 class="text-h1">Search</h1>
+  <input type="search" aria-label="Search field" value="mug" class="input w-full mt-1.5">
+  <a href="#detail" class="card mt-1 bg-[#FFFFFF] border border-base-300 rounded-box">
+    <div class="card-body gap-0.5 px-3.5 py-3">
+      <h5 class="text-h5">Travel mug</h5>
+      <span class="text-body2 text-muted">€ 18,00</span>
+    </div>
+  </a>
+  <a href="#search/empty" class="btn btn-outline text-muted border-base-300 w-full">
+    See empty state
+  </a>
+</main>
+
+<!-- Search empty -->
+<main class="mx-auto w-full flex flex-col items-center gap-15.5 p-6 max-w-80 min-h-120 bg-base-100">
+  <h1 class="text-h1 self-start">Search</h1>
+  <span class="text-subtitle1 text-muted">No products match &quot;mug&quot;.</span>
+</main>
+
+<!-- Detail -->
+<main class="mx-auto w-full flex flex-col gap-2 p-6 max-w-80 min-h-120 bg-base-100">
+  <div class="h-45 bg-primary rounded-xl"></div>
+  <h2 class="text-h2 mt-2">Travel mug</h2>
+  <p class="text-body1 font-normal text-muted">Keeps coffee hot for six hours. 350 ml.</p>
+  <a href="#cart" class="btn btn-primary w-full mt-5">Add to cart</a>
+</main>
+
+<!-- Cart -->
+<main class="mx-auto w-full flex flex-col gap-5.5 p-6 max-w-80 min-h-120 bg-base-100">
+  <h1 class="text-h1">Cart</h1>
+  <a href="#detail" class="card bg-[#FFFFFF] border border-base-300 rounded-box">
+    <div class="card-body gap-0.5 px-3.5 py-3">
+      <span class="text-body1 text-[14px]">Travel mug × 1</span>
+      <span class="text-body2 text-muted">€ 18,00</span>
+    </div>
+  </a>
+  <a
+    href="#checkout/loading"
+    class="btn bg-base-content text-[#FFFFFF] border-transparent w-full mt-48.5"
+  >
+    Checkout
+  </a>
+</main>
+
+<!-- Checkout -->
+<main class="mx-auto w-full flex flex-col items-center gap-4 p-6 max-w-80 min-h-120 bg-base-100">
+  <h1 class="text-h1 self-start">Checkout</h1>
+  <span class="text-subtitle1 text-muted mt-26.5">Reserving your order…</span>
+  <progress
+    value="100"
+    max="100"
+    aria-label="Progress"
+    class="progress progress-primary w-full self-stretch"
+  ></progress>
+</main>
+
+<!-- Order placed -->
+<main class="mx-auto w-full flex flex-col gap-5.5 p-6 max-w-80 min-h-120 bg-base-100">
+  <h1 class="text-h1">Order placed</h1>
+  <p class="text-subtitle1 font-normal text-muted">Thanks! Your mug is on its way.</p>
+  <a href="#home" class="btn btn-primary w-full mt-53.5">Back to shop</a>
+</main>

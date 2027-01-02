@@ -1,0 +1,384 @@
+// Made from the design "Shop flow". Its colors and text styles come from the MUI theme of the same design.
+
+import {
+  Alert,
+  Box,
+  Button,
+  Card,
+  LinearProgress,
+  Link,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
+
+export function Login() {
+  return (
+    <Stack
+      component="main"
+      sx={{
+        width: "100%",
+        mx: "auto",
+        gap: 2.25,
+        px: 3,
+        py: 3.5,
+        minHeight: 480,
+        maxWidth: 320,
+        bgcolor: "background.default",
+      }}
+    >
+      <Typography variant="h1">Sign in</Typography>
+      <TextField label="Email" type="email" size="small" fullWidth sx={{ mt: 1 }} />
+      <TextField label="Password" type="password" size="small" fullWidth />
+      <Button
+        variant="contained"
+        size="large"
+        fullWidth
+        disableElevation
+        href="#home"
+        sx={{ mt: 2 }}
+      >
+        Sign in
+      </Button>
+      <Link
+        href="#login/error"
+        variant="body1"
+        sx={{ alignSelf: "center", mt: 0.5, color: "primary.main" }}
+      >
+        Show error
+      </Link>
+    </Stack>
+  );
+}
+
+export function LoginError() {
+  return (
+    <Stack
+      component="main"
+      sx={{
+        width: "100%",
+        mx: "auto",
+        gap: 3.25,
+        px: 3,
+        py: 3.5,
+        minHeight: 480,
+        maxWidth: 320,
+        bgcolor: "background.default",
+      }}
+    >
+      <Typography variant="h1">Sign in</Typography>
+      <Alert severity="error">Wrong email or password. Try again.</Alert>
+      <Button
+        variant="contained"
+        size="large"
+        fullWidth
+        disableElevation
+        href="#login"
+        sx={{ mt: 11.75 }}
+      >
+        Try again
+      </Button>
+    </Stack>
+  );
+}
+
+export function Home() {
+  return (
+    <Stack
+      component="main"
+      sx={{
+        width: "100%",
+        mx: "auto",
+        gap: 2.5,
+        p: 3,
+        minHeight: 480,
+        maxWidth: 320,
+        bgcolor: "background.default",
+      }}
+    >
+      <Typography variant="h1">Shop</Typography>
+      <Stack
+        component="a"
+        href="#search"
+        sx={{
+          px: 1.75,
+          py: "11px",
+          mt: 0.25,
+          color: "inherit",
+          textDecoration: "none",
+          bgcolor: "#FFFFFF",
+          border: 1,
+          borderColor: "divider",
+          borderRadius: "10px",
+        }}
+      >
+        <Typography sx={{ color: "text.secondary", fontWeight: 400 }}>Search products</Typography>
+      </Stack>
+      <Card
+        variant="outlined"
+        component="a"
+        href="#detail"
+        sx={{
+          display: "flex",
+          alignItems: "flex-start",
+          gap: 1.5,
+          p: 1.5,
+          color: "inherit",
+          textDecoration: "none",
+          borderRadius: "12px",
+        }}
+      >
+        <Box
+          sx={{
+            width: 100,
+            flexShrink: 0,
+            height: 116,
+            bgcolor: "primary.main",
+            borderRadius: "8px",
+          }}
+        />
+        <Stack sx={{ gap: 0.25, mt: 1.5 }}>
+          <Typography variant="h3">Travel mug</Typography>
+          <Typography sx={{ color: "text.secondary" }}>€ 18,00</Typography>
+        </Stack>
+      </Card>
+      <Button
+        variant="contained"
+        size="large"
+        fullWidth
+        disableElevation
+        href="#cart"
+        sx={{
+          bgcolor: "text.primary",
+          color: "#FFFFFF",
+          "&:hover": { bgcolor: "text.primary", filter: "brightness(0.95)" },
+        }}
+      >
+        Open cart
+      </Button>
+    </Stack>
+  );
+}
+
+export function Search() {
+  return (
+    <Stack
+      component="main"
+      sx={{
+        width: "100%",
+        mx: "auto",
+        gap: 2,
+        p: 3,
+        minHeight: 480,
+        maxWidth: 320,
+        bgcolor: "background.default",
+      }}
+    >
+      <Typography variant="h1">Search</Typography>
+      <TextField
+        type="search"
+        defaultValue="mug"
+        size="small"
+        fullWidth
+        slotProps={{ htmlInput: { "aria-label": "Search field" } }}
+        sx={{ mt: 0.75 }}
+      />
+      <Card
+        variant="outlined"
+        component="a"
+        href="#detail"
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 0.25,
+          px: 1.75,
+          py: 1.5,
+          mt: 0.5,
+          color: "inherit",
+          textDecoration: "none",
+        }}
+      >
+        <Typography variant="h5">Travel mug</Typography>
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>€ 18,00</Typography>
+      </Card>
+      <Button
+        variant="outlined"
+        color="inherit"
+        size="large"
+        fullWidth
+        href="#search/empty"
+        sx={{ borderColor: "divider", color: "text.secondary" }}
+      >
+        See empty state
+      </Button>
+    </Stack>
+  );
+}
+
+export function SearchEmpty() {
+  return (
+    <Stack
+      component="main"
+      sx={{
+        width: "100%",
+        mx: "auto",
+        alignItems: "center",
+        gap: 7.75,
+        p: 3,
+        minHeight: 480,
+        maxWidth: 320,
+        bgcolor: "background.default",
+      }}
+    >
+      <Typography variant="h1" sx={{ alignSelf: "flex-start" }}>Search</Typography>
+      <Typography variant="subtitle1" sx={{ color: "text.secondary" }}>
+        No products match "mug".
+      </Typography>
+    </Stack>
+  );
+}
+
+export function Detail() {
+  return (
+    <Stack
+      component="main"
+      sx={{
+        width: "100%",
+        mx: "auto",
+        gap: 1,
+        p: 3,
+        minHeight: 480,
+        maxWidth: 320,
+        bgcolor: "background.default",
+      }}
+    >
+      <Box sx={{ height: 180, bgcolor: "primary.main", borderRadius: "12px" }} />
+      <Typography variant="h2" sx={{ mt: 1 }}>Travel mug</Typography>
+      <Typography sx={{ color: "text.secondary", fontWeight: 400 }}>
+        Keeps coffee hot for six hours. 350 ml.
+      </Typography>
+      <Button
+        variant="contained"
+        size="large"
+        fullWidth
+        disableElevation
+        href="#cart"
+        sx={{ mt: 2.5 }}
+      >
+        Add to cart
+      </Button>
+    </Stack>
+  );
+}
+
+export function Cart() {
+  return (
+    <Stack
+      component="main"
+      sx={{
+        width: "100%",
+        mx: "auto",
+        gap: 2.75,
+        p: 3,
+        minHeight: 480,
+        maxWidth: 320,
+        bgcolor: "background.default",
+      }}
+    >
+      <Typography variant="h1">Cart</Typography>
+      <Card
+        variant="outlined"
+        component="a"
+        href="#detail"
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 0.25,
+          px: 1.75,
+          py: 1.5,
+          color: "inherit",
+          textDecoration: "none",
+        }}
+      >
+        <Typography sx={{ fontSize: "0.875rem" }}>Travel mug × 1</Typography>
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>€ 18,00</Typography>
+      </Card>
+      <Button
+        variant="contained"
+        size="large"
+        fullWidth
+        disableElevation
+        href="#checkout/loading"
+        sx={{
+          mt: 24.25,
+          bgcolor: "text.primary",
+          color: "#FFFFFF",
+          "&:hover": { bgcolor: "text.primary", filter: "brightness(0.95)" },
+        }}
+      >
+        Checkout
+      </Button>
+    </Stack>
+  );
+}
+
+export function Checkout() {
+  return (
+    <Stack
+      component="main"
+      sx={{
+        width: "100%",
+        mx: "auto",
+        alignItems: "center",
+        gap: 2,
+        p: 3,
+        minHeight: 480,
+        maxWidth: 320,
+        bgcolor: "background.default",
+      }}
+    >
+      <Typography variant="h1" sx={{ alignSelf: "flex-start" }}>Checkout</Typography>
+      <Typography variant="subtitle1" sx={{ mt: 13.25, color: "text.secondary" }}>
+        Reserving your order…
+      </Typography>
+      <LinearProgress
+        variant="determinate"
+        value={100}
+        aria-label="Progress"
+        sx={{ alignSelf: "stretch" }}
+      />
+    </Stack>
+  );
+}
+
+export function OrderPlaced() {
+  return (
+    <Stack
+      component="main"
+      sx={{
+        width: "100%",
+        mx: "auto",
+        gap: 2.75,
+        p: 3,
+        minHeight: 480,
+        maxWidth: 320,
+        bgcolor: "background.default",
+      }}
+    >
+      <Typography variant="h1">Order placed</Typography>
+      <Typography variant="subtitle1" sx={{ color: "text.secondary", fontWeight: 400 }}>
+        Thanks! Your mug is on its way.
+      </Typography>
+      <Button
+        variant="contained"
+        size="large"
+        fullWidth
+        disableElevation
+        href="#home"
+        sx={{ mt: 26.75 }}
+      >
+        Back to shop
+      </Button>
+    </Stack>
+  );
+}

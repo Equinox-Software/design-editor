@@ -1,0 +1,574 @@
+// Made from the design "Components". Its colors and text styles come from the MUI theme of the same design.
+
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Alert,
+  AppBar,
+  Autocomplete,
+  Avatar,
+  Badge,
+  BottomNavigation,
+  BottomNavigationAction,
+  Box,
+  Breadcrumbs,
+  Button,
+  ButtonGroup,
+  Card,
+  Checkbox,
+  Chip,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
+  Fab,
+  FormControlLabel,
+  LinearProgress,
+  Link,
+  List,
+  ListItem,
+  ListItemText,
+  MenuItem,
+  MenuList,
+  Pagination,
+  Paper,
+  Radio,
+  Rating,
+  Skeleton,
+  Slider,
+  Snackbar,
+  Stack,
+  Step,
+  StepLabel,
+  Stepper,
+  Switch,
+  Tab,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Tabs,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+  Toolbar,
+  Typography,
+} from "@mui/material";
+import AccountCircleIcon from "@mui/icons-material/AccountCircle";
+import AddIcon from "@mui/icons-material/Add";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import HomeIcon from "@mui/icons-material/Home";
+import ListAltIcon from "@mui/icons-material/ListAlt";
+import MenuIcon from "@mui/icons-material/Menu";
+import PersonIcon from "@mui/icons-material/Person";
+import SearchIcon from "@mui/icons-material/Search";
+import SettingsIcon from "@mui/icons-material/Settings";
+
+interface ComponentsProps {
+  onButton?: () => void;
+  onFloatingButton?: () => void;
+  onAction?: () => void;
+  onUndo?: () => void;
+  onGetStarted?: () => void;
+}
+
+export function Components({
+  onButton,
+  onFloatingButton,
+  onAction,
+  onUndo,
+  onGetStarted,
+}: ComponentsProps) {
+  return (
+    <Stack
+      component="main"
+      sx={{
+        width: "100%",
+        mx: "auto",
+        alignItems: "flex-start",
+        gap: 3,
+        pt: 3,
+        pr: 4.5,
+        pb: 3,
+        pl: 3,
+        maxWidth: 700,
+        minHeight: 5411,
+        bgcolor: "#FFFFFF",
+      }}
+    >
+      <Button
+        variant="contained"
+        disableElevation
+        onClick={onButton}
+        sx={{
+          bgcolor: "#4F6BF0",
+          color: "#FFFFFF",
+          "&:hover": { bgcolor: "#4F6BF0", filter: "brightness(0.95)" },
+        }}
+      >
+        Button
+      </Button>
+      <ButtonGroup variant="outlined" aria-label="Button group">
+        <Button>Left</Button>
+        <Button>Center</Button>
+        <Button>Right</Button>
+      </ButtonGroup>
+      <ToggleButtonGroup exclusive value={0} size="small" aria-label="Toggle buttons">
+        <ToggleButton value={0}>Day</ToggleButton>
+        <ToggleButton value={1}>Week</ToggleButton>
+        <ToggleButton value={2}>Month</ToggleButton>
+      </ToggleButtonGroup>
+      <Fab
+        aria-label="Floating button"
+        onClick={onFloatingButton}
+        sx={{
+          bgcolor: "#4F6BF0",
+          color: "#FFFFFF",
+          "&:hover": { bgcolor: "#4F6BF0", filter: "brightness(0.95)" },
+        }}
+      >
+        <AddIcon />
+      </Fab>
+      <Link href="#">Read more</Link>
+      <TextField
+        placeholder="Placeholder"
+        size="small"
+        slotProps={{ htmlInput: { "aria-label": "Input" } }}
+        sx={{ width: 240, maxWidth: "100%" }}
+      />
+      <TextField
+        multiline
+        minRows={3}
+        placeholder="Write a message…"
+        slotProps={{ htmlInput: { "aria-label": "Text area" } }}
+        sx={{ width: 240, maxWidth: "100%" }}
+      />
+      <TextField
+        type="number"
+        defaultValue="12"
+        size="small"
+        slotProps={{ htmlInput: { "aria-label": "Number field" } }}
+        sx={{ width: 140 }}
+      />
+      <TextField
+        select
+        defaultValue="Choose…"
+        size="small"
+        slotProps={{ select: { SelectDisplayProps: { "aria-label": "Select" } } }}
+        sx={{ width: 200, maxWidth: "100%" }}
+      >
+        <MenuItem value="Choose…">Choose…</MenuItem>
+      </TextField>
+      <Autocomplete
+        options={["Oak"]}
+        defaultValue="Oak"
+        size="small"
+        renderInput={(params) => <TextField {...params} aria-label="Autocomplete" />}
+        sx={{ width: 240, maxWidth: "100%" }}
+      />
+      <TextField
+        type="date"
+        defaultValue="2026-12-24"
+        size="small"
+        slotProps={{ htmlInput: { "aria-label": "Date picker" } }}
+        sx={{ width: 200, maxWidth: "100%" }}
+      />
+      <TextField
+        type="file"
+        size="small"
+        slotProps={{ htmlInput: { "aria-label": "File input" } }}
+        sx={{ width: 280, maxWidth: "100%" }}
+      />
+      <FormControlLabel control={<Checkbox />} label="Checkbox" sx={{ mt: 0.25 }} />
+      <FormControlLabel control={<Radio />} label="Option" sx={{ mt: 0.5 }} />
+      <Switch defaultChecked slotProps={{ input: { "aria-label": "Switch" } }} sx={{ mt: 0.25 }} />
+      <Slider defaultValue={60} aria-label="Slider" sx={{ width: 220, maxWidth: "100%" }} />
+      <Box sx={{ width: 20, height: 20, bgcolor: "#4F6BF0", borderRadius: "50%" }} />
+      <Rating defaultValue={4} aria-label="Rating" />
+      <Box
+        sx={{
+          width: 44,
+          height: 24,
+          bgcolor: "#4F6BF0",
+          border: 1,
+          borderColor: "#C4C7CF",
+          borderRadius: "4px",
+        }}
+      />
+      <Card
+        variant="outlined"
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 0.75,
+          pt: 2,
+          pr: 2,
+          pb: 4,
+          pl: 2,
+          width: 240,
+          maxWidth: "100%",
+          borderColor: "#E2E4EA",
+          borderRadius: "12px",
+        }}
+      >
+        <Typography variant="h4">Card title</Typography>
+        <Typography variant="body2" sx={{ color: "#5A5F6B" }}>
+          Supporting text for this card.
+        </Typography>
+      </Card>
+      <Chip label="Chip" size="small" sx={{ bgcolor: "#EEF0FF", color: "#3A4CC7" }} />
+      <Badge
+        badgeContent="4"
+        sx={{ "& .MuiBadge-badge": { bgcolor: "#C62F3D", color: "#FFFFFF" } }}
+      />
+      <Avatar sx={{ bgcolor: "#4F6BF0", color: "#FFFFFF" }}>A</Avatar>
+      <List
+        sx={{
+          width: 260,
+          maxWidth: "100%",
+          bgcolor: "#FFFFFF",
+          border: 1,
+          borderColor: "#E2E4EA",
+          borderRadius: "8px",
+        }}
+      >
+        <ListItem divider>
+          <ListItemText primary="List item one" />
+        </ListItem>
+        <ListItem>
+          <ListItemText primary="List item two" />
+        </ListItem>
+      </List>
+      <TableContainer component={Paper} variant="outlined" sx={{ width: 320, maxWidth: "100%" }}>
+        <Table aria-label="Table">
+          <TableHead>
+            <TableRow>
+              <TableCell>Name</TableCell>
+              <TableCell>Status</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            <TableRow>
+              <TableCell>Item 1</TableCell>
+              <TableCell>Ready</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Item 2</TableCell>
+              <TableCell>Draft</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </TableContainer>
+      <Stack
+        sx={{
+          gap: 1.5,
+          pt: 0.75,
+          pr: 1,
+          pb: 1.25,
+          pl: 1,
+          width: 240,
+          maxWidth: "100%",
+          borderRadius: "12px",
+        }}
+      >
+        <Typography>{"▾  Living room"}</Typography>
+        <Typography sx={{ ml: 2.5 }}>{"▸  Sofas"}</Typography>
+        <Typography sx={{ ml: 2.5 }}>{"▸  Tables"}</Typography>
+        <Typography>{"▸  Bedroom"}</Typography>
+      </Stack>
+      <Box sx={{ width: 320, maxWidth: "100%" }}>
+        <Accordion variant="outlined" defaultExpanded>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>Delivery</AccordionSummary>
+          <AccordionDetails>Arrives within four weeks.</AccordionDetails>
+        </Accordion>
+        <Accordion variant="outlined">
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>Payment</AccordionSummary>
+          <AccordionDetails />
+        </Accordion>
+      </Box>
+      <Card variant="outlined" sx={{ p: 2, width: 200, maxWidth: "100%" }}>
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>Orders</Typography>
+        <Typography variant="h4" component="p">1,284</Typography>
+        <Typography variant="body2">↑ 12% this month</Typography>
+      </Card>
+      <Stepper orientation="vertical" activeStep={3}>
+        <Step>
+          <StepLabel>Ordered</StepLabel>
+        </Step>
+        <Step>
+          <StepLabel>Packed</StepLabel>
+        </Step>
+        <Step>
+          <StepLabel>Delivered</StepLabel>
+        </Step>
+      </Stepper>
+      <Stack
+        direction="row"
+        sx={{
+          gap: 13.5,
+          py: 10.25,
+          width: 360,
+          maxWidth: "100%",
+          bgcolor: "#EDEFF4",
+          borderRadius: "12px",
+        }}
+      >
+        <Stack
+          sx={{
+            alignItems: "flex-start",
+            p: 0.75,
+            width: 36,
+            flexShrink: 0,
+            bgcolor: "#FFFFFF",
+            borderRadius: "50%",
+          }}
+        >
+          <ChevronLeftIcon sx={{ color: "#5A5F6B" }} />
+        </Stack>
+        <Typography sx={{ alignSelf: "center", color: "#6B6F7A" }}>Picture</Typography>
+        <Stack
+          sx={{
+            alignItems: "flex-start",
+            p: 0.75,
+            width: 36,
+            flexShrink: 0,
+            bgcolor: "#FFFFFF",
+            borderRadius: "50%",
+          }}
+        >
+          <ChevronRightIcon sx={{ color: "#5A5F6B" }} />
+        </Stack>
+      </Stack>
+      <Box sx={{ px: 2, py: 1.5, borderRadius: "16px", bgcolor: "#EDEFF4" }}>
+        Is this still available?
+      </Box>
+      <Box
+        component="kbd"
+        sx={{
+          px: 1,
+          py: 0.5,
+          borderRadius: "6px",
+          border: 1,
+          borderColor: "divider",
+          fontFamily: "inherit",
+        }}
+      >
+        K
+      </Box>
+      <Divider sx={{ width: 240, maxWidth: "100%", borderColor: "#E4E7EE" }} />
+      <AppBar position="static" elevation={0} sx={{ bgcolor: "#4F6BF0", color: "#FFFFFF" }}>
+        <Toolbar sx={{ gap: 2 }}>
+          <MenuIcon sx={{ color: "#FFFFFF" }} />
+          <Typography variant="h3">Title</Typography>
+          <AccountCircleIcon sx={{ ml: "auto", color: "#FFFFFF" }} />
+        </Toolbar>
+      </AppBar>
+      <Stack
+        component="nav"
+        sx={{
+          gap: 2.75,
+          p: 2.5,
+          minHeight: 320,
+          width: 240,
+          maxWidth: "100%",
+          bgcolor: "#FFFFFF",
+          border: 1,
+          borderColor: "#E2E4EA",
+          borderRadius: "12px",
+        }}
+      >
+        <Typography variant="h4">Menu</Typography>
+        <Stack direction="row" sx={{ alignItems: "center", gap: 1.75 }}>
+          <HomeIcon sx={{ color: "#5A5F6B", fontSize: 22 }} />
+          <Typography>Home</Typography>
+        </Stack>
+        <Stack direction="row" sx={{ alignItems: "center", gap: 1.75, mt: 0.5 }}>
+          <ListAltIcon sx={{ color: "#5A5F6B", fontSize: 22 }} />
+          <Typography>Orders</Typography>
+        </Stack>
+        <Stack direction="row" sx={{ alignItems: "center", gap: 1.75, mt: 0.5 }}>
+          <SettingsIcon sx={{ color: "#5A5F6B", fontSize: 22 }} />
+          <Typography>Settings</Typography>
+        </Stack>
+      </Stack>
+      <BottomNavigation showLabels value={0} sx={{ width: 375, maxWidth: "100%" }}>
+        <BottomNavigationAction label="Home" icon={<HomeIcon />} />
+        <BottomNavigationAction label="Search" icon={<SearchIcon />} />
+        <BottomNavigationAction label="Profile" icon={<PersonIcon />} />
+      </BottomNavigation>
+      <Box sx={{ width: 64, height: 240, bgcolor: "#F1F2F6", borderRadius: "12px" }} />
+      <Tabs value={0} aria-label="Tabs" sx={{ width: 280, maxWidth: "100%" }}>
+        <Tab label="Overview" />
+        <Tab label="Details" />
+      </Tabs>
+      <Stack
+        sx={{
+          alignItems: "center",
+          py: 1,
+          width: 100,
+          bgcolor: "#FFFFFF",
+          border: 1,
+          borderColor: "#E2E4EA",
+          borderRadius: "6px",
+        }}
+      >
+        <Typography variant="subtitle1">Tab</Typography>
+      </Stack>
+      <Paper variant="outlined" sx={{ width: 200, maxWidth: "100%" }}>
+        <MenuList>
+          <MenuItem>Item one</MenuItem>
+          <MenuItem>Item two</MenuItem>
+          <MenuItem>Item three</MenuItem>
+        </MenuList>
+      </Paper>
+      <Breadcrumbs>
+        <Link href="#" color="inherit" underline="hover">Home</Link>
+        <Link href="#" color="inherit" underline="hover">Furniture</Link>
+        <Typography sx={{ color: "text.primary" }}>Sofas</Typography>
+      </Breadcrumbs>
+      <Pagination count={3} color="primary" />
+      <Stepper activeStep={1} alternativeLabel sx={{ width: 360, maxWidth: "100%" }}>
+        <Step>
+          <StepLabel>Cart</StepLabel>
+        </Step>
+        <Step>
+          <StepLabel>Address</StepLabel>
+        </Step>
+        <Step>
+          <StepLabel>Payment</StepLabel>
+        </Step>
+      </Stepper>
+      <Dialog
+        open
+        slotProps={{ paper: { sx: { bgcolor: "#FFFFFF", borderRadius: "12px", width: 320 } } }}
+      >
+        <DialogTitle>Dialog title</DialogTitle>
+        <DialogContent>
+          <Typography sx={{ alignSelf: "flex-start" }}>Dialog content goes here.</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            variant="contained"
+            disableElevation
+            onClick={onAction}
+            sx={{
+              bgcolor: "#4F6BF0",
+              color: "#FFFFFF",
+              "&:hover": { bgcolor: "#4F6BF0", filter: "brightness(0.95)" },
+            }}
+          >
+            Action
+          </Button>
+        </DialogActions>
+      </Dialog>
+      <Stack
+        sx={{
+          gap: 1,
+          py: 1,
+          minHeight: 180,
+          width: 300,
+          maxWidth: "100%",
+          bgcolor: "#F8F8F8",
+          border: 1,
+          borderColor: "#C4C7CF",
+          borderRadius: "6px",
+          overflow: "hidden",
+        }}
+      >
+        <Stack direction="row" sx={{ alignItems: "center", gap: 2, ml: 15.25 }}>
+          <Typography variant="subtitle1">Window</Typography>
+          <Typography sx={{ ml: "auto", color: "#6B6F7A" }}>×</Typography>
+        </Stack>
+        <Divider sx={{ borderColor: "#E4E7EE" }} />
+        <Typography sx={{ mt: "7px", ml: 2 }}>Window content goes here.</Typography>
+      </Stack>
+      <Alert severity="info" sx={{ width: 300, maxWidth: "100%" }}>Important notice</Alert>
+      <Snackbar
+        open
+        message="Saved"
+        action={<Button color="inherit" size="small" onClick={onUndo}>Undo</Button>}
+      />
+      <Stack
+        sx={{ alignItems: "center", p: 1, width: 140, bgcolor: "#1F2329", borderRadius: "6px" }}
+      >
+        <Typography variant="caption" sx={{ color: "#FFFFFF" }}>Tooltip text</Typography>
+      </Stack>
+      <LinearProgress
+        variant="determinate"
+        value={64}
+        aria-label="Progress"
+        sx={{ width: 220, maxWidth: "100%" }}
+      />
+      <Box sx={{ position: "relative", display: "inline-flex" }}>
+        <CircularProgress variant="determinate" value={70} aria-label="Progress ring" size={64} />
+        <Typography
+          variant="caption"
+          sx={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}
+        >
+          70%
+        </Typography>
+      </Box>
+      <CircularProgress aria-label="Spinner" size={28} />
+      <Skeleton variant="rounded" height={16} sx={{ width: 220, maxWidth: "100%" }} />
+      <Stack
+        sx={{
+          alignItems: "center",
+          gap: 1.5,
+          pt: 8,
+          pr: 10,
+          pb: 7.5,
+          pl: 10,
+          alignSelf: "stretch",
+          bgcolor: "#EDEFF4",
+          borderRadius: "12px",
+        }}
+      >
+        <Typography variant="h1">Say what this is about</Typography>
+        <Typography sx={{ color: "#5A5F6B", fontSize: "1rem" }}>
+          One sentence about why it matters.
+        </Typography>
+        <Button
+          variant="contained"
+          size="large"
+          disableElevation
+          onClick={onGetStarted}
+          sx={{
+            mt: 2.5,
+            bgcolor: "#4F6BF0",
+            color: "#FFFFFF",
+            "&:hover": { bgcolor: "#4F6BF0", filter: "brightness(0.95)" },
+          }}
+        >
+          Get started
+        </Button>
+      </Stack>
+      <Stack
+        component="footer"
+        direction="row"
+        sx={{
+          alignItems: "center",
+          gap: "35px",
+          pt: 4.75,
+          pr: 1.5,
+          pb: 4.75,
+          pl: 3,
+          alignSelf: "stretch",
+          bgcolor: "#EDEFF4",
+          borderRadius: "12px",
+        }}
+      >
+        <Typography sx={{ color: "#5A5F6B" }}>© Company</Typography>
+        <Typography sx={{ ml: "auto" }}>About</Typography>
+        <Typography sx={{ ml: 1.5 }}>Contact</Typography>
+        <Typography>Privacy</Typography>
+      </Stack>
+    </Stack>
+  );
+}

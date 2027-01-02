@@ -1,2 +1,3 @@
 test/repository/pictures/*.svg text eol=lf
 samples/*.slate text eol=lf
+test/exchange/web/stored/*.txt text eol=lf

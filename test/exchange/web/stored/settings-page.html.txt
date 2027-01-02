@@ -1,0 +1,83 @@
+<!-- Made from the design "Account settings". Its colors and text styles come from the daisyUI theme of the same design. -->
+<main class="mx-auto w-full flex gap-10 pr-12.5 max-w-245 min-h-180 bg-base-200">
+  <div
+    class="flex flex-col gap-4 pt-7.5 pr-3.5 pb-8 pl-3.5 w-62.5 shrink-0 bg-base-100 rounded-[20px]"
+  >
+    <h2 class="text-h2 ml-2.5">Settings</h2>
+    <div class="flex flex-col pt-1.5 pr-2.5 pb-1 pl-2.5 mt-5.5 bg-soft rounded-field">
+      <span class="text-subtitle1 text-primary">Profile</span>
+    </div>
+    <span class="text-body1 ml-2.5">Notifications</span>
+    <span class="text-body1 ml-2.5">Billing</span>
+    <span class="text-body1 ml-2.5">Security</span>
+    <span class="text-body1 ml-2.5">Team</span>
+    <p class="text-body1 text-[11px] text-muted mt-87 ml-2.5">Signed in as ada@example.com</p>
+  </div>
+  <div class="flex flex-col gap-2 min-w-0 flex-1 self-start mt-8">
+    <h1 class="text-h1">Profile</h1>
+    <span class="text-body1 text-muted">Manage how you appear to teammates and customers.</span>
+    <div class="card mt-1.5 bg-base-100 border border-base-300 rounded-box">
+      <div class="card-body gap-5 pt-6 pr-6 pb-8 pl-6">
+        <div class="flex items-start gap-4">
+          <div class="avatar avatar-placeholder">
+            <div class="rounded-full w-16 bg-soft text-primary">
+              <span>AK</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1 min-w-0 flex-1 mt-1">
+            <span class="text-subtitle1">Profile photo</span>
+            <span class="text-caption text-muted">PNG or JPG, up to 2 MB.</span>
+          </div>
+          <button
+            type="button"
+            class="btn btn-outline text-base-content border-base-300 self-center"
+          >
+            Upload
+          </button>
+        </div>
+        <fieldset class="fieldset w-full mt-3">
+          <legend class="fieldset-legend">Display name</legend>
+          <input type="text" aria-label="Display name" value="Ada Keller" class="input w-full">
+        </fieldset>
+        <fieldset class="fieldset w-full">
+          <legend class="fieldset-legend">Email address</legend>
+          <input
+            type="email"
+            aria-label="Email address"
+            value="ada@example.com"
+            class="input w-full"
+          >
+        </fieldset>
+      </div>
+    </div>
+    <div class="card mt-2 bg-base-100 border border-base-300 rounded-box">
+      <div class="card-body gap-4.25 px-6 py-5.5">
+        <h4 class="text-h4">Notifications</h4>
+        <div class="flex items-start gap-4 mt-2.25">
+          <div class="flex flex-col gap-0.5">
+            <span class="text-subtitle2">Email notifications</span>
+            <span class="text-caption text-muted">Order updates and mentions from teammates.</span>
+          </div>
+          <input
+            type="checkbox"
+            class="toggle toggle-primary ml-auto"
+            checked
+            aria-label="Email switch"
+          >
+        </div>
+        <hr class="border-base-300 mt-1.75">
+        <div class="flex items-start gap-4">
+          <div class="flex flex-col gap-0.5">
+            <span class="text-subtitle2">Weekly digest</span>
+            <span class="text-caption text-muted">A Monday summary of sales and open tasks.</span>
+          </div>
+          <input type="checkbox" class="toggle toggle-primary ml-auto" aria-label="Digest switch">
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4 self-end mt-4">
+      <span class="text-subtitle2 text-muted">Cancel</span>
+      <button type="button" class="btn btn-primary">Save changes</button>
+    </div>
+  </div>
+</main>

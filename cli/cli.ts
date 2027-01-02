@@ -5,11 +5,12 @@ import { errorMessage } from "../src/shared/text.ts";
 import { check } from "./check.ts";
 import type { Command, Shell } from "./command.ts";
 import { convert } from "./convert.ts";
+import { exportCommand } from "./export.ts";
 import { flow } from "./flow.ts";
 import { fmt } from "./fmt.ts";
 import { render } from "./render.ts";
 
-const COMMANDS = new Map<string, Command>(Object.entries({ fmt, check, render, flow, convert }));
+const COMMANDS = new Map<string, Command>(Object.entries({ fmt, check, render, export: exportCommand, flow, convert }));
 
 const HELP = `slate - design editor command line
 

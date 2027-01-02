@@ -1,0 +1,302 @@
+<!-- Made from the design "Components". Its colors and text styles come from the daisyUI theme of the same design. -->
+<!-- Icons need the web component of Iconify: npm install iconify-icon -->
+<main
+  class="mx-auto w-full flex flex-col items-start gap-6 pt-6 pr-9 pb-6 pl-6 max-w-175 min-h-1352.75 bg-[#FFFFFF]"
+>
+  <button type="button" class="btn bg-[#4F6BF0] text-[#FFFFFF] border-transparent">Button</button>
+  <div role="group" aria-label="Button group" class="join">
+    <button type="button" class="join-item btn">Left</button>
+    <button type="button" class="join-item btn">Center</button>
+    <button type="button" class="join-item btn">Right</button>
+  </div>
+  <div role="group" aria-label="Toggle buttons" class="join">
+    <button type="button" class="join-item btn btn-active">Day</button>
+    <button type="button" class="join-item btn">Week</button>
+    <button type="button" class="join-item btn">Month</button>
+  </div>
+  <button
+    type="button"
+    class="btn btn-lg bg-[#4F6BF0] text-[#FFFFFF] border-transparent btn-circle"
+    aria-label="Floating button"
+  >
+    <iconify-icon icon="ic:baseline-add" width="24" height="24"></iconify-icon>
+  </button>
+  <a href="#" class="link">Read more</a>
+  <input type="text" placeholder="Placeholder" aria-label="Input" class="input w-60 max-w-full">
+  <textarea placeholder="Write a message…" aria-label="Text area" class="textarea w-60 max-w-full"></textarea>
+  <input type="number" aria-label="Number field" value="12" class="input w-35">
+  <select aria-label="Select" class="select w-50 max-w-full">
+    <option>Choose…</option>
+  </select>
+  <input type="text" aria-label="Autocomplete" value="Oak" class="input w-60 max-w-full">
+  <input type="date" aria-label="Date picker" value="2026-12-24" class="input w-50 max-w-full">
+  <input type="file" aria-label="File input" class="file-input w-70 max-w-full">
+  <label class="label mt-0.5">
+    <input type="checkbox" class="checkbox checkbox-primary">
+    <span>Checkbox</span>
+  </label>
+  <label class="label mt-1">
+    <input type="radio" class="radio radio-primary">
+    <span>Option</span>
+  </label>
+  <input type="checkbox" class="toggle toggle-primary mt-0.5" checked aria-label="Switch">
+  <input
+    type="range"
+    min="0"
+    max="100"
+    value="60"
+    aria-label="Slider"
+    class="range range-primary w-55 max-w-full"
+  >
+  <div class="w-5 h-5 bg-[#4F6BF0] rounded-full"></div>
+  <div class="rating">
+    <input type="radio" name="Rating" class="mask mask-star-2" aria-label="1 of 5">
+    <input type="radio" name="Rating" class="mask mask-star-2" aria-label="2 of 5">
+    <input type="radio" name="Rating" class="mask mask-star-2" aria-label="3 of 5">
+    <input type="radio" name="Rating" class="mask mask-star-2" aria-label="4 of 5" checked>
+    <input type="radio" name="Rating" class="mask mask-star-2" aria-label="5 of 5">
+  </div>
+  <div class="w-11 h-6 bg-[#4F6BF0] border border-[#C4C7CF] rounded-sm"></div>
+  <div class="card w-60 max-w-full bg-[#FFFFFF] border border-[#E2E4EA] rounded-xl">
+    <div class="card-body gap-1.5 pt-4 pr-4 pb-8 pl-4">
+      <h4 class="text-h4">Card title</h4>
+      <p class="text-body2 text-[#5A5F6B]">Supporting text for this card.</p>
+    </div>
+  </div>
+  <span class="badge text-xs bg-[#EEF0FF] text-[#3A4CC7]">Chip</span>
+  <span class="badge badge-sm bg-[#C62F3D] text-[#FFFFFF]">4</span>
+  <div class="avatar avatar-placeholder">
+    <div class="rounded-full w-10 bg-[#4F6BF0] text-[#FFFFFF]">
+      <span>A</span>
+    </div>
+  </div>
+  <ul class="list w-65 max-w-full bg-[#FFFFFF] border border-[#E2E4EA] rounded-box">
+    <li class="list-row">List item one</li>
+    <li class="list-row">List item two</li>
+  </ul>
+  <div class="overflow-x-auto w-80 max-w-full bg-[#FFFFFF] border border-[#E2E4EA] rounded-box">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Item 1</td>
+          <td>Ready</td>
+        </tr>
+        <tr>
+          <td>Item 2</td>
+          <td>Draft</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="flex flex-col gap-3 pt-1.5 pr-2 pb-2.5 pl-2 w-60 max-w-full rounded-xl">
+    <span class="text-body1">▾  Living room</span>
+    <span class="text-body1 ml-5">▸  Sofas</span>
+    <span class="text-body1 ml-5">▸  Tables</span>
+    <span class="text-body1">▸  Bedroom</span>
+  </div>
+  <div class="join join-vertical w-80 max-w-full">
+    <details class="collapse-arrow join-item collapse border border-base-300" open>
+      <summary class="collapse-title">Delivery</summary>
+      <div class="collapse-content">Arrives within four weeks.</div>
+    </details>
+    <details class="collapse-arrow join-item collapse border border-base-300">
+      <summary class="collapse-title">Payment</summary>
+      <div class="collapse-content"></div>
+    </details>
+  </div>
+  <div class="stats w-50 max-w-full bg-[#FFFFFF] border border-[#E2E4EA] rounded-xl">
+    <div class="stat">
+      <div class="stat-title">Orders</div>
+      <div class="stat-value">1,284</div>
+      <div class="stat-desc">↑ 12% this month</div>
+    </div>
+  </div>
+  <ul class="timeline timeline-vertical timeline-compact">
+    <li>
+      <div class="timeline-middle">●</div>
+      <div class="timeline-end">Ordered</div>
+      <hr>
+    </li>
+    <li>
+      <hr>
+      <div class="timeline-middle">●</div>
+      <div class="timeline-end">Packed</div>
+      <hr>
+    </li>
+    <li>
+      <hr>
+      <div class="timeline-middle">●</div>
+      <div class="timeline-end">Delivered</div>
+    </li>
+  </ul>
+  <div class="flex gap-27 py-20.5 w-90 max-w-full bg-[#EDEFF4] rounded-xl">
+    <div class="flex flex-col items-start p-1.5 w-9 shrink-0 bg-[#FFFFFF] rounded-full">
+      <iconify-icon icon="ic:baseline-chevron-left" width="24" height="24" class="text-[#5A5F6B]"></iconify-icon>
+    </div>
+    <span class="text-body1 text-[#6B6F7A] self-center">Picture</span>
+    <div class="flex flex-col items-start p-1.5 w-9 shrink-0 bg-[#FFFFFF] rounded-full">
+      <iconify-icon icon="ic:baseline-chevron-right" width="24" height="24" class="text-[#5A5F6B]"></iconify-icon>
+    </div>
+  </div>
+  <div class="chat chat-start">
+    <div class="chat-bubble">Is this still available?</div>
+  </div>
+  <kbd class="kbd">K</kbd>
+  <hr class="border-[#E4E7EE] w-60 max-w-full">
+  <div
+    class="navbar flex items-center gap-4 p-4 w-93.75 max-w-full bg-[#4F6BF0] rounded-xl text-[#FFFFFF]"
+  >
+    <iconify-icon icon="ic:baseline-menu" width="24" height="24" class="text-[#FFFFFF]"></iconify-icon>
+    <h3 class="text-h3">Title</h3>
+    <iconify-icon
+      icon="ic:baseline-account-circle"
+      width="24"
+      height="24"
+      class="text-[#FFFFFF] ml-auto"
+    ></iconify-icon>
+  </div>
+  <nav
+    class="flex flex-col gap-5.5 p-5 min-h-80 w-60 max-w-full bg-[#FFFFFF] border border-[#E2E4EA] rounded-xl"
+  >
+    <h4 class="text-h4">Menu</h4>
+    <div class="flex items-center gap-3.5">
+      <iconify-icon icon="ic:baseline-home" width="22" height="22" class="text-[#5A5F6B]"></iconify-icon>
+      <span class="text-body1">Home</span>
+    </div>
+    <div class="flex items-center gap-3.5 mt-1">
+      <iconify-icon icon="ic:baseline-list-alt" width="22" height="22" class="text-[#5A5F6B]"></iconify-icon>
+      <span class="text-body1">Orders</span>
+    </div>
+    <div class="flex items-center gap-3.5 mt-1">
+      <iconify-icon icon="ic:baseline-settings" width="22" height="22" class="text-[#5A5F6B]"></iconify-icon>
+      <span class="text-body1">Settings</span>
+    </div>
+  </nav>
+  <nav class="dock relative w-93.75 max-w-full">
+    <button type="button" class="dock-active">
+      <iconify-icon icon="ic:baseline-home" width="24" height="24"></iconify-icon>
+      <span class="dock-label">Home</span>
+    </button>
+    <button type="button">
+      <iconify-icon icon="ic:baseline-search" width="24" height="24"></iconify-icon>
+      <span class="dock-label">Search</span>
+    </button>
+    <button type="button">
+      <iconify-icon icon="ic:baseline-person" width="24" height="24"></iconify-icon>
+      <span class="dock-label">Profile</span>
+    </button>
+  </nav>
+  <div class="w-16 h-60 bg-[#F1F2F6] rounded-xl"></div>
+  <div role="tablist" class="tabs tabs-border w-70 max-w-full">
+    <button type="button" class="tab tab-active" role="tab" aria-selected="true">Overview</button>
+    <button type="button" class="tab" role="tab">Details</button>
+  </div>
+  <div class="flex flex-col items-center py-2 w-25 bg-[#FFFFFF] border border-[#E2E4EA] rounded-md">
+    <span class="text-subtitle1">Tab</span>
+  </div>
+  <ul class="menu w-50 max-w-full bg-[#FFFFFF] border border-[#E2E4EA] rounded-box">
+    <li>
+      <button type="button">Item one</button>
+    </li>
+    <li>
+      <button type="button">Item two</button>
+    </li>
+    <li>
+      <button type="button">Item three</button>
+    </li>
+  </ul>
+  <nav class="breadcrumbs">
+    <ul>
+      <li>
+        <a href="#">Home</a>
+      </li>
+      <li>
+        <a href="#">Furniture</a>
+      </li>
+      <li>Sofas</li>
+    </ul>
+  </nav>
+  <nav aria-label="Pagination" class="join">
+    <button type="button" class="join-item btn btn-active">1</button>
+    <button type="button" class="join-item btn">2</button>
+    <button type="button" class="join-item btn">3</button>
+  </nav>
+  <ul class="steps w-90 max-w-full">
+    <li class="step step-primary">Cart</li>
+    <li class="step step-primary">Address</li>
+    <li class="step">Payment</li>
+  </ul>
+  <dialog class="modal modal-open" open>
+    <div class="modal-box flex flex-col gap-2 w-80 bg-[#FFFFFF] border border-[#E2E4EA] rounded-xl">
+      <h3 class="text-lg font-bold">Dialog title</h3>
+      <p class="text-body1 self-start">Dialog content goes here.</p>
+      <div class="modal-action">
+        <button type="button" class="btn bg-[#4F6BF0] text-[#FFFFFF] border-transparent">
+          Action
+        </button>
+      </div>
+    </div>
+  </dialog>
+  <div
+    class="flex flex-col gap-2 py-2 min-h-45 w-75 max-w-full bg-[#F8F8F8] border border-[#C4C7CF] rounded-md overflow-hidden"
+  >
+    <div class="flex items-center gap-4 ml-30.5">
+      <span class="text-subtitle1">Window</span>
+      <span class="text-body1 text-[#6B6F7A] ml-auto">×</span>
+    </div>
+    <hr class="border-[#E4E7EE]">
+    <p class="text-body1 mt-1.75 ml-4">Window content goes here.</p>
+  </div>
+  <div role="alert" class="alert alert-soft alert-info w-75 max-w-full">
+    <span>Important notice</span>
+  </div>
+  <div class="toast">
+    <div role="status" class="alert">
+      <span>Saved</span>
+      <button type="button" class="btn btn-ghost btn-sm">Undo</button>
+    </div>
+  </div>
+  <div class="flex flex-col items-center p-2 w-35 bg-[#1F2329] rounded-md">
+    <span class="text-caption text-[#FFFFFF]">Tooltip text</span>
+  </div>
+  <progress
+    value="64"
+    max="100"
+    aria-label="Progress"
+    class="progress progress-primary w-55 max-w-full"
+  ></progress>
+  <div
+    role="progressbar"
+    aria-valuenow="70"
+    aria-label="Progress ring"
+    style="--value:70; --size:64px;"
+    class="radial-progress text-primary"
+  >
+    70%
+  </div>
+  <span role="status" aria-label="Spinner" class="loading loading-spinner w-7"></span>
+  <div class="skeleton w-55 h-4"></div>
+  <div
+    class="flex flex-col items-center gap-3 pt-16 pr-20 pb-15 pl-20 self-stretch bg-[#EDEFF4] rounded-xl"
+  >
+    <h1 class="text-h1">Say what this is about</h1>
+    <span class="text-body1 text-[16px] text-[#5A5F6B]">One sentence about why it matters.</span>
+    <button type="button" class="btn bg-[#4F6BF0] text-[#FFFFFF] border-transparent mt-5">
+      Get started
+    </button>
+  </div>
+  <footer
+    class="flex items-center gap-8.75 pt-9.5 pr-3 pb-9.5 pl-6 self-stretch bg-[#EDEFF4] rounded-xl"
+  >
+    <span class="text-body1 text-[#5A5F6B]">© Company</span>
+    <span class="text-body1 ml-auto">About</span>
+    <span class="text-body1 ml-3">Contact</span>
+    <span class="text-body1">Privacy</span>
+  </footer>
+</main>

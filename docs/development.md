@@ -125,6 +125,7 @@ Four of them are divided by topic. `test/architecture.test.ts` also checks that 
 | `canvas/drags/`       | One file for each kind of drag.                                                |
 | `canvas/input/`       | Pointer, keyboard, clipboard and tools, and what they mean.                    |
 | `canvas/preview/`     | Running the design as an app: the stage, its controls, user stories.           |
+| `exchange/web/`       | Themes and screens as CSS, React with MUI and HTML with daisyUI.               |
 | `app/base/`           | The page, its storage, language and messages.                                  |
 | `app/shell/`          | The bars, tools and views around the canvas.                                   |
 | `app/commands/`       | What people can run, and the menus and search that offer it.                   |
@@ -436,6 +437,7 @@ bun run slate --help
 bun run slate fmt design.slate --check
 bun run slate check design.slate --strict --json
 bun run slate render design.slate --screen Login --state error --scale 2 -o login-error.png
+bun run slate export design.slate --as react --screen Login --out src/Login.tsx
 bun run slate flow export design.slate --format mermaid
 bun run slate flow export design.slate --format bpmn -o design.bpmn
 bun run slate convert design.slate --to react --out src/i18n
@@ -447,5 +449,5 @@ bun run slate convert messages.json --to properties -o messages.properties
 `fmt` prints canonical `.slate`, `--write` rewrites files in place and
 `--check` exits 1 when formatting differs. `check` exits 1 on errors (and on
 warnings with `--strict`). `render` writes a dependency-free PNG (or SVG with
-`--svg`), and `convert` moves between `.slate`, JSONForms bundles and
+`--svg`), `export` writes [code for the web](code-export.md), and `convert` moves between `.slate`, JSONForms bundles and
 `messages.json`/`.properties` catalogs.

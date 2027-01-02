@@ -130,7 +130,7 @@ describe("slate CLI", () => {
     const ws = workspace();
     const code = await runCli(["--help"], ws.io);
     expect(code).toBe(0);
-    for (const command of ["fmt", "check", "render", "flow export", "convert"]) expect(ws.stdout()).toContain(command);
+    for (const command of ["fmt", "check", "render", "export", "flow export", "convert"]) expect(ws.stdout()).toContain(command);
   });
 
   test("fmt formats to stdout, writes in place and supports --check", async () => {
@@ -281,6 +281,17 @@ describe("slate CLI", () => {
     back.write("messages.properties", json.read("messages.properties"));
     expect(await runCli(["convert", "messages.properties", "--to", "json"], back.io)).toBe(0);
     expect(JSON.parse(back.stdout())).toEqual({ ok: "OK", "plant.name": "Plant name" });
+  });
+
+  test("export writes a theme or a screen as code", async () => {
+    const ws = workspace();
+    ws.write("clean.slate", CLEAN);
+    expect(await runCli(["export", "clean.slate", "--as", "css"], ws.io)).toBe(0);
+    expect(ws.stdout()).toContain(":root {");
+    expect(await runCli(["export", "clean.slate", "--as", "react", "--screen", "Home", "--out", "home.tsx"], ws.io)).toBe(0);
+    expect(ws.read("home.tsx")).toContain("export function Home(");
+    expect(await runCli(["export", "clean.slate", "--as", "vue"], ws.io)).toBe(1);
+    expect(ws.stderr()).toContain("--as must be one of css, json");
   });
 
   test("errors exit non-zero with a readable message", async () => {

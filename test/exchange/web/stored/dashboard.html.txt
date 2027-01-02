@@ -1,0 +1,107 @@
+<!-- Made from the design "Operations dashboard". Its colors and text styles come from the daisyUI theme of the same design. -->
+<main class="mx-auto w-full flex gap-8 pr-9 max-w-295 min-h-190 bg-base-200">
+  <div
+    class="flex flex-col gap-1.5 pt-7 pr-6 pb-15.5 pl-6 w-55 shrink-0 bg-base-content rounded-[20px] text-[#B8C0CE]"
+  >
+    <h3 class="text-h3 text-[#FFFFFF]">Northwind</h3>
+    <h6 class="text-h6 text-[#FFFFFF] mt-10.5">Overview</h6>
+    <div class="flex flex-col pt-1.75 pr-3 pb-1.25 pl-3 bg-[#2A3040] rounded-lg">
+      <span class="text-subtitle1 text-[#FFFFFF]">Overview</span>
+    </div>
+    <span class="text-body1 mt-2.75 ml-3">Orders</span>
+    <span class="text-body1 mt-3.5 ml-3">Customers</span>
+    <span class="text-body1 mt-3.5 ml-3">Inventory</span>
+    <span class="text-body1 mt-3.5 ml-3">Reports</span>
+    <span class="text-body1 text-[11px] font-semibold text-[#8C97A8] mt-77.75">Workspace</span>
+    <span class="text-subtitle1 text-[#FFFFFF] mt-0.5">Acme Retail</span>
+  </div>
+  <div class="flex flex-col gap-1.5 min-w-0 flex-1 self-center">
+    <h1 class="text-h1">Overview</h1>
+    <span class="text-body1 text-[14px] text-muted">
+      Welcome back - here is what needs attention today.
+    </span>
+    <div class="flex gap-4 mt-3">
+      <div class="card min-w-0 flex-1 bg-base-100 border border-base-300 rounded-box">
+        <div class="card-body gap-1.5 pt-4 pr-4.5 pb-6.5 pl-4.5">
+          <span class="text-subtitle2 text-muted">Revenue</span>
+          <h2 class="text-h2">€ 48,290</h2>
+          <span class="text-body2 font-medium text-success mt-2">+12.4% vs last month</span>
+        </div>
+      </div>
+      <div class="card min-w-0 flex-1 bg-base-100 border border-base-300 rounded-box">
+        <div class="card-body gap-1.5 pt-4 pr-4.5 pb-6.5 pl-4.5">
+          <span class="text-subtitle2 text-muted">Orders</span>
+          <h2 class="text-h2">1,284</h2>
+          <span class="text-body2 font-medium text-success mt-2">+8.1% this week</span>
+        </div>
+      </div>
+      <div class="card min-w-0 flex-1 bg-base-100 border border-base-300 rounded-box">
+        <div class="card-body gap-1.5 pt-4 pr-4.5 pb-6.5 pl-4.5">
+          <span class="text-subtitle2 text-muted">Open refunds</span>
+          <h2 class="text-h2">€ 1,940</h2>
+          <span class="text-body2 font-medium text-primary mt-2">4 requests need a decision</span>
+        </div>
+      </div>
+    </div>
+    <div class="flex gap-6 mt-4.5">
+      <div class="card min-w-0 flex-1 bg-base-100 border border-base-300 rounded-box text-muted">
+        <div class="card-body gap-2 pt-4.5 pr-5 pb-6 pl-5">
+          <div class="flex items-center gap-4">
+            <h5 class="text-h5 text-base-content">Revenue by month</h5>
+            <span class="text-body2 ml-auto">Last 6 months</span>
+          </div>
+          <hr class="border-base-300 mt-12.5">
+          <div class="relative min-h-34.5 mt-0.75">
+            <hr class="border-base-300 absolute top-12 left-0 w-140">
+            <hr class="border-base-300 absolute top-27 left-0 w-140">
+            <div class="absolute top-21 left-7 w-12 h-13.5 bg-soft rounded-md"></div>
+            <div class="absolute top-15 left-30 w-12 h-19.5 bg-soft rounded-md"></div>
+            <div class="absolute top-10.5 left-53 w-12 h-24 bg-soft rounded-md"></div>
+            <div class="absolute top-4.5 left-76 w-12 h-30 bg-primary rounded-md"></div>
+            <div class="absolute top-8 left-99 w-12 h-26.5 bg-soft rounded-md"></div>
+            <div class="absolute top-0 left-122 w-12 h-34.5 bg-primary rounded-md"></div>
+          </div>
+          <div class="flex items-center gap-17.75 ml-11 mr-11">
+            <span class="text-caption">Jan</span>
+            <span class="text-caption">Feb</span>
+            <span class="text-caption">Mar</span>
+            <span class="text-caption">Apr</span>
+            <span class="text-caption">May</span>
+            <span class="text-caption">Jun</span>
+          </div>
+        </div>
+      </div>
+      <div class="card w-67 shrink-0 bg-base-100 border border-base-300 rounded-box">
+        <div class="card-body gap-0.5 pt-4.5 pr-4.5 pb-6 pl-4.5">
+          <h5 class="text-h5">Recent orders</h5>
+          <span class="text-subtitle1 mt-4">#1042 · € 128</span>
+          <span class="text-caption text-muted">Paid · 2 min ago</span>
+          <hr class="border-base-300 mt-2">
+          <span class="text-subtitle1 mt-2.25">#1041 · € 76</span>
+          <span class="text-caption text-muted">Paid · 14 min ago</span>
+          <hr class="border-base-300 mt-2">
+          <span class="text-subtitle1 mt-2.25">#1040 · € 212</span>
+          <span class="text-caption text-muted">Shipped · 26 min ago</span>
+          <hr class="border-base-300 mt-2">
+          <span class="text-subtitle2 text-primary mt-3.25">View all orders</span>
+        </div>
+      </div>
+    </div>
+    <div class="flex gap-6 mt-4.5">
+      <div class="card w-75 shrink-0 bg-base-100 border border-base-300 rounded-box text-muted">
+        <div class="card-body gap-2 pt-4 pr-4.5 pb-7 pl-4.5">
+          <span class="text-subtitle2">Top product</span>
+          <h4 class="text-h4 text-base-content">Trail backpack</h4>
+          <span class="text-body2 mt-2">318 sold this month</span>
+        </div>
+      </div>
+      <div class="card min-w-0 flex-1 bg-base-100 border border-base-300 rounded-box">
+        <div class="card-body gap-2.5 pt-4 pr-4.5 pb-8 pl-4.5">
+          <span class="text-subtitle2 text-muted">Team activity</span>
+          <span class="text-body1">Mina updated the spring collection prices.</span>
+          <span class="text-body1 mt-0.5">Noah resolved two refund requests.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
