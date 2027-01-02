@@ -2,21 +2,9 @@
 // Each kind mirrors the shape of the real content so the layout does not jump.
 
 import { m } from "../paraglide/messages.js";
+import { SR_ONLY } from "./classes.ts";
 
-export type SkeletonKind =
-  | "projects"
-  | "history"
-  | "folders"
-  | "code-screens"
-  | "diff"
-  | "docs"
-  | "docs-nav"
-  | "icons"
-  | "icon-sets"
-  | "versions"
-  | "changes"
-  | "requirements"
-  | "web-page";
+const CARD = "skeleton-card flex flex-col gap-2 py-2.5 px-3 border border-base-300 rounded-xl bg-base-200";
 
 function make(tag: string, className?: string): HTMLElement {
   const node = document.createElement(tag);
@@ -39,12 +27,12 @@ function row(children: HTMLElement[], className = "flex items-center gap-2 min-w
   return node;
 }
 
-function wrapper(kind: SkeletonKind, label: string, className = ""): HTMLElement {
-  const root = make("div", `relative min-w-0 skeleton-${kind}${className ? ` ${className}` : ""}`);
+function wrapper(name: string, label: string, className = ""): HTMLElement {
+  const root = make("div", `relative min-w-0 skeleton-${name}${className ? ` ${className}` : ""}`);
   root.setAttribute("role", "status");
   root.setAttribute("aria-busy", "true");
   root.setAttribute("aria-label", label);
-  const text = make("span", "sr-only absolute size-px p-0 -m-px overflow-hidden [clip:rect(0,0,0,0)] whitespace-nowrap");
+  const text = make("span", SR_ONLY);
   text.textContent = label;
   root.appendChild(text);
   return root;
@@ -58,7 +46,7 @@ function projects(): HTMLElement {
   );
   grid.setAttribute("aria-hidden", "true");
   for (let index = 0; index < 3; index += 1) {
-    const card = make("div", "skeleton-card flex flex-col gap-2 py-2.5 px-3 border border-base-300 rounded-xl bg-base-200");
+    const card = make("div", CARD);
     card.append(
       row([block(30, 30, "skeleton-avatar rounded-lg"), block("54%", 12), block(44, 9)], "flex items-center min-w-0 gap-2.25"),
       block("100%", 56, "skeleton-files rounded-lg"),
@@ -185,10 +173,10 @@ function iconSets(): HTMLElement {
 
 function versions(): HTMLElement {
   const root = wrapper("versions", m.ui_loading_versions());
-  const list = make("div", "flex flex-col gap-2.5 [.skeleton-changes_&]:gap-1.75 [.skeleton-changes_&]:py-1 [.skeleton-changes_&]:px-0");
+  const list = make("div", "flex flex-col gap-2.5");
   list.setAttribute("aria-hidden", "true");
   for (const width of ["42%", "30%", "54%", "36%"]) {
-    const card = make("div", "skeleton-card flex flex-col gap-2 py-2.5 px-3 border border-base-300 rounded-xl bg-base-200");
+    const card = make("div", CARD);
     card.append(row([block(44, 11), block(width, 12), block(70, 10)]), block("58%", 9), block("40%", 9));
     list.appendChild(card);
   }
@@ -198,7 +186,7 @@ function versions(): HTMLElement {
 
 function changes(): HTMLElement {
   const root = wrapper("changes", m.ui_loading_changes());
-  const lines = make("div", "flex flex-col gap-2.5 [.skeleton-changes_&]:gap-1.75 [.skeleton-changes_&]:py-1 [.skeleton-changes_&]:px-0");
+  const lines = make("div", "flex flex-col gap-1.75 py-1 px-0");
   lines.setAttribute("aria-hidden", "true");
   lines.append(block("52%", 9), block("36%", 9));
   root.appendChild(lines);
@@ -207,10 +195,10 @@ function changes(): HTMLElement {
 
 function requirements(): HTMLElement {
   const root = wrapper("requirements", m.ui_loading_requirements());
-  const list = make("div", "flex flex-col gap-2.5 [.skeleton-changes_&]:gap-1.75 [.skeleton-changes_&]:py-1 [.skeleton-changes_&]:px-0");
+  const list = make("div", "flex flex-col gap-2.5");
   list.setAttribute("aria-hidden", "true");
   for (const items of [3, 2]) {
-    const card = make("div", "skeleton-card flex flex-col gap-2 py-2.5 px-3 border border-base-300 rounded-xl bg-base-200");
+    const card = make("div", CARD);
     card.appendChild(row([block(14, 14, "skeleton-square rounded-sm"), block(62, 11), block("34%", 12)]));
     for (let index = 0; index < items; index += 1)
       card.appendChild(row([block(54, 10), block(`${46 + index * 9}%`, 10), block(72, 18, "skeleton-pill rounded-xl")]));
@@ -241,42 +229,29 @@ function webPage(): HTMLElement {
   return root;
 }
 
+const KINDS = {
+  projects,
+  history,
+  folders,
+  "code-screens": codeScreens,
+  diff,
+  docs,
+  "docs-nav": docsNav,
+  icons,
+  "icon-sets": iconSets,
+  versions,
+  changes,
+  requirements,
+  "web-page": webPage,
+};
+
+export type SkeletonKind = keyof typeof KINDS;
+
 /** A shimmering placeholder shaped like the content that is loading. */
 export function skeleton(kind: SkeletonKind, label?: string): HTMLElement {
-  const root = (() => {
-    switch (kind) {
-      case "projects":
-        return projects();
-      case "history":
-        return history();
-      case "folders":
-        return folders();
-      case "code-screens":
-        return codeScreens();
-      case "diff":
-        return diff();
-      case "docs":
-        return docs();
-      case "docs-nav":
-        return docsNav();
-      case "icons":
-        return icons();
-      case "icon-sets":
-        return iconSets();
-      case "versions":
-        return versions();
-      case "changes":
-        return changes();
-      case "requirements":
-        return requirements();
-      case "web-page":
-        return webPage();
-    }
-  })();
-  if (label) {
-    root.setAttribute("aria-label", label);
-    const text = root.querySelector<HTMLElement>(".sr-only");
-    if (text) text.textContent = label;
-  }
+  const root = KINDS[kind]();
+  if (!label) return root;
+  root.setAttribute("aria-label", label);
+  root.querySelector(".sr-only")!.textContent = label;
   return root;
 }
