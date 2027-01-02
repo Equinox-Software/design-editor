@@ -4,11 +4,12 @@
 
 import { m } from "../../paraglide/messages.js";
 import { el } from "../../ui/dom.ts";
-import { levelIcon } from "../../ui/alert.ts";
 import { glyphButton } from "../../ui/glyphs.ts";
 import type { Language } from "../../exchange/code/highlight.ts";
 import { createFindBar } from "./code-find.ts";
+import { type CodeActions, keyAction } from "./code-keys.ts";
 import { createCodePaint } from "./code-paint.ts";
+import { createCodeProblems } from "./code-problems.ts";
 import { createSuggestions } from "./code-suggestions.ts";
 import { TextHistory, type Snapshot } from "./text-history.ts";
 import { deletePair, indentLines, matchingBrackets, moveLines, newLine, toggleComment, typeCharacter } from "../../exchange/code/typing.ts";
@@ -37,15 +38,14 @@ export interface CodeField {
   reveal(place: Selection): void;
 }
 
-const CHECK_DELAY = 350;
 const isMac = typeof navigator !== "undefined" && /Mac|iP(hone|ad)/.test(navigator.platform);
+const HOLDER =
+  "flex flex-1 flex-col min-w-0 min-h-0 text-base-content font-mono text-sm leading-4.75 [.jf-field_&]:min-h-35 [.jf-field_&]:border [.jf-field_&]:border-base-300 [.jf-field_&]:rounded-lg [.jf-field_&]:bg-base-200 [.jf-field_&]:text-sm [.jf-field_&]:leading-4.5 [.jf-field-messages_&]:min-h-22.5 [.jf-field_&]:focus-within:border-primary [#theme-body_&]:h-47.5 [#theme-body_&]:min-h-30 [#theme-body_&]:overflow-hidden [#theme-body_&]:mt-2 [#theme-body_&]:mb-1 [#theme-body_&]:mx-0 [#theme-body_&]:border [#theme-body_&]:border-base-300 [#theme-body_&]:rounded-lg [#theme-body_&]:bg-base-200 [#theme-body_&]:text-xs [#theme-body_&]:leading-4.25 [#theme-body_&]:resize-y pointer-coarse:[.jf-field_&]:text-lg pointer-coarse:[.jf-field_&]:leading-5.5";
+const TOOL = "btn btn-ghost btn-square btn-sm";
 const keys = (key: string): string => `${isMac ? "⌘" : `${m.key_ctrl()}+`}${key}`;
 
 export function createCodeField(element: HTMLTextAreaElement, options: CodeFieldOptions): CodeField {
-  const holder = el(
-    "div",
-    "flex flex-1 flex-col min-w-0 min-h-0 text-base-content font-mono text-sm leading-4.75 [.jf-field_&]:min-h-35 [.jf-field_&]:border [.jf-field_&]:border-base-300 [.jf-field_&]:rounded-lg [.jf-field_&]:bg-base-200 [.jf-field_&]:text-sm [.jf-field_&]:leading-4.5 [.jf-field-messages_&]:min-h-22.5 [.jf-field_&]:focus-within:border-primary [#theme-body_&]:h-47.5 [#theme-body_&]:min-h-30 [#theme-body_&]:overflow-hidden [#theme-body_&]:mt-2 [#theme-body_&]:mb-1 [#theme-body_&]:mx-0 [#theme-body_&]:border [#theme-body_&]:border-base-300 [#theme-body_&]:rounded-lg [#theme-body_&]:bg-base-200 [#theme-body_&]:text-xs [#theme-body_&]:leading-4.25 [#theme-body_&]:resize-y pointer-coarse:[.jf-field_&]:text-lg pointer-coarse:[.jf-field_&]:leading-5.5",
-  );
+  const holder = el("div", HOLDER);
   element.replaceWith(holder);
   element.wrap = "off";
   element.spellcheck = false;
@@ -53,10 +53,14 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
   element.setAttribute("autocomplete", "off");
 
   let value = element.value;
-  let problems: Problem[] = [];
   let brackets: [number, number] | null = null;
 
-  const paint = createCodePaint(element, options.language, () => ({ problems, brackets, matches: find.matches, currentMatch: find.currentMatch }));
+  const paint = createCodePaint(element, options.language, () => ({
+    problems: problems.known(),
+    brackets,
+    matches: find.matches,
+    currentMatch: find.currentMatch,
+  }));
   const { schedule, lineOf, pointOf } = paint;
 
   const read = (): void => {
@@ -64,55 +68,18 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
     paint.setText(value);
   };
 
-  // ---------------------------------------------------------- mistakes
-
-  const status = el("button", "code-status [&.error]:text-error [&.warning]:text-warning flex-1 min-w-0 truncate bg-transparent text-sm text-right");
-  status.type = "button";
-  status.hidden = true;
-  let checkTimer: ReturnType<typeof setTimeout> | undefined;
-  let checkTime = 0;
-
-  const showStatus = (): void => {
-    const [worst] = problems.filter(({ severity }) => severity === "error").concat(problems);
-    status.className = `code-status [&.error]:text-error [&.warning]:text-warning flex-1 min-w-0 truncate bg-transparent text-sm text-right ${worst?.severity ?? ""}`;
-    status.textContent = worst
-      ? `${m.code_problem({ line: worst.line, message: worst.message })}${problems.length > 1 ? ` (+${problems.length - 1})` : ""}`
-      : "";
-    if (worst) status.prepend(levelIcon(worst.severity));
-    status.hidden = !worst;
-    status.title = problems.map(({ line, message }) => m.code_problem({ line, message })).join("\n");
-  };
-
-  const check = (): Problem[] => {
-    clearTimeout(checkTimer);
-    const start = performance.now();
-    problems = value.trim() === "" ? [] : (options.check?.(value) ?? []);
-    checkTime = performance.now() - start;
-    showStatus();
-    schedule();
-    return [...problems].sort((a, b) => Number(b.severity === "error") - Number(a.severity === "error"));
-  };
-
-  const planCheck = (): void => {
-    if (!options.check) return;
-    clearTimeout(checkTimer);
-    // A design that takes long to check is checked after a longer pause.
-    checkTimer = setTimeout(check, CHECK_DELAY + checkTime * 3);
-  };
-
   /** Goes to the next mistake after the caret, and to the first one after the last. */
-  status.addEventListener("click", () => {
-    const next = problems.find(({ start }) => start > element.selectionStart) ?? problems[0];
+  const goToNext = (found: Problem[]): void => {
+    const next = found.find(({ start }) => start > element.selectionStart) ?? found[0];
     if (next) reveal({ start: next.start, end: next.start });
-  });
+  };
+  const problems = createCodeProblems(() => value, options.check, goToNext, schedule);
 
   // ---------------------------------------------------------- history
 
   const history = new TextHistory(value);
-  const undoButton = glyphButton("btn btn-ghost btn-square btn-sm", "undo", m.undo(), m.code_undo_title({ keys: keys("Z") }), () => travel(history.undo()));
-  const redoButton = glyphButton("btn btn-ghost btn-square btn-sm", "redo", m.redo(), m.code_redo_title({ keys: isMac ? "⇧⌘Z" : keys("Y") }), () =>
-    travel(history.redo()),
-  );
+  const undoButton = glyphButton(TOOL, "undo", m.undo(), m.code_undo_title({ keys: keys("Z") }), () => travel(history.undo()));
+  const redoButton = glyphButton(TOOL, "redo", m.redo(), m.code_redo_title({ keys: isMac ? "⇧⌘Z" : keys("Y") }), () => travel(history.redo()));
 
   const showHistory = (): void => {
     undoButton.disabled = !history.canUndo;
@@ -176,7 +143,7 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
     const tidy = options.format?.(value);
     if (tidy === undefined || tidy === value) return;
     if (tidy === null) {
-      const [first] = check();
+      const [first] = problems.check();
       if (first) reveal({ start: first.start, end: first.start });
       return;
     }
@@ -193,43 +160,44 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
   tools.append(
     undoButton,
     redoButton,
-    glyphButton("btn btn-ghost btn-square btn-sm", "search", m.code_find(), m.code_find_title({ keys: keys("F") }), () => find.open(false)),
+    glyphButton(TOOL, "search", m.code_find(), m.code_find_title({ keys: keys("F") }), () => find.open(false)),
   );
-  if (options.format) tools.append(glyphButton("btn btn-ghost btn-square btn-sm", "prettify", m.code_prettify(), m.code_prettify_title(), prettify));
-  tools.append(status);
+  if (options.format) tools.append(glyphButton(TOOL, "prettify", m.code_prettify(), m.code_prettify_title(), prettify));
+  tools.append(problems.status);
   holder.append(tools, find.bar, paint.area);
 
   // ---------------------------------------------------------- keys
 
-  /** After Escape, Tab leaves the field instead of indenting. */
+  const selectionNow = (): Selection => ({ start: element.selectionStart, end: element.selectionEnd });
   let isTabFree = false;
+  const actions: CodeActions = {
+    undo: () => travel(history.undo()),
+    redo: () => travel(history.redo()),
+    find: () => find.open(false),
+    replace: () => find.open(true),
+    nextMatch: () => find.goOn(1),
+    previousMatch: () => find.goOn(-1),
+    get closeFind() {
+      return find.isOpen ? find.close : undefined;
+    },
+    suggest: () => suggestions.open(true),
+    submit: options.submit,
+    comment: options.comment === undefined ? undefined : () => apply(toggleComment(value, selectionNow(), options.comment!)),
+    prettify: options.format && prettify,
+    moveUp: () => apply(moveLines(value, selectionNow(), -1)),
+    moveDown: () => apply(moveLines(value, selectionNow(), 1)),
+    indent: () => apply(indentLines(value, selectionNow(), false)),
+    outdent: () => apply(indentLines(value, selectionNow(), true)),
+    freeTab: () => (isTabFree = true),
+  };
 
   element.addEventListener("keydown", (event) => {
     if (event.isComposing) return;
-    const selection = { start: element.selectionStart, end: element.selectionEnd };
-    const command = (event.ctrlKey || event.metaKey) && !event.altKey;
+    const isCommand = (event.ctrlKey || event.metaKey) && !event.altKey;
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-    const wasTabFree = isTabFree;
+    const press = { key, code: event.code, shift: event.shiftKey, alt: event.altKey, isCommand, isTabFree };
     if (key !== "Tab" && key !== "Shift") isTabFree = false;
-
-    const run = ((): (() => void) | null => {
-      const listAction = suggestions.keyAction(key, command || event.shiftKey);
-      if (listAction) return listAction;
-      if (command && key === "z") return () => (event.shiftKey ? travel(history.redo()) : travel(history.undo()));
-      if (command && key === "y") return () => travel(history.redo());
-      if (command && key === "f") return () => find.open(false);
-      if (command && key === "h") return () => find.open(true);
-      if (command && key === "Enter" && options.submit) return options.submit;
-      if (command && key === " ") return () => suggestions.open(true);
-      if (command && (key === "/" || event.code === "Slash") && options.comment) return () => apply(toggleComment(value, selection, options.comment!));
-      if (key === "F3") return () => find.goOn(event.shiftKey ? -1 : 1);
-      if (event.altKey && event.shiftKey && event.code === "KeyF" && options.format) return prettify;
-      if (event.altKey && !command && (key === "ArrowUp" || key === "ArrowDown")) return () => apply(moveLines(value, selection, key === "ArrowUp" ? -1 : 1));
-      if (key === "Tab" && !command && !event.altKey && !wasTabFree) return () => apply(indentLines(value, selection, event.shiftKey));
-      if (key === "Escape" && find.isOpen) return find.close;
-      if (key === "Escape" && !wasTabFree) return () => (isTabFree = true);
-      return null;
-    })();
+    const run = suggestions.keyAction(key, isCommand || event.shiftKey) ?? keyAction(press, actions);
     if (!run) return;
     event.preventDefault();
     event.stopPropagation();
@@ -237,7 +205,7 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
   });
 
   element.addEventListener("beforeinput", (event) => {
-    const selection = { start: element.selectionStart, end: element.selectionEnd };
+    const selection = selectionNow();
     const { inputType, data } = event;
     // The browser's own history does not know the edits made here.
     if (inputType === "historyUndo" || inputType === "historyRedo") {
@@ -260,14 +228,11 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
     read();
     if (source !== "history") {
       const { inputType = "" } = event;
-      history.remember(
-        { text: value, start: element.selectionStart, end: element.selectionEnd },
-        source === "typing" && /^(?:insertText|deleteContent)/.test(inputType),
-      );
+      history.remember({ text: value, ...selectionNow() }, source === "typing" && /^(?:insertText|deleteContent)/.test(inputType));
       showHistory();
     }
     find.refresh();
-    planCheck();
+    problems.plan();
     if (source === "typing") suggestions.open(false);
     else suggestions.close();
   });
@@ -284,7 +249,7 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
   element.addEventListener("blur", suggestions.close);
   document.addEventListener("selectionchange", () => {
     if (document.activeElement !== element) return;
-    history.moveCaret({ start: element.selectionStart, end: element.selectionEnd });
+    history.moveCaret(selectionNow());
     brackets = element.selectionStart === element.selectionEnd ? matchingBrackets(value, element.selectionStart) : null;
     schedule();
   });
@@ -305,9 +270,9 @@ export function createCodeField(element: HTMLTextAreaElement, options: CodeField
       history.reset(value);
       showHistory();
       find.refresh();
-      check();
+      problems.check();
     },
-    check,
+    check: problems.check,
     reveal,
   };
 }
