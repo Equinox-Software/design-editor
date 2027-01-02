@@ -8,7 +8,6 @@ import type { Editor } from "../../core/editing/state.ts";
 import {
   colorToToken,
   findMatches,
-  isInCopy,
   normalColor,
   replaceMatches,
   replaceObstacle,
@@ -16,8 +15,9 @@ import {
   type FindMatch,
   type FindQuery,
 } from "../../core/editing/find.ts";
-import { glyphButton, showGlyph } from "../../ui/glyphs.ts";
-import { resolveColor } from "../../core/design/tokens.ts";
+import { showGlyph } from "../../ui/glyphs.ts";
+import { colorSwatches } from "./find-colors.ts";
+import { resultRows } from "./find-results.ts";
 
 export interface FindView {
   open(kind?: FindKind, find?: string): void;
@@ -32,17 +32,6 @@ const KINDS: Array<{ id: FindKind; label: string; find: string; replace: string 
   { id: "color", label: m.find_kind_colors(), find: m.find_color(), replace: m.find_new_color() },
   { id: "fontSize", label: m.find_kind_size(), find: "16", replace: m.find_new_size() },
 ];
-const FIELD_LABELS: Record<FindMatch["field"], string> = {
-  text: m.find_kind_text(),
-  name: m.find_field_name(),
-  fill: m.find_field_fill(),
-  textColor: m.find_field_text_color(),
-  border: m.find_field_border(),
-  fontSize: m.find_kind_size(),
-  token: m.find_field_token(),
-  label: m.find_field_label(),
-};
-const MAX_ROWS = 300;
 
 export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast: Toast; jump(id: string): void }): FindView {
   let kind: FindKind = "text";
@@ -113,38 +102,9 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
     hooks.toast(m.find_replaced({ count }), "success");
   };
 
-  /** Every color of the design, the most used first, to pick from. */
-  const renderColors = (): void => {
-    colors.classList.toggle("hidden", kind !== "color");
-    if (kind !== "color") return;
-    const counts = new Map<string, number>();
-    const count = (value: string): void => void (value !== "none" && counts.set(normalColor(value), (counts.get(normalColor(value)) ?? 0) + 1));
-    for (const { node } of editor.layout().values()) {
-      count(node.fill);
-      if (node.type === "text" || node.type === "icon") count(node.textColor);
-      if (node.border) count(node.border.color);
-    }
-    colors.replaceChildren(
-      ...[...counts]
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 24)
-        .map(([value, uses]) => {
-          const swatch = el(
-            "button",
-            "size-5 p-0 border border-hairline rounded-sm aria-pressed:outline-2 aria-pressed:outline-primary aria-pressed:outline-offset-1",
-          );
-          swatch.type = "button";
-          swatch.title = m.find_color_uses({ color: value, count: uses });
-          swatch.setAttribute("aria-label", swatch.title);
-          swatch.setAttribute("aria-pressed", String(normalColor(find.value) === value));
-          swatch.style.background = resolveColor(editor.doc, value);
-          swatch.addEventListener("click", () => {
-            find.value = value;
-            render();
-          });
-          return swatch;
-        }),
-    );
+  const pickColor = (color: string): void => {
+    find.value = color;
+    render();
   };
 
   const render = (): void => {
@@ -159,41 +119,14 @@ export function createFindView(root: HTMLElement, editor: Editor, hooks: { toast
     replacement.setAttribute("aria-label", replaceHint);
     options.classList.toggle("no-words", kind === "color" || kind === "fontSize");
     inSelection.disabled = editor.selection.size === 0 && !inSelection.checked;
-    renderColors();
+    colors.classList.toggle("hidden", kind !== "color");
+    if (kind === "color") colors.replaceChildren(...colorSwatches(editor, find.value, pickColor));
     const matches = find.value ? findMatches(editor.doc, query()) : [];
     status.textContent = find.value ? m.find_matches({ count: matches.length }) : "";
     replaceAll.disabled = matches.length === 0;
     makeToken.classList.toggle("hidden", kind !== "color");
     makeToken.disabled = matches.length === 0 || find.value.trim().startsWith("@") || normalColor(find.value) === "none";
-    results.replaceChildren(
-      ...matches.slice(0, MAX_ROWS).map((match) => {
-        const row = el("div", "flex items-center gap-1.5 py-0 px-1 rounded-lg hover:bg-base-200");
-        const go = el(
-          "button",
-          "flex-1 min-w-0 py-1 px-0 bg-transparent text-left text-base [&_span]:block [&_span]:overflow-hidden [&_span]:text-ellipsis [&_span]:whitespace-nowrap [&_small]:block [&_small]:overflow-hidden [&_small]:text-ellipsis [&_small]:whitespace-nowrap [&_small]:text-muted [&_small]:text-xs",
-        );
-        go.type = "button";
-        go.append(
-          el(
-            "span",
-            "",
-            match.field === "text" || match.field === "name" || match.field === "label" ? match.value : `${FIELD_LABELS[match.field]} ${match.value}`,
-          ),
-          el("small", "", match.path),
-        );
-        go.disabled = match.id === null;
-        go.addEventListener("click", () => match.id && hooks.jump(match.id));
-        const isFixed = isInCopy(editor.doc, match);
-        const one = glyphButton("btn btn-outline btn-xs", "replace", m.find_replace_one(), isFixed ? m.find_replace_fixed() : m.find_replace_one_title(), () =>
-          replace(match),
-        );
-        one.disabled = isFixed;
-        row.append(go, one);
-        return row;
-      }),
-    );
-    if (matches.length > MAX_ROWS)
-      results.appendChild(el("p", "empty-note pt-0.5 pb-1.5 px-1.5 text-muted text-sm leading-[1.5]", m.find_more({ count: matches.length - MAX_ROWS })));
+    results.replaceChildren(...resultRows(editor.doc, matches, { jump: hooks.jump, replace }));
   };
 
   const hide = (): void => {
