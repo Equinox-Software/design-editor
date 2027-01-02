@@ -43,7 +43,8 @@ import { shareLink, shareOnLocalNetwork } from "./app/sharing/share-link.ts";
 import { openShareOptions } from "./app/sharing/share-options.ts";
 import { createSidePanels } from "./app/shell/side-panels.ts";
 import { browserLocal, startEditor } from "./app/base/storage.ts";
-import { createThemePanel, loadStartTheme } from "./app/panels/theme-panel.ts";
+import { createThemePanel } from "./app/panels/theme-panel.ts";
+import { createTheme, loadStartTheme } from "./app/settings/theme.ts";
 import { focusToast, toast } from "./app/base/toast.ts";
 import { createToolbar } from "./app/shell/toolbar.ts";
 import { createToolsSetup } from "./app/settings/tools-setup.ts";
@@ -167,13 +168,14 @@ const preferences = createPreferences(editor, stage, {
   changedElsewhere: () => settings.render(),
 });
 
-const theme = createThemePanel(startTheme, {
+const theme = createTheme(startTheme);
+const themePanel = createThemePanel(theme, {
   renderCode: (host) => settings.renderCode(host),
   opened: () => preview.render(),
-  changed: () => settings.render(),
   focusBehind: (toggle) => (preview.isOpen() ? $("#preview-close") : toggle).focus(),
 });
-const { preview, open: openPreview } = createPreviewMode(editor, () => theme, {
+theme.onChange(() => settings.render());
+const { preview, open: openPreview } = createPreviewMode(editor, themePanel, {
   toggled(open) {
     if (open) featureHints.visit("preview");
     else featureHints.close("preview");
@@ -209,12 +211,12 @@ const settings = createSettingsPanel(editor, views, preferences, looks, {
     whatsNew: newsAction() ?? undefined,
   }),
   theme: () => ({
-    mode: theme.mode(),
+    mode: theme.state().mode,
     set: theme.setMode,
     customize: () => {
       showCanvas();
-      if (theme.mode() !== "custom") theme.setMode("custom");
-      theme.open();
+      if (theme.state().mode !== "custom") theme.setMode("custom");
+      themePanel.open();
     },
   }),
   setProjectLook: (project, look) => void files.projects.setLook(project, look),
@@ -435,7 +437,7 @@ const actions: Actions = {
   importSvg: insertion.pickSvg,
   addGuide: rulers.addGuide,
   clearGuides: rulers.clearGuides,
-  openTheme: () => theme.open(),
+  openTheme: themePanel.open,
   docs: openDocs,
   welcomeTour: () => void replayIntro(),
   get whatsNew() {
@@ -504,7 +506,7 @@ attachHover(editor, viewport, render);
 window.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   closeDrawers();
-  if (theme.isOpen()) theme.close();
+  if (themePanel.isOpen()) themePanel.close();
   else if (preview.isOpen()) preview.close();
   else if (accessibility.isOpen()) accessibility.close();
 });
@@ -556,7 +558,7 @@ function render(): void {
     find.render();
     views.render();
   }
-  if (preview.isOpen() || theme.isOpen()) preview.render();
+  if (preview.isOpen() || themePanel.isOpen()) preview.render();
   historyPanel.render();
   checks.renderButton();
   renderTopBar();

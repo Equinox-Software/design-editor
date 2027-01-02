@@ -174,13 +174,7 @@ describe("borders", () => {
       /(?<![\w.])fetch\(/,
       BROWSER.filter((folder) => folder !== "src/api"),
     );
-    expect(found).toEqual([
-      "src/app/greetings/whats-new.ts",
-      "src/app/panels/theme-panel.ts",
-      "src/core/design/fonts.ts",
-      "src/core/icons/icons.ts",
-      "src/features/live/live-proxy.ts",
-    ]);
+    expect(found).toEqual(["src/app/greetings/whats-new.ts", "src/core/design/fonts.ts", "src/core/icons/icons.ts", "src/features/live/live-proxy.ts"]);
   });
 
   test("dialogs come from src/ui/dialog.ts, and the browser's own are not used", () => {

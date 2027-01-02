@@ -18,22 +18,22 @@ export interface PreviewModeHooks {
   toggled(open: boolean): void;
 }
 
-export function createPreviewMode(editor: Editor, theme: () => ThemePanel, hooks: PreviewModeHooks = { toggled: () => {} }): PreviewMode {
+export function createPreviewMode(editor: Editor, theme: ThemePanel, hooks: PreviewModeHooks = { toggled: () => {} }): PreviewMode {
   const root = $("#preview");
   const openButton = $<HTMLButtonElement>("#preview-open");
   const closeButton = $<HTMLButtonElement>("#preview-close");
 
   const toggled = (isOpen: boolean): void => {
     // The theme panel stays usable beside the preview; the editor behind it does not.
-    const usable = new Set<Element>([root, theme().element, $("#toast")]);
+    const usable = new Set<Element>([root, theme.element, $("#toast")]);
     for (const child of root.parentElement!.children) if (!usable.has(child)) (child as HTMLElement).inert = isOpen;
     if (!isOpen) {
       openButton.focus();
       hooks.toggled(false);
       return;
     }
-    if (matchMedia("(max-width: 720px)").matches) theme().close();
-    if (!containsFocus(theme().element)) closeButton.focus();
+    if (matchMedia("(max-width: 720px)").matches) theme.close();
+    if (!containsFocus(theme.element)) closeButton.focus();
     queueMicrotask(() => {
       if (preview.isOpen()) hooks.toggled(true);
     });
