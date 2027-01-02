@@ -202,7 +202,7 @@ set in it, with a `hint` that says what is. Its number fields change by dragging
 `attachInspector` turns into one undo step, so change layers with `updateSelected`.
 
 A design check in `src/core/checks/` names its `rule`; the title and advice for it are in
-`src/features/checks/findings.ts`. Give it a `fix` that changes as little as possible, and
+`src/features/checks/issues.ts`. Give it a `fix` that changes as little as possible, and
 `alternatives` where there is a choice.
 
 Elements come and go with transitions, `@starting-style` and `allow-discrete`, so toggling `hidden`

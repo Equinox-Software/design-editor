@@ -34,7 +34,7 @@
     "src/features/agent/instructions/empty-state.ts": 10,
     "src/features/agent/instructions/improve.ts": 6,
     "src/features/checks/check-group.ts": 1,
-    "src/features/checks/findings.ts": 1,
+    "src/features/checks/issue-card.ts": 1,
     "src/features/code/code-find.ts": 1,
     "src/features/components/component-view.ts": 1,
     "src/features/icons/icon-browser.ts": 1,

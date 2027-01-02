@@ -10,7 +10,8 @@ const names = ["document", "window", "CustomEvent", "Event", "HTMLInputElement",
 for (const name of names) (globalThis as Record<string, unknown>)[name] = name === "window" ? window : (window as unknown as Record<string, unknown>)[name];
 const page = window.document;
 const { attachInspector, renderInspector } = await import("../../src/features/inspector/inspector.ts");
-const { applyFixes, issuesOf, layerIssues, offersFor } = await import("../../src/features/checks/findings.ts");
+const { layerIssues } = await import("../../src/features/checks/issue-card.ts");
+const { applyFixes, issuesOf, offersFor } = await import("../../src/features/checks/issues.ts");
 const { isEntering } = await import("../../src/ui/keep-focus.ts");
 
 const pointer = (type: string, clientX: number): Event => Object.assign(new window.Event(type, { bubbles: true }), { button: 0, pointerId: 1, clientX });
