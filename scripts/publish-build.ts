@@ -16,7 +16,7 @@ const FILES = ["index.html", "version.json", "changelog.md"];
 export async function publishBuild(root: string, remote: string): Promise<string> {
   const git = async (folder: string, ...args: string[]): Promise<string> => (await Bun.$`git -C ${folder} ${args}`.quiet()).text().trim();
   if (await git(root, "status", "--porcelain")) throw new Error("Commit your changes first: a build is known by its commit.");
-  const address = (await git(root, "remote")).split("\n").includes(remote) ? await git(root, "remote", "get-url", "--push", remote) : remote;
+  const address = (await git(root, "remote")).split("\n").includes(remote) ? await git(root, "remote", "get-url", remote) : remote;
   const [name, email] = await Promise.all([git(root, "config", "user.name"), git(root, "config", "user.email")]);
 
   const key = await ensureSigningKey(root);
